@@ -8,6 +8,7 @@ import { sameTrackMeterDisplay } from '../src/common/editor/ui/timeline/TrackTel
 import { MixerTelemetryMeters } from '../src/common/editor/ui/workspace/MixerTelemetryMeters.tsx';
 import { productionStripMeter, meterChannelReadings, type ChannelMeterSource } from '../src/common/editor/ui/meter-channel-readings.ts';
 import type { StripMeterSnapshot } from '../src/common/editor/production-audio/strip-meter-session.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function meter(id: string, peak = 0.5): StripMeterSnapshot {
 	return Object.freeze({ strip: Object.freeze({ kind: 'track' as const, id }), sequence: 1, channelCount: 2, channels: Object.freeze([Object.freeze({ label: 'L', peak, rms: 0 }), Object.freeze({ label: 'R', peak, rms: 0 })]), correlation: null, phaseDegrees: null });
@@ -36,7 +37,7 @@ void test('U32 mixer selectors suppress fresh meter publications whose displayed
 });
 void test('U33 production strip selectors index one bounded frozen meter publication', t => {
 	let reads = 0, preparation = 0;
-	const values = Object.freeze(Array.from({ length: 100 }, (_, i) => meter(`t${i}`)));
+	const values = Object.freeze(createFixtureArray(100, (i) => meter(`t${i}`)));
 	const meters = new Proxy(values, { get(target, key, receiver) { if (/^\d+$/u.test(String(key))) reads++; return Reflect.get(target, key, receiver) as unknown; }, getOwnPropertyDescriptor(target, key) { if (/^\d+$/u.test(String(key))) preparation++; return Reflect.getOwnPropertyDescriptor(target, key); } });
 	for (let i = 0; i < 100; i++) assert.equal(productionStripMeter(meters, 'track', `t${i}`), values[i]);
 	t.diagnostic(`meter indexed reads ${reads}; admission descriptors ${preparation}`); assert.equal(reads, 0); assert.ok(preparation <= 300);

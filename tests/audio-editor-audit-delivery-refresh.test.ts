@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSoundscaperPersistentDeliveryUiService, type SoundscaperPersistentDeliveryRendererBridge } from '../src/common/editor/controller/export/internal/delivery/soundscaper-persistent-delivery-ui-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	let lists = 0;
@@ -36,7 +37,7 @@ test('simultaneous observational refreshes share one queue read instead of drain
 	let release!: () => void;
 	const blocked = new Promise<void>(resolve => { release = resolve; });
 	state.setBlock(() => blocked);
-	const operations = Array.from({ length: 20 }, () => state.service.refresh());
+	const operations = createFixtureArray(20, () => state.service.refresh());
 	release();
 	await Promise.all(operations);
 	assert.equal(state.lists, 1);

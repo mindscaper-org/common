@@ -16,11 +16,12 @@ import { SQL } from './helpers/aup4-database-harness.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
 const frames = 4_096;
-const stereo = [Float32Array.from({ length: frames }, (_, frame) => (frame % 25 + 3) / 64),
-	Float32Array.from({ length: frames }, (_, frame) => (frame % 37 - 18) / 64)];
+const stereo = [createFixtureSamples(frames, (frame) => (frame % 25 + 3) / 64),
+	createFixtureSamples(frames, (frame) => (frame % 37 - 18) / 64)];
 const media = new File([Uint8Array.from(encodeWav(stereo, { sampleRate: rate, float: true }))], 'Dialogue.wav', { type: 'audio/wav' });
 
 function projectOf(controller: { readonly project?: unknown }) {

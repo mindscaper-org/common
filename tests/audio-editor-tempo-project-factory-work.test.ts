@@ -8,6 +8,7 @@ import {
 	deriveSampleLockedTempoEventBeats, validateTempoInverseRationalClosure, validateTempoMapGeometry,
 } from '../src/common/editor/timeline-tempo-inverse.ts';
 import type { SampleFrame } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 const BPM = { num: 120, den: 1 };
@@ -20,7 +21,7 @@ test('sample-locked validation shares each exact beat increment between forward 
 			&& 'denominator' in value && (value.denominator === 24_000n || value.denominator === 32_000n)) quanta++;
 		return freeze(value);
 	});
-	const events = Array.from({ length: 128 }, (_, index) => ({
+	const events = createFixtureArray(128, (index) => ({
 		id: `sample-${index}`, beat: { num: index, den: 1 }, bpm: { num: index % 2 ? 90 : 120, den: 1 },
 		samplePosition: (Math.floor(index / 2) * 56_000 + (index % 2 ? 24_000 : 0)) as SampleFrame,
 	}));
@@ -45,7 +46,7 @@ test('inverse closure reduces the result only when its numerator needs it', cont
 			&& 'denominator' in value && value.denominator === 24_000n) sums++;
 		return freeze(value);
 	});
-	const events = Array.from({ length: 64 }, (_, index) => ({
+	const events = createFixtureArray(64, (index) => ({
 		id: `musical-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
 	}));
 	const map = { mode: 'musical' as const, events };
@@ -63,7 +64,7 @@ test('inverse closure reduces the result only when its numerator needs it', cont
 });
 
 test('sample-locked foundation creation shares beat authority and inverse closure work', context => {
-	const events = Array.from({ length: 128 }, (_, index) => ({
+	const events = createFixtureArray(128, (index) => ({
 		id: `sample-tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
 		samplePosition: index * 24_000,
 	}));
@@ -93,7 +94,7 @@ test('sample-locked foundation creation shares beat authority and inverse closur
 test('project construction clones map metadata without copying the input event inventories a second time', context => {
 	const opaque = { version: 1, bytes: Uint8Array.of(0, 127, 255) };
 	const tempoMap = {
-		events: Array.from({ length: 64 }, (_, index) => ({
+		events: createFixtureArray(64, (index) => ({
 			id: `tempo-source-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
 			opaqueExtensions: index ? {} : opaque,
 		})),
@@ -102,7 +103,7 @@ test('project construction clones map metadata without copying the input event i
 	};
 	const signatureMap = {
 		opaqueExtensions: opaque,
-		events: Array.from({ length: 64 }, (_, index) => ({
+		events: createFixtureArray(64, (index) => ({
 			id: `signature-source-${index}`, bar: index, numerator: 4, denominator: 4,
 		})),
 	};

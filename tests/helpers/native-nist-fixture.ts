@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 sf_open(SF_FORMAT_NIST|SF_FORMAT_PCM_16)/sf_writef_float output.
 // 4800frames stereo48k, .15-amplitude200/300Hz sine. Independent FFmpeg5.1.4/core0.12.10 float PCM reference.
 const ENCODED = [
@@ -76,5 +77,5 @@ export function nativeNistFixture(): Readonly<{ file: File; channels: readonly F
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sph', { type: 'application/octet-stream' }), channels: [0, 1].map(channel =>
-		Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

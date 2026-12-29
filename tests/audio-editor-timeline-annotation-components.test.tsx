@@ -26,6 +26,7 @@ import { formatPresentationMessage } from '../src/common/i18n/presentation-messa
 import { timelineAnnotationCreationMessage, timelineAnnotationNavigationMessage } from '../src/common/editor/ui/timeline/timeline-annotation-presentation.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REGION: RuntimeTimelineAnnotationProjection = Object.freeze({
 	id: 'verse', sequenceId: 'main', name: 'Verse', color: 'blue', batchId: null,
@@ -205,7 +206,7 @@ test('blocked annotation surfaces remain focusable while exposing disabled mutat
 });
 
 test('cap-scale selection keeps editing fields collapsed and visual-lane controls linear', () => {
-	const annotations = Array.from({ length: 4_096 }, (_, index) => marker(`annotation-${index}`, index * 48_000));
+	const annotations = createFixtureArray(4_096, (index) => marker(`annotation-${index}`, index * 48_000));
 	const annotationIds = annotations.map(({ id }) => id);
 	const project = {
 		...projectFixture(),

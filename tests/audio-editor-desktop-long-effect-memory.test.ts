@@ -9,6 +9,7 @@ import { normalizeAudioEditorAdvancedPreferences } from '../src/common/editor/ad
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the desktop default admits long Reverse steps and keeps their audio available to subsequent effects', { timeout: 120_000 }, async context => {
 	const factory = createNodeWebAudioEngineFactory(context);
@@ -23,7 +24,7 @@ test('the desktop default admits long Reverse steps and keeps their audio availa
 	const sample = (frame: number, channel: number) => Math.fround(((frame % 97) - 48) * (channel + 1) / 512);
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	for (let start = 0; start < frameCount; start += source.chunkFrames) {
-		await writer.write(Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: Math.min(source.chunkFrames, frameCount - start) }, (_, frame) => sample(start + frame, channel))));
+		await writer.write(Array.from({ length: 2 }, (_, channel) => createFixtureSamples(Math.min(source.chunkFrames, frameCount - start), (frame) => sample(start + frame, channel))));
 	}
 	await writer.commit(); await store.saveProject(project); await controller.actions.project.open(project);
 	const preferences = controller.getSnapshot().preferences;

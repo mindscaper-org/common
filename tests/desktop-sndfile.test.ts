@@ -18,6 +18,7 @@ import { decodeDesktopVox } from '../src/common/editor/desktop-vox-import.ts';
 import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts';
 import { openDesktopSndfileImport } from '../src/common/editor/desktop-sndfile-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Dialogic VOX admits an explicit clock and exactly two 16-bit samples per byte', () => {
 	const plan = { schemaVersion: 1, inputBytes: 3, maximumOutputBytes: 56, voxSampleRate: 6_000 };
@@ -188,7 +189,7 @@ test('native scratch decodes VOX and linear PCM and declines compressed audio', 
 			assert.equal(wav.size, 52);
 			const buffer = await wav.arrayBuffer();
 			assert.deepEqual([...new Int16Array(buffer, 44)], [96, 576, -432, -288]);
-			const samples = Float32Array.from({ length: 65_536 }, (_, index) => (index - 32_768) / 32_768);
+			const samples = createFixtureSamples(65_536, (index) => (index - 32_768) / 32_768);
 			for (const pcmFormat of ['wav', 'aiff'] as const) {
 				const sampleRate = 48_000;
 				const bitDepth = 24;

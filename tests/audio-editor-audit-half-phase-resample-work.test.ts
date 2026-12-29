@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function convert(input: readonly Float32Array[], inputRate: number, outputRate: number, chunk: number) {
 	const converter = createStreamingWindowedSincResampler(inputRate, outputRate, input.length);
@@ -24,7 +25,7 @@ function digest(channels: readonly Float32Array[]) {
 }
 
 test('twofold conversion reuses exact half-phase kernels across streamed channel chunks', () => {
-	const input = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 4_096 }, (_, index) =>
+	const input = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(4_096, (index) =>
 		index % 127 === 0 ? -0 : Math.sin(index * 0.031 + channel) * 0.5));
 	const cosine = Math.cos;
 	let calls = 0;

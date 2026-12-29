@@ -11,6 +11,7 @@ import {
 import { normalizeRenderedLoudness } from '../src/common/editor/loudness-normalization-render.ts';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const R128 = { integratedLufs: -23, truePeakCeilingDb: -1 };
@@ -319,7 +320,7 @@ test('the BEXT capture records what was written, not what was rendered', async (
 test('an authored 7.1 BEXT capture does not count its LFE programme channel', async () => {
 	const silence = new Float32Array(SAMPLE_RATE * 3);
 	const lfe = tone(0.1, 3);
-	const channels = Array.from({ length: 8 }, (_value, channel) => channel === 3 ? lfe : silence);
+	const channels = createFixtureArray(8, (channel) => channel === 3 ? lfe : silence);
 	const fixture = encodingFixture('bw64', channels);
 	await encodeRenderedAudio(fixture.runtime, {
 		plan: {
@@ -340,7 +341,7 @@ test('an authored 7.1 BEXT capture does not count its LFE programme channel', as
 test('an authored 7.1 BWF capture gives rear surrounds unity loudness weight', async () => {
 	const silence = new Float32Array(SAMPLE_RATE * 3);
 	const leftRear = tone(0.1, 3);
-	const channels = Array.from({ length: 8 }, (_value, channel) => channel === 6 ? leftRear : silence);
+	const channels = createFixtureArray(8, (channel) => channel === 6 ? leftRear : silence);
 	const fixture = encodingFixture('bwf', channels);
 	await encodeRenderedAudio(fixture.runtime, {
 		plan: {
@@ -366,7 +367,7 @@ test('an authored 7.1 BWF capture gives rear surrounds unity loudness weight', a
 
 test('finite loudness normalization uses exact energies at the relative gate', () => {
 	const rate = 8000, frames = rate * 2;
-	const samples = Float32Array.from({ length: frames }, (_, frame) =>
+	const samples = createFixtureSamples(frames, (frame) =>
 		(frame < rate ? .4 : .4 * .23) * Math.sin(frame * Math.PI / 4));
 	const tone = Float32Array.from(samples, frame => frame * .72);
 	const result = normalizeRenderedLoudness({

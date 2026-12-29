@@ -4,12 +4,13 @@ import test from 'node:test';
 import { prepareTimelineTrackRemovalFocus } from '../src/common/editor/ui/timeline/track-removal-focus.ts';
 import { prepareTimelineLabelRemovalFocus } from '../src/common/editor/ui/timeline/label-removal-focus.ts';
 import { createTimelineClipRemovalFocus } from '../src/common/editor/ui/timeline/timeline-clip-removal-focus.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('U13 removed track neighbour lookup is linear and respects transferred focus', () => {
 	let reads = 0, focusCalls = 0, selected = '';
 	const body = {};
 	const document = { activeElement: body, body };
-	const rows = Array.from({ length: 400 }, (_, index) => ({ isConnected: true, get dataset() { reads++; return { trackId: String(index) }; }, closest: (selector: string) => selector === '[data-audio-editor]' ? editor : null,
+	const rows = createFixtureArray(400, (index) => ({ isConnected: true, get dataset() { reads++; return { trackId: String(index) }; }, closest: (selector: string) => selector === '[data-audio-editor]' ? editor : null,
 		querySelector: () => ({ isConnected: true, focus: () => { focusCalls++; } }) }));
 	const editor = { isConnected: true, querySelectorAll: () => survivors, querySelector: () => null };
 	let survivors = rows;
@@ -29,7 +30,7 @@ void test('U13 removed track neighbour lookup is linear and respects transferred
 void test('U14 label removal finds the first surviving neighbour in linear work and respects focus ownership', () => {
 	let reads = 0, focusedId = '';
 	const body = {}; const document = { activeElement: body, body };
-	const labels = Array.from({ length: 400 }, (_, index) => ({ isConnected: true, get dataset() { reads++; return { labelId: String(index) }; }, focus: () => { focusedId = String(index); } }));
+	const labels = createFixtureArray(400, (index) => ({ isConnected: true, get dataset() { reads++; return { labelId: String(index) }; }, focus: () => { focusedId = String(index); } }));
 	let survivors = labels;
 	const lane = { isConnected: true, ownerDocument: document, contains: () => true, querySelectorAll: () => survivors };
 	document.activeElement = labels[0]!;
@@ -45,7 +46,7 @@ void test('U14 label removal finds the first surviving neighbour in linear work 
 void test('U15 clip removal uses current-node membership once and releases remembered detached nodes', () => {
 	let selected = '', includesCalls = 0;
 	const body = {}; const document = { body, activeElement: body };
-	const clips = Array.from({ length: 400 }, (_, index) => ({ isConnected: true, dataset: { clipId: String(index) }, hasAttribute: () => true, getAttribute: () => 'group', closest: () => null, focus: () => { selected = String(index); } }));
+	const clips = createFixtureArray(400, (index) => ({ isConnected: true, dataset: { clipId: String(index) }, hasAttribute: () => true, getAttribute: () => 'group', closest: () => null, focus: () => { selected = String(index); } }));
 	let survivors = clips;
 	const root = { ownerDocument: document, isConnected: true, contains: () => true, querySelectorAll: () => survivors, querySelector: () => null };
 	const reader = createTimelineClipRemovalFocus(() => root as unknown as HTMLElement);

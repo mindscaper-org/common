@@ -6,13 +6,14 @@ import { createAudioClip } from '../src/common/editor/project-media-factory.ts';
 import { createEnvelopeValueEvaluator } from '../src/common/editor/automation.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const extent of ['beat', 'fixedSamples'] as const) test(`microphone bleed edits beat-anchored ${extent} audio using its current sample clock`, async context => {
 	const native = createNodeWebAudioEngineFactory(context);
 	const { controller, store } = await controllerSession(context, { engine: native.createEngine(), engineFactory: native.createEngine });
 	const frames = 32000, rate = 8000;
 	let state = 29, smooth = 0;
-	const voice = Float32Array.from({ length: frames }, () => {
+	const voice = createFixtureSamples(frames, () => {
 		state = Math.imul(state, 1664525) + 1013904223 | 0;
 		smooth = .85 * smooth + .15 * state / 2 ** 31; return smooth;
 	});

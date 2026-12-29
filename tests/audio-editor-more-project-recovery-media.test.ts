@@ -11,6 +11,7 @@ import { bindSoundscaperProjectRecovery } from '../src/soundscaper/editor-projec
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const linked of [false, true]) test(`MP52: File Recover Project preserves intact ${linked ? 'linked' : 'managed'} video and verified timing`, async context => {
 	const { store, controller, recovery, project, source } = await fixture(context, linked);
@@ -62,7 +63,7 @@ async function fixture(context: TestContext, linked = false) {
 	await controller.ready;
 	const contentSha256 = await digestMediaContent(body);
 	const timing = createVideoTimingAssetPublication(contentSha256, { timescale: 30_000,
-		presentationTicks: Array.from({ length: 30 }, (_, i) => BigInt(i) * 1_000n), finalFrameDurationTicks: 1_000n });
+		presentationTicks: createFixtureArray(30, (i) => BigInt(i) * 1_000n), finalFrameDurationTicks: 1_000n });
 	const source = createVideoSource({ id: 'camera', name: 'Camera.mp4', storageKey: `camera-body-${context.name}`, contentSha256,
 		sampleFrameCount: 48_000, sourceFrameCount: 30, frameRate: { num: 30, den: 1 }, width: 320, height: 180,
 		timingAsset: timing.reference, timingDecision: { mode: 'exact', rate: { num: 30, den: 1 } } });

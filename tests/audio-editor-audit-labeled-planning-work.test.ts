@@ -7,15 +7,16 @@ import { createAudioGeneratorService, type AudioGeneratorDocument } from '../src
 import { createLabeledAudioEditService } from '../src/common/editor/controller/edit/internal/labeled-audio-edit-service.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createFixture, project as generatorProject } from './helpers/audio-editor-generator-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const count = 500;
-	const regions = Array.from({ length: count }, (_, index) => ({ startFrame: index * 16 + 2, endFrame: index * 16 + 14 }));
+	const regions = createFixtureArray(count, (index) => ({ startFrame: index * 16 + 2, endFrame: index * 16 + 14 }));
 	const project = createSoundscaperProject({ id: 'project-a',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 8 }],
-		clips: Array.from({ length: count * 2 }, (_, index) => ({ id: `c${index}`, sourceId: 'source',
+		clips: createFixtureArray(count * 2, (index) => ({ id: `c${index}`, sourceId: 'source',
 			sourceStartFrame: 0, sourceDurationFrames: 8, timelineStartFrame: index * 8, durationFrames: 8 })),
-		tracks: [{ id: 'track', clipIds: Array.from({ length: count * 2 }, (_, index) => `c${index}`) },
+		tracks: [{ id: 'track', clipIds: createFixtureArray(count * 2, (index) => `c${index}`) },
 			{ id: 'labels', type: 'label', labels: regions.map((region, index) => ({ id: `label${index}`, ...region })) }],
 		selection: { startFrame: 0, endFrame: count * 16, trackIds: ['track', 'labels'] },
 	});
@@ -42,7 +43,7 @@ test('labeled silence intersects sorted interval unions without comparing every 
 test('silencing many tracks indexes the channel inventory once per edit', async () => {
 	const count = 48;
 	let sourceReads = 0;
-	const sources = Array.from({ length: count }, (_, index) => ({
+	const sources = createFixtureArray(count, (index) => ({
 		get id() { sourceReads++; return `source-${index}`; }, channelCount: index % 2 + 1,
 	}));
 	const clips = sources.map((source, index) => ({ id: `clip-${index}`, sourceId: source.id,

@@ -8,14 +8,15 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { createAudacitySqlitePageReader } from '../src/common/editor/audacity-sqlite-page-reader.ts';
 import { AUP3_SAMPLE_FORMAT, createAup3Fixture } from './aup3-fixture.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('page recovery stops before a freed overflow page instead of resurrecting deleted audio', async () => {
 	const directory = mkdtempSync(join(tmpdir(), 'scape-aup3-free-'));
 	try {
 		const source = join(directory, 'freelist.aup3');
 		writeFileSync(source, await createAup3Fixture({ tracks: [{ clips: [
-			{ samples: Array.from({ length: 8192 }, () => 0.25) },
-			{ samples: Array.from({ length: 8192 }, () => -0.75) },
+			{ samples: createFixtureArray(8192, () => 0.25) },
+			{ samples: createFixtureArray(8192, () => -0.75) },
 		] }] }));
 		const db = new DatabaseSync(source);
 		const overflow = db.prepare("SELECT pageno FROM dbstat WHERE name='sampleblocks' AND pagetype='overflow' ORDER BY pageno LIMIT 1").get();
@@ -44,7 +45,7 @@ for (const pageSize of [512, 65536]) test(`asynchronous page recovery preserves 
 	try {
 		const source = join(directory, 'formats.aup3');
 		writeFileSync(source, await createAup3Fixture({ tracks: [{ clips: Object.values(AUP3_SAMPLE_FORMAT).map(sampleFormat => ({
-			sampleFormat, samples: Array.from({ length: 8192 }, (_, index) => index % 2 ? -0.5 : 0.25),
+			sampleFormat, samples: createFixtureArray(8192, (index) => index % 2 ? -0.5 : 0.25),
 		})) }] }));
 		const database = new DatabaseSync(source);
 		let originals, root;

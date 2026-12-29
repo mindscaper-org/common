@@ -23,6 +23,7 @@ import {
 	validateAdmAuthoredRouting,
 	type AdmAuthoredMetadata,
 } from '../src/common/editor/adm-project-metadata.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const OBJECT = Object.freeze({
 	id: 'voice', name: 'Narrator', stripKind: 'track', stripId: 'narration',
@@ -92,7 +93,7 @@ test('duplicate object identities and over-wide programmes are refused', () => {
 		id: `object-${index}`, name: `Object ${index}`,
 		stripKind: 'track', stripId: 't', sourceChannel: 0, position: {},
 	});
-	const objects = Array.from({ length: room }, (_value, index) => object(index));
+	const objects = createFixtureArray(room, (index) => object(index));
 	assert.equal(normalizeAdmAuthoredObjects(objects, 6).length, 26);
 	assert.throws(
 		() => normalizeAdmAuthoredObjects([...objects, object(room)], 6),
@@ -152,7 +153,7 @@ test('object format identifiers stay inside the custom Objects namespace', () =>
 	// Past the fifteenth object the counter has to carry, and a decimal spelling
 	// would collide with an identifier the sixteenth object already holds.
 	assert.equal(admObjectFormatIds(15).channel, 'AC_00031010');
-	const channels = new Set(Array.from({ length: 26 }, (_value, index) => admObjectFormatIds(index).channel));
+	const channels = new Set(createFixtureArray(26, (index) => admObjectFormatIds(index).channel));
 	assert.equal(channels.size, 26);
 });
 

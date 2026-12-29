@@ -12,6 +12,7 @@ import { projectForRuntimeConsumers } from '../src/common/editor/project-current
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const level of [.0005, -.0005, .001]) test(`native Disjoin retains nonzero samples at ${level}`, () => {
 	const fixture = recording(level);
@@ -84,7 +85,7 @@ test('modern Disjoin shortcut retains the ordinary local action', () => {
 });
 
 function recording(level: number, channelCount = 1, silenceLength = 24_000) {
-	const channels = Array.from({ length: channelCount }, () => new Float32Array(48_000).fill(.2));
+	const channels = createFixtureArray(channelCount, () => new Float32Array(48_000).fill(.2));
 	for (const channel of channels) channel.fill(0, 12_000, 12_000 + silenceLength);
 	channels.at(-1)!.fill(level, 12_000, 12_000 + silenceLength);
 	const clip = { timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000 };

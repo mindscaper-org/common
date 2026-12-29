@@ -7,6 +7,7 @@ import {
 	transcriptEditingGeometryKey,
 	type TranscriptEditingBody,
 } from '../src/common/editor/transcript-editing.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const body: TranscriptEditingBody = { assetId: 'transcript-a', transcript: {
 	schemaVersion: 1, sourceId: 'source-a', sampleRate: 1_000, language: 'en', modelId: 'parakeet',
@@ -83,7 +84,7 @@ test('long transcripts project without scanning prior segment ranges for every w
 		return original.call(this, predicate, thisArg);
 	} });
 
-	const segments = Array.from({ length: 700 }, (_, index) => ({
+	const segments = createFixtureArray(700, (index) => ({
 		startFrame: index * 4, endFrame: index * 4 + 2, text: String(index), speaker: null, words: [],
 	}));
 	const older = { assetId: 'older', transcript: { ...body.transcript, segments } };
@@ -164,7 +165,7 @@ test('generation includes muted and hidden audio while excluding locked tracks a
 });
 
 test('transcript targets index track membership while preserving clip document order', () => {
-	const clips = Array.from({ length: 64 }, (_, index) => ({ ...project().clips[0]!, id: `clip-${index}`, timelineStartFrame: index * 3_000 }));
+	const clips = createFixtureArray(64, (index) => ({ ...project().clips[0]!, id: `clip-${index}`, timelineStartFrame: index * 3_000 }));
 	const p = project(clips);
 	const clipIds = ['clip-55', 'clip-2', 'clip-55'];
 	Object.defineProperty(clipIds, 'includes', { value: () => assert.fail('clip membership must not scan the track for every clip') });

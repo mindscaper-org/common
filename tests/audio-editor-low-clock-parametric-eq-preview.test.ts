@@ -9,6 +9,7 @@ import { normalizeParametricEqParams } from '../src/common/editor/parametric-eq/
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const gainDb = -6;
 const quietGain = 10 ** (gainDb / 20);
@@ -47,7 +48,7 @@ for (const rate of [1000, 4000]) test(`live gain-only selection EQ previews a ${
 		assert.ok(matched >= 256, `the real wet graph should reach ${expectedGain} times the dry signal; matched ${matched} samples`);
 	};
 	try {
-		const channel = Float32Array.from({ length: 3 * rate }, (_, frame) => .25 * Math.sin(2 * Math.PI * 80 * frame / rate));
+		const channel = createFixtureSamples(3 * rate, (frame) => .25 * Math.sin(2 * Math.PI * 80 * frame / rate));
 		const file = new File([Uint8Array.from(encodeWav([channel], { sampleRate: rate, float: true }))], 'Low-clock voice.wav', { type: 'audio/wav' });
 		await controller.actions.project.importFiles([file]);
 		const [clip] = controller.project?.clips ?? [], [original] = controller.project?.sources ?? [];
@@ -117,7 +118,7 @@ for (const { nativeRate, reason } of activeFallbacks) test(`active selection EQ 
 	const { controller, store } = await controllerSession(context, { engine, engineFactory: render.createEngine });
 	try {
 		const frequency = nativeRate * .48;
-		const channel = Float32Array.from({ length: 3 * nativeRate }, (_, frame) => .25 * Math.sin(2 * Math.PI * frequency * frame / nativeRate));
+		const channel = createFixtureSamples(3 * nativeRate, (frame) => .25 * Math.sin(2 * Math.PI * frequency * frame / nativeRate));
 		const file = new File([Uint8Array.from(encodeWav([channel], { sampleRate: nativeRate, float: true }))], 'Native-rate tone.wav', { type: 'audio/wav' });
 		await controller.actions.project.importFiles([file]);
 		const [clip] = controller.project?.clips ?? [];

@@ -6,6 +6,7 @@ import {
 	preparePeakPyramidWaveformWindow,
 } from '../src/common/editor/design-system-adapters.js';
 import { WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 
 function clip(options = {}) {
@@ -186,25 +187,25 @@ test('peak-pyramid waveform rendering selects the finest bounded viewport level 
 			{
 				blockSize: 8,
 				channels: [1, 2].map((scale) => ({
-					minimums: Float32Array.from({ length: 16 }, (_, index) => -scale * (index + 1) / 100),
-					maximums: Float32Array.from({ length: 16 }, (_, index) => scale * (index + 1) / 100),
-					rms: Float32Array.from({ length: 16 }, (_, index) => scale * (index + 1) / 200),
+					minimums: createFixtureSamples(16, (index) => -scale * (index + 1) / 100),
+					maximums: createFixtureSamples(16, (index) => scale * (index + 1) / 100),
+					rms: createFixtureSamples(16, (index) => scale * (index + 1) / 200),
 				})),
 			},
 			{
 				blockSize: 16,
 				channels: [1, 0.5].map((scale) => ({
-					minimums: Float32Array.from({ length: 8 }, (_, index) => -scale * (index + 1) / 10),
-					maximums: Float32Array.from({ length: 8 }, (_, index) => scale * (index + 1) / 10),
-					rms: Float32Array.from({ length: 8 }, (_, index) => scale * (index + 1) / 20),
+					minimums: createFixtureSamples(8, (index) => -scale * (index + 1) / 10),
+					maximums: createFixtureSamples(8, (index) => scale * (index + 1) / 10),
+					rms: createFixtureSamples(8, (index) => scale * (index + 1) / 20),
 				})),
 			},
 			{
 				blockSize: 32,
 				channels: [1, 0.5].map((scale) => ({
-					minimums: Float32Array.from({ length: 4 }, (_, index) => -scale * (index + 1) / 5),
-					maximums: Float32Array.from({ length: 4 }, (_, index) => scale * (index + 1) / 5),
-					rms: Float32Array.from({ length: 4 }, (_, index) => scale * (index + 1) / 10),
+					minimums: createFixtureSamples(4, (index) => -scale * (index + 1) / 5),
+					maximums: createFixtureSamples(4, (index) => scale * (index + 1) / 5),
+					rms: createFixtureSamples(4, (index) => scale * (index + 1) / 10),
 				})),
 			},
 			{
@@ -283,8 +284,8 @@ test('peak-pyramid waveform rendering maps source offsets, reverse, stretch, gai
 		levels: [{
 			blockSize: 4,
 			channels: [{
-				minimums: Float32Array.from({ length: 8 }, (_, index) => -(index + 1)),
-				maximums: Float32Array.from({ length: 8 }, (_, index) => index + 1),
+				minimums: createFixtureSamples(8, (index) => -(index + 1)),
+				maximums: createFixtureSamples(8, (index) => index + 1),
 			}],
 		}],
 	};

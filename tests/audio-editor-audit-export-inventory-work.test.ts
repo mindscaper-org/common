@@ -9,14 +9,15 @@ import { audacityXmlChildren } from '../src/common/editor/audacity-binary-xml.js
 import { createAssistanceAssetReferenceV1, validateAssistanceAssetSourceBindingsV1, ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1 } from '../src/common/editor/assistance/assistance-asset-reference-v1.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const DIGEST = 'ab'.repeat(32);
 function projectFixture(count: number) {
 	const project = createSoundscaperProject({ id: 'project-a',
-		sources: Array.from({ length: count }, (_, index) => ({ id: `s${index}`, storageKey: `s${index}`,
+		sources: createFixtureArray(count, (index) => ({ id: `s${index}`, storageKey: `s${index}`,
 			name: `Audio ${index}`, sampleRate: 48_000, channelCount: 1, frameCount: 64, contentSha256: DIGEST })),
-		tracks: [{ id: 'track', clipIds: Array.from({ length: count }, (_, index) => `c${index}`) }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: `s${index}`,
+		tracks: [{ id: 'track', clipIds: createFixtureArray(count, (index) => `c${index}`) }],
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: `s${index}`,
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: index * 64 })),
 	});
 	assert.ok(validateSoundscaperProject(project));
@@ -45,7 +46,7 @@ test('Audacity node building reuses clip and source identities through track wid
 test('assistance asset binding retains every digest and range check with one source identity pass', () => {
 	const count = 1000;
 	const project = projectFixture(count);
-	const assets = Array.from({ length: count }, (_, index) => createAssistanceAssetReferenceV1({
+	const assets = createFixtureArray(count, (index) => createAssistanceAssetReferenceV1({
 		id: `asset${index}`, kind: 'transcript-v1', sourceId: `s${index}`, sourceSha256: DIGEST,
 		sourceStartFrame: 0, sourceEndFrame: 64, sourceVideoTimingSha256: null,
 		recipeId: 'speech-transcript', recipeVersion: 1, modelArtifactSha256s: ['12'.repeat(32)],

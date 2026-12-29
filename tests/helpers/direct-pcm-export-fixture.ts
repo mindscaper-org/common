@@ -3,6 +3,7 @@
 import type { ExportServiceRuntime } from '../../src/common/editor/controller/export/internal/export-service.ts';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export interface TestPlan extends Record<string, unknown> {
 	mode: string;
@@ -222,9 +223,7 @@ export function createDirectPcmExportFixture(
 		// As many frames as the plan promises: a render that disagrees with its
 		// plan is the defect conformance reopens the file to catch, so a fixture
 		// that ships the disagreement cannot stand for an ordinary delivery.
-		audioBufferChannels: () => Array.from(
-			{ length: inputChannelCount },
-			() => new Float32Array(plan.outputFrames),
+		audioBufferChannels: () => createFixtureArray(inputChannelCount, () => new Float32Array(plan.outputFrames),
 		),
 		cloneProject: () => structuredClone(project),
 		copy: {
@@ -247,13 +246,13 @@ export function createDirectPcmExportFixture(
 				renderRequests.push(range);
 				calls.push('render:chunk:1');
 				await range.onChunk(
-					Array.from({ length: inputChannelCount }, (_, channel) => Float32Array.of(0.1 + channel / 100)),
+					createFixtureArray(inputChannelCount, (channel) => Float32Array.of(0.1 + channel / 100)),
 					{ sampleRate: 48_000 },
 				);
 				throwIfAborted(range.signal);
 				calls.push('render:chunk:2');
 				await range.onChunk(
-					Array.from({ length: inputChannelCount }, (_, channel) => Float32Array.of(0.3 + channel / 100)),
+					createFixtureArray(inputChannelCount, (channel) => Float32Array.of(0.3 + channel / 100)),
 					{ sampleRate: 48_000 },
 				);
 				throwIfAborted(range.signal);
@@ -268,7 +267,7 @@ export function createDirectPcmExportFixture(
 			resamplerChannelCounts.push(channelCount);
 			return {
 				push: (channels: readonly Float32Array[]) => channels,
-				finish: () => Array.from({ length: channelCount }, () => new Float32Array(0)),
+				finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
 			};
 		},
 		createTemporaryFileSink: async () => {

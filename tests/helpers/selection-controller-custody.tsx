@@ -16,12 +16,13 @@ import { assertAudioProjectArchivePcm } from './audio-project-archive-pcm-custod
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import type { TimelineAudioBuffer, TimelineClipVisualData } from '../../src/common/editor/ui/timeline/waveform-view-model.ts';
 import { captureTestProperty } from './test-property-override.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Exact browser RIFF16 source tuples, including its omitted-frequency silent recordings. */
 export function selectionWav(
 	name: string, frames: number, channels: number, sampleRate: number, frequency?: number, gainAtFrame?: (frame: number) => number,
 ) {
-	const bytes = Buffer.alloc(44 + frames * channels * 2), pcm = Array.from({ length: channels }, () => new Float32Array(frames));
+	const bytes = Buffer.alloc(44 + frames * channels * 2), pcm = createFixtureArray(channels, () => new Float32Array(frames));
 	bytes.write('RIFF', 0); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write('WAVEfmt ', 8);
 	bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(channels, 22);
 	bytes.writeUInt32LE(sampleRate, 24); bytes.writeUInt32LE(sampleRate * channels * 2, 28); bytes.writeUInt16LE(channels * 2, 32);

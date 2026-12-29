@@ -13,6 +13,7 @@ import { encodeDesktopAudioStreamFile } from '../src/common/editor/desktop-audio
 import { openWmaDecodeSession } from '../src/common/editor/wma/wma-codec.ts';
 import { openDesktopWmaImport } from '../src/common/editor/wma/wma-desktop-import.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 const frameCount = 40_000; const pcm = new Uint8Array(frameCount * 8);
@@ -97,8 +98,8 @@ test('WMA desktop exports and reimports through authenticated scratch and bounde
 	context.after(() => service.dispose());
 	const owner = {};
 	const bridge = (command: unknown) => service.command(owner, command);
-	const channels = [Float32Array.from({ length: frameCount }, (_, index) => Math.sin(index / 31) * .25),
-		Float32Array.from({ length: frameCount }, (_, index) => Math.sin(index / 43) * .125)];
+	const channels = [createFixtureSamples(frameCount, (index) => Math.sin(index / 31) * .25),
+		createFixtureSamples(frameCount, (index) => Math.sin(index / 43) * .125)];
 	const wav = new Blob([Uint8Array.from(encodeWav(channels, { sampleRate: 48_000, bitDepth: 32, float: true }))], { type: 'audio/wav' });
 	const encoded = await encodeDesktopAudioStreamFile({
 		file: wav, plan: { schemaVersion: 1, frameCount, maximumOutputBytes: 1_000_000,

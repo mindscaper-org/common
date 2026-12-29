@@ -14,6 +14,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { readPcm } from './helpers/project-store-pcm-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Operation = 'split' | 'track-resample' | 'clip-resample';
 
@@ -27,7 +28,7 @@ for (const operation of ['split', 'track-resample', 'clip-resample'] as const) {
 			tracks: [createAudioTrack({ id: 'left', name: 'Left', clipIds: ['left-clip'] })] });
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		const originalPcm = Array.from({ length: source.channelCount }, (_, channel) => new Float32Array(4_800).fill(channel ? -.125 : .25));
+		const originalPcm = createFixtureArray(source.channelCount, (channel) => new Float32Array(4_800).fill(channel ? -.125 : .25));
 		const expectedPcm = operation === 'split' ? originalPcm : convertSourceSampleRate(originalPcm, 48_000, 24_000, 2_400);
 		await writer.write(originalPcm); await writer.commit();
 		const runtime = createSoundscaperProjectRuntimeSelection();

@@ -9,6 +9,7 @@ import {
 	RECORDING_INPUT_GAIN_MINIMUM,
 } from '../src/common/editor/recording.js';
 import { StreamingRecorderProcessor } from '../src/common/editor/recording-worklet.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('recording input gain contract is a bounded linear multiplier', () => {
 	assert.equal(RECORDING_INPUT_GAIN_MINIMUM, 0);
@@ -28,7 +29,7 @@ test('recording worklet applies input gain equally to capture, monitoring, and m
 	processor.port.postMessage = (message) => messages.push(message);
 	processor.port.onmessage({ data: { type: 'start', startFrame: 0, stopFrame: 128 } });
 
-	const input = Float32Array.from({ length: 128 }, (_, index) => index % 2 ? -0.25 : 0.125);
+	const input = createFixtureSamples(128, (index) => index % 2 ? -0.25 : 0.125);
 	const output = new Float32Array(128);
 	processor.process([[input]], [[output]]);
 

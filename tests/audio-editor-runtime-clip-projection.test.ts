@@ -15,6 +15,7 @@ import {
 	createCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
 import { projectDurationFrames } from '../src/common/editor/project.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const tempoMap = {
 	mode: 'musical' as const,
@@ -23,7 +24,7 @@ const tempoMap = {
 
 test('project duration resolves musical labels and clips without reading Project Bin media', () => {
 	let binReads = 0;
-	const bin = Array.from({ length: 2_000 }, (_, index) => ({
+	const bin = createFixtureArray(2_000, (index) => ({
 		id: `bin-${index}`, kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 240_000,
 	}));
 	const project = { schemaVersion: 9, sampleRate: 48_000, tempoMap, clips: [{
@@ -94,7 +95,7 @@ test('frame-anchored video uses absolute sequence boundaries at fractional sampl
 
 test('projecting a timeline indexes its sequences once and keeps the first matching sequence', () => {
 	const sequences = [
-		...Array.from({ length: 127 }, (_, i) => ({ id: `sequence-${i}`, rate: { num: 25, den: 1 } })),
+		...createFixtureArray(127, (i) => ({ id: `sequence-${i}`, rate: { num: 25, den: 1 } })),
 		{ id: 'selected', rate: { num: 24, den: 1 } }, { id: 'selected', rate: { num: 30, den: 1 } },
 	];
 	let sequenceVisits = 0;
@@ -102,7 +103,7 @@ test('projecting a timeline indexes its sequences once and keeps the first match
 		if (typeof key === 'string' && /^\d+$/u.test(key)) sequenceVisits += 1;
 		return Reflect.get(target, key, receiver);
 	} });
-	const clips = Array.from({ length: 2_000 }, (_, index) => ({ id: `video-${index}`, kind: 'video', sequenceId: 'selected',
+	const clips = createFixtureArray(2_000, (index) => ({ id: `video-${index}`, kind: 'video', sequenceId: 'selected',
 		sequenceStartFrame: index, sequenceFrameCount: 1, sourceInFrame: 0, sourceFrameCount: 1,
 	}));
 	const project = { schemaVersion: 10, sampleRate: 48_000, clips, sequences: observed };
@@ -202,10 +203,10 @@ test('timeline annotation projection follows explicit capability for a family-qu
 
 test('projecting and branding a document resolves its generated annotations once', () => {
 	let sequenceReads = 0;
-	const sequences = Array.from({ length: 128 }, (_, index) => ({
+	const sequences = createFixtureArray(128, (index) => ({
 		get id() { sequenceReads += 1; return `sequence-${index}`; },
 	}));
-	const timelineAnnotations = Array.from({ length: 2_000 }, (_, index) => ({
+	const timelineAnnotations = createFixtureArray(2_000, (index) => ({
 		id: `marker-${index}`, sequenceId: `sequence-${index % 128}`, kind: 'marker', anchor: 'sample', positionFrame: index,
 	}));
 	const project = { sampleRate: 48_000, tempoMap, clips: [], tracks: [], sequences, timelineAnnotations };
@@ -224,7 +225,7 @@ test('projecting and branding a document resolves its generated annotations once
 
 
 test('branding annotations validates timing without reading marker metadata', () => {
-	const timelineAnnotations = Array.from({ length: 2_000 }, (_, positionFrame) => ({
+	const timelineAnnotations = createFixtureArray(2_000, (positionFrame) => ({
 		id: `marker-${positionFrame}`, sequenceId: 'main-sequence', kind: 'marker', anchor: 'sample', positionFrame,
 	}));
 	const projected = resolveRuntimeProjectProjection({
@@ -256,7 +257,7 @@ test('branding annotations validates timing without reading marker metadata', ()
 
 
 test('a playback overlay retains resolved rows whose rate already matches', () => {
-	const clips = Array.from({ length: 500 }, (_, index) => ({
+	const clips = createFixtureArray(500, (index) => ({
 		id: `clip-${index}`, kind: 'audio', timelineStartFrame: index * 100,
 		durationFrames: 100, sourceStartFrame: 0, speedRatio: 1,
 	}));

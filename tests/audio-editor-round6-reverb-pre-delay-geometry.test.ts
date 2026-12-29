@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ReverbLiveProcessor } from '../src/common/editor/audacity-effects/reverb-live-processor.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [sampleRate, nextPreDelay] of [[8000, 10.05], [44100, 10.01], [48000, 10.01], [96000, 10.001]]) {
 	const settings = { preDelay: 10, wetOnly: true, wetGainDb: 6, roomSize: 100, reverberance: 100 };
 	const frames = Math.round(sampleRate! * .3);
-	const input = Float32Array.from({ length: frames }, (_, frame) => .6 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate!));
+	const input = createFixtureSamples(frames, (frame) => .6 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate!));
 	test(`Reverb at ${sampleRate} Hz retains exact audible tail when milliseconds resolve to the same delay frame`, () => {
 		assert.equal(Math.round(10 * sampleRate! / 1000), Math.round(nextPreDelay! * sampleRate! / 1000));
 		const changed = new ReverbLiveProcessor(sampleRate!, settings);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Independent PCM oracle for downloaded WAV exports; never starts a native decoder. */
 export function readWavePcm(bytes: Uint8Array): { sampleRate: number; channels: Float32Array[] } {
@@ -34,7 +35,7 @@ export function readWavePcm(bytes: Uint8Array): { sampleRate: number; channels: 
 	assert.equal(format.alignment, format.channels * sampleBytes, 'Invalid WAV PCM block alignment.');
 	assert.equal(data.byteLength % format.alignment, 0, 'WAV PCM contains an incomplete frame.');
 	const frames = data.byteLength / format.alignment;
-	const channels = Array.from({ length: format.channels }, () => new Float32Array(frames));
+	const channels = createFixtureArray(format.channels, () => new Float32Array(frames));
 	const pcm = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels.length; channel++) {
 		const offset = frame * format.alignment + channel * sampleBytes;

@@ -8,6 +8,7 @@ import { isImportFileName, LEGACY_AUDIO_IMPORT_FILE_TYPES } from '../src/common/
 import { DESKTOP_LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES } from '../src/common/editor/storage/desktop-linked-original-range-reader.ts';
 import { nativeDtsFixture } from './helpers/dts-native-audio-fixture.ts';
 import { nativeApeFixture } from './helpers/native-ape-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const encode = (name: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(name);
 const file = (name: string, ...parts: BlobPart[]): File => new File(parts, name);
@@ -187,7 +188,7 @@ test('desktop DTS proof reads bounded ranges and accepts both 16-bit byte orders
 			return super.slice(start, end);
 		}
 	}
-	const big = new ProbedDts(Array.from({ length: 32 }, () => reference), 'Core.dts');
+	const big = new ProbedDts(createFixtureArray(32, () => reference), 'Core.dts');
 	assert.equal(await inspectLegacyAudioImportFormat(big, { desktop: true }), 'dts');
 	assert.ok(largestRange <= 256 * 1024, `Read ${largestRange} bytes at once.`);
 	for (let offset = 0; offset < reference.length; offset += 2) {

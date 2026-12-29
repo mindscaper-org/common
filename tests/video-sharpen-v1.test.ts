@@ -5,6 +5,7 @@ import test from 'node:test';
 import { DETAIL_SHARPEN_PROCESS_V1, normalizeDetailSharpenParamsV1, prepareDetailSharpenEffectV1,
 	detailSharpenByteV1, detailSharpenPreviewPassV1, serializeDetailSharpenEffectToFfmpegV1 } from '../src/common/editor/video-sharpen-v1.ts';
 import { withDetailSharpenPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-sharpen-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (params: unknown = {}, enabled = true) => ({ id: 'detail', type: 'detail-sharpen-v1', enabled, params });
 const limits = Object.freeze({ maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 });
@@ -51,11 +52,11 @@ test('replicated-edge three-pixel gradient and opaque impulse have literal neigh
 test('transparent neighbors cannot bleed hidden RGB; alpha-zero centers and every alpha byte stay exact', async () => {
 	const source = [255,0,255,0,100,40,10,127,0,255,0,0];
 	assert.deepEqual(await render(source, 3, 1), source);
-	const every = Array.from({ length: 256 }, (_, n) => [80,120,160,n]).flat();
+	const every = createFixtureArray(256, (n) => [80,120,160,n]).flat();
 	assert.deepEqual(await render(every, 256, 1), every);
-	const variable = Array.from({ length: 256 }, (_, n) => [n,255-n,(n*17)%256,n]).flat();
+	const variable = createFixtureArray(256, (n) => [n,255-n,(n*17)%256,n]).flat();
 	const output = await render(variable, 256, 1, { amount: 200, threshold: 2 });
-	assert.deepEqual(output.filter((_, n) => n % 4 === 3), Array.from({ length: 256 }, (_, n) => n));
+	assert.deepEqual(output.filter((_, n) => n % 4 === 3), createFixtureArray(256, (n) => n));
 	assert.deepEqual(output.slice(0, 4), variable.slice(0, 4));
 	assert.deepEqual(await render(variable, 256, 1, { amount: 0 }), variable);
 	assert.deepEqual(await render(variable, 256, 1, {}, false), variable);

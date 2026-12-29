@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void}; exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void }
 let core:Core;
@@ -25,7 +26,7 @@ test('actual pinned WASM generated chroma graph retains independent RGB goldens 
 });
 
 test('actual pinned WASM graph exactly matches bounded CPU over all256 mixed RGB/alpha and ordered chroma/global operations',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,(n*17)%256,255-n,[0,1,127,255][n%4]!]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(n*17)%256,255-n,[0,1,127,255][n%4]!]).flat());
 	for(const effects of [[createVideoEffect('chroma-v1',{params:{saturation:12.5,vibrance:-37.125}})],
 		[createVideoEffect('chroma-v1',{params:{vibrance:73.25,saturation:-33.3}})],
 		[createVideoEffect('white-balance-v1',{params:{temperature:73}}),createVideoEffect('chroma-v1',{params:{vibrance:100}})],
@@ -37,7 +38,7 @@ test('actual pinned WASM graph exactly matches bounded CPU over all256 mixed RGB
 });
 
 test('pinned WASM preserves all256 alpha values through chroma and both global/chroma orders',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat());
 	const chroma=()=>createVideoEffect('chroma-v1',{params:{saturation:33.3,vibrance:-37.125}});
 	const white=()=>createVideoEffect('white-balance-v1',{params:{temperature:73}});
 	for(const effects of [[chroma()],[white(),chroma()],[chroma(),white()]]){

@@ -17,13 +17,14 @@ import { normalizeFramescaperImageClipV1 } from '../src/common/editor/timeline-i
 import { createFramescaperVisualInspectorCommand, createFramescaperVisualInspectorModel } from '../src/common/editor/ui/framescaper-visual-inspector-model.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('preparing a sequence-wide Bin Insert does not rebuild every lane for each picture split', () => {
 	const { project, clip } = createFramescaperBaselineImageFixture({ imageOnly: true });
 	const base = project as unknown as FramescaperProjectTimelineImage;
 	const owner = base.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id));
 	assert.ok(owner);
-	const clips = Array.from({ length: 32 }, (_, index) => ({ ...clip, id: `image-${index}` }));
+	const clips = createFixtureArray(32, (index) => ({ ...clip, id: `image-${index}` }));
 	const lanes = clips.map((part, index) => ({ ...owner, id: `picture-${index}`, clipIds: [part.id] }));
 	let catalogMaps = 0;
 	const tracks = new Proxy(lanes, {

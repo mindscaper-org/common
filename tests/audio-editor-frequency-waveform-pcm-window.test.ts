@@ -6,10 +6,11 @@ import { setImmediate as nextTurn } from 'node:timers/promises';
 
 import { clipSourceWindowRange } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('resident source buffers provide bounded padded waveform PCM windows', async () => {
 	const fixture = createSourceLifecycleFixture();
-	const samples = Float32Array.from({ length: 100 }, (_, frame) => frame);
+	const samples = createFixtureSamples(100, (frame) => frame);
 	fixture.cachedBuffers.set('source', { channels: [samples] });
 
 	const window = await fixture.service.requestWaveformPcmWindow('clip', {
@@ -51,7 +52,7 @@ for (const residency of ['cached window', 'newly decoded buffer'] as const) {
 	test(`returning to a ${residency} retires the obsolete viewport PCM request`, async () => {
 		const fixture = createSourceLifecycleFixture({ reuseContainedWaveformRequests: true, ignoreWaveformAbort: true });
 		const visible = { startFrame: 0, endFrame: 10 };
-		const samples = { channels: [Float32Array.from({ length: 100 }, (_, frame) => frame)] };
+		const samples = { channels: [createFixtureSamples(100, (frame) => frame)] };
 		fixture.cachedBuffers.set(fixture.source.id, samples);
 		const initial = await fixture.service.requestWaveformPcmWindow('clip', visible);
 		fixture.cachedBuffers.delete(fixture.source.id);

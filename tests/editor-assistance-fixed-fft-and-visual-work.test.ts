@@ -5,11 +5,12 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { createAssistanceBeatThisLogMelV1 } from '../src/common/editor/assistance/beat-this-log-mel-v1.ts';
 import { resizeAssistanceRgbaToChwFloatV1 } from '../desktop/assistance-onnx-visual-tensors.ts';
+import { createFixtureBytes, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function hash(value: Float32Array): string { return createHash('sha256').update(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)).digest('hex'); }
 
 test('Beat This reuses exact fixed FFT roots with bit-identical public log-mel output', async context => {
-	const samples = Float32Array.from({ length: 22_050 }, (_, index) => Math.fround(Math.sin(index / 37) * 0.25 + Math.cos(index / 11) * 0.125));
+	const samples = createFixtureSamples(22_050, (index) => Math.fround(Math.sin(index / 37) * 0.25 + Math.cos(index / 11) * 0.125));
 	const sine = Math.sin; const cosine = Math.cos; let trigonometry = 0;
 	context.mock.method(Math, 'sin', (value: number) => { trigonometry += 1; return sine(value); });
 	context.mock.method(Math, 'cos', (value: number) => { trigonometry += 1; return cosine(value); });
@@ -19,7 +20,7 @@ test('Beat This reuses exact fixed FFT roots with bit-identical public log-mel o
 });
 
 test('BGR model resizing and cropped normalized RGB write identical tensors without per-pixel arrays', context => {
-	const rgba = Uint8Array.from({ length: 320 * 180 * 4 }, (_, index) => (index * 17 + 31) % 256);
+	const rgba = createFixtureBytes(320 * 180 * 4, (index) => (index * 17 + 31) % 256);
 	const freeze = Object.freeze; let rgbArrays = 0;
 	context.mock.method(Object, 'freeze', <Value>(value: Value): Readonly<Value> => { if (Array.isArray(value) && value.length === 3) rgbArrays += 1; return freeze(value); });
 	const bgr = resizeAssistanceRgbaToChwFloatV1(rgba, 320, 180, 640, 640, { channelOrder: 'bgr', scale: 1, mean: [104, 117, 123], standardDeviation: [1, 1, 1] });
@@ -31,7 +32,7 @@ test('BGR model resizing and cropped normalized RGB write identical tensors with
 
 test('visual tensor resizing prepares each axis only once', (context) => {
 	const floor = context.mock.method(Math, 'floor');
-	const rgba = Uint8Array.from({ length: 7 * 5 * 4 }, (_, index) => index * 61 % 256);
+	const rgba = createFixtureBytes(7 * 5 * 4, (index) => index * 61 % 256);
 	const result = resizeAssistanceRgbaToChwFloatV1(rgba, 7, 5, 11, 9,
 		{ channelOrder: 'rgb', mean: [.1, .25, .45], standardDeviation: [.2, .3, .4], scale: 1 / 255 },
 		{ left: .03, top: .11, right: .89, bottom: .885 });

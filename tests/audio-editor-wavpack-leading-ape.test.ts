@@ -13,6 +13,7 @@ import { readImportedMetadataTags } from '../src/common/editor/imported-metadata
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { createAudacityWavPackFixture } from './helpers/wavpack-import-fixture.ts';
 import { createDesktopAudioRangeBlob, retireDesktopAudioRangeBlob } from '../src/common/editor/desktop-audio-range-blob.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) };
 for (const footer of [true, false]) test(`File Open imports leading APEv2 WavPack (footer=${String(footer)})`, async () => {
     const pcm = new Float32Array(4800).fill(0.25);
@@ -29,7 +30,7 @@ for (const footer of [true, false]) test(`File Open imports leading APEv2 WavPac
         async decode(file: Blob) {
             const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await file.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);
             const data = new DataView(decoded.interleaved.buffer);
-            return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) => Float32Array.from({ length: decoded.frameCount }, (_, frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+            return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) => createFixtureSamples(decoded.frameCount, (frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
         }, dispose() { },
     };
     type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;

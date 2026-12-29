@@ -5,14 +5,15 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import { createIncrementalHistoryRoots, createSessionRetentionIndex } from '../src/common/editor/session-retention-index.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('cold history admission shares one clip and assistance traversal per owned project', () => {
 	let clipReads = 0;
 	let assistanceReads = 0;
 	const countedClip = (id: string) => Object.freeze({ get id() { clipReads++; return id; } });
 	const documents = Array.from({ length: 200 }, (_, snapshot) => Object.freeze({
-		clips: Object.freeze(Array.from({ length: 1_000 }, (_, clip) => countedClip(`clip-${String(clip)}`))),
-		projectBin: Object.freeze({ clips: Object.freeze(Array.from({ length: 100 }, (_, clip) => countedClip(`bin-${String(clip)}`))) }),
+		clips: Object.freeze(createFixtureArray(1_000, (clip) => countedClip(`clip-${String(clip)}`))),
+		projectBin: Object.freeze({ clips: Object.freeze(createFixtureArray(100, (clip) => countedClip(`bin-${String(clip)}`))) }),
 		assistanceAssets: Object.freeze([{ get sourceId() { assistanceReads++; return `assistance-${String(snapshot)}`; } }]),
 	}));
 	const first = documents[199]!;

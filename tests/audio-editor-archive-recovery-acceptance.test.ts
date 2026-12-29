@@ -17,8 +17,9 @@ import { runConsolidate } from '../src/common/editor/consolidate-operation.ts';
 import { createTrimMediaPlan } from '../src/common/editor/trim-media-plan.ts';
 import { runTrimMedia } from '../src/common/editor/trim-media-operation.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
-const ORIGINAL = Uint8Array.from({ length: 256 }, (_value, index) => index);
+const ORIGINAL = createFixtureBytes(256, (index) => index);
 const DIGEST = digestScapeBytes(ORIGINAL);
 
 test('a consolidate interrupted at any port preserves original media and a consistent binding', async () => {

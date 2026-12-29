@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const count of [1, 2]) test(`removing warp marker ${count} hands focus to the surviving marker action or Add marker`, async () => {
 	const dom = installReactTestDom();
@@ -64,7 +65,7 @@ function project(interiorCount: number, id: string) {
 		timelineStartFrame: 0, durationFrames: 200, sourceStartFrame: 0, sourceDurationFrames: 200,
 		warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' },
-			...Array.from({ length: interiorCount }, (_, index) => ({
+			...createFixtureArray(interiorCount, (index) => ({
 				outer: (index + 1) * 50, source: (index + 1) * 50, mode: 'forward' as const,
 			})),
 			{ outer: 200, source: 200, mode: 'forward' },

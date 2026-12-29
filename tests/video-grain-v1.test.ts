@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GRAIN_PROCESS_V1, normalizeGrainParamsV1, createGrainEffectV1, prepareGrainEffectV1, grainNoiseV1, grainOffsetV1,
 	grainPreviewPassV1, serializeGrainEffectToFfmpegV1, assertGrainFfmpegOperationV1 } from '../src/common/editor/video-grain-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect=(params:unknown={},enabled=true)=>({id:'grain',type:'grain-v1',enabled,params});
 
@@ -51,7 +52,7 @@ test('uint center/hash products and signed interpolation/midtone additions have 
 });
 
 test('size, roughness and seed stay active without clock or cached preview tables',()=>{
-	const values=(params:unknown)=>{const p=prepareGrainEffectV1(effect(params));return Array.from({length:24},(_,x)=>grainNoiseV1(p,x,5));};
+	const values=(params:unknown)=>{const p=prepareGrainEffectV1(effect(params));return createFixtureArray(24, (x)=>grainNoiseV1(p,x,5));};
 	assert.notDeepEqual(values({amount:100,size:1,roughness:0}),values({amount:100,size:8,roughness:0}));
 	assert.notDeepEqual(values({amount:100,size:1,roughness:100}),values({amount:100,size:8,roughness:100}));
 	assert.notDeepEqual(values({amount:100,size:4,roughness:0}),values({amount:100,size:4,roughness:100}));

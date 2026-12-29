@@ -14,11 +14,12 @@ import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-mod
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { nativeEffectParameterLabel } from '../src/common/editor/ui/effect-parameter-labels.ts';
 import { nativeEffectOptionLabel } from '../src/common/editor/ui/inspector/effect-helpers.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48000;
 const TYPE = 'auto-tune';
 const tone = (frequency: number, rate = RATE, seconds = 1, amplitude = .3) =>
-	Float32Array.from({ length: Math.round(rate * seconds) }, (_, frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
+	createFixtureSamples(Math.round(rate * seconds), (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
 const runtime = () => readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)).then(loadStaffPadWasm);
 
 test('Automatic pitch correction supports selection and rack effects with validated musical controls and bounded admission', () => {
@@ -62,7 +63,7 @@ test('pitch detection handles vocal ranges, harmonics, DC and opposite-phase ste
 	for (const frequency of [50, 2000]) assert.equal(createAutoTunePitchDetector([tone(frequency)], RATE)(24000), 0);
 	assert.equal(createAutoTunePitchDetector([new Float32Array(RATE).fill(.1)], RATE)(24000), 0);
 	let seed = 17;
-	const noise = Float32Array.from({ length: RATE }, () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return seed / 2 ** 32; });
+	const noise = createFixtureSamples(RATE, () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return seed / 2 ** 32; });
 	assert.equal(createAutoTunePitchDetector([noise], RATE)(24000), 0);
 });
 
@@ -74,7 +75,7 @@ test('zero amount/mix, silence, noise and short selections preserve exact PCM wi
 		assert.notEqual(output[0], input);
 	}
 	let seed = 9;
-	const noise = Float32Array.from({ length: RATE }, () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return seed / 2 ** 32; });
+	const noise = createFixtureSamples(RATE, () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return seed / 2 ** 32; });
 	for (const input of [new Float32Array(RATE), new Float32Array(7).fill(.2), noise]) {
 		assert.deepEqual(await applyAutoTune([input], RATE), [input]);
 	}

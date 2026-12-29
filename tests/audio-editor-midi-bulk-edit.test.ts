@@ -5,6 +5,7 @@ import test from 'node:test';
 import {
 	updateMidiNoteData, updateMidiNotesData, type MidiClipData, type MidiNote,
 } from '../src/common/editor/midi-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note: MidiNote = { id: 'a', pitch: 60, startFrame: 0, durationFrames: 100, velocity: 100, channel: 0 };
 const fixture = (): MidiClipData => ({ version: 1, notes: [note, { ...note, id: 'b', pitch: 64 }],
@@ -12,7 +13,7 @@ const fixture = (): MidiClipData => ({ version: 1, notes: [note, { ...note, id: 
 		tempos: [{ frame: 0, bpm: 120 }], signatures: [{ frame: 0, numerator: 4, denominator: 4 }] } });
 
 test('bulk MIDI edits validate the complete note inventory once per gesture', () => {
-	const notes = Array.from({ length: 256 }, (_, index) => ({ ...note, id: String(index) }));
+	const notes = createFixtureArray(256, (index) => ({ ...note, id: String(index) }));
 	const updates = notes.slice(0, 64).map(note => ({ id: note.id, changes: { pitch: 67 } }));
 	const NativeSet = globalThis.Set;
 	let inventories = 0;

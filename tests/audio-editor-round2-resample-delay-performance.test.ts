@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createStandardDelayProcessor } from '../src/common/editor/first-party-effects/standard/delay-dsp.ts';
 import { loadStaffPadWasm } from '../src/common/editor/staffpad/runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface SincResampler {
 	push(channels: readonly Float32Array[]): Float32Array[];
@@ -14,7 +15,7 @@ interface SincResampler {
 
 test('sinc resampling consumes an initial chunk without cloning its full PCM', (context) => {
 	const Original = Float32Array;
-	const input = [Float32Array.from({ length: 1024 }, (_, frame) => Math.sin(frame * .11))];
+	const input = [createFixtureSamples(1024, (frame) => Math.sin(frame * .11))];
 	let largeInputCopies = 0;
 	const Tracked = new Proxy(Original, { construct(target, args: [number]) {
 		if (args[0] === 1024) largeInputCopies++;
@@ -56,7 +57,7 @@ test('integer delay taps calculate each read position once across channels witho
 
 test('sinc retained history is private before input returns for small and large feeds', () => {
 	for (const firstLength of [1, 16, 1024]) for (const rates of [[48000, 16000], [48000, 44100], [8000, 48000]]) {
-		const first = Float32Array.from({ length: firstLength }, (_, frame) => Math.sin(frame * .11));
+		const first = createFixtureSamples(firstLength, (frame) => Math.sin(frame * .11));
 		const a = createStreamingWindowedSincResampler(rates[0], rates[1], 1) as SincResampler;
 		const b = createStreamingWindowedSincResampler(rates[0], rates[1], 1) as SincResampler;
 		const block = a.push([first]);
@@ -66,7 +67,7 @@ test('sinc retained history is private before input returns for small and large 
 		assert.equal(first.byteLength, firstLength * 4);
 		assert.ok(transferred[0]!.every(Number.isFinite));
 		first.fill(NaN);
-		const next = Float32Array.from({ length: 173 }, (_, frame) => Math.cos(frame * .17));
+		const next = createFixtureSamples(173, (frame) => Math.cos(frame * .17));
 		assert.deepEqual(a.push([next]), b.push([next]));
 		next.fill(NaN);
 		assert.deepEqual(a.finish(), b.finish());
@@ -82,7 +83,7 @@ test('pitched delay retains zero-fraction interpolation when native finite overf
 	const output = new Float32Array(80 * 127);
 	try {
 		for (let index = 0; index < 80; index++) {
-			const input = Float32Array.from({ length: 127 }, (_, frame) => (index < 30 ? 1 : 3.4028234663852886e38) * Math.sin((index * 127 + frame) * .313));
+			const input = createFixtureSamples(127, (frame) => (index < 30 ? 1 : 3.4028234663852886e38) * Math.sin((index * 127 + frame) * .313));
 			assert.ok(input.every(Number.isFinite));
 			processor.processBlock([input], [output.subarray(index * 127, (index + 1) * 127)], 127);
 		}

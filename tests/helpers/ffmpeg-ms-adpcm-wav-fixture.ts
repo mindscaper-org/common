@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { unzlibSync } from 'fflate';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 // Untouched FFmpeg 6.1.1 stereo MS ADPCM output for 6,077 authored frames.
 const WAVE = 'eNrtl79Kw1AUxr9bA3UydrJI4eYJSurQUepgIFAUbGnnoGRzEIKrWSS+kwg+gKvPYQIObtdzblKvFAfpYiXn93H+JRBCOCfJuYijKBsAy5PFaXqdBUcAOqT8EciPqfA8BHjf6QLKnjLk8YwJSoovKjQPqm/S5DLzqH46AKbxbH5IeXwWncezaL5H+TS5TcfhcDQejsIQV0mWYMDX2Sch0G/WBEFoFTL/v6Vr6awf9lUtTtD4VU25IGz//NPPBJsgbEzOlD90WOnEBb5F0d+qnv/FKyZs0sOC0L7vv8y/IMj8b89d7TLN8tzs13a5duZ/rdpu5W6n7m5YmvNKK6M0+95aXFV1XekWPy+RU7P/9/FhDSiK4r507wbqFmXQ8yvfmiFv28fmIpHoX+sTWPw2bQ==';
@@ -15,7 +16,6 @@ export function ffmpegMsAdpcmWavFixture() {
 	const pcm = inflate(DECODED);
 	const view = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
 	const decodedFrames = pcm.byteLength / 4;
-	const channels = [0, 1].map(channel => Float32Array.from({ length: decodedFrames },
-		(_, frame) => view.getInt16((frame * 2 + channel) * 2, true) / 32768));
+	const channels = [0, 1].map(channel => createFixtureSamples(decodedFrames, (frame) => view.getInt16((frame * 2 + channel) * 2, true) / 32768));
 	return { file, channels, decodedFrames, frameCount: 6077, sampleRate: 48_000 };
 }

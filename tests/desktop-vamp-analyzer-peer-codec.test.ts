@@ -13,9 +13,10 @@ import {
 	splitVampPeerPcmChunkForTransport,
 	writeVampAnalyzerPcm,
 } from '../desktop/vamp-analyzer-peer-codec.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the M5A1 PCM codec reserves framing overhead at the public raw-PCM boundary', () => {
-	const channels = Object.freeze(Array.from({ length: 64 }, () => new Float32Array(65_536)));
+	const channels = Object.freeze(createFixtureArray(64, () => new Float32Array(65_536)));
 	const maximumPublicChunk = Object.freeze({
 		startFrame: 7,
 		frameCount: 65_536,

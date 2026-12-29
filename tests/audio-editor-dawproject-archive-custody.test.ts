@@ -8,6 +8,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { dawprojectArchiveCustody } from './helpers/dawproject-archive-custody.ts';
 import { MASTER_ROUTES, dawprojectMasterRoute } from './helpers/dawproject-master-route.ts';
 import { FOREIGN_ROUTES, dawprojectForeignRoute } from './helpers/dawproject-foreign-route.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FRAMES = 480;
 const CREDIT_TAGS = { originalArtist: 'Original performer', composer: 'Composer & co.', songwriter: 'Song writer',
@@ -19,7 +20,7 @@ function recording(trackIds: readonly string[] = ['voice'], channelCount = 2) {
 		tracks: trackIds.map((id, index) => createAudioTrack({ id, name: `Voice ${String(index + 1)}`, clipIds: [`clip-${String(index)}`] })),
 		clips: trackIds.map((_, index) => createAudioClip({ id: `clip-${String(index)}`, sourceId: source.id,
 			sourceDurationFrames: FRAMES, durationFrames: FRAMES })) });
-	const pcm = Array.from({ length: channelCount }, (_, channel) => new Float32Array(FRAMES).fill(channel % 2 ? -.125 : .25));
+	const pcm = createFixtureArray(channelCount, (channel) => new Float32Array(FRAMES).fill(channel % 2 ? -.125 : .25));
 	return { project, source, pcm, channels: new Map([[source.storageKey, pcm]]) };
 }
 

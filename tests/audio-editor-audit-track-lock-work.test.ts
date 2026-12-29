@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function measureSnapshots(run: () => void) {
 	const find = Array.prototype.find, filter = Array.prototype.filter;
@@ -35,7 +36,7 @@ function measureSnapshots(run: () => void) {
 
 test('renaming a project with one locked track indexes its many clip relationships', () => {
 	const count = 500;
-	const clips = Array.from({ length: count }, (_, index) => [0, 1].map(side => ({
+	const clips = createFixtureArray(count, (index) => [0, 1].map(side => ({
 		id: `c${index}-${side}`, sourceId: 'source', groupId: `g${index}`, sourceStartFrame: 0,
 		sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: index * 64,
 	}))).flat();
@@ -55,7 +56,7 @@ test('renaming a project with one locked track indexes its many clip relationshi
 test('renaming a project with many locked tracks indexes their hierarchy once per command stage', () => {
 	const count = 500;
 	const project = createSoundscaperProject({ id: 'locked-locations',
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `t${index}`, locked: true, clipIds: [] })),
+		tracks: createFixtureArray(count, (index) => ({ id: `t${index}`, locked: true, clipIds: [] })),
 	});
 	const visits = measureSnapshots(() => {
 		const renamed = applySoundscaperProjectCommand(project, { type: 'project/rename', title: 'Renamed' });

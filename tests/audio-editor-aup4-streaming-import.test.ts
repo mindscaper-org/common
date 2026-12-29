@@ -9,6 +9,7 @@ import { readAup4ImportSamples } from '../src/common/editor/aup4-import-sample-r
 import { AUP4_IMPORT_CHUNK_FRAMES, type Aup4ImportSourcePlan } from '../src/common/editor/aup4-import-plan.ts';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a gigabyte sequence is planned without reading or allocating PCM', async () => {
 	const frames = 300_000_000;
@@ -34,7 +35,7 @@ test('a gigabyte sequence is planned without reading or allocating PCM', async (
 
 for (const differentRates of [false, true]) {
 	test(`streaming preserves PCM, timing, channel padding and resampling (different rates: ${differentRates})`, async () => {
-		const samples = Array.from({ length: 65_536 }, (_, i) => Math.sin(i / 17) * 0.5);
+		const samples = createFixtureArray(65_536, (i) => Math.sin(i / 17) * 0.5);
 		const bytes = await createAup3Fixture({ SQL, tracks: [
 			{ name: 'Stereo', channel: 0, linked: true, rate: 48_000,
 				clips: [{ offset: 1, trimLeft: 0.1, blocks: [{ samples }, { id: -123 }, { samples: [0.5, -0.5] }] }] },

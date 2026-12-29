@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4 AAC-LC32000 stereo, then ordinary stream-copy MOV mdta tagging.
 // All variants retain byte-identical AAC packets; the reference is separately decoded f32le.
 const ENCODED = {
@@ -114,5 +115,5 @@ export function foreignScafAacFixture(variant: keyof typeof ENCODED): Readonly<{
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 5120 * 2 * 4);
 	return { file: new File([bytes.buffer], `${variant}.m4a`, { type: 'audio/mp4' }),
-		channels: [0, 1].map(channel => Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		channels: [0, 1].map(channel => createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

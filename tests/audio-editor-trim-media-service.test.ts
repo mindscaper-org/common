@@ -17,6 +17,7 @@ import {
 	createVideoTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { trimProjectMedia } from '../src/common/editor/controller/document/trim-media-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-19T12:00:00.000Z';
 const SAMPLE_RATE = 48_000;
@@ -79,7 +80,7 @@ function createFfmpeg() {
 		async exec(args: readonly string[]) {
 			execArgs.push([...args]);
 			if (args.includes('showinfo') || args.some((value) => String(value).includes('showinfo'))) {
-				const logs = Array.from({ length: 300 }, (_value, index) => (
+				const logs = createFixtureArray(300, (index) => (
 					`[Parsed_showinfo_0 @ 0x1] n:${index} pts:${index} iskey:${index % KEYFRAME_INTERVAL === 0 ? 1 : 0}`
 				));
 				return { exitCode: 0, logs };

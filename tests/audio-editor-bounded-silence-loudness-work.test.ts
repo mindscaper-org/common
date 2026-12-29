@@ -6,10 +6,11 @@ import { findClipSilenceRegions } from '../src/common/editor/clip-silence-region
 import { integratedLoudnessPower } from '../src/common/editor/audacity-effects/basic-loudness.js';
 import { createEbuR128Meter, createFixedWeightEbuR128Meter } from '../src/common/editor/ebu-r128.js';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('split at silences refuses partial results as soon as its region limit is exceeded', () => {
 	let reads = 0;
-	const pcm = new Proxy(Float32Array.from({ length: 11_001 }, (_, frame) => frame % 11 === 0 ? 0.5 : 0), {
+	const pcm = new Proxy(createFixtureSamples(11_001, (frame) => frame % 11 === 0 ? 0.5 : 0), {
 		get(target, key) {
 			if (typeof key === 'string' && /^\d+$/u.test(key)) reads++;
 			return Reflect.get(target, key, target) as unknown;
@@ -22,7 +23,7 @@ test('split at silences refuses partial results as soon as its region limit is e
 });
 
 test('fixed-weight loudness retains all-channel peak, RMS and complete programme measurements', () => {
-	const channels = Array.from({ length: 6 }, (_, channel) => Float32Array.from({ length: 4_800 }, (_, frame) =>
+	const channels = Array.from({ length: 6 }, (_, channel) => createFixtureSamples(4_800, (frame) =>
 		Math.sin(frame * (channel + 1) / 20) * (channel === 3 ? 0.9 : 0.1)));
 	const original = createEbuR128Meter({ sampleRate: 48_000, channelCount: 6, running: true });
 	const prepared = createFixedWeightEbuR128Meter({ sampleRate: 48_000, channelCount: 6, running: true });
@@ -33,7 +34,7 @@ test('fixed-weight loudness retains all-channel peak, RMS and complete programme
 });
 
 test('5.1 fixed loudness ignores the LFE filter while retaining exact programme loudness', () => {
-	const channels = Array.from({ length: 6 }, (_, channel) => Float32Array.from({ length: 2_048 }, (_, frame) =>
+	const channels = Array.from({ length: 6 }, (_, channel) => createFixtureSamples(2_048, (frame) =>
 		Math.sin(frame * (channel + 1) / 20) * 0.1));
 	const reference = channels.map((channel, index) => index === 3 ? new Float32Array(channel.length) : channel);
 	const expected = integratedLoudnessPower(reference, 48_000);

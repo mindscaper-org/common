@@ -12,6 +12,7 @@ import {
 import { crc32 } from '../src/common/editor/wavpack/pcm.js';
 import { deferred, settle } from './helpers/async-test-control.ts';
 import { MemorySyncWorker, workerOnlyRoot } from './helpers/memory-opfs-sync-worker.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const operation = 'canonical-pcm-chunk-read';
 const samples = Float32Array.of(0.25, -0.5);
@@ -136,7 +137,7 @@ test('reopened views reuse the positional concurrency limit of their immutable p
 	const entry = Object.freeze({ index: 0, offset: PCM_CONTAINER_HEADER_BYTES, frames: 2, codec: 0, pcmCrc32: 0,
 		get length() { inspected++; return 8; },
 	});
-	const index = Object.freeze({ entries: Object.freeze(Array.from({ length: 64 }, () => entry)) });
+	const index = Object.freeze({ entries: Object.freeze(createFixtureArray(64, () => entry)) });
 	const file = new Blob();
 	const pcm = new PcmRepository();
 	const bytes = pcm.decodeRecord.bind(pcm);
@@ -323,7 +324,7 @@ function container(chunkCount = 1, pcm = samples, sampleRate = 48_000) {
 	const header = createPcmContainerHeader({ ...geometry, flags: 0 });
 	const body = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
 	const pcmCrc32 = crc32(body);
-	const index = createPcmContainerIndex(Array.from({ length: chunkCount }, (_, at) => ({
+	const index = createPcmContainerIndex(createFixtureArray(chunkCount, (at) => ({
 		offset: header.byteLength + at * body.byteLength, length: body.byteLength, frames: chunkFrames, codec: PCM_CONTAINER_CODEC_RAW, pcmCrc32,
 	})));
 	const indexOffset = header.byteLength + chunkCount * body.byteLength;

@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { resolveLocalAssistanceBridge } from
 	'../src/common/editor/assistance/local-assistance-bridge.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = Date.now();
 const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
@@ -34,7 +35,7 @@ test('renderer projects the optional semantic-search session API without weakeni
 			calls.push(value);
 			const queryId = (value as { queryId: string }).queryId;
 			return { queryVersion: 1, queryId, outcome: 'completed', provider: 'transcript',
-				embedding: Array.from({ length: 768 }, (_entry, index) => index === 0 ? 1 : 0) };
+				embedding: createFixtureArray(768, (index) => index === 0 ? 1 : 0) };
 		},
 		cancelQuery: async (value: unknown) => { calls.push(value); return false; },
 	}));

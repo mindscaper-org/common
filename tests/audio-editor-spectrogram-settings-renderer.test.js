@@ -9,6 +9,7 @@ import {
 	renderPffftSpectrogram,
 } from '../src/common/editor/pffft-spectrogram.js';
 import { createSpectrogramCanvasOptions } from '../src/common/editor/ui/timeline/spectrogram-canvas-options.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const WIDTH = 8;
@@ -24,7 +25,7 @@ const SETTINGS = Object.freeze({
 });
 
 function mixedTone() {
-	return Float32Array.from({ length: 8_192 }, (_, frame) => (
+	return createFixtureSamples(8_192, (frame) => (
 		0.35 * Math.sin(2 * Math.PI * frame / 53.7)
 		+ 0.15 * Math.sin(2 * Math.PI * frame / 14.3)
 		+ 0.07 * Math.sin(2 * Math.PI * frame / 5.4)

@@ -14,6 +14,7 @@ import {
 	estimateAudacityEffectPeakBytes,
 } from '../src/common/editor/audacity-effects/index.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -64,7 +65,7 @@ test('the dispatcher rejects unknown effects and invalid output estimates', () =
 
 test('the async dispatcher limits a length-preserving effect to the selected frequency band', async () => {
 	const sampleRate = 8_192;
-	const input = Float32Array.from({ length: sampleRate }, (_, frame) => (
+	const input = createFixtureSamples(sampleRate, (frame) => (
 		0.1 * Math.sin(2 * Math.PI * 512 * frame / sampleRate)
 		+ 0.1 * Math.sin(2 * Math.PI * 2_048 * frame / sampleRate)
 	));
@@ -165,8 +166,6 @@ function toneAmplitude(samples, frequency, sampleRate, start, end) {
 }
 
 function testSignal(frameCount, amplitude = 0.25) {
-	return [0, Math.PI / 3].map((phase) => Float32Array.from(
-		{ length: frameCount },
-		(_, frame) => amplitude * Math.sin(2 * Math.PI * 330 * frame / SAMPLE_RATE + phase),
+	return [0, Math.PI / 3].map((phase) => createFixtureSamples(frameCount, (frame) => amplitude * Math.sin(2 * Math.PI * 330 * frame / SAMPLE_RATE + phase),
 	));
 }

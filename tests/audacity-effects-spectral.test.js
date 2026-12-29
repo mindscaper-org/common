@@ -11,6 +11,7 @@ import {
 	captureAudacityNoiseProfile,
 } from '../src/common/editor/audacity-effects/spectral.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -314,15 +315,13 @@ test('spectral processors reject malformed channel selections and non-finite aud
 });
 
 function sine(length, sampleRate, frequency, amplitude = 1) {
-	return Float32Array.from(
-		{ length },
-		(_, frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / sampleRate),
+	return createFixtureSamples(length, (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / sampleRate),
 	);
 }
 
 function deterministicNoise(length, amplitude, seed) {
 	let state = seed >>> 0;
-	return Float32Array.from({ length }, () => {
+	return createFixtureSamples(length, () => {
 		state ^= state << 13;
 		state ^= state >>> 17;
 		state ^= state << 5;

@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import { useClassicFilterPlot, useDuckEnvelope, useLegacyCompressorCurve } from '../src/common/editor/ui/useLegacyEffectGraphPresentation.ts';
 import { audacityClassicFilterGainDb } from '../src/common/editor/ui/audacity-legacy-effect-graphs.ts';
 import { installResponsivenessTestDom as installReactTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('classic filter plots retain gain analysis across viewport changes and invalidate parameter/sample-rate changes', async () => {
 	const dom = installReactTestDom(); let reads = 0;
@@ -19,7 +20,7 @@ test('classic filter plots retain gain analysis across viewport changes and inva
 		assert.equal(reads, initialReads); assert.equal(result!, initial);
 		minimum = -100; maximum = 10; await act(async () => root.render(<Harness revision={31} />));
 		assert.equal(reads, initialReads); assert.equal(result!.frequencies, initial.frequencies); assert.notEqual(result!.response.line, initial.response.line);
-		const expected = Array.from({ length: 400 }, (_, index) => {
+		const expected = createFixtureArray(400, (index) => {
 			const x = index / 399, frequency = 20 * Math.exp(x * Math.log(sampleRate / 2 / 20));
 			return { x: x * 100, y: Math.max(0, Math.min(100, (maximum - audacityClassicFilterGainDb(parameters, frequency, sampleRate)) / (maximum - minimum) * 100)) };
 		});

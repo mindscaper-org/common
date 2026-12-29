@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { requiredAudioSourceIdSet, requiredVideoSourceIdSet } from '../src/common/editor/controller/source/internal/required-source-admission.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const kind of ['audio', 'video'] as const) {
 	test(`required ${kind} sources read each saved identity once for a multi-source manifest`, () => {
-		const inventoryIds = Array.from({ length: 64 }, (_, index) => `source-${String(index)}`);
+		const inventoryIds = createFixtureArray(64, (index) => `source-${String(index)}`);
 		let identityReads = 0;
 		const sources = inventoryIds.map(id => ({
 			get id() { identityReads += 1; return id; }, kind,

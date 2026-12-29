@@ -32,6 +32,7 @@ import {
 } from '../src/common/editor/assistance/visual-semantic-results-v1.ts';
 import { ASSISTANCE_VISUAL_TAG_PROMPTS_V1 } from
 	'../src/common/editor/assistance/visual-tag-classification-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const JOB_ID = '1'.repeat(40);
 const INPUT_ID = '2'.repeat(40);
@@ -206,7 +207,7 @@ test('visual workers reject graph substitution before publishing reserved output
 });
 
 test('composite YuNet and D-FINE publish non-biometric face/person detections', async (context) => {
-	const labels = Object.fromEntries(Array.from({ length: 80 }, (_, index) =>
+	const labels = Object.fromEntries(createFixtureArray(80, (index) =>
 		[String(index), index === 0 ? 'person' : `class-${String(index)}`]));
 	const value = await fixture(context, {
 		task: 'subject-detection', operation: 'subject-detection', inputRole: 'frame-pack',
@@ -239,7 +240,7 @@ test('composite YuNet and D-FINE publish non-biometric face/person detections', 
 
 test('PP-OCRv4 executes detection, orientation, and CTC recognition with one model grant',
 	async (context) => {
-		const dictionary = ['A', ...Array.from({ length: 6_622 }, (_, index) => `x${String(index)}`)]
+		const dictionary = ['A', ...createFixtureArray(6_622, (index) => `x${String(index)}`)]
 			.join('\n') + '\n';
 		const value = await fixture(context, {
 			task: 'optical-character-recognition', operation: 'optical-character-recognition',
@@ -323,7 +324,7 @@ async function run(
 
 function framePack(count: number, width = 2, height = 1): Uint8Array {
 	return Buffer.concat(createAssistanceFramePackV1({ width, height, timescale: 1_000,
-		frames: Array.from({ length: count }, (_, index) => ({ sourceFrame: 7 + index * 2,
+		frames: createFixtureArray(count, (index) => ({ sourceFrame: 7 + index * 2,
 			presentationTick: String(100 + index * 150),
 			rgba: rgba(width, height, index === 0 ? [255, 255, 255, 255] : [0, 0, 0, 255]) })) }));
 }
@@ -337,14 +338,14 @@ function visualFramePack(
 ): Uint8Array {
 	return Buffer.concat(createAssistanceVisualFramePackV2({ sourceWidth, sourceHeight,
 		rasterWidth, rasterHeight, timescale: 1_000,
-		frames: Array.from({ length: count }, (_, index) => ({ sourceFrame: 7 + index * 2,
+		frames: createFixtureArray(count, (index) => ({ sourceFrame: 7 + index * 2,
 			presentationTick: String(100 + index * 150), rgba: rgba(rasterWidth, rasterHeight,
 				index === 0 ? [255, 255, 255, 255] : [0, 0, 0, 255]) })) }));
 }
 
 function authority(width: number, height: number, count: number) {
 	return { width, height, timescale: 1_000,
-		frames: Array.from({ length: count }, (_, index) => ({ sourceFrame: 7 + index * 2,
+		frames: createFixtureArray(count, (index) => ({ sourceFrame: 7 + index * 2,
 			presentationTick: String(100 + index * 150) })) };
 }
 

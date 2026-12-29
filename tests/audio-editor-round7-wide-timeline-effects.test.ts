@@ -15,13 +15,13 @@ import { serializeAudacityNoiseProfile } from '../src/common/editor/controller/s
 import { audacitySelectionChannelCount, matchAudacitySelectionChannels } from '../src/common/editor/audacity-selection.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macro', 'profile'] as const) {
 	test(`timeline ${kind} processing retains every native channel of a ${String(width)}-channel recording`, async context => {
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const frameCount = kind === 'profile' ? 4096 : 512;
-		const input = Array.from({ length: width }, (_, channel) => Float32Array.from(
-			{ length: frameCount }, (_, frame) => .1 + channel / 100 + frame / 10_000));
+		const input = Array.from({ length: width }, (_, channel) => createFixtureSamples(frameCount, (frame) => .1 + channel / 100 + frame / 10_000));
 		const source = createAudioSource({ id: 'recording', name: 'Recording', channelCount: width,
 			frameCount, sampleRate: 48_000, originalSampleRate: 48_000 });
 		const clip = createAudioClip({ id: 'phrase', sourceId: source.id, sourceStartFrame: 0,
@@ -51,7 +51,7 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 					assert.equal(capture.tracks[0]?.gain, 1, 'the dry capture excludes listening gain');
 					const start = Number(captureStartFrame);
 					const channels = Array.from({ length: Number(capture.masterChannels) }, (_, channel) =>
-						Float32Array.from({ length: Number(endFrame) - start }, (_, frame) => (input[channel] ?? input[0]!)[start + frame - 100] ?? 0));
+						createFixtureSamples(Number(endFrame) - start, (frame) => (input[channel] ?? input[0]!)[start + frame - 100] ?? 0));
 					return { sampleRate: Number(sampleRate), channels: capture.tracks[0]?.effects?.some(effect => effect.type === 'audacity-invert')
 						? await applyAudioSelectionEffectAsync('audacity-invert', channels, Number(sampleRate)) : channels };
 				},

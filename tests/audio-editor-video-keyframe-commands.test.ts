@@ -16,6 +16,7 @@ import {
 } from '../src/common/editor/video-clip-composition.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { createEffectsVideoRuntimeHandlers } from '../src/common/editor/commands/effects-video-runtime.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -64,10 +65,10 @@ test('the context-free command snapshot is closed, detached, and deeply frozen',
 });
 
 test('the command budgets each valid optimistic wire without double-counting both copies', () => {
-	const anchors = Array.from({ length: 4_096 }, (_, index) => ({
+	const anchors = createFixtureArray(4_096, (index) => ({
 		position: { num: index, den: 1 }, value: index % 2 ? 0.75 : 0.25,
 	}));
-	const segments = Array.from({ length: anchors.length - 1 }, () => ({ kind: 'linear' }));
+	const segments = createFixtureArray(anchors.length - 1, () => ({ kind: 'linear' }));
 	const wire = {
 		schemaVersion: 1,
 		timeDomain: {

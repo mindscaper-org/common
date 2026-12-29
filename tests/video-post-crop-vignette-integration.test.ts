@@ -9,9 +9,10 @@ import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-d
 import { videoEffectPasses } from '../src/common/editor/ui/video-preview-effects.js';
 import { createPostCropVignetteEffectV1 } from '../src/common/editor/video-post-crop-vignette-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const vignette=()=>createVideoEffect('post-crop-vignette-v1',{id:'v',params:{amount:-100}});
-const source=()=>new Uint8Array(Array.from({length:9},()=>[128,64,255,127]).flat());
+const source=()=>new Uint8Array(createFixtureArray(9, ()=>[128,64,255,127]).flat());
 const expected=[16,8,31,127,128,64,255,127,16,8,31,127,128,64,255,127,128,64,255,127,128,64,255,127,16,8,31,127,128,64,255,127,16,8,31,127];
 test('optional preview effects retain their existing empty planning behavior before family dispatch',()=>{
 	assert.deepEqual(videoEffectPasses(null),[]);assert.deepEqual(videoEffectPasses(undefined),[]);
@@ -39,7 +40,7 @@ test('Photo native reference pixels and full histogram bins follow independently
 	await withPhotoDevelopProxyV1({frame:{descriptor:{schemaVersion:1,width:2,height:2,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels},develop:{...defaultImageDevelopStateV1(),effects:[effect]}},view=>{
 		assert.deepEqual([...view.frame.pixels],bytes);
 		for(const[channel,values]of [['red',[0,32,64,128]],['green',[16,64,64,112]],['blue',[8,32,64,96]]]as const){
-			const bins=Array.from({length:256},(_,n)=>values.filter(value=>value===n).length);assert.deepEqual([...view.histogram.bins[channel]],bins);
+			const bins=createFixtureArray(256, (n)=>values.filter(value=>value===n).length);assert.deepEqual([...view.histogram.bins[channel]],bins);
 		}
 	});
 });

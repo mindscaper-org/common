@@ -22,6 +22,7 @@ import { reviewAssistanceVisualFramePackV2 } from
 import { ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1 } from
 	'../src/common/editor/assistance/visual-search-records-v1.ts';
 import type { AssistanceWorkflowV1 } from '../src/common/editor/assistance/workflow.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FFMPEG_SHA = '12'.repeat(32);
 const FFPROBE_SHA = '34'.repeat(32);
@@ -89,7 +90,7 @@ test('the admitted FFmpeg materializer decodes exact ordinals into bounded visua
 test('the admitted FFmpeg materializer emits ordered strict packs beyond 341 long shots', async () => {
 	const admission = admitted();
 	const calls: AssistanceExternalFfmpegFrameDecodeRequestV1[] = [];
-	const frames = Array.from({ length: 342 * 3 }, (_, index) => Object.freeze({
+	const frames = createFixtureArray(342 * 3, (index) => Object.freeze({
 		resultId: `visual-sample:${String(index)}`, shotId: `shot:${String(Math.floor(index / 3))}`,
 		anchor: ['first-quarter', 'midpoint', 'third-quarter'][index % 3] as
 			'first-quarter' | 'midpoint' | 'third-quarter',
@@ -120,7 +121,7 @@ function visualTagMatrix(): Uint8Array {
 	const outdoor = ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1.indexOf('outdoor');
 	return createAssistanceEmbeddingMatrixV1({ dimensions, vectors: [
 		basis(dimensions, person), basis(dimensions, outdoor),
-		...Array.from({ length: dimensions }, (_, index) => basis(dimensions, index)),
+		...createFixtureArray(dimensions, (index) => basis(dimensions, index)),
 	] });
 }
 
@@ -152,7 +153,7 @@ test('the frame materializer typed-refuses absent, underqualified, changed, and 
 	assert.deepEqual(invalidated, ['identity-changed']);
 
 	const oversizedPlan = { ...PLAN, width: 4_096, height: 4_096,
-		frames: Array.from({ length: 4_033 }, (_, index) => ({ resultId: `visual-sample:${String(index)}`,
+		frames: createFixtureArray(4_033, (index) => ({ resultId: `visual-sample:${String(index)}`,
 			shotId: 'shot:000000', anchor: 'midpoint' as const, sourceFrame: index,
 			presentationTick: String(index), timelineFrame: index })) };
 	let decoded = false;

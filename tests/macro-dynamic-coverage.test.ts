@@ -19,6 +19,7 @@ import {
 	attestMacroDynamicSource,
 	macroDynamicCoverageScript,
 } from '../scripts/lib/macro-dynamic-coverage.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
 const PRELUDE = 'import "https://soundscaper.org/assets/sandbox-prelude-abc123.js";';
@@ -98,7 +99,7 @@ test('macro dynamic coverage maps fixed lines and leaves only the author span un
 	assert.notEqual(generatedMappings[1], '', 'the fixed strict directive is mapped');
 	assert.deepEqual(
 		generatedMappings.slice(2, closeLine),
-		Array.from({ length: closeLine - 2 }, () => ''),
+		createFixtureArray(closeLine - 2, () => ''),
 		'every generated line occupied by the authored program is unmapped',
 	);
 	for (const line of [closeLine, closeLine + 1, closeLine + 2]) {

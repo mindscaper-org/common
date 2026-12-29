@@ -12,6 +12,7 @@ import {
 	createEffectMacroTemplateDraft,
 	effectMacroMissingEmbeddedNoiseProfile,
 } from '../src/common/editor/effect-macro-templates.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TEMPLATE_COPY = resolveEffectMacroTemplateCopy('en');
 
@@ -54,7 +55,7 @@ test('macro profile admission requires a serialized profile on every Noise Reduc
 		windowType: 'hann-hann',
 		channelCount: 1,
 		windowCount: 2,
-		meanPowers: Object.freeze(Array.from({ length: 1_025 }, () => 0.25)),
+		meanPowers: Object.freeze(createFixtureArray(1_025, () => 0.25)),
 	});
 	const effects = draft.effects.map((effect) => effect.type === 'audacity-noise-reduction'
 		? Object.freeze({ ...effect, context: Object.freeze({ noiseProfile: profile }) })

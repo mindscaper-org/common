@@ -9,6 +9,7 @@ import {
 	loadStaffPadWasm,
 	renderStaffPad,
 } from '../src/common/editor/staffpad/index.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const WASM_PATH = new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url);
 
@@ -16,7 +17,7 @@ test('StaffPad reports progress while discarding leading selection context', asy
 	const runtime = await loadStaffPadWasm(await readFile(WASM_PATH));
 	const events = [];
 	await renderStaffPad({
-		channels: [Float32Array.from({ length: 8_192 }, (_, frame) => Math.sin(frame / 20))],
+		channels: [createFixtureSamples(8_192, (frame) => Math.sin(frame / 20))],
 		sampleRate: 8_000,
 		selection: { startFrame: 6_144, frameCount: 2_048 },
 		transform: createStaffPadChangePitchTransform({ cents: 700, preserveFormants: false }),

@@ -12,6 +12,7 @@ import { registerNativePluginOfflineRuntimeProvider } from '../src/common/editor
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
 import type { EngineRealtimeRenderOptions } from '../src/common/editor/engine/public-api.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [8000, 48_000]) test(`selected ${sampleRate} Hz render preserves absolute time after the last clip`, async context => {
 	const frameCount = sampleRate / 5, params = { time: 1, echoes: 2, echoGain: 0, mix: 1 };
@@ -23,7 +24,7 @@ for (const sampleRate of [8000, 48_000]) test(`selected ${sampleRate} Hz render 
 		softwareRenderer: ({ startFrame, endFrame, captureStartFrame, tailFrames }) => {
 			assert.equal(typeof startFrame, 'number'); assert.equal(typeof endFrame, 'number'); assert.equal(typeof captureStartFrame, 'number');
 			const start = Number(startFrame), end = Number(endFrame), capture = Number(captureStartFrame);
-			const input = Float32Array.from({ length: end - start + Number(tailFrames) }, (_, index) =>
+			const input = createFixtureSamples(end - start + Number(tailFrames), (index) =>
 				start + index < frameCount ? .05 * Math.sin(2 * Math.PI * 500 * (start + index) / sampleRate) : 0);
 			const output = new Float32Array(input.length), processor = createStandardDelayProcessor({ sampleRate, channelCount: 1, params });
 			try { processor.processBlock([input], [output], input.length); } finally { processor.dispose(); }

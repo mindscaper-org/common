@@ -6,13 +6,14 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { projectForCommand } from '../src/common/editor/command-project-view.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { prepareKeepRangeCommand, prepareRangeDeleteCommand } from '../src/common/editor/commands/range-runtime.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-10-26T00:00:00.000Z';
 function fixture(count: number) {
 	return createSoundscaperProject({ id: 'range-catalog-work', now: NOW,
 		sources: [{ id: 'source', storageKey: 'source', frameCount: 64, channelCount: 1, sampleRate: 48_000 }],
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
-		clips: Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', sourceStartFrame: 0,
+		tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
+		clips: createFixtureArray(count, (index) => ({ id: `clip-${index}`, sourceId: 'source', sourceStartFrame: 0,
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: 0 })) });
 }
 

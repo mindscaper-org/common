@@ -5,6 +5,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { createLocalAssistanceAudioPublicationAcceptance } from '../../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-publication.ts';
 import type { AssistanceSelectionFence } from '../../src/common/editor/assistance/proposal-session.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export const SOURCE_SHA256 = 'ab'.repeat(32);
 export const DEEPFILTER_ARTIFACTS = Object.freeze(['11'.repeat(32), '22'.repeat(32)]);
@@ -162,7 +163,7 @@ export class AudioStore {
 			commit: () => {
 				closed = true;
 				const channelCount = chunks[0]?.length ?? 0;
-				const channels = Array.from({ length: channelCount }, (_, channel) => {
+				const channels = createFixtureArray(channelCount, (channel) => {
 					const result = new Float32Array(framesWritten);
 					let offset = 0;
 					for (const chunk of chunks) {

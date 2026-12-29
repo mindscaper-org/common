@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BLACK_WHITE_MIX_PROCESS_V1, normalizeBlackWhiteMixEffectV1, prepareBlackWhiteMixEffectV1,
 	applyBlackWhiteMixPixelV1, blackWhiteMixPreviewPassV1 } from '../src/common/editor/video-black-white-mix-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const KEYS = ['red','orange','yellow','green','aqua','blue','purple','magenta'];
 const CENTERS = [[254,0,0],[254,127,0],[254,254,0],[0,254,0],[0,254,254],[0,0,254],[127,0,254],[254,0,254]];
@@ -35,7 +36,7 @@ test('each of eight independently constructed hue centers owns its authored cont
 });
 
 test('all gray levels remain unchanged regardless of hue controls and prepared coefficients detach', () => {
-	const source = Array.from({length:256},(_,n)=>[n,n,n,n]).flat();
+	const source = createFixtureArray(256, (n)=>[n,n,n,n]).flat();
 	assert.deepEqual(render(Object.fromEntries(KEYS.map(key=>[key,100])),source),source);
 	const input=effect({red:12.5,orange:-37.125}),prepared=prepareBlackWhiteMixEffectV1(input);
 	assert.equal(Reflect.set(input.params,'red',100),true);
@@ -44,7 +45,7 @@ test('all gray levels remain unchanged regardless of hue controls and prepared c
 });
 
 test('all256 multichannel samples match an independent BigInt hue/interpolation reference', () => {
-	const source=Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
+	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
 	for(const controls of [[100,-100,100,-100,100,-100,100,-100],[12.5,-37.125,33.3,-73.25,50,100,-100,0],[-25,-25,-25,-25,-25,-25,-25,-25]]) {
 		const params=Object.fromEntries(KEYS.map((key,i)=>[key,controls[i]!])),expected:number[]=[];
 		for(let i=0;i<source.length;i+=4){const gray=reference(source.slice(i,i+3),controls);expected.push(gray,gray,gray,source[i+3]!);}

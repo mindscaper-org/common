@@ -14,6 +14,7 @@ import {
 	ASSISTANCE_VISUAL_TAG_PROMPTS_V1,
 	classifyAssistanceVisualTagEmbeddingsV1,
 } from '../src/common/editor/assistance/visual-tag-classification-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('SigLIP visual prototypes produce canonical non-biometric tags and strip prototype rows', () => {
 	assert.equal(ASSISTANCE_VISUAL_TAG_PROMPTS_V1.length,
@@ -24,7 +25,7 @@ test('SigLIP visual prototypes produce canonical non-biometric tags and strip pr
 	const outdoor = ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1.indexOf('outdoor');
 	const dimensions = ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1.length;
 	const vectors = [basis(dimensions, person), basis(dimensions, outdoor),
-		...Array.from({ length: dimensions }, (_, index) => basis(dimensions, index))];
+		...createFixtureArray(dimensions, (index) => basis(dimensions, index))];
 	const classified = classifyAssistanceVisualTagEmbeddingsV1(
 		createAssistanceEmbeddingMatrixV1({ dimensions, vectors }), 2,
 	);
@@ -46,7 +47,7 @@ test('visual tag classification rejects absent, malformed, or non-versioned prot
 	assert.throws(() => classifyAssistanceVisualTagEmbeddingsV1(
 		createAssistanceEmbeddingMatrixV1({ dimensions, vectors: [
 			basis(dimensions, 0),
-			...Array.from({ length: dimensions }, (_, index) => basis(dimensions, index)),
+			...createFixtureArray(dimensions, (index) => basis(dimensions, index)),
 		] }), 0,
 	), /frame/iu);
 });

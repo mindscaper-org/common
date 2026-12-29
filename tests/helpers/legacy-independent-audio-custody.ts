@@ -15,6 +15,7 @@ import { legacyAupFiles } from './more200-legacy-aup-file.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { readPcm } from './project-store-pcm-fixture.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
+import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export type LegacyIndependentFolder = false | true | 'case-sibling' | 'uppercase-marker';
 
@@ -34,7 +35,7 @@ export async function legacyIndependentAudioCustody(context: TestContext, option
 	});
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
 	const independentPcm = options.format === 'wav'
-		? Float32Array.from({ length: 9600 }, (_, frame) => (frame % 31 - 15) / 32) : new Float32Array(4800).fill(-.5);
+		? createFixtureSamples(9600, (frame) => (frame % 31 - 15) / 32) : new Float32Array(4800).fill(-.5);
 	const independentAu = new Uint8Array(await dataFile.arrayBuffer());
 	const view = new DataView(independentAu.buffer);
 	if (options.format === 'au') for (let frame = 0; frame < independentPcm.length; frame++) view.setFloat32(24 + frame * 4, independentPcm[frame]!);
@@ -67,7 +68,7 @@ export async function legacyIndependentAudioCustody(context: TestContext, option
 	const source = project.sources.find(item => item.id === clip.sourceId); assert.ok(source?.kind === 'audio');
 	assert.equal(source.frameCount, independentPcm.length); assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 1);
 	const legacy = project.sources.find(item => item.id !== source.id); assert.ok(legacy?.kind === 'audio');
-	const expected = new Map([[source.id, [...independentPcm]], [legacy.id, Array.from({ length: 4800 }, (_, frame) => frame % 2 ? -.25 : .25)]]);
+	const expected = new Map([[source.id, [...independentPcm]], [legacy.id, createFixtureArray(4800, (frame) => frame % 2 ? -.25 : .25)]]);
 	for (const item of project.sources) {
 		const samples = expected.get(item.id); assert.ok(samples);
 		assertPcmChannelsEqual(await readPcm(store, item.storageKey), [samples], `independent ${item.name}`);

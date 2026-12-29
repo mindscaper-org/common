@@ -9,11 +9,12 @@ import { createDefaultMixerGraphV21, normalizeMixerGraphV21 } from '../src/commo
 import { mixerTrackSurfaceRouteV21 } from '../src/common/editor/mixer-graph-surface-v21.ts';
 import { createMixerGraphAudibilityV21 } from '../src/common/editor/mixer-graph-audibility-v21.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const strip = (id: string) => ({ id, name: id, color: '', collapsed: false, gain: 1, pan: 0, mute: false, solo: false, effectsActive: true, effects: [], channelCount: 2 });
 const edge = (id: string, source: { kind: 'track' | 'mixer-node'; id: string }, destination: { kind: 'master' } | { kind: 'mixer-node'; id: string }, kind = 'assignment') => ({ id, source, destination, kind, position: 'post-fader', level: 1, enabled: true, channelMap: [0, 1] });
 function folderFixture(count = 200) {
-	const tracks = Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, type: 'audio' }));
+	const tracks = createFixtureArray(count, (index) => ({ id: `track-${index}`, type: 'audio' }));
 	const folders = tracks.map((_, index) => ({ id: `folder-${index}`, name: `folder-${index}` }));
 	const sequences = [{ id: 'sequence', trackNodes: tracks.flatMap((track, index) => [{ kind: 'folder', id: folders[index]!.id, parentFolderId: null }, { kind: 'track', id: track.id, parentFolderId: folders[index]!.id }]) }];
 	const base = createDefaultMixerGraphV21(tracks);
@@ -22,7 +23,7 @@ function folderFixture(count = 200) {
 }
 
 test('E01 take lane normalization indexes normalized lane records in authored order', context => {
-	const lanes = Array.from({ length: 400 }, (_, index) => ({ id: `lane-${index}` }));
+	const lanes = createFixtureArray(400, (index) => ({ id: `lane-${index}` }));
 	const value = { id: 'group', startSample: 0, endSample: 10, lanes, laneOrder: lanes.map(lane => lane.id).reverse(), takes: [{ id: 'take', laneId: lanes[0]!.id }], compRegions: [] };
 	let result: ReturnType<typeof normalizeTakeCompGroup> | undefined;
 	const count = visits('find', () => { result = normalizeTakeCompGroup(value); });
@@ -67,7 +68,7 @@ test('E04 folder graph validation resolves assignment tuples once', context => {
 });
 
 test('E05 compact route reading partitions normalized send edges once', context => {
-	const fixture = folderFixture(1), sends = Array.from({ length: 200 }, (_, index) => strip(`send-${index}`));
+	const fixture = folderFixture(1), sends = createFixtureArray(200, (index) => strip(`send-${index}`));
 	const graph = normalizeMixerGraphV21({ ...fixture.graph, sends, edges: [...fixture.graph.edges, ...sends.map(send => edge(`send:track:track-0:mixer-node:${send.id}`, { kind: 'track', id: 'track-0' }, { kind: 'mixer-node', id: send.id }, 'send'))] });
 	let result: ReturnType<typeof mixerTrackSurfaceRouteV21> | undefined;
 	const count = visits('filter', () => { result = mixerTrackSurfaceRouteV21(graph, 'track-0', { sourceChannels: 2, masterChannels: 2 }); });
@@ -78,7 +79,7 @@ test('E05 compact route reading partitions normalized send edges once', context 
 });
 
 test('E06 graph audibility builds programme and solo reachability once per reader', context => {
-	const tracks = Array.from({ length: 120 }, (_, index) => ({ id: `track-${index}`, type: 'audio', solo: true }));
+	const tracks = createFixtureArray(120, (index) => ({ id: `track-${index}`, type: 'audio', solo: true }));
 	const graph = createDefaultMixerGraphV21(tracks);
 	const NativeSet = globalThis.Set;
 	let allocations = 0;

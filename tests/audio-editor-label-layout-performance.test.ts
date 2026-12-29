@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/ui/timeline/label-design-geometry.ts';
 import { createTimelineLabelTrackHeightReader } from '../src/common/editor/ui/timeline/label-track-height-reader.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function installMeasurementDocument() {
 	const restoreDocument = captureTestProperty(globalThis, 'document');
@@ -32,7 +33,7 @@ const point = (id: string, startFrame: number, title = id) => Object.freeze({ id
 void test('warm zooms reuse immutable label ordering and measured text without caching mutable layouts', () => {
 	const document = installMeasurementDocument();
 	let elementReads = 0;
-	const labels = new Proxy(Object.freeze(Array.from({ length: 1_000 }, (_, index) => point(String(index), index * 100))), {
+	const labels = new Proxy(Object.freeze(createFixtureArray(1_000, (index) => point(String(index), index * 100))), {
 		get(target, key, receiver): unknown {
 			if (typeof key === 'string' && /^\d+$/u.test(key)) elementReads++;
 			return Reflect.get(target, key, receiver);
@@ -57,7 +58,7 @@ void test('height-only packing preserves layout rows, stable ties, and exact adj
 		let random = 123;
 		const next = () => { random = (random * 1664525 + 1013904223) >>> 0; return random; };
 		for (let trial = 0; trial < 60; trial++) {
-			const labels = Object.freeze(Array.from({ length: 80 }, (_, index) => {
+			const labels = Object.freeze(createFixtureArray(80, (index) => {
 				const startFrame = next() % 300;
 				return Object.freeze({ id: String(index), title: String(index),
 					startFrame, endFrame: startFrame + (next() % 3 === 0 ? 0 : next() % 100) });
@@ -73,7 +74,7 @@ void test('height-only packing preserves layout rows, stable ties, and exact adj
 });
 
 void test('label height avoids rebuilding the reusable row heap for unique IDs', () => {
-	const labels = Array.from({ length: 1_024 }, (_, index) => {
+	const labels = createFixtureArray(1_024, (index) => {
 		const startFrame = Math.floor(index / 16) * 100;
 		return { id: String(index), startFrame, endFrame: startFrame + 30 };
 	});
@@ -201,7 +202,7 @@ void test('text-width retention is bounded while repeated titles share measureme
 	try {
 		layoutTimelineLabels([point('a', 0, 'shared'), point('b', 100, 'shared')], 100, 100, getLabelMetrics());
 		assert.equal(document.count(), 1);
-		const labels: TimelineLabelRange[] = Array.from({ length: 65_537 }, (_, index) => point(String(index), index * 100));
+		const labels: TimelineLabelRange[] = createFixtureArray(65_537, (index) => point(String(index), index * 100));
 		layoutTimelineLabels(labels, 100, 100, getLabelMetrics());
 		const prior = document.count();
 		layoutTimelineLabels([point('again', 0, 'shared')], 100, 100, getLabelMetrics());

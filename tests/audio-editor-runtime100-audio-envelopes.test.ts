@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createNativeClipEnvelope, createNativeTrackEnvelopeConverter } from '../src/common/editor/aup4-export-envelopes.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('A17 adaptive native envelope subdivision uses scalar probes', () => {
 	const original = Array.prototype.filter;
@@ -20,7 +21,7 @@ test('A18 native envelope peak normalization does not spread a point-sized argum
 	let maximumArguments = 0;
 	Math.max = (...values) => { maximumArguments = original(maximumArguments, values.length); return original(...values); };
 	try {
-		const envelope = Array.from({ length: 1000 }, (_, frame) => ({ frame, value: frame % 7 }));
+		const envelope = createFixtureArray(1000, (frame) => ({ frame, value: frame % 7 }));
 		const result = createNativeClipEnvelope({ id: 'clip', durationFrames: 4096, gain: 1, envelope }, { envelope: [] });
 		assert.equal(result.pcmGain, 1.5);
 		assert.equal(result.points.length, 1000);
@@ -34,8 +35,8 @@ test('A18 native envelope peak normalization does not spread a point-sized argum
 
 test('A20 export planning normalizes each immutable track envelope once', async () => {
 	const { createAup4ExportPlan } = await import('../src/common/editor/aup4-export.js');
-	const envelope = Object.freeze(Array.from({ length: 40 }, (_, index) => Object.freeze({ frame: index * 4, value: .5 + index / 100 })));
-	const clips = Array.from({ length: 50 }, (_, index) => ({ id: `c${index}`, sourceId: 's', timelineStartFrame: index * 200,
+	const envelope = Object.freeze(createFixtureArray(40, (index) => Object.freeze({ frame: index * 4, value: .5 + index / 100 })));
+	const clips = createFixtureArray(50, (index) => ({ id: `c${index}`, sourceId: 's', timelineStartFrame: index * 200,
 		sourceStartFrame: 0, sourceDurationFrames: 160, durationFrames: 160, trimStartFrames: 0, trimEndFrames: 0, envelope: [] }));
 	const project = { id: 'p', title: 'envelope fixture', sampleRate: 48000, selection: { startFrame: 0, endFrame: 0, trackIds: [] }, metadata: {}, master: { effects: [] },
 		sources: [{ id: 's', name: 's', storageKey: 's', sampleRate: 48000, originalSampleRate: 48000, channelCount: 1, frameCount: 160, sampleFormat: 'float32', mimeType: 'audio/wav' }],

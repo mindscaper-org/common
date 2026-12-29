@@ -11,6 +11,7 @@ import { validateWmaExportProfile } from '../src/common/editor/wma/wma-export-pr
 import { prepareWmaImportDecoder } from '../src/common/editor/wma/wma-import-decoder.ts';
 import { inspectLegacyAudioImportFormat } from '../src/common/editor/legacy-audio/legacy-audio-import-admission.ts';
 import { ASF_FILE_PROPERTIES } from '../src/common/editor/asf-header.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const payload = () => readFile(new URL('../src/common/editor/wma/wma.wasm', import.meta.url));
 
@@ -35,7 +36,7 @@ test('WMA session writes a seekable ASF file with a final header and decodes fin
 	try {
 		for (let offset = 0; offset < frameCount; offset += 4000) {
 			const frames = Math.min(4000, frameCount - offset);
-			const pcm = Float32Array.from({ length: frames * 2 }, (_, index) =>
+			const pcm = createFixtureSamples(frames * 2, (index) =>
 				0.2 * Math.sin((offset + (index >> 1)) * (index % 2 ? 880 : 440) * 2 * Math.PI / sampleRate));
 			parts.push(encoder.write(new Uint8Array(pcm.buffer), frames));
 		}
@@ -86,7 +87,7 @@ test('WMA exports retain audio even when the selection is shorter than one codec
 	const encoder = await openWmaEncodeSession({ frameCount, sampleRate: 48_000, channelCount: 1, bitrateKbps: 96 }, payload);
 	let file: Uint8Array;
 	try {
-		const pcm = Float32Array.from({ length: frameCount }, (_, index) => .2 * Math.sin(index / 16));
+		const pcm = createFixtureSamples(frameCount, (index) => .2 * Math.sin(index / 16));
 		const header = encoder.write(new Uint8Array(pcm.buffer), frameCount);
 		const final = encoder.finish();
 		file = Buffer.concat([header, final.bytes]);
@@ -122,7 +123,7 @@ test('finalized WMA duration admits timestamp rounding and rejects a missing ove
 test('browser WMA import reuses decoded blocks within its cache bound and reopens larger streams', async () => {
 	const sampleRate = 48_000;
 	const channelCount = 2;
-	const pcm = Float32Array.from({ length: 16_384 * channelCount }, (_, index) => 0.2 * Math.sin(index / 15));
+	const pcm = createFixtureSamples(16_384 * channelCount, (index) => 0.2 * Math.sin(index / 15));
 	for (const { seconds, expectedOpens } of [{ seconds: 2, expectedOpens: 1 }, { seconds: 90, expectedOpens: 2 }]) {
 		const frameCount = seconds * sampleRate;
 		const encoder = await openWmaEncodeSession({ frameCount, sampleRate, channelCount, bitrateKbps: 128 }, payload);

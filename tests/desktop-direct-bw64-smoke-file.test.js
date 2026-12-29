@@ -18,6 +18,7 @@ import {
 	DESKTOP_DIRECT_BW64_SMOKE_FIXTURE,
 	verifyDesktopDirectBw64File,
 } from '../scripts/lib/desktop-direct-bw64-smoke-file.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SMALL_GEOMETRY = Object.freeze({
 	sampleRate: 384_000,
@@ -296,7 +297,7 @@ function expectedChna() {
 	return {
 		numTracks: 6,
 		numUids: 6,
-		entries: Array.from({ length: 6 }, (_, index) => ({
+		entries: createFixtureArray(6, (index) => ({
 			trackIndex: index + 1,
 			uid: `ATU_${String(index + 1).padStart(8, '0')}`,
 			trackRef: `AC_0001000${String(index + 1)}_00`,

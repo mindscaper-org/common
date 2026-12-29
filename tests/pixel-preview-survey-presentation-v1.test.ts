@@ -7,6 +7,7 @@ import { PixelPreviewPresentationV1, PIXEL_PREVIEW_PRESENTATION_LIMITS_V1, PIXEL
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import type { PhotoLibraryPreviewTierV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { withPixelFrameBodyV1 } from '../src/common/editor/imaging/pixel-frame-body-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const MIB = 1024 * 1024;
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;
@@ -59,7 +60,7 @@ test('Survey closed admission requires a unique visible focus, with null focus o
 	const { presentation } = owner(); let touched = 0;
 	const view = { readPreview, photoIds: ['a', 'b'], focusedPhotoId: 'a' };
 	for (const invalid of [{ photoIds: ['a', 'a'], focusedPhotoId: 'a' }, { photoIds: Array(2) as string[], focusedPhotoId: 'a' },
-		{ photoIds: Array.from({ length: 65 }, (_, i) => `p${i}`), focusedPhotoId: 'p0' }, { photoIds: ['a'], focusedPhotoId: null },
+		{ photoIds: createFixtureArray(65, (i) => `p${i}`), focusedPhotoId: 'p0' }, { photoIds: ['a'], focusedPhotoId: null },
 		{ photoIds: ['a'], focusedPhotoId: 'b' }, { photoIds: [], focusedPhotoId: 'a' }]) {
 		assert.throws(() => presentation.setSurveyView({ ...view, ...invalid }), /64|unique|focus|empty|visible|sparse|dense|own/u);
 	}
@@ -162,7 +163,7 @@ test('64 real staged Survey frames retain exactly79MiB, bounded to one2048fit an
 		backings.set(target, new Uint8Array(frame.pixels)); sizes.push(frame.pixels.byteLength);
 		return { width: frame.descriptor.width, height: frame.descriptor.height, byteLength: frame.pixels.byteLength };
 	}, clear: target => { backings.delete(target); target.width = 0; target.height = 0; } });
-	const ids = ['focus', ...Array.from({ length: 63 }, (_, i) => `tile${i}`)];
+	const ids = ['focus', ...createFixtureArray(63, (i) => `tile${i}`)];
 	for (const id of ids) presentation.attachSurvey(id, id === 'focus' ? 'fit-screen' : 'thumbnail', canvas());
 	presentation.setSurveyView({ readPreview: (id, tier) => Promise.resolve(ready(id, tier, tier === 'fit-screen' ? 2048 : 512, tier === 'fit-screen' ? 2048 : 512)), photoIds: ids, focusedPhotoId: 'focus' });
 	await presentation.drain(); assert.equal(backings.size, 64); assert.equal(sizes.filter(size => size === 16 * MIB).length, 1); assert.equal(sizes.filter(size => size === MIB).length, 63);

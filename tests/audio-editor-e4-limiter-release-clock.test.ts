@@ -6,6 +6,7 @@ import { LimiterLookaheadPeakWindow, limiterLookaheadPeakWindowBytes } from '../
 import { compileParallelStackEffect } from '../src/common/editor/engine/parallel-stack-effects.ts';
 import { createParallelDynamics } from '../src/common/editor/engine/parallel-stack-effects-dynamics.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const CEILING = 20 * Math.log10(.5);
@@ -49,7 +50,7 @@ for (const parallel of [false, true]) test(`${parallel ? 'parallel' : 'worklet'}
 
 for (const lookahead of [0, 1, 4, 481]) test(`lookahead ${lookahead} preserves the exact peak over wrapping windows and reset`, () => {
 	const window = new LimiterLookaheadPeakWindow(lookahead);
-	const peaks = Array.from({ length: 2000 }, (_, frame) => frame % 127 === 0 ? 1 : frame % 83 === 0 ? .7 : (frame % 23) / 50);
+	const peaks = createFixtureArray(2000, (frame) => frame % 127 === 0 ? 1 : frame % 83 === 0 ? .7 : (frame % 23) / 50);
 	for (let iteration = 0; iteration < 2; iteration++) {
 		window.reset();
 		for (let frame = 0; frame < peaks.length; frame++) {

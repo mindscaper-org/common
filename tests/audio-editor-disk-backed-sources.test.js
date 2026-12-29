@@ -16,6 +16,7 @@ import {
 	virtualPcm16Wav,
 	restoreWorkerAfterSuite,
 } from './helpers/audio-editor-disk-backed-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 restoreWorkerAfterSuite();
 
@@ -25,7 +26,7 @@ globalThis.Worker = class StoredAnalysisWorker extends ImmediateAnalysisWorker {
 		if (message.type === 'start' && message.frameCount === LONG_MONO_SOURCE_FRAMES && message.channelCount === 1) {
 			this.levels = waveformPeakBlockSizes(message.frameCount, message.channelCount).map((blockSize) => ({
 				blockSize,
-				channels: Array.from({ length: message.channelCount }, () => ({
+				channels: createFixtureArray(message.channelCount, () => ({
 					minimums: new Float32Array(Math.ceil(message.frameCount / blockSize)),
 					maximums: new Float32Array(Math.ceil(message.frameCount / blockSize)),
 					rms: new Float32Array(Math.ceil(message.frameCount / blockSize)),

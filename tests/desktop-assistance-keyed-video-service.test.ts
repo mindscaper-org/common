@@ -22,6 +22,7 @@ import { createFramescaperProjectAssistance } from '../src/framescaper/editor-pr
 import { createFramescaperProjectHistoryAssistance, executeFramescaperProjectCommandAssistance } from '../src/framescaper/editor-project-assistance-history.ts';
 import { FRAMESCAPER_ASSISTANCE_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { createFixtureArray, createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('alpha encoder preflight rejects missing authenticated executable capabilities before touching a job', async () => {
 	const service = createAssistanceKeyedVideoService({ operations: { assertJob() { throw new Error('unexpected job access'); } } as never,
@@ -99,10 +100,10 @@ test('real lossless VP9 alpha survives claim custody, all-frame decode verificat
 		assert.equal(await service.available(), true);
 		for (const frameRate of [{ num: 25, den: 1 }, { num: 24000, den: 1001 }, { num: 30000, den: 1001 }, { num: 60000, den: 1001 }]) {
 			const frameCount = 27;
-			const rgba = Uint8Array.from({ length: 16 * 16 * 4 }, (_value, index) => (index * 17 + Math.floor(index / 4)) % 256);
+			const rgba = createFixtureBytes(16 * 16 * 4, (index) => (index * 17 + Math.floor(index / 4)) % 256);
 			const chunks = createAssistanceVisualFramePackV2({ sourceWidth: 16, sourceHeight: 16,
 				rasterWidth: 16, rasterHeight: 16, timescale: frameRate.num,
-				frames: Array.from({ length: frameCount }, (_value, sourceFrame) => ({ sourceFrame,
+				frames: createFixtureArray(frameCount, (sourceFrame) => ({ sourceFrame,
 					presentationTick: String(sourceFrame * frameRate.den), rgba: sourceFrame % 2 ? rgba.map((value, index) => index % 4 === 3 ? 255 - value : value) : rgba })) });
 			const bytes = Buffer.concat(chunks);
 			const reservation = await registry.reserveOutput({ jobId, role: 'keyed-frames', mediaType: 'application/vnd.soundscaper.frame-pack', maximumByteLength: bytes.length });

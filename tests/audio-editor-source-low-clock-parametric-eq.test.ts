@@ -10,6 +10,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { lowClockPcmFixture } from './helpers/low-clock-pcm-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sourceSampleRate = 1_000;
 const outputGain = -6;
@@ -63,7 +64,7 @@ for (const { name, params } of configurations) {
 
 	test(`buffered Parametric EQ with ${name} matches the current native WASM gain`, async () => {
 		const wasmModule = await loadParametricEqWasmModule();
-		const pcm = Float32Array.from({ length: 270 }, (_, frame) => (frame % 31 - 15) / 32);
+		const pcm = createFixtureSamples(270, (frame) => (frame % 31 - 15) / 32);
 		const channels = [pcm, pcm.slice().reverse()];
 		const expected = await applyAudioSelectionEffectAsync('eq', channels, 48_000, params, { wasmModule });
 		const result = await applyAudioSelectionEffectAsync('eq', channels, sourceSampleRate, params, { wasmModule });
@@ -116,7 +117,7 @@ test('buffered Parametric EQ retains matched filter shape and effective cutoff n
 		{ ...filter, id: 'high-cut', type: 'lowpass', frequency: 24_000, slope: 48 }];
 	const params = normalizeParametricEqParams({ outputGain, bands });
 	const untouched = structuredClone(params);
-	const channels = [Float32Array.from({ length: 1_259 }, (_, frame) => (frame % 23 - 11) / 32), new Float32Array(1_259)];
+	const channels = [createFixtureSamples(1_259, (frame) => (frame % 23 - 11) / 32), new Float32Array(1_259)];
 	for (const { rate, coreRate, frequencies } of [
 		{ rate: 1_000, coreRate: 8_000, frequencies: [1000, 1800, 80, 2080, 3920] },
 		{ rate: 6_000, coreRate: 12_000, frequencies: [250, 450, 20, 520, 5880] },
@@ -140,7 +141,7 @@ for (const { rate, coreRate, effectiveCutoff } of [
 	{ rate: 1, coreRate: 8_192, effectiveCutoff: 4_014.08 },
 ]) test(`Source Editor Parametric EQ retains valid ${rate} Hz stored WAV geometry and active-filter PCM`, async context => {
 	const { controller, store } = await controllerSession(context);
-	const sourcePcm = Float32Array.from({ length: 64 }, (_, frame) => (frame % 23 - 11) / 32);
+	const sourcePcm = createFixtureSamples(64, (frame) => (frame % 23 - 11) / 32);
 	const encoded = Uint8Array.from(encodeWav([sourcePcm], { sampleRate: rate, float: true }));
 	await controller.actions.project.importFiles([new File([encoded], `${rate} Hz source.wav`, { type: 'audio/wav' })]);
 	const clip = controller.project?.clips[0];

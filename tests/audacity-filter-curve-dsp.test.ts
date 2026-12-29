@@ -4,6 +4,7 @@ import test from 'node:test';
 import { applyAudacityFilterCurveEq } from '../src/common/editor/audacity-effects/spectral.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
 import { filterCurveKernelGain, filterCurveResponse } from '../src/common/editor/audacity-effects/filter-curve-response.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -20,7 +21,7 @@ test('Filter Curve EQ matches Audacity kernel taps at subsonic frequencies and N
 			points: [{ frequency: 1, gain: -60 }, { frequency: 100, gain: 6 }],
 			filterLength: length, linearFrequencyScale,
 		});
-		const spectrum = Array.from({ length: 8_193 }, (_, bin) => {
+		const spectrum = createFixtureArray(8_193, (bin) => {
 			const frequency = bin * sampleRate / 16_384;
 			const amount = linearFrequencyScale
 				? Math.max(0, Math.min(1, (frequency - 1) / 99))

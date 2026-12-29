@@ -7,6 +7,7 @@ import { secondsToSampleFrame, type HoldTempoMap } from '../src/common/editor/ti
 import { compileAutomationLaneEventsV21 } from '../src/common/editor/engine/automation-lane-scheduler-v21.ts';
 import { evaluateAutomationLaneAtFrameV21, normalizeAutomationLaneV21, normalizeAutomationLaneCaptureV21, prepareAutomationLaneForSchedulingV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { canonicalParameterAddressKey } from '../src/common/editor/parameter-address.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('prepared inverse tempo projection matches origin-exact musical and sample-locked queries', () => {
 	const musical: HoldTempoMap = { mode: 'musical', events: [
@@ -29,7 +30,7 @@ test('prepared inverse tempo projection matches origin-exact musical and sample-
 
 test('prepared inverse reads no authored events after preparation and owns its tempo values', () => {
 	let reads = 0;
-	const raw = Array.from({ length: 1_000 }, (_, index) => ({
+	const raw = createFixtureArray(1_000, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	}));
 	const events = new Proxy(raw, { get(target, key) {
@@ -58,7 +59,7 @@ test('prepared inverse preserves last-event authority when musical boundaries ro
 
 test('curved musical automation prepares the tempo map a bounded number of times per schedule', () => {
 	let reads = 0;
-	const raw = Array.from({ length: 200 }, (_, index) => ({
+	const raw = createFixtureArray(200, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	}));
 	const events = new Proxy(raw, { get(target, key) {
@@ -102,21 +103,21 @@ test('scheduling reuses privately produced frozen lanes while rechecking descrip
 		},
 	}), /outside/u);
 	const capture = normalizeAutomationLaneCaptureV21({ ...lane,
-		points: Array.from({ length: 4_097 }, (_, index) => ({ id: String(index), position: index, value: 0 })),
-		segments: Array.from({ length: 4_096 }, () => ({ kind: 'hold' })),
+		points: createFixtureArray(4_097, (index) => ({ id: String(index), position: index, value: 0 })),
+		segments: createFixtureArray(4_096, () => ({ kind: 'hold' })),
 	});
 	assert.throws(() => prepareAutomationLaneForSchedulingV21(capture), /4096/u);
 });
 
 test('linear musical segments inspect only their tempo window rather than filtering every boundary', () => {
-	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 200 }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: createFixtureArray(200, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	})) };
 	const lane = normalizeAutomationLaneV21({
 		id: 'linear', address: { kind: 'strip', strip: { kind: 'master' }, parameterId: 'gain' },
-		timebase: 'musical-beats', points: Array.from({ length: 11 }, (_, index) => ({
+		timebase: 'musical-beats', points: createFixtureArray(11, (index) => ({
 			id: String(index), position: { num: index, den: 1 }, value: index / 10,
-		})), segments: Array.from({ length: 10 }, () => ({ kind: 'linear' })),
+		})), segments: createFixtureArray(10, () => ({ kind: 'linear' })),
 	});
 	const original = Array.prototype.filter;
 	let inspected = 0;

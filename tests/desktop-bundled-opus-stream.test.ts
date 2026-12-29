@@ -8,6 +8,7 @@ import {
 	BundledOpusStreamUnsupportedError,
 	parseBundledOpusStream,
 } from '../desktop/bundled-opus-stream.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('strict bundled Ogg Opus parser derives the 48 kHz presentation geometry', () => {
 	assert.deepEqual(parseBundledOpusStream(opusStream({ channels: 1, frameCount: 648 })), {
@@ -166,7 +167,7 @@ function opusStream(options: Readonly<{
 	);
 	const packetSamples = options.packetSamples ?? 960;
 	const packets = Math.ceil((options.frameCount + preSkip) / packetSamples);
-	const audioPackets = Array.from({ length: packets }, () => Uint8Array.of(options.toc ?? 0xf8));
+	const audioPackets = createFixtureArray(packets, () => Uint8Array.of(options.toc ?? 0xf8));
 	const serial = 0x53434f50;
 	const audioPages: Uint8Array[] = [];
 	const packetsPerPage = options.audioPacketsPerPage ?? packets;
@@ -200,7 +201,7 @@ function oggPage(options: Readonly<{
 	readonly granule: bigint;
 }>): Uint8Array {
 	const lacing = options.packets.flatMap((packet) => {
-		const values = Array.from({ length: Math.floor(packet.byteLength / 255) }, () => 255);
+		const values = createFixtureArray(Math.floor(packet.byteLength / 255), () => 255);
 		values.push(packet.byteLength % 255);
 		return values;
 	});

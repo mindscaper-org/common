@@ -14,6 +14,7 @@ import {
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SHA256 = 'ab'.repeat(32);
 const NOW = '2026-08-02T10:11:12.345Z';
@@ -300,7 +301,7 @@ test('canonical project reconciliation preserves exact authored identities and i
 	const exactProjectLimit = [
 		'project-linked-video',
 		...authoredProjectIds,
-		...Array.from({ length: 9_999 - authoredProjectIds.length }, (_, index) => `project-${String(index)}`),
+		...createFixtureArray(9_999 - authoredProjectIds.length, (index) => `project-${String(index)}`),
 	];
 	assert.equal((await repository.reconcileDurableLocatorReferences(exactProjectLimit))?.length, 1);
 	await assert.rejects(

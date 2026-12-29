@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(owned = true, headroom = 1_000_000, simplePcm: 'admit' | 'fallback' | null = null, presentation = false) {
 	const lifetime = new EditorControllerLifetime();
@@ -46,7 +47,7 @@ function fixture(owned = true, headroom = 1_000_000, simplePcm: 'admit' | 'fallb
 		renderDryTrackRange: async () => { renders += 1; return [input.slice()]; },
 		tryRenderSimpleDryTrackRange: simplePcm ? async (_track: string, from: number, to: number) => {
 			simpleCalls.push([from, to]);
-			return simplePcm === 'admit' ? [Float32Array.from({ length: to - from }, (_, index) => (from + index) / 1_000)] : null;
+			return simplePcm === 'admit' ? [createFixtureSamples(to - from, (index) => (from + index) / 1_000)] : null;
 		} : undefined,
 		resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
 		batchPresentation: presentation ? (callback: () => void) => { batchDepth++; try { callback(); } finally { batchDepth--; } } : undefined,

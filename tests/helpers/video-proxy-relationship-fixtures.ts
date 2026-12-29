@@ -21,6 +21,7 @@ import {
 	type VideoSourceTimingView,
 } from '../../src/common/editor/video-source-timing-view.ts';
 import type { VideoTimingProbeResult } from '../../src/common/editor/video-timing-probe.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export const ORIGINAL_SHA256 = 'a1'.repeat(32);
 export const OTHER_SHA256 = 'b2'.repeat(32);
@@ -110,7 +111,7 @@ export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) 
 	const probeResult = options.probeResult ?? exactProbeResult();
 	const probeCount = options.probeCount ?? 1;
 	const failingProbes = options.failingProbes ?? new Set<number>();
-	const probes = Array.from({ length: probeCount }, (_value, index) => Object.freeze({
+	const probes = createFixtureArray(probeCount, (index) => Object.freeze({
 		id: `exact-probe-${String(index + 1)}`,
 		async probe(input: Blob): Promise<VideoTimingProbeResult> {
 			counters.probeCalls += 1;

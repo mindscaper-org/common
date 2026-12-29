@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { registerMockModuleUrls } from './helpers/mock-module-urls.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('late visible recording rows share one first-match preview index per publication', async context => {
 	const rowUrl = `data:text/javascript,${encodeURIComponent('export const seen = new Map(); export function MemoizedAudioTrackRow({track, recordingPreview}) { seen.set(track.id, recordingPreview); return null; }')}`;
@@ -32,10 +33,10 @@ void test('late visible recording rows share one first-match preview index per p
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	});
 	let reads = 0;
-	const previews = Array.from({ length: 512 }, (_, index) => ({
+	const previews = createFixtureArray(512, (index) => ({
 		get trackId() { reads++; return `track-${index}`; }, durationFrames: index + 1,
 	}));
-	const tracks = Array.from({ length: 512 }, (_, index) => ({ id: `track-${index}`, type: 'audio', name: `Input ${index}` }));
+	const tracks = createFixtureArray(512, (index) => ({ id: `track-${index}`, type: 'audio', name: `Input ${index}` }));
 	const project = { id: 'recording', tracks };
 	const controller = { actions: { trackFolders: { selectedFolderId: () => null } } };
 	const render = async (recordingPreviews: readonly unknown[], selectedTrackId = '') => {

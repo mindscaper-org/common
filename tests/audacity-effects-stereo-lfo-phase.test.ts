@@ -8,6 +8,7 @@ import {
 	applyAudacityWahwah,
 } from '../src/common/editor/audacity-effects/realtime.js';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -20,7 +21,7 @@ const SAMPLE_RATE = 48_000;
 const RIGHT_CHANNEL_OFFSET_DEGREES = 180;
 
 function mixedSignal(frames = 5_000): Float32Array {
-	return Float32Array.from({ length: frames }, (_, index) => (
+	return createFixtureSamples(frames, (index) => (
 		0.55 * Math.sin(2 * Math.PI * 317 * index / SAMPLE_RATE)
 		+ 0.25 * Math.sin(2 * Math.PI * 5_731 * index / SAMPLE_RATE)
 	));

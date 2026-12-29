@@ -10,13 +10,14 @@ import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-id
 import { createAssistanceVisualFramePackV2 } from '../src/common/editor/assistance/visual-frame-pack-v2.ts';
 import { createAssistanceVisualFramePackSetV1 } from '../src/common/editor/assistance/visual-frame-pack-set-v1.ts';
 import { openAssistanceOnnxVisualFrameSourceV1 } from '../desktop/assistance-onnx-visual-frame-source.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('reviewed inference frames use a cached ordinal range and indexed jumps without linear pack searches', async context => {
 	const directory = await mkdtemp(join(tmpdir(), 'visual-range-work-')); context.after(async () => { await rm(directory, { recursive: true, force: true }); });
 	const count = 8; const perPack = 1024;
 	const parts = createAssistanceVisualFramePackSetV1(Array.from({ length: count }, (_, pack) => createAssistanceVisualFramePackV2({
 		sourceWidth: 16, sourceHeight: 16, rasterWidth: 16, rasterHeight: 16, timescale: 1000,
-		frames: Array.from({ length: perPack }, (_, local) => { const ordinal = pack * perPack + local;
+		frames: createFixtureArray(perPack, (local) => { const ordinal = pack * perPack + local;
 			return { sourceFrame: ordinal, presentationTick: String(ordinal * 500), rgba: new Uint8Array(16 * 16 * 4).fill(ordinal) }; }),
 	})));
 	const bytes = Buffer.concat(parts.map(part => Buffer.from(part))); const path = join(directory, 'frames.pack'); await writeFile(path, bytes);

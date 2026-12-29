@@ -13,6 +13,7 @@ import type { TimelineAnnotationV11 } from '../src/common/editor/timeline-annota
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, redoSoundscaperProjectCommand,
 	undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = new Date('2026-08-09T14:00:00.000Z');
 
@@ -172,7 +173,7 @@ test('rejects unsafe ranges, capacity overflow, schema mismatches, and unstable 
 	} as never, base, sequentialIds()), /schema 11/iu);
 	assert.throws(() => createRegularIntervalAnnotationCommand({
 		...project,
-		timelineAnnotations: Array.from({ length: 4_095 }, () => null),
+		timelineAnnotations: createFixtureArray(4_095, () => null),
 	} as never, base, sequentialIds()), /4,?096|capacity/iu);
 	assert.throws(() => createRegularIntervalAnnotationCommand(project, base, () => 'duplicate'), /duplicate|batch/iu);
 });

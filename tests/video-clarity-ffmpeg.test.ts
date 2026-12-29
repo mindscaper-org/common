@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withClarityPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-clarity-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -28,19 +29,19 @@ test('actual pinned WASM Clarity graph preserves independent dense-seven gradien
 });
 
 test('actual owning Clarity graph preserves all256 original alpha and independent BigInt neighborhoods',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	for(const amount of [-100,100,37.125,0]){
 		const expected=reference(source,16,amount),actual=execute(source,16,[clarity(amount)]),mismatch=actual.findIndex((n,i)=>n!==expected[i]);
 		assert.deepEqual(actual,expected,JSON.stringify({amount,mismatch,actual:actual[mismatch],expected:expected[mismatch]}));
 		assert.deepEqual(await withClarityPixelFrameV1({frame:{descriptor:{schemaVersion:1,width:16,height:16,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels:source},effect:clarity(amount)},
 			view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}}),expected);
-		assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
+		assert.deepEqual(actual.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));
 	}
 	const hidden=Uint8Array.of(255,0,255,0,64,128,192,127,0,255,0,0);assert.deepEqual(execute(hidden,3,[clarity()]),[...hidden]);
 });
 
 test('two Clarity instances and wheel/sharpen/curve phases retain distinct owning graph labels and original alpha',()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	const invert=createVideoEffect('point-curves-v1',{params:{master:[{x:0,y:1},{x:1,y:0}]}}),first=reference(source,16,37.125);
 	assert.deepEqual(execute(source,16,[clarity(37.125),clarity(-50)]),reference(new Uint8Array(first),16,-50));
 	const inverted=first.map((n,i)=>i%4===3?n:255-n);

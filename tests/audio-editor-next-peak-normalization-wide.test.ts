@@ -9,9 +9,10 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const count of [1, 16, 32]) test(`peak normalization measures all ${count} channels without requiring a loudness window`, async () => {
-	const channels = Array.from({ length: count }, () => new Float32Array(512).fill(.1));
+	const channels = createFixtureArray(count, () => new Float32Array(512).fill(.1));
 	channels[count - 1]![511] = -.5; // The last channel and last sample own the normalization gain.
 	const clip = { id: 'clip', sourceId: 'source', kind: 'audio' as const, timelineStartFrame: 0, sourceStartFrame: 0,
 		sourceDurationFrames: 512, durationFrames: 512, gain: .1, pitchCents: 0, speedRatio: 1, renderCacheRevision: 0 };
@@ -36,12 +37,12 @@ test('programme loudness retains its channel admission and short-window semantic
 	const signal = new AbortController().signal;
 	const result = await analyzeClipNormalizationChannels([new Float32Array(512).fill(.5)], 48_000, ENGLISH_COPY, signal, false);
 	assert.equal(result.peakAmplitude, .5); assert.equal(result.integratedLufs, null);
-	await assert.rejects(analyzeClipNormalizationChannels(Array.from({ length: 16 }, () => new Float32Array(512)),
+	await assert.rejects(analyzeClipNormalizationChannels(createFixtureArray(16, () => new Float32Array(512)),
 		48_000, ENGLISH_COPY, signal, false), /Analysis channel count/u);
 });
 
 test('a retired peak measurement cannot commit a late partial batch', async () => {
 	const abort = new AbortController(); abort.abort();
-	await assert.rejects(analyzeClipNormalizationChannels(Array.from({ length: 16 }, () => new Float32Array(512)),
+	await assert.rejects(analyzeClipNormalizationChannels(createFixtureArray(16, () => new Float32Array(512)),
 		48_000, ENGLISH_COPY, abort.signal, true), { name: 'AbortError' });
 });

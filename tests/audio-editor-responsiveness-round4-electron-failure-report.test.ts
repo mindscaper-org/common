@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createElectronEditingFailureReport } from '../scripts/performance/electron-editing-failure-report.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('an Electron failure receipt serializes every completed observation and host/profile metadata', () => {
-	const results = Array.from({ length: 42 }, (_, trial) => ({
+	const results = createFixtureArray(42, (trial) => ({
 		name: `apply-${trial}`, trial, latencyMs: 12.25 + trial / 8, zero: 0,
 		frames: [16.5, 33.125], completion: { painted: true, revision: 900 + trial },
 	}));

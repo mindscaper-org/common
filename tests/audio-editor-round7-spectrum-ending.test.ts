@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 import { calculateAudioAnalysisReport } from '../src/common/editor/audio-analysis-report-worker-runtime.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const SIZE = 2048;
 
 function endingRecording(): Float32Array {
-	return Float32Array.from({ length: RATE }, (_, frame) => frame >= 47_200 && frame < 47_800
+	return createFixtureSamples(RATE, (frame) => frame >= 47_200 && frame < 47_800
 		? .5 * Math.sin(2 * Math.PI * 1500 * frame / RATE) : 0);
 }
 
@@ -42,7 +43,7 @@ test('an offset analysis includes the final complete window without adding padde
 });
 
 test('hop-aligned complete selections retain their existing averaging weights', () => {
-	const input = Float32Array.from({ length: SIZE + SIZE / 2 }, (_, frame) =>
+	const input = createFixtureSamples(SIZE + SIZE / 2, (frame) =>
 		(frame < SIZE / 2 ? .1 : .5) * Math.sin(2 * Math.PI * 32 * frame / SIZE));
 	const first = calculateAudioSpectrum([input], RATE, { size: SIZE }).bins[32]!.amplitude;
 	const second = calculateAudioSpectrum([input], RATE, { size: SIZE, offsetFrame: SIZE / 2 }).bins[32]!.amplitude;

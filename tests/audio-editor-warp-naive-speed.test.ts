@@ -10,6 +10,7 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createMockStream, createMockTrack } from './helpers/audio-editor-recording-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 
@@ -19,7 +20,7 @@ async function exactWarpCapture(context: TestContext, recording?: Pick<NonNullab
 	const engine = native.createEngine({ audioWarpRealtimeAcceleration: false });
 	const { controller, store } = await controllerSession(context, { ...recording, engine,
 		engineFactory: options => native.createEngine({ ...options, audioWarpRealtimeAcceleration: false }) });
-	const samples = Float32Array.from({ length: 6 * sampleRate }, (_, i) => .23 * Math.sin(2 * Math.PI * 440 * i / sampleRate));
+	const samples = createFixtureSamples(6 * sampleRate, (i) => .23 * Math.sin(2 * Math.PI * 440 * i / sampleRate));
 	const file = new File([Uint8Array.from(encodeWav([samples], { sampleRate, float: true }))], 'Two exact Warp windows.wav', { type: 'audio/wav' });
 	await controller.actions.project.importFiles([file], { destination: 'timeline' });
 	const [clip] = clipboardProject(controller.project).clips;

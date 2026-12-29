@@ -6,6 +6,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { ProjectRepository, type ProjectDocument } from '../src/common/editor/storage/project-repository.ts';
 import { ProjectCompareAndSwapRepository } from '../src/common/editor/storage/project-compare-and-swap-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function fixture(count = 73) {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -48,7 +49,7 @@ async function fixture(count = 73) {
 	const ordinary = new ProjectRepository(port, 3);
 	const cas = new ProjectCompareAndSwapRepository(ordinary, port, 3);
 	const project: ProjectDocument = { id: 'project', revision: 0,
-		sources: Array.from({ length: count }, (_, index) => ({ id: `logical-${index}`, storageKey: `physical-${index}` })),
+		sources: createFixtureArray(count, (index) => ({ id: `logical-${index}`, storageKey: `physical-${index}` })),
 	};
 	function seedPending(): void {
 		for (const store of ['sources', 'mediaAssets']) for (let index = 0; index <= count; index++) {

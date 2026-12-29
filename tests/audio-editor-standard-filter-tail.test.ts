@@ -7,6 +7,7 @@ import { applyStandardEffect } from '../src/common/editor/first-party-effects/st
 import * as definitions from '../src/common/editor/first-party-effects/standard/filters-definition.ts';
 import type { StandardFilterEffectType } from '../src/common/editor/first-party-effects/standard/filters-definition.ts';
 import { createStandardFilterProcessor } from '../src/common/editor/first-party-effects/standard/filters-dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('high Q notch release is included by effect tails and bounded by the existing rack cap', () => {
 	const effect = createEffect('notch-filter', { params: { frequency: 60, q: 1000 } });
@@ -50,7 +51,7 @@ test('all filter release estimates cover charged mono/stereo histories below min
 	];
 	for (const [type, params] of cases) {
 		const processor = createStandardFilterProcessor({ type, sampleRate, channelCount: 2, params });
-		const input = Float32Array.from({ length: sampleRate }, (_, frame) => .2
+		const input = createFixtureSamples(sampleRate, (frame) => .2
 			+ .4 * Math.sin(2 * Math.PI * Number(params.frequency) * frame / sampleRate)
 			+ .3 * Math.sin(2 * Math.PI * 177 * frame / sampleRate));
 		processor.processBlock([input, input.map((value) => -value)], [new Float32Array(input.length), new Float32Array(input.length)], input.length);

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { evaluateAutomationLaneAtFrameV21, type AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { parseDawprojectDocument } from '../src/common/editor/dawproject-import.ts';
 import { buildDawprojectProject } from '../src/common/editor/dawproject-import-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 
@@ -53,7 +54,7 @@ test('DAWproject keeps independent curves beside overlapping fader timelines', (
 });
 
 test('DAWproject retains the saved static fader when its automation exceeds the editable capacity', () => {
-	const original = Array.from({ length: 4200 }, (_, index) => `<RealPoint time="${index / 1000}" value="${index % 2 ? '.25' : '.75'}"/>`).join('');
+	const original = createFixtureArray(4200, (index) => `<RealPoint time="${index / 1000}" value="${index % 2 ? '.25' : '.75'}"/>`).join('');
 	const { lane, legacy, report } = automation(points('linear', original));
 	assert.equal(lane, undefined);
 	assert.equal(legacy.gain, .5);

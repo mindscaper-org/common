@@ -6,6 +6,7 @@ import type { Aup4ImportSourcePlan } from '../src/common/editor/aup4-import-plan
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createStoredChunkProvider } from '../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BLOCKS = 512, BLOCK_FRAMES = 16_385, CHUNK_FRAMES = 65_536;
 
@@ -13,7 +14,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 	const frames = BLOCKS * BLOCK_FRAMES;
 	const source: Aup4ImportSourcePlan = { sourceId: 'audio', sampleRate: 48_000, channelCount: 1, frameCount: frames,
 		channelPlans: [{ sampleRate: 48_000, frameCount: frames, outputFrames: frames,
-			blocks: Array.from({ length: BLOCKS }, (_, index) => ({ blockId: -BLOCK_FRAMES, start: index * BLOCK_FRAMES, frameCount: BLOCK_FRAMES })) }] };
+			blocks: createFixtureArray(BLOCKS, (index) => ({ blockId: -BLOCK_FRAMES, start: index * BLOCK_FRAMES, frameCount: BLOCK_FRAMES })) }] };
 	const plan = planAudacitySampleBlockStorage([source], 'pool');
 	assert.equal(plan.sequences[0]!.channels[0]!.length, BLOCKS);
 	const project = createSoundscaperProject({ id: 'stored-block-generation',

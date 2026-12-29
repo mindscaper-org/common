@@ -13,6 +13,7 @@ import {
 	parseVideoKeyframeCurveTransfer,
 	serializeVideoKeyframeCurveTransfer,
 } from '../src/common/editor/ui/video-keyframe-curve-transfer.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const rational = (num: number, den = 1) => ({ num, den });
 
@@ -86,7 +87,7 @@ test('transfer parsing rejects oversized, open, accessor-backed, cyclic, binary,
 	assert.throws(() => parseVideoKeyframeCurveTransfer(negativeZero), /negative zero/iu);
 
 	const tooMany = structuredClone(base) as unknown as Record<string, unknown>;
-	const anchors = Array.from({ length: 4_097 }, (_, index) => ({ position: rational(index), value: 0.5 }));
+	const anchors = createFixtureArray(4_097, (index) => ({ position: rational(index), value: 0.5 }));
 	(tooMany.curve as Record<string, unknown>).anchors = anchors;
 	(tooMany.curve as Record<string, unknown>).segments = anchors.slice(1).map(() => ({ kind: 'linear' }));
 	assert.throws(() => parseVideoKeyframeCurveTransfer(tooMany), /4096|entries|anchor/iu);

@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sequenceTrackMembers } from '../src/common/editor/sequence-track-members.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E14 sequence membership avoids projecting nonowning sequence node lists', context => {
-	const project = { sequences: Array.from({ length: 80 }, (_, index) => ({ trackNodes: Array.from({ length: 80 }, (_, item) => ({ kind: item % 2 ? 'folder' : 'track', id: `${index}-${item}` })) })) };
+	const project = { sequences: Array.from({ length: 80 }, (_, index) => ({ trackNodes: createFixtureArray(80, (item) => ({ kind: item % 2 ? 'folder' : 'track', id: `${index}-${item}` })) })) };
 	const result: { members: ReadonlySet<string> | null } = { members: null };
 	const count = visits('filter', () => { result.members = sequenceTrackMembers(project, '79-0'); });
 	assert.equal(result.members?.size, 40);

@@ -5,11 +5,12 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { planTrackAlignment, planTrackSort } from '../src/common/editor/controller/track-audio/internal/track-structural-operation-planner.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PROJECT = createSoundscaperProject({ id: 'structural-work',
 	sources: [{ id: 'source', storageKey: 'source', frameCount: 64, sampleRate: 48_000, channelCount: 1 }],
-	tracks: Array.from({ length: 1_000 }, (_, index) => ({ id: `track-${index}`, name: `Track ${String(index).padStart(4, '0')}`, clipIds: [`clip-${index}`] })),
-	clips: Array.from({ length: 1_000 }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 64,
+	tracks: createFixtureArray(1_000, (index) => ({ id: `track-${index}`, name: `Track ${String(index).padStart(4, '0')}`, clipIds: [`clip-${index}`] })),
+	clips: createFixtureArray(1_000, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 64,
 		sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) });
 
 function measured<Value>(operation: () => Value) {
@@ -44,7 +45,7 @@ test('name sorting does not prepare unused clip timing', () => {
 
 test('nearly sorted track order emits only the necessary move with the same atomic document result', () => {
 	const count = 500;
-	const project = createSoundscaperProject({ id: 'nearly-sorted', tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`,
+	const project = createSoundscaperProject({ id: 'nearly-sorted', tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`,
 		name: `Track ${String(index === count - 2 ? count - 1 : index === count - 1 ? count - 2 : index).padStart(4, '0')}`, clipIds: [] })) });
 	const commands = planTrackSort(project as unknown as ControllerProject, 'name');
 	const expected = { type: 'track-node/move' as const, sequenceId: project.sequences[0]!.id,

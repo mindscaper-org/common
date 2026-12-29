@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ReleaseChecker, selectUpdate } from '../desktop/update-check.ts';
 import { compareVersions } from '../src/common/release/release-version.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function release(tag_name: string, prerelease = false, draft = false) { return { tag_name, prerelease, draft }; }
 
 test('a matching product update remains visible beyond other product release pages', async () => {
 	const wanted = release('Soundscaper.2026.Nov.16.a');
-	const inventory = [...Array.from({ length: 20 }, (_, index) => release(`Framescaper.2026.Nov.17.${String.fromCharCode(97 + index)}`)), wanted];
+	const inventory = [...createFixtureArray(20, (index) => release(`Framescaper.2026.Nov.17.${String.fromCharCode(97 + index)}`)), wanted];
 	const pages: number[] = [];
 	const checker = new ReleaseChecker({ currentVersion: 'Soundscaper.2026.Nov.11.a', tagPrefix: 'Soundscaper',
 		settings: { snapshot: () => ({ updatesEnabled: true, lastUpdateCheck: null }), recordUpdateCheck: async () => {} },

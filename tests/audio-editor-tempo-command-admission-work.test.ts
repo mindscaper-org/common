@@ -7,6 +7,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 
@@ -16,7 +17,7 @@ test('held tempo edits skip clip edit signatures and still reflow a musical clip
 	const tempoMap = { mode: 'musical', events: [
 		{ id: 'root-tempo', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
 	] } as const;
-	const clips = Array.from({ length: 512 }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(512, (index) => createAudioClip({
 		id: `timing-proof-${index}`, sourceId: source.id, anchor: 'sample',
 		timelineStartFrame: index * 480, durationFrames: 480, sourceStartFrame: 0, sourceDurationFrames: 480,
 	}));
@@ -31,7 +32,7 @@ test('held tempo edits skip clip edit signatures and still reflow a musical clip
 	});
 	const commands: AudioEditorCommand[] = [
 		{ type: 'tempo/set', bpm: 60 },
-		...Array.from({ length: 31 }, (_, index) => ({
+		...createFixtureArray(31, (index) => ({
 			type: 'tempo-event/add' as const, event: {
 				id: `held-${index}`, beat: { num: index + 3, den: 1 }, bpm: { num: 60, den: 1 },
 			},

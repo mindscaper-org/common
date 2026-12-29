@@ -22,6 +22,7 @@ import {
 	createVideoTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-11T12:00:00.000Z';
 const RATE = { num: 24, den: 1 } as const;
@@ -197,7 +198,7 @@ test('signature events reuse locked-track snapshots while musical tempo edits st
 			&& 'locations' in value && 'laneMembers' in value && 'avLinks' in value) snapshots++;
 		return frozen(value);
 	});
-	const commands = Array.from({ length: 16 }, (_, index) => ({
+	const commands = createFixtureArray(16, (index) => ({
 		type: 'signature-event/add' as const,
 		event: { id: `meter-${index}`, bar: index + 1, numerator: 7, denominator: 8 },
 	}));
@@ -216,7 +217,7 @@ test('signature events reuse locked-track snapshots while musical tempo edits st
 
 test('tempo commands reuse sample-only locks and still capture a musical lock opened in the batch', context => {
 	const source = createAudioSource({ id: 'samples', storageKey: 'samples', frameCount: 48_000, channelCount: 1 });
-	const clips = Array.from({ length: 64 }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(64, (index) => createAudioClip({
 		id: `locked-sample-${index}`, sourceId: source.id, anchor: 'sample',
 		timelineStartFrame: index * 480, durationFrames: 480, sourceStartFrame: 0, sourceDurationFrames: 480,
 	}));
@@ -230,7 +231,7 @@ test('tempo commands reuse sample-only locks and still capture a musical lock op
 		if (value && typeof value === 'object' && 'locations' in value && 'laneMembers' in value && 'avLinks' in value) snapshots++;
 		return freeze(value);
 	});
-	const commands = Array.from({ length: 32 }, (_, index) => ({
+	const commands = createFixtureArray(32, (index) => ({
 		type: 'tempo-event/add' as const,
 		event: { id: `new-tempo-${index}`, beat: { num: index + 1, den: 1 }, bpm: { num: 90, den: 1 } },
 	}));
@@ -287,7 +288,7 @@ test('track-lock checks project only the clips and labels owned by locked tracks
 
 test('label-only locks do not traverse unrelated clip metadata during tempo edits', context => {
 	const source = createAudioSource({ id: 'outside-source', frameCount: 48_000, channelCount: 1 });
-	const clips = Array.from({ length: 256 }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(256, (index) => createAudioClip({
 		id: `outside-${index}`, sourceId: source.id, timelineStartFrame: index * 64, durationFrames: 64, sourceDurationFrames: 64,
 	}));
 	const project = createCurrentAudioEditorProject({
@@ -305,7 +306,7 @@ test('label-only locks do not traverse unrelated clip metadata during tempo edit
 		if ('id' in value && typeof value.id === 'string' && value.id.startsWith('outside-') && 'anchor' in value) inventories++;
 		return descriptors(value);
 	});
-	const commands = Array.from({ length: 32 }, (_, index) => ({
+	const commands = createFixtureArray(32, (index) => ({
 		type: 'tempo-event/add' as const,
 		event: { id: `later-${index}`, beat: { num: index + 2, den: 1 }, bpm: { num: 90, den: 1 } },
 	}));

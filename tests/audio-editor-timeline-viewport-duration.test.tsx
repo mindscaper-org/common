@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { brandRuntimeProjectProjection, resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { useTimelineViewportModel } from '../src/common/editor/ui/timeline/useTimelineViewportModel.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('scroll and recording preview updates retain document duration without visiting every clip', async () => {
 	const dom = installReactTestDom();
@@ -18,7 +19,7 @@ test('scroll and recording preview updates retain document duration without visi
 	let durationReads = 0;
 	const runtime = resolveRuntimeProjectProjection({
 		id: 'duration-project', schemaVersion: 9, sampleRate: 1_000, tracks: [], sources: [],
-		clips: Array.from({ length: 1_000 }, (_, index) => ({
+		clips: createFixtureArray(1_000, (index) => ({
 			id: String(index), kind: 'audio', timelineStartFrame: index * 1_000,
 			durationFrames: 500, sourceStartFrame: 0, sourceDurationFrames: 500,
 		})),

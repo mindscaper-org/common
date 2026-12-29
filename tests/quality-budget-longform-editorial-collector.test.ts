@@ -8,6 +8,7 @@ import {
 	writeM3LongformEditorialResult,
 } from '../scripts/collect-m3-longform-editorial-quality.mjs';
 import { M3_LONGFORM_EDITORIAL_SPECIFICATION } from '../src/common/editor/quality/m3-longform-editorial-workload.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const config = JSON.parse(await readFile(
 	new URL('../config/quality-budgets.json', import.meta.url),
@@ -59,13 +60,13 @@ function makeDiagnostic() {
 		environmentFingerprint: FINGERPRINT,
 		fixture: expectedFixture,
 		positionChecks: [
-			...Array.from({ length: 24 }, (_, index) => ({
+			...createFixtureArray(24, (index) => ({
 				clipId: `audio-${index}`,
 				kind: 'audio',
 				audioPositionErrorSamples: 0,
 				videoPositionErrorFrames: 0,
 			})),
-			...Array.from({ length: 2 }, (_, index) => ({
+			...createFixtureArray(2, (index) => ({
 				clipId: `video-${index}`,
 				kind: 'video',
 				audioPositionErrorSamples: 0,
@@ -80,7 +81,7 @@ function makeDiagnostic() {
 			elapsedMs: [100, 20, 30, 40, 50][index],
 		})),
 		decodedAvSamples: ['av-landscape-webm-v1', 'av-portrait-webm-v1'].flatMap(
-			(fixtureId, fixtureIndex) => Array.from({ length: 12 }, (_, index) => {
+			(fixtureId, fixtureIndex) => createFixtureArray(12, (index) => {
 				const videoMediaTimeSeconds = index / 15;
 				const driftMs = fixtureIndex + index / 100;
 				return {
@@ -91,7 +92,7 @@ function makeDiagnostic() {
 				};
 			}),
 		),
-		scrollFrameIntervalsMs: Array.from({ length: 240 }, (_, index) => 10 + index % 10),
+		scrollFrameIntervalsMs: createFixtureArray(240, (index) => 10 + index % 10),
 		retainedHeap: {
 			beforeBytes: 1_000,
 			afterBytes: 2_234,

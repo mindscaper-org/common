@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 /* Valid but deliberately unqualified AAC-LC M4A media: 44.1 kHz stereo, generated
  * from a 997 Hz 50 ms source with the digest-pinned mwader/static-ffmpeg 9.0 image
@@ -448,5 +449,5 @@ export function mpegTwoMp3_16_000Fixture(): Readonly<{ file: File; pcm: Float32A
 		'QLsBm8y9bL4Avg==',
 	].join(''), 'base64');
 	return { file: new File([Uint8Array.from(bytes)], 'Recording.mp3', { type: 'audio/mpeg' }),
-		pcm: Float32Array.from({ length: decoded.length / 4 }, (_, frame) => decoded.readFloatLE(frame * 4)) };
+		pcm: createFixtureSamples(decoded.length / 4, (frame) => decoded.readFloatLE(frame * 4)) };
 }

@@ -8,6 +8,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('prefix inventory seeks across IndexedDB pages and delivers only keys in the exact prefix', async (context) => {
 	const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
@@ -18,7 +19,7 @@ test('prefix inventory seeks across IndexedDB pages and delivers only keys in th
 	const database = await openDatabase(raw as unknown as IDBFactory, databaseName);
 	context.after(() => database.close());
 	const prefix = 'capture:\uffff';
-	const matches = [prefix, ...Array.from({ length: 64 }, (_, number) => `${prefix}${String(number).padStart(2, '0')}`), `${prefix}\uffff-after`];
+	const matches = [prefix, ...createFixtureArray(64, (number) => `${prefix}${String(number).padStart(2, '0')}`), `${prefix}\uffff-after`];
 	const unrelated = ['before', 'capture:', 'capture;', 'later'];
 	for (const key of [...unrelated, ...matches]) {
 		raw.seedRecord(databaseName, 'analysis', { key, value: key });

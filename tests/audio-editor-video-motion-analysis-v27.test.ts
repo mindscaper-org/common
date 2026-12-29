@@ -9,13 +9,14 @@ import {
 } from '../src/common/editor/video-motion-analysis-v27.ts';
 import { videoMotionTrackingSettingsSha256V1 } from '../src/common/editor/video-motion-analysis-body-v1.ts';
 import { createGrayVideoFrameV1 } from '../src/common/editor/video-motion-processing-v27.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SHA_A = 'a1'.repeat(32);
 
 function translatedSquare(dx: number, dy: number) {
 	const width = 24;
 	const height = 24;
-	const samples = Array.from({ length: width * height }, () => 0);
+	const samples = createFixtureArray(width * height, () => 0);
 	for (let y = 7 + dy; y < 15 + dy; y += 1) {
 		for (let x = 6 + dx; x < 14 + dx; x += 1) samples[y * width + x] = 1;
 	}
@@ -25,13 +26,13 @@ function translatedSquare(dx: number, dy: number) {
 function translatedNoise(dx: number) {
 	const width = 112;
 	let seed = 123;
-	const source = Array.from({ length: width * width }, () => {
+	const source = createFixtureArray(width * width, () => {
 		seed = (seed * 1_664_525 + 1_013_904_223) >>> 0;
 		return (seed >>> 24) / 255;
 	});
 	return createGrayVideoFrameV1({
 		width, height: width,
-		samples: Array.from({ length: width * width }, (_, index) => {
+		samples: createFixtureArray(width * width, (index) => {
 			const x = index % width;
 			const sourceX = x - dx;
 			return sourceX >= 0 ? source[index - dx]! : 0;

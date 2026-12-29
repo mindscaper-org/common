@@ -7,9 +7,10 @@ import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture,
 import { normalizeSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { withWavPackTotalFrames } from './helpers/wavpack-import-fixture.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) };
 test('File Open retains the actual format of native APEv2 cover art', async () => {
-    const pcm = Float32Array.from({ length: 4800 }, (_, index) => Math.sin(index * 0.1) * 0.2);
+    const pcm = createFixtureSamples(4800, (index) => Math.sin(index * 0.1) * 0.2);
     const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer),
         frameCount: pcm.length, sampleRate: 48000, channelCount: 1, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 }, dependencies);
     // Unmodified libwavpack AppendBinaryTagItem/WriteTag output: one binary GIF cover.
@@ -20,7 +21,7 @@ test('File Open retains the actual format of native APEv2 cover art', async () =
         async decode(file: Blob) {
             const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await file.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);
             const data = new DataView(decoded.interleaved.buffer);
-            return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) => Float32Array.from({ length: decoded.frameCount }, (_, frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+            return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) => createFixtureSamples(decoded.frameCount, (frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
         }, dispose() { },
     };
     type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;

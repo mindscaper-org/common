@@ -11,6 +11,7 @@ import { normalizeAudioEditorClipboardDescriptor } from '../src/common/editor/co
 import { createEditorCommandMutationTransaction } from '../src/common/editor/commands/mutation-transaction.ts';
 import { RUNTIME_CLIP_PROJECTION_VERSION } from '../src/common/editor/runtime-clip-projection.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -163,7 +164,7 @@ test('retime preservation opens and validates an ordinary project without indexi
 
 function denseRetimeProject(size: number): DataRecord {
 	const base = persistedProject();
-	const clips = Array.from({ length: size }, (_, index) =>
+	const clips = createFixtureArray(size, (index) =>
 		videoClip(`dense-${index}`, 'video-source', RETIME, { sequenceId: `dense-sequence-${index}` }));
 	const tracks = clips.map(({ id }, index) => ({
 		id: `dense-track-${index}`, type: 'video', clipIds: [id],

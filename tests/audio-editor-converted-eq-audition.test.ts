@@ -10,13 +10,14 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('converted gain-only EQ auditions native PCM and returns to live gain and spectrum at the elapsed position', async context => {
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
 	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	const rate = 1000;
-	const samples = Float32Array.from({ length: 6500 }, (_, i) => .23 * Math.sin(2 * Math.PI * 480 * i / rate));
+	const samples = createFixtureSamples(6500, (i) => .23 * Math.sin(2 * Math.PI * 480 * i / rate));
 	const params = normalizeParametricEqParams({ outputGain: -6, bands: [
 		{ id: 'outside', type: 'highpass', frequency: 350, slope: 48, enabled: false, q: .8, gain: 0 },
 	] });

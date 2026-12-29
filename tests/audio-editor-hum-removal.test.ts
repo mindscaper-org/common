@@ -6,9 +6,10 @@ import { createHumRemovalProcessor } from '../src/common/editor/first-party-effe
 import { humRemovalTailSeconds, normalizeHumRemovalParams } from '../src/common/editor/first-party-effects/hum-removal/definition.ts';
 import { applyStandardEffect } from '../src/common/editor/first-party-effects/standard/dsp.ts';
 import { standardEffectStateBytes } from '../src/common/editor/first-party-effects/standard/selection-contract.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function tone(frequency: number, rate: number, frames: number, level = .2): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => level * Math.sin(2 * Math.PI * frequency * frame / rate));
+	return createFixtureSamples(frames, (frame) => level * Math.sin(2 * Math.PI * frequency * frame / rate));
 }
 
 function amplitude(samples: Float32Array, frequency: number, rate: number): number {
@@ -124,7 +125,7 @@ test('all maintained audio rates and 32-channel geometry remain finite at extrem
 		for (const bandwidth of [.5, 20]) {
 			const params = { frequency: 400, harmonics: 32, bandwidth, reduction: 60 };
 			const processor = createHumRemovalProcessor({ sampleRate: rate, channelCount: 32, params });
-			const input = Array.from({ length: 32 }, () => new Float32Array(1024));
+			const input = createFixtureArray(32, () => new Float32Array(1024));
 			input[0][0] = 1;
 			const output = input.map(channel => new Float32Array(channel.length));
 			processor.processBlock(input, output, 1024);

@@ -15,6 +15,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 type Position = 'pre-fader' | 'post-fader';
@@ -61,8 +62,8 @@ function originalAudibilityFixture([_mixDown, position, mode]: AudibilityProfile
 				destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: 'programme' }, effectId: 'gate' },
 				position, enabled: true, level: 1, channelMap: [0] }],
 	} });
-	const programmeInput = Float32Array.from({ length }, (_, frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE));
-	const keyInput = Float32Array.from({ length }, (_, frame) => .5 * Math.sin(2 * Math.PI * 880 * frame / RATE));
+	const programmeInput = createFixtureSamples(length, (frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE));
+	const keyInput = createFixtureSamples(length, (frame) => .5 * Math.sin(2 * Math.PI * 880 * frame / RATE));
 	const audible = position === 'pre-fader' || mode === 'vca-gain';
 	// Attack is zero and the 100 ms hold exceeds every tone zero crossing. The first
 	// threshold crossing follows directly from the authored sine amplitude/panner/VCA.
@@ -150,7 +151,7 @@ for (const value of cases) test(`real Gate print retains original ${value.name} 
 				const output = await renderer.renderMix({ startFrame: plan.range.startFrame, endFrame: plan.range.endFrame });
 				assert.ok(output instanceof AudioBuffer);
 				assert.deepEqual([output.sampleRate, output.length, output.numberOfChannels], [RATE, fixture.delivery.length, 2]);
-				return Array.from({ length: 2 }, (_, channel) => output.getChannelData(channel).slice());
+				return createFixtureArray(2, (channel) => output.getChannelData(channel).slice());
 			} finally { await renderer.dispose(); }
 		};
 		const before = await render(); assertProgramme(before, fixture.delivery, 'independent original delivery');

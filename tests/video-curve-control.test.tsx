@@ -7,6 +7,7 @@ import VideoCurveControl from '../src/common/editor/ui/inspector/VideoCurveContr
 import type { VideoCurvePointsV1 } from '../src/common/editor/video-curve-types-v1.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const messages = { addPoint: 'Add point', removePoint: 'Remove point', input: 'Input', output: 'Output', invalid: 'Invalid curve points' };
 const initial = () => [{ x: 0, y: 0 }, { x: 1, y: 1 }];
@@ -48,7 +49,7 @@ test('retained handlers have no authority after disable/replacement/unmount, and
 	const retained = reactProps(mounted.dom.one('button')).onClick!;
 	try {
 		disabled = true; await mounted.render(); await act(async () => { retained({}); }); assert.equal(previews, 0);
-		disabled = false; points = Array.from({ length: 32 }, (_, n) => ({ x: n / 31, y: n / 31 })); await mounted.render();
+		disabled = false; points = createFixtureArray(32, (n) => ({ x: n / 31, y: n / 31 })); await mounted.render();
 		const full = mounted.dom.one('button'); assert.equal(full.hasAttribute('disabled'), true);
 		await act(async () => { reactProps(full).onClick?.({}); }); assert.equal(previews, 0);
 	} finally { await mounted.dispose(); }

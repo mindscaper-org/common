@@ -16,6 +16,7 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const frames = 4_096;
@@ -80,7 +81,7 @@ for (const { generation, width, gain, pan, rack } of [
 	{ generation: 'aup4', width: 2, gain: 65, pan: .15, rack: false },
 	{ generation: 'aup3', width: 1, gain: 256, pan: -.3, rack: false },
 ] as const) test(`${generation} round trips fader ${gain} ${rack ? 'after a nonlinear track rack' : 'without a track rack'}`, async context => {
-	const source = Array.from({ length: width }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) => (
+	const source = Array.from({ length: width }, (_, channel) => createFixtureSamples(frames, (frame) => (
 		.028 * Math.sin(2 * Math.PI * (750 + 690 * channel) * frame / sampleRate)
 	)));
 	const distortion = createEffect('audacity-distortion', { id: 'authored-distortion', params: {
@@ -95,7 +96,7 @@ for (const { generation, width, gain, pan, rack } of [
 	const control = await reopen(generation, controlFile.bytes);
 	const nativeFile = editNativeFaders(generation, controlFile.bytes, gain);
 	const imported = await reopen(generation, nativeFile);
-	assert.deepEqual(imported.gains, Array.from({ length: width }, () => gain));
+	assert.deepEqual(imported.gains, createFixtureArray(width, () => gain));
 	assert.deepEqual(imported.sources[0]?.channels, source);
 	assert.equal(imported.project.clips[0]?.gain, 1);
 	const [importedTrack] = imported.project.tracks;
@@ -144,7 +145,7 @@ for (const { generation, width, gain, pan, rack } of [
 		const edges = product.mixer.edges.map(edge => edge === groupOutput ? { ...edge, level: .5 } : edge);
 		editedLevel = { ...product, mixer: { ...product.mixer, edges } };
 		const updated = await reopen(generation, write(generation, editedLevel, exportPcm).bytes);
-		assert.deepEqual(updated.gains, Array.from({ length: width }, () => 8));
+		assert.deepEqual(updated.gains, createFixtureArray(width, () => 8));
 		assert.deepEqual(updated.sources[0]?.channels, source);
 	} else if (gain === 65) {
 		const next = groupOutput.destination;
@@ -204,7 +205,7 @@ test('Audacity extra fader group uses exactly the remaining production assignmen
 		mute: false, solo: false, collapsed: true, effectsActive: true, effects: [], channelCount: 2 };
 	const stages = new Map([[group.id, { level: 65 / 16, followingGroupId: 'authored-fader-stage' }]]);
 	for (const trackCount of [MIXER_GRAPH_V21_MAX_ITEMS - 3, MIXER_GRAPH_V21_MAX_ITEMS - 2]) {
-		const audioTracks = Array.from({ length: trackCount }, (_, index) => ({ id: `track-${index}`, channelCount: 2 }));
+		const audioTracks = createFixtureArray(trackCount, (index) => ({ id: `track-${index}`, channelCount: 2 }));
 		const base = createDefaultMixerGraphV21(audioTracks, 2);
 		const groupEndpoint = { kind: 'mixer-node', id: group.id } as const;
 		const [input, ...edges] = base.edges;

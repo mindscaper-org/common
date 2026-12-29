@@ -10,6 +10,7 @@ import {
 } from '../desktop/native-audio-session-service.ts'
 import { HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS } from '../desktop/helper-supervisor.ts'
 import { deferred, settle } from './helpers/async-test-control.ts'
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const OWNER = {}
 const TARGET = { postMessage() {} }
@@ -408,7 +409,7 @@ test('persistent audio open admission is bounded before adapter resources and re
 	const active = await lifecycle.open(activeOwner, request(['alsa']))
 	assert.equal(active.status, 'opened')
 	if (active.status !== 'opened') return
-	const admitted = Array.from({ length: HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS - 1 }, () => (
+	const admitted = createFixtureArray(HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS - 1, () => (
 		lifecycle.open(queuedOwner, request(['alsa']))
 	))
 	const excess = await lifecycle.open(queuedOwner, request(['alsa']))

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createAssistanceBeatThisLogMelV1 } from '../src/common/editor/assistance/beat-this-log-mel-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('A13-A15 Beat This shares FFT trigonometry, magnitude scale and sparse mel work', async () => {
-	const samples = Float32Array.from({ length: 1500 }, (_, frame) => Math.sin(frame * .13) * .3);
+	const samples = createFixtureSamples(1500, (frame) => Math.sin(frame * .13) * .3);
 	const cosine = Math.cos;
 	const sqrt = Math.sqrt;
 	const round = Math.fround;

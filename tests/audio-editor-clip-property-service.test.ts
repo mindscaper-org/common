@@ -18,6 +18,7 @@ import {
 	brandRuntimeProjectProjection,
 	RUNTIME_CLIP_PROJECTION_VERSION,
 } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('clip normalization loads stored PCM when an imported recording is not buffer-cached', async () => {
 	let analyzed = false;
@@ -421,7 +422,7 @@ function clipFixture(overrides: Readonly<Record<string, unknown>> = {}) {
 }
 
 function audioBufferFixture(): AudioBuffer {
-	const channel = Float32Array.from({ length: 4_000 }, (_, index) => index / 4_000);
+	const channel = createFixtureSamples(4_000, (index) => index / 4_000);
 	return {
 		length: channel.length,
 		numberOfChannels: 1,

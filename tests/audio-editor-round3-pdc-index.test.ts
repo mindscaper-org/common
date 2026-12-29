@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { indexPdcDependencies, indexPdcOutputs, orderPdcVertices } from '../src/common/editor/engine/project-pdc-work-index-v21.ts';
 import { createDefaultMixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('dependency preparation reads each destination once instead of once per vertex', () => {
 	let reads = 0;
-	const dependencies = Array.from({ length: 600 }, (_, index) => ({
+	const dependencies = createFixtureArray(600, (index) => ({
 		source: `source-${String(index)}`,
 		get destination() { reads += 1; return `destination-${String(index)}`; },
 	}));
@@ -59,7 +60,7 @@ function referenceOrder(keys: readonly string[], dependencies: readonly { source
 
 test('heap frontier preserves the exact previous lexical topology order across sparse and dense DAGs', () => {
 	for (let seed = 0; seed < 32; seed += 1) {
-		const keys = Array.from({ length: 40 }, (_, index) => `${index % 2 ? 'track' : 'mixer-node'}:${String(index)}`);
+		const keys = createFixtureArray(40, (index) => `${index % 2 ? 'track' : 'mixer-node'}:${String(index)}`);
 		const dependencies = keys.flatMap((source, first) => keys.flatMap((destination, second) => (
 			second > first && (first * 7 + second * 13 + seed) % 17 < seed % 5
 				? [{ source, destination }] : []

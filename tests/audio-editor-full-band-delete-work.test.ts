@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deleteSpectralSelection } from '../src/common/editor/spectral-edit.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 await initializePffft();
 
 test('full-range full-band spectral Delete emits exact owned silence without constructing FFT buffers', (context) => {
@@ -14,7 +15,7 @@ test('full-range full-band spectral Delete emits exact owned silence without con
 	context.after(() => { globalThis.Float64Array = original; });
 	for (const windowSize of [32, 128, 2048, 16384]) {
 		for (const frames of [1, 17, windowSize + 1]) {
-			const input = Float32Array.from({ length: frames }, (_, frame) => Math.sin(frame / 13));
+			const input = createFixtureSamples(frames, (frame) => Math.sin(frame / 13));
 			const result = deleteSpectralSelection([input, input], { sampleRate: 48000, windowSize });
 			for (const channel of result) {
 				assert.deepEqual(channel, new Float32Array(frames));

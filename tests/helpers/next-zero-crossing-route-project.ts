@@ -4,9 +4,10 @@ import { createAudioSource, createAudioTrack, createAudioClip } from '../../src/
 import { createEffect } from '../../src/common/editor/effects.js';
 import { createDefaultAdmMetadata, setAdmEditorAssignment } from '../../src/common/editor/ui/adm-metadata-editor-model.ts';
 import type { MixerEdgeV21 } from '../../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export function zeroCrossingRouteProject(kind: 'assignment' | 'adm' | 'reference', detector = false) {
-	const samples = Float32Array.from({ length: 48_000 }, (_, index) => .25 * Math.sin(2 * Math.PI * 197 * index / 48_000));
+	const samples = createFixtureSamples(48_000, (index) => .25 * Math.sin(2 * Math.PI * 197 * index / 48_000));
 	const source = createAudioSource({ id: 'tone', name: 'Recording', frameCount: samples.length, sampleRate: 48_000, channelCount: 1 });
 	const gate = createEffect('gate', { id: 'gate' });
 	const base = createSoundscaperProject({ id: 'zero-crossing-route', sources: [source],

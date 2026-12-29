@@ -16,6 +16,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { readPcm } from './helpers/project-store-pcm-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const product of ['soundscaper', 'framescaper'] as const) for (const name of ['reserved.liscape', 'legacy.SCAPE']) {
 	for (const mimeType of ['application/vnd.soundscaper.scape+zip', 'application/zip']) test(`${product} opens ${name}/${mimeType} and retains its actual audio archive`, async context => {
@@ -26,7 +27,7 @@ for (const product of ['soundscaper', 'framescaper'] as const) for (const name o
 		const clip = createAudioClip({ id: 'voice-clip', title: 'Stored voice', sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800 });
 		const project = createSoundscaperProject({ id: 'suffix-custody', title: 'Suffix custody', sources: [source], clips: [clip],
 			tracks: [createAudioTrack({ id: 'voice-track', name: 'Voice', clipIds: [clip.id] })] });
-		const pcm = Float32Array.from({ length: 4800 }, (_, frame) => (frame % 17 - 8) / 16);
+		const pcm = createFixtureSamples(4800, (frame) => (frame % 17 - 8) / 16);
 		const writer = await sender.beginSourceWrite(source.storageKey, source); await writer.write([pcm]); await writer.commit();
 		const archive = await runtime.exportScapeProject(project, sender); assert.ok(archive.blob);
 		const saved: Blob[] = [];

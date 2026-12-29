@@ -9,12 +9,13 @@ import { createAddTrackCommand } from '../src/common/editor/commands/factories.t
 import { prepareLinkedSplitCommand } from '../src/common/editor/commands/clip-link-runtime.js';
 import { renderSimpleDryTrackPcm } from '../src/common/editor/controller/effects/internal/direct-dry-track-pcm.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const count = 500;
-	const ids = Array.from({ length: count }, (_, index) => `c${index}`);
+	const ids = createFixtureArray(count, (index) => `c${index}`);
 	const admitted = createSoundscaperProject({ id: 'selection-preflight',
-		sources: Array.from({ length: count }, (_, index) => ({ id: `s${index}`, storageKey: `s${index}`,
+		sources: createFixtureArray(count, (index) => ({ id: `s${index}`, storageKey: `s${index}`,
 			sampleRate: 48_000, channelCount: 2, frameCount: 64 })),
 		tracks: [{ id: 'track', clipIds: ids }],
 		clips: ids.map((id, index) => ({ id, sourceId: `s${index}`, sourceStartFrame: 0,

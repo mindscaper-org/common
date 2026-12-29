@@ -13,6 +13,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { ProjectRepository } from '../src/common/editor/storage/project-repository.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function document(fields: Readonly<Record<string, unknown>> = {}) {
 	return { schemaFamily: 'soundscaper', schemaVersion: 1, id: 'comparison', ...fields };
@@ -33,7 +34,7 @@ function assertSerializationParity(left: unknown, right: unknown, options?: Scap
 }
 
 test('CAS comparison avoids reconstructing and stringifying full baseline projects', async () => {
-	const clips = Array.from({ length: 500 }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(500, (index) => createAudioClip({
 		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 48_000, durationFrames: 48_000,
 	}));
 	const initial = createSoundscaperProject({
@@ -165,7 +166,7 @@ test('generated nested documents retain serializer equality and error outcomes',
 				case 7: return new Uint8Array([next() % 256, next() % 256]);
 				case 8: return next() / 100;
 				case 9: return 1n;
-				case 10: return Array.from({ length: next() % 4 }, () => value(depth - 1));
+				case 10: return createFixtureArray(next() % 4, () => value(depth - 1));
 				case 11: return Object.assign(new Array<unknown>(3), { 2: value(depth - 1) });
 				default: return { first: value(depth - 1), 10: value(depth - 1), 2: value(depth - 1), last: value(depth - 1) };
 			}

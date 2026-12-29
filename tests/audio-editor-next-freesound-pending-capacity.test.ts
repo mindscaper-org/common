@@ -8,6 +8,7 @@ import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/free
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const existingLocal of [false, true]) {
 	test(`Freesound restores a visible bounded queue when remote pending uploads exceed ${existingLocal ? 'the remaining' : 'its'} capacity`, async () => {
@@ -34,7 +35,7 @@ for (const existingLocal of [false, true]) {
 		assert.equal(session.getSnapshot().auth.status, 'connected');
 		if (existingLocal) session.enqueueFiles([audioFile('local.wav')]);
 		pending.resolve(Response.json({ data: {
-			pendingDescription: Array.from({ length: 101 }, (_, index) => `remote-${index}.wav`),
+			pendingDescription: createFixtureArray(101, (index) => `remote-${index}.wav`),
 			pendingProcessing: [], pendingModeration: [],
 		} }));
 		await initialized;

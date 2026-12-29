@@ -12,6 +12,7 @@ import {
 	crc32, maximumWavPackPayloadBytes, unpackOwnedPlanarFloat32, unpackPlanarFloat32,
 	WAVPACK_PCM_MAXIMUM_ENCODED_BYTES,
 } from '../src/common/editor/wavpack/pcm.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const shape = { channelCount: 1, sampleRate: 48_000, chunkFrames: 2 };
 const header = createPcmContainerHeader({ ...shape, flags: 0 });
@@ -96,7 +97,7 @@ function longContainer(chunkCount: number) {
 	const packetBytes = 8;
 	const body = new Uint8Array(chunkCount * packetBytes - 4);
 	const indexOffset = header.byteLength + body.byteLength;
-	const index = createPcmContainerIndex(Array.from({ length: chunkCount }, (_, at) => ({
+	const index = createPcmContainerIndex(createFixtureArray(chunkCount, (at) => ({
 		offset: header.byteLength + at * packetBytes,
 		length: at === chunkCount - 1 ? 4 : packetBytes,
 		frames: at === chunkCount - 1 ? 1 : 2,

@@ -6,6 +6,7 @@ import { createStandardDelayProcessor } from '../src/common/editor/first-party-e
 import { standardDelayLatencyFrames } from '../src/common/editor/first-party-effects/standard/delay-definition.ts';
 import { createNoiseGateProcessor } from '../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { effectTailFrames } from '../src/common/editor/effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
 type Processor = ReturnType<typeof createNoiseGateProcessor>;
@@ -85,7 +86,7 @@ test('noise gate hold protects the gap before release, and a zero reduction reco
 
 test('frequency-selective gating retains bass while reducing high frequencies', () => {
 	function amplitude(frequency: number): number {
-		const input = Float32Array.from({ length: 8000 }, (_, frame) => .001 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
+		const input = createFixtureSamples(8000, (frame) => .001 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 		const processor = createNoiseGateProcessor({ sampleRate, channelCount: 1,
 			params: { gateFrequency: 1000, rangeDb: -100 } });
 		const output = render(processor, [input])[0];
@@ -95,7 +96,7 @@ test('frequency-selective gating retains bass while reducing high frequencies', 
 });
 
 test('delay and gate preserve state across blocks, reset deterministically, and accept live controls', () => {
-	const input = [Float32Array.from({ length: 3072 }, (_, frame) => .1 * Math.sin(frame * .09)), new Float32Array(3072)];
+	const input = [createFixtureSamples(3072, (frame) => .1 * Math.sin(frame * .09)), new Float32Array(3072)];
 	for (const create of [createStandardDelayProcessor, createNoiseGateProcessor]) {
 		const params = create === createNoiseGateProcessor ? { lookahead: 0 } : {};
 		const first = create({ sampleRate, channelCount: 2, params });

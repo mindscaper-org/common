@@ -7,6 +7,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { absoluteSourceMapSources } from '../scripts/lib/build-source-map-relocation.mjs';
 import { assertBuiltLightscaperGpuCoverage } from '../scripts/lib/browser-gpu-production-coverage.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCES = ['src/common/editor/imaging/image-develop-gpu-current-v1.ts',
 	'src/common/editor/imaging/pixel-frame-webgl2-context-current-v1.ts'];
@@ -167,7 +168,7 @@ test('one actual relocated chunk proves both GPU owners independently while unre
 		...[0, 1, 2].map(index => ({ functionName: `execute-${String(index)}`, isBlockCoverage: true,
 			ranges: [{ startOffset: index * CODE.length, endOffset: index * CODE.length + CODE.indexOf('\n'), count: 1 }] })),
 	] });
-	f.profile['source-map-cache'][url] = { lineLengths: Array.from({ length: 3 }, () => [CODE.indexOf('\n'), 'execute();'.length]).flat(), data: {
+	f.profile['source-map-cache'][url] = { lineLengths: createFixtureArray(3, () => [CODE.indexOf('\n'), 'execute();'.length]).flat(), data: {
 		version: 3, names: [], sources: [...SOURCES, helper].map(source => pathToFileURL(join(f.root, source)).href),
 		sourcesContent: [CODE, CODE, CODE], mappings: 'AAAA;AACA;ACDA;AACA;ACDA;AACA',
 	} };

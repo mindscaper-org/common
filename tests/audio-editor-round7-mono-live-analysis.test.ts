@@ -5,6 +5,7 @@ import test from 'node:test';
 import { ensureLiveAnalysisTap, releaseLiveAnalysisTap } from '../src/common/editor/engine/live-analysis-tap.ts';
 import { readMasterMeter } from '../src/common/editor/engine/engine-meter-reading.ts';
 import type { ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function nativeGraph(width: number) {
 	const nodes: AudioNode[] = [];
@@ -38,7 +39,7 @@ function nativeGraph(width: number) {
 		},
 	} as unknown as BaseAudioContext;
 	const graph = { nodes: [], masterAnalyser: source,
-		productionStripAnalysersV21: new Map([['master', { analysers: Array.from({ length: width }, () => source) }]]) } as unknown as ProjectGraph;
+		productionStripAnalysersV21: new Map([['master', { analysers: createFixtureArray(width, () => source) }]]) } as unknown as ProjectGraph;
 	return { context, graph, nodes, invalidOutputs, connections, disconnects };
 }
 

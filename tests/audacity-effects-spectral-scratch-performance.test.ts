@@ -6,11 +6,12 @@ import { applyAudacityNoiseReduction, applyAudacityPaulstretch, captureAudacityN
 import { noiseReductionNormalization } from '../src/common/editor/audacity-effects/spectral-noise-reduction.js';
 import { createNoiseReductionGainEnvelope } from '../src/common/editor/audacity-effects/noise-reduction-gain-envelope.ts';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 function signal(length: number, channel = 0): Float32Array {
-	return Float32Array.from({ length }, (_, frame) => (
+	return createFixtureSamples(length, (frame) => (
 		Math.sin(frame * 0.071 + channel) * 0.03 + (frame % 911 < 30 ? Math.sin(frame * 0.4) * 0.6 : 0)
 	));
 }

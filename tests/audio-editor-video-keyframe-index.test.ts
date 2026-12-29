@@ -12,6 +12,7 @@ import {
 	createTrimMediaPlan,
 	trimMediaRetainsFrame,
 } from '../src/common/editor/trim-media-plan.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * Real `showinfo` output from the pinned FFmpeg, encoding a 30-frame clip with
@@ -19,7 +20,7 @@ import {
  * build actually prints rather than a shape this test finds convenient.
  */
 function showinfoLines(frameCount = 30, gop = 10): string[] {
-	return Array.from({ length: frameCount }, (_value, index) => (
+	return createFixtureArray(frameCount, (index) => (
 		`[Parsed_showinfo_0 @ 0xed5690] n:${String(index).padStart(4)} pts:${String(index * 1024).padStart(7)}`
 		+ ` pts_time:${index / 10} pos:1688 fmt:yuv420p sar:1/1 s:64x64 i:P`
 		+ ` iskey:${index % gop === 0 ? 1 : 0} type:${index % gop === 0 ? 'I' : 'B'} checksum:1ABDB7BE`

@@ -28,6 +28,7 @@ import { ProjectRepository } from '../src/common/editor/storage/project-reposito
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { projectProtectedLinkedOriginalSourceReferences } from '../src/common/editor/storage/project-publication-options.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-02T12:00:00.000Z';
 const PROJECT_ID = 'linked-original-reachability-project';
@@ -131,7 +132,7 @@ test('durable root collection avoids indexing the full source inventory', async 
 	const fixture = await createFixture(context, 'memory');
 	const live = audioSource('live-source');
 	const project = rootedProject(1, live);
-	const unused = Array.from({ length: 256 }, (_, index) => audioSource(`unused-source-${String(index)}`));
+	const unused = createFixtureArray(256, (index) => audioSource(`unused-source-${String(index)}`));
 	const retained = { ...project, sources: [...project.sources, ...unused] };
 	await fixture.projects.save(retained);
 	// The production writer compacts unused source metadata before save.

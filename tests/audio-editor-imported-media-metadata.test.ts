@@ -8,6 +8,7 @@ import {
 	type ImportedMediaMetadataReader,
 } from '../src/common/editor/imported-media-metadata.ts';
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('import metadata retains normalized and raw text while describing binary values', async () => {
 	const cover = Uint8Array.of(1, 2, 3, 4);
@@ -105,7 +106,7 @@ test('metadata preserves reserved JSON keys without changing record prototypes',
 test('metadata bounds binary attachment descriptors without failing the import', async () => {
 	const inspected = await inspectImportedMediaMetadata(new Blob(), {
 		readTags: async () => ({
-			images: Array.from({ length: 260 }, () => Uint8Array.of(1)),
+			images: createFixtureArray(260, () => Uint8Array.of(1)),
 		}),
 	});
 	assert.equal(inspected.attachments.length, 256);
@@ -146,7 +147,7 @@ test('metadata omits an oversized raw attachment before hashing it', async () =>
 test('metadata applies an aggregate byte budget across image attachments', async () => {
 	const inspected = await inspectImportedMediaMetadata(new Blob(), {
 		readTags: async () => ({
-			images: Array.from({ length: 3 }, (_, index) => ({
+			images: createFixtureArray(3, (index) => ({
 				data: new Uint8Array(3 * 1024 * 1024),
 				mimeType: 'image/png',
 				name: `cover-${String(index)}.png`,

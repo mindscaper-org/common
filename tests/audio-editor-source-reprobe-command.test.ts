@@ -23,6 +23,7 @@ import {
 import { createUnreportedVideoSourceCharacteristics } from '../src/common/editor/video-source-characteristics.ts';
 import { planVideoSourceUpgrade } from '../src/common/editor/video-source-upgrade.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-10T12:00:00.000Z';
 const SAMPLE_RATE = 48_000;
@@ -36,7 +37,7 @@ type ProjectRecord = ReturnType<typeof unprobedProject>;
 function exactTiming(frameCount: number) {
 	const publication = createVideoTimingAssetPublication(CONTENT_SHA256, {
 		timescale: 24_000,
-		presentationTicks: Array.from({ length: frameCount }, (_, index) => BigInt(index) * 1_000n),
+		presentationTicks: createFixtureArray(frameCount, (index) => BigInt(index) * 1_000n),
 		finalFrameDurationTicks: 1_000n,
 	});
 	return {

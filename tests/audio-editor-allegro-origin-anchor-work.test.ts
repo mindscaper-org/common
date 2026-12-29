@@ -7,10 +7,11 @@ import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function score(count: number, anchor: boolean): string {
 	return '#track 0 Tempo preparation\n' + (anchor ? 'T0 -beatr:0\n' : '')
-		+ Array.from({ length: count }, (_, index) => `TQ${index / 100} -tempor:${120 + index % 2 * 10}\n`).join('')
+		+ createFixtureArray(count, (index) => `TQ${index / 100} -tempor:${120 + index % 2 * 10}\n`).join('')
 		+ 'T0 V0 P60 U0.125 L100\n';
 }
 

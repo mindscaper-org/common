@@ -29,6 +29,7 @@ import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/edit
 import { ProjectRepository } from '../src/common/editor/storage/project-repository.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-02T12:00:00.000Z';
 const PROJECT_ID = 'reachability-project';
@@ -218,9 +219,7 @@ test('noncanonical, duplicate, and over-bound caller roots suppress cleanup befo
 	assert.equal(await fixture.reachability.pruneProjectBindings(PROJECT_ID, ['duplicate', 'duplicate']), null);
 	assert.equal(await fixture.reachability.pruneProjectBindings(
 		PROJECT_ID,
-		Array.from(
-			{ length: MAX_LINKED_VIDEO_ORIGINAL_PROJECT_REACHABILITY_ROOTS + 1 },
-			(_, index) => `protected-${String(index)}`,
+		createFixtureArray(MAX_LINKED_VIDEO_ORIGINAL_PROJECT_REACHABILITY_ROOTS + 1, (index) => `protected-${String(index)}`,
 		),
 	), null);
 	assert.equal(bindingCursorCount(), 0);

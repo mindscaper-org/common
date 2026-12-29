@@ -3,17 +3,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planClipSpreadsheetEdits, findMissingClipSpreadsheetEditSources } from '../src/common/editor/clip-spreadsheet.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function source(id: string, name: string) { return { id, name, sampleRate: 48_000, frameCount: 480_000, channelCount: 1 }; }
 function fixture(sources = [source('original', 'Original.wav')], count = 1) {
-	const clips = Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, kind: 'audio', title: 'Clip', sourceId: 'original', timelineStartFrame: index * 48_000, sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000, trimStartFrames: 0, trimEndFrames: 432_000, pitchCents: 0, speedRatio: 1, gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false, inverted: false, renderCacheRevision: 0, envelope: [] }));
+	const clips = createFixtureArray(count, (index) => ({ id: `clip-${index}`, kind: 'audio', title: 'Clip', sourceId: 'original', timelineStartFrame: index * 48_000, sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000, trimStartFrames: 0, trimEndFrames: 432_000, pitchCents: 0, speedRatio: 1, gain: 1, fadeInFrames: 0, fadeOutFrames: 0, reversed: false, inverted: false, renderCacheRevision: 0, envelope: [] }));
 	return { sampleRate: 48_000, sources, clips, tracks: [{ id: 'track', name: 'Track', type: 'audio', clipIds: clips.map(clip => clip.id) }] };
 }
 
 test('source-name pastes build one ambiguity index for the whole spreadsheet plan', context => {
 	let nameReads = 0;
 	const count = 400;
-	const sources = [source('original', 'Original.wav'), ...Array.from({ length: count }, (_, index) => ({ ...source(`source-${index}`, ''), get name() { nameReads++; return `Source ${index}.wav`; } }))];
+	const sources = [source('original', 'Original.wav'), ...createFixtureArray(count, (index) => ({ ...source(`source-${index}`, ''), get name() { nameReads++; return `Source ${index}.wav`; } }))];
 	const project = fixture(sources, 120);
 	const command = planClipSpreadsheetEdits(project, project.clips.map(clip => ({ clipId: clip.id, column: 'source', value: 'Source 399.wav' })));
 	assert.ok(command);

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { detectPcmTransients, planTransientAnalysisAdmission } from '../src/common/editor/transient-analysis.ts';
 import { executeTransientAnalysisWorkerRequest } from '../src/common/editor/transient-analysis-worker-runtime.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('transferred worker PCM aggregates overlapping source frames once with exact detector output', (context) => {
 	const frames = 96000, channelCount = 8;
-	const channels = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) =>
+	const channels = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(frames, (frame) =>
 		(frame % 24000 < 2000 ? 0.4 : 0.01) * Math.sin(frame * (0.013 + channel * 0.001) + channel)));
 	const expected = detectPcmTransients(channels);
 	const abs = Math.abs; let reads = 0;

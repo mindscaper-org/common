@@ -17,6 +17,7 @@ import {
 	createProject,
 	textAt,
 } from './helpers/audio-editor-runtime-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('WAV encoder writes valid PCM and float headers and supports chunk emission', async () => {
 	const pcm = encodeWav([Float32Array.of(-1, 0, 1)], {
@@ -64,7 +65,7 @@ test('streaming WAV encoder returns metadata without retaining PCM chunks', asyn
 });
 
 test('streaming resampler is chunk-stable and pads requested tails with silence', () => {
-	const input = Float32Array.from({ length: 480 }, (_, index) => Math.sin(index / 17));
+	const input = createFixtureSamples(480, (index) => Math.sin(index / 17));
 	const oneShot = createStreamingLinearResampler(48_000, 44_100, 1);
 	const oneShotParts = [oneShot.push([input])[0], oneShot.finish(500)[0]];
 	const chunked = createStreamingLinearResampler(48_000, 44_100, 1);
@@ -83,7 +84,7 @@ test('streaming resampler is chunk-stable and pads requested tails with silence'
 });
 
 test('windowed-sinc resampler is deterministic across chunk boundaries and rejects alias energy', () => {
-	const input = Float32Array.from({ length: 4_800 }, (_, index) => (
+	const input = createFixtureSamples(4_800, (index) => (
 		0.6 * Math.sin(2 * Math.PI * 1_000 * index / 48_000)
 		+ 0.4 * Math.sin(2 * Math.PI * 20_000 * index / 48_000)
 	));
@@ -113,8 +114,8 @@ test('windowed-sinc resampler is deterministic across chunk boundaries and rejec
 
 test('windowed-sinc equal-rate streams preserve exact chunks and finish padding', () => {
 	const first = [
-		Float32Array.from({ length: 24 }, (_, index) => index / 24),
-		Float32Array.from({ length: 24 }, (_, index) => -index / 24),
+		createFixtureSamples(24, (index) => index / 24),
+		createFixtureSamples(24, (index) => -index / 24),
 	];
 	const second = [
 		Float32Array.of(-1, -0.5, 0, 0.5, 1),
@@ -141,7 +142,7 @@ test('windowed-sinc equal-rate streams preserve exact chunks and finish padding'
 });
 
 test('windowed-sinc equal-rate preserves a nonzero initial input position', () => {
-	const input = Float32Array.from({ length: 48 }, (_, index) => index % 2 ? -1 : 1);
+	const input = createFixtureSamples(48, (index) => index % 2 ? -1 : 1);
 	const resampler = createStreamingWindowedSincResampler(48_000, 48_000, 1, {
 		initialInputPosition: 0.5,
 	});

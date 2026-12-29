@@ -10,13 +10,14 @@ import { createSoundscaperEphemeralProjectStore } from '../src/soundscaper/edito
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { audioBufferChannels } from '../src/common/editor/rendered-audio-channels.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('a cold child transform supplies StaffPad PCM without borrowing the parent playback cache', async context => {
 	const audio = createNodeWebAudioEngineFactory(context), store = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await store.close(); });
 	const sampleRate = 8000, frameCount = 16000;
 	const writer = await store.beginSourceWrite('voice', { sampleRate, channelCount: 1 });
-	await writer.write([Float32Array.from({ length: frameCount }, (_, frame) => .25 * Math.sin(frame * 2 * Math.PI * 500 / sampleRate))]);
+	await writer.write([createFixtureSamples(frameCount, (frame) => .25 * Math.sin(frame * 2 * Math.PI * 500 / sampleRate))]);
 	await writer.commit();
 	const project = projectForRuntimeConsumers(createSoundscaperProject({ id: 'child', sampleRate,
 		sources: [{ id: 'voice', storageKey: 'voice', sampleRate, channelCount: 1, frameCount }],

@@ -29,6 +29,7 @@ import {
 	loadAudioEditorProjectV17,
 } from '../src/common/editor/project-v17.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LOCAL_CONTRIBUTION = {
 	id: 'contribution-local',
@@ -165,12 +166,12 @@ test('recording device provenance keeps labels without hardware identifiers and 
 
 test('semantic provenance validation enforces metadata bounds and rejects hidden state', () => {
 	const atLimit = structuredClone(createImportedSourceProvenance(LOCAL_CONTRIBUTION));
-	mutableMetadata(atLimit).normalized = { values: Array.from({ length: 8_188 }, () => null) };
+	mutableMetadata(atLimit).normalized = { values: createFixtureArray(8_188, () => null) };
 	mutableMetadata(atLimit).raw = {};
 	mutableMetadata(atLimit).namespaces = {};
 	assert.doesNotThrow(() => normalizeSourceProvenance(atLimit));
 	const tooManyNodes = structuredClone(atLimit);
-	mutableMetadata(tooManyNodes).normalized = { values: Array.from({ length: 8_189 }, () => null) };
+	mutableMetadata(tooManyNodes).normalized = { values: createFixtureArray(8_189, () => null) };
 	assert.throws(() => normalizeSourceProvenance(tooManyNodes), /node safety limit/iu);
 
 	for (const key of ['hidden', 'accessor'] as const) {

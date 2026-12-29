@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSampleRateConverter } from '../src/common/editor/sample-rate/converter.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('delivery sample-rate conversion keeps channel order and exact extent across arbitrary input chunks', () => {
-	const source = [Float32Array.from({ length: 10_801 }, (_, frame) => 0.3 * Math.sin(2 * Math.PI * frame / 41)),
+	const source = [createFixtureSamples(10_801, (frame) => 0.3 * Math.sin(2 * Math.PI * frame / 41)),
 		new Float32Array(10_801)];
 	const frames = Math.ceil(source[0]!.length * 48_000 / 44_100);
 	const whole = convert(source, 8_192, frames);

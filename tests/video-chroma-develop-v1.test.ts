@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHROMA_DEVELOP_PROCESS_V1, normalizeChromaDevelopEffectV1, prepareChromaDevelopEffectV1,
 	applyChromaDevelopPixelV1, chromaDevelopPreviewPassV1 } from '../src/common/editor/video-chroma-develop-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (params = {}, enabled = true) => ({ id: 'chroma', type: 'chroma-v1', enabled, params });
 const SOURCE = [0,32,64,0,64,128,192,1,128,128,128,127,255,224,16,255];
@@ -23,7 +24,7 @@ test('chroma version1 owns encoded-sRGB Q16 math and independent saturation/vibr
 });
 
 test('neutral/disabled chroma preserves every gray byte and alpha while prepared settings detach', () => {
-	const gray = Array.from({ length: 256 }, (_, n) => [n,n,n,n]).flat();
+	const gray = createFixtureArray(256, (n) => [n,n,n,n]).flat();
 	assert.deepEqual(render({}, gray), gray); assert.deepEqual(render({ saturation: 100, vibrance: -100 }, gray, false), gray);
 	assert.equal(chromaDevelopPreviewPassV1(effect()), null);
 	const input = effect({ saturation: 12.5, vibrance: -37.125 }), prepared = prepareChromaDevelopEffectV1(input);
@@ -33,7 +34,7 @@ test('neutral/disabled chroma preserves every gray byte and alpha while prepared
 });
 
 test('all256 multichannel samples agree with an independent integer reference for fractional parameters', () => {
-	const source = Array.from({ length: 256 }, (_, n) => [n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
+	const source = createFixtureArray(256, (n) => [n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
 	for (const [saturation, vibrance] of [[100,100],[-100,-100],[12.5,-37.125],[-33.3,73.25],[0,100]]) {
 		const expected: number[] = [];
 		for (let i = 0; i < source.length; i += 4) expected.push(...reference(source.slice(i,i+3), saturation!, vibrance!), source[i+3]!);

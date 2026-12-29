@@ -7,6 +7,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { createSourceMonitorService } from '../src/common/editor/controller/clip-video/internal/source-monitor-service.ts';
 import { acquireVideoTimingIndex, registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = Object.freeze({ num: 25, den: 1 });
 const COUNT = 250;
@@ -152,7 +153,7 @@ test('the playhead moves in whole frames and stops at the media', () => {
 
 test('playing one source in a large bin reuses its binding until the command project changes', () => {
 	let identityReads = 0;
-	const sources = Array.from({ length: 1_201 }, (_, index) => ({
+	const sources = createFixtureArray(1_201, (index) => ({
 		get id() { identityReads += 1; return `camera-${index}`; },
 		kind: 'video', name: `Camera ${index}`, frameRate: RATE, sourceFrameCount: COUNT,
 	}));
@@ -332,7 +333,7 @@ test('opening a source stops the bin walk at the first matching video', () => {
 	const clips = [
 		{ id: 'group-audio', kind: 'audio', binItemId: 'take-1', sourceId: 'take-1-audio' },
 		{ id: 'group-video', kind: 'video', binItemId: 'take-1', sourceId: 'take-1-video' },
-		...Array.from({ length: 1_000 }, (_, index) => ({
+		...createFixtureArray(1_000, (index) => ({
 			id: `tail-${index}`, get kind() { tailReads += 1; return 'video'; }, sourceId: 'take-2-video',
 		})),
 	];

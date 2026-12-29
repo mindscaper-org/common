@@ -5,11 +5,12 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { FrequencyWaveformBandSplitter, generateFrequencyWaveformWindowWithFft } from '../src/common/editor/frequency-waveform-analysis.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 test('detailed frequency windows retain exact bands and centroids without a discarded band pyramid', () => {
-	const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 16_401 }, (_, frame) =>
+	const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(16_401, (frame) =>
 		Math.sin(frame * (0.031 + channel * 0.1)) * 0.5));
 	const accumulate = FrequencyWaveformBandSplitter.prototype.accumulatePeaks;
 	let discardedFrames = 0;

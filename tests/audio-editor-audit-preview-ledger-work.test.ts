@@ -5,10 +5,11 @@ import test from 'node:test';
 import { beginVideoPreviewRenderLedger, completeVideoPreviewRenderLedger,
 	recordVideoPreviewEntryRendered, recordVideoPreviewEntryFallback, recordVideoPreviewLayerRendered,
 } from '../src/common/editor/ui/video-preview-render-ledger.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('preview accounting visits only states owned by the rendered entry or layer', () => {
 	const count = 500;
-	const layers = Array.from({ length: count }, (_, index) => ({ blendMode: 'normal',
+	const layers = createFixtureArray(count, (index) => ({ blendMode: 'normal',
 		entries: [{ clipId: `clip-${index}`, renderDescription: { kind: 'generator' },
 			effects: [{ id: `effect-${index}`, type: 'color-adjust', enabled: true }] }],
 		effects: [{ id: `layer-effect-${index}`, type: 'pixelate', enabled: true }],

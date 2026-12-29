@@ -5,13 +5,14 @@ import test from 'node:test';
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 import { spectrumPlotPoints } from '../src/common/editor/ui/dialogs/spectrum-plot-points.ts';
 import { DEFAULT_SPECTRUM_VIEW, spectrumViewColumns } from '../src/common/editor/spectrum-graph-view.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const points = (bins: readonly Readonly<{ db: number }>[]) => spectrumPlotPoints(
 	spectrumViewColumns(bins.length, index => bins[index]!.db, DEFAULT_SPECTRUM_VIEW));
 
 test('the logarithmic curve retains measured narrow-band peaks across the audio range', () => {
 	for (const frequency of [100, 440, 1_000, 10_000, 22_000]) {
-		const channel = Float32Array.from({ length: 48_000 }, (_, frame) => 0.35 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
+		const channel = createFixtureSamples(48_000, (frame) => 0.35 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
 		const spectrum = calculateAudioSpectrum([channel], 48_000, { average: true });
 		const measuredPeak = Math.max(...spectrum.bins.map(({ db }) => db));
 		const plottedPeak = -Math.min(...points(spectrum.bins).split(' ').map((point) => Number(point.split(',')[1]))) / 150 * 120;

@@ -11,6 +11,7 @@ import type { EngineSourceResolver } from '../src/common/editor/engine/types.ts'
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const context = new MockAudioContext();
@@ -288,7 +289,7 @@ test('adding exact audio warp keeps old playback until the bounded replacement r
 	const entered = deferred<void>(); const rendered = deferred<void>(); let renders = 0;
 	host.softwareRenderer = async options => {
 		if (++renders === 1) { entered.resolve(); await rendered.promise; }
-		return { channels: Array.from({ length: 2 }, () => new Float32Array(Number(options.endFrame) - Number(options.captureStartFrame))), sampleRate: 48_000 };
+		return { channels: createFixtureArray(2, () => new Float32Array(Number(options.endFrame) - Number(options.captureStartFrame))), sampleRate: 48_000 };
 	};
 	const warped = { ...project, clips: project.clips!.map(clip => ({ ...clip,
 		warpMap: { feature: 'audio-warp', points: [{ outer: 0, source: 0, mode: 'forward' },

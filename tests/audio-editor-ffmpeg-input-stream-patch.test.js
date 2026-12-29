@@ -7,6 +7,7 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { waitFor } from './helpers/async-test-control.ts';
+import { createFixtureArray, createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const packageRoot = resolve('node_modules/@ffmpeg/ffmpeg/dist/esm');
 const patchPath = resolve('patches/npm/@ffmpeg+ffmpeg+0.12.15.patch');
@@ -76,7 +77,7 @@ test('the patched FFmpeg class exposes a bounded backpressured input stream', as
 		assert.equal(createMessage.data.buffer.byteLength, (HEADER_INTS * 4) + 4096);
 		const control = new Int32Array(createMessage.data.buffer, 0, HEADER_INTS);
 		const bytes = new Uint8Array(createMessage.data.buffer, HEADER_INTS * 4, 4096);
-		const source = Uint8Array.from({ length: 4096 }, (_, index) => index % 251);
+		const source = createFixtureBytes(4096, (index) => index % 251);
 		const expected = source.slice();
 		await assert.rejects(stream.write(new Uint8Array(4097)), /bounded stream capacity/u);
 		await stream.write(source);
@@ -162,7 +163,7 @@ test('the patched FFmpeg class exposes a bounded backpressured input stream', as
 		await assert.rejects(aborted.close(), /write aborted fixture/u);
 		await aborted.dispose();
 
-		const reserved = await Promise.all(Array.from({ length: 8 }, (_, index) => (
+		const reserved = await Promise.all(createFixtureArray(8, (index) => (
 			ffmpeg.createInputStream(`/reserved-${index}.rgba`, 4096)
 		)));
 		await assert.rejects(
@@ -176,7 +177,7 @@ test('the patched FFmpeg class exposes a bounded backpressured input stream', as
 		assert.equal(workers[0].terminated, true);
 		await ffmpeg.load({ classWorkerURL: 'fixture-worker.js' });
 		const fresh = await ffmpeg.createInputStream('/same-generation.rgba', 4096);
-		const generationPeers = await Promise.all(Array.from({ length: 7 }, (_, index) => (
+		const generationPeers = await Promise.all(createFixtureArray(7, (index) => (
 			ffmpeg.createInputStream(`/generation-${index}.rgba`, 4096)
 		)));
 		await assert.rejects(

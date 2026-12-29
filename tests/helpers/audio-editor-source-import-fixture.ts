@@ -12,6 +12,7 @@ import {
 	VideoPreviewEncodedPayloadTooLargeError,
 	VideoPreviewSourceGeometryTooLargeError,
 } from '../../src/common/editor/video-preview-capture-admission.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export type VideoFile = ImportVideoFileInput;
 
@@ -192,8 +193,7 @@ export function createFixture() {
 				throw new Error('activation failed');
 			}
 		},
-		audioBufferChannels: (value) => Array.from(
-			{ length: value.numberOfChannels }, (_, channel) => value.getChannelData(channel),
+		audioBufferChannels: (value) => createFixtureArray(value.numberOfChannels, (channel) => value.getChannelData(channel),
 		),
 		audioEditorVideoThumbnailTimes: () => [1, 2],
 		bufferFromChannels: async () => canonicalAudio,
@@ -246,7 +246,7 @@ export function createFixture() {
 		engine: {
 			getAudioContext: async () => ({
 				createBuffer(channelCount: number, length: number, sampleRate: number) {
-					const channels = Array.from({ length: channelCount }, () => new Float32Array(length));
+					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 					return {
 						length, numberOfChannels: channelCount, sampleRate,
 						getChannelData: (channel: number) => channels[channel]!,
@@ -392,7 +392,7 @@ export function createFixture() {
 			const read = buffer?.getChannelData;
 			const channels = buffer?.channels
 				?? (read
-					? Array.from({ length: buffer?.numberOfChannels ?? 1 }, (_, index) => read.call(buffer, index))
+					? createFixtureArray(buffer?.numberOfChannels ?? 1, (index) => read.call(buffer, index))
 					: canonicalAudio.channels);
 			const frames = channels[0]?.length ?? 0;
 			for (let start = 0; start < frames; start += SOURCE_IMPORT_CHUNK_FRAMES) {

@@ -11,6 +11,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { installNodeEditorWorkers } from './helpers/node-editor-workers.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 
@@ -37,7 +38,7 @@ test('stock Find Repeated Sound recovers a transient startup failure with its ow
 	});
 	const source = project.sources[0];
 	assert.ok(source?.kind === 'audio');
-	const pattern = Float32Array.from({ length: 1920 }, (_, i) => Math.sin(i * i) * .3);
+	const pattern = createFixtureSamples(1920, (i) => Math.sin(i * i) * .3);
 	const pcm = new Float32Array(48_000);
 	pcm.set(pattern, 4_800); pcm.set(pattern, 24_000);
 	const writer = await store.beginSourceWrite(source.storageKey, source);

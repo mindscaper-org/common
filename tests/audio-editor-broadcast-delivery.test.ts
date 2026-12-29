@@ -5,6 +5,7 @@ import test from 'node:test';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
 import { createRiffInfoChunk, parseRiffInfo } from '../src/common/editor/riff-info.ts';
 import { createWavHeader, encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('BWF multichannel headers use WAVE_FORMAT_EXTENSIBLE PCM and a speaker mask', () => {
 	const bytes = createWavHeader({ sampleRate: 48_000, channelCount: 6, totalFrames: 1, bitDepth: 24, bext: {} });
@@ -17,7 +18,7 @@ test('BWF multichannel headers use WAVE_FORMAT_EXTENSIBLE PCM and a speaker mask
 
 test('streamed WAV encoding preserves an explicit speaker mask', () => {
 	const channelMask = 0x60f;
-	const channels = Array.from({ length: 6 }, () => new Float32Array(1));
+	const channels = createFixtureArray(6, () => new Float32Array(1));
 	const bytes = encodeWav(channels, { bitDepth: 24, bext: {}, channelMask });
 	const format = find(bytes, 'fmt ');
 	assert.equal(new DataView(bytes.buffer).getUint32(format + 28, true), channelMask);
@@ -34,7 +35,7 @@ test('RIFF INFO carries common descriptive metadata without flattening unknown f
 
 test('broadcast loudness measurement produces BEXT v2 field values from rendered PCM', () => {
 	const sampleRate = 16_000;
-	const tone = Float32Array.from({ length: sampleRate * 4 }, (_, frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate));
+	const tone = createFixtureSamples(sampleRate * 4, (frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate));
 	const result = measureBextLoudness([tone, tone], sampleRate);
 	assert.equal(Number.isFinite(result.loudnessValue), true);
 	assert.equal(Number.isFinite(result.maxTruePeakLevel), true);

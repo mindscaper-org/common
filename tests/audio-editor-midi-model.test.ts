@@ -21,6 +21,7 @@ import {
 } from '../src/common/editor/midi-model.ts';
 import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17, validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note: MidiNote = {
 	id: 'note-c4', pitch: 60, startFrame: 12_000, durationFrames: 24_000, velocity: 100, channel: 0,
@@ -28,7 +29,7 @@ const note: MidiNote = {
 
 test('project MIDI carrier validation shares source lookup across clips and preserves first-match authority', () => {
 	let idReads = 0;
-	const sources = Array.from({ length: 250 }, (_, index) => ({
+	const sources = createFixtureArray(250, (index) => ({
 		get id() { idReads++; return `source-${index}`; }, kind: 'audio', frameCount: 48_000,
 	}));
 	const clips = sources.map((_, index) => withMidiClipData({

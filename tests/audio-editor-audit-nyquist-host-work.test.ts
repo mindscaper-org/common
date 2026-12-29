@@ -5,14 +5,15 @@ import test from 'node:test';
 import { createNyquistHostService, type NyquistHostProject } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-host-service.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('one multi-track Nyquist operation shares selected track ordinals and projected catalogs', () => {
 	const count = 100;
 	const admitted = createSoundscaperProject({ id: 'nyquist-host-work',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 64 }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: 0 })),
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
+		tracks: createFixtureArray(count, (index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
 	});
 	const project = admitted as unknown as NyquistHostProject;
 	const targets: EffectTarget[] = project.tracks.map((track, index) => ({ track, clipIds: [`c${index}`],
@@ -38,7 +39,7 @@ test('one multi-track Nyquist operation shares selected track ordinals and proje
 			const properties = prepared(target, targets, index, [Float32Array.of(0.25)], {});
 			assert.equal(properties.TRACK.INDEX, index + 1);
 			assert.equal(properties.PROJECT.WAVETRACKS, count);
-			assert.deepEqual(properties.SELECTION.TRACKS, Array.from({ length: count }, (_, item) => item + 1));
+			assert.deepEqual(properties.SELECTION.TRACKS, createFixtureArray(count, (item) => item + 1));
 			assert.equal(properties.SELECTION.PEAK, 0.25);
 		}
 		assert.ok(visits <= count * 4, `${visits} ordinal predicates`);

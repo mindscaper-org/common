@@ -11,6 +11,7 @@ import {
 } from '../src/common/editor/controller/export/internal/direct/direct-compressed-export.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const FORMATS: readonly Readonly<{
 	format: DirectCompressedFormat;
@@ -160,8 +161,8 @@ function offlinePlan(format: DirectCompressedFormat, options: Readonly<Record<st
 }
 
 function renderedChannels(channelCount: number, frameCount: number): readonly Float32Array[] {
-	return Array.from({ length: channelCount }, (_, channel) => (
-		Float32Array.from({ length: frameCount }, (_value, frame) => (channel + 1) * (frame + 1) / 100)
+	return createFixtureArray(channelCount, (channel) => (
+		createFixtureSamples(frameCount, (frame) => (channel + 1) * (frame + 1) / 100)
 	));
 }
 

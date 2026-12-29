@@ -15,6 +15,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const extension of ['aif', 'aifc']) test(`ordinary uncompressed AIFF-C ${extension} retains its native samples through import and Scape reopen`, async context => {
 	const encoded = await readFile(new URL('./fixtures/python-uncompressed.aif.base64', import.meta.url), 'ascii');
@@ -63,6 +64,6 @@ for (const extension of ['aif', 'aifc']) test(`ordinary uncompressed AIFF-C ${ex
 		assert.ok(chunk.channels[0]); samples.push(...chunk.channels[0]);
 	}
 	// Integer PCM has one zero representation; Math.round can produce -0.
-	const expected = Array.from({ length: 8000 }, (_, frame) => Math.round(8192 * Math.sin(2 * Math.PI * 440 * frame / 8000)) / 32768 || 0);
+	const expected = createFixtureArray(8000, (frame) => Math.round(8192 * Math.sin(2 * Math.PI * 440 * frame / 8000)) / 32768 || 0);
 	assertPcmSamplesEqual(samples, expected);
 });

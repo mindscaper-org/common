@@ -11,6 +11,7 @@ import {
 	prepareLiveChunkPlans,
 	startLiveChunkWindow,
 } from '../src/common/editor/engine/clip-scheduler-live-chunks.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('live playback opens distant streamed clips only as they enter the preparation window', async () => {
 	const context = createContext();
@@ -80,7 +81,7 @@ test('live playback opens distant streamed clips only as they enter the preparat
 });
 
 test('live clip preparation stays bounded when many clips start together', async () => {
-	const plans = Array.from({ length: 24 }, () => ({ segmentStart: 0 }) as never);
+	const plans = createFixtureArray(24, () => ({ segmentStart: 0 }) as never);
 	let preparing = 0;
 	let maximum = 0;
 	const prepare = async () => {
@@ -173,7 +174,7 @@ test('a busy clip scheduler fails before a primed stream can start behind reside
 	const residentStarts: number[] = [];
 	const streamStarts: number[] = [];
 	let cancelled = 0;
-	const clips = Array.from({ length: 5 }, (_value, index) => ({
+	const clips = createFixtureArray(5, (index) => ({
 		id: `resident-${String(index)}`, sourceId: 'resident', timelineStartFrame: 0,
 		durationFrames: 1_024, sourceStartFrame: 0, sourceDurationFrames: 1_024,
 	}));
@@ -300,7 +301,7 @@ test('a missed shared start rejects Play and halts already scheduled resident so
 		};
 		return source;
 	};
-	const clips = Array.from({ length: 5 }, (_value, index) => ({
+	const clips = createFixtureArray(5, (index) => ({
 		id: `resident-${String(index)}`, sourceId: 'resident', timelineStartFrame: 0,
 		durationFrames: 1_024, sourceStartFrame: 0, sourceDurationFrames: 1_024,
 	}));

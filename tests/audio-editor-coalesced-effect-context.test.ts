@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { tryPrepareCoalescedEffectContext } from '../src/common/editor/controller/effects/internal/coalesced-effect-context.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('one admitted range supplies exact owned selection and clipped neighboring channels', async () => {
 	for (const [startFrame, endFrame, projectEnd] of [[220, 224, 500], [0, 4, 50], [46, 50, 50]]) {
@@ -12,12 +13,11 @@ test('one admitted range supplies exact owned selection and clipped neighboring 
 			async (track, from, to, channelCount, clipIds) => {
 				assert.equal(track, 'track'); assert.deepEqual(clipIds, ['clip']);
 				calls.push([from, to]);
-				return Array.from({ length: channelCount }, (_, channel) => Float32Array.from(
-					{ length: to - from }, (_, frame) => (from + frame + channel) / 1_000));
+				return Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(to - from, (frame) => (from + frame + channel) / 1_000));
 			});
 		assert.ok(result);
 		assert.deepEqual(calls, [[Math.max(0, startFrame - 128), Math.min(projectEnd, endFrame + 128)]]);
-		assert.deepEqual(result.channels[0], Float32Array.from({ length: endFrame - startFrame }, (_, index) => (startFrame + index) / 1_000));
+		assert.deepEqual(result.channels[0], createFixtureSamples(endFrame - startFrame, (index) => (startFrame + index) / 1_000));
 		assert.equal(result.context.beforeChannels[0]!.length, Math.min(startFrame, 128));
 		assert.equal(result.context.afterChannels?.[0]!.length, Math.min(projectEnd - endFrame, 128));
 		const all = [...result.channels, ...result.context.beforeChannels, ...result.context.afterChannels ?? []];

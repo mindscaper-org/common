@@ -13,10 +13,11 @@ import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/Aud
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('an actual full macro library retains its import refusal instead of announcing success', async () => {
 	const initial = createInitialEffectMacroLibrary({ schemaVersion: 1, defaultsInitialized: true,
-		macros: Array.from({ length: 256 }, (_, index) => normalizeEffectMacroDraft({ id: `saved-${index}`,
+		macros: createFixtureArray(256, (index) => normalizeEffectMacroDraft({ id: `saved-${index}`,
 			name: `Saved ${index}`, effects: [createEffect('audacity-invert', { id: `invert-${index}` })] })) });
 	const state = { effectMacros: initial };
 	const library = createEffectMacroLibraryService({ state, createId: () => 'imported', persistSetting: async () => undefined,

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LIMITS = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 };
 const SOURCE = [0, 32, 64, 0, 64, 128, 192, 1, 128, 128, 128, 127, 255, 224, 16, 255];
@@ -39,7 +40,7 @@ test('all six tone controls have independent encoded pixel goldens', async () =>
 });
 
 test('neutral and disabled operations preserve all256 values and never mutate the source', async () => {
-	const values = Array.from({ length: 256 }, (_, value) => [value, 255 - value, value, value]).flat(), source = frame(values);
+	const values = createFixtureArray(256, (value) => [value, 255 - value, value, value]).flat(), source = frame(values);
 	assert.deepEqual(await render([effect('white-balance-v1'), effect('tone-ladder-v1')], source), values);
 	assert.deepEqual(await render([{ ...effect('tone-ladder-v1', { exposure: 5 }), enabled: false }], source), values);
 	assert.deepEqual(Array.from(source.pixels), values);
@@ -58,7 +59,7 @@ test('only inert supported settings and bounded sRGB byte frames reach the consu
 	for (const effects of [[effect('white-balance-v1', params)], [effect('unknown')],
 		[effect('tone-ladder-v1', { exposure: Number.NaN })], [effect('tone-ladder-v1', { curve: 1 })],
 		[{ ...effect('tone-ladder-v1'), params: undefined }],
-		Array.from({ length: 65 }, (_, index) => effect('tone-ladder-v1', {}, String(index))),
+		createFixtureArray(65, (index) => effect('tone-ladder-v1', {}, String(index))),
 		[effect('tone-ladder-v1', {}, 'same'), effect('tone-ladder-v1', {}, 'same')]]) {
 		await assert.rejects(withGlobalDevelopPixelFrameV1({ frame: frame(), effects }, () => { consumed++; }, { limits: LIMITS }));
 	}
@@ -77,7 +78,7 @@ test('the effect-count profile is an inert bounded owner choice while the defaul
 	}
 	const accessor = Object.defineProperty({ limits: LIMITS }, 'maximumEffects', { enumerable: true, get() { reads++; return 65; } });
 	await assert.rejects(withGlobalDevelopPixelFrameV1({ frame: frame(), effects: [] }, () => { consumed++; }, accessor));
-	const effects = Array.from({ length: 65 }, (_, index) => effect('tone-ladder-v1', { exposure: index === 64 ? 1 : 0 }, String(index)));
+	const effects = createFixtureArray(65, (index) => effect('tone-ladder-v1', { exposure: index === 64 ? 1 : 0 }, String(index)));
 	await assert.rejects(render(effects));
 	const output = await withGlobalDevelopPixelFrameV1({ frame: frame(), effects }, value => Array.from(value.pixels), { limits: LIMITS, maximumEffects: 65 });
 	assert.deepEqual(output, [0, 47, 90, 0, 90, 176, 255, 1, 176, 176, 176, 127, 255, 255, 26, 255]);
@@ -116,7 +117,7 @@ test('native cancellation remains opaque, avoids signal shadows and joins the he
 
 test('large frames yield a real task and cancellation stops before publishing output', async () => {
 	const controller = new AbortController(), reason = Object.freeze({ cancelled: 'between chunks' });
-	const source = frame(Array.from({ length: 524_288 }, (_, index) => index % 4 === 3 ? 127 : 128));
+	const source = frame(createFixtureArray(524_288, (index) => index % 4 === 3 ? 127 : 128));
 	source.descriptor.width = 512; source.descriptor.height = 256; let consumed = false, timerRan = false;
 	const timer = setTimeout(() => { timerRan = true; controller.abort(reason); }, 0);
 	try { await assert.rejects(withGlobalDevelopPixelFrameV1({ frame: source, effects: [effect('tone-ladder-v1', { exposure: 1 })], signal: controller.signal },
@@ -126,7 +127,7 @@ test('large frames yield a real task and cancellation stops before publishing ou
 });
 
 test('one owned snapshot fences source and recipe mutations after the first yield', async () => {
-	const source = frame(Array.from({ length: 524_288 }, (_, index) => index % 4 === 3 ? 127 : 128));
+	const source = frame(createFixtureArray(524_288, (index) => index % 4 === 3 ? 127 : 128));
 	source.descriptor.width = 512; source.descriptor.height = 256;
 	const operation = effect('tone-ladder-v1', { exposure: 1 });
 	const timer = setTimeout(() => { source.pixels.fill(0); operation.params.exposure = -5; }, 0);
@@ -135,7 +136,7 @@ test('one owned snapshot fences source and recipe mutations after the first yiel
 });
 
 test('native transfer of the borrowed source during a yielded pass cannot truncate owned output', async () => {
-	const source = frame(Array.from({ length: 524_288 }, (_, index) => index % 4 === 3 ? 127 : 128));
+	const source = frame(createFixtureArray(524_288, (index) => index % 4 === 3 ? 127 : 128));
 	source.descriptor.width = 512; source.descriptor.height = 256;
 	const timer = setTimeout(() => { structuredClone(source.pixels.buffer, { transfer: [source.pixels.buffer] }); }, 0);
 	try {

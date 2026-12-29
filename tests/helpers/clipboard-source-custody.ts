@@ -10,6 +10,7 @@ import type { SoundscaperProject } from '../../src/soundscaper/editor-project.ts
 import { COPY, createAudioEditorController, createMemoryEngine } from './audio-editor-controller-harness.js';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { assertAudioProjectArchivePcm } from './audio-project-archive-pcm-custody.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -61,5 +62,5 @@ export function clipboardDocument(project: SoundscaperProject) {
 }
 
 export function clipboardPcm(frames: number, channel = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => ((frame * (channel + 3)) % 257 - 128) / 512);
+	return createFixtureSamples(frames, (frame) => ((frame * (channel + 3)) % 257 - 128) / 512);
 }

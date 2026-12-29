@@ -7,12 +7,13 @@ import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createQaRun } from '../scripts/create-qa-run.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REPOSITORY_ROOT = new URL('../', import.meta.url);
 const PRODUCTS = Object.freeze(['soundscaper', 'framescaper']);
 const EXPECTED_IDS = Object.freeze({
-	soundscaper: Array.from({ length: 23 }, (_, index) => `SQA-${String(index + 1).padStart(2, '0')}`),
-	framescaper: Array.from({ length: 23 }, (_, index) => `FQA-${String(index + 1).padStart(2, '0')}`),
+	soundscaper: createFixtureArray(23, (index) => `SQA-${String(index + 1).padStart(2, '0')}`),
+	framescaper: createFixtureArray(23, (index) => `FQA-${String(index + 1).padStart(2, '0')}`),
 });
 const ROW = /^\| (?<id>[A-Z]+-\d{2}) \| (?<check>.+?) \| (?<result>not-run|pass|fail|n\/a) \| (?<notes>.*?)\|$/u;
 

@@ -17,6 +17,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sesx = `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks><audioTrack>
 <audioClip fileID="voice" name="Recorded cut" startPoint="480" endPoint="488" sourceInPoint="2" sourceOutPoint="10"/>
@@ -27,7 +28,7 @@ const sesx = `<sesx><session sampleRate="48000" audioChannelType="stereo"><track
 
 test('Scape File Save As and fresh or unchanged File Open keep an intentional offline Audition edit', async context => {
 	const native = createSoundscaperScapeNativeRuntime();
-	const pcm = Float32Array.from({ length: 12 }, (_, frame) => frame === 2 ? -0 : (frame - 7) / 16);
+	const pcm = createFixtureSamples(12, (frame) => frame === 2 ? -0 : (frame - 7) / 16);
 	const companion = new File([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }))],
 		'Voice.wav', { type: 'audio/wav' });
 	const saves: Blob[] = [];
@@ -106,7 +107,7 @@ test('Scape File Save As and fresh or unchanged File Open keep an intentional of
 	// Another document can add a recording under the same store key. Its
 	// samples are still unrelated to the offline edit in the opened document.
 	const foreign = await recipient.store.beginSourceWrite(offline.storageKey, offline);
-	await foreign.write(Array.from({ length: offline.channelCount }, () => new Float32Array(17).fill(.75)));
+	await foreign.write(createFixtureArray(offline.channelCount, () => new Float32Array(17).fill(.75)));
 	await foreign.commit();
 	const offlineClip = original.clips.find(clip => clip.sourceId === offline.id);
 	assert.ok(offlineClip);

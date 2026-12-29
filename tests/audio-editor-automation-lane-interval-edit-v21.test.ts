@@ -11,6 +11,7 @@ import {
 	normalizeAutomationLaneV21,
 	type AutomationLaneV21,
 } from '../src/common/editor/automation-lane-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const TEMPO_MAP = Object.freeze({
@@ -233,9 +234,9 @@ test('repeating an identical ripple does not remint a boundary ID that is still 
 });
 
 test('a boundary split that would exceed the 4096-point wire cap refuses transactionally', () => {
-	const lane = sampleLane(Array.from({ length: 4_096 }, (_value, index) => ({
+	const lane = sampleLane(createFixtureArray(4_096, (index) => ({
 		id: `point-${String(index)}`, position: index * 2, value: index % 2,
-	})), Array.from({ length: 4_095 }, () => ({ kind: 'hold' as const })));
+	})), createFixtureArray(4_095, () => ({ kind: 'hold' as const })));
 	const before = structuredClone(lane);
 	assert.throws(() => replaceAutomationLaneTimelineIntervalV21(lane, {
 		startFrame: 1, endFrame: 1, insertedDurationFrames: 1,

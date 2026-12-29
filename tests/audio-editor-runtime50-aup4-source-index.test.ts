@@ -4,15 +4,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { normalizeAup4ExportSnapshot, createAup4ExportPlan, normalizeAup4ExportSource } from '../src/common/editor/aup4-export.js';
 import { fixtureProject, source, clip, track } from './helpers/aup4-export-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a many-source Audacity export partitions variants once for the snapshot', context => {
 	const count = 80;
 	const project = fixtureProject({
-		sources: Array.from({ length: count }, (_, index) => source(`s${index}`, 48_000, 1, 4)),
-		clips: Array.from({ length: count }, (_, index) => clip(`c${index}`, `s${index}`, { durationFrames: 4, sourceDurationFrames: 4 })),
-		tracks: Array.from({ length: count }, (_, index) => track(`t${index}`, [`c${index}`])),
+		sources: createFixtureArray(count, (index) => source(`s${index}`, 48_000, 1, 4)),
+		clips: createFixtureArray(count, (index) => clip(`c${index}`, `s${index}`, { durationFrames: 4, sourceDurationFrames: 4 })),
+		tracks: createFixtureArray(count, (index) => track(`t${index}`, [`c${index}`])),
 	});
-	const audio = Array.from({ length: count }, (_, index) => ({ sourceId: `s${index}`, sampleRate: 48_000, channels: [Float32Array.of(1, -0, .25, -.25)] }));
+	const audio = createFixtureArray(count, (index) => ({ sourceId: `s${index}`, sampleRate: 48_000, channels: [Float32Array.of(1, -0, .25, -.25)] }));
 	let scanned = 0;
 	const original = Array.prototype.filter;
 	Array.prototype.filter = function(this: unknown[], callback: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {

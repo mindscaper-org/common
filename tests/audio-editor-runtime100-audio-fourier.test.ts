@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { centeredPeriodicHannStftChannelV1, centeredPeriodicHannIstftChannelsV1 } from '../src/common/editor/assistance/internal/centered-periodic-hann-stft-v1.ts';
 import { fftRadixTwoFloat64V1 } from '../src/common/editor/assistance/internal/radix-two-fft-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 function digest(planes: readonly (Float32Array | Float64Array)[]): string {
 	const hash = createHash('sha256');
 	for (const plane of planes) hash.update(new Uint8Array(plane.buffer, plane.byteOffset, plane.byteLength));
@@ -16,7 +17,7 @@ function countScratch(operation: () => void): number {
 	try { operation(); } finally { globalThis.Float64Array = original; }
 	return count;
 }
-const samples = Float32Array.from({ length: 4096 }, (_, frame) => .3 * Math.sin(frame * .13));
+const samples = createFixtureSamples(4096, (frame) => .3 * Math.sin(frame * .13));
 
 test('A09 centered Hann STFT reuses two invocation-local FFT planes', () => {
 	let hash = '';

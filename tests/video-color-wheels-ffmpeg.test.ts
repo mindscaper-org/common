@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -31,7 +32,7 @@ test('actual pinned WASM wheel GEQ preserves literal scalar primaries, mixed-rou
 });
 
 test('pinned WASM follows all256 shared scalar samples, every alpha and ordered mixed tone/wheel chains', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n, (n * 17) % 256, 255 - n, n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (n * 17) % 256, 255 - n, n]).flat());
 	const hue = () => wheel({ shadowsHue: -179.125, shadowsSaturation: 100, shadowsLuminance: -37.5, midtonesHue: 45,
 		midtonesSaturation: 78.125, midtonesLuminance: 33.3, highlightsHue: 120.01, highlightsSaturation: 50, highlightsLuminance: -100 });
 	const tone = () => createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 0.37 } });

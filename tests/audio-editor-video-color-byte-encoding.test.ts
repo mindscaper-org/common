@@ -14,6 +14,7 @@ import {
 	encodeManagedSdrLinearChannelsV1,
 	prepareManagedSdrGradeStackV1,
 } from '../src/common/editor/video-color-management-v27.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const outputs = ['srgb', 'rec709', 'linear-rec709-d65'] as const;
 
@@ -89,7 +90,7 @@ test('frame conversion preserves alpha, authored grades, cancellation and canoni
 		const prepared = prepareManagedSdrGradeStackV1({
 			interpretation: defaultVideoSourceColorInterpretationV1('video', 'source'), grades,
 		});
-		const original = Uint8Array.from({ length: 256 * 4 }, (_unused, index) => (index * 37) % 256);
+		const original = createFixtureBytes(256 * 4, (index) => (index * 37) % 256);
 		for (const output of outputs) {
 			const pixels = applyPreparedManagedSdrByteFrameV1(prepared, { width: 16, height: 16, pixels: original }, output);
 			for (let offset = 0; offset < pixels.length; offset += 4) {

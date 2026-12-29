@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createPlaybackSpectrumSession } from '../src/common/editor/engine/playback-spectrum.ts';
 import type { ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
 import { mixerEndpointKeyV21 } from '../src/common/editor/mixer-signal-edge-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const nodes: Array<AudioNode & { disconnected: boolean }> = [];
@@ -96,7 +97,7 @@ test('playback spectrum taps honor mono and surround strip channel counts', () =
 		const strip = { kind: 'track' as const, id: 'bass' };
 		f.owner.graph = { ...graph, productionStripAnalysersV21: new Map([[mixerEndpointKeyV21(strip), {
 			strip, output: graph.trackAnalysers.get('bass')!, channelLabels: [],
-			analysers: Array.from({ length: width }, () => graph.masterAnalyser!),
+			analysers: createFixtureArray(width, () => graph.masterAnalyser!),
 		}]]) };
 		const session = createPlaybackSpectrumSession(f.owner);
 		session.read('bass', new Float32Array(session.fftSize / 2));

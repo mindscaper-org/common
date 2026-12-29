@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { RenderCaptureProcessor } from '../src/common/editor/render-capture-worklet.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkletMessage {
 	readonly type?: string;
@@ -150,11 +151,11 @@ function captureMessages(processor: RenderCaptureProcessor): WorkletMessage[] {
 }
 
 function inputBlock(channelCount: number): Float32Array[][] {
-	return [Array.from({ length: channelCount }, () => new Float32Array(128))];
+	return [createFixtureArray(channelCount, () => new Float32Array(128))];
 }
 
 function outputBlock(channelCount: number): Float32Array[][] {
-	return [Array.from({ length: channelCount }, () => new Float32Array(128))];
+	return [createFixtureArray(channelCount, () => new Float32Array(128))];
 }
 
 function setCurrentFrame(value: number): void {

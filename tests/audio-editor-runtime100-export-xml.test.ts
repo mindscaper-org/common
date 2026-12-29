@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { escapeXml, serializeXmlDocument, XML_DECLARATION, xmlElement } from '../src/common/editor/dawproject-xml.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('R16 XML escaping scans once while preserving nested entities and Unicode', () => {
 	const replace = String.prototype.replace;
@@ -18,13 +19,13 @@ test('R16 XML escaping scans once while preserving nested entities and Unicode',
 });
 
 test('R17 XML indentation is prepared once per used bounded depth', () => {
-	const root = xmlElement('root', {}, Array.from({ length: 1000 }, (_, index) => xmlElement('item', { id: index })));
+	const root = xmlElement('root', {}, createFixtureArray(1000, (index) => xmlElement('item', { id: index })));
 	const repeat = String.prototype.repeat;
 	let repeats = 0;
 	String.prototype.repeat = new Proxy(repeat, { apply(target, receiver, args) { repeats++; return Reflect.apply(target, receiver, args) as string; } });
 	let result: string;
 	try { result = serializeXmlDocument(root); } finally { String.prototype.repeat = repeat; }
-	assert.equal(result, `${XML_DECLARATION}\n<root>\n${Array.from({ length: 1000 }, (_, index) => `  <item id="${index}"/>`).join('\n')}\n</root>\n`);
+	assert.equal(result, `${XML_DECLARATION}\n<root>\n${createFixtureArray(1000, (index) => `  <item id="${index}"/>`).join('\n')}\n</root>\n`);
 	assert.ok(repeats <= 2, `indent repeat calls: ${repeats}`);
 	let deep = xmlElement('leaf');
 	for (let index = 0; index < 70; index++) deep = xmlElement('branch', {}, [deep]);

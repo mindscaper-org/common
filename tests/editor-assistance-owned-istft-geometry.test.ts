@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { centeredPeriodicHannStftChannelV1, centeredPeriodicHannIstftChannelsV1, periodicHannWindowFloat64V1 } from '../src/common/editor/assistance/internal/centered-periodic-hann-stft-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('repeated channel/stem inverse transforms reuse private Hann normalization while keeping independent output', context => {
-	const source = Float32Array.from({ length: 4097 }, (_, frame) => Math.fround(Math.sin(frame / 17) * 0.2 + (frame % 113 === 0 ? 0.3 : 0)));
+	const source = createFixtureSamples(4097, (frame) => Math.fround(Math.sin(frame / 17) * 0.2 + (frame % 113 === 0 ? 0.3 : 0)));
 	const spectrum = centeredPeriodicHannStftChannelV1(source);
 	const padded = (spectrum.timeFrameCount - 1) * 512 + 2048;
 	const original = Float64Array; let fullArrays = 0;

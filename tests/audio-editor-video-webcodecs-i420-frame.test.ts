@@ -7,6 +7,7 @@ import {
 	convertVideoWebCodecsRgbaToI420,
 } from '../src/common/editor/video-webcodecs-i420-frame.ts';
 import { VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_BYTES } from '../src/common/editor/video-keyframe-encoder-admission.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function converted(pixels: readonly number[], width = 2, height = 2) {
 	const rgba = new Uint8Array(pixels);
@@ -25,7 +26,7 @@ for (const [name, rgb, literal] of [
 	['blue', [0,0,255], [32,32,32,32,240,118]],
 ] as const) {
 	test(`BT709 limited ${name} uses independently pinned Y/U/V codes`, async () => {
-		assert.deepEqual(await converted(Array.from({ length: 4 }, (_, index) => [...rgb, index * 85]).flat()), literal);
+		assert.deepEqual(await converted(createFixtureArray(4, (index) => [...rgb, index * 85]).flat()), literal);
 	});
 }
 

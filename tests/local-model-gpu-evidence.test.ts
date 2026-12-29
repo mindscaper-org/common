@@ -10,6 +10,7 @@ import {
 	assertModelGpuEvidence,
 	readModelGpuEvidence,
 } from './electron/local-assistance-models/model-gpu-evidence.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const model = { modelId: 'kokoro-82m-v1.0', task: 'text-to-speech' };
 const context = { jobId: 'job-1', models: [model] };
@@ -80,7 +81,7 @@ test('private GPU receipts preserve optional exact inference process identities 
 		{ ...receipt(), processIds: [1234, 5678] }, receipt('kokoro-g2p'),
 	], context));
 	for (const processIds of [[], [0], [-1], [1.5], [Number.NaN], [0x1_0000_0000], [1234, 1234], ['1234'],
-		Array.from({ length: 33 }, (_, index) => index + 1)]) {
+		createFixtureArray(33, (index) => index + 1)]) {
 		assert.throws(() => assertModelGpuEvidence([
 			{ ...receipt(), processIds }, receipt('kokoro-g2p'),
 		], context), /process/u);

@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/quality/m4-production-parity-workload.ts';
 import { compileProjectPathPdcPlanV21 } from '../src/common/editor/engine/project-path-pdc-plan-v21.ts';
 import type { MixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the milestone 4 production parity audio fixture is deterministic and digest-pinned', () => {
 	const first = createM4ProductionParityAudioFixture();
@@ -163,7 +164,7 @@ test('audio evidence uses canonical interleaved little-endian Float32 bytes', ()
 	]);
 	assert.equal(bytes.byteLength, 16);
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	assert.deepEqual(Array.from({ length: 4 }, (_, index) => view.getFloat32(index * 4, true)), [
+	assert.deepEqual(createFixtureArray(4, (index) => view.getFloat32(index * 4, true)), [
 		0.5, 1, -0.25, -1,
 	]);
 });

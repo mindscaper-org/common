@@ -5,10 +5,11 @@ import test from 'node:test';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { clipboardDocument, clipboardProject, createClipboardCustody } from './helpers/clipboard-source-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('ordinary source Normalize publishes independently expected CPU PCM through controller history, storage and fresh Scape', async context => {
 	const f = await createClipboardCustody(context), { controller } = f;
-	const input = Float32Array.from({ length: 48_000 }, (_value, frame) => .125 * Math.sin(2 * Math.PI * 500 * frame / 48_000));
+	const input = createFixtureSamples(48_000, (frame) => .125 * Math.sin(2 * Math.PI * 500 * frame / 48_000));
 	const encoded = encodeWav([input], { sampleRate: 48_000, float: true }); assert.ok(encoded instanceof Uint8Array);
 	await controller.actions.project.importFiles([new File([Uint8Array.from(encoded)], 'Quiet float.wav', { type: 'audio/wav' })], { destination: 'timeline' });
 	const before = clipboardProject(controller.project), original = before.sources[0], selected = before.clips[0];

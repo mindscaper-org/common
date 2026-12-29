@@ -14,8 +14,9 @@ import { PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1 as LIMITS } from '../src/common
 import { chunkGroupForModulePath, chunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
 import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-source-port-v1.ts';
 import { EAGER_CHUNK_GROUPS, resolveRelativeModule, sourceModules, staticRelativeDependencies } from './helpers/eager-chunk-group-crossings.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`);
+const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${createFixtureArray(8, () => '0.25 0 0\n').join('')}`);
 const sha = createHash('sha256').update(BODY).digest('hex');
 const ref = { storageKey: `lut-sha256:${sha}`, sha256: sha, byteLength: BODY.byteLength, size: 2, domainMin: [0, 0, 0] as const, domainMax: [1, 1, 1] as const };
 const descriptor = { schemaVersion: 1 as const, width: 1, height: 1, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const };

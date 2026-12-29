@@ -13,6 +13,7 @@ import { renderMidiFrames } from '../src/common/editor/engine/midi-synthesis.ts'
 import { createMidiExpressionIndex, midiNoteSoundEnd } from '../src/common/editor/engine/midi-expression.ts';
 import { quietMidiClipPerformanceEvents, type MidiPerformanceOccurrence as Occurrence } from '../src/common/editor/midi-project-performance-state.ts';
 import { midiDocumentFromProject } from '../src/common/editor/midi-project-interchange.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note = { id: 'n', channel: 0, pitch: 69, velocity: 100, startFrame: 0, durationFrames: 4000 };
 const cc = (frame: number, controller: number, value: number, channel = 0): MidiFileEvent => ({ frame, status: 176 | channel, data: [controller, value] });
@@ -125,7 +126,7 @@ test('a later quiet pedal reset cannot make an earlier clipped sustained tail pa
 
 function fixture(rows: readonly Occurrence[]) {
 	const trackCount = Math.max(...rows.map(row => row.track)) + 1;
-	const tracks = Array.from({ length: trackCount }, (_, track) => ({ name: `Track ${track}`, durationFrames: Math.max(1, ...rows.filter(row => row.track === track).map(row => row.end)),
+	const tracks = createFixtureArray(trackCount, (track) => ({ name: `Track ${track}`, durationFrames: Math.max(1, ...rows.filter(row => row.track === track).map(row => row.end)),
 		notes: rows.filter(row => row.track === track).flatMap(row => row.notes), events: rows.filter(row => row.track === track).flatMap(row => row.events).sort((a, b) => a.frame - b.frame) }));
 	const document: MidiFileDocument = { sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [{ frame: 0, numerator: 4, denominator: 4 }], tracks };
 	validateMidiFileDocument(document);

@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createAudioTrackVisualRevisionReader } from '../src/common/editor/ui/timeline/audio-track-visual-revision.ts';
 import { createAudioTrackClipSelectionReader } from '../src/common/editor/ui/timeline/audio-track-clip-selection.ts';
 import type { TimelineClipVisualData } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('audio row visual revision ignores fresh wrappers and refreshes each waveform content reference', () => {
 	const read = createAudioTrackVisualRevisionReader();
@@ -71,7 +72,7 @@ test('empty row selection skips all visible clip reads', () => {
 	const read = createAudioTrackClipSelectionReader();
 	const selected = read([{ id: 'clip' }], new Set(['clip']), null);
 	let idReads = 0;
-	const visible = Array.from({ length: 1_000 }, () => ({ get id() { idReads++; return 'clip'; } }));
+	const visible = createFixtureArray(1_000, () => ({ get id() { idReads++; return 'clip'; } }));
 	const empty = read(visible, new Set(), null);
 	assert.notEqual(empty, selected);
 	assert.equal(read(visible, new Set(), undefined), empty);

@@ -17,6 +17,7 @@ import {
 	loadRuntime,
 	processNative,
 } from './helpers/parametric-eq-wasm-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the pinned parametric EQ WASM passes its fixed-memory reproducibility audit', async () => {
 	const audit = await auditParametricEqWasm();
@@ -116,7 +117,7 @@ test('the f64 WASM TPT cascade matches the shared designer and JS reference proc
 	assert.ok(runtime.exports.peq_response_db(0, 7_200) < -120, 'the matched notch retains a deep exact-center null');
 
 	const frames = 4_096;
-	const left = Float32Array.from({ length: frames }, (_, frame) => (
+	const left = createFixtureSamples(frames, (frame) => (
 		0.3 * Math.sin(2 * Math.PI * 997 * frame / 48_000)
 		+ (frame % 509 === 0 ? 0.2 : 0)
 	));
@@ -249,7 +250,7 @@ test('native processing and its 128-frame state flush are invariant to block sub
 		],
 	};
 	const configuration = designParametricEq(params, sampleRate);
-	const input = Float32Array.from({ length: 4_097 }, (_, frame) => (
+	const input = createFixtureSamples(4_097, (frame) => (
 		0.2 * Math.sin(2 * Math.PI * 997 * frame / sampleRate)
 		+ 0.13 * Math.sin(2 * Math.PI * 31_337 * frame / sampleRate)
 		+ (frame % 509 === 0 ? 0.05 : 0)

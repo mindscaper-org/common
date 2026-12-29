@@ -5,6 +5,7 @@ import { createStreamedEffectService } from '../src/common/editor/controller/eff
 import { runStreamedSelectionProcessing } from '../src/common/editor/streamed-effects/processing.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import type { EffectResultSourceWriter } from '../src/common/editor/controller/effects/internal/effect-result-service.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(failAt: 'read' | 'write' | 'second-write' | 'commit' | 'activate' | 'publish' | 'cancel' | null = null) {
 	const writes = new Map<string, Float32Array[][]>(), deleted: string[] = [], aborted: string[] = [], publications: unknown[] = [];
@@ -21,7 +22,7 @@ function fixture(failAt: 'read' | 'write' | 'second-write' | 'commit' | 'activat
 		read: async (_track, start, end) => {
 			largestRead = Math.max(largestRead, end - start);
 			if (failAt === 'read') throw new Error('read failed');
-			return Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: end - start }, (_, frame) => (start + frame) % 2 ? .1 * (channel + 1) : -.1 * (channel + 1)));
+			return Array.from({ length: 2 }, (_, channel) => createFixtureSamples(end - start, (frame) => (start + frame) % 2 ? .1 * (channel + 1) : -.1 * (channel + 1)));
 		},
 		store: {
 			beginSourceWrite: async sourceId => {
@@ -41,7 +42,7 @@ function fixture(failAt: 'read' | 'write' | 'second-write' | 'commit' | 'activat
 		prepareReplacement: (target, source) => ({ type: 'range/replace', trackId: target.track.id, startFrame: target.startFrame,
 			endFrame: target.endFrame, source, clipId: `${source.id}-clip`, splitClipIds: {} }),
 	});
-	const run = (targets = 1) => service(Array.from({ length: targets }, (_, index) => ({ target: { ...target, track: { ...target.track, id: `track-${index}` } },
+	const run = (targets = 1) => service(createFixtureArray(targets, (index) => ({ target: { ...target, track: { ...target.track, id: `track-${index}` } },
 		effects: [{ type: 'audacity-normalize', params: { peakDb: -6, removeDc: false } }] })),
 		{ effectName: 'LP normalization', sampleRate: 48_000, signal: new AbortController().signal,
 			assertCurrent: () => { if (stale) throw new Error('Cancelled'); }, selectionDetails: { trackIds: ['track'], clipIds: [] } });

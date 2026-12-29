@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { detectRawPcmFormat } from '../src/common/editor/controller/import/raw-pcm-detection.ts';
 import type { RawPcmByteOrder, RawPcmSampleFormat } from '../src/common/editor/controller/import/raw-pcm-import.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const widths = { uint8: 1, int16: 2, int24: 3, int32: 4, float32: 4 } as const;
 
@@ -28,7 +29,7 @@ test('detection respects the supplied byte offset and bounds reads of large file
 		slice(start: number, end: number) {
 			assert.ok(start >= offsetBytes);
 			reads.push(end - start);
-			return new Blob([Uint8Array.from({ length: end - start }, (_, i) => body[(start - offsetBytes + i) % body.length]!)]);
+			return new Blob([createFixtureBytes(end - start, (i) => body[(start - offsetBytes + i) % body.length]!)]);
 		},
 	} as File;
 	assert.deepEqual(await detectRawPcmFormat(file, { offsetBytes }), { sampleFormat: 'int24', byteOrder: 'big', channelCount: 2 });
@@ -69,7 +70,7 @@ test('detects interleaved stereo with very different spectra on the two channels
 
 test('empty, short, silent and unclassifiable data leave the settings undetected', async () => {
 	let seed = 12345;
-	const noise = Uint8Array.from({ length: 16_384 }, () => {
+	const noise = createFixtureBytes(16_384, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return seed >>> 24;
 	});

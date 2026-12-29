@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generateSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function tileFixture() {
 	let geometryReads = 0;
@@ -9,7 +10,7 @@ async function tileFixture() {
 	const requests: [number, number][] = [];
 	const result = await generateSpectrogramPcmTiles({ clip, width: 256, fftWindowSize: 32, maximumSourceFrames: 1024,
 		requestPcmWindow(startFrame, endFrame) { requests.push([startFrame, endFrame]); return Promise.resolve({ startFrame, endFrame, channels: [new Float32Array(endFrame - startFrame)] }); },
-		analyze(_view, _width, options) { return Array.from({ length: Math.ceil((options.pixelEnd - options.pixelStart) / options.pixelSkip) }, (_, i) => [options.pixelStart + i * options.pixelSkip]); },
+		analyze(_view, _width, options) { return createFixtureArray(Math.ceil((options.pixelEnd - options.pixelStart) / options.pixelSkip), (i) => [options.pixelStart + i * options.pixelSkip]); },
 	});
 	return { result, geometryReads, requests };
 }

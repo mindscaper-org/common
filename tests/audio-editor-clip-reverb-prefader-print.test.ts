@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createEffect } from '../src/common/editor/effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['individual', 'bypassed', 'mix-down'] as const) test(`pre-fader ${mode} printing respects a clip's stereo reverb`, async context => {
 	const factory = createNodeWebAudioEngineFactory(context);
@@ -68,9 +69,9 @@ for (const state of ['wet', 'dry', 'disabled', 'effect-bypassed', 'rack-bypassed
 			{ id: 'aux-main', kind: 'assignment', source: { kind: 'mixer-node', id: 'aux' }, destination: { kind: 'master' },
 				position: 'post-fader', level: 1, enabled: true, channelMap: [0, 1] }],
 		} });
-		const monoPcm = Float32Array.from({ length: monoFrames }, (_, frame) => frame < 3_000 ? .08 * Math.sin(frame / 53) : 0);
-		const stereoPcm = [Float32Array.from({ length: stereoFrames }, (_, frame) => .04 * Math.sin(frame / 21)),
-			Float32Array.from({ length: stereoFrames }, (_, frame) => .06 * Math.sin(frame / 31))];
+		const monoPcm = createFixtureSamples(monoFrames, (frame) => frame < 3_000 ? .08 * Math.sin(frame / 53) : 0);
+		const stereoPcm = [createFixtureSamples(stereoFrames, (frame) => .04 * Math.sin(frame / 21)),
+			createFixtureSamples(stereoFrames, (frame) => .06 * Math.sin(frame / 31))];
 		for (const [source, pcm] of [[mono, [monoPcm]], [stereo, stereoPcm]] as const) {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
 			await writer.write(pcm); await writer.commit();

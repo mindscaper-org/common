@@ -12,6 +12,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const CHUNK_FRAMES = 65_536;
 const SOURCE_FRAMES = CHUNK_FRAMES * 7 + 7;
@@ -20,8 +21,8 @@ const START = CHUNK_FRAMES + 17;
 
 for (const length of [17, 262_145]) test(`zoomed-out Smooth accepts ${length} frames as one sparse edit`, async context => {
 	const { controller, store } = await controllerSession(context);
-	const left = Float32Array.from({ length: SOURCE_FRAMES }, (_, frame) => ((frame * 13 % 47) - 23) / 32);
-	const right = Float32Array.from({ length: SOURCE_FRAMES }, (_, frame) => ((frame * 7 % 13) - 6) / 16);
+	const left = createFixtureSamples(SOURCE_FRAMES, (frame) => ((frame * 13 % 47) - 23) / 32);
+	const right = createFixtureSamples(SOURCE_FRAMES, (frame) => ((frame * 7 % 13) - 6) / 16);
 	const bytes = Uint8Array.from(encodeWav([left, right], { sampleRate: 48_000, float: true }));
 	await controller.actions.project.importFiles([new File([bytes], 'Click.wav', { type: 'audio/wav' })]);
 	const project = clipboardProject(controller.project);
@@ -46,7 +47,7 @@ for (const length of [17, 262_145]) test(`zoomed-out Smooth accepts ${length} fr
 	assert.equal(metadata?.storage, 'copy-on-write');
 	assert.equal(metadata.baseSourceId, source.id);
 	assert.equal(metadata.overrideChunkCount, lastChunk - firstChunk + 1);
-	assert.deepEqual(result.changedChunkIndices, Array.from({ length: lastChunk - firstChunk + 1 }, (_, index) => firstChunk + index));
+	assert.deepEqual(result.changedChunkIndices, createFixtureArray(lastChunk - firstChunk + 1, (index) => firstChunk + index));
 	const expected = new Float32Array(left);
 	for (let frame = start; frame < end; frame++) {
 		let sum = 0;
@@ -104,7 +105,7 @@ test('long smoothing keeps whole-source fallback writes bounded and respects an 
 	const clip = { id: 'clip', sourceId: source.id, timelineStartFrame: 0, sourceStartFrame: 0,
 		durationFrames: SOURCE_FRAMES, sourceDurationFrames: SOURCE_FRAMES };
 	assert.throws(() => createSmoothSampleRange({ clip, source, startFrame: 0, endFrame: 262_145, maximumFrames: 262_144 }), /cannot exceed 262144/u);
-	const input = Float32Array.from({ length: SOURCE_FRAMES }, (_, frame) => frame % 2 ? -.4 : .6);
+	const input = createFixtureSamples(SOURCE_FRAMES, (frame) => frame % 2 ? -.4 : .6);
 	const written: Float32Array[] = [];
 	const store: SampleEditStore = {
 		async *readSourceChunks() {
@@ -128,7 +129,7 @@ test('long smoothing keeps whole-source fallback writes bounded and respects an 
 		startFrame: 0, endFrame: SOURCE_FRAMES, channel: null,
 		segments: [{ startFrame: 0, endFrame: firstEnd }, { startFrame: secondStart, endFrame: SOURCE_FRAMES }],
 	} });
-	assert.deepEqual(result.changedChunkIndices, Array.from({ length: 8 }, (_, index) => index));
+	assert.deepEqual(result.changedChunkIndices, createFixtureArray(8, (index) => index));
 	assert.equal(written.length, 8);
 	const resultSample = (frame: number) => written[Math.floor(frame / CHUNK_FRAMES)]?.[frame % CHUNK_FRAMES];
 	for (const frame of [0, firstEnd - 1, firstEnd, secondStart - 1, secondStart, SOURCE_FRAMES - 1]) {

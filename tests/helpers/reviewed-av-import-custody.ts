@@ -21,6 +21,7 @@ import { ENGLISH_COPY } from '../../src/common/i18n/catalogs.js';
 import { createAudioEditorFileService } from '../../src/common/editor/file-service.js';
 import { createFramescaperScapeNativeRuntime } from '../../src/framescaper/editor-scape-native.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../../src/framescaper/editor-project-runtime-profile.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Actual AV ingest, with picture decoding excluded and real Opus PCM produced by the shipping decoder. */
 export async function reviewedAvImportCustody(context: TestContext, fixture: ReviewedVideoBytes) {
@@ -38,7 +39,7 @@ export async function reviewedAvImportCustody(context: TestContext, fixture: Rev
 	const generation = new EditorProjectGeneration(); generation.activate(editor.project.id);
 	const decoded: { channels: Float32Array[]; sampleRate: number }[] = [];
 	const allocationContext = { sampleRate: 48_000, createBuffer(channelCount: number, length: number, sampleRate: number): AudioBufferLike {
-		const channels = Array.from({ length: channelCount }, () => new Float32Array(length));
+		const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 		return { sampleRate, length, numberOfChannels: channelCount, getChannelData: channel => {
 			const samples = channels[channel]; assert.ok(samples); return samples;
 		} };

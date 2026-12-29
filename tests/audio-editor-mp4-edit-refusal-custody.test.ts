@@ -13,6 +13,7 @@ import { prepareFreesoundUploadFile } from '../src/common/editor/ui/workspace/fr
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['multiple', 'rate', 'all-empty'] as const) {
 	test(`File Import refuses ${mode} edits before decoding and recovers into actual PCM custody`, async context => {
@@ -64,7 +65,7 @@ for (const mode of ['multiple', 'rate', 'all-empty'] as const) {
 }
 
 function flattened() {
-	const pcm = Float32Array.from({ length: 128 }, (_, frame) => (frame % 13 - 6) / 8);
+	const pcm = createFixtureSamples(128, (frame) => (frame % 13 - 6) / 8);
 	return { pcm, file: new File([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true, dither: false }))], 'Flattened.wav', { type: 'audio/wav' }) };
 }
 

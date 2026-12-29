@@ -12,6 +12,7 @@ import type { NativeAup4Client } from '../src/common/editor/controller/document/
 import { createFixture, nativeFile, project } from './helpers/native-project-service-fixture.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function source(sourceId: string, ids: readonly number[]): Aup4ImportSourcePlan {
 	const blocks = ids.map((blockId, index) => ({ blockId, start: index * 3, frameCount: 3 }));
@@ -35,7 +36,7 @@ test('Audacity storage plans keep shared, reordered and silent blocks without mu
 });
 
 test('ten clips sharing a two-GiB recording require two GiB of backing PCM', () => {
-	const blocks = Array.from({ length: 2_048 }, (_, index) => ({ blockId: index + 1,
+	const blocks = createFixtureArray(2_048, (index) => ({ blockId: index + 1,
 		start: index * 262_144, frameCount: 262_144 }));
 	const frameCount = 2_048 * 262_144;
 	const sources = Array.from({ length: 10 }, (_, index): Aup4ImportSourcePlan => ({

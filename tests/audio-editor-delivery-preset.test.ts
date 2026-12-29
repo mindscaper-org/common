@@ -11,6 +11,7 @@ import {
 	resolveDeliveryPresetPlanOptions,
 	validateDeliveryPreset,
 } from '../src/common/editor/delivery-preset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const licensingUrl = new URL('../config/production-licensing-matrix.json', import.meta.url);
 const RANGE = { startFrame: 0, endFrame: 48_000 };
@@ -102,7 +103,7 @@ test('a preset never bypasses plan validation', () => {
 	const impossible = preset({
 		id: 'too-many-channels',
 		format: 'mp3',
-		settings: { channelMapping: { channels: Array.from({ length: 8 }, () => ({ inputs: [{ channel: 0, gain: 1 }] })) } },
+		settings: { channelMapping: { channels: createFixtureArray(8, () => ({ inputs: [{ channel: 0, gain: 1 }] })) } },
 	});
 	assert.throws(
 		() => createExportPlan(audioProject(), { ...resolveDeliveryPresetPlanOptions(impossible), range: RANGE }),

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { encodeWav, createWavHeader } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const channelCount of [19, 24, 31, 32]) test(`ordinary ${channelCount}-channel WAV declares direct output rather than reserved speaker positions`, async () => {
-	const channels = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: 16 }, () => (channel + 1) / 64));
+	const channels = createFixtureArray(channelCount, (channel) => createFixtureSamples(16, () => (channel + 1) / 64));
 	const bytes = Uint8Array.from(encodeWav(channels, { sampleRate: 48000, bitDepth: 20, dither: false }));
 	const geometry = await inspectWavBlobPcm(new Blob([bytes.buffer]));
 	assert.equal(geometry.channelCount, channelCount); assert.equal(geometry.channelMask, 0);
@@ -15,12 +16,12 @@ for (const channelCount of [19, 24, 31, 32]) test(`ordinary ${channelCount}-chan
 
 test('defined speaker counts and explicit direct/custom masks retain their established headers', async () => {
 	for (const channelCount of [1, 2, 6, 8, 18]) {
-		const bytes = Uint8Array.from(encodeWav(Array.from({ length: channelCount }, () => new Float32Array(16)), { sampleRate: 48000, bitDepth: 20, dither: false }));
+		const bytes = Uint8Array.from(encodeWav(createFixtureArray(channelCount, () => new Float32Array(16)), { sampleRate: 48000, bitDepth: 20, dither: false }));
 		const geometry = await inspectWavBlobPcm(new Blob([bytes.buffer]));
 		assert.equal(geometry.channelMask, channelCount === 1 ? 4 : 2 ** channelCount - 1);
 	}
 	for (const [channelCount, channelMask] of [[2, 5], [19, 0], [32, 0x3ffff]] as const) {
-		const bytes = Uint8Array.from(encodeWav(Array.from({ length: channelCount }, () => new Float32Array(16)), { sampleRate: 48000, bitDepth: 20, dither: false, channelMask }));
+		const bytes = Uint8Array.from(encodeWav(createFixtureArray(channelCount, () => new Float32Array(16)), { sampleRate: 48000, bitDepth: 20, dither: false, channelMask }));
 		const geometry = await inspectWavBlobPcm(new Blob([bytes.buffer])); assert.equal(geometry.channelMask, channelMask);
 	}
 });

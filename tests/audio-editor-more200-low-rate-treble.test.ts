@@ -6,9 +6,10 @@ import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effec
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const rate of [6000, 7350, 8000]) for (const trebleDb of [-6, 6]) test(`Bass/Treble retains finite ${String(rate)}Hz PCM with treble ${String(trebleDb)}`, async () => {
-	const input = Float32Array.from({ length: rate }, (_, frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
+	const input = createFixtureSamples(rate, (frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
 	const file = new Blob([new Uint8Array(encodeWav([input], { sampleRate: rate, float: true }))]);
 	const descriptor = await inspectWavBlobPcm(file);
 	const { channels } = await createWavBlobPcmChunkReader(file, { descriptor }).readChunk(0);
@@ -22,7 +23,7 @@ for (const rate of [6000, 7350, 8000]) for (const trebleDb of [-6, 6]) test(`Bas
 
 test('a low-clock live shelf and its release agree with finite selection processing', () => {
 	const rate = 6000, params = { bassDb: 6, trebleDb: 6, volumeDb: -3 };
-	const input = Float32Array.from({ length: rate }, (_, frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
+	const input = createFixtureSamples(rate, (frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
 	const processor = createAudacityLiveProcessor('audacity-bass-treble', rate, params);
 	const output = new Float32Array(rate); processor.process([input], [output]);
 	assert.ok(output.every(Number.isFinite));

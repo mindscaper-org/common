@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectSelectionProject } from '../src/common/editor/controller/effects/effect-selection-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [sampleRate, channelCount] of [[48_000, 1], [24_000, 2]] as const) {
 	test(`Nyquist clip metadata follows the ${sampleRate} Hz native Source editor sound`, () => {
@@ -32,7 +33,7 @@ for (const [sampleRate, channelCount] of [[48_000, 1], [24_000, 2]] as const) {
 			cancelAudacityEffectPreview: () => false, createId: prefix => prefix,
 			commit() { assert.fail('Reading host metadata does not author the project.'); }, setStatus() {}, publishDocumentSnapshot() {},
 		});
-		const channels = Array.from({ length: channelCount }, () => new Float32Array(sampleRate));
+		const channels = createFixtureArray(channelCount, () => new Float32Array(sampleRate));
 		const properties = host.nyquistHostProperties(target, [target], 0, channels, {});
 		assert.deepEqual(properties.TRACK.CLIPS, channelCount === 1 ? [[0, 1]] : [[[0, 1]], [[0, 1]]]);
 		assert.deepEqual(properties.TRACK.INCLIPS, properties.TRACK.CLIPS);

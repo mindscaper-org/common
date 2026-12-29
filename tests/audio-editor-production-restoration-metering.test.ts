@@ -23,6 +23,7 @@ import type { ProductionStripMeterWorkerPort } from '../src/common/editor/engine
 import { createProductionStripMeterWorkerRuntime } from '../src/common/editor/engine/production-strip-meter-worker-runtime.ts';
 import type { StripMeterAnalyserBankV21 } from '../src/common/editor/engine/strip-meter-analyser-bank-v21.ts';
 import type { StripRef } from '../src/common/editor/parameter-address.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const track = (id: string): StripRef => ({ kind: 'track', id });
 
@@ -77,7 +78,7 @@ test('per-strip session meters report mono, stereo phase references, and declare
 	assert.equal(snapshot.phaseDegrees, 90);
 
 	const surround = meters.update(track('surround'), {
-		channels: Array.from({ length: 6 }, (_, channel) => Float32Array.of((channel + 1) / 10)),
+		channels: createFixtureArray(6, (channel) => Float32Array.of((channel + 1) / 10)),
 		channelLabels: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'],
 	});
 	assert.equal(surround.channelCount, 6);
@@ -109,7 +110,7 @@ test('per-strip meter state is bounded, lifecycle-resettable, and rejects malfor
 test('EBU R128 loudness history is bounded session state and reset clears both meter and history', () => {
 	const sampleRate = 8_000;
 	const history = createSessionLoudnessHistory({ sampleRate, channelCount: 1, capacity: 3 });
-	const tone = Float32Array.from({ length: sampleRate }, (_, frame) => (
+	const tone = createFixtureSamples(sampleRate, (frame) => (
 		0.1 * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate)
 	));
 	history.push([tone]);
@@ -133,7 +134,7 @@ test('EBU R128 loudness history is bounded session state and reset clears both m
 });
 
 test('one deterministic budgeted scheduler covers 128 strips without analyzing hidden idle strips', () => {
-	const candidates = Array.from({ length: 128 }, (_, index) => ({
+	const candidates = createFixtureArray(128, (index) => ({
 		strip: track(`track-${String(index).padStart(3, '0')}`),
 		visible: index !== 4,
 		armed: index === 4,

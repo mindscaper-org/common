@@ -10,6 +10,7 @@ import {
 	digestMediaContent,
 } from '../src/common/media/content-digest.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 class ObservedBlob extends Blob {
 	readonly slices: Array<Readonly<{ start: number; end: number }>> = [];
@@ -82,7 +83,7 @@ test('canonical media content rejects structural Blob impostors', () => {
 });
 
 test('media content SHA-256 is incremental, lowercase, and bounded to Blob slices', async () => {
-	const bytes = Uint8Array.from({ length: 23 }, (_, index) => (index * 29 + 7) & 0xff);
+	const bytes = createFixtureBytes(23, (index) => (index * 29 + 7) & 0xff);
 	const blob = new ObservedBlob([bytes]);
 	const digest = await digestMediaContent(blob, { chunkBytes: 5 });
 
@@ -99,7 +100,7 @@ test('media content SHA-256 is incremental, lowercase, and bounded to Blob slice
 
 test('media content sends a bounded single read to native SHA-256', async (context) => {
 	const digest = context.mock.method(globalThis.crypto.subtle, 'digest');
-	const bytes = Uint8Array.from({ length: 256 * 1024 }, (_, index) => index % 251);
+	const bytes = createFixtureBytes(256 * 1024, (index) => index % 251);
 	const expected = createHash('sha256').update(bytes).digest('hex');
 	const blob = new ObservedBlob([bytes]);
 	assert.equal(await digestMediaContent(blob), expected);
@@ -111,7 +112,7 @@ test('media content sends a bounded single read to native SHA-256', async (conte
 
 test('media content reuses the bounded read when native SHA-256 is unavailable', async (context) => {
 	const digest = context.mock.method(globalThis.crypto.subtle, 'digest', () => Promise.reject(new Error('Unavailable')));
-	const bytes = Uint8Array.from({ length: 64 * 1024 }, (_, index) => index % 251);
+	const bytes = createFixtureBytes(64 * 1024, (index) => index % 251);
 	const blob = new ObservedBlob([bytes]);
 	assert.equal(await digestMediaContent(blob), createHash('sha256').update(bytes).digest('hex'));
 	assert.deepEqual(blob.slices, [{ start: 0, end: bytes.length }]);

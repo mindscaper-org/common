@@ -18,6 +18,7 @@ import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { readPcm } from './helpers/project-store-pcm-fixture.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`native custom metadata remains exportable: ${key}`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -43,7 +44,7 @@ for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`nati
 	assert.equal(restored.sources.length, 1);
 	const source = restored.sources[0]; assert.ok(source?.kind === 'audio');
 	const pcm = await readPcm(receiver, source.storageKey);
-	const expected = Float32Array.from({ length: 4800 }, (_, frame) => frame % 2 ? -.25 : .25);
+	const expected = createFixtureSamples(4800, (frame) => frame % 2 ? -.25 : .25);
 	assert.equal(pcm.length, 1); assertPcmSamplesEqual(Float32Array.from(pcm[0]!), expected);
 	const settings = createExportDialogInitialSettings(restored);
 	const request = createExportDialogRequest(settings, { metadata: projectAudioMetadata(restored.metadata) });
@@ -71,7 +72,7 @@ test('ASCII spaces preserve custom names while existing metadata limits and refu
 	}
 	assert.throws(() => normalizeMediaMetadata({ 'SOURCE MEDIUM': 'bad\0value' }), /control characters/u);
 	assert.throws(() => normalizeMediaMetadata({ 'SOURCE MEDIUM': 'x'.repeat(4097) }), /too long/u);
-	assert.throws(() => normalizeMediaMetadata(Object.fromEntries(Array.from({ length: 129 }, (_, index) => [`Key ${index}`, 'v']))), /at most 128/u);
+	assert.throws(() => normalizeMediaMetadata(Object.fromEntries(createFixtureArray(129, (index) => [`Key ${index}`, 'v']))), /at most 128/u);
 });
 
 test('custom-name compatibility keeps reserved JSON keys as inert own data', () => {

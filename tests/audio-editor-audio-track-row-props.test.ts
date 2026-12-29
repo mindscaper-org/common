@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioTrackRowPropReader, type AudioTrackRowMemoProps } from '../src/common/editor/ui/timeline/audio-track-row-props.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('handle visibility keeps the project selection count when row props narrow to one local clip', () => {
 	const reader = createAudioTrackRowPropReader();
@@ -21,7 +22,7 @@ void test('handle visibility keeps the project selection count when row props na
 void test('unrelated selection, drag, snapshot and callback updates retain the row inputs', () => {
 	let visualReads = 0;
 	const source = { id: 'source', sampleRate: 48_000 };
-	const clips = Array.from({ length: 10_000 }, (_, index) => ({ id: `clip-${index}`, timelineStartFrame: index * 1_000, durationFrames: 100 }));
+	const clips = createFixtureArray(10_000, (index) => ({ id: `clip-${index}`, timelineStartFrame: index * 1_000, durationFrames: 100 }));
 	const props: AudioTrackRowMemoProps = {
 		controller: { getClipVisualData() { visualReads++; return { source, available: true }; } },
 		track: { id: 'row', type: 'audio' }, trackClips: clips, clipLookup: new Map(clips.map(clip => [clip.id, clip])),

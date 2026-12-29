@@ -6,13 +6,14 @@ import type { DesktopAudioCodecProviderExecutionResult } from '../desktop/deskto
 import { deriveDesktopAudioCodecOperation } from '../desktop/desktop-audio-codec-broker.ts';
 import { inspectAc3Stream } from '../src/common/editor/ac3/ac3-syncframes.ts';
 import { nativeDolbyFixture } from './helpers/dolby-native-audio-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [sampleRate, channelCount, bitrateKbps] of [[32_000, 1, 96], [44_100, 2, 192], [48_000, 6, 448]] as const) {
 	test(`bundled AC-3 encodes and decodes ${sampleRate} Hz / ${channelCount} channels`, async () => {
 		const runtime = await loadBundledAc3AudioCodecRuntime({ target: 'linux-x64' });
 		assert.ok(runtime);
 		const frameCount = 4097;
-		const input = Float32Array.from({ length: frameCount * channelCount }, (_, index) => {
+		const input = createFixtureSamples(frameCount * channelCount, (index) => {
 			const channel = index % channelCount;
 			const frequency = channel === 3 ? 60 : 250 + 70 * channel;
 			return 0.1 * Math.sin(2 * Math.PI * frequency * Math.floor(index / channelCount) / sampleRate);

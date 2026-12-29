@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { compileProjectPdcPlan } from '../src/common/editor/engine/project-pdc-plan.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('PDC preparation avoids intermediate track projections and preserves filtered fallback indexes', () => {
 	const tracks = [
@@ -19,7 +20,7 @@ test('PDC preparation avoids intermediate track projections and preserves filter
 });
 
 test('PDC maxima support large projects without spreading the map into an argument list', () => {
-	const project = { sampleRate: 48_000, tracks: Array.from({ length: 150_000 }, (_, index) => ({
+	const project = { sampleRate: 48_000, tracks: createFixtureArray(150_000, (index) => ({
 		type: 'audio', id: String(index), effects: [],
 	})), mixer: { groups: [], sends: [] } } as unknown as EngineProject;
 	const plan = compileProjectPdcPlan(project);

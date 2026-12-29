@@ -10,12 +10,13 @@ import { ardourSession } from './helpers/native-daw-import-fixtures.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const warningCode = 'ardour.envelope-capacity-omitted';
 
 function sessionWithEnvelopes(eventCounts: readonly number[]) {
 	const regions = eventCounts.map((count, index) => {
-		const events = Array.from({ length: count }, (_, frame) => `${frame * 4} ${frame % 2 ? '.25' : '.75'}`).join('\n');
+		const events = createFixtureArray(count, (frame) => `${frame * 4} ${frame % 2 ? '.25' : '.75'}`).join('\n');
 		return `<Region id="${40 + index}" name="Region ${index + 1}" type="audio" source-0="10" channels="1" position="${index * 80_000}" start="12000" length="80000" scale-amplitude=".75">
 			<Envelope><AutomationList interpolation-style="Discrete"><events>${events}</events></AutomationList></Envelope>
 		</Region>`;

@@ -4,6 +4,7 @@ import { createProjectStore } from '../src/common/editor/storage.js';
 import {
 	MockAudioBuffer,
 } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('memory project store retains revisions and streams immutable source chunks', async () => {
 	const store = createProjectStore({ indexedDB: null, databaseName: `test-${Date.now()}-${Math.random()}` });
@@ -63,11 +64,11 @@ test('copy-on-write sources share untouched chunks and retain base dependencies 
 		channelCount: 1,
 		chunkFrames: 65_536,
 	});
-	await writer.write([Float32Array.from({ length: 65_536 }, (_, frame) => frame / 65_536)]);
+	await writer.write([createFixtureSamples(65_536, (frame) => frame / 65_536)]);
 	await writer.write([Float32Array.of(0.25, 0.5)]);
 	await writer.commit({ chunkFrames: 65_536 });
 
-	const replacement = Float32Array.from({ length: 65_536 }, () => -0.5);
+	const replacement = createFixtureSamples(65_536, () => -0.5);
 	const derived = await store.writeDerivedSource('cow-derived', 'cow-base', [
 		{ index: 0, channels: [replacement] },
 	], { sampleRate: 48_000, channelCount: 1, chunkFrames: 65_536 });

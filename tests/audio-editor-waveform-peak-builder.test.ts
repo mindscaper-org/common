@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createWaveformPeakBuilder } from '../src/common/editor/waveform-peak-builder.ts';
 import { waveformPeakBlockSizes, WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
 import { waveformPeaksHaveRms } from '../src/common/editor/controller/source/waveform-analysis.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function referencePeaks(channels: readonly Float32Array[]) {
 	return {
@@ -40,7 +41,7 @@ function referencePeaks(channels: readonly Float32Array[]) {
 
 test('hierarchical peaks match independent sample scans at every resolution across partial chunks', () => {
 	for (const frameCount of [0, 1, 7, 8, 9, 65, 65_537, 131_079]) {
-		const channels = [0, 1].map((channel) => Float32Array.from({ length: frameCount }, (_, frame) => (
+		const channels = [0, 1].map((channel) => createFixtureSamples(frameCount, (frame) => (
 			Math.sin(frame * (0.013 + channel * 0.021)) * 1.9
 		)));
 		const builder = createWaveformPeakBuilder({ frameCount, channelCount: 2 });
@@ -52,7 +53,7 @@ test('hierarchical peaks match independent sample scans at every resolution acro
 });
 
 test('hierarchical RMS uses unrounded square sums and sample weights for a partial final bucket', () => {
-	const samples = Float32Array.from({ length: 73 }, (_, frame) => frame < 64 ? 0.1 : 2.1);
+	const samples = createFixtureSamples(73, (frame) => frame < 64 ? 0.1 : 2.1);
 	const builder = createWaveformPeakBuilder({ frameCount: samples.length, channelCount: 1 });
 	builder.append([samples.subarray(0, 65)]);
 	builder.append([samples.subarray(65)]);
@@ -62,7 +63,7 @@ test('hierarchical RMS uses unrounded square sums and sample weights for a parti
 test('hierarchical RMS versions the one-ULP rounding difference from sequential accumulation', () => {
 	const float32UlpAtUnity = 2 ** -23;
 	for (const frameCount of [256, 1_024]) {
-		const samples = Float32Array.from({ length: frameCount }, (_, index) => 1 + (index % 2) * float32UlpAtUnity);
+		const samples = createFixtureSamples(frameCount, (index) => 1 + (index % 2) * float32UlpAtUnity);
 		const builder = createWaveformPeakBuilder({ frameCount, channelCount: 1 });
 		builder.append([samples]);
 		const peaks = builder.finish();
@@ -119,7 +120,7 @@ test('the peak worker publishes the same hierarchy from transferred chunks and r
 	Reflect.set(globalThis, 'self', endpoint);
 	try {
 		await import('../src/common/editor/peaks-worker.js');
-		const samples = Float32Array.from({ length: 73 }, (_, index) => Math.sin(index) * 1.5);
+		const samples = createFixtureSamples(73, (index) => Math.sin(index) * 1.5);
 		endpoint.onmessage!({ data: { type: 'start', frameCount: samples.length, channelCount: 1 } });
 		for (const channel of [samples.slice(0, 31), samples.slice(31)]) {
 			endpoint.onmessage!({ data: { type: 'chunk', channels: [channel.buffer] } });

@@ -6,6 +6,7 @@ import { setImmediate as nextTurn, setTimeout as delay } from 'node:timers/promi
 
 import { createRequiredSourceFixture, createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('visual-only still, generator, and timeline image sources do not enter the PCM missing-source fence', async () => {
 	for (const kind of ['still', 'generator', 'image']) {
@@ -326,7 +327,7 @@ test('playback reapply source preparation enforces required fallback readiness',
 
 test('required buffer publication carries stored keys without searching the inventory again', async () => {
 	const fixture = createRequiredSourceFixture({ cacheByteLimit: 32 });
-	const records = Array.from({ length: 64 }, (_, index) => ({ ...fixture.source,
+	const records = createFixtureArray(64, (index) => ({ ...fixture.source,
 		id: `source-${String(index)}`, storageKey: `stored-${String(index)}`,
 	}));
 	let inventorySearches = 0;

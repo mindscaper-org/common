@@ -3,16 +3,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAssistanceEmbeddingMatrixV1, reviewAssistanceEmbeddingMatrixV1 } from '../src/common/editor/assistance/binary-formats-v1.ts';
 import { createAssistanceSemanticIndexSearchProviderV1 } from '../src/common/editor/assistance/semantic-search-index-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('owned Indexed Search avoids row copies, repeated OCR normalization and discarded single-provider fusion', async (context) => {
 	const count = 12000, dimensions = 768, now = 1800000000000;
 	const matrix = createAssistanceEmbeddingMatrixV1({ dimensions,
-		vectors: Array.from({ length: count }, (_, index) => {
+		vectors: createFixtureArray(count, (index) => {
 			const vector = new Float32Array(dimensions), angle = index / count * Math.PI;
 			vector[0] = Math.cos(angle); vector[1] = Math.sin(angle); return vector;
 		}) });
 	const empty = createAssistanceEmbeddingMatrixV1({ dimensions: 1, vectors: [] });
-	const rows = Array.from({ length: count }, (_, index) => ({ resultId: `visual:${index}`, timelineFrame: index * 24000, label: `Visual ${index}` }));
+	const rows = createFixtureArray(count, (index) => ({ resultId: `visual:${index}`, timelineFrame: index * 24000, label: `Visual ${index}` }));
 	const query = new Float32Array(dimensions); query[0] = 1;
 	const make = (ocr: boolean) => createAssistanceSemanticIndexSearchProviderV1({ now: () => now,
 		embedQuery: async () => query, index: { indexVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,

@@ -14,6 +14,7 @@ import type {
 	ControllerSource,
 	DerivedSourceRecord,
 } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const FRAME_COUNT = SOURCE_CHUNK_FRAMES + 1_024;
@@ -86,7 +87,7 @@ async function persistDerived(templateChunkFrames: number): Promise<PersistOutco
 
 	const record = await service.persistDerivedSource(
 		template(templateChunkFrames),
-		[Float32Array.from({ length: FRAME_COUNT }, (_, frame) => (frame % 11) / 11)],
+		[createFixtureSamples(FRAME_COUNT, (frame) => (frame % 11) / 11)],
 		'Derived',
 	);
 	return { record, writeMetadata, writtenChunkFrames, deleted };

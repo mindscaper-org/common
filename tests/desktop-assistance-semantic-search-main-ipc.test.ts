@@ -12,6 +12,7 @@ import { AssistanceSemanticSearchSessionAuthority } from
 import { IPC } from '../desktop/constants.js';
 import type { AssistanceSemanticQueryExecutorV1 } from
 	'../desktop/assistance-semantic-query-executor.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const QUERY_ID = '1'.repeat(40);
 const PROJECT_AUTHORITY = Object.freeze({
@@ -25,7 +26,7 @@ function fixture(query: AssistanceSemanticQueryExecutorV1 = Object.freeze({ embe
 	provider: 'transcript' | 'visual';
 }>) => Object.freeze({
 	queryResultVersion: 1 as const, outcome: 'completed' as const, provider,
-	embedding: Object.freeze(Array.from({ length: 768 }, (_value, index) => index === 0 ? 1 : 0)),
+	embedding: Object.freeze(createFixtureArray(768, (index) => index === 0 ? 1 : 0)),
 }) })) {
 	type Handler = (event: unknown, value?: unknown) => unknown;
 	const handlers = new Map<string, Handler>();
@@ -148,7 +149,7 @@ test('semantic-search IPC executes only an owner/session-bound pathless query', 
 		seen.push(request);
 		return Object.freeze({ queryResultVersion: 1 as const, outcome: 'completed' as const,
 			provider: 'transcript' as const,
-			embedding: Object.freeze(Array.from({ length: 768 }, (_value, index) =>
+			embedding: Object.freeze(createFixtureArray(768, (index) =>
 				index === 0 ? 1 : 0)) });
 	} }));
 	const owner = {};
@@ -162,7 +163,7 @@ test('semantic-search IPC executes only an owner/session-bound pathless query', 
 	);
 	assert.deepEqual(result, {
 		queryVersion: 1, queryId: QUERY_ID, outcome: 'completed', provider: 'transcript',
-		embedding: Array.from({ length: 768 }, (_value, index) => index === 0 ? 1 : 0),
+		embedding: createFixtureArray(768, (index) => index === 0 ? 1 : 0),
 	});
 	assert.equal(seen.length, 1);
 	assert.deepEqual(Object.keys(seen[0] as object).sort(), ['provider', 'query', 'signal']);

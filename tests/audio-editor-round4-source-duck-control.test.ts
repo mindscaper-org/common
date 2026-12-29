@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSourceControlTrackRenderer } from '../src/common/editor/controller/effects/internal/source-control-track-renderer.ts';
 import type { EffectSelectionProject, EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(sourceRate = 48_000, changes: Readonly<Record<string, unknown>> = {}) {
 	const project: EffectSelectionProject = {
@@ -18,7 +19,7 @@ function fixture(sourceRate = 48_000, changes: Readonly<Record<string, unknown>>
 	const calls: Array<readonly [string, number, number]> = [];
 	const render = createSourceControlTrackRenderer(() => project, async (trackId, start, end) => {
 		calls.push([trackId, start, end]);
-		return [Float32Array.from({ length: end - start }, (_, frame) => (start + frame) / 1000)];
+		return [createFixtureSamples(end - start, (frame) => (start + frame) / 1000)];
 	});
 	return { render, target, calls };
 }

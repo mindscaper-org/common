@@ -11,10 +11,11 @@ import type { EffectSelectionProject } from '../src/common/editor/controller/eff
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
 import { assertAudacityEffectOutput } from '../src/common/editor/audacity-effects/contracts.js';
 import { createBuffer, createHarness, requireBatch, target } from './helpers/effect-result-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const channelCount of [1, 2, 6, 32]) {
 	test(`source processing preserves all ${channelCount} native channels and untouched samples`, async () => {
-		const input = Array.from({ length: channelCount }, (_, index) => Float32Array.of(
+		const input = createFixtureArray(channelCount, (index) => Float32Array.of(
 			0.1 + index / 100, 0.2 + index / 100, 0.3 + index / 100, 0.4 + index / 100));
 		const source = createAudioSource({ id: 'recording', name: 'Recording', channelCount,
 			frameCount: 4, sampleRate: 48_000, originalSampleRate: 48_000 });
@@ -62,7 +63,7 @@ test('source and timeline processing keep the bounded native layout', async () =
 		const harness = createHarness();
 		const selected = { ...target('audio', { channelCount }), ...(sourceId ? { sourceId } : {}) };
 		await assert.rejects(harness.service.persistAudacityEffectResults([{
-			target: selected, channels: Array.from({ length: channelCount }, () => Float32Array.of(0.2)),
+			target: selected, channels: createFixtureArray(channelCount, () => Float32Array.of(0.2)),
 		}], 'audacity-invert'), /Invalid audio/u);
 		assert.equal(harness.events.sourcesOpened.length, 0);
 		assert.equal(harness.events.commits.length, 0);

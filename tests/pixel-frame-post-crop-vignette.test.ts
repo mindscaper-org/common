@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withPostCropVignettePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-post-crop-vignette-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const limits={maximumSidePixels:1024,maximumPixels:262144,maximumBytes:1048576};
 const descriptor=(width:number,height:number)=>({schemaVersion:1,width,height,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'});
@@ -15,16 +16,16 @@ async function render(source:readonly number[],width:number,height:number,params
 }
 
 test('literal 3x3 natural-coordinate corner vignette preserves current stage center, edges and alpha',async()=>{
-	const source=Array.from({length:9},()=>[128,64,255,127]).flat();
+	const source=createFixtureArray(9, ()=>[128,64,255,127]).flat();
 	assert.deepEqual(await render(source,3,3,{amount:-100}),[16,8,31,127,128,64,255,127,16,8,31,127,
 		128,64,255,127,128,64,255,127,128,64,255,127,16,8,31,127,128,64,255,127,16,8,31,127]);
 	assert.deepEqual(await render(source,3,3,{amount:0}),source);assert.deepEqual(await render(source,3,3,{amount:-100},false),source);
 });
 
 test('every alpha byte is exact and alpha-zero centers retain their hidden original RGB',async()=>{
-	const source=Array.from({length:256},(_,n)=>[17,93,245,n]).flat();
+	const source=createFixtureArray(256, (n)=>[17,93,245,n]).flat();
 	const result=await render(source,256,1,{amount:-100,midpoint:0,feather:0,roundness:100});
-	assert.deepEqual(result.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));assert.deepEqual(result.slice(0,4),source.slice(0,4));
+	assert.deepEqual(result.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));assert.deepEqual(result.slice(0,4),source.slice(0,4));
 	assert.deepEqual(result.slice(4,8),[0,0,0,1]);assert.deepEqual(result.slice(-4),[0,0,0,255]);
 });
 
@@ -45,7 +46,7 @@ test('owning profile and byte limits refuse cold, while source subviews and host
 });
 
 test('frame, settings and captured backing detach before borrowed delivery and caller mutations',async()=>{
-	const pixels=new Uint8Array(Array.from({length:9},()=>[128,128,128,255]).flat()),params={amount:-100},entered=deferred<void>(),release=deferred<void>();let borrowed:Uint8Array|undefined;
+	const pixels=new Uint8Array(createFixtureArray(9, ()=>[128,128,128,255]).flat()),params={amount:-100},entered=deferred<void>(),release=deferred<void>();let borrowed:Uint8Array|undefined;
 	const work=withPostCropVignettePixelFrameV1({frame:{descriptor:descriptor(3,3),pixels},effect:effect(params)},async frame=>{borrowed=frame.pixels;entered.resolve();await release.promise;return [...frame.pixels];},{limits});
 	await entered.promise;pixels.fill(255);params.amount=100;release.resolve();const result=await work;
 	assert.equal(result[0],16);assert.equal(result[16],128);assert.ok(borrowed?.every(n=>n===0));assert.ok(pixels.every(n=>n===255));

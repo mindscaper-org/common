@@ -6,6 +6,7 @@ import { macroRackHistoryFrames, macroRackHistoryScratchBytes, prependMacroRackH
 import { DelayProcessor } from '../src/common/editor/delay-worklet.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects-runtime.js';
 import { createEffectMacroChainRunner, planEffectMacroChain, type EffectMacroChainRuntime } from '../src/common/editor/controller/effects/internal/macro/effect-macro-chain.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface Pcm { readonly channels: readonly Float32Array[] }
 const rate = 48_000;
@@ -17,7 +18,7 @@ function delayed(channels: readonly Float32Array[]): Float32Array[] {
 	return output;
 }
 function fixture(startFrame = 4800, cancelAfterRead = false) {
-	const source = Float32Array.from({ length: startFrame + 4800 }, (_, frame) => frame >= startFrame ? .05 : frame === startFrame - 800 ? .25 : 0);
+	const source = createFixtureSamples(startFrame + 4800, (frame) => frame >= startFrame ? .05 : frame === startFrame - 800 ? .25 : 0);
 	const reads: Array<readonly [number, number, readonly string[] | undefined]> = [];
 	let current = true, captures = 0;
 	const runtime: EffectMacroChainRuntime<Pcm> = {

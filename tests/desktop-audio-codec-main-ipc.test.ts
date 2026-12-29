@@ -10,6 +10,7 @@ import {
 } from '../desktop/desktop-audio-codec-main-ipc.ts';
 import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-codec-capability-contract.ts';
 import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CHANNELS = Object.freeze({
 	desktopAudioCodecExecute: 'soundscaper:v1:codecs:audio:execute',
@@ -238,7 +239,7 @@ test('the codec IPC queue rejects overflow before cloning and cancellation retur
 	}) }, { maximumActiveOperations: 1, maximumActiveOperationsPerOwner: 1 });
 	const first = fixture.invoke(CHANNELS.desktopAudioCodecExecute, fixture.event, encodeRequest(new Uint8Array(8), 'active'));
 	await until(() => fixture.executions.length === 1);
-	const queued = Array.from({ length: 8 }, (_, index) => fixture.invoke(CHANNELS.desktopAudioCodecExecute,
+	const queued = createFixtureArray(8, (index) => fixture.invoke(CHANNELS.desktopAudioCodecExecute,
 		fixture.event, encodeRequest(new Uint8Array(8), `queued-${index}`)));
 	const settled = Promise.allSettled([first, ...queued]);
 	await assert.rejects(fixture.invoke(CHANNELS.desktopAudioCodecExecute, fixture.event,

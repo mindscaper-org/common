@@ -11,6 +11,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000, FRAMES = 48_000, DELAY = 4800;
 
@@ -23,7 +24,7 @@ function independentWetProgramme(programme: Float32Array, key: Float32Array, pre
 		const envelope = lastOpen < 0 ? .01 : .01 + .99 * Math.exp(-(frame - lastOpen) / (RATE * .01));
 		gated[frame] = programme[frame]! * envelope;
 	}
-	return Float32Array.from({ length: FRAMES + DELAY }, (_, frame) => Math.fround(
+	return createFixtureSamples(FRAMES + DELAY, (frame) => Math.fround(
 		.5 * (gated[frame] ?? 0) + .5 * (gated[frame - DELAY] ?? 0)) * Math.SQRT1_2);
 }
 

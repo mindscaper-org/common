@@ -11,6 +11,7 @@ import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForCommand } from '../src/common/editor/project-command-projection.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function amplitude(samples: Float32Array, frequency: number, first: number, last: number) {
 	let real = 0, imaginary = 0;
@@ -30,8 +31,7 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 	const sources = ['existing', 'copied'].map(id => createAudioSource({ id, storageKey: id, name: id,
 		mimeType: 'audio/wav', sampleRate: nativeSide === id ? nativeRate : 48_000,
 		frameCount: nativeSide === id ? nativeRate / 10 : frames, channelCount: 1 }));
-	const channels = new Map(sources.map(source => [source.id, Float32Array.from({ length: source.frameCount },
-		(_value, frame) => source.id === (nativeSide === 'neutral' ? 'copied' : nativeSide)
+	const channels = new Map(sources.map(source => [source.id, createFixtureSamples(source.frameCount, (frame) => source.id === (nativeSide === 'neutral' ? 'copied' : nativeSide)
 			? Math.sin(2 * Math.PI * frequency * frame / source.sampleRate) * 0.35 : 0)]));
 	const before = [...channels.values()].map(values => values.slice());
 	const existing = sources[0]!, copied = sources[1]!;

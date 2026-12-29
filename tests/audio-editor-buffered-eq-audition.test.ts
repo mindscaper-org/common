@@ -13,9 +13,10 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 1000;
-const pcm = Float32Array.from({ length: 6500 }, (_, frame) =>
+const pcm = createFixtureSamples(6500, (frame) =>
 	.2 * Math.sin(2 * Math.PI * 80 * frame / sampleRate) + .25 * Math.sin(2 * Math.PI * 480 * frame / sampleRate));
 const params = normalizeParametricEqParams({ outputGain: -6, bands: [
 	{ id: 'outside', type: 'highpass', frequency: 350, slope: 48, enabled: false, q: .8, gain: 0 },

@@ -10,6 +10,7 @@ import {
 	createMockStream, createMockTrack, createRecordingControllerFactory, createRecordingEngine,
 } from './helpers/audio-editor-recording-controller-harness.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Recorder = RecordingControllerFactoryOptions & {
 	readonly startOptions?: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }>;
@@ -64,7 +65,7 @@ for (const { name, routed, capture, failSave } of [
 		const activate = [...timers.values()].at(-1);
 		assert.ok(activate);
 		assert.equal(recorders.length, routed ? 2 : 1);
-		const pcmForIndex = (index: number) => Float32Array.from({ length: 480 }, (_, frame) => (frame % 8) * (index ? -.125 : .125));
+		const pcmForIndex = (index: number) => createFixtureSamples(480, (frame) => (frame % 8) * (index ? -.125 : .125));
 		for (const index of capture) {
 			const recorder = recorders.find(value => value.stream === (index === 0 ? defaultInput : secondInput));
 			const { startFrame, stopFrame } = recorder?.startOptions ?? {};

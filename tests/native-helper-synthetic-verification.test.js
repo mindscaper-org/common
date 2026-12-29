@@ -20,6 +20,7 @@ import {
 	deterministicSample,
 	expectedSyntheticSample,
 } from './helpers/synthetic-engine-reference.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BLOCK_FRAMES = 512;
 
@@ -64,7 +65,7 @@ test('every rendered tone sample matches the independent recomputation', { skip:
 		gain: 1,
 		faultFrame: 0,
 	});
-	const channels = Array.from({ length: channelCount }, () => new Float32Array(BLOCK_FRAMES));
+	const channels = createFixtureArray(channelCount, () => new Float32Array(BLOCK_FRAMES));
 	for (let block = 0; block < 3; block += 1) {
 		const startFrame = block * BLOCK_FRAMES;
 		native.renderSyntheticBlock(engine, startFrame, BLOCK_FRAMES, null, channels);

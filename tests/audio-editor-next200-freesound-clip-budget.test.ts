@@ -6,13 +6,14 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createFreesoundClipUploadMaterializer } from '../src/common/editor/controller/track-audio/internal/freesound-clip-upload-materializer.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const width of [1, 2, 6]) test(`clip upload admits the exact ${width}-channel WAV extent and refuses one byte less before rendering`, async () => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 11, channelCount: width });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 11, sourceDurationFrames: 11 });
 	const project = createSoundscaperProject({ id: 'clip-budget', sampleRate: 48_000, masterChannels: width,
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
-	const channels = Array.from({ length: width }, () => new Float32Array(11).fill(.25));
+	const channels = createFixtureArray(width, () => new Float32Array(11).fill(.25));
 	const maximumBytes = encodeWav(channels, { sampleRate: 48_000, bitDepth: 24, float: false }).byteLength;
 	let renders = 0;
 	const renderClip = async () => {

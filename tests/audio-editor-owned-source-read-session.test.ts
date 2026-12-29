@@ -12,6 +12,7 @@ import type { SourceReadOptions } from '../src/common/editor/storage/source-read
 import { PCM_CONTAINER_STORAGE_TYPE } from '../src/common/editor/wavpack/index.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { chunkRecord, copyOnWriteFixture, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('project stores open and close owned PCM sessions on memory and IndexedDB backends', async (t) => {
 	for (const backend of ['memory', 'indexeddb'] as const) {
@@ -203,9 +204,7 @@ test('owned session admission rejects an invalid or over-bound dependency chain 
 	});
 
 	await t.test('dependency ceiling', async () => {
-		const sources = Array.from(
-			{ length: OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT + 1 },
-			(_, index) => sourceRecord(`source-${index}`, `token-${index}`, index < OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT
+		const sources = createFixtureArray(OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT + 1, (index) => sourceRecord(`source-${index}`, `token-${index}`, index < OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT
 				? { storage: 'copy-on-write', baseSourceId: `source-${index + 1}` }
 				: {}),
 		);

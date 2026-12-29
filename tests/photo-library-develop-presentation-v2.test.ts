@@ -13,8 +13,9 @@ import type { PhotoLibraryDevelopOriginalPortV1 } from '../src/common/editor/pho
 import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-source-port-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { deferred, remainsPending, settle } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }, () => '0.25 0 0\n').join('')}`);
+const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${createFixtureArray(8, () => '0.25 0 0\n').join('')}`);
 const SHA = createHash('sha256').update(BODY).digest('hex');
 const REFERENCE = { storageKey: `lut-sha256:${SHA}`, sha256: SHA, byteLength: BODY.byteLength, size: 2, domainMin: [0, 0, 0] as const, domainMax: [1, 1, 1] as const };
 const recipe = () => ({ ...defaultImageDevelopStateV2(), effects: [{ id: 'lut', type: 'cube-lut-profile-v1' as const, enabled: true, params: { lut: structuredClone(REFERENCE) } }] });

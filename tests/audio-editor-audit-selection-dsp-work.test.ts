@@ -6,9 +6,10 @@ import { applyStandardEffect } from '../src/common/editor/first-party-effects/st
 import { ComplementaryCrossover } from '../src/common/editor/complementary-crossover.ts';
 import { integratedLoudnessPower } from '../src/common/editor/audacity-effects/basic-loudness.js';
 import { resolveVideoBurnInStage, videoBurnInUndrawableCharacters } from '../src/common/editor/video-caption-burn-in.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('fixed zero-depth Tremolo and zero-range Noise Gate return detached exact PCM without per-sample DSP', () => {
-	const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 4_096 }, (_, frame) =>
+	const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(4_096, (frame) =>
 		frame % 100 === 0 ? -0 : Math.sin(frame * 0.019 + channel) * 0.45));
 	const cos = Math.cos, low = ComplementaryCrossover.prototype.low;
 	let cosines = 0, crossovers = 0;
@@ -34,7 +35,7 @@ test('fixed zero-depth Tremolo and zero-range Noise Gate return detached exact P
 
 test('fresh silent loudness measurement skips weighting while a nonzero impulse retains exact measurement', () => {
 	const channels = [new Float32Array(4_096), new Float32Array(4_096).fill(-0)];
-	const impulse = [Float32Array.from({ length: 4_096 }, (_, index) => index === 2_000 ? 0.5 : 0)];
+	const impulse = [createFixtureSamples(4_096, (index) => index === 2_000 ? 0.5 : 0)];
 	const expected = integratedLoudnessPower(impulse, 48_000), fround = Math.fround;
 	let rounds = 0;
 	Math.fround = value => { rounds++; return fround(value); };
@@ -47,8 +48,8 @@ test('fresh silent loudness measurement skips weighting while a nonzero impulse 
 });
 
 test('missing caption glyph disclosure deduplicates in first-drawn order with bounded work', () => {
-	const expected = Array.from({ length: 1_000 }, (_, index) => String.fromCodePoint(0x4e00 + index));
-	const stage = resolveVideoBurnInStage(Array.from({ length: 100 }, (_, index) => ({
+	const expected = createFixtureArray(1_000, (index) => String.fromCodePoint(0x4e00 + index));
+	const stage = resolveVideoBurnInStage(createFixtureArray(100, (index) => ({
 		startFrame: index * 48_000, endFrame: (index + 1) * 48_000,
 		title: expected.slice(index * 10, index * 10 + 10).join('') + expected[0],
 	})), { width: 1280, height: 720 }, 48_000);

@@ -8,6 +8,7 @@ import { createEffectMacroStep } from '../src/common/editor/effect-macro-steps.t
 import { createEffectMacroService, type EffectMacroServiceRuntime, type MaterializedMacroEffect }
 	from '../src/common/editor/controller/effects/internal/macro/effect-macro-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const frequencyRange = { minimumFrequency: 900, maximumFrequency: 1100 };
@@ -112,7 +113,7 @@ async function renderEffects(snapshot: unknown, input: Channels, trackId?: strin
 }
 
 function tones(): Float32Array {
-	return Float32Array.from({ length: sampleRate }, (_, frame) => .2 * (
+	return createFixtureSamples(sampleRate, (frame) => .2 * (
 		Math.sin(2 * Math.PI * 1000 * frame / sampleRate) + Math.sin(2 * Math.PI * 6000 * frame / sampleRate)));
 }
 

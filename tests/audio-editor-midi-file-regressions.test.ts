@@ -10,6 +10,7 @@ import { midiDocumentFromProject } from '../src/common/editor/midi-project-inter
 import { clipLoopUpdateFields } from '../src/common/editor/audio-clip-loop.ts';
 import { MIDI_FILE_MAX_EVENTS, MIDI_FILE_MAX_TRACKS, type MidiFileDocument } from '../src/common/editor/midi-file-types.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('MIDI import and re-export preserve explicit end-of-track trailing silence', () => {
 	const events = [0, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 0, 0x9a, 0x20, 0xff, 0x2f, 0];
@@ -93,7 +94,7 @@ test('MIDI files at the admitted 256-track limit remain importable and exportabl
 });
 
 test('MIDI export refuses output whose doubled note messages exceed its own reader event limit', () => {
-	const notes = Array.from({ length: 250 }, (_, index) => ({
+	const notes = createFixtureArray(250, (index) => ({
 		id: `n${index}`, pitch: 60, channel: 0, velocity: 90, startFrame: index * 384, durationFrames: 192,
 	}));
 	const period = 96_000;

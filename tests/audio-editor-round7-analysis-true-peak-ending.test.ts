@@ -8,6 +8,7 @@ import { applyAudacityFadeIn } from '../src/common/editor/audacity-effects/basic
 import { createEbuR128Meter } from '../src/common/editor/ebu-r128.js';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 function fadingTone(durationSeconds: number): Float32Array[] {
@@ -69,7 +70,7 @@ test('an ending true-peak snapshot preserves live histories, measurement clock a
 	assert.equal(ended.peak, before.peak);
 	assert.deepEqual(meter.snapshot(), before);
 	assert.deepEqual(meter.snapshot({ finishTruePeak: true }), ended);
-	const continuation = [Float32Array.from({ length: 480 }, (_, frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE))];
+	const continuation = [createFixtureSamples(480, (frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE))];
 	meter.push(continuation); control.push(continuation);
 	assert.deepEqual(meter.snapshot(), control.snapshot());
 });
@@ -99,7 +100,7 @@ test('finite loudness and BEXT measurements retain the same ending true peak', (
 });
 
 test('the actual analysis worker completes a normal interior Fade In selection', async () => {
-	const recording = Float32Array.from({ length: RATE }, (_, frame) =>
+	const recording = createFixtureSamples(RATE, (frame) =>
 		Math.round(.5 * Math.sin(2 * Math.PI * 12_000 * frame / RATE) * 32767) / 32768);
 	const programme = applyAudacityFadeIn([recording], RATE)[0]!.slice(0, 36_000).map((value: number) => value * Math.SQRT1_2);
 	const oldMeter = createEbuR128Meter({ sampleRate: RATE, channelCount: 1, running: true });

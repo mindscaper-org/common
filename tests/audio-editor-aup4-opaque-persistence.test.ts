@@ -22,12 +22,13 @@ import { fitAudacityOpaqueBinary } from '../src/common/editor/controller/documen
 import { parseScapeProjectDocument, serializeScapeProjectDocument } from '../src/common/editor/scape-project-document.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
 
 test('opaque Audacity binary omissions apply consistently across the project and its native template', () => {
 	const small = { kind: 'blob', name: 'small-state', value: Uint8Array.of(1, 255) };
-	const copies = Array.from({ length: 257 }, () => ({ kind: 'blob', name: 'mirrored-state', value: Uint8Array.of(17) }));
+	const copies = createFixtureArray(257, () => ({ kind: 'blob', name: 'mirrored-state', value: Uint8Array.of(17) }));
 	const carrier = { kind: 'node', node: { name: SOUNDSCAPER_AUP4_NATIVE_PLUGIN_STATE_NODE, content: [copies[256]] } };
 	const master = { kind: 'node', node: { name: 'effects', content: [] } };
 	const project = { state: [small, ...copies.slice(0, 256)], opaqueExtensions: {

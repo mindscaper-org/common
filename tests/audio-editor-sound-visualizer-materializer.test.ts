@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { materializeUnifiedExactRenderVisualEntryV13 } from '../src/common/editor/unified-exact-render-visual-materializer-v13.ts';
 import type { UnifiedExactRenderVisualFrameEntryV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 	nodeId: 'visual:visualizer', modelId: 'visualizer-clip', modelKind: 'sound-visualizer',
@@ -32,7 +33,7 @@ function pixel(pixels: Uint8Array, x: number, y: number): number[] {
 }
 
 test('sound visualizer materialization consumes the supplied audio window and exact output ordinal', async () => {
-	const channels = [Float32Array.from({ length: 1_024 }, (_, frame) => frame % 2 ? 0.8 : -0.8)];
+	const channels = [createFixtureSamples(1_024, (frame) => frame % 2 ? 0.8 : -0.8)];
 	const first = await materializeUnifiedExactRenderVisualEntryV13(entry, {
 		targetWidth: 32, targetHeight: 24,
 		soundVisualizer: { channels, sampleRate: 1_024, windowStartFrame: 0, timelineFrame: 0 },

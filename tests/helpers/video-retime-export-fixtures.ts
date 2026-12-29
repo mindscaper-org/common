@@ -19,6 +19,7 @@ import {
 	createVideoTimingAssetPublication,
 	validateVideoTimingAssetBytes,
 } from '../../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export const SOURCE_SHA256 = 'a7'.repeat(32);
 export const RATE_1 = Object.freeze({ num: 1, den: 1 });
@@ -44,7 +45,7 @@ export function topology(startSample: number, endSample: number, clipId: string)
 }
 
 export function blackTopology(count: number) {
-	return Array.from({ length: count }, (_, startSample) => ({
+	return createFixtureArray(count, (startSample) => ({
 		startSample,
 		endSample: startSample + 1,
 		layers: [],
@@ -91,11 +92,11 @@ export function linearCurve(segmentCount: number) {
 	return {
 		feature: 'video-retime',
 		version: 2,
-		points: Array.from({ length: segmentCount + 1 }, (_, outerFrame) => ({
+		points: createFixtureArray(segmentCount + 1, (outerFrame) => ({
 			outerFrame,
 			sourceFrame: { num: outerFrame, den: 1 },
 		})),
-		segments: Array.from({ length: segmentCount }, () => ({ mode: 'constant-forward' as const })),
+		segments: createFixtureArray(segmentCount, () => ({ mode: 'constant-forward' as const })),
 	};
 }
 

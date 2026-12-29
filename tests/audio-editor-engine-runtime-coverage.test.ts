@@ -35,6 +35,7 @@ import type {
 	EngineChunkSource,
 	EngineProject,
 } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('async helpers settle, abort, and preserve structured processing errors', async () => {
 	const nativeAbort = createAbortError();
@@ -196,7 +197,7 @@ test('reversed offline chunk scheduling reads cross-chunk ranges in reverse orde
 
 test('offline time-stretched chunks use one phase-continuous resample', async () => {
 	const context = new TestAudioContext(8);
-	const input = Float32Array.from({ length: 20 }, (_, frame) => Math.sin(frame * 0.7));
+	const input = createFixtureSamples(20, (frame) => Math.sin(frame * 0.7));
 	const reads: number[] = [];
 	const provider: EngineChunkSource = {
 		channelCount: 1, frameCount: 20, chunkFrames: 4, sampleRate: 8,
@@ -325,7 +326,7 @@ class TestAudioBuffer {
 		readonly length: number,
 		readonly sampleRate: number,
 	) {
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	copyToChannel(values: Float32Array, channel: number): void {

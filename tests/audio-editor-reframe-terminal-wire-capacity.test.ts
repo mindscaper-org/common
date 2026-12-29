@@ -19,6 +19,7 @@ import { createAssistanceWorkflowOwnedVideoHighlightStageRuntime } from '../desk
 import { reviewLocalAssistanceGuidedResult } from '../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import { workflowHarness, withDirectory } from './fixtures/desktop-assistance-workflow-owned-video-highlight-stage-runtime.ts';
 import { readFile } from 'node:fs/promises';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('packed Reframe tuples preserve every crop, sample tick, authority and complete track provenance', () => {
 	const frames = [0, 15, 31, 48].map((sourceFrame, index) => ({ sourceFrame, presentationTick: String(index * 1501) }));
@@ -36,7 +37,7 @@ test('packed Reframe tuples preserve every crop, sample tick, authority and comp
 });
 
 test('the original 60000-sample center Reframe publishes and reviews every sample below the unchanged terminal limit', async () => {
-	const frames = Array.from({ length: 60_000 }, (_, index) => ({ sourceFrame: index * 15, presentationTick: String(index * 1500), subjects: [] }));
+	const frames = createFixtureArray(60_000, (index) => ({ sourceFrame: index * 15, presentationTick: String(index * 1500), subjects: [] }));
 	const tracked = { schemaVersion: 1, width: 16, height: 16, timescale: 3000, frames };
 	const saliency = { ...tracked, frames: frames.map(({ sourceFrame, presentationTick }) => ({ sourceFrame, presentationTick, saliency: null })) };
 	const expected = planOwnedCropsV1({ 'tracked-subjects': tracked, 'saliency-map': saliency }, defaultAssistanceWorkflowSettingsV1('reframe') as Parameters<typeof planOwnedCropsV1>[1]);

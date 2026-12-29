@@ -15,6 +15,7 @@ import { LinkedOriginalRepository } from '../src/common/editor/storage/linked-or
 import type { LinkedOriginalLocatorReference } from '../src/common/editor/storage/linked-original-repository.ts';
 import { LinkedOriginalResolver } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LOCATOR_ID = 'shared_locator_0000000001';
 const AUDIO_REVISION = 'audio_revision_00000001';
@@ -319,7 +320,7 @@ test('cleanup validates durable references from their own data fields', async ()
 
 test('cleanup validates durable references without allocating copies it never uses', async (context) => {
 	const fixture = createFixture();
-	const durable = Array.from({ length: 128 }, (_, index) => (
+	const durable = createFixtureArray(128, (index) => (
 		{ kind: 'audio' as const, sourceId: `validation-only-${String(index)}` }
 	));
 	const freeze = Object.freeze;

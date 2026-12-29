@@ -4,6 +4,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { inspectStreamedAudioImportFile } from '../src/common/editor/streamed-audio-content-admission.ts';
 import { aacLcM4a44_100Fixture, alacM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const original = (): Uint8Array<ArrayBuffer> => Uint8Array.from(aacLcM4a44_100Fixture());
 const generic = (bytes = original(), name = 'Recording.bin', type = 'application/octet-stream'): File => new File([bytes], name, { type });
@@ -47,7 +48,7 @@ test('opaque AAC discovery refuses ambiguous, fragmented, incomplete and oversiz
 	for (const changed of [bytes.subarray(0, bytes.length - 1), join(bytes, atom('moov')), join(bytes, atom('mdat', Uint8Array.of(1))),
 		join(bytes, atom('moof')), join(bytes.subarray(0, movie.offset), duplicateTrackMovie),
 		join(bytes.subarray(0, movie.offset), fragmentedMovie), join(bytes.subarray(0, movie.offset), atom('moov', new Uint8Array(1024 ** 2))),
-		join(bytes, new Uint8Array(7)), join(bytes, ...Array.from({ length: 1024 }, () => atom('free')))]) {
+		join(bytes, new Uint8Array(7)), join(bytes, ...createFixtureArray(1024, () => atom('free')))]) {
 		assert.equal(await inspectStreamedAudioImportFile(generic(Uint8Array.from(changed))), false);
 	}
 	const video = bytes.slice(), handler = Buffer.from(video).indexOf('soun'); assert.ok(handler > 0);

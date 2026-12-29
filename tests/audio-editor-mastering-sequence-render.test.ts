@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createMasteringSequenceV23 } from '../src/common/editor/mastering-sequence.ts';
 import { createMasteringSequenceDeliveryPlan } from '../src/common/editor/mastering-sequence-delivery.ts';
 import { createMasteringSequenceOutput, writeMasteringSequenceEntry } from '../src/common/editor/mastering-sequence-render.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const REGIONS = [
 	{ id: 'a', sequenceId: 'main', name: 'One', startFrame: 0, endFrame: 8 },
@@ -17,7 +18,7 @@ const plan = (entries: readonly unknown[]) => createMasteringSequenceDeliveryPla
 	REGIONS,
 );
 
-const filled = (length: number, value = 1) => Float32Array.from({ length }, () => value);
+const filled = (length: number, value = 1) => createFixtureSamples(length, () => value);
 
 function assemble(delivery: ReturnType<typeof plan>, channelCount: number, regions: readonly (readonly Float32Array[])[]) {
 	const output = createMasteringSequenceOutput(delivery.totalFrames, channelCount);
@@ -68,9 +69,9 @@ test('a region delivered twice can carry different fades, and the source is unto
 	]);
 	const source = filled(8);
 	const [channel] = assemble(delivery, 1, [[source], [source]]);
-	assert.deepEqual([...channel.subarray(0, 8)], Array.from({ length: 8 }, () => 1));
+	assert.deepEqual([...channel.subarray(0, 8)], createFixtureArray(8, () => 1));
 	assert.ok(channel[15] < channel[8], 'the second copy fades and the first does not');
-	assert.deepEqual([...source], Array.from({ length: 8 }, () => 1), 'the rendered region is not mutated');
+	assert.deepEqual([...source], createFixtureArray(8, () => 1), 'the rendered region is not mutated');
 });
 
 test('every channel is delivered, and a missing one is refused', () => {

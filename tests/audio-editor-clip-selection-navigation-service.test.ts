@@ -8,6 +8,7 @@ import {
 	type ClipSelectionNavigationProject,
 	type ClipSelectionNavigationSelectionCommand,
 } from '../src/common/editor/controller/track-audio/internal/clip-selection-navigation-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const tempoMap = {
 	mode: 'musical' as const,
@@ -175,7 +176,7 @@ test('clip navigation only projects clip timing in the selected audio tracks', (
 	const left = musicalClip('selected-left', 2, 1);
 	const right = musicalClip('selected-right', 4, 1);
 	let unrelatedTimingReads = 0;
-	const otherClips = Array.from({ length: 1_024 }, (_, index) => ({
+	const otherClips = createFixtureArray(1_024, (index) => ({
 		...sampleClip(`unrelated-${String(index)}`, 1_000 + 20 * index, 10),
 		get sourceStartFrame() { unrelatedTimingReads++; return 0; },
 	}));

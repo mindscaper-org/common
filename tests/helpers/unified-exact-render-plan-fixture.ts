@@ -17,6 +17,7 @@ import {
 	linearCurve,
 	videoClip,
 } from './video-retime-export-fixtures.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export const UNIFIED_SHA_A = SOURCE_SHA256;
 export const UNIFIED_SHA_B = 'b2'.repeat(32);
@@ -219,7 +220,7 @@ function professional() {
 			stem: 'shot_', extension: 'exr', frameNumberWidth: 4,
 			firstFrameNumber: 1, lastFrameNumber: 20, frameCount: 20,
 			frameRate: RATE_1,
-			frames: Array.from({ length: 20 }, (_, index) => ({
+			frames: createFixtureArray(20, (index) => ({
 				index, fileName: `shot_${String(index + 1).padStart(4, '0')}.exr`, frameNumber: index + 1,
 			})),
 		},

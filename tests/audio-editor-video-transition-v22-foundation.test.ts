@@ -33,6 +33,7 @@ import {
 	validateCanonicalTransitionClipEdgesV1,
 	videoTransitionGeometryV1,
 } from '../src/common/editor/video-transition-resolution.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const STARTS = new Map([
 	['transition-a', 12],
@@ -190,12 +191,12 @@ test('transition normalization rejects hostile records and noncanonical curves',
 	assert.throws(() => normalizeVideoTransitionV1(accessor), /data property|accessor/iu);
 	assert.equal(getterCalls, 0);
 
-	const tooManyAnchors = Array.from({ length: 4_097 }, (_, index) => ({
+	const tooManyAnchors = createFixtureArray(4_097, (index) => ({
 		position: { num: index, den: 1 }, value: index === 4_096 ? 1 : 0,
 	}));
 	assert.throws(() => normalizeVideoTransitionV1({ ...valid, durationFrames: 4_096, curve: {
 		anchors: tooManyAnchors,
-		segments: Array.from({ length: 4_096 }, () => ({ kind: 'linear' })),
+		segments: createFixtureArray(4_096, () => ({ kind: 'linear' })),
 	} }), /4096|anchor/iu);
 });
 

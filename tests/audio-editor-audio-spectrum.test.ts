@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the spectrum resolves an offset tone at its frequency and full-scale amplitude', () => {
 	const rate = 8_192;
-	const samples = Float32Array.from({ length: 2_048 }, (_, frame) => frame < 1_024 ? 0 : Math.sin(2 * Math.PI * 512 * frame / rate));
+	const samples = createFixtureSamples(2_048, (frame) => frame < 1_024 ? 0 : Math.sin(2 * Math.PI * 512 * frame / rate));
 	const spectrum = calculateAudioSpectrum([samples], rate, { size: 1_024, offsetFrame: 1_024 });
 	const peak = spectrum.bins.reduce((best, bin) => best.amplitude > bin.amplitude ? best : bin);
 	assert.equal(peak.frequency, 512);
@@ -21,7 +22,7 @@ test('a silent window has no spectral energy above the display floor', () => {
 
 test('one nonfinite sample does not erase the rest of the plotted spectrum', () => {
 	const rate = 8_192;
-	const clean = Float32Array.from({ length: 64 }, (_, frame) => Math.sin(2 * Math.PI * 1_024 * frame / rate));
+	const clean = createFixtureSamples(64, (frame) => Math.sin(2 * Math.PI * 1_024 * frame / rate));
 	const damaged = clean.slice();
 	damaged[5] = Number.NaN;
 	damaged[17] = Number.POSITIVE_INFINITY;
@@ -33,7 +34,7 @@ test('one nonfinite sample does not erase the rest of the plotted spectrum', () 
 });
 
 test('selection spectra include windows after a silent lead-in', () => {
-	const samples = Float32Array.from({ length: 4096 }, (_, frame) => frame < 1024 ? 0
+	const samples = createFixtureSamples(4096, (frame) => frame < 1024 ? 0
 		: Math.sin(2 * Math.PI * 512 * frame / 8192));
 	const spectrum = calculateAudioSpectrum([samples], 8192, { size: 1024, average: true });
 	const peak = spectrum.bins.reduce((best, bin) => best.amplitude > bin.amplitude ? best : bin);
@@ -42,7 +43,7 @@ test('selection spectra include windows after a silent lead-in', () => {
 });
 
 test('stereo spectra retain channel energy when the polarities are opposite', () => {
-	const left = Float32Array.from({ length: 1024 }, (_, frame) => Math.sin(2 * Math.PI * 512 * frame / 8192));
+	const left = createFixtureSamples(1024, (frame) => Math.sin(2 * Math.PI * 512 * frame / 8192));
 	const right = Float32Array.from(left, sample => -sample);
 	const mono = calculateAudioSpectrum([left], 8192, { size: 1024 });
 	const stereo = calculateAudioSpectrum([left, right], 8192, { size: 1024 });

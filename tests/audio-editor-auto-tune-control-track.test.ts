@@ -16,6 +16,7 @@ import { clipLoopUpdateFields } from '../src/common/editor/audio-clip-loop.ts';
 import { normalizeSelectionEffectWorkerContext } from '../src/common/editor/selection-effects-worker-context.ts';
 import { createEffect, normalizeEffect } from '../src/common/editor/effects.js';
 import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48000;
 const runtime = async () => loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
@@ -121,7 +122,7 @@ test('MIDI control chooses the nearest active absolute pitch, with deterministic
 
 test('selection rendering follows MIDI melody rather than the scale and leaves an empty control track dry', async () => {
 	const staffPadRuntime = await runtime();
-	const input = Float32Array.from({ length: rate * 2 }, (_, frame) => .3 * Math.sin(2 * Math.PI * 450 * frame / rate));
+	const input = createFixtureSamples(rate * 2, (frame) => .3 * Math.sin(2 * Math.PI * 450 * frame / rate));
 	const params = { controlTrackId: 'midi', retune: 0 };
 	const [output] = await applyAutoTune([input], rate, params, { staffPadRuntime, controlNotes: [
 		{ startFrame: 0, endFrame: rate, pitch: 71 }, { startFrame: rate, endFrame: rate * 2, pitch: 69 },
@@ -141,7 +142,7 @@ test('realtime MIDI control uses the delayed analysis clock and follows consecut
 		const output = new Float32Array(frames);
 		for (let start = 0; start < frames; start += 128) {
 			const count = Math.min(128, frames - start);
-			const input = Float32Array.from({ length: count }, (_, frame) => .3 * Math.sin(2 * Math.PI * 450 * (start + frame) / rate));
+			const input = createFixtureSamples(count, (frame) => .3 * Math.sin(2 * Math.PI * 450 * (start + frame) / rate));
 			processor.processBlock([input], [output.subarray(start, start + count)], count, start);
 		}
 		const aligned = output.subarray(processor.latencyFrames);
@@ -157,7 +158,7 @@ test('extreme MIDI targets remain finite and bounded in the realtime native engi
 			processor.scheduleControlNotes([{ startFrame: 0, endFrame: rate, pitch: note }], 0, rate);
 			const output = new Float32Array(128);
 			for (let start = 0; start < rate; start += 128) {
-				const input = Float32Array.from({ length: 128 }, (_, frame) => .3 * Math.sin(2 * Math.PI * 450 * (start + frame) / rate));
+				const input = createFixtureSamples(128, (frame) => .3 * Math.sin(2 * Math.PI * 450 * (start + frame) / rate));
 				processor.processBlock([input], [output], 128);
 				assert.ok(output.every(Number.isFinite));
 			}

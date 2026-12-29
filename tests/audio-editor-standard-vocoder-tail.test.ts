@@ -9,6 +9,7 @@ import { applyStandardEffect } from '../src/common/editor/first-party-effects/st
 import { standardVocoderTailSeconds } from '../src/common/editor/first-party-effects/standard/modulation-definition.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { estimateAudioSelectionEffectOutputFrames } from '../src/common/editor/selection-effects.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
 function rms(samples: Float32Array, from: number, to: number): number {
@@ -47,7 +48,7 @@ test('vocoder tail estimates include actual silent release through high-band and
 		const tailFrames = effectTailFrames(effect, sampleRate);
 		assert.equal(tailFrames, Math.ceil(standardVocoderTailSeconds(params, sampleRate) * sampleRate));
 		assert.ok(tailFrames > 0, 'automatic tails must not cut the vocoder at the source end');
-		const input = Array.from({ length: channelCount }, () => new Float32Array(sampleRate));
+		const input = createFixtureArray(channelCount, () => new Float32Array(sampleRate));
 		for (let frame = 0; frame < sampleRate; frame += 1) {
 			for (const channel of input) channel[frame] = .8 * Math.sin(2 * Math.PI * frequency * frame / sampleRate);
 		}
@@ -93,7 +94,7 @@ test('vocoder renderer uses automatic release tails while preserving the 10-seco
 });
 
 test('vocoder selection processing retains fixed frame count despite its reported rack tail', () => {
-	const input = [Float32Array.from({ length: 256 }, (_, frame) => .8 * Math.sin(2 * Math.PI * 110 * frame / sampleRate))];
+	const input = [createFixtureSamples(256, (frame) => .8 * Math.sin(2 * Math.PI * 110 * frame / sampleRate))];
 	const params = { bands: 240, distance: 120 };
 	assert.ok(effectTailFrames(createEffect('vocoder', { params }), sampleRate) > input[0].length);
 	assert.equal(estimateAudioSelectionEffectOutputFrames('vocoder', input[0].length, params), input[0].length);

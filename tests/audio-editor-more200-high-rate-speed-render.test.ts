@@ -7,10 +7,11 @@ import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { assertNativeRenderRoundtrip } from './helpers/native-render-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sourceRate of [24_000, 48_000, 96_000, 768_000]) for (const reversed of [false, true]) {
 	test(`one input sample per output frame preserves cropped ${reversed ? 'reversed' : 'forward'} ${sourceRate}Hz PCM on a bounded native context`, async () => {
-		const samples = Float32Array.from({ length: 80_000 }, (_, frame) => .2 * Math.sin(frame * .03));
+		const samples = createFixtureSamples(80_000, (frame) => .2 * Math.sin(frame * .03));
 		const context = new MockAudioContext({ sampleRate: 48_000 });
 		const allocate = context.createBuffer.bind(context);
 		context.createBuffer = (channels: number, length: number, rate: number) => {
@@ -53,7 +54,7 @@ for (const sourceRate of [24_000, 48_000, 96_000, 768_000]) for (const reversed 
 
 for (const sampleRate of [24_000, 48_000, 96_000, 768_000]) test(`native ${sampleRate}Hz linked-speed delivery preserves exact PCM across independent Scape reopen`, async context => {
 	const source = createAudioSource({ id: 'source', sampleRate, channelCount: 1, frameCount: 76_800 });
-	const samples = Float32Array.from({ length: source.frameCount }, (_, frame) => .2 * Math.sin(2 * Math.PI * 220 * frame / 48_000));
+	const samples = createFixtureSamples(source.frameCount, (frame) => .2 * Math.sin(2 * Math.PI * 220 * frame / 48_000));
 	const project = createSoundscaperProject({ id: context.name, sampleRate: 48_000, sources: [source],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })], clips: [createAudioClip({ id: 'clip', sourceId: source.id,
 			durationFrames: 76_800, sourceDurationFrames: 76_800, speedRatio: 48_000 / sampleRate, linkPitchAndTempo: true })] });

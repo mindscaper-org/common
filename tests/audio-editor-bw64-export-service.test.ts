@@ -15,6 +15,7 @@ import {
 } from '../src/common/editor/project-media-factory.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PRE_DATA = Uint8Array.of(0x63, 0x68, 0x6e, 0x61, 0, 0, 0, 0);
 const TRAILING = Uint8Array.of(0x61, 0x78, 0x6d, 0x6c, 0, 0, 0, 0);
@@ -56,7 +57,7 @@ test('a queued buffered BW64 export writes its artifact instead of only preparin
 });
 
 function harness(strategy: 'offline' | 'realtime-stream') {
-	const channels = Array.from({ length: 6 }, (_, channel) => Float32Array.of(channel / 10, 0));
+	const channels = createFixtureArray(6, (channel) => Float32Array.of(channel / 10, 0));
 	const audio = { sampleRate: 48_000, length: 2, numberOfChannels: 6, channels };
 	const source = createAudioSource({
 		id: 'source', storageKey: 'source', name: 'Source', mimeType: 'audio/wav',
@@ -86,7 +87,7 @@ function harness(strategy: 'offline' | 'realtime-stream') {
 		channelMapping: { mode: 'preserve' }, archive: null,
 	};
 	const stagedBw64Bytes = () => encodeWav(
-		Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames)),
+		createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)),
 		{
 			container: 'bw64', sampleRate: plan.sampleRate, bitDepth: 24, float: false, dither: 'none',
 			bext: BEXT, preDataChunks: PRE_DATA, trailingChunks: TRAILING,

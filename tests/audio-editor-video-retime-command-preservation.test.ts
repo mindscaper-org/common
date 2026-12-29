@@ -25,6 +25,7 @@ import {
 	createVideoTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import type { VideoRetimeCurveV16 } from '../src/common/editor/video-retime-v16.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-11T19:00:00.000Z';
 
@@ -120,7 +121,7 @@ test('tempo and signature batches preserve retimed video without rebuilding its 
 		return frozen(value);
 	});
 	const commands = [
-		...Array.from({ length: 16 }, (_, index) => ({
+		...createFixtureArray(16, (index) => ({
 			type: 'tempo-event/add' as const, event: {
 				id: `retime-test-tempo-${index}`, beat: { num: index + 1, den: 1 }, bpm: { num: 90, den: 1 },
 			},

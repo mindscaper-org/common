@@ -8,6 +8,7 @@ import {
 	adaptNativeAudioInventory, isOpaqueNativeAudioHandle, nativeAudioChannelMap,
 	nativeAudioDeviceGroupId, nativeAudioDeviceId, type NativeAudioInventoryReport,
 } from '../src/common/editor/controller/recording/native-audio-inventory.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const INPUT_ID = 'native:alsa:in:hw:0,0';
 const OUTPUT_ID = 'native:alsa:out:hw:0,0';
@@ -105,7 +106,7 @@ test('a malformed or unbounded inventory is refused outright', () => {
 	assert.throws(() => adaptNativeAudioInventory(null), /plain record/u);
 	assert.throws(() => adaptNativeAudioInventory({ ...INVENTORY, backend: '' }), /name its backend/u);
 	assert.throws(() => adaptNativeAudioInventory({ ...INVENTORY, devices: 'many' }), /bounded device list/u);
-	assert.throws(() => adapt(Array.from({ length: 129 }, (_unused, index) => ({ handle: `hw:${index}`, label: '', direction: 'input' }))),
+	assert.throws(() => adapt(createFixtureArray(129, (index) => ({ handle: `hw:${index}`, label: '', direction: 'input' }))),
 		/bounded device list/u);
 });
 

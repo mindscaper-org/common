@@ -9,11 +9,12 @@ import { transform } from 'esbuild';
 import { createTranslationCatalogBundlePlugin } from '../scripts/lib/translation-catalog-bundle.mjs';
 import { translationCatalogPartId } from '../scripts/lib/translation-catalog-partition.mjs';
 import { loadBundledTranslationCatalogModule } from './helpers/translation-catalog-module-loader.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the module loader evaluates actual minified catalog imports, re-exports and dynamic imports with shared identity', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'scape-catalog-minified-imports-'));
 	const catalogs = join(directory, 'src/common/i18n/translations'), path = join(catalogs, 'fr.json');
-	const catalog = { schemaVersion: 2, locale: 'fr', entries: Object.fromEntries(Array.from({ length: 160 }, (_, index) => [
+	const catalog = { schemaVersion: 2, locale: 'fr', entries: Object.fromEntries(createFixtureArray(160, (index) => [
 		`entry${index}`, ['machine', `English ${index}: ${'Long English source. '.repeat(50)}`,
 			`Texte ${index}: ${'Longue traduction. '.repeat(50)}`],
 	])) };

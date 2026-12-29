@@ -6,9 +6,10 @@ import test from 'node:test';
 import { createSherpaVadFactory } from '../desktop/assistance-sherpa-vad.ts';
 import { normalizeVoiceActivityResult } from '../desktop/assistance-vad-runtime.ts';
 import { writeSherpaVadWave } from './helpers/sherpa-vad-wave.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Sherpa VAD reads the prepared file in exact windows across PCM block boundaries', async context => {
-	const samples = Float32Array.from({ length: 65_536 + 513 }, (_, index) => (index % 31 - 15) / 32);
+	const samples = createFixtureSamples(65_536 + 513, (index) => (index % 31 - 15) / 32);
 	const file = await writeSherpaVadWave(context, samples);
 	let inputOffset = 0;
 	let inferenceCalls = 0;

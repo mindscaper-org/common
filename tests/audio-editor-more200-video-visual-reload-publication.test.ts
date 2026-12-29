@@ -6,6 +6,7 @@ import { createProjectVisualService, type ProjectVisualProject } from '../src/co
 import { reloadPublishedVideoVisual } from '../src/common/editor/controller/document/reload-published-video-visual.ts';
 import { createSnapshotChannel } from '../src/common/editor/controller/composition/internal/snapshot-channel.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function reloadScope() {
 	const generation = new EditorProjectGeneration();
@@ -92,7 +93,7 @@ test('reloading playback preserves poster and filmstrip URLs until the source re
 	} finally {
 		await service.dispose();
 	}
-	assert.deepEqual([...revoked].sort(), Array.from({ length: 7 }, (_, index) => `blob:camera-${index + 1}`));
+	assert.deepEqual([...revoked].sort(), createFixtureArray(7, (index) => `blob:camera-${index + 1}`));
 });
 
 test('a visual reload cannot activate media or publish after the project reopens during retirement', async () => {

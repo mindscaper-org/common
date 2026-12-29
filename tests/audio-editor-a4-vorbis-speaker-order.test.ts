@@ -6,6 +6,7 @@ import { canonicalVorbisSamples } from '../src/common/editor/browser-vorbis-deco
 import type { BrowserContainerAudioSample } from '../src/common/editor/browser-container-audio-decode.ts';
 import { surroundVorbisFixture } from './helpers/surround-vorbis-fixture.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const CANONICAL = [0, 2, 1, 5, 3, 4];
@@ -17,7 +18,7 @@ async function backend<Value>(userAgent: string, operation: () => Promise<Value>
 	}
 }
 function nativeBuffer(channelCount = 6): AudioBuffer {
-	const channels = Array.from({ length: channelCount }, (_, channel) => Float32Array.of(channel + .125, channel + .5));
+	const channels = createFixtureArray(channelCount, (channel) => Float32Array.of(channel + .125, channel + .5));
 	return { length: 2, duration: 2 / 48_000, sampleRate: 48_000, numberOfChannels: channelCount,
 		getChannelData: channel => { assert.ok(channels[channel]); return channels[channel]!; },
 		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel]!.subarray(start, start + destination.length)); },

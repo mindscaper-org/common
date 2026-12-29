@@ -8,13 +8,14 @@ import {
 	HelperAdmissionGate,
 } from '../desktop/helper-admission-gate.ts';
 import { HelperSupervisionError } from '../desktop/helper-supervision-state.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('helper admission gate is bounded, abort-aware, FIFO, and reusable', async () => {
 	const gate = new HelperAdmissionGate();
 	const releaseActive = await acquire(gate);
 	const controller = new AbortController();
 	const cancelled = acquire(gate, controller.signal);
-	const queued = Array.from({ length: HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS - 2 }, () => acquire(gate));
+	const queued = createFixtureArray(HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS - 2, () => acquire(gate));
 	await assert.rejects(acquire(gate), (error: unknown) => cause(error) === 'capacity');
 	controller.abort();
 	await assert.rejects(cancelled, (error: unknown) => cause(error) === 'cancelled');

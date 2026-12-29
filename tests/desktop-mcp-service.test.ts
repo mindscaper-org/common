@@ -5,6 +5,7 @@ import { request as httpRequest } from 'node:http';
 import test from 'node:test';
 
 import { createDesktopMcpService } from '../desktop/mcp-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('desktop MCP is disabled until started and revokes its token on stop', async () => {
 	const calls: string[] = [];
@@ -127,8 +128,8 @@ test('desktop MCP rejects excessive tool input before validation or dispatch and
 	const connection = await service.start();
 	try {
 		for (const command of [
-			{ type: 'batch', commands: Array.from({ length: 10_001 }, () => ({ type: 'project/rename', name: 'x' })) },
-			{ type: 'project/rename', ...Object.fromEntries(Array.from({ length: 10_001 }, (_, index) => [`key${index}`, 0])) },
+			{ type: 'batch', commands: createFixtureArray(10_001, () => ({ type: 'project/rename', name: 'x' })) },
+			{ type: 'project/rename', ...Object.fromEntries(createFixtureArray(10_001, (index) => [`key${index}`, 0])) },
 		]) {
 			const result = await callMcp(connection, 1, 'tools/call', {
 				name: 'execute_editor_command', arguments: { projectId: 'project-1', expectedRevision: 0, command },

@@ -6,6 +6,7 @@ import { PhotoLibraryCompareV1 } from '../src/common/editor/controller/shared/ph
 import type { PhotoLibraryCullReceiptV1 } from '../src/common/editor/controller/shared/photo-library-culling-v1.ts';
 import type { PhotoLibraryPageV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function page(ids = ['a', 'b', 'c', 'd']): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Library', totalCount: ids.length, cursor: null,
@@ -60,7 +61,7 @@ test('closed inert admission refuses invalid subsets, context accessors and same
 	const cyclic: unknown[] = []; cyclic.push(cyclic, 'a');
 	const before = owner.snapshot();
 	for (const ids of [[], ['a'], ['a', 'a'], ['a', 'foreign'], Array(2), accessor, cyclic,
-		Array.from({ length: 65 }, (_, index) => `photo-${index}`), ['a', 'x'.repeat(257)]]) {
+		createFixtureArray(65, (index) => `photo-${index}`), ['a', 'x'.repeat(257)]]) {
 		assert.throws(() => owner.open(ids as string[])); assert.deepEqual(owner.snapshot(), before);
 	}
 	const hostile = Object.defineProperty({ generation: 'library' }, 'pageIdentity', { enumerable: true,
@@ -72,7 +73,7 @@ test('closed inert admission refuses invalid subsets, context accessors and same
 });
 
 test('opaque context values are never traversed and the full legal page remains bounded', async () => {
-	const owner = new PhotoLibraryCompareV1(), ids = Array.from({ length: 64 }, (_, index) => `photo-${index}`);
+	const owner = new PhotoLibraryCompareV1(), ids = createFixtureArray(64, (index) => `photo-${index}`);
 	const opaque = new Proxy({}, { get() { throw new Error('Opaque token traversed'); }, ownKeys() { throw new Error('Opaque token enumerated'); } });
 	await owner.setPage(ids, context(opaque, opaque)); owner.open(ids);
 	assert.equal(owner.snapshot().photoIds.length, 64); assert.notEqual(owner.snapshot().referenceId, owner.snapshot().candidateId);

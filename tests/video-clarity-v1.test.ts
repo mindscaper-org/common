@@ -7,6 +7,7 @@ import { CLARITY_PROCESS_V1, normalizeClarityParamsV1, normalizeClarityEffectV1,
 import { withClarityPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-clarity-v1.ts';
 import { videoEffectPasses, EFFECT_CODES, EFFECT_PROGRAM_COUNT } from '../src/common/editor/ui/video-preview-effects.js';
 import { CLARITY_GLSL_V1 } from '../src/common/editor/ui/video-preview-clarity-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (amount: number) => ({ id: 'clarity', type: 'clarity-v1', enabled: true, params: { amount } });
 const limits = { maximumSidePixels: 16, maximumPixels: 256, maximumBytes: 1024 };
@@ -56,11 +57,11 @@ test('dense seven-bin local contrast has independent positive, softening and fra
 });
 
 test('independent BigInt neighborhoods qualify all256 alpha, common-color offsets, clipping and hidden RGB', async () => {
-	const pixels = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n,255-n,(n*17)%256,n]).flat());
+	const pixels = new Uint8Array(createFixtureArray(256, (n) => [n,255-n,(n*17)%256,n]).flat());
 	for (const amount of [-100, 100, 37.125, 0]) {
 		const output = await withClarityPixelFrameV1({ frame: frame(pixels,16), effect: effect(amount) }, view => [...view.pixels], { limits });
 		assert.deepEqual(output, reference(pixels,16,amount));
-		assert.deepEqual(output.filter((_, n) => n%4 === 3), Array.from({ length: 256 }, (_, n) => n));
+		assert.deepEqual(output.filter((_, n) => n%4 === 3), createFixtureArray(256, (n) => n));
 	}
 	const hidden = Uint8Array.of(255,0,255,0,64,128,192,127,0,255,0,0);
 	assert.deepEqual(await withClarityPixelFrameV1({ frame: frame(hidden,3), effect: effect(100) }, view => [...view.pixels], { limits }), [...hidden]);

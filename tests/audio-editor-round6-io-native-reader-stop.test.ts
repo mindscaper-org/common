@@ -6,6 +6,7 @@ import {
 	createFramescaperBrowserAudioRecorder,
 	type FramescaperAudioDataLike,
 } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-audio-recorder.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const closeAtStop of [false, true]) {
 	test(`normal native source closure during Stop (${String(closeAtStop)}) retains its PCM tail`, async () => {
@@ -15,7 +16,7 @@ for (const closeAtStop of [false, true]) {
 		});
 		let copied = false;
 		let totalFrames = 0;
-		const samples = Float32Array.from({ length: 480 }, (_, index) => index / 480);
+		const samples = createFixtureSamples(480, (index) => index / 480);
 		const chunks: number[] = [];
 		const recorder = await createFramescaperBrowserAudioRecorder({
 			role: 'microphone', track: { kind: 'audio', getSettings: () => ({ sampleRate: 48_000, channelCount: 1 }) },

@@ -15,6 +15,7 @@ import {
 	createDefaultEffectMacroLibrary,
 	hydrateDefaultEffectMacroLibrary,
 } from '../src/common/editor/controller/effects/effect-macro-defaults-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a fresh library starts with editable Restoration and Fade ends macros', async () => {
 	const library = await createDefaultEffectMacroLibrary();
@@ -70,7 +71,7 @@ test('a legacy user macro named like a default remains an independent ordinary m
 
 test('a full legacy library preserves user macros without reseeding after a later deletion', async () => {
 	const library = await createDefaultEffectMacroLibrary({
-		macros: Array.from({ length: 256 }, (_, index) => ({
+		macros: createFixtureArray(256, (index) => ({
 			id: `custom-${index}`, name: `Macro ${index}`, effects: [],
 		})),
 	});
@@ -83,7 +84,7 @@ test('a full legacy library preserves user macros without reseeding after a late
 
 test('a nearly full library only adopts the default that fits', async () => {
 	const library = await createDefaultEffectMacroLibrary({
-		macros: Array.from({ length: 255 }, (_, index) => ({
+		macros: createFixtureArray(255, (index) => ({
 			id: `custom-${index}`, name: `Macro ${index}`, effects: [],
 		})),
 	});

@@ -9,6 +9,7 @@ import type { PluginScanCursor } from '../desktop/helper-job-grant.ts';
 import { validateHelperPluginScanResult } from '../desktop/plugin-scan-results.ts';
 import { validateHelperVampAnalyzerScanResult } from '../desktop/vamp-analyzer-scan-service.ts';
 import { admitVampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function descriptor(index: number) {
 	return admitVampAnalyzerDescriptor({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${String(index)}`,
@@ -21,11 +22,11 @@ function descriptor(index: number) {
 }
 
 test('scan pages cover more than 512 candidates and resume within a multi-plugin bundle', async () => {
-	const paths = Array.from({ length: 651 }, (_, index) => `/plugins/${String(index).padStart(4, '0')}.vst3`);
+	const paths = createFixtureArray(651, (index) => `/plugins/${String(index).padStart(4, '0')}.vst3`);
 	const runner = createNativePluginScanJobRunner({ platform: 'linux', addonPath: '/unused', addonSha256: 'f'.repeat(64),
 		hashFile: async () => ({ byteLength: 4096, sha256: 'a'.repeat(64), identity: { dev: 1, ino: 2 } }),
 		loadAddon: async () => ({ describe: () => ({ pluginFormats: ['vst3'] }), listPluginCandidates: () => paths,
-			inspectPluginCandidate: (path: string) => Array.from({ length: path === paths[0] ? 400 : 1 }, (_, index) => ({
+			inspectPluginCandidate: (path: string) => createFixtureArray(path === paths[0] ? 400 : 1, (index) => ({
 				status: 'ok', stableId: `effect-${paths.indexOf(path)}-${index}`, name: 'Effect', vendor: 'Example', version: '1',
 				classification: 'effect', inputChannels: 2, outputChannels: 2, realtime: true, offline: true, reportedLatencyFrames: 0,
 			})) }),
@@ -59,11 +60,11 @@ test('scan pages cover more than 512 candidates and resume within a multi-plugin
 
 for (const format of ['vst3', 'vamp'] as const) test(`${format} scanner publishes a complete bounded terminal envelope`, async () => {
 	const paths = format === 'vamp' ? ['/usr/lib/vamp/analysis-suite.so']
-		: Array.from({ length: 200 }, (_, index) => `/usr/lib/vst3/Effect${String(index)}.vst3`);
+		: createFixtureArray(200, (index) => `/usr/lib/vst3/Effect${String(index)}.vst3`);
 	const runJob = createNativePluginScanJobRunner({ platform: 'linux', architecture: 'x64', addonPath: '/unused', addonSha256: 'f'.repeat(64),
 		hashFile: async (path: string) => ({ byteLength: 4096, sha256: 'a'.repeat(64), identity: { dev: 1, ino: paths.indexOf(path) + 2 } }),
 		loadAddon: async () => ({ describe: () => ({ pluginFormats: [format] }), listPluginCandidates: () => paths,
-			scanExactLibrary: () => Array.from({ length: 125 }, (_, index) => descriptor(index)),
+			scanExactLibrary: () => createFixtureArray(125, (index) => descriptor(index)),
 			inspectPluginCandidate: (path: string) => ({ status: 'ok', stableId: `org.example.effect${String(paths.indexOf(path))}`,
 				name: 'Effect', vendor: 'Example', version: '1', classification: 'effect', inputChannels: 2, outputChannels: 2,
 				realtime: true, offline: true, reportedLatencyFrames: 0 }) }),

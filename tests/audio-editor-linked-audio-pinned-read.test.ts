@@ -9,6 +9,7 @@ import { createStorageRepositories } from '../src/common/editor/storage/reposito
 import type { SourcePcmChunk } from '../src/common/editor/storage/source-read-repository.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const source = {
 	kind: 'audio' as const,
@@ -46,7 +47,7 @@ test('a pinned linked session shares alias and owned-source checks at admission 
 		}
 		assert.equal(indexedDB.stats.getRequests.length, 0);
 		assert.equal(indexedDB.stats.cursorRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 24);
-		assert.deepEqual(scopes(), Array.from({ length: 24 }, () => sharedScope));
+		assert.deepEqual(scopes(), createFixtureArray(24, () => sharedScope));
 	} finally {
 		await session.release();
 	}
@@ -156,7 +157,7 @@ async function readFixture(
 	const name = `pinned-linked-${context.name}-${Date.now()}-${Math.random()}`;
 	const database = indexedDB ? await openDatabase(indexedDB as unknown as IDBFactory, name) : null;
 	const memory = getMemoryDatabase(name);
-	const samples = Float32Array.from({ length: source.frameCount }, (_value, index) => (index % 8) / 8);
+	const samples = createFixtureSamples(source.frameCount, (index) => (index % 8) / 8);
 	const owned = Float32Array.from(samples, value => -value);
 	const bytes = Uint8Array.from(encodeWav([samples], { float: true, dither: false, sampleRate: source.sampleRate }));
 	const blob = new Blob([bytes], { type: source.mimeType });

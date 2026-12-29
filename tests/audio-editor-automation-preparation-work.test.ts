@@ -6,14 +6,15 @@ import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-cl
 import { createTrackAutomationTargetInventoryV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { projectTrackAutomationOverlayV21 } from '../src/common/editor/ui/timeline/track-automation-overlay-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TRACKS = 8, POINTS = 256;
 const DENSE_PROJECT = createSoundscaperProject({ id: 'automation-validation-work',
-	tracks: Array.from({ length: TRACKS }, (_, index) => ({ id: `track-${index}`, clipIds: [] })),
+	tracks: createFixtureArray(TRACKS, (index) => ({ id: `track-${index}`, clipIds: [] })),
 	automationLanes: Array.from({ length: TRACKS }, (_, index) => ({ id: `lane-${index}`,
 		address: { kind: 'strip', strip: { kind: 'track', id: `track-${index}` }, parameterId: 'gain' }, timebase: 'absolute-samples',
-		points: Array.from({ length: POINTS }, (_, point) => ({ id: `point-${point}`, position: point * 48, value: point % 2 ? .8 : .5 })),
-		segments: Array.from({ length: POINTS - 1 }, () => ({ kind: 'linear' })) })) });
+		points: createFixtureArray(POINTS, (point) => ({ id: `point-${point}`, position: point * 48, value: point % 2 ? .8 : .5 })),
+		segments: createFixtureArray(POINTS - 1, () => ({ kind: 'linear' })) })) });
 
 test('public project validation admits each external automation curve once before descriptor checks', () => {
 	let reads = 0;
@@ -44,7 +45,7 @@ test('automation descriptor reuse preserves public malformed-value and missing-o
 test('musical viewport projection prepares tempo evaluation once and keeps every sample value', () => {
 	const count = 64, sampleRate = 48_000;
 	const project = createSoundscaperProject({ id: 'musical-overlay-work',
-		tempoMap: { mode: 'musical', events: Array.from({ length: count }, (_, index) => ({ id: `tempo-${index}`,
+		tempoMap: { mode: 'musical', events: createFixtureArray(count, (index) => ({ id: `tempo-${index}`,
 			beat: { num: index, den: count }, bpm: { num: index % 2 ? 125 : 120, den: 1 } })) },
 		sources: [{ id: 'source', storageKey: 'source', frameCount: sampleRate, channelCount: 1, sampleRate }],
 		tracks: [{ id: 'voice', clipIds: ['clip'] }], clips: [{ id: 'clip', sourceId: 'source', timelineStartFrame: 0,

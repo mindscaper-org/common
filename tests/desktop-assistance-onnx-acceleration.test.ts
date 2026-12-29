@@ -12,6 +12,7 @@ import { assistanceOnnxExecutionProvidersV1 } from '../desktop/assistance-onnx-p
 import type {
 	AssistanceOnnxInferenceSessionV1, AssistanceOnnxRuntimeModuleV1,
 } from '../desktop/assistance-onnx-runtime-worker.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CPU = { executionProviders: ['cpu'] as const, graphOptimizationLevel: 'all' as const,
 	interOpNumThreads: 1 as const, intraOpNumThreads: 4 as const };
@@ -58,7 +59,7 @@ test('WebGPU CPU-node exception lists reject duplicate, malformed, or over-wide 
 		['/wide/Split', '/wide/Split'],
 		['/wide/Split\nforeign'],
 		['x'.repeat(257)],
-		Array.from({ length: 33 }, (_value, index) => `/wide/Split_${index}`),
+		createFixtureArray(33, (index) => `/wide/Split_${index}`),
 	]) {
 		assert.throws(
 			() => assistanceOnnxExecutionProvidersV1('webgpu', { forceCpuNodeNames }),

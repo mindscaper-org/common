@@ -9,6 +9,7 @@ import {
 	MAXIMUM_NATIVE_AUDIO_DEVICES,
 	validateHelperAudioDeviceInventoryResult,
 } from '../desktop/native-helper-results.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the professional addon inventory statuses pass desktop admission', async () => {
 	const speakers = { handle: 'Speakers (USB Audio)', label: 'Speakers (USB Audio)', direction: 'output' };
@@ -102,7 +103,7 @@ test('an inventory result that contradicts itself or repeats a handle in the sam
 		backend: 'alsa',
 		status: 'available',
 		detail: '',
-		devices: Array.from({ length: MAXIMUM_NATIVE_AUDIO_DEVICES + 1 }, (_, index) => ({
+		devices: createFixtureArray(MAXIMUM_NATIVE_AUDIO_DEVICES + 1, (index) => ({
 			handle: `hw:${String(index)}`, label: 'Device', direction: 'duplex',
 		})),
 	}), /at most 128 devices/u);

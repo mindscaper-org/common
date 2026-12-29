@@ -4,6 +4,7 @@ import { fullQualityMatrices } from './helpers/full-quality-matrices.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REQUIRED = "if: steps.test-prerequisites.outputs.interchange == 'true'";
 
@@ -34,7 +35,7 @@ for (const jobName of ['browser', 'firefox']) {
 		const matrix = /^ {8}shard: \[([\d, ]+)\]$/mu.exec(job);
 		assert.ok(matrix, 'the browser matrix must declare every suite partition');
 		assert.deepEqual(matrix[1]!.split(',').map(value => Number(value.trim())),
-			Array.from({ length: total }, (_, index) => index + 1), 'every selected suite partition must run exactly once');
+			createFixtureArray(total, (index) => index + 1), 'every selected suite partition must run exactly once');
 		const prerequisite = /^ +run: node scripts\/ci-test-prerequisites\.mjs (.+)$/mu.exec(job);
 		assert.ok(prerequisite);
 		assert.ok(prerequisite[1]!.includes(`--shard=\${{ matrix.shard }}/${total} `),

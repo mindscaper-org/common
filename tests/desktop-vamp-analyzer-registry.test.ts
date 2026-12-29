@@ -12,6 +12,7 @@ import {
 	vampAnalyzerIdFor,
 	vampAnalyzerInstallationIdFor,
 } from '../desktop/vamp-analyzer-registry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const DIGEST_A = 'a'.repeat(64);
 const DIGEST_B = 'b'.repeat(64);
@@ -125,8 +126,7 @@ test('incompatible analyzer libraries stay pathless and cannot mint execution gr
 
 test('registry caps analyzer identities at the renderer catalog boundary', () => {
 	const registry = new DesktopVampAnalyzerRegistry({ isQuarantined: () => false });
-	const descriptors = (start: number, count: number) => Array.from(
-		{ length: count }, (_, index) => rawDescriptor(`com.example.analyzer-${String(start + index)}`),
+	const descriptors = (start: number, count: number) => createFixtureArray(count, (index) => rawDescriptor(`com.example.analyzer-${String(start + index)}`),
 	);
 	assert.equal(registry.recordLibrary(observation({
 		descriptors: descriptors(0, 256),

@@ -13,6 +13,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000, FRAMES = 96_000;
 type Position = 'pre-fader' | 'post-fader';
@@ -37,8 +38,8 @@ function originalInput(position: Position, detector: Detector) {
 				destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: 'programme' }, effectId: 'gate' },
 				position, enabled: true, level: 1, channelMap: [0] }],
 		} });
-	const programme = Float32Array.from({ length: FRAMES }, (_, frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE));
-	const key = Float32Array.from({ length: FRAMES }, (_, frame) => (detector === 'zero' ? 0 : .5) * Math.sin(2 * Math.PI * 880 * frame / RATE));
+	const programme = createFixtureSamples(FRAMES, (frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / RATE));
+	const key = createFixtureSamples(FRAMES, (frame) => (detector === 'zero' ? 0 : .5) * Math.sin(2 * Math.PI * 880 * frame / RATE));
 	const expectedProgramme = Float32Array.from(programme, sample => sample * Math.SQRT1_2 * (detector === 'tone' ? 1 : .0001));
 	const expectedDelivery = Float32Array.from(expectedProgramme, (sample, frame) => {
 		if (detector === 'muted' || detector === 'zero') return sample;

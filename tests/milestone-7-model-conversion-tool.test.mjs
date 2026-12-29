@@ -13,6 +13,7 @@ import executionRegister from '../config/milestone-7-model-conversion-execution.
 import parityFixtures from '../config/milestone-7-model-parity-fixtures.json' with { type: 'json' };
 import { createMilestone7ParityFixture } from
 	'../scripts/models/milestone-7-parity-fixtures.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TOOL_ROOT = new URL('../scripts/models/milestone-7-conversion-tool/', import.meta.url);
 const POLICY_ENVIRONMENT = Object.freeze({
@@ -99,8 +100,8 @@ async function pannsParityWorkspace(context) {
 			byteLength: network.byteLength, sha256: sha256(network) }],
 	})}\n`);
 	const outputs = Object.freeze({
-		'clipwise-probabilities': floats(Array.from({ length: 527 }, (_, index) => index / 527)),
-		embedding: floats(Array.from({ length: 512 }, (_, index) => index / 512 - 0.5)),
+		'clipwise-probabilities': floats(createFixtureArray(527, (index) => index / 527)),
+		embedding: floats(createFixtureArray(512, (index) => index / 512 - 0.5)),
 	});
 	for (const framework of fixture.frameworks) {
 		await mkdir(join(root, 'source-framework-runs', framework), { recursive: true });
@@ -186,7 +187,7 @@ test('parity refuses non-finite output, converted corruption, and evidence overw
 	async (context) => {
 		const nan = await pannsParityWorkspace(context);
 		await writeFile(join(nan.root, 'source-framework-runs', 'onnxruntime-cpu',
-			'clipwise-probabilities.f32le'), floats(Array.from({ length: 527 }, (_, index) =>
+			'clipwise-probabilities.f32le'), floats(createFixtureArray(527, (index) =>
 			index === 0 ? Number.NaN : index / 527)));
 		const args = ['parity', '--protocol', 'soundscaper-model-conversion-v1',
 			'--candidate', 'panns-cnn10', '--plan-sha256', nan.recipe.conversionPlanSha256,

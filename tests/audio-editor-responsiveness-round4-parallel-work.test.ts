@@ -9,6 +9,7 @@ import {
 	orderParallelStackTasks,
 } from '../src/common/editor/engine/parallel-stack-planning-index.ts';
 import type { ParallelStackTask } from '../src/common/editor/engine/parallel-stack-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function task(index: number, dependencies: readonly number[]): ParallelStackTask {
 	return {
@@ -39,7 +40,7 @@ function legacyOrder(tasks: readonly ParallelStackTask[], workers: number): read
 test('indexed task readiness preserves the original pass order and worker assignment', () => {
 	for (let seed = 1; seed <= 200; seed += 1) {
 		const size = seed % 37 + 3;
-		const permutation = Array.from({ length: size }, (_, index) => index);
+		const permutation = createFixtureArray(size, (index) => index);
 		let random = seed;
 		const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
 		for (let index = size - 1; index > 0; index -= 1) {
@@ -47,7 +48,7 @@ test('indexed task readiness preserves the original pass order and worker assign
 			[permutation[index], permutation[other]] = [permutation[other]!, permutation[index]!];
 		}
 		const positions = new Map(permutation.map((value, index) => [value, index]));
-		const tasks = Array.from({ length: size }, (_, index) => task(index,
+		const tasks = createFixtureArray(size, (index) => task(index,
 			permutation.slice(0, positions.get(index)!).filter(() => next() % 5 === 0)));
 		for (const workers of [1, 2, 8]) assert.deepEqual(orderParallelStackTasks(tasks, workers), legacyOrder(tasks, workers));
 	}
@@ -55,7 +56,7 @@ test('indexed task readiness preserves the original pass order and worker assign
 
 test('reverse chains read each dependency list a bounded number of times', () => {
 	let reads = 0;
-	const tasks = Array.from({ length: 120 }, (_, index) => {
+	const tasks = createFixtureArray(120, (index) => {
 		const value = task(index, index === 119 ? [] : [index + 1]);
 		return Object.defineProperty(value, 'dependencies', { enumerable: true, get() { reads += 1; return index === 119 ? [] : [index + 1]; } });
 	});
@@ -70,7 +71,7 @@ test('reverse chains read each dependency list a bounded number of times', () =>
 test('control preparation retains exact authored VCA multiplication and strip scopes', () => {
 	let memberReads = 0;
 	const graph = normalizeMixerGraphV21({ schemaVersion: 1, groups: [], sends: [], cues: [], vcas: [], outputs: [], edges: [] });
-	const members = Array.from({ length: 30 }, (_, index) => Object.defineProperty({ kind: 'track' as const, id: String(index) }, 'id', {
+	const members = createFixtureArray(30, (index) => Object.defineProperty({ kind: 'track' as const, id: String(index) }, 'id', {
 		enumerable: true, get() { memberReads += 1; return String(index); },
 	}));
 	const vcas = [

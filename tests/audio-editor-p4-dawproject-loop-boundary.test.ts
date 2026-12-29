@@ -10,6 +10,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [name, attributes, expectedStart, expectedDuration, loop, contentUnit] of [
 	['internal loop boundary', 'duration="2" loopStart="0" loopEnd="1"', 0, 96_000, { periodFrames: 48_000, offsetFrames: 0 }, 'seconds'],
@@ -19,7 +20,7 @@ for (const [name, attributes, expectedStart, expectedDuration, loop, contentUnit
 	['ordinary unlooped content', 'duration="2"', 0, 96_000, null, 'seconds'],
 	['loop boundary on the content beat clock', 'duration="2" loopStart="0" loopEnd="2"', 0, 96_000, { periodFrames: 48_000, offsetFrames: 0 }, 'beats'],
 ] as const) test(`File Open DAWproject respects ${name}`, async () => {
-	const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
+	const samples = createFixtureSamples(192_000, (frame) => frame < 48_000 ? .25 : -.5);
 	const audio = new Blob([Uint8Array.from(encodeWav([samples], { sampleRate: 48_000, float: true }))]);
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Loop boundary</Title></MetaData>',
 		projectXml: `<Project version="1.0"><Transport><Tempo unit="bpm" value="120"/></Transport><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular"/></Track></Structure>

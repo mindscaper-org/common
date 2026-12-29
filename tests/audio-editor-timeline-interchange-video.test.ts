@@ -10,6 +10,7 @@ import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-i
 import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
 import type { OwnedMediaAssetWriter } from '../src/common/editor/storage/media-asset-write-contract.ts';
 import type { TimelineInterchangeDocument } from '../src/common/editor/timeline-interchange-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function memoryStore() {
 	const assets = new Map<string, { metadata: Readonly<Record<string, unknown>>; blob: Blob }>();
@@ -156,7 +157,7 @@ void test('many imported edits from one VFR source share its validated timing vi
 		}) }]]);
 		const verify = (count: number) => {
 			validations = 0;
-			const clips = Array.from({ length: count }, (_, index) => ({ id: `cut-${index}`, name: 'Cut', mediaId: 'media',
+			const clips = createFixtureArray(count, (index) => ({ id: `cut-${index}`, name: 'Cut', mediaId: 'media',
 				start: { num: index, den: 1 }, sourceStart: { num: 1, den: 10 }, duration: { num: 1, den: 10 } }));
 			const document: TimelineInterchangeDocument = { format: 'otio', title: 'Camera', sampleRate: 48_000,
 				rate: { num: 25, den: 1 }, dropFrame: false, startFrameCount: 0, issues: [], media: [value.request.reference],
@@ -167,7 +168,7 @@ void test('many imported edits from one VFR source share its validated timing vi
 			assert.deepEqual(plan.project.clips.map((clip: unknown) => {
 				assert.ok(clip && typeof clip === 'object');
 				return Reflect.get(clip, 'sourceInFrame') as unknown;
-			}), Array.from({ length: count }, () => 2));
+			}), createFixtureArray(count, () => 2));
 			return validations;
 		};
 		const validationsOnce = verify(1);

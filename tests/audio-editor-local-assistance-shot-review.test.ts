@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	reviewLocalAssistanceShotBoundaries,
 } from '../src/common/editor/assistance/local-assistance-shot-review.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function result() {
 	return {
@@ -59,7 +60,7 @@ test('shot review rejects unknown schemas, detectors, fields, and collection ove
 		{ ...result(), detector: 'claimed-accurate-model' },
 		{ ...accurateResult(), detector: 'ffmpeg-scdet-v2' },
 		{ ...result(), extra: true },
-		{ ...result(), boundaries: Array.from({ length: 241 }, (_, sourceFrame) => ({
+		{ ...result(), boundaries: createFixtureArray(241, (sourceFrame) => ({
 			sourceFrame, presentationTick: String(sourceFrame), score: 0.5,
 		})) },
 	]) assert.throws(() => reviewLocalAssistanceShotBoundaries(candidate), /shot|bound|schema|field/iu);

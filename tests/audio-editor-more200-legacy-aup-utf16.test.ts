@@ -14,6 +14,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { readPcm } from './helpers/project-store-pcm-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const encoding of ['utf-8', 'utf-16le', 'utf-16be'] as const) {
 	test(`native legacy AUP import preserves Unicode and PCM from ${encoding}`, async context => {
@@ -52,7 +53,7 @@ for (const encoding of ['utf-8', 'utf-16le', 'utf-16be'] as const) {
 		assert.equal(annotation.endFrame, 2400);
 		const source = project.sources[0]; assert.ok(source?.kind === 'audio');
 		assert.deepEqual([source.frameCount, source.sampleRate, source.channelCount], [4800, 48_000, 1]);
-		const expected = [Array.from({ length: 4800 }, (_, frame) => frame % 2 ? -.25 : .25)];
+		const expected = [createFixtureArray(4800, (frame) => frame % 2 ? -.25 : .25)];
 		assertPcmChannelsEqual(await readPcm(store, source.storageKey), expected, `${encoding} imported AU`);
 		assert.deepEqual(await store.loadProject(project.id), project);
 		const exported = await archive.exportScapeProject(project, store); assert.ok(exported.blob);

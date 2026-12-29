@@ -12,6 +12,7 @@ import { SourceRecordRepository } from '../src/common/editor/storage/source-reco
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 /** These fixtures exercise real worker checksums; encode/decode are outside their admitted route. */
 class ChecksumOnlyCodec extends WavPackCodecClient {
@@ -38,7 +39,7 @@ function opaqueReason() {
 		has() { traps += 1; throw new Error('Opaque has.'); } });
 	return { reason, assertUnreflected() { assert.equal(traps, 0); } };
 }
-const raw = Float32Array.from({ length: 2_048 }, (_, index) => (index % 17 - 8) / 16);
+const raw = createFixtureSamples(2_048, (index) => (index % 17 - 8) / 16);
 const geometry = { frames: raw.length, channelCount: 1, sampleRate: 48_000 };
 
 test('actual WavPack checksum worker cancellation stays local at the client boundary', { timeout: 20_000 }, async t => {

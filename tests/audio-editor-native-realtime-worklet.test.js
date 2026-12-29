@@ -13,6 +13,7 @@ import {
 	NativeRealtimeTransportProcessor,
 	normalizeCloseReason,
 } from '../src/common/editor/native-realtime-worklet.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('native realtime worklet loading coalesces per context and remains retryable', async () => {
 	const pending = Promise.withResolvers();
@@ -361,7 +362,7 @@ test('the processor stays silent and blameless until the prebuffer is met', asyn
 	assert.equal(primed.startFrame, 64);
 	// One quantum spanning both packets: returning the first mid-quantum must
 	// not interrupt the run of samples that continues out of the second.
-	assert.deepEqual([...render(handle, 16)[0]], Array.from({ length: 16 }, (_sample, frame) => 65 + frame));
+	assert.deepEqual([...render(handle, 16)[0]], createFixtureArray(16, (frame) => 65 + frame));
 	assert.equal(returns(helper).length, 2);
 	assert.equal(controls(handle, NATIVE_REALTIME_CONTROL.underrun).length, 0);
 });
@@ -512,8 +513,7 @@ function open(helper, { generation, startFrame = 0, channelCount = 2, frameCount
 }
 
 function audio({ generation = 1, sequence, startFrame, frameCount = 8, channelCount = 2, value = 1, packetId }) {
-	const channels = Array.from({ length: channelCount }, (_, channel) => Float32Array.from(
-		{ length: frameCount }, (_sample, frame) => startFrame + frame + value + channel * 100,
+	const channels = createFixtureArray(channelCount, (channel) => createFixtureSamples(frameCount, (frame) => startFrame + frame + value + channel * 100,
 	));
 	return {
 		protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'audio', generation,
@@ -527,7 +527,7 @@ function send(helper, message) {
 }
 
 function render(handle, frames, channelCount = 2) {
-	const output = Array.from({ length: channelCount }, () => new Float32Array(frames));
+	const output = createFixtureArray(channelCount, () => new Float32Array(frames));
 	handle.node.processor.process([], [output]);
 	return output;
 }

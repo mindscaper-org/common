@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resampleChannels } from '../src/common/editor/aup4-export-variants.js';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Audacity resample crops directly into its owned final buffer', context => {
-	const input = Float32Array.from({ length: 4096 }, (_, index) => Math.sin(index / 11));
+	const input = createFixtureSamples(4096, (index) => Math.sin(index / 11));
 	const natural = resampleChannels([input], 48_000, 44_100)[0] as Float32Array;
 	const original = Float32Array.prototype.slice;
 	let discardedCopies = 0;
@@ -23,7 +24,7 @@ test('Audacity resample crops directly into its owned final buffer', context => 
 
 
 test('direct crop preserves joined output bytes across rates, padding and legacy frame arguments', () => {
-	const input = Float32Array.from({ length: 257 }, (_, index) => index === 0 ? -0 : Math.sin(index / 7));
+	const input = createFixtureSamples(257, (index) => index === 0 ? -0 : Math.sin(index / 7));
 	for (const rate of [44_100, 48_000, 96_000]) for (const frames of [0, 1, 100, 513, -1, 100.75]) {
 		const reference = createStreamingWindowedSincResampler(48_000, rate, 2);
 		const head = reference.push([input, input]);

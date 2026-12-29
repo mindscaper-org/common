@@ -11,6 +11,7 @@ import { loadBundledAmrAudioCodecRuntime } from '../desktop/bundled-amr-audio-co
 import { assertDesktopAudioCodecRequest, createDesktopAudioCodecResult, type DesktopAudioDecodeRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
 import { identifyDesktopAudioInput } from '../src/common/editor/desktop-audio-input-format.ts';
 import { inspectAmrStorage, readAmrStorageFrame } from '../src/common/editor/amr/amr-storage.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [format, sampleRate, bitrates] of [
 	['amr-nb', 8_000, [4.75, 12.2]], ['amr-wb', 16_000, [6.6, 23.85]],
@@ -18,7 +19,7 @@ for (const [format, sampleRate, bitrates] of [
 	const runtime = await loadBundledAmrAudioCodecRuntime({ target: 'linux-x64' });
 	assert.ok(runtime);
 	const samples = sampleRate / 50;
-	const pcm = Float32Array.from({ length: samples * 10 + 1 }, (_, index) => 0.4 * Math.sin(index * 2 * Math.PI * 303 / sampleRate));
+	const pcm = createFixtureSamples(samples * 10 + 1, (index) => 0.4 * Math.sin(index * 2 * Math.PI * 303 / sampleRate));
 	for (const bitrateKbps of bitrates) {
 		const encode = { operation: 'audio-encode', format, sampleRate, channelCount: 1,
 			input: new Uint8Array(pcm.buffer), settings: { bitrateKbps }, maximumOutputBytes: 4096 } as const;
@@ -88,7 +89,7 @@ test('desktop WAV staging exports fractional bitrate and reimports the wideband 
 test('AMR streaming retains state across packet boundaries and validates the finished file', async () => {
 	const wasm = await readFile(new URL('../src/common/editor/amr/amr.wasm', import.meta.url));
 	const codec = await openBundledAmrWasm(wasm);
-	const pcm = Float32Array.from({ length: 701 }, (_, frame) => Math.sin(frame * 0.1) / 2);
+	const pcm = createFixtureSamples(701, (frame) => Math.sin(frame * 0.1) / 2);
 	const bytes = new Uint8Array(pcm.buffer);
 	const format = 'amr-wb';
 	const bitrateKbps = 14.25;

@@ -8,9 +8,10 @@ import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { disableReviewedAudioImportDecoders } from '../src/common/editor/browser-reviewed-streamed-audio-decoders.ts';
 import { openDesktopMpegLayerIIImportSession } from '../src/common/editor/desktop-mpeg-layer-ii-import.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('browser MPEG layers use audited PCM while source preferences and desktop native policy remain isolated', async () => {
-	const pcm = Float32Array.from({ length: 48_000 * 2 }, (_value, index) => Math.sin(Math.floor(index / 2) * 0.05) * 0.3);
+	const pcm = createFixtureSamples(48_000 * 2, (index) => Math.sin(Math.floor(index / 2) * 0.05) * 0.3);
 	const encoded = async (format: 'mp2' | 'mp3') => encodeDedicatedAudioPcm({ format,
 		input: new Uint8Array(pcm.buffer), frameCount: 48_000, channelCount: 2, sampleRate: 48_000,
 		settings: { bitrateKbps: 192 }, maximumOutputBytes: 1024 * 1024,
@@ -116,7 +117,7 @@ test('large desktop LayerII imports select bounded packet decoding instead of th
 	const originalFetch = globalThis.fetch;
 	globalThis.fetch = async (url) => new Response(await readFile(url as URL));
 	try {
-		const file = new File(Array.from({ length: count }, () => encoded), 'large.mp2', { type: 'audio/mpeg' });
+		const file = new File(createFixtureArray(count, () => encoded), 'large.mp2', { type: 'audio/mpeg' });
 		const prepared = await prepareStreamedAudioImport(file, { desktop: true, reviewedFallback: false,
 			desktopCodec: { decode() { throw new Error('Whole-file utility decode was selected'); } } });
 		assert.ok(prepared.descriptor.frameCount > 48_000);

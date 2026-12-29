@@ -8,6 +8,7 @@ import { inspectEncodedAudioSampleRate, inspectDecodedAudioSampleRate } from '..
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { prepareFreesoundUploadFile } from '../src/common/editor/ui/workspace/freesound-upload-file-preparation.ts';
 import { aacLcM4a44_100Fixture } from './helpers/os-audio-codec-fixtures.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [44_100, 96_000]) test(`ordinary ${sampleRate} Hz BWF conversion preserves the input PCM grid`, async () => {
 	const frames = sampleRate / 4;
@@ -53,7 +54,7 @@ test('a container rate that may describe an AAC core never pins the reconstructe
 
 test('a valid production BWF keeps its PCM when the native decoder resolves zero frames', async () => {
 	const frames = 11_025;
-	const samples = Float32Array.from({ length: frames }, (_, frame) => .2 * Math.sin(2 * Math.PI * 3_000 * frame / 44_100));
+	const samples = createFixtureSamples(frames, (frame) => .2 * Math.sin(2 * Math.PI * 3_000 * frame / 44_100));
 	const input = productionRecording(samples, 24);
 	assert.equal((await inspectWavBlobPcm(input)).frameCount, frames);
 	let closes = 0;

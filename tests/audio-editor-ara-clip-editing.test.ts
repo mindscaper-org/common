@@ -15,6 +15,7 @@ import { applyFramescaperProjectCommand } from '../src/framescaper/editor-projec
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { EffectSelectionProject } from '../src/common/editor/controller/effects/effect-selection-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const productId of ['soundscaper', 'framescaper'] as const) {
 	void test(`${productId} ARA clips publish one muted render without changing the original`, async () => {
@@ -182,8 +183,8 @@ function fixture(productId: 'soundscaper' | 'framescaper', configuration: Readon
 	const generation = new EditorProjectGeneration();
 	generation.activate('ara-project');
 	const selection = { clipId: 'original-clip' as string | null, blocked: false };
-	const rendered = Array.from({ length: channelCount }, (_, channel) => new Float32Array(480).fill(channel ? 0.125 : 0.25));
-	const result = Array.from({ length: channelCount }, (_, channel) => new Float32Array(480).fill(channel ? 0.375 : 0.5));
+	const rendered = createFixtureArray(channelCount, (channel) => new Float32Array(480).fill(channel ? 0.125 : 0.25));
+	const result = createFixtureArray(channelCount, (channel) => new Float32Array(480).fill(channel ? 0.375 : 0.5));
 	const saved = new Map<string, Float32Array[]>();
 	const renderCalls: unknown[] = [];
 	const commits: AudioEditorCommand[] = [];

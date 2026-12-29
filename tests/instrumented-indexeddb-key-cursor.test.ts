@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fakeKeyCursorRequest } from './helpers/instrumented-indexeddb-requests.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Entry { key: string; primaryKey: string }
 interface Transaction {
@@ -17,7 +18,7 @@ function fixture(index: string | null, direction: IDBCursorDirection = 'next', s
 	let pending = 0;
 	const stats = { supportsContinuePrimaryKey: supported, keyCursorRequests: [] as { delivered: number }[] };
 	const transaction: Transaction = { finished: false, database: { stats }, beginRequest() { pending++; }, endRequest() { pending--; } };
-	const entries = Array.from({ length: 100 }, (_, i) => ({ key: index === null ? `k${String(i).padStart(2, '0')}` : 'group', primaryKey: `k${String(i).padStart(2, '0')}` }));
+	const entries = createFixtureArray(100, (i) => ({ key: index === null ? `k${String(i).padStart(2, '0')}` : 'group', primaryKey: `k${String(i).padStart(2, '0')}` }));
 	if (direction === 'prev') entries.reverse();
 	if (direction.endsWith('unique')) entries.splice(1);
 	const request = open(transaction, { name: 'generic', records: new Map() }, entries, { index, direction });

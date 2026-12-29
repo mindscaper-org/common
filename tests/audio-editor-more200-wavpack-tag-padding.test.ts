@@ -6,13 +6,14 @@ import { createPaddedMetadataWavPackFixture, withWavPackTotalFrames } from './he
 import { wavPackAudioBlob, readApeMetadataTags } from '../src/common/editor/ape-metadata-reader.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { decodeDedicatedAudioFile } from '../src/common/editor/browser-dedicated-audio-codec.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const decoder = { async decode(group: Blob) {
 	const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await group.arrayBuffer()), maximumOutputBytes: 2 * 1024 ** 2 },
 		{ loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });
 	const values = new DataView(decoded.interleaved.buffer);
 	return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) =>
-		Float32Array.from({ length: decoded.frameCount }, (_, frame) => values.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+		createFixtureSamples(decoded.frameCount, (frame) => values.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
 } };
 
 for (const retainTag of [true, false]) for (const padding of [0, 16, 4096, 131_073]) test(`WavPack imports all PCM after a native tag edit leaves ${String(padding)} zero bytes (tag=${String(retainTag)})`, async () => {

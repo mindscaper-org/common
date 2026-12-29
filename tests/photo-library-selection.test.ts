@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PhotoLibrarySelectionV1 } from '../src/common/editor/controller/shared/photo-library-selection-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const context = (pageIdentity: unknown = {}, generation: unknown = 'library') => ({ generation, pageIdentity });
 
@@ -39,7 +40,7 @@ test('page changes intersect selection and a new generation clears every selecte
 });
 
 test('preserving or extending a full page selection does not linearly probe it for every photo', () => {
-	const owner = new PhotoLibrarySelectionV1(), ids = Array.from({ length: 64 }, (_, index) => `photo-${String(index)}`);
+	const owner = new PhotoLibrarySelectionV1(), ids = createFixtureArray(64, (index) => `photo-${String(index)}`);
 	const reordered = [...ids].reverse();
 	owner.setPage(ids, context()); owner.selectAll();
 	const includes = Array.prototype.includes;
@@ -65,7 +66,7 @@ test('inert page admission rejects sparse, accessor, duplicate, excessive, cycli
 	const owner = new PhotoLibrarySelectionV1(); owner.setPage(['stable'], context());
 	let calls = 0; const accessor = ['a']; Object.defineProperty(accessor, '0', { enumerable: true, get() { calls++; return 'a'; } });
 	const cyclic: unknown[] = []; cyclic.push(cyclic);
-	for (const invalid of [Array(1), accessor, ['a', 'a'], Array.from({ length: 65 }, (_, i) => `id${i}`), cyclic, [''], ['a\n'], ['x'.repeat(257)]]) {
+	for (const invalid of [Array(1), accessor, ['a', 'a'], createFixtureArray(65, (i) => `id${i}`), cyclic, [''], ['a\n'], ['x'.repeat(257)]]) {
 		assert.throws(() => owner.setPage(invalid as string[], context()));
 		assert.deepEqual(owner.snapshot().photoIds, ['stable']);
 	}
@@ -83,7 +84,7 @@ test('opaque context tokens are compared without traversing and observers may un
 });
 
 test('bounded selection operations remain subsets under deterministic adversarial navigation sequences', () => {
-	const owner = new PhotoLibrarySelectionV1(), ids = Array.from({ length: 64 }, (_, index) => `photo-${index}`);
+	const owner = new PhotoLibrarySelectionV1(), ids = createFixtureArray(64, (index) => `photo-${index}`);
 	owner.setPage(ids, context());
 	for (let index = 0; index < 512; index++) {
 		const id = ids[(index * 37) % ids.length]!;

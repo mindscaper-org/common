@@ -15,6 +15,7 @@ import {
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -334,7 +335,7 @@ test('label export projects only the selected musical track', async () => {
 			{ id: 'labels-a', type: 'label', name: 'Selected speech', labels: [
 				{ id: 'cue', title: 'Tempo change', anchor: 'musical', startBeat: { num: 3, den: 1 }, endBeat: { num: 5, den: 1 } },
 			] },
-			{ id: 'labels-b', type: 'label', name: 'Reference transcript', labels: Array.from({ length: 2000 }, (_, index) => ({
+			{ id: 'labels-b', type: 'label', name: 'Reference transcript', labels: createFixtureArray(2000, (index) => ({
 				id: `unused-${index}`, title: 'Reference', anchor: 'musical',
 				get startBeat() { unselectedBeatReads += 1; return { num: index, den: 1 }; },
 				endBeat: { num: index + 1, den: 1 },

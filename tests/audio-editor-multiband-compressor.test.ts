@@ -8,10 +8,11 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 import { estimateAudioSelectionEffectPeakBytes, estimateAudioSelectionEffectOutputFrames } from '../src/common/editor/selection-effects.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48000;
 const neutral = { lowRatio: 1, midRatio: 1, highRatio: 1 };
-const tone = (hz: number, length = rate) => Float32Array.from({ length }, (_, frame) => 0.5 * Math.sin(2 * Math.PI * hz * frame / rate));
+const tone = (hz: number, length = rate) => createFixtureSamples(length, (frame) => 0.5 * Math.sin(2 * Math.PI * hz * frame / rate));
 const rms = (audio: Float32Array) => Math.sqrt(audio.subarray(4800).reduce((sum, value) => sum + value ** 2, 0) / (audio.length - 4800));
 
 test('both dynamics effects expose menu, rack, selection, and bounded memory contracts', () => {
@@ -29,7 +30,7 @@ test('both dynamics effects expose menu, rack, selection, and bounded memory con
 test('unity settings reconstruct the dry signal exactly at every crossover', () => {
 	for (const lowCrossover of [40, 250, 2000]) {
 		for (const highCrossover of [2500, 4000, 16000]) {
-			const input = Float32Array.from({ length: 4096 }, (_, index) => Math.sin(index * 0.1) * Math.cos(index * 1.7));
+			const input = createFixtureSamples(4096, (index) => Math.sin(index * 0.1) * Math.cos(index * 1.7));
 			assert.deepEqual(applyMultibandCompressor([input], rate, { ...neutral, lowCrossover, highCrossover })[0], input);
 		}
 	}
@@ -68,7 +69,7 @@ test('live processing reports matching input, output, and strongest band reducti
 		},
 	});
 	assert.equal(processor.readAnalysis(), null);
-	const input = [Float32Array.from({ length: 2048 }, () => 0.9)];
+	const input = [createFixtureSamples(2048, () => 0.9)];
 	const output = [new Float32Array(input[0].length)];
 	processor.processBlock(input, output, input[0].length);
 	assert.ok((processor.readAnalysis()?.outputPeak || 0) > 0);

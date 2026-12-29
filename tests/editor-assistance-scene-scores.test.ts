@@ -10,10 +10,11 @@ import {
 import {
 	createFfmpegShotDetector, createWebCodecsShotDetector, detectShots,
 } from '../src/common/editor/assistance/shot-detection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /** A run of frames at one score, as a steady shot produces. */
 function steady(fromFrame: number, count: number, score: number, step = 1000) {
-	return Array.from({ length: count }, (_unused, offset) => ({
+	return createFixtureArray(count, (offset) => ({
 		frame: fromFrame + offset * step,
 		score,
 	}));

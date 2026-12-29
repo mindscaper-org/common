@@ -19,6 +19,7 @@ import {
 	source,
 	track,
 } from './helpers/aup4-export-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('AUP4 export plan renders reverse and excessive gain into an isolated PCM variant', () => {
 	const project = fixtureProject({
@@ -85,7 +86,7 @@ test('AUP4 export isolates trim-accessible PCM and reverses hidden handles with 
 	const snapshot = normalizeAup4ExportSnapshot(project, [{
 		sourceId: 'trim-source',
 		sampleRate: 48_000,
-		channels: [Float32Array.from({ length: 10 }, (_, frame) => frame)],
+		channels: [createFixtureSamples(10, (frame) => frame)],
 	}]);
 	const exportedClip = snapshot.project.clips[0];
 	assert.deepEqual(snapshot.sources[0].channels[0], Float32Array.of(7, 6, 5, 4, 3, 2, 1));

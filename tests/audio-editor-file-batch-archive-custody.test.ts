@@ -12,6 +12,7 @@ import { legacyAupFiles } from './helpers/more200-legacy-aup-file.ts';
 import { clipboardDocument, clipboardPcm, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function session(context: TestContext) {
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
@@ -89,7 +90,7 @@ for (const format of ['legacy48000', 'legacy44100', 'media'] as const)
 		await controller.actions.project.flush();
 		await assertAudioProjectArchivePcm(context, store, controller.project, (name, channels) => {
 			const expected = name === source.name ? pcm : format === 'media' ? outgoingPcm
-				: Float32Array.from({ length: 4800 }, (_value, index) => index % 2 ? -.25 : .25);
+				: createFixtureSamples(4800, (index) => index % 2 ? -.25 : .25);
 			assertPcmChannelsEqual(channels, [expected]);
 		});
 	});

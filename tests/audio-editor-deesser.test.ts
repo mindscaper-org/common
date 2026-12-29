@@ -7,11 +7,11 @@ import { BandCompressor } from '../src/common/editor/first-party-effects/dynamic
 import { audioEffectLabel, audioEffectTypes, audioSelectionEffectTypes, createEffect } from '../src/common/editor/effects.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects-runtime.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
 const params = { frequency: 4000, threshold: -30, reduction: 12, attack: 0.001, release: 0.08 };
-const tone = (hz: number, amplitude = 0.5, length = rate) => Float32Array.from(
-	{ length }, (_, frame) => amplitude * Math.sin(2 * Math.PI * hz * frame / rate),
+const tone = (hz: number, amplitude = 0.5, length = rate) => createFixtureSamples(length, (frame) => amplitude * Math.sin(2 * Math.PI * hz * frame / rate),
 );
 function rms(samples: Float32Array): number {
 	return Math.sqrt(samples.subarray(4800).reduce((sum, value) => sum + value * value, 0) / (samples.length - 4800));

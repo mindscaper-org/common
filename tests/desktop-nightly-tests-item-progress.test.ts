@@ -18,6 +18,7 @@ import type {
 	DesktopNightlyTestsProgress,
 } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function encoded(progress: DesktopNightlyTestsItemProgress): string {
 	return `${DESKTOP_NIGHTLY_TESTS_ITEM_PROGRESS_MARKER}${JSON.stringify(progress)}\n`;
@@ -26,7 +27,7 @@ function encoded(progress: DesktopNightlyTestsItemProgress): string {
 function reporterFixture(total = 3) {
 	const writes: string[] = [];
 	const reporter = new NightlyTestsProgressReporter({ output: { write: (value: string) => { writes.push(value); } } });
-	const tests = Array.from({ length: total }, (_, index) => ({
+	const tests = createFixtureArray(total, (index) => ({
 		id: `test-${String(index)}`, expectedStatus: 'passed' as const, retries: 1,
 		titlePath: () => ['', 'chromium', 'fixture.spec.js', `Test ${String(index)}`],
 	}));

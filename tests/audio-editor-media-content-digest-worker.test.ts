@@ -7,6 +7,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { digestMediaContentInWorker } from '../src/common/editor/media-content-digest-worker-client.ts';
 import { executeMediaContentDigestRequest } from '../src/common/editor/media-content-digest-worker-runtime.ts';
 import type { OneShotWorkerPort } from '../src/common/editor/one-shot-worker-task.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 type Listener = Parameters<OneShotWorkerPort['addEventListener']>[1];
 class DigestWorker implements OneShotWorkerPort {
@@ -27,7 +28,7 @@ class DigestWorker implements OneShotWorkerPort {
 }
 
 test('worker hashes the exact immutable Blob in bounded spans without its full arrayBuffer', async () => {
-	const bytes = Uint8Array.from({ length: 9 * 1024 * 1024 + 3 }, (_, i) => i % 251);
+	const bytes = createFixtureBytes(9 * 1024 * 1024 + 3, (i) => i % 251);
 	class ReviewedBlob extends Blob {
 		override async arrayBuffer(): Promise<ArrayBuffer> { throw new Error('Whole-file read'); }
 		override slice(): Blob { throw new Error('Mutable caller override'); }

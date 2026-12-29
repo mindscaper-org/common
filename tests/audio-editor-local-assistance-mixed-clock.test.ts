@@ -16,6 +16,7 @@ import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { model } from './helpers/local-assistance-audio-publication-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourceStart, sourceEnd] of [
 	['wav', 44_100, 48_000, 48_006, 44_106, 16_326, 39_183],
@@ -29,7 +30,7 @@ for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourc
 		const scratch = await mkdtemp(join(tmpdir(), 'goal-mixed-model-clock.'));
 		context.after(async () => { await rm(scratch, { recursive: true }); });
 		const frequency = 440;
-		const input = Float32Array.from({ length: sourceFrames }, (_, frame) => .23 * Math.sin(2 * Math.PI * frequency * frame / sourceRate));
+		const input = createFixtureSamples(sourceFrames, (frame) => .23 * Math.sin(2 * Math.PI * frequency * frame / sourceRate));
 		const bytes = format === 'wav' ? encodeWav([input], { sampleRate: sourceRate, float: true })
 			: encodeAiff([input], { sampleRate: sourceRate, sampleFormat: 'float32' });
 		assert.ok(bytes instanceof Uint8Array);

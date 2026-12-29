@@ -4,9 +4,10 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { alignAssistanceCtcWordsV1 } from '../src/common/editor/assistance/ctc-forced-alignment-v1.ts';
 import { splitAssistanceWav2Vec2EnglishSegmentWordsV1, tokenizeAssistanceWav2Vec2EnglishWordV1, ASSISTANCE_WAV2VEC2_BASE_960H_VOCABULARY_V1 } from '../src/common/editor/assistance/wav2vec2-english-tokenizer-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a real30-second90-word alignment reuses two score rows and contiguous token ownership', (context) => {
-	const words = splitAssistanceWav2Vec2EnglishSegmentWordsV1(Array.from({ length: 90 }, () => 'hello').join(' '))
+	const words = splitAssistanceWav2Vec2EnglishSegmentWordsV1(createFixtureArray(90, () => 'hello').join(' '))
 		.map((text, wordIndex) => ({ segmentIndex: 0, wordIndex, text, tokenIds: tokenizeAssistanceWav2Vec2EnglishWordV1(text) }));
 	const frameCount = 1499, vocabularySize = ASSISTANCE_WAV2VEC2_BASE_960H_VOCABULARY_V1.length;
 	const stateCount = words.reduce((count, word) => count + word.tokenIds.length, 0) * 2 + 1;

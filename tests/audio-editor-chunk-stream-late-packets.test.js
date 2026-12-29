@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES } from '../src/common/editor/chunk-stream.js';
 import { ChunkStreamPlaybackProcessor } from '../src/common/editor/chunk-stream-worklet.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('worklet acknowledges audio packets delivered after the stream has already ended', () => {
 	const port = new FakePort();
@@ -94,7 +95,7 @@ test('a late play message skips source frames while preserving packet order and 
 			startFrame: 0, endFrame: 2_048, packetFrames: AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES });
 		for (let index = 0; index < 2; index += 1) port.dispatch({ type: 'audio-packet', streamId: 'late-play',
 			packetId: `packet-${index}`, frameStart: index * 1_024,
-			channels: [Float32Array.from({ length: 1_024 }, (_, frame) => index * 1_024 + frame + 1)] });
+			channels: [createFixtureSamples(1_024, (frame) => index * 1_024 + frame + 1)] });
 		for (let block = 0; block < 9; block += 1) {
 			globalThis.currentFrame = block * 128;
 			const silent = [new Float32Array(128)];
@@ -130,7 +131,7 @@ test('a late play message retains the fractional quantum start offset', () => {
 		port.dispatch({ type: 'configure-stream', streamId: 'late-mid-quantum', channelCount: 1,
 			startFrame: 0, endFrame: 1_024, packetFrames: AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES });
 		port.dispatch({ type: 'audio-packet', streamId: 'late-mid-quantum', packetId: 'ramp', frameStart: 0,
-			channels: [Float32Array.from({ length: 1_024 }, (_, frame) => frame + 1)] });
+			channels: [createFixtureSamples(1_024, (frame) => frame + 1)] });
 		globalThis.currentFrame = 128;
 		port.dispatch({ type: 'play-stream', streamId: 'late-mid-quantum', contextStartFrame: 64 });
 		const output = [new Float32Array(128)];
@@ -151,7 +152,7 @@ test('a late resume advances from the paused source frame', () => {
 		port.dispatch({ type: 'configure-stream', streamId: 'late-resume', channelCount: 1,
 			startFrame: 0, endFrame: 1_024, packetFrames: AUDIO_EDITOR_TRANSFER_CHUNK_FRAMES });
 		port.dispatch({ type: 'audio-packet', streamId: 'late-resume', packetId: 'ramp', frameStart: 0,
-			channels: [Float32Array.from({ length: 1_024 }, (_, frame) => frame + 1)] });
+			channels: [createFixtureSamples(1_024, (frame) => frame + 1)] });
 		port.dispatch({ type: 'play-stream', streamId: 'late-resume', contextStartFrame: 0 });
 		for (let frame = 0; frame < 512; frame += 128) {
 			globalThis.currentFrame = frame;

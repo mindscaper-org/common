@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createEffect, effectTailFrames } from '../src/common/editor/effects.js';
 import { createDeesserProcessor } from '../src/common/editor/first-party-effects/deesser/dsp.ts';
 import { createMultibandCompressorProcessor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const configurations = [
@@ -19,8 +20,7 @@ for (const configuration of configurations) {
 	for (const channelCount of [1, 2]) {
 		test(`${configuration.type} reserves its audible ${channelCount}-channel crossover release`, () => {
 			const processor = configuration.create({ sampleRate: RATE, channelCount, params: configuration.params });
-			const input = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: RATE },
-				(_, frame) => .5 / (channel + 1) * Math.sin(2 * Math.PI * configuration.frequency * frame / RATE)));
+			const input = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(RATE, (frame) => .5 / (channel + 1) * Math.sin(2 * Math.PI * configuration.frequency * frame / RATE)));
 			processor.processBlock(input, input.map(() => new Float32Array(RATE)), RATE);
 			const ending = input.map(() => new Float32Array(128));
 			processor.processBlock(ending, ending, 128);
@@ -47,7 +47,7 @@ for (const sampleRate of [8_000, 192_000]) {
 				? { frequency }
 				: { highCrossover: sampleRate === 8_000 ? 3999 : 2500 }) };
 			const processor = configuration.create({ sampleRate, channelCount: 1, params });
-			const input = Float32Array.from({ length: sampleRate }, (_, frame) =>
+			const input = createFixtureSamples(sampleRate, (frame) =>
 				.5 * Math.sin(2 * Math.PI * (configuration.type === 'deesser' ? frequency : 40) * frame / sampleRate));
 			processor.processBlock([input], [new Float32Array(sampleRate)], sampleRate);
 			const declared = effectTailFrames(createEffect(configuration.type, { params }), sampleRate);

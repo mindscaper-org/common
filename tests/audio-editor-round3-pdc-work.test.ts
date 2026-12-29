@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { compileProjectPathPdcPlanV21 } from '../src/common/editor/engine/project-path-pdc-plan-v21.ts';
 import { createDefaultMixerGraphV21, type MixerEdgeV21, type MixerStripV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function project(count: number) {
-	const tracks = Array.from({ length: count }, (_, index) => ({
+	const tracks = createFixtureArray(count, (index) => ({
 		id: `track-${String(index)}`, type: 'audio', effects: [],
 	}));
 	const groups: MixerStripV21[] = tracks.map(({ id }) => ({

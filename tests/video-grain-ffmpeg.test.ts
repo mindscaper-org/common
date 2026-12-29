@@ -9,6 +9,7 @@ import { appendGrainFfmpegOperationV1 } from '../src/common/editor/video-grain-f
 import { GRAIN_GLSL_V1 } from '../src/common/editor/ui/video-preview-grain-v1.ts';
 import { withGrainPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-grain-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core{FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(callback:(entry:{message:string})=>void):void}
 let core:Core;
@@ -21,7 +22,7 @@ test.before(async()=>{
 const effect=(params:unknown)=>({id:'grain',type:'grain-v1',enabled:true,params});
 
 test('pinned GEQ matches literal deterministic coarse/fine gray samples and preserves partial alpha',()=>{
-	const source=new Uint8Array(Array.from({length:8},()=>[128,128,128,127]).flat());
+	const source=new Uint8Array(createFixtureArray(8, ()=>[128,128,128,127]).flat());
 	for(const [params,bytes] of [
 		[{amount:100,size:1,roughness:50,seed:0},[128,120,111,138,120,124,132,124]],
 		[{amount:100,size:2,roughness:0,seed:7},[124,128,128,123,125,134,140,142]],
@@ -31,12 +32,12 @@ test('pinned GEQ matches literal deterministic coarse/fine gray samples and pres
 });
 
 test('pinned GEQ and scoped CPU match independent BigInt noise/envelope for all256 alpha and gamut boundaries',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,n%2?250:8,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,n%2?250:8,n]).flat());
 	for(const params of [{amount:100,size:1,roughness:100,seed:65520},{amount:37.125,size:2.25,roughness:49.8,seed:7},{amount:100,size:8,roughness:0,seed:19}]){
 		const expected=reference(source,16,params),actual=execute(source,16,[params]);assert.deepEqual(actual,expected);
 		const cpu=await withGrainPixelFrameV1({frame:{descriptor:{schemaVersion:1,width:16,height:16,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels:source},effect:effect(params)},
 			view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}});
-		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
+		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
 	}
 	const first={amount:100,size:1,roughness:50,seed:0},second={amount:62.5,size:4,roughness:100,seed:65520};
 	assert.deepEqual(execute(source,16,[first,second]),reference(new Uint8Array(reference(source,16,first)),16,second));

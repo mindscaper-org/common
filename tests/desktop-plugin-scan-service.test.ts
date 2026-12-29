@@ -16,6 +16,7 @@ import {
 } from '../desktop/plugin-scan-service.ts';
 
 import { AVAILABLE_PAYLOAD, ENTRY, ROOT, SCAN, createService, failed } from './helpers/desktop-plugin-scan-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SERVICE_SOURCE = readFileSync(new URL('../desktop/plugin-scan-service.ts', import.meta.url), 'utf8');
 
@@ -230,7 +231,7 @@ test('an oversized answer names its fault and quarantines the location until an 
 	const overlong = createService({
 		run: async () => ({
 			...SCAN,
-			entries: Array.from({ length: 513 }, (_unused, index) => ({ ...ENTRY, stableId: `com.example.p${String(index)}` })),
+			entries: createFixtureArray(513, (index) => ({ ...ENTRY, stableId: `com.example.p${String(index)}` })),
 		}),
 	});
 	assert.equal(failed(await scan(overlong.service)).code, 'helper-failed');

@@ -6,6 +6,7 @@ import { encodeBrowserAacStreamed } from '../src/common/editor/browser-webcodecs
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('continuous native AAC export binds its exact source frames to the padded MP4 packets', async () => {
 	await withNativeAacFixture(1_024, async (seen) => {
@@ -15,7 +16,7 @@ test('continuous native AAC export binds its exact source frames to the padded M
 		try {
 			assert.equal((await input.getMetadataTags()).raw?.scaf, `SoundscaperAAC1:48000:2:${frameCount}`);
 			assert.equal(seen.encoders, 1);
-			assert.deepEqual(seen.chunks, Array.from({ length: 6 }, () => 1_024));
+			assert.deepEqual(seen.chunks, createFixtureArray(6, () => 1_024));
 			const track = await input.getPrimaryAudioTrack();
 			assert.ok(track);
 			let frames = 0;
@@ -45,7 +46,7 @@ test('native AAC export gives each WebKit access unit its own complete PCM timin
 	await withNativeAacFixture(0, async (seen) => {
 		const frameCount = 5_123;
 		const blob = await encodeFixture(frameCount);
-		assert.deepEqual(seen.chunks, Array.from({ length: 6 }, () => 1_024));
+		assert.deepEqual(seen.chunks, createFixtureArray(6, () => 1_024));
 		assert.equal(seen.closed, 1);
 		await validateStreamedAudioOutput(blob, { format: 'aac-m4a', sampleRate: 48_000, channelCount: 2, frameCount });
 	}, { reuseInputTiming: true });

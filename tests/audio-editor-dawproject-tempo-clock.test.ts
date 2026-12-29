@@ -6,6 +6,7 @@ import { buildDawprojectProject } from '../src/common/editor/dawproject-import-p
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { beatToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 
@@ -85,7 +86,7 @@ test('a preroll tempo ramp retains the transport origin and continues on its aut
 });
 
 test('DAWproject continues exact edit placement when its tempo curve exceeds the editable grid limit', () => {
-	const points = Array.from({ length: 4_100 }, (_, beat) => `<RealPoint time="${beat}" value="${beat % 2 ? 120 : 60}"/>`).join('');
+	const points = createFixtureArray(4_100, (beat) => `<RealPoint time="${beat}" value="${beat % 2 ? 120 : 60}"/>`).join('');
 	const { project, report } = importTempo({ points, beat: 4_100, automationEnd: 1 });
 	assert.equal(project.clips[0]?.timelineStartFrame, 3_075 * sampleRate);
 	assert.equal(markerFrame(project), 3_075 * sampleRate);

@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { selectedTrackContentRange } from '../src/common/editor/controller/track-audio/internal/selected-track-content-range.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Select All measures a large label track and includes the origin of an empty track', () => {
-	const labels = Array.from({ length: 150_000 }, (_, index) => ({ startFrame: index + 10, endFrame: index + 20 }));
+	const labels = createFixtureArray(150_000, (index) => ({ startFrame: index + 10, endFrame: index + 20 }));
 	const project = {
 		id: 'project', schemaVersion: 10, sampleRate: 48_000, clips: [],
 		tracks: [{ id: 'labels', type: 'label', labels }, { id: 'empty', type: 'audio', clipIds: [] }],

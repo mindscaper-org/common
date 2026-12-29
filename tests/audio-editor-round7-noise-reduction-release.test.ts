@@ -7,11 +7,12 @@ import { audacityLiveEffectLatencyFrames } from '../src/common/editor/audacity-e
 import { captureAudacityNoiseProfile } from '../src/common/editor/audacity-effects/spectral.js';
 import { createEffect, effectTailFrames } from '../src/common/editor/effects.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 const RATE = 48_000;
 const FRAMES = RATE;
-const RECORDING = Float32Array.from({ length: FRAMES }, (_, frame) => (
+const RECORDING = createFixtureSamples(FRAMES, (frame) => (
 	.2 * Math.sin(2 * Math.PI * 1000 * frame / RATE) * Math.min(1, frame / 240, (FRAMES - frame) / 240)
 ));
 const PROFILE = captureAudacityNoiseProfile([RECORDING], RATE);

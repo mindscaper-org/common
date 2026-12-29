@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { MUSICAL_TIMELINE_COPY_BY_LOCALE } from '../src/common/i18n/musical-timeline-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Harness {
 	readonly dom: ReturnType<typeof installReactTestDom>;
@@ -104,7 +105,7 @@ function denominator(dom: Harness['dom']): ReactTestElement {
 test('the signature denominator exposes every safe power of two and no refused next steps', async () => {
 	await withToolbar(async ({ dom }) => {
 		assert.deepEqual(denominator(dom).querySelectorAll('option').map(option => Number(option.getAttribute('value'))),
-			Array.from({ length: 53 }, (_, exponent) => 2 ** exponent));
+			createFixtureArray(53, (exponent) => 2 ** exponent));
 		const numerator = dom.container.querySelectorAll('input').find(element => element.getAttribute('aria-label') === 'Time signature: numerator');
 		assert.ok(numerator);
 		assert.equal(numerator.type, 'number', 'ordinary integer stepping remains native');
@@ -151,7 +152,7 @@ test('the authored signature event form offers the same named denominator choice
 		assert.ok(field);
 		assert.equal(field.value, '4');
 		assert.deepEqual(field.querySelectorAll('option').map(option => Number(option.getAttribute('value'))),
-			Array.from({ length: 53 }, (_, exponent) => 2 ** exponent));
+			createFixtureArray(53, (exponent) => 2 ** exponent));
 	});
 });
 

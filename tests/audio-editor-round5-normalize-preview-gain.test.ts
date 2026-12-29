@@ -6,6 +6,7 @@ import { createSelectionEffectPreviewService } from '../src/common/editor/contro
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { applyAudacityEffect } from '../src/common/editor/audacity-effects/index.js';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkerRequest {
 	readonly effectType: string;
@@ -28,12 +29,12 @@ for (const scenario of [
 	{ name: 'stateless control', type: 'audacity-invert', sampleRate: 48_000, params: {} },
 ]) test(`${scenario.name} preview agrees with the complete selection's applied first six seconds`, async () => {
 	const frames = scenario.sampleRate * 8;
-	const input = Float32Array.from({ length: frames }, (_, frame) => (
+	const input = createFixtureSamples(frames, (frame) => (
 		Math.sin(2 * Math.PI * 440 * frame / scenario.sampleRate) * (frame < scenario.sampleRate * 6 ? 0.1 : 0.9)
 		+ (scenario.name === 'DC-only' && frame >= scenario.sampleRate * 6 ? 0.3 : 0)
 	));
 	if (scenario.name === 'Truncate Silence') input.fill(0, 0, scenario.sampleRate * 7);
-	const control = Float32Array.from({ length: frames }, (_, frame) => frame > scenario.sampleRate * 6.1 ? .9 : 0);
+	const control = createFixtureSamples(frames, (frame) => frame > scenario.sampleRate * 6.1 ? .9 : 0);
 	let played: Float32Array[] = [];
 	let peakEstimateFrames = 0;
 	const state = { audacityEffectType: scenario.type, audacityEffectProcessing: false,

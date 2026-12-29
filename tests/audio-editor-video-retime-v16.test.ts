@@ -13,6 +13,7 @@ import {
 	normalizeVideoRetimeCurveV16,
 	type VideoRetimeCurveV16,
 } from '../src/common/editor/video-retime-v16.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BINDING = Object.freeze({
 	sequenceFrameCount: 4,
@@ -146,8 +147,8 @@ test('V16 admits all five segment modes and the exact 1 through 4096 segment bou
 		assert.equal(normalized?.segments[0]?.mode, mode);
 	}
 
-	const segments = Array.from({ length: 4_096 }, () => ({ mode: 'constant-forward' as const }));
-	const points = Array.from({ length: 4_097 }, (_, outerFrame) => ({
+	const segments = createFixtureArray(4_096, () => ({ mode: 'constant-forward' as const }));
+	const points = createFixtureArray(4_097, (outerFrame) => ({
 		outerFrame,
 		sourceFrame: { num: outerFrame, den: 1 },
 	}));

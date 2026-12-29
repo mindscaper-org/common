@@ -17,6 +17,7 @@ import {
 	type BinauralSource,
 } from '../src/common/editor/binaural-render.ts';
 import { inventoryDeliveryConversions } from '../src/common/editor/delivery-conversion-inventory.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -171,7 +172,7 @@ test('a binaural delivery places the programme where the file says it is', () =>
 			sourceChannel: 0, gain: 1, position: { azimuth: -60, elevation: 20, distance: 0.5 },
 		}],
 	}) as AdmAuthoredMetadata;
-	const channels = Array.from({ length: 7 }, () => impulse());
+	const channels = createFixtureArray(7, () => impulse());
 	const sources = binauralSourcesForAuthoredAdm(metadata, channels);
 
 	assert.deepEqual(sources.map(({ name, azimuth, elevation }) => ({ name, azimuth, elevation })), [

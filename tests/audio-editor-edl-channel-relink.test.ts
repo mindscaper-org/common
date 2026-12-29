@@ -9,11 +9,12 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
-const left = Float32Array.from({ length: 74_000 }, (_, index) => (index % 53 - 51) / 64);
-const right = Float32Array.from({ length: left.length }, (_, index) => (index % 17 + 3) / 32);
-const third = Float32Array.from({ length: left.length }, (_, index) => -(index % 13 + 19) / 64);
+const left = createFixtureSamples(74_000, (index) => (index % 53 - 51) / 64);
+const right = createFixtureSamples(left.length, (index) => (index % 17 + 3) / 32);
+const third = createFixtureSamples(left.length, (index) => -(index % 13 + 19) / 64);
 
 function audio(channels: readonly Float32Array[], rate = sampleRate) {
 	return new File([Uint8Array.from(encodeWav(channels, { sampleRate: rate, float: true }))], 'Dialogue.wav', { type: 'audio/wav' });

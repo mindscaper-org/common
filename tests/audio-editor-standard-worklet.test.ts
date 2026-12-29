@@ -27,6 +27,7 @@ import {
 import { MockAudioBuffer, MockAudioContext, MockNode } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, MockOfflineAudioContext, createRackProject, incomingConnections } from './helpers/audio-editor-runtime-harness.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Message = Readonly<Record<string, unknown>>;
 class ProcessorHost {
@@ -73,8 +74,8 @@ const CUSTOM_PARAMS: Readonly<Record<StandardEffectType, Readonly<Record<string,
 
 function signal(frames: number): Float32Array[] {
 	return [
-		Float32Array.from({ length: frames }, (_, frame) => .7 * Math.sin(2 * Math.PI * 731 * frame / SAMPLE_RATE)),
-		Float32Array.from({ length: frames }, (_, frame) => .4 * Math.sin(2 * Math.PI * 2371 * frame / SAMPLE_RATE)),
+		createFixtureSamples(frames, (frame) => .7 * Math.sin(2 * Math.PI * 731 * frame / SAMPLE_RATE)),
+		createFixtureSamples(frames, (frame) => .4 * Math.sin(2 * Math.PI * 2371 * frame / SAMPLE_RATE)),
 	];
 }
 

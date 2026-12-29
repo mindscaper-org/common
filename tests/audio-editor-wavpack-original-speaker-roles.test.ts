@@ -12,6 +12,7 @@ import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/de
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { WAVPACK_SPEAKER_ROLE_RECORDINGS } from './helpers/wavpack-speaker-role-fixture.ts';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => Uint8Array.from(await readFile(url)) };
 for (const recording of WAVPACK_SPEAKER_ROLE_RECORDINGS) test(`File Import admits ${recording.name} and offers only faithful Original WavPack`, async () => {
@@ -28,7 +29,7 @@ for (const recording of WAVPACK_SPEAKER_ROLE_RECORDINGS) test(`File Import admit
 			const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await blob.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);
 			const view = new DataView(decoded.interleaved.buffer);
 			return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_value, channel) =>
-				Float32Array.from({ length: decoded.frameCount }, (_value, frame) => view.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+				createFixtureSamples(decoded.frameCount, (frame) => view.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
 		} };
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,

@@ -5,9 +5,10 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { runGcRegressionInChild } from './helpers/exposed-gc-regression.ts';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function source(channels = 8, frames = 4096): Float32Array[] {
-	return Array.from({ length: channels }, (_, channel) => Float32Array.from({ length: frames }, (_, frame) =>
+	return Array.from({ length: channels }, (_, channel) => createFixtureSamples(frames, (frame) =>
 		frame % 127 === 0 ? -0 : Math.sin(frame * .013 + channel) * .7));
 }
 function render(input: readonly Float32Array[], rate: number, plan: readonly number[], options = {}): Float32Array[] {

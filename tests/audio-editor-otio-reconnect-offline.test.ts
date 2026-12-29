@@ -9,6 +9,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const time = (value: number) => ({ OTIO_SCHEMA: 'RationalTime.1', rate: sampleRate, value });
@@ -20,7 +21,7 @@ const edit = { OTIO_SCHEMA: 'Timeline.1', name: 'Offline dialogue', tracks: { OT
 		{ OTIO_SCHEMA: 'Gap.1', source_range: range(0, 24_000) }, clip('Offline phrase', 12_000, 24_000), clip('Second cut', 36_000, 12_000),
 	] },
 ] } };
-const pcm = Float32Array.from({ length: sampleRate }, (_, frame) => ((frame % 53) - 25) / 64);
+const pcm = createFixtureSamples(sampleRate, (frame) => ((frame % 53) - 25) / 64);
 const wav = new File([Uint8Array.from(encodeWav([pcm, pcm], { sampleRate, float: true }))], 'Voice.wav', { type: 'audio/wav' });
 function timing(clip: MediaClipLeaf) {
 	assert.ok(clip.kind === 'audio');

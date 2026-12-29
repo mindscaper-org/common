@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { derivedTrackSidechainRoutes } from '../src/common/editor/derived-track-sidechains.ts';
 import { edge } from './helpers/runtime50-editing-routing.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E06 sidechain derivation indexes copies and effect racks within one invocation', context => {
 	let copyReads = 0, trackReads = 0;
-	const copies = Array.from({ length: 100 }, (_, index) => ({ get sourceTrackId() { copyReads += 1; return `source-${index}`; }, targetTrackId: `target-${index}` }));
+	const copies = createFixtureArray(100, (index) => ({ get sourceTrackId() { copyReads += 1; return `source-${index}`; }, targetTrackId: `target-${index}` }));
 	const original = { tracks: copies.map((_, index) => ({ get id() { trackReads += 1; return `source-${index}`; }, effects: [{ id: `effect-${index}`, type: 'compressor' }] })) };
 	const staged = { tracks: copies.map((_, index) => ({ get id() { trackReads += 1; return `target-${index}`; }, effects: [{ id: `copied-${index}`, type: 'compressor' }] })) };
 	const edges = copies.map((_, index) => edge(`edge-${index}`, 'external', { kind: 'effect-sidechain', strip: { kind: 'track', id: `source-${index}` }, effectId: `effect-${index}` }));

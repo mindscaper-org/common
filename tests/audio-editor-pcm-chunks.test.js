@@ -7,9 +7,10 @@ import {
 	readImmutablePcmRange,
 	smoothImmutablePcmRange,
 } from '../src/common/editor/pcm-chunks.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('sample pencil edits clone only touched 65,536-frame chunks', () => {
-	const input = Float32Array.from({ length: 140_000 }, (_, frame) => frame / 140_000);
+	const input = createFixtureSamples(140_000, (frame) => frame / 140_000);
 	const pcm = createImmutablePcmChunks([input]);
 	assert.equal(pcm.chunkFrames, 65_536);
 	assert.equal(pcm.chunks.length, 3);

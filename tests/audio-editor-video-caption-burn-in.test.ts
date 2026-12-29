@@ -13,6 +13,7 @@ import {
 import { assertNativeMediaGraphPlan } from '../src/common/editor/native-media-graph-plan-admission.ts';
 import { inventoryVideoDeliveryConversions } from '../src/common/editor/delivery-video-conversion-inventory.ts';
 import { VIDEO_DELIVERY_BURN_IN_GOLDENS } from './fixtures/video-delivery-goldens.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SR = 1_000;
 
@@ -153,7 +154,7 @@ test('a blank label is dropped rather than drawn as a bare box', () => {
 });
 
 test('a burn-in past its bounds is refused with the bound rather than emitted', () => {
-	const many = Array.from({ length: VIDEO_BURN_IN_MAXIMUM_CUES + 1 }, (_, index) => ({
+	const many = createFixtureArray(VIDEO_BURN_IN_MAXIMUM_CUES + 1, (index) => ({
 		startFrame: index, endFrame: index + 1, title: `cue ${index}`,
 	}));
 	assert.throws(() => resolveVideoBurnInStage(many, { width: 1_280, height: 720 }, SR), /at most 2000 cues/u);

@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-generated-audio-service.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function deferred<Value>() {
 	let resolve: (value: Value) => void = () => undefined;
@@ -83,8 +84,7 @@ function createHarness(options: Readonly<{
 				batchReplacementCalls.push(args); return 'replacement-batch';
 			},
 		} : {}),
-		matchAudacitySelectionChannels: (channels, count) => Array.from({ length: count },
-			(_, index) => channels[Math.min(index, channels.length - 1)]!.slice()),
+		matchAudacitySelectionChannels: (channels, count) => createFixtureArray(count, (index) => channels[Math.min(index, channels.length - 1)]!.slice()),
 		assertAudioOutput: () => undefined,
 		projectSampleRate: () => project.sampleRate,
 		preflightStorage: async () => undefined,

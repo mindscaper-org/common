@@ -10,8 +10,9 @@ import { decodePcmWithWavPack, encodePcmAdaptively } from '../src/common/editor/
 import { crc32, PCM_ENCODING_RAW_F32LE, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/pcm.js';
 import { loadWavPackWasm } from '../src/common/editor/wavpack/runtime.js';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const samples = Float32Array.from({ length: 4_096 }, (_, index) => (index % 17 - 8) / 16);
+const samples = createFixtureSamples(4_096, (index) => (index % 17 - 8) / 16);
 const geometry = { frames: samples.length, channelCount: 1, sampleRate: 48_000 };
 const request = { ...geometry, priority: 'foreground', allowRawOnFailure: true };
 const expectedCrc = crc32(samples.buffer);

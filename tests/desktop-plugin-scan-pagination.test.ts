@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validatePluginScanCursor } from '../desktop/helper-job-grant.ts';
 import { ENTRY, ROOT, SCAN, createService, failed } from './helpers/desktop-plugin-scan-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('large plugin scans follow bounded pages without truncating their inventory', async () => {
 	const { service, requests } = createService({ run: async (request) => {
@@ -17,7 +18,7 @@ test('large plugin scans follow bounded pages without truncating their inventory
 	assert.equal(result.scan.status, 'scanned');
 	assert.equal(result.scan.entries.length, 650);
 	assert.deepEqual(result.scan.entries.map(({ stableId }) => stableId),
-		Array.from({ length: 650 }, (_, index) => `effect-${index}`));
+		createFixtureArray(650, (index) => `effect-${index}`));
 	assert.equal(requests.length, 650);
 	assert.doesNotMatch(JSON.stringify(result), /binaryPath|candidateIndex|descriptorIndex/u);
 });

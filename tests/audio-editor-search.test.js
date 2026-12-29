@@ -9,6 +9,7 @@ import {
 	normalizeAudioEditorSearchText,
 	searchAudioEditorEntries,
 } from '../src/common/editor/search.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('search text normalization is deterministic across punctuation and diacritics', () => {
 	assert.equal(
@@ -222,7 +223,7 @@ test('search ranking is stable, token aware, and hard-limited to fifty results',
 		['early', 'late'],
 	);
 
-	const many = Array.from({ length: 60 }, (_, index) => entry(
+	const many = createFixtureArray(60, (index) => entry(
 		`command-${index}`,
 		`Match command ${index}`,
 		index,

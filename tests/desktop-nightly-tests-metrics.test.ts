@@ -13,6 +13,7 @@ import {
 	parseM1VideoPreviewDiagnostic,
 	writeDesktopNightlyTestsMetricsDiagnostics,
 } from '../scripts/lib/desktop-nightly-tests-metrics.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the packaged metrics plan is Chromium-only, single-worker, and no-retry', () => {
 	const environment = { PATH: '/usr/bin', GITHUB_ACTIONS: 'true' };
@@ -212,11 +213,11 @@ function m1DiagnosticFixture() {
 		sourceByteLength: 109_277,
 		sourceSha256,
 	};
-	const trials = Array.from({ length: 5 }, (_, trialIndex) => {
+	const trials = createFixtureArray(5, (trialIndex) => {
 		const interval = 8 + (trialIndex * 0.1);
 		return {
 			trial: trialIndex + 1,
-			frameTimestampsMs: Array.from({ length: 121 }, (_unused, frameIndex) => frameIndex * interval),
+			frameTimestampsMs: createFixtureArray(121, (frameIndex) => frameIndex * interval),
 			heapBefore: { usedSize: 1_000_000, totalSize: 2_000_000 },
 			heapAfter: { usedSize: 1_000_000 + ((trialIndex + 1) * 1_000), totalSize: 2_000_000 },
 			forcedCollectionsBefore: 3,

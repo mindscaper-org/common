@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface RoutingFixture {
 	readonly calls: string[];
@@ -96,9 +97,7 @@ function createRoutingFixture(options: {
 				onChunk(channels: Float32Array[]): Promise<unknown>;
 			}) => {
 				calls.push('stream-wav');
-				await streamOptions.onChunk(Array.from(
-					{ length: descriptor.channelCount },
-					() => Float32Array.of(0, 0),
+				await streamOptions.onChunk(createFixtureArray(descriptor.channelCount, () => Float32Array.of(0, 0),
 				));
 			},
 			stripExtension: (value: string) => value.replace(/\.[^.]+$/u, ''),

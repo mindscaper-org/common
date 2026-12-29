@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { immutableWaveformKeyJson, waveformEnvelopeKeyJson } from '../src/common/editor/ui/immutable-waveform-key-json.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('immutable waveform keys reuse exact nested JSON without revisiting its values', () => {
 	let reads = 0;
-	const points = Array.from({ length: 1_000 }, (_, index) => Object.freeze({ frame: index, value: 0.5 }));
+	const points = createFixtureArray(1_000, (index) => Object.freeze({ frame: index, value: 0.5 }));
 	const envelope = Object.freeze(new Proxy(points, { get(target, key, receiver) { reads += 1; return Reflect.get(target, key, receiver) as unknown; } }));
 	const first = waveformEnvelopeKeyJson(envelope);
 	reads = 0;

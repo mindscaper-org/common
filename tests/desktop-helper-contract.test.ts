@@ -24,6 +24,7 @@ import {
 	VIDEO_TIMING_ASSET_HEADER_BYTES,
 	VIDEO_TIMING_ASSET_MAXIMUM_BYTES,
 } from '../src/common/editor/video-timing-asset-reference.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const JOB_ID = 'ab'.repeat(20);
 
@@ -255,7 +256,7 @@ test('helper contract v1 applies the exact global envelope bound before family s
 	assert.throws(() => validateHelperProcessMessage({
 		contractVersion: 1,
 		type: 'hello',
-		kinds: Array.from({ length: 8_000 }, () => 'not-a-kind'),
+		kinds: createFixtureArray(8_000, () => 'not-a-kind'),
 	}), (error: unknown) => error instanceof HelperContractViolationError && error.code === 'oversized');
 
 	const oversizedCharacteristics = {
@@ -386,7 +387,7 @@ test('helper resource policy is lower-only against the hard limits', () => {
 type MalformedCase = Readonly<{ direction: 'host' | 'process'; label: string; value: unknown }>;
 
 function deterministicMalformedCases(count: number): MalformedCase[] {
-	return Array.from({ length: count }, (_, index) => {
+	return createFixtureArray(count, (index) => {
 		const direction = index % 2 === 0 ? 'host' as const : 'process' as const;
 		const ordinal = Math.floor(index / 2);
 		const strategy = ordinal % 10;

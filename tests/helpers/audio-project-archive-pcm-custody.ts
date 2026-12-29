@@ -8,11 +8,12 @@ import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/edito
 import { validateSoundscaperProject } from '../../src/soundscaper/editor-project-validation.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export async function readCustodyPcm(store: AudioEditorProjectStore, source: {
 	readonly storageKey: string; readonly channelCount: number; readonly frameCount: number;
 }): Promise<Float32Array[]> {
-	const channels = Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount));
+	const channels = createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount));
 	let frame = 0;
 	for await (const chunk of store.readSourceChunks(source.storageKey)) {
 		assert.equal(chunk.channels.length, channels.length);

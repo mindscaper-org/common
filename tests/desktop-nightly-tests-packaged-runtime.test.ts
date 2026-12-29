@@ -24,6 +24,7 @@ import {
 	usesPackagedRuntimeDiagnosticPage,
 } from './browser/helpers/packaged-runtime-page.js';
 import { terminatePackagedRuntime } from './browser/helpers/packaged-runtime-process.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -388,7 +389,7 @@ test('nightly product staging builds isolated Soundscaper, Framescaper and Motio
 	assert.ok(calls.every(({ sourceMaps }) => sourceMaps === '1'));
 	assert.ok(calls.every(({ r2AccessKey }) => r2AccessKey === undefined));
 	assert.deepEqual(calls.filter(({ args }) => args.includes('--dir')).map(({ args }) => args.slice(0, 2)),
-		Array.from({ length: 3 }, () => ['--import', pathToFileURL(join(root, 'scripts/ci-github-release-fetch.mjs')).href]));
+		createFixtureArray(3, () => ['--import', pathToFileURL(join(root, 'scripts/ci-github-release-fetch.mjs')).href]));
 	assert.deepEqual(calls.filter(({ args }) => args.some((value) => value.endsWith('publish-assistance-runtime-assets.mjs')))
 		.map(({ args }) => args.at(-1)), ['--verify', '--verify']);
 	calls.length = 0;

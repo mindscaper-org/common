@@ -14,6 +14,7 @@ import {
 	countUnreportedDeliveryConversions,
 	createDeliveryReportForPlan,
 } from '../src/common/editor/delivery-conversion-inventory.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * The 6A-1b acceptance, end to end: a fixture sequence delivers with sample-exact
@@ -73,9 +74,7 @@ const RENDER_RUNTIME = {
 	renderSnapshot(_snapshot: unknown, range: { startFrame: number; outputFrames: number }) {
 		return {
 			sampleRate: SAMPLE_RATE,
-			channels: [Float32Array.from(
-				{ length: range.outputFrames },
-				(_value, index) => (range.startFrame + index) / 1_000_000,
+			channels: [createFixtureSamples(range.outputFrames, (index) => (range.startFrame + index) / 1_000_000,
 			)],
 		};
 	},
@@ -138,7 +137,7 @@ test('a fixture sequence delivers sample-exact boundaries and cues that reopen w
 	assert.equal(samples.length, 9_600);
 	assert.equal(Math.round(samples[0] * 1_000_000), 100_000, 'the reprise is delivered first');
 	assert.equal(Math.round(samples[2_399] * 1_000_000), 102_399, 'and ends exactly at its region end');
-	assert.deepEqual([...samples.subarray(2_400, 4_800)], Array.from({ length: 2_400 }, () => 0),
+	assert.deepEqual([...samples.subarray(2_400, 4_800)], createFixtureArray(2_400, () => 0),
 		'the authored gap is real silence, exactly as long as it was authored');
 	assert.equal(Math.round(samples[4_800] * 1_000_000), 0, 'then the opening region, from its first frame');
 	assert.equal(Math.round(samples[9_599] * 1_000_000), 4_799);

@@ -8,6 +8,7 @@ import { DEHAZE_PROCESS_V1, DEHAZE_EFFECT_CODE_V1, DEHAZE_VIDEO_EFFECT_DEFINITIO
 import { withDehazePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-dehaze-v1.ts';
 import { DEHAZE_GLSL_V1 } from '../src/common/editor/ui/video-preview-dehaze-v1.ts';
 import { DEHAZE_SOURCE_V1, DEHAZE_GOLDENS_V1, dehazeReferenceV1 } from './helpers/video-dehaze-reference.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (amount = 100) => ({ id: 'dehaze', type: 'dehaze-v1', enabled: true, params: { amount } });
 const limits = { maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 };
@@ -60,10 +61,10 @@ test('literal atmospheric goldens remove a white veil or add a veil with fractio
 });
 
 test('independent BigInt neighborhoods preserve all256 alpha and hidden RGB through signed and repeated stages', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
 	for (const amount of [-100,100,37.125,-37.125,0]) {
 		const output = await execute(source, 16, amount); assert.deepEqual(output, dehazeReferenceV1(source, 16, amount));
-		assert.deepEqual(output.filter((_, n) => n % 4 === 3), Array.from({ length: 256 }, (_, n) => n)); assert.deepEqual(output.slice(0,4), [...source.slice(0,4)]);
+		assert.deepEqual(output.filter((_, n) => n % 4 === 3), createFixtureArray(256, (n) => n)); assert.deepEqual(output.slice(0,4), [...source.slice(0,4)]);
 	}
 	for (const stages of [[37.125,-50],[-50,37.125],[100,100]]) {
 		let cpu = [...source], expected = [...source];

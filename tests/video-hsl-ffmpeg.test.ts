@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void}; exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void }
 let core:Core;
@@ -30,7 +31,7 @@ test('actual pinned WASM HSL preserves independently stated hue, clipping and si
 });
 
 test('pinned WASM matches all256 mixed RGB/alpha through fractional HSL and both authored orders',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat());
 	const hsl=()=>createVideoEffect('hsl-mixer-v1',{params:{redHue:73.25,redSaturation:-37.125,redLuminance:33.3,blueHue:-37.125,blueSaturation:100,blueLuminance:-73.25,orangeHue:-180,magentaHue:180}});
 	const white=()=>createVideoEffect('white-balance-v1',{params:{temperature:73}}),tone=()=>createVideoEffect('tone-ladder-v1',{params:{exposure:0.37}});
 	const chroma=()=>createVideoEffect('chroma-v1',{params:{vibrance:100,saturation:33.3}}),mono=()=>createVideoEffect('black-white-mix-v1',{params:{red:12.5,blue:-37.125}});

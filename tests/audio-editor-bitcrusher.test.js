@@ -14,15 +14,16 @@ import {
 	createEffect,
 } from '../src/common/editor/effects.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
 function ramp(length) {
-	return Float32Array.from({ length }, (unused, index) => -1 + (2 * index) / (length - 1));
+	return createFixtureSamples(length, (index) => -1 + (2 * index) / (length - 1));
 }
 
 function tone(length, hertz = 997, amplitude = 0.5) {
-	return Float32Array.from({ length }, (unused, index) => (
+	return createFixtureSamples(length, (index) => (
 		Math.sin((2 * Math.PI * hertz * index) / SAMPLE_RATE) * amplitude
 	));
 }
@@ -62,7 +63,7 @@ test('a fully dry mix is a bit-exact passthrough whatever else is set', () => {
 });
 
 test('sample rate reduction holds each captured value for the whole interval', () => {
-	const input = Float32Array.from({ length: 24 }, (unused, index) => (index + 1) / 64);
+	const input = createFixtureSamples(24, (index) => (index + 1) / 64);
 	const output = crush([input], { bitDepth: 16, downsampling: 4 })[0];
 	// Captures land at frames 0, 4, ...; the 16-bit mid-rise grid adds half a level.
 	const heldValues = [1, 5, 9, 13, 17, 21].map((value) => value / 64 + 1 / 65_536);

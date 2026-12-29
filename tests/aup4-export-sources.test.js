@@ -19,11 +19,12 @@ import {
 	source,
 	track,
 } from './helpers/aup4-export-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('AUP4 export normalizes mixed-rate mono and stereo clips to one fixed track profile', async () => {
-	const mono = Float32Array.from({ length: 441 }, (_, frame) => Math.sin(frame / 17));
-	const left = Float32Array.from({ length: 480 }, (_, frame) => frame / 480);
-	const right = Float32Array.from({ length: 480 }, (_, frame) => -frame / 480);
+	const mono = createFixtureSamples(441, (frame) => Math.sin(frame / 17));
+	const left = createFixtureSamples(480, (frame) => frame / 480);
+	const right = createFixtureSamples(480, (frame) => -frame / 480);
 	const project = fixtureProject({
 		sampleRate: 48_000,
 		sources: [
@@ -77,7 +78,7 @@ test('AUP4 export normalizes mixed-rate mono and stereo clips to one fixed track
 	});
 	assert.equal(project.clips[0].sourceStartFrame, 44);
 	assert.equal(project.clips[0].sourceDurationFrames, 353);
-	assert.deepEqual(mono, Float32Array.from({ length: 441 }, (_, frame) => Math.sin(frame / 17)));
+	assert.deepEqual(mono, createFixtureSamples(441, (frame) => Math.sin(frame / 17)));
 
 	const nativeBlocks = nativeBlockFixture(snapshot.sources);
 	const tree = createAup4ProjectTree(snapshot.project, nativeBlocks.channelBlocks);
@@ -160,7 +161,7 @@ test('AUP4 export folds multichannel sources into a stereo Audacity track', () =
 });
 
 test('AUP4 export creates and reuses source variants for shared clips without mutating them', () => {
-	const sharedPcm = Float32Array.from({ length: 441 }, (_, frame) => frame / 441);
+	const sharedPcm = createFixtureSamples(441, (frame) => frame / 441);
 	const stereoLeft = new Float32Array(480).fill(0.25);
 	const stereoRight = new Float32Array(480).fill(-0.25);
 	const project = fixtureProject({
@@ -196,7 +197,7 @@ test('AUP4 export creates and reuses source variants for shared clips without mu
 	assert.deepEqual(project.clips.map((item) => item.sourceId), [
 		'shared-source', 'shared-source', 'shared-source', 'stereo-source',
 	]);
-	assert.deepEqual(sharedPcm, Float32Array.from({ length: 441 }, (_, frame) => frame / 441));
+	assert.deepEqual(sharedPcm, createFixtureSamples(441, (frame) => frame / 441));
 });
 
 test('AUP4 export planning is PCM-free and materializes one original source at a time', () => {
@@ -229,7 +230,7 @@ test('AUP4 export planning is PCM-free and materializes one original source at a
 		['stereo-source', 48_000, 2, 480],
 	]);
 
-	const shared = Float32Array.from({ length: 441 }, (_, frame) => frame / 441);
+	const shared = createFixtureSamples(441, (frame) => frame / 441);
 	const sharedVariants = normalizeAup4ExportSource(plan, {
 		sourceId: 'shared-source', sampleRate: 44_100, channels: [shared],
 	});
@@ -240,7 +241,7 @@ test('AUP4 export planning is PCM-free and materializes one original source at a
 	assert.deepEqual(normalizeAup4ExportSource(plan, {
 		sourceId: 'unused-source', channels: [Float32Array.of(1)],
 	}), []);
-	assert.deepEqual(shared, Float32Array.from({ length: 441 }, (_, frame) => frame / 441));
+	assert.deepEqual(shared, createFixtureSamples(441, (frame) => frame / 441));
 });
 
 test('incremental AUP4 source normalization is byte-for-byte equivalent to snapshot normalization', () => {

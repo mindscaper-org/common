@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import { createRepairFixture, assertNoRepairLease, reference, REPAIR_BYTES, REPAIR_DIGEST } from './helpers/media-catalog-original-repair-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const layout of ['inline', 'chunks', 'opfs'] as const) {
 	for (const provisional of [false, true]) {
@@ -66,7 +67,7 @@ test('existing-row repair preserves fresh metadata while recounting owners added
 test('all asset roots are bounded and validated beyond the first 64 within one publication transaction', async context => {
 	const f = await createRepairFixture(context);
 	for (let start = 0; start < 128; start += 16) await f.media.catalogOriginals.stage('other-catalog', 'import',
-		Array.from({ length: 16 }, (_, offset) => ({ ...reference(f.binding), photoId: `photo-${String(start + offset).padStart(3, '0')}`, sourceId: `source-${start + offset}` })));
+		createFixtureArray(16, (offset) => ({ ...reference(f.binding), photoId: `photo-${String(start + offset).padStart(3, '0')}`, sourceId: `source-${start + offset}` })));
 	f.transactions.length = 0;
 	await f.media.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES]));
 	assert.equal(f.row()?.catalogRootCount, 129);
@@ -79,7 +80,7 @@ for (const mismatch of ['mediaContentToken', 'sha256', 'size'] as const) {
 	test(`a divergent ${mismatch} root on page two refuses and removes closed staging`, async context => {
 		const f = await createRepairFixture(context, 'opfs');
 		for (let start = 0; start < 80; start += 16) await f.media.catalogOriginals.stage('other-catalog', 'import',
-			Array.from({ length: 16 }, (_, offset) => ({ ...reference(f.binding), photoId: `z-${String(start + offset).padStart(3, '0')}` })));
+			createFixtureArray(16, (offset) => ({ ...reference(f.binding), photoId: `z-${String(start + offset).padStart(3, '0')}` })));
 		const close = f.opfs.hold('close'), previous = f.row(), paths = [...f.opfs.files.keys()];
 		const pending = f.media.restoreCatalogOriginalBody(f.binding, new Blob([REPAIR_BYTES]));
 		try {

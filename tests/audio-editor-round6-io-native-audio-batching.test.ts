@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createFramescaperBrowserAudioRecorder, type FramescaperAudioDataLike } from '../src/common/editor/controller/capture/internal/browser/framescaper-browser-audio-recorder.ts';
 import type { CapturePcmChunk } from '../src/common/editor/controller/capture/internal/framescaper-capture-pcm-packetizer.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 class NativeAudioBlock implements FramescaperAudioDataLike {
 	readonly sampleRate = 48_000;
@@ -15,7 +16,7 @@ class NativeAudioBlock implements FramescaperAudioDataLike {
 	readonly timestamp: number;
 	constructor(start: number) {
 		this.timestamp = Math.round(start * 1_000_000 / this.sampleRate);
-		this.channels = [0, 1].map(channel => Float32Array.from({ length: 480 }, (_, index) =>
+		this.channels = [0, 1].map(channel => createFixtureSamples(480, (index) =>
 			0.2 * Math.sin((start + index) * (channel + 1) / 17)));
 	}
 	copyTo(target: Float32Array, options: Readonly<{ planeIndex: number; frameOffset?: number; frameCount?: number }>): void {
@@ -55,7 +56,7 @@ test('normal native ten-millisecond AudioData uses the advertised PCM storage bu
 	const storage = deferred<void>();
 	const chunks: CapturePcmChunk[] = [];
 	const errors: unknown[] = [];
-	const blocks = Array.from({ length: 40 }, (_, index) => new NativeAudioBlock(index * 480));
+	const blocks = createFixtureArray(40, (index) => new NativeAudioBlock(index * 480));
 	const recorder = await createFramescaperBrowserAudioRecorder({
 		role: 'microphone', track: { kind: 'audio', getSettings: () => ({ sampleRate: 48_000, channelCount: 2 }) },
 		stream: {}, MediaStreamTrackProcessor: processor.Processor, inputGain: 0.5,

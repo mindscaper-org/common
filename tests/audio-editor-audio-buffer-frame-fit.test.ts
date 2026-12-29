@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { fitAudioBufferToFrames } from '../src/common/editor/controller/import/internal/audio-buffer-frame-fit.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('audio-buffer fitting preserves an exact buffer and truncates or zero-pads channel data', () => {
 	const original = testAudioBuffer([[1, 2, 3], [4, 5, 6]], 48_000);
 	const context = { createBuffer: (channels: number, frames: number, sampleRate: number) => (
-		testAudioBuffer(Array.from({ length: channels }, () => Array(frames).fill(0)), sampleRate)
+		testAudioBuffer(createFixtureArray(channels, () => Array(frames).fill(0)), sampleRate)
 	) };
 	assert.equal(fitAudioBufferToFrames(original, 3, context), original);
 	const truncated = fitAudioBufferToFrames(original, 2, context);

@@ -17,6 +17,7 @@ import {
 	createFiveModeIntent, curveRow, decimal, decimalByteCount, fiveModeCurve,
 	linearCurve, NTSC, RATE_1, RATE_24, required, topology, videoClip,
 } from './helpers/video-retime-export-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const EXPORT_PLAN_SOURCE_URL = new URL('../src/common/editor/video-retime-export-plan.ts', import.meta.url);
 
@@ -262,7 +263,7 @@ test('admits exact compiled and geometric limits and refuses limit plus one', ()
 
 	const repeated = (count: number) => [{
 		startSample: 0, endSample: 4_096,
-		layers: [{ clips: Array.from({ length: count }, () => ({ clipId: 'a' })) }],
+		layers: [{ clips: createFixtureArray(count, () => ({ clipId: 'a' })) }],
 	}];
 	const atCandidateLimit = createVideoRetimeExportIntentV6(baseInput({
 		sampleDuration: 4_096, sampleRate: 1, outputRate: { num: 1, den: 4_096 },

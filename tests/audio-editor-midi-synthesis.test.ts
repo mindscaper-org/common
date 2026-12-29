@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderMidiFrames } from '../src/common/editor/engine/midi-synthesis.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note = { id: 'note', pitch: 69, startFrame: 100, durationFrames: 1000, velocity: 100, channel: 0 };
 
@@ -23,7 +24,7 @@ test('polyphonic synthesis applies velocity, waveform choice and bounded output'
 	const energy = (values: Float32Array) => values.reduce((sum, value) => sum + value * value, 0);
 	assert.ok(energy(loud) > energy(quiet));
 	assert.notDeepEqual(square, loud);
-	const chord = renderMidiFrames(Array.from({ length: 128 }, (_, pitch) => ({ ...note, id: String(pitch), pitch })), 'sawtooth', 48_000, 100, 900);
+	const chord = renderMidiFrames(createFixtureArray(128, (pitch) => ({ ...note, id: String(pitch), pitch })), 'sawtooth', 48_000, 100, 900);
 	assert.ok(chord.every(value => Number.isFinite(value) && Math.abs(value) <= 1));
 });
 

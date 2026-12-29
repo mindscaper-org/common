@@ -15,6 +15,7 @@ import { createStandardDelayProcessor } from '../src/common/editor/first-party-e
 import { createStandardFilterProcessor } from '../src/common/editor/first-party-effects/standard/filters-dsp.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { BandCompressor } from '../src/common/editor/first-party-effects/dynamics/core.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function digest(channels: readonly (Float32Array | Float64Array)[]): string {
 	const hash = createHash('sha256');
@@ -22,7 +23,7 @@ function digest(channels: readonly (Float32Array | Float64Array)[]): string {
 	return hash.digest('hex');
 }
 function audio(frames: number, channel = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => frame % 31 === 0 ? -0
+	return createFixtureSamples(frames, (frame) => frame % 31 === 0 ? -0
 		: frame % 37 === 0 ? 0 : Math.sin(frame * .071 + channel) * .7 + Math.cos(frame * .173) * .11);
 }
 function fixtures(): Record<string, string> {
@@ -73,7 +74,7 @@ function fixtures(): Record<string, string> {
 	for (const type of ['tone', 'chirp'] as const) for (const waveform of ['sine', 'square', 'sawtooth']) for (const interpolation of ['linear', 'logarithmic']) {
 		const renderer = createAudioEditorSignalRenderer(type, { sampleRate: 8000, channelCount: 2, durationSeconds: .813,
 			frequency: 997, startFrequency: 13, endFrequency: 3999, startAmplitude: .13, endAmplitude: .97, waveform, interpolation });
-		const result = Array.from({ length: 2 }, () => new Float32Array(renderer.frameCount));
+		const result = createFixtureArray(2, () => new Float32Array(renderer.frameCount));
 		let offset = 0;
 		for (let block = renderer.next(127); block; block = renderer.next(127)) {
 			result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length;
@@ -82,7 +83,7 @@ function fixtures(): Record<string, string> {
 	}
 	for (const type of ['morse', 'noise'] as const) for (const color of ['white', 'pink', 'brown']) {
 		const renderer = createAudioEditorSignalRenderer(type, { sampleRate: 8000, channelCount: 3, durationSeconds: .817, color, text: 'SOS TEST', wordsPerMinute: 29, amplitude: .37, seed: 42 });
-		const result = Array.from({ length: 3 }, () => new Float32Array(renderer.frameCount));
+		const result = createFixtureArray(3, () => new Float32Array(renderer.frameCount));
 		let offset = 0;
 		for (let block = renderer.next(129); block; block = renderer.next(129)) {
 			result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length;

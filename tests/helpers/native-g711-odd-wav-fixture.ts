@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|ALAW/ULAW,4801 mono frames at48kHz.
 // sf_writef_float source: .15-amplitude200Hz sine. Required final RIFF pad retained.
 const ALAW_ENCODED = [
@@ -66,6 +67,6 @@ export function nativeG711OddWavFixture(format: 'alaw' | 'ulaw', frames: 4800 | 
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(frames === 4800 ? format === 'alaw' ? ALAW_EVEN_ENCODED : ULAW_EVEN_ENCODED : format === 'alaw' ? ALAW_ENCODED : ULAW_ENCODED, 'base64')));
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), frames === 4800 ? format === 'alaw' ? ALAW_EVEN_SHA256 : ULAW_EVEN_SHA256 : format === 'alaw' ? ALAW_SHA256 : ULAW_SHA256);
 	const reference = inflateSync(Buffer.from(frames === 4800 ? format === 'alaw' ? ALAW_EVEN_REFERENCE : ULAW_EVEN_REFERENCE : format === 'alaw' ? ALAW_REFERENCE : ULAW_REFERENCE, 'base64'));
-	const channel = Float32Array.from({ length: reference.length / 4 }, (_, frame) => reference.readFloatLE(frame * 4));
+	const channel = createFixtureSamples(reference.length / 4, (frame) => reference.readFloatLE(frame * 4));
 	return { file: new File([bytes], `Ordinary ${format}.wav`, { type: 'audio/wav' }), channel };
 }

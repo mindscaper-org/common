@@ -13,6 +13,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createNodeWebAudioEngineFactory, type NodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const mixDown of [true, false]) test(`Mix & Render does not add fades to already-rendered audio, mixDown=${mixDown}`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -98,7 +99,7 @@ async function renderCurrentProgramme(session: RealSession, native: NodeWebAudio
 		renderer.loadProject(projectForRuntimeConsumers(project), buffers);
 		const buffer = await renderer.renderMix({ startFrame: 0, endFrame: RECORDING_FRAMES }); assert.ok(buffer instanceof AudioBuffer);
 		assert.deepEqual([buffer.numberOfChannels, buffer.length, buffer.sampleRate], [2, RECORDING_FRAMES, 48_000]);
-		return Array.from({ length: 2 }, (_, channel) => {
+		return createFixtureArray(2, (channel) => {
 			const samples = new Float32Array(RECORDING_FRAMES); buffer.copyFromChannel(samples, channel); return samples;
 		});
 	} finally { await renderer.dispose(); }

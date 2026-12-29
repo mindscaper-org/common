@@ -8,6 +8,7 @@ import PianoRollWorkspacePanel from '../src/common/editor/ui/workspace/PianoRoll
 import { MIDI_EXTENSION_KEY, readMidiClip, withMidiClipData, withMidiTrackData } from '../src/common/editor/midi-model.ts';
 import type { EditorProject } from '../src/common/editor/types.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('piano-roll view and drag updates keep note options virtualized while edited labels stay live', async () => {
 	const dom = installReactTestDom();
@@ -41,7 +42,7 @@ test('piano-roll view and drag updates keep note options virtualized while edite
 		actions: { midi: { addNote: noop, updateNote: noop, updateNotes: noop, deleteNotes: noop,
 			resizeClip: noop, setInstrument: noop, previewNote: noop } },
 	};
-	const notes = Array.from({ length: 1_024 }, (_, index) => ({ id: `note-${index}`, pitch: 60,
+	const notes = createFixtureArray(1_024, (index) => ({ id: `note-${index}`, pitch: 60,
 		velocity: 96, channel: 0, startFrame: index * 24_000, durationFrames: 12_000 }));
 	const clip = withMidiClipData({ kind: 'audio' as const, id: 'clip', sourceId: 'source', title: 'Notes',
 		timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 120_000_000, sourceDurationFrames: 120_000_000 }, { version: 1, notes });

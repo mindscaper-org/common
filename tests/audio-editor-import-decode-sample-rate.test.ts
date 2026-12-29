@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { decodeStandaloneAudioForImport } from '../src/common/editor/controller/import/internal/standalone-audio-import-decoder.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 interface DecodedStub {
 	readonly sampleRate: number;
@@ -75,7 +76,7 @@ function createStubbedEngine({ offline = true } = {}) {
 
 function encodedBytes(): ArrayBuffer {
 	const bytes = new ArrayBuffer(16);
-	new Uint8Array(bytes).set(Uint8Array.from({ length: 16 }, (_unused, index) => index));
+	new Uint8Array(bytes).set(createFixtureBytes(16, (index) => index));
 	return bytes;
 }
 

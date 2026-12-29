@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBitcrusherProcessor } from '../src/common/editor/first-party-effects/bitcrusher/dsp.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function render(downsampling: number, block = 128): Float32Array {
-	const input = Float32Array.from({ length: 256 }, (_, frame) => frame / 512);
+	const input = createFixtureSamples(256, (frame) => frame / 512);
 	const output = new Float32Array(input.length);
 	const processor = createBitcrusherProcessor({ channelCount: 1,
 		params: { downsampling, bitDepth: 16, interpolation: 'sample-hold', dither: 'none', mix: 100 } });

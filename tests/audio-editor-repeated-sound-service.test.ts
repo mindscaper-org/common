@@ -5,13 +5,14 @@ import test from 'node:test';
 import { createRepeatedSoundService } from '../src/common/editor/controller/analysis/internal/repeated-sound-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const generation = new EditorProjectGeneration(); generation.activate('podcast');
 	let project = { id: 'podcast', revision: 1, tracks: [{ id: 'voice', type: 'audio' }] };
 	const reads: [number, number][] = [], commands: unknown[] = [], processing: boolean[] = [];
-	const samples = Float32Array.from({ length: 128 }, (_, i) => Math.sin(i * i) * .3);
+	const samples = createFixtureSamples(128, (i) => Math.sin(i * i) * .3);
 	const timeline = new Float32Array(24_000);
 	for (const offset of [100, 14_950, 23_872]) timeline.set(samples, offset);
 	const deps = {
@@ -98,7 +99,7 @@ test('a reference audio file searches without a template selection and labels ev
 	const f = fixture();
 	const result = await createRepeatedSoundService({ ...f.deps, getSelection: () => null })({}, undefined, {
 		name: 'jingle.wav', sampleRate: 1000,
-		channels: [Float32Array.from({ length: 128 }, (_, i) => Math.sin(i * i) * .3)],
+		channels: [createFixtureSamples(128, (i) => Math.sin(i * i) * .3)],
 	});
 	assert.deepEqual(result.matches.map(match => [match.startFrame, match.original]), [[100, false], [14_950, false], [23_872, false]]);
 	assert.equal(f.reads[0]?.[0], 0, 'the external example is not read from the episode');

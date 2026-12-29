@@ -11,9 +11,10 @@ import {
 	periodicHannWindowFloat64V1,
 	reflectedFloat32SampleV1,
 } from '../src/common/editor/assistance/internal/centered-periodic-hann-stft-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function sourceSignal(): Float32Array {
-	return Float32Array.from({ length: 2_049 }, (_, frame) => Math.fround(
+	return createFixtureSamples(2_049, (frame) => Math.fround(
 		0.2 * Math.sin(frame / 17) + (frame % 113 === 0 ? 0.3 : 0),
 	));
 }

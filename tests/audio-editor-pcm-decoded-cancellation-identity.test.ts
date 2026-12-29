@@ -9,6 +9,7 @@ import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { PcmStorageCorruptionError, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/pcm.js';
 import { encodePcmAdaptively, decodePcmWithWavPack } from '../src/common/editor/wavpack/operations.js';
 import { loadWavPackWasm } from '../src/common/editor/wavpack/runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function outcome(promise: Promise<unknown>) {
 	return promise.then(value => ({ rejected: false as const, value }), (error: unknown) => ({ rejected: true as const, error }));
@@ -27,7 +28,7 @@ async function fixture(stop: AbortController, reason: unknown, unrelated?: Error
 	const bytes = await readFile(new URL('../src/common/editor/wavpack/wavpack.wasm', import.meta.url));
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), '5197fb8fd8e6cbef210acad11eb2a9dd8395a519b5fd64ba14a1b4978041b0c5');
 	const runtime = await loadWavPackWasm(bytes);
-	const raw = Float32Array.from({ length: 1_024 }, (_, index) => (index % 13 - 6) / 16).buffer;
+	const raw = createFixtureSamples(1_024, (index) => (index % 13 - 6) / 16).buffer;
 	const geometry = { frames: 1_024, channelCount: 1, sampleRate: 48_000 };
 	const encoded = encodePcmAdaptively(raw, { ...geometry, runtime, requireWavPack: true });
 	assert.equal(encoded.encoding, PCM_ENCODING_WAVPACK_F32_V1);

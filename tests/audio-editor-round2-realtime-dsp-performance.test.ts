@@ -7,8 +7,9 @@ import { createVocoderProcessor } from '../src/common/editor/first-party-effects
 import { BandCompressor } from '../src/common/editor/first-party-effects/dynamics/core.ts';
 import { ComplementaryCrossover } from '../src/common/editor/complementary-crossover.ts';
 import { ReverbLiveProcessor } from '../src/common/editor/audacity-effects/reverb-live-processor.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const input = [Float32Array.from({ length: 513 }, (_, frame) => Math.sin(frame * .11) * .7)];
+const input = [createFixtureSamples(513, (frame) => Math.sin(frame * .11) * .7)];
 
 test('normalized identical standard-filter updates preserve history without coefficient design', (context) => {
 	const processor = createStandardFilterProcessor({ type: 'lowpass-filter', sampleRate: 48000, channelCount: 1, params: { frequency: 997, rolloff: 24 } });

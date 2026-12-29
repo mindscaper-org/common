@@ -9,6 +9,7 @@ import test, { type TestContext } from 'node:test';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
 import { createDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 async function fixture(context: TestContext, count = 1) {
 	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-selected-read-queue-'));
@@ -24,7 +25,7 @@ async function fixture(context: TestContext, count = 1) {
 	const descriptors = [];
 	for (let index = 0; index < count; index += 1) {
 		const path = join(directory, `audio-${index}.wav`);
-		await writeFile(path, Uint8Array.from({ length: 32 }, (_, offset) => index + offset));
+		await writeFile(path, createFixtureBytes(32, (offset) => index + offset));
 		descriptors.push(await store.registerSelectedRangePath(path, { owner }));
 	}
 	return { owner, store, handler, descriptors };
@@ -39,7 +40,7 @@ test('overlapping slices of one desktop audio selection wait for the active resp
 		blob.slice(0, 4).bytes(), blob.slice(12, 16).bytes(), blob.slice(28, 32).bytes(),
 	]);
 	assert.deepEqual(results, [0, 12, 28].map((start) => ({
-		status: 'fulfilled', value: Uint8Array.from({ length: 4 }, (_, offset) => start + offset),
+		status: 'fulfilled', value: createFixtureBytes(4, (offset) => start + offset),
 	})));
 });
 
@@ -51,7 +52,7 @@ test('desktop audio selections exceeding four active reads queue instead of retu
 		}).slice(4, 8).bytes()
 	)));
 	assert.deepEqual(results, descriptors.map((_, index) => ({
-		status: 'fulfilled', value: Uint8Array.from({ length: 4 }, (_, offset) => index + offset + 4),
+		status: 'fulfilled', value: createFixtureBytes(4, (offset) => index + offset + 4),
 	})));
 });
 

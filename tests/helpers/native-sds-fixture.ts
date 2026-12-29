@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 MIDI Sample Dump Standard PCM16 mono32k/4800frames.
 // A separately invoked FFmpeg5.1.4 decoder supplies the complete f32le reference.
 const ENCODED = [
@@ -65,5 +66,5 @@ export function nativeSdsFixture(): Readonly<{ file: File; channels: readonly Fl
 	assert.equal(createHash('sha256').update(reference).digest('hex'), 'e4cac5999535af44f3cc7e46c2e1d71808882972cc57c9858b1871212e87264e');
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Recording.sds', { type: 'audio/x-sds' }),
-		channels: [Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE(frame * 4))] };
+		channels: [createFixtureSamples(4800, (frame) => reference.readFloatLE(frame * 4))] };
 }

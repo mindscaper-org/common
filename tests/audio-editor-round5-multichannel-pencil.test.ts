@@ -7,6 +7,7 @@ import { createPencilSampleEdits } from '../src/common/editor/sample-edit.js';
 import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { createImmutablePcmChunks, editImmutablePcmSamples, readImmutablePcmRange }
 	from '../src/common/editor/pcm-chunks.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const count of [3, 6, 8]) test(`Pencil on the displayed right lane edits only native channel 1 of ${String(count)}`, () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
@@ -16,7 +17,7 @@ for (const count of [3, 6, 8]) test(`Pencil on the displayed right lane edits on
 	const lane = { dataset: { channelBodyTop: '20', channelHeightRatio: '0.5' },
 		getBoundingClientRect: () => ({ top: 10, height: 180 }) };
 	const point = samplePointAtPointer({ clientX: 32, clientY: 130 }, lane, clip, source, () => 32);
-	const original = Array.from({ length: count }, () => new Float32Array(96));
+	const original = createFixtureArray(count, () => new Float32Array(96));
 	const edits = createPencilSampleEdits({ clip, source, channel: point.channel, points: [point] });
 	const output = readImmutablePcmRange(editImmutablePcmSamples(createImmutablePcmChunks(original), edits).pcm);
 	assert.equal(point.channel, 1);

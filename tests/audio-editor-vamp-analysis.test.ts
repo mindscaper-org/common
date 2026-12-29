@@ -12,6 +12,7 @@ import {
 	vampFeatureFrameRange,
 	vampTimestampToFrame,
 } from '../src/common/editor/vamp-analysis.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BINARY_SHA256 = 'ab'.repeat(32);
 const PCM_SHA256 = 'cd'.repeat(32);
@@ -62,12 +63,12 @@ test('Vamp catalog and requests normalize closed native-independent models', () 
 });
 
 test('Vamp renderer admission matches native program and feature-value boundaries', () => {
-	const programs = Array.from({ length: 513 }, (_, index) => `Program ${String(index)}`);
+	const programs = createFixtureArray(513, (index) => `Program ${String(index)}`);
 	const catalog = normalizeVampAnalyzerCatalog([{ ...analyzer(), programs }]);
 	assert.equal(catalog[0]?.programs.length, programs.length);
 
 	const request = requestFixture();
-	const values = Array.from({ length: 4_097 }, (_, index) => index / 4_097);
+	const values = createFixtureArray(4_097, (index) => index / 4_097);
 	const result = normalizeVampAnalysisResult({
 		schemaVersion: 1, request,
 		features: [feature(0, 100_000_000, null, values, 'spectrum')],

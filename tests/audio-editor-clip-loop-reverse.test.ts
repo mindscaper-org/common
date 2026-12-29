@@ -19,6 +19,7 @@ import { audioRenderCustody } from './helpers/audio-render-custody.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const PERIOD = 4_800;
 const RATE = 48_000;
@@ -37,7 +38,7 @@ for (const [name, length, splitAt, originalPhase, reversedPhase] of [
 		const { controller, render, archive, store, open } = await audioRenderCustody(context);
 		const path = await mkdtemp(join(tmpdir(), 'goal-loop-reverse.'));
 		context.after(async () => { await rm(path, { recursive: true }); });
-		const source = Float32Array.from({ length: PERIOD }, (_, frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
+		const source = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([source], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);
 		const waveName = 'Asymmetric phrase.wav';
 		await writeFile(join(path, waveName), wav);

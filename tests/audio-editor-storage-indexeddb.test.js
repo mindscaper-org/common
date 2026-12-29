@@ -12,6 +12,7 @@ import {
 	parsePcmContainerIndex,
 } from '../src/common/editor/wavpack/index.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('IndexedDB source iteration is ordered, bounded, and closes each page transaction before yielding', async () => {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -32,8 +33,8 @@ test('IndexedDB source iteration is ordered, bounded, and closes each page trans
 		await new Promise((resolve) => setImmediate(resolve));
 	}
 
-	assert.deepEqual(chunks.map(({ index }) => index), Array.from({ length: 21 }, (_, index) => index));
-	assert.deepEqual(chunks.map(({ sample }) => sample), Array.from({ length: 21 }, (_, index) => index + 0.25));
+	assert.deepEqual(chunks.map(({ index }) => index), createFixtureArray(21, (index) => index));
+	assert.deepEqual(chunks.map(({ sample }) => sample), createFixtureArray(21, (index) => index + 0.25));
 	assert.equal(indexedDB.stats.sourceChunkGetAllCalls, 0);
 	const cursors = indexedDB.stats.cursorRequests.filter(({ store, index }) => store === 'sourceChunks' && index === 'sourceToken');
 	assert.ok(cursors.length >= 3, 'a multi-page source should use multiple short transactions');
@@ -51,7 +52,7 @@ test('IndexedDB copy-on-write iteration performs an ordered streaming merge acro
 	const writer = await store.beginSourceWrite('base', { sampleRate: 48_000, channelCount: 1 });
 	for (let index = 0; index < 19; index += 1) await writer.write([Float32Array.of(index)]);
 	await writer.commit({ chunkFrames: 1 });
-	const replacementIndices = Array.from({ length: 10 }, (_, index) => index * 2);
+	const replacementIndices = createFixtureArray(10, (index) => index * 2);
 	await store.writeDerivedSource(
 		'derived',
 		'base',
@@ -64,7 +65,7 @@ test('IndexedDB copy-on-write iteration performs an ordered streaming merge acro
 		assert.equal(indexedDB.stats.activeTransactions, 0);
 		samples.push(chunk.channels[0][0]);
 	}
-	assert.deepEqual(samples, Array.from({ length: 19 }, (_, index) => (
+	assert.deepEqual(samples, createFixtureArray(19, (index) => (
 		replacementIndices.includes(index) ? 100 + index : index
 	)));
 	assert.equal(indexedDB.stats.sourceChunkGetAllCalls, 0);
@@ -89,7 +90,7 @@ test('IndexedDB chunk paging remains correct when continuePrimaryKey is unavaila
 	const samples = [];
 	for await (const chunk of store.readSourceChunks('fallback-source')) samples.push(chunk.channels[0][0]);
 
-	assert.deepEqual(samples, Array.from({ length: 11 }, (_, index) => index));
+	assert.deepEqual(samples, createFixtureArray(11, (index) => index));
 	assert.equal(indexedDB.stats.sourceChunkGetAllCalls, 0);
 	assert.ok(indexedDB.stats.cursorRequests.filter(({ index }) => index === 'sourceToken').length >= 2);
 });

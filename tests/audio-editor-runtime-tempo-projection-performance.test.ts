@@ -14,6 +14,7 @@ import {
 	type Rational,
 	type SampleFrame,
 } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -70,7 +71,7 @@ test('runtime clips and annotations share the same validated tempo projection', 
 	for (const mode of ['musical', 'sampleLocked'] as const) {
 		for (const anchor of ['musical', 'sample'] as const) {
 			let tempoReads = 0;
-			const tempoMap: HoldTempoMap = { mode, events: Array.from({ length: 128 }, (_, index) => ({
+			const tempoMap: HoldTempoMap = { mode, events: createFixtureArray(128, (index) => ({
 				get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
 				...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
 			})) };
@@ -93,12 +94,12 @@ test('runtime projection preindexes one maximum-size tempo map for all project c
 	const clipCount = 4_096;
 	const tempoMap: HoldTempoMap = {
 		mode: 'musical',
-		events: Array.from({ length: eventCount }, (_, index) => ({
+		events: createFixtureArray(eventCount, (index) => ({
 			beat: { num: index, den: 1 },
 			bpm: { num: index % 2 ? 60 : 120, den: 1 },
 		})),
 	};
-	const clips = Array.from({ length: clipCount }, (_, index) => (
+	const clips = createFixtureArray(clipCount, (index) => (
 		musicalClip(`clip-${String(index)}`, { num: clipCount - index - 1, den: 1 })
 	));
 	const project: RuntimeClipProject = {

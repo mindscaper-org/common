@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareStreamedNormalization } from '../src/common/editor/audacity-effects/streamed-normalization.ts';
 import { applyAudacityNormalize, applyAudacityLoudnessNormalization } from '../src/common/editor/audacity-effects/basic.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8_000;
 const input = (channels: number, frames = 16_137) => Array.from({ length: channels }, (_, channel) =>
-	Float32Array.from({ length: frames }, (_, frame) => channel === 3 ? 0 :
+	createFixtureSamples(frames, (frame) => channel === 3 ? 0 :
 		.08 * (channel + 1) * Math.sin(frame * .31) + .02 * Math.cos(frame * .007) + .03));
 
 for (const channelCount of [1, 2, 6]) for (const independent of [false, true]) {

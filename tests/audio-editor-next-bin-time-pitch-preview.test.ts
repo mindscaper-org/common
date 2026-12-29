@@ -8,6 +8,7 @@ import { normalizeStaffPadRenderRequest } from '../src/common/editor/staffpad/pa
 import { loadStaffPadWasm, renderStaffPad } from '../src/common/editor/staffpad/runtime.js';
 import { createAudioEditorController, createTwoTrackFixture, ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface ScheduledBuffer {
 	readonly buffer: AudioBuffer | null;
@@ -17,7 +18,7 @@ interface ScheduledBuffer {
 for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} audition uses its authored processed audio`, async () => {
 	const sampleRate = 48_000;
 	const frames = sampleRate;
-	const pcm = Float32Array.from({ length: frames }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
+	const pcm = createFixtureSamples(frames, (frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
 	const { store } = await createTwoTrackFixture(`next-bin-${mode}`, new Map([['main', pcm], ['other', pcm]]), sampleRate);
 	const runtime = await loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
 	const contexts: MockAudioContext[] = [];

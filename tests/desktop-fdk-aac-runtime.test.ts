@@ -25,6 +25,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { freesoundLongM4aFixture } from './helpers/freesound-long-m4a-fixture.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SCRATCH = '/private/desktop-codecs';
 const stageRoot = process.env.FDK_AAC_TEST_STAGE;
@@ -41,7 +42,7 @@ test('the AAC fallback chooses the raw ADTS demuxer for a stored AAC stream', ()
 test('FDK AAC staging preserves every packet across scratch buffer boundaries', async () => {
 	await using directory = await scratch();
 	const fixture = new Uint8Array(await implicitAacFixture('he').file.arrayBuffer());
-	const adts = Buffer.concat(Array.from({ length: 300 }, () => fixture));
+	const adts = Buffer.concat(createFixtureArray(300, () => fixture));
 	const path = join(directory.path, 'input.aac');
 	const plan = await writeFdkAdts(adts, path, 100_000_000);
 	assert.equal(plan?.sampleRate, 24_000);
@@ -285,7 +286,7 @@ test('the staged FDK encoder writes explicit HE-AAC v1 M4A with sample-accurate 
 					&& result.output instanceof Uint8Array);
 				const interleaved = new Float32Array(Uint8Array.from(result.output).buffer);
 				return { sampleRate: geometry.sampleRate, channels: [0, 1].map(channel =>
-					Float32Array.from({ length: geometry.frameCount }, (_, frame) => interleaved[frame * 2 + channel]!)) };
+					createFixtureSamples(geometry.frameCount, (frame) => interleaved[frame * 2 + channel]!)) };
 			},
 		},
 	});

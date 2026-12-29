@@ -9,6 +9,7 @@ import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ff
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { dehazeReferenceV1 } from './helpers/video-dehaze-reference.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string,bytes: Uint8Array): void;readFile(name: string): Uint8Array;unlink(name: string): void };
 	exec(...args: string[]): number;reset(): void;setLogger(listener: (entry: { message: string }) => void): void }
@@ -23,19 +24,19 @@ test.before(async () => {
 const dehaze = (amount: number,id: string) => createVideoEffect('dehaze-v1',{ id,params: { amount } });
 
 test('registered shared Dehaze serializes actual pinned GEQ with alpha-exact ordered stages and CPU agreement', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 },(_,n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat()),before = [...source];
+	const source = new Uint8Array(createFixtureArray(256, (n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat()),before = [...source];
 	for (const amounts of [[100],[-100],[37.125],[37.125,-50],[-50,37.125]]) {
 		const effects = amounts.map((amount,n) => dehaze(amount,`dehaze_${String(n)}`)); let expected = [...source];
 		for (const amount of amounts) expected = dehazeReferenceV1(expected,16,amount);
 		const output = await applyVideoExactBrowserEffectsFinishing({ width: 16,height: 16,pixels: source },effects,new AbortController().signal);
 		try { assert.deepEqual([...output.pixels],expected); assert.deepEqual(execute(source,effects),expected); } finally { output.pixels.fill(0); }
-		assert.deepEqual(expected.filter((_,n) => n % 4 === 3),Array.from({ length: 256 },(_,n) => n)); assert.deepEqual(expected.slice(0,4),before.slice(0,4));
+		assert.deepEqual(expected.filter((_,n) => n % 4 === 3),createFixtureArray(256, (n) => n)); assert.deepEqual(expected.slice(0,4),before.slice(0,4));
 	}
 	assert.deepEqual([...source],before);
 });
 
 test('two registered Dehaze operations separated by point curves use their current stage input without changing compiled identity', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 },(_,n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
 	const invert = createVideoEffect('point-curves-v1',{ params: { master: [{ x: 0,y: 1 },{ x: 1,y: 0 }] } });
 	const first = dehazeReferenceV1(source,16,37.125),inverted = first.map((byte,n) => n % 4 === 3 ? byte : 255 - byte);
 	const expected = dehazeReferenceV1(inverted,16,-50),effects = [dehaze(37.125,'first'),invert,dehaze(-50,'second')];

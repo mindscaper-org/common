@@ -14,6 +14,7 @@ import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open
 import { partitionWorkspaceFiles, WORKSPACE_PROJECT_FILE_ACCEPT, WORKSPACE_IMPORT_FILE_ACCEPT } from '../src/common/editor/ui/workspace/workspace-file-routing.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 const MIME = 'application/vnd.soundscaper.scape+zip';
@@ -29,7 +30,7 @@ for (const [name, type, throughWorkspace] of [
 	const sender = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	const store = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false, databaseName: context.name });
 	context.after(async () => { await sender.close(); });
-	const pcm = Float32Array.from({ length: 480 }, (_, frame) => (frame % 19 - 9) / 16);
+	const pcm = createFixtureSamples(480, (frame) => (frame % 19 - 9) / 16);
 	const writer = await sender.beginSourceWrite(source.storageKey, source); await writer.write([pcm]); await writer.commit();
 	const archive = await exportScapeProject(project, sender); assert.ok(archive.blob instanceof Blob);
 	const runtime = createSoundscaperProjectRuntimeSelection();

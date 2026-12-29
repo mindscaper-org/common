@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { encodeDedicatedAudioPcm } from '../../src/common/editor/browser-dedicated-audio-codec.ts';
 import { oggPageCrc } from '../../src/common/editor/ogg-page-crc.ts';
 import { writeFlacFileMetadata } from '../../src/common/editor/flac-file-metadata.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 /** Both BOS pages precede data; the second genuine audio stream ends later. */
 export async function multiplexedOpusFixture(): Promise<Readonly<{
@@ -63,7 +64,7 @@ export async function chainedOpusFixture(): Promise<Readonly<{
 
 async function encode(frames: number, noise: boolean): Promise<Uint8Array<ArrayBuffer>> {
 	let state = 42;
-	const pcm = Float32Array.from({ length: frames }, (_, index) => noise
+	const pcm = createFixtureSamples(frames, (index) => noise
 		? ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 0x80000000 * .2 - .2
 		: Math.sin(index * .03) * .1);
 	return encodeDedicatedAudioPcm({ format: 'opus', input: new Uint8Array(pcm.buffer), frameCount: frames,
@@ -85,7 +86,7 @@ function pages(bytes: Uint8Array): Uint8Array<ArrayBuffer>[] {
 /** RFC9639 section10: map the maintained FLAC encoder's single real frame to Ogg. */
 export async function ordinaryOggFlacFixture(tags: Readonly<Record<string, string>> = {}): Promise<File> {
 	const frames = 1024;
-	const pcm = Float32Array.from({ length: frames }, (_, frame) => .3 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
+	const pcm = createFixtureSamples(frames, (frame) => .3 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
 	let encoded = await encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(pcm.buffer), frameCount: frames,
 		sampleRate: 48_000, channelCount: 1, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

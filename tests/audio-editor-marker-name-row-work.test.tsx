@@ -7,12 +7,13 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { resolveRuntimeTimelineAnnotationsProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 test('typing one marker name leaves every other marker row untouched', async () => {
 	const seed = createSoundscaperProject({ id: 'marker-name-work' });
-	const project = createSoundscaperProject({ ...seed, timelineAnnotations: Array.from({ length: 100 }, (_, i) => ({ id: `marker-${i}`, sequenceId: seed.primarySequenceId, kind: 'marker', anchor: 'sample', name: `Cue ${i}`, positionFrame: i * 48000, color: 'auto', batchId: null, opaqueExtensions: {} })) });
-	const reads = Array.from({ length: 100 }, () => 0);
+	const project = createSoundscaperProject({ ...seed, timelineAnnotations: createFixtureArray(100, (i) => ({ id: `marker-${i}`, sequenceId: seed.primarySequenceId, kind: 'marker', anchor: 'sample', name: `Cue ${i}`, positionFrame: i * 48000, color: 'auto', batchId: null, opaqueExtensions: {} })) });
+	const reads = createFixtureArray(100, () => 0);
 	const annotations = resolveRuntimeTimelineAnnotationsProjection(project).map((annotation, i) => ({ ...annotation, get name() { reads[i] = (reads[i] ?? 0) + 1; return annotation.name; } }));
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');

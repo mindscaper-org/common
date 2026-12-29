@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { unzlibSync } from 'fflate';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 // Untouched libsndfile 1.2.2 recordings. Each SSND size includes one zero alignment byte.
 const RECORDINGS = {
@@ -15,6 +16,6 @@ export function libsndfileAiffAlignmentFixture() {
 		new File([unzlibSync(Uint8Array.from(atob(compressed), character => character.charCodeAt(0)))], name, { type: 'audio/x-aiff' })
 	));
 	const frameCount = 4_411;
-	const samples = Float32Array.from({ length: frameCount }, (_, frame) => PATTERN[frame % PATTERN.length]!);
+	const samples = createFixtureSamples(frameCount, (frame) => PATTERN[frame % PATTERN.length]!);
 	return { files, frameCount, samples, sampleRate: 44_100 };
 }

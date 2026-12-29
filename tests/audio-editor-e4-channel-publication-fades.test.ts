@@ -6,6 +6,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const operation of ['merge', 'split', 'track-resample', 'clip-resample', 'swap', 'render'] as const) {
 	for (const fade of [0, 32]) test(`${operation} preserves authored edge fades ${fade}`, async context => {
@@ -21,7 +22,7 @@ for (const operation of ['merge', 'split', 'track-resample', 'clip-resample', 's
 				pan: operation === 'merge' ? (index ? 1 : -1) : 0, clipIds: [clip.id] })) });
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write(Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount).fill(.25)));
+		await writer.write(createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount).fill(.25)));
 		await writer.commit();
 		const runtime = createSoundscaperProjectRuntimeSelection();
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,

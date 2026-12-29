@@ -20,6 +20,7 @@ import {
 } from '../src/common/editor/video-motion-processing-v27.ts';
 import { processTemporalDenoiseV1 } from '../src/common/editor/video-motion-denoise-v27.ts';
 import { sampleGrayVideoFrameBilinearV1 } from '../src/common/editor/gray-video-frame-sampling-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SHA_A = 'a1'.repeat(32);
 const SHA_B = 'b2'.repeat(32);
@@ -27,7 +28,7 @@ const SHA_B = 'b2'.repeat(32);
 function translatedDot(dx: number, dy: number): ReturnType<typeof createGrayVideoFrameV1> {
 	const width = 16;
 	const height = 16;
-	const samples = Array.from({ length: width * height }, () => 0);
+	const samples = createFixtureArray(width * height, () => 0);
 	for (let y = 5 + dy; y < 10 + dy; y += 1) {
 		for (let x = 4 + dx; x < 9 + dx; x += 1) samples[y * width + x] = 1;
 	}
@@ -164,7 +165,7 @@ test('Shi-Tomasi features and pyramidal Lucas-Kanade tracks are deterministic', 
 
 test('overlapping Shi–Tomasi windows retain their exact floating-point scores and ordering', () => {
 	const width = 35, height = 15;
-	const samples = Array.from({ length: width * height }, (_, i) => ((i * 73) ^ ((i % width + 1) * i)) % 251 / 251);
+	const samples = createFixtureArray(width * height, (i) => ((i * 73) ^ ((i % width + 1) * i)) % 251 / 251);
 	const frame = createGrayVideoFrameV1({ width, height, samples });
 	const features = detectShiTomasiFeaturesV1(frame, { maximumFeatures: 50, quality: 0.0001, minimumDistance: 1.5 });
 	assert.equal(createHash('sha256').update(JSON.stringify(features)).digest('hex'),
@@ -188,7 +189,7 @@ test('tracking adjacent pairs keeps the same output when reusing the middle pyra
 test('iterated tracking retains its subpixel tracks, errors and lost border features', () => {
 	const width = 40, height = 32;
 	const frameAt = (dx: number, dy: number) => createGrayVideoFrameV1({
-		width, height, samples: Array.from({ length: width * height }, (_, i) => {
+		width, height, samples: createFixtureArray(width * height, (i) => {
 			const x = i % width - dx, y = Math.floor(i / width) - dy;
 			return ((x * 73 ^ y * 63) & 255) / 255;
 		}),
@@ -222,7 +223,7 @@ test('deterministic RANSAC recovers a similarity transform and ignores an outlie
 });
 
 test('deterministic RANSAC keeps its maximum match set bounded while rejecting outliers', () => {
-	const matches = Array.from({ length: 512 }, (_, index) => {
+	const matches = createFixtureArray(512, (index) => {
 		const source = { x: index % 32, y: Math.floor(index / 32) };
 		return {
 			source,

@@ -8,6 +8,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { isRuntimeProjectProjection, resolveRuntimeClipProjection, resolveRuntimeProjectProjection, type RuntimeClipProject, type RuntimePersistedClip } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('runtime projection retains named document fields while replacing persisted coordinates', () => {
 	const project: RuntimeClipProject & Readonly<{ id: string; title: string }> = {
@@ -109,7 +110,7 @@ void test('command projection preserves source identity and supplies only the vi
 
 void test('the source command view projects the annotation clock only once', () => {
 	let tempoReads = 0;
-	const tempoMap = { mode: 'musical' as const, events: Array.from({ length: 128 }, (_, index) => ({
+	const tempoMap = { mode: 'musical' as const, events: createFixtureArray(128, (index) => ({
 		get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
 	})) };
 	const project = { sampleRate: 48_000, tempoMap, clips: [], tracks: [], projectBin: { clips: [] },
@@ -123,7 +124,7 @@ void test('the source command view projects the annotation clock only once', () 
 });
 
 void test('audio-only command reconciliation skips both video source indexes', () => {
-	const sources = Array.from({ length: 128 }, (_, index) => createAudioSource({ id: `audio-${index}`,
+	const sources = createFixtureArray(128, (index) => createAudioSource({ id: `audio-${index}`,
 		storageKey: `audio-${index}`, mimeType: 'audio/wav', frameCount: 48_000,
 		channelCount: 1, sampleRate: 48_000, originalSampleRate: 48_000, chunkFrames: 65_536 }));
 	const project = createCurrentAudioEditorProject({ sources });

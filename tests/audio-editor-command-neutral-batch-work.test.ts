@@ -6,13 +6,14 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { createTrackStructuralOperationService } from '../src/common/editor/controller/track-audio/internal/track-structural-operation-service.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-10-26T00:00:00.000Z';
 
 test('actual Mute All shares an owned command draft across every necessary track update', () => {
 	const count = 100;
 	const project = createSoundscaperProject({ id: 'mute-batch-work', now: NOW,
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, clipIds: [] })) });
+		tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`, clipIds: [] })) });
 	const commands: AudioEditorCommand[] = [];
 	createTrackStructuralOperationService({ lifetime: { assertActive() {} }, getProject: () => project as unknown as ControllerProject,
 		getSelectedTrackId: () => null, editingBlocked: () => false, getPositionFrames: () => 0,
@@ -45,8 +46,8 @@ test('a track display command leaves clip authority intact without building timi
 	const count = 500;
 	const project = createSoundscaperProject({ id: 'display-timing-work', now: NOW,
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 64 }],
-		tracks: [{ id: 'audio', clipIds: Array.from({ length: count }, (_, index) => `clip-${index}`) }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 64,
+		tracks: [{ id: 'audio', clipIds: createFixtureArray(count, (index) => `clip-${index}`) }],
+		clips: createFixtureArray(count, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 64,
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) });
 	const original = Array.prototype.map;
 	let signatures = 0;

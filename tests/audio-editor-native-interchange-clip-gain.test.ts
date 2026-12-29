@@ -10,9 +10,10 @@ import { hindenburgSession } from './helpers/hindenburg-import-fixture.ts';
 import { reaperSession } from './helpers/reaper-import-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
-const pcm = Float32Array.from({ length: sampleRate }, (_, frame) => ((frame % 53) - 25) / 2 ** 16);
+const pcm = createFixtureSamples(sampleRate, (frame) => ((frame % 53) - 25) / 2 ** 16);
 const fixtures = [
 	{ format: 'reaper', extension: 'rpp', text: (gain: number) => reaperSession()
 		.replace('VOLPAN 0.5 0 0.5 -1', `VOLPAN 8 0 ${-gain / 8} -1`) },

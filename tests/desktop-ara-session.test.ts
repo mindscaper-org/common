@@ -5,6 +5,7 @@ import test from 'node:test'
 
 import { DesktopAraSessions, type AraBackend } from '../desktop/ara-session-service.ts'
 import { admitAraSource, admitAraPcm } from '../src/common/editor/ara-contract.ts'
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const source = Object.freeze({
 	sourceId: 'clip-1', name: 'Voice', sampleRate: 48_000, channelCount: 1,
@@ -21,7 +22,7 @@ function fixture(options: { supported?: boolean; deferred?: boolean } = {}) {
 		openEditor: async () => { calls.push('editor') },
 		render: async (request) => {
 			calls.push('render')
-			return Array.from({ length: request.channelCount }, () => new Float32Array(request.frameCount).fill(0.25))
+			return createFixtureArray(request.channelCount, () => new Float32Array(request.frameCount).fill(0.25))
 		},
 		close: async () => { calls.push('close') },
 	}

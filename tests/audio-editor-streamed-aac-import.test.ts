@@ -8,6 +8,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { aacSourceMetadata } from '../src/common/editor/aac-source-geometry.ts';
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function withNativeAacFixture(body: (seen: { packets: number; constructors: number; closedData: number; closedDecoders: number; flushes: number }) => Promise<void>, supported = true): Promise<void> {
 	const seen = { packets: 0, constructors: 0, closedData: 0, closedDecoders: 0, flushes: 0 };
@@ -19,7 +20,7 @@ async function withNativeAacFixture(body: (seen: { packets: number; constructors
 		constructor(readonly timestamp: number) {
 			const firstFrame = Math.round(timestamp / 1e6 * 48_000);
 			this.sample = new AudioSample({ format: this.format, sampleRate: this.sampleRate, numberOfChannels: this.numberOfChannels,
-				timestamp: timestamp / 1e6, data: Float32Array.from({ length: 2048 }, (_, index) => firstFrame + index % 1024) });
+				timestamp: timestamp / 1e6, data: createFixtureSamples(2048, (index) => firstFrame + index % 1024) });
 		}
 		copyTo(destination: AllowSharedBufferSource, options: AudioDataCopyToOptions): void { this.sample.copyTo(destination, options); }
 		close(): void { if (!this.closed) { this.closed = true; this.sample.close(); seen.closedData++; } }
@@ -109,12 +110,12 @@ test('fragmented native AAC import trims its validated priming and partial final
 		assert.deepEqual(channels[0], channels[1]);
 		values.push(...channels[0]!);
 	} });
-	assert.deepEqual(values, Array.from({ length: 1030 }, (_, index) => index + 1024));
+	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 	assert.equal(seen.packets, 3); assert.equal(seen.closedData, 3); assert.equal(seen.closedDecoders, 1); assert.equal(seen.flushes, 1);
 	const noPriming = await prepareStreamedAudioImport(await encodedFixture(1030, { packets: 2 }));
 	const unshifted: number[] = [];
 	await noPriming.stream({ chunkFrames: 127, onChunk(channels) { unshifted.push(...channels[0]!); } });
-	assert.deepEqual(unshifted, Array.from({ length: 1030 }, (_, index) => index));
+	assert.deepEqual(unshifted, createFixtureArray(1030, (index) => index));
 	assert.equal(seen.packets, 5); assert.equal(seen.closedData, 5); assert.equal(seen.closedDecoders, 2); assert.equal(seen.flushes, 2);
 }));
 
@@ -138,8 +139,8 @@ test('desktop AAC prefers the main provider and preserves validated priming and 
 			calls++;
 			assert.equal(options.format, 'aac-m4a');
 			return Promise.resolve({ sampleRate: 48_000, channels: [
-				Float32Array.from({ length: 3072 }, (_, index) => index),
-				Float32Array.from({ length: 3072 }, (_, index) => index),
+				createFixtureSamples(3072, (index) => index),
+				createFixtureSamples(3072, (index) => index),
 			] });
 		} },
 	});
@@ -147,7 +148,7 @@ test('desktop AAC prefers the main provider and preserves validated priming and 
 	assert.equal(prepared.descriptor.frameCount, 1030);
 	const values: number[] = [];
 	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]!); } });
-	assert.deepEqual(values, Array.from({ length: 1030 }, (_, index) => index + 1024));
+	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 	assert.equal(calls, 1);
 	assert.equal(seen.constructors, 0);
 	assert.equal(seen.packets, 0);
@@ -204,5 +205,5 @@ test('a full presentation edit does not subtract tagged AAC priming twice', asyn
 	const values: number[] = [];
 	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]!); } });
 	assert.equal(prepared.descriptor.frameCount, 1030);
-	assert.deepEqual(values, Array.from({ length: 1030 }, (_, index) => index + 1024));
+	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 }));

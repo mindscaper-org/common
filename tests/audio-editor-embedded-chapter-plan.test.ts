@@ -8,6 +8,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 import { normalizeMediaExportSettings } from '../src/common/editor/media-export.js';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createEffect } from '../src/common/editor/effects.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function projectWithLabels() {
 	return createCurrentAudioEditorProject({
@@ -126,7 +127,7 @@ test('encoding settings preserve and validate chapter data without changing ordi
 		embeddedChapters: [{ startFrame: 0, endFrame: 48_000, title: 'あ'.repeat(86) }],
 	}), /M4A.*255/iu);
 	assert.throws(() => normalizeMediaExportSettings('aac-m4a', {
-		embeddedChapters: Array.from({ length: 256 }, (_, index) => ({ startFrame: index, endFrame: index + 1, title: '' })),
+		embeddedChapters: createFixtureArray(256, (index) => ({ startFrame: index, endFrame: index + 1, title: '' })),
 	}), /M4A.*255/iu);
 });
 

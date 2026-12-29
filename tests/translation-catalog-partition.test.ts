@@ -13,17 +13,18 @@ import { createTranslationCatalogBundlePlugin, renderTranslationCatalogModule } 
 import { assembleTranslationCatalogModule, partitionTranslationCatalog, translationCatalogPartId,
 	TRANSLATION_CATALOG_MODULE_BYTES } from '../scripts/lib/translation-catalog-partition.mjs';
 import { loadBundledTranslationCatalogModule } from './helpers/translation-catalog-module-loader.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function catalog(locale = 'fr'): Record<string, unknown> {
 	return { schemaVersion: 2, locale, provenance: { machine: { model: 'Pinned' } }, entries: Object.fromEntries(
-		Array.from({ length: 600 }, (_, index) => [`key${index}`, ['machine',
+		createFixtureArray(600, (index) => [`key${index}`, ['machine',
 			`English ${index}: ${'Long source message '.repeat(20)}`,
 			`Text ${index}: ${'Long translated message '.repeat(20)}`]])) };
 }
 
 /** Enough authored keys to retain entry partitioning after both text-pool optimizations. */
 function partitionedCatalog(locale = 'fr'): Record<string, unknown> {
-	return { ...catalog(locale), entries: Object.fromEntries(Array.from({ length: 5_000 }, (_, index) => [
+	return { ...catalog(locale), entries: Object.fromEntries(createFixtureArray(5_000, (index) => [
 		`key${index}`, ['machine',
 			`English ${index % 100}: ${'Long source message '.repeat(20)}`,
 			`${locale} text ${index}: ${'Long translated message '.repeat(20)}`],

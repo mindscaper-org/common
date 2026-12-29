@@ -8,6 +8,7 @@ import {
 	VIDEO_PREVIEW_EFFECT_CACHE_MAXIMUM_BYTES,
 	VIDEO_PREVIEW_EFFECT_CACHE_MAXIMUM_ENTRIES,
 } from '../src/common/editor/controller/clip-video/video-preview-effect-result-cache.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function input(key: string | object = {}) {
 	return {
@@ -109,7 +110,7 @@ test('frame cleanup releases departed and no longer reusable clips once', () => 
 
 test('entry admission stays bounded and does not evict another active result', () => {
 	const { cache, complete, allocated } = fixture();
-	const requests = Array.from({ length: VIDEO_PREVIEW_EFFECT_CACHE_MAXIMUM_ENTRIES }, (_, index) => input(String(index)));
+	const requests = createFixtureArray(VIDEO_PREVIEW_EFFECT_CACHE_MAXIMUM_ENTRIES, (index) => input(String(index)));
 	const retained = requests.map(complete);
 	assert.equal(cache.acquire(input('overflow')), null);
 	assert.equal(allocated.length, VIDEO_PREVIEW_EFFECT_CACHE_MAXIMUM_ENTRIES);

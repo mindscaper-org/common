@@ -5,13 +5,14 @@ import test from 'node:test';
 import { renderExactAudioWarpPcm } from '../src/common/editor/audio-warp-render-parity.ts';
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 import { selectedTrackSpectralPeaks, snapSpectralCenterToPeak } from '../src/common/editor/ui/timeline/spectral-center-gesture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectral snapping follows the audible frequency of an authored warp segment', () => {
 	const sampleRate = 48_000;
 	const sourceRate = 8192;
 	const project = { sampleRate, tempoMap: { mode: 'musical' as const,
 		events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } };
-	const tone = Float32Array.from({ length: sourceRate * 4 }, (_, frame) =>
+	const tone = createFixtureSamples(sourceRate * 4, (frame) =>
 		.5 * Math.sin(2 * Math.PI * 512 * frame / sourceRate));
 	const clip = { id: 'warped', kind: 'audio', anchor: 'sample', sourceId: 'tone',
 		timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: tone.length,

@@ -8,6 +8,7 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['range', 'clips', 'source', 'macro'] as const) test(`ordinary ${mode} effects stream below the memory ceiling and retain save/reopen and undo`, async context => {
 	const factory = createNodeWebAudioEngineFactory(context); context.after(async () => { await factory.dispose(); });
@@ -18,7 +19,7 @@ for (const mode of ['range', 'clips', 'source', 'macro'] as const) test(`ordinar
 	const track = createAudioTrack({ id: 'track', clipIds: [clip.id] });
 	const project = createSoundscaperProject({ id: 'streamed-project', sources: [source], clips: [clip], tracks: [track],
 		sequences: [{ id: 'main', trackIds: [track.id] }], primarySequenceId: 'main' });
-	const input = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: frameCount }, (_, frame) => .1 * (channel + 1) * Math.sin(frame * .125) + .01));
+	const input = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(frameCount, (frame) => .1 * (channel + 1) * Math.sin(frame * .125) + .01));
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	for (let offset = 0; offset < frameCount; offset += source.chunkFrames) await writer.write(input.map(channel => channel.subarray(offset, offset + source.chunkFrames)));
 	await writer.commit(); await store.saveProject(project); await controller.actions.project.open(project);

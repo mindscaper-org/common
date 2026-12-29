@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createSourceEditorEffects } from '../src/common/editor/controller/effects/internal/source-editor-effects.ts';
 import type { EffectSelectionProject } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { SOURCE_CHUNK_FRAMES } from '../src/common/editor/source-pcm-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(sampleRate = 48_000, options: {
 	frameCount?: number; windowReads?: Array<readonly [number, number]>; missingWindowStart?: number;
@@ -17,7 +18,7 @@ function fixture(sampleRate = 48_000, options: {
 		clips: [{ id: 'clip', kind: 'audio', sourceId: 'source', sourceStartFrame: 2, sourceDurationFrames: 3, durationFrames: 3, timelineStartFrame: 400 }],
 	};
 	const initialProject = project;
-	const channels = [Float32Array.from({ length: frameCount }, (_, frame) => frame + 1)];
+	const channels = [createFixtureSamples(frameCount, (frame) => frame + 1)];
 	const buffer = { length: frameCount, numberOfChannels: 1, sampleRate, getChannelData: (index: number) => channels[index]! };
 	const loads: string[] = [];
 	let published = 0;

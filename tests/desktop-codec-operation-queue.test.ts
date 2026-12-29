@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DesktopCodecOperationQueue } from '../desktop/desktop-codec-operation-queue.ts';
 import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const refused = (reason: 'busy' | 'cancelled'): string => reason;
 
@@ -11,7 +12,7 @@ test('codec admission preserves four independent execution slots', async () => {
 	const queue = new DesktopCodecOperationQueue(4);
 	const release = deferred<void>();
 	let active = 0, peak = 0, starts = 0;
-	const jobs = Array.from({ length: 7 }, () => queue.run(async () => {
+	const jobs = createFixtureArray(7, () => queue.run(async () => {
 		active += 1; starts += 1; peak = Math.max(peak, active);
 		await release.promise;
 		active -= 1;
@@ -20,7 +21,7 @@ test('codec admission preserves four independent execution slots', async () => {
 	await waitFor(() => starts === 4, 'four concurrent codec jobs');
 	assert.equal(active, 4);
 	release.resolve();
-	assert.deepEqual(await Promise.all(jobs), Array.from({ length: 7 }, () => 'done'));
+	assert.deepEqual(await Promise.all(jobs), createFixtureArray(7, () => 'done'));
 	assert.equal(peak, 4);
 	assert.throws(() => new DesktopCodecOperationQueue(5), RangeError);
 });
@@ -43,13 +44,13 @@ test('codec queues bound waiting jobs without starting overflow work', async () 
 	const queue = new DesktopCodecOperationQueue(1);
 	const release = deferred<string>();
 	const first = queue.run(() => release.promise, { refused });
-	const waiting = Array.from({ length: 8 }, () => queue.run(async () => 'next', { refused }));
+	const waiting = createFixtureArray(8, () => queue.run(async () => 'next', { refused }));
 	let ran = false;
 	assert.equal(await queue.run(async () => { ran = true; return 'excess'; }, { refused }), 'busy');
 	assert.equal(ran, false);
 	release.resolve('done');
 	assert.equal(await first, 'done');
-	assert.deepEqual(await Promise.all(waiting), Array.from({ length: 8 }, () => 'next'));
+	assert.deepEqual(await Promise.all(waiting), createFixtureArray(8, () => 'next'));
 });
 
 test('cancelled codec waiters are removed before their operation or input staging starts', async () => {

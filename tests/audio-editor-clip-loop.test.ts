@@ -15,6 +15,7 @@ import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-
 import { createSpectrogramSampleViews } from '../src/common/editor/ui/timeline/spectrogram-sample-view.ts';
 import { clipStretchPointerPreview, loopPointerPreview, sameLoopPointerClip } from '../src/common/editor/ui/timeline/clip-loop-pointer.ts';
 import { createTimelineClipViewModel } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const original = { id: 'clip', kind: 'audio', anchor: 'sample', timelineStartFrame: 100, durationFrames: 100,
 	sourceId: 'source', sourceStartFrame: 20, sourceDurationFrames: 200, reversed: false, opaqueExtensions: { other: 'kept' } };
@@ -73,7 +74,7 @@ test('waveforms and source windows repeat the actual content instead of stretchi
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 5, 7), { startFrame: 1, endFrame: 3 });
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 3, 5), { startFrame: 0, endFrame: 4 });
 	const views = createSpectrogramSampleViews([Float32Array.of(0.2,0.4,-0.2,-0.4)], { ...repeated, timelineStartFrame: 0, waveformStartFrame: 0, waveformEndFrame: 10 }, {});
-	assert.deepEqual(Array.from({ length: 10 }, (_, index) => views[0]!.sampleAt(index)), Array.from(waveform.channels[0]!));
+	assert.deepEqual(createFixtureArray(10, (index) => views[0]!.sampleAt(index)), Array.from(waveform.channels[0]!));
 });
 
 test('loop commands persist, split with the correct phase, move, stretch, and replace rendered media', () => {

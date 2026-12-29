@@ -8,6 +8,7 @@ import {
 	type BrowserContainerAudioDecodeSession,
 	type BrowserContainerAudioSample,
 } from '../src/common/editor/browser-container-audio-decode.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('browser container audio decode preserves timeline gaps and closes every resource', async () => {
 	const samples = [
@@ -76,8 +77,8 @@ test('browser container audio decode rejects output beyond its bound and observe
 
 test('browser container audio decode trims millisecond timestamp jitter without duplicating samples', async () => {
 	const sampleRate = 44_100;
-	const first = sample(0, [Array.from({ length: 1_024 }, () => 1)], sampleRate);
-	const second = sample(0.023, [Array.from({ length: 1_024 }, (_, index) => index + 1_000)], sampleRate);
+	const first = sample(0, [createFixtureArray(1_024, () => 1)], sampleRate);
+	const second = sample(0.023, [createFixtureArray(1_024, (index) => index + 1_000)], sampleRate);
 	const decoded = await decodeBrowserContainerAudio(new Blob(['webm']), {
 		durationSeconds: 0.05,
 		openSession: async () => ({

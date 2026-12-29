@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { analyzeAssistanceDeepFilterChannelV1, createAssistanceDeepFilterChannelAnalyzerV1 } from '../src/common/editor/assistance/deepfilternet3-signal-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('DeepFilter overlapping windows reuse only exact interior spectra within a byte budget', () => {
-	const source = Float32Array.from({ length: 24_000 }, (_, frame) => Math.sin(frame * 0.013) * 0.2);
+	const source = createFixtureSamples(24_000, (frame) => Math.sin(frame * 0.013) * 0.2);
 	const analyzer = createAssistanceDeepFilterChannelAnalyzerV1(64 * 1024);
 	const first = source.subarray(0, 14_400);
 	assert.deepEqual(analyzer.analyze(first, 0), analyzeAssistanceDeepFilterChannelV1(first));

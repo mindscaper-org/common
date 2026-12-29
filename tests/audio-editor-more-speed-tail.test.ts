@@ -8,6 +8,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function project(seconds = 1, sampleRate = 48_000) {
 	const frames = Math.round(seconds * sampleRate);
@@ -26,12 +27,11 @@ function fixture(seconds = 1, rate = 48_000) {
 			requests.push({ frames, tail: Number(tailFrames) });
 			// Deterministic storage/render boundary: the production range planner
 			// decides whether the known one-second audible release is admitted.
-			return { channels: Array.from({ length: 2 }, () => new Float32Array(frames).fill(.25)), sampleRate: rate };
+			return { channels: createFixtureArray(2, () => new Float32Array(frames).fill(.25)), sampleRate: rate };
 		} });
 	engine.loadProject(project(seconds, rate));
 	const pitchPreserver: NonNullable<NonNullable<Parameters<typeof engine.playAtSpeed>[1]>['pitchPreserver']> =
-		(channels, _rate, speed) => Promise.resolve(channels.map(channel => Float32Array.from({ length: Math.ceil(channel.length / speed) },
-			(_, frame) => channel[Math.min(channel.length - 1, Math.floor(frame * speed))]!)));
+		(channels, _rate, speed) => Promise.resolve(channels.map(channel => createFixtureSamples(Math.ceil(channel.length / speed), (frame) => channel[Math.min(channel.length - 1, Math.floor(frame * speed))]!)));
 	return { engine, device, requests, pitchPreserver };
 }
 

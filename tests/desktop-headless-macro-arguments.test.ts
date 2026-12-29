@@ -7,6 +7,7 @@ import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { parseHeadlessMacroArguments, readHeadlessMacroSource } from '../desktop/headless-macro-arguments.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const cwd = resolve('cli-fixture');
 
@@ -34,7 +35,7 @@ test('run rejects missing values, ambiguous options and unsupported outputs', ()
 	assert.throws(() => parseHeadlessMacroArguments([...args, '--format', 'ogg'], cwd), /wav, flac or mp3/u);
 	assert.throws(() => parseHeadlessMacroArguments([...args, '--out-dir', 'elsewhere'], cwd), /only be specified once/u);
 	assert.throws(() => parseHeadlessMacroArguments([...args, '--unknown', 'value'], cwd), /Unknown option/u);
-	assert.throws(() => parseHeadlessMacroArguments([...args, ...Array.from({ length: 100 }, () => ['--input', 'in.wav']).flat()], cwd), /at most 100/u);
+	assert.throws(() => parseHeadlessMacroArguments([...args, ...createFixtureArray(100, () => ['--input', 'in.wav']).flat()], cwd), /at most 100/u);
 });
 
 test('run reads UTF-8 macro source without evaluating it and rejects excess bytes', async (context) => {

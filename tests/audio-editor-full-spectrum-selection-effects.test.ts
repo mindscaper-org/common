@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { audioRenderCustody } from './helpers/audio-render-custody.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const DURATION_FRAMES = SAMPLE_RATE / 4;
@@ -25,7 +26,7 @@ async function openMixedRates(context: Parameters<typeof audioRenderCustody>[0])
 	const tracks = TRACKS.map(({ id }, index) => createAudioTrack({ id, name: id, clipIds: [clips[index]!.id] }));
 	const audio = new Map(sources.map((source, index) => {
 		let seed = 19 + index;
-		const left = Float32Array.from({ length: source.frameCount }, () => {
+		const left = createFixtureSamples(source.frameCount, () => {
 			seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 			return seed / 2 ** 34;
 		});

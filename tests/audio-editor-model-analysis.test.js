@@ -17,6 +17,7 @@ import {
 	apply,
 	createFixture,
 } from './helpers/audio-editor-model-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('duration, aggregate stereo minutes, and supported envelopes do not count clip reuse twice', () => {
 	const sourceFrames = AUDIO_EDITOR_SAMPLE_RATE * 60 * 31;
@@ -128,7 +129,7 @@ test('export tails include the longest active routed group or send rack', () => 
 test('streaming analysis is chunk-invariant and reports channel-aware production levels', () => {
 	const sampleRate = 8_000;
 	const frames = sampleRate * 4;
-	const left = Float32Array.from({ length: frames }, (_, index) => 0.5 * Math.sin(2 * Math.PI * 440 * index / sampleRate));
+	const left = createFixtureSamples(frames, (index) => 0.5 * Math.sin(2 * Math.PI * 440 * index / sampleRate));
 	const right = left.slice();
 	const oneShot = analyzeAudioChannels([left, right], sampleRate);
 	const streaming = createStreamingAudioAnalyzer({ sampleRate, channelCount: 2 });
@@ -161,7 +162,7 @@ test('streaming analysis handles silence, anti-phase stereo, clipping, and short
 	assert.equal(silent.loudnessRangeLufs, null);
 	assert.equal(silent.peakDbfs, -120);
 
-	const left = Float32Array.from({ length: sampleRate }, (_, index) => Math.sin(2 * Math.PI * 200 * index / sampleRate));
+	const left = createFixtureSamples(sampleRate, (index) => Math.sin(2 * Math.PI * 200 * index / sampleRate));
 	const right = Float32Array.from(left, (sample) => -sample);
 	left[5] = 1.2;
 	right[5] = -1.2;
@@ -174,9 +175,9 @@ test('streaming analysis handles silence, anti-phase stereo, clipping, and short
 
 test('stereo correlation retains quiet AC variation over a DC offset', () => {
 	const frames = 32_000;
-	const left = Float32Array.from({ length: frames }, (_, frame) => 0.5 + (frame % 2 ? 1e-7 : -1e-7));
+	const left = createFixtureSamples(frames, (frame) => 0.5 + (frame % 2 ? 1e-7 : -1e-7));
 	const same = left.slice();
-	const opposite = Float32Array.from({ length: frames }, (_, frame) => 0.5 + (frame % 2 ? -1e-7 : 1e-7));
+	const opposite = createFixtureSamples(frames, (frame) => 0.5 + (frame % 2 ? -1e-7 : 1e-7));
 	assert.ok(Math.abs(analyzeAudioChannels([left, same], 8_000).stereoCorrelation - 1) < 1e-12);
 	assert.ok(Math.abs(analyzeAudioChannels([left, opposite], 8_000).stereoCorrelation + 1) < 1e-12);
 });

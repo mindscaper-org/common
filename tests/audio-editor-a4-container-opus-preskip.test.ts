@@ -8,6 +8,7 @@ import { isoOpusTailFixture } from './helpers/native-video-audio-tail-fixture.ts
 import { hasReviewedContainerOpusPreSkip, preferContainerOpusPreSkipDecoder } from '../src/common/editor/browser-container-opus-decoder.ts';
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('bounded video audio uses proven Opus pre-skip rather than a native support advertisement', async () => {
 	const originalDecoder = globalThis.AudioDecoder, originalFetch = globalThis.fetch;
@@ -95,7 +96,7 @@ test('ordinary Opus File Import also consumes nonzero codec pre-skip before stor
 		static isConfigSupported(config: AudioDecoderConfig) { return Promise.resolve({ supported: true, config }); }
 		constructor() { nativeOpened++; throw new Error('Native Opus pre-skip advertisement is insufficient.'); }
 	}
-	const pcm = Float32Array.from({ length: 4800 }, (_, frame) => Math.sin(2 * Math.PI * 997 * frame / 48_000) * .2);
+	const pcm = createFixtureSamples(4800, (frame) => Math.sin(2 * Math.PI * 997 * frame / 48_000) * .2);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'opus', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { bitrateKbps: 96, vbrMode: 1 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

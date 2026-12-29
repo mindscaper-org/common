@@ -5,6 +5,7 @@ import test from 'node:test';
 import { canStreamStatelessOffline, renderStatelessOfflineToSink } from '../src/common/editor/engine/stateless-offline-stream.ts';
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const project: EngineProject = { id: 'offline', sampleRate: 8_000, masterChannels: 2,
 	tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'], effects: [] }],
@@ -42,7 +43,7 @@ test('bounded offline windows feed sequential acknowledged packets without a liv
 			const length = range.endFrame - range.startFrame;
 			assert.ok(length <= 5 * 8_000);
 			return { length, sampleRate: 8_000, numberOfChannels: 2,
-				getChannelData: () => Float32Array.from({ length }, (_, index) => range.startFrame + index) };
+				getChannelData: () => createFixtureSamples(length, (index) => range.startFrame + index) };
 		},
 	} as unknown as EngineRuntimeHost;
 	const result = await renderStatelessOfflineToSink(engine, { startFrame: 123, endFrame: 100_123,

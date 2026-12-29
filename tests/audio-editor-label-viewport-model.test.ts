@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLabelViewportIndex } from '../src/common/editor/ui/timeline/label-viewport-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('label windows retain overlapping regions, flag overflow, stacking and active labels', () => {
 	const labels = [
@@ -18,7 +19,7 @@ test('label windows retain overlapping regions, flag overflow, stacking and acti
 
 test('scrolling a dense label index never rereads offscreen marker geometry', () => {
 	let reads = 0;
-	const labels = Array.from({ length: 10_000 }, (_, index) => ({ id: String(index),
+	const labels = createFixtureArray(10_000, (index) => ({ id: String(index),
 		get startFrame() { reads += 1; return index * 100; },
 		get endFrame() { reads += 1; return index * 100 + 10; },
 	}));

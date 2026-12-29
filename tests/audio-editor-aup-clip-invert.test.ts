@@ -21,6 +21,7 @@ import { MockOfflineAudioContext, mockParamValueAtTime } from './helpers/audio-e
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const pcm = [
@@ -198,7 +199,7 @@ function liveInvertStages(input: Float32Array[], count: number) {
 
 test('ordinary WAV import fades and live Invert survive native Audacity export', async t => {
 	const { controller, store } = await controllerSession(t);
-	const input = Float32Array.from({ length: 4800 }, (_, index) => pcm[0]![index % pcm[0]!.length]!);
+	const input = createFixtureSamples(4800, (index) => pcm[0]![index % pcm[0]!.length]!);
 	const bytes = Uint8Array.from(encodeWav([input], { sampleRate, float: true }));
 	await controller.actions.project.importFiles([new File([bytes], 'Clip polarity.wav', { type: 'audio/wav' })]);
 	const clip = controller.project?.clips[0];

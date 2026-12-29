@@ -13,11 +13,12 @@ import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-id
 import { helperJobGrantResourceUsage } from '../desktop/helper-job-grant.ts';
 import { createWavHeader } from '../src/common/editor/wav.js';
 import type { SherpaEnhancementModelId } from '../src/common/editor/assistance/speech-enhancement-models.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 async function fixture(context: TestContext, modelId: SherpaEnhancementModelId = 'dpdfnet2-48khz', frames = 15_361) {
 	const root = await createTestTempDirectory(context, 'sherpa-effect-test-');
-	const pcm = Float32Array.from({ length: frames * 2 }, (_, index) => index % 2 === 0 ? 0.125 : -0.25);
+	const pcm = createFixtureSamples(frames * 2, (index) => index % 2 === 0 ? 0.125 : -0.25);
 	const header = createWavHeader({ sampleRate: 48_000, channelCount: 2, totalFrames: frames, bitDepth: 32, float: true });
 	const input = Buffer.concat([Buffer.from(header), Buffer.from(pcm.buffer)]);
 	await writeFile(join(root, 'input.wav'), input); await writeFile(join(root, 'output.wav'), '');

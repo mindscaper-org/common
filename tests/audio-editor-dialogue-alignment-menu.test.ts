@@ -5,6 +5,7 @@ import test from 'node:test';
 import { dialogueAlignmentMenuItem } from '../src/common/editor/ui/dialogue-alignment-menu.ts';
 import { dialogueAlignmentTargets } from '../src/common/editor/dialogue-alignment-targets.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const project = { sampleRate: 8000, sources: [{ id: 'source', channelCount: 1 }],
 	clips: ['a', 'b'].map(id => ({ id, sourceId: 'source', timelineStartFrame: 0, durationFrames: 8000 })),
@@ -35,7 +36,7 @@ test('dialogue admission excludes frozen, locked, linked, missing and oversized 
 test('the dialogue menu indexes sources and track membership for densely edited sessions', () => {
 	const count = 400;
 	let sourceReads = 0, membershipReads = 0;
-	const clips = Array.from({ length: count }, (_, index) => ({ id: `cut-${index}`, sourceId: `recording-${index}`,
+	const clips = createFixtureArray(count, (index) => ({ id: `cut-${index}`, sourceId: `recording-${index}`,
 		timelineStartFrame: index * 4_000, durationFrames: 4_000 }));
 	const clipIds = clips.map(({ id }) => id);
 	const sources = clips.map(({ sourceId }) => ({ get id() { sourceReads++; return sourceId; }, channelCount: 1 }));

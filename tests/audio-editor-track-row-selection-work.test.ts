@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createAudioTrackRowPropReader, type AudioTrackRowMemoProps } from '../src/common/editor/ui/timeline/audio-track-row-props.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function propsFor(clipIds: readonly string[], selectedClipIdSet: ReadonlySet<string>): AudioTrackRowMemoProps {
 	const trackClips = clipIds.map((id, index) => ({ id, timelineStartFrame: index * 100, durationFrames: 100 }));
@@ -19,7 +20,7 @@ function selected(row: Readonly<Record<string, unknown>>): readonly string[] {
 }
 
 test('unchanged large selections narrow by local row membership on repeated notifications', (context) => {
-	const selectedIds = new Set(Array.from({ length: 10_000 }, (_value, index) => `clip-${index}`));
+	const selectedIds = new Set(createFixtureArray(10_000, (index) => `clip-${index}`));
 	const props = propsFor(['clip-4', 'clip-8', 'clip-12'], selectedIds);
 	const reader = createAudioTrackRowPropReader();
 	const first = reader.read(props);
@@ -37,7 +38,7 @@ test('unchanged large selections narrow by local row membership on repeated noti
 });
 
 test('mutating a native global selection remains live and newly narrowed values retain source order', () => {
-	const selection = new Set(Array.from({ length: 100 }, (_value, index) => `elsewhere-${index}`));
+	const selection = new Set(createFixtureArray(100, (index) => `elsewhere-${index}`));
 	selection.add('clip-c'); selection.add('clip-a');
 	const props = propsFor(['clip-a', 'clip-b', 'clip-c'], selection);
 	const reader = createAudioTrackRowPropReader();
@@ -52,7 +53,7 @@ test('mutating a native global selection remains live and newly narrowed values 
 });
 
 test('incoming drag membership joins local selection without duplicating clips already in the row', () => {
-	const selection = new Set(Array.from({ length: 100 }, (_value, index) => `elsewhere-${index}`));
+	const selection = new Set(createFixtureArray(100, (index) => `elsewhere-${index}`));
 	selection.add('incoming'); selection.add('own');
 	const props = propsFor(['own'], selection);
 	const reader = createAudioTrackRowPropReader();
@@ -68,7 +69,7 @@ test('incoming drag membership joins local selection without duplicating clips a
 });
 
 test('custom selection iterators preserve their live traversal rather than native membership', () => {
-	const selection = new Set(Array.from({ length: 100 }, (_value, index) => `elsewhere-${index}`));
+	const selection = new Set(createFixtureArray(100, (index) => `elsewhere-${index}`));
 	let custom = ['own'];
 	Object.defineProperty(selection, Symbol.iterator, { value: function* () { yield* custom; } });
 	const props = propsFor(['own', 'incoming'], selection);
@@ -80,7 +81,7 @@ test('custom selection iterators preserve their live traversal rather than nativ
 
 
 test('a proxied native selection preserves its bound live iterator', () => {
-	const actual = new Set(Array.from({ length: 100 }, (_value, index) => `elsewhere-${index}`));
+	const actual = new Set(createFixtureArray(100, (index) => `elsewhere-${index}`));
 	actual.add('own');
 	const selection = new Proxy(actual, {
 		get(target, key) {
@@ -97,7 +98,7 @@ test('a proxied native selection preserves its bound live iterator', () => {
 });
 
 test('native selection membership ignores an overridden has method just as native iteration does', () => {
-	const selection = new Set(Array.from({ length: 100 }, (_value, index) => `elsewhere-${index}`));
+	const selection = new Set(createFixtureArray(100, (index) => `elsewhere-${index}`));
 	selection.add('own');
 	selection.has = () => { throw new Error('Custom has must not replace native selection membership.'); };
 	const reader = createAudioTrackRowPropReader();

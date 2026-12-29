@@ -12,6 +12,7 @@ import {
 	recordAssistanceGpuValidation,
 	withAssistanceGpuValidationJob,
 } from '../desktop/assistance-gpu-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const keys = ['SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS', 'SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION',
 	'SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT'] as const;
@@ -74,7 +75,7 @@ test('GPU evidence rejects unbound, CPU, empty, and nonfinite work rather than m
 			for (const invalid of [{ ...proof, gpuWorkCount: 0 }, { ...proof, cpuWorkCount: NaN },
 				{ ...proof, provider: 'cpu' }, { ...proof, deviceName: 'x'.repeat(257) },
 				{ ...proof, processIds: [0] }, { ...proof, processIds: [12, 12] },
-				{ ...proof, processIds: [NaN] }, { ...proof, processIds: Array.from({ length: 33 }, (_, i) => i + 1) }]) {
+				{ ...proof, processIds: [NaN] }, { ...proof, processIds: createFixtureArray(33, (i) => i + 1) }]) {
 				await assert.rejects(recordAssistanceGpuValidation(invalid as typeof proof), /GPU evidence/u);
 			}
 		});

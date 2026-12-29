@@ -7,6 +7,7 @@ import { LinkedOriginalResolver, type LinkedOriginalPort } from '../src/common/e
 import { LINKED_ORIGINAL_STORE_NAME, linkedOriginalBindingKey } from '../src/common/editor/storage/linked-original-schema.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { repositoryFixture } from './helpers/linked-original-repository-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const source = {
 	kind: 'audio' as const,
@@ -93,7 +94,7 @@ async function readFixture(
 ) {
 	const { indexedDB, databaseName, repository } = await repositoryFixture(context, 'pcm-read-fence', 'indexeddb');
 	assert.ok(indexedDB);
-	const samples = Float32Array.from({ length: source.frameCount }, (_value, index) => (index % 8) / 8);
+	const samples = createFixtureSamples(source.frameCount, (index) => (index % 8) / 8);
 	const bytes = Uint8Array.from(encodeWav([samples], { float: true, dither: false, sampleRate: source.sampleRate }));
 	const blob = new Blob([bytes], { type: source.mimeType });
 	const revision = 'snapshot_binding_read_0001';

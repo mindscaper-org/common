@@ -24,6 +24,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { validateAudioEditorProject } from '../src/common/editor/project.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * 6A-5's acceptance, run through the ordinary export path.
@@ -114,7 +115,7 @@ test('an object programme reaches a BW64 whose CHNA and AXML agree with each oth
 	assert.deepEqual([...(plan.adm?.channelOrder ?? [])], [...BED_5_1_4, 'narrator']);
 
 	const bytes = encodeWav(
-		Array.from({ length: 11 }, (_value, channel) => Float32Array.of(channel / 20, 0, -channel / 20, 0)),
+		createFixtureArray(11, (channel) => Float32Array.of(channel / 20, 0, -channel / 20, 0)),
 		{
 			container: 'bw64', sampleRate: plan.sampleRate, bitDepth: 24, dither: 'none',
 			bext: plan.bext, preDataChunks: plan.preDataChunks, trailingChunks: plan.trailingChunks,

@@ -13,6 +13,7 @@ import { createOfflineChunkResampleBuffer } from '../src/common/editor/engine/of
 import { MockOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
 import { MockAudioContext, MockChunkStreamClient, MockNode } from './helpers/mock-audio-context.js';
 import { scheduleProjectClips } from '../src/common/editor/engine/clip-scheduler.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 const rms = (values: readonly number[]) => Math.sqrt(values.reduce((sum, value) => sum + value * value, 0) / values.length);
@@ -27,8 +28,7 @@ for (const [inputRate, outputRate] of [[96_000, 8_000], [192_000, 8_000], [96_00
 			tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
 		const writer = await archiveStore.beginSourceWrite(source.storageKey, source);
 		for (let start = 0; start < source.frameCount; start += 65_536) {
-			await writer.write([6000, 1000].map(frequency => Float32Array.from({ length: Math.min(65_536, source.frameCount - start) },
-				(_, frame) => .25 * Math.sin(2 * Math.PI * frequency * (start + frame) / inputRate))));
+			await writer.write([6000, 1000].map(frequency => createFixtureSamples(Math.min(65_536, source.frameCount - start), (frame) => .25 * Math.sin(2 * Math.PI * frequency * (start + frame) / inputRate))));
 		}
 		await writer.commit();
 		const archive = await exportScapeProject(original, archiveStore); assert.ok(archive.blob instanceof Blob);
@@ -73,7 +73,7 @@ test('decimation bounds kernel allocation while explicit radii retain their exis
 });
 
 test('an interior offline selection supplies the complete antialias context at both ends', async () => {
-	const samples = Float32Array.from({ length: 96_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 6000 * frame / 96_000));
+	const samples = createFixtureSamples(96_000, (frame) => .25 * Math.sin(2 * Math.PI * 6000 * frame / 96_000));
 	const context = new MockOfflineAudioContext({ numberOfChannels: 1, length: 2000, sampleRate: 8000 });
 	const output = await createOfflineChunkResampleBuffer({ context: context as unknown as BaseAudioContext,
 		source: { frameCount: samples.length, sampleRate: 96_000, channelCount: 1, chunkFrames: 65_536,

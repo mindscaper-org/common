@@ -12,12 +12,13 @@ import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspac
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 const noop = () => undefined;
 test('nonvideo filmstrips do not look up video opacity owners', async () => {
 	const count = 100;
-	const project = createFramescaperProject(profile, { id: 'fade-lookup', visualModel: { generatorSources: [{ schemaVersion: 1, kind: 'generator', id: 'solid', name: 'Solid', width: 1920, height: 1080, frameRate: { num: 30, den: 1 }, frameCount: 10, generator: { kind: 'solid', color: '#ffffffff' } }] }, clips: Array.from({ length: count }, (_, i) => ({ schemaVersion: 1, kind: 'generator', id: `c${i}`, sourceId: 'solid', sequenceId: 'main', sequenceStartFrame: i * 10, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 })), tracks: [{ id: 'pictures', type: 'video', clipIds: Array.from({ length: count }, (_, i) => `c${i}`) }], sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['pictures'] }], primarySequenceId: 'main' });
+	const project = createFramescaperProject(profile, { id: 'fade-lookup', visualModel: { generatorSources: [{ schemaVersion: 1, kind: 'generator', id: 'solid', name: 'Solid', width: 1920, height: 1080, frameRate: { num: 30, den: 1 }, frameCount: 10, generator: { kind: 'solid', color: '#ffffffff' } }] }, clips: createFixtureArray(count, (i) => ({ schemaVersion: 1, kind: 'generator', id: `c${i}`, sourceId: 'solid', sequenceId: 'main', sequenceStartFrame: i * 10, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10 })), tracks: [{ id: 'pictures', type: 'video', clipIds: createFixtureArray(count, (i) => `c${i}`) }], sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['pictures'] }], primarySequenceId: 'main' });
 	const runtime = framescaperProjectForRuntimeConsumers(profile, project);
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
@@ -36,7 +37,7 @@ test('viewport upload handles reuse the canonical clip index and retire native d
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const ids = Array.from({ length: 100 }, (_, i) => `clip-${i}`);
+	const ids = createFixtureArray(100, (i) => `clip-${i}`);
 	let reads = 0;
 	const project = { id: 'upload-project', clips: ids.map(id => ({ get id() { reads++; return id; }, kind: 'audio' })) };
 	function View({ revision }: { revision: string }) { const rootRef = useRef<HTMLDivElement>(null); useTimelineClipUploadDrag({ project, rootRef, viewportRevision: revision }); return <div ref={rootRef}>{ids.map(id => <div key={id} data-clip-id={id}><button className="clip-header__menu-button" /></div>)}</div>; }

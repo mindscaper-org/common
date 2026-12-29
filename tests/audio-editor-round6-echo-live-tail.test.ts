@@ -11,6 +11,7 @@ import { nativeRackEffectCommit, supportsLiveRackEffectGesture } from '../src/co
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface EchoProcessor {
 	readonly tailFrames: number;
@@ -22,7 +23,7 @@ interface EchoProcessor {
 function echo(channelCount: number) {
 	const processor = createAudacityLiveProcessor('audacity-echo', 1_000,
 		{ delaySeconds: .01, decay: .8 }) as EchoProcessor;
-	const input = Array.from({ length: channelCount }, (_, index) => {
+	const input = createFixtureArray(channelCount, (index) => {
 		const signal = new Float32Array(13);
 		signal[0] = (index + 1) / 4;
 		return signal;
@@ -39,7 +40,7 @@ for (const channels of [1, 2]) {
 	test(`Echo Decay retains the already audible ${channels}-channel ring and its current position`, () => {
 		const processor = echo(channels);
 		processor.updateParams({ decay: .7 });
-		const output = Array.from({ length: channels }, () => new Float32Array(12));
+		const output = createFixtureArray(channels, () => new Float32Array(12));
 		processor.process(output.map(() => new Float32Array(12)), output);
 		for (let channel = 0; channel < channels; channel++) {
 			const expected = new Float32Array(12);

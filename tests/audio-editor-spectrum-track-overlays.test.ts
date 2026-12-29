@@ -6,6 +6,7 @@ import { createAudioAnalysisService, type AnalysisDependencies } from '../src/co
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { calculateAudioAnalysisReport } from '../src/common/editor/audio-analysis-report-worker-runtime.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
@@ -29,7 +30,7 @@ function fixture() {
 			assert.deepEqual(requested, range);
 			rendered.push({ scope, trackId });
 			const tone = (frequency: number, frame: number) => 0.25 * Math.sin(2 * Math.PI * frequency * frame / 48_000);
-			const samples = Float32Array.from({ length: 2048 }, (_, frame) => scope === 'master'
+			const samples = createFixtureSamples(2048, (frame) => scope === 'master'
 				? tone(750, frame) + tone(6000, frame) : tone(trackId === 'low' ? 750 : 6000, frame));
 			afterRender();
 			return { sampleRate: 48_000, numberOfChannels: 1, length: samples.length, getChannelData: () => samples };

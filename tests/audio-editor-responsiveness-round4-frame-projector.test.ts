@@ -9,6 +9,7 @@ import {
 	ScheduledParameterRegistry,
 	type ScheduledParameterMessage,
 } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function observe(operation: () => number): number | { error: { name: string; message: string } } {
 	try { return operation(); } catch (error) {
@@ -31,7 +32,7 @@ test('uncounted message targets retain per-event standalone conversion and compl
 	const descriptor = stripParameterDescriptor({ kind: 'strip', strip: { kind: 'track', id: 'track' }, parameterId: 'pan' }, 32);
 	const packets: ScheduledParameterMessage[] = [];
 	const target = new ScheduledParameterRegistry().registerMessageTarget(descriptor, packet => { packets.push(packet); });
-	const events = Array.from({ length: 1000 }, (_, frame) => ({ kind: 'set' as const, frame, value: 0 }));
+	const events = createFixtureArray(1000, (frame) => ({ kind: 'set' as const, frame, value: 0 }));
 	target.schedule(events, { fromFrame: 0, contextStartTime: 0, sampleRate: 44_100, contextSampleRate: 48_000, transportRate: 1.2 });
 	assert.equal(packets.length, 1);
 	const packet = packets[0]!;

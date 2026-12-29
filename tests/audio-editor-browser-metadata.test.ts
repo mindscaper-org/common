@@ -12,6 +12,7 @@ import { createApeFileMetadata } from '../src/common/editor/ape-file-metadata.ts
 import { openStreamedWavPackImportSession } from '../src/common/editor/browser-streamed-wavpack-import.ts';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { oggPageCrc } from '../src/common/editor/ogg-page-crc.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 const metadata = { title: '東京 — Episode', artist: 'Élodie', genre: 'Ambient', composer: 'Renée', comments: 'Line one\nLine two', trackNumber: '2/9', copyright: '2026 Owner',
@@ -98,8 +99,8 @@ test('malformed APE trailers are rejected before the WavPack decoder sees their 
 });
 
 test('APEv2 accepts the export field and artwork limits including separate track and disc totals', async () => {
-	const maximum = { ...Object.fromEntries(Array.from({ length: 125 }, (_value, index) => [`field${index}`, 'Value'])), trackNumber: '2/9', discNumber: '1/3',
-		id3Artwork: JSON.stringify(Array.from({ length: 16 }, (_value, index) => ({ mimeType: 'image/png', pictureType: 3, description: `Cover ${index}`, data: PNG }))) };
+	const maximum = { ...Object.fromEntries(createFixtureArray(125, (index) => [`field${index}`, 'Value'])), trackNumber: '2/9', discNumber: '1/3',
+		id3Artwork: JSON.stringify(createFixtureArray(16, (index) => ({ mimeType: 'image/png', pictureType: 3, description: `Cover ${index}`, data: PNG }))) };
 	const file = new Blob([new Uint8Array(64), createApeFileMetadata(maximum)]);
 	const tags = await readApeMetadataTags(file);
 	assert.equal(tags.trackNumber, 2);

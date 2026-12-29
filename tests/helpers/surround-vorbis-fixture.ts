@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { inflateSync } from 'node:zlib';
 import { oggPageCrc } from '../../src/common/editor/ogg-page-crc.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 // Untouched FFmpeg5.1.4 (@ffmpeg/core0.12.10) libvorbis quality6, 48kHz,
 // 4800frames, stereo or5.1; Ogg page_duration20000us. Each channel carries
@@ -458,7 +459,7 @@ export function surroundVorbisFixture(channelCount: 2 | 6): File {
 
 export function surroundVorbisReference(): readonly Float32Array[] {
 	const bytes = inflateSync(Buffer.from(REFERENCE, 'base64'));
-	return Array.from({ length: 6 }, (_, channel) => Float32Array.from({ length: 4800 }, (_, frame) => bytes.readFloatLE((frame * 6 + channel) * 4)));
+	return Array.from({ length: 6 }, (_, channel) => createFixtureSamples(4800, (frame) => bytes.readFloatLE((frame * 6 + channel) * 4)));
 }
 
 

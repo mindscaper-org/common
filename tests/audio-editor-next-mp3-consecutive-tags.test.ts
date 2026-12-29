@@ -22,9 +22,10 @@ import { createController, createTwoTrackFixture, storedChannel } from './helper
 import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createReviewedAudioCodecRuntime, useLocalAudioCodecPayloads } from './helpers/reviewed-audio-codec-runtime.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function recording(): Promise<Uint8Array<ArrayBuffer>> {
-	const pcm = Float32Array.from({ length: 48_001 }, (_, index) => Math.sin(index * .03) * .1);
+	const pcm = createFixtureSamples(48_001, (index) => Math.sin(index * .03) * .1);
 	return encodeDedicatedAudioPcm({ format: 'mp3', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		sampleRate: 48_000, channelCount: 1, settings: { bitrateKbps: 128 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });
@@ -56,12 +57,12 @@ test('File Open keeps the MP3 gapless range after consecutive leading ID3 tags',
 
 test('a real streamed MP3 plus one leading ID3 tag retains the default stereo48000 programme through portable import', async context => {
 	useLocalAudioCodecPayloads(context);
-	const pcm = Float32Array.from({ length: 48_000 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
+	const pcm = createFixtureSamples(48_000, (frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
 	// The browser preserves its stereo master when exporting the centered mono
 	// recording. These identical authored channels qualify that codec geometry;
 	// they are encoder input, never a substitute for the native renderer.
 	const staged = new Blob([Uint8Array.from(encodeWav([pcm, pcm.slice()], { sampleRate: 48_000, bitDepth: 32, float: true }))]);
-	const interleaved = Float32Array.from({ length: 96_000 }, (_, sample) => pcm[Math.floor(sample / 2)]!);
+	const interleaved = createFixtureSamples(96_000, (sample) => pcm[Math.floor(sample / 2)]!);
 	const project = createSoundscaperProject({ sampleRate: 48_000 });
 	assert.equal(project.masterChannels, 2);
 	const initial = createExportDialogInitialSettings(project);
@@ -137,7 +138,7 @@ test('Original MP3 derives its encoder strategy past every admitted leading ID3 
 	const source = { kind: 'audio', sampleRate: 48_000, originalSampleRate: 48_000, channelCount: 1 };
 	const original = await resolveDesktopOriginalExportSettings(new File([encoded], 'Plain.mp3'), [source]);
 	assert.ok(original);
-	const tags = Array.from({ length: 3 }, (_, index) => createAudioMetadataId3Tag({ title: `Title ${index}` }));
+	const tags = createFixtureArray(3, (index) => createAudioMetadataId3Tag({ title: `Title ${index}` }));
 	assert.deepEqual(await resolveDesktopOriginalExportSettings(new File([...tags, encoded], 'Tagged.mp3'), [source]), original);
 });
 

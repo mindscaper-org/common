@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/aup4-client.js';
 import { createDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
 import { createBrowserFileSaveService } from '../src/common/editor/browser-file-save-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Audacity export falls back when the browser blocks the picker and honors cancellation', async () => {
 	const original = globalThis.showSaveFilePicker;
@@ -298,7 +299,7 @@ test('AUP4 snapshot async sources observe awaited per-source backpressure', asyn
 			assert.equal(append.args.source.sourceId, `source-${index}`);
 			worker.emit({ id: append.id, result: { sourceId: `source-${index}` } });
 			await nextTask();
-			assert.deepEqual(requested, Array.from({ length: Math.min(3, index + 1) }, (_, offset) => offset + 1));
+			assert.deepEqual(requested, createFixtureArray(Math.min(3, index + 1), (offset) => offset + 1));
 		}
 
 		const finalize = worker.messages.at(-1);

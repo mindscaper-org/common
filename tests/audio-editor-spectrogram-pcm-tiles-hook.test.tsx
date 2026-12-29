@@ -8,6 +8,7 @@ import React, { act, useState } from 'react';
 import { useSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/useSpectrogramPcmTiles.ts';
 import type { SpectrogramPcmColumns } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE = Object.freeze({ id: 'source', sampleRate: 48_000, frameCount: 300_000 });
 const CLIP = Object.freeze({
@@ -43,7 +44,7 @@ test('streamed spectrogram tiles survive each PCM publication without restarting
 			pcmWindow = {
 				startFrame,
 				endFrame,
-				channels: [Float32Array.from({ length: endFrame - startFrame }, (_, index) => (
+				channels: [createFixtureSamples(endFrame - startFrame, (index) => (
 					Math.sin(2 * Math.PI * (index + startFrame) / 32)
 				))],
 			};

@@ -6,6 +6,7 @@ import { parseAudacityEffectMacro } from '../src/common/editor/effect-macros.js'
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertMacroPcm, independentlyFaded, macroDspCustody, macroRecording } from './helpers/macro-dsp-custody.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FRAMES = 48_000, DUCK_GAIN = 10 ** (-12 / 20);
 const NATIVE_TEXT = 'AutoDuck:DuckAmountDb="-12" InnerFadeDownLen="0" InnerFadeUpLen="0" OuterFadeDownLen="0.01" OuterFadeUpLen="0.01" ThresholdDb="-30" MaximumPause="0.1"\n';
@@ -43,7 +44,7 @@ for (const precedingSilent of [false, true]) test(`real imported AutoDuck uses V
 		const baseline = clipboardProject(controller.project), history = controller.getSnapshot().history.undoEntries.length;
 		assert.deepEqual([baseline.selection.startFrame, baseline.selection.endFrame, baseline.selection.trackIds, baseline.selection.clipIds], [0, FRAMES, [musicTrack.id], []]);
 		const before = await custody.render(FRAMES), musicProgramme = independentlyFaded(music.pcm)[0]!, voiceProgramme = independentlyFaded(voice.pcm)[0]!;
-		const independentBefore = Array.from({ length: 2 }, () => Float32Array.from(musicProgramme, (sample, frame) => (sample + voiceProgramme[frame]!) * Math.SQRT1_2));
+		const independentBefore = createFixtureArray(2, () => Float32Array.from(musicProgramme, (sample, frame) => (sample + voiceProgramme[frame]!) * Math.SQRT1_2));
 		assertMacroPcm(before, independentBefore, 'independent original music and unselected Voice', .7);
 		const macro = parseAudacityEffectMacro(NATIVE_TEXT);
 		assert.deepEqual(macro.effects[0]?.context, { audacityControlTrackPolicy: 'below-last-selected-audio' });
@@ -72,7 +73,7 @@ for (const precedingSilent of [false, true]) test(`real imported AutoDuck uses V
 		}
 		const after = await custody.render(FRAMES);
 		assert.ok(Math.abs(musicCoefficient(after[0]!) / musicCoefficient(before[0]!) - DUCK_GAIN) < 1e-5, 'independent authored 440Hz programme attenuation');
-		const expected = Array.from({ length: 2 }, () => Float32Array.from(programme, (sample, frame) => (sample + voiceProgramme[frame]!) * Math.SQRT1_2));
+		const expected = createFixtureArray(2, () => Float32Array.from(programme, (sample, frame) => (sample + voiceProgramme[frame]!) * Math.SQRT1_2));
 		assertMacroPcm(after, expected, 'full printed source and untouched control delivery', .5);
 		await custody.history(baseline, changed, before, after);
 		for (const [index, source] of imported.sources.entries()) await custody.source(source, recordings[index]!.pcm);

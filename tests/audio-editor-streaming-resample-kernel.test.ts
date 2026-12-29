@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createWindowedSincChannelSampler } from '../src/common/editor/windowed-sinc-kernel.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface Resampler {
 	push(channels: readonly Float32Array[]): readonly Float32Array[];
@@ -31,13 +32,13 @@ test('surround resampling computes one sinc kernel per output frame', (context) 
 	const originalCos = Math.cos;
 	context.mock.method(Math, 'sin', (value: number) => { sineCalls++; return originalSin(value); });
 	context.mock.method(Math, 'cos', (value: number) => { cosineCalls++; return originalCos(value); });
-	const signal = Float32Array.from({ length: 257 }, (_, index) => index % 17 / 17 - 0.5);
+	const signal = createFixtureSamples(257, (index) => index % 17 / 17 - 0.5);
 	render([signal]);
 	const monoSineCalls = sineCalls;
 	const monoCosineCalls = cosineCalls;
 	sineCalls = 0;
 	cosineCalls = 0;
-	render(Array.from({ length: 8 }, () => signal));
+	render(createFixtureArray(8, () => signal));
 	assert.ok(monoSineCalls > 0);
 	assert.ok(monoCosineCalls > 0);
 	assert.equal(sineCalls, monoSineCalls, 'sinc evaluation must not grow with channel count');
@@ -45,8 +46,7 @@ test('surround resampling computes one sinc kernel per output frame', (context) 
 });
 
 test('shared kernels preserve every channel at stream boundaries and different rate ratios', () => {
-	const channels = Array.from({ length: 8 }, (_, channel) => Float32Array.from(
-		{ length: 257 }, (_, index) => Math.sin(index * (channel + 1) * 0.17) + channel / 16,
+	const channels = Array.from({ length: 8 }, (_, channel) => createFixtureSamples(257, (index) => Math.sin(index * (channel + 1) * 0.17) + channel / 16,
 	));
 	for (const [inputRate, outputRate] of [[48_000, 44_100], [8_000, 48_000], [96_000, 8_000]]) {
 		const expected = channels.map((channel) => render([channel], inputRate, outputRate)[0]);
@@ -58,8 +58,7 @@ test('shared convolution retains the established windowed-sinc PCM at edges and 
 	const radius = 24;
 	const cutoff = 0.94 * 44_100 / 48_000;
 	const sample = createWindowedSincChannelSampler(radius, cutoff);
-	const channels = Array.from({ length: 8 }, (_, channel) => Float32Array.from(
-		{ length: 131 }, (_, frame) => Math.sin(frame * 0.37 + channel) * 0.7,
+	const channels = Array.from({ length: 8 }, (_, channel) => createFixtureSamples(131, (frame) => Math.sin(frame * 0.37 + channel) * 0.7,
 	));
 	for (const bufferStart of [0, 17]) {
 		const buffered = channels.map((channel) => channel.subarray(bufferStart));
@@ -91,7 +90,7 @@ test('integer-phase downsampling reuses a complete sinc window after boundary or
 	const cosine = Math.cos;
 	context.mock.method(Math, 'cos', (value: number) => { evaluations++; return cosine(value); });
 	const sample = createWindowedSincChannelSampler(24, 0.94 / 3);
-	const channels = [Float32Array.from({ length: 256 }, (_, frame) => frame % 17 / 17)];
+	const channels = [createFixtureSamples(256, (frame) => frame % 17 / 17)];
 	const output = [new Float32Array(1)];
 	sample(channels, 0, 256, 30, output, 0);
 	const first = output[0]![0];

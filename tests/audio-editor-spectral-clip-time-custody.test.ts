@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { clipboardProject, createClipboardCustody } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Spectral Delete on an exact clip selection preserves samples outside its time rectangle', async context => {
 	const sampleRate = 8192;
@@ -17,7 +18,7 @@ test('Spectral Delete on an exact clip selection preserves samples outside its t
 		timelineStartFrame: id === 'later' ? 16_384 : clipStart, durationFrames: frameCount, sourceStartFrame: 0, sourceDurationFrames: frameCount }));
 	const project = createSoundscaperProject({ id: 'spectral-time-custody', sampleRate, tracks, sources, clips, selection });
 	const inputs = new Map(sources.map(({ id }, index) => [id, [3, 5].map(multiplier =>
-		Float32Array.from({ length: frameCount }, (_, frame) => ((frame * multiplier + index) % 257 - 128) / 512))]));
+		createFixtureSamples(frameCount, (frame) => ((frame * multiplier + index) % 257 - 128) / 512))]));
 	const { controller, open, store } = await createClipboardCustody(context);
 	await open(project, inputs);
 	controller.actions.timeline.setExactSelection(selection.startFrame, selection.endFrame, selection);

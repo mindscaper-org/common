@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createEditorExportService } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { inspectWavLayout } from '../src/common/editor/wav.js';
 import { createDirectPcmExportFixture, createPreparedStream, directPlan } from './helpers/direct-pcm-export-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('direct WAV upsampling captures at project rate before converting and keeps the audio clock running', async () => {
 	const sampleRate = 384_000;
@@ -39,7 +40,7 @@ test('direct WAV upsampling captures at project rate before converting and keeps
 		'render:dispose',
 	]);
 	assert.deepEqual(destination.chunks.map((chunk) => [...chunk]), [
-		Array.from({ length: byteLength - 3 }, () => 0),
+		createFixtureArray(byteLength - 3, () => 0),
 		[1, 2, 3],
 	]);
 	assert.equal(destination.prepared.bytesWritten(), byteLength);

@@ -6,6 +6,7 @@ import { inspectDecodedAudioSampleRate, inspectEncodedAudioSampleRate } from '..
 import { isNativeContainerAudioView, normalizeNativeContainerAudio } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { nativeIff16svFixture } from './helpers/native-iff16sv-fixture.ts';
 import { inspectIff16svPcmSourceGeometry } from '../src/common/editor/iff16sv-pcm-source-geometry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
@@ -76,7 +77,7 @@ test('unqualified loop, channel placement, compression, octave and inconsistent 
 	const channelPlacement = Uint8Array.of(67, 72, 65, 78, 0, 0, 0, 4, 0, 0, 0, 6);
 	for (const bytes of [form([voice, voice, body]), form([voice, body, body]), form([body]), form([voice]),
 		form([voice, channelPlacement, body]), original.subarray(0, original.length - 1),
-		form([voice, ...Array.from({ length: 4096 }, () => new Uint8Array(8)), body])]) {
+		form([voice, ...createFixtureArray(4096, () => new Uint8Array(8)), body])]) {
 		assert.equal(inspectEncodedAudioSampleRate(bytes), null); assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 });

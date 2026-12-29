@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const cases = [
 	{ format: 'flac', extension: 'flac', type: 'audio/flac', settings: { compressionLevel: 5 } },
@@ -26,7 +27,7 @@ test('reviewed FLAC, Vorbis and MP3 ignore native support advertisements before 
 	globalThis.fetch = async (url) => { assert.ok(url instanceof URL); return new Response(await readFile(url)); };
 	try {
 		for (const entry of cases.filter(({ format }) => ['flac', 'ogg-vorbis', 'mp3'].includes(format))) {
-			const pcm = Float32Array.from({ length: 4800 * 2 }, (_value, index) => Math.sin(index / 20) / 4);
+			const pcm = createFixtureSamples(4800 * 2, (index) => Math.sin(index / 20) / 4);
 			const encoded = await encodeDedicatedAudioPcm({ format: entry.format, input: new Uint8Array(pcm.buffer),
 				frameCount: 4800, channelCount: 2, sampleRate: 48000, settings: entry.settings, maximumOutputBytes: 1024 ** 2,
 			}, { loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });
@@ -83,7 +84,7 @@ for (const entry of cases) test(`reviewed ${entry.format} fallback decodes packe
 });
 
 test('reviewed Opus packet decoding preserves the OpusHead output gain', async () => {
-	const pcm = Float32Array.from({ length: 48_000 * 2 }, (_sample, index) => Math.sin(Math.floor(index / 2) * 0.03) * 0.05);
+	const pcm = createFixtureSamples(48_000 * 2, (index) => Math.sin(Math.floor(index / 2) * 0.03) * 0.05);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'opus', input: new Uint8Array(pcm.buffer),
 		frameCount: 48_000, channelCount: 2, sampleRate: 48_000, settings: { bitrateKbps: 128, vbrMode: 1 }, maximumOutputBytes: 2 * 1024 ** 2,
 	}, { loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });

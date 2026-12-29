@@ -13,6 +13,7 @@ import { alacCafHeader, ALAC_CAF_MIME_TYPE, buildAlacCaf } from '../src/common/e
 import { muxAlacM4a } from '../src/common/editor/sndfile/alac-m4a-writer.ts';
 import { sndfileExportWord } from '../src/common/editor/sndfile-formats.ts';
 import createSndfileModule from '../src/common/editor/sndfile/native/sndfile-codec.mjs';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const frames = 4800;
 const channels = 2;
@@ -66,7 +67,7 @@ test('writes an M4A Apple Lossless track that FFmpeg decodes exactly, including 
 test('all four M4A ALAC bit depths retain eight-channel speaker order in independent decoding', async () => {
 	const channelCount = 8, frameCount = 8311;
 	const source = Buffer.alloc(frameCount * channelCount * 2);
-	const planes = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: frameCount }, (_, frame) => {
+	const planes = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(frameCount, (frame) => {
 		const sample = Math.round(18_000 * Math.sin(frame / (50 + channel * 7.1) + channel)) || 0;
 		source.writeInt16LE(sample, (frame * channelCount + channel) * 2);
 		return sample / 32768;
@@ -86,7 +87,7 @@ test('all four M4A ALAC bit depths retain eight-channel speaker order in indepen
 		const input = new Uint8Array(await buildAlacCaf(movie, m4a).arrayBuffer());
 		const coded = new Int16Array((await transcode(input, 0, rawWord, 48_000, channelCount)).buffer);
 		const decodedPlanes = Array.from({ length: channelCount }, (_, channel) =>
-			Float32Array.from({ length: frameCount }, (_, frame) => coded[frame * channelCount + channel]! / 32768));
+			createFixtureSamples(frameCount, (frame) => coded[frame * channelCount + channel]! / 32768));
 		assert.deepEqual(restoreAlacPcmChannelOrder(decodedPlanes, alacCodedChannelOrder(channelCount)!), planes);
 	}
 });

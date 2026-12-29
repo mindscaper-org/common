@@ -15,6 +15,7 @@ import {
 } from '../src/common/editor/engine/parallel-stack-protocol.ts';
 import { ParallelStackCollector } from '../src/common/editor/engine/parallel-stack-collector.ts';
 import { createParallelStackScheduler } from '../src/common/editor/engine/parallel-stack-scheduler.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('worker scheduler publishes its active state before acknowledging launch', () => {
 	const shared = createParallelStackBuffers({ generation: 12, planeCount: 1, taskCount: 1, workerCount: 1 });
@@ -90,7 +91,7 @@ test('real workers deliver every block in order and keep distinct tracks sample 
 				const bank = views.banks[sequence % views.geometry.bankCount];
 				await waitUntil(() => bank.state() === ParallelStackBankState.Complete || views.status() === ParallelStackStatus.Faulted);
 			}
-			const inputs = [0, 1].map((track) => [Float32Array.from({ length: 128 }, (_, frame) =>
+			const inputs = [0, 1].map((track) => [createFixtureSamples(128, (frame) =>
 				track * 100_000 + quantum * 128 + frame + 1)]);
 			assert.equal(collector.process(inputs, outputs, quantum * 128), true);
 			assert.equal(views.status(), ParallelStackStatus.Running);

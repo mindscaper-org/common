@@ -7,10 +7,11 @@ import { createMidiRenderer, renderMidiFrames } from '../src/common/editor/engin
 import { publishMidiSource } from '../src/common/editor/controller/track-audio/internal/midi-source-publication.ts';
 import type { MidiServiceDependencies } from '../src/common/editor/controller/track-audio/midi-service-types.ts';
 import type { MidiFileEvent } from '../src/common/editor/midi-file-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('MIDI source publication reads channel messages once across its PCM chunks', async () => {
 	let statusReads = 0;
-	const events: MidiFileEvent[] = Array.from({ length: 100 }, (_, index) => ({
+	const events: MidiFileEvent[] = createFixtureArray(100, (index) => ({
 		frame: index * 1900,
 		get status() { statusReads += 1; return 0xb0; },
 		data: [11, 80 + index % 40],
@@ -51,11 +52,11 @@ test('prepared MIDI windows detach note geometry and retain independent random-a
 });
 
 test('MIDI synthesis retains exact PCM for unsorted polyphony, expression and sounding note releases', () => {
-	const notes = Array.from({ length: 128 }, (_, index) => ({
+	const notes = createFixtureArray(128, (index) => ({
 		id: `note-${index}`, pitch: 30 + index % 70, startFrame: index * 7193 % 180_000,
 		durationFrames: 1000 + index % 11 * 813, velocity: 30 + index % 98, channel: index % 4,
 	}));
-	const events: MidiFileEvent[] = Array.from({ length: 100 }, (_, index) => ({ frame: index * 1900,
+	const events: MidiFileEvent[] = createFixtureArray(100, (index) => ({ frame: index * 1900,
 		status: 0xb0 | index % 4, data: index % 3 === 0 ? [64, index % 2 ? 0 : 127] : [index % 3 === 1 ? 7 : 11, 50 + index % 78] }));
 	events.push({ frame: 100_000, status: 0xb0, data: [123, 0] }, { frame: 150_000, status: 0xb1, data: [120, 0] },
 		{ frame: 21_000, status: 0xe2, data: [0, 94] }, { frame: 83_000, status: 0xe2, data: [0, 64] });

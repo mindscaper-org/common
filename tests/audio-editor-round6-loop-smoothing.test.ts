@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createSmoothSampleRange, persistImmutableSampleEdit } from '../src/common/editor/sample-edit.js';
 import { createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import type { SampleEditClip, SampleEditStore } from '../src/common/editor/sample-edit-types.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const source = createAudioSource({ id: 'cycle', name: 'cycle.wav', frameCount: 96, channelCount: 1, sampleRate: 48_000 });
 const clip: SampleEditClip = { id: 'middle', sourceId: source.id, timelineStartFrame: 64,
@@ -45,7 +46,7 @@ test('smoothing multiple full repeats edits each source sample once', () => {
 });
 
 test('persisted wrapped smoothing leaves the unselected middle phase byte-identical', async () => {
-	const input = Float32Array.from({ length: source.frameCount }, (_, frame) => Math.sin(frame / 4) * 0.5);
+	const input = createFixtureSamples(source.frameCount, (frame) => Math.sin(frame / 4) * 0.5);
 	let output: Float32Array | null = null;
 	const store: SampleEditStore = {
 		async *readSourceChunks() { yield { index: 0, frames: input.length, channels: [input] }; },

@@ -8,6 +8,7 @@ import {
 	storedChannel,
 	storedSample,
 } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('selection effects replace every selected audio track in one atomic history entry', async () => {
 	const frameCount = 256;
@@ -112,8 +113,8 @@ test('canonical EQ selection processing uses pre-roll and commits all selected t
 	const startFrame = 64;
 	const endFrame = 320;
 	const inputs = new Map([
-		['effect-track-a', Float32Array.from({ length: frameCount }, (_, frame) => Math.sin(frame / 17) * 0.25)],
-		['effect-track-b', Float32Array.from({ length: frameCount }, (_, frame) => Math.cos(frame / 23) * 0.2)],
+		['effect-track-a', createFixtureSamples(frameCount, (frame) => Math.sin(frame / 17) * 0.25)],
+		['effect-track-b', createFixtureSamples(frameCount, (frame) => Math.cos(frame / 23) * 0.2)],
 	]);
 	const { store } = await createTwoTrackFixture('multitrack-parametric-eq', inputs, 48_000);
 	const renders = [];

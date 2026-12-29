@@ -14,8 +14,9 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { libsndfileRifxSamples } from './helpers/libsndfile-rifx-fixture.ts';
 import { createReviewedAudioCodecRuntime } from './helpers/reviewed-audio-codec-runtime.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const pcm = Float32Array.from({ length: 4800 }, (_, index) => index % 4 < 2 ? .25 : -.125);
+const pcm = createFixtureSamples(4800, (index) => index % 4 < 2 ? .25 : -.125);
 const wav = Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }));
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 type FileService = Awaited<ReturnType<typeof sesxDesktopHardwareFixture>>['fileService'];

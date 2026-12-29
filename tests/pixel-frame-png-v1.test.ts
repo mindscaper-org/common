@@ -5,6 +5,7 @@ import test from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { Zlib } from 'fflate';
 import { encodePixelFramePngV1 } from '../src/common/editor/imaging/pixel-frame-png-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const RGBA = [255, 17, 31, 255, 9, 200, 37, 128, 73, 29, 240, 0, 0, 128, 255, 1];
 function frame(pixels: Uint8Array | Uint8ClampedArray = Uint8Array.from(RGBA), width = 2, height = 2) {
@@ -68,7 +69,7 @@ test('nonzero-offset clamped pixels retain padding, hidden RGB and alpha without
 
 test('a successful multi-chunk zlib stream retains every row across real task yields', async () => {
 	const source = noisyFrame(), before = [...source.pixels];
-	const expectedRows = Array.from({ length: 65 }, (_, row) => [0, ...source.pixels.subarray(row * 257 * 4, (row + 1) * 257 * 4)]).flat();
+	const expectedRows = createFixtureArray(65, (row) => [0, ...source.pixels.subarray(row * 257 * 4, (row + 1) * 257 * 4)]).flat();
 	const encoded = await encodePixelFramePngV1(source), parsed = png(encoded);
 	assert.deepEqual(parsed.ihdr, [0, 0, 1, 1, 0, 0, 0, 65, 8, 6, 0, 0, 0]);
 	assert.deepEqual(parsed.rows, expectedRows); assert.deepEqual(parsed.srgb, [0]);

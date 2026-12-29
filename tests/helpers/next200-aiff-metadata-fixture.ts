@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { encodeAiff } from '../../src/common/editor/aiff.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Ordinary PCM and optional ANNO chunks, each inside the maintained 4 MiB limit. */
 export function aiffWithRepeatedAnnotations(count = 18, annotationBytes = 1024 * 1024): File {
@@ -11,7 +12,7 @@ export function aiffWithRepeatedAnnotations(count = 18, annotationBytes = 1024 *
 	const annotation = aiffChunk('ANNO', new Uint8Array(annotationBytes).fill(65));
 	const header = pcm.slice(0, 12);
 	new DataView(header.buffer).setUint32(4, pcm.length - 8 + name.size + count * annotation.size);
-	return new File([header, name, ...Array.from({ length: count }, () => annotation), pcm.slice(12)],
+	return new File([header, name, ...createFixtureArray(count, () => annotation), pcm.slice(12)],
 		'Optional metadata.aiff', { type: 'audio/aiff' });
 }
 

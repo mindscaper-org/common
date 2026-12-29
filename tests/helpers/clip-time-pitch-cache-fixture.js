@@ -2,6 +2,7 @@
 
 import { createAudioClip, createAudioSource } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export function sourceFixture(options = {}) {
 	return createAudioSource({
@@ -27,7 +28,7 @@ export async function sourceStore(name) {
 		storageManager: null,
 	});
 	const writer = await store.beginSourceWrite('source-a', { sampleRate: 8_000, channelCount: 1 });
-	await writer.write([Float32Array.from({ length: 32 }, (_, index) => index)]);
+	await writer.write([createFixtureSamples(32, (index) => index)]);
 	await writer.commit();
 	return store;
 }

@@ -22,6 +22,7 @@ import {
 	OFX_TARGETS,
 	OFX_TARGET_ARCHITECTURE_DIRECTORIES,
 } from '../src/common/editor/native-ofx-packaging.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const DIGEST = 'a'.repeat(64);
 const OTHER_DIGEST = 'b'.repeat(64);
@@ -81,7 +82,7 @@ test('hostile descriptor input is rejected before it reaches the host', () => {
 				{ name: 'gain', type: 'double', animates: true },
 			],
 		}, /same parameter twice/u],
-		[{ parameters: Array.from({ length: 4_097 }, (_, index) => ({
+		[{ parameters: createFixtureArray(4_097, (index) => ({
 			name: `p${String(index)}`, type: 'double', animates: false,
 		})) }, /parameter ceiling/u],
 	] as const) {

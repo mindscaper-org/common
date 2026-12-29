@@ -8,13 +8,14 @@ import { SideRecordingMeter, RecordingMeterToolbarGroup } from '../src/common/ed
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_RECORDING_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boolean): string {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const inputMeter = channelCount === null ? null : {
 		peak: .8, rms: .4, dbfs: 20 * Math.log10(.8),
-		channels: Array.from({ length: channelCount }, (_, index) => ({ peak: index ? 0 : .8, rms: index ? 0 : .4 })),
+		channels: createFixtureArray(channelCount, (index) => ({ peak: index ? 0 : .8, rms: index ? 0 : .4 })),
 	};
 	try {
 		return renderToStaticMarkup(React.createElement(toolbar ? RecordingMeterToolbarGroup : SideRecordingMeter, {

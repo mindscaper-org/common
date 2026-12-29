@@ -8,6 +8,7 @@ import { ChunkStreamClient } from '../src/common/editor/chunk-stream-client.js';
 import { ChunkStreamPlaybackProcessor } from '../src/common/editor/chunk-stream-worklet.js';
 import { installChunkStreamWorker } from '../src/common/editor/chunk-stream-worker.js';
 import { createImmutablePcmChunks } from '../src/common/editor/pcm-chunks.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('worker releases a transferred direct port when stream admission fails', () => {
 	let listener;
@@ -91,8 +92,8 @@ test('client bridges immutable storage to the worklet and completes atomically',
 		},
 	});
 	const source = createImmutablePcmChunks([
-		Float32Array.from({ length: 2_500 }, (_, frame) => frame / 2_500),
-		Float32Array.from({ length: 2_500 }, (_, frame) => -frame / 2_500),
+		createFixtureSamples(2_500, (frame) => frame / 2_500),
+		createFixtureSamples(2_500, (frame) => -frame / 2_500),
 	]);
 	const handle = client.open({
 		streamId: 'bridge-test',
@@ -159,7 +160,7 @@ test('real MessagePorts deliver late acknowledgments and settle the worker', asy
 	const client = new ChunkStreamClient({ workerFactory: () => worker });
 	try {
 		const source = createImmutablePcmChunks([
-			Float32Array.from({ length: 2_500 }, (_, frame) => frame / 2_500),
+			createFixtureSamples(2_500, (frame) => frame / 2_500),
 		]);
 		const handle = client.open({ source, outputPort: control.port1, highWaterMark: 3 });
 		await handle.primed;

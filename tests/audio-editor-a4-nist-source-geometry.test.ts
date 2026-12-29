@@ -6,6 +6,7 @@ import { inspectDecodedAudioSampleRate, inspectEncodedAudioSampleRate } from '..
 import { isNativeContainerAudioView, normalizeNativeContainerAudio } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { nativeNistFixture } from './helpers/native-nist-fixture.ts';
 import { inspectNistPcmSourceGeometry } from '../src/common/editor/nist-pcm-source-geometry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function rewriteHeader(change: (text: string) => string, size = 1024): Promise<Uint8Array<ArrayBuffer>> {
 	const original = new Uint8Array(await nativeNistFixture().file.arrayBuffer());
@@ -76,7 +77,7 @@ test('malformed, compressed, ambiguous or incomplete NIST headers cannot claim s
 		const bytes = await rewriteHeader(change);
 		assert.equal(inspectEncodedAudioSampleRate(bytes), null); assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
-	const excessFields = await rewriteHeader(text => `${text}\n${Array.from({ length: 257 }, (_, index) => `field_${index} -i 0`).join('\n')}`, 8192);
+	const excessFields = await rewriteHeader(text => `${text}\n${createFixtureArray(257, (index) => `field_${index} -i 0`).join('\n')}`, 8192);
 	assert.equal(inspectNistPcmSourceGeometry(excessFields), null);
 	const original = new Uint8Array(await nativeNistFixture().file.arrayBuffer());
 	assert.equal(inspectDecodedAudioSampleRate(original.subarray(0, original.length - 1)), null);

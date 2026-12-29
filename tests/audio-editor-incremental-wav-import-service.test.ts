@@ -7,9 +7,10 @@ import {
 	createIncrementalWavImporter,
 } from '../src/common/editor/controller/import/internal/incremental-wav-import-service.ts';
 import { generateWaveformPeaksFallback, type WaveformPeaks } from '../src/common/editor/controller/source/waveform-analysis.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('incremental import forwards peaks from decoded chunks to activation without retaining PCM', async () => {
-	const samples = Float32Array.from({ length: 73 }, (_, frame) => frame < 64 ? 0.1 : 2.1);
+	const samples = createFixtureSamples(73, (frame) => frame < 64 ? 0.1 : 2.1);
 	const fixture = createFixture({ samples });
 	await fixture.importWav();
 	assert.deepEqual(fixture.activationPeaks, [generateWaveformPeaksFallback([samples])]);

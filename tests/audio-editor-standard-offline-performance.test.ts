@@ -5,9 +5,10 @@ import test from 'node:test';
 import { applyStandardEffect } from '../src/common/editor/first-party-effects/standard/dsp.ts';
 import { createNoiseGateProcessor } from '../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { ComplementaryCrossover } from '../src/common/editor/first-party-effects/dynamics/core.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function signal(length: number, channel = 0): Float32Array {
-	return Float32Array.from({ length }, (_, frame) => channel
+	return createFixtureSamples(length, (frame) => channel
 		? (frame % 977 < 49 ? 0.2 : 0.004) * Math.cos(frame * 0.17)
 		: (frame % 701 < 77 ? 0.3 : 0.001) * Math.sin(frame * 0.071));
 }

@@ -8,6 +8,7 @@ import {
 	type RecordingCaptureControllerLike,
 } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
 import { createSoundActivatedRecordingCaptureSession } from '../src/common/editor/controller/recording/internal/sound-activation/sound-activated-recording-capture-session.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SETTINGS = Object.freeze({
 	thresholdDb: -20,
@@ -16,7 +17,7 @@ const SETTINGS = Object.freeze({
 });
 
 test('routed transition rollback keeps gates, source controllers, and coordinator in parity', () => {
-	const sources = Array.from({ length: 3 }, (_, index) => createWrappedSoundActivationSource(index));
+	const sources = createFixtureArray(3, (index) => createWrappedSoundActivationSource(index));
 	const sessions = sources.map(({ controller }, index) => ({
 		kind: 'device' as const,
 		controller,

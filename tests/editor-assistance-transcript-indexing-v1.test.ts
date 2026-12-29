@@ -11,6 +11,7 @@ import {
 	type AssistanceTokenizerV1,
 } from '../src/common/editor/assistance/transcript-indexing-v1.ts';
 import { createAssistanceTranscript } from '../src/common/editor/assistance/transcript.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const tokenizer: AssistanceTokenizerV1 = Object.freeze({
 	encode(value: string): readonly number[] {
@@ -89,7 +90,7 @@ function segment(startFrame: number, endFrame: number, text: string) {
 }
 
 function words(prefix: string, count: number): string {
-	return Array.from({ length: count }, (_, index) => `${prefix}-${String(index)}`).join(' ');
+	return createFixtureArray(count, (index) => `${prefix}-${String(index)}`).join(' ');
 }
 
 function tokenId(value: string): number {

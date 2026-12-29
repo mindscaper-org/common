@@ -8,6 +8,7 @@ import { resolveTerminalChannelWidths } from '../src/common/editor/terminal-chan
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { reconcileAutoDuckControlRoutes } from '../src/soundscaper/editor-auto-duck-routes.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Auto Duck reconciliation keeps destination-scoped detector preferences for reused effect IDs', () => {
 	const original = createSoundscaperProject({ tracks: ['track-a', 'track-b', 'detector-a', 'detector-b', 'advanced'].map(id => {
@@ -35,7 +36,7 @@ test('Auto Duck reconciliation keeps destination-scoped detector preferences for
 });
 
 test('materializing detector routes inspects each existing mixer destination once', () => {
-	const tracks = Array.from({ length: 64 }, (_, index) => {
+	const tracks = createFixtureArray(64, (index) => {
 		const id = `programme-${String(index)}`;
 		return { id, type: 'audio', effects: [createEffect('audacity-auto-duck', { id: `${id}-duck`, context: { controlTrackId: 'guide' } })] };
 	});

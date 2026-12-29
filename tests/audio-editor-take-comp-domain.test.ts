@@ -13,6 +13,7 @@ import {
 	planTakeCompFlatten,
 	planTakePromotion,
 } from '../src/common/editor/take-comp-domain.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type MutableRecord = Record<string, unknown>;
 
@@ -152,7 +153,7 @@ test('comp regions reuse canonical take IDs admitted by the same graph', context
 		if (this.startsWith('take-')) takeChecks++;
 		return normalize.call(this, form);
 	});
-	const compRegions = Array.from({ length: 64 }, (_, index) => ({
+	const compRegions = createFixtureArray(64, (index) => ({
 		id: `sample-region-${String(index)}`, takeId: 'take-b', startSample: 100 + index * 2, endSample: 101 + index * 2,
 	}));
 	const group = normalizeTakeCompGroup(fixture({ compRegions }));
@@ -253,7 +254,7 @@ test('region edits keep the admitted lanes, takes and untouched regions', () => 
 });
 
 test('promotion cannot expand an admitted graph beyond its identity limit', () => {
-	const compRegions = Array.from({ length: TAKE_COMP_MAXIMUM_ENTITIES - 3 }, (_, index) => ({
+	const compRegions = createFixtureArray(TAKE_COMP_MAXIMUM_ENTITIES - 3, (index) => ({
 		id: `region-${index}`, takeId: 'take-a', startSample: index * 2, endSample: index * 2 + 1,
 	}));
 	const group = normalizeTakeCompGroup(fixture({
@@ -297,7 +298,7 @@ test('audition planning resolves a take and lane without mutating domain state',
 test('promotion preserves the admitted region order without sorting the edited array', () => {
 	const group = normalizeTakeCompGroup(fixture({
 		startSample: 0, endSample: 1024,
-		compRegions: Array.from({ length: 64 }, (_, index) => ({
+		compRegions: createFixtureArray(64, (index) => ({
 			id: `region-${String(index)}`, takeId: 'take-a', startSample: index * 16 + 4, endSample: index * 16 + 12,
 		})),
 	}));

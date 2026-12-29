@@ -7,6 +7,7 @@ import { existingPasteOverlap, pendingPasteAdmission } from '../src/common/edito
 import { createClipboardDescriptor, pasteClipboard, preparePasteCommand } from '../src/common/editor/commands/clipboard-runtime.js';
 import { createProjectSourceBinRuntimeHandlers } from '../src/common/editor/commands/project-source-bin-runtime.js';
 import { commandFixture, countPropertyReads } from './helpers/round3-command-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function pastedIds() {
 	let next = 0;
@@ -71,7 +72,7 @@ test('multi-track paste shares destination lookups and clip inventory across tra
 	const trackReads = countPropertyReads(project.tracks, 'id');
 	pasteClipboard(project, command);
 	assert.equal(project.clips.length, count * 2);
-	assert.deepEqual(project.tracks.map(track => track.clipIds.length), Array.from({ length: count }, () => 2));
+	assert.deepEqual(project.tracks.map(track => track.clipIds.length), createFixtureArray(count, () => 2));
 	context.diagnostic(`${String(trackReads())} track-ID reads and ${String(clipReads())} existing clip-ID reads for ${String(count)} destination tracks`);
 	assert.ok(trackReads() < count * 12, `destination validation read ${String(trackReads())} track IDs`);
 	assert.ok(clipReads() < count * 12, `track sorting read ${String(clipReads())} clip IDs`);
@@ -104,7 +105,7 @@ test('bulk selection retains validation order and rejects missing clips without 
 
 test('indexed paste overlap handles nested, unsorted and touching ranges', () => {
 	const range = (timelineStartFrame: number, durationFrames: number) => ({ timelineStartFrame, durationFrames });
-	const existing = [range(10, 500), ...Array.from({ length: 60 }, (_, index) => range(index * 17 + 25, 4))];
+	const existing = [range(10, 500), ...createFixtureArray(60, (index) => range(index * 17 + 25, 4))];
 	const query = existingPasteOverlap([...existing].reverse(), 10);
 	for (let start = 10; start < 1_060; start += 1) {
 		const clip = range(start, start % 10 + 1);

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { indexRoutingNodes, indexRoutingEdges, indexRoutingPorts, indexRoutingConnections, indexRoutingEndpointLabels, routingNavigationTarget } from '../src/common/editor/ui/workspace/routing-graph-presentation.ts';
 import type { MixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import type { RoutingLayoutNode } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-layout.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const node = (id: string, x: number, y: number): RoutingLayoutNode => ({ key: `track:${id}`, id, kind: 'track', label: id, detail: 'Audio', channelCount: 2, rank: 0, rail: 'audio', x, y, width: 184, height: 78 });
 test('routing indexes preserve port ordering and all incoming/outgoing counts', () => {
@@ -55,7 +56,7 @@ test('linear spatial navigation exactly matches the original stable sorts over 3
 			.sort((left, right) => distance(left) - distance(right))[0];
 	}
 	for (let fixture = 0; fixture < 500; fixture++) {
-		const nodes = Array.from({ length: 1 + fixture % 70 }, (_, index) => node(String(index), ((index * 31 + fixture * 13) % 17 - 8) * 40, ((index * 17 + fixture * 31) % 13 - 6) * 40));
+		const nodes = createFixtureArray(1 + fixture % 70, (index) => node(String(index), ((index * 31 + fixture * 13) % 17 - 8) * 40, ((index * 17 + fixture * 31) % 13 - 6) * 40));
 		const from = fixture % 7 === 0 ? 'missing' : nodes[fixture % nodes.length]!.key;
 		for (const direction of directions) assert.equal(routingNavigationTarget(nodes, from, direction), reference(nodes, from, direction));
 	}

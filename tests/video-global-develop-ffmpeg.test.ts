@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
@@ -42,7 +43,7 @@ test('pinned native WASM executes owning generated graphs against independent gl
 });
 
 test('pinned native WASM agrees byte-exactly for all256 samples, alpha and ordered per-pass quantization', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n, (n * 17) % 256, 255 - n, [0,1,127,255][n % 4]!]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (n * 17) % 256, 255 - n, [0,1,127,255][n % 4]!]).flat());
 	for (const effects of [[effect('white-balance-v1')], [effect('tone-ladder-v1')],
 		[effect('white-balance-v1', { temperature: 73, tint: -41 })],
 		[effect('tone-ladder-v1', { exposure: 0.37, contrast: 29, highlights: -63, shadows: 47, whites: 21, blacks: -33 })],
@@ -56,7 +57,7 @@ test('pinned native WASM agrees byte-exactly for all256 samples, alpha and order
 });
 
 test('pinned WASM preserves every alpha byte through white balance, tone and both authored orders', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n, (17 * n) % 256, 255 - n, n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (17 * n) % 256, 255 - n, n]).flat());
 	const white = () => effect('white-balance-v1', { temperature: 73, tint: -41 });
 	const tone = () => effect('tone-ladder-v1', { exposure: 0.37, contrast: 29, highlights: -63, shadows: 47, whites: 21, blacks: -33 });
 	for (const effects of [[white()], [tone()], [white(), tone()], [tone(), white()]]) {

@@ -9,6 +9,7 @@ import {
 	peakWindowCoversProjectedClip,
 } from '../src/common/editor/ui/timeline/preview.ts';
 import { WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const source = {
 	id: 'source', storageKey: 'source', revision: 1, name: 'Source',
@@ -123,7 +124,7 @@ test('warped clip projection consumes its warp-fetched partial PCM window', () =
 		},
 	};
 	const pcmWindow = {
-		channels: [Float32Array.from({ length: 12 }, (_, index) => index / 12)],
+		channels: [createFixtureSamples(12, (index) => index / 12)],
 		startFrame: 0,
 		endFrame: 12,
 	};

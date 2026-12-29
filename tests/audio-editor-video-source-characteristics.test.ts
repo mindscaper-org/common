@@ -9,6 +9,7 @@ import {
 	normalizeVideoSourceCharacteristics,
 	videoSourceCharacteristicsAreReported,
 } from '../src/common/editor/video-source-characteristics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NTSC = { num: 30_000, den: 1_001 };
 const PAL = { num: 25, den: 1 };
@@ -128,7 +129,7 @@ test('unsupported keys are rejected rather than dropped', () => {
 });
 
 test('the audio inventory stays bounded, ordered, and internally consistent', () => {
-	const streams = Array.from({ length: VIDEO_SOURCE_MAXIMUM_AUDIO_STREAMS + 1 }, (unused, index) => ({
+	const streams = createFixtureArray(VIDEO_SOURCE_MAXIMUM_AUDIO_STREAMS + 1, (index) => ({
 		index, codec: 'aac', channelCount: 2, sampleRate: 48_000, language: null,
 	}));
 	assert.throws(

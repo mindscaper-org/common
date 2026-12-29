@@ -11,6 +11,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore }
 	from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['whole camera', 'split camera'] as const) {
 	test(`whole-track Resample preserves every ${mode} link, selected audio and one Undo`, async context => {
@@ -27,7 +28,7 @@ for (const mode of ['whole camera', 'split camera'] as const) {
 		assert.ok(source);
 		const writer = await store.beginSourceWrite(source.storageKey, {
 			name: source.name, mimeType: source.mimeType, sampleRate: source.sampleRate, channelCount: source.channelCount });
-		await writer.write(Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount).fill(0.25)));
+		await writer.write(createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount).fill(0.25)));
 		await writer.commit();
 		await store.saveProject(project);
 		const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en',

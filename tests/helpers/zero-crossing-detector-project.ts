@@ -2,6 +2,7 @@
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createEffect } from '../../src/common/editor/effects.js';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export type CrossingDetectorMode = 'leaf' | 'folder' | 'vca' | 'none';
 
@@ -33,7 +34,7 @@ export function zeroCrossingDetectorProject(position: 'pre-fader' | 'post-fader'
 			position, enabled: true, level: 1, channelMap: [0] }])],
 	} });
 	return { project: { ...authored, tracks: authored.tracks.map(track => ({ ...track })), clips: authored.clips.map(clip => ({ ...clip })) },
-		sources, samples: sources.map(source => Float32Array.from({ length: frameCount }, (_, frame) => source.id === 'key'
+		sources, samples: sources.map(source => createFixtureSamples(frameCount, (frame) => source.id === 'key'
 			? frame < 9_600 ? .5 * Math.sin(2 * Math.PI * 880 * frame / sampleRate) : 0
 			: .25 * Math.sin(2 * Math.PI * 197 * frame / sampleRate))) };
 }

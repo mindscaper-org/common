@@ -5,6 +5,7 @@ import test from 'node:test';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { createTempoSignatureRuntimeHandlers } from '../src/common/editor/commands/tempo-signature-runtime.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 const BPM = { num: 120, den: 1 };
@@ -12,7 +13,7 @@ const BPM = { num: 120, den: 1 };
 function projectDraft(mode: 'musical' | 'sampleLocked', size = 128) {
 	return {
 		sampleRate: 48_000,
-		tempoMap: { mode, events: Array.from({ length: size }, (_, index) => ({
+		tempoMap: { mode, events: createFixtureArray(size, (index) => ({
 			id: `tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
 			...(mode === 'sampleLocked' ? { samplePosition: 24_000 * index } : {}),
 		})) },
@@ -70,7 +71,7 @@ test('moving tempo events preserves exact order and avoids scanning untouched mu
 test('signature events reuse bar order for appends and middle moves', () => {
 	const handlers = createTempoSignatureRuntimeHandlers();
 	const draft = projectDraft('musical', 1);
-	draft.signatureMap.events = Array.from({ length: 128 }, (_, index) => ({
+	draft.signatureMap.events = createFixtureArray(128, (index) => ({
 		id: `signature-${index}`, bar: index * 2, numerator: 4, denominator: 4,
 	}));
 	const reads = countReads(draft.signatureMap.events, 'bar');
@@ -91,7 +92,7 @@ test('signature events reuse bar order for appends and middle moves', () => {
 test('the latest held tempo and signature events resolve directly for removal', () => {
 	const handlers = createTempoSignatureRuntimeHandlers();
 	const draft = projectDraft('musical');
-	draft.signatureMap.events = Array.from({ length: 128 }, (_, index) => ({
+	draft.signatureMap.events = createFixtureArray(128, (index) => ({
 		id: `signature-${index}`, bar: index, numerator: 4, denominator: 4,
 	}));
 	const tempoReads = countReads(draft.tempoMap.events, 'id');
@@ -107,7 +108,7 @@ test('the latest held tempo and signature events resolve directly for removal', 
 test('repeated additions reuse admitted stable event IDs and release removed IDs', () => {
 	const handlers = createTempoSignatureRuntimeHandlers();
 	const draft = projectDraft('musical');
-	draft.signatureMap.events = Array.from({ length: 128 }, (_, index) => ({
+	draft.signatureMap.events = createFixtureArray(128, (index) => ({
 		id: `signature-${index}`, bar: index, numerator: 4, denominator: 4,
 	}));
 	const tempoReads = countReads(draft.tempoMap.events, 'id');

@@ -22,6 +22,7 @@ import {
 	AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
 	resolveAudioEditorProjectValidationLimits,
 } from '../src/common/editor/project-validation-budget.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-07-30T12:00:00.000Z';
 const REPOSITORY_ROOT = resolve(import.meta.dirname, '..');
@@ -196,9 +197,7 @@ test('neutral validation budgets are lower-only and hard bounded', () => {
 
 test('current validation admits inert structure before semantic traversal', () => {
 	const wide = mutableClone(createCurrentAudioEditorProject({ id: 'wide-project', now: NOW }));
-	record(record(wide.view, 'view').panelState, 'view.panelState').items = Array.from(
-		{ length: 16 },
-		(_, index) => index,
+	record(record(wide.view, 'view').panelState, 'view.panelState').items = createFixtureArray(16, (index) => index,
 	);
 	record(wide.tempo, 'tempo').bpm = 0;
 	assert.throws(

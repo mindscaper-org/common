@@ -11,6 +11,7 @@ import {
 	localAssistanceAudioWaveGeometry,
 } from '../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-geometry.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE_SHA256 = 'ab'.repeat(32);
 
@@ -48,8 +49,8 @@ function fixture(projectValue = project()) {
 		renderDryTrackRange: async (...args) => {
 			rendered.push(args);
 			const length = Number(args[2]) - Number(args[1]);
-			return [Float32Array.from({ length }, (_, index) => index % 2 ? 0.5 : -0.5),
-				Float32Array.from({ length }, () => 0.25)];
+			return [createFixtureSamples(length, (index) => index % 2 ? 0.5 : -0.5),
+				createFixtureSamples(length, () => 0.25)];
 		},
 	});
 	return { preparation, rendered, setProject(value: ReturnType<typeof project>) { current = value; } };
@@ -129,7 +130,7 @@ test('two-second mono and stereo audio at a different source rate remains availa
 		const preparation = createLocalAssistanceSelectedMediaPreparation({
 			getProject: () => current, getSelectedClipId: () => 'voice-clip',
 			captureProject: () => null, assertProject: () => undefined,
-			renderDryTrackRange: async (_id, start, end) => Array.from({ length: channelCount }, () => new Float32Array(end - start)),
+			renderDryTrackRange: async (_id, start, end) => createFixtureArray(channelCount, () => new Float32Array(end - start)),
 		});
 		assert.equal((await preparation.listSelectedMedia()).sources.length, 1);
 		const prepared = await preparation.prepareSelectedMedia({ sourceId: 'voice-source', operation: 'dereverberation' });

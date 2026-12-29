@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -27,7 +28,7 @@ test('selection effects process only spectral-box bins and preserve the box afte
 	const sourceId = 'spectral-effect-source';
 	const trackId = 'spectral-effect-track';
 	const clipId = 'spectral-effect-clip';
-	const input = Float32Array.from({ length: frameCount }, (_, frame) => (
+	const input = createFixtureSamples(frameCount, (frame) => (
 		0.1 * Math.sin(2 * Math.PI * 512 * frame / sampleRate)
 		+ 0.1 * Math.sin(2 * Math.PI * 2_048 * frame / sampleRate)
 	));
@@ -171,7 +172,7 @@ class MockAudioBuffer {
 		this.numberOfChannels = numberOfChannels;
 		this.length = length;
 		this.sampleRate = sampleRate;
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	getChannelData(channel) { return this.channels[channel]; }

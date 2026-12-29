@@ -7,11 +7,12 @@ import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pc
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
 import { lowClockPcmFixture } from './helpers/low-clock-pcm-fixture.ts';
 import { audioProject, optionalPcmCacheSession } from './helpers/optional-pcm-cache-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [48_000, 768_000] as const) test(`${sampleRate} Hz import and channel publication preserve every original integer PCM sample through fresh Scape`, async context => {
 	const { controller, store } = await optionalPcmCacheSession(context);
 	const frequencies = sampleRate === 768_000 ? [440, 880] : [440];
-	const channels = frequencies.map(frequency => Float32Array.from({ length: sampleRate }, (_value, frame) => .5 * Math.sin(2 * Math.PI * frequency * frame / sampleRate)));
+	const channels = frequencies.map(frequency => createFixtureSamples(sampleRate, (frame) => .5 * Math.sin(2 * Math.PI * frequency * frame / sampleRate)));
 	const bytes = Uint8Array.from(encodeWav(channels, { sampleRate, bitDepth: 24, dither: false }));
 	// Independent integer-PCM expectation, including the authored quantization rather than a decoded substitute.
 	const expected = channels.map(channel => Float32Array.from(channel, sample => {

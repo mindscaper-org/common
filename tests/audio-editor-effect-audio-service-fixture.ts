@@ -13,6 +13,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 export function deferred<Value>() {
 	let resolve: (value: Value) => void = () => undefined;
@@ -123,9 +124,7 @@ export function createHarness(options: Readonly<{
 			},
 			renderTrack: async () => ({ channels: [Float32Array.of(0.3)] }),
 			renderMix: async () => ({
-				channels: Array.from(
-					{ length: Number(project.masterChannels) || 2 },
-					(_, index) => new Float32Array([index + 1]),
+				channels: createFixtureArray(Number(project.masterChannels) || 2, (index) => new Float32Array([index + 1]),
 				),
 			}),
 			dispose: async () => { prefixDisposals += 1; },

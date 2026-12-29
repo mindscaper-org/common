@@ -18,6 +18,7 @@ import {
 	createDirectPcmExportFixture, createPreparedStream, deferred, directPlan,
 	type DirectExportFixtureOptions, type TestPlan,
 } from './helpers/direct-pcm-export-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface WavEncoding extends Readonly<Record<string, unknown>> {
 	bitDepth: WavBitDepth;
@@ -55,7 +56,7 @@ function exactDirectWavPlan(overrides: Readonly<Record<string, unknown>> = {}): 
 
 /** The container the encoder would really have staged, so reopening it can succeed. */
 function stagedWavBytes(plan: WavPlan): Uint8Array {
-	return encodeWav(Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames)), {
+	return encodeWav(createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)), {
 		sampleRate: plan.sampleRate, bitDepth: plan.encoding.bitDepth, dither: 'none',
 		float: plan.encoding.floatingPoint, metadata: plan.metadata, markers: plan.markers as RiffMarkerInput[],
 	});
@@ -199,7 +200,7 @@ test('direct WAV resamples before a selection-only channel expansion', async () 
 		inputChannelCount: 2,
 		outputChannelCount: 16,
 		mode: 'custom',
-		channels: Array.from({ length: 16 }, () => ({ inputs: [{ channel: 0, gain: 1 }] })),
+		channels: createFixtureArray(16, () => ({ inputs: [{ channel: 0, gain: 1 }] })),
 	};
 	const fixture = createFixture(directWavPlan({ channelCount: 16, channelMapping: mapping }));
 	const destination = createPreparedStream();

@@ -11,6 +11,7 @@ import {
 } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * A take graph left behind by an edit fails the commit that left it.
@@ -95,7 +96,7 @@ test('take material coverage uses the resolved timeline index without copying th
 test('audio-only validation skips clip indexes when no video track or take uses them', context => {
 	const original = takeProject();
 	const project = { ...original, takeGroups: [] };
-	const clips = Array.from({ length: 256 }, (_, index) => ({ ...project.clips[0]!,
+	const clips = createFixtureArray(256, (index) => ({ ...project.clips[0]!,
 		id: `ordinary-${index}`, timelineStartFrame: index * 64,
 	}));
 	const tracks = [{ ...project.tracks[0]!, clipIds: clips.map(({ id }) => id) }, project.tracks[1]!];

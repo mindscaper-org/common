@@ -8,6 +8,7 @@ import {
 	createFileSystemPreparedSave,
 } from '../src/common/editor/file-save-stream.ts';
 import { openDirectPcmDestination } from '../src/common/editor/controller/export/internal/direct/direct-pcm-export.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const FINAL_PREFIX_BYTES = 32;
 
@@ -49,7 +50,7 @@ test('desktop direct destinations seal, patch one exact prefix, and preserve tot
 	initial.set([9, 8, 7, 6], FINAL_PREFIX_BYTES);
 	await destination.write(initial);
 	await destination.close();
-	const prefix = Uint8Array.from({ length: FINAL_PREFIX_BYTES }, (_, index) => index);
+	const prefix = createFixtureBytes(FINAL_PREFIX_BYTES, (index) => index);
 	assert.equal(typeof destination.patchFinalPrefix, 'function');
 	await destination.patchFinalPrefix!(prefix);
 	assert.equal(destination.bytesWritten(), 36);
@@ -111,7 +112,7 @@ test('File System Access patches position zero after sealing and closes only at 
 	await destination.write(body);
 	await destination.close();
 	assert.deepEqual(events, ['open', 'append:36']);
-	const prefix = Uint8Array.from({ length: FINAL_PREFIX_BYTES }, () => 7);
+	const prefix = createFixtureBytes(FINAL_PREFIX_BYTES, () => 7);
 	assert.equal(typeof destination.patchFinalPrefix, 'function');
 	await destination.patchFinalPrefix!(prefix);
 	assert.deepEqual(events, ['open', 'append:36', 'patch:0:32']);

@@ -6,9 +6,10 @@ import {
 	createScapeArchiveLayoutWitness,
 	SCAPE_MAXIMUM_STRUCTURAL_WITNESS_BYTES,
 } from '../src/common/editor/scape-archive-layout-witness.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 void test('R05 adjacent archive header witnesses cluster without a replacement active array per probe', async t => {
-	const bytes = Uint8Array.from({ length: 4_000 }, (_, index) => index % 251);
+	const bytes = createFixtureBytes(4_000, (index) => index % 251);
 	const expected = bytes.slice();
 	let sourceReads = 0;
 	const source = createScapeArchiveByteSource({ size: bytes.length, read({ offset, length }) { sourceReads++; return bytes.subarray(offset, offset + length); } });
@@ -33,7 +34,7 @@ void test('R05 adjacent archive header witnesses cluster without a replacement a
 });
 
 void test('witness clustering preserves unsorted aliases, nested overlaps and fresh gap bytes', async () => {
-	const bytes = Uint8Array.from({ length: 32 }, (_, index) => index);
+	const bytes = createFixtureBytes(32, (index) => index);
 	const original = bytes.slice();
 	const reads: { offset: number; length: number }[] = [];
 	const source = createScapeArchiveByteSource({ size: bytes.length, read({ offset, length }) { reads.push({ offset, length }); return bytes.subarray(offset, offset + length); } });
@@ -57,7 +58,7 @@ void test('witness clustering rejects conflicting retained overlap and keeps fai
 	const source = createScapeArchiveByteSource({ size: 32, read: ({ length }) => new Uint8Array(length) });
 	const witness = createScapeArchiveLayoutWitness(source);
 	witness.record(8, Uint8Array.of(8, 9, 10, 11));
-	witness.record(0, Uint8Array.from({ length: 16 }, (_, index) => index));
+	witness.record(0, createFixtureBytes(16, (index) => index));
 	witness.record(2, Uint8Array.of(2, 99));
 	assert.throws(() => witness.bind(), /changed during structural validation/u);
 	assert.throws(() => witness.bind(), /already bound/u);

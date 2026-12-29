@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createTrimMediaPlan } from '../src/common/editor/trim-media-plan.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * A trim only plans what the document will accept once the bytes are written.
@@ -87,7 +88,7 @@ test('a source another camera reads is retained whole, and says why', () => {
 function videoProject({ timing }: { timing: boolean }) {
 	const publication = createVideoTimingAssetPublication(SOURCE_SHA256, {
 		timescale: 30_000,
-		presentationTicks: Array.from({ length: 300 }, (_, index) => BigInt(index) * 1_001n),
+		presentationTicks: createFixtureArray(300, (index) => BigInt(index) * 1_001n),
 		finalFrameDurationTicks: 1_001n,
 	});
 	return {

@@ -10,6 +10,7 @@ import { findControllerClip, findControllerSource, type ControllerProject } from
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const selectionMode of ['headers', 'range', 'range-updated-during-resample'] as const) test(`resampling camera audio retains its ${selectionMode} selection and inspector target in one history entry`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -29,7 +30,7 @@ for (const selectionMode of ['headers', 'range', 'range-updated-during-resample'
 		name: audioSource.name, mimeType: audioSource.mimeType, sampleRate: audioSource.sampleRate,
 		channelCount: audioSource.channelCount, chunkFrames: audioSource.chunkFrames,
 	});
-	await writer.write(Array.from({ length: audioSource.channelCount }, () => new Float32Array(audioSource.frameCount).fill(0.25)));
+	await writer.write(createFixtureArray(audioSource.channelCount, () => new Float32Array(audioSource.frameCount).fill(0.25)));
 	await writer.commit();
 	await store.saveProject(project);
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,

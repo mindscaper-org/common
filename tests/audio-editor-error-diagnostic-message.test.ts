@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { errorDiagnosticMessage } from '../src/common/editor/error-diagnostic-message.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('status diagnostics retain every bounded nested AggregateError cause', () => {
 	const primary = new Error('encoder rejected frame');
@@ -66,7 +67,7 @@ test('status diagnostics contain hostile aggregate array proxy traps', () => {
 
 test('status diagnostics bound adversarial aggregate breadth', () => {
 	const failure = new AggregateError(
-		Array.from({ length: 100 }, (_, index) => new Error(`failure ${String(index)}`)),
+		createFixtureArray(100, (index) => new Error(`failure ${String(index)}`)),
 		'outer',
 	);
 	const messages = errorDiagnosticMessage(failure, 'unknown').split(' → ');

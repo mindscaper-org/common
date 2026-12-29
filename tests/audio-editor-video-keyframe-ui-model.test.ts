@@ -19,6 +19,7 @@ import {
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { createDefaultVideoKeyframeCurves } from '../src/common/editor/video-keyframe-curves.ts';
 import { createVideoKeyframeApplicationMenuItems } from '../src/common/editor/ui/video-keyframe-application-menu.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const rational = (num: number, den = 1) => ({ num, den });
 
@@ -216,7 +217,7 @@ test('the keyframe entry is menu-only for selected keyframe routes and available
 	assert.equal(createVideoKeyframeApplicationMenuItems({ ...input, project: large })[0]?.disabled, false);
 	assert.equal(traversals, 0, 'menu rebuilds never normalize or traverse the curve carrier');
 	const overBudget = project();
-	const reused = Array.from({ length: 70_000 }, () => 'unrelated');
+	const reused = createFixtureArray(70_000, () => 'unrelated');
 	overBudget.tracks = [
 		{ id: 'a', type: 'video', locked: false, clipIds: reused },
 		{ id: 'b', type: 'video', locked: false, clipIds: reused },

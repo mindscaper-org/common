@@ -25,12 +25,13 @@ import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../sr
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SHA_A = '12'.repeat(32);
 const SHA_B = '34'.repeat(32);
 
 test('checkpoint IPC admission refuses a control envelope over 64 KiB before copying it', () => {
-	const manifest = Array.from({ length: 100 }, (_, frameIndex) => ({
+	const manifest = createFixtureArray(100, (frameIndex) => ({
 		frameIndex,
 		relativePath: `frames/${'a'.repeat(700)}-${String(frameIndex)}.png`,
 		byteLength: 1,
@@ -51,7 +52,7 @@ test('checkpoint admission refuses a durable representation over 64 KiB before f
 	const plannedFrameCount = createNativeMediaPlanEnvelopeV2(
 		JSON.parse(record.planPayload) as unknown,
 	).summary.outputFrameCount;
-	const manifest = Object.freeze(Array.from({ length: plannedFrameCount }, (_, frameIndex) => frame(
+	const manifest = Object.freeze(createFixtureArray(plannedFrameCount, (frameIndex) => frame(
 		frameIndex,
 		record.planFingerprint,
 		sourceInventoryDigest,

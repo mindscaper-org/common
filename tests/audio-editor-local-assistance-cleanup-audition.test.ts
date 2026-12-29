@@ -5,9 +5,10 @@ import test from 'node:test';
 
 import { createLocalAssistanceCleanupAuditionWave } from
 	'../src/common/editor/ui/local-assistance-cleanup-audition.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('cleanup audition omits merged checked ranges in a new exact WAV only', async () => {
-	const source = wave(Float32Array.from({ length: 10 }, (_, index) => index));
+	const source = wave(createFixtureSamples(10, (index) => index));
 	const audition = await createLocalAssistanceCleanupAuditionWave(source, [
 		{ startSeconds: 0.2, endSeconds: 0.4 },
 		{ startSeconds: 0.4, endSeconds: 0.5 },

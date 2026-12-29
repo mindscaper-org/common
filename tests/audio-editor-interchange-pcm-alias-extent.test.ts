@@ -9,13 +9,14 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const shortFrames = 70_000;
 const fullFrames = 100_000;
-const left = Float32Array.from({ length: fullFrames }, (_, frame) => (frame % 23 - 7) / 64);
-const right = Float32Array.from({ length: fullFrames }, (_, frame) => (frame % 37 + 3) / 64);
-const other = Float32Array.from({ length: fullFrames }, (_, frame) => -(frame % 19 + 3) / 32);
+const left = createFixtureSamples(fullFrames, (frame) => (frame % 23 - 7) / 64);
+const right = createFixtureSamples(fullFrames, (frame) => (frame % 37 + 3) / 64);
+const other = createFixtureSamples(fullFrames, (frame) => -(frame % 19 + 3) / 32);
 const exactName = 'voice.wav';
 const aliasName = 'Complete.wav';
 

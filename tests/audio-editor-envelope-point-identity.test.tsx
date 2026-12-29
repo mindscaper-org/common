@@ -8,6 +8,7 @@ import { EnvelopeInteractionLayer, type EnvelopePoint } from '../vendor/audacity
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const original = [{ time: .2, db: 0 }, { time: .4, db: -12 }, { time: .8, db: 0 }];
 const crossingCases = [
@@ -79,7 +80,7 @@ test('an admitted 10000-point envelope keeps sorted-reference scans bounded duri
 	const count = 10_000, sampleRate = 48_000;
 	const source = createAudioSource({ id: 'source', sampleRate, frameCount: sampleRate, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: 0, durationFrames: sampleRate,
-		sourceStartFrame: 0, sourceDurationFrames: sampleRate, envelope: Array.from({ length: count }, (_, index) => ({ frame: index * 4, value: 1 })) });
+		sourceStartFrame: 0, sourceDurationFrames: sampleRate, envelope: createFixtureArray(count, (index) => ({ frame: index * 4, value: 1 })) });
 	const project = createCurrentAudioEditorProject({ sampleRate, sources: [source], clips: [clip], tracks: [createAudioTrack({ clipIds: [clip.id] })] });
 	const admittedEnvelope = project.clips[0]?.envelope;
 	assert.ok(Array.isArray(admittedEnvelope));

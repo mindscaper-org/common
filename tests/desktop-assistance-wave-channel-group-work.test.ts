@@ -9,12 +9,13 @@ import { prepareAssistanceWaveChannelGroup } from '../desktop/assistance-wave-ch
 import { createNodeAssistanceFloat32WaveStorageV1 } from '../desktop/assistance-streaming-float32-wave.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('one owned chunk reads each interleaved range once across dereverb channels and TIGER batches', async (context) => {
 	const root = await createTestTempDirectory(context, 'assistance-channel-group-');
 	const path = join(await realpath(root), 'input.wav');
 	const channels = Array.from({ length: 6 }, (_, channel) =>
-		Float32Array.from({ length: 384_000 }, (_, frame) => Math.sin(frame / 19 + channel)));
+		createFixtureSamples(384_000, (frame) => Math.sin(frame / 19 + channel)));
 	const bytes = encodeWav(channels, { sampleRate: 44_100, bitDepth: 32, float: true, dither: false });
 	await writeFile(path, bytes);
 	let readBytes = 0;

@@ -7,6 +7,7 @@ import type {
 	VerifiedRuntimeStore,
 	VerifiedRuntimeTransaction,
 } from '../../src/common/offline/ffmpeg-runtime-cache.ts';
+import { createFixtureBytes } from './generated-fixture-arrays.ts';
 
 export const RUNTIME_ROOT = 'https://assets.soundscaper.org/runtime/ffmpeg/0.12.10/';
 
@@ -77,7 +78,7 @@ export function runtimeFixture(options: {
 } = {}) {
 	const runtime = new Map([
 		['ffmpeg-core.js', new TextEncoder().encode('self.createFfmpegCore = true;')],
-		['ffmpeg-core.wasm', Uint8Array.from({ length: 37 }, (_, index) => index * 7 & 0xff)],
+		['ffmpeg-core.wasm', createFixtureBytes(37, (index) => index * 7 & 0xff)],
 	]);
 	const runtimeFiles = [...runtime].map(([name, bytes]) => ({
 		name,

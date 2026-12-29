@@ -5,13 +5,14 @@ import test from 'node:test';
 
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createRealtimeExportPcmTransform } from '../src/common/editor/controller/export/internal/realtime-export-pcm-transform.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('direct WAV resamples selection-only upmixes before duplicating channels', () => {
 	const mapping = {
 		inputChannelCount: 2,
 		outputChannelCount: 16,
 		mode: 'custom',
-		channels: Array.from({ length: 16 }, () => ({ inputs: [{ channel: 0, gain: 1 }] })),
+		channels: createFixtureArray(16, () => ({ inputs: [{ channel: 0, gain: 1 }] })),
 	};
 	const resamplerChannels: number[] = [];
 	const transform = createRealtimeExportPcmTransform({
@@ -34,15 +35,15 @@ test('direct WAV resamples selection-only upmixes before duplicating channels', 
 	const output = transform.push([Float32Array.of(0, 1), Float32Array.of(10, 11)]);
 	assert.deepEqual(resamplerChannels, [2]);
 	assert.equal(output.length, 16);
-	assert.deepEqual(output.map((channel) => [...channel]), Array.from({ length: 16 }, () => [1, 2]));
-	assert.deepEqual(transform.finish(2).map((channel) => [...channel]), Array.from({ length: 16 }, () => [3]));
+	assert.deepEqual(output.map((channel) => [...channel]), createFixtureArray(16, () => [1, 2]));
+	assert.deepEqual(transform.finish(2).map((channel) => [...channel]), createFixtureArray(16, () => [3]));
 });
 
 test('direct WAV preserves map-before-resample order for matrix mixes and downmixes', () => {
 	for (const mapping of [
 		{
 			inputChannelCount: 2, outputChannelCount: 16, mode: 'custom',
-			channels: Array.from({ length: 16 }, () => ({
+			channels: createFixtureArray(16, () => ({
 				inputs: [{ channel: 0, gain: 0.5 }, { channel: 1, gain: 0.5 }],
 			})),
 		},

@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/pffft-spectrogram.js';
 import { isPffftReady } from '../src/common/editor/pffft.js';
 import { getSpectrogramColor } from '../vendor/audacity-design-system/components/src/utils/roseus-colormap.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('PFFFT spectrogram analysis returns bounded finite frequency bands', async () => {
 	assert.equal(isPffftReady(), false);
@@ -19,7 +20,7 @@ test('PFFFT spectrogram analysis returns bounded finite frequency bands', async 
 	assert.equal(pffftSpectrogramRevision(), 1);
 	await preparePffftSpectrogram(64);
 	assert.equal(pffftSpectrogramRevision(), 1);
-	const samples = Float32Array.from({ length: 512 }, (_, index) => Math.sin(2 * Math.PI * index / 8));
+	const samples = createFixtureSamples(512, (index) => Math.sin(2 * Math.PI * index / 8));
 	const columns = pffftSpectrogramBandEnergies(samples, 128, {
 		fftWindowSize: 64,
 		frequencyBands: 16,
@@ -34,7 +35,7 @@ test('PFFFT spectrogram analysis returns bounded finite frequency bands', async 
 test('default spectrogram resolution separates nearby 440 Hz and 550 Hz tones', async () => {
 	await preparePffftSpectrogram(2_048);
 	const peakBand = (frequency) => {
-		const samples = Float32Array.from({ length: 8_192 }, (_, frame) => (
+		const samples = createFixtureSamples(8_192, (frame) => (
 			Math.sin(2 * Math.PI * frequency * frame / 48_000)
 		));
 		const columns = pffftSpectrogramBandEnergies(samples, 8, {
@@ -51,7 +52,7 @@ test('default spectrogram resolution separates nearby 440 Hz and 550 Hz tones', 
 
 test('PFFFT spectrogram scratch buffers do not leak energy between edge columns or calls', async () => {
 	await preparePffftSpectrogram(64);
-	const samples = Float32Array.from({ length: 70 }, (_, index) => index < 8 ? 1 : 0);
+	const samples = createFixtureSamples(70, (index) => index < 8 ? 1 : 0);
 	const options = { fftWindowSize: 64, frequencyBands: 16, pixelSkip: 1 };
 	const first = pffftSpectrogramBandEnergies(samples, 70, options);
 	const second = pffftSpectrogramBandEnergies(samples, 70, options);
@@ -118,7 +119,7 @@ test('PFFFT spectrogram keeps FFT context around a projected span shorter than o
 
 test('PFFFT spectrogram can analyze a tile at global canvas columns', async () => {
 	await preparePffftSpectrogram(64);
-	const samples = Float32Array.from({ length: 512 }, (_, index) => Math.sin(index / 9));
+	const samples = createFixtureSamples(512, (index) => Math.sin(index / 9));
 	const options = { fftWindowSize: 64, frequencyBands: 16, pixelSkip: 4 };
 	const full = pffftSpectrogramBandEnergies(samples, 32, options);
 	const tile = pffftSpectrogramBandEnergies(samples, 32, {
@@ -131,7 +132,7 @@ test('PFFFT spectrogram can analyze a tile at global canvas columns', async () =
 
 test('PFFFT spectrogram tiles include the last column at a fractional canvas right edge', async () => {
 	await preparePffftSpectrogram(64);
-	const samples = Float32Array.from({ length: 512 }, (_, index) => Math.sin(index / 9));
+	const samples = createFixtureSamples(512, (index) => Math.sin(index / 9));
 	const options = { fftWindowSize: 64, frequencyBands: 16, pixelSkip: 1 };
 	const full = pffftSpectrogramBandEnergies(samples, 8.5, options);
 	const tile = pffftSpectrogramBandEnergies(samples, 8.5, {
@@ -143,7 +144,7 @@ test('PFFFT spectrogram tiles include the last column at a fractional canvas rig
 
 test('PFFFT spectrogram analysis honors the selected window function', async () => {
 	await preparePffftSpectrogram(256);
-	const samples = Float32Array.from({ length: 512 }, (_, index) => (
+	const samples = createFixtureSamples(512, (index) => (
 		Math.sin(2 * Math.PI * (index + 0.25) / 17)
 	));
 	const common = { fftWindowSize: 256, frequencyBands: 32, pixelSkip: 8 };
@@ -158,7 +159,7 @@ test('PFFFT spectrogram analysis honors the selected window function', async () 
 
 test('PFFFT spectrogram reuses one FFT scratch-buffer pair per window size', async () => {
 	await preparePffftSpectrogram(128);
-	const samples = Float32Array.from({ length: 256 }, (_, index) => Math.sin(2 * Math.PI * index / 16));
+	const samples = createFixtureSamples(256, (index) => Math.sin(2 * Math.PI * index / 16));
 	const options = { fftWindowSize: 128, frequencyBands: 16, pixelSkip: 2 };
 	const before = pffftSpectrogramCacheSnapshot();
 	pffftSpectrogramBandEnergies(samples, 32, options);

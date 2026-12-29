@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { POST_CROP_VIGNETTE_PROCESS_V1, normalizePostCropVignetteParamsV1, preparePostCropVignetteEffectV1,
 	postCropVignetteWeightV1, postCropVignetteByteV1, postCropVignettePreviewPassV1 } from '../src/common/editor/video-post-crop-vignette-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (params: unknown = {}, enabled = true) => ({ id: 'vignette', type: 'post-crop-vignette-v1', enabled, params });
 
@@ -22,7 +23,7 @@ test('the post-crop process admits five closed finite scalars, detaches and quan
 
 test('pixel centers and smoothstep have independent literal square-frame corner, edge and center goldens', () => {
 	const prepared = preparePostCropVignetteEffectV1(effect({ amount: -100 }));
-	const weights = Array.from({ length: 9 }, (_, n) => postCropVignetteWeightV1(prepared, 3, 3, n % 3, Math.floor(n / 3)));
+	const weights = createFixtureArray(9, (n) => postCropVignetteWeightV1(prepared, 3, 3, n % 3, Math.floor(n / 3)));
 	assert.deepEqual(weights, [225,0,225,0,0,0,225,0,225]);
 	assert.deepEqual(weights.map(weight => postCropVignetteByteV1(prepared, 128, 128, weight)), [16,128,16,128,128,128,16,128,16]);
 	assert.equal(postCropVignetteWeightV1(prepared, 1, 1, 0, 0), 0);

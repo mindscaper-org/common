@@ -13,6 +13,7 @@ import { thinAutomationLaneCaptureV21 } from '../src/common/editor/automation-la
 import { evaluateAutomationLaneAtFrameV21, normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import type { InterpolationShape } from '../src/common/editor/interpolation-curve.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ADDRESS = {
 	kind: 'strip' as const,
@@ -22,9 +23,7 @@ const ADDRESS = {
 
 function capture(
 	values: readonly number[],
-	segments: readonly InterpolationShape[] = Array.from(
-		{ length: Math.max(0, values.length - 1) },
-		() => ({ kind: 'linear' as const }),
+	segments: readonly InterpolationShape[] = createFixtureArray(Math.max(0, values.length - 1), () => ({ kind: 'linear' as const }),
 	),
 ) {
 	return {
@@ -37,7 +36,7 @@ function capture(
 }
 
 test('adaptive commit thinning is deterministic and retains endpoints and the highest-error extremum', () => {
-	const values = Array.from({ length: 5_000 }, (_, index) => (
+	const values = createFixtureArray(5_000, (index) => (
 		index === 2_501 ? 1 : Math.sin(index / 200) * 0.01
 	));
 	const options = { maximumPoints: 16, automationTolerance: 0.01 };
@@ -205,7 +204,7 @@ test('discrete parameter capture retains canonical held segments', () => {
 		{ id: 'capture-1', position: 20, phase: 'after-gesture', laneValue: 0, controlValue: 0, trimDelta: 0 },
 	], { descriptor });
 	assert.ok(result.capture);
-	assert.deepEqual(result.capture.segments, Array.from({ length: 4 }, () => ({ kind: 'hold' })));
+	assert.deepEqual(result.capture.segments, createFixtureArray(4, () => ({ kind: 'hold' })));
 	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 9, { sampleRate: 48_000 }), 0);
 	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 10, { sampleRate: 48_000 }), 1);
 	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 21, { sampleRate: 48_000 }), 0);

@@ -7,6 +7,7 @@ import { normalizeMediaExportSettings } from '../src/common/editor/media-export.
 import { createExportDialogInitialSettings } from '../src/common/editor/ui/export-dialog-initial-settings.ts';
 import { createExportDialogRequest } from '../src/common/editor/ui/export-dialog-model.js';
 import { exportDialogMetadata } from '../src/common/editor/ui/export-dialog-audio-codec-options.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function exportTag(key: string, value: string): Uint8Array {
 	const settings = { ...createExportDialogInitialSettings({ sampleRate: 48_000 }), format: 'wav',
@@ -20,7 +21,7 @@ for (const [alias, canonical, frame] of [['LYRICS', 'lyrics', 'USLT'], ['TERMS_O
 	['SYNCHRONIZED_LYRICS', 'synchronizedLyrics', 'SYLT']] as const) {
 	test(`Custom Metadata ${alias} retains the same long text as its canonical ${canonical} field`, () => {
 		const value = canonical === 'synchronizedLyrics'
-			? Array.from({ length: 180 }, (_, index) => `[${Math.floor(index / 60)}:${String(index % 60).padStart(2, '0')}.000]A complete line of song lyrics`).join('\n')
+			? createFixtureArray(180, (index) => `[${Math.floor(index / 60)}:${String(index % 60).padStart(2, '0')}.000]A complete line of song lyrics`).join('\n')
 			: 'A complete line of song lyrics.\n'.repeat(180);
 		assert.ok(value.length > 4096 && value.length < 65_536);
 		const expected = exportTag(canonical, value);

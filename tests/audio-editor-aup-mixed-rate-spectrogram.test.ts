@@ -16,10 +16,11 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const projectRate = 8_000;
 const trackRate = 48_000;
-const samples = Float32Array.from({ length: 18 }, (_, index) => (index - 9) / 32);
+const samples = createFixtureSamples(18, (index) => (index - 9) / 32);
 type Generation = 'aup3' | 'aup4';
 type Project = ReturnType<typeof importSoundscaperAudacityProject>;
 type Range = readonly [number, number];

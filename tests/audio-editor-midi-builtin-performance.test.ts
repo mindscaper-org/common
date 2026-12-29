@@ -8,6 +8,7 @@ import { publishMidiRecipe } from '../src/common/editor/storage/midi-source.ts';
 import { createMidiRenderWorker } from '../src/common/editor/engine/midi-render-worker.ts';
 import type { MidiFileEvent } from '../src/common/editor/midi-file-types.ts';
 import type { MidiClipData, MidiNote } from '../src/common/editor/midi-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const note = (pitch = 69, startFrame = 0, durationFrames = 4800, channel = 0): MidiNote => ({ id: `${pitch}-${startFrame}-${channel}`, pitch, startFrame, durationFrames, velocity: 100, channel });
 const cc = (frame: number, controller: number, value: number, channel = 0): MidiFileEvent => ({ frame, status: 0xb0 | channel, data: [controller, value] });
 const data = (notes: readonly MidiNote[], events: readonly MidiFileEvent[]): MidiClipData => ({ version: 1, notes, interchange: { events, tempos: [], signatures: [] } });
@@ -111,7 +112,7 @@ test('mid-note pan changes and reset controllers retain port-local pan and absol
 
 test('stereo synthesis shares pan calculations across voices, controller spans and windows', t => {
 	const cosine = t.mock.method(Math, 'cos');
-	const notes = Array.from({ length: 24 }, (_, index) => note(36 + index, index * 3, 8000));
+	const notes = createFixtureArray(24, (index) => note(36 + index, index * 3, 8000));
 	const events = [cc(0, 10, 36), cc(500, 11, 83), cc(900, 10, 83), cc(1700, 10, 36)];
 	const render = createMidiPlaneRenderer(notes, 'triangle', 48000, events, 2);
 	const whole = render(0, 2400);

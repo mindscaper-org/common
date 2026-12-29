@@ -9,6 +9,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const format of ['aup3', 'aup4'] as const) test(`NP057: File Export ${format} reads nonresident multichannel audio`, async context => {
@@ -21,7 +22,7 @@ for (const format of ['aup3', 'aup4'] as const) test(`NP057: File Export ${forma
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
 	const writer = await archiveStore.beginSourceWrite(source.storageKey, source);
 	for (let offset = 0; offset < source.frameCount; offset += 65_536) {
-		await writer.write(Array.from({ length: 6 }, (_, channel) => new Float32Array(Math.min(65_536, source.frameCount - offset)).fill((channel + 1) / 16)));
+		await writer.write(createFixtureArray(6, (channel) => new Float32Array(Math.min(65_536, source.frameCount - offset)).fill((channel + 1) / 16)));
 	}
 	await writer.commit();
 	const archive = await exportScapeProject(original, archiveStore); assert.ok(archive.blob instanceof Blob);

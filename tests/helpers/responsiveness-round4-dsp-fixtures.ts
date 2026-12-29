@@ -10,9 +10,10 @@ import { createDeesserProcessor, applyDeesser } from '../../src/common/editor/fi
 import { createMultibandCompressorProcessor, applyMultibandCompressor } from '../../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
 import { applyStandardEffect, createStandardEffectProcessor, type StandardEffectProcessor } from '../../src/common/editor/first-party-effects/standard/dsp.ts';
 import { paintSpectrogram, pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../../src/common/editor/pffft-spectrogram.js';
+import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export function round4Audio(frames: number, channel = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => frame % 43 === 0 ? -0
+	return createFixtureSamples(frames, (frame) => frame % 43 === 0 ? -0
 		: (frame % 877 < 101 ? .91 : .027) * Math.sin(frame * .073 + channel) + Math.cos(frame * .177) * .019);
 }
 
@@ -58,7 +59,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 	const result: Record<string, string> = {};
 	for (const rate of [8000, 11025, 48000]) for (const count of [1, 2, 6]) {
 		const frames = Math.ceil(rate * 3.13);
-		const input = Array.from({ length: count }, (_, channel) => round4Audio(frames, channel));
+		const input = createFixtureArray(count, (channel) => round4Audio(frames, channel));
 		input[0]!.fill(0, Math.floor(rate * 1.13), Math.floor(rate * 1.73));
 		const meter = createEbuR128Meter({ sampleRate: rate, channelCount: count, running: true });
 		const snapshots: unknown[] = [];
@@ -71,7 +72,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 		result[`ebu-${String(rate)}-${String(count)}`] = round4Digest(snapshots);
 	}
 	for (const count of [1, 2, 6]) for (const frames of [0, 1, 257, 4097]) for (const block of [1, 127, 8192]) {
-		const input = Array.from({ length: count }, (_, channel) => round4Audio(frames, channel));
+		const input = createFixtureArray(count, (channel) => round4Audio(frames, channel));
 		if (frames > 257) { input[0]![129] = NaN; input[0]![257] = Infinity; }
 		const analyzer = new FrequencyWaveformAnalyzer({ sampleRate: 8000, frameCount: frames, channelCount: count }, fft);
 		for (let start = 0; start < frames; start += block) analyzer.push(input.map(channel => channel.subarray(start, start + block)));

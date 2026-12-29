@@ -7,6 +7,7 @@ import {
 	HIGHLIGHT_RANKING_V1_WEIGHTS,
 	rankAssistanceHighlightsV1,
 } from '../src/common/editor/assistance/highlight-ranking-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 1_000;
 
@@ -124,7 +125,7 @@ test('selection suppresses candidates whose overlap exceeds 25 percent', () => {
 });
 
 test('count and duration controls are bounded and malformed evidence fails closed', () => {
-	const values = Array.from({ length: 22 }, (_, index) => candidate(`candidate-${index}`, index * 200, {
+	const values = createFixtureArray(22, (index) => candidate(`candidate-${index}`, index * 200, {
 		hook: 1 - index / 100,
 	}));
 	assert.equal(rankAssistanceHighlightsV1(values, { sampleRate: SAMPLE_RATE }).length, 5);

@@ -10,6 +10,7 @@ import { exactProfessionalCandidateGrant } from '../desktop/professional-candida
 
 import { createSoundscaperProfessionalPluginPeer } from '../desktop/soundscaper-professional-plugin-peer.ts';
 import { createSoundscaperProfessionalVampPeer } from '../desktop/soundscaper-professional-vamp-peer.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const descriptor = Object.freeze({ path: '/unused', byteLength: 1, sha256: 'aa'.repeat(32),
 	identity: Object.freeze({ dev: 1, ino: 1 }) });
@@ -24,7 +25,7 @@ for (const [owner, list] of [
 	test(`${owner} candidates retain English locale ordering and skip symlinks without a count limit`, async (context) => {
 		const root = await realpath(await mkdtemp(join(tmpdir(), `professional-${owner}-walk-`)));
 		context.after(() => rm(root, { recursive: true, force: true }));
-		const names = Array.from({ length: 514 }, (_, index) => `candidate-${String(index).padStart(3, '0')}.so`);
+		const names = createFixtureArray(514, (index) => `candidate-${String(index).padStart(3, '0')}.so`);
 		names[0] = 'ä.so'; names[1] = 'Z.so'; names[2] = 'a.so';
 		await Promise.all(names.map((name) => writeFile(join(root, name), 'candidate')));
 		await symlink(join(root, names[0]!), join(root, '00-link.so'));

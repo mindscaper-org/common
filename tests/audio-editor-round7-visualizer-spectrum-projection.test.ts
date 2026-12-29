@@ -5,12 +5,13 @@ import test from 'node:test';
 
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 import { renderSoundVisualizerRgba } from '../src/common/editor/sound-visualizer-rgba.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const FFT_SIZE = 1_024;
 
 function tone(bin: number): Float32Array {
-	return Float32Array.from({ length: FFT_SIZE }, (_, frame) =>
+	return createFixtureSamples(FFT_SIZE, (frame) =>
 		0.5 * Math.sin(2 * Math.PI * bin * frame / FFT_SIZE));
 }
 

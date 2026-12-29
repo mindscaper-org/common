@@ -13,15 +13,16 @@ import { createClipboardDescriptor } from '../src/common/editor/commands/clipboa
 import { collectRelatedClipIds, resolveEditingSelection } from '../src/common/editor/commands/editing-selection-authority.ts';
 import { findClip, findClipTrack, findTrack } from '../src/common/editor/project.js';
 import type { AudioEditorClipboard } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const count = 500;
 	const admitted = createSoundscaperProject({ id: 'selection-owner-work',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 64 }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: index * 64 })),
-		tracks: [{ id: 'track', clipIds: Array.from({ length: count }, (_, index) => `c${index}`) }],
-		selection: { startFrame: 0, endFrame: 0, trackIds: ['track'], clipIds: Array.from({ length: count }, (_, index) => `c${index}`) },
+		tracks: [{ id: 'track', clipIds: createFixtureArray(count, (index) => `c${index}`) }],
+		selection: { startFrame: 0, endFrame: 0, trackIds: ['track'], clipIds: createFixtureArray(count, (index) => `c${index}`) },
 	});
 	let memberships = 0;
 	const tracks = admitted.tracks.map(track => {
@@ -95,9 +96,9 @@ test('Duplicate filters selected track identities with one owned catalog index',
 	const count = 500;
 	const admitted = createSoundscaperProject({ id: 'duplicate-work',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 64 }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: 0 })),
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
+		tracks: createFixtureArray(count, (index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
 	});
 	const project = { ...admitted, tracks: admitted.tracks.map(track => { assert.ok(track.type === 'audio'); return track; }) };
 	const original = Array.prototype.find;

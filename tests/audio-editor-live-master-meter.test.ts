@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { readEngineMeter, readMasterMeter } from '../src/common/editor/engine/engine-meter-reading.ts';
 import { ChannelCorrelationJellyfish } from '../src/common/editor/ui/inspector/ChannelCorrelationJellyfish.tsx';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('live master visuals are absent without a lease and bounded when enabled', () => {
 	const ordinary = fakeAnalyser(Float32Array.of(0.5, -0.5));
@@ -17,7 +18,7 @@ test('live master visuals are absent without a lease and bounded when enabled', 
 
 	const frequencies = new Float32Array(2_048).fill(-120);
 	frequencies[5] = -6;
-	const left = Float32Array.from({ length: 256 }, (_value, index) => index % 2 ? -1 : 1);
+	const left = createFixtureSamples(256, (index) => index % 2 ? -1 : 1);
 	const right = left.slice();
 	const enabled = readMasterMeter(ordinary, {
 		spectrum: fakeAnalyser(new Float32Array(4_096), frequencies),

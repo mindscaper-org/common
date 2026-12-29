@@ -11,6 +11,7 @@ import {
 	renderPolicyNarrative,
 	syncPolicyNarratives,
 } from '../scripts/lib/policy-narratives.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const HANDOFF_BINDING = POLICY_NARRATIVE_BINDINGS.find(
 	({ marker }) => marker === 'packaged-source-bearing-handoff',
@@ -55,7 +56,7 @@ test('rendering swaps the register intro for the document intro and rejects a mi
 });
 
 test('rendering wraps bound blocks at the requested width', () => {
-	const words = Array.from({ length: 40 }, (_, index) => `word${index}`).join(' ');
+	const words = createFixtureArray(40, (index) => `word${index}`).join(' ');
 	const wrapped = renderPolicyNarrative(words, { intro: null, wrap: 30 });
 	for (const line of wrapped.split('\n')) assert.ok(line.length <= 30, line);
 	assert.equal(wrapped.replaceAll('\n', ' '), words, 'unwrapping restores the text');

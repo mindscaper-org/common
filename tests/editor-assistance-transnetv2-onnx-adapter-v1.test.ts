@@ -10,6 +10,7 @@ import {
 	createAssistanceTransNetV2CpuInputBatchV1,
 	runAssistanceTransNetV2OnnxAdapterV1,
 } from '../src/common/editor/assistance/transnetv2-onnx-adapter-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE_REVISION = '85cef72af9a916bdfd7cc94a670c9cdfbf12d1ed';
 
@@ -21,7 +22,7 @@ function frames(count: number, overrides: Readonly<Record<string, unknown>> = {}
 			(frame + 1) * ASSISTANCE_TRANSNET_V2_FRAME_BYTES);
 	}
 	let tick = 0;
-	const presentationTicks = Array.from({ length: count }, (_, index) => {
+	const presentationTicks = createFixtureArray(count, (index) => {
 		if (index > 0) tick += index % 2 === 0 ? 41 : 33;
 		return String(tick);
 	});

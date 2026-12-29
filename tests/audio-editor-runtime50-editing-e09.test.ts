@@ -4,10 +4,11 @@ import test from 'node:test';
 import { copyDerivedTrackRouteAutomation } from '../src/common/editor/derived-track-route-automation.ts';
 import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { routeLane } from './helpers/runtime50-editing-routing.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E09 copied route automation visits only copies of each lane edge', context => {
 	let copyReads = 0, identity = 0;
-	const copies = Array.from({ length: 100 }, (_, index) => ({ get sourceEdgeId() { copyReads += 1; return `edge-${index}`; }, targetEdgeId: `copy-${index}` }));
+	const copies = createFixtureArray(100, (index) => ({ get sourceEdgeId() { copyReads += 1; return `edge-${index}`; }, targetEdgeId: `copy-${index}` }));
 	const project = { automationLanes: copies.map((_, index) => routeLane(index)) };
 	const before = structuredClone(project);
 	const commands = copyDerivedTrackRouteAutomation(project, {}, copies, prefix => `${prefix}-${identity++}`);

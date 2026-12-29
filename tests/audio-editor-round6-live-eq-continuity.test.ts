@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -21,7 +22,7 @@ const WARM_FRAMES = 12_288;
 const TYPES = ['audacity-graphic-eq', 'audacity-filter-curve-eq'] as const;
 
 function tone(frames: number, offset = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
+	return createFixtureSamples(frames, (frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
 }
 
 function rms(samples: Float32Array): number {

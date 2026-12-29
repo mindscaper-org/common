@@ -7,6 +7,7 @@ import { generateFrequencyWaveformWindowInWorker, generateStoredFrequencyWavefor
 import type { FrequencyWaveformWorkerRequest, FrequencyWaveformWorkerResponse } from '../src/common/editor/frequency-waveform-worker-protocol.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -107,7 +108,7 @@ test('cancellation and a reported frequency analyzer error still settle without 
 });
 
 function tone(frequency: number, frameCount: number, amplitude: number, phase = 0): Float32Array {
-	return Float32Array.from({ length: frameCount }, (_, frame) => (
+	return createFixtureSamples(frameCount, (frame) => (
 		amplitude * Math.sin(2 * Math.PI * frequency * frame / SAMPLE_RATE + phase)
 	));
 }

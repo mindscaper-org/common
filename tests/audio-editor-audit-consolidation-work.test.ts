@@ -6,14 +6,15 @@ import { createSoundscaperProject, validateSoundscaperProject } from '../src/sou
 import { prepareManagedAudioConsolidation, type ConsolidateManagedAudioStore } from '../src/common/editor/controller/document/internal/native-project/consolidate-managed-audio.ts';
 import { createConsolidatePlan } from '../src/common/editor/consolidate-plan.ts';
 import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function projectFixture(count: number) {
 	const project = createSoundscaperProject({ id: 'consolidation-work',
-		sources: Array.from({ length: count }, (_, index) => ({ id: `s${index}`, storageKey: `s${index}`,
+		sources: createFixtureArray(count, (index) => ({ id: `s${index}`, storageKey: `s${index}`,
 			sampleRate: 48_000, channelCount: 1, frameCount: 64 })),
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: `s${index}`,
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: `s${index}`,
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: index * 64 })),
-		tracks: [{ id: 'track', clipIds: Array.from({ length: count }, (_, index) => `c${index}`) }],
+		tracks: [{ id: 'track', clipIds: createFixtureArray(count, (index) => `c${index}`) }],
 	});
 	assert.ok(validateSoundscaperProject(project));
 	return project;

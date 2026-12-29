@@ -8,6 +8,7 @@ import {
 	findFontInventoryProblems,
 	findOversizedJavaScriptChunks,
 } from '../scripts/check-build-chunks.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the build chunk guard enforces the exact JavaScript byte ceiling', () => {
 	const records = [
@@ -26,7 +27,7 @@ test('the build chunk guard enforces the exact JavaScript byte ceiling', () => {
 });
 
 test('the build guard accepts only the bounded WOFF2 font inventory', () => {
-	const within = Array.from({ length: MAX_FONT_ASSET_COUNT }, (_, index) => ({
+	const within = createFixtureArray(MAX_FONT_ASSET_COUNT, (index) => ({
 		path: `assets/font-${index}.woff2`,
 		size: Math.floor(MAX_FONT_ASSET_BYTES / MAX_FONT_ASSET_COUNT),
 	}));

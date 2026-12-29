@@ -20,6 +20,7 @@ import { installLegacyAudioTestWorker } from './helpers/legacy-audio-test-worker
 import { nativeMpegLayerOneFixture } from './helpers/native-mpeg-layer-one-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const PADDING_BYTES = 32 * 1024 ** 2;
 
@@ -102,7 +103,7 @@ for (const available of [true, false]) test(`desktop Import handles a valid larg
 		}
 		const frames = Math.min(channels[0]!.length - offset, 16_384);
 		if (!frames) return { type: 'end' };
-		const pcm = Float32Array.from({ length: frames * channels.length }, (_, index) => channels[index % channels.length]![offset + Math.floor(index / channels.length)]!);
+		const pcm = createFixtureSamples(frames * channels.length, (index) => channels[index % channels.length]![offset + Math.floor(index / channels.length)]!);
 		offset += frames;
 		return { type: 'pcm', pcm };
 	}, { restoreOnTerminate: true });

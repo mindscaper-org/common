@@ -11,6 +11,7 @@ import {
 	validateTrackFolderV12,
 	validateTrackFoldersV12,
 } from '../src/common/editor/track-folder-v12.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const COMPLETE_FOLDER = Object.freeze({
 	id: 'dialogue',
@@ -176,9 +177,7 @@ test('V12 folder collections are dense canonical arrays with unique bounded IDs'
 		() => validateTrackFoldersV12([COMPLETE_FOLDER, { ...COMPLETE_FOLDER }]),
 		/duplicate.*dialogue/iu,
 	);
-	const maximumInput = Array.from(
-		{ length: TRACK_FOLDER_V12_LIMITS.maximumFolders },
-		(_, index) => ({ id: `folder-${String(index)}`, name: 'Folder' }),
+	const maximumInput = createFixtureArray(TRACK_FOLDER_V12_LIMITS.maximumFolders, (index) => ({ id: `folder-${String(index)}`, name: 'Folder' }),
 	);
 	const maximum = createTrackFoldersV12(maximumInput);
 	assert.equal(maximum.length, TRACK_FOLDER_V12_LIMITS.maximumFolders);

@@ -11,9 +11,10 @@ import {
 	openAssistanceFloat32MonoWaveFileV1,
 } from '../desktop/assistance-float32-mono-wave-file-reader.ts';
 import { createWavHeader, encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the Float32 WAV file reader preserves exact samples through bounded positioned reads', async (context) => {
-	const samples = Float32Array.from({ length: 400_000 }, (_, index) => Math.fround(
+	const samples = createFixtureSamples(400_000, (index) => Math.fround(
 		Math.sin(index / 100) * 0.5,
 	));
 	const bytes = encodeWav([samples], {

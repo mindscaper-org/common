@@ -5,13 +5,14 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function routingProject(count: number) {
 	return { sampleRate: 48_000, clips: [], sources: [],
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `t${index}`, type: 'audio', clipIds: [] })),
+		tracks: createFixtureArray(count, (index) => ({ id: `t${index}`, type: 'audio', clipIds: [] })),
 		mixer: { schemaVersion: 1, groups: [], sends: [],
-			outputs: Object.freeze(Array.from({ length: count }, (_, index) => Object.freeze({ id: `o${index}`, name: `Output ${index}`, channelCount: 2, role: 'aux' }))),
-			edges: Array.from({ length: count }, (_, index) => ({ id: `e${index}`, kind: 'assignment',
+			outputs: Object.freeze(createFixtureArray(count, (index) => Object.freeze({ id: `o${index}`, name: `Output ${index}`, channelCount: 2, role: 'aux' }))),
+			edges: createFixtureArray(count, (index) => ({ id: `e${index}`, kind: 'assignment',
 				source: { kind: 'track', id: `t${index}` }, destination: { kind: 'output', id: `o${count - 1}` }, channelMap: [0, 1] })) } };
 }
 
@@ -40,7 +41,7 @@ for (const kind of ['output', 'group', 'send'] as const) test(`R03 ${kind} desti
 	function run(immutable: boolean, dynamic: boolean) {
 		const base = routingProject(3);
 		let reads = 0;
-		const values = Array.from({ length: 3 }, (_, index) => Object.freeze({ id: `shared-${index}`, name: `Endpoint ${index}`, channelCount: 2, role: 'aux' }));
+		const values = createFixtureArray(3, (index) => Object.freeze({ id: `shared-${index}`, name: `Endpoint ${index}`, channelCount: 2, role: 'aux' }));
 		const inventory = immutable ? Object.freeze(values) : values;
 		const destination = { kind: kind === 'output' ? 'output' : 'mixer-node', get id() { reads++; return `shared-${dynamic ? reads % 3 : 2}`; } };
 		const project = { ...base, mixer: { ...base.mixer,

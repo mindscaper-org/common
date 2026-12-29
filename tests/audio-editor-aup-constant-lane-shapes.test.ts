@@ -13,12 +13,13 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { audioRenderCustody } from './helpers/audio-render-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const frameCount = 4_096;
 const gain = .25;
-const pcm = [Float32Array.from({ length: frameCount }, (_, frame) => (frame % 23 + 3) / 64),
-	Float32Array.from({ length: frameCount }, (_, frame) => (frame % 31 - 17) / 64)];
+const pcm = [createFixtureSamples(frameCount, (frame) => (frame % 23 + 3) / 64),
+	createFixtureSamples(frameCount, (frame) => (frame % 31 - 17) / 64)];
 
 const flatBezier: InterpolationShape = { kind: 'bezier', control1: { position: { num: 900, den: 1 }, value: gain },
 	control2: { position: { num: 1600, den: 1 }, value: gain } };

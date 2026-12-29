@@ -9,8 +9,9 @@ import {
 	type ConsolidatePorts,
 } from '../src/common/editor/consolidate-operation.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
-const ORIGINAL = Uint8Array.from({ length: 96 }, (_value, index) => index % 251);
+const ORIGINAL = createFixtureBytes(96, (index) => index % 251);
 const DIGEST = digestScapeBytes(ORIGINAL);
 
 test('a copy is written, read back, verified, and only then rebound', async () => {

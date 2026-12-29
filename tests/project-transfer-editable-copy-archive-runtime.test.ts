@@ -27,6 +27,7 @@ import { createCrossProductHandoffReportSidecar } from
 	'../src/common/transfer/cross-product-handoff-report-sidecar.ts';
 import { loadTransferRuntime } from '../src/common/transfer/transfer-archive-runtime.ts';
 import { framescaperBaselineOptions } from './helpers/framescaper-baseline-model-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-29T12:00:00.000Z';
 
@@ -90,7 +91,7 @@ test('the real archive runtime carries Soundscaper PCM into a writable Framescap
 });
 
 test('the real archive runtime retains mixed Framescaper PCM while dropping visual-only state', async (context) => {
-	const samples = Array.from({ length: 48_000 }, (_, index) => (
+	const samples = createFixtureArray(48_000, (index) => (
 		[0.125, -0.25, 0.5, -1][index % 4]!
 	));
 	const videoBytes = Uint8Array.of(0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70);

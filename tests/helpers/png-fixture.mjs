@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { deflateSync } from 'node:zlib';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
-const CRC32_TABLE = Object.freeze(Array.from({ length: 256 }, (_, index) => {
+const CRC32_TABLE = Object.freeze(createFixtureArray(256, (index) => {
 	let value = index;
 	for (let bit = 0; bit < 8; bit += 1) {
 		value = (value & 1) === 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { readMatroskaOpusEndPadding } from '../src/common/editor/matroska-opus-end-padding.ts';
 import { decodeBrowserContainerAudio, type BrowserContainerAudioSample } from '../src/common/editor/browser-container-audio-decode.ts';
 import { opusPaddingAvFixture } from './helpers/ordinary-ogg-opus-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the actual FFmpeg WebM final Opus packet retains its exact648-frame padding', async () => {
 	assert.equal(await readMatroskaOpusEndPadding(opusPaddingAvFixture(), 2), 648);
@@ -77,6 +78,6 @@ for (const duration of [4, 9, 12]) test(`Opus padding preserves a picture window
 		openSession: () => Promise.resolve({ sampleRate: 48_000, channelCount: 1, timelineOrigin: 0, endPaddingFrames: 2,
 			samples, dispose() { disposed++; } }),
 	});
-	assert.deepEqual([...decoded.channels[0]!], Array.from({ length: duration }, (_, index) => index < 10 ? index + 1 : 0));
+	assert.deepEqual([...decoded.channels[0]!], createFixtureArray(duration, (index) => index < 10 ? index + 1 : 0));
 	assert.equal(disposed, 1); assert.equal(closed, duration === 4 ? 2 : 3);
 });

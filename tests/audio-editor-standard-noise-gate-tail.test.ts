@@ -8,6 +8,7 @@ import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { applyStandardEffect } from '../src/common/editor/first-party-effects/standard/dsp.ts';
 import { createNoiseGateProcessor } from '../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { standardNoiseGateTailSeconds } from '../src/common/editor/first-party-effects/standard/noise-gate-definition.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('gate release contract follows its exact crossover poles and reduction range', () => {
 	const fullReduction = standardNoiseGateTailSeconds({ gateFrequency: 100, rangeDb: -100 });
@@ -25,7 +26,7 @@ test('frequency-selective gate tails retain genuine silent crossover release bel
 		const tailFrames = effectTailFrames(createEffect('noise-gate', { params }), sampleRate);
 		assert.ok(tailFrames > 0, 'a closed gate retains its crossover filter history after the source stops');
 		const frames = sampleRate + tailFrames + 128;
-		const input = Float32Array.from({ length: frames }, (_, frame) => frame < sampleRate
+		const input = createFixtureSamples(frames, (frame) => frame < sampleRate
 			? .4 * Math.sin(2 * Math.PI * frequency * frame / sampleRate) : 0);
 		const output = [new Float32Array(frames), new Float32Array(frames)];
 		createNoiseGateProcessor({ sampleRate, channelCount: 2, params }).processBlock([input], output, frames);
@@ -51,7 +52,7 @@ test('gate rack tails preserve the render cap while broadband and transparent ga
 test('noise gate selection keeps its fixed frame count despite an automatic rack release tail', () => {
 	const sampleRate = 48000;
 	const params = { gateFrequency: 100, rangeDb: -100 };
-	const input = [Float32Array.from({ length: 257 }, (_, frame) => .4 * Math.sin(2 * Math.PI * 50 * frame / sampleRate))];
+	const input = [createFixtureSamples(257, (frame) => .4 * Math.sin(2 * Math.PI * 50 * frame / sampleRate))];
 	assert.ok(effectTailFrames(createEffect('noise-gate', { params }), sampleRate) > input[0].length);
 	const output = applyStandardEffect('noise-gate', input, sampleRate, params);
 	assert.equal(output.length, input.length);

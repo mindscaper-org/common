@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CART_FIXED_PAYLOAD_BYTES, encodeCartPayload, parseCartPayload } from '../src/common/editor/cart-metadata.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('AES46 CART metadata round-trips continuity fields and eight post timers', () => {
-	const timers = Array.from({ length: 8 }, (_, index) => ({ usage: `T${index}`.padEnd(4, ' '), value: index * 48_000 }));
+	const timers = createFixtureArray(8, (index) => ({ usage: `T${index}`.padEnd(4, ' '), value: index * 48_000 }));
 	const payload = encodeCartPayload({ title: 'Morning News', artist: 'Station', cutId: 'NEWS-001', outCue: 'Back in three', startDate: '2026-07-28', startTime: '06:00:00', producerAppId: 'Soundscaper', levelReference: -2300, postTimers: timers, url: 'https://example.test/item', tagText: '<meta />' });
 	assert.ok(payload.byteLength > CART_FIXED_PAYLOAD_BYTES);
 	const parsed = parseCartPayload(payload);
@@ -15,7 +16,7 @@ test('AES46 CART metadata round-trips continuity fields and eight post timers', 
 });
 
 test('CART rejects a ninth timer and non-ASCII fixed-field data', () => {
-	assert.throws(() => encodeCartPayload({ postTimers: Array.from({ length: 9 }, () => ({ usage: 'TEST', value: 0 })) }), /eight/u);
+	assert.throws(() => encodeCartPayload({ postTimers: createFixtureArray(9, () => ({ usage: 'TEST', value: 0 })) }), /eight/u);
 	assert.throws(() => encodeCartPayload({ title: 'Grüße' }), /ASCII/u);
 });
 

@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyAudacityEffect } from '../src/common/editor/audacity-effects/index.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const tone = (rate: number) => Float32Array.from({ length: rate * 2 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 500 * frame / rate));
+const tone = (rate: number) => createFixtureSamples(rate * 2, (frame) => .2 * Math.sin(2 * Math.PI * 500 * frame / rate));
 for (const rate of [3000, 3200, 7999]) for (const independent of [false, true]) {
 	test(`source LUFS refuses an unsupported ${String(rate)}Hz measurement before altering PCM (independent=${String(independent)})`, () => {
 		const channels = [tone(rate)], original = channels[0]!.slice();

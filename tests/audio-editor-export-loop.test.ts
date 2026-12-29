@@ -12,6 +12,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createDeliveryReportForPlan } from '../src/common/editor/delivery-conversion-inventory.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 function loopProject() {
@@ -66,7 +67,7 @@ test('wrap remainder sums multichannel tails repeatedly without extending or cli
 
 for (const loopFrames of [2, 20_000]) test(`streamed wrapping matches offline PCM for a ${loopFrames}-frame loop`, async () => {
 	const frames = loopFrames * 3 + 3;
-	const left = Float32Array.from({ length: frames }, (_, index) => (index % 8) / 8);
+	const left = createFixtureSamples(frames, (index) => (index % 8) / 8);
 	const right = Float32Array.from(left, sample => -sample);
 	const parts: Uint8Array<ArrayBuffer>[] = [];
 	for (let offset = 0; offset < frames; offset += 4096) {

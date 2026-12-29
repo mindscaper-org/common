@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clipEnvelopeEvaluator } from '../src/common/editor/engine/clip-envelope-preparation.ts';
 import { buildClipSchedulePlans } from '../src/common/editor/engine/clip-schedule-plan.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	let geometryReads = 0;
-	const clips = Array.from({ length: 1000 }, (_, index) => new Proxy(Object.freeze({ id: `clip-${index}`, sourceId: 'audio',
+	const clips = createFixtureArray(1000, (index) => new Proxy(Object.freeze({ id: `clip-${index}`, sourceId: 'audio',
 		timelineStartFrame: index * 40, durationFrames: 60, sourceStartFrame: index % 7, sourceDurationFrames: 60 }), {
 		get(target, property, receiver) { if (property === 'timelineStartFrame' || property === 'durationFrames') geometryReads++; return Reflect.get(target, property, receiver) as unknown; },
 	}));

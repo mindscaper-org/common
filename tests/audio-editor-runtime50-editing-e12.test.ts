@@ -4,9 +4,10 @@ import test from 'node:test';
 import { duplicateTrackAdmCommands } from '../src/common/editor/derived-track-adm.ts';
 import { normalizeAdmProjectMetadata, type AdmProjectMetadataInput } from '../src/common/editor/adm-project-metadata.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E12 ADM duplication indexes authored assignments by source strip', context => {
-	const copies = Array.from({ length: 100 }, (_, index) => ({ sourceTrackId: `source-${index}`, targetTrackId: `target-${index}` }));
+	const copies = createFixtureArray(100, (index) => ({ sourceTrackId: `source-${index}`, targetTrackId: `target-${index}` }));
 	const adm = { mode: 'authored', programme: { name: 'Programme', language: 'eng' }, content: { name: 'Content', language: 'eng' }, bed: { name: 'Bed', layout: 'stereo', assignments: copies.map(copy => ({ stripKind: 'track', stripId: copy.sourceTrackId, sourceChannel: 0, bedChannel: 'L' })) } };
 	const project = { metadata: { adm } };
 	const before = structuredClone(project);

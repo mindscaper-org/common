@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand as apply } from '../src/soundscaper/editor-project-commands.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { audioBufferChannels } from '../src/common/editor/rendered-audio-channels.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const scope of ['track', 'clip', 'master'] as const) test(`deleting MIDI control does not break ${scope} pitch correction playback`, async context => {
 	const fetch = globalThis.fetch;
@@ -25,7 +26,7 @@ for (const scope of ['track', 'clip', 'master'] as const) test(`deleting MIDI co
 	const project = apply(original, { type: 'track/remove', trackId: 'midi' });
 	const engine = createNodeWebAudioEngineFactory(context).createEngine();
 	const buffer = new AudioBuffer({ numberOfChannels: 1, length: 8192, sampleRate: 48000 });
-	buffer.getChannelData(0).set(Float32Array.from({ length: 8192 }, (_, index) => .25 * Math.sin(2 * Math.PI * 440 * index / 48000)));
+	buffer.getChannelData(0).set(createFixtureSamples(8192, (index) => .25 * Math.sin(2 * Math.PI * 440 * index / 48000)));
 	try {
 		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer as unknown as globalThis.AudioBuffer]]));
 		const rendered = await engine.renderMix({ startFrame: 0, endFrame: 8192, includeTail: false });

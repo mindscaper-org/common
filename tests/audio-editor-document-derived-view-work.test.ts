@@ -9,15 +9,16 @@ import { createDocumentTimelineAnnotationSnapshot } from '../src/common/editor/c
 import { validateMasteringSequenceV23 } from '../src/common/editor/mastering-sequence.ts';
 import { stateFixture } from './helpers/audio-editor-snapshot-state.ts';
 import { DEFAULT_SOUND_ACTIVATION_PREFERENCES } from '../src/common/editor/sound-activation-preferences.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const COUNT = 100, ORDERS = 20;
 const PROJECT = createSoundscaperProject({ id: 'document-view-work', primarySequenceId: 'main',
-	tracks: Array.from({ length: COUNT }, (_, index) => ({ id: `track-${index}`, clipIds: [] })), trackFolders: [{ id: 'folder', name: 'All tracks' }],
+	tracks: createFixtureArray(COUNT, (index) => ({ id: `track-${index}`, clipIds: [] })), trackFolders: [{ id: 'folder', name: 'All tracks' }],
 	sequences: [{ id: 'main', trackNodes: [{ id: 'folder', kind: 'folder', parentFolderId: null },
-		...Array.from({ length: COUNT }, (_, index) => ({ id: `track-${index}`, kind: 'track', parentFolderId: 'folder' }))] }],
-	timelineAnnotations: Array.from({ length: COUNT }, (_, index) => ({ id: `region-${index}`, sequenceId: 'main', name: `Region ${index}`,
+		...createFixtureArray(COUNT, (index) => ({ id: `track-${index}`, kind: 'track', parentFolderId: 'folder' }))] }],
+	timelineAnnotations: createFixtureArray(COUNT, (index) => ({ id: `region-${index}`, sequenceId: 'main', name: `Region ${index}`,
 		kind: 'region', anchor: 'sample', startFrame: index * 128, endFrame: index * 128 + 64, color: 'auto', batchId: null, opaqueExtensions: {} })),
-	masteringSequences: Array.from({ length: ORDERS }, (_, index) => ({ id: `order-${index}`, name: `Order ${index}`, sequenceId: 'main',
+	masteringSequences: createFixtureArray(ORDERS, (index) => ({ id: `order-${index}`, name: `Order ${index}`, sequenceId: 'main',
 		entries: [{ id: `entry-${index}`, annotationId: `region-${index}` }] })) });
 
 function runtime(getProject: () => SnapshotProject): EditorDocumentSnapshotRuntime<SnapshotProject> {

@@ -7,15 +7,16 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import * as timeline from '../src/common/editor/video-timeline.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('video preview and full composition share admitted ordering and bounded active-clip queries', () => {
 	const count = 1_000, options = framescaperV20Options();
 	const clips = options.clips as Record<string, unknown>[], tracks = options.tracks as Record<string, unknown>[];
 	const template = clips.find(clip => clip.kind === 'video'), track = tracks.find(item => item.type === 'video');
 	assert.ok(template && track);
-	options.clips = [...Array.from({ length: count }, (_, index) => ({ ...template, id: `v${index}`, avLinkId: null,
+	options.clips = [...createFixtureArray(count, (index) => ({ ...template, id: `v${index}`, avLinkId: null,
 		sequenceStartFrame: index * 10 })), ...clips.filter(clip => clip.kind !== 'video').map(clip => ({ ...clip, avLinkId: null }))];
-	track.clipIds = Array.from({ length: count }, (_, index) => `v${index}`);
+	track.clipIds = createFixtureArray(count, (index) => `v${index}`);
 	const project = createFramescaperProjectNativeMedia(PROFILE, options), runtime = projectForRuntimeConsumers(project);
 	const sort = Array.prototype.sort, filter = Array.prototype.filter;
 	let comparisons = 0, visits = 0;
@@ -47,7 +48,7 @@ test('video preview and full composition share admitted ordering and bounded act
 		}
 		const intervals = timeline.resolveVideoCompositionIntervals(runtime, { startFrame: 0, endFrame: count * 48_000 });
 		assert.equal(intervals.length, count);
-		assert.deepEqual(intervals.map(interval => interval.layers[0]!.clips[0]!.clipId), Array.from({ length: count }, (_, index) => `v${index}`));
+		assert.deepEqual(intervals.map(interval => interval.layers[0]!.clips[0]!.clipId), createFixtureArray(count, (index) => `v${index}`));
 	} finally {
 		Object.defineProperty(Array.prototype, 'sort', { configurable: true, writable: true, value: sort });
 		Object.defineProperty(Array.prototype, 'filter', { configurable: true, writable: true, value: filter });

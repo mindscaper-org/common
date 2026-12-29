@@ -18,6 +18,7 @@ import {
 	createTrackHierarchyV12,
 	type TrackHierarchySequenceV12,
 } from '../src/common/editor/track-hierarchy-v12.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -345,9 +346,7 @@ test('projection validates exact V12 hierarchy, context, and leaf flags', () => 
 });
 
 test('projection admits the current node ceiling, rejects overflow, and never mutates leaf flags or route extensions', () => {
-	const admittedFolderIds = Array.from(
-		{ length: TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth + 1 },
-		(_, index) => `folder-${String(index)}`,
+	const admittedFolderIds = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth + 1, (index) => `folder-${String(index)}`,
 	);
 	const admittedFolders = createTrackFoldersV12(admittedFolderIds.map((id) => ({ id, name: id })));
 	const admittedNodes = admittedFolderIds.map((id, index) => ({
@@ -379,7 +378,7 @@ test('projection admits the current node ceiling, rejects overflow, and never mu
 	}], { trackFolders: overflowFolders, tracks: [] }), /depth.*32|maximum.*depth/iu);
 
 	const maximum = TRACK_HIERARCHY_V12_LIMITS.maximumNodes;
-	const tracks = Array.from({ length: maximum }, (_, index) => audio(`track-${String(index)}`));
+	const tracks = createFixtureArray(maximum, (index) => audio(`track-${String(index)}`));
 	const nodes = tracks.map(({ id }) => ({ kind: 'track', id, parentFolderId: null }));
 	const hierarchy = exactHierarchy(nodes, [], tracks);
 	const projection = deriveTrackFolderStateProjectionV12(hierarchy, { trackFolders: [], tracks });

@@ -17,11 +17,12 @@ import { createSoundscaperProject, validateSoundscaperProject } from '../src/sou
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const SAMPLES = 128;
 const pcm = new Map([
-	['source-a', [Float32Array.from({ length: SAMPLES }, (_, i) => (i + 1) / 512), new Float32Array(SAMPLES).fill(-.125)]],
+	['source-a', [createFixtureSamples(SAMPLES, (i) => (i + 1) / 512), new Float32Array(SAMPLES).fill(-.125)]],
 	['source-b', [new Float32Array(SAMPLES).fill(-.25), new Float32Array(SAMPLES).fill(.125)]],
 ]);
 

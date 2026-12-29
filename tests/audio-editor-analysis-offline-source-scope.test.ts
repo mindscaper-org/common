@@ -6,6 +6,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const HALF_SECOND = RATE / 2;
@@ -51,7 +52,7 @@ async function openAnalysisProject(context: TestContext, {
 		const input = inputs.find(({ id }) => id === source.id);
 		assert.ok(input);
 		const amplitude = source.id === 'other' ? .7 : .25;
-		const pcm = Float32Array.from({ length: RATE }, (_, frame) => amplitude * Math.sin(2 * Math.PI * input.frequency * frame / RATE));
+		const pcm = createFixtureSamples(RATE, (frame) => amplitude * Math.sin(2 * Math.PI * input.frequency * frame / RATE));
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < pcm.length; offset += source.chunkFrames) {
 			await writer.write([pcm.slice(offset, offset + source.chunkFrames)]);

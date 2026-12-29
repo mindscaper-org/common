@@ -9,6 +9,7 @@ import {
 	serializeEmbeddedExportChapters,
 	supportsEmbeddedExportChapters,
 } from '../src/common/editor/export-embedded-chapters.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const RANGE = Object.freeze({ startFrame: 0, endFrame: 10 * SAMPLE_RATE });
@@ -237,10 +238,10 @@ test('chapter normalization bounds titles and counts and refuses NUL characters'
 	const chapter = { startFrame: 0, endFrame: 100, title: 'Valid' };
 	assert.throws(() => normalizeEmbeddedExportChapters([{ ...chapter, title: 'With\0NUL' }], SAMPLE_RATE), /NUL/u);
 	assert.throws(() => normalizeEmbeddedExportChapters([{ ...chapter, title: 'x'.repeat(1_000_001) }], SAMPLE_RATE), /title.*limit/iu);
-	assert.throws(() => normalizeEmbeddedExportChapters(Array.from({ length: 9 }, () => ({
+	assert.throws(() => normalizeEmbeddedExportChapters(createFixtureArray(9, () => ({
 		...chapter, title: 'x'.repeat(1_000_000),
 	})), SAMPLE_RATE), /total.*title.*limit/iu);
-	assert.throws(() => normalizeEmbeddedExportChapters(Array.from({ length: 100_001 }, () => chapter), SAMPLE_RATE), /chapter.*limit/iu);
+	assert.throws(() => normalizeEmbeddedExportChapters(createFixtureArray(100_001, () => chapter), SAMPLE_RATE), /chapter.*limit/iu);
 });
 
 test('FFmetadata writes output frame timebases, exact Unicode titles and escaped syntax', () => {

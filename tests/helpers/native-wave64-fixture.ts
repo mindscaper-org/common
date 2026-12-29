@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4/core0.12.10: -f f32le -ar48000 -ac2 -i input.f32 -c:a pcm_s16le -f w64 output.w64.
 // 4800frames, .15-amplitude200/300Hz sine. Independent FFmpeg w64->pcm_f32le reference.
 const ENCODED = [
@@ -74,5 +75,5 @@ export function nativeWave64Fixture(): Readonly<{ file: File; channels: readonly
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.w64', { type: 'audio/x-w64' }), channels: [0, 1].map(channel =>
-		Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

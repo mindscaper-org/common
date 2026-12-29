@@ -7,6 +7,7 @@ import {
 	barStartBeat,
 	surroundingBarBoundaries,
 } from '../src/common/editor/musical-grid.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SIGNATURE_MAP = {
 	events: [
@@ -50,7 +51,7 @@ test('signature helpers reject ambiguous and invalid maps', () => {
 });
 
 test('maximum-size signature maps resolve one boundary without quadratic rescans', () => {
-	const map = { events: Array.from({ length: 4_096 }, (_, bar) => ({
+	const map = { events: createFixtureArray(4_096, (bar) => ({
 		id: `signature-${String(bar)}`, bar, numerator: bar % 2 ? 7 : 4, denominator: bar % 2 ? 8 : 4,
 	})) };
 	const target = barStartBeat(4_095, map);

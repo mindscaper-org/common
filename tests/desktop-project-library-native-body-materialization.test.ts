@@ -13,6 +13,7 @@ import {
 	ProjectLibraryVerifiedBodyReader,
 	verifyProjectLibraryNativeBody,
 } from '../desktop/project-library-native-body-materialization.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('native project bodies materialize through a bounded authenticated copy', async (context) => {
 	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-'));
@@ -111,7 +112,7 @@ test('completed project body transfers release file handles before the library s
 	context.after(async () => { await reader.close(); await rm(root, { recursive: true, force: true }); });
 	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const identity = { byteLength: bytes.byteLength, sha256: digest(bytes) };
-	const paths = Array.from({ length: 96 }, (_, index) => join(root, `body-${index}`));
+	const paths = createFixtureArray(96, (index) => join(root, `body-${index}`));
 	for (const path of paths) await writeFile(path, bytes);
 	for (const path of paths) {
 		assert.deepEqual(await reader.read(path, identity, 0, 2, 2), bytes.slice(0, 2));
@@ -130,7 +131,7 @@ test('concurrent first ranges share one authenticated file handle', {
 	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const identity = { byteLength: bytes.byteLength, sha256: digest(bytes) };
 	await writeFile(path, bytes);
-	const parts = await Promise.all(Array.from({ length: 24 }, () => reader.read(path, identity, 0, 2, 2)));
+	const parts = await Promise.all(createFixtureArray(24, () => reader.read(path, identity, 0, 2, 2)));
 	for (const part of parts) assert.deepEqual(part, bytes.slice(0, 2));
 	assert.equal(await openBodyHandles(root), 1);
 	assert.deepEqual(await Promise.all([reader.read(path, identity, 2, 2, 2), reader.read(path, identity, 0, 2, 2)]),

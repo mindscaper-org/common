@@ -8,6 +8,7 @@ import type { BrowserDedicatedAudioFormat } from '../src/common/editor/browser-d
 import { resolveDesktopOriginalExportSettings } from '../src/common/editor/desktop-original-export-settings.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { embedAudioFileMetadata } from '../src/common/editor/audio-container-metadata.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => Uint8Array.from(await readFile(url)) };
 
@@ -21,7 +22,7 @@ function prependId3(bytes: Uint8Array): File {
 
 test('a successfully imported FLAC with a large leading ID3 tag retains Original export settings', async () => {
 	const frameCount = 4608;
-	const audio = Float32Array.from({ length: frameCount }, (_, index) => Math.sin(index / 30) / 4);
+	const audio = createFixtureSamples(frameCount, (index) => Math.sin(index / 30) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(audio.buffer), frameCount,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 }, dependencies);
 	const file = prependId3(encoded);
@@ -43,7 +44,7 @@ test('a successfully imported FLAC with a large leading ID3 tag retains Original
 
 test('Original bitrate selection measures Opus audio rather than album metadata bytes', async () => {
 	const frameCount = 48_000;
-	const audio = Float32Array.from({ length: frameCount }, (_, index) => Math.sin(index / 30) / 4);
+	const audio = createFixtureSamples(frameCount, (index) => Math.sin(index / 30) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'opus', input: new Uint8Array(audio.buffer), frameCount,
 		channelCount: 1, sampleRate: 48_000, settings: { bitrateKbps: 96, vbrMode: 1 }, maximumOutputBytes: 1024 ** 2 }, dependencies);
 	const plain = new Blob([Uint8Array.from(encoded)], { type: 'audio/ogg' });

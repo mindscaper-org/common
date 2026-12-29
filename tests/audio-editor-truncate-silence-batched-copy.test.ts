@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { applyAudacityTruncateSilence } from '../src/common/editor/audacity-effects/basic.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const hashes = {
 	128: { truncate: 'c11604a16f5ac3ed803a8ae00bcdec4d89dc1b810f325ae2bce177ec26ff6d53', compress: '84a2c3e1016c43ded260a1583bc4fc1eb9c49f60a7a7ac157dd6624bf6031a10' },
@@ -17,7 +18,7 @@ test('disjoint silence cuts copy retained PCM once and preserve complete legacy 
 		copied += input.length; return originalSet.call(this, input, offset);
 	});
 	for (const block of [128, 24] as const) for (const independent of [false, true]) for (const action of ['truncate', 'compress'] as const) {
-		const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 20 * block * 2 }, (_, frame) =>
+		const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(20 * block * 2, (frame) =>
 			frame % (block * 2) < block ? (channel ? -0.35 : 0.25) * (frame % 7 + 1) / 7 : (frame % 17 === 0 ? -0 : 0)));
 		copied = 0;
 		const output = applyAudacityTruncateSilence(channels, 8_000, { minimumSilence: 0.001, thresholdDb: -60, truncateTo: 0, compressPercent: 35, independent, action });

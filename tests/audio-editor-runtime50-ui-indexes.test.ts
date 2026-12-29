@@ -4,12 +4,13 @@ import test from 'node:test';
 import { createTrackSelectionContextMenuItems } from '../src/common/editor/ui/timeline/track-selection-context-menu.ts';
 import { trackFolderRowTabIndex, resolveTrackFolderTreeKey, type TrackListRowPlan, type TrackFolderRowUiModel } from '../src/common/editor/ui/timeline/track-folder-ui-model.ts';
 import { resolveSplitToolGuidelineFrame, splitToolTrackHasClipAt } from '../src/common/editor/ui/timeline/timeline-tool-precedence.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('U04 channel menu indexes project media once instead of once per partner', () => {
 	let clipReads = 0, sourceReads = 0;
-	const clips = Array.from({ length: 100 }, (_, index) => ({ get id() { clipReads++; return `c${index}`; }, sourceId: 's' }));
+	const clips = createFixtureArray(100, (index) => ({ get id() { clipReads++; return `c${index}`; }, sourceId: 's' }));
 	const sources = [{ get id() { sourceReads++; return 's'; }, channelCount: 1 }];
-	const tracks = Array.from({ length: 100 }, (_, index) => ({ id: `t${index}`, type: 'audio', clipIds: [`c${index}`] }));
+	const tracks = createFixtureArray(100, (index) => ({ id: `t${index}`, type: 'audio', clipIds: [`c${index}`] }));
 	const result = createTrackSelectionContextMenuItems({ project: { clips, sources, tracks }, track: tracks[0]!, audioEffects: true, blocked: false, copy: {}, actions: { makeStereo() {} } });
 	assert.equal(result.audio[0]?.items?.[0]?.disabled, false);
 	assert.ok(clipReads <= 100, `clip reads ${clipReads}`);
@@ -19,7 +20,7 @@ void test('U04 channel menu indexes project media once instead of once per partn
 void test('U05 stereo tracks and disabled audio menus do not inspect potential mono partners', () => {
 	let partnerReads = 0;
 	const track = { id: 'first', type: 'audio', clipIds: ['c'] };
-	const partners = Array.from({ length: 100 }, (_, index) => ({ id: String(index), get type() { partnerReads++; return 'audio'; }, clipIds: [] }));
+	const partners = createFixtureArray(100, (index) => ({ id: String(index), get type() { partnerReads++; return 'audio'; }, clipIds: [] }));
 	const input = { project: { clips: [{ id: 'c', sourceId: 's' }], sources: [{ id: 's', channelCount: 2 }], tracks: [track, ...partners] }, track, audioEffects: true, blocked: false, copy: {} };
 	createTrackSelectionContextMenuItems(input);
 	assert.equal(partnerReads, 0);
@@ -29,7 +30,7 @@ void test('U05 stereo tracks and disabled audio menus do not inspect potential m
 
 function measuredPlan(count: number) {
 	let idReads = 0, visibilityReads = 0;
-	const rows: TrackFolderRowUiModel[] = Array.from({ length: count }, (_, index) => Object.freeze({
+	const rows: TrackFolderRowUiModel[] = createFixtureArray(count, (index) => Object.freeze({
 		get id() { idReads++; return `f${index}`; }, name: String(index), sequenceId: 'main', parentFolderId: null,
 		level: 1, posInSet: index + 1, setSize: count, collapsed: false, hidden: false, mute: false, solo: false,
 		hasAudioDescendant: false, get rowHidden() { visibilityReads++; return false; }, domId: String(index),
@@ -57,7 +58,7 @@ void test('U07 folder keyboard traversal reuses the immutable visible order and 
 
 void test('U08 split hover edge search reuses sorted immutable boundaries and refreshes edits', () => {
 	let startReads = 0;
-	const clips = Object.freeze(Array.from({ length: 500 }, (_, index) => Object.freeze({ id: String(index), get timelineStartFrame() { startReads++; return index * 100; }, durationFrames: 50 })));
+	const clips = Object.freeze(createFixtureArray(500, (index) => Object.freeze({ id: String(index), get timelineStartFrame() { startReads++; return index * 100; }, durationFrames: 50 })));
 	const tracks = Object.freeze([Object.freeze({ id: 't', clipIds: Object.freeze(clips.map(clip => clip.id)) })]);
 	const project = { clips, tracks };
 	for (let index = 0; index < 30; index++) assert.equal(resolveSplitToolGuidelineFrame({ project, frame: 249, pixelsPerSecond: 1, sampleRate: 1 }), 250);
@@ -72,7 +73,7 @@ void test('U08 split hover edge search reuses sorted immutable boundaries and re
 
 void test('U09 split hit testing indexes clip identity once and still observes mutable replacements', () => {
 	let reads = 0;
-	const clips = Object.freeze(Array.from({ length: 500 }, (_, index) => Object.freeze({ get id() { reads++; return String(index); }, timelineStartFrame: index * 100, durationFrames: 50 })));
+	const clips = Object.freeze(createFixtureArray(500, (index) => Object.freeze({ get id() { reads++; return String(index); }, timelineStartFrame: index * 100, durationFrames: 50 })));
 	const tracks = [{ id: 't', clipIds: ['498', '499'] }];
 	for (let index = 0; index < 30; index++) assert.equal(splitToolTrackHasClipAt(tracks, clips, 't', 49901), true);
 	assert.ok(reads <= 500, `clip identity reads ${reads}`);

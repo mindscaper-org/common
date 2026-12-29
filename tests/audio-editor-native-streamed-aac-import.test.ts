@@ -8,6 +8,7 @@ import { createNativeStreamedAacImport } from '../src/common/editor/browser-nati
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import type { BrowserContainerAudioSample } from '../src/common/editor/browser-container-audio-decode.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(packetCount: number, options: { signal?: AbortSignal; pendingFlush?: Promise<void>; gapAt?: number; firstStart?: number; heldOutputs?: boolean; dequeuedWithoutOutput?: boolean; dequeueOnlyUntil?: number } = {}) {
 	const queued: number[] = [];
@@ -160,7 +161,7 @@ test('ordinary native AAC EOF and trimmed-source retirement leave the failure si
 			samples: current.session.samples, dispose: current.session.dispose, failureSignal: current.session.failureSignal,
 		}) });
 		await prepared.stream({ chunkFrames: 512, onChunk(channels) { chunks.push(...channels[0]!); } });
-		assert.equal(chunks.length, frames); assert.deepEqual(chunks, Array.from({ length: frames }, (_, index) => index));
+		assert.equal(chunks.length, frames); assert.deepEqual(chunks, createFixtureArray(frames, (index) => index));
 		assert.equal(current.session.failureSignal.aborted, false);
 	}
 });

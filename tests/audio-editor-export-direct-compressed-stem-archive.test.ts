@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/controller/export/internal/direct/direct-stem-archive-export.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
 import { inspectZip32Layout } from '../src/common/editor/controller/export/internal/archive/zip32.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FORMAT_CASES = Object.freeze([
 	{ format: 'mp3', extension: 'mp3', options: { bitRate: 320 } },
@@ -320,7 +321,7 @@ function projectFixture(durationFrames: number, trackCount: number, masterChanne
 			id: 'clip', kind: 'audio', sourceId: 'source', timelineStartFrame: 0,
 			sourceStartFrame: 0, durationFrames,
 		}],
-		tracks: Array.from({ length: trackCount }, (_value, index) => ({
+		tracks: createFixtureArray(trackCount, (index) => ({
 			id: `track-${String(index + 1)}`,
 			type: 'audio',
 			name: index === 0 ? 'Voice' : index === 1 ? 'Music' : `Track ${String(index + 1)}`,

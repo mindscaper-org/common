@@ -6,6 +6,7 @@ import { createParallelStackExecutor } from '../src/common/editor/engine/paralle
 import { createParallelStackEffectMailbox, publishParallelStackEffectUpdate } from '../src/common/editor/engine/parallel-stack-effect-mailbox.ts';
 import { createBitcrusherProcessor } from '../src/common/editor/first-party-effects/bitcrusher/dsp.js';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function strip(id: string, extra: Record<string, unknown> = {}) {
 	return { id, name: id, color: '', gain: 1, pan: 0, mute: false, solo: false,
@@ -29,8 +30,8 @@ function project() {
 }
 function runtime(value: EngineProject) {
 	const plan = compileParallelStackPlan(value, { sampleRate: 48000, workerCount: 2 });
-	const planes = Array.from({ length: plan.planeCount }, () => new Float32Array(256));
-	const executors = Array.from({ length: plan.workerCount }, (_, worker) => createParallelStackExecutor(plan, worker));
+	const planes = createFixtureArray(plan.planeCount, () => new Float32Array(256));
+	const executors = createFixtureArray(plan.workerCount, (worker) => createParallelStackExecutor(plan, worker));
 	return { plan, planes, process(sequence = 0) {
 		for (const index of plan.taskOrder) executors[plan.tasks[index]!.worker]!(index, planes, sequence);
 	} };
@@ -72,8 +73,8 @@ test('live effect snapshots reach their owning workers at block boundaries witho
 	value.tracks[1]!.effects = [{ id: 'b-crush', type: 'bitcrusher', params: initial }] as never[];
 	const plan = compileParallelStackPlan(value, { sampleRate: 48000, workerCount: 2 });
 	const mailbox = createParallelStackEffectMailbox(plan.tasks.reduce((sum, task) => sum + task.effects.length, 0));
-	const workers = Array.from({ length: plan.workerCount }, (_, index) => createParallelStackExecutor(plan, index, {}, mailbox));
-	const planes = Array.from({ length: plan.planeCount }, () => new Float32Array(256));
+	const workers = createFixtureArray(plan.workerCount, (index) => createParallelStackExecutor(plan, index, {}, mailbox));
+	const planes = createFixtureArray(plan.planeCount, () => new Float32Array(256));
 	const reference = [0, 1].map(() => createBitcrusherProcessor({ channelCount: 2, params: initial }));
 	const aIndex = plan.tasks.slice(0, plan.tasks.findIndex((task) => task.key === 'track:a'))
 		.reduce((sum, task) => sum + task.effects.length, 0);
@@ -224,9 +225,9 @@ test('EQ admission requires the precompiled module and worker memory reserves it
 	assert.throws(() => compileParallelStackPlan(value, { sampleRate: 48000, workerCount: 2 }), /precompiled/iu);
 	const parametricEqWasmModule = await WebAssembly.compile(await readFile(new URL('../src/common/editor/parametric-eq/parametric-eq.wasm', import.meta.url)));
 	const plan = compileParallelStackPlan(value, { sampleRate: 48000, workerCount: 2, parametricEqWasmModule });
-	const planes = Array.from({ length: plan.planeCount }, () => new Float32Array(256));
+	const planes = createFixtureArray(plan.planeCount, () => new Float32Array(256));
 	for (const plane of plan.inputPlaneIndices[0]!) planes[plane]!.fill(.25);
-	const executors = Array.from({ length: plan.workerCount }, (_, index) => createParallelStackExecutor(plan, index, { parametricEqWasmModule }));
+	const executors = createFixtureArray(plan.workerCount, (index) => createParallelStackExecutor(plan, index, { parametricEqWasmModule }));
 	for (const index of plan.taskOrder) executors[plan.tasks[index]!.worker]!(index, planes, 0);
 	assert.equal(planes[plan.outputPlaneIndices[0]![0]!]![0], .25);
 	assert.throws(() => compileParallelStackPlan({ ...project(), clips: [{ warpMap: {} }] }, { sampleRate: 48000, workerCount: 2 }), /warp/iu);

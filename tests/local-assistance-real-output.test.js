@@ -8,6 +8,7 @@ import { createAssistanceEmbeddingMatrixV1 } from '../src/common/editor/assistan
 import { ASSISTANCE_VISUAL_TAG_PROMPTS_V1 } from '../src/common/editor/assistance/visual-tag-classification-v1.ts';
 import { reviewAssistanceVisualFramePackV2 } from '../src/common/editor/assistance/visual-frame-pack-v2.ts';
 import { MODEL_TRANSCRIPT_FIXTURE } from './electron/local-assistance-models/model-deterministic-fixture-semantics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const json = (value) => Buffer.from(JSON.stringify(value));
 const speech = { bytes: Buffer.from('input'), sampleRate: 16_000, frameCount: 160_000,
@@ -99,7 +100,7 @@ test('embedding checks require a complete nonconstant 768-dimensional vector', (
 	assert.throws(() => validateModelOutput('embeddings', createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: [vector] }), frames), /tag-prototype/u);
 	const expectedRows = 1 + ASSISTANCE_VISUAL_TAG_PROMPTS_V1.length;
 	assert.equal(validateModelOutput('embeddings', createAssistanceEmbeddingMatrixV1({ dimensions: 768,
-		vectors: Array.from({ length: expectedRows }, () => vector) }), frames).rows, expectedRows);
+		vectors: createFixtureArray(expectedRows, () => vector) }), frames).rows, expectedRows);
 });
 
 test('licensed speech fixtures are authenticated, voiced and prepared at exact runtime rates', async () => {

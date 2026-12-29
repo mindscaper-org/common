@@ -16,6 +16,7 @@ import type {
 	SummaryWaveformChannel,
 	WaveformRendering,
 } from '../src/common/editor/design-system-adapters/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function channel(values: readonly number[]) {
 	return {
@@ -37,7 +38,7 @@ function analysis(frameCount = 1_024) {
 		hopSize: FREQUENCY_WAVEFORM_HOP_SIZE,
 		levels: blockSizes.map((blockSize) => {
 			const bucketCount = Math.ceil(frameCount / blockSize);
-			const values = Array.from({ length: bucketCount }, (_, index) => index + 1);
+			const values = createFixtureArray(bucketCount, (index) => index + 1);
 			return {
 			blockSize,
 			bands: {

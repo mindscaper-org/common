@@ -9,6 +9,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { assertEditedAudioArchiveCustody } from './helpers/edited-audio-archive-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const musical of [false, true]) test(`labeled audio ${musical ? 'beat' : 'sample'} boundaries retain exact edits and original PCM through controller and Scape`, async context => {
 	const archive = createSoundscaperScapeNativeRuntime();
@@ -22,7 +23,7 @@ for (const musical of [false, true]) test(`labeled audio ${musical ? 'beat' : 's
 		tracks: [{ id: 'labels', type: 'label', name: 'Cues', labels: [label] }] });
 	const original = await archive.exportScapeProject(project, store); assert.ok(original.blob);
 	await controller.actions.project.openScapeFile(new File([original.blob], 'Labeled.sscape'), () => 'copy');
-	const pcm = [330, 550].map((frequency, channel) => Float32Array.from({ length: 96_000 }, (_, frame) =>
+	const pcm = [330, 550].map((frequency, channel) => createFixtureSamples(96_000, (frame) =>
 		(channel ? .125 : .25) * Math.sin(2 * Math.PI * frequency * frame / 48_000)));
 	await controller.actions.project.importFiles([new File([Uint8Array.from(encodeWav(pcm, { sampleRate: 48_000, bitDepth: 32, float: true }))], 'label-bed.wav', { type: 'audio/wav' })]);
 	const imported: unknown = controller.project; assert.ok(validateSoundscaperProject(imported));

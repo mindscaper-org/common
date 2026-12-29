@@ -7,6 +7,7 @@ import { isNativeContainerAudioView, normalizeNativeContainerAudio } from '../sr
 import { libsndfileWave64Fixture } from './helpers/libsndfile-wave64-fixture.ts';
 import { nativeWave64Fixture } from './helpers/native-wave64-fixture.ts';
 import { inspectWave64PcmSourceGeometry } from '../src/common/editor/wave64-pcm-source-geometry.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
@@ -28,7 +29,7 @@ test('a libsndfile Wave64 with no terminal fill retains its clock and authored e
 	const encoded = await file.arrayBuffer();
 	assert.equal(inspectEncodedAudioSampleRate(encoded), sampleRate);
 	assert.equal(inspectDecodedAudioSampleRate(encoded), sampleRate);
-	const channels = [0, 1].map(channel => Float32Array.from({ length: frameCount }, (_, frame) => sampleAt(frame, channel)));
+	const channels = [0, 1].map(channel => createFixtureSamples(frameCount, (frame) => sampleAt(frame, channel)));
 	const decoded = normalizeNativeContainerAudio(nativeBuffer(channels, 5120, sampleRate), null, encoded);
 	assert.equal(decoded.length, frameCount);
 	for (const [index, channel] of channels.entries()) assertPcmSamplesEqual(decoded.getChannelData(index), channel);

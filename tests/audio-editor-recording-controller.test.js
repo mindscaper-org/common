@@ -10,6 +10,7 @@ import {
 	createRecordingControllerFactory,
 	createRecordingEngine,
 } from './helpers/audio-editor-recording-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('legacy recording reuses a retained mono default input between takes', async () => {
 	const store = createProjectStore();
@@ -75,7 +76,7 @@ test('legacy recording stores context-rate PCM and scales latency into native so
 		const unsubscribeTelemetry = controller.subscribeTelemetry(() => {
 			telemetryUpdates += 1;
 		});
-		const captured = Float32Array.from({ length: 1_440 }, (_, frame) => frame / 1_440);
+		const captured = createFixtureSamples(1_440, (frame) => frame / 1_440);
 		await createdControllers[0].onChunk({ channels: [captured] });
 		unsubscribeTelemetry();
 		assert.equal(telemetryUpdates, 1, 'one capture chunk publishes one coalesced telemetry update');

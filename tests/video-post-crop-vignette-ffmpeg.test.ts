@@ -11,6 +11,7 @@ import { appendPostCropVignetteFfmpegOperationV1 } from '../src/common/editor/vi
 import { POST_CROP_VIGNETTE_GLSL_V1 } from '../src/common/editor/ui/video-preview-post-crop-vignette-v1.ts';
 import { withPostCropVignettePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-post-crop-vignette-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core {FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(callback:(entry:{message:string})=>void):void}
 let core:Core;
@@ -23,18 +24,18 @@ test.before(async()=>{
 const effect=(params:unknown)=>({id:'post-crop',type:'post-crop-vignette-v1',enabled:true,params});
 
 test('actual pinned GEQ produces independent literal3x3 corner/center bytes with original partial alpha',()=>{
-	const source=new Uint8Array(Array.from({length:9},()=>[128,64,255,127]).flat());
+	const source=new Uint8Array(createFixtureArray(9, ()=>[128,64,255,127]).flat());
 	assert.deepEqual(execute(source,3,{amount:-100}),[16,8,31,127,128,64,255,127,16,8,31,127,
 		128,64,255,127,128,64,255,127,128,64,255,127,16,8,31,127,128,64,255,127,16,8,31,127]);
 });
 
 test('actual pinned GEQ and CPU agree with independent BigInt spatial reference and all256 alpha bytes',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	for(const params of [{amount:-37.125,midpoint:13.25,roundness:-50,feather:77.5,highlights:62.5},
 		{amount:100,midpoint:0,roundness:100,feather:0,highlights:100},{amount:-100,midpoint:100,roundness:0,feather:0,highlights:0}]){
 		const expected=reference(source,16,params),actual=execute(source,16,params);assert.deepEqual(actual,expected);
 		const cpu=await withPostCropVignettePixelFrameV1({frame:{descriptor:{schemaVersion:1,width:16,height:16,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels:source},effect:effect(params)},view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}});
-		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
+		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
 	}
 });
 
@@ -48,7 +49,7 @@ test('integer GLSL transport and branded export reject copied recipes and preser
 });
 
 test('owning registry dispatch composes repeated natural vignette and inverted curve without alpha or label drift',()=>{
-	const pixels=new Uint8Array(Array.from({length:9},()=>[128,64,255,127]).flat());
+	const pixels=new Uint8Array(createFixtureArray(9, ()=>[128,64,255,127]).flat());
 	const vignette=createVideoEffect('post-crop-vignette-v1',{id:'v',params:{amount:-100}}),invert=createVideoEffect('point-curves-v1',{id:'curve',params:{master:[{x:0,y:1},{x:1,y:0}]}});
 	// Corners retain31/256 after each vignette:239→29,247→30,224→27.
 	const corner=[29,30,27,127],center=[127,191,0,127];

@@ -5,9 +5,10 @@ import { removeTracksAndDependents } from '../src/common/editor/commands/track-m
 import { normalizeEffect } from '../src/common/editor/effects.js';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
 import { edge } from './helpers/runtime50-editing-routing.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E10 multi-track removal visits surviving auto-duck racks and detector routes once', context => {
-	const effects = Array.from({ length: 40 }, (_, index) => normalizeEffect({ id: `duck-${index}`, type: 'audacity-auto-duck', context: { controlTrackId: `removed-${index}` } }));
+	const effects = createFixtureArray(40, (index) => normalizeEffect({ id: `duck-${index}`, type: 'audacity-auto-duck', context: { controlTrackId: `removed-${index}` } }));
 	const kept = { id: 'kept', type: 'audio', clipIds: [], effects };
 	const project = { tracks: [...effects.map((_, index) => ({ id: `removed-${index}`, type: 'audio', clipIds: [], effects: [] })), kept], clips: [], master: { effects: [] }, mixer: { routes: {}, groups: [], sends: [], edges: effects.map((_, index) => edge(`detector-${index}`, `removed-${index}`, { kind: 'effect-sidechain', strip: { kind: 'track', id: 'kept' }, effectId: `duck-${index}` })) } };
 	const count = visits('filter', () => { removeTracksAndDependents(project, effects.map((_, index) => `removed-${index}`)); });

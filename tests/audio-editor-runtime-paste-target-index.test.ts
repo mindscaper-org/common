@@ -3,14 +3,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipboardPasteSequencePlan, planClipboardPasteTargets } from '../src/common/editor/clipboard-paste-targets.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const copied = (id: string, type = 'audio', group?: string, sequence?: string) => ({ sourceTrackId: id, sourceTrackType: type, sourceLaneGroupId: group, sourceSequenceId: sequence, clips: [] });
 
 test('large multitrack pastes inspect destination types linearly', context => {
 	let inspections = 0;
 	const count = 600;
-	const tracks = Array.from({ length: count }, (_, index) => ({ id: `target-${index}`, get type() { inspections++; return 'audio'; }, clipIds: [] }));
-	const clipboard = Array.from({ length: count }, (_, index) => copied(`copied-${index}`));
+	const tracks = createFixtureArray(count, (index) => ({ id: `target-${index}`, get type() { inspections++; return 'audio'; }, clipIds: [] }));
+	const clipboard = createFixtureArray(count, (index) => copied(`copied-${index}`));
 	const plan = planClipboardPasteTargets(tracks, 'target-0', clipboard);
 	assert.deepEqual(plan.map(group => group[0]?.target?.id), tracks.map(track => track.id));
 	context.diagnostic(`${inspections} destination type inspections for ${count} tracks`);

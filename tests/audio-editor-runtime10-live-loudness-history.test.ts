@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resetProductionMeterSessionV21, sampleProductionMeterSessionV21 } from '../src/common/editor/engine/production-meter-runtime-session-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function reading(sequence: number) {
 	return { peak: .25, rms: .1, dbfs: -12, loudness: {
@@ -45,7 +46,7 @@ test('live history retains detached chronological publication through ring wraps
 	for (let sequence = 2; sequence <= 12_003; sequence++) sampleProductionMeterSessionV21(owner, project, null, reading(sequence));
 	const wrapped = sampleProductionMeterSessionV21(owner, project, null, null).productionLoudnessHistory;
 	assert.ok(wrapped);
-	assert.deepEqual(wrapped.history.map(entry => entry.sequence), Array.from({ length: 6000 }, (_, offset) => offset + 6004));
+	assert.deepEqual(wrapped.history.map(entry => entry.sequence), createFixtureArray(6000, (offset) => offset + 6004));
 	assert.deepEqual(first.history.map(entry => entry.sequence), [1]);
 	assert.equal(first.current.loudness.measuredSeconds, .1);
 	resetProductionMeterSessionV21(owner);

@@ -10,6 +10,7 @@ import ProjectBinCard from '../src/common/editor/ui/workspace/ProjectBinCard.jsx
 import { useProjectBinSourceProperties } from '../src/common/editor/ui/workspace/use-project-bin-source-properties.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('bin grouping, source joins, PCM paths, badges, durations and instance scans survive preview publications', async () => {
 	const dom = installReactTestDom();
@@ -96,7 +97,7 @@ void test('open bin Source properties reuses the panel source index on unrelated
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let sourceIdReads = 0;
-	const sources = Array.from({ length: 1_201 }, (_, index) => ({
+	const sources = createFixtureArray(1_201, (index) => ({
 		get id() { sourceIdReads++; return `source-${index}`; },
 		kind: 'video', name: `Camera ${index}.webm`, width: 1280, height: 720,
 		frameRate: { num: 30, den: 1 }, sourceFrameCount: 300, videoCodec: 'vp8', audioCodec: null,

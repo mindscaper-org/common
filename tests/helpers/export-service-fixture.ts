@@ -11,6 +11,7 @@ import { type ExportServiceRuntime } from '../../src/common/editor/controller/ex
 import type { FfmpegOutputSink } from '../../src/common/editor/ffmpeg-output-stream.ts';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export interface TestProject {
 	readonly id: string;
@@ -157,7 +158,7 @@ export function createFixture() {
 	}
 	function stagedWavBytes(): Uint8Array<ArrayBuffer> {
 		return encodeWav(
-			Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames)),
+			createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)),
 			{
 				sampleRate: plan.sampleRate,
 				bitDepth: (plan.encoding.bitDepth ?? 24) as 24,

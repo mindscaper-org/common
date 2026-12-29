@@ -12,6 +12,7 @@ import { encodeAiff, encodeIeeeExtended80, inspectAiffLayout } from '../src/comm
 import { inspectAiffBlobPcm } from '../src/common/editor/aiff-pcm-chunk-reader.ts';
 import { scanEncodedAudioMarkers } from '../src/common/editor/encoded-audio-marker-scan.ts';
 import { mediaExportFormatCarriesCues } from '../src/common/editor/media-export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the MARK codec round-trips points, flattens regions, and truncates names at 255 bytes', () => {
 	const longName = `${'a'.repeat(254)}\u{1f600}`;
@@ -31,9 +32,7 @@ test('the MARK codec round-trips points, flattens regions, and truncates names a
 	]);
 
 	assert.equal(createAiffMarkChunk([]).byteLength, 0);
-	assert.throws(() => createAiffMarkChunk(Array.from(
-		{ length: AIFF_MARK_MAXIMUM_MARKERS + 1 },
-		(_, index) => ({ sampleOffset: index }),
+	assert.throws(() => createAiffMarkChunk(createFixtureArray(AIFF_MARK_MAXIMUM_MARKERS + 1, (index) => ({ sampleOffset: index }),
 	)), /at most 32767/u);
 	assert.throws(() => parseAiffMarkChunk(Uint8Array.of(0, 1, 0, 1, 0, 0)), /ends inside a marker/u);
 });

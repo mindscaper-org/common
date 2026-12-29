@@ -5,9 +5,10 @@ import { runStreamedSelectionProcessing } from '../src/common/editor/streamed-ef
 import { canStreamSelectionEffect } from '../src/common/editor/streamed-effects/admission.ts';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
-const input = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 140_003 }, (_, frame) =>
+const input = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(140_003, (frame) =>
 	.2 * Math.sin(frame * (.037 + channel * .013)) + (frame % 997 === channel ? .4 : .01)));
 const cases: readonly (readonly [string, Readonly<Record<string, unknown>>])[] = [
 	['audacity-normalize', { peakDb: -3, removeDc: true }],
@@ -79,7 +80,7 @@ test('streamed processing rejects malformed reads and observes cancellation betw
 });
 
 test('finite click removal retains the offline last-window rule, including an impulse near the selection end', async () => {
-	const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 20003 }, (_, f) => .0001 * Math.sin(f * (.12 + channel * .03))));
+	const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(20003, (f) => .0001 * Math.sin(f * (.12 + channel * .03))));
 	for (const channel of channels) for (let f = 1000; f < channel.length; f += 2500) channel[f] = 1;
 	const expected = await applyAudioSelectionEffectAsync('audacity-click-removal', channels, sampleRate, {});
 	const actual = channels.map(channel => new Float32Array(channel.length)); let offset = 0;
@@ -93,8 +94,8 @@ test('finite click removal retains the offline last-window rule, including an im
 for (const frames of [17, 4097, 65539]) test(`noise reduction preserves finite edges and temporal smoothing at ${frames} frames`, async () => {
 	const { captureAudacityNoiseProfile } = await import('../src/common/editor/audacity-effects/spectral.js');
 	let seed = 17; const noise = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 - .5; };
-	const profile = captureAudacityNoiseProfile([Float32Array.from({ length: 8192 }, () => noise() * .1)], sampleRate);
-	const channels = [Float32Array.from({ length: frames }, (_, f) => noise() * .01 + (f > frames - 300 ? Math.sin(f * .037) * .2 : 0))];
+	const profile = captureAudacityNoiseProfile([createFixtureSamples(8192, () => noise() * .1)], sampleRate);
+	const channels = [createFixtureSamples(frames, (f) => noise() * .01 + (f > frames - 300 ? Math.sin(f * .037) * .2 : 0))];
 	const params = { reductionDb: 30, sensitivity: 8, frequencySmoothingBands: 6 };
 	const expected = await applyAudioSelectionEffectAsync('audacity-noise-reduction', channels, sampleRate, params, { noiseProfile: profile });
 	const actual = new Float32Array(frames); let offset = 0;

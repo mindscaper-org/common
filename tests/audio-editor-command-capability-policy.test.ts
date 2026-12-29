@@ -9,6 +9,7 @@ import {
 	assertEditorCommandCapabilities,
 	type EditorCommandCapabilities,
 } from '../src/common/editor/controller/document/internal/command-capability-policy.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const enabled: EditorCommandCapabilities = {
 	audioEffects: true,
@@ -128,11 +129,11 @@ test('command capability admission rejects inherited and accessor-backed roots w
 
 test('recursive command capability admission shares one aggregate inspection budget', () => {
 	const leaf: AudioEditorCommand = { type: 'project/rename', title: 'Bounded' };
-	const shared = Array.from({ length: 50_001 }, () => leaf);
+	const shared = createFixtureArray(50_001, () => leaf);
 	const nested = { type: 'batch', commands: shared } as AudioEditorCommand;
 	assert.throws(
 		() => assertEditorCommandCapabilities({
-			type: 'batch', commands: Array.from({ length: 50_001 }, () => nested),
+			type: 'batch', commands: createFixtureArray(50_001, () => nested),
 		}, enabled, 'Soundscaper'),
 		/inspection budget|structural limit/iu,
 	);
@@ -354,7 +355,7 @@ test('capability policy refuses disguised keyframes in legacy V5 and current V6 
 });
 
 test('clipboard capability inspection applies one aggregate budget to shared clip arrays', () => {
-	const clips = Array.from({ length: 50_001 }, (_, index) => ({ id: `clip-${String(index)}` }));
+	const clips = createFixtureArray(50_001, (index) => ({ id: `clip-${String(index)}` }));
 	const track = {
 		sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video' as const,
 		sourceSequenceId: 'main', clips,
@@ -363,7 +364,7 @@ test('clipboard capability inspection applies one aggregate budget to shared cli
 		schemaVersion: 6 as const,
 		sampleRate: 48_000,
 		durationFrames: 1,
-		tracks: Array.from({ length: 50_001 }, () => track),
+		tracks: createFixtureArray(50_001, () => track),
 		annotations: [],
 		takeGroups: [],
 	} as unknown as AudioEditorClipboard;

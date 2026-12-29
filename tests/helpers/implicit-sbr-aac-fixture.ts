@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 // Untouched FDK-AAC v2.0.3 CLI (716f4394641d53f0d79c9ddac3fa93b03a49f278),
 // aac-enc -t5/-t29/-t2 -r64000/32000/128000 input.wav output.aac.
@@ -326,6 +327,6 @@ export function implicitAacFixture(profile: 'he' | 'ps' | 'lc'): Readonly<{ file
 	const bytes = Uint8Array.from(Buffer.from(encoded, 'base64'));
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
 	const pcm = inflateSync(Buffer.from(reference, 'base64')), frameCount = pcm.length / 8;
-	const channels = [0, 1].map(channel => Float32Array.from({ length: frameCount }, (_, frame) => pcm.readFloatLE((frame * 2 + channel) * 4)));
+	const channels = [0, 1].map(channel => createFixtureSamples(frameCount, (frame) => pcm.readFloatLE((frame * 2 + channel) * 4)));
 	return { file: new File([bytes], profile + '.aac', { type: 'audio/aac' }), channels, frameCount };
 }

@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectBinInstanceCountReader } from '../src/common/editor/project-bin-instance-count-index.ts';
 import { createFramescaperProjectBinVisualActions } from '../src/framescaper/editor-project-bin-visual-actions.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('all visual bin counters share one timeline membership pass', () => {
 	let reads = 0;
-	const bin = Array.from({ length: 500 }, (_, i) => ({ id: `bin-${i}`, sourceId: `source-${i}`, kind: 'generator' }));
-	const clips = Array.from({ length: 500 }, (_, i) => ({ id: `clip-${i}`, get sourceId() { reads++; return `source-${i}`; }, kind: 'generator' }));
+	const bin = createFixtureArray(500, (i) => ({ id: `bin-${i}`, sourceId: `source-${i}`, kind: 'generator' }));
+	const clips = createFixtureArray(500, (i) => ({ id: `clip-${i}`, get sourceId() { reads++; return `source-${i}`; }, kind: 'generator' }));
 	const owner = { project: { projectBin: { clips: bin }, clips }, getSnapshot: () => ({}), getTelemetrySnapshot: () => ({}), selectClips() {}, actions: { projectBin: {}, edit: { commit() {} } } };
 	const actions = createFramescaperProjectBinVisualActions(owner);
 	for (const item of bin) assert.equal(actions.instanceCount?.(item.id), 1);

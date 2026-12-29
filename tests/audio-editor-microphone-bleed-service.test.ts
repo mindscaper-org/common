@@ -7,6 +7,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createEnvelopeValueEvaluator } from '../src/common/editor/automation.js';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
@@ -19,7 +20,7 @@ function fixture() {
 	] };
 	const commands: AudioEditorCommand[] = [], processing: boolean[] = [], reads: number[] = [];
 	let seed = 31, smooth = 0;
-	const pcm = Float32Array.from({ length: 64000 }, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; smooth = .85 * smooth + .15 * seed / 2 ** 31; return smooth; });
+	const pcm = createFixtureSamples(64000, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; smooth = .85 * smooth + .15 * seed / 2 ** 31; return smooth; });
 	const deps = {
 		lifetime, copy: ENGLISH_COPY, getProject: () => project,
 		captureProject: () => generation.capture(), assertProject: generation.assertCurrent.bind(generation),
@@ -92,7 +93,7 @@ test('an unchanged result authors no history and wide channel layouts stop befor
 	let renders = 0;
 	await assert.rejects(createMicrophoneBleedService({ ...f.deps, render: async (_track, start, end) => {
 		renders++;
-		return Array.from({ length: 3 }, () => new Float32Array(end - start));
+		return createFixtureArray(3, () => new Float32Array(end - start));
 	} })(), /mono or stereo/);
 	assert.equal(renders, 1);
 	assert.deepEqual(f.commands, []);

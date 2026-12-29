@@ -18,6 +18,7 @@ import {
 	FramescaperNativeWatchReconciler,
 	FramescaperNativeWatchRepository,
 } from '../desktop/native-services-watch-repository.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const IDENTITY = { schemaFamily: 'framescaper', schemaVersion: 1 } as const;
 const WORKSPACE = { ...IDENTITY, open: true, writable: true, binId: 'project-bin' as const };
@@ -104,7 +105,7 @@ test('a bulk watch sweep reads project state only for settled, readable, unrecor
 	}, scope.lease, 0);
 	scope.addRule(ruleId, grantId);
 	scope.repository.recordImport(ruleId, 'camera-62', DIGEST, 0, scope.lease);
-	const entries = Array.from({ length: 64 }, (_, index) => ({
+	const entries = createFixtureArray(64, (index) => ({
 		name: `camera-${index}.mov`, fileIdentity: `camera-${index}`, sizeBytes: 120,
 		modifiedAtMs: 0, isDirectory: false, symbolicLink: false,
 	}));

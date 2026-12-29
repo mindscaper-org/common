@@ -13,6 +13,7 @@ import {
 } from '../desktop/assistance-sherpa-recognizer.ts';
 import { ingestRecognitionResult } from '../src/common/editor/assistance/transcript-ingest.ts';
 import { writeSherpaVadWave } from './helpers/sherpa-vad-wave.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * The opening of the shipped test clip as the real model decoded it: sub-word
@@ -200,7 +201,7 @@ test('the factory drives the runtime and returns a conformable result', async ()
 test('the factory decodes only reviewed VAD ranges and restores absolute word timing', async (t) => {
 	const root = await createTestTempDirectory(t, 'sherpa-vad-recognition-');
 	const vadPath = join(root, 'voice-activity.json');
-	const pcm = Float32Array.from({ length: 160_000 }, (_, index) => (index % 49 - 24) / 32);
+	const pcm = createFixtureSamples(160_000, (index) => (index % 49 - 24) / 32);
 	const { audioPath } = await writeSherpaVadWave(t, pcm);
 	await writeFile(vadPath, JSON.stringify({ sampleRate: 16_000, segments: [
 		{ startSample: 16_000, sampleCount: 80_000 },

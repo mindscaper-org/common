@@ -5,6 +5,7 @@ import test from 'node:test';
 import { convolveSame } from '../src/common/editor/audacity-effects/spectral-equalization-curves.js';
 import { applyAudacityFilterCurveEq } from '../src/common/editor/audacity-effects/spectral.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -25,7 +26,7 @@ const fixtures = [
 
 test('bounded convolution preserves the original Float64 addition order and centred output', () => {
 	for (const [kernelLength, length, expected] of fixtures) {
-		const input = Float32Array.from({ length }, (_, frame) => Math.sin(frame * 0.17) * 0.7);
+		const input = createFixtureSamples(length, (frame) => Math.sin(frame * 0.17) * 0.7);
 		const kernel = Float64Array.from({ length: kernelLength }, (_, tap) => Math.cos(tap * 0.29) * 0.01);
 		const output = convolveSame(input, kernel);
 		const hash = createHash('sha256').update(new Uint8Array(output.buffer)).digest('hex');
@@ -34,7 +35,7 @@ test('bounded convolution preserves the original Float64 addition order and cent
 });
 
 test('EQ bounds Float64 scratch independently of selection length and channels', () => {
-	const input = Array.from({ length: 4 }, (_, channel) => Float32Array.from({ length: 40_003 }, (_, frame) => (
+	const input = Array.from({ length: 4 }, (_, channel) => createFixtureSamples(40_003, (frame) => (
 		Math.sin(frame * 0.031 + channel) * 0.2
 	)));
 	const original = globalThis.Float64Array;
@@ -52,7 +53,7 @@ test('EQ bounds Float64 scratch independently of selection length and channels',
 		});
 		assert.equal(output.length, 4);
 		assert.ok(lengths.every((length) => length <= 16_384), 'the accumulator must not grow with the selection');
-		assert.deepEqual(input[0], Float32Array.from({ length: 40_003 }, (_, frame) => Math.sin(frame * 0.031) * 0.2));
+		assert.deepEqual(input[0], createFixtureSamples(40_003, (frame) => Math.sin(frame * 0.031) * 0.2));
 	} finally {
 		globalThis.Float64Array = original;
 	}

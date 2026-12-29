@@ -15,6 +15,7 @@ import { effectRackLatencyFrames } from '../src/common/editor/engine/effect-rack
 import { projectGraphLatencyFrames } from '../src/common/editor/engine/project-graph.ts';
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('duration helpers preserve legacy clips and the minimum editor timeline', () => {
 	const project = {
@@ -36,7 +37,7 @@ test('duration helpers preserve legacy clips and the minimum editor timeline', (
 test('engine load reads media duration once while preserving a later marker cursor bound', (context) => {
 	const size = 2_000, marker = 1_600_000;
 	let starts = 0, durations = 0;
-	const clips = Array.from({ length: size }, (_, i) => ({ id: `clip-${i}`, kind: 'audio', sourceId: 'original',
+	const clips = createFixtureArray(size, (i) => ({ id: `clip-${i}`, kind: 'audio', sourceId: 'original',
 		get timelineStartFrame() { starts += 1; return i; }, get durationFrames() { durations += 1; return 1; },
 	}));
 	const engine = createAudioEditorEngine();
@@ -56,10 +57,10 @@ test('engine load reads media duration once while preserving a later marker curs
 
 test('engine load uses resolved annotation timing for the active programme cursor bound', (context) => {
 	let sequenceReads = 0;
-	const sequences = Array.from({ length: 128 }, (_, index) => ({
+	const sequences = createFixtureArray(128, (index) => ({
 		get id() { sequenceReads += 1; return `sequence-${index}`; },
 	}));
-	const timelineAnnotations = Array.from({ length: 1_999 }, (_, index) => ({
+	const timelineAnnotations = createFixtureArray(1_999, (index) => ({
 		id: `distant-${index}`, kind: 'marker', anchor: 'sample', positionFrame: 3_000_000 + index, sequenceId: 'sequence-127',
 	})).concat({ id: 'active', kind: 'marker', anchor: 'sample', positionFrame: 1_600_000, sequenceId: 'sequence-0' });
 	const engine = createAudioEditorEngine();

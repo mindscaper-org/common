@@ -9,6 +9,7 @@ import { createGraphicEqGesture } from '../src/common/editor/controller/effects/
 import { useEqDraftFrame, useGraphicEqGrid, useFilterEqGrid, useFilterEqPolyline, useFilterResponseFrequencies } from '../src/common/editor/ui/inspector/useEqPresentation.ts';
 import { filterCurvePolyline, filterCurvePointAt } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('EQ grids and projected paths retain exact geometry; gain view changes preserve analysis frequencies', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -27,7 +28,7 @@ void test('EQ grids and projected paths retain exact geometry; gain view changes
 		assert.equal(reads, work); result.forEach((value, index) => assert.equal(value, first[index]));
 		const expected = filterCurvePolyline(points, viewport).split(' ').map(pair => { const [x, y] = pair.split(',').map(Number); return `${56 + x! * 568},${16 + y! * 244}`; }).join(' ');
 		assert.equal(result[2], expected);
-		assert.deepEqual(result[3], Array.from({ length: 257 }, (_, index) => filterCurvePointAt({ x: index / 256, y: 0 }, viewport).frequency));
+		assert.deepEqual(result[3], createFixtureArray(257, (index) => filterCurvePointAt({ x: index / 256, y: 0 }, viewport).frequency));
 		viewport = { ...viewport, minimumDb: -60 }; await act(async () => root.render(<Harness revision={31} />));
 		assert.notEqual(result[1], first[1]); assert.notEqual(result[2], first[2]); assert.equal(result[3], first[3]);
 	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }

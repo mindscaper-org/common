@@ -11,6 +11,7 @@ import { audioRenderCustody, independentlyHashPcm } from './helpers/audio-render
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertAudioProjectArchivePcm, readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 /** Independent RBJ low-pass recurrence; the production graph is never an oracle. */
 function independentlyFiltered(input: Float32Array, frames: number): Float32Array {
@@ -30,7 +31,7 @@ for (const authenticated of [false, true]) test(`actual 96-sample pencil source 
 	context.after(async () => { await resources.freeze?.dispose(); });
 	const custody = await audioRenderCustody(context), { controller, store, native, playback } = custody;
 	const original = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 96, sampleRate: 48_000, channelCount: 1 });
-	const pcm = Float32Array.from({ length: 96 }, (_, frame) => Math.sin(2 * Math.PI * 1000 * frame / 48_000) * .25);
+	const pcm = createFixtureSamples(96, (frame) => Math.sin(2 * Math.PI * 1000 * frame / 48_000) * .25);
 	const contentSha256 = independentlyHashPcm([pcm]);
 	const source = authenticated ? { ...original, contentSha256 } : original;
 	const project = createSoundscaperProject({ id: `rendered-identity-${authenticated}`, title: 'Rendered identity', sources: [source],

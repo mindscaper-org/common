@@ -8,6 +8,7 @@ import { createAudioClip, createAudioSource } from '../src/common/editor/project
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [duration, amplitude] of [[.1, .25], [1, 0], [1, .00001]] as const) test(`unmeasurable LUFS at ${duration}s amplitude ${amplitude} refuses without publishing gain`, async context => {
 	const { service, commits } = fixture(context, duration, amplitude);
@@ -36,7 +37,7 @@ function fixture(context: test.TestContext, duration: number, amplitude: number)
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: frames, channelCount: 1 });
 	const project = { id: 'normalization', schemaVersion: 23, title: 'Recording', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [] } as ClipTransformProject;
-	const pcm = Float32Array.from({ length: frames }, (_, frame) => amplitude * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const pcm = createFixtureSamples(frames, (frame) => amplitude * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	const buffer = { sampleRate: 48_000, length: frames, numberOfChannels: 1, getChannelData: () => pcm };
 	const commits: AudioEditorCommand[] = [];
 	const dependencies: ClipPropertyServiceDependencies = { lifetime,

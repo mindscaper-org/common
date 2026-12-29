@@ -11,6 +11,7 @@ import type { SoundscaperProject } from '../../src/soundscaper/editor-project.ts
 import { COPY, createAudioEditorController, createMemoryEngine } from './audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 type Store = ReturnType<typeof createSoundscaperProjectStore>;
@@ -24,7 +25,7 @@ export async function nativeMacroCustody(context: TestContext, project: Soundsca
 	for (const item of project.sources) {
 		assert.ok(item.kind === 'audio');
 		const writer = await original.beginSourceWrite(item.storageKey, item);
-		await writer.write(channels.get(item.id) ?? Array.from({ length: item.channelCount }, () => new Float32Array(item.frameCount).fill(.25)));
+		await writer.write(channels.get(item.id) ?? createFixtureArray(item.channelCount, () => new Float32Array(item.frameCount).fill(.25)));
 		await writer.commit();
 	}
 	await original.saveProject(project);

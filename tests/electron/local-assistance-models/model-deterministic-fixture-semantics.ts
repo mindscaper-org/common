@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import type { AssistanceBeatGridV1 } from '../../../src/common/editor/assistance/m7-semantic-results.ts';
 import type { AssistanceShotBoundariesReviewV1 } from '../../../src/common/editor/assistance/shot-boundaries-v1.ts';
 import { ModelFixtureMismatchError } from './model-fixture-semantics.ts';
+import { createFixtureArray } from '../../helpers/generated-fixture-arrays.ts';
 
 export const MODEL_JFK_TEXT = 'And so my fellow Americans ask not what your country can do for you ask what you can do for your country';
 export const MODEL_TRANSCRIPT_FIXTURE = Object.freeze({ text: MODEL_JFK_TEXT, maximumWordErrorRate: 0.05 });
@@ -42,7 +43,7 @@ function words(text: string): string[] {
 }
 
 function wordEdits(expected: readonly string[], observed: readonly string[]): WordEdits {
-	let previous: WordEdits[] = Array.from({ length: observed.length + 1 }, (_, insertions) => ({
+	let previous: WordEdits[] = createFixtureArray(observed.length + 1, (insertions) => ({
 		wordEdits: insertions, substitutions: 0, deletions: 0, insertions,
 	}));
 	for (let row = 1; row <= expected.length; row += 1) {

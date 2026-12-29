@@ -7,10 +7,11 @@ import { createShortcutDraftConflictIndex } from '../src/common/editor/ui/dialog
 import { useShortcutCommandGroups, useShortcutCommands } from '../src/common/editor/ui/dialogs/useShortcutPresentation.ts';
 import { findAudioEditorShortcutConflicts } from '../src/common/editor/preferences.js';
 import type { AudacityShortcutCommand } from '../src/common/editor/ui/dialogs/workspace-preferences-shortcut-commands.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('shortcut draft conflicts preserve whole-map order and reserved keys without repeated map reads', () => {
 	let reads = 0;
-	const shortcuts = Object.fromEntries(Array.from({ length: 200 }, (_, index) => [`action${index}`, ['Ctrl+F'+String(index + 1)]]));
+	const shortcuts = Object.fromEntries(createFixtureArray(200, (index) => [`action${index}`, ['Ctrl+F'+String(index + 1)]]));
 	Object.defineProperty(shortcuts, 'target', { enumerable: true, get() { reads++; return ['Alt+T']; } });
 	const find = createShortcutDraftConflictIndex(shortcuts);
 	const initial = reads;
@@ -35,7 +36,7 @@ void test('inactive shortcut page skips catalog work, and search reuses prepared
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	let reads = 0; const menus = [{ get id() { reads++; return 'test'; }, label: 'Test' }];
 	let enabled = false, query = '', searchReads = 0; let groups: ReturnType<typeof useShortcutCommandGroups> = [];
-	const searchable: AudacityShortcutCommand[] = Array.from({ length: 500 }, (_, index) => ({ id: `action${index}`, preferenceId: `action${index}`,
+	const searchable: AudacityShortcutCommand[] = createFixtureArray(500, (index) => ({ id: `action${index}`, preferenceId: `action${index}`,
 		get label() { searchReads++; return `Play ${index}`; }, shortcut: '', parityStatus: null, disabled: false, disabledReason: null,
 		categoryId: 'group', categoryLabel: 'Group', categoryOrder: 1, order: index }));
 	const options = { locale: 'en' };

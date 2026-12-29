@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createSpectrogramColumnCache } from '../src/common/editor/controller/source/internal/spectrogram-column-cache.ts';
 import { timelineSpectrogramColumnCache } from '../src/common/editor/controller/source/timeline-spectrogram-cache.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('identically named source revisions from separate controllers do not share spectral bytes', () => {
 	const firstOwner = {};
@@ -42,7 +43,7 @@ test('spectral namespace keys and oversized columns count against the bound', ()
 	const cache = createSpectrogramColumnCache(400);
 	cache.forKey('x'.repeat(200)).write(0, [[1]]);
 	assert.equal(cache.snapshot().entries, 0);
-	cache.forKey('x').write(0, [Array.from({ length: 100 }, () => 1)]);
+	cache.forKey('x').write(0, [createFixtureArray(100, () => 1)]);
 	assert.equal(cache.snapshot().entries, 0);
 	cache.forKey('x').write(0, [[1]]);
 	assert.equal(cache.snapshot().entries, 1);

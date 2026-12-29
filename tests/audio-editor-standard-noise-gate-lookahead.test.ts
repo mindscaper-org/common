@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createNoiseGateProcessor } from '../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { noiseGateLatencyFrames, normalizeNoiseGateParams } from '../src/common/editor/first-party-effects/standard/noise-gate-definition.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
 type Processor = ReturnType<typeof createNoiseGateProcessor>;
@@ -72,7 +73,7 @@ test('lookahead stereo linking protects the neighboring onset and independent ga
 });
 
 test('lookahead buffers remain deterministic across blocks, reset, missing channels and finite sanitation', () => {
-	const input = [Float32Array.from({ length: 1024 }, (_, frame) => .2 * Math.sin(frame * .09)), new Float32Array(1024)];
+	const input = [createFixtureSamples(1024, (frame) => .2 * Math.sin(frame * .09)), new Float32Array(1024)];
 	input[0][17] = NaN;
 	input[0][33] = Infinity;
 	const params = { gateFrequency: 1000, lookahead: .02 };

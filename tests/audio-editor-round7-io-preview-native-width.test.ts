@@ -8,6 +8,7 @@ import { createAudioPreviewProject } from '../src/common/editor/engine/audio-pre
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createHarness } from './helpers/project-bin-service-harness.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function media(channelCount: number) {
 	return {
@@ -32,7 +33,7 @@ for (const channelCount of [2, 6]) test(`ordinary ${channelCount}-channel Bin au
 	assert.equal(preview.masterChannels, channelCount);
 	const routing = preview.mixer as unknown as Readonly<{ edges: readonly { source: { kind: string }; channelMap: readonly number[] }[] }>;
 	assert.deepEqual(routing.edges.find(edge => edge.source.kind === 'track')?.channelMap,
-		Array.from({ length: channelCount }, (_value, channel) => channel));
+		createFixtureArray(channelCount, (channel) => channel));
 	assert.deepEqual(project, original);
 });
 

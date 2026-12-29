@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { importVideoCaptionTrackV1, exportVideoCaptionTrackV1 } from '../src/common/editor/video-caption-track-v27.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const clock = (seconds: number) => `${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}.000`;
 
 test('real imported voiced WebVTT exports share immutable speaker and style inventories', () => {
 	const cues = 1000, speakers = 128;
-	const text = 'WEBVTT\n\n' + Array.from({ length: cues }, (_, index) => `cue-${index}\n${clock(index * 2)} --> ${clock(index * 2 + 1)}\n<v Speaker ${Math.min(index, speakers - 1)}><b>Caption ${index}</b></v>`).join('\n\n') + '\n';
+	const text = 'WEBVTT\n\n' + createFixtureArray(cues, (index) => `cue-${index}\n${clock(index * 2)} --> ${clock(index * 2 + 1)}\n<v Speaker ${Math.min(index, speakers - 1)}><b>Caption ${index}</b></v>`).join('\n\n') + '\n';
 	const { track } = importVideoCaptionTrackV1(text, { format: 'webvtt', sampleRate: 48_000,
 		trackId: 'captions', sequenceId: 'sequence', trackName: 'Captions', language: 'en' });
 	assert.equal(track.speakers.length, speakers);

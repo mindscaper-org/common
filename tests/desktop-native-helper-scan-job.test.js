@@ -18,6 +18,7 @@ import {
 	nativeHelperAddonTargetForRuntime,
 	readNativeHelperAddonSourceManifest,
 } from '../scripts/lib/native-helper-addon-build.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const manifest = readNativeHelperAddonSourceManifest(ROOT);
@@ -193,7 +194,7 @@ test('scan results carry no signature claim or policy bypass', async () => {
 });
 
 test('a cancelled scan stops early and keeps what it already inspected', async () => {
-	const candidates = Array.from({ length: 40 }, (_, index) => `/roots/${String(index)}.scapefx`);
+	const candidates = createFixtureArray(40, (index) => `/roots/${String(index)}.scapefx`);
 	const scan = runner(fakeAddon(candidates));
 	const handle = scan({
 		grant: { rootPath: '/roots', format: 'fixture', identity: { dev: 1, ino: 2 } },
@@ -207,9 +208,7 @@ test('a cancelled scan stops early and keeps what it already inspected', async (
 });
 
 test('an oversized root still inspects the first bounded candidate set', async () => {
-	const candidates = Array.from(
-		{ length: MAXIMUM_SCAN_ENTRIES + 1 },
-		(_, index) => `/roots/${String(index)}.scapefx`,
+	const candidates = createFixtureArray(MAXIMUM_SCAN_ENTRIES + 1, (index) => `/roots/${String(index)}.scapefx`,
 	);
 	let inspected = 0;
 	const addon = fakeAddon(candidates);

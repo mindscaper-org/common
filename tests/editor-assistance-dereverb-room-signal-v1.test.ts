@@ -19,9 +19,10 @@ import {
 import {
 	createDereverbRoomStreamingOverlapV1,
 } from '../src/common/editor/assistance/dereverb-room-streaming-overlap-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function sourceSignal(frameCount: number): Float32Array {
-	return Float32Array.from({ length: frameCount }, (_, index) =>
+	return createFixtureSamples(frameCount, (index) =>
 		0.4 * Math.sin(index / 29) + 0.15 * Math.cos(index / 7) + (index % 997 === 0 ? 0.2 : 0));
 }
 
@@ -140,7 +141,7 @@ test('dereverb-room fade weights reproduce the reference linear ramps', () => {
 });
 
 test('owned dereverb-room STFT/ISTFT round-trips the pinned centered Hann geometry', () => {
-	const channel = Float32Array.from({ length: 4_096 }, (_, index) =>
+	const channel = createFixtureSamples(4_096, (index) =>
 		0.4 * Math.sin(2 * Math.PI * 440 * index / ASSISTANCE_DEREVERB_ROOM_SAMPLE_RATE)
 		+ (index % 257 === 0 ? 0.2 : 0));
 	const spectrum = dereverbRoomStftV1({

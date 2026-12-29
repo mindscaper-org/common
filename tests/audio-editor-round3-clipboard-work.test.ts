@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipboardDescriptor, pasteClipboard, preparePasteCommand } from '../src/common/editor/commands/clipboard-runtime.js';
 import { commandFixture, countPropertyReads } from './helpers/round3-command-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('clipboard descriptors share track, clip, owner and sequence lookups', context => {
 	for (const property of ['clip-id', 'track-id', 'membership']) {
@@ -33,7 +34,7 @@ void test('reject paste reuses clip admission, source bounds and existing materi
 		let nextId = 0;
 		const command = preparePasteCommand(clipboard, { atFrame: 20_000 }, () => `pasted-${String(nextId++)}`);
 		// A large unrelated source prefix makes source-bound lookups observable.
-		project.sources.unshift(...Array.from({ length: 80 }, (_, index) => ({ id: `unused-${String(index)}` })));
+		project.sources.unshift(...createFixtureArray(80, (index) => ({ id: `unused-${String(index)}` })));
 		const reads = property === 'clip-id' ? countPropertyReads(project.clips, 'id')
 			: property === 'source-id' ? countPropertyReads(project.sources, 'id') : countPropertyReads(project.tracks, 'clipIds');
 		pasteClipboard(project, command);

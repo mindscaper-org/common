@@ -7,6 +7,7 @@ import { TEXTURE_PROCESS_V1, TEXTURE_EFFECT_CODE_V1, normalizeTextureParamsV1, n
 	serializeTextureEffectToFfmpegV1, assertTextureFfmpegOperationV1 } from '../src/common/editor/video-texture-v1.ts';
 import { withTexturePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-texture-v1.ts';
 import { TEXTURE_GLSL_V1 } from '../src/common/editor/ui/video-preview-texture-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect=(amount=100,enabled=true)=>({id:'texture',type:'texture-v1',enabled,params:{amount}});
 const limits={maximumSidePixels:32,maximumPixels:1024,maximumBytes:4096};
@@ -52,7 +53,7 @@ test('replicated tiny frames and medium-frequency details have literal enhanceme
 	const pixels=new Uint8Array([64,128,192].flatMap(n=>[n,n,n,255]));
 	for(const [amount,expected]of [[100,[59,128,197]],[-100,[69,128,187]],[50,[62,128,195]]]as const)
 		assert.deepEqual(await withTexturePixelFrameV1({frame:frame(pixels,3),effect:effect(amount)},view=>[...view.pixels],{limits}),expected.flatMap(n=>[n,n,n,255]));
-	const medium=new Uint8Array(Array.from({length:4},()=>[96,128,160,128]).flat().flatMap(n=>[n,n,n,255]));
+	const medium=new Uint8Array(createFixtureArray(4, ()=>[96,128,160,128]).flat().flatMap(n=>[n,n,n,255]));
 	for(const [amount,expected]of [[100,[91,128,165,128]],[-100,[101,128,155,128]],[37.125,[94,128,162,128]]]as const){
 		const output=await withTexturePixelFrameV1({frame:frame(medium,16),effect:effect(amount)},view=>[...view.pixels],{limits});
 		assert.deepEqual(output.slice(16,32),expected.flatMap(n=>[n,n,n,255]));
@@ -60,17 +61,17 @@ test('replicated tiny frames and medium-frequency details have literal enhanceme
 });
 
 test('flat, linear and highest-frequency interiors preserve bytes while both alpha-weighted means match independent BigInt',async()=>{
-	for(const values of [Array.from({length:9},()=>128),Array.from({length:9},(_,n)=>32+n*16),Array.from({length:9},(_,n)=>n%2?136:120)]){
+	for(const values of [createFixtureArray(9, ()=>128),createFixtureArray(9, (n)=>32+n*16),createFixtureArray(9, (n)=>n%2?136:120)]){
 		const pixels=new Uint8Array(values.flatMap(n=>[n,n,n,255]));
 		for(const amount of [-100,100]){
 			const output=await withTexturePixelFrameV1({frame:frame(pixels,9),effect:effect(amount)},view=>[...view.pixels],{limits});
 			assert.deepEqual(output.slice(8,28),[...pixels.slice(8,28)]);
 		}
 	}
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	for(const amount of [-100,-50,37.125,100,0]){
 		const output=await withTexturePixelFrameV1({frame:frame(source,16),effect:effect(amount)},view=>[...view.pixels],{limits});
-		assert.deepEqual(output,reference(source,16,amount));assert.deepEqual(output.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
+		assert.deepEqual(output,reference(source,16,amount));assert.deepEqual(output.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));
 	}
 	const transparent=Uint8Array.of(255,0,255,0,64,128,192,1,0,255,0,0);
 	assert.deepEqual(await withTexturePixelFrameV1({frame:frame(transparent,3),effect:effect()},view=>[...view.pixels],{limits}),[...transparent]);

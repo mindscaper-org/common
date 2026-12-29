@@ -7,6 +7,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['split', 'merge-left', 'merge-right'] as const) test(`NP011: ${mode} channel rewrite refuses to discard unflattened takes`, async context => {
 	const split = mode === 'split';
@@ -18,7 +19,7 @@ for (const mode of ['split', 'merge-left', 'merge-right'] as const) test(`NP011:
 	const takeSource = createAudioSource({ ...source, id: 'take-source', storageKey: 'take-source' });
 	for (const item of [source, takeSource]) {
 		const writer = await store.beginSourceWrite(item.storageKey, item);
-		await writer.write(Array.from({ length: item.channelCount }, () => new Float32Array(4800).fill(.25))); await writer.commit();
+		await writer.write(createFixtureArray(item.channelCount, () => new Float32Array(4800).fill(.25))); await writer.commit();
 	}
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,

@@ -10,6 +10,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { reaperSession } from './helpers/reaper-import-fixture.ts';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 
@@ -53,7 +54,7 @@ test('active REAPER take gain retains its native sign and leaves source PCM unch
 
 test('a linked 2x REAPER take plays a 500 Hz source at 1 kHz without rewriting its PCM', async context => {
 	const text = reaperSession().replace('PLAYRATE 1 1 0', 'PLAYRATE 2 0 0');
-	const tone = Float32Array.from({ length: RATE * 2 }, (_, index) => .4 * Math.sin(2 * Math.PI * 500 * index / RATE));
+	const tone = createFixtureSamples(RATE * 2, (index) => .4 * Math.sin(2 * Math.PI * 500 * index / RATE));
 	const { controller, project, report, store, engine } = await openTake(context, text, [tone]);
 	const [clip] = project.clips, [source] = project.sources, [track] = project.tracks;
 	assert.ok(clip?.kind === 'audio' && source?.kind === 'audio' && track?.type === 'audio');

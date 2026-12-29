@@ -5,6 +5,7 @@ import {
 	AUDIO_EDITOR_PCM_CHUNK_FRAMES,
 	createPlanarPcmChunkCoalescer,
 } from '../src/common/editor/pcm-chunks.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('recording-sized packets coalesce into 65,536-frame planar chunks and one remainder', async () => {
 	const chunks = [];
@@ -18,8 +19,8 @@ test('recording-sized packets coalesce into 65,536-frame planar chunks and one r
 	for (let packet = 0; packet < 17; packet += 1) {
 		const start = packet * 4_096;
 		await coalescer.write([
-			Float32Array.from({ length: 4_096 }, (_, frame) => start + frame),
-			Float32Array.from({ length: 4_096 }, (_, frame) => -(start + frame)),
+			createFixtureSamples(4_096, (frame) => start + frame),
+			createFixtureSamples(4_096, (frame) => -(start + frame)),
 		]);
 	}
 

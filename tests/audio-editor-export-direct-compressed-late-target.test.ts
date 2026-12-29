@@ -12,6 +12,7 @@ import { createEditorExportService, type ExportServiceRuntime } from '../src/com
 import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 // A desktop save target expires 15 minutes after the native dialog registers it
 // and cannot be renewed, so a target chosen before the render is spent by the
@@ -188,7 +189,7 @@ function serviceFixture(mode: 'stream' | 'cancelled') {
 			_inputRate: number, _outputRate: number, channelCount: number,
 		) => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => Array.from({ length: channelCount }, () => new Float32Array(0)),
+			finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
 		}),
 		createTemporaryFileSink: async () => ({
 			persistent: true,

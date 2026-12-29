@@ -8,6 +8,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 
@@ -22,7 +23,7 @@ test('stock pitch-preserving speed plays a nonidentity warp without realtime acc
 	const engine = native.createEngine({ audioWarpRealtimeAcceleration: false });
 	const { controller } = await controllerSession(context, { engine,
 		engineFactory: options => native.createEngine({ ...options, audioWarpRealtimeAcceleration: false }) });
-	const input = Float32Array.from({ length: sampleRate }, (_, i) => (i < sampleRate / 2 ? .14 : .41)
+	const input = createFixtureSamples(sampleRate, (i) => (i < sampleRate / 2 ? .14 : .41)
 		* Math.sin(2 * Math.PI * 440 * i / sampleRate));
 	const file = new File([Uint8Array.from(encodeWav([input], { sampleRate, float: true }))], 'Speed warp.wav', { type: 'audio/wav' });
 	await controller.actions.project.importFiles([file], { destination: 'timeline' });
@@ -40,7 +41,7 @@ test('stock pitch-preserving speed plays a nonidentity warp without realtime acc
 	const rms = (frames: Float32Array) => Math.sqrt(frames.reduce((sum, value) => sum + value ** 2, 0) / frames.length);
 	assert.ok(rms(signal.subarray(19_000, 20_000)) > .2, 'the loud segment has moved before its original source-clock boundary');
 	const expected = await applyAudacityEffectAsync('audacity-change-tempo',
-		Array.from({ length: render.numberOfChannels }, (_, channel) => render.getChannelData(channel)), sampleRate, { tempoPercent: 100 });
+		createFixtureArray(render.numberOfChannels, (channel) => render.getChannelData(channel)), sampleRate, { tempoPercent: 100 });
 	await controller.actions.preferences.update({ playback: { playAtSpeedMode: 'staffpad' } });
 	const clock = await engine.getAudioContext();
 	assert.ok(clock instanceof AudioContext);

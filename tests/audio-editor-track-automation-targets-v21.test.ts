@@ -10,6 +10,7 @@ import {
 	createTrackAutomationTargetInventoryV21,
 	quantizeAutomationValueV21,
 } from '../src/common/editor/track-automation-targets-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('track automation targets lead with strip controls and retain rack descriptor order', () => {
 	const filter = createEffect('highpass', {
@@ -99,7 +100,7 @@ test('descriptor-aware automation coordinates round-trip and quantize native val
 });
 
 test('graphic EQ element addresses read their matching scalar gain value', () => {
-	const gains = Array.from({ length: 31 }, () => 0);
+	const gains = createFixtureArray(31, () => 0);
 	gains[17] = 6.5;
 	const graphic = createEffect('audacity-graphic-eq', {
 		id: 'graphic', params: { gains },

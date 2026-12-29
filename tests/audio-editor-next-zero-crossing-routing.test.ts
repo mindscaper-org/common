@@ -10,6 +10,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { zeroCrossingRouteProject } from './helpers/next-zero-crossing-route-project.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const mode of ['assignment', 'adm', 'detector'] as const) test(`NP038: zero crossing isolates the ordinary ${mode} output route`, async context => {
@@ -25,7 +26,7 @@ for (const mode of ['assignment', 'adm', 'detector'] as const) test(`NP038: zero
 			softwareRenderer: ({ project: captured, captureStartFrame, endFrame, sampleRate }) => {
 				assert.ok(captured && typeof captured === 'object' && 'masterChannels' in captured);
 				captures.push(captured as EngineProject);
-				return { channels: Array.from({ length: Number(captured.masterChannels) }, () => samples.slice(Number(captureStartFrame), Number(endFrame))), sampleRate };
+				return { channels: createFixtureArray(Number(captured.masterChannels), () => samples.slice(Number(captureStartFrame), Number(endFrame))), sampleRate };
 			},
 		}),
 	});

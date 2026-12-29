@@ -9,6 +9,7 @@ import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertMacroPcm, independentlyFaded, macroDspCustody, macroRecording } from './helpers/macro-dsp-custody.ts';
 import { createMacroThreadOwner } from './helpers/macro-thread-worker-transport.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const FRAMES = 38_400;
 const SIMPLE_PROGRAMS = [
@@ -122,17 +123,17 @@ for (const [gainDb, cropped] of [[0, false], [6, false], [6, true]] as const) te
 			clips: [createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: cropped ? 48_000 : 0,
 				sourceStartFrame: cropped ? 48_000 : 0, durationFrames: cropped ? 48_000 : 96_000, sourceDurationFrames: cropped ? 48_000 : 96_000 })],
 			tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
-		const input = Float32Array.from({ length: 96_000 }, (_, frame) =>
+		const input = createFixtureSamples(96_000, (frame) =>
 			frame >= 43_200 && frame < 43_680 || frame >= 67_200 && frame < 67_680 ? .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000) : 0);
 		await custody.open(project, new Map([[source.id, [input]]])); await custody.source(source, [input]);
 		const original = await custody.render(96_000);
-		assertMacroPcm(original, Array.from({ length: 2 }, () => Float32Array.from(input, (sample, frame) => cropped && frame < 48_000 ? 0 : sample * Math.SQRT1_2)), 'independent authored bursts');
+		assertMacroPcm(original, createFixtureArray(2, () => Float32Array.from(input, (sample, frame) => cropped && frame < 48_000 ? 0 : sample * Math.SQRT1_2)), 'independent authored bursts');
 		const baseline = clipboardProject(controller.project), history = controller.getSnapshot().history.undoEntries.length;
 		const program = (prefix: string) => `await sound.select.frames(48000,96000); await sound.effects([${prefix}{type:'delay',params:{time:.2,feedback:0,mix:1}}]);`;
 		const directProgram = program('');
 		await assert.doesNotReject(controller.actions.macros.runScript({ name: 'Delay baseline', source: directProgram }));
 		const direct = await custody.render(96_000);
-		const independent = (gain: number) => Array.from({ length: 2 }, () => Float32Array.from({ length: 96_000 }, (_, frame) => {
+		const independent = (gain: number) => createFixtureArray(2, () => createFixtureSamples(96_000, (frame) => {
 			if (frame < 48_000) return cropped ? 0 : input[frame]! * Math.SQRT1_2;
 			const origin = frame - 9600;
 			return (cropped && origin < 48_000 ? 0 : input[origin]!) * Math.SQRT1_2 * (origin >= 48_000 ? gain : 1);

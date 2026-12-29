@@ -8,6 +8,7 @@ import {
 	prepareAudioWarpWaveformWindow,
 } from '../src/common/editor/ui/timeline/audio-warp-waveform.ts';
 import { WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('overlapping fades on warped clips match the multiplied playback envelope', () => {
 	const project = { sampleRate: 48_000, tempoMap: { mode: 'musical' as const,
@@ -51,7 +52,7 @@ test('warped waveform columns consume the shared source map instead of linear cl
 	const prepared = prepareAudioWarpWaveformWindow(
 		project,
 		clip,
-		[Float32Array.from({ length: 8 }, (_, index) => index / 10)],
+		[createFixtureSamples(8, (index) => index / 10)],
 		{ startFrame: 0, endFrame: 4, pixelWidth: 4, maxSamples: 8, sourceFrameOffset: 0 },
 	);
 	assert.equal(prepared.rendering?.mode, 'summary');
@@ -85,7 +86,7 @@ test('warped summary columns aggregate persisted peak blocks through the exact m
 			],
 		},
 	};
-	const values = Float32Array.from({ length: 8 }, (_, index) => index / 10);
+	const values = createFixtureSamples(8, (index) => index / 10);
 	const prepared = prepareAudioWarpPeakPyramidWaveformWindow(project, clip, {
 		version: WAVEFORM_PEAKS_VERSION,
 		channelCount: 1,
@@ -125,7 +126,7 @@ test('warped peak pyramids select against the narrowest projected CSS column', (
 			],
 		},
 	};
-	const values = Float32Array.from({ length: 8 }, (_, index) => index / 10);
+	const values = createFixtureSamples(8, (index) => index / 10);
 	const prepared = prepareAudioWarpPeakPyramidWaveformWindow(project, clip, {
 		version: WAVEFORM_PEAKS_VERSION,
 		channelCount: 1,

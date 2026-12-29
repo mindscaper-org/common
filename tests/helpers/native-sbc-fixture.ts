@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4 rawSBC encoder: stereo32k,4800 input frames ->37complete128-frame packets.
 // Separately invoked FFmpeg decoder supplies the complete4736-frame interleaved f32le reference.
 const ENCODED = [
@@ -25,5 +26,5 @@ export function nativeSbcFixture(): Readonly<{ file: File; channels: readonly Fl
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4736 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sbc', { type: 'audio/sbc' }),
-		channels: [0, 1].map(channel => Float32Array.from({ length: 4736 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		channels: [0, 1].map(channel => createFixtureSamples(4736, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

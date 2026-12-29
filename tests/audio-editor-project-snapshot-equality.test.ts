@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { sameProjectSnapshot } from '../src/common/editor/storage/project-snapshot-equality.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('large project arrays do not repeatedly search a linear list of keys', () => {
-	const clips = Array.from({ length: 5_000 }, (_, index) => ({ id: `clip-${String(index)}`, frame: index }));
+	const clips = createFixtureArray(5_000, (index) => ({ id: `clip-${String(index)}`, frame: index }));
 	const detached = structuredClone(clips);
 	const nativeIncludes = Array.prototype.includes;
 	let largeKeyListSearches = 0;

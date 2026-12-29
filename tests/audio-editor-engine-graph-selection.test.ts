@@ -25,6 +25,7 @@ import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-type
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const FRAME_COUNT = 48;
@@ -94,9 +95,7 @@ function renderEngine(contexts: RecordingContext[]): EngineRuntimeHost {
 }
 
 function renderedChannels(rendered: RenderedBuffer): readonly (readonly number[])[] {
-	return Array.from(
-		{ length: rendered.numberOfChannels },
-		(_value, index) => [...rendered.getChannelData(index)],
+	return createFixtureArray(rendered.numberOfChannels, (index) => [...rendered.getChannelData(index)],
 	);
 }
 

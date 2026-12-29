@@ -10,6 +10,7 @@ import {
 	type TimelineWaveformCacheEntry,
 } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
 import type { SpectrogramSampleView } from '../src/common/editor/ui/timeline/spectrogram-sample-view.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function tempoMap(events: readonly (readonly [number, number])[]): HoldTempoMap {
 	return { mode: 'musical', events: events.map(([beat, bpm]) => ({
@@ -19,7 +20,7 @@ function tempoMap(events: readonly (readonly [number, number])[]): HoldTempoMap 
 
 function options(): TimelineClipViewModelOptions {
 	const source = { id: 'source', sampleRate: 4, frameCount: 8, channelCount: 1 };
-	const samples = Float32Array.from({ length: 8 }, (_, index) => index);
+	const samples = createFixtureSamples(8, (index) => index);
 	const buffer = { numberOfChannels: 1, getChannelData: () => samples };
 	return {
 		controller: { getClipVisualData: () => ({ source, buffer }) },
@@ -44,7 +45,7 @@ function options(): TimelineClipViewModelOptions {
 
 function spectralSamples(model: TimelineClipViewModel): number[] {
 	const views = model.spectrogramWaveform as readonly SpectrogramSampleView[];
-	return Array.from({ length: 8 }, (_, index) => views[0]!.sampleAt(index));
+	return createFixtureArray(8, (index) => views[0]!.sampleAt(index));
 }
 
 test('same-duration tempo edits rebuild retained warped waveform and spectrogram samples', () => {

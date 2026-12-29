@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createIncrementalHistoryRoots, createSessionRetentionIndex } from '../src/common/editor/session-retention-index.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Project { readonly ids: readonly string[] }
 interface History {
@@ -17,8 +18,7 @@ function history(present: Project, past: readonly Project[] = [], future: readon
 }
 
 test('a full undo history collects only the newly admitted project on each edit', () => {
-	const documents = Array.from({ length: 200 }, (_, index) => ({ ids: Array.from({ length: 1_000 },
-		(_value, source) => `source-${String(source)}-${String(index % 2)}`) }));
+	const documents = createFixtureArray(200, (index) => ({ ids: createFixtureArray(1_000, (source) => `source-${String(source)}-${String(index % 2)}`) }));
 	let collections = 0;
 	let visitedIds = 0;
 	const initial = documents[199]!;

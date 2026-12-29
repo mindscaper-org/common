@@ -8,6 +8,7 @@ import { serializeDehazeEffectToFfmpegV1,isCompiledDehazeOperationV1,appendDehaz
 import { withDehazePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-dehaze-v1.ts';
 import { DEHAZE_SOURCE_V1,DEHAZE_GOLDENS_V1,dehazeReferenceV1 } from './helpers/video-dehaze-reference.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string,bytes: Uint8Array): void;readFile(name: string): Uint8Array;unlink(name: string): void };
 	exec(...args: string[]): number;reset(): void;setLogger(listener: (entry: { message: string }) => void): void }
@@ -40,7 +41,7 @@ test('owning compiled Dehaze rejects lookalikes and opaque proxies before mutati
 });
 
 test('actual original-alpha transport preserves all256 alpha and distinct ordered repeated Dehaze instances', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 },(_,n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat());
 	for (const stages of [[100],[-100],[37.125],[-37.125],[0],[37.125,-50],[-50,37.125],[100,100]]) {
 		let expected = [...source];
 		for (const amount of stages) {
@@ -51,7 +52,7 @@ test('actual original-alpha transport preserves all256 alpha and distinct ordere
 			assert.deepEqual(cpu,independent); expected = independent;
 		}
 		const actual = execute(source,16,stages); assert.deepEqual(actual,expected);
-		assert.deepEqual(actual.filter((_,n) => n % 4 === 3),Array.from({ length: 256 },(_,n) => n)); assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
+		assert.deepEqual(actual.filter((_,n) => n % 4 === 3),createFixtureArray(256, (n) => n)); assert.deepEqual(actual.slice(0,4),[...source.slice(0,4)]);
 	}
 });
 

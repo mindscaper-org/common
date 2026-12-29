@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { recordingPreviewWaveformWindow, toDesignRecordingPreview, type RecordingPeakChannel } from '../src/common/editor/ui/timeline/preview.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Clip = Parameters<typeof recordingPreviewWaveformWindow>[1];
 function legacyWindow(channel: RecordingPeakChannel | null | undefined, clip: Clip): number[] {
@@ -15,7 +16,7 @@ function legacyWindow(channel: RecordingPeakChannel | null | undefined, clip: Cl
 }
 
 test('U39 public recording preview avoids copying its native peak windows before boxing', context => {
-	const channels = Array.from({ length: 8 }, (_, channel) => Float32Array.from({ length: 4096 }, (_, index) => ((index + channel) % 33 - 16) / 16));
+	const channels = Array.from({ length: 8 }, (_, channel) => createFixtureSamples(4096, (index) => ((index + channel) % 33 - 16) / 16));
 	const clip = { id: 'recording', timelineStartFrame: 0, durationFrames: 8192, waveformStartFrame: 0, waveformEndFrame: 8192 };
 	const original = Float32Array.prototype.slice;
 	let copiedBytes = 0;

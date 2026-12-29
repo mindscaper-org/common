@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createBlenderPreloadBridge } from '../desktop/blender-preload.ts';
 import { BLENDER_CHANNELS, validateBlenderBegin, validateBlenderWrite } from '../src/common/editor/blender-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SESSION = 'a'.repeat(48);
 const PUBLICATION = 'b'.repeat(48);
@@ -55,7 +56,7 @@ test('Blender contract snapshots chunks and prevents aliased metadata or excessi
 	const snapshot = validateBlenderBegin(PROJECT);
 	assert.notEqual(snapshot.tracks, PROJECT.tracks);
 	assert.notEqual(snapshot.tracks[0], PROJECT.tracks[0]);
-	assert.throws(() => validateBlenderBegin({ ...PROJECT, tracks: Array.from({ length: 129 }, (_, index) => ({ ...PROJECT.tracks[0], id: String(index) })) }), /limit/iu);
+	assert.throws(() => validateBlenderBegin({ ...PROJECT, tracks: createFixtureArray(129, (index) => ({ ...PROJECT.tracks[0], id: String(index) })) }), /limit/iu);
 	assert.throws(() => validateBlenderBegin({ ...PROJECT, tracks: [PROJECT.tracks[0], PROJECT.tracks[0]] }), /unique/iu);
 	assert.throws(() => validateBlenderBegin(Object.defineProperty({ ...PROJECT }, 'projectName', { get: () => 'injected' })), /data properties/iu);
 	assert.throws(() => validateBlenderBegin({ ...PROJECT, tracks: new Array(1) }), /data properties/iu);

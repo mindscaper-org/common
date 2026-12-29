@@ -37,6 +37,7 @@ import {
 	retimeCurve,
 	videoProxyProject,
 } from './helpers/video-proxy-relationship-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const RELATIONSHIP_SOURCE_URL = new URL(
 	'../src/common/editor/video-proxy-relationship.ts',
@@ -181,9 +182,7 @@ test('enforces genuine nonempty video Blob and independently reachable byte/prob
 	let elementReads = 0;
 	const bounded = createVideoProxyFixture();
 	const oversizedProbes = new Proxy(
-		Array.from(
-			{ length: VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES + 1 },
-			() => bounded.candidateDependencies.probes[0]!,
+		createFixtureArray(VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES + 1, () => bounded.candidateDependencies.probes[0]!,
 		),
 		{
 			getOwnPropertyDescriptor(target, key) {

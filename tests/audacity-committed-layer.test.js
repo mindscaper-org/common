@@ -16,12 +16,13 @@ import {
 } from '../scripts/lib/audacity-committed-layer.mjs';
 import { readAudacityQtCatalogsFromZip } from '../scripts/lib/audacity-qt-catalog.mjs';
 import { listTranslationCatalogLocales, readTranslationCatalog, writeTranslationCatalog } from '../scripts/i18n-ai/catalog.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const HEAD_SHA = 'b'.repeat(40);
 const MACHINE = { model: 'aya-expanse:32b', modelDigest: 'sha256:test', promptVersion: 'i18n-machine-v1' };
 
 function numberedMapping(count) {
-	return Array.from({ length: count }, (_, index) => ({ key: `key${String(index).padStart(3, '0')}`, context: 'main', source: `Source ${index}`, comment: '' }));
+	return createFixtureArray(count, (index) => ({ key: `key${String(index).padStart(3, '0')}`, context: 'main', source: `Source ${index}`, comment: '' }));
 }
 
 function numberedCatalog(locale, mapping, finishedCount, { pad = false } = {}) {

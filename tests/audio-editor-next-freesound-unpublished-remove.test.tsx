@@ -10,6 +10,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { FREESOUND_ATTRIBUTION_COPY_BY_LOCALE } from '../src/common/i18n/freesound-attribution-copy.js';
 import { installResponsivenessTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('an unpublished Freesound upload can leave a full queue without publishing it', async () => {
 	let descriptions = 0;
@@ -17,7 +18,7 @@ test('an unpublished Freesound upload can leave a full queue without publishing 
 		async upload() { return { uploadFilename: 'replacement.wav' }; },
 		async describe() { descriptions++; return { status: 'pending_moderation' }; },
 	});
-	queue.restorePending(Array.from({ length: 100 }, (_, index) => ({
+	queue.restorePending(createFixtureArray(100, (index) => ({
 		uploadFilename: `unpublished-${index}.wav`, status: 'pending_description' as const,
 	})));
 	const dom = installResponsivenessTestDom();

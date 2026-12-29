@@ -9,6 +9,7 @@ import { audacityEffectDefaults, normalizeAudacityEffectParams } from '../src/co
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
 import { LimiterLiveProcessor } from '../src/common/editor/audacity-effects/limiter-live-processor.ts';
 import { truePeakLimiterScratchBytes } from '../src/common/editor/audacity-effects/true-peak-limiter-parameters.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const params = { thresholdDb: 0, makeupTargetDb: -1, kneeWidthDb: 0, lookaheadMs: 1, releaseMs: 20 };
 
@@ -41,7 +42,7 @@ test('true peak limiting is opt in and normalizes persisted boolean parameters',
 
 for (const rate of [44_100, 48_000, 96_000]) {
 	test(`upsampling catches intersample peaks before limiting at ${rate} Hz`, () => {
-		const input = [Float32Array.from({ length: 8192 }, (_, frame) => 1.2 * Math.sin(frame * Math.PI / 2 + Math.PI / 4))];
+		const input = [createFixtureSamples(8192, (frame) => 1.2 * Math.sin(frame * Math.PI / 2 + Math.PI / 4))];
 		const sampleLimited = applyAudacityLimiter(input, rate, params);
 		const trueLimited = applyAudacityLimiter(input, rate, { ...params, limitTruePeaks: true });
 		const peak = (channels: Float32Array[]) => analyzeAudioChannels(channels.map(channel => channel.subarray(1024, -1024)), rate).truePeakDbtp;
@@ -52,7 +53,7 @@ for (const rate of [44_100, 48_000, 96_000]) {
 }
 
 test('live and selection true peak limiting agree across block boundaries and retain stereo linking', () => {
-	const left = Float32Array.from({ length: 4097 }, (_, frame) => frame % 509 < 200 ? Math.sin(frame * 1.4) * 1.3 : 0);
+	const left = createFixtureSamples(4097, (frame) => frame % 509 < 200 ? Math.sin(frame * 1.4) * 1.3 : 0);
 	left[left.length - 1] = .8;
 	const input = [left, Float32Array.from(left, value => value * .25)];
 	const expected = applyAudacityLimiter(input, 44_100, { ...params, limitTruePeaks: true });
@@ -80,7 +81,7 @@ test('enabled limiter edits retain queued audio and reset clears both resampling
 	const settings = { ...params, limitTruePeaks: true };
 	const edited = new LimiterLiveProcessor(48_000, settings);
 	const unchanged = new LimiterLiveProcessor(48_000, settings);
-	const input = [Float32Array.from({ length: 128 }, (_, frame) => .2 * Math.sin(frame * .2))];
+	const input = [createFixtureSamples(128, (frame) => .2 * Math.sin(frame * .2))];
 	const actual = [new Float32Array(128)]; const expected = [new Float32Array(128)];
 	edited.process(input, actual); unchanged.process(input, expected);
 	edited.updateParams({ releaseMs: 300 });
@@ -100,8 +101,8 @@ test('enabled limiter edits retain queued audio and reset clears both resampling
 
 test('true peak processing reuses full and partial scratch views across blocks', context => {
 	const processor = new LimiterLiveProcessor(48_000, { ...params, limitTruePeaks: true });
-	const full = Array.from({ length: 2 }, () => new Float32Array(128));
-	const partial = Array.from({ length: 2 }, () => new Float32Array(37));
+	const full = createFixtureArray(2, () => new Float32Array(128));
+	const partial = createFixtureArray(2, () => new Float32Array(37));
 	processor.process(full, full);
 	processor.process(partial, partial);
 	const subarray = context.mock.method(Float32Array.prototype, 'subarray');

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createExportPlan } from '../src/common/editor/export.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function radioProject(entries: readonly Readonly<Record<string, unknown>>[], timers = [{ usage: 'SEC1', value: 24_000 }]) {
 	const base = createSoundscaperProject({ id: 'radio', now: '2026-10-07T00:00:00Z',
@@ -50,7 +51,7 @@ test('ordinary contiguous radio deliveries retain their original range conversio
 });
 
 test('a repeated radio delivery refuses more timer occurrences than CART can represent', () => {
-	const project = radioProject(Array.from({ length: 9 }, (_, index) => ({ id: `entry-${String(index)}`, annotationId: 'middle' })));
+	const project = radioProject(createFixtureArray(9, (index) => ({ id: `entry-${String(index)}`, annotationId: 'middle' })));
 	assert.throws(() => createExportPlan(project, { format: 'bwf', masteringSequenceId: 'order' }), /at most eight post timers/u);
 });
 

@@ -4,10 +4,11 @@ import test from 'node:test';
 import { runStreamedEffectWorker } from '../src/common/editor/controller/effects/internal/streamed/worker-client.ts';
 import { createNodeShippingWorkers } from './helpers/node-shipping-worker.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('shipping effect worker overlaps one normalization read while awaiting each output write', async context => {
 	const workers = createNodeShippingWorkers(context), frames = 140003;
-	const input = Float32Array.from({ length: frames }, (_, f) => f < 65536 ? .1 : .5);
+	const input = createFixtureSamples(frames, (f) => f < 65536 ? .1 : .5);
 	let written = 0, active = 0, reads = 0, largest = 0;
 	let releaseRead!: () => void;
 	const readAhead = new Promise<void>(resolve => { releaseRead = resolve; });

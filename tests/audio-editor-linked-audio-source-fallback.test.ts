@@ -11,6 +11,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LOCATOR_ID = 'locator_audio_000000000001';
 const LOCATOR_REVISION = 'snapshot_audio_0000000001';
@@ -176,7 +177,7 @@ function blobFromBytes(value: Uint8Array): Blob {
 function audioContext(): BaseAudioContext {
 	return {
 		createBuffer(channelCount: number, frameCount: number) {
-			const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
+			const channels = createFixtureArray(channelCount, () => new Float32Array(frameCount));
 			return {
 				copyToChannel(source: Float32Array, channel: number, offset = 0) {
 					channels[channel]?.set(source, offset);

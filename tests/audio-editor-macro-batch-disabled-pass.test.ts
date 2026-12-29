@@ -11,8 +11,9 @@ import { createSoundscaperEditorCore } from '../src/soundscaper/editor-core.ts';
 import { createSoundscaperMacroFileSession } from '../src/soundscaper/macro-file-session.ts';
 import { COPY } from './helpers/audio-editor-controller-harness.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const pcm = Float32Array.from({ length: 4800 }, (_, index) => index % 4 < 2 ? .125 : -.25);
+const pcm = createFixtureSamples(4800, (index) => index % 4 < 2 ? .125 : -.25);
 const audio = new File([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }))],
 	'Voice.wav', { type: 'audio/wav' });
 

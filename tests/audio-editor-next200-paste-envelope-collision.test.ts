@@ -7,6 +7,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('cross-rate clipboard paste retains the departing gain when envelope points merge', async context => {
 	const envelope = [{ frame: 0, value: .2 }, { frame: 10_001, value: .1 }, { frame: 10_002, value: .9 }, { frame: 48_000, value: .9 }];
@@ -79,7 +80,7 @@ test('Copy and Paste scale the phase of a loop fragment with the projects’ sam
 	const destination = createSoundscaperProject({ id: 'loop-mix', sampleRate: 48_000 });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const writer = await store.beginSourceWrite(source.storageKey, source);
-	await writer.write([Float32Array.from({ length: source.frameCount }, (_, frame) => Math.sin(frame / 5) * .25)]);
+	await writer.write([createFixtureSamples(source.frameCount, (frame) => Math.sin(frame / 5) * .25)]);
 	await writer.commit();
 	await store.saveProject(original);
 	await store.saveProject(destination);

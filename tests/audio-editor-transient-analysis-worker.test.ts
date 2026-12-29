@@ -8,6 +8,7 @@ import {
 	type TransientAnalysisWorkerPort,
 } from '../src/common/editor/transient-analysis-worker-client.ts';
 import { executeTransientAnalysisWorkerRequest } from '../src/common/editor/transient-analysis-worker-runtime.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('worker requests return the deterministic transient recipe', async () => {
 	const worker = new LinkedWorker();
@@ -79,11 +80,11 @@ test('direct worker requests admit geometry and detector working set before copy
 	assert.equal(workers, 0);
 
 	const shared = new Float32Array(2_097_152);
-	const oversizedPcm = Array.from({ length: 32 }, () => shared);
+	const oversizedPcm = createFixtureArray(32, () => shared);
 	for (const pcmOwnership of ['borrow', 'transfer'] as const) assert.throws(() => detectPcmTransientsInWorker(oversizedPcm, {
 		parameters: { windowFrames: 1_048_576, hopFrames: 1_048_576 },
 	}, { workerFactory, pcmOwnership }), /aggregate PCM and detector working-set bytes/iu);
-	const tooManyChannels = Array.from({ length: 33 }, () => new Float32Array(1));
+	const tooManyChannels = createFixtureArray(33, () => new Float32Array(1));
 	assert.throws(() => detectPcmTransientsInWorker(tooManyChannels, {}, {
 		workerFactory,
 	}), /1 to 32/iu);

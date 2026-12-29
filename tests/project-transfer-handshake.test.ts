@@ -16,6 +16,7 @@ import {
 	receiveProjectTransfer,
 	sendProjectTransfer,
 } from '../src/common/transfer/project-transfer-handshake.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SENDER_ORIGIN = 'https://soundscaper.org';
 const RECEIVER_ORIGIN = 'https://framescaper.org';
@@ -408,9 +409,7 @@ test('the sender refuses an entry larger than the peer accepts', async () => {
 });
 
 test('an offer beyond the hard entry ceiling is refused before the channel opens', async () => {
-	const entries = Array.from(
-		{ length: PROJECT_TRANSFER_MAX_ENTRIES + 1 },
-		(_, index) => entry(`project-${index}`, 1, 1),
+	const entries = createFixtureArray(PROJECT_TRANSFER_MAX_ENTRIES + 1, (index) => entry(`project-${index}`, 1, 1),
 	);
 	assert.equal((await failureFrom(senderAgainstPeer({ entries }).sender)).code, 'TOO_MANY_ENTRIES');
 	const repeated = senderAgainstPeer({ entries: [entry('alpha', 1), entry('alpha', 2)] });

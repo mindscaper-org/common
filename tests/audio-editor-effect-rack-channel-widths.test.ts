@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { applyEffect } from '../src/common/editor/engine/effect-rack.ts';
 import { ensureProjectWorklets } from '../src/common/editor/engine/effect-worklets.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface CapturedWorklet {
 	readonly name: string;
@@ -139,7 +140,7 @@ test('project worklet preparation waits for the Audacity processor readiness sig
 test('stateless Invert keeps exact polarity and channel identity across native width changes', () => {
 	const processor = createAudacityLiveProcessor('audacity-invert', 48_000);
 	for (const width of [6, 1, 2, 1, 6, 32]) {
-		const input = Array.from({ length: width }, (_, channel) => Float32Array.of((channel + 1) / 64, -(channel + 1) / 32));
+		const input = createFixtureArray(width, (channel) => Float32Array.of((channel + 1) / 64, -(channel + 1) / 32));
 		const output = input.map(() => new Float32Array(2));
 		assert.equal(processor.process(input, output), true);
 		assert.deepEqual(output, input.map(pcm => pcm.map(sample => -sample)));

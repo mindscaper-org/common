@@ -24,6 +24,7 @@ import {
 } from '../src/common/editor/project-current.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * Replacing part of an imported video's audio drops the A/V link instead of
@@ -265,7 +266,7 @@ test('foundation validation resolves each linked timeline and Bin member once', 
 test('foundation validation shares a sequence lookup across repeated video ranges', () => {
 	const project = linkedProject();
 	const video = project.clips[0]!;
-	const binClips = Array.from({ length: 64 }, (_, index) => ({ ...video,
+	const binClips = createFixtureArray(64, (index) => ({ ...video,
 		id: `bin-${index}`, binItemId: `item-${index}`, avLinkId: null,
 	}));
 	let reads = 0;

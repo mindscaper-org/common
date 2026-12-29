@@ -7,6 +7,7 @@ import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { midiDocumentFromProject } from '../src/common/editor/midi-project-interchange.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function file(events: readonly number[]): Uint8Array<ArrayBuffer> {
 	const track = [...events, 0, 255, 47, 0];
@@ -58,7 +59,7 @@ test('overlapping same-pitch notes on different ports retain both destinations a
 });
 
 test('MIDI export counts injected port selectors against the existing raw event limit', () => {
-	const notes = Array.from({ length: 50_000 }, (_, index) => ({ id: `n${index}`, pitch: 60, channel: 0, velocity: 90,
+	const notes = createFixtureArray(50_000, (index) => ({ id: `n${index}`, pitch: 60, channel: 0, velocity: 90,
 		startFrame: index * 2, durationFrames: 1, midiPort: 0 }));
 	assert.throws(() => writeMidiFile({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{ name: 'Ports', notes,
 		events: [{ frame: 0, status: 255, metaType: 0x21, data: [1] }] }] }), /reader event limit/iu);

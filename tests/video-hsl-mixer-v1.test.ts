@@ -8,6 +8,7 @@ import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixe
 import { withPhotoDevelopProxyV1 } from '../src/lightscaper/controller/photo-develop-proxy-v1.ts';
 import { defaultPhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const COLORS=['red','orange','yellow','green','aqua','blue','purple','magenta'];
 const CENTERS=[[254,0,0],[254,127,0],[254,254,0],[0,254,0],[0,254,254],[0,0,254],[127,0,254],[254,0,254]];
@@ -35,7 +36,7 @@ test('GLSL hue remainder receives only nonnegative admitted integers, including 
 
 test('enabled neutral and disabled HSL retain every byte, including all256 alpha and hidden RGB',()=>{
 	assert.equal(HSL_MIXER_PROCESS_V1,'srgb-hsl-hue-q16-v1');
-	const source=Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,n]).flat();
+	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat();
 	assert.deepEqual(render({},source),source);assert.deepEqual(render(all('Hue',180),source,false),source);
 	assert.equal(prepareHslMixerEffectV1(effect()).neutral,true);assert.equal(hslMixerPreviewPassV1(effect()),null);
 	assert.equal(hslMixerPreviewPassV1(effect({redHue:60}))?.code,23);
@@ -67,7 +68,7 @@ test('HSL saturation/lightness clipping and signed half-up ties have independent
 });
 
 test('all gray values are invariant and prepared controls detach/freeze without a second recipe',()=>{
-	const source=Array.from({length:256},(_,n)=>[n,n,n,n]).flat();
+	const source=createFixtureArray(256, (n)=>[n,n,n,n]).flat();
 	assert.deepEqual(render({...all('Hue',180),...all('Saturation',100),...all('Luminance',100)},source),source);
 	const raw=effect({redHue:73.25,redSaturation:-37.125,redLuminance:33.3}),prepared=prepareHslMixerEffectV1(raw);
 	assert.equal(Reflect.set(raw.params,'redHue',0),true);assert.equal(prepared.params0[0],80009);
@@ -76,7 +77,7 @@ test('all gray values are invariant and prepared controls detach/freeze without 
 });
 
 test('all256 mixed RGB/alpha values match an independent rational BigInt HSL implementation',()=>{
-	const source=Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,n]).flat();
+	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat();
 	for(const controls of [[180,-180,73.25,-37.125,12.5,0,120,-60,100,-100,33.3,-73.25,12.5,-37.125,50,0,100,-100,33.3,-73.25,12.5,-37.125,50,0],
 		[0,0,0,0,0,0,0,0,100,50,0,-50,-100,25,-25,12.5,100,50,0,-50,-100,25,-25,33.3]]){
 		const params=Object.fromEntries(['Hue','Saturation','Luminance'].flatMap((suffix,group)=>COLORS.map((color,i)=>[`${color}${suffix}`,controls[group*8+i]!]))),expected:number[]=[];
@@ -107,7 +108,7 @@ test('actual photo proxy shares HSL pixels and measures only visible rendered sa
 test('yielding HSL snapshots native bytes/settings and preserves opaque cancellation through joined cleanup',async()=>{
 	const limits={maximumSidePixels:512,maximumPixels:131072,maximumBytes:524288};
 	const descriptor={schemaVersion:1,width:512,height:256,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'};
-	const bytes=()=>new Uint8Array(Array.from({length:131072},()=>[255,0,0,127]).flat());
+	const bytes=()=>new Uint8Array(createFixtureArray(131072, ()=>[255,0,0,127]).flat());
 	const source=bytes(),raw=effect({redHue:60});
 	const timer=setTimeout(()=>{structuredClone(source.buffer,{transfer:[source.buffer]});Reflect.set(raw.params,'redHue',0);},0);
 	try{

@@ -5,21 +5,22 @@ import test from 'node:test';
 
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { createEffect, effectTailFrames, rackTailFrames } from '../src/common/editor/effects.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [sampleRate, channelCount] of [[8000, 1], [48000, 2]] as const) {
 	test(`Phaser reserves and completes its independent feedback release at ${String(sampleRate)} Hz`, () => {
 		const params = { depth: 0, feedbackPercent: 100, dryWet: 255, outputGainDb: -30 };
 		const processor = createAudacityLiveProcessor('audacity-phaser', sampleRate, params);
-		const input = Float32Array.from({ length: sampleRate }, (_value, frame) => (
+		const input = createFixtureSamples(sampleRate, (frame) => (
 			.1 * Math.sin(2 * Math.PI * 40 * frame / sampleRate)
 			* Math.min(1, frame / 128, (sampleRate - 1 - frame) / 128)
 		));
-		const output = Array.from({ length: channelCount }, () => new Float32Array(sampleRate));
-		processor.process(Array.from({ length: channelCount }, () => input), output);
+		const output = createFixtureArray(channelCount, () => new Float32Array(sampleRate));
+		processor.process(createFixtureArray(channelCount, () => input), output);
 		assert.ok(output.every(channel => channel.some(sample => Math.abs(sample) > .02)),
 			'The normal recording must first charge a healthy sounding feedback loop.');
-		const first = Array.from({ length: channelCount }, () => new Float32Array(128));
-		processor.process(Array.from({ length: channelCount }, () => new Float32Array(128)), first);
+		const first = createFixtureArray(channelCount, () => new Float32Array(128));
+		processor.process(createFixtureArray(channelCount, () => new Float32Array(128)), first);
 		assert.ok(first.every(channel => channel.some(sample => Math.abs(sample) > .001)),
 			'Feedback retains audible state after the ordinary source edge fade.');
 		const effect = createEffect('audacity-phaser', { params });
@@ -27,8 +28,8 @@ for (const [sampleRate, channelCount] of [[8000, 1], [48000, 2]] as const) {
 		assert.ok(declared > 128, 'Include tails must reserve this delayed feedback state.');
 		assert.equal(processor.tailFrames, declared);
 		assert.equal(rackTailFrames([effect], sampleRate), declared);
-		const release = Array.from({ length: channelCount }, () => new Float32Array(declared));
-		processor.process(Array.from({ length: channelCount }, () => new Float32Array(declared)), release);
+		const release = createFixtureArray(channelCount, () => new Float32Array(declared));
+		processor.process(createFixtureArray(channelCount, () => new Float32Array(declared)), release);
 		assert.ok(release.every(channel => channel.subarray(-128).every(sample => (
 			Number.isFinite(sample) && Math.abs(sample) < .0001
 		))), 'The declared ending must complete the actual physical feedback release.');
@@ -38,7 +39,7 @@ for (const [sampleRate, channelCount] of [[8000, 1], [48000, 2]] as const) {
 test('depth-zero Phaser follows the independently delayed feedback transfer', () => {
 	for (const feedbackPercent of [-100, -50, 0, 50, 100]) {
 		const params = { depth: 0, feedbackPercent, dryWet: 255, outputGainDb: 0 };
-		const input = Float32Array.from({ length: 2048 }, (_value, frame) => (
+		const input = createFixtureSamples(2048, (frame) => (
 			.1 * Math.sin(2 * Math.PI * 1200 * frame / 48000)
 		));
 		const output = new Float32Array(input.length);
@@ -70,7 +71,7 @@ for (const params of [
 	test(`Phaser completes physical release with depth ${String(params.depth)}, stages ${String(params.stages)} and feedback ${String(params.feedbackPercent)}`, () => {
 		const sampleRate = 48_000;
 		const processor = createAudacityLiveProcessor('audacity-phaser', sampleRate, params);
-		const input = Float32Array.from({ length: sampleRate }, (_value, frame) => (
+		const input = createFixtureSamples(sampleRate, (frame) => (
 			.1 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate)
 			* Math.min(1, frame / 128, (sampleRate - 1 - frame) / 128)
 		));

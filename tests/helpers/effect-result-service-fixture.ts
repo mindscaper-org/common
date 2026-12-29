@@ -9,6 +9,7 @@ import {
 	type SelectionEffectResultRuntime,
 } from '../../src/common/editor/controller/effects/internal/effect-result-service.ts';
 import type { AudioBufferLike } from '../../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 type PasteOptions = Parameters<SelectionEffectResultRuntime['preparePasteCommand']>[1];
 type RangeDeleteOptions = Parameters<SelectionEffectResultRuntime['prepareRangeDeleteCommand']>[1];
@@ -186,9 +187,7 @@ export function createHarness({ runtime: overrides = {} }: HarnessOptions = {}) 
 				: new DOMException('The operation was cancelled.', 'AbortError');
 		},
 		async writeBuffer(writer, buffer) {
-			await writer.write(Array.from(
-				{ length: buffer.numberOfChannels },
-				(_, channel) => buffer.getChannelData(channel),
+			await writer.write(createFixtureArray(buffer.numberOfChannels, (channel) => buffer.getChannelData(channel),
 			));
 		},
 	};

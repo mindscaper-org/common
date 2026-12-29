@@ -33,6 +33,7 @@ import {
 	type AudioEditorProjectCurrent,
 } from '../src/common/editor/project-current.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CREATED_AT = '2026-08-09T14:00:00.000Z';
 const EDITED_AT = '2026-08-09T14:01:00.000Z';
@@ -118,7 +119,7 @@ test('musical tempo CRUD is stable-ID based, ordered, hold-only, and exact-ratio
 });
 
 test('locking a dense musical map reads each held boundary once', () => {
-	const events = Array.from({ length: 128 }, (_, index) => ({
+	const events = createFixtureArray(128, (index) => ({
 		id: `tempo-${index}`, beat: { num: index, den: 13 }, bpm: { num: 279, den: 2 },
 	}));
 	const map: HoldTempoMap = { mode: 'musical', events };
@@ -148,7 +149,7 @@ test('locking a dense musical map reads each held boundary once', () => {
 
 test('sample-locked reconciliation validates the sample in the beat derivation pass', () => {
 	let reads = 0;
-	const tempoMap = { mode: 'sampleLocked', events: Array.from({ length: 64 }, (_, index) => ({
+	const tempoMap = { mode: 'sampleLocked', events: createFixtureArray(64, (index) => ({
 		id: `tempo-${index}`, beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 		get samplePosition() {
 			if (index > 0) reads++;
@@ -171,7 +172,7 @@ test('sample-locked reconciliation validates the sample in the beat derivation p
 test('sample-locked batch edits rederive only the affected suffix with each child admitted', context => {
 	const bpm = { num: 120, den: 1 };
 	const size = 128;
-	const events = Array.from({ length: size }, (_, index) => ({
+	const events = createFixtureArray(size, (index) => ({
 		id: `old-${index}`, samplePosition: index * 24_000, beat: { num: index, den: 1 }, bpm,
 	}));
 	const project = createCurrentAudioEditorProject({
@@ -179,7 +180,7 @@ test('sample-locked batch edits rederive only the affected suffix with each chil
 	});
 	const commands = [
 		...events.slice(1).reverse().map(({ id }) => createRemoveTempoEventCommand(id)),
-		...Array.from({ length: size - 1 }, (_, index) => createAddTempoEventCommand({
+		...createFixtureArray(size - 1, (index) => createAddTempoEventCommand({
 			id: `new-${index}`, samplePosition: (index + 1) * 24_000, bpm,
 		})),
 	];
@@ -192,7 +193,7 @@ test('sample-locked batch edits rederive only the affected suffix with each chil
 	const replaced = apply(project, { type: 'batch', commands });
 	assert.ok(rationals < 30 * size, `reconciled ${rationals} rationals across ${size} events`);
 	assert.deepEqual(tempoEvents(replaced).map(({ id }) => id),
-		['old-0', ...Array.from({ length: size - 1 }, (_, index) => `new-${index}`)]);
+		['old-0', ...createFixtureArray(size - 1, (index) => `new-${index}`)]);
 	assert.deepEqual(replaced.tempoMap.events.map(({ beat }) => beat), project.tempoMap.events.map(({ beat }) => beat));
 	assert.equal(replaced.revision, project.revision + 1);
 
@@ -226,7 +227,7 @@ test('a musical batch proves exact inverse closure at each changed tempo event',
 	const size = 128;
 	const project = createCurrentAudioEditorProject({ now: CREATED_AT });
 	const bpm = { num: 120, den: 1 };
-	const commands = Array.from({ length: size - 1 }, (_, index) => createAddTempoEventCommand({
+	const commands = createFixtureArray(size - 1, (index) => createAddTempoEventCommand({
 		id: `held-${index}`, beat: { num: 7 * index + 1, den: 7 }, bpm,
 	}));
 	const freeze = Object.freeze;

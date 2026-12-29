@@ -7,6 +7,7 @@ import { applyStandardEffect, createStandardEffectProcessor } from '../src/commo
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { captureAudacityNoiseProfile } from '../src/common/editor/audacity-effects/spectral.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 interface LiveProcessor {
@@ -16,8 +17,7 @@ interface LiveProcessor {
 	reset(): void;
 }
 function signal(frames: number, channels: number): Float32Array[] {
-	return Array.from({ length: channels }, (_, channel) => Float32Array.from(
-		{ length: frames }, (_, frame) => .3 * Math.sin(frame * .037 + channel) + .2 * Math.cos(frame * .113 + channel),
+	return Array.from({ length: channels }, (_, channel) => createFixtureSamples(frames, (frame) => .3 * Math.sin(frame * .037 + channel) + .2 * Math.cos(frame * .113 + channel),
 	));
 }
 // Digests pin every output Float32 word from the production kernels before this
@@ -77,7 +77,7 @@ test('A04 realtime linked surround gate computes one envelope and materializes i
 	const linked = createStandardEffectProcessor({ type: 'noise-gate', sampleRate: 8000, channelCount: 8, params });
 	const independent = createStandardEffectProcessor({ type: 'noise-gate', sampleRate: 8000, channelCount: 8,
 		params: { ...params, stereoLink: 'independent' } });
-	const input = Array.from({ length: 8 }, () => new Float32Array(128).fill(.5));
+	const input = createFixtureArray(8, () => new Float32Array(128).fill(.5));
 	const actual = input.map(() => new Float32Array(128));
 	const expected = input.map(() => new Float32Array(128));
 	const original = Math.expm1;

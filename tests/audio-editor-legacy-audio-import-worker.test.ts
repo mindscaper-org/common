@@ -8,6 +8,7 @@ import { openBrowserWmaImport } from '../src/common/editor/wma/wma-browser-impor
 import { readPcmWorkerInput } from '../src/common/editor/audio-import/pcm-worker-input.ts';
 import { installLegacyAudioTestWorker } from './helpers/legacy-audio-test-worker.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('ordinary files reach the worker as Blobs, with exact PCM extent and channel order', async context => {
 	const file = new File([Uint8Array.of(1, 2, 3)], 'Voice.g722');
@@ -187,7 +188,7 @@ test('worker rejects a duplicate opened response before handing out a session', 
 });
 
 test('Blob-backed worker reads reuse a bounded window and validate addresses', context => {
-	const bytes = Uint8Array.from({ length: 270_000 }, (_, offset) => offset % 251);
+	const bytes = createFixtureBytes(270_000, (offset) => offset % 251);
 	const ranges = new WeakMap<Blob, ArrayBuffer>();
 	const calls: number[] = [];
 	class SynchronousFileView extends Blob {

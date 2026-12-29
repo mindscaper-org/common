@@ -9,6 +9,7 @@ import { applyAudacityNormalize, applyAudacityLoudnessNormalization } from '../s
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the issue 17 imported macro processes a selection above the one-shot cap and survives save/reopen and undo', { timeout: 120_000 }, async context => {
 	const factory = createNodeWebAudioEngineFactory(context);
@@ -20,7 +21,7 @@ test('the issue 17 imported macro processes a selection above the one-shot cap a
 	const track = createAudioTrack({ id: 'lp-track', name: 'LP', clipIds: [clip.id] });
 	const project = createSoundscaperProject({ id: 'lp-project', sources: [source], clips: [clip], tracks: [track],
 		sequences: [{ id: 'main', trackIds: [track.id] }], primarySequenceId: 'main' });
-	const input = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: frameCount }, (_, frame) =>
+	const input = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(frameCount, (frame) =>
 		.1 * (channel + 1) * Math.sin(frame * .125) + .01));
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	for (let frame = 0; frame < frameCount; frame += source.chunkFrames) await writer.write(input.map(channel => channel.subarray(frame, frame + source.chunkFrames)));

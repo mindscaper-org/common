@@ -8,6 +8,7 @@ import NativePluginParameterControls from '../src/common/editor/ui/dialogs/Nativ
 import { nativeParameterHostCustody } from './helpers/native-parameter-host-custody.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} generated native controls leaves room for audio in the production host queue`, async context => {
 	const dom = installReactTestDom();
@@ -18,7 +19,7 @@ for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} gene
 	reactGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	let mounted = true;
-	const parameters = Array.from({ length: 32 }, (_, index) => ({ index, id: `parameter-${index}`,
+	const parameters = createFixtureArray(32, (index) => ({ index, id: `parameter-${index}`,
 		name: `Parameter ${index}`, label: '', defaultValue: 0.5, minimumValue: 0, maximumValue: 1, flags: 8 }));
 	let fixture: Awaited<ReturnType<typeof nativeParameterHostCustody>> | undefined;
 	try {

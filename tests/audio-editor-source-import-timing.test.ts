@@ -11,6 +11,7 @@ import {
 import { planVideoImportTiming } from '../src/common/editor/controller/import/internal/video-import-timing.ts';
 import { createFixture } from './helpers/audio-editor-source-import-fixture.ts';
 import { videoFile } from './helpers/audio-editor-source-import-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type MutableImportVideoRuntime = {
 	-readonly [Name in keyof ImportVideoRuntime]: ImportVideoRuntime[Name];
@@ -89,7 +90,7 @@ test('exact timing owns imported source duration and one aligned A/V placement',
 		async getMediaAssetMetadata() { return null; },
 		async loadMediaAsset() { return null; },
 	};
-	const presentationTicks = Array.from({ length: 32 }, (_, index) => BigInt(index));
+	const presentationTicks = createFixtureArray(32, (index) => BigInt(index));
 	runtime.ffmpeg = {
 		...runtime.ffmpeg,
 		async probeVideoTiming() {
@@ -109,7 +110,7 @@ test('exact timing owns imported source duration and one aligned A/V placement',
 		// buffer that claims frames it cannot supply is refused - as it should be.
 		const channelCount = Math.max(1, Number(buffer.numberOfChannels) || 1);
 		const read = buffer.getChannelData;
-		const channels = Array.from({ length: channelCount }, (_, channel) => {
+		const channels = createFixtureArray(channelCount, (channel) => {
 			const fitted = new Float32Array(frameCount);
 			fitted.set(read.call(buffer, channel).subarray(0, frameCount));
 			return fitted;

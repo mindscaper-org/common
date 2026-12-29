@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveEditingActionAvailability } from '../src/common/editor/commands/editing-selection-authority.ts';
 import { resolveAudacityActionSelectionFacts } from '../src/common/editor/audacity-action-enablement.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('multitrack action facts resolve selected track identities with linear work', context => {
 	let idReads = 0;
 	const count = 400;
-	const tracks = Array.from({ length: count }, (_, index) => ({ get id() { idReads++; return `track-${index}`; }, type: 'audio', clipIds: [] }));
-	const project = { tracks, clips: [], selection: { startFrame: 0, endFrame: 100, trackIds: Array.from({ length: count }, (_, index) => `track-${index}`) } };
+	const tracks = createFixtureArray(count, (index) => ({ get id() { idReads++; return `track-${index}`; }, type: 'audio', clipIds: [] }));
+	const project = { tracks, clips: [], selection: { startFrame: 0, endFrame: 100, trackIds: createFixtureArray(count, (index) => `track-${index}`) } };
 	const facts = resolveAudacityActionSelectionFacts({ project, selectedTrackId: 'track-399' });
 	assert.equal(facts.selectedTrack, tracks[0]);
 	assert.equal(facts.focusedTrack, tracks[399]);
@@ -29,7 +30,7 @@ test('a first-track selection keeps short-circuit lookups without allocating a s
 	context.mock.property(globalThis, 'Set', new Proxy(OriginalSet, {
 		construct(target, args: ConstructorParameters<typeof Set>) { reads.sets++; return new target(...args); },
 	}));
-	const tracks = Array.from({ length: 400 }, (_, index) => ({
+	const tracks = createFixtureArray(400, (index) => ({
 		get id() { reads.ids++; return `track-${index}`; },
 		get type() { reads.types++; return 'audio'; },
 		get clipIds() { reads.clips++; return ['clip']; },

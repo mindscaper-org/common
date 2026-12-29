@@ -9,6 +9,7 @@ import type {
 	AssistanceFloat32WaveSourceV1,
 	AssistanceFloat32WaveStorageV1,
 } from '../../desktop/assistance-streaming-float32-wave.ts';
+import { createFixtureArray, createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 export interface VirtualWaveRead {
 	readonly startFrame: number;
@@ -52,8 +53,8 @@ export function virtualWaveStorage(options: Readonly<{
 					signal?.throwIfAborted();
 					reads.push({ startFrame: request.startFrame, frameCount: request.frameCount,
 						channelStart: request.channelStart, channelCount: request.channelCount });
-					return Object.freeze(Array.from({ length: request.channelCount }, (_value, channel) =>
-						Float32Array.from({ length: request.frameCount }, (_sample, frame) =>
+					return Object.freeze(createFixtureArray(request.channelCount, (channel) =>
+						createFixtureSamples(request.frameCount, (frame) =>
 							sourceSample(options, request.startFrame + frame,
 								channel + request.channelStart))));
 				},

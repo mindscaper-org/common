@@ -9,8 +9,9 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { extendedWaveImportFixture } from './helpers/audio-format-import-cases.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const pcm = Float32Array.from({ length: 4800 }, (_, index) => index % 4 < 2 ? .25 : -.125);
+const pcm = createFixtureSamples(4800, (index) => index % 4 < 2 ? .25 : -.125);
 const wav = Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true, dither: false }));
 
 for (const signature of ['RIFF', 'RF64', 'BW64'] as const) {

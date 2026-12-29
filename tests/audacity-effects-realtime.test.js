@@ -12,17 +12,18 @@ import {
 	applyAudacityWahwah,
 } from '../src/common/editor/audacity-effects/realtime.js';
 import { audacityEffectDefaults } from '../src/common/editor/audacity-effects/manifest.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
 function sine(frequency, frames = 12_000, amplitude = 0.5) {
-	return Float32Array.from({ length: frames }, (_, index) => (
+	return createFixtureSamples(frames, (index) => (
 		amplitude * Math.sin(2 * Math.PI * frequency * index / SAMPLE_RATE)
 	));
 }
 
 function mixedSignal(frames = 4_096) {
-	return Float32Array.from({ length: frames }, (_, index) => (
+	return createFixtureSamples(frames, (index) => (
 		0.55 * Math.sin(2 * Math.PI * 317 * index / SAMPLE_RATE)
 		+ 0.25 * Math.sin(2 * Math.PI * 5_731 * index / SAMPLE_RATE)
 	));
@@ -99,7 +100,7 @@ test('Bass and Treble preserves neutral audio and independently controls low and
 });
 
 test('Distortion implements all eleven Audacity waveshaper modes with finite, distinct output', () => {
-	const input = Float32Array.from({ length: 257 }, (_, index) => (index - 128) / 100);
+	const input = createFixtureSamples(257, (index) => (index - 128) / 100);
 	const signatures = new Set();
 	for (const mode of AUDACITY_DISTORTION_MODES) {
 		const output = applyAudacityDistortion([input], SAMPLE_RATE, { mode })[0];

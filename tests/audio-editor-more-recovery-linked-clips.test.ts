@@ -11,6 +11,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { restoreSoundscaperRecoveryClipGroups } from '../src/soundscaper/editor-project-recovery-clip-groups.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const damage of ['metadata', 'missing-picture', 'broken-sound'] as const) test(`MP53: recovery preserves independently valid camera media through ${damage}`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -61,7 +62,7 @@ for (const damage of ['metadata', 'missing-picture', 'broken-sound'] as const) t
 test('recovery admits intact clips together while preserving stored order and track ownership', () => {
 	const clips = [
 		{ id: 'picture', avLinkId: 'camera' }, { id: 'music' }, { id: 'sound', avLinkId: 'camera' },
-		...Array.from({ length: 64 }, (_, index) => ({ id: `effect-${String(index)}` })),
+		...createFixtureArray(64, (index) => ({ id: `effect-${String(index)}` })),
 	];
 	const tracks = [
 		{ id: 'video-track', clipIds: ['picture'] },

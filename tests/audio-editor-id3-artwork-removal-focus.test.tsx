@@ -8,6 +8,7 @@ import Id3MetadataFields from '../src/common/editor/ui/Id3MetadataFields.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 
@@ -20,7 +21,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let metadata: Readonly<Record<string, unknown>> = { tags: { id3Artwork: JSON.stringify(
-		Array.from({ length: scenario === 'survivor' ? 2 : 1 }, (_, index) => ({
+		createFixtureArray(scenario === 'survivor' ? 2 : 1, (index) => ({
 			mimeType: 'image/png', pictureType: 3, description: `Cover ${index}`, data: image,
 		})),
 	) } };

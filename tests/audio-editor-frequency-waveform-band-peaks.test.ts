@@ -8,10 +8,10 @@ import {
 	FrequencyWaveformBandSplitter,
 } from '../src/common/editor/frequency-waveform-analysis.ts';
 import { DEFAULT_FREQUENCY_WAVEFORM_CROSSOVERS } from '../src/common/editor/frequency-waveform-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const FRAME_COUNT = 4_321;
-const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from(
-	{ length: FRAME_COUNT }, (_, frame) => Math.sin(frame * 0.13 + channel) * 0.8,
+const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(FRAME_COUNT, (frame) => Math.sin(frame * 0.13 + channel) * 0.8,
 ));
 
 test('frequency band extrema scan PCM once instead of at every pyramid level', (context) => {

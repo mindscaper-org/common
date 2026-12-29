@@ -7,6 +7,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createDeferredDesktopVampAnalysisAction } from '../src/common/editor/controller/analysis/internal/deferred-vamp-analysis-action.ts';
 import { createDesktopVampAnalysisAction } from '../src/common/editor/controller/analysis/internal/vamp-analysis-action.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const REQUEST = Object.freeze({
 	schemaVersion: 1 as const, analyzerId: 'va' + '1'.repeat(30), stableId: 'vi' + '2'.repeat(30),
@@ -68,7 +69,7 @@ function harness(frameCount = 8) {
 	const engine = {
 		renderTrack: async (trackId: unknown, options: unknown) => {
 			calls.push(['render-track', { trackId, options }]);
-			return { channels: [Float32Array.from({ length: frameCount }, (_, index) => index / 8)] };
+			return { channels: [createFixtureSamples(frameCount, (index) => index / 8)] };
 		},
 		renderMix: async () => { throw new Error('unexpected master render'); },
 	};

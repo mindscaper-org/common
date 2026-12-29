@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createSourcePcmReadSession, SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from '../src/common/editor/storage/source-pcm-read-session.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(maximumConcurrentReads = 2) {
 	const pending = new Map<number, Readonly<{ resolve(): void; reject(error: unknown): void }>>();
@@ -41,7 +42,7 @@ const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 test('an admitted positional source session overlaps at most two requested packets', async () => {
 	const f = fixture();
-	const reads = Array.from({ length: 6 }, (_, index) => f.session.chunk(index));
+	const reads = createFixtureArray(6, (index) => f.session.chunk(index));
 	const finished = Promise.all(reads);
 	await turn();
 	assert.deepEqual(f.started, [0, 1]);

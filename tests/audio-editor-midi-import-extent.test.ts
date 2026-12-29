@@ -5,6 +5,7 @@ import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts'
 import { midiFileImportTracks } from '../src/common/editor/midi-file-import-tracks.ts';
 import type { MidiFileTrack } from '../src/common/editor/midi-file-types.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const destination of ['timeline', 'project-bin'] as const) {
 	for (const durationFrames of [4000, 24000]) test(`${destination} MIDI import keeps its ${durationFrames}-frame authored ending`, async () => {
@@ -43,7 +44,7 @@ test('An omitted empty conductor retains the song ending beyond its short note l
 });
 
 test('MIDI import classifies large track lists without rescanning the authored track array', () => {
-	const authored = Array.from({ length: 512 }, (_, index) => ({ name: `Track ${index}`, notes: [], durationFrames: index + 1 }));
+	const authored = createFixtureArray(512, (index) => ({ name: `Track ${index}`, notes: [], durationFrames: index + 1 }));
 	const conductor = { name: 'Conductor', conductorOnly: true, notes: [], durationFrames: 2000 } satisfies MidiFileTrack;
 	let authoredScans = 0;
 	class TrackList extends Array<MidiFileTrack> {

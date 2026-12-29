@@ -10,6 +10,7 @@ import { vorbisTimestampFixture, vorbisTimestampReference } from './helpers/vorb
 import { vorbisMissingGranuleFixture } from './helpers/vorbis-missing-granule-fixture.ts';
 import { crcOffsetMp3Fixture, apePreviewMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 import { multiplexedOpusFixture, croppedOpusGranuleFixture } from './helpers/ogg-multiplexed-tail-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const format of ['flac', 'ogg-vorbis', 'opus'] as const) test(`${format} repeated credits retain real decoded PCM through independent Scape reopening`, async context => {
 	const result = await imported(context, await repeatedVorbisCommentsFixture(format));
@@ -35,8 +36,8 @@ for (const [padding, retainTag] of [[0, true], [16, true], [4096, true], [4096, 
 		assert.deepEqual(result.contribution.warnings, []);
 		assert.equal(result.contribution.metadata.normalized.title, retainTag ? 'Shorter edited metadata' : undefined);
 		assertNearChannels(result.channels, [
-			Float32Array.from({ length: 4800 }, (_, frame) => Math.sin(frame * .1) * .2),
-			Float32Array.from({ length: 4800 }, (_, frame) => Math.cos(frame * .03) * .1),
+			createFixtureSamples(4800, (frame) => Math.sin(frame * .1) * .2),
+			createFixtureSamples(4800, (frame) => Math.cos(frame * .03) * .1),
 		], 1e-7);
 	});
 }

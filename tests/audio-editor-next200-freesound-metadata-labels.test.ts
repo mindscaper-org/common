@@ -8,6 +8,7 @@ import { normalizeSourceProvenance } from '../src/common/editor/source-provenanc
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [key, label] of [['constructor', 'Constructor'], ['toString', 'ToString'], ['artist', 'Artist']] as const) {
 	test(`imported ${key} metadata retains its authored label in a Freesound clip description`, async context => {
@@ -18,7 +19,7 @@ for (const [key, label] of [['constructor', 'Constructor'], ['toString', 'ToStri
 			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 		context.after(async () => { await controller.dispose(); }); await controller.ready;
-		const pcm = Float32Array.from({ length: 4800 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+		const pcm = createFixtureSamples(4800, (frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 		const wav = encodeWav([pcm], { sampleRate: 48_000, float: true, metadata: { [key]: 'Ada' } });
 		await controller.actions.project.importFiles([new File([Uint8Array.from(wav)], 'Credits.wav', { type: 'audio/wav' })]);
 		const source = controller.project?.sources[0]; assert.ok(source);

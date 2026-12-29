@@ -9,8 +9,9 @@ import { createVideoSourceReprobeService } from '../src/common/editor/controller
 import { createUnreportedVideoSourceCharacteristics } from '../src/common/editor/video-source-characteristics.ts';
 import { digestMediaContent } from '../src/common/media/content-digest.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const MEDIA_BYTES = new Uint8Array(Array.from({ length: 512 }, (_, index) => index % 251));
+const MEDIA_BYTES = new Uint8Array(createFixtureArray(512, (index) => index % 251));
 const FABRICATED_RATE = Object.freeze({ num: 30, den: 1 });
 const EXACT_RATE = Object.freeze({ num: 24, den: 1 });
 
@@ -120,7 +121,7 @@ async function harness(overrides: Readonly<Record<string, unknown>> = {}) {
 			probeVideoTiming: overrides.probeVideoTiming as never ?? (() => Promise.resolve({
 				nominalRate: EXACT_RATE,
 				timescale: 24_000,
-				presentationTicks: Array.from({ length: 240 }, (_, index) => BigInt(index) * 1_000n),
+				presentationTicks: createFixtureArray(240, (index) => BigInt(index) * 1_000n),
 				finalFrameDurationTicks: 1_000n,
 				characteristics: { backend: 'ffmpeg', codedWidth: 640, codedHeight: 360, videoCodec: 'h264' },
 			})),

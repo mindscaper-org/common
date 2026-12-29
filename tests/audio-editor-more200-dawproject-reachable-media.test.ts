@@ -6,6 +6,7 @@ import { writeDawprojectArchive } from '../src/common/editor/dawproject-archive.
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const location of ['disabled', 'scene'] as const) test(`File Open does not decode ${location} DAWproject media into the arrangement`, async () => {
 	const file = await archive(location);
@@ -44,12 +45,12 @@ async function archive(location: 'disabled' | 'scene' | 'alias' | 'active' | 'de
 			: location === 'deep' || location === 'cycle' ? '<Clip time="0" duration="0.01" reference="chain0"/>' : '');
 	const scene = location === 'scene' ? `<Scene><Clips>${clip('wide.wav')}</Clips></Scene>`
 		: location === 'alias' ? `<Scene>${audio('healthy.wav', 'shared')}</Scene>`
-			: location === 'deep' || location === 'cycle' ? `<Scene><Lanes>${Array.from({ length: 30 }, (_, index) =>
+			: location === 'deep' || location === 'cycle' ? `<Scene><Lanes>${createFixtureArray(30, (index) =>
 				`<Lanes id="chain${index}"><Clips><Clip time="0" duration="0.01" reference="chain${index + 1}"/></Clips></Lanes>`).join('')}
 				<Lanes id="chain30"><Clips><Clip time="0" duration="0.01"${location === 'cycle' ? ' reference="chain0"' : ''}>
 				${location === 'deep' ? audio('wide.wav') : ''}</Clip></Clips></Lanes></Lanes></Scene>` : '';
 	const blob = (channels: number) => new Blob([Uint8Array.from(encodeWav(
-		Array.from({ length: channels }, () => new Float32Array(480).fill(.25)), { sampleRate: 48_000, float: true }))]);
+		createFixtureArray(channels, () => new Float32Array(480).fill(.25)), { sampleRate: 48_000, float: true }))]);
 	const body = await writeDawprojectArchive({ metadataXml: '<MetaData/>',
 		projectXml: `<Project version="1.0"><Structure><Track id="track" contentType="audio"><Channel role="regular"/></Track></Structure>
 			<Arrangement><Lanes timeUnit="seconds" track="track"><Clips>${arrangement}</Clips></Lanes></Arrangement><Scenes>${scene}</Scenes></Project>`,

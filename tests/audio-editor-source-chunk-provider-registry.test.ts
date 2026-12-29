@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('provider replacement starts cleanup synchronously and drain waits for it', async () => {
 	const cleanup = deferred<void>();
@@ -59,7 +60,7 @@ test('shared providers retire only after their final registry reference disappea
 test('ordinary provider replacements do not scan live aliases', async (context) => {
 	const retired: number[] = [];
 	const registry = new SourceChunkProviderRegistry<number, object>(
-		Array.from({ length: 64 }, (_, index) => [index, { dispose() { retired.push(index); } }]),
+		createFixtureArray(64, (index) => [index, { dispose() { retired.push(index); } }]),
 	);
 	let visited = 0;
 	const values: (this: Map<unknown, unknown>) => MapIterator<unknown> = Map.prototype.values;
@@ -81,7 +82,7 @@ test('ordinary provider replacements do not scan live aliases', async (context) 
 	await registry.drain();
 
 	assert.equal(visited, 0);
-	assert.deepEqual(retired, Array.from({ length: 64 }, (_, index) => index));
+	assert.deepEqual(retired, createFixtureArray(64, (index) => index));
 	assert.equal(registry.size, 64);
 });
 
@@ -201,7 +202,7 @@ test('replacement commit preserves a detached provider that is staged again', as
 
 test('replacement commit checks new provider ownership without an inventory scan', async (context) => {
 	const disposed: number[] = [];
-	const prior = Array.from({ length: 32 }, (_, index) => ({ dispose() { disposed.push(index); } }));
+	const prior = createFixtureArray(32, (index) => ({ dispose() { disposed.push(index); } }));
 	const registry = new SourceChunkProviderRegistry<string, object>(prior.map((provider, index) => [`old-${String(index)}`, provider]));
 	const replacement = registry.beginReplacement();
 	const kept = prior.slice(0, 4);

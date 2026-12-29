@@ -12,6 +12,7 @@ import {
 	m4b2KeyframeParityCases,
 	m4b2KeyframeParityOperationIds,
 } from '../src/common/editor/quality/m4b2-keyframe-parity-workload.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the dormant M4B2 keyed RGBA fixture is deterministic and digest-pinned', () => {
 	const first = createM4B2KeyframeParitySourceRgba();
@@ -21,7 +22,7 @@ test('the dormant M4B2 keyed RGBA fixture is deterministic and digest-pinned', (
 	assert.deepEqual(second, first);
 	assert.equal(createHash('sha256').update(first).digest('hex'),
 		M4B2_KEYFRAME_PARITY_SPECIFICATION.sourceSha256);
-	assert.equal(new Set(Array.from({ length: 12 }, (_value, frame) => (
+	assert.equal(new Set(createFixtureArray(12, (frame) => (
 		createHash('sha256')
 			.update(first.subarray(frame * frameBytes, (frame + 1) * frameBytes))
 			.digest('hex')

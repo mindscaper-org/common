@@ -15,6 +15,7 @@ import {
 	createMemoryEngine,
 	createProjectStore,
 } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 
 test('controller gates sample tools by zoom and commits pencil and smoothing as undoable immutable sources', async () => {
@@ -296,7 +297,7 @@ test('controller rewrites stereo channels with immutable sources and round-trips
 		if (!track || !clip || !buffer) throw new Error('Channel fixture audio is unavailable.');
 		const length = Math.max(1, Number(range.outputFrames) || Number(range.endFrame) - Number(range.startFrame));
 		const offset = Math.max(0, Number(range.startFrame) - clip.timelineStartFrame + clip.sourceStartFrame);
-		const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => (
+		const channels = createFixtureArray(buffer.numberOfChannels, (channel) => (
 			buffer.getChannelData(Math.min(channel, buffer.numberOfChannels - 1)).slice(offset, offset + length)
 		));
 		return audioBuffer(channels, snapshot.sampleRate);

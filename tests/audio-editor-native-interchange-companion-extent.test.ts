@@ -15,6 +15,7 @@ import { createReferenceAaf } from './helpers/aaf-reference.ts';
 import { hindenburgSession } from './helpers/hindenburg-import-fixture.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { proToolsFixture } from './helpers/protools-import-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const EDL = ['TITLE: Audio', 'FCM: NON-DROP FRAME', '* FPS: 25/1',
 	'001 VOICE A C 00:00:00:06 00:00:00:18 00:00:01:00 00:00:01:12',
@@ -44,7 +45,7 @@ function fixture() {
 }
 
 function wave(name: string, rate: number, frames: number, channels: number, sample: number) {
-	const pcm = Array.from({ length: channels }, () => new Float32Array(frames).fill(sample));
+	const pcm = createFixtureArray(channels, () => new Float32Array(frames).fill(sample));
 	return new File([Uint8Array.from(encodeWav(pcm, { sampleRate: rate, float: true }))], name);
 }
 

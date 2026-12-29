@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createTimelineClipViewModel } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
 import { WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const source = { id: 'source', name: 'Tone', sampleRate, frameCount: sampleRate, channelCount: 1 };
@@ -13,7 +14,7 @@ const clip = {
 	sourceDurationFrames: sampleRate, durationFrames: sampleRate,
 	waveformStartFrame: 0, waveformEndFrame: sampleRate,
 };
-const tone = Float32Array.from({ length: sampleRate }, (_, frame) => Math.sin(2 * Math.PI * frame / 8));
+const tone = createFixtureSamples(sampleRate, (frame) => Math.sin(2 * Math.PI * frame / 8));
 const buffer = { numberOfChannels: 1, getChannelData: () => tone };
 const peaks = {
 	version: WAVEFORM_PEAKS_VERSION,

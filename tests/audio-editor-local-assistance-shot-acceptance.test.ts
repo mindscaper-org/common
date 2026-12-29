@@ -12,6 +12,7 @@ import {
 import {
 	resolveLocalAssistanceSelectedVideoAuthority,
 } from '../src/common/editor/controller/assistance/local-assistance-selected-video.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE_SHA256 = 'ab'.repeat(32);
 
@@ -322,7 +323,7 @@ test('shot acceptance refuses source mismatch, model authority, stale selection,
 	}) as unknown as typeof current;
 	await assert.rejects(acceptance.acceptValidatedResult(reviewed()), /stale|selection/iu);
 
-	const full = Array.from({ length: 4_096 }, (_, index) => Object.freeze({
+	const full = createFixtureArray(4_096, (index) => Object.freeze({
 		id: `manual-${String(index)}`, sequenceId: 'main-sequence', name: '', color: 'auto',
 		batchId: null, opaqueExtensions: Object.freeze({}), kind: 'marker', anchor: 'sample',
 		positionFrame: index,

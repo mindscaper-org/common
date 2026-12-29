@@ -14,10 +14,11 @@ import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const nativeRate = 8_960;
-const originalPcm = Float32Array.from({ length: 21 }, (_, frame) => (frame % 8 - 3) / 8);
+const originalPcm = createFixtureSamples(21, (frame) => (frame % 8 - 3) / 8);
 const companionPcm = Float32Array.of(.125, -.25, .375, -.5);
 
 for (const generation of ['aup3', 'aup4'] as const) test(`File Export ${generation} preserves exact mixed-rate source boundaries at a half sample`, async context => {

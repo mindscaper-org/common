@@ -15,6 +15,7 @@ import {
 	sourceFixture,
 	sourceStore,
 } from './helpers/clip-time-pitch-cache-fixture.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('clip StaffPad plans key every immutable input and chain sequential extreme-speed passes', async () => {
 	const source = sourceFixture();
@@ -202,7 +203,7 @@ test('StaffPad transfers coordinator-owned stage input but preserves borrowed lo
 	);
 	stored.dispose();
 
-	const borrowedChannels = [Float32Array.from({ length: 32 }, (_, index) => index)];
+	const borrowedChannels = [createFixtureSamples(32, (index) => index)];
 	const borrowedClient = new FakeStaffPadClient();
 	const borrowed = new ClipTimePitchRenderCacheCoordinator({
 		store: await sourceStore('transfer-borrowed'),
@@ -275,7 +276,7 @@ test('distinct StaffPad cache jobs serialize before source loading and queued ca
 		client,
 		loadSourceChannels: async (source, { plan }) => {
 			loadedKeys.push(plan.finalKey);
-			return Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount));
+			return createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount));
 		},
 	});
 	const source = sourceFixture();
@@ -451,7 +452,7 @@ test('reverse renders materialize direction before StaffPad and engine resolver 
 	const coordinator = new ClipTimePitchRenderCacheCoordinator({ store, client });
 	const clip = clipFixture({ reversed: true, pitchCents: 100, sourceStartFrame: 4, sourceDurationFrames: 4, durationFrames: 4 });
 	const entry = await coordinator.prepareCommittedOutput(clip, source);
-	assert.deepEqual([...client.calls[0].request.channels[0]], [...Float32Array.from({ length: 32 }, (_, index) => 31 - index)]);
+	assert.deepEqual([...client.calls[0].request.channels[0]], [...createFixtureSamples(32, (index) => 31 - index)]);
 	assert.deepEqual(client.calls[0].request.selection, { startFrame: 24, frameCount: 4 });
 	const resolver = coordinator.createEngineSourceResolver();
 	assert.equal(resolver(clip), null);
@@ -527,7 +528,7 @@ class MockAudioBuffer {
 		this.numberOfChannels = channelCount;
 		this.length = length;
 		this.sampleRate = sampleRate;
-		this.channels = Array.from({ length: channelCount }, () => new Float32Array(length));
+		this.channels = createFixtureArray(channelCount, () => new Float32Array(length));
 	}
 
 	getChannelData(channel) {

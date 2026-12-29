@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_SVX|SF_FORMAT_PCM_16 output, mono48k/4800frames.
 // Independent FFmpeg5.1.4/core0.12.10 IFF->float PCM reference; compression only packages exact fixture bytes.
 const ENCODED = [
@@ -20,5 +21,5 @@ export function nativeIff16svFixture(): Readonly<{ file: File; channels: readonl
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Recording.iff', { type: 'application/octet-stream' }),
-		channels: [Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE(frame * 4))] };
+		channels: [createFixtureSamples(4800, (frame) => reference.readFloatLE(frame * 4))] };
 }

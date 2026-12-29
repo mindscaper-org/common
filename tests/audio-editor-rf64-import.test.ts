@@ -6,6 +6,7 @@ import {
 	inspectWavBlobPcm,
 	streamWavBlobPcm,
 } from '../src/common/editor/wav-import.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const UINT32_SENTINEL = 0xffff_ffff;
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -189,7 +190,7 @@ test('RF64 rejects invalid mandatory ds64 structures', async (t) => {
 		const bytes = createRf64Fixture({
 			dataBytes: int16Bytes([1]),
 			sampleCount: 1n,
-			tableEntries: Array.from({ length: 5 }, (_, index) => ({ id: `J${String(index).padStart(3, '0')}`, size: 0n })),
+			tableEntries: createFixtureArray(5, (index) => ({ id: `J${String(index).padStart(3, '0')}`, size: 0n })),
 		});
 		await assert.rejects(
 			inspectWavBlobPcm(blobOf(bytes), { maxRiffChunks: 4 }),

@@ -25,6 +25,7 @@ import {
 	redoEditorCommand,
 	undoEditorCommand,
 } from '../src/common/editor/history.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-09T18:00:00.000Z';
 
@@ -224,7 +225,7 @@ test('history restores annotation state, selection, and its owned requirement th
 
 test('maximum annotation and tempo maps remain bounded through command and shared projection', () => {
 	const count = 4_096;
-	const annotations = Array.from({ length: count }, (_, index) => ({
+	const annotations = createFixtureArray(count, (index) => ({
 		...common(`annotation-${String(index).padStart(4, '0')}`),
 		kind: 'marker' as const,
 		anchor: 'musical' as const,
@@ -235,7 +236,7 @@ test('maximum annotation and tempo maps remain bounded through command and share
 		now: NOW,
 		tempoMap: {
 			mode: 'musical',
-			events: Array.from({ length: count }, (_, index) => ({
+			events: createFixtureArray(count, (index) => ({
 				id: `tempo-${String(index)}`,
 				beat: { num: index, den: 1 },
 				bpm: { num: index % 2 === 0 ? 120 : 90, den: 1 },

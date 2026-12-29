@@ -14,6 +14,7 @@ import {
 	createRiffAnnotationExport,
 	createRiffAnnotationImport,
 } from '../src/common/editor/timeline-annotation-riff-interchange.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-09T00:00:00.000Z';
 
@@ -217,7 +218,7 @@ test('RIFF label export reports a positive region that collapses below one outpu
 });
 
 test('RIFF import truncates at the annotation ceiling instead of failing the audio import', () => {
-	const markers = Array.from({ length: 4_097 }, (_, index) => ({
+	const markers = createFixtureArray(4_097, (index) => ({
 		id: index + 1, sampleOffset: index, sampleLength: 0, label: `Cue ${String(index)}`, note: '',
 	}));
 	let nextId = 0;

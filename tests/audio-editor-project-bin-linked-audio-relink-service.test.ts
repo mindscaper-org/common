@@ -19,6 +19,7 @@ import {
 	replacementBinding,
 	SECOND_LOCATOR,
 } from './helpers/project-bin-audio-relink-harness.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('linked audio and video relinks share the existing replaceable task identity', () => {
 	assert.equal(PROJECT_BIN_LINKED_AUDIO_RELINK_TASK, PROJECT_BIN_LINKED_VIDEO_RELINK_TASK);
@@ -134,7 +135,7 @@ test('binding-backed relink quiesces consumers, publishes exact content, and act
 
 test('compound relink eligibility stops once it has resolved the selected item sources', async () => {
 	const project = projectFixture();
-	const unrelated = Array.from({ length: 4096 }, (_, index) => ({
+	const unrelated = createFixtureArray(4096, (index) => ({
 		id: `video-${index}`, kind: 'video' as const, storageKey: `video-storage-${index}`,
 	}));
 	let examined = 0;

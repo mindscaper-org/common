@@ -7,6 +7,7 @@ import { createDeliveryReport, sealDeliveryReport } from '../src/common/editor/d
 import { reportInterchangeAudioOmissions } from '../src/common/editor/controller/export/internal/interchange-audio-omissions.ts';
 import { createOtioExport } from '../src/common/editor/otio-export.ts';
 import { createFcpxmlExport } from '../src/common/editor/fcpxml-export.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 function record(value: unknown): Data { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
@@ -15,10 +16,10 @@ function records(value: unknown): Data[] { assert.ok(Array.isArray(value)); retu
 const COUNT = 500;
 const AUTOMATED = projectForRuntimeConsumers(createSoundscaperProject({ id: 'omission-work',
 	sources: [{ id: 'source', storageKey: 'source.wav', frameCount: 64, sampleRate: 48_000, channelCount: 1 }],
-	tracks: Array.from({ length: COUNT }, (_, index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
-	clips: Array.from({ length: COUNT }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
+	tracks: createFixtureArray(COUNT, (index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
+	clips: createFixtureArray(COUNT, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
 		sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })),
-	automationLanes: Array.from({ length: COUNT }, (_, index) => ({ id: `lane-${index}`,
+	automationLanes: createFixtureArray(COUNT, (index) => ({ id: `lane-${index}`,
 		address: { kind: 'strip', strip: { kind: 'track', id: `track-${index}` }, parameterId: 'gain' }, timebase: 'absolute-samples',
 		points: [{ id: `point-${index}`, position: 0, value: .5 }], segments: [] })) }));
 
@@ -50,8 +51,8 @@ test('interchange omission reporting prepares track-owned automation once per de
 
 const OVERLAPPING = projectForRuntimeConsumers(createSoundscaperProject({ id: 'lane-work',
 	sources: [{ id: 'source', storageKey: 'source.wav', frameCount: 4_800, sampleRate: 48_000, channelCount: 1 }],
-	tracks: [{ id: 'audio', clipIds: Array.from({ length: COUNT }, (_, index) => `clip-${index}`) }],
-	clips: Array.from({ length: COUNT }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
+	tracks: [{ id: 'audio', clipIds: createFixtureArray(COUNT, (index) => `clip-${index}`) }],
+	clips: createFixtureArray(COUNT, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
 		sourceStartFrame: 0, sourceDurationFrames: 4_800, durationFrames: 4_800 })) }));
 
 test('overlapping audio interchange packing does bounded work while retaining all parallel lanes', () => {

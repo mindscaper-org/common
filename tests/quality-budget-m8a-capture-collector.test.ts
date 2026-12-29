@@ -19,6 +19,7 @@ import {
 	writeM8ACaptureResult,
 } from '../scripts/collect-m8a-capture-quality.mjs';
 import { workloadThresholds } from '../scripts/lib/quality-budget-config.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type CaptureRole = 'camera' | 'microphone' | 'display' | 'system-audio';
 type CombinationDefinition = Readonly<{
@@ -57,7 +58,7 @@ function fingerprint(): Record<string, unknown> {
 }
 
 function syncSamples(durationSeconds: number, driftUs = 19_500): Record<string, number>[] {
-	return Array.from({ length: durationSeconds + 1 }, (_, elapsedSecond) => ({
+	return createFixtureArray(durationSeconds + 1, (elapsedSecond) => ({
 		elapsedSecond,
 		audioPtsUs: elapsedSecond * 1_000_000,
 		videoPtsUs: elapsedSecond * 1_000_000 + (elapsedSecond === durationSeconds ? driftUs : 0),

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { withGraphicWatermarkPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-graphic-watermark-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const limits = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 };
 const options = { limits, maximumWorkingBytes: 134_217_728 };
@@ -42,7 +43,7 @@ test('explicit half opacity multiplies graphic alpha once and preserves transpar
 test('all nine anchors pin concrete positions without changing untouched source pixels', async () => {
 	for (const [vertical, y] of [['top', 0], ['middle', 2], ['bottom', 4]] as const) {
 		for (const [horizontal, x] of [['left', 0], ['center', 2], ['right', 4]] as const) {
-			const base = Uint8Array.from({ length: 100 }, (_unused, index) => index % 4 === 3 ? 255 : 17);
+			const base = createFixtureBytes(100, (index) => index % 4 === 3 ? 255 : 17);
 			const expected = base.slice(); expected.set([255, 0, 0, 255], (y * 5 + x) * 4);
 			await withGraphicWatermarkPixelFrameV1({ frame: frame(5, 5, base), graphic: frame(1, 1, Uint8Array.of(255, 0, 0, 255)),
 				placement: { ...placement, anchor: `${vertical}-${horizontal}`, widthFraction: 0.2 } },
@@ -52,7 +53,7 @@ test('all nine anchors pin concrete positions without changing untouched source 
 });
 
 test('margin and aspect-fit scaling use actual delivery geometry and shared bilinear samples', async () => {
-	const base = Uint8Array.from({ length: 100 }, (_unused, index) => index % 4 === 3 ? 255 : 0), expected = base.slice();
+	const base = createFixtureBytes(100, (index) => index % 4 === 3 ? 255 : 0), expected = base.slice();
 	for (let y = 1; y <= 3; y++) for (let x = 1; x <= 3; x++) expected.set([0, 255, 0, 255], (y * 5 + x) * 4);
 	await withGraphicWatermarkPixelFrameV1({ frame: frame(5, 5, base), graphic: frame(1, 1, Uint8Array.of(0, 255, 0, 255)),
 		placement: { ...placement, marginPixels: 1 } }, result => assert.deepEqual(result.pixels, expected), options);
@@ -60,7 +61,7 @@ test('margin and aspect-fit scaling use actual delivery geometry and shared bili
 	await withGraphicWatermarkPixelFrameV1({ ...small, graphic: frame(2, 2, Uint8Array.of(
 		0, 0, 0, 255, 200, 0, 0, 255, 0, 200, 0, 255, 200, 200, 0, 255)) },
 		result => assert.deepEqual([...result.pixels], [100, 100, 0, 255]), options);
-	const rectangle = Uint8Array.from({ length: 4 * 3 * 4 }, (_unused, index) => index % 4 === 3 ? 255 : 0), fitted = rectangle.slice();
+	const rectangle = createFixtureBytes(4 * 3 * 4, (index) => index % 4 === 3 ? 255 : 0), fitted = rectangle.slice();
 	fitted.set([255, 0, 0, 255, 0, 255, 0, 255], (2 * 4 + 2) * 4);
 	await withGraphicWatermarkPixelFrameV1({ frame: frame(4, 3, rectangle), graphic: frame(2, 1, Uint8Array.of(255, 0, 0, 255, 0, 255, 0, 255)),
 		placement: { ...placement, widthFraction: 0.5 } }, result => assert.deepEqual(result.pixels, fitted), options);
@@ -81,7 +82,7 @@ test('offset views and zero opacity preserve hidden RGB and both complete backin
 });
 
 test('captured placement and workspace capacity cannot change after the first task yield', async () => {
-	const base = Uint8Array.from({ length: 512 * 128 * 4 }, (_unused, index) => index % 4 === 3 ? 255 : 0);
+	const base = createFixtureBytes(512 * 128 * 4, (index) => index % 4 === 3 ? 255 : 0);
 	const selected = { ...placement, anchor: 'top-left', widthFraction: 1 / 512 }, budget = { ...options };
 	const pending = withGraphicWatermarkPixelFrameV1({ frame: frame(512, 128, base), graphic: request().graphic, placement: selected }, result => {
 		assert.deepEqual([...result.pixels.subarray(0, 4)], [188, 0, 0, 255]); assert.deepEqual([...result.pixels.subarray(-4)], [0, 0, 0, 255]);
@@ -92,7 +93,7 @@ test('captured placement and workspace capacity cannot change after the first ta
 
 test('queued cancellation interrupts bounded task work before output delivery', async () => {
 	const stop = new AbortController(), reason = Symbol('queued watermark cancellation');
-	const source = Uint8Array.from({ length: 512 * 128 * 4 }, (_unused, index) => index % 4 === 3 ? 255 : 71), before = source.slice();
+	const source = createFixtureBytes(512 * 128 * 4, (index) => index % 4 === 3 ? 255 : 71), before = source.slice();
 	const timer = setTimeout(() => { stop.abort(reason); }, 0);
 	try { await assert.rejects(withGraphicWatermarkPixelFrameV1({ frame: frame(512, 128, source), graphic: request().graphic,
 		placement, signal: stop.signal }, () => assert.fail('cancelled delivery'), options), error => Object.is(error, reason)); }
@@ -164,7 +165,7 @@ test('pre-abort and later source or graphic detachment refuse without publishing
 	const reason = Symbol('preabort'), stop = new AbortController(); stop.abort(reason);
 	await assert.rejects(withGraphicWatermarkPixelFrameV1({ ...request(), signal: stop.signal }, () => assert.fail('preabort delivery'), options), error => Object.is(error, reason));
 	for (const owner of ['frame', 'graphic'] as const) {
-		const base = Uint8Array.from({ length: 512 * 128 * 4 }, (_unused, index) => index % 4 === 3 ? 255 : 0);
+		const base = createFixtureBytes(512 * 128 * 4, (index) => index % 4 === 3 ? 255 : 0);
 		const input = { frame: frame(512, 128, base), graphic: request().graphic, placement };
 		const pending = withGraphicWatermarkPixelFrameV1(input, () => assert.fail('detached delivery'), options);
 		structuredClone(input[owner].pixels.buffer, { transfer: [input[owner].pixels.buffer] });

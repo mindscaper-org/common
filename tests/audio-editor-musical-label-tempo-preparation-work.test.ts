@@ -10,12 +10,13 @@ import { normalizeAudioEditorSessionClipboard } from '../src/common/editor/sessi
 import { sampleFrameToBeat } from '../src/common/editor/timeline-tempo-inverse.ts';
 import type { AudioEditorClipboard, AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { SelectedLabelState } from '../src/common/editor/label-clipboard-selection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LABEL_COUNT = 100;
 const PROJECT = createSoundscaperProject({ id: 'musical-label-work', sampleRate: 48_000,
-	tempoMap: { mode: 'musical', events: Array.from({ length: 64 }, (_, index) => ({ id: `tempo-${index}`,
+	tempoMap: { mode: 'musical', events: createFixtureArray(64, (index) => ({ id: `tempo-${index}`,
 		beat: { num: index, den: 64 }, bpm: { num: index % 2 ? 125 : 120, den: 1 } })) },
-	tracks: [{ id: 'labels', type: 'label', labels: Array.from({ length: LABEL_COUNT }, (_, index) => ({
+	tracks: [{ id: 'labels', type: 'label', labels: createFixtureArray(LABEL_COUNT, (index) => ({
 		id: `label-${index}`, title: `Cue ${index}`, anchor: 'musical', startBeat: { num: index + 1, den: 1 }, endBeat: { num: index + 2, den: 1 },
 		opaqueExtensions: { 'example.test': { retained: index } },
 	})) }] });

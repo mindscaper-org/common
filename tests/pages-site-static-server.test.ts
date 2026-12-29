@@ -8,6 +8,7 @@ import test from 'node:test';
 
 import { parseRedirectRules, startPagesSiteStaticServer } from '../scripts/lib/pages-site-static-server.mjs';
 import { rawHttpRequest } from './helpers/raw-http-request.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const HEADERS = [
 	'/*',
@@ -105,7 +106,7 @@ test('assets carry their content type, the wildcard headers and the asset cache 
 // a module chunk it had already served, with a 500 in the middle of a page load.
 test('a burst of concurrent requests for one module chunk all succeed with the same bytes', async () => {
 	await withSite(async (baseURL) => {
-		const responses = await Promise.all(Array.from({ length: 200 }, () => (
+		const responses = await Promise.all(createFixtureArray(200, () => (
 			fetch(`${baseURL}/assets/rolldown-runtime.js`)
 		)));
 		assert.deepEqual([...new Set(responses.map((response) => response.status))], [200]);

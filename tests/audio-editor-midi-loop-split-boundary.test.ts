@@ -11,6 +11,7 @@ import { midiProjectTiming } from '../src/common/editor/midi-project-timing.ts';
 import { clipLoopUpdateFields, readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
 import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';
 import { parseMidiFile } from '../src/common/editor/midi-file.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('splitting a loop at a released note boundary does not resurrect that note in the right side', async () => {
     const f = midiServiceFixture();
     const part = await f.service.addTrack();
@@ -55,7 +56,7 @@ for (const geometry of [
         const bytes = fixture.saves[0]?.bytes;
         assert.ok(bytes instanceof Uint8Array);
         const notes = parseMidiFile(bytes, { sampleRate: geometry.rate }).tracks.flatMap(track => track.notes);
-        const expected = Array.from({ length: geometry.cycles }, (_, cycle) => [cycle * period, geometry.offset]);
+        const expected = createFixtureArray(geometry.cycles, (cycle) => [cycle * period, geometry.offset]);
         assert.deepEqual(notes.map(note => [note.startFrame, note.durationFrames]), expected);
         await fixture.service.exportFile('allegro');
         assert.deepEqual(parseAllegroFile(String(fixture.saves[1]?.text), { sampleRate: geometry.rate }).tracks.flatMap(track => track.notes).map(note => [note.startFrame, note.durationFrames]), expected);

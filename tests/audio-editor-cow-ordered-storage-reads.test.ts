@@ -14,6 +14,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CHUNK_COUNT = 19;
 const TOP_INDICES = [0, 2, 4, 7, 8, 11];
@@ -201,7 +202,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		}
 		const samples: number[] = [];
 		for await (const chunk of fixture.reader.chunks('flattened')) samples.push(...chunk.channels[0]!);
-		assert.deepEqual(samples, Array.from({ length: CHUNK_COUNT }, (_, index) =>
+		assert.deepEqual(samples, createFixtureArray(CHUNK_COUNT, (index) =>
 			index === 0 ? inheritedSample : index === 1 ? authoredSample
 				: TOP_INDICES.includes(index) ? TOP_SAMPLE : MIDDLE_INDICES.includes(index) ? MIDDLE_SAMPLE : BASE_SAMPLE));
 	});
@@ -258,7 +259,7 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 	for (const { token, indices, sample } of [
 		{ token: 'top', indices: TOP_INDICES, sample: TOP_SAMPLE },
 		{ token: 'middle', indices: MIDDLE_INDICES, sample: MIDDLE_SAMPLE },
-		{ token: 'base', indices: Array.from({ length: CHUNK_COUNT }, (_, index) => index), sample: BASE_SAMPLE },
+		{ token: 'base', indices: createFixtureArray(CHUNK_COUNT, (index) => index), sample: BASE_SAMPLE },
 	]) {
 		for (const index of indices) await putChunk(token, index, sample);
 	}
@@ -288,12 +289,12 @@ async function consume(reader: SourceReadRepository, onChunk?: () => void): Prom
 		samples.push(...channel);
 		channel.fill(0);
 	}
-	assert.deepEqual(samples, Array.from({ length: CHUNK_COUNT }, (_, index) =>
+	assert.deepEqual(samples, createFixtureArray(CHUNK_COUNT, (index) =>
 		TOP_INDICES.includes(index) ? TOP_SAMPLE : MIDDLE_INDICES.includes(index) ? MIDDLE_SAMPLE : BASE_SAMPLE));
 }
 
 function winnerKeys(): string[] {
-	return Array.from({ length: CHUNK_COUNT }, (_, index) =>
+	return createFixtureArray(CHUNK_COUNT, (index) =>
 		chunkKey(TOP_INDICES.includes(index) ? 'top' : MIDDLE_INDICES.includes(index) ? 'middle' : 'base', index));
 }
 

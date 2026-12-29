@@ -10,6 +10,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000, RECORDING_FRAMES = 768_000;
 type Width = 1 | 2 | 6;
@@ -32,7 +33,7 @@ function originalWav(width: Width, silent = false) {
 	bytes.writeUInt32LE(SAMPLE_RATE, 24); bytes.writeUInt32LE(SAMPLE_RATE * width * 2, 28);
 	bytes.writeUInt16LE(width * 2, 32); bytes.writeUInt16LE(16, 34); bytes.write('data', 36); bytes.writeUInt32LE(bytes.length - 44, 40);
 	const amplitudes = [.25, .125, .08, .04, .02, .01];
-	const pcm = Array.from({ length: width }, () => new Float32Array(frames));
+	const pcm = createFixtureArray(width, () => new Float32Array(frames));
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < width; channel++) {
 		const sample = silent ? 0 : Math.round(Math.sin(2 * Math.PI * 1000 * frame / SAMPLE_RATE + (channel ? Math.PI / 3 : 0)) * amplitudes[channel]! * 32_767);
 		bytes.writeInt16LE(sample, 44 + (frame * width + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
@@ -107,7 +108,7 @@ for (const effectName of ['Tremolo', 'Invert'] as const) for (const topology of 
 					renderer.loadProject(projectForRuntimeConsumers(clipboardProject(controller.project)), sourceBuffers);
 					const output = await renderer.renderMix({ startFrame: 0, endFrame: RECORDING_FRAMES }); assert.ok(output instanceof AudioBuffer);
 					assert.deepEqual([output.length, output.numberOfChannels, output.sampleRate], [RECORDING_FRAMES, 2, SAMPLE_RATE]);
-					return Array.from({ length: 2 }, (_, channel) => {
+					return createFixtureArray(2, (channel) => {
 						const pcm = new Float32Array(RECORDING_FRAMES); output.copyFromChannel(pcm, channel); return pcm;
 					});
 				} finally { await renderer.dispose(); }

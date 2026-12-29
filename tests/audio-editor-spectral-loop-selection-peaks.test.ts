@@ -8,6 +8,7 @@ import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-
 import { projectClipsToViewport } from '../src/common/editor/design-system-adapters/timeline.ts';
 import { projectUnwarpedClipSourceRange } from '../src/common/editor/audio-clip-source-projection.ts';
 import { selectedTrackSpectralPeaks, snapSpectralCenterToPeak } from '../src/common/editor/ui/timeline/spectral-center-gesture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const options of [
 	{}, { reversed: true }, { offset: 1 }, { trimmed: true },
@@ -37,7 +38,7 @@ test('an ordinary non-wrapping selection still excludes unselected source conten
 
 test('a short, quiet float selection still snaps its spectral center to the recorded frequency', () => {
 	const sampleRate = 48_000, frequency = 1_500, durationFrames = 480;
-	const samples = Float32Array.from({ length: durationFrames }, (_, frame) =>
+	const samples = createFixtureSamples(durationFrames, (frame) =>
 		1e-5 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 	const source = createAudioSource({ id: 'quiet', sampleRate, frameCount: durationFrames, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, durationFrames, sourceDurationFrames: durationFrames });
@@ -63,7 +64,7 @@ for (const repeats of [1, 128]) test(`${repeats} complete selected periods sampl
 
 function fixture(options: { reversed?: boolean; offset?: number; trimmed?: boolean; projectRate?: number; repeats?: number } = {}) {
 	const sourceRate = 8192, projectRate = options.projectRate ?? sourceRate;
-	const samples = Float32Array.from({ length: sourceRate * 4 }, (_, frame) => .4 * Math.sin(2 * Math.PI *
+	const samples = createFixtureSamples(sourceRate * 4, (frame) => .4 * Math.sin(2 * Math.PI *
 		(frame < sourceRate || frame >= sourceRate * 3 ? 800 : 512) * frame / sourceRate));
 	const windows: [number, number][] = [];
 	const subarray = samples.subarray.bind(samples);

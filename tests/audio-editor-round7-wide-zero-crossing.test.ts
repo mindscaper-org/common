@@ -7,6 +7,7 @@ import type { SoundscaperProject } from '../src/soundscaper/editor-project-valid
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a normally generated ${String(width)}-channel lane`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -20,8 +21,7 @@ for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a nor
 			softwareRenderer: ({ project, captureStartFrame, endFrame, sampleRate }) => {
 				const capture = project as SoundscaperProject;
 				captures.push(capture);
-				return { channels: Array.from({ length: Number(capture.masterChannels) },
-					() => new Float32Array(Number(endFrame) - Number(captureStartFrame))), sampleRate };
+				return { channels: createFixtureArray(Number(capture.masterChannels), () => new Float32Array(Number(endFrame) - Number(captureStartFrame))), sampleRate };
 			},
 		}),
 	});

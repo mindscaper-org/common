@@ -9,6 +9,7 @@ import { reactProps } from './helpers/react-test-dom.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { createClipboardCustody, clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Custody = Awaited<ReturnType<typeof createClipboardCustody>>;
 function Dialog({ controller, fixture, onClose }: Readonly<{ controller: Custody['controller']; fixture: ReturnType<typeof mountControllerDataDom>; onClose(): void }>) {
@@ -49,7 +50,7 @@ test('DTMF timing admission guards the native footer and form submission, and re
 		await act(async () => { controller.actions.edit.redo(); }); assert.deepEqual(clipboardDocument(clipboardProject(controller.project)), clipboardDocument(after));
 		// The declared default programme is keys 1/2/3, three 16-sample tones, duty 100, amplitude .8.
 		// Each tone resets phase; the short-tone 8-sample edge ramp is independently evaluated.
-		const expected = Float32Array.from({ length: 48 }, (_, frame) => {
+		const expected = createFixtureSamples(48, (frame) => {
 			const tone = Math.floor(frame / 16), local = frame % 16, high = [1209, 1336, 1477][tone]!;
 			const fade = Math.min(1, (local + 1) / 8, (16 - local) / 8);
 			return .4 * fade * (Math.sin(2 * Math.PI * 697 * local / 48_000) + Math.sin(2 * Math.PI * high * local / 48_000));

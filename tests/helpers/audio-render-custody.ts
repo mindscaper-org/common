@@ -18,6 +18,7 @@ import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { clipboardDocument, clipboardProject } from './clipboard-source-custody.ts';
 import { readCustodyPcm } from './audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Independent canonical f32le chunk digest, with the persisted source geometry. */
 export function independentlyHashPcm(channels: readonly Float32Array[], chunkFrames = 65_536): string {
@@ -94,7 +95,7 @@ export async function audioRenderCustody(context: TestContext) {
 				renderer.loadProject(projectForRuntimeConsumers(project), buffers);
 				const output = await renderer.renderMix({ startFrame: 0, endFrame: frames }); assert.ok(output instanceof AudioBuffer);
 				assert.deepEqual([output.numberOfChannels, output.sampleRate, output.length], [2, 48_000, frames]);
-				return Array.from({ length: 2 }, (_, channel) => {
+				return createFixtureArray(2, (channel) => {
 					const pcm = new Float32Array(frames); output.copyFromChannel(pcm, channel); return pcm;
 				});
 			} finally { await renderer.dispose(); }

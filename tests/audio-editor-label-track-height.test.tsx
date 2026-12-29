@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { useTimelineViewportModel } from '../src/common/editor/ui/timeline/useTimelineViewportModel.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const scenario of [
 	{ name: 'dense point labels', count: 9, fontSizePt: 9, height: 96, autoFit: false, expected: 234 },
@@ -19,7 +20,7 @@ for (const scenario of [
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
-	const labels = Array.from({ length: scenario.count }, (_, index) => ({
+	const labels = createFixtureArray(scenario.count, (index) => ({
 		id: `cue-${String(index)}`, title: `Cue ${String(index + 1)}`,
 		startFrame: 24_000 + index * 480, endFrame: 24_000 + index * 480,
 	}));

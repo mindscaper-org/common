@@ -6,13 +6,14 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { CommunityTranslationContributor, type CommunityTranslationContributorHandle } from '../src/common/editor/ui/community-translations/CommunityTranslationContributor.tsx';
 import { createTranslationDraftStore } from '../src/common/editor/controller/preferences/translation-drafts.ts';
 import { createContributionSnapshot, createTranslationDraft, parseTranslationContribution, type TranslationContribution } from '../src/common/i18n/community-translations.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 test('typing a contributor keeps a large draft local until commit, exports the latest name and preserves failed-write recovery', async () => {
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const snapshot = createContributionSnapshot('de', Object.fromEntries(Array.from({ length: 2000 }, (_, index) => [`key${index}`, `Source ${index}`])), {}, null);
+	const snapshot = createContributionSnapshot('de', Object.fromEntries(createFixtureArray(2000, (index) => [`key${index}`, `Source ${index}`])), {}, null);
 	const draft = parseTranslationContribution({ ...createTranslationDraft(snapshot), entries: Object.values(snapshot.entries).map(entry => ({ ...entry, translation: 'Übersetzung' })) });
 	let writes = 0;
 	const store = createTranslationDraftStore({ loadSetting: async () => draft, persistSetting: async () => { writes++; throw new Error('Disk full'); } });

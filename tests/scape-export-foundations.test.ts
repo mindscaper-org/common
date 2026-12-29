@@ -14,6 +14,7 @@ import { maximumScapeStoreArchiveBytes } from '../src/common/editor/scape-export
 import { maximumScapeStoreCentralDirectoryBytes } from '../src/common/scape/archive-zip-profile.ts';
 import { DESKTOP_EXPECTED_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-runtime.mjs';
 import { DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-baseline-runtime-files.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EDITOR = 'src/common/editor/';
@@ -61,8 +62,7 @@ test('archive estimates retain the UTF-8 profile and entry-count ceilings', () =
 	const filenameBytes = new TextEncoder().encode(entries[0]!.filename).byteLength;
 	assert.equal(maximumScapeStoreArchiveBytes(entries), 98 + 238 + 13 + 2 * filenameBytes);
 	assert.equal(maximumScapeStoreCentralDirectoryBytes(entries), 46 + 65 + 8 + filenameBytes);
-	const tooMany = Array.from({ length: limits.SCAPE_ARCHIVE_LIMITS.maximumEntryCount + 1 },
-		(_, index) => ({ filename: String(index), payloadBytes: 0 }));
+	const tooMany = createFixtureArray(limits.SCAPE_ARCHIVE_LIMITS.maximumEntryCount + 1, (index) => ({ filename: String(index), payloadBytes: 0 }));
 	assert.throws(() => maximumScapeStoreArchiveBytes(tooMany), /too many entries/iu);
 	assert.throws(() => maximumScapeStoreCentralDirectoryBytes(tooMany), /too many entries/iu);
 });

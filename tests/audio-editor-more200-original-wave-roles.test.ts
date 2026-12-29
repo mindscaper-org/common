@@ -9,10 +9,11 @@ import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { resolveDesktopOriginalExportSettings } from '../src/common/editor/desktop-original-export-settings.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1]] as const) {
 	test(`Original refuses an unrepresentable ${String(channelCount)}-channel WAVE mask ${String(channelMask)}`, async () => {
-		const channels = Array.from({ length: channelCount }, () => Float32Array.of(.125, -.0625));
+		const channels = createFixtureArray(channelCount, () => Float32Array.of(.125, -.0625));
 		const file = new File([new Uint8Array(encodeWav(channels, { sampleRate: 48_000, bitDepth: 20, channelMask, dither: false })).buffer], 'Roles.wav');
 		const descriptor = await inspectWavBlobPcm(file);
 		assert.equal(descriptor.channelMask, channelMask);
@@ -23,7 +24,7 @@ for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1]] as
 }
 for (const [channelCount, channelMask] of [[2, 3], [2, 0], [1, 4], [1, 0]] as const) {
 	test(`Original keeps its admitted ${String(channelCount)}-channel WAVE mask ${String(channelMask)} profile`, async () => {
-		const channels = Array.from({ length: channelCount }, () => Float32Array.of(.125, -.0625));
+		const channels = createFixtureArray(channelCount, () => Float32Array.of(.125, -.0625));
 		const file = new File([new Uint8Array(encodeWav(channels, { sampleRate: 48_000, bitDepth: 20, channelMask, dither: false })).buffer], 'Roles.wav');
 		const descriptor = await inspectWavBlobPcm(file);
 		const settings = await resolveDesktopOriginalExportSettings(file, [{ kind: 'audio', ...descriptor }]);
@@ -34,7 +35,7 @@ for (const [channelCount, channelMask] of [[2, 3], [2, 0], [1, 4], [1, 0]] as co
 
 for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1], [2, 3], [2, 0], [1, 4], [1, 0]] as const) {
 	test(`native controller preserves ${channelCount}-channel mask ${channelMask} when offering or refusing Original`, async context => {
-		const channels = Array.from({ length: channelCount }, (_, channel) => new Float32Array(2400).fill(channel ? -.0625 : .125));
+		const channels = createFixtureArray(channelCount, (channel) => new Float32Array(2400).fill(channel ? -.0625 : .125));
 		const file = new File([Uint8Array.from(encodeWav(channels, { sampleRate: 48_000, bitDepth: 20, channelMask, dither: false }))], 'Roles.wav');
 		const native = await nativeOriginalImportFixture(file); context.after(native.close);
 		const required = new Set(['chooseFiles', 'releaseRead', 'releaseOriginalFile', 'prepareOriginalOverwrite', 'releaseSaveTarget', 'beginWrite', 'writeChunk', 'patchFinalPrefix', 'finishWrite', 'abortWrite']);

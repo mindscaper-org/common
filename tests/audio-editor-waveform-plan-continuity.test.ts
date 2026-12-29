@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { reprojectPendingWaveform } from '../src/common/editor/ui/timeline/waveform-plan-continuity.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const plan = {
 	mode: 'summary', pixelWidth: 4, pixelsPerSample: 0.04,
@@ -90,14 +91,14 @@ test('zooming out preserves the covered part in place without stretching it into
 
 test('multichannel retained summaries share column boundaries at the same resolution', context => {
 	const first = plan.channels[0]!;
-	const channels = Array.from({ length: 8 }, () => first);
+	const channels = createFixtureArray(8, () => first);
 	const floor = context.mock.method(Math, 'floor');
 	const result = reprojectPendingWaveform({ ...plan, channels }, clip, 100, 16);
 	assert.ok(result);
 	assert.equal(floor.mock.callCount(), 16);
 	const [left, right] = result.channels;
 	assert.ok(left && 'maximum' in left && right && 'maximum' in right);
-	assert.deepEqual(left.maximum, Float32Array.from({ length: 16 }, (_, column) => column < 8 ? 0.3 : 0.4));
+	assert.deepEqual(left.maximum, createFixtureSamples(16, (column) => column < 8 ? 0.3 : 0.4));
 	assert.notEqual(left.maximum, right.maximum);
 });
 

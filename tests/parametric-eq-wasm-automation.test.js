@@ -10,6 +10,7 @@ import {
 	processNative,
 	tptArray,
 } from './helpers/parametric-eq-wasm-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('native semantic one-poles and bypass transitions keep independent 5 ms and 10 ms timing', async () => {
 	const runtime = await loadRuntime(48_000, 1);
@@ -146,7 +147,7 @@ test('aggressive 60 Hz semantic sweeps match a per-sample one-pole and 16-frame 
 			slope: 12,
 		}],
 	});
-	const input = Float32Array.from({ length: totalFrames }, (_, frame) => (
+	const input = createFixtureSamples(totalFrames, (frame) => (
 		0.13 * Math.sin(2 * Math.PI * 89 * frame / sampleRate)
 		+ 0.11 * Math.sin(2 * Math.PI * 997 * frame / sampleRate)
 		+ 0.09 * Math.sin(2 * Math.PI * 17_111 * frame / sampleRate)

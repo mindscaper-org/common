@@ -4,6 +4,7 @@ import test from 'node:test';
 import { normalizeMidiTrackData, readMidiTrack, withMidiTrackData } from '../src/common/editor/midi-model.ts';
 import { openMidiAudioRenderer, registerMidiInstrumentProvider } from '../src/common/editor/engine/midi-audio-renderer.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const instrument = { kind: 'native' as const, format: 'vst3' as const, stablePluginId: 'synth', binarySha256: 'a'.repeat(64), name: 'Synth', state: '' };
 
@@ -57,7 +58,7 @@ test('instrument assignment and note edits atomically publish native audio', asy
 test('reported native latency is removed once across successive source windows', async () => {
 	let position = 0;
 	const unregister = registerMidiInstrumentProvider(async () => ({ channelCount: 1, latencyFrames: 3,
-		process: async frames => { const output = Float32Array.from({ length: frames }, (_, index) => position + index - 3); position += frames; return [output]; },
+		process: async frames => { const output = createFixtureSamples(frames, (index) => position + index - 3); position += frames; return [output]; },
 		close: async () => undefined,
 	}));
 	try {

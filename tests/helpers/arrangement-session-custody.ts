@@ -8,6 +8,7 @@ import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/edito
 import { controllerSession } from './soundscaper-controller-session.ts';
 import { assertAudioProjectArchivePcm } from './audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export type ArrangementMedia = 'bed' | 'a' | 'b';
 export async function arrangementSession(context: TestContext, media: readonly ArrangementMedia[]) {
@@ -24,7 +25,7 @@ export async function arrangementSession(context: TestContext, media: readonly A
 		bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(channels, 22);
 		bytes.writeUInt32LE(48000, 24); bytes.writeUInt32LE(48000 * channels * 2, 28);
 		bytes.writeUInt16LE(channels * 2, 32); bytes.writeUInt16LE(16, 34); bytes.write('data', 36); bytes.writeUInt32LE(bytes.length - 44, 40);
-		const pcm = Array.from({ length: channels }, () => new Float32Array(frames));
+		const pcm = createFixtureArray(channels, () => new Float32Array(frames));
 		for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels; channel++) {
 			const sample = Math.round(Math.sin(2 * Math.PI * frequency * frame / 48000 + (channel ? Math.PI / 3 : 0)) * .35 * 32767);
 			bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = sample === 0 ? 0 : sample / 32768;

@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void}; exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void }
 let core:Core;
@@ -22,13 +23,13 @@ test('actual pinned WASM generated monochrome graph retains independent baseline
 	const source=Uint8Array.of(254,0,0,0,254,127,0,1,0,254,0,127,0,0,254,255);
 	assert.deepEqual(execute(source,[createVideoEffect('black-white-mix-v1')]),[54,54,54,0,144,144,144,1,182,182,182,127,19,19,19,255]);
 	assert.deepEqual(execute(source,[createVideoEffect('black-white-mix-v1',{params:{orange:-25}})]),[54,54,54,0,81,81,81,1,182,182,182,127,19,19,19,255]);
-	const gray=new Uint8Array(Array.from({length:256},(_,n)=>[n,n,n,n]).flat());
+	const gray=new Uint8Array(createFixtureArray(256, (n)=>[n,n,n,n]).flat());
 	const rendered=execute(gray,[createVideoEffect('black-white-mix-v1',{params:{red:100,orange:100,yellow:100,green:100,aqua:100,blue:100,purple:100,magenta:100}})]);
 	assert.deepEqual(rendered,[...gray],JSON.stringify(rendered.flatMap((value,i)=>value===gray[i]?[]:[{offset:i,expected:gray[i],actual:value}])));
 });
 
 test('actual pinned WASM matches all256 multichannel pixels and ordered authored monochrome/global/chroma stacks',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat());
 	const mono=()=>createVideoEffect('black-white-mix-v1',{params:{red:12.5,orange:-37.125,yellow:33.3,green:-73.25,aqua:50,blue:100,purple:-100,magenta:25}});
 	for(const effects of [[mono()],[createVideoEffect('white-balance-v1',{params:{temperature:73}}),mono()],
 		[mono(),createVideoEffect('white-balance-v1',{params:{temperature:73}})],
@@ -40,7 +41,7 @@ test('actual pinned WASM matches all256 multichannel pixels and ordered authored
 });
 
 test('pinned WASM preserves all256 alpha bytes through authored monochrome/global/chroma order',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,(17*n)%256,255-n,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat());
 	const mono=()=>createVideoEffect('black-white-mix-v1',{params:{red:12.5,orange:-37.125,yellow:33.3,green:-73.25,aqua:50,blue:100,purple:-100,magenta:25}});
 	const white=()=>createVideoEffect('white-balance-v1',{params:{temperature:73}}),tone=()=>createVideoEffect('tone-ladder-v1',{params:{exposure:0.37}});
 	const chroma=()=>createVideoEffect('chroma-v1',{params:{vibrance:100,saturation:33.3}});

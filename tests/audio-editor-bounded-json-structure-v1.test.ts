@@ -8,6 +8,7 @@ import {
 	BoundedJsonStructureError,
 	assertBoundedJsonStructureV1,
 } from '../src/common/editor/bounded-json-structure-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * The structural preflight is what makes "bounded before any parse or
@@ -37,7 +38,7 @@ test('depth, node, and string budgets refuse as oversized during traversal', () 
 	for (let level = 0; level < 5; level += 1) deep = { deep };
 	assert.equal(code(() => assertBoundedJsonStructureV1(deep, TIGHT)), 'oversized');
 	assert.equal(
-		code(() => assertBoundedJsonStructureV1(Array.from({ length: 17 }, () => 1), TIGHT)),
+		code(() => assertBoundedJsonStructureV1(createFixtureArray(17, () => 1), TIGHT)),
 		'oversized',
 	);
 	assert.equal(code(() => assertBoundedJsonStructureV1('x'.repeat(65), TIGHT)), 'oversized');
@@ -50,7 +51,7 @@ test('depth, node, and string budgets refuse as oversized during traversal', () 
 
 test('a shared subtree is budgeted per visit, so DAG amplification stays bounded', () => {
 	const shared = { a: 1, b: 2, c: 3 };
-	const fanout = Array.from({ length: 8 }, () => shared);
+	const fanout = createFixtureArray(8, () => shared);
 	assert.equal(code(() => assertBoundedJsonStructureV1(fanout, TIGHT)), 'oversized');
 });
 

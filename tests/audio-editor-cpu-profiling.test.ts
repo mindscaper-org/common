@@ -7,6 +7,7 @@ import { cpuProfileEffectRows } from '../src/common/editor/cpu-profile-rows.ts';
 import { compileParallelStackPlan } from '../src/common/editor/engine/parallel-stack-plan.ts';
 import { createParallelStackExecutor } from '../src/common/editor/engine/parallel-stack-dsp.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('profiling cleanup disables graph instrumentation, cancels capture and ignores late results', async () => {
 	let resolve!: (value: { durationMs: number; editorCpuPercent: number; effects: [] }) => void;
@@ -58,7 +59,7 @@ test('parallel workers mark the actual effect instance and closing the profiler 
 		};
 		const plan = compileParallelStackPlan(project, { sampleRate: 48000, workerCount: 1 });
 		const execute = createParallelStackExecutor(plan, 0);
-		const planes = Array.from({ length: plan.planeCount }, () => new Float32Array(256));
+		const planes = createFixtureArray(plan.planeCount, () => new Float32Array(256));
 		for (const plane of plan.inputPlaneIndices[0]!) planes[plane]!.fill(.25);
 		for (const index of plan.taskOrder) execute(index, planes, 0);
 		assert.deepEqual(marks, ['scape-cpu:begin:["track","a","crusher"]', 'scape-cpu:end:["track","a","crusher"]']);

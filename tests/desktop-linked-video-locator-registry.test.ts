@@ -16,6 +16,7 @@ import {
 	DesktopLinkedVideoLocatorStore,
 	type DesktopLinkedVideoReadCapabilityStore,
 } from '../desktop/linked-video-locator-store.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('file locator registry atomically persists a private closed v2 document', async (context) => {
 	const root = await temporaryRoot(context, 'soundscaper-linked-registry-');
@@ -115,9 +116,9 @@ test('registration, release and scoped cleanup keep the published metadata when 
 	assert.deepEqual((await registry.read()).map((entry) => entry.locatorId), [retained.locatorId]);
 	assert.equal(syncCalls, 10);
 	assert.equal(reports.length, 5);
-	assert.deepEqual(reports.map((report) => report.errors), Array.from({ length: 5 }, () => [failure, failure]));
+	assert.deepEqual(reports.map((report) => report.errors), createFixtureArray(5, () => [failure, failure]));
 	assert.deepEqual(await Promise.all(paths.map((path) => readFile(path, 'utf8'))),
-		Array.from({ length: 3 }, () => 'external fixture body'));
+		createFixtureArray(3, () => 'external fixture body'));
 });
 
 test('registry staging uses a fresh name after a collision and never removes the occupied file', async (context) => {

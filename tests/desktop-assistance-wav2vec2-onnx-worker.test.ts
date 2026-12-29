@@ -26,6 +26,7 @@ import {
 import { encodeWav } from '../src/common/editor/wav.js';
 import { prepareLocalAssistanceAlignmentContext } from
 	'../src/common/editor/controller/assistance/internal/local-assistance-alignment-context.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const JOB_ID = '1'.repeat(40);
 const AUDIO_ID = '2'.repeat(40);
@@ -39,7 +40,7 @@ function digest(value: Uint8Array | string): string {
 }
 
 function samples(length = 2_000): Float32Array {
-	return Float32Array.from({ length }, (_unused, index) => ((index % 17) - 8) / 8);
+	return createFixtureSamples(length, (index) => ((index % 17) - 8) / 8);
 }
 
 function rawTranscript() {

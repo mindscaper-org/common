@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/controller/assistance/internal/local-assistance-selected-preparation.ts';
 import { createLocalAssistancePreparationRuntime } from
 	'../src/common/editor/controller/assistance/internal/local-assistance-runtime.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('a selected video exposes its one exact linked audio peer for highlight signal preparation', async () => {
 	const project = linkedProject();
@@ -21,7 +22,7 @@ test('a selected video exposes its one exact linked audio peer for highlight sig
 			{ id: project.id, revision: project.revision }),
 		renderDryTrackRange: async (...args) => {
 			renders.push(args);
-			return [Float32Array.from({ length: 48_000 }, () => 0.25)];
+			return [createFixtureSamples(48_000, () => 0.25)];
 		},
 		videoStore: { async loadMediaAsset() { return null; } },
 	});

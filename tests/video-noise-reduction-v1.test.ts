@@ -5,6 +5,7 @@ import test from 'node:test';
 import { NOISE_REDUCTION_PROCESS_V1, normalizeNoiseReductionParamsV1, prepareNoiseReductionEffectV1,
 	noiseReductionLumaV1, noiseReductionChromaV1, noiseReductionPreviewPassV1 } from '../src/common/editor/video-noise-reduction-v1.ts';
 import { withNoiseReductionPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-noise-reduction-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (params: unknown = {}, enabled = true) => ({ id: 'noise', type: 'noise-reduction-v1', enabled, params });
 const limits = { maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 };
@@ -63,7 +64,7 @@ test('chroma-only reduction preserves reversible luma with literal 3x3 and 5x5 s
 });
 
 test('neutral, disabled, hidden RGB and original alpha are exact for all 256 alpha bytes', async () => {
-	const source = Array.from({ length: 256 }, (_, alpha) => [73,128,219,alpha]).flat();
+	const source = createFixtureArray(256, (alpha) => [73,128,219,alpha]).flat();
 	for (const [params, enabled] of [[{}, true], [{ luminance: 0.01, color: 0.01 }, true], [{ luminance: 100, color: 100 }, false]] as const) {
 		assert.deepEqual(await render(source, 256, params, enabled), source);
 	}

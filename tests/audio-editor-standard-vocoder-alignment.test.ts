@@ -5,9 +5,10 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { evaluateNyquist, loadNyquistWasm } from '../src/common/editor/nyquist/runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function sine(sampleRate: number, frequency: number, frames: number, amplitude = .8): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
+	return createFixtureSamples(frames, (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 }
 function render(sampleRate: number, input: Float32Array[], params: Record<string, unknown> = {}): Float32Array {
 	const output = input.map(channel => new Float32Array(channel.length));

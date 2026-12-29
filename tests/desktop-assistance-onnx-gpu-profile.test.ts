@@ -10,6 +10,7 @@ import {
 	readAssistanceOnnxGpuProfileDirectoryV1,
 	reviewAssistanceOnnxGpuProfileV1,
 } from '../desktop/assistance-onnx-gpu-profile.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function kernel(provider: string, name = 'MatMul_0_kernel_time') {
 	return { cat: 'Node', ph: 'X', name, dur: 125, args: { provider } };
@@ -80,7 +81,7 @@ test('ONNX GPU proof retains only observed native process IDs from GPU computati
 			.map(pid => ({ ...gpu, pid })),
 	], 'webgpu'), { gpuKernelCount: 11, cpuKernelCount: 1, processIds: [12345, 67890] });
 	assert.throws(() => reviewAssistanceOnnxGpuProfileV1(
-		Array.from({ length: 33 }, (_, index) => ({ ...gpu, pid: index + 1 })), 'webgpu',
+		createFixtureArray(33, (index) => ({ ...gpu, pid: index + 1 })), 'webgpu',
 	), /process.*bound/u);
 });
 

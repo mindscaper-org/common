@@ -4,6 +4,7 @@ import test from 'node:test';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { loadSourceEditorAudioWindow } from '../src/common/editor/controller/effects/internal/source-editor-audio-window.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const source = { id: 'source', storageKey: 'stored', frameCount: 1_000_000, channelCount: 1, sampleRate: 48_000 };
 
@@ -14,7 +15,7 @@ test('source zoom reads only the requested native samples and releases its stora
 		getSourceMetadata: async () => ({ chunkFrames: 4 }),
 		readSourceChunk: () => { throw new Error('Expected an owned read session.'); },
 		openSourceReadSession: async () => ({
-			chunk: async (index: number) => { reads.push(index); return { channels: [Float32Array.from({ length: 4 }, (_, offset) => index * 4 + offset)] }; },
+			chunk: async (index: number) => { reads.push(index); return { channels: [createFixtureSamples(4, (offset) => index * 4 + offset)] }; },
 			release: async () => { releases += 1; },
 		}),
 	};
@@ -25,7 +26,7 @@ test('source zoom reads only the requested native samples and releases its stora
 });
 
 test('source zoom clamps media bounds, rejects invalid ranges, and limits PCM allocation', async () => {
-	const buffer = { length: 12, numberOfChannels: 1, sampleRate: 48_000, getChannelData: () => Float32Array.from({ length: 12 }, (_, index) => index) };
+	const buffer = { length: 12, numberOfChannels: 1, sampleRate: 48_000, getChannelData: () => createFixtureSamples(12, (index) => index) };
 	const result = await loadSourceEditorAudioWindow({ ...source, frameCount: 12 }, { startFrame: 9, endFrame: 12 }, { buffer });
 	assert.deepEqual(result?.channels[0], Float32Array.of(9, 10, 11));
 	assert.equal(await loadSourceEditorAudioWindow(source, { startFrame: 0, endFrame: source.frameCount }, {}), null);

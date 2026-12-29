@@ -11,6 +11,7 @@ import * as codecModule from '../src/common/editor/scape-project-document.ts';
 import { publishProjectView } from '../src/common/editor/controller/document/document-snapshot.ts';
 import { admitAudioEditorProjectValidationStructure, AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from '../src/common/editor/project-validation-budget.ts';
 import { preflightScapeProjectJsonStructure } from '../src/common/editor/scape-project-json-preflight.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface BinaryDescriptor extends Record<string, unknown> {
 	schemaVersion: number;
@@ -203,7 +204,7 @@ test('non-current schemas retain ordinary values but receive structural JSON adm
 	const overBudget = JSON.stringify({
 		schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
-		items: Array.from({ length: 12 }, (_, index) => index),
+		items: createFixtureArray(12, (index) => index),
 	});
 	assert.throws(() => parse(overBudget, { limits: {
 		maximumPayloadCount: 1,
@@ -398,7 +399,7 @@ test('the exact current schema preserves non-callable toJSON data while rejectin
 
 test('both codec directions enforce traversal node and depth limits', () => {
 	const { parse, serialize } = codecFunctions();
-	const wideProject = currentProject(Array.from({ length: 12 }, (_, index) => ({ index })));
+	const wideProject = currentProject(createFixtureArray(12, (index) => ({ index })));
 	assert.throws(() => serialize(wideProject, {
 		limits: { maximumTraversalNodes: 4 },
 	}), RangeError);

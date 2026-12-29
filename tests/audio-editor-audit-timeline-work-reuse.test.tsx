@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioSource, createAudioClip, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { useTrackAutomationControls } from '../src/common/editor/ui/timeline/useTrackAutomationControls.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('editing one spreadsheet cell retains every unchanged row presentation', async () => {
 	const dom = installReactTestDom();
@@ -15,7 +16,7 @@ test('editing one spreadsheet cell retains every unchanged row presentation', as
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const source = createAudioSource({ id: 's', sampleRate: 48000, frameCount: 48000, channelCount: 1 });
-	const clips = Array.from({ length: 20 }, (_, i) => createAudioClip({ id: `clip-${i}`, title: `Take ${i}`, sourceId: source.id, durationFrames: 100, timelineStartFrame: i * 100 }));
+	const clips = createFixtureArray(20, (i) => createAudioClip({ id: `clip-${i}`, title: `Take ${i}`, sourceId: source.id, durationFrames: 100, timelineStartFrame: i * 100 }));
 	const project = createSoundscaperProject({ id: 'spreadsheet-identity', sources: [source], clips, tracks: [createAudioTrack({ id: 'voice', clipIds: clips.map(clip => clip.id) })] });
 	const labels = { selectRow: 'Select row {row}' };
 	let presentations: ReturnType<typeof useSpreadsheetRows> = [];
@@ -35,7 +36,7 @@ test('hidden automation controls build no target inventory until one track opts 
 	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const project = createSoundscaperProject({ id: 'hidden-automation', tracks: Array.from({ length: 100 }, (_, i) => createAudioTrack({ id: `track-${i}` })) });
+	const project = createSoundscaperProject({ id: 'hidden-automation', tracks: createFixtureArray(100, (i) => createAudioTrack({ id: `track-${i}` })) });
 	let model: ReturnType<typeof useTrackAutomationControls> | undefined;
 	function View() { model = useTrackAutomationControls(project, true); return null; }
 	try {
@@ -58,7 +59,7 @@ test('source ruler signature preparation is linear and survives playhead-only up
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let barReads = 0;
-	const signatureMap = { events: Array.from({ length: 100 }, (_, i) => ({ get bar() { barReads++; return i * 4; }, numerator: i % 2 ? 3 : 4, denominator: 4 })) };
+	const signatureMap = { events: createFixtureArray(100, (i) => ({ get bar() { barReads++; return i * 4; }, numerator: i % 2 ? 3 : 4, denominator: 4 })) };
 	const noop = () => undefined;
 	const props: React.ComponentProps<typeof Ruler> = { copy: ENGLISH_COPY, width: 600, startFrame: 0, endFrame: 480000, clipStartFrame: 0, projectStartFrame: 0, sampleRate: 48000, tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] }, signatureMap, options: { ...INITIAL_SOURCE_RULER_OPTIONS, beats: true }, playing: true, positionFrame: 0, onSeekFrame: noop, loop: false, loopRange: null, selection: null, disabled: false, onOptions: noop, onPlay: noop, onStop: noop, onLoop: noop, onClearLoop: noop, onLoopSelection: noop, onSelectionLoop: noop, onSeek: noop };
 	try {

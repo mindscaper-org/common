@@ -11,6 +11,7 @@ import {
 	trimAudioWarpMap,
 } from '../src/common/editor/audio-warp-domain.ts';
 import { normalizeAudioGrooveTemplate } from '../src/common/editor/audio-groove-template.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const IDENTITY_WARP = {
 	feature: 'audio-warp',
@@ -43,7 +44,7 @@ test('strict normalization rejects wrong features, open records, invalid modes, 
 	assert.throws(() => normalizeAudioWarpMap({ ...IDENTITY_WARP, extra: true }), /unsupported field/iu);
 	assert.throws(() => normalizeAudioWarpMap({
 		feature: 'audio-warp',
-		points: Array.from({ length: 4_097 }, (_, index) => ({ outer: index, source: index, mode: 'forward' })),
+		points: createFixtureArray(4_097, (index) => ({ outer: index, source: index, mode: 'forward' })),
 	}), /2 through 4096/iu);
 	assert.throws(() => normalizeAudioWarpMap({
 		feature: 'audio-warp', points: [

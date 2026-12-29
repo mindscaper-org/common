@@ -10,6 +10,7 @@ import { streamWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('ordinary File Open restores the exact WAV and authored cut from a numbered AES31 download', async context => {
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
@@ -25,7 +26,7 @@ test('ordinary File Open restores the exact WAV and authored cut from a numbered
 			},
 		} as unknown as Options['fileService'],
 	});
-	const pcm = Float32Array.from({ length: 4800 }, (_, index) => index % 4 < 2 ? .25 : -.125);
+	const pcm = createFixtureSamples(4800, (index) => index % 4 < 2 ? .25 : -.125);
 	const file = new File([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }))], 'Voice.wav', { type: 'audio/wav' });
 	await controller.actions.project.importFiles([file], { destination: 'timeline', timelineStartFrame: 7 });
 	assert.ok(await controller.actions.export.exportAdl());

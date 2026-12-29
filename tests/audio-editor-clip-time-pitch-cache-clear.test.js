@@ -4,6 +4,7 @@ import test from 'node:test';
 import { ClipTimePitchRenderCacheCoordinator } from '../src/common/editor/clip-time-pitch-cache.js';
 import { createAudioClip, createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('clearing during a late cache commit drains the job without republishing it', async () => {
 	const store = await sourceStore('clear-late-commit');
@@ -86,7 +87,7 @@ async function sourceStore(name) {
 		storageManager: null,
 	});
 	const writer = await store.beginSourceWrite('source-a', { sampleRate: 8_000, channelCount: 1 });
-	await writer.write([Float32Array.from({ length: 32 }, (_, index) => index)]);
+	await writer.write([createFixtureSamples(32, (index) => index)]);
 	await writer.commit();
 	return store;
 }
@@ -97,9 +98,7 @@ class FakeStaffPadClient {
 	async render(request) {
 		this.calls.push(request);
 		return {
-			channels: request.channels.map((input) => Float32Array.from(
-				{ length: request.outputFrames },
-				(_, frame) => input[request.selection.startFrame
+			channels: request.channels.map((input) => createFixtureSamples(request.outputFrames, (frame) => input[request.selection.startFrame
 					+ Math.min(request.selection.frameCount - 1, frame)],
 			)),
 		};

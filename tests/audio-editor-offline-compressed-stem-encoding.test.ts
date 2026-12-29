@@ -10,6 +10,7 @@ import {
 	type RenderedAudioEncodingRuntime,
 } from '../src/common/editor/controller/export/internal/rendered-audio-encoding.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CASES = Object.freeze([
 	{
@@ -36,9 +37,7 @@ test('offline compressed stems preserve input-width WAV staging and codec dither
 		const contract = captureDirectCompressedStemArchiveContract(plan as never);
 		assert.ok(contract, entry.label);
 		assert.equal(contract.renderStrategy, 'offline', entry.label);
-		const channels = Array.from(
-			{ length: Number(plan.encoding.inputChannelCount) },
-			(_value, channel) => new Float32Array(plan.outputFrames).fill((channel + 1) / 10),
+		const channels = createFixtureArray(Number(plan.encoding.inputChannelCount), (channel) => new Float32Array(plan.outputFrames).fill((channel + 1) / 10),
 		);
 		const stagedInputs: Array<readonly Float32Array[]> = [];
 		const stagingSettings: Array<Readonly<Record<string, unknown>>> = [];

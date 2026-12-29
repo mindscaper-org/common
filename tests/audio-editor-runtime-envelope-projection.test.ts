@@ -6,9 +6,10 @@ import { spawnSync } from 'node:child_process';
 import { envelopeFramesToDesignPoints } from '../src/common/editor/automation.js';
 import { MAXIMUM_ENVELOPE_PROJECTION_ENTRIES, MAXIMUM_ENVELOPE_PROJECTION_POINTS, projectTimelineEnvelopeDesignPoints } from '../src/common/editor/ui/timeline/envelope-design-projection.ts';
 import { createTimelineClipViewModel, type TimelineClipViewModelOptions, type TimelineWaveformCacheEntry } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('selection refreshes reuse immutable envelope projections in the production clip model', context => {
-	const envelope = Object.freeze(Array.from({ length: 2_048 }, (_, frame) => Object.freeze({ frame, value: 0.5 + frame / 4_096 })));
+	const envelope = Object.freeze(createFixtureArray(2_048, (frame) => Object.freeze({ frame, value: 0.5 + frame / 4_096 })));
 	const options: TimelineClipViewModelOptions = {
 		controller: { getClipVisualData: () => null }, sourceLookup: new Map(),
 		clip: { id: 'clip', sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 2_048,
@@ -29,7 +30,7 @@ void test('selection refreshes reuse immutable envelope projections in the produ
 });
 
 const range = { startFrame: 0, endFrame: Infinity };
-const frozenEnvelope = (count: number) => Object.freeze(Array.from({ length: count }, (_, frame) => Object.freeze({ frame, value: 1 })));
+const frozenEnvelope = (count: number) => Object.freeze(createFixtureArray(count, (frame) => Object.freeze({ frame, value: 1 })));
 
 void test('projection preserves point order, duplicates, bounds and validation while immutable results resist mutation', () => {
 	const owner = {}, envelope = Object.freeze([
@@ -68,7 +69,7 @@ void test('workspace envelope projections enforce combined point and entry budge
 	projectTimelineEnvelopeDesignPoints(owner, c, 1, range);
 	assert.equal(projectTimelineEnvelopeDesignPoints(owner, a, 1, range), firstA);
 	assert.notEqual(projectTimelineEnvelopeDesignPoints(owner, b, 1, range), firstB, 'the older envelope releases its weak lookup when evicted');
-	const entryOwner = {}, envelopes = Array.from({ length: MAXIMUM_ENVELOPE_PROJECTION_ENTRIES + 1 }, () => frozenEnvelope(1));
+	const entryOwner = {}, envelopes = createFixtureArray(MAXIMUM_ENVELOPE_PROJECTION_ENTRIES + 1, () => frozenEnvelope(1));
 	const first = projectTimelineEnvelopeDesignPoints(entryOwner, envelopes[0], 1, range);
 	for (const envelope of envelopes.slice(1)) projectTimelineEnvelopeDesignPoints(entryOwner, envelope, 1, range);
 	assert.notEqual(projectTimelineEnvelopeDesignPoints(entryOwner, envelopes[0], 1, range), first);

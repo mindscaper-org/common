@@ -5,6 +5,7 @@
 // separate files.
 
 import { registerMockModuleUrls } from './mock-module-urls.ts';
+import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
 
 registerMockModuleUrls({
 	'@ffmpeg/core?url': 'data:text/javascript,export default "mock-ffmpeg-asset"',
@@ -84,14 +85,14 @@ export function createController(store, renderSnapshot) {
 }
 
 export function twoTone(frameCount, sampleRate, lowAmplitude, highAmplitude) {
-	return Float32Array.from({ length: frameCount }, (_, frame) => (
+	return createFixtureSamples(frameCount, (frame) => (
 		lowAmplitude * Math.sin(2 * Math.PI * 512 * frame / sampleRate)
 		+ highAmplitude * Math.sin(2 * Math.PI * 2_048 * frame / sampleRate)
 	));
 }
 
 export function expandFixtureSamples(values) {
-	return Float32Array.from({ length: values.length * 800 }, (_, frame) => values[Math.floor(frame / 800)]);
+	return createFixtureSamples(values.length * 800, (frame) => values[Math.floor(frame / 800)]);
 }
 
 export function audioBuffer(channels, sampleRate) {
@@ -131,7 +132,7 @@ export class MockAudioBuffer {
 		this.numberOfChannels = numberOfChannels;
 		this.length = length;
 		this.sampleRate = sampleRate;
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	getChannelData(channel) { return this.channels[channel]; }

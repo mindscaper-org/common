@@ -8,6 +8,7 @@ import { decodeAup4ProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { normalizeAup4ExportSnapshot } from '../src/common/editor/aup4-export.js';
 import { createAup4ProjectTree } from '../src/common/editor/aup4-profile.js';
 import { nativeBlockFixture } from './helpers/aup4-export-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const generation of ['aup3', 'aup4'] as const) {
 	for (const reversed of [false, true]) {
@@ -126,7 +127,7 @@ function fixture(overrides: Record<string, unknown> = {}) {
 
 function tone() {
 	return { sourceId: 'source', sampleRate: 24000,
-		channels: [Float32Array.from({ length: 48000 }, (_, frame) => 0.5 * Math.sin(2 * Math.PI * 300 * frame / 24000))] };
+		channels: [createFixtureSamples(48000, (frame) => 0.5 * Math.sin(2 * Math.PI * 300 * frame / 24000))] };
 }
 
 function assertFrequency(samples: Float32Array, sampleRate: number, expected: number): void {

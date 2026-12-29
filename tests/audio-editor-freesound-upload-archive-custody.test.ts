@@ -7,6 +7,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createFreesoundUploadMetadataDefaults } from '../src/common/editor/freesound-upload-metadata.ts';
 import { normalizeSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { importFreesoundCustody, independentUploadedWav, transferFreesoundFile } from './helpers/freesound-upload-archive-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [name, expectedName] of [
 	['  Field take.wav', 'Field take.wav'],
@@ -57,7 +58,7 @@ test('Freesound custody waits for a delayed WAV conversion to complete', async c
 
 for (const custom of [true, false]) test(`Freesound ${custom ? 'custom' : 'ordinary'} authored metadata survives actual Bin import, history and fresh Scape`, async context => {
 	const metadata: Readonly<Record<string, string>> = custom ? { constructor: 'Ada', toString: 'Field take', artist: 'Recorder' } : { artist: 'Recorder' };
-	const expected = Float32Array.from({ length: 4800 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const expected = createFixtureSamples(4800, (frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	const bytes = Uint8Array.from(encodeWav([expected], { sampleRate: 48_000, float: true, metadata }));
 	const project = await importFreesoundCustody(context, new File([bytes], 'Credits.wav', { type: 'audio/wav' }), [expected], 48_000);
 	const source = project.sources[0]; assert.ok(source?.kind === 'audio');

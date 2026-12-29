@@ -11,6 +11,7 @@ import LocalAssistanceGuidedReview from
 import type { LocalAssistanceGuidedReviewedResult } from
 	'../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CROP = Object.freeze({ left: 0.2, top: 0, right: 0.2, bottom: 0 });
 const DRAFT = Object.freeze({
@@ -42,7 +43,7 @@ const AUTHORITY = Object.freeze({
 	sourceSha256: '11'.repeat(32), timingAuthoritySha256: '22'.repeat(32),
 	sourceWidth: 1_920, sourceHeight: 1_080, sourceStartFrame: 0, sourceEndFrame: 24,
 	sampleRate: 48_000, timescale: 24, selectionStartFrame: 0, selectionEndFrame: 48_000,
-	frames: Object.freeze(Array.from({ length: 25 }, (_, sourceFrame) => Object.freeze({
+	frames: Object.freeze(createFixtureArray(25, (sourceFrame) => Object.freeze({
 		sourceFrame, presentationTick: String(sourceFrame), timelineFrame: sourceFrame * 2_000,
 	}))),
 });

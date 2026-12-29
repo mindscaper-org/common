@@ -9,10 +9,11 @@ import {
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-capture-pcm-evidence.ts';
 import { collectTakeCycleLivePassEvidence } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-live-pass-evidence.ts';
 import { TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES } from '../src/common/editor/take-cycle-capture-domain.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('maximum-pass evidence keeps only one chunk accumulator live at a time', async () => {
 	resetTakeCyclePcmEvidenceAllocationProbe();
-	const captureSpans = Array.from({ length: TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES }, (_, startSample) => ({
+	const captureSpans = createFixtureArray(TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES, (startSample) => ({
 		startSample, endSample: startSample + 1,
 	}));
 	const evidence = await collectTakeCycleLivePassEvidence({

@@ -20,10 +20,11 @@ import { retainedAup4BinClips } from '../src/common/editor/aup4-pre-origin.ts';
 import type { NativeAup4Client } from '../src/common/editor/controller/document/native-project-types.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const projectRate = 8_000;
 const trackRate = 48_000;
-const normal = { name: 'Visible clip', offset: .125, samples: Array.from({ length: 60 }, () => .125) };
+const normal = { name: 'Visible clip', offset: .125, samples: createFixtureArray(60, () => .125) };
 const movedOffset = .25;
 const movedEnd = movedOffset + normal.samples.length / trackRate;
 

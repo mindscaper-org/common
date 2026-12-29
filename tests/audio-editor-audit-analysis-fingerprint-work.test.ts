@@ -9,13 +9,14 @@ import { createEditorTaskProgressCoordinator } from '../src/common/editor/contro
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectForCommandConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const owned of [true, false]) test(`${owned ? 'owned' : 'generic'} analysis fingerprint preserves same-revision document branch identity`, async () => {
 	const options = { id: 'analysis-work',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 64 }],
-		clips: Array.from({ length: 200 }, (_, index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
+		clips: createFixtureArray(200, (index) => ({ id: `c${index}`, sourceId: 'source', sourceStartFrame: 0,
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: 0 })),
-		tracks: Array.from({ length: 200 }, (_, index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
+		tracks: createFixtureArray(200, (index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
 	};
 	let project = createSoundscaperProject(options);
 	const readCommand = createResolvedCommandProjectReader(() => project, projectForCommandConsumers, { immutableGenerations: true });

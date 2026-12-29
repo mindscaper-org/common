@@ -8,6 +8,7 @@ import { createStandardDelayProcessor } from '../src/common/editor/first-party-e
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const rate of [8000, 48000]) test(`a selected ${rate} Hz render preserves twenty seconds of finite delay history`, async context => {
 	const fixture = createFixture(rate);
@@ -59,7 +60,7 @@ function createFixture(rate: number, mode?: 'disabled' | 'dry' | 'short' | 'expl
 			assert.ok(typeof startFrame === 'number' && typeof captureStartFrame === 'number'
 				&& typeof endFrame === 'number' && typeof sampleRate === 'number');
 			starts.push(startFrame);
-			const input = Float32Array.from({ length: endFrame - startFrame }, (_, index) =>
+			const input = createFixtureSamples(endFrame - startFrame, (index) =>
 				.02 * Math.sin(2 * Math.PI * 500 * (startFrame + index) / sampleRate));
 			const output = new Float32Array(input.length);
 			if (mode === 'disabled') output.set(input);

@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createEditorAnalysisVisuals } from '../src/common/editor/controller/analysis/internal/analysis-visuals.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('analysis visuals mix a centered spectrum and bounded mono overview', () => {
-	const left = Float32Array.from({ length: 200_000 }, (_, index) => index % 11 / 10);
-	const right = Float32Array.from({ length: 200_000 }, (_, index) => -(index % 7) / 10);
+	const left = createFixtureSamples(200_000, (index) => index % 11 / 10);
+	const right = createFixtureSamples(200_000, (index) => -(index % 7) / 10);
 	const visuals = createEditorAnalysisVisuals([left, right], 48_000);
 
 	assert.equal(visuals.spectrum.samples.length, 16_384);

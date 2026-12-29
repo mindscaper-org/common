@@ -15,6 +15,7 @@ import {
 	materializeMilestone5SourceArchive,
 } from '../scripts/lib/milestone-5-source-archive-extraction.mjs';
 import { claimPathExclusively } from '../scripts/lib/exclusive-rename.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('ZIP source authentication safely extracts UTF-8 vendor paths into the pinned tree', async (context) => {
 	const root = await createTestTempDirectory(context, 'm5-source-zip-');
@@ -209,7 +210,7 @@ function zipStore(files) {
 
 let CRC32_TABLE;
 function crc32(bytes) {
-	CRC32_TABLE ??= Array.from({ length: 256 }, (_, index) => {
+	CRC32_TABLE ??= createFixtureArray(256, (index) => {
 		let value = index;
 		for (let bit = 0; bit < 8; bit += 1) value = (value & 1) !== 0
 			? 0xedb88320 ^ (value >>> 1) : value >>> 1;

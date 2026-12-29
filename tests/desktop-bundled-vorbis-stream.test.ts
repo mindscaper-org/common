@@ -12,6 +12,7 @@ import {
 import { deriveDesktopAudioCodecOperation } from '../desktop/desktop-audio-codec-broker.ts';
 import type { DesktopAudioCodecProviderExecutionResult } from '../desktop/desktop-audio-codec-broker.ts';
 import type { DesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('strict Ogg Vorbis parser derives geometry from a real reviewed stream', async () => {
 	const encoded = await realStream();
@@ -82,7 +83,7 @@ async function realStream(): Promise<Uint8Array> {
 	assert.ok(runtime);
 	const request = {
 		operation: 'audio-encode', format: 'ogg-vorbis',
-		input: new Uint8Array(Float32Array.from({ length: 2_400 * 2 }, (_, index) => (
+		input: new Uint8Array(createFixtureSamples(2_400 * 2, (index) => (
 			Math.sin(index / 23) * 0.25
 		)).buffer),
 		sampleRate: 48_000, channelCount: 2, settings: { quality: 6 },
@@ -118,7 +119,7 @@ function maximallyLacedSetupStream(setupBytes: number): Uint8Array {
 		oggPage({ lacing: [identification.byteLength], body: identification, serial, sequence: sequence++, flags: 2, granule: 0n }),
 		oggPage({ lacing: [comments.byteLength], body: comments, serial, sequence: sequence++, flags: 0, granule: 0n }),
 	];
-	const setupLacing = Array.from({ length: Math.floor(setup.byteLength / 255) }, () => 255);
+	const setupLacing = createFixtureArray(Math.floor(setup.byteLength / 255), () => 255);
 	setupLacing.push(setup.byteLength % 255);
 	let setupOffset = 0;
 	for (let lacingOffset = 0; lacingOffset < setupLacing.length; lacingOffset += 255) {

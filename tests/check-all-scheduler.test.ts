@@ -5,6 +5,7 @@ import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
 
 import { runCheckTasks, type CheckTask } from '../scripts/lib/check-all-scheduler.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const task = (id: string, dependsOn: string[] = []): CheckTask => ({ id, args: [], dependsOn });
 
@@ -57,7 +58,7 @@ test('check-all rejects invalid graphs before executing any check', async () => 
 test('check-all does not start queued work after cancellation', async () => {
 	const controller = new AbortController();
 	let started = 0;
-	const states = await runCheckTasks(Array.from({ length: 8 }, (_, index) => task(String(index))), () => {
+	const states = await runCheckTasks(createFixtureArray(8, (index) => task(String(index))), () => {
 		started++;
 		controller.abort();
 		return Promise.resolve(1);

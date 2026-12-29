@@ -33,6 +33,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import {
 	TAKE_COMMAND_NOW as NOW, commandObject, flattenPublication, takeCommandGroup as group, takeCommandProject as project,
 } from './helpers/take-comp-command-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('take-comp document projection has one core-domain authority', () => {
 	const document = group() as unknown as TakeCompDocumentGroup;
@@ -68,7 +69,7 @@ test('an admitted take document projects its already normalized planning group',
 });
 
 test('sequence membership reuses the canonical track IDs admitted by take documents', context => {
-	const ids = Array.from({ length: 64 }, (_, index) => `owned-track-${index}`);
+	const ids = createFixtureArray(64, (index) => `owned-track-${index}`);
 	const tracks = ids.map(id => ({ id, type: 'audio' }));
 	const sequence = { id: 'take-sequence', trackIds: ids };
 	const normalize = String.prototype.normalize;
@@ -154,8 +155,8 @@ test('take source bounds use the local span at the last safe timeline samples', 
 });
 
 test('empty take-comp validates media ownership without recording track ranks', context => {
-	const sources = Array.from({ length: 256 }, (_, index) => ({ id: `source-${index}` }));
-	const tracks = Array.from({ length: 256 }, (_, index) => ({ id: `track-${index}` }));
+	const sources = createFixtureArray(256, (index) => ({ id: `source-${index}` }));
+	const tracks = createFixtureArray(256, (index) => ({ id: `track-${index}` }));
 	const sequences = [{ id: 'sequence-a', trackIds: tracks.map(({ id }) => id) }];
 	const document = { sources, tracks, sequences };
 	const set = Map.prototype.set;
@@ -225,7 +226,7 @@ test('take document intake reuses the admitted PCM bounds shared by many takes',
 		if (this === 'source-a') sourceIdChecks++;
 		return normalize.call(this, form);
 	});
-	const takes = Array.from({ length: 64 }, (_, index) => ({
+	const takes = createFixtureArray(64, (index) => ({
 		id: `owned-take-${String(index)}`, laneId: 'lane-a', sourceId: 'source-a',
 		startSample: 100, endSample: 500, sourceStartSample: index,
 	}));

@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { createVideoRetimeRuntimeMapper } from '../src/common/editor/video-retime-runtime-mapping.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const MAPPING_SOURCE_URL = new URL('../src/common/editor/video-retime-runtime-mapping.ts', import.meta.url);
 const V16_SOURCE_URL = new URL('../src/common/editor/video-retime-v16.ts', import.meta.url);
@@ -309,11 +310,11 @@ function linearCurve(segmentCount: number) {
 	return {
 		feature: 'video-retime',
 		version: 2,
-		points: Array.from({ length: segmentCount + 1 }, (_, outerFrame) => ({
+		points: createFixtureArray(segmentCount + 1, (outerFrame) => ({
 			outerFrame,
 			sourceFrame: { num: outerFrame, den: 1 },
 		})),
-		segments: Array.from({ length: segmentCount }, () => ({ mode: 'constant-forward' })),
+		segments: createFixtureArray(segmentCount, () => ({ mode: 'constant-forward' })),
 	};
 }
 

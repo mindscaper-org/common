@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fitBurnInTexts } from '../src/common/editor/video-caption-line-wrap.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('caption font fitting segments a job once while retaining exact Unicode wrapping and rounded advances', () => {
 	const text = 'Captions preserve cafés, Á, emoji 👩‍💻 and long words antidisestablishmentarianism. '.repeat(3);
@@ -19,7 +20,7 @@ test('caption font fitting segments a job once while retaining exact Unicode wra
 		return segmenter;
 	} }) });
 	try {
-		const fitted = fitBurnInTexts(Array.from({ length: 200 }, () => text), 720, 300, 24, 48);
+		const fitted = fitBurnInTexts(createFixtureArray(200, () => text), 720, 300, 24, 48);
 		assert.equal(fitted.fontSizePx, 27);
 		assert.equal(fitted.lineSpacingPx, 7);
 		assert.equal(fitted.texts.length, 200);

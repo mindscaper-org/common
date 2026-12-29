@@ -18,6 +18,7 @@ import {
 	createVideoSource,
 	createVideoTrack,
 } from '../src/common/editor/project-media-factory.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface MenuItem {
 	readonly id: string;
@@ -183,7 +184,7 @@ function createFfmpeg(options: { dropFrames?: number; onCut?: () => void } = {})
 			if (args.some((value) => String(value).includes('showinfo'))) {
 				return {
 					exitCode: 0,
-					logs: Array.from({ length: 300 }, (_value, index) => (
+					logs: createFixtureArray(300, (index) => (
 						`[Parsed_showinfo_0 @ 0x1] n:${index} pts:${index} iskey:${index % 10 === 0 ? 1 : 0}`
 					)),
 				};

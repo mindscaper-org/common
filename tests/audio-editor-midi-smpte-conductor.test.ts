@@ -10,6 +10,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { asBaselineSoundscaperProject, importBaselineScapeProject } from './helpers/baseline-scape-runtime.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const offset = (hour: number) => [0, 255, 0x54, 5, hour, 0, 0, 0, 0];
 const note = [0, 0x90, 60, 100, 0x83, 0x60, 0x80, 60, 0];
@@ -110,7 +111,7 @@ test('matching active SMPTE offsets deduplicate and a left trim refuses unsuppor
 test('at the native 256-track limit an ignored SMPTE offset cannot become active on the folded conductor', async () => {
 	const f = midiServiceFixture();
 	await f.service.importDocument(parseMidiFile(file(1, [tempo, [...offset(2), ...note],
-		...Array.from({ length: 254 }, () => note)]), { sampleRate: 8000 }));
+		...createFixtureArray(254, () => note)]), { sampleRate: 8000 }));
 	await f.service.addTrack();
 	assert.equal(f.project().tracks.length, 256);
 	await assert.rejects(f.service.exportFile('midi'), /ignored SMPTE Offset/iu);

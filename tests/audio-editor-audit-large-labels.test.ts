@@ -7,6 +7,7 @@ import { labeledAudioSpanRegions, selectLabeledAudioTargets } from '../src/commo
 import { createAudioGeneratorService, type AudioGeneratorDocument } from '../src/common/editor/controller/edit/generator-service.ts';
 import { parseSubRipLabels, parseWebVttLabels, serializeSubRipLabels, serializeWebVttLabels } from '../src/common/editor/label-io.js';
 import { createFixture } from './helpers/audio-editor-generator-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('an admitted many-track labeled edit reaches storage preflight with the correct shared silence estimate', async () => {
 	const labelCount = 5_000;
@@ -15,12 +16,12 @@ test('an admitted many-track labeled edit reaches storage preflight with the cor
 	const project = createSoundscaperProject({ id: 'large-label-edit',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 2, frameCount: end }],
 		tracks: [
-			...Array.from({ length: trackCount }, (_, index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
-			{ id: 'labels', type: 'label', labels: Array.from({ length: labelCount }, (_, index) => ({
+			...createFixtureArray(trackCount, (index) => ({ id: `t${index}`, clipIds: [`c${index}`] })),
+			{ id: 'labels', type: 'label', labels: createFixtureArray(labelCount, (index) => ({
 				id: `l${index}`, title: `Region ${index}`, startFrame: index * 24_000, endFrame: index * 24_000 + 12_000,
 			})) },
 		],
-		clips: Array.from({ length: trackCount }, (_, index) => ({ id: `c${index}`, sourceId: 'source',
+		clips: createFixtureArray(trackCount, (index) => ({ id: `c${index}`, sourceId: 'source',
 			sourceStartFrame: 0, sourceDurationFrames: end, timelineStartFrame: 0, durationFrames: end })),
 	});
 	assert.ok(validateSoundscaperProject(project));
@@ -40,7 +41,7 @@ test('an admitted many-track labeled edit reaches storage preflight with the cor
 });
 
 test('an imported large multiline subtitle cue roundtrips through both timed label exporters', () => {
-	const title = Array.from({ length: 150_000 }, (_, index) => index === 75_000 ? '<middle>&' : 'x').join('\n');
+	const title = createFixtureArray(150_000, (index) => index === 75_000 ? '<middle>&' : 'x').join('\n');
 	const imported = parseSubRipLabels(`1\n00:00:00,000 --> 00:00:01,000\n${title}\n`, { sampleRate: 48_000 });
 	assert.equal(imported.labels.length, 1);
 	for (const [serialize, parse] of [[serializeSubRipLabels, parseSubRipLabels], [serializeWebVttLabels, parseWebVttLabels]] as const) {

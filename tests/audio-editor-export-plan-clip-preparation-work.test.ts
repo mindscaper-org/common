@@ -4,13 +4,14 @@ import test from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('individual clip delivery prepares one isolated project per output across all admission phases', () => {
 	const count = 50;
 	const project = createSoundscaperProject({ id: 'clip-plan-work',
 		sources: [{ id: 'source', storageKey: 'source', frameCount: 64, channelCount: 1, sampleRate: 48_000 }],
-		tracks: [{ id: 'audio', clipIds: Array.from({ length: count }, (_, index) => `clip-${index}`) }],
-		clips: Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source',
+		tracks: [{ id: 'audio', clipIds: createFixtureArray(count, (index) => `clip-${index}`) }],
+		clips: createFixtureArray(count, (index) => ({ id: `clip-${index}`, sourceId: 'source',
 			timelineStartFrame: index * 64, sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) });
 	const runtime = projectForRuntimeConsumers(project);
 	let inventoryPasses = 0, clipVisits = 0;

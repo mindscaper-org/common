@@ -23,6 +23,7 @@ import {
 	nativeHelperAddonTargetForRuntime,
 	readNativeHelperAddonSourceManifest,
 } from '../scripts/lib/native-helper-addon-build.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const manifest = readNativeHelperAddonSourceManifest(ROOT);
@@ -135,7 +136,7 @@ test('a hosted instance is released on the path that succeeds', async () => {
 	});
 	assert.equal(recorder.live(), 0, 'a probed plug-in must not stay resident in a long-lived helper');
 	assert.deepEqual(recorder.events, [
-		'open', ...Array.from({ length: HOST_PROBE_BLOCKS }, () => 'process'), 'save', 'close',
+		'open', ...createFixtureArray(HOST_PROBE_BLOCKS, () => 'process'), 'save', 'close',
 	], 'the instance is released after its state is read');
 	assert.deepEqual(recorder.selections, ['fixture:gain']);
 });

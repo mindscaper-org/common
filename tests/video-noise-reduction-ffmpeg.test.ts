@@ -8,6 +8,7 @@ import { serializeNoiseReductionEffectToFfmpegV1, appendNoiseReductionFfmpegOper
 import { withNoiseReductionPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-noise-reduction-v1.ts';
 import { noiseReductionReferenceV1 } from './helpers/video-noise-reduction-reference.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -42,7 +43,7 @@ test('owning compiled noise graphs refuse lookalikes and close neutral admission
 });
 
 test('actual pinned noise graph preserves all alpha bytes and ordered repeated stages', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n,255-n,(n*17)%256,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n,255-n,(n*17)%256,n]).flat());
 	const params = [
 		{ luminance: 37.125, luminanceDetail: 1.5, luminanceContrast: 50, color: 72.25, colorDetail: 3.125, colorSmoothness: 50 },
 		{ luminance: 100, luminanceDetail: 0, color: 100, colorDetail: 0, colorSmoothness: 100 },
@@ -58,7 +59,7 @@ test('actual pinned noise graph preserves all alpha bytes and ordered repeated s
 			assert.deepEqual(cpu, independent); expected = independent;
 		}
 		const actual = execute(source, 16, stages); assert.deepEqual(actual, expected);
-		assert.deepEqual(actual.filter((_, n) => n % 4 === 3), Array.from({ length: 256 }, (_, n) => n));
+		assert.deepEqual(actual.filter((_, n) => n % 4 === 3), createFixtureArray(256, (n) => n));
 		assert.deepEqual(actual.slice(0,4), [...source.slice(0,4)], 'transparent hidden RGB remains exact through every stage');
 	}
 });

@@ -11,6 +11,7 @@ import { audioTrackChannelCount } from '../src/common/editor/project-audio-facto
 import { createTrackTransformService } from '../src/common/editor/controller/track-audio/internal/track-transform-service.ts';
 import type { TrackTransformServiceDependencies } from '../src/common/editor/controller/track-audio/internal/track-transform-service.ts';
 import { findControllerSource, type ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(playlists = false, panAutomation = false, channelCount = 2, rack?: Readonly<{
 	readonly scope: 'clip' | 'track'; readonly enabled?: boolean; readonly type?: 'reverb' | 'noise-gate';
@@ -41,7 +42,7 @@ function fixture(playlists = false, panAutomation = false, channelCount = 2, rac
 			channelsSwapped: 'Swapped', leftChannel: 'Left', rightChannel: 'Right', stereo: 'Stereo' },
 		derivedSources: {
 			uniqueClipSources: clips => [...new Set(clips.map(clip => clip.sourceId))].map(id => findControllerSource(view(), id)!),
-			sourceChannelsForEdit: async source => Array.from({ length: source.channelCount }, (_, channel) => new Float32Array(source.frameCount).fill((channel + 1) / 4)),
+			sourceChannelsForEdit: async source => createFixtureArray(source.channelCount, (channel) => new Float32Array(source.frameCount).fill((channel + 1) / 4)),
 			persistDerivedSource: async (source, channels, name) => { const id = `derived-${++sequence}`; return {
 				source: { ...source, id, storageKey: id, name, channelCount: channels.length }, channels, buffer: null }; },
 			persistRenderedMixSource: async () => { throw new Error('Unexpected mix render'); }, rollbackDerivedSources: async () => {},

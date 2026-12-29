@@ -22,6 +22,7 @@ import {
 	DIAGNOSTIC_MEASUREMENT_POLICY,
 	workloadThresholds,
 } from '../scripts/lib/quality-budget-config.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type MutableRecord = Record<string, unknown>;
 type MutableRun = MutableRecord & {
@@ -294,9 +295,7 @@ test('fixture, identity, package, artifact, media, observation, and run shapes f
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(nonFinite, expectation()), /finite JSON data/u);
 
 	const oversizedArtifacts = makeMeasurement();
-	oversizedArtifacts.artifactAuthority.runtimeArtifacts = Array.from(
-		{ length: 65 },
-		(_, index) => ({
+	oversizedArtifacts.artifactAuthority.runtimeArtifacts = createFixtureArray(65, (index) => ({
 			familyId: 'sherpa-onnx', version: '1.13.5', artifactId: `runtime-${index}`,
 			target: 'linux-x64', byteLength: 1, sha256: 'b'.repeat(64),
 		}),

@@ -5,8 +5,9 @@ import test from 'node:test';
 import { createDerivedSourceService, type DerivedSourceServiceDependencies } from '../src/common/editor/controller/track-audio/internal/derived-audio/derived-source-service.ts';
 import { SOURCE_CHUNK_FRAMES, writeBuffer, type AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import type { ControllerProject, ControllerSource } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const pcm = Float32Array.from({ length: SOURCE_CHUNK_FRAMES + 5 }, (_, index) => (index % 13) / 13);
+const pcm = createFixtureSamples(SOURCE_CHUNK_FRAMES + 5, (index) => (index % 13) / 13);
 const unsupported = new DOMException('Sample rate is not in the supported range.', 'NotSupportedError');
 
 for (const failure of [null, unsupported]) test(`derived PCM is durable independently of its optional native cache: ${failure?.name ?? 'supported'}`, async () => {

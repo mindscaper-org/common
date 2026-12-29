@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { AudioTrackFreezeV1, AudioTrackFreezeDigestsV1 } from '../../src/common/editor/audio-track-freeze-v21.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export function freezeWorkFixture(count = 120, installed = false) {
 	const sha = 'a'.repeat(64);
@@ -8,7 +9,7 @@ export function freezeWorkFixture(count = 120, installed = false) {
 		automationDigestSha256: sha, freshnessDigestSha256: sha };
 	const freeze: AudioTrackFreezeV1 = { schemaVersion: 1, derivedSourceId: 'derived', ...digests,
 		renderStartFrame: 0, renderFrameCount: count * 10, capturePosition: 'post-insert-pre-strip' };
-	const clips = Array.from({ length: count }, (_, index) => ({ id: `clip-${String(index)}`, kind: 'audio',
+	const clips = createFixtureArray(count, (index) => ({ id: `clip-${String(index)}`, kind: 'audio',
 		sourceId: `source-${String(index)}`, timelineStartFrame: index * 10, sourceStartFrame: 0,
 		sourceDurationFrames: 10, durationFrames: 10 }));
 	const sources: Record<string, unknown>[] = clips.map(clip => ({ id: clip.sourceId, kind: 'audio',

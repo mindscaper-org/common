@@ -8,9 +8,10 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const shape of ['ramp', 'triangle'] as const) test(`File Open retains audio with densely sampled ${shape} DAWproject automation`, async () => {
-	const points = Array.from({ length: 6_001 }, (_, index) =>
+	const points = createFixtureArray(6_001, (index) =>
 		`<RealPoint time="${index / 1_000}" value="${shape === 'ramp' ? index / 6_000 : Math.min(index, 6_000 - index) / 3_000}" interpolation="linear"/>`).join('');
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData/>',
 		files: [{ path: 'take.wav', blob: new Blob([Uint8Array.from(encodeWav([new Float32Array(288_000)], { sampleRate: 48_000, float: true }))]) }],

@@ -27,6 +27,7 @@ import {
 	NativeWatchReconciliationError,
 	type WatchCandidateStateV1,
 } from '../src/common/editor/native-watch-reconciliation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const RULE_ID = 'aa'.repeat(16);
 const GRANT_ID = 'bb'.repeat(16);
@@ -68,7 +69,7 @@ test('an import mode is explicit and an extension list is bounded and unique', (
 	assert.throws(() => rule({ extensions: ['mp4', 'MP4'] }), /same extension twice/u);
 	assert.throws(() => rule({ extensions: ['mp 4'] }), /short alphanumeric suffix/u);
 	assert.throws(
-		() => rule({ extensions: Array.from({ length: 33 }, (_, index) => `e${String(index)}`) }),
+		() => rule({ extensions: createFixtureArray(33, (index) => `e${String(index)}`) }),
 		/extension ceiling/u,
 	);
 });

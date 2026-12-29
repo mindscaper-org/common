@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { overwriteClipRanges } from '../src/common/editor/commands/clip-overwrite-ranges.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('overwrite resolves a large target track without repeated clip catalog scans', () => {
 	let idReads = 0;
-	const clips = Array.from({ length: 1_000 }, (_, index) => ({
+	const clips = createFixtureArray(1_000, (index) => ({
 		get id() { idReads += 1; return `clip-${String(index)}`; },
 		timelineStartFrame: index * 10,
 		durationFrames: 5,
@@ -23,7 +24,7 @@ test('overwrite resolves a large target track without repeated clip catalog scan
 test('overwrite propagates cuts through a linked chain without rescanning unrelated material', () => {
 	const chainLength = 100;
 	let unlinkedReads = 0;
-	const tracks = Array.from({ length: chainLength }, (_, index) => ({ id: `track-${String(index)}`, clipIds: [] as string[] }));
+	const tracks = createFixtureArray(chainLength, (index) => ({ id: `track-${String(index)}`, clipIds: [] as string[] }));
 	const linkedClips = tracks.flatMap((track, index) => {
 		const clips = [index - 1, index].filter(link => link >= 0 && link < chainLength - 1).map(link => ({
 			id: `${track.id}-link-${String(link)}`,
@@ -34,7 +35,7 @@ test('overwrite propagates cuts through a linked chain without rescanning unrela
 		track.clipIds.push(...clips.map(clip => clip.id));
 		return clips;
 	});
-	const unlinked = Array.from({ length: 100 }, (_, index) => ({
+	const unlinked = createFixtureArray(100, (index) => ({
 		id: `unlinked-${String(index)}`,
 		get avLinkId() { unlinkedReads += 1; return null; },
 		timelineStartFrame: 30 + index * 10,
@@ -56,12 +57,12 @@ test('overwrite keeps exact gaps when many cuts arrive out of timeline order', (
 	const track = { id: 'target', clipIds: ['long', 'late'] };
 	const clip = { id: 'long', timelineStartFrame: 0, durationFrames: count * 4 };
 	const late = { id: 'late', timelineStartFrame: count * 4, durationFrames: 10 };
-	const state = Array.from({ length: count }, (_, index) => {
+	const state = createFixtureArray(count, (index) => {
 		const moving = { id: `moving-${String(index)}`, timelineStartFrame: (count - index - 1) * 4, durationFrames: 2 };
 		return { clip: moving, track, updated: moving };
 	});
 	assert.deepEqual(overwriteClipRanges({ clips: [clip, late], tracks: [track] }, state), new Map([
-		['long', Array.from({ length: count }, (_, index) => [index * 4 + 2, index * 4 + 4])],
+		['long', createFixtureArray(count, (index) => [index * 4 + 2, index * 4 + 4])],
 	]));
 });
 

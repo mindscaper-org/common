@@ -8,6 +8,7 @@ import { hasDeclaredLeadingVideoEdit } from '../src/common/editor/video-timing-d
 import { createVideoTimingDemuxReader } from '../src/common/editor/video-timing-demux-reader.ts';
 import { createImportVideoFile } from '../src/common/editor/controller/import/internal/source-import.ts';
 import { createFixture } from './helpers/audio-editor-source-import-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const MEDIA_TIMESCALE = 600;
 const SAMPLE_COUNT = 10;
@@ -22,7 +23,7 @@ interface EditEntry {
 
 /** The coded grid every fixture below carries, before any edit list applies. */
 function codedTicks(offsetSamples = 0, count = SAMPLE_COUNT): readonly bigint[] {
-	return Array.from({ length: count }, (_value, index) => BigInt((index + offsetSamples) * SAMPLE_TICKS));
+	return createFixtureArray(count, (index) => BigInt((index + offsetSamples) * SAMPLE_TICKS));
 }
 
 function timingOf(movieTimescale: number, edits: readonly EditEntry[] | null) {

@@ -14,6 +14,7 @@ import {
 	validateDirectWavRendererResult,
 	validateDirectWavSmokeResult,
 } from '../desktop/direct-wav-smoke.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PLAN = Object.freeze({
 	schemaVersion: 1,
@@ -53,7 +54,7 @@ test('direct export payload closes packaged BWF renderer and native evidence', (
 		...PLAN,
 		renderer,
 		native: {
-			selectionPurposes: Array.from({ length: 5 }, () => 'audio-pcm-mix'),
+			selectionPurposes: createFixtureArray(5, () => 'audio-pcm-mix'),
 			completedBytes: DIRECT_WAV_SMOKE_FILE_BYTES,
 			completedAiffBytes: DIRECT_AIFF_SMOKE_FILE_BYTES,
 			completedBwfBytes: DIRECT_BWF_SMOKE_FILE_BYTES,

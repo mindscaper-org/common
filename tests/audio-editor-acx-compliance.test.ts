@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createAcxComplianceReport } from '../src/common/editor/acx-compliance.ts';
 import { analyzeAudioChannels, createStreamingAudioAnalyzer } from '../src/common/editor/analysis.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const passing = { sampleRate: 44_100, channelCount: 1, frameCount: 44_100,
 	peakDbfs: -3, rmsDbfs: -20, noiseFloorDbfs: -65 };
@@ -28,7 +29,7 @@ test('ACX checks use inclusive published audio limits and distinguish missing me
 
 test('noise floor measures the quietest complete 400 ms window across arbitrary PCM chunks', () => {
 	const sampleRate = 8_000;
-	const signal = Float32Array.from({ length: sampleRate * 2 }, (_, i) => i >= 5_600 && i < 8_800 ? 0.0001 : 0.1);
+	const signal = createFixtureSamples(sampleRate * 2, (i) => i >= 5_600 && i < 8_800 ? 0.0001 : 0.1);
 	const oneShot = analyzeAudioChannels([signal], sampleRate);
 	assert.ok(Math.abs(Number(oneShot.noiseFloorDbfs) + 80) < 0.001);
 	const streamed = createStreamingAudioAnalyzer({ sampleRate, channelCount: 1 });

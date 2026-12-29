@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { changedVideoFile, createHarness, deferred, FIRST_LOCATOR, OLD_BINDING, replacementBinding, videoFile } from './helpers/project-bin-video-relink-harness.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const heldPhase of ['binding acknowledgement', 'derivatives', 'activation'] as const) {
 	for (const change of ['remove', 'replace', 'unrelated'] as const) {
@@ -113,7 +114,7 @@ test('video relink admission visits only the selected source at the end of a lar
 	let examinedBeforeProbe = 0;
 	const fixture = createHarness({ admitCandidate: () => { examinedBeforeProbe = examined; } });
 	const selected = fixture.project.sources.find(source => source.id === 'video-solo-source')!;
-	const unrelated = Array.from({ length: 4096 }, (_, index) => ({ id: `video-${index}`, kind: 'video' as const }));
+	const unrelated = createFixtureArray(4096, (index) => ({ id: `video-${index}`, kind: 'video' as const }));
 	const sources = new Proxy([...unrelated, ...fixture.project.sources.filter(source => source !== selected), selected], {
 		get(target, property, receiver) {
 			if (typeof property === 'string' && /^\d+$/u.test(property)) examined++;

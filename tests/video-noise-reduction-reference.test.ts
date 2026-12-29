@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withNoiseReductionPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-noise-reduction-v1.ts';
 import { noiseReductionReferenceV1, type NoiseReductionReferenceControlsV1 } from './helpers/video-noise-reduction-reference.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const DEFAULTS: NoiseReductionReferenceControlsV1 = Object.freeze({ luminance: 0, luminanceDetail: 50, luminanceContrast: 0,
 	color: 0, colorDetail: 50, colorSmoothness: 50 });
@@ -96,7 +97,7 @@ test('bounded generated two-dimensional fixtures compare every control, fraction
 });
 
 test('all256 alpha values including zero and175 retain original alpha and transparent hidden gamut bytes', async () => {
-	const source = Array.from({ length: 256 }, (_, alpha) => [alpha % 2 ? 255 : 0, (alpha * 17) % 256, 255 - alpha, alpha]).flat();
+	const source = createFixtureArray(256, (alpha) => [alpha % 2 ? 255 : 0, (alpha * 17) % 256, 255 - alpha, alpha]).flat();
 	const params = controls({ luminance: 81.25, luminanceDetail: 0, luminanceContrast: 37.125, color: 63.28125, colorDetail: 0, colorSmoothness: 50.1953125 });
 	const expected = noiseReductionReferenceV1(source, 16, params), result = await actual(source, 16, params);
 	assert.deepEqual(result, expected); assert.deepEqual(result.slice(0, 4), source.slice(0, 4));
@@ -117,7 +118,7 @@ test('ordered repeated stages compare fresh original neighborhoods and release e
 function fixture(width: number, height: number): number[] {
 	const palette = [[0,0,0], [255,255,255], [255,0,0], [0,255,0], [0,0,255], [73,128,219], [99,100,101], [130,110,90]];
 	const alpha = [0,1,127,175,254,255]; let seed = width * 8191 + height;
-	return Array.from({ length: width * height }, (_, index) => {
+	return createFixtureArray(width * height, (index) => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		const rgb = palette[(seed >>> 16) % palette.length]!;
 		return [...rgb, alpha[index % alpha.length]!];

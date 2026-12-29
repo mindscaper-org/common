@@ -5,6 +5,7 @@ import test from 'node:test';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
 import { encodeBextPayload, normalizeBextMetadata } from '../src/common/editor/broadcast-wave.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const LOUDNESS_SENTINEL = 0x7fff;
@@ -27,9 +28,7 @@ test('a silent programme captures a not-measured true peak instead of an unencod
 });
 
 test('a programme quieter than the BEXT range captures every loudness field as not measured', () => {
-	const tone = Float32Array.from(
-		{ length: SAMPLE_RATE * 3 },
-		(_, frame) => 1e-6 * Math.sin(2 * Math.PI * 1_000 * frame / SAMPLE_RATE),
+	const tone = createFixtureSamples(SAMPLE_RATE * 3, (frame) => 1e-6 * Math.sin(2 * Math.PI * 1_000 * frame / SAMPLE_RATE),
 	);
 	const measurement = measureBextLoudness([tone, tone], SAMPLE_RATE);
 	assert.doesNotThrow(() => normalizeBextMetadata({ ...measurement }));
@@ -61,9 +60,7 @@ test('a silent BWF delivery writes its file rather than failing after the render
 });
 
 test('a measurable programme still carries its loudness numbers into the chunk', () => {
-	const tone = Float32Array.from(
-		{ length: SAMPLE_RATE * 4 },
-		(_, frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / SAMPLE_RATE),
+	const tone = createFixtureSamples(SAMPLE_RATE * 4, (frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / SAMPLE_RATE),
 	);
 	const measurement = measureBextLoudness([tone, tone], SAMPLE_RATE);
 	const payload = encodeBextPayload({ ...measurement });

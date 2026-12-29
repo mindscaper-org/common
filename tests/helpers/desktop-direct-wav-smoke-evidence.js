@@ -7,6 +7,7 @@ import {
 	DESKTOP_DIRECT_WAV_SMOKE_FIXTURE,
 	DESKTOP_DIRECT_WAV_SMOKE_MODE,
 } from '../../scripts/lib/desktop-direct-wav-smoke.mjs';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export function validDesktopDirectWavPayload(invocation) {
 	return {
@@ -25,7 +26,7 @@ export function validDesktopDirectWavPayload(invocation) {
 			downloadVisible: false,
 		},
 		native: {
-			selectionPurposes: Array.from({ length: 5 }, () => 'audio-pcm-mix'),
+			selectionPurposes: createFixtureArray(5, () => 'audio-pcm-mix'),
 			completedBytes: DESKTOP_DIRECT_WAV_SMOKE_FIXTURE.output.byteLength,
 			completedAiffBytes: DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE.output.byteLength,
 			completedBwfBytes: DESKTOP_DIRECT_BWF_SMOKE_FIXTURE.output.byteLength,

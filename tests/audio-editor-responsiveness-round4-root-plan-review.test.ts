@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { orderParallelStackTasks } from '../src/common/editor/engine/parallel-stack-planning-index.ts';
 import type { ParallelStackTask } from '../src/common/editor/engine/parallel-stack-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /** Frozen predecessor algorithm: numeric task scans repeat until a pass makes no progress. */
 function originalOrder(tasks: readonly ParallelStackTask[], workers: number): readonly ParallelStackTask[] {
@@ -32,12 +33,12 @@ function observe(operation: () => readonly ParallelStackTask[]) {
 
 test('independent exhaustive four-node acyclic graphs preserve task order, worker and edge ownership', context => {
 	const arcs = Array.from({ length: 4 }, (_, destination) => (
-		Array.from({ length: 4 }, (_, source) => [source, destination] as const)
+		createFixtureArray(4, (source) => [source, destination] as const)
 			.filter(([source]) => source !== destination)
 	)).flat();
 	let comparisons = 0;
 	for (let mask = 0; mask < 2 ** arcs.length; mask++) {
-		const tasks: readonly ParallelStackTask[] = Array.from({ length: 4 }, (_, index) => {
+		const tasks: readonly ParallelStackTask[] = createFixtureArray(4, (index) => {
 			const dependencies = arcs.filter(([, destination], bit) => destination === index && Boolean(mask >> bit & 1))
 				.map(([source]) => source);
 			return {

@@ -11,6 +11,7 @@ import {
 	masteringSequenceEntryTitle,
 	validateMasteringSequenceV23,
 } from '../src/common/editor/mastering-sequence.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const region = (id: string, startFrame: number, endFrame: number, overrides = {}) => ({
 	id, sequenceId: 'seq', name: `Region ${id}`, startFrame, endFrame, ...overrides,
@@ -205,7 +206,7 @@ test('malformed input is refused rather than repaired', () => {
 });
 
 test('the sequence is bounded, and says so rather than accepting anything', () => {
-	const entries = Array.from({ length: MASTERING_SEQUENCE_LIMITS.maximumEntries + 1 }, (_, index) => ({
+	const entries = createFixtureArray(MASTERING_SEQUENCE_LIMITS.maximumEntries + 1, (index) => ({
 		id: `e${index}`, annotationId: 'a',
 	}));
 	assert.throws(() => sequence({ entries }), /maximum entry count/u);
@@ -214,7 +215,7 @@ test('the sequence is bounded, and says so rather than accepting anything', () =
 		/exceeds its maximum/u,
 	);
 	const metadata = Object.fromEntries(
-		Array.from({ length: MASTERING_SEQUENCE_LIMITS.maximumMetadataEntries + 1 }, (_, index) => [`k${index}`, 'v']),
+		createFixtureArray(MASTERING_SEQUENCE_LIMITS.maximumMetadataEntries + 1, (index) => [`k${index}`, 'v']),
 	);
 	assert.throws(() => sequence({ entries: [{ id: 'e', annotationId: 'a', metadata }] }), /maximum entry count/u);
 });

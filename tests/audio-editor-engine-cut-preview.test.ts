@@ -10,6 +10,7 @@ import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-cl
 import { createProject } from './helpers/audio-editor-runtime-harness.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(multipleTracks = false, contextRate = 48_000) {
 	const context = new MockAudioContext({ sampleRate: contextRate });
@@ -275,7 +276,7 @@ for (const burstFrame of [12000, 36000]) test(`cut preview keeps one continuous 
 		let at = prefix;
 		for (const range of ranges) { input.set(raw.subarray(range.startFrame, range.endFrame), at); at += range.endFrame - range.startFrame; }
 		// Independent single-tap delay reference: history is evaluated before the requested crop.
-		const output = Float32Array.from({ length: frames }, (_, frame) => input[prefix + frame - 24000] ?? 0);
+		const output = createFixtureSamples(frames, (frame) => input[prefix + frame - 24000] ?? 0);
 		return { sampleRate: 48000, length: frames, numberOfChannels: 1, channels: [output], getChannelData: () => output };
 	};
 	try {

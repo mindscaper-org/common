@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/controller/import/internal/imported-source-provenance.ts';
 import { canonicalizeImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { createImportedSourceProvenance } from '../src/common/editor/source-provenance.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const INSPECT: ImportedMediaMetadataInspector = async () => ({
 	metadata: {
@@ -60,9 +61,9 @@ test('normal file imports become attributed local-file provenance with embedded 
 });
 
 test('metadata truncated at the inspection node limit remains valid import provenance', async () => {
-	const tags = Object.fromEntries(Array.from({ length: 16 }, (_, index) => [
+	const tags = Object.fromEntries(createFixtureArray(16, (index) => [
 		`field-${String(index).padStart(2, '0')}`,
-		Array.from({ length: 512 }, () => null),
+		createFixtureArray(512, () => null),
 	]));
 	const inspected = await canonicalizeImportedMediaMetadata(tags);
 	assert.equal(inspected.warnings.some((warning) => warning.includes('8192 values')), true);

@@ -6,6 +6,7 @@ import { prepareProjectEdgeGeometryV21 } from '../src/common/editor/engine/proje
 import { createProjectSoloGainResolverV21, createProjectVcaGainResolverV21 } from '../src/common/editor/engine/project-strip-control-index-v21.ts';
 import { edgeDestinationWidth, admTerminalStrip } from '../src/common/editor/engine/project-graph-v21-edges.ts';
 import { createDefaultMixerGraphV21, type MixerEdgeV21, type MixerStripV21, type MixerVcaV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function strip(id: string, width = 2): MixerStripV21 {
 	return { id, name: id, color: '', gain: 1, pan: 0, mute: false, solo: false,
@@ -18,7 +19,7 @@ test('graph edge geometry avoids repeat track, mixer, output and group scans and
 	let outputReads = 0;
 	let groupReads = 0;
 	let groupWidth = 6;
-	const tracks = Array.from({ length: 100 }, (_, index) => ({
+	const tracks = createFixtureArray(100, (index) => ({
 		get id() { trackReads += 1; return `track-${String(index)}`; },
 		effects: [{ id: 'effect', type: 'limiter' }],
 	}));

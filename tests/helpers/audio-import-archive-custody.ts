@@ -19,6 +19,7 @@ import { createMemoryFfmpeg } from './audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { nativeSidecarFixture } from './framescaper-native-sidecar-fixture.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Exercise the actual import and portable archive owners with an independent recipient. */
 export async function importAndReopenAudio(context: TestContext, file: File, options: {
@@ -72,7 +73,7 @@ export async function importAndReopenAudio(context: TestContext, file: File, opt
 	return { project: restored, source, contribution, channels };
 
 	async function readChannels(store: ReturnType<typeof createSoundscaperProjectStore>, descriptor: { channelCount: number; storageKey: string }) {
-		const samples = Array.from({ length: descriptor.channelCount }, () => [] as number[]);
+		const samples = createFixtureArray(descriptor.channelCount, () => [] as number[]);
 		for await (const chunk of store.readSourceChunks(descriptor.storageKey)) {
 			assert.equal(chunk.channels.length, samples.length);
 			for (let channel = 0; channel < samples.length; channel++) samples[channel]!.push(...chunk.channels[channel]!);

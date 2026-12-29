@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { createEffect } from '../src/common/editor/effects.js';
 import { nativeRackEffectCommit, supportsLiveRackEffectGesture } from '../src/common/editor/ui/inspector/live-rack-effect-gesture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const TYPES = ['audacity-bass-treble', 'audacity-phaser', 'audacity-wahwah',
@@ -17,7 +18,7 @@ interface LiveProcessor {
 	reset(): void;
 }
 function tone(frames: number, offset = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
+	return createFixtureSamples(frames, (frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
 }
 
 for (const type of TYPES) {

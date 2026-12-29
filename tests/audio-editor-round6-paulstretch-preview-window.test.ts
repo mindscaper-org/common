@@ -6,6 +6,7 @@ import { createSelectionEffectPreviewService } from '../src/common/editor/contro
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkerRequest {
 	readonly effectType: string;
@@ -26,7 +27,7 @@ for (const scenario of [
 ]) test(`Paulstretch ${scenario.name} preview respects its actual selected input`, async () => {
 	const frames = scenario.seconds * sampleRate;
 	const selectedFrames = (scenario.selectionSeconds ?? scenario.seconds) * sampleRate;
-	const input = Float32Array.from({ length: frames }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
+	const input = createFixtureSamples(frames, (frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
 	const params = normalizeAudioSelectionEffectParams(type, { stretchFactor: scenario.factor, timeResolution: scenario.resolution });
 	let played: Float32Array[] = [];
 	let admittedFrames = 0;

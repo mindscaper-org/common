@@ -12,6 +12,7 @@ import {
 	macroScriptIsRunnable,
 	saveMacroScript,
 } from '../src/common/editor/macro-script-library.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('an absent library normalizes to the current schema with no programs', () => {
 	assert.deepEqual(createMacroScriptLibrary(), {
@@ -112,7 +113,7 @@ test('imported programs stay runnable after edits without changing their legacy 
 
 	await service.flush();
 	assert.deepEqual(written.map(([key]) => key),
-		Array.from({ length: written.length }, () => MACRO_SCRIPT_LIBRARY_SETTING_KEY));
+		createFixtureArray(written.length, () => MACRO_SCRIPT_LIBRARY_SETTING_KEY));
 	assert.throws(() => service.trust('missing'), /does not exist/u);
 });
 

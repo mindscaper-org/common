@@ -7,6 +7,7 @@ import { createAup4ProjectTree } from '../src/common/editor/aup4-profile.js';
 import { decodeAup4ProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { nativeBlockFixture } from './helpers/aup4-export-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function production(clipChanges: Record<string, unknown> = {}, sourceRate = 48_000) {
 	const source = { id: 'recording', kind: 'audio', name: 'Recording', frameCount: 16, channelCount: 1,
@@ -17,7 +18,7 @@ function production(clipChanges: Record<string, unknown> = {}, sourceRate = 48_0
 		...clipChanges };
 	const project = createSoundscaperProject({ id: 'warped-production', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [{ id: 'track', type: 'audio', clipIds: [clip.id] }] });
-	const channels = [Float32Array.from({ length: 16 }, (_, frame) => frame / 16)];
+	const channels = [createFixtureSamples(16, (frame) => frame / 16)];
 	return { project, channels, source };
 }
 
@@ -72,7 +73,7 @@ test('identity warp and an ordinary unwarped clip preserve exact PCM and origina
 	const identity = deliver(production({ durationFrames: 16,
 		warpMap: { feature: 'audio-warp', points: [{ outer: 0, source: 0, mode: 'forward' }, { outer: 16, source: 16, mode: 'forward' }] },
 	}));
-	assert.deepEqual(identity.sources[0]!.channels[0], Float32Array.from({ length: 16 }, (_, frame) => frame / 16));
+	assert.deepEqual(identity.sources[0]!.channels[0], createFixtureSamples(16, (frame) => frame / 16));
 	const ordinary = deliver(production({ warpMap: null }));
 	assert.equal(ordinary.sources[0]!.channels[0]!.length, 16);
 	assert.equal(ordinary.project.clips[0]!.durationFrames, 8);

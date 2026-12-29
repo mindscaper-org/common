@@ -23,6 +23,7 @@ import {
 } from '../desktop/desktop-audio-codec-operation-contract.ts';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import type { DesktopAudioDecodeFormat } from '../desktop/desktop-audio-decode-formats.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FORMAT_CASES = Object.freeze([
 	Object.freeze({ format: 'flac', settings: Object.freeze({ compressionLevel: 5 }), expected: Object.freeze({ compressionLevel: 5, bitDepth: 24 }) }),
@@ -178,7 +179,7 @@ test('integer staged WAVs reuse the WAV reader and multichannel open formats ret
 	await runtime.encode(integerWav, 'flac', { compressionLevel: 5 });
 	assert.deepEqual(readF32(requests[0]?.input ?? new Uint8Array()), [0.5, 0.25, -0.5, -0.25]);
 
-	const channels = Array.from({ length: 4 }, (_, channel) => Float32Array.of(channel / 8, (channel + 4) / 8));
+	const channels = createFixtureArray(4, (channel) => Float32Array.of(channel / 8, (channel + 4) / 8));
 	const multichannel = new Blob([Uint8Array.from(encodeWav(channels, {
 		sampleRate: 48_000, bitDepth: 32, float: true,
 	}))], { type: 'audio/wav' });
@@ -411,7 +412,7 @@ function extension(format: DesktopAudioCodecFormat): string {
 
 function readF32(bytes: Uint8Array): number[] {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	return Array.from({ length: bytes.byteLength / 4 }, (_, index) => view.getFloat32(index * 4, true));
+	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }
 
 function interleavedBytes(samples: readonly number[]): Uint8Array {

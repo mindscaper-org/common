@@ -12,11 +12,12 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { initializePffft } from '../src/common/editor/pffft.js';
 import { serializeAudacityNoiseProfile } from '../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 function harness(profileRate: number, projectRate = 48_000) {
-	const noise = Float32Array.from({ length: 4096 }, (_, frame) => 0.2 * Math.sin(2 * Math.PI * 750 * frame / profileRate));
+	const noise = createFixtureSamples(4096, (frame) => 0.2 * Math.sin(2 * Math.PI * 750 * frame / profileRate));
 	const profile = captureAudacityNoiseProfile([noise], profileRate);
 	let project = createSoundscaperProject({ id: 'project', sampleRate: projectRate,
 		tracks: [createAudioTrack({ id: 'track', clipIds: [] }, projectRate)] });

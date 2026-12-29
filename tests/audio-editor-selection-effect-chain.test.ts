@@ -6,6 +6,7 @@ import { matchAudacitySelectionChannels } from '../src/common/editor/audacity-se
 import { runSelectionEffectChain } from '../src/common/editor/selection-effect-chain.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { isBatchableSelectionEffectStep, type SelectionEffectChainStep } from '../src/common/editor/selection-effect-chain-contract.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const input = [Float32Array.of(-0, 0, 1.401298464324817e-45, -1.401298464324817e-45, .25, -.125, .5), Float32Array.of(.125, -.25, -.5, .75, 0, -0, 1e-40)];
 const steps: SelectionEffectChainStep[] = [
@@ -48,8 +49,7 @@ test('actual reverse and repeat DSP retain signed zero, subnormal PCM and owned 
 		assert.equal(calls, 2);
 		assert.equal(actual.length, original.length);
 		for (const [index, channel] of actual.entries()) {
-			const expected = Float32Array.from({ length: reversed[index]!.length * 3 },
-				(_, frame) => reversed[index]![frame % reversed[index]!.length]!);
+			const expected = createFixtureSamples(reversed[index]!.length * 3, (frame) => reversed[index]![frame % reversed[index]!.length]!);
 			assert.deepEqual(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength), new Uint8Array(expected.buffer));
 			assert.notEqual(channel, lastRendered[index]);
 			assert.deepEqual(channels[index], original[index], 'the borrowed input remains unchanged');
@@ -62,7 +62,7 @@ test('closed packets reject context, realtime and reviewed effects before any DS
 		assert.equal(isBatchableSelectionEffectStep({ effectType, params: {} }), false);
 		await assert.rejects(runSelectionEffectChain([{ effectType, params: {} }], input, 48000, async () => { throw new Error('DSP must not start'); }), /Unsupported selection effect chain/);
 	}
-	await assert.rejects(runSelectionEffectChain(Array.from({ length: 33 }, () => steps[0]!), input, 48000, applyAudioSelectionEffectAsync), /one to 32/);
+	await assert.rejects(runSelectionEffectChain(createFixtureArray(33, () => steps[0]!), input, 48000, applyAudioSelectionEffectAsync), /one to 32/);
 });
 
 test('headless chain fallback fences each individual DSP completion and worker packets retain each step timeout', async () => {

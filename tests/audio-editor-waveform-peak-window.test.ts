@@ -10,6 +10,7 @@ import {
 	readWaveformPcmWindow,
 } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function deferred<T>() {
 	let resolvePromise: (value: T) => void = () => undefined;
@@ -177,7 +178,7 @@ test('waveform peak windows reject allocation beyond the viewport bucket budget'
 });
 
 test('waveform peak windows explicitly bound retained channels and total transient memory', async () => {
-	const channels = Array.from({ length: 4 }, (_, channel) => new Float32Array(100).fill(channel));
+	const channels = createFixtureArray(4, (channel) => new Float32Array(100).fill(channel));
 	const window = await readWaveformPeakWindow({
 		channelCount: channels.length,
 		chunkFrames: 100,

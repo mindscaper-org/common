@@ -7,13 +7,14 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the public analyzer adds sample-timed labels, repeats its threshold, and undoes each track atomically', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const projectRuntime = createSoundscaperProjectRuntimeSelection();
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'repeated-sound-controller' });
 	const source = createAudioSource({ id: 'podcast', frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });
-	const sample = Float32Array.from({ length: 1920 }, (_, i) => Math.sin(i * i) * .3);
+	const sample = createFixtureSamples(1920, (i) => Math.sin(i * i) * .3);
 	const pcm = new Float32Array(source.frameCount); pcm.set(sample, 4800); pcm.set(sample, 24_000);
 	const writer = await store.beginSourceWrite(source.id, source); await writer.write([pcm]); await writer.commit();
 	const project = createSoundscaperProject({ id: 'repeat-project', sources: [source],

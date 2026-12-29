@@ -12,6 +12,7 @@ import {
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
 import { exactRecordIdIndex } from '../src/common/editor/exact-record-id-index.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const AUDIO_DIGEST = 'ab'.repeat(32);
 const VIDEO_DIGEST = 'cd'.repeat(32);
@@ -78,7 +79,7 @@ function clipFallbackFixture() {
 }
 
 test('bypass and full-project fallbacks avoid building timeline target indexes', context => {
-	const clips = Array.from({ length: 256 }, (_, index) => ({ id: `clip-${index}` }));
+	const clips = createFixtureArray(256, (index) => ({ id: `clip-${index}` }));
 	const tracks = [{ id: 'target-track' }];
 	const set = Map.prototype.set;
 	let targets = 0;
@@ -500,7 +501,7 @@ test('feature requirement collection and strings enforce published non-raiseable
 	assert.ok(Number.isSafeInteger(limits.maximumDisplayNameLength));
 	assert.ok(limits.maximumDisplayNameLength > 0 && limits.maximumDisplayNameLength <= 1_024);
 
-	const tooMany = Array.from({ length: limits.maximumRequirements + 1 }, (_, index) => requirement({
+	const tooMany = createFixtureArray(limits.maximumRequirements + 1, (index) => requirement({
 		id: `requirement-${String(index)}`,
 		featureId: `org.soundscaper.native.feature-${String(index)}`,
 	}));

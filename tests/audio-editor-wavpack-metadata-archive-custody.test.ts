@@ -7,10 +7,11 @@ import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts'
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createReviewedAudioCodecRuntime, useLocalAudioCodecPayloads } from './helpers/reviewed-audio-codec-runtime.ts';
 import { createMetadataBudgetWavPackFixture, createMultiValueWavPackFixture, createReferenceWavPackFixture } from './helpers/wavpack-import-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const EXPECTED = [
-	Float32Array.from({ length: 4800 }, (_, frame) => Math.sin(frame * .1) * .2),
-	Float32Array.from({ length: 4800 }, (_, frame) => Math.cos(frame * .03) * .1),
+	createFixtureSamples(4800, (frame) => Math.sin(frame * .1) * .2),
+	createFixtureSamples(4800, (frame) => Math.cos(frame * .03) * .1),
 ];
 
 for (const type of [2, 0] as const) test(`WavPack APE locator type=${type} survives real decoding, publication and Scape reopening`, async context => {

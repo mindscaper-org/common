@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { desktopLlamaCppBuildPlan } from '../scripts/lib/desktop-assistance-llama-runtime.mjs';
 import * as companion from '../scripts/lib/desktop-assistance-vulkan-companion.mjs';
 import { desktopWhisperCppBuildPlan } from '../scripts/lib/desktop-assistance-whisper-runtime.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const runFile = promisify(execFile);
 // Exact emission loop shared by the two pinned upstream shader generators.
@@ -67,7 +68,7 @@ test('generated shader strings compile and preserve every byte and the original 
 	await mkdir(source);
 	// Include every byte, embedded NULs, hex digits, quotes, backslashes, and
 	// multiple literal boundaries with a final partial chunk.
-	const expected = Buffer.from(Array.from({ length: 4099 }, (_, index) => index % 256));
+	const expected = Buffer.from(createFixtureArray(4099, (index) => index % 256));
 	await writeFile(join(source, 'shader.bin'), expected);
 	await writeFile(join(source, 'writer.cpp'), companion.patchGgmlVulkanShaderEmbedding(String.raw`
 #include <cstdint>

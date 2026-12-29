@@ -7,9 +7,10 @@ import {
 	createNormalizingMixRenderPacketSink,
 	normalizeMixRenderChannels,
 } from '../src/common/editor/controller/track-audio/internal/mix-render/mix-render-channel-normalizer.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('buffered and streamed Mix and Render use identical chosen multichannel layouts', async () => {
-	const input = Array.from({ length: 6 }, (_, channel) => Float32Array.of(
+	const input = createFixtureArray(6, (channel) => Float32Array.of(
 		channel + 0.1,
 		channel + 0.2,
 		channel + 0.3,

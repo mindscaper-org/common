@@ -14,6 +14,7 @@ import { collectAudacityShortcutCommands } from '../src/common/editor/ui/dialogs
 import {
 	AUDIO_EDITOR_CRITICAL_APPLICATION_MENU_ACTION_IDS,
 } from '../src/common/editor/ui/application-menu-registry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /**
  * What the parity manifest does once the editor is running.
@@ -225,7 +226,7 @@ test('menu decoration uses pinned Audacity labels instead of divergent English c
 });
 
 test('one menu update shares selection and channel inventory across all commands', () => {
-	const tracks = Array.from({ length: 32 }, (_, index) => ({ id: `track-${index}`, type: 'audio', clipIds: [`clip-${index}`] }));
+	const tracks = createFixtureArray(32, (index) => ({ id: `track-${index}`, type: 'audio', clipIds: [`clip-${index}`] }));
 	const clips = tracks.map(({ clipIds }, index) => ({ id: clipIds[0], sourceId: `source-${index}` }));
 	const sources = clips.map(({ sourceId }, index) => ({ id: sourceId, channelCount: index === 0 ? 1 : 2 }));
 	let inventoryReads = 0;

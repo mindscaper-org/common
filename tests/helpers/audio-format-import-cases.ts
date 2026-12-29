@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { encodeDedicatedAudioPcm } from '../../src/common/editor/browser-dedicated-audio-codec.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export const AUDIO_IMPORT_FORMATS = [
 	['MP3', 'mp3', 'libmp3lame', 'audio/mpeg'], ['MP2', 'mp2', 'mp2', 'audio/mpeg'],
@@ -27,7 +28,7 @@ export async function encodedAudioImportFixture(extension: string, codec: string
 	const channels = sourceChannels(48_000);
 	if (extension === 'opus' || extension === 'wv' || extension === 'wavpack') {
 		const format = extension === 'opus' ? 'opus' : 'wavpack';
-		const pcm = Float32Array.from({ length: 96_000 }, (_, index) => channels[index % 2]![Math.floor(index / 2)]!);
+		const pcm = createFixtureSamples(96_000, (index) => channels[index % 2]![Math.floor(index / 2)]!);
 		const bytes = await encodeDedicatedAudioPcm({ format, input: new Uint8Array(pcm.buffer),
 			frameCount: 48_000, channelCount: 2, sampleRate: 48_000,
 			settings: format === 'opus' ? { bitrateKbps: 128, vbrMode: 1 } : { compressionLevel: 2 }, maximumOutputBytes: 1024 * 1024,
@@ -72,7 +73,7 @@ export function extendedWaveImportFixture(signature: 'RF64' | 'BW64') {
 }
 
 function sourceChannels(frameCount: number): Float32Array[] {
-	return Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: frameCount }, (_, frame) =>
+	return Array.from({ length: 2 }, (_, channel) => createFixtureSamples(frameCount, (frame) =>
 		Math.sin(2 * Math.PI * 330 * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * (channel ? .1 : .3)));
 }
 

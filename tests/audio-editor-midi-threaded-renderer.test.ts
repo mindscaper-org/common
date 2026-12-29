@@ -7,6 +7,7 @@ import { registerMidiInstrumentProvider } from '../src/common/editor/engine/midi
 import { openThreadedMidiRenderer, type MidiRenderWorkerPort } from '../src/common/editor/engine/midi-threaded-renderer.ts';
 import type { MidiRenderWorkerRequest } from '../src/common/editor/engine/midi-render-worker.ts';
 import type { MidiClipData } from '../src/common/editor/midi-model.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const score: MidiClipData = { version: 1, notes: [] };
 
@@ -81,7 +82,7 @@ test('a failed native MIDI reopen leaves the next read free to prepare its own i
 		return { channelCount: 1, latencyFrames: 0,
 			async process(frames) {
 				assert.equal(closed.includes(attempt), false);
-				return [Float32Array.from({ length: frames }, () => ++position)];
+				return [createFixtureSamples(frames, () => ++position)];
 			},
 			async close() { closed.push(attempt); },
 		};

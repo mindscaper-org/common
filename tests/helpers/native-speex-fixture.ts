@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched official speexenc1.2.1 output:16k mono4800-sample PCM16 input, default options.
 // Independent speexdec CLI PCM matches every native authored sample; its extra80 output samples are outside the source EOS granule4800.
 const ENCODED = [
@@ -45,5 +46,5 @@ export function nativeSpeexFixture(): Readonly<{ file: File; channels: readonly 
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4880 * 4);
 	return { file: new File([bytes], 'Voice.spx', { type: 'audio/speex' }),
-		channels: [Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE(frame * 4))] };
+		channels: [createFixtureSamples(4800, (frame) => reference.readFloatLE(frame * 4))] };
 }

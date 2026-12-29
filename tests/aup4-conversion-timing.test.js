@@ -19,6 +19,7 @@ import {
 } from '../src/common/editor/project-media-factory.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAup3ProjectData } from './aup3-fixture.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [edit, attributes, timing] of [
 	['right trim', { trimRight: 2 / 48_000 }, [0, 4, 2]],
@@ -88,8 +89,8 @@ test('AUP4 conversion reconciles mixed-rate and structurally mismatched linked-c
 	let nextId = 0;
 	const mixedRate = await decodeAup4ProjectTree(mixedRateTree, async (blockId) => (
 		blockId === 1
-			? createAup4SampleBlock(Float32Array.from({ length: 480 }, () => 0.25))
-			: createAup4SampleBlock(Float32Array.from({ length: 441 }, () => -0.25))
+			? createAup4SampleBlock(createFixtureSamples(480, () => 0.25))
+			: createAup4SampleBlock(createFixtureSamples(441, () => -0.25))
 	), {
 		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
@@ -112,8 +113,8 @@ test('AUP4 conversion reconciles mixed-rate and structurally mismatched linked-c
 	nextId = 0;
 	const mismatched = await decodeAup4ProjectTree(mismatchedTree, async (blockId) => (
 		blockId === 1
-			? createAup4SampleBlock(Float32Array.from({ length: 480 }, () => 0.5))
-			: createAup4SampleBlock(Float32Array.from({ length: 400 }, () => -0.5))
+			? createAup4SampleBlock(createFixtureSamples(480, () => 0.5))
+			: createAup4SampleBlock(createFixtureSamples(400, () => -0.5))
 	), {
 		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});

@@ -6,10 +6,11 @@ import { openMidiAudioRenderer, registerMidiInstrumentProvider } from '../src/co
 import { compileMidiAudioTimeline } from '../src/common/editor/engine/midi-audio-events.ts';
 import { splitMidiInstrumentPorts } from '../src/common/editor/engine/midi-instrument-ports.ts';
 import type { MidiClipData } from '../src/common/editor/midi-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('single-port preparation keeps the input and does not sort its interchange events', () => {
 	let frameReads = 0;
-	const events = Array.from({ length: 512 }, (_, index) => ({
+	const events = createFixtureArray(512, (index) => ({
 		get frame() { frameReads++; return 512 - index; }, status: 0xb0, data: [7, 100],
 	}));
 	const data: MidiClipData = { version: 1, notes: [], interchange: { tempos: [], signatures: [], events } };

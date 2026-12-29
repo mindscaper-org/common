@@ -33,6 +33,7 @@ import {
 	importBaselineScapeProject as importScapeProject,
 	inspectBaselineScapeProject as inspectScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -159,7 +160,7 @@ test('export rejects projects outside the importable entry envelope before asset
 		schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
 		id: 'too-many-sources',
-		sources: Array.from({ length: 4_095 }, (_, index) => ({
+		sources: createFixtureArray(4_095, (index) => ({
 			kind: 'video', id: `video-${String(index)}`, storageKey: `video-${String(index)}`,
 		})),
 	};

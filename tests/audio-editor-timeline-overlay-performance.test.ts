@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipFadeGeometryReader, applyLoopTrimStyle } from '../src/common/editor/ui/timeline/clip-overlay-presentation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('fade controls visit only visible audio clips and retain expensive curves on selection changes', () => {
 	let shapeReads = 0;
-	const plain = Array.from({ length: 2000 }, (_, index) => ({ id: `plain-${index}`, kind: 'audio', timelineStartFrame: index * 100,
+	const plain = createFixtureArray(2000, (index) => ({ id: `plain-${index}`, kind: 'audio', timelineStartFrame: index * 100,
 		durationFrames: 100, fadeInFrames: 0, fadeOutFrames: 0, get fadeInShape(): never { throw new Error('inactive curves must not be inspected'); } }));
 	const faded = { id: 'faded', kind: 'audio', timelineStartFrame: 0, durationFrames: 200, fadeInFrames: 100,
 		get fadeInShape() { shapeReads++; return 1; } };

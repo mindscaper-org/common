@@ -16,6 +16,7 @@ import { createNonImportedSourceProvenance } from '../src/common/editor/source-p
 import {
 	createImportedSourceProvenance,
 } from '../src/common/editor/source-provenance.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('derived provenance runtime is deferred behind one cached module promise', async () => {
 	const first = loadSourceProvenanceDerivation();
@@ -100,11 +101,11 @@ test('derived provenance is detached, frozen and compares contribution metadata 
 });
 
 test('derived provenance preserves contribution and warning bounds across merged inputs', () => {
-	assert.throws(() => deriveSourceProvenance(Array.from({ length: 257 }, (_, index) => ({
+	assert.throws(() => deriveSourceProvenance(createFixtureArray(257, (index) => ({
 		provenance: importedProvenance(`source-${String(index)}`, `${String(index)}.wav`),
 	}))), /cannot exceed 256/iu);
 
-	const warnings = Array.from({ length: 256 }, (_, index) => `warning-${String(index)}`);
+	const warnings = createFixtureArray(256, (index) => `warning-${String(index)}`);
 	const first = createImportedSourceProvenance({
 		...importedContribution('same', 'Same.wav'),
 		warnings,

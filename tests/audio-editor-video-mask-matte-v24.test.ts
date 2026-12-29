@@ -9,6 +9,7 @@ import {
 	validateVideoMaskMatteGraphV1,
 	VIDEO_MASK_MATTE_LIMITS_V1,
 } from '../src/common/editor/video-mask-matte-v24.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function point(x: number, y: number): Record<string, unknown> {
 	return { position: { x, y }, inHandle: null, outHandle: null };
@@ -158,7 +159,7 @@ test('graph validation rejects cycles and every independent depth/node/path-poin
 		outputNodeId: 'node',
 	}), /4096|nodes|entries/iu);
 
-	const points = Array.from({ length: 16_385 }, (_, index) => point(index, 0));
+	const points = createFixtureArray(16_385, (index) => point(index, 0));
 	assert.throws(() => normalizeVideoMaskMatteGraphV1({
 		schemaVersion: 1,
 		id: 'point-graph',

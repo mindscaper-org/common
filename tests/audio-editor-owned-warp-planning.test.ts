@@ -8,12 +8,13 @@ import { evaluateAudioWarpMap, evaluateAudioWarpMapAtSource } from '../src/commo
 import { resolveExportChapters } from '../src/common/editor/export-chapters.ts';
 import { buildClipSchedulePlans } from '../src/common/editor/engine/clip-schedule-plan.ts';
 import { scheduleClipGain } from '../src/common/editor/engine/clip-gain.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const project = { sampleRate: 48_000, tempoMap: { mode: 'musical' as const, events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } };
 const clip = {
 	id: 'warped', sourceId: 'source', kind: 'audio' as const, anchor: 'sample' as const, timelineStartFrame: 0, durationFrames: 128,
 	sourceStartFrame: 0, sourceDurationFrames: 256,
-	warpMap: { feature: 'audio-warp' as const, points: Array.from({ length: 65 }, (_, index) => ({ outer: index * 2, source: index === 64 ? 256 : index * 4 + index % 2, mode: 'forward' as const })) },
+	warpMap: { feature: 'audio-warp' as const, points: createFixtureArray(65, (index) => ({ outer: index * 2, source: index === 64 ? 256 : index * 4 + index % 2, mode: 'forward' as const })) },
 };
 
 test('a complete warp schedule prepares its map a bounded number of times', (context) => {
@@ -65,7 +66,7 @@ test('point-only chapter planning does not revisit every point as a possible reg
 		if (typeof first?.name === 'string' && first.startFrame !== undefined && first.endFrame !== undefined) regionSearches += 1;
 		return original.call(this);
 	} });
-	const labels = Array.from({ length: 100 }, (_, index) => ({ title: `Chapter ${index}`, startFrame: index * 10, endFrame: index * 10 }));
+	const labels = createFixtureArray(100, (index) => ({ title: `Chapter ${index}`, startFrame: index * 10, endFrame: index * 10 }));
 	const actual = resolveExportChapters({ tracks: [{ type: 'label', labels }] }, { startFrame: 0, endFrame: 1_000 });
 	assert.equal(actual.length, 100);
 	assert.deepEqual(actual[99], { name: 'Chapter 99', startFrame: 990, endFrame: 1_000, durationFrames: 10 });
@@ -73,7 +74,7 @@ test('point-only chapter planning does not revisit every point as a possible reg
 });
 
 test('all warped segments share one envelope preparation without changing gain automation', (context) => {
-	const envelope = Array.from({ length: 65 }, (_, index) => ({ frame: index * 2, value: (index % 5) / 4 }));
+	const envelope = createFixtureArray(65, (index) => ({ frame: index * 2, value: (index % 5) / 4 }));
 	const source = { ...clip, sourceId: 'source', envelope, gain: 0.7, inverted: true };
 	const original = Array.prototype.sort;
 	let sortedPoints = 0;

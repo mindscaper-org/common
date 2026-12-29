@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectedTrackSpectralPeaks, snapSpectralCenterToPeak } from '../src/common/editor/ui/timeline/spectral-center-gesture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 8192;
-const tone = Float32Array.from({ length: rate * 4 }, (_, frame) => .5 * Math.sin(2 * Math.PI * 512 * frame / rate));
+const tone = createFixtureSamples(rate * 4, (frame) => .5 * Math.sin(2 * Math.PI * 512 * frame / rate));
 
 test('independent tempo stretching retains the native pitch while snapping spectral peaks', () => {
 	const controller = { getClipVisualData: () => ({ source: { sampleRate: rate },

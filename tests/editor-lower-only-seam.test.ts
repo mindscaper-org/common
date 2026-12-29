@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/project-feature-affected-objects.ts';
 import type { ProjectFeatureRequirementsReport } from '../src/common/editor/project-feature-requirements.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REFUSALS: string[] = [];
 
@@ -56,7 +57,7 @@ test('a lower-only seam refuses non-integer and non-finite values as shape refus
 		Number.MAX_SAFE_INTEGER + 2, '5', null, true, 5n, {}, [], () => 5]) {
 		assert.throws(() => admitLowerOnly(value, seam()), RangeError);
 	}
-	assert.deepEqual(REFUSALS, Array.from({ length: 12 }, () => 'shape'));
+	assert.deepEqual(REFUSALS, createFixtureArray(12, () => 'shape'));
 });
 
 test('an absent value takes the ceiling only when the seam defaults to it', () => {

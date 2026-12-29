@@ -19,6 +19,7 @@ import {
 } from '../src/framescaper/editor-project-finishing.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { renderAuthority } from './helpers/framescaper-unified-render-project-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PROFILE = FRAMESCAPER_FINISHING_PROJECT_RUNTIME_PROFILE;
 const SOURCE_SHA = '12'.repeat(32);
@@ -410,7 +411,7 @@ function rgba(width: number, height: number, red: readonly number[]) {
 function square(dx: number, dy: number) {
 	const width = 24;
 	const height = 24;
-	const samples = Array.from({ length: width * height }, () => 0);
+	const samples = createFixtureArray(width * height, () => 0);
 	for (let y = 7 + dy; y < 15 + dy; y += 1) {
 		for (let x = 6 + dx; x < 14 + dx; x += 1) samples[y * width + x] = 1;
 	}
@@ -424,7 +425,7 @@ function grayRgba(frame: ReturnType<typeof square>) {
 function scaledGrayRgba(frame: ReturnType<typeof square>, scale: number) {
 	const width = frame.width * scale;
 	const height = frame.height * scale;
-	const values = Array.from({ length: width * height }, (_, index) => {
+	const values = createFixtureArray(width * height, (index) => {
 		const x = index % width;
 		const y = Math.floor(index / width);
 		return Math.round(frame.samples[Math.floor(y / scale) * frame.width + Math.floor(x / scale)]! * 255);
@@ -505,7 +506,7 @@ test('spatial denoise in the actual preview path yields so a new cancellation ca
 	try {
 		await assert.rejects(createUnifiedExactRenderFinishingPreviewConsumerV13(plan).resolveFrame({
 			clipId: 'video-clip', sourceFrame: 0, sequenceFrame: 0,
-			frame: rgba(192, 192, Array.from({ length: 192 * 192 }, (_, index) => index % 256)), signal: abort.signal,
+			frame: rgba(192, 192, createFixtureArray(192 * 192, (index) => index % 256)), signal: abort.signal,
 		}), { name: 'AbortError', message: 'User cancelled denoise' });
 	} finally { clearTimeout(timer); }
 });

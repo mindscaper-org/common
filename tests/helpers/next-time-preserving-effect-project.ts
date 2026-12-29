@@ -2,9 +2,10 @@
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createAudioTrack, createAudioSource, createAudioClip } from '../../src/common/editor/project-media-factory.ts';
 import { normalizeAutomationLaneV21 } from '../../src/common/editor/automation-lane-v21.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export function effectAutomationProject() {
-	const samples = Float32Array.from({ length: 48_000 }, (_, index) => .25 * Math.sin(2 * Math.PI * 197 * index / 48_000));
+	const samples = createFixtureSamples(48_000, (index) => .25 * Math.sin(2 * Math.PI * 197 * index / 48_000));
 	const source = createAudioSource({ id: 'recording', name: 'Recording', sampleRate: 48_000, channelCount: 1, frameCount: samples.length });
 	const lane = normalizeAutomationLaneV21({ id: 'voice-gain',
 		address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' }, timebase: 'absolute-samples',

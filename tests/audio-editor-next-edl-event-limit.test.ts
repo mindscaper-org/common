@@ -7,6 +7,7 @@ import { exportProjectEdl } from '../src/common/editor/controller/export/interch
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 // The maintained CMX3600 profile has a three-digit,999-event limit:
 // https://help.rossvideo.com/acuity/Topics/Setup/LiveEDL/LiveEDL.html
@@ -14,7 +15,7 @@ for (const count of [999, 1_000]) test(`File Export EDL ${count === 999 ? 'saves
 	const source = createVideoSource({ id: 'camera', name: 'Camera.webm', storageKey: 'camera.webm',
 		mimeType: 'video/webm', contentSha256: 'ab'.repeat(32), sampleFrameCount: 1_600,
 		sourceFrameCount: 1, frameRate: { num: 30, den: 1 }, width: 192, height: 108 });
-	const clips = Array.from({ length: count }, (_, index) => ({ kind: 'video', id: `cut-${index}`,
+	const clips = createFixtureArray(count, (index) => ({ kind: 'video', id: `cut-${index}`,
 		sourceId: source.id, sequenceId: 'main', sequenceStartFrame: index, sequenceFrameCount: 1,
 		sourceInFrame: 0, sourceFrameCount: 1 }));
 	const project = createFramescaperProject(PROFILE, { id: 'long-cut-list', sampleRate: 48_000,
@@ -43,7 +44,7 @@ for (const count of [999, 1_000]) test(`File Export EDL ${count === 999 ? 'saves
 });
 
 test('the CMX event limit counts all event kinds together', () => {
-	const events: EdlEvent[] = Array.from({ length: 1_000 }, (_, index) => ({
+	const events: EdlEvent[] = createFixtureArray(1_000, (index) => ({
 		reel: 'CAMERA', trackKind: index % 2 === 0 ? 'V' : 'A', sourceInFrames: 0,
 		sourceOutFrames: 1, recordInFrames: index, recordOutFrames: index + 1,
 	}));

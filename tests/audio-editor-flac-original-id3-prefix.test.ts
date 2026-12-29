@@ -12,9 +12,10 @@ import { resolveDesktopOriginalExportSettings } from '../src/common/editor/deskt
 import { createOriginalFileOverwriteMenuItems } from '../src/common/editor/ui/original-file-overwrite-menu.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function recording(): Promise<Uint8Array<ArrayBuffer>> {
-	const pcm = Float32Array.from({ length: 4608 }, (_, index) => Math.sin(index / 30) / 4);
+	const pcm = createFixtureSamples(4608, (index) => Math.sin(index / 30) / 4);
 	return encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });
@@ -31,7 +32,7 @@ test('File Import retains Original FLAC after every admitted leading ID3 tag', a
 		? new Response(Uint8Array.from(await readFile(input))) : originalFetch(input, init);
 	try {
 		for (const count of [0, 1, 2]) {
-			const file = new File([...Array.from({ length: count }, (_value, index) => createAudioMetadataId3Tag({ title: `Tag ${index}` })), encoded],
+			const file = new File([...createFixtureArray(count, (index) => createAudioMetadataId3Tag({ title: `Tag ${index}` })), encoded],
 				`Tagged ${count}.flac`, { type: 'audio/flac' });
 			registerDesktopOriginalFile(file, { id: String(count + 1).repeat(48), name: file.name });
 			const { store } = await createTwoTrackFixture(`flac-original-prefix-${count}`, new Map<string, Float32Array>(), 48_000);

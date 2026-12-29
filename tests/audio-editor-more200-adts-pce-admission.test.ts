@@ -7,6 +7,7 @@ import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-
 import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const generic of [true, false]) test(`File Import preserves native AAC programme-configuration PCM with generic name=${String(generic)}`, async () => {
 	const original = aacLcAdtsPceFixture();
@@ -52,7 +53,7 @@ test('PCE admission keeps the native clock and bounds all possible channel alloc
 	const footerHeader = Uint8Array.of(73, 68, 51, 4, 0, 16, 0, 0, 0, 0);
 	const footer = Uint8Array.of(51, 68, 73, ...footerHeader.subarray(3));
 	assert.deepEqual(await nativeContainerAudioAdmission(new Blob([footerHeader, footer, source]), options), admission);
-	const large = new Blob(Array.from({ length: 200 }, () => source));
+	const large = new Blob(createFixtureArray(200, () => source));
 	assert.equal(await nativeContainerAudioAdmission(large, options), null);
 });
 

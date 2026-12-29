@@ -18,11 +18,12 @@ import { COPY, createAudioEditorController } from './helpers/audio-editor-contro
 import { MockAudioWorkletNode, MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
 
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 function tone(rate: number, frames: number, frequency = 1000): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => .25 * Math.sin(2 * Math.PI * frequency * frame / rate));
+	return createFixtureSamples(frames, (frame) => .25 * Math.sin(2 * Math.PI * frequency * frame / rate));
 }
 
 function render(profileRate: number, deviceRate: number, blocks: readonly number[], reductionDb = 0) {

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectBinPeakRanges } from '../src/common/editor/ui/workspace/project-bin-model.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('bin warp columns retain musical tempo authority and unavailable media draws nothing', () => {
 	const project = createSoundscaperProject({ id: 'musical-pause', sampleRate: 48_000,
@@ -18,7 +19,7 @@ test('bin warp columns retain musical tempo authority and unavailable media draw
 	});
 	const clip = project.projectBin.clips[0]!;
 	const owned = { ...clip, binItemId: clip.binItemId ?? undefined };
-	const samples = Float32Array.from({ length: 16 }, (_, index) => index >= 4 && index < 8 ? 0 : 0.5);
+	const samples = createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5);
 	const visual = { buffer: { length: 16, numberOfChannels: 1, getChannelData: () => samples } };
 	const ranges = projectBinPeakRanges(visual, owned, 16, project);
 	assert.deepEqual(ranges[3], { minimum: 0, maximum: 0 });
@@ -41,7 +42,7 @@ for (const cached of [false, true]) {
 		project = applySoundscaperProjectCommand(project, { type: 'project-bin/move-from-timeline', clipIds: ['excerpt'] });
 		const original = structuredClone(project);
 		const clip = project.projectBin.clips[0]!;
-		const samples = Float32Array.from({ length: 16 }, (_, index) => index >= 4 && index < 8 ? 0 : 0.5);
+		const samples = createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5);
 		const visual = cached ? { peaks: { levels: [{ blockSize: 1,
 			channels: [{ minimums: samples, maximums: samples }] }] } }
 			: { buffer: { length: samples.length, numberOfChannels: 1, getChannelData: () => samples } };
@@ -53,6 +54,6 @@ for (const cached of [false, true]) {
 		assert.deepEqual(projectBinPeakRanges(visual, { ...clip, binItemId: clip.binItemId ?? undefined }, 1, project),
 			[{ minimum: 0, maximum: 0.5 }]);
 		assert.deepEqual(project, original);
-		assert.deepEqual(samples, Float32Array.from({ length: 16 }, (_, index) => index >= 4 && index < 8 ? 0 : 0.5));
+		assert.deepEqual(samples, createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5));
 	});
 }

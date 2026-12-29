@@ -8,6 +8,7 @@ import { createMasteringSequenceDeliveryPlan } from '../src/common/editor/master
 import { renderMasteringSequenceExport } from '../src/common/editor/controller/export/internal/mastering-sequence-export-render.ts';
 import { renderAndEncodeAudioExport } from '../src/common/editor/controller/export/internal/audio/audio-export-render-orchestration.ts';
 import { audioBufferChannels } from '../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const REGIONS = [
 	{ id: 'a', sequenceId: 'main', name: 'One', startFrame: 0, endFrame: 8 },
@@ -31,9 +32,7 @@ function renderRuntime(calls: RenderCall[], sampleRate = 48_000) {
 			// segment is visible in the delivered samples rather than only in a count.
 			return {
 				sampleRate,
-				channels: [Float32Array.from(
-					{ length: range.outputFrames },
-					(_value, index) => range.startFrame + index,
+				channels: [createFixtureSamples(range.outputFrames, (index) => range.startFrame + index,
 				)],
 			};
 		},
@@ -47,9 +46,7 @@ function renderRuntime(calls: RenderCall[], sampleRate = 48_000) {
 			const input = buffer as unknown as { channels: readonly Float32Array[] };
 			return {
 				sampleRate: rate,
-				channels: input.channels.map((channel) => Float32Array.from(
-					{ length: outputFrames },
-					(_value, index) => channel[Math.min(channel.length - 1, index)],
+				channels: input.channels.map((channel) => createFixtureSamples(outputFrames, (index) => channel[Math.min(channel.length - 1, index)],
 				)),
 			};
 		},

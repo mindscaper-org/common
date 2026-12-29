@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { acquireWaveformGpuRenderer } from '../src/common/editor/controller/source/waveform-gpu-renderer.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('rows share one context and release unavailable GPU resources exactly once', () => {
 	const surfaces: Array<EventTarget & { width: number; height: number }> = [];
@@ -40,7 +41,7 @@ test('direct displays refuse excess contexts and pixels before allocating, and r
 				getContext: () => null, remove() { this.removed = true; } });
 			surfaces.push(surface); return surface as unknown as HTMLCanvasElement;
 		});
-		const canvases = Array.from({ length: large ? 3 : 9 }, () => ({ width: large ? 2_048 : 100, height: large ? 2_048 : 80 }) as HTMLCanvasElement);
+		const canvases = createFixtureArray(large ? 3 : 9, () => ({ width: large ? 2_048 : 100, height: large ? 2_048 : 80 }) as HTMLCanvasElement);
 		const plan = { mode: 'summary', channels: [] };
 		for (const canvas of canvases) assert.equal(lease.drawFrame({ canvas } as CanvasRenderingContext2D, plan, []), false);
 		assert.equal(surfaces.length, large ? 2 : 8);

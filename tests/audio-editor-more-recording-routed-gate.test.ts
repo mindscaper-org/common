@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRoutedRecordingCaptureService } from '../src/common/editor/controller/recording/internal/routed-recording-capture-service.ts';
 import { createRecordingCaptureFixture, createScope } from './fixtures/recording-capture-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hardware channels while sharing assigned inputs ${assigned.map(index => index + 1).join(',')}`, async () => {
 	const fixture = createRecordingCaptureFixture({ streamChannelCount: 4,
@@ -17,12 +18,12 @@ for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hard
 	assert.ok(recorder);
 	const start = fixture.recorderStartOptions[0]?.startFrame;
 	assert.equal(start, 204_000);
-	const unused = Array.from({ length: 4 }, () => new Float32Array(3));
+	const unused = createFixtureArray(4, () => new Float32Array(3));
 	unused[0]!.fill(.5);
 	await recorder.onChunk({ frameStart: start!, frames: 3, channels: unused });
 	assert.equal(fixture.writerRecords.every(record => record.writer.framesWritten === 0), true,
 		'an unassigned microphone cannot start persistence of silent assigned inputs');
-	const selected = Array.from({ length: 4 }, () => new Float32Array(3));
+	const selected = createFixtureArray(4, () => new Float32Array(3));
 	selected[assigned.at(-1)!]!.set([.5, 0, .25]);
 	await recorder.onChunk({ frameStart: start! + 3, frames: 3, channels: selected });
 	assert.equal(fixture.writerRecords.every(record => record.writer.framesWritten === 2), true);

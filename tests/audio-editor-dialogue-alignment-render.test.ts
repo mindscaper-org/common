@@ -7,6 +7,7 @@ import { instantiateStaffPadWasm } from '../src/common/editor/staffpad/wasm-inst
 import { renderAlignedDialogue } from '../src/common/editor/dialogue-alignment-render.ts';
 import { analyzeDialogueAlignment } from '../src/common/editor/dialogue-alignment.ts';
 import { dialogueFixture } from './helpers/dialogue-alignment-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 async function runtime() {
 	return instantiateStaffPadWasm(await WebAssembly.compile(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url))));
@@ -14,7 +15,7 @@ async function runtime() {
 
 test('variable dialogue stretching preserves pitch, stereo polarity and exact output length', async () => {
 	const rate = 48000;
-	const tone = Float32Array.from({ length: rate }, (_, frame) => .3 * Math.sin(2 * Math.PI * 440 * frame / rate));
+	const tone = createFixtureSamples(rate, (frame) => .3 * Math.sin(2 * Math.PI * 440 * frame / rate));
 	const output = renderAlignedDialogue([tone, tone.map(value => -value)], rate, {
 		inputFrames: rate, outputFrames: rate, mismatch: 0,
 		points: [{ outputFrame: 0, sourceFrame: 0 }, { outputFrame: rate / 2, sourceFrame: rate * .7 }, { outputFrame: rate, sourceFrame: rate }],

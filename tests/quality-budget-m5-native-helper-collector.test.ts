@@ -28,6 +28,7 @@ import {
 	DIAGNOSTIC_MEASUREMENT_POLICY,
 	workloadThresholds,
 } from '../scripts/lib/quality-budget-config.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Descriptor = {
 	readonly id: string;
@@ -120,7 +121,7 @@ function makeMeasurement(): Record<string, unknown> {
 		platformId: 'windowsX64',
 		fingerprint: makeFingerprint(),
 		warmupRuns: [makeRun(0, 'warmup')],
-		runs: Array.from({ length: 5 }, (_, index) => makeRun(index, 'timed')),
+		runs: createFixtureArray(5, (index) => makeRun(index, 'timed')),
 	};
 }
 

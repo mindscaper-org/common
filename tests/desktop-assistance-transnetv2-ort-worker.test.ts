@@ -19,6 +19,7 @@ import {
 import {
 	createAssistanceFramePackV1,
 } from '../src/common/editor/assistance/binary-formats-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const JOB_ID = '1'.repeat(40);
 const INPUT_ID = '2'.repeat(40);
@@ -31,7 +32,7 @@ function digest(value: Uint8Array | string): string {
 function framePack(frameCount = 51, width = 48, sourceStart = 0): Uint8Array {
 	return concatenate(createAssistanceFramePackV1({
 		width, height: 27, timescale: 1_000,
-		frames: Array.from({ length: frameCount }, (_, offset) => {
+		frames: createFixtureArray(frameCount, (offset) => {
 			const sourceFrame = sourceStart + offset;
 			const rgba = new Uint8Array(width * 27 * 4);
 			for (let offset = 0; offset < rgba.length; offset += 4) {

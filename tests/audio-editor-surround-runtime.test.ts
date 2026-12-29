@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { RenderCaptureProcessor } from '../src/common/editor/render-capture-worklet.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 class MockParam {
 	value: number;
@@ -35,7 +36,7 @@ class MockAudioBuffer {
 		this.length = length;
 		this.sampleRate = sampleRate;
 		this.duration = length / sampleRate;
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	getChannelData(index: number) { return this.channels[index]; }
@@ -121,7 +122,7 @@ test('realtime render capture preserves a declared six-channel bed', () => {
 			message: { type: string; channels: Float32Array[] },
 			transfer: unknown[] = [],
 		) => messages.push({ message, transfer });
-		const channels = Array.from({ length: 6 }, (_, channel) => Float32Array.of(
+		const channels = createFixtureArray(6, (channel) => Float32Array.of(
 			channel + 0.1, channel + 0.2, channel + 0.3, channel + 0.4,
 		));
 		assert.equal(processor.process([channels], [channels.map(() => new Float32Array(4))]), false);

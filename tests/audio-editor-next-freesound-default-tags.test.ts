@@ -8,6 +8,7 @@ import { mergeSourceProvenance, normalizeSourceProvenance, type SourceProvenance
 import { createFreesoundUploadQueue } from '../src/common/editor/ui/workspace/freesound-upload-queue.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { waitFor } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const kind of ['combined-budget', 'Unicode-tag'] as const) {
 	test(`an imported Freesound clip's ${kind} default tags can be published unchanged`, async () => {
@@ -15,7 +16,7 @@ for (const kind of ['combined-budget', 'Unicode-tag'] as const) {
 		const file = new File([Uint8Array.from(bytes).buffer], 'joined.wav', { type: 'audio/wav' });
 		const contributions: SourceProvenanceV1[] = [];
 		const tagsFor = (id: number) => kind === 'combined-budget'
-			? Array.from({ length: 8 }, (_, index) => `${String(id)}-${String(index)}-${'ambience'.repeat(4)}`)
+			? createFixtureArray(8, (index) => `${String(id)}-${String(index)}-${'ambience'.repeat(4)}`)
 			: ['𐐀'.repeat(40), 'outdoors', 'recording'];
 		const importer = createFreesoundImportService({ enabled: true, authenticated: true,
 			apiBaseUrl: 'https://soundscaper.org', createContributionId: () => `sound-${String(contributions.length)}`,

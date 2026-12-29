@@ -8,9 +8,10 @@ import { pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../src/co
 import { analyzeTimelineSpectrogramTileInWorker } from '../src/common/editor/timeline-spectrogram-worker-client.ts';
 import type { OneShotWorkerPort } from '../src/common/editor/one-shot-worker-task.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 void test('timeline spectrum worker preserves exact spectral columns and FFT context', async () => {
-	const channel = Float32Array.from({ length: 4_000 }, (_, index) => Math.sin(index / 8));
+	const channel = createFixtureSamples(4_000, (index) => Math.sin(index / 8));
 	const request: TimelineSpectrogramWorkerTile = { channels: [channel], clip: { timelineStartFrame: 0, sourceStartFrame: 0,
 		durationFrames: 4_000, waveformStartFrame: 500, waveformEndFrame: 3_000, gain: 0.7, inverted: true,
 		fadeInFrames: 300, fadeOutFrames: 400, reversed: true }, project: null, sourceFrameOffset: 0, frameCount: 2_000,

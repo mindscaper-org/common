@@ -2,12 +2,13 @@
 import { createHash } from 'node:crypto';
 import { createAudacityLiveProcessor } from '../../src/common/editor/audacity-effects/live.js';
 import { captureAudacityNoiseProfile } from '../../src/common/editor/audacity-effects/spectral.js';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 type Processor = { process(input: Float32Array[], output: Float32Array[]): boolean; updateParams(value: Record<string, unknown>): void; setNoiseProfile(profile: unknown): void };
 export type LiveWorkKind = 'click' | 'dynamics' | 'noise' | 'converted-noise';
 export function liveWorkFixture(kind: LiveWorkKind) {
 	const sampleRate = 48000, profileRate = kind === 'converted-noise' ? 44100 : sampleRate;
-	const noise = Float32Array.from({ length: 8192 }, (_, frame) => 0.03 * Math.sin(frame * 0.47) + 0.01 * Math.cos(frame * 0.793));
+	const noise = createFixtureSamples(8192, (frame) => 0.03 * Math.sin(frame * 0.47) + 0.01 * Math.cos(frame * 0.793));
 	const profile = kind.includes('noise') ? captureAudacityNoiseProfile([noise], profileRate) : null;
 	const type = kind === 'click' ? 'audacity-click-removal' : kind === 'dynamics' ? 'audacity-compressor' : 'audacity-noise-reduction';
 	const params = kind === 'click' ? { threshold: 200, maximumWidth: 20 } : kind === 'dynamics'

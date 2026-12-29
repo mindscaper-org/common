@@ -4,6 +4,7 @@ import test from 'node:test';
 import { normalizeNativeContainerAudio, assertNativeContainerAudioGeometry, nativeContainerAudioAdmission } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { MockAudioBuffer } from './helpers/mock-audio-context.js';
 import { mpegTwoMp3_16_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('complete low-rate MPEG packets retain their gapless native sample clock', async () => {
 	const { file } = mpegTwoMp3_16_000Fixture();
@@ -31,7 +32,7 @@ test('native MPEG normalization trims only the exact encoded geometry and retain
 	const { file } = mpegTwoMp3_16_000Fixture();
 	const admission = await nativeContainerAudioAdmission(file, { nativeSampleRate: () => 48_000 });
 	const buffer = new MockAudioBuffer(1, 2880, 16_000);
-	buffer.getChannelData(0).set(Float32Array.from({ length: 2880 }, (_, i) => i));
+	buffer.getChannelData(0).set(createFixtureSamples(2880, (i) => i));
 	const normalized = normalizeNativeContainerAudio(buffer as unknown as AudioBuffer, admission);
 	assert.equal(normalized.length, 1600);
 	assert.equal(normalized.getChannelData(0)[0], 1105);

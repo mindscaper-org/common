@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	createSpectrogramSampleViews,
 } from '../src/common/editor/ui/timeline/spectrogram-sample-view.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrogram sample views read the projected PCM window with its source offset', () => {
 	const clip = {
@@ -30,7 +31,7 @@ test('spectrogram sample views read the projected PCM window with its source off
 });
 
 test('spectrogram sample views use the clip stretch and reverse source mapping', () => {
-	const samples = Float32Array.from({ length: 16 }, (_, index) => index + 1);
+	const samples = createFixtureSamples(16, (index) => index + 1);
 	const clip = {
 		timelineStartFrame: 0,
 		durationFrames: 4,
@@ -47,7 +48,7 @@ test('spectrogram sample views use the clip stretch and reverse source mapping',
 });
 
 test('spectrogram sample views read reversed PCM on either side of a projected slice', () => {
-	const samples = Float32Array.from({ length: 16 }, (_, index) => index + 1);
+	const samples = createFixtureSamples(16, (index) => index + 1);
 	const view = createSpectrogramSampleViews([samples], {
 		timelineStartFrame: 0,
 		durationFrames: 8,
@@ -99,7 +100,7 @@ test('spectrogram sample views follow authored warp points and retain late PCM',
 			{ outer: 4, source: 18, mode: 'forward' as const },
 		] },
 	};
-	const samples = Float32Array.from({ length: 8 }, (_, index) => index + 10);
+	const samples = createFixtureSamples(8, (index) => index + 10);
 	const view = createSpectrogramSampleViews([samples], clip, { project, sourceFrameOffset: 10 })[0]!;
 
 	assert.equal(view.length, 3);
@@ -113,7 +114,7 @@ test('spectrogram sample views follow warp points outside the projected slice', 
 		tempoMap: { mode: 'musical' as const,
 			events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
 	};
-	const samples = Float32Array.from({ length: 8 }, (_, index) => index + 10);
+	const samples = createFixtureSamples(8, (index) => index + 10);
 	const view = createSpectrogramSampleViews([samples], {
 		kind: 'audio', anchor: 'sample', timelineStartFrame: 20,
 		durationFrames: 4, sourceStartFrame: 10, sourceDurationFrames: 8,
@@ -132,7 +133,7 @@ test('spectrogram sample views follow warp points outside the projected slice', 
 });
 
 test('spectrogram sample views retain FFT context at both ends of a short projected slice', () => {
-	const samples = Float32Array.from({ length: 4_096 }, (_, index) => index / 4_096);
+	const samples = createFixtureSamples(4_096, (index) => index / 4_096);
 	const clip = {
 		timelineStartFrame: 0,
 		durationFrames: 4_096,
@@ -160,7 +161,7 @@ test('spectrogram sample views retain FFT context at both ends of a short projec
 });
 
 test('spectrogram sample views preserve the full PCM interval beyond waveform preview caps', () => {
-	const samples = Float32Array.from({ length: 10_000 }, (_, index) => index / 10_000);
+	const samples = createFixtureSamples(10_000, (index) => index / 10_000);
 	const view = createSpectrogramSampleViews([samples], {
 		timelineStartFrame: 0,
 		durationFrames: 10_000,

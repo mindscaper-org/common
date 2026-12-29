@@ -6,6 +6,7 @@ import { automaticClipCrossfadeRanges, findPartialClipOverlaps } from '../src/co
 import { createTimelineAnnotationViewportIndex } from '../src/common/editor/ui/timeline/timeline-annotation-viewport-index.ts';
 import { timelineAnnotationIsVisible } from '../src/common/editor/ui/timeline/timeline-annotation-ui-model.ts';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('crossfade range preparation consumes one owned overlap analysis without a second geometry scan', () => {
 	let reads = 0;
@@ -20,7 +21,7 @@ void test('crossfade range preparation consumes one owned overlap analysis witho
 });
 
 void test('annotation viewport queries preserve minimum-width regions, marker hit margins, order and retained focus', () => {
-	const annotations: RuntimeTimelineAnnotationProjection[] = Array.from({ length: 10_000 }, (_, index) => ({
+	const annotations: RuntimeTimelineAnnotationProjection[] = createFixtureArray(10_000, (index) => ({
 		id: String(index), sequenceId: 'main', kind: index % 2 ? 'marker' : 'region', anchor: 'sample', name: '', color: 'blue', batchId: null,
 		opaqueExtensions: {}, coordinateDomain: 'resolved-samples', startFrame: index * 100, endFrame: index * 100 + (index % 2 ? 0 : 1),
 		timelineStartFrame: index * 100, timelineEndFrame: index * 100 + (index % 2 ? 0 : 1), durationFrames: index % 2 ? 0 : 1,

@@ -12,6 +12,7 @@ import {
 	type DirectPcmDestination,
 } from '../src/common/editor/controller/export/internal/direct/direct-pcm-export.ts';
 import { createExportPlan } from '../src/common/editor/export.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('offline PCM encoding drains bounded awaited planar blocks into one exact destination', async () => {
 	const frameCount = DIRECT_PCM_RENDER_CHUNK_FRAMES * 2 + 7;
@@ -165,8 +166,8 @@ function destinationFixture(reportedDelta = 0): DirectPcmDestination & Readonly<
 }
 
 function renderedChannels(channelCount: number, frameCount: number): readonly Float32Array[] {
-	return Array.from({ length: channelCount }, (_, channel) => (
-		Float32Array.from({ length: frameCount }, (_value, frame) => (frame + channel) / 100)
+	return createFixtureArray(channelCount, (channel) => (
+		createFixtureSamples(frameCount, (frame) => (frame + channel) / 100)
 	));
 }
 

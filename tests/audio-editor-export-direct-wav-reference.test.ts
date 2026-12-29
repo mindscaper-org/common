@@ -22,6 +22,7 @@ import {
 } from '../src/common/editor/project-current.ts';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createWavStreamEncoder } from '../src/common/editor/wav.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CHANNEL_COUNT = 32;
 const DESKTOP_OUTPUT_THRESHOLD_BYTES = 384 * 1024 ** 2;
@@ -375,9 +376,7 @@ function createReferenceRenderEngine(renderRuns: RenderRun[]) {
 				for (let frameOffset = 0; frameOffset < FRAME_COUNT; frameOffset += chunkFrames) {
 					if (request.signal.aborted) throw request.signal.reason;
 					const frames = Math.min(chunkFrames, FRAME_COUNT - frameOffset);
-					const channels = Array.from(
-						{ length: CHANNEL_COUNT },
-						() => new Float32Array(frames),
+					const channels = createFixtureArray(CHANNEL_COUNT, () => new Float32Array(frames),
 					);
 					assert.equal(queue.enqueue(channels, { sampleRate: 48_000 }), true);
 					run.maximumPendingPackets = Math.max(run.maximumPendingPackets, queue.pendingChunks);

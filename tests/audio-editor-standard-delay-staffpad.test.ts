@@ -6,6 +6,7 @@ import test from 'node:test';
 import { loadStaffPadWasm } from '../src/common/editor/staffpad/runtime.js';
 import { createStandardDelayProcessor } from '../src/common/editor/first-party-effects/standard/delay-dsp.ts';
 import { standardDelayLatencyFrames } from '../src/common/editor/first-party-effects/standard/delay-definition.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
 async function runtime() {
@@ -18,7 +19,7 @@ test('pitched delay requires StaffPad instead of silently substituting a delay-h
 });
 
 test('StaffPad delay retains pitch, stereo geometry and deterministic stream partitions', async () => {
-	const input = Float32Array.from({ length: 16000 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 200 * frame / sampleRate));
+	const input = createFixtureSamples(16000, (frame) => .2 * Math.sin(2 * Math.PI * 200 * frame / sampleRate));
 	const params = { time: .1, echoes: 2, echoGain: -6, pitchShift: 2 };
 	const options = { sampleRate, channelCount: 2, params, staffPadRuntime: await runtime() };
 	function render(block: number) {

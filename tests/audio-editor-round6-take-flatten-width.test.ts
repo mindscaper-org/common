@@ -10,6 +10,7 @@ import { EditorControllerLifetime } from '../src/common/editor/controller/shared
 import { createTakeCompService } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-service.ts';
 import { createTakeCompFlattenService } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-flatten-service.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [width, companionWidth] of [[1, 1], [2, 2], [6, 6], [1, 6]] as const) {
 	test(`flatten preserves active ${width}-channel take geometry with a ${companionWidth}-channel unused take`, async () => {
@@ -67,7 +68,7 @@ function source(id: string, channelCount: number) {
 }
 
 function buffer(numberOfChannels: number, length: number): AudioBufferLike {
-	const channels = Array.from({ length: numberOfChannels }, (_, channel) => new Float32Array(length).fill((channel + 1) / 10));
+	const channels = createFixtureArray(numberOfChannels, (channel) => new Float32Array(length).fill((channel + 1) / 10));
 	return { numberOfChannels, length, sampleRate: 48_000, getChannelData(channel) {
 		const samples = channels[channel]; assert.ok(samples); return samples;
 	} };

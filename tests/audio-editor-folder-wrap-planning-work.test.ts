@@ -4,10 +4,11 @@ import test from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createTrackFolderService } from '../src/common/editor/controller/document/internal/track-folder-service.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('wrapping selected tracks shares one hierarchy position index for every structural block', () => {
 	const count = 500;
-	const project = createSoundscaperProject({ id: 'folder-wrap-work', tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, clipIds: [] })) });
+	const project = createSoundscaperProject({ id: 'folder-wrap-work', tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`, clipIds: [] })) });
 	const commands: AudioEditorCommand[] = [];
 	const service = createTrackFolderService({ lifetime: { assertActive() {} }, getProject: () => project,
 		editingBlocked: () => false, createId: () => 'new-folder', commit: command => { commands.push(command); }, publishProjectState() {} });

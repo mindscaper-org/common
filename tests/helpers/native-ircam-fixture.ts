@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_IRCAM|SF_FORMAT_PCM_16, sf_writef_float:
 // 4800 stereo frames at48000Hz, .15-amplitude200/300Hz tones. Host-endian writer.
 // Independent FFmpeg5.1.4/core0.12.10 demux/decode matches every libsndfile sample.
@@ -61,5 +62,5 @@ export function nativeIrcamFixture(): Readonly<{ file: File; channels: readonly 
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sf', { type: 'audio/x-ircam' }), channels: [0, 1].map(channel =>
-		Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

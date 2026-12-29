@@ -8,6 +8,7 @@ import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts'
 import { encodeWav } from '../src/common/editor/wav.js';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
 import { installLegacyAudioTestWorker } from './helpers/legacy-audio-test-worker.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const format of ['ape', 'tta'] as const) test(`native ${format} import retains SDK-authored APEv2 credits`, async () => {
 	const file = format === 'ape' ? nativeApeMetadataFixture() : nativeTtaMetadataFixture();
@@ -37,7 +38,7 @@ test('Monkey metadata retains the existing APEv2 inspection budget', async () =>
 // metadata and archive custody, including the desktop selection path.
 for (const format of ['ape', 'tta', 'wav']) test(`${format} credits and owned PCM survive controller import and Scape reopen`, async context => {
 	const sampleRate = format === 'tta' ? 96_000 : format === 'ape' ? 32_000 : 48_000;
-	const expected = Float32Array.from({ length: 4800 }, (_, frame) => (frame % 17 - 8) / 64);
+	const expected = createFixtureSamples(4800, (frame) => (frame % 17 - 8) / 64);
 	const file = format === 'ape' ? nativeApeMetadataFixture() : format === 'tta' ? nativeTtaMetadataFixture()
 		: new File([Uint8Array.from(encodeWav([expected], { sampleRate, float: true, metadata: APE_METADATA_CREDITS }))], 'Control.wav', { type: 'audio/wav' });
 	if (format === 'ape') {

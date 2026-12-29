@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createVideoTimingDemuxReader } from '../src/common/editor/video-timing-demux-reader.ts';
 import { registerVideoTimingReadAuthority, videoTimingHeaderCache } from '../src/common/editor/video-timing-header-cache.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('a timing cache hit spanning two pages requires both extents and owns its output', () => {
-	const bytes = Uint8Array.from({ length: 128 }, (_, index) => index);
+	const bytes = createFixtureBytes(128, (index) => index);
 	const cache = videoTimingHeaderCache(new Blob([bytes]));
 	assert.ok(cache);
 	cache.remember(0, 64, 0, bytes);
@@ -21,7 +22,7 @@ test('a timing cache hit spanning two pages requires both extents and owns its o
 });
 
 test('a large uncacheable video read preserves another source’s cached headers', async () => {
-	const bytes = Uint8Array.from({ length: 192 }, (_, index) => index);
+	const bytes = createFixtureBytes(192, (index) => index);
 	const hot = videoTimingHeaderCache(new Blob([bytes]));
 	assert.ok(hot);
 	hot.remember(0, 4, 0, bytes);
@@ -36,7 +37,7 @@ test('a large uncacheable video read preserves another source’s cached headers
 });
 
 test('a budget-limited cross-page read preserves a complete cached timing page', async () => {
-	const bytes = Uint8Array.from({ length: 192 }, (_, index) => index);
+	const bytes = createFixtureBytes(192, (index) => index);
 	const blob = new Blob([bytes]);
 	const physicalReads: [number | undefined, number | undefined][] = [];
 	let readable = true;

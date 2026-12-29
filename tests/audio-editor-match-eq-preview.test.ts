@@ -12,11 +12,12 @@ import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effec
 import { levelMatchEqPreview, matchEqPreviewReports } from '../src/common/editor/first-party-effects/match-eq/preview-contract.ts';
 import { learnMatchEqProfile } from '../src/common/editor/first-party-effects/match-eq/analysis.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(cancelAfterRender = false, targetCount = 1, staggerTargets = false) {
 	const rate = 8000, frames = rate * 8;
 	let seed = 19;
-	const pcm = Float32Array.from({ length: frames }, () => {
+	const pcm = createFixtureSamples(frames, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return seed / 2 ** 34;
 	});
@@ -36,7 +37,7 @@ function fixture(cancelAfterRender = false, targetCount = 1, staggerTargets = fa
 		state, AUDIO_SELECTION_EFFECT_DEFINITIONS, AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES: 256 * 1024 ** 2,
 		abortError: () => new DOMException('cancelled', 'AbortError'), assertAudacityEffectOutput,
 		audacityEffectMemoryError: () => new Error('memory limit'),
-		audacityEffectTargets: () => Array.from({ length: targetCount }, (_, index) => ({ track: { id: `track-${String(index)}`, name: 'Voice' },
+		audacityEffectTargets: () => createFixtureArray(targetCount, (index) => ({ track: { id: `track-${String(index)}`, name: 'Voice' },
 			startFrame: staggerTargets ? index * frames : 0, endFrame: frames + (staggerTargets ? index * frames : 0), durationFrames: frames, channelCount: 1 })),
 		audacitySpectralEffectContext: () => null,
 		bufferFromChannels: async (channels: Float32Array[]) => { played.push(channels); return { channels }; },

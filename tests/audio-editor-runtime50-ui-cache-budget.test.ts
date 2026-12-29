@@ -5,23 +5,24 @@ import test from 'node:test';
 import { splitToolClipIndex, splitToolItemBoundaries } from '../src/common/editor/ui/timeline/split-tool-item-index.ts';
 import { splitToolTrackHasClipAt, resolveSplitToolGuidelineFrame } from '../src/common/editor/ui/timeline/timeline-tool-precedence.ts';
 import { createSplitToolIndexBudget, SPLIT_TOOL_INDEX_ENTRY_LIMIT, SPLIT_TOOL_INDEX_OWNER_LIMIT } from '../src/common/editor/ui/timeline/split-tool-cache-budget.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const frozenClips = (count: number) => Object.freeze(Array.from({ length: count }, (_, index) => Object.freeze({ id: String(index), timelineStartFrame: index * 100, durationFrames: 50 })));
+const frozenClips = (count: number) => Object.freeze(createFixtureArray(count, (index) => Object.freeze({ id: String(index), timelineStartFrame: index * 100, durationFrames: 50 })));
 const frozenTracks = (clips: ReturnType<typeof frozenClips>) => Object.freeze([Object.freeze({ id: 'track', clipIds: Object.freeze(clips.map(clip => clip.id)) })]);
 
 void test('split hit-test caches evict old owners while undo snapshots remain live', () => {
 	let reads = 0;
-	const first = Object.freeze(Array.from({ length: 129 }, (_, index) => Object.freeze({ get id() { reads++; return String(index); }, timelineStartFrame: index * 100, durationFrames: 50 })));
+	const first = Object.freeze(createFixtureArray(129, (index) => Object.freeze({ get id() { reads++; return String(index); }, timelineStartFrame: index * 100, durationFrames: 50 })));
 	const tracks = [{ id: 'track', clipIds: ['128'] }];
 	assert.equal(splitToolTrackHasClipAt(tracks, first, 'track', 12801), true);
-	const snapshots = Array.from({ length: SPLIT_TOOL_INDEX_OWNER_LIMIT }, () => frozenClips(129));
+	const snapshots = createFixtureArray(SPLIT_TOOL_INDEX_OWNER_LIMIT, () => frozenClips(129));
 	for (const clips of snapshots) assert.equal(splitToolTrackHasClipAt(tracks, clips, 'track', 12801), true);
 	assert.equal(splitToolTrackHasClipAt(tracks, first, 'track', 12801), true);
 	assert.equal(reads, 258, 'the first live undo snapshot must be rebuilt after the owner budget is exhausted');
 });
 
 void test('split clip maps and boundary points share an aggregate entry budget', () => {
-	const snapshots = Array.from({ length: 3 }, () => frozenClips(20_000));
+	const snapshots = createFixtureArray(3, () => frozenClips(20_000));
 	const first = splitToolClipIndex(snapshots[0]!);
 	for (const clips of snapshots.slice(1)) splitToolClipIndex(clips);
 	const clips = snapshots[0]!; const tracks = frozenTracks(clips);

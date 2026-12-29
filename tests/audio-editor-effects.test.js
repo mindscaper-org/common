@@ -39,6 +39,7 @@ import {
 	audacityLiveEffectCapability,
 	isAudacityLiveEffect,
 } from '../src/common/editor/audacity-effects/live.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const EXPECTED_AUDACITY_RACK_TYPES = [
 	'audacity-auto-duck',
@@ -308,7 +309,7 @@ test('parametric EQ accepts zero through twelve uniquely identified bands and va
 		outputGain: -3,
 		bands: [],
 	});
-	const bands = Array.from({ length: PARAMETRIC_EQ_MAXIMUM_BANDS }, (_, index) => ({
+	const bands = createFixtureArray(PARAMETRIC_EQ_MAXIMUM_BANDS, (index) => ({
 		id: `node-${index}`,
 		enabled: index % 2 === 0,
 		type: PARAMETRIC_EQ_BAND_TYPES[index % PARAMETRIC_EQ_BAND_TYPES.length],

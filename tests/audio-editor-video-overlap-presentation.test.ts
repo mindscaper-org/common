@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { analyzeVideoClipOverlaps, projectVideoOverlapPresentation } from '../src/common/editor/ui/timeline/video-overlap-presentation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function clip(id: string, start: number, duration: number) {
 	return { id, title: id.toUpperCase(), kind: 'video', timelineStartFrame: start, durationFrames: duration };
@@ -47,7 +48,7 @@ test('invalid offscreen overlaps remain flagged when visible overlays contain no
 
 test('video overlap scroll projections read no authored clip geometry after analysis', () => {
 	let geometryReads = 0;
-	const clips = Array.from({ length: 2_000 }, (_, index) => ({
+	const clips = createFixtureArray(2_000, (index) => ({
 		id: String(index), kind: 'video',
 		get timelineStartFrame() { geometryReads += 1; return index * 100; },
 		get durationFrames() { geometryReads += 1; return 150; },
@@ -61,7 +62,7 @@ test('video overlap scroll projections read no authored clip geometry after anal
 });
 
 test('dense offscreen image overlaps retain bounded preparation and project every visible pair', () => {
-	const images = Array.from({ length: 250 }, (_, index) => ({
+	const images = createFixtureArray(250, (index) => ({
 		...clip(`image-${String(index).padStart(3, '0')}`, 10_000, 100), kind: 'image',
 	}));
 	const analysis = analyzeVideoClipOverlaps([
@@ -91,7 +92,7 @@ test('swept invalid clip IDs and dense projections agree with exhaustive overlap
 	let seed = 123;
 	const next = () => { seed = (seed * 1_664_525 + 1_013_904_223) >>> 0; return seed; };
 	for (let sample = 0; sample < 20; sample += 1) {
-		const clips = Array.from({ length: 80 }, (_, index) => clip(String(index), next() % 500, next() % 150 + 1))
+		const clips = createFixtureArray(80, (index) => clip(String(index), next() % 500, next() % 150 + 1))
 			.sort((left, right) => left.timelineStartFrame - right.timelineStartFrame || left.id.localeCompare(right.id));
 		const expected = [];
 		const invalidIds = new Set<string>();

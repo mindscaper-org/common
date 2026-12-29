@@ -17,6 +17,7 @@ import {
 	validateTrackNodesV12,
 	type TrackHierarchyTrackMetadataV12,
 } from '../src/common/editor/track-hierarchy-v12.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -318,7 +319,7 @@ test('V12 folder depth starts at zero, admits depth 32, and rejects depth 33', (
 		readonly folderIds: readonly string[];
 		readonly nodes: readonly DataRecord[];
 	} {
-		const folderIds = Array.from({ length: depth + 1 }, (_, index) => `folder-${String(index)}`);
+		const folderIds = createFixtureArray(depth + 1, (index) => `folder-${String(index)}`);
 		return {
 			folderIds,
 			nodes: folderIds.map((id, index) => ({
@@ -341,9 +342,7 @@ test('V12 folder depth starts at zero, admits depth 32, and rejects depth 33', (
 });
 
 test('V12 hierarchy bounds total node and folder work before graph traversal', () => {
-	const maximumNodes = Array.from(
-		{ length: TRACK_HIERARCHY_V12_LIMITS.maximumNodes },
-		(_, index) => ({ kind: 'track' as const, id: `track-${String(index)}`, parentFolderId: null }),
+	const maximumNodes = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumNodes, (index) => ({ kind: 'track' as const, id: `track-${String(index)}`, parentFolderId: null }),
 	);
 	assert.equal(createTrackNodesV12(maximumNodes).length, TRACK_HIERARCHY_V12_LIMITS.maximumNodes);
 	assert.equal(validateTrackHierarchyV12([
@@ -391,9 +390,7 @@ test('V12 hierarchy retains the foundation sequence-count boundary', () => {
 		assert.throws(() => createOrValidate([], context([], [])), /sequence|at least one|1/iu);
 	}
 
-	const maximum = Array.from(
-		{ length: TRACK_HIERARCHY_V12_LIMITS.maximumSequences },
-		(_, index) => ({ id: `sequence-${String(index)}`, trackNodes: [], trackIds: [] }),
+	const maximum = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumSequences, (index) => ({ id: `sequence-${String(index)}`, trackNodes: [], trackIds: [] }),
 	);
 	assert.equal(validateTrackHierarchyV12(maximum, context([], [])), true);
 	assert.throws(

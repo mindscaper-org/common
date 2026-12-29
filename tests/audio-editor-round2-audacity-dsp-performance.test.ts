@@ -5,6 +5,7 @@ import test from 'node:test';
 import { applyAudacityNormalize, applyAudacityRepeat } from '../src/common/editor/audacity-effects/basic.js';
 import { applyAudacityPhaser } from '../src/common/editor/audacity-effects/realtime.js';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Normalize preserves borrowed PCM and returns owned channels with or without peak gain', () => {
 	for (const applyGain of [true, false]) {
@@ -18,14 +19,14 @@ test('Normalize preserves borrowed PCM and returns owned channels with or withou
 test('Repeat preserves exact PCM and signed zero across a long repeated output', () => {
 	const input = Float32Array.of(-0, .2, -.7, .9);
 	const result = applyAudacityRepeat([input], 48000, { count: 127 })[0];
-	assert.deepEqual(result, Float32Array.from({ length: 512 }, (_, frame) => input[frame % 4]!));
+	assert.deepEqual(result, createFixtureSamples(512, (frame) => input[frame % 4]!));
 });
 
 test('offline and realtime Phaser reuse the fixed LFO shape denominator', (context) => {
 	const original = Math.expm1;
 	let denominatorCalls = 0;
 	context.mock.method(Math, 'expm1', (value: number) => { if (value === 4) denominatorCalls++; return original(value); });
-	const input = [Float32Array.from({ length: 1024 }, (_, frame) => Math.sin(frame * .1))];
+	const input = [createFixtureSamples(1024, (frame) => Math.sin(frame * .1))];
 	applyAudacityPhaser(input, 48000, {});
 	const processor = createAudacityLiveProcessor('audacity-phaser', 48000);
 	processor.process(input, input.map(channel => new Float32Array(channel.length)));

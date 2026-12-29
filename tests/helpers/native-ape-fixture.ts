@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched mac3.99 Unix port encoder, compression2000, PCM16 stereo32000Hz/4800frames.
 // Producer https://github.com/fernandotcl/monkeys-audio at5fe956c7e67c13daa80518a4cc7001e9fa185297.
 // Independent reference: separately invoked pinned FFmpeg5.1.4 APE decoder, full f32le output.
@@ -73,5 +74,5 @@ export function nativeApeFixture(): Readonly<{ file: File; channels: readonly Fl
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes.buffer], 'Recording.ape', { type: 'audio/ape' }),
-		channels: [0, 1].map(channel => Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		channels: [0, 1].map(channel => createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

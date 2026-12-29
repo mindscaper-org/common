@@ -13,6 +13,7 @@ import {
 	createBitcrusherProcessor,
 } from '../src/common/editor/first-party-effects/bitcrusher/dsp.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects-runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const IRREGULAR_BLOCKS = Object.freeze([17, 128, 61, 257, 3, 911]);
@@ -29,8 +30,8 @@ const CASES = Object.freeze([
 
 function stereo(frames) {
 	return [
-		Float32Array.from({ length: frames }, (unused, index) => Math.sin(index * 0.031) * 0.8),
-		Float32Array.from({ length: frames }, (unused, index) => Math.sin(index * 0.017) * 0.6),
+		createFixtureSamples(frames, (index) => Math.sin(index * 0.031) * 0.8),
+		createFixtureSamples(frames, (index) => Math.sin(index * 0.017) * 0.6),
 	];
 }
 

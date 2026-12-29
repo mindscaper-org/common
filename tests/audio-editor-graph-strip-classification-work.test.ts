@@ -5,9 +5,10 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { buildProjectGraphV21 } from '../src/common/editor/engine/project-graph-v21.ts';
 import type { MixerEdgeV21, MixerStripV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('graph build classifies each group, send and cue once and preserves parameter ownership', () => {
-	const strips = (kind: string, count: number): MixerStripV21[] => Array.from({ length: count }, (_, index) => ({
+	const strips = (kind: string, count: number): MixerStripV21[] => createFixtureArray(count, (index) => ({
 		id: `${kind}${index}`, name: `${kind} ${index}`, color: '#555555', gain: 1, pan: 0,
 		mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2,
 	}));

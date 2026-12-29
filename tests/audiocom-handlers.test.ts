@@ -7,6 +7,7 @@ import { encodeBase64Url } from '../functions/api/freesound/_shared/oauth-crypto
 import type { AudiocomOAuthFunctionContext } from '../functions/api/audiocom/_shared/oauth-http.ts';
 import { DEFAULT_AUDIOCOM_PROVIDER } from '../functions/api/audiocom/_shared/provider-config.ts';
 import { MemoryAudiocomOAuthRepository } from './helpers/audiocom-oauth-memory-repository.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const NOW = Date.UTC(2026, 9, 15);
 const TOKEN = 't'.repeat(43);
 const GRANT = 'audiocom-user-attempt';
@@ -76,7 +77,7 @@ test('audio.com search is authenticated, audio-only, paginated and bounded', asy
 			assert.equal(url.searchParams.get('page'), '2');
 			assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer provider-secret');
 			assert.equal(init?.redirect, 'manual');
-			return Promise.resolve(json(Array.from({ length: 10 }, () => ({ type: 'audio', model: audio }))));
+			return Promise.resolve(json(createFixtureArray(10, () => ({ type: 'audio', model: audio }))));
 		},
 	});
 	assert.equal(response.status, 200);

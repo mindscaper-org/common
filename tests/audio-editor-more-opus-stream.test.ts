@@ -5,10 +5,11 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the reviewed Opus import decoder discards codec pre-skip and retains the complete audible ending', async () => {
 	const sampleRate = 48_000;
-	const audio = Float32Array.from({ length: sampleRate }, (_, index) => Math.sin(index / 30) / 4);
+	const audio = createFixtureSamples(sampleRate, (index) => Math.sin(index / 30) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'opus', input: new Uint8Array(audio.buffer), frameCount: audio.length,
 		channelCount: 1, sampleRate, settings: { bitrateKbps: 96, vbrMode: 1 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

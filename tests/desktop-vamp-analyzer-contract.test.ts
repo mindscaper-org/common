@@ -11,6 +11,7 @@ import {
 	admitVampAnalyzerPcmChunk,
 	type VampAnalyzerDescriptor,
 } from '../desktop/vamp-analyzer-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function descriptor(overrides: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
@@ -64,14 +65,14 @@ test('Vamp descriptors are analyzer-only, deeply admitted, and immutable', () =>
 
 test('descriptor collections, value ranges, and output semantics have closed bounds', () => {
 	const duplicatedParameters = descriptor({
-		parameters: Array.from({ length: 2 }, () => ({
+		parameters: createFixtureArray(2, () => ({
 			identifier: 'same', name: 'Same', description: '', unit: '', minimumValue: 0,
 			maximumValue: 1, defaultValue: 0, quantizeStep: null, valueNames: [],
 		})),
 	});
 	assert.throws(() => admitVampAnalyzerDescriptor(duplicatedParameters), /duplicate.*parameter/iu);
 	assert.throws(() => admitVampAnalyzerDescriptor(descriptor({
-		parameters: Array.from({ length: VAMP_ANALYZER_LIMITS.maximumParameters + 1 }, (_, index) => ({
+		parameters: createFixtureArray(VAMP_ANALYZER_LIMITS.maximumParameters + 1, (index) => ({
 			identifier: `p${String(index)}`, name: 'P', description: '', unit: '', minimumValue: 0,
 			maximumValue: 1, defaultValue: 0, quantizeStep: null, valueNames: [],
 		})),

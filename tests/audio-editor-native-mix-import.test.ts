@@ -11,6 +11,7 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { parseScapeProjectDocument, serializeScapeProjectDocument } from '../src/common/editor/scape-project-document.ts';
 import { ardourSession, soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function read(name: string, text: string, sampleRate?: number) {
 	let ordinal = 0;
@@ -99,7 +100,7 @@ test('Ardour retains readable fader automation when trim automation has no usabl
 });
 
 function denseArdourEvents(repeat: number, count = 4200) {
-	return Array.from({ length: count }, (_, index) => `${index * 4} ${Math.floor(index / repeat) % 2 ? '.25' : '.75'}`).join('\n');
+	return createFixtureArray(count, (index) => `${index * 4} ${Math.floor(index / repeat) % 2 ? '.25' : '.75'}`).join('\n');
 }
 
 test('Ardour imports a dense held gain curve when redundant held points can be removed exactly', () => {

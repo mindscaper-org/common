@@ -7,6 +7,7 @@ import { resolveAudacityActionHandler } from '../src/common/editor/audacity-acti
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { parseAudacityShortcutImport } from '../src/common/editor/audacity-shortcut-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [command, target] of [
 	['Cut', 'cut-per-track-ripple'], ['Delete', 'delete-per-track-ripple'],
@@ -45,7 +46,7 @@ for (const [command, target, expectedStart] of [
 	assert.equal(plan.importedCount, 1); assert.equal(saves, 1);
 	assert.deepEqual(persisted[target], ['Ctrl+Alt+Shift+F7']);
 	const { controller } = await controllerSession(context);
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => (frame % 31 - 15) / 64);
+	const samples = createFixtureSamples(48_000, (frame) => (frame % 31 - 15) / 64);
 	await controller.actions.project.importFiles([new File([Uint8Array.from(encodeWav([samples], { sampleRate: 48_000, float: true }))], 'Take.wav')]);
 	const project = controller.project; assert.ok(project);
 	const firstClip = resolveRuntimeProjectProjection(project).clips[0]; assert.ok(firstClip);

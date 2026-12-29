@@ -5,6 +5,7 @@ import test from 'node:test';
 import { loadSpeechFixture, prepareModelInput } from './electron/local-assistance-models/model-inputs.js';
 import { ModelFixtureMismatchError } from './electron/local-assistance-models/model-fixture-semantics.ts';
 import { validateModelOutput } from './electron/local-assistance-models/model-output-validation.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const text = 'And so my fellow Americans ask not what your country can do for you ask what you can do for your country';
 const expectedTranscript = { text, maximumWordErrorRate: 0.05 };
@@ -62,7 +63,7 @@ const rhythmic = { bytes: Buffer.from('source'), sampleRate: 22_050, frameCount:
 const beats = (times: readonly number[], bpm = 120): Buffer => json({ schemaVersion: 1, sampleRate: rhythmic.sampleRate,
 	points: times.map((time, index) => ({ sample: Math.round(time * rhythmic.sampleRate),
 		kind: index % 4 === 0 ? 'downbeat' : 'beat', confidence: null })), tempoProposal: { kind: 'constant', bpm } });
-const grid = Array.from({ length: 32 }, (_, index) => index * 0.5);
+const grid = createFixtureArray(32, (index) => index * 0.5);
 
 interface BeatCheck {
 	readonly points: number;
@@ -95,7 +96,7 @@ test('known beats retain all beat kinds, tolerate quantization, and report timin
 });
 
 const shotInput = { bytes: Buffer.from('source'), frameCount: 120,
-	authority: { timescale: 30, frames: Array.from({ length: 120 }, (_, sourceFrame) => ({ sourceFrame, presentationTick: String(sourceFrame) })) },
+	authority: { timescale: 30, frames: createFixtureArray(120, (sourceFrame) => ({ sourceFrame, presentationTick: String(sourceFrame) })) },
 	expectedShotBoundaries: { sourceFrame: 60 } };
 const shots = (frames: readonly number[]): Buffer => json({ schemaVersion: 1, detector: 'transnetv2', timescale: 30,
 	sourceFrameCount: 120, boundaries: frames.map(sourceFrame => ({ sourceFrame, presentationTick: String(sourceFrame), score: 0.97 })) });

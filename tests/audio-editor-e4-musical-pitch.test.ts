@@ -15,6 +15,7 @@ import { deriveClipTimePitchCachePlan } from '../src/common/editor/clip-time-pit
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { renderClipNormalizationAudio } from '../src/common/editor/controller/clip-video/internal/clip-normalization-render.ts';
 import { createClipSourcePreviewProject } from '../src/common/editor/controller/clip-video/internal/clip-source-preview-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function document(bpm: number, pitchCents = 1200) {
 	const tempoMap = { mode: 'musical' as const, events: [{ id: 'tempo', beat: { num: 0, den: 1 }, bpm: { num: bpm, den: 1 } }] };
@@ -103,13 +104,13 @@ test('scalar projection respects source clocks and leaves other timing owners un
 
 test('playback rate projection reuses resolved musical timing across a large clip batch', () => {
 	let eventReads = 0;
-	const events = new Proxy(Array.from({ length: 128 }, (_, index) => ({
+	const events = new Proxy(createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: index % 2 ? 60 : 120, den: 1 },
 	})), { get(target, key, receiver) {
 		if (typeof key === 'string' && /^\d+$/u.test(key)) eventReads += 1;
 		return Reflect.get(target, key, receiver);
 	} });
-	const clips = Array.from({ length: 500 }, (_, index) => ({
+	const clips = createFixtureArray(500, (index) => ({
 		id: `clip-${index}`, kind: 'audio', sourceId: 'original', anchor: 'musical', musicalExtent: 'beat',
 		musicalStartBeat: { num: 129, den: 1 }, musicalDurationBeats: { num: 1, den: 1 },
 		sourceStartFrame: 0, sourceDurationFrames: 48_000, speedRatio: 0.5,
@@ -125,7 +126,7 @@ test('playback rate projection reuses resolved musical timing across a large cli
 
 test('playback projects the source clocks only when a musical clip needs its rate', () => {
 	let sourceReads = 0;
-	const sources = Array.from({ length: 2_000 }, (_, i) => ({
+	const sources = createFixtureArray(2_000, (i) => ({
 		get id() { sourceReads += 1; return `source-${i}`; }, sampleRate: 48_000,
 	}));
 	const fixed = { id: 'plain', kind: 'audio', sourceId: 'source-1999', timelineStartFrame: 0,
@@ -147,10 +148,10 @@ test('playback projects the source clocks only when a musical clip needs its rat
 test('playback computes a musical scalar without resolving the projected annotations again', () => {
 	const base = document(240);
 	let sequenceReads = 0;
-	const sequences = Array.from({ length: 128 }, (_, index) => ({
+	const sequences = createFixtureArray(128, (index) => ({
 		get id() { sequenceReads += 1; return `sequence-${index}`; },
 	}));
-	const timelineAnnotations = Array.from({ length: 2_000 }, (_, index) => ({
+	const timelineAnnotations = createFixtureArray(2_000, (index) => ({
 		id: `annotation-${index}`, sequenceId: `sequence-${index % 128}`, kind: 'marker', anchor: 'sample', positionFrame: index,
 	}));
 	const projected = resolveTimePitchPlaybackProject({ ...base, sequences, timelineAnnotations });

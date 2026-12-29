@@ -31,12 +31,13 @@ import { projectForRuntimeConsumers } from '../src/common/editor/project-current
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Generation = 'aup3' | 'aup4';
 const projectRate = 8_000;
 const trackRate = 48_000;
 const short = { name: 'Two native samples', offset: .25003125, samples: [.375, -.5] };
-const normal = { name: 'Neighboring audio', offset: .5, samples: Array.from({ length: 60 }, (_, frame) => (frame % 8) / 8) };
+const normal = { name: 'Neighboring audio', offset: .5, samples: createFixtureArray(60, (frame) => (frame % 8) / 8) };
 
 async function fixture(generation: Generation) {
 	const options = { sampleRate: projectRate, tracks: [
@@ -241,7 +242,7 @@ for (const generation of ['aup3', 'aup4'] as const) for (const streamed of [fals
 			engine.loadProject(projectForRuntimeConsumers(value.project), buffers);
 			const output: unknown = await engine.renderMix({ startFrame: 1980, endFrame: 4014 });
 			assert.ok(output instanceof AudioBuffer);
-			return Array.from({ length: output.numberOfChannels }, (_, channel) => new Float32Array(output.getChannelData(channel)));
+			return createFixtureArray(output.numberOfChannels, (channel) => new Float32Array(output.getChannelData(channel)));
 		};
 		const before = await render(assertProjectLayout(controller.project));
 		assert.ok(before[0]?.subarray(0, 2020).every(sample => sample === 0));

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ComplementaryCrossover } from '../src/common/editor/complementary-crossover.ts';
 import { applyMultibandCompressor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function rms(samples: Float32Array): number {
 	return Math.sqrt(samples.reduce((power, value) => power + value * value, 0) / samples.length);
@@ -11,7 +12,7 @@ function rms(samples: Float32Array): number {
 
 for (const [sampleRate, cutoff] of [[8_000, 3_800], [16_000, 7_600], [32_000, 15_200], [48_000, 6_000]] as const) {
 	test(`Multiband's authored ${String(cutoff)} Hz crossover retains its response at ${String(sampleRate)} Hz`, () => {
-		const input = Float32Array.from({ length: sampleRate }, (_, frame) => .4 * Math.sin(2 * Math.PI * cutoff * frame / sampleRate));
+		const input = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * cutoff * frame / sampleRate));
 		const output = applyMultibandCompressor([input], sampleRate, {
 			highCrossover: cutoff, lowRatio: 1, midRatio: 1, highRatio: 1, lowGain: -12, midGain: -12,
 		})[0]!;
@@ -26,7 +27,7 @@ test('a live valid crossover change converges to its authored half-power frequen
 	const frequency = 3_800;
 	const processor = new ComplementaryCrossover(sampleRate, 1, 1_000);
 	processor.configure(frequency);
-	const input = Float32Array.from({ length: sampleRate }, (_, frame) => .4 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
+	const input = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 	const output = new Float32Array(input.length);
 	for (let frame = 0; frame < input.length; frame++) {
 		processor.tick(); output[frame] = processor.low(input[frame]!, 0);

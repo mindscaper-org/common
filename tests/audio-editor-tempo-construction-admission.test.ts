@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { validateTempoMapGeometry } from '../src/common/editor/timeline-tempo-inverse.ts';
 import { normalizeRational } from '../src/common/editor/timeline-time.ts';
 import type { SampleFrame } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 
@@ -32,7 +33,7 @@ for (const [label, mode, events, reason] of [
 }
 
 test('neutral construction caps sample-locked inventories before normalizing their rows', context => {
-	const events = Array.from({ length: 4_097 }, (_, index) => event(index, { samplePosition: index * 24_000 }));
+	const events = createFixtureArray(4_097, (index) => event(index, { samplePosition: index * 24_000 }));
 	const clone = structuredClone;
 	let clonedFirst = false;
 	context.mock.method(globalThis, 'structuredClone', (value: unknown, options?: StructuredSerializeOptions) => {
@@ -88,7 +89,7 @@ test('sample-locked geometry prepares equal held tempos once without trusting mu
 			&& 'denominator' in value && value.denominator === 1n) exactTempos++;
 		return freeze(value);
 	});
-	const events = Array.from({ length: 96 }, (_, index) => ({
+	const events = createFixtureArray(96, (index) => ({
 		id: `held-${index}`, beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 		samplePosition: (24_000 * index) as SampleFrame,
 	}));
@@ -107,7 +108,7 @@ test('current and Soundscaper project admission do not repeatedly prepare identi
 			&& 'denominator' in value && value.denominator === 1n) exactTempos++;
 		return freeze(value);
 	});
-	const events = Array.from({ length: 128 }, (_, index) => event(index, { samplePosition: 24_000 * index }));
+	const events = createFixtureArray(128, (index) => event(index, { samplePosition: 24_000 * index }));
 	const tempoMap = { mode: 'sampleLocked', events };
 	for (const create of [createCurrentAudioEditorProject, createSoundscaperProject]) {
 		exactTempos = 0;

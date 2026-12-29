@@ -5,9 +5,10 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('R07 DAWproject metadata prepares only requested folded tag names in one traversal', context => {
-	const tags = Object.fromEntries(Array.from({ length: 1000 }, (_, index) => [`custom-${index}`, `value-${index}`]));
+	const tags = Object.fromEntries(createFixtureArray(1000, (index) => [`custom-${index}`, `value-${index}`]));
 	Object.assign(tags, { Producer: 'First producer', PRODUCER: 'Later producer', COMPOSER: 'Composer' });
 	const captured: ReturnType<typeof createDawprojectExport>[] = [];
 	const count = visits('find', () => { captured.push(createDawprojectExport({ project: { sampleRate: 48_000, tracks: [], clips: [], sources: [], metadata: { tags } } })); });

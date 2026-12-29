@@ -10,6 +10,7 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import { createAudioClip, createAudioTrack, createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS } from '../src/common/editor/effects.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface RenderCall {
 	readonly trackId: string;
@@ -97,14 +98,12 @@ function fixture(start: number, end: number, projectEnd: number, cancelOnRender 
 			assert.equal(sourcePaused, true, 'source playback stops before effect preparation');
 			renders.push({ trackId, start: from, end: to, channels, clipIds });
 			if (renders.length === cancelOnRender) state.audacityPreviewGeneration += 1;
-			return [Float32Array.from({ length: to - from }, (_, index) => (from + index) / 1_000)];
+			return [createFixtureSamples(to - from, (index) => (from + index) / 1_000)];
 		},
 		resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
 		runSelectionEffectWorker: async (request: WorkerInput) => {
 			jobs.push(request);
-			return { channels: request.channels.map((channel) => Float32Array.from(
-				{ length: Math.round(channel.length * outputRatio) },
-				(_, index) => -channel[Math.floor(index / outputRatio)]!,
+			return { channels: request.channels.map((channel) => createFixtureSamples(Math.round(channel.length * outputRatio), (index) => -channel[Math.floor(index / outputRatio)]!,
 			)) };
 		},
 		setStatus: () => undefined,
@@ -206,7 +205,7 @@ test('Amplify previews reuse an admitted full-selection render and preserve its 
 		assert.deepEqual(value.renders[0], { trackId: 'selected-track', start: 20, end: 724,
 			channels: 1, clipIds: ['selected-clip'] });
 		assert.equal(value.jobs[0]!.channels[0]!.length, 600);
-		assert.deepEqual(value.jobs[0]!.channels[0], Float32Array.from({ length: 600 }, (_, index) => (20 + index) / 1_000));
+		assert.deepEqual(value.jobs[0]!.channels[0], createFixtureSamples(600, (index) => (20 + index) / 1_000));
 	}
 });
 

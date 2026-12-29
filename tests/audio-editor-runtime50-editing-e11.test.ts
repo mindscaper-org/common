@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSelectedLabelClipboardService } from '../src/common/editor/controller/edit/internal/selected-label-clipboard.ts';
 import type { AudioEditorClipboard } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E11 selected-label copy resolves a batch without rescanning labels per selection', context => {
 	let reads = 0;
-	const labels = Array.from({ length: 100 }, (_, index) => ({ get id() { reads += 1; return `label-${index}`; }, title: `Label ${index}`, startFrame: index, endFrame: index + 1 }));
+	const labels = createFixtureArray(100, (index) => ({ get id() { reads += 1; return `label-${index}`; }, title: `Label ${index}`, startFrame: index, endFrame: index + 1 }));
 	const project = { id: 'project', sampleRate: 48000, tracks: [{ id: 'labels', type: 'label', labels }] };
 	const state = { clipboard: null as AudioEditorClipboard | null, selectedTrackId: 'labels', selectedClipId: null, selectedLabelsProjectId: 'project', selectedLabels: labels.map((_, index) => ({ trackId: 'labels', labelId: `label-${index}` })) };
 	const service = createSelectedLabelClipboardService({ state, getProject: () => project, getPositionFrames: () => 0, createId: () => 'unused', updateSelection: () => undefined, commit: () => undefined, prepareClipboard: descriptor => () => { state.clipboard = descriptor; }, publish: () => undefined, copy: { labelTrackMissing: 'Missing' }, setStatus: () => undefined });

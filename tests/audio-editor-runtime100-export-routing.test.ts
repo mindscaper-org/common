@@ -5,12 +5,13 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function routingProject(count: number) {
-	const tracks = Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, type: 'audio', clipIds: [] }));
+	const tracks = createFixtureArray(count, (index) => ({ id: `track-${index}`, type: 'audio', clipIds: [] }));
 	return { sampleRate: 48_000, tracks, sources: [], clips: [],
-		mixer: { groups: Array.from({ length: count }, (_, index) => ({ id: `group-${index}`, name: `Bus ${index}` })),
-			sends: Array.from({ length: count }, (_, index) => ({ id: `send-${index}`, name: `Send ${index}` })),
+		mixer: { groups: createFixtureArray(count, (index) => ({ id: `group-${index}`, name: `Bus ${index}` })),
+			sends: createFixtureArray(count, (index) => ({ id: `send-${index}`, name: `Send ${index}` })),
 			routes: Object.fromEntries(tracks.map(track => [track.id, { groupId: `group-${count - 1}`, sends: { [`send-${count - 1}`]: .25 } }] as const)) } };
 }
 

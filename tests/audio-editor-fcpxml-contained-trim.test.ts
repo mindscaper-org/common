@@ -7,12 +7,13 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { fcpxmlContainedTrim, fcpxmlTrimDocument } from './helpers/fcpxml-contained-trim-fixture.ts';
 import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-fcpxml-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const container of ['clip', 'sync-clip'] as const) for (const trimHead of [false, true]) {
 	test(`FCPXML File Import keeps contained audio inside its ${container} trim, head=${String(trimHead)}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
-		const channel = Float32Array.from({ length: 6 * 48000 }, (_, frame) => .1 + .01 * Math.floor(frame / 48000));
+		const channel = createFixtureSamples(6 * 48000, (frame) => .1 + .01 * Math.floor(frame / 48000));
 		try {
 			await controller.actions.project.importFiles([
 				new File([fcpxmlContainedTrim(container, trimHead)], 'Trim.fcpxml', { type: 'application/xml' }),

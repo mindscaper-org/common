@@ -11,6 +11,7 @@ import {
 	invertInterpolationCurve,
 } from '../src/common/editor/interpolation-curve.ts';
 import { roundRational } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const rational = (num: number, den = 1) => ({ num, den });
 
@@ -364,7 +365,7 @@ test('compiler admits legacy synthetic segments while retaining a hostile-input 
 		'legacy envelope adapters may add two synthetic endpoints around 4096 admitted points');
 	assert.throws(() => compileInterpolationCurve({
 		anchors: baseInput().anchors,
-		segments: Array.from({ length: 100_001 }, () => ({ kind: 'linear' })),
+		segments: createFixtureArray(100_001, () => ({ kind: 'linear' })),
 	}), /100000|segment|maximum|through/iu);
 	assert.throws(() => compileInterpolationCurve({
 		...baseInput(),
@@ -486,9 +487,9 @@ function baseInput() {
 
 function linearInput(segmentCount: number) {
 	return {
-		anchors: Array.from({ length: segmentCount + 1 }, (_, position) => ({
+		anchors: createFixtureArray(segmentCount + 1, (position) => ({
 			position: rational(position), value: position,
 		})),
-		segments: Array.from({ length: segmentCount }, () => ({ kind: 'linear' as const })),
+		segments: createFixtureArray(segmentCount, () => ({ kind: 'linear' as const })),
 	};
 }

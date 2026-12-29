@@ -19,6 +19,7 @@ import { withDesktopProjectReadDescriptor } from '../src/common/editor/ui/worksp
 import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open-workspace-project-file.ts';
 import { workspaceErrorMessage } from '../src/common/editor/ui/workspace/workspace-error-presentation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SCAPE_MIME_TYPE = 'application/vnd.soundscaper.scape+zip';
 
@@ -263,7 +264,7 @@ for (const name of ['bad.otio', 'bad.sesx']) test(`File Open preserves the ${nam
 	});
 	assert.deepEqual(fixture.switched, []);
 	assert.equal(fixture.state.importing, false);
-	assert.deepEqual(sessionCalls, Array.from({ length: 4 }, () => SESSION_READ_ID));
+	assert.deepEqual(sessionCalls, createFixtureArray(4, () => SESSION_READ_ID));
 });
 
 test('File Open keeps localized SESX failure copy when its session release fails', async () => {

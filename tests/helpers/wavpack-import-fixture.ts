@@ -2,6 +2,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { encodeDedicatedAudioPcm } from '../../src/common/editor/browser-dedicated-audio-codec.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Audacity writes the known source length once, then unknown continuation totals. */
 export async function createAudacityWavPackFixture(frames = 96_000): Promise<Uint8Array<ArrayBuffer>> {
@@ -74,7 +75,7 @@ export async function createReferenceWavPackFixture(type: 0 | 1 | 2, key = 'Rela
 export async function createMetadataBudgetWavPackFixture(mode: 'control' | 'fields' | 'bytes'): Promise<File> {
 	const { createApeFileMetadata } = await import('../../src/common/editor/ape-file-metadata.ts');
 	const entries = mode === 'bytes' ? { Archive: 'x'.repeat(17 * 1024 ** 2) }
-		: Object.fromEntries(Array.from({ length: mode === 'fields' ? 257 : 256 }, (_, index) => [`Field${String(index)}`, `Credit ${String(index)}`]));
+		: Object.fromEntries(createFixtureArray(mode === 'fields' ? 257 : 256, (index) => [`Field${String(index)}`, `Credit ${String(index)}`]));
 	return new File([await createAudacityWavPackFixture(4800), createApeFileMetadata(entries)], `Metadata ${mode}.wv`, { type: 'audio/wavpack' });
 }
 

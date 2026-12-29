@@ -6,6 +6,7 @@ import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const unsupported = /earlier.*event.*clock|event.*retim/iu;
 
@@ -43,7 +44,7 @@ test('source-coordinate admission compares combined offset points rather than ro
 
 test('source beat validation keeps chronological numeric clocks bounded before a later identity anchor', () => {
 	const count = 512;
-	const text = Array.from({ length: count }, (_, index) => `T${index} -tempor:120\nT${index} V0 P60 U0.1`).join('\n')
+	const text = createFixtureArray(count, (index) => `T${index} -tempor:120\nT${index} V0 P60 U0.1`).join('\n')
 		+ `\nT${count} -beatr:${count * 2}\n`;
 	const original = Array.prototype.sort;
 	let work = 0;
@@ -57,7 +58,7 @@ test('source beat validation keeps chronological numeric clocks bounded before a
 
 test('unchanged source anchor points do not rebuild the same clock for each numeric note', () => {
 	const count = 256;
-	const text = 'T0 -tempor:120\n' + Array.from({ length: count }, (_, index) => `T${index} -beatr:${index * 2}\nT${index} V0 P60 U0.1`).join('\n');
+	const text = 'T0 -tempor:120\n' + createFixtureArray(count, (index) => `T${index} -beatr:${index * 2}\nT${index} V0 P60 U0.1`).join('\n');
 	const original = Array.prototype.sort;
 	let work = 0;
 	Array.prototype.sort = function (compare) { work += this.length; return original.call(this, compare); };

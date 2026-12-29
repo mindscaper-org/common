@@ -18,6 +18,7 @@ import {
 } from '../src/common/editor/project-current.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CHANNEL_ORDER = ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'] as const;
 const UINT32_SENTINEL = 0xffff_ffff;
@@ -52,7 +53,7 @@ test('authored 5.1 plan encodes an inspectable BW64 with consistent CHNA and AXM
 	const plan = createExportPlan(project, { format: 'bw64', dither: 'none' });
 	assert.ok(plan.bext && plan.preDataChunks && plan.trailingChunks);
 	const bytes = encodeWav(
-		Array.from({ length: 6 }, (_, channel) => Float32Array.of(channel / 10, 0, -channel / 10)),
+		createFixtureArray(6, (channel) => Float32Array.of(channel / 10, 0, -channel / 10)),
 		{
 			container: 'bw64', sampleRate: plan.sampleRate, bitDepth: 24, dither: 'none',
 			bext: plan.bext, preDataChunks: plan.preDataChunks, trailingChunks: plan.trailingChunks,

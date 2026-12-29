@@ -7,6 +7,7 @@ import { gatherOwnedHighlightSignalsV1 } from
 	'../src/common/editor/assistance/owned-highlight-workflow-transforms-v1.ts';
 import { createLocalAssistanceGuidedHighlightVideoSignalsV1 } from
 	'../src/common/editor/controller/assistance/internal/guided/local-assistance-guided-highlight-signals.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SETTINGS = Object.freeze({
 	settingsVersion: 1 as const,
@@ -54,7 +55,7 @@ function highlightInputs(sourceFrameCount: number) {
 		'shot-boundaries': {
 			schemaVersion: 1 as const, detector: 'transnetv2' as const, timescale: 1_000,
 			sourceFrameCount,
-			boundaries: Array.from({ length: 14 }, (_, index) => (index + 1) * 60)
+			boundaries: createFixtureArray(14, (index) => (index + 1) * 60)
 				.filter((sourceFrame) => sourceFrame < sourceFrameCount)
 				.map((sourceFrame) => ({ sourceFrame,
 					presentationTick: String(sourceFrame * 100), score: 1 })),
@@ -82,7 +83,7 @@ function sourceTimeAuthority() {
 		sourceStartFrame: 0, sourceEndFrame: SOURCE_END_FRAME,
 		sampleRate: 1_000, timescale: 1_000,
 		selectionStartFrame: 0, selectionEndFrame: SOURCE_END_FRAME * 1_000,
-		frames: Array.from({ length: SOURCE_END_FRAME / 30 + 1 }, (_, index) => {
+		frames: createFixtureArray(SOURCE_END_FRAME / 30 + 1, (index) => {
 			const sourceFrame = index * 30;
 			return { sourceFrame, presentationTick: String(sourceFrame * 100),
 				timelineFrame: sourceFrame * 1_000 };

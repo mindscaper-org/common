@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const OWNER = Object.freeze({ name: 'final-prefix-owner' });
 const OTHER_OWNER = Object.freeze({ name: 'other-final-prefix-owner' });
@@ -26,7 +27,7 @@ test('declared final prefixes patch completed exact saves without changing their
 	const body = new Uint8Array(40).fill(9);
 	body.fill(0, 0, PREFIX_BYTES);
 	await manager.writeChunk({ owner: OWNER, writeId: session.writeId, offset: 0, bytes: body });
-	const prefix = Uint8Array.from({ length: PREFIX_BYTES }, (_value, index) => index + 1);
+	const prefix = createFixtureBytes(PREFIX_BYTES, (index) => index + 1);
 
 	assert.deepEqual(await manager.patchFinalPrefix({ owner: OWNER, writeId: session.writeId, bytes: prefix }), {
 		byteLength: 40,

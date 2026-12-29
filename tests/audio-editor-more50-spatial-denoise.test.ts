@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { processSpatialDenoiseV1, processSpatialDenoiseCooperativeV1 } from '../src/common/editor/video-motion-denoise-v27.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('sliding spatial denoise agrees with independent clamped square neighborhoods', async () => {
 	for (const [width, height] of [[1, 1], [3, 5], [17, 33], [5, 97]]) {
-		const frame = { width: width!, height: height!, samples: Array.from({ length: width! * height! }, (_, index) => (index * 17 % 97) / 97) };
+		const frame = { width: width!, height: height!, samples: createFixtureArray(width! * height!, (index) => (index * 17 % 97) / 97) };
 		for (const radius of [1, 4, 16]) for (const strength of [0, 0.3, 1]) {
 			const expected = frame.samples.map((original, index) => {
 				let sum = 0;
@@ -36,7 +37,7 @@ test('cooperative spatial denoise yields once per group of output rows and can s
 		if (cancel && yields === 2) controller.abort(reason);
 		callback();
 	}));
-	const frame = { width: 4, height: 97, samples: Array.from({ length: 388 }, (_, index) => index % 3 / 2) };
+	const frame = { width: 4, height: 97, samples: createFixtureArray(388, (index) => index % 3 / 2) };
 	const options = { radius: 16, strength: 0.6, signal: controller.signal };
 	assert.deepEqual(await processSpatialDenoiseCooperativeV1(frame, options), processSpatialDenoiseV1(frame, options));
 	assert.equal(yields, 6);

@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTimelineLaneIndex } from '../src/common/editor/ui/timeline/timeline-lane-index.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('lane hits and selection spans retain geometry until layout invalidation', () => {
 	let reads = 0;
 	let shift = 0;
 	const index = createTimelineLaneIndex(() => {
 		reads += 1;
-		return Array.from({ length: 10_000 }, (_, number) => ({
+		return createFixtureArray(10_000, (number) => ({
 			trackId: `track-${number}`, top: number * 100 + shift, bottom: number * 100 + 100 + shift,
 			label: number === 1,
 		}));

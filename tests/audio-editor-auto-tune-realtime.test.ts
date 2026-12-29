@@ -12,11 +12,11 @@ import { AUTO_TUNE_EFFECT_DEFINITION } from '../src/common/editor/first-party-ef
 import { compileParallelStackEffect } from '../src/common/editor/engine/parallel-stack-effects.ts';
 import { effectParameterInventory } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { compileProjectPdcPlan } from '../src/common/editor/engine/project-pdc-plan.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48000;
 const runtime = async () => loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
-const tone = (frequency: number, rate = RATE, seconds = 1) => Float32Array.from({ length: rate * seconds },
-	(_, frame) => .3 * Math.sin(2 * Math.PI * frequency * frame / rate));
+const tone = (frequency: number, rate = RATE, seconds = 1) => createFixtureSamples(rate * seconds, (frame) => .3 * Math.sin(2 * Math.PI * frequency * frame / rate));
 type Processor = ReturnType<typeof createAutoTuneProcessor>;
 
 function render(processor: Processor, input: Float32Array[], sizes = [128]): Float32Array[] {
@@ -177,7 +177,7 @@ test('the maximum admitted layout processes without growing its private native h
 	try {
 		const heap = staffPadRuntime.memory.buffer;
 		const input = tone(450, 192000, .1);
-		const output = render(processor, Array.from({ length: 32 }, () => input));
+		const output = render(processor, createFixtureArray(32, () => input));
 		assert.ok(output.every(channel => channel.every(Number.isFinite)));
 		assert.equal(staffPadRuntime.memory.buffer, heap);
 	} finally { processor.dispose(); }

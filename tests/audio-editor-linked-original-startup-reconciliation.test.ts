@@ -30,6 +30,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { ProjectRepository } from '../src/common/editor/storage/project-repository.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-03T12:00:00.000Z';
 const LOCATOR_REVISION = 'locator_revision_00000001';
@@ -485,7 +486,7 @@ async function putRevisionRange(
 	last: number,
 ): Promise<void> {
 	await transact(database, 'revisions', 'readwrite', ({ revisions }) => Promise.all(
-		Array.from({ length: last - first + 1 }, (_, offset) => first + offset).map((revision) => {
+		createFixtureArray(last - first + 1, (offset) => first + offset).map((revision) => {
 			const value = project(projectId, revision);
 			return request(revisions.put({
 				key: revisionKey(projectId, revision), projectId, revision, project: value,

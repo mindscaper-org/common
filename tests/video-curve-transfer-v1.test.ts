@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareCurvesEffectV1, createCurvesTransferV1 } from '../src/common/editor/video-curves-v1.ts';
 import type { VideoCurvePointsV1 } from '../src/common/editor/video-curve-types-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CHANNELS = ['master', 'red', 'green', 'blue'] as const, REGIONS = ['Shadows', 'Darks', 'Lights', 'Highlights'];
 const identity = [{ x: 0, y: 0 }, { x: 1, y: 1 }];
@@ -12,7 +13,7 @@ const zero: Fraction = [0n, 1n], one: Fraction = [1n, 1n];
 
 test('all256 point samples agree with independent adaptive rational interpolation, including32 knots and near-adjacent Float64 x', () => {
 	const cases = [
-		{ master: Array.from({ length: 32 }, (_, n) => ({ x: n / 31, y: ((n * 17) % 32) / 31 })) },
+		{ master: createFixtureArray(32, (n) => ({ x: n / 31, y: ((n * 17) % 32) / 31 })) },
 		{ master: [{ x: 0, y: 1 }, { x: 0.5, y: 0.1 }, { x: 0.5000000000000001, y: 0.9 }, { x: 1, y: 0 }],
 			red: [{ x: 0, y: 0.2 }, { x: 0.2, y: 0.8 }, { x: 1, y: 0.3 }],
 			green: [{ x: 0, y: 0.5 }, { x: 1, y: 0.5 }], blue: [{ x: 0, y: 1 }, { x: 1, y: 0 }] },

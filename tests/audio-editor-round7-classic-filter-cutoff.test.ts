@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyAudacityClassicFilter } from '../src/common/editor/audacity-effects/realtime.js';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const FREQUENCY = 23_999;
 const FRAMES = RATE * 4;
-const input = Float32Array.from({ length: FRAMES }, (_, frame) => .5 * Math.sin(2 * Math.PI * FREQUENCY * frame / RATE));
+const input = createFixtureSamples(FRAMES, (frame) => .5 * Math.sin(2 * Math.PI * FREQUENCY * frame / RATE));
 
 function toneAmplitude(samples: Float32Array, frequency = FREQUENCY): number {
 	const start = samples.length / 2;
@@ -25,7 +26,7 @@ for (const family of ['chebyshev-i', 'chebyshev-ii'] as const) {
 	for (const direction of ['lowpass', 'highpass'] as const) {
 		test(`${family} ${direction} preserves the passband and attenuates the stopband at odd and even orders`, () => {
 			const low = 500, high = 15_000;
-			const tones = Float32Array.from({ length: RATE }, (_, frame) => (
+			const tones = createFixtureSamples(RATE, (frame) => (
 				0.25 * (Math.sin(2 * Math.PI * low * frame / RATE) + Math.sin(2 * Math.PI * high * frame / RATE))
 			));
 			const [pass, stop] = direction === 'lowpass' ? [low, high] : [high, low];

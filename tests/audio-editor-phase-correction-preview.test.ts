@@ -11,11 +11,12 @@ import { assertAudacityEffectOutput } from '../src/common/editor/audacity-effect
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { phaseCorrectionPreviewReports } from '../src/common/editor/first-party-effects/phase-correction/preview-contract.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(cancelAfterRender = false, includeLaterClip = false) {
 	const rate = 8000, frames = rate * 8;
 	let seed = 19;
-	const left = Float32Array.from({ length: frames }, () => {
+	const left = createFixtureSamples(frames, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return seed / 2 ** 33;
 	});

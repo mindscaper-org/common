@@ -9,6 +9,7 @@ import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effec
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { normalizeSelectionEffectWorkerContext } from '../src/common/editor/selection-effects-worker-context.ts';
 import { loadStaffPadWasm } from '../src/common/editor/staffpad/runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkerRequest {
 	readonly effectType: string;
@@ -26,7 +27,7 @@ for (const [type, options, rate] of [
 ] as const) test(`${type} at ${rate} times speed retains a complete six-second output audition`, async () => {
 	const sampleRate = 8_000;
 	const frames = 18 * sampleRate;
-	const input = Float32Array.from({ length: frames }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
+	const input = createFixtureSamples(frames, (frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
 	const staffPadRuntime = await loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
 	const params = normalizeAudioSelectionEffectParams(type, options);
 	const complete = (await applyAudacityEffectAsync(type, [input], sampleRate, params, { staffPadRuntime }))[0]!;

@@ -8,6 +8,7 @@ import { canUseDesktopAacImport, openDesktopAacImportSession } from '../src/comm
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { implicitAacFixture } from './helpers/implicit-sbr-aac-fixture.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('desktop M4A import reaches the utility codec without browser AAC and trims only its final packet padding', async () => {
 	class RangeFile extends File {
@@ -31,7 +32,7 @@ test('desktop M4A import reaches the utility codec without browser AAC and trims
 				assert.equal(options.format, 'aac-m4a');
 				assert.equal(options.maximumOutputBytes, (2400 + 2048) * 2 * 4);
 				return Promise.resolve({ sampleRate: 48_000,
-					channels: [Float32Array.from({ length: 3072 }, (_, index) => index), new Float32Array(3072)] });
+					channels: [createFixtureSamples(3072, (index) => index), new Float32Array(3072)] });
 			} },
 		});
 		assert.equal(prepared.descriptor.frameCount, 2400);
@@ -44,7 +45,7 @@ test('desktop M4A import reaches the utility codec without browser AAC and trims
 			assert.ok(channels[0]!.length <= 127);
 			values.push(...channels[0]!);
 		} });
-		assert.deepEqual(values, Array.from({ length: 2400 }, (_, index) => index));
+		assert.deepEqual(values, createFixtureArray(2400, (index) => index));
 		assert.equal(calls, 1);
 	} finally {
 		globalThis.fetch = originalFetch;

@@ -13,6 +13,7 @@ import {
 	createRecordingCaptureFixture,
 	createScope,
 } from './fixtures/recording-capture-fixture.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SETTINGS = Object.freeze({
 	thresholdDb: -20,
@@ -316,9 +317,7 @@ test('one adversarial threshold-chatter chunk has bounded persistence and observ
 			}
 			const recorder = fixture.recorderOptionsList[0];
 			assert.ok(recorder);
-			const samples = Float32Array.from(
-				{ length: 4_096 },
-				(_, index) => index % 2 === 0 ? 0.5 : 0,
+			const samples = createFixtureSamples(4_096, (index) => index % 2 === 0 ? 0.5 : 0,
 			);
 			await recorder.onChunk({
 				frameStart: fixture.recorderStartOptions[0]!.startFrame!,
@@ -332,7 +331,7 @@ test('one adversarial threshold-chatter chunk has bounded persistence and observ
 			assert.equal(fixture.soundActivationStates.length, 1);
 			assert.deepEqual(
 				[...(fixture.writerRecords[0]?.writes[0]?.[0] || [])],
-				Array.from({ length: 2_048 }, () => 0.5),
+				createFixtureArray(2_048, () => 0.5),
 			);
 		});
 	}

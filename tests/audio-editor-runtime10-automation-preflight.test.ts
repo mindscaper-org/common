@@ -7,6 +7,7 @@ import { scheduleProjectAutomationLanesV21 } from '../src/common/editor/engine/p
 import { ScheduledParameterRegistry, type ScheduledParameterMessage } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 import { canonicalParameterAddressKey, type ParameterAddress } from '../src/common/editor/parameter-address.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const address = (id: string): ParameterAddress => ({ kind: 'effect', strip: { kind: 'track', id: 'track' }, effectId: id, parameterId: 'mix' });
 const descriptor = (id: string) => ({ id: canonicalParameterAddressKey(address(id)), address: address(id), unit: 'linear',
@@ -47,7 +48,7 @@ test('project event reuse stays within its invocation budget and freshly compile
 	const expected = compileAutomationLaneEventsV21(lane('reference'), { ...options(), descriptor: descriptor('reference') });
 	const probes = absolute.mock.callCount();
 	const reusableLanes = Math.floor(16_384 / expected.length);
-	const ids = Array.from({ length: reusableLanes + 2 }, (_, index) => `budget-${String(index)}`);
+	const ids = createFixtureArray(reusableLanes + 2, (index) => `budget-${String(index)}`);
 	const registry = new ScheduledParameterRegistry();
 	for (const id of ids) registry.registerMessageTarget(descriptor(id), () => {});
 	absolute.mock.resetCalls();

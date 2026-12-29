@@ -18,6 +18,7 @@ import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../src/
 import { createImportedSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-09-27T12:00:00.000Z';
 const SAMPLE_RATE = 48_000;
@@ -65,7 +66,7 @@ test('flatten renders the selected take samples and the published clip re-render
 						chunkFrames: 65_536,
 					},
 					buffer: rendered,
-					channels: Array.from({ length: rendered.numberOfChannels }, (_, channel) => (
+					channels: createFixtureArray(rendered.numberOfChannels, (channel) => (
 						rendered.getChannelData(channel)
 					)),
 				};

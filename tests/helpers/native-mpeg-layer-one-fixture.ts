@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched MPEG1 LayerI reference: https://samples.ffmpeg.org/A-codecs/mp1-sample.mp1
 // All49 original576-byte frames remain intact. Independent FFmpeg5.1.4 decoding
 // uses a WAVE MPEG transport to avoid its raw demuxer discarding the first frame.
@@ -168,5 +169,5 @@ export function nativeMpegLayerOneFixture(): Readonly<{ file: File; channels: re
 	assert.equal(createHash('sha256').update(reference).digest('hex'), '61ee45d668498a47cfc3c41ff19c27ea026235a966e6520b6e50f13b00525c20');
 	assert.equal(reference.length, 18_816 * 2 * 4);
 	return { file: new File([bytes], 'Recording.mp1', { type: 'audio/mpeg' }),
-		channels: [0, 1].map(channel => Float32Array.from({ length: 18_816 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		channels: [0, 1].map(channel => createFixtureSamples(18_816, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

@@ -7,6 +7,7 @@ import {
 	createAudioEditorController, createCapturePool, createFfmpegStub, createMockStream,
 	createMockTrack, createProjectStore, createRecordingControllerFactory, createRecordingEngine,
 } from './helpers/audio-editor-recording-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['default', 'routed', 'multitrack']) test(`${mode} Punch Again retains the original point after selection changes`, async () => {
 	const routed = mode !== 'default';
@@ -39,7 +40,7 @@ for (const mode of ['default', 'routed', 'multitrack']) test(`${mode} Punch Agai
 		assert.equal(engine.getPositionFrames(), 48_000);
 		assert.equal(controller.getSnapshot().recordingOptions.canPunchAgain, true);
 		const chunk = (amplitude: number) => ({ frameStart: 0, frames: 4_096,
-			channels: Array.from({ length: mode === 'multitrack' ? 2 : 1 }, () => new Float32Array(4_096).fill(amplitude)) });
+			channels: createFixtureArray(mode === 'multitrack' ? 2 : 1, () => new Float32Array(4_096).fill(amplitude)) });
 		await created[0]!.onChunk(chunk(.25));
 		await controller.actions.recording.stop();
 		const lockedTarget = trackIds.at(-1)!;

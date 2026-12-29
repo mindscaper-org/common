@@ -11,9 +11,10 @@ import { createTremoloProcessor } from '../../src/common/editor/first-party-effe
 import { createVocoderProcessor } from '../../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { createNoiseGateProcessor } from '../../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { createBitcrusherProcessor } from '../../src/common/editor/first-party-effects/bitcrusher/dsp.js';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export function round3Audio(frames: number, channel = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => frame % 31 === 0 ? -0
+	return createFixtureSamples(frames, (frame) => frame % 31 === 0 ? -0
 		: (frame % 997 < 81 ? .71 : .017) * Math.sin(frame * .071 + channel) + Math.cos(frame * .173) * .011);
 }
 

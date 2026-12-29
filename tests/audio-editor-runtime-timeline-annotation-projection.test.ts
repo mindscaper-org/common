@@ -19,6 +19,7 @@ import {
 } from '../src/common/editor/timeline-annotation-navigation.ts';
 import type { TimelineAnnotationV11 } from '../src/common/editor/timeline-annotation.ts';
 import type { HoldTempoMap } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const TEMPO_MAP: HoldTempoMap = {
@@ -72,7 +73,7 @@ test('annotation projection resolves timing, freezes transients, sorts exactly, 
 
 test('restoring projected annotations builds one tempo index and preserves strict wire timing', () => {
 	let tempoReads = 0;
-	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: createFixtureArray(128, (index) => ({
 		get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
 	})) };
 	const tag = { comment: 'original' };
@@ -108,7 +109,7 @@ test('editor annotation extent follows active musical region ends and excludes o
 test('editor annotation bounds avoid copying annotation records and still validate inactive timing', () => {
 	let inactivePositionReads = 0;
 	let copiedFields = 0;
-	const inactive = Array.from({ length: 1_999 }, (_, index) => ({
+	const inactive = createFixtureArray(1_999, (index) => ({
 		...sampleMarker(`inactive-${index}`, 'sequence-b', 1_000_000 + index),
 		get positionFrame() { inactivePositionReads += 1; return 1_000_000 + index; },
 		get name() { copiedFields += 1; return `inactive-${index}`; },
@@ -134,7 +135,7 @@ test('editor annotation bounds avoid copying annotation records and still valida
 
 test('sample-only annotation bounds validate tempo without building a beat index', () => {
 	let eventReads = 0;
-	const tempoEvents = Array.from({ length: 128 }, (_, index) => ({
+	const tempoEvents = createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	}));
 	const events = new Proxy(tempoEvents, { get(target, key, receiver) {
@@ -188,7 +189,7 @@ test('projection is history-independent and rejects annotation collections beyon
 		resolveRuntimeTimelineAnnotationsProjection(annotationProject(first)),
 		resolveRuntimeTimelineAnnotationsProjection(annotationProject(second)),
 	);
-	const overflow = Array.from({ length: 4_097 }, (_, index) => (
+	const overflow = createFixtureArray(4_097, (index) => (
 		sampleMarker(`annotation-${String(index)}`, 'sequence', index)
 	));
 	assert.throws(
@@ -257,12 +258,12 @@ test('maximum annotation and tempo maps project through one indexed timing pass'
 	const count = 4_096;
 	const tempoMap: HoldTempoMap = {
 		mode: 'musical',
-		events: Array.from({ length: count }, (_, index) => ({
+		events: createFixtureArray(count, (index) => ({
 			beat: { num: index, den: 1 },
 			bpm: { num: index % 2 === 0 ? 120 : 90, den: 1 },
 		})),
 	};
-	const annotations = Array.from({ length: count }, (_, index) => (
+	const annotations = createFixtureArray(count, (index) => (
 		musicalMarker(`annotation-${String(index).padStart(4, '0')}`, 'sequence', {
 			num: count - index - 1,
 			den: 1,
@@ -325,17 +326,17 @@ function musicalRegion(
 
 test('sorted annotation projection shares its validated sequence order', () => {
 	let sequenceReads = 0;
-	const sequences = Array.from({ length: 128 }, (_, index) => ({
+	const sequences = createFixtureArray(128, (index) => ({
 		get id() { sequenceReads += 1; return `sequence-${index}`; },
 	}));
-	const authored = Array.from({ length: 2_000 }, (_, index) => (
+	const authored = createFixtureArray(2_000, (index) => (
 		sampleMarker(`marker-${index}`, `sequence-${index % 128}`, index)
 	)).reverse();
 	const project = { sampleRate: SAMPLE_RATE, tempoMap: TEMPO_MAP, sequences, timelineAnnotations: authored };
 	const sorted = resolveRuntimeTimelineAnnotationsProjection(project);
 	assert.equal(sequenceReads, 128);
 	assert.deepEqual(sorted.map(({ id }) => id), Array.from({ length: 128 }, (_, sequence) => (
-		Array.from({ length: Math.floor((1_999 - sequence) / 128) + 1 }, (_, row) => `marker-${sequence + row * 128}`)
+		createFixtureArray(Math.floor((1_999 - sequence) / 128) + 1, (row) => `marker-${sequence + row * 128}`)
 	)).flat());
 	assert.equal(authored[0]?.id, 'marker-1999');
 	assert.equal(authored[1_999]?.id, 'marker-0');

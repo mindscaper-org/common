@@ -20,6 +20,7 @@ import { clipEffectControlTrackIds } from '../src/common/editor/clip-effect-cont
 import { compileParallelStackPlan } from '../src/common/editor/engine/parallel-stack-plan.ts';
 import { compileProjectPathPdcPlanV21 } from '../src/common/editor/engine/project-path-pdc-plan-v21.ts';
 import { engineNativeEffectPdcControlMethods } from '../src/common/editor/engine/native-effect-pdc-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function project() {
 	return createCurrentAudioEditorProject({
@@ -32,7 +33,7 @@ function project() {
 
 for (const graph of ['legacy', 'v21'] as const) test(`${graph}: graph setup reuses one clip latency plan`, () => {
 	let rackReads = 0;
-	const clips = Array.from({ length: 1_000 }, (_, index) => ({
+	const clips = createFixtureArray(1_000, (index) => ({
 		id: `clip-${index}`, kind: 'audio', sourceId: 'source',
 		get effects() { rackReads++; return []; },
 	}));

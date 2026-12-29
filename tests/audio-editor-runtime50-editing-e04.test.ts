@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertTakeCompClipboardTrackOwnership } from '../src/common/editor/commands/take-comp-clipboard.ts';
 import { takeGroup } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E04 take clipboard ownership visits each source track once across many take groups', context => {
 	let reads = 0;
-	const tracks = Array.from({ length: 100 }, (_, index) => ({ get sourceTrackId() { reads += 1; return `track-${index}`; }, sourceTrackType: 'audio', sourceSequenceId: 'sequence' }));
-	const groups = Array.from({ length: 100 }, (_, index) => ({ ...takeGroup(), key: `group-${index}`, sourceTrackId: `track-${index}` }));
+	const tracks = createFixtureArray(100, (index) => ({ get sourceTrackId() { reads += 1; return `track-${index}`; }, sourceTrackType: 'audio', sourceSequenceId: 'sequence' }));
+	const groups = createFixtureArray(100, (index) => ({ ...takeGroup(), key: `group-${index}`, sourceTrackId: `track-${index}` }));
 	assertTakeCompClipboardTrackOwnership(groups, tracks);
 	assert.ok(reads <= 200, `ownership reads ${reads}`);
 	context.diagnostic(`E04 ownership source reads: ${reads}`);

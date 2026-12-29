@@ -9,6 +9,7 @@ import {
 	createMusicalRulerTicks,
 	usesMusicalMapRuler,
 } from '../src/common/editor/ui/timeline/musical-ruler-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TEMPO_MAP = {
 	mode: 'musical' as const,
@@ -127,7 +128,7 @@ test('ruler widths that already settle pulse visibility skip the extra tempo sca
 	for (const pixelsPerFrame of [0.000001, undefined]) {
 		let beatReads = 0;
 		const eventCount = 128;
-		const tempoMap = { mode: 'musical' as const, events: Array.from({ length: eventCount }, (_, index) => ({
+		const tempoMap = { mode: 'musical' as const, events: createFixtureArray(eventCount, (index) => ({
 			get beat() { beatReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
 		})) };
 		const ticks = createMusicalRulerTicks({ tempoMap, signatureMap: SIGNATURE_MAP,
@@ -191,7 +192,7 @@ test('zoomed-out wide meters skip invisible denominator pulses before enumeratio
 });
 
 test('maximum-size per-bar signature maps render without quadratic rescans', () => {
-	const signatureMap = { events: Array.from({ length: 4_096 }, (_, bar) => ({
+	const signatureMap = { events: createFixtureArray(4_096, (bar) => ({
 		id: `signature-${String(bar)}`, bar, numerator: bar % 2 ? 3 : 4, denominator: 4,
 	})) };
 	const startedAt = performance.now();
@@ -212,11 +213,11 @@ test('large tempo and signature maps render together without cross-product scans
 	const eventCount = 2_048;
 	const startedAt = performance.now();
 	const ticks = createMusicalRulerTicks({
-		tempoMap: { mode: 'musical', events: Array.from({ length: eventCount }, (_, index) => ({
+		tempoMap: { mode: 'musical', events: createFixtureArray(eventCount, (index) => ({
 			id: `tempo-${String(index)}`, beat: { num: index * 4, den: 1 },
 			bpm: { num: index % 2 ? 90 : 120, den: 1 },
 		})) },
-		signatureMap: { events: Array.from({ length: eventCount }, (_, bar) => ({
+		signatureMap: { events: createFixtureArray(eventCount, (bar) => ({
 			id: `signature-${String(bar)}`, bar, numerator: 4, denominator: 4,
 		})) },
 		sampleRate: 48_000,
@@ -232,7 +233,7 @@ test('large tempo and signature maps render together without cross-product scans
 
 test('the musical ruler reads each sample-locked tempo boundary only once for both viewport endpoints', () => {
 	let positionReads = 0;
-	const events = Array.from({ length: 1_000 }, (_, index) => {
+	const events = createFixtureArray(1_000, (index) => {
 		const position = secondsToSampleFrame(index * 2, 48_000);
 		return {
 			beat: { num: index * 4, den: 1 }, bpm: { num: 120, den: 1 },

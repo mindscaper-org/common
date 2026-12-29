@@ -10,6 +10,7 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { envelopeValueAtFrame } from '../src/common/editor/automation.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [name, attributes, expectedStart, expectedDuration, stop, contentUnit, nested] of [
  ['explicit parent duration', 'duration="2" playStop="1"', 0, 96_000, 48_000, 'seconds'],
@@ -22,7 +23,7 @@ for (const [name, attributes, expectedStart, expectedDuration, stop, contentUnit
  ['nested fade layers', 'duration="2" playStop="1" fadeInTime=".5"', 0, 96_000, 48_000, 'seconds', true],
  ['stop at content origin', 'duration="2" playStop="0"', 0, 96_000, 0, 'seconds'],
 ] as const) test(`File Open DAWproject respects ${name}`, async () => {
-	const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
+	const samples = createFixtureSamples(192_000, (frame) => frame < 48_000 ? .25 : -.5);
 	const audio = new Blob([Uint8Array.from(encodeWav([samples], { sampleRate: 48_000, float: true }))]);
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Content stop</Title></MetaData>',
 		projectXml: `<Project version="1.0"><Application name="Soundscaper regression" version="1"/><Transport><Tempo unit="bpm" value="120"/></Transport><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular"/></Track></Structure>

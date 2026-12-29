@@ -10,6 +10,7 @@ import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const operation of ['split', 'merge', 'remove'] as const) for (const spare of operation === 'remove' ? [false] : [false, true]) {
@@ -18,7 +19,7 @@ for (const operation of ['split', 'merge', 'remove'] as const) for (const spare 
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const source = createAudioSource({ id: 'tone', frameCount: 4_800, channelCount: operation === 'merge' ? 1 : 2, sampleRate: 48_000 });
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write(Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount).fill(.25))); await writer.commit();
+		await writer.write(createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount).fill(.25))); await writer.commit();
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],

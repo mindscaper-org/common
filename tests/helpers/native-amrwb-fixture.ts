@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // VisualOn libvo-amrwbenc0.1.3 standard E_IF_encode mode8,15x320 mono16k samples.
 // Encoder's maintained amrwb-enc.c storage procedure; independent FFmpeg5.1.4/core0.12.10 float PCM reference.
 const ENCODED = [
@@ -67,5 +68,5 @@ export function nativeAmrwbFixture(): Readonly<{ file: File; channels: readonly 
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Voice.awb', { type: 'audio/amr-wb' }),
-		channels: [Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE(frame * 4))] };
+		channels: [createFixtureSamples(4800, (frame) => reference.readFloatLE(frame * 4))] };
 }

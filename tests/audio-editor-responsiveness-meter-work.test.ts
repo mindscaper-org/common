@@ -6,6 +6,7 @@ import { readMasterMeter } from '../src/common/editor/engine/engine-meter-readin
 import { reconcileEngineChannelMeters } from '../src/common/editor/engine/engine-channel-meter-aggregate.ts';
 import { createSessionStripMeterStore, stereoCorrelation } from '../src/common/editor/production-audio/strip-meter-session.ts';
 import { sampleProductionMeterSessionV21, resetProductionMeterSessionV21 } from '../src/common/editor/engine/production-meter-runtime-session-v21.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrum bucket geometry is reused until the analyser geometry changes', () => {
 	const values = new Float32Array(2_048);
@@ -30,8 +31,8 @@ test('spectrum bucket geometry is reused until the analyser geometry changes', (
 
 test('master scope and correlation share a sample traversal and preserve published values', () => {
 	for (const length of [1, 2, 63, 64, 65, 256, 4_096]) {
-		const left = Float32Array.from({ length }, (_, index) => Math.sin(index * 0.47));
-		const right = Float32Array.from({ length }, (_, index) => Math.cos(index * 0.83));
+		const left = createFixtureSamples(length, (index) => Math.sin(index * 0.47));
+		const right = createFixtureSamples(length, (index) => Math.cos(index * 0.83));
 		const reading = readMasterMeter(null, {
 			spectrum: null, splitter: null, stereo: [analyser(left), analyser(right)],
 		});

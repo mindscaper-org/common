@@ -13,6 +13,7 @@ import {
 	type CustomToolbarContextInput,
 	type CustomToolbarContextSnapshot,
 } from '../src/common/editor/ui/toolbar/custom-toolbar-context-actions.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('context commands can be assigned before selecting a track or clip', () => {
 	const input = fixtureInput('a', []);
@@ -208,7 +209,7 @@ test('custom clip move actions withhold locked destinations', () => {
 
 test('whole-track clip selection publishes one final grouped selection', async context => {
 	const { controller, open } = await createClipboardCustody(context);
-	const clips = Array.from({ length: 64 }, (_, index) => ({
+	const clips = createFixtureArray(64, (index) => ({
 		id: `clip-${String(index)}`, sourceId: 'audio', timelineStartFrame: 8 * index, sourceStartFrame: 0, durationFrames: 8,
 	}));
 	const ids = clips.map(({ id }) => id);

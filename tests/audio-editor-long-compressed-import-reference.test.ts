@@ -8,6 +8,7 @@ import test from 'node:test';
 import { openDedicatedAudioEncodeSession } from '../src/common/editor/dedicated-audio-encode-session.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { decodeDedicatedAudioFile } from '../src/common/editor/browser-dedicated-audio-codec.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 // 1.38 GB of intermediate PCM passes through bounded encoder/decoder packets.
 const cases = [
@@ -68,7 +69,7 @@ for (const { format, settings } of cases) {
 					}, { loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });
 					assert.ok(decoded.interleaved.byteLength <= 65_536 * 8);
 					const data = new DataView(decoded.interleaved.buffer);
-					const channels = Array.from({ length: decoded.channelCount }, (_, channel) => Float32Array.from({ length: decoded.frameCount }, (_value, frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true)));
+					const channels = createFixtureArray(decoded.channelCount, (channel) => createFixtureSamples(decoded.frameCount, (frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true)));
 					return { channels, sampleRate: decoded.sampleRate };
 				} },
 			} : {});

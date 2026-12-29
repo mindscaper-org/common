@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { encodeAiff } from '../src/common/editor/aiff.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function project(sampleRate = 48_000) {
 	return createSoundscaperProject({ id: 'timed-lyrics', sampleRate,
@@ -31,7 +32,7 @@ for (const format of ['wav', 'aiff', 'bwf'] as const) test(`${format} selected d
 	assert.equal(plan.metadata.synchronizedLyricsDescription, 'Scene');
 	assert.equal(plan.metadata.comments, 'Verbatim notes');
 	assert.deepEqual(lyricTimes(createAudioMetadataId3Tag(plan.metadata)), [250]);
-	const channels = Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames));
+	const channels = createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames));
 	const encoded = format === 'aiff' ? encodeAiff(channels, { sampleRate: plan.sampleRate, sampleFormat: plan.encoding.sampleFormat, metadata: plan.metadata })
 		: encodeWav(channels, { sampleRate: plan.sampleRate, bitDepth: 16, metadata: plan.metadata, bext: plan.bext });
 	assert.ok(encoded instanceof Uint8Array);
@@ -117,7 +118,7 @@ test('reordered repeated mastering regions and gaps map lyrics through the decla
 });
 
 test('repeated lyric expansion retains the existing metadata value limit', () => {
-	const ordered = masteredProject(Array.from({ length: 80 }, (_, index) => ({ id: `entry-${index}`, annotationId: 'late' })));
+	const ordered = masteredProject(createFixtureArray(80, (index) => ({ id: `entry-${index}`, annotationId: 'late' })));
 	assert.throws(() => createExportPlan(ordered, { format: 'wav', masteringSequenceId: 'order',
 		metadata: { synchronizedLyrics: `[00:00.750]${'a'.repeat(1000)}` } }), /Metadata field synchronizedLyrics is too long/u);
 });

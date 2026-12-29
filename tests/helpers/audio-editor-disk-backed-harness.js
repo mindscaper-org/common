@@ -8,6 +8,7 @@
 import { registerMockModuleUrls } from './mock-module-urls.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 registerMockModuleUrls({
 	'@ffmpeg/core?url': 'data:text/javascript,export default "mock-ffmpeg-asset"',
@@ -135,7 +136,7 @@ export function realAudioBuffer(frameCount, value = 0) {
 }
 
 export function logicalAudioBuffer({ frameCount, channelCount = 1, sampleRate = 48_000 }) {
-	const channels = Array.from({ length: channelCount }, () => logicalChannel(frameCount));
+	const channels = createFixtureArray(channelCount, () => logicalChannel(frameCount));
 	return {
 		numberOfChannels: channelCount,
 		length: frameCount,
@@ -272,7 +273,7 @@ export function syntheticChunk(metadata, index) {
 	return {
 		index,
 		frames,
-		channels: Array.from({ length: metadata.channelCount }, () => new Float32Array(frames)),
+		channels: createFixtureArray(metadata.channelCount, () => new Float32Array(frames)),
 	};
 }
 

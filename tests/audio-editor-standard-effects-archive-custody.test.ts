@@ -9,6 +9,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { assertAudioProjectArchivePcm, readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 type SessionOptions = NonNullable<Parameters<typeof controllerSession>[1]>;
@@ -74,7 +75,7 @@ function signal(type: typeof cases[number]['type']): Float32Array[] {
 	if (type === 'tremolo') return [.25, -.125].map(value => new Float32Array(RATE).fill(value));
 	if (type === 'noise-gate') return [.001, .2].map(value => new Float32Array(RATE).fill(value));
 	const frequency = type === 'notch-filter' ? 330 : type === 'shelf-filter' || type === 'vocoder' ? 1000 : 700;
-	return (type === 'vocoder' ? [.8, .4] : [.25, .125]).map((amplitude, channel) => Float32Array.from({ length: RATE }, (_, frame) =>
+	return (type === 'vocoder' ? [.8, .4] : [.25, .125]).map((amplitude, channel) => createFixtureSamples(RATE, (frame) =>
 		amplitude * Math.sin(2 * Math.PI * frequency * frame / RATE)
 		+ (type === 'vocoder' && channel === 1 ? .4 * Math.sin(2 * Math.PI * 5000 * frame / RATE) : 0)));
 }

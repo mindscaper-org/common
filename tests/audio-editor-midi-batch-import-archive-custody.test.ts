@@ -10,6 +10,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { midiProject } from './helpers/midi-chronology-custody-fixtures.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { importWorkspaceRoutedFiles } from '../src/common/editor/ui/workspace/import-workspace-routed-files.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const position of ['none', 'first', 'middle'] as const) test(`actual legacy/AU/WAV companion batch MIDI${position} retains literal ownership and decoded PCM through independent Scape`, async context => {
 	const fixture = await midiImportArchiveCustody(context, { legacyAuImport: true, sourcePcmExpectation: () => 'audible' });
@@ -26,7 +27,7 @@ for (const position of ['none', 'first', 'middle'] as const) test(`actual legacy
 	const legacy = recipient.project.clips.find(clip => track.clipIds.includes(clip.id)); assert.ok(legacy);
 	const source = recipient.project.sources.find(source => source.id === legacy.sourceId); assert.ok(source?.kind === 'audio');
 	assert.equal(source.frameCount, 4800); assert.equal(source.channelCount, 1); assert.equal(source.sampleRate, 48_000);
-	assert.deepEqual((await readCustodyPcm(recipient.store, source))[0], Float32Array.from({ length: 4800 }, (_, frame) => frame % 2 ? -.25 : .25));
+	assert.deepEqual((await readCustodyPcm(recipient.store, source))[0], createFixtureSamples(4800, (frame) => frame % 2 ? -.25 : .25));
 	const additional = recipient.project.sources.find(source => source.name === 'Independent.au'); assert.ok(additional?.kind === 'audio');
 	assert.ok((await readCustodyPcm(recipient.store, additional))[0]?.every(sample => sample === .125));
 	assert.equal(additional.frameCount, 4800); assert.equal(additional.channelCount, 1);

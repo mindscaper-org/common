@@ -6,6 +6,7 @@ import { createScapeArchiveByteSource, type ScapeArchiveByteReadRequest } from '
 import { readScapeArchiveEnvelope, type ScapeArchiveEntry, type ScapeFamilyCodec } from '../src/common/scape/archive-envelope.ts';
 import { maximumScapeStoreCentralDirectoryBytes } from '../src/common/scape/archive-zip-profile.ts';
 import { ScapeExpandedByteBudget } from '../src/common/scape/expanded-byte-budget.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const identity = { schemaFamily: 'contract-fixture', schemaVersion: 1 };
 const codec: ScapeFamilyCodec<string> = { readIdentity: () => identity, parseProjectDocument: text => JSON.parse(text) as unknown };
@@ -35,7 +36,7 @@ test('ZIP planning and cumulative accounting reject malformed names and byte cou
 	for (const filename of ['', 'a'.repeat(65_536)]) {
 		assert.throws(() => maximumScapeStoreCentralDirectoryBytes([{ filename }]), /filename/u);
 	}
-	assert.throws(() => maximumScapeStoreCentralDirectoryBytes(Array.from({ length: 4097 }, () => ({ filename: 'a' }))), /too many/u);
+	assert.throws(() => maximumScapeStoreCentralDirectoryBytes(createFixtureArray(4097, () => ({ filename: 'a' }))), /too many/u);
 	assert.throws(() => new ScapeExpandedByteBudget(0), /positive safe integer/u);
 	assert.throws(() => new ScapeExpandedByteBudget(1).consume(-1, 'asset'), /invalid byte count/u);
 });
@@ -63,7 +64,7 @@ test('Scape manifests validate family-neutral metadata before exposing any asset
 });
 
 test('custom asset-kind registries are bounded, valid, and cannot duplicate family kinds', async () => {
-	for (const kinds of [Array.from({ length: 65 }, () => 'audio'), ['INVALID'], ['audio', 'audio']]) {
+	for (const kinds of [createFixtureArray(65, () => 'audio'), ['INVALID'], ['audio', 'audio']]) {
 		await assert.rejects(readScapeArchiveEnvelope(archive(manifest()), codec, {}, undefined, kinds), /asset kind/iu);
 	}
 	await assert.rejects(readScapeArchiveEnvelope(archive(manifest()), { ...codec, assetKinds: ['INVALID'] }), /Family Scape asset kinds/u);

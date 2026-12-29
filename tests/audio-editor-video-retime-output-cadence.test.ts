@@ -6,6 +6,7 @@ import {
 	createVideoRetimeOutputCadence,
 	videoRetimeOutputRateFromInteger,
 } from '../src/common/editor/video-retime-output-cadence.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('normalizes integer rates and snapshots the default cadence on the global sequence grid', () => {
 	const integerRate = videoRetimeOutputRateFromInteger(60);
@@ -101,7 +102,7 @@ test('uses whole containing sequence cells when noncommensurate output rates dup
 	});
 	assert.equal(duplicated.outputFrameCount, 10);
 	assert.deepEqual(
-		Array.from({ length: duplicated.outputFrameCount }, (_, index) => duplicated.frameAt(index).sequenceFrame),
+		createFixtureArray(duplicated.outputFrameCount, (index) => duplicated.frameAt(index).sequenceFrame),
 		[0, 0, 0, 1, 1, 2, 2, 2, 3, 3],
 	);
 
@@ -114,7 +115,7 @@ test('uses whole containing sequence cells when noncommensurate output rates dup
 	});
 	assert.equal(dropped.outputFrameCount, 5);
 	assert.deepEqual(
-		Array.from({ length: dropped.outputFrameCount }, (_, index) => dropped.frameAt(index).sequenceFrame),
+		createFixtureArray(dropped.outputFrameCount, (index) => dropped.frameAt(index).sequenceFrame),
 		[0, 2, 4, 6, 8],
 	);
 });

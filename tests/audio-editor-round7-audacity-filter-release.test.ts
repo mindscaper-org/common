@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
 import { createEffect, effectTailFrames, rackTailFrames } from '../src/common/editor/effects.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const CASES = [
 	{
@@ -24,22 +25,22 @@ for (const { type, frequency, params } of CASES) {
 			const effect = createEffect(type, { params });
 			const processor = createAudacityLiveProcessor(type, sampleRate, params);
 			const recordingFrequency = type === 'audacity-wahwah' ? frequency * sampleRate / 48_000 : frequency;
-			const input = Float32Array.from({ length: sampleRate }, (_value, frame) => (
+			const input = createFixtureSamples(sampleRate, (frame) => (
 				.5 * Math.sin(2 * Math.PI * recordingFrequency * frame / sampleRate)
 				* Math.min(1, frame / 128, (sampleRate - 1 - frame) / 128)
 			));
-			processor.process(Array.from({ length: channelCount }, () => input),
-				Array.from({ length: channelCount }, () => new Float32Array(sampleRate)));
-			const firstRelease = Array.from({ length: channelCount }, () => new Float32Array(128));
-			processor.process(Array.from({ length: channelCount }, () => new Float32Array(128)), firstRelease);
+			processor.process(createFixtureArray(channelCount, () => input),
+				createFixtureArray(channelCount, () => new Float32Array(sampleRate)));
+			const firstRelease = createFixtureArray(channelCount, () => new Float32Array(128));
+			processor.process(createFixtureArray(channelCount, () => new Float32Array(128)), firstRelease);
 			assert.ok(firstRelease.every(channel => channel.some(sample => Math.abs(sample) > .1)),
 				'An ordinary recording with its edge fade still leaves real audible filter state.');
 			const declared = effectTailFrames(effect, sampleRate);
 			assert.ok(declared > 128, 'Include tails must reserve the charged filter release.');
 			assert.equal(processor.tailFrames, declared);
 			assert.equal(rackTailFrames([effect], sampleRate), Math.min(declared, sampleRate * 10));
-			const release = Array.from({ length: channelCount }, () => new Float32Array(declared + 128));
-			processor.process(Array.from({ length: channelCount }, () => new Float32Array(declared + 128)), release);
+			const release = createFixtureArray(channelCount, () => new Float32Array(declared + 128));
+			processor.process(createFixtureArray(channelCount, () => new Float32Array(declared + 128)), release);
 			assert.ok(release.every(channel => channel.subarray(declared).every(sample => (
 				Number.isFinite(sample) && Math.abs(sample) < .0001
 			))), 'The reserved ending must contain a completed, finite release.');
@@ -66,7 +67,7 @@ test('the normal varying Wahwah LFO reserves the existing rack budget and releas
 	const params = { frequency: 1.5, depthPercent: 70, resonance: 10, outputGainDb: -24 };
 	const effect = createEffect('audacity-wahwah', { params });
 	const processor = createAudacityLiveProcessor('audacity-wahwah', sampleRate, params);
-	const input = Float32Array.from({ length: sampleRate }, (_value, frame) => (
+	const input = createFixtureSamples(sampleRate, (frame) => (
 		.5 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate)
 	));
 	processor.process([input], [new Float32Array(sampleRate)]);

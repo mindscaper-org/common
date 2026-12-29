@@ -7,9 +7,10 @@ import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts'
 import type { MidiFileEvent } from '../src/common/editor/midi-file-types.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('reversed repeats scan their source performance history once per bounded window', () => {
-	const events: MidiFileEvent[] = Array.from({ length: 5000 }, (_, index) => ({ frame: index * 64, status: 176, data: [7, index % 128] }));
+	const events: MidiFileEvent[] = createFixtureArray(5000, (index) => ({ frame: index * 64, status: 176, data: [7, index % 128] }));
 	let visits = 0;
 	Object.defineProperty(events, Symbol.iterator, { value: function* () {
 		for (let index = 0; index < events.length; index += 1) { visits += 1; yield events[index]!; }
@@ -51,7 +52,7 @@ test('cached reverse states map each occurrence independently across controls an
 
 test('a public imported, trimmed, reversed 10000-period clip retains exact delivered MIDI bytes', async () => {
 	const fixture = midiServiceFixture();
-	const events: MidiFileEvent[] = Array.from({ length: 5000 }, (_, index) => ({ frame: index * 64, status: 176, data: [7, index === 4999 ? 80 : index % 128] }));
+	const events: MidiFileEvent[] = createFixtureArray(5000, (index) => ({ frame: index * 64, status: 176, data: [7, index === 4999 ? 80 : index % 128] }));
 	await fixture.service.importDocument(parseMidiFile(writeMidiFile({ sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [],
 		tracks: [{ name: 'Recorded fader and note', durationFrames: 324_000, notes: [{ id: 'n', startFrame: 320_000,
 			durationFrames: 4000, pitch: 60, velocity: 90, channel: 0 }], events }] }), { sampleRate: 8000 }));

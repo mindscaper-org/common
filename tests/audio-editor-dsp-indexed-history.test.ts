@@ -6,12 +6,13 @@ import { TruePeakOversampler } from '../src/common/editor/audacity-effects/true-
 import { TRUE_PEAK_FACTOR, TRUE_PEAK_RADIUS } from '../src/common/editor/audacity-effects/true-peak-limiter-parameters.ts';
 import { createLoudnessPowerHistogram } from '../src/common/editor/audacity-effects/loudness-power-histogram.ts';
 import { ComplementaryCrossover } from '../src/common/editor/complementary-crossover.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('true peak FIR keeps the same taps across wraparound, block boundaries and every phase', () => {
 	const factor = TRUE_PEAK_FACTOR;
 	const center = TRUE_PEAK_RADIUS * factor;
 	const length = center * 2 + 1;
-	const kernel = Array.from({ length }, (_, tap) => {
+	const kernel = createFixtureArray(length, (tap) => {
 		const position = (tap - center) / factor;
 		const sinc = position === 0 ? 1 : Math.sin(Math.PI * position) / (Math.PI * position);
 		return sinc * (.42 - .5 * Math.cos(2 * Math.PI * tap / (length - 1)) + .08 * Math.cos(4 * Math.PI * tap / (length - 1)));
@@ -20,8 +21,8 @@ test('true peak FIR keeps the same taps across wraparound, block boundaries and 
 	const weights = kernel.map(tap => tap / sum);
 	const blockSizes = [17, 1, 128, 63, 2, 511, 33];
 	const frames = blockSizes.reduce((total, size) => total + size, 0);
-	const input = Float32Array.from({ length: frames }, (_, frame) => ((frame * 23 % 101) - 50) / 64);
-	const reference = Float32Array.from({ length: frames * factor }, (_, frame) => {
+	const input = createFixtureSamples(frames, (frame) => ((frame * 23 % 101) - 50) / 64);
+	const reference = createFixtureSamples(frames * factor, (frame) => {
 		let value = 0;
 		for (let tap = frame % factor, age = 0; tap < length; tap += factor, age++) {
 			value += weights[tap]! * (input[Math.floor(frame / factor) - age] ?? 0);
@@ -37,7 +38,7 @@ test('true peak FIR keeps the same taps across wraparound, block boundaries and 
 		oversampler.upsample([input.subarray(offset, offset + count)], [upsampled], count);
 		assert.deepEqual(upsampled, reference.subarray(offset * factor, (offset + count) * factor));
 		oversampler.downsample([upsampled], [downsampled], phase);
-		assert.deepEqual(downsampled, Float32Array.from({ length: count }, (_, frame) => {
+		assert.deepEqual(downsampled, createFixtureSamples(count, (frame) => {
 			const end = (offset + frame) * factor + phase;
 			let value = 0;
 			for (let tap = 0; tap < length; tap++) value += weights[tap]! * (reference[end - tap] ?? 0);

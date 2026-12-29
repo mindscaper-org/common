@@ -13,6 +13,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const suffix of [false, true]) test(`Master Get Noise Profile ignores listening automation and ${suffix ? 'a later detector effect' : 'the master fader'}`, async (context) => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -22,7 +23,7 @@ for (const suffix of [false, true]) test(`Master Get Noise Profile ignores liste
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 4096, sourceDurationFrames: 4096 })],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
 	const store = createMemoryStore();
-	store.audioSources.set(source.id, [Float32Array.from({ length: 4096 }, (_, frame) => 0.25 * Math.sin(frame / 8))]);
+	store.audioSources.set(source.id, [createFixtureSamples(4096, (frame) => 0.25 * Math.sin(frame / 8))]);
 	const snapshots: unknown[] = [];
 	const factory: NonNullable<Options['engineFactory']> = options => {
 		const engine = createAudioEditorEngine({ ...options, audioContextFactory: null,

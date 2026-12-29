@@ -5,6 +5,7 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds the newest COW owner in bounded coherent key queries and reads just its payload`, async (t) => {
 	const name = `owner-query-${backend}-${crypto.randomUUID()}`;
@@ -12,7 +13,7 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	t.after(() => database?.close());
 	const memory = getMemoryDatabase(name);
 	const records = new SourceRecordRepository({ memory, database: async () => database });
-	const tokens = Array.from({ length: 100 }, (_, index) => `generation-${String(index)}`);
+	const tokens = createFixtureArray(100, (index) => `generation-${String(index)}`);
 	await records.writeChunk({ key: `${tokens[88]}:0000000003`, sourceToken: tokens[88]!, index: 3, payload: Uint8Array.of(1, 2, 3).buffer });
 	await records.writeChunk({ key: `${tokens[99]}:0000000003`, sourceToken: tokens[99]!, index: 3, payload: Uint8Array.of(4).buffer });
 	const transactions = database ? t.mock.method(database, 'transaction') : null;
@@ -32,7 +33,7 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	// A freshly added newer record must never be hidden by an absence/owner memo.
 	await records.writeChunk({ key: `${tokens[2]}:0000000003`, sourceToken: tokens[2]!, index: 3, payload: Uint8Array.of(5).buffer });
 	assert.equal((await records.firstChunk(tokens, 3))?.ownerIndex, 2);
-	await assert.rejects(records.firstChunk(Array.from({ length: 4_095 }, () => 'token'), 0), /bounded|generation/iu);
+	await assert.rejects(records.firstChunk(createFixtureArray(4_095, () => 'token'), 0), /bounded|generation/iu);
 });
 
 test('a newest IndexedDB owner reads directly and older candidates remain key-probed', async (context) => {
@@ -49,7 +50,7 @@ test('a newest IndexedDB owner reads directly and older candidates remain key-pr
 	assert.equal(owner?.ownerIndex, 0);
 	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(await records.firstChunk(['overlay'], 4), null);
-	const newest = await records.firstChunk(['overlay', ...Array.from({ length: 63 }, (_, index) => `older-${String(index)}`)], 3);
+	const newest = await records.firstChunk(['overlay', ...createFixtureArray(63, (index) => `older-${String(index)}`)], 3);
 	assert.equal(newest?.ownerIndex, 0);
 	assert.deepEqual(new Uint8Array(newest?.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
@@ -80,7 +81,7 @@ test('memory owner lookup stops building candidate keys when the newest row is p
 	const memory = getMemoryDatabase(`memory-owner-candidates-${crypto.randomUUID()}`);
 	const records = new SourceRecordRepository({ memory, database: async () => null });
 	await records.writeChunk({ key: 'generation-0:0000000000', sourceToken: 'generation-0', index: 0, payload: Uint8Array.of(11).buffer });
-	const tokens = Array.from({ length: 64 }, (_, index) => `generation-${String(index)}`);
+	const tokens = createFixtureArray(64, (index) => `generation-${String(index)}`);
 	let lastTokenReads = 0;
 	const observed = new Proxy(tokens, {
 		get(target, property, receiver) {

@@ -10,6 +10,7 @@ import {
 	MAXIMUM_VAMP_LABELS,
 	planVampFeatureLabelTrack,
 } from '../src/common/editor/vamp-analysis-labels.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Vamp variable-rate features become one atomic label-track command', () => {
 	const result = analysisResult([
@@ -47,7 +48,7 @@ test('Vamp label planning refuses empty or excessive native feature results', ()
 		}),
 		/no features/iu,
 	);
-	const excessive = Array.from({ length: MAXIMUM_VAMP_LABELS + 1 }, (_, index) => (
+	const excessive = createFixtureArray(MAXIMUM_VAMP_LABELS + 1, (index) => (
 		feature(0, index, null, [], '')
 	));
 	assert.throws(

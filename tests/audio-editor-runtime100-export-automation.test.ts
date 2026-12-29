@@ -6,9 +6,10 @@ import test from 'node:test';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
 import { createDawprojectStripLaneReader } from '../src/common/editor/dawproject-export-automation.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function automationProject(count: number) {
-	const tracks = Array.from({ length: count }, (_, index) => ({ id: `t${index}`, type: 'audio', clipIds: [] }));
+	const tracks = createFixtureArray(count, (index) => ({ id: `t${index}`, type: 'audio', clipIds: [] }));
 	const automationLanes = Object.freeze(tracks.map(track => Object.freeze({
 		id: `lane-${track.id}`, address: Object.freeze({ kind: 'strip', strip: Object.freeze({ kind: 'track', id: track.id }), parameterId: 'pan' }),
 		timebase: 'absolute-samples', points: [{ id: 'p', position: 0, value: .25 }], segments: [],

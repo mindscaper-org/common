@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(getProject: () => ProjectVisualProject, immutableGenerations = false, projectDurationFrames = () => 2_000, missingSourceIds = new Set<string>()) {
 	return createProjectVisualService({
@@ -18,7 +19,7 @@ function fixture(getProject: () => ProjectVisualProject, immutableGenerations = 
 
 test('a large viewport visits each immutable visual inventory a bounded number of times', (context) => {
 	const size = 2_000;
-	const clips = Array.from({ length: size }, (_, index) => Object.freeze({
+	const clips = createFixtureArray(size, (index) => Object.freeze({
 		id: `clip-${index}`, kind: 'audio', sourceId: `source-${index}`,
 		timelineStartFrame: index, sourceStartFrame: 0, durationFrames: 1,
 	}));
@@ -102,7 +103,7 @@ test('a viewport resolves musical timeline clips without projecting Project Bin 
 		musicalStartBeat: { num: 2, den: 1 }, musicalExtent: 'beat', musicalDurationBeats: { num: 1, den: 1 },
 		sourceStartFrame: 0, sourceDurationFrames: 24_000,
 	};
-	const bin = instrument(Array.from({ length: 2_000 }, (_, index) => ({
+	const bin = instrument(createFixtureArray(2_000, (index) => ({
 		id: `bin-${index}`, sourceId: clip.sourceId, kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 12,
 	})));
 	const project = { id: 'project', schemaVersion: 1, sampleRate: 48_000,
@@ -119,7 +120,7 @@ test('a viewport resolves musical timeline clips without projecting Project Bin 
 
 test('Project Bin visuals reuse row and compound-item indexes within a committed snapshot', (context) => {
 	const groups = 1_000;
-	const authored = Array.from({ length: groups }, (_, index) => [
+	const authored = createFixtureArray(groups, (index) => [
 		{ id: `audio-${index}`, kind: 'audio', sourceId: 'audio', binItemId: `item-${index}` },
 		{ id: `video-${index}`, kind: 'video', sourceId: 'video', binItemId: `item-${index}` },
 	]).flat();
@@ -167,7 +168,7 @@ test('mutable and legacy Bin lookups preserve their document-specific grouping r
 });
 
 test('checking selected missing media skips source indexing when no timeline clip can match', (context) => {
-	const sources = instrument(Array.from({ length: 2_000 }, (_, index) => ({ id: `source-${index}`, kind: 'audio' })));
+	const sources = instrument(createFixtureArray(2_000, (index) => ({ id: `source-${index}`, kind: 'audio' })));
 	const available = { id: 'available', kind: 'audio', sourceId: 'source-0' };
 	const missing = { id: 'missing', kind: 'audio', sourceId: 'source-1999' };
 	const project = { id: 'project', schemaVersion: 1, clips: [available, missing], sources: sources.values, tracks: [] };
@@ -182,7 +183,7 @@ test('checking selected missing media skips source indexing when no timeline cli
 });
 
 test('Source Monitor reads reuse the source index and refresh it on a new document generation', (context) => {
-	const sources = instrument(Array.from({ length: 2_000 }, (_, index) => ({ id: `video-${index}`, kind: 'video' })));
+	const sources = instrument(createFixtureArray(2_000, (index) => ({ id: `video-${index}`, kind: 'video' })));
 	const sourceId = 'video-1999';
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: sources.values, clips: [], tracks: [] };
 	const service = fixture(() => project, true);
@@ -212,7 +213,7 @@ test('repeated viewports reuse exact geometry until the committed tempo changes'
 	const musical = { id: 'musical', kind: 'audio', sourceId: 'original', anchor: 'musical', musicalExtent: 'beat',
 		musicalStartBeat: { num: 2, den: 1 }, musicalDurationBeats: { num: 1, den: 1 }, sourceStartFrame: 0, sourceDurationFrames: 24_000,
 	};
-	const unused = Array.from({ length: 1_998 }, (_, i) => ({ ...fixed, id: `outside-${i}`, timelineStartFrame: i }));
+	const unused = createFixtureArray(1_998, (i) => ({ ...fixed, id: `outside-${i}`, timelineStartFrame: i }));
 	const clips = instrument([fixed, musical, ...unused]);
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sampleRate: 48_000,
 		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },
@@ -240,7 +241,7 @@ test('viewport projections re-read geometry for mutable documents', (context) =>
 });
 
 test('synchronizing video previews skips the source inventory when no visual was requested', async (context) => {
-	const sources = instrument(Array.from({ length: 2_000 }, (_, i) => ({ id: `audio-${i}`, kind: 'audio' })));
+	const sources = instrument(createFixtureArray(2_000, (i) => ({ id: `audio-${i}`, kind: 'audio' })));
 	const project = { id: 'project', schemaVersion: 1, sources: sources.values, clips: [], tracks: [] };
 	const service = fixture(() => project, true);
 	context.after(() => service.dispose());
@@ -254,7 +255,7 @@ test('video synchronization reuses the source index when only one preview was re
 		get contentSha256() { identityReads += 1; return 'a'.repeat(64); },
 	};
 	const inventory = instrument([
-		...Array.from({ length: 1_999 }, (_, index) => ({ id: `audio-${index}`, kind: 'audio' })), camera,
+		...createFixtureArray(1_999, (index) => ({ id: `audio-${index}`, kind: 'audio' })), camera,
 	]);
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
 	const service = createProjectVisualService({
@@ -283,7 +284,7 @@ test('video synchronization reuses the source index when only one preview was re
 });
 
 test('Source Monitor retains the source inventory index through edits to other fields', (context) => {
-	const records = Array.from({ length: 2_000 }, (_, i) => Object.freeze({ id: `video-${i}`, kind: 'video' }));
+	const records = createFixtureArray(2_000, (i) => Object.freeze({ id: `video-${i}`, kind: 'video' }));
 	const inventory = instrument(records);
 	const source = records[1_999]!;
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, title: 'Initial', sources: inventory.values, clips: [], tracks: [] };
@@ -304,7 +305,7 @@ test('Source Monitor retains the source inventory index through edits to other f
 test('missing-media checks reuse the current source index and inspect an explicit inventory independently', (context) => {
 	const missing = { id: 'missing', kind: 'video' };
 	const inventory = instrument([
-		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), missing,
+		...createFixtureArray(1_999, (index) => ({ id: `available-${index}`, kind: 'audio' })), missing,
 	]);
 	const clip = { id: 'clip', sourceId: missing.id, kind: 'video' };
 	const project = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [clip], tracks: [] };
@@ -328,7 +329,7 @@ test('narrow viewports prune projected rows and preserve authored order around a
 	const right = { ...fixed, id: 'outside-right', timelineStartFrame: 2_000 };
 	const near = { ...fixed, id: 'near', timelineStartFrame: 1_999 };
 	const long = { ...fixed, id: 'long', timelineStartFrame: 0, durationFrames: 4_000 };
-	const short = Array.from({ length: 1_997 }, (_, index) => ({ ...fixed, id: `short-${index}`, timelineStartFrame: index + 2 }));
+	const short = createFixtureArray(1_997, (index) => ({ ...fixed, id: `short-${index}`, timelineStartFrame: index + 2 }));
 	let timingReads = 0;
 	const clips = new Proxy([right, near, long, ...short], {
 		get(target, key, receiver) {
@@ -359,7 +360,7 @@ test('narrow viewports prune projected rows and preserve authored order around a
 
 test('a pending video activation indexes each source inventory once across an unrelated edit', async () => {
 	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
-	const unrelated = Array.from({ length: 1_999 }, (_, index) => ({ id: `audio-${index}`, kind: 'audio' }));
+	const unrelated = createFixtureArray(1_999, (index) => ({ id: `audio-${index}`, kind: 'audio' }));
 	const original = instrument([...unrelated, camera]);
 	const edited = instrument([{ ...unrelated[0]!, id: 'new-audio' }, ...unrelated.slice(1), camera]);
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: original.values, clips: [], tracks: [] };
@@ -395,7 +396,7 @@ test('publishing derivatives reuses the live source index and releases only the 
 		get contentSha256() { identityReads += 1; return 'a'.repeat(64); },
 	};
 	const inventory = instrument([
-		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
+		...createFixtureArray(1_999, (index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
 	]);
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
 	let allocated = 0;
@@ -451,7 +452,7 @@ test('removing a newly identified video retires its preview in a mutable documen
 test('original recovery and carrier retirement use the live indexed source', async (context) => {
 	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
 	const inventory = instrument([
-		...Array.from({ length: 1_999 }, (_, index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
+		...createFixtureArray(1_999, (index) => ({ id: `available-${index}`, kind: 'audio' })), camera,
 	]);
 	const project = { id: 'project', schemaVersion: 1, sources: inventory.values, clips: [], tracks: [] };
 	const missing = new Set([camera.id]);

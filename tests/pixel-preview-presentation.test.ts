@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { PixelPreviewPresentationV1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
@@ -91,12 +92,12 @@ test('close joins a held body stage, preserves wipe and clears all surface backi
 });
 
 test('thumbnail and loupe targets are bounded, independent and released before replacement', async () => {
-	const { presentation } = owner(), targets = Array.from({ length: 64 }, () => canvas());
+	const { presentation } = owner(), targets = createFixtureArray(64, () => canvas());
 	for (let index = 0; index < targets.length; index++) presentation.attach(`photo-${index}`, 'thumbnail', targets[index]!);
 	assert.throws(() => presentation.attach('photo-64', 'thumbnail', canvas()), /64/u);
 	const loupe = canvas(); presentation.attach('photo-0', 'fit-screen', loupe);
 	assert.throws(() => presentation.attach('photo-1', 'fit-screen', canvas()), /one|1/u);
-	assert.throws(() => presentation.setView({ readPreview: id => Promise.resolve(ready(id)), photoIds: Array.from({ length: 65 }, (_, index) => `photo-${index}`), thumbnailsVisible: true, fitScreenPhotoId: null }), /64/u);
+	assert.throws(() => presentation.setView({ readPreview: id => Promise.resolve(ready(id)), photoIds: createFixtureArray(65, (index) => `photo-${index}`), thumbnailsVisible: true, fitScreenPhotoId: null }), /64/u);
 	presentation.setView({ readPreview: (id, tier) => Promise.resolve(ready(id, tier)), photoIds: targets.map((_target, index) => `photo-${index}`), thumbnailsVisible: true, fitScreenPhotoId: 'photo-0' });
 	await presentation.drain(); assert.equal(presentation.snapshot().thumbnailBytes, 256); assert.equal(presentation.snapshot().fitScreenBytes, 4);
 	await presentation.pause(); assert.ok(targets.every(target => target.width === 0 && target.height === 0)); assert.equal(loupe.width, 0);

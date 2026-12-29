@@ -10,6 +10,7 @@ import { resolveVideoSourceTimingViews } from '../src/common/editor/video-source
 import { planFrameCanonicalEdgeTrim } from '../src/common/editor/frame-canonical-edge-trim-planner.ts';
 import { prepareMediaNewTrackPlan } from '../src/common/editor/controller/clip-video/internal/clip/media-new-track-plan.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Data = Record<string, unknown>;
 function records(value: unknown): Data[] {
@@ -21,11 +22,11 @@ function fixture(count = 500, handles = false) {
 	const clips = records(options.clips), tracks = records(options.tracks);
 	const video = clips.find(clip => clip.kind === 'video')!, audio = clips.find(clip => clip.kind === 'audio')!;
 	const videoTrack = tracks.find(track => track.type === 'video')!, audioTrack = tracks.find(track => track.type === 'audio')!;
-	const nextClips = Array.from({ length: count }, (_, index) => [
+	const nextClips = createFixtureArray(count, (index) => [
 		{ ...video, id: `v${index}`, avLinkId: `link${index}`, ...(handles ? { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 } : {}) },
 		{ ...audio, id: `a${index}`, avLinkId: `link${index}`, ...(handles ? { sourceStartFrame: 4_800, sourceDurationFrames: 38_400, durationFrames: 38_400 } : {}) },
 	]).flat();
-	const nextTracks = Array.from({ length: count }, (_, index) => [
+	const nextTracks = createFixtureArray(count, (index) => [
 		{ ...videoTrack, id: `vt${index}`, laneGroupId: `lane${index}`, clipIds: [`v${index}`] },
 		{ ...audioTrack, id: `at${index}`, laneGroupId: `lane${index}`, clipIds: [`a${index}`] },
 	]).flat();

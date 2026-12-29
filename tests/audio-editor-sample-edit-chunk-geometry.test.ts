@@ -11,11 +11,12 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { audioRenderCustody } from './helpers/audio-render-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
 function signal(frames: number) {
-	return Float32Array.from({ length: frames }, (_, frame) => ((frame * 13 % 47) - 23) / 32);
+	return createFixtureSamples(frames, (frame) => ((frame * 13 % 47) - 23) / 32);
 }
 
 function expectedSmoothedPcm(input: Float32Array, start: number, end: number, radius: number) {

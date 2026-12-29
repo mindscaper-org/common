@@ -9,6 +9,7 @@ import type { ClipSourcePreviewResources } from '../src/common/editor/controller
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const channels of [1, 6]) test(`nonresident ${channels}channel normalization measures its rendered clip without materializing the original`, async () => {
 	const source = { id: 'source', frameCount: 1_920_000, channelCount: channels, sampleRate: 48_000 };
@@ -23,7 +24,7 @@ for (const channels of [1, 6]) test(`nonresident ${channels}channel normalizatio
 	let renders = 0, disposals = 0;
 	const commits: AudioEditorCommand[] = [];
 	const providers = new Map([[source.id, { ...source, chunkFrames: 65_536,
-		async readStorageChunk() { return Array.from({ length: channels }, () => new Float32Array(65_536).fill(.5)); } }]]);
+		async readStorageChunk() { return createFixtureArray(channels, () => new Float32Array(65_536).fill(.5)); } }]]);
 	const resources: Pick<ClipSourcePreviewResources, 'prepare' | 'createEngine' | 'sourceChunkProviders'> = {
 		sourceChunkProviders: providers, async prepare() {},
 		createEngine() { return {
@@ -34,7 +35,7 @@ for (const channels of [1, 6]) test(`nonresident ${channels}channel normalizatio
 			},
 			async renderMix(options: Readonly<{ endFrame?: number }>) {
 				renders++; assert.equal(options.endFrame, clip.durationFrames);
-				return { channels: Array.from({ length: channels }, () => new Float32Array(clip.durationFrames).fill(.5)) };
+				return { channels: createFixtureArray(channels, () => new Float32Array(clip.durationFrames).fill(.5)) };
 			}, async play() {}, pause() {}, stop() {}, seek: frame => frame, setLoop() {}, setPlayRange() {},
 			subscribePosition: () => () => {}, dispose() { disposals++; },
 		}; },

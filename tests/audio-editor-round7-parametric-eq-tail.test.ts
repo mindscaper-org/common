@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createEffect, effectTailFrames, rackTailFrames } from '../src/common/editor/effects.js';
 import { compileParametricEqWasm, ParametricEqWasmRuntime } from '../src/common/editor/parametric-eq/wasm-runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000;
 const compiled = readFile(new URL('../src/common/editor/parametric-eq/parametric-eq.wasm', import.meta.url)).then(compileParametricEqWasm);
@@ -38,7 +39,7 @@ for (const band of bands) {
 		const params = { outputGain: 0, bands: [band] };
 		const runtime = new ParametricEqWasmRuntime(await compiled, { sampleRate: RATE, channelCount: 1 });
 		runtime.configure(params);
-		const input = Float32Array.from({ length: RATE }, (_, frame) => .5 * Math.sin(2 * Math.PI * band.frequency * frame / RATE));
+		const input = createFixtureSamples(RATE, (frame) => .5 * Math.sin(2 * Math.PI * band.frequency * frame / RATE));
 		process(runtime, input);
 		const healthy = process(runtime, new Float32Array(128));
 		assert.ok(healthy.some(sample => Math.abs(sample) > .01), 'The ordinary recording must charge an audible actual WASM release.');

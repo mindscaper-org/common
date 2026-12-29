@@ -8,10 +8,11 @@ import { applyAudioSelectionEffectAsync, estimateAudioSelectionEffectOutputFrame
 import { normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { delayEchoOffsetFrames } from '../src/common/editor/first-party-effects/standard/delay-selection-contract.ts';
 import { applyAudacityEffectAsync } from '../src/common/editor/audacity-effects/index.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
 const staffPadRuntime = await loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
-const input = [Float32Array.from({ length: 3200 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 200 * frame / sampleRate))];
+const input = [createFixtureSamples(3200, (frame) => .2 * Math.sin(2 * Math.PI * 200 * frame / sampleRate))];
 
 test('delay selection preserves validated speed and duration controls while retiring grain quality', () => {
 	const normalized = normalizeAudioSelectionEffectParams('multi-tap-delay', { pitchMode: 'speed', duration: 'extend', pitchQuality: 'fast' }) as Record<string, unknown>;
@@ -46,7 +47,7 @@ test('delay extends ordinary echoes on request and keeps the old duration by def
 	const extended = await applyAudioSelectionEffectAsync('multi-tap-delay', impulse, sampleRate, { ...params, duration: 'extend' });
 	assert.equal(kept[0].length, 80);
 	assert.equal(extended[0].length, 560);
-	assert.deepEqual(Array.from({ length: extended[0].length }, (_, frame) => frame).filter(frame => extended[0][frame] !== 0), [0, 160, 320, 480]);
+	assert.deepEqual(createFixtureArray(extended[0].length, (frame) => frame).filter(frame => extended[0][frame] !== 0), [0, 160, 320, 480]);
 });
 
 test('slow successive speed echoes are included in admission and unsafe selections reject before rendering', async () => {
@@ -55,7 +56,7 @@ test('slow successive speed echoes are included in admission and unsafe selectio
 	const expected = estimateAudioSelectionEffectOutputFrames('multi-tap-delay', frames, params, { sampleRate });
 	assert.ok(Math.abs(expected / frames - 32) < .001);
 	assert.ok(estimateAudioSelectionEffectPeakBytes('multi-tap-delay', frames, params, { sampleRate, channelCount: 4 }) > 512 * 1024 ** 2);
-	await assert.rejects(applyAudioSelectionEffectAsync('multi-tap-delay', Array.from({ length: 4 }, () => new Float32Array(frames)), sampleRate, params), /memory limit/);
+	await assert.rejects(applyAudioSelectionEffectAsync('multi-tap-delay', createFixtureArray(4, () => new Float32Array(frames)), sampleRate, params), /memory limit/);
 	await assert.rejects(applyAudioSelectionEffectAsync('multi-tap-delay', input, sampleRate,
 		{ ...params, echoes: 1 }, { spectralSelection: {}, staffPadRuntime }), /must keep/);
 });
@@ -76,7 +77,7 @@ test('speed selection validates channel and native sample-rate limits before ren
 		get staffPadRuntime(): typeof staffPadRuntime { throw new Error('Runtime must not be accessed for invalid selection geometry.'); },
 	};
 	await assert.rejects(applyAudioSelectionEffectAsync('multi-tap-delay',
-		Array.from({ length: 33 }, () => new Float32Array(128)), sampleRate, params, context), /channelCount/);
+		createFixtureArray(33, () => new Float32Array(128)), sampleRate, params, context), /channelCount/);
 	for (const rate of [192001, 8000.5]) {
 		await assert.rejects(applyAudioSelectionEffectAsync('multi-tap-delay', input, rate, params, context), /sampleRate/);
 	}

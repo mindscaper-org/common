@@ -27,6 +27,7 @@ import {
 	createVideoTimingAssetPublication,
 	validateVideoTimingAssetBytes,
 } from '../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const VIDEO_BYTES = Uint8Array.of(1, 2, 3, 4, 5, 6);
 const VIDEO_SHA256 = createHash('sha256').update(VIDEO_BYTES).digest('hex');
@@ -103,7 +104,7 @@ test('selected-video analysis and Highlight custody use authored rotated anamorp
 
 test('selected-video visual model preparation returns every bounded long-media pack in order', async () => {
 	const requests: VisualRequest[] = [];
-	const timing = { timescale: 24, frames: Array.from({ length: 1_025 }, (_, sourceFrame) => ({
+	const timing = { timescale: 24, frames: createFixtureArray(1_025, (sourceFrame) => ({
 		sourceFrame, presentationTick: String(sourceFrame + 1), timestampSeconds: sourceFrame / 2,
 	})) };
 	const prepared = await createLocalAssistanceSelectedVideoModelFramePack({
@@ -121,7 +122,7 @@ test('selected-video visual model preparation returns every bounded long-media p
 });
 
 test('selected-video Reframe preserves VFR source ticks under deterministic 2 fps sampling', async () => {
-	const ticks = Array.from({ length: 240 }, (_, index) => BigInt(index * 100
+	const ticks = createFixtureArray(240, (index) => BigInt(index * 100
 		+ (index >= 24 ? 400 : 0)));
 	const timing = createVideoTimingAssetPublication(VIDEO_SHA256, {
 		timescale: 2_400, presentationTicks: ticks, finalFrameDurationTicks: 100n,
@@ -237,9 +238,9 @@ test('selected-video source/timeline authority canonicalizes forward-retime coll
 		sourceFrame: number; timelineFrame: number;
 	}>[];
 	assert.deepEqual(frames.map(({ sourceFrame }) => sourceFrame),
-		Array.from({ length: 51 }, (_, index) => 20 + index * 2));
+		createFixtureArray(51, (index) => 20 + index * 2));
 	assert.deepEqual(frames.map(({ timelineFrame }) => timelineFrame),
-		Array.from({ length: 51 }, (_, index) => 20_000 + index * 2_000));
+		createFixtureArray(51, (index) => 20_000 + index * 2_000));
 });
 
 test('selected-video source-time authority compactly binds more than 100,000 exact boundaries', () => {
@@ -275,7 +276,7 @@ test('selected-video source-time authority compactly binds more than 100,000 exa
 
 test('compact long authority round-trips exact VFR ticks through non-linear forward retime', () => {
 	const frameCount = 100_000;
-	const ticks = Array.from({ length: frameCount }, (_, sourceFrame) =>
+	const ticks = createFixtureArray(frameCount, (sourceFrame) =>
 		BigInt(sourceFrame * 100 + sourceFrame % 2));
 	const timing = createVideoTimingAssetPublication(VIDEO_SHA256, {
 		timescale: 2_400, presentationTicks: ticks, finalFrameDurationTicks: 100n,

@@ -24,6 +24,7 @@ import {
 	materializeKokoroG2pSymlinks,
 	normalizeKokoroG2pEmptyFiles,
 } from '../scripts/kokoro-g2p/build.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const runFile = promisify(execFile);
 
@@ -166,7 +167,7 @@ test('describes a large G2P bundle within a restricted file descriptor limit', {
 	skip: process.platform === 'win32',
 }, async () => {
 	await fixture(async ({ bundleRoot }) => {
-		await Promise.all(Array.from({ length: 128 }, (_, index) => (
+		await Promise.all(createFixtureArray(128, (index) => (
 			writeFile(join(bundleRoot, 'data', `entry-${String(index).padStart(3, '0')}.txt`), `${index}\n`)
 		)));
 		const moduleHref = new URL('../scripts/lib/desktop-kokoro-g2p-runtime.mjs', import.meta.url).href;

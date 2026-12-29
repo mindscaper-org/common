@@ -27,6 +27,7 @@ import {
 	type EditorProjectHistoryRevision,
 	type EditorProjectHistoryState,
 } from '../src/common/editor/project-history-mechanics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SEED = 20_260_906;
 const RUNS = 200;
@@ -185,7 +186,7 @@ test('the bounded stack keeps the newest commits and counts the rest as dropped'
 			assert.equal(history.undoStack.length, Math.min(commits, limit));
 			assert.equal(history.dropped, Math.max(0, commits - limit));
 			assert.equal((history.dropped as number) + history.undoStack.length, commits);
-			assert.deepEqual(payloadOf(history), Array.from({ length: commits }, (_, index) => index + 1));
+			assert.deepEqual(payloadOf(history), createFixtureArray(commits, (index) => index + 1));
 
 			// Undo runs back exactly as far as the retained stack, and no further.
 			for (let index = 0; index < commits + 2; index += 1) {
@@ -194,7 +195,7 @@ test('the bounded stack keeps the newest commits and counts the rest as dropped'
 			assert.equal(history.undoStack.length, 0);
 			assert.deepEqual(
 				payloadOf(history),
-				Array.from({ length: Math.max(0, commits - limit) }, (_, index) => index + 1),
+				createFixtureArray(Math.max(0, commits - limit), (index) => index + 1),
 			);
 		}),
 		{ seed: SEED, numRuns: RUNS },

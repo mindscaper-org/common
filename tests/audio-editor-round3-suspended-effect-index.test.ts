@@ -6,10 +6,11 @@ import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane
 import { effectParameterInventory } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { createSuspendedEffectParameterRegistrarV21, indexSuspendedEffectLanesV21, registerSuspendedEffectParametersV21 } from '../src/common/editor/engine/project-suspended-effect-parameters-v21.ts';
 import { ScheduledParameterRegistry } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('suspended effect targets inspect each lane once and preserve exact descriptor registration', () => {
 	const strip = { kind: 'track' as const, id: 'one' };
-	const effects = Array.from({ length: 20 }, (_, index) => ({
+	const effects = createFixtureArray(20, (index) => ({
 		id: `effect-${String(index)}`, type: 'compressor', params: { threshold: -18, ratio: 4 },
 	}));
 	const inventories = effects.map(effect => effectParameterInventory(strip, effect, { sampleRate: 48_000 }));
@@ -19,7 +20,7 @@ test('suspended effect targets inspect each lane once and preserve exact descrip
 		return descriptor;
 	});
 	let reads = 0;
-	const lanes = Array.from({ length: 500 }, (_, index) => {
+	const lanes = createFixtureArray(500, (index) => {
 		const descriptor = descriptors[index % descriptors.length]!;
 		const lane = normalizeAutomationLaneV21({
 			id: `lane-${String(index)}`, address: descriptor.address, timebase: 'absolute-samples',

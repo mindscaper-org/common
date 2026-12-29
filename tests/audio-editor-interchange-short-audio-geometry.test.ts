@@ -9,11 +9,12 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { hindenburgSession } from './helpers/hindenburg-import-fixture.ts';
 import { proToolsFixture } from './helpers/protools-import-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 44_100;
-const mono = Float32Array.from({ length: rate }, (_, frame) => (frame % 23 - 10) / 32);
+const mono = createFixtureSamples(rate, (frame) => (frame % 23 - 10) / 32);
 const media = (name = 'voice.wav', frames = mono.length, width = 1, sampleRate = rate) =>
-	new File([Uint8Array.from(encodeWav(Array.from({ length: width }, () => mono.subarray(0, frames)), { sampleRate, float: true }))], name, { type: 'audio/wav' });
+	new File([Uint8Array.from(encodeWav(createFixtureArray(width, () => mono.subarray(0, frames)), { sampleRate, float: true }))], name, { type: 'audio/wav' });
 
 function projectOf(controller: { readonly project?: unknown }) {
 	const { project } = controller;

@@ -9,6 +9,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { readMidiClip, readMidiTrack } from '../src/common/editor/midi-model.ts';
 import { beatToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { soundcraftMidiSession, ardourMidiSession, ardourMidiBytes, ardourMultitrackMidiBytes, ardourTempoRamp } from './helpers/project-midi-import-fixtures.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 
@@ -106,7 +107,7 @@ test('exceeding the editable MIDI event limit keeps later cuts offline and prese
 	const document = parseTimelineInterchange('mixed.scraft', JSON.stringify(soundcraftMidiSession()));
 	const track = document.tracks[1]!;
 	const clip = track.clips[0]!;
-	const events = Array.from({ length: 125_000 }, (_, frame) => ({ frame, status: 0xb2, data: [64, 0] }));
+	const events = createFixtureArray(125_000, (frame) => ({ frame, status: 0xb2, data: [64, 0] }));
 	const data = { ...clip.midi!, interchange: { events, tempos: [], signatures: [] } };
 	const later = { ...clip, id: 'later', start: { num: 3, den: 1 } };
 	const prepared = prepareTimelineInterchangeMidi({ ...document, tracks: [

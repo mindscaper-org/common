@@ -5,6 +5,7 @@
 // files.
 
 import { registerMockModuleUrls } from './mock-module-urls.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 registerMockModuleUrls({
 	'@ffmpeg/core?url': 'data:text/javascript,export default "mock-ffmpeg-asset"',
@@ -163,7 +164,7 @@ export class MockAudioBuffer {
 		this.numberOfChannels = numberOfChannels;
 		this.length = length;
 		this.sampleRate = sampleRate;
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	getChannelData(channel) { return this.channels[channel]; }

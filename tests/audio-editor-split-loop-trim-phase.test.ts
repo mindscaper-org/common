@@ -12,6 +12,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { audioRenderCustody } from './helpers/audio-render-custody.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const PERIOD = 4800;
 const EXTENT = 12_000;
@@ -23,7 +24,7 @@ for (const reversed of [false, true]) for (const edge of ['left', 'right'] as co
 		const { controller, render } = await audioRenderCustody(context);
 		const path = await mkdtemp(join(tmpdir(), 'goal-split-loop-trim.'));
 		context.after(async () => { await rm(path, { recursive: true }); });
-		const input = Float32Array.from({ length: PERIOD }, (_, frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
+		const input = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([input], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);
 		const wavePath = join(path, 'Asymmetric phrase.wav');
 		await writeFile(wavePath, wav);

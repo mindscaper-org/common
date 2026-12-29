@@ -6,6 +6,7 @@ import test from 'node:test';
 import { projectUnwarpedClipSourceRange } from '../src/common/editor/audio-clip-source-projection.ts';
 import { audioWarpSourceRange } from '../src/common/editor/audio-warp-runtime.ts';
 import { generateSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrogram PCM tiles analyze every display pixel by default', async () => {
 	const samples = new Float32Array(640);
@@ -33,12 +34,12 @@ test('spectrogram PCM tiles analyze every display pixel by default', async () =>
 	});
 	assert.ok(result);
 	assert.equal(result.pixelSkip, 1);
-	assert.deepEqual(pixels, Array.from({ length: 16 }, (_, pixel) => pixel));
+	assert.deepEqual(pixels, createFixtureArray(16, (pixel) => pixel));
 	assert.deepEqual(result.channels[0], pixels.map((pixel) => [pixel]));
 });
 
 test('spectrogram PCM tiles stay bounded, sequential, and aligned with global canvas columns', async () => {
-	const samples = Float32Array.from({ length: 640 }, (_, frame) => frame / 640);
+	const samples = createFixtureSamples(640, (frame) => frame / 640);
 	const requests: Array<readonly [number, number]> = [];
 	const analyzedPixels: number[] = [];
 	let activeRequests = 0;
@@ -75,7 +76,7 @@ test('spectrogram PCM tiles stay bounded, sequential, and aligned with global ca
 	assert.ok(requests.length > 1);
 	assert.ok(requests.every(([start, end]) => end - start <= 124),
 		'leave room for the source requester\'s two-frame padding at both ends');
-	assert.deepEqual(analyzedPixels, Array.from({ length: 16 }, (_, index) => index * 4));
+	assert.deepEqual(analyzedPixels, createFixtureArray(16, (index) => index * 4));
 	const columns = result.channels[0]!;
 	assert.equal(columns.length, 16);
 	for (let index = 0; index < columns.length; index += 1) {
@@ -87,7 +88,7 @@ test('spectrogram PCM tiles stay bounded, sequential, and aligned with global ca
 });
 
 test('spectrogram tile sizing follows stretched reverse source geometry', async () => {
-	const samples = Float32Array.from({ length: 1_280 }, (_, frame) => frame / 1_280);
+	const samples = createFixtureSamples(1_280, (frame) => frame / 1_280);
 	const requests: Array<readonly [number, number]> = [];
 	const clip = {
 		id: 'clip', sourceId: 'source', timelineStartFrame: 0,
@@ -122,7 +123,7 @@ test('spectrogram tile sizing follows stretched reverse source geometry', async 
 	assert.ok(requests.length > 1);
 	assert.ok(requests.every(([start, end]) => end - start <= 124));
 	assert.deepEqual(result.channels[0]!.map((column) => column[0]),
-		Array.from({ length: 16 }, (_, index) => samples[1_279 - index * 80]));
+		createFixtureArray(16, (index) => samples[1_279 - index * 80]));
 });
 
 test('an unavailable PCM tile returns null instead of a blue-looking partial spectrogram', async () => {
@@ -160,7 +161,7 @@ test('spectrogram tiles bound nonlinear warp requests by mapped source frames', 
 			{ outer: 80, source: 320, mode: 'forward' as const },
 		] },
 	};
-	const samples = Float32Array.from({ length: 320 }, (_, frame) => frame / 320);
+	const samples = createFixtureSamples(320, (frame) => frame / 320);
 	const spans: number[] = [];
 	const result = await generateSpectrogramPcmTiles({
 		clip, project, width: 16, fftWindowSize: 32, pixelSkip: 4,
@@ -190,7 +191,7 @@ test('spectrogram tiles bound nonlinear warp requests by mapped source frames', 
 
 test('PFFFT retains a sustained tone through the first, middle, and last streamed PCM tiles', async () => {
 	const frameCount = 300_000;
-	const samples = Float32Array.from({ length: frameCount }, (_, frame) => (
+	const samples = createFixtureSamples(frameCount, (frame) => (
 		0.6 * Math.sin(2 * Math.PI * 1_000 * frame / 48_000)
 	));
 	const ranges: Array<readonly [number, number]> = [];
@@ -230,7 +231,7 @@ test('PFFFT retains a sustained tone through the first, middle, and last streame
 });
 
 test('a highly zoomed projected slice reads centered FFT context without shifting its columns', async () => {
-	const samples = Float32Array.from({ length: 10_000 }, (_, frame) => frame / 10_000);
+	const samples = createFixtureSamples(10_000, (frame) => frame / 10_000);
 	const requests: Array<readonly [number, number]> = [];
 	const result = await generateSpectrogramPcmTiles({
 		clip: {
@@ -263,7 +264,7 @@ test('a highly zoomed projected slice reads centered FFT context without shiftin
 });
 
 test('a projected slice at the clip end keeps left FFT context inside the clip', async () => {
-	const samples = Float32Array.from({ length: 10_000 }, (_, frame) => frame / 10_000);
+	const samples = createFixtureSamples(10_000, (frame) => frame / 10_000);
 	const requests: Array<readonly [number, number]> = [];
 	const result = await generateSpectrogramPcmTiles({
 		clip: {
@@ -295,7 +296,7 @@ test('a projected slice at the clip end keeps left FFT context inside the clip',
 });
 
 test('PFFFT paints a short projected tone at interior and final clip positions', async () => {
-	const samples = Float32Array.from({ length: 10_000 }, (_, frame) => (
+	const samples = createFixtureSamples(10_000, (frame) => (
 		0.6 * Math.sin(2 * Math.PI * 1_000 * frame / 48_000)
 	));
 	for (const { startFrame, endFrame, minimumRatio } of [
@@ -328,7 +329,7 @@ test('PFFFT paints a short projected tone at interior and final clip positions',
 });
 
 test('PFFFT completes every streamed column for a fractional clip width', async () => {
-	const samples = Float32Array.from({ length: 4_096 }, (_, frame) => (
+	const samples = createFixtureSamples(4_096, (frame) => (
 		0.5 * Math.sin(2 * Math.PI * 937.5 * frame / 48_000)
 	));
 	let requests = 0;

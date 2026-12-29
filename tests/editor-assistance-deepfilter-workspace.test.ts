@@ -10,6 +10,7 @@ import {
 	ASSISTANCE_DEEPFILTER_ORDER,
 	synthesizeAssistanceDeepFilterChannelV1,
 } from '../src/common/editor/assistance/deepfilternet3-signal-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('DeepFilter FFT convolution workspaces are bounded per analysis and synthesis call', (context) => {
 	const allocations: number[] = [];
@@ -20,7 +21,7 @@ test('DeepFilter FFT convolution workspaces are bounded per analysis and synthes
 			return Reflect.construct(target, argumentsList);
 		},
 	}));
-	const input = Float32Array.from({ length: 9_600 }, (_, frame) => Math.sin(frame * 0.13) * 0.25);
+	const input = createFixtureSamples(9_600, (frame) => Math.sin(frame * 0.13) * 0.25);
 	const analysis = analyzeAssistanceDeepFilterChannelV1(input);
 	assert.equal(allocations.filter((length) => length === 2_048).length, 2);
 	allocations.length = 0;
@@ -33,7 +34,7 @@ test('DeepFilter FFT convolution workspaces are bounded per analysis and synthes
 });
 
 test('DeepFilter identity masks and centered filter coefficients retain multi-frame PCM', () => {
-	const input = Float32Array.from({ length: 9_600 }, (_, frame) => Math.sin(frame * 0.13) * 0.25);
+	const input = createFixtureSamples(9_600, (frame) => Math.sin(frame * 0.13) * 0.25);
 	const analysis = analyzeAssistanceDeepFilterChannelV1(input);
 	const mask = new Float32Array(analysis.frameCount * ASSISTANCE_DEEPFILTER_ERB_BANDS).fill(1);
 	const coefficients = new Float32Array(ASSISTANCE_DEEPFILTER_ORDER * analysis.frameCount * ASSISTANCE_DEEPFILTER_BINS * 2);

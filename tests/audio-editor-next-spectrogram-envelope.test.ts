@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createSpectrogramSampleViews } from '../src/common/editor/spectrogram-sample-view.ts';
 import { generateSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
 import { projectUnwarpedClipSourceRange } from '../src/common/editor/audio-clip-source-projection.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrogram FFT samples retain the authored envelope in clip-local time and context', () => {
 	const clip = { timelineStartFrame: 12, durationFrames: 8, sourceStartFrame: 4, sourceDurationFrames: 16,
@@ -17,7 +18,7 @@ test('spectrogram FFT samples retain the authored envelope in clip-local time an
 });
 
 test('bounded real FFT columns stop showing audio silenced by the clip envelope', async () => {
-	const samples = Float32Array.from({ length: 640 }, (_, frame) => .2 * Math.sin(2 * Math.PI * frame / 8));
+	const samples = createFixtureSamples(640, (frame) => .2 * Math.sin(2 * Math.PI * frame / 8));
 	const result = await generateSpectrogramPcmTiles({
 		clip: { id: 'clip', sourceId: 'source', timelineStartFrame: 0, durationFrames: 640,
 			sourceStartFrame: 0, sourceDurationFrames: 640, waveformStartFrame: 0, waveformEndFrame: 640,
@@ -46,7 +47,7 @@ test('fragmented repeat contexts apply an envelope once without restarting it at
 			const start = Math.floor(range.startFrame), end = Math.ceil(range.endFrame);
 			return { startFrame: start, endFrame: end, channels: [samples.slice(start, end)] };
 		}, analyze(view, width, options) {
-			return Array.from({ length: options.pixelEnd - options.pixelStart }, (_, offset) => {
+			return createFixtureArray(options.pixelEnd - options.pixelStart, (offset) => {
 				const center = Math.floor((options.pixelStart + offset) * view.length / width);
 				return [view.sampleAt(center - 16), view.sampleAt(center), view.sampleAt(center + 15)];
 			});

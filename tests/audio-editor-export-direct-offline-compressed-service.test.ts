@@ -11,6 +11,7 @@ import { createEditorExportService, type ExportServiceRuntime } from '../src/com
 import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FORMAT_CASES: readonly Readonly<{
 	format: DirectCompressedFormat;
@@ -210,7 +211,7 @@ function serviceFixture(
 		createStreamingStemArchive: async () => { throw new Error('stems reached'); },
 		createStreamingWindowedSincResampler: (_input: number, _output: number, channelCount: number) => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => Array.from({ length: channelCount }, () => new Float32Array(0)),
+			finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
 		}),
 		createTemporaryFileSink: async () => temporarySink(events),
 		createWavStreamEncoder: (settings: Readonly<Record<string, unknown>>) => realtimeWavEncoder(settings),
@@ -365,7 +366,7 @@ function offlinePlan(format: DirectCompressedFormat, options: Readonly<Record<st
 }
 
 function renderedChannels(channelCount: number, frameCount: number): readonly Float32Array[] {
-	return Array.from({ length: channelCount }, (_, channel) => new Float32Array(frameCount).fill((channel + 1) / 10));
+	return createFixtureArray(channelCount, (channel) => new Float32Array(frameCount).fill((channel + 1) / 10));
 }
 
 function projectFixture() {

@@ -9,6 +9,7 @@ import { parallelStackMemoryBytes } from '../src/common/editor/engine/parallel-s
 import type { ParallelStackTask, ParallelStackPlan } from '../src/common/editor/engine/parallel-stack-types.ts';
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
 import { readMasterMeter } from '../src/common/editor/engine/engine-meter-reading.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 class ListeningNode {
 	connections = 0;
@@ -69,7 +70,7 @@ for (const dense of [false, true]) test(`A06 parallel ${dense ? 'mixed' : 'mappe
 	let reads = 0;
 	const matrix = Array.from({ length: 4 }, (_, destination) => {
 		const row = dense && destination === 2 ? [.2, .3, 0, -.7]
-			: Array.from({ length: 4 }, (_, source) => source === destination ? 1 : 0);
+			: createFixtureArray(4, (source) => source === destination ? 1 : 0);
 		return new Proxy(row, { get(target, key, receiver) {
 			if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
 			return Reflect.get(target, key, receiver) as unknown;
@@ -77,12 +78,12 @@ for (const dense of [false, true]) test(`A06 parallel ${dense ? 'mixed' : 'mappe
 	});
 	const plan = parallelPlan(matrix);
 	const execute = createParallelStackExecutor(plan, 0);
-	const planes = Array.from({ length: 16 }, () => new Float32Array(256));
+	const planes = createFixtureArray(16, () => new Float32Array(256));
 	for (let channel = 0; channel < 4; channel++) for (let frame = 0; frame < 256; frame++) {
 		planes[channel][frame] = frame === 0 ? -0 : Math.sin(frame * .037 + channel) * .7;
 	}
 	execute(0, planes, 0);
-	const expected = Array.from({ length: 4 }, (_, destination) => {
+	const expected = createFixtureArray(4, (destination) => {
 		const output = new Float32Array(256);
 		for (let source = 0; source < 4; source++) {
 			const coefficient = matrix[destination][source];
@@ -118,8 +119,7 @@ function displayedSpectrum(channels: readonly Float32Array[]): readonly number[]
 }
 
 test('A08 live channel spectra merge each FFT bin once despite overlapping log buckets', (context) => {
-	const channels = Array.from({ length: 8 }, (_, channel) => Float32Array.from(
-		{ length: 2048 }, (_, bin) => bin % 11 === 0 ? -Infinity : -120 + ((bin * 3 + channel * 7) % 125),
+	const channels = Array.from({ length: 8 }, (_, channel) => createFixtureSamples(2048, (bin) => bin % 11 === 0 ? -Infinity : -120 + ((bin * 3 + channel * 7) % 125),
 	));
 	const expected = displayedSpectrum(channels);
 	const analysers = channels.map(values => ({ frequencyBinCount: 2048,

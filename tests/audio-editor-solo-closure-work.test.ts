@@ -6,11 +6,12 @@ import { createProjectSoloGainResolverV21 } from '../src/common/editor/engine/pr
 import { compileParallelStackPlan } from '../src/common/editor/engine/parallel-stack-plan.ts';
 import { createMixerSignalTopologyV21 } from '../src/common/editor/mixer-signal-topology-v21.ts';
 import type { MixerEdgeV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(tracks: number, groups: number) {
-	const base = createSoundscaperProject({ id: 'solo-work', tracks: Array.from({ length: tracks }, (_, index) => ({ id: `t${index}`, solo: true, clipIds: [] })) });
+	const base = createSoundscaperProject({ id: 'solo-work', tracks: createFixtureArray(tracks, (index) => ({ id: `t${index}`, solo: true, clipIds: [] })) });
 	return createSoundscaperProject({ ...base, mixer: { ...base.mixer,
-		groups: Array.from({ length: groups }, (_, index) => ({ id: `g${index}`, name: `Group ${index}`,
+		groups: createFixtureArray(groups, (index) => ({ id: `g${index}`, name: `Group ${index}`,
 			color: '#555555', gain: 1, pan: 0, mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 })),
 		edges: [...base.mixer.edges, ...Array.from({ length: groups }, (_, index): MixerEdgeV21 => ({ id: `g${index}-next`,
 			kind: 'assignment', source: { kind: 'mixer-node', id: `g${index}` },

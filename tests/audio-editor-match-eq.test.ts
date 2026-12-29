@@ -8,10 +8,11 @@ import { MATCH_EQ_FREQUENCIES, normalizeMatchEqParams, normalizeMatchEqProfile }
 import { applyMatchEq } from '../src/common/editor/first-party-effects/match-eq/selection.ts';
 import { applyAudioSelectionEffectAsync, estimateAudioSelectionEffectPeakBytes } from '../src/common/editor/selection-effects.js';
 import { createAudioEditorEffectPresets, exportAudioEditorEffectPreset, importAudioEditorEffectPresets, saveAudioEditorEffectPreset } from '../src/common/editor/effect-presets.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function noise(rate = 48000, seconds = 2): Float32Array {
 	let seed = 199;
-	return Float32Array.from({ length: rate * seconds }, () => {
+	return createFixtureSamples(rate * seconds, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return seed / 2 ** 33;
 	});

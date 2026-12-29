@@ -18,6 +18,7 @@ import {
 	type VideoSourceCharacteristics,
 } from '../src/common/editor/video-source-characteristics.ts';
 import { normalizeVideoSourceCharacteristicsV25 } from '../src/common/editor/video-source-professional-characteristics-v25.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CONTENT_SHA256 = 'ab'.repeat(32);
 const OTHER_SHA256 = 'cd'.repeat(32);
@@ -28,7 +29,7 @@ const EXACT_RATE = Object.freeze({ num: 24, den: 1 });
 function timing(frameCount: number, sourceSha256 = CONTENT_SHA256) {
 	const publication = createVideoTimingAssetPublication(sourceSha256, {
 		timescale: 24_000,
-		presentationTicks: Array.from({ length: frameCount }, (_, index) => BigInt(index) * 1_000n),
+		presentationTicks: createFixtureArray(frameCount, (index) => BigInt(index) * 1_000n),
 		finalFrameDurationTicks: 1_000n,
 	});
 	return {

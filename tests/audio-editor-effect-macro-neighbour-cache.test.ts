@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEffectMacroChainRunner, planEffectMacroChain,
 	type EffectMacroChainRuntime } from '../src/common/editor/controller/effects/internal/macro/effect-macro-chain.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(contextCacheBytes: number, cancelAfterFirst = false) {
 	const renders: Array<readonly [number, number]> = [];
@@ -16,7 +17,7 @@ function fixture(contextCacheBytes: number, cancelAfterFirst = false) {
 		assertCurrent: () => { if (!current) throw new DOMException('Cancelled', 'AbortError'); },
 		renderDryRange: async (_track, from, to) => {
 			renders.push([from, to]);
-			return [Float32Array.from({ length: to - from }, (_, index) => (from + index) / 10_000)];
+			return [createFixtureSamples(to - from, (index) => (from + index) / 10_000)];
 		},
 		runSelectionEffect: async ({ channels, context }) => {
 			jobs += 1;

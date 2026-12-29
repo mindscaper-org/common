@@ -11,8 +11,9 @@ import {
 	hashCapability,
 	randomCapability,
 } from '../functions/api/freesound/_shared/oauth-crypto.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
-const MASTER_KEY = `v1:${encodeBase64Url(Uint8Array.from({ length: 32 }, (_value, index) => index))}`;
+const MASTER_KEY = `v1:${encodeBase64Url(createFixtureBytes(32, (index) => index))}`;
 
 test('OAuth secrets round-trip only with the configured key and matching field context', async () => {
 	const encrypted = await encryptOAuthSecret('rotating-refresh-token', MASTER_KEY, 'grant-42:refresh');

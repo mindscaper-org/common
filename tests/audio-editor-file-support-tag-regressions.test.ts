@@ -13,6 +13,7 @@ import { createExportDialogInitialSettings } from '../src/common/editor/ui/expor
 import { createExportDialogRequest } from '../src/common/editor/ui/export-dialog-model.js';
 import { exportDialogMetadata } from '../src/common/editor/ui/export-dialog-audio-codec-options.ts';
 import { decodeRiffMetadataText } from '../src/common/editor/riff-metadata-text.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const encoder = new TextEncoder();
 function ape(entries: Readonly<Record<string, string>>): Blob {
@@ -45,7 +46,7 @@ function frameText(bytes: Uint8Array, id: string): string {
 }
 
 test('WavPack APE tags remain readable ahead of an ID3v1 compatibility trailer', async () => {
-	const audio = Uint8Array.from({ length: 64 }, (_, index) => index);
+	const audio = createFixtureBytes(64, (index) => index);
 	const suffix = new Uint8Array(128);
 	suffix.set(encoder.encode('TAG'));
 	const file = new Blob([audio, createApeFileMetadata({ title: 'Archive' }), suffix]);

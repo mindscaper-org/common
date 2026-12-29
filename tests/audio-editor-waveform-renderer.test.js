@@ -8,6 +8,7 @@ import {
 	drawAudacityWaveformChannel,
 } from '../src/common/editor/audacity-waveform-renderer.js';
 import { prepareBoundedWaveformWindow } from '../src/common/editor/design-system-adapters.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('half-wave geometry expands the positive range across the full channel height', () => {
 	assert.deepEqual(audacityWaveformChannelGeometry(10, 100), {
@@ -89,7 +90,7 @@ test('Audacity waveform modes switch at the half-pixel and four-pixel sample thr
 });
 
 test('summary plans retain a continuous complete min/max column for every CSS pixel', () => {
-	const source = Float32Array.from({ length: 28 }, (_, frame) => {
+	const source = createFixtureSamples(28, (frame) => {
 		const bucketValues = [-0.9, 0.8, -0.4, 0.6, -0.7, 0.3, -0.1];
 		return bucketValues[Math.floor(frame / 4)];
 	});
@@ -207,7 +208,7 @@ test('individual sample plans scale their complete x range to a resized canvas',
 
 test('rendering reuse derives bounded compatibility samples without rescanning source PCM', () => {
 	const frameCount = 256;
-	const values = Array.from({ length: frameCount }, (_, frame) => {
+	const values = createFixtureArray(frameCount, (frame) => {
 		if (frame === 42) return 1;
 		if (frame === 200) return -0.75;
 		return Math.sin(frame / 9) * 0.25;
@@ -234,7 +235,7 @@ test('rendering reuse derives bounded compatibility samples without rescanning s
 });
 
 test('connecting-dot rendering includes the sample at the visible end boundary', () => {
-	const source = Float32Array.from({ length: 12 }, (_, frame) => frame / 12);
+	const source = createFixtureSamples(12, (frame) => frame / 12);
 	const result = prepareBoundedWaveformWindow([source], clip(source.length), {
 		startFrame: 3,
 		endFrame: 7,
@@ -280,7 +281,7 @@ test('connecting-dot rendering stays inside the exact supplied source window', (
 });
 
 test('stem rendering includes the end boundary and adds a sample head to each point', () => {
-	const source = Float32Array.from({ length: 8 }, (_, frame) => frame / 8);
+	const source = createFixtureSamples(8, (frame) => frame / 8);
 	const result = prepareBoundedWaveformWindow([source], clip(source.length), {
 		startFrame: 3,
 		endFrame: 5,

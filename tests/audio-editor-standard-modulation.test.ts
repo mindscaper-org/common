@@ -5,11 +5,12 @@ import test from 'node:test';
 import { STANDARD_MODULATION_EFFECT_DEFINITIONS, isStandardModulationEffect, normalizeStandardModulationParams } from '../src/common/editor/first-party-effects/standard/modulation-definition.ts';
 import { createTremoloProcessor } from '../src/common/editor/first-party-effects/standard/tremolo-dsp.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48000;
 type Processor = ReturnType<typeof createTremoloProcessor>;
 function sine(frequency: number, frames = rate, amplitude = 0.8): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
+	return createFixtureSamples(frames, (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
 }
 function render(processor: Processor, input: readonly Float32Array[], block = input[0].length): Float32Array[] {
 	const output = input.map(() => new Float32Array(input[0].length));

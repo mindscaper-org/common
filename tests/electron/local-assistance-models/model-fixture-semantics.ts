@@ -6,6 +6,7 @@ import type {
 	AssistanceSubjectKindV1,
 	AssistanceSubjectResultV1,
 } from '../../../src/common/editor/assistance/visual-semantic-results-v1.ts';
+import { createFixtureArray } from '../../helpers/generated-fixture-arrays.ts';
 
 export const MODEL_OCR_TEXT_LINES = Object.freeze(['Local', 'Model', 'Test']);
 export const MODEL_OCR_FIXTURE = Object.freeze({
@@ -105,7 +106,7 @@ function normalizeText(text: string): string {
 
 function editDistance(expected: string, observed: string): number {
 	const left = Array.from(expected), right = Array.from(observed);
-	let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+	let previous = createFixtureArray(right.length + 1, (index) => index);
 	for (let row = 1; row <= left.length; row += 1) {
 		const current = [row];
 		for (let column = 1; column <= right.length; column += 1) {

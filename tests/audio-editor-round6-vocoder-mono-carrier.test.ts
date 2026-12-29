@@ -4,14 +4,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { standardVocoderBandGeometry } from '../src/common/editor/first-party-effects/standard/modulation-definition.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
-const modulator = Float32Array.from({ length: rate }, (_, frame) =>
+const modulator = createFixtureSamples(rate, (frame) =>
 	.15 * [355, 1_300, 5_850].reduce((sum, frequency) => sum + Math.sin(2 * Math.PI * frequency * frame / rate), 0));
 
 function carrier(bands: number): Float32Array {
 	const { firstFrequency, ratio } = standardVocoderBandGeometry(rate, bands);
-	return Float32Array.from({ length: rate }, (_, frame) => {
+	return createFixtureSamples(rate, (frame) => {
 		let sample = 0;
 		for (let band = 0; band < bands; band += 1) sample += .5 / bands * Math.sin(2 * Math.PI * firstFrequency * ratio ** band * frame / rate);
 		return sample;

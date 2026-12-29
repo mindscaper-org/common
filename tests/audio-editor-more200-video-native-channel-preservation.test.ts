@@ -4,10 +4,11 @@ import test from 'node:test';
 import { createImportVideoFile, type ImportVideoRuntime } from '../src/common/editor/controller/import/internal/source-import.ts';
 import { bufferFromChannels, canonicalizeBuffer } from '../src/common/editor/controller/source/source-audio.ts';
 import { createFixture, videoFile } from './helpers/audio-editor-source-import-fixture.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['native', 'container']) for (const channelCount of [1, 2, 6, 8]) test(`${mode} video extraction retains all ${String(channelCount)} authored channels`, async () => {
 	const fixture = createFixture();
-	const channels = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: 8 }, (_, frame) => (channel + 1) / 64 + frame / 128));
+	const channels = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(8, (frame) => (channel + 1) / 64 + frame / 128));
 	const input = { sampleRate: 48_000, length: 8, numberOfChannels: channelCount, getChannelData: (channel: number) => channels[channel]! };
 	const persisted: Float32Array[][] = [];
 	const runtime: ImportVideoRuntime = { ...fixture.runtime,
@@ -15,7 +16,7 @@ for (const mode of ['native', 'container']) for (const channelCount of [1, 2, 6,
 		decodeContainerAudio: () => Promise.resolve({ channels, sampleRate: 48_000 }),
 		bufferFromChannels, canonicalizeBuffer, fitAudioBufferToFrames: buffer => buffer,
 		async writeBuffer(target, buffer) {
-			const actual = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
+			const actual = createFixtureArray(buffer.numberOfChannels, (channel) => buffer.getChannelData(channel));
 			persisted.push(actual); await target.write(actual);
 		},
 	};

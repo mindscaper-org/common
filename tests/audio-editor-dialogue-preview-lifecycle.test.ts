@@ -5,6 +5,7 @@ import { AudioBuffer } from 'node-web-audio-api';
 import { createDialogueAlignmentPreview } from '../src/common/editor/controller/track-audio/internal/dialogue-alignment-preview.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('a real dialogue preview survives the initial stopped state while loading its project', async context => {
 	const native = createNodeWebAudioEngineFactory(context), lifetime = new EditorControllerLifetime(); lifetime.markReady();
@@ -15,7 +16,7 @@ test('a real dialogue preview survives the initial stopped state while loading i
 	});
 	try {
 		await assert.doesNotReject(preview.play({ sampleRate: 48000,
-			channels: [Float32Array.from({ length: 48000 }, (_, frame) => .2 * Math.sin(frame * Math.PI / 24))],
+			channels: [createFixtureSamples(48000, (frame) => .2 * Math.sin(frame * Math.PI / 24))],
 		}, () => {}));
 	} finally { await preview.stop(); }
 });

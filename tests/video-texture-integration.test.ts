@@ -13,6 +13,7 @@ import { withPhotoDevelopProxyFrameV1, withPhotoDevelopFullResolutionFrameV1 } f
 import { defaultPhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { grainReferenceV1 } from './helpers/video-grain-reference.ts';
 import { textureReferenceV1 } from './browser/helpers/lightscaper-texture-reference.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Texture appends one exact closed family while preserving Grain and Noise private compiled ownership',()=>{
 	assert.deepEqual(VIDEO_EFFECT_TYPES.slice(-8),['noise-reduction-v1','grain-v1','texture-v1','dehaze-v1',
@@ -29,7 +30,7 @@ test('Texture appends one exact closed family while preserving Grain and Noise p
 });
 
 test('mixed Grain Texture and invert stages retain independently ordered alpha-aware bytes in Frame and both fixed Photo profiles',async()=>{
-	const original=Array.from({length:16},(_,n)=>[n*17,255-n*17,n%2?224:32,n*17]).flat(),pixels=new Uint8Array(original);
+	const original=createFixtureArray(16, (n)=>[n*17,255-n*17,n%2?224:32,n*17]).flat(),pixels=new Uint8Array(original);
 	const grain={amount:100,size:2.25,roughness:49.8,seed:7},texture={amount:73.25};
 	const effects=[createVideoEffect('grain-v1',{id:'grain',params:grain}),createVideoEffect('texture-v1',{id:'texture',params:texture}),
 		createVideoEffect('point-curves-v1',{id:'invert',params:{master:[{x:0,y:1},{x:1,y:0}]}})];
@@ -46,6 +47,6 @@ test('mixed Grain Texture and invert stages retain independently ordered alpha-a
 				develop:{...defaultPhotoDevelopV1(),effects:ordered}},view=>{borrowed=view.frame.pixels;return[...view.frame.pixels];});
 			assert.deepEqual(actual,expected);assert.ok(borrowed?.every(byte=>byte===0));
 		}
-		assert.deepEqual(expected.filter((_,n)=>n%4===3),Array.from({length:16},(_,n)=>n*17));assert.deepEqual([...pixels],original);
+		assert.deepEqual(expected.filter((_,n)=>n%4===3),createFixtureArray(16, (n)=>n*17));assert.deepEqual([...pixels],original);
 	}
 });

@@ -11,6 +11,7 @@ import {
 	assertDeliveryConformance,
 	conformDeliveredAudio,
 } from '../src/common/editor/delivery-conformance.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /** A Blob-shaped view of produced bytes, so the ordinary reader reopens them unchanged. */
 function bytesSource(bytes: Uint8Array) {
@@ -39,7 +40,7 @@ function deliver(options: Record<string, unknown> = {}, frames = 480) {
 		format: 'wav', sampleFormat: 'int24', bitDepth: 24,
 		range: { startFrame: 0, endFrame: frames }, includeTail: false, ...options,
 	});
-	const channels = Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames));
+	const channels = createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames));
 	const bytes = encodeWav(channels, {
 		sampleRate: plan.sampleRate,
 		bitDepth: (plan.encoding.bitDepth ?? 24) as 24,
@@ -87,7 +88,7 @@ test('a multichannel file with no mask says it was not checked, never that it pa
 		range: { startFrame: 0, endFrame: 480 }, includeTail: false,
 	});
 	const bytes = encodeWav(
-		Array.from({ length: plan.channelCount }, () => new Float32Array(plan.outputFrames)),
+		createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)),
 		{
 			sampleRate: plan.sampleRate,
 			bitDepth: (plan.encoding.bitDepth ?? 24) as 24,

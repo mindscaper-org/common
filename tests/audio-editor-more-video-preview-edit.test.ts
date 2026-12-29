@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('MP51: an admitted project rename while source re-probe loads derivatives preserves its video preview', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -35,7 +36,7 @@ test('MP51: an admitted project rename while source re-probe loads derivatives p
 		return list(key);
 	};
 	const ffmpeg = Object.assign(createMemoryFfmpeg(), { probeVideoTiming: async () => ({ nominalRate: { num: 24, den: 1 },
-		timescale: 24_000, presentationTicks: Array.from({ length: 24 }, (_, i) => BigInt(i) * 1_000n),
+		timescale: 24_000, presentationTicks: createFixtureArray(24, (i) => BigInt(i) * 1_000n),
 		finalFrameDurationTicks: 1_000n }) });
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,

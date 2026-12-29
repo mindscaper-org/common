@@ -5,13 +5,14 @@ import { createEffectMacroStep } from '../src/common/editor/effect-macro-steps.t
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { macroDspCustody, macroRecording } from './helpers/macro-dsp-custody.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a sixteen-track Normalize macro admits sequential scratch and writes every real result', { timeout: 120_000 }, async context => {
 	const custody = await macroDspCustody(context);
 	try {
 		const { controller, store } = custody;
 		const recording = macroRecording('Microphone.wav', 330, 480_000, 2, .2);
-		await controller.actions.project.importFiles(Array.from({ length: 16 }, (_, index) =>
+		await controller.actions.project.importFiles(createFixtureArray(16, (index) =>
 			new File([recording.bytes], `Microphone ${String(index + 1)}.wav`, { type: 'audio/wav' })));
 		controller.actions.timeline.selectAll();
 		const before = clipboardProject(controller.project);

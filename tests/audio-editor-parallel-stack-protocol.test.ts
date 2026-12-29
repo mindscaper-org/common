@@ -8,6 +8,7 @@ import {
 } from '../src/common/editor/engine/parallel-stack-protocol.ts';
 import { ParallelStackCollector } from '../src/common/editor/engine/parallel-stack-collector.ts';
 import { createParallelStackScheduler } from '../src/common/editor/engine/parallel-stack-scheduler.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function setup() {
 	const shared = createParallelStackBuffers({ generation: 1, planeCount: 4, taskCount: 3, workerCount: 2 });
@@ -38,7 +39,7 @@ test('parallel stacks publish complete mixes with exactly one pipeline delay acr
 		workers[1].runReady();
 		workers[0].runReady();
 	}
-	for (const history of calls) assert.deepEqual(history, Array.from({ length: 27 }, (_, i) => i));
+	for (const history of calls) assert.deepEqual(history, createFixtureArray(27, (i) => i));
 });
 
 test('dependencies do not run before every producer and completion is single publication', () => {

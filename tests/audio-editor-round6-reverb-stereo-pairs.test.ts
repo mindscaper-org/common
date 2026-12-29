@@ -5,13 +5,13 @@ import { Buffer } from 'node:buffer';
 import test from 'node:test';
 
 import { ReverbLiveProcessor } from '../src/common/editor/audacity-effects/reverb-live-processor.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 8_000;
 const PARAMS = { preDelay: 0, wetOnly: true, wetGainDb: 0, stereoWidth: 0 };
 
 function tone(channelCount: number, active = 0): Float32Array[] {
-	return Array.from({ length: channelCount }, (_, channel) => Float32Array.from(
-		{ length: RATE }, (_, frame) => channel === active ? .25 * Math.sin(2 * Math.PI * 440 * frame / RATE) : 0,
+	return Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(RATE, (frame) => channel === active ? .25 * Math.sin(2 * Math.PI * 440 * frame / RATE) : 0,
 	));
 }
 

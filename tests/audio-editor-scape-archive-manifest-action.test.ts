@@ -9,9 +9,10 @@ import {
 	saveCurrentScapeArchiveManifest,
 } from '../src/common/editor/controller/document/internal/scape/scape-archive-manifest-action.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const PROJECT = new TextEncoder().encode('{"schemaVersion":9}');
-const MEDIA = Uint8Array.from({ length: 2_048 }, (_value, index) => index % 251);
+const MEDIA = createFixtureBytes(2_048, (index) => index % 251);
 const projectId = 'cafe-film';
 
 test('a saved archive records a manifest of the bytes it actually contains', async () => {

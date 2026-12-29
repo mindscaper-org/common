@@ -7,6 +7,7 @@ import { parseCubeLutV1 } from '../src/common/imaging/cube-lut-v1.ts';
 import { withCubeLutProfilePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cube-lut-profile-v1.ts';
 import type { CubeLutSourcePortV1 } from '../src/common/editor/imaging/cube-lut-source-port-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const LIMITS = { maximumSidePixels: 2048, maximumPixels: 4_194_304, maximumBytes: 16 * 1024 * 1024 };
 const SWAP = ['LUT_3D_SIZE 2', '0 0 0', '0 0 1', '0 1 0', '0 1 1', '1 0 0', '1 0 1', '1 1 0', '1 1 1'].join('\n');
@@ -22,9 +23,9 @@ function source(bytes = BODY): CubeLutSourcePortV1 {
 }
 
 test('scoped cube profile preserves V27 swapped hidden RGB and every straight alpha without changing source', async () => {
-	const samples = Array.from({ length: 256 }, (_, alpha) => [alpha, 91, 255 - alpha, alpha]).flat();
+	const samples = createFixtureArray(256, (alpha) => [alpha, 91, 255 - alpha, alpha]).flat();
 	const input = frame(samples), before = input.pixels.slice();
-	const expected = Array.from({ length: 256 }, (_, alpha) => [255 - alpha, 91, alpha, alpha]).flat();
+	const expected = createFixtureArray(256, (alpha) => [255 - alpha, 91, alpha, alpha]).flat();
 	const actual = await withCubeLutProfilePixelFrameV1({ frame: input, effect: effect() }, output => Array.from(output.pixels), { limits: LIMITS, source: source() });
 	assert.deepEqual(actual, expected);
 	assert.deepEqual(input.pixels, before);

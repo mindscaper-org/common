@@ -9,10 +9,11 @@ import { normalizeStaffPadRenderRequest } from '../src/common/editor/staffpad/pa
 import { loadStaffPadWasm, renderStaffPad } from '../src/common/editor/staffpad/runtime.js';
 import { createAudioEditorController, createTwoTrackFixture, ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the public scrub action acquires independent pitch before scheduling its first grain', async context => {
 	const rate = 48_000;
-	const pcm = Float32Array.from({ length: rate }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / rate));
+	const pcm = createFixtureSamples(rate, (frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / rate));
 	const { project, store } = await createTwoTrackFixture('e4-scrub', new Map([['main', pcm]]), rate);
 	await store.saveProject(applyEditorCommand(project, { type: 'clip/update', clipId: 'main-clip', changes: { pitchCents: 1200 } }));
 	const runtime = await loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));

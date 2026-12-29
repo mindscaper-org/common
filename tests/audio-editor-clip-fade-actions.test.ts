@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { clipFadeChangeCommand, clipFadeSessionCommand, clipFadeSessionPreviews } from '../src/common/editor/ui/timeline/clip-fade-actions.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const first = { id: 'one', kind: 'audio', timelineStartFrame: 0, durationFrames: 1000, fadeInFrames: 0, fadeOutFrames: 800 };
 const second = { ...first, id: 'two', timelineStartFrame: 2000, durationFrames: 500, fadeOutFrames: 50 };
@@ -42,7 +43,7 @@ test('captured fade previews use each owning track and the same per-clip changes
 
 test('fade previews read only the tracks needed for changed captured clips', () => {
 	let membershipReads = 0;
-	const unrelated = Array.from({ length: 500 }, (_, index) => ({ id: `earlier-${index}`, get clipIds() {
+	const unrelated = createFixtureArray(500, (index) => ({ id: `earlier-${index}`, get clipIds() {
 		membershipReads++;
 		return index === 0 ? ['one'] : [];
 	} }));
@@ -62,7 +63,7 @@ test('a gesture retains captured targets when selection changes and refuses a st
 });
 
 test('committing a multi-clip fade reads each live clip identity once', () => {
-	const clips = Array.from({ length: 200 }, (_, index) => ({ ...first, id: String(index), timelineStartFrame: index * 1000 }));
+	const clips = createFixtureArray(200, (index) => ({ ...first, id: String(index), timelineStartFrame: index * 1000 }));
 	let reads = 0;
 	const live = clips.map(clip => ({ ...clip, get id() { reads++; return clip.id; } }));
 	const selected = { clipId: clips[0]!.id, original: clips[0]!, fadeTargets: clips };

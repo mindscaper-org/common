@@ -5,6 +5,7 @@ import React, { act, useState } from 'react';
 import CustomToolbarActionPicker from '../src/common/editor/ui/dialogs/CustomToolbarActionPicker.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('action results open at three characters or fewer than ten matches, without choosing an action', async () => {
 	const dom = installReactTestDom();
@@ -13,7 +14,7 @@ test('action results open at three characters or fewer than ten matches, without
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actions = Array.from({ length: 12 }, (_, index) => ({
+	const actions = createFixtureArray(12, (index) => ({
 		actionId: `id-${index}`, label: `Action ${index}`, disabled: index === 0,
 		path: [index < 9 ? `abc xy ${index}` : index === 9 ? 'abc' : 'a'],
 	}));

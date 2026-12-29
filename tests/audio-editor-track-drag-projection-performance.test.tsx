@@ -5,10 +5,11 @@ import test from 'node:test';
 import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { useAudioTrackRowViewModel } from '../src/common/editor/ui/timeline/useAudioTrackRowViewModel.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('an unrelated drag keeps a dense row projection stable without rereading its clips', () => {
 	let geometryReads = 0;
-	const clips = Array.from({ length: 1_000 }, (_, ordinal) => ({ id: `clip-${ordinal}`, sourceId: 'source',
+	const clips = createFixtureArray(1_000, (ordinal) => ({ id: `clip-${ordinal}`, sourceId: 'source',
 		get timelineStartFrame() { geometryReads += 1; return ordinal * 1_000; }, durationFrames: 100,
 		sourceStartFrame: 0, sourceDurationFrames: 100, envelope: [],
 	}));
@@ -42,7 +43,7 @@ void test('an unrelated drag keeps a dense row projection stable without rereadi
 });
 
 void test('drag overlays add offscreen clips entering the window and remove clips leaving their track', () => {
-	const clips = Array.from({ length: 1_000 }, (_, ordinal) => ({ id: `clip-${ordinal}`, sourceId: 'source',
+	const clips = createFixtureArray(1_000, (ordinal) => ({ id: `clip-${ordinal}`, sourceId: 'source',
 		timelineStartFrame: ordinal * 1_000, durationFrames: 100, sourceStartFrame: 0,
 		sourceDurationFrames: 100, envelope: [],
 	}));

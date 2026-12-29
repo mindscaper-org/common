@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createIndexedBeatFrameProjector, createIndexedTempoClock } from '../src/common/editor/indexed-tempo-projector.ts';
 import { beatToSampleFrame, secondsToSampleFrame, type HoldTempoMap, type SampleFrame } from '../src/common/editor/timeline-time.ts';
 import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const musical: HoldTempoMap = { mode: 'musical', events: [
 	{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
@@ -84,7 +85,7 @@ test('the prepared clock detaches event facts and rejects invalid elapsed second
 });
 
 for (const count of [100, 200]) test(`${count} admitted rational tempo events retain a finite continuous clock`, () => {
-	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: count }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: createFixtureArray(count, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 10_001 + index, den: 100 },
 	})) };
 	const project = createCurrentAudioEditorProject({ id: `tempo-${count}`, sampleRate: 8_000, tempoMap });
@@ -96,7 +97,7 @@ for (const count of [100, 200]) test(`${count} admitted rational tempo events re
 
 for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo indexes validate and read each event once`, () => {
 	let reads = 0;
-	const events = new Proxy(Array.from({ length: 128 }, (_, index) => ({
+	const events = new Proxy(createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 		...(mode === 'sampleLocked' ? { samplePosition: (index * 24_000) as SampleFrame } : {}),
 	})), { get(target, key, receiver) {
@@ -115,7 +116,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo ind
 
 for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} single-beat projection reads each tempo event once`, () => {
 	let reads = 0;
-	const events = Array.from({ length: 128 }, (_, index) => ({
+	const events = createFixtureArray(128, (index) => ({
 		get beat() { reads++; return { num: index, den: 1 }; },
 		bpm: { num: index < 64 ? 120 : 60, den: 1 },
 		...(mode === 'sampleLocked' ? { samplePosition: ((Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000) as SampleFrame } : {}),

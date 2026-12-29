@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/video-export.js';
 import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-export-plan-version.ts';
 import { brandRuntimeProjectProjection, resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the derived canvas is unchanged, and now says which fit it was derived under', () => {
 	const canvas = resolveVideoExportCanvas(project(), {});
@@ -56,7 +57,7 @@ test('a cut-heavy delivery resolves the canvas reference in one pass with stable
 	const value = project();
 	const original = value.clips[0];
 	const cutCount = 1_024;
-	value.clips = Array.from({ length: cutCount }, (_entry, index) => ({
+	value.clips = createFixtureArray(cutCount, (index) => ({
 		...original, id: `cut-${index}`, timelineStartFrame: ((index * 541) % cutCount) * 1_000 + 1_000,
 	}));
 	value.clips.push(...['first-track-z', 'first-track-a', 'earlier-id-on-second-track'].map(id => ({ ...original, id })));

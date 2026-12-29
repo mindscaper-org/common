@@ -7,12 +7,13 @@ import { applyDeesser } from '../src/common/editor/first-party-effects/deesser/d
 import { applyMultibandCompressor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
 import { ensureBandDynamicsWorklet, isBandDynamicsWorkletLoaded, createBandDynamicsNode } from '../src/common/editor/engine/band-dynamics-node.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('the actual AudioWorklet host renders the same samples as selection processing', () => {
 	const restoreSampleRate = captureTestProperty(globalThis, 'sampleRate');
 	Object.defineProperty(globalThis, 'sampleRate', { configurable: true, value: 48000 });
 	try {
-		const input = [Float32Array.from({ length: 2048 }, (_, frame) => 0.7 * Math.sin(frame * 1.2))];
+		const input = [createFixtureSamples(2048, (frame) => 0.7 * Math.sin(frame * 1.2))];
 		for (const type of ['deesser', 'multiband-compressor']) {
 			const processor = new BandDynamicsProcessor({ processorOptions: { type, channelCount: 1 } });
 			const output = [new Float32Array(2048)];
@@ -49,7 +50,7 @@ test('the multiband worklet emits bounded analysis windows without adding de-ess
 				postMessage(message) { messages.push(message); },
 			};
 			for (let block = 0; block < 8; block += 1) {
-				const input = [Float32Array.from({ length: 128 }, () => 0.9)];
+				const input = [createFixtureSamples(128, () => 0.9)];
 				processor.process([input], [[new Float32Array(128)]]);
 			}
 			if (type === 'deesser') {

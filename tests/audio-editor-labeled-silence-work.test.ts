@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('Silence labeled audio stores only the occupied duration for each channel width', async context => {
 	const sampleRate = 48_000;
@@ -46,7 +47,7 @@ test('Silence labeled audio stores only the occupied duration for each channel w
 	}
 
 	function wav(name: string, frames: number, channels: number): File {
-		const pcm = Array.from({ length: channels }, () => new Float32Array(frames).fill(0.25));
+		const pcm = createFixtureArray(channels, () => new Float32Array(frames).fill(0.25));
 		const bytes = Uint8Array.from(encodeWav(pcm, { sampleRate, bitDepth: 32, float: true }));
 		return new File([bytes], `${name}.wav`, { type: 'audio/wav' });
 	}

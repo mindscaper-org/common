@@ -9,11 +9,12 @@ import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../../src
 import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../../src/framescaper/editor-project-unified-render-plan-native-media.ts';
 import { createUnifiedExactRenderPlan, type UnifiedExactRenderPlanV14 } from '../../src/common/editor/unified-exact-render-plan.ts';
 import { framescaperV20Options } from './framescaper-model-fixture.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 function projectFixture(clipCount: number) {
 	const options = framescaperV20Options();
 	const base = (options.clips as Record<string, unknown>[]).find(clip => clip.kind === 'video')!;
-	const clips = Array.from({ length: clipCount }, (_, index) => ({ ...base, id: index === 0 ? 'video-clip' : `video-clip-${String(index)}`, sequenceStartFrame: index * Number(base.sequenceFrameCount) }));
+	const clips = createFixtureArray(clipCount, (index) => ({ ...base, id: index === 0 ? 'video-clip' : `video-clip-${String(index)}`, sequenceStartFrame: index * Number(base.sequenceFrameCount) }));
 	options.clips = [...clips, ...(options.clips as Record<string, unknown>[]).filter(clip => clip.kind !== 'video')];
 	(options.tracks as Record<string, unknown>[]).find(track => track.type === 'video')!.clipIds = clips.map(clip => clip.id);
 	options.ofxEffects = clips.map((clip, index) => ({ schemaVersion: 1, instanceId: index === 0 ? 'effect-filter' : `effect-filter-${String(index)}`, pluginId: 'net.example.Filter', binarySha256: 'a7'.repeat(32),

@@ -9,6 +9,7 @@ import { validateSoundscaperProject } from '../../src/soundscaper/editor-project
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Reopen the actual edited document in a fresh product repository and check independent PCM. */
 export async function assertEditedAudioArchiveCustody(context: TestContext, store: AudioEditorProjectStore,
@@ -27,7 +28,7 @@ export async function assertEditedAudioArchiveCustody(context: TestContext, stor
 	assert.equal(reopened.sources.length, 1);
 	const source = reopened.sources[0]; assert.ok(source?.kind === 'audio');
 	assert.equal(source.frameCount, expectedChannels[0]?.length); assert.equal(source.channelCount, expectedChannels.length);
-	const channels = Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount));
+	const channels = createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount));
 	let frame = 0;
 	for await (const chunk of recipient.readSourceChunks(source.storageKey)) {
 		assert.equal(chunk.channels.length, source.channelCount);

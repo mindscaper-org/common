@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('native device worklet closes on device loss and every short transfer', async (context) => {
 	const original = globalThis.AudioWorkletProcessor;
@@ -207,7 +208,7 @@ test('native device loss drains admitted capture into the recorder including a p
 		device.process([], [[pcm], [ended]]);
 		recorder.process([[pcm], [ended]], [[new Float32Array(128)]]);
 	}
-	assert.deepEqual(recorded, Array.from({ length: 192 }, (_, frame) => (frame + 1) / 256));
+	assert.deepEqual(recorded, createFixtureArray(192, (frame) => (frame + 1) / 256));
 	assert.equal(peer.posted.filter(message => message.kind === 'capture-credit').length, 2);
 	assert.equal(statuses.filter(type => type === 'input-lost').length, 1);
 	assert.equal(statuses.filter(type => type === 'stopped').length, 1);

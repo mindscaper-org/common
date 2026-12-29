@@ -5,6 +5,7 @@ import test from 'node:test';
 import { spectralBinInterval } from '../src/common/editor/spectral-bin-interval.ts';
 import { applySpectralGain, applySpectralReplacement } from '../src/common/editor/spectral-edit.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -23,17 +24,17 @@ test('the precomputed interval matches original bin-frequency comparisons at adj
 				[0, sampleRate / 2], [adjacent(frequency, -1n), frequency],
 				[frequency, adjacent(frequency, 1n)], [adjacent(frequency, 1n), adjacent(frequency, 1n)],
 			]) {
-				const selected = Array.from({ length: windowSize / 2 + 1 }, (_, candidate) => candidate)
+				const selected = createFixtureArray(windowSize / 2 + 1, (candidate) => candidate)
 					.filter((candidate) => candidate * sampleRate / windowSize >= minimum && candidate * sampleRate / windowSize <= maximum);
 				const [first, end] = spectralBinInterval(sampleRate, windowSize, minimum, maximum);
-				assert.deepEqual(Array.from({ length: end - first }, (_, index) => first + index), selected);
+				assert.deepEqual(createFixtureArray(end - first, (index) => first + index), selected);
 			}
 		}
 	}
 });
 
 test('spectral gain and replacement retain exact output for full, narrow and empty bin intervals', () => {
-	const input = [0, 1].map((channel) => Float32Array.from({ length: 1_701 }, (_, frame) => Math.sin(frame * 0.071 + channel) * 0.3));
+	const input = [0, 1].map((channel) => createFixtureSamples(1_701, (frame) => Math.sin(frame * 0.071 + channel) * 0.3));
 	const replacement = input.map((channel) => Float32Array.from(channel, (sample) => sample * 0.3));
 	for (const [minimumFrequency, maximumFrequency, gainHash, replacementHash] of [
 		[123.456, 333.33, 'bfb1068cc218adc752a5e69aadc9f403be9da278427e91a4e0a17cd5cd52e6e2', '666b425e0d8ca5f4312a09a109638738dc87aed7c0a6bb544fc11bbe4ddcc600'],

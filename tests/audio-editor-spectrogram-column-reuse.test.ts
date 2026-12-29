@@ -6,8 +6,9 @@ import test from 'node:test';
 import { createSpectrogramColumnCache } from '../src/common/editor/controller/source/internal/spectrogram-column-cache.ts';
 import { spectrogramColumnReuseKey } from '../src/common/editor/ui/timeline/spectrogram-column-reuse.ts';
 import { generateSpectrogramPcmTiles, type SpectrogramPcmTileOptions } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const samples = Float32Array.from({ length: 6_400 }, (_, frame) => Math.sin(frame / 100));
+const samples = createFixtureSamples(6_400, (frame) => Math.sin(frame / 100));
 const clip = {
 	id: 'clip', sourceId: 'source', timelineStartFrame: 0,
 	durationFrames: samples.length, sourceStartFrame: 0, sourceDurationFrames: samples.length,
@@ -106,7 +107,7 @@ test('aborted spectral analysis does not publish reusable columns', async () => 
 		},
 		analyze(_view, _width, geometry) {
 			abort.abort();
-			return Array.from({ length: geometry.pixelEnd - geometry.pixelStart }, () => [1]);
+			return createFixtureArray(geometry.pixelEnd - geometry.pixelStart, () => [1]);
 		},
 	}), { name: 'AbortError' });
 	assert.equal(writes, 0);

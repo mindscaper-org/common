@@ -12,6 +12,7 @@ import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixtu
 import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
 import { readRiffChunks } from './helpers/read-riff-chunks.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 // The established production fixture is unchanged BWF MetaEdit output over
 // an ordinary one-second Python wave recording. BWF is its conventional suffix.
@@ -66,7 +67,7 @@ for (const extension of ['bwf', 'aifc']) for (const desktop of [false, true]) {
 		const rate = extension === 'bwf' ? 48_000 : 8000;
 		assert.equal(source.sampleRate, rate); assert.equal(source.frameCount, rate); assert.equal(source.channelCount, 1);
 		const expected = extension === 'bwf' ? readWavePcm(recording).channels[0]
-			: Float32Array.from({ length: 8000 }, (_, frame) => Math.round(8192 * Math.sin(2 * Math.PI * 440 * frame / 8000)) / 32768 || 0);
+			: createFixtureSamples(8000, (frame) => Math.round(8192 * Math.sin(2 * Math.PI * 440 * frame / 8000)) / 32768 || 0);
 		assert.deepEqual(channels[0], expected);
 		if (extension === 'bwf') {
 			assert.equal(project.metadata.bext?.description, 'Production boom take');

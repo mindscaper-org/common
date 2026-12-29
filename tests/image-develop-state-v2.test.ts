@@ -6,6 +6,7 @@ import test from 'node:test';
 import { defaultImageDevelopStateV1, normalizeImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { defaultImageDevelopStateV2, normalizeImageDevelopStateV2, normalizeImageDevelopStateV1OrV2 } from '../src/common/editor/imaging/image-develop-state-v2.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const reference = () => ({ storageKey: `lut-sha256:${'4'.repeat(64)}`, sha256: '4'.repeat(64), byteLength: 88,
 	size: 2, domainMin: [0, 0, 0], domainMax: [1, 1, 1] });
@@ -76,8 +77,8 @@ test('process2 keeps closed own-data and fixed effect limits without reading acc
 	const lut = Object.defineProperty({ ...reference() }, 'sha256', { enumerable: true, get() { calls++; return '4'.repeat(64); } });
 	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: [{ ...profile(), params: { lut } }] }));
 	assert.equal(calls, 0);
-	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: Array.from({ length: 257 }, (_, index) => ({ ...profile(), id: `profile-${String(index)}` })) }));
-	const sparse = Array.from({ length: 2 }, () => profile());
+	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: createFixtureArray(257, (index) => ({ ...profile(), id: `profile-${String(index)}` })) }));
+	const sparse = createFixtureArray(2, () => profile());
 	delete sparse[0];
 	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: sparse }));
 	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: [{ ...profile(), id: 'invalid id' }] }));

@@ -7,6 +7,7 @@ import { createEditorTrackService } from '../src/common/editor/controller/track-
 import { planClipSpreadsheetEdits } from '../src/common/editor/clip-spreadsheet.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function service(project: ControllerProject, commit: (command: AudioEditorCommand) => void) {
 	return createEditorTrackService({ lifetime: { assertActive() {} }, getProject: () => project, commit,
@@ -22,7 +23,7 @@ function service(project: ControllerProject, commit: (command: AudioEditorComman
 
 test('moving a linked lane block reads each track group once and preserves the adjacent pair', () => {
 	const pairs = 500;
-	const base = createSoundscaperProject({ id: 'lane-groups', tracks: Array.from({ length: pairs }, (_, index) => [
+	const base = createSoundscaperProject({ id: 'lane-groups', tracks: createFixtureArray(pairs, (index) => [
 		{ id: `video-${index}`, type: 'video', name: 'Picture', clipIds: [], laneGroupId: `pair-${index}` },
 		{ id: `audio-${index}`, type: 'audio', name: 'Audio', clipIds: [], laneGroupId: `pair-${index}` },
 	]).flat() });
@@ -38,8 +39,8 @@ test('spreadsheet multi-row destination edits share one current track index', ()
 	const count = 1_000;
 	const project = projectForRuntimeConsumers(createSoundscaperProject({ id: 'spreadsheet-work',
 		sources: [{ id: 'source', storageKey: 'source', channelCount: 1, sampleRate: 48_000, frameCount: 64 }],
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
-		clips: Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
+		tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`, clipIds: [`clip-${index}`] })),
+		clips: createFixtureArray(count, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) }));
 	let visits = 0;
 	const original = Array.prototype.find;

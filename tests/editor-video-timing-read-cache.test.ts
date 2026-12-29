@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createVideoTimingDemuxReader } from '../src/common/editor/video-timing-demux-reader.ts';
 import { createDesktopSelectedRangeBlob, retireDesktopSelectedRangeBlob } from '../src/common/editor/desktop-selected-range-blob.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('nearby container headers share bounded reads and later scans reuse their bytes', async context => {
 	const original = Blob.prototype.arrayBuffer;
@@ -12,7 +13,7 @@ test('nearby container headers share bounded reads and later scans reuse their b
 		reads.push(this.size);
 		return original.call(this);
 	});
-	const bytes = Uint8Array.from({ length: 128 * 1024 }, (_, index) => index & 255);
+	const bytes = createFixtureBytes(128 * 1024, (index) => index & 255);
 	const file = new Blob([bytes]);
 	const timing = createVideoTimingDemuxReader(file);
 	assert.deepEqual(await timing.read(128, 32), bytes.slice(128, 160));
@@ -25,7 +26,7 @@ test('nearby container headers share bounded reads and later scans reuse their b
 });
 
 test('cached bytes are privately owned across readers and page boundaries', async () => {
-	const bytes = Uint8Array.from({ length: 1024 }, (_, index) => index & 255);
+	const bytes = createFixtureBytes(1024, (index) => index & 255);
 	const file = new Blob([bytes]);
 	const first = createVideoTimingDemuxReader(file);
 	const result = await first.read(61, 16);

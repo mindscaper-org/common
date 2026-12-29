@@ -12,6 +12,7 @@ import { createMemoryEngine } from './helpers/audio-editor-controller-harness.js
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sourceRate = 44_100;
 const sourceFrames = 150_000;
@@ -203,8 +204,8 @@ async function managedProject(context: TestContext, withVideoLease = false) {
 	};
 	const { controller, store } = await controllerSession(context, { ffmpeg: ffmpeg as unknown as Options['ffmpeg'],
 		engine: engine as unknown as Options['engine'] });
-	const input = [Float32Array.from({ length: sourceFrames }, (_, frame) => Math.sin(frame / 31) * .5),
-		Float32Array.from({ length: sourceFrames }, (_, frame) => Math.cos(frame / 19) * .25)];
+	const input = [createFixtureSamples(sourceFrames, (frame) => Math.sin(frame / 31) * .5),
+		createFixtureSamples(sourceFrames, (frame) => Math.cos(frame / 19) * .25)];
 	await controller.actions.project.importFiles([new File([
 		Uint8Array.from(encodeWav(input, { float: true, sampleRate: sourceRate })),
 	], 'Concert.wav', { type: 'audio/wav' })], { destination: 'timeline' });

@@ -19,6 +19,7 @@ import {
 	createFrequencyWaveformSourceService,
 	type RequiredFrequencyWaveformSource,
 } from '../src/common/editor/controller/source/frequency-waveform-source-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE: Readonly<RequiredFrequencyWaveformSource> = Object.freeze({
 	id: 'source', kind: 'audio', storageKey: 'stored-source', frameCount: 4_096,
@@ -207,7 +208,7 @@ test('relink waits for old cache writes and invalidation before loading the repl
 });
 
 test('frequency analysis limits concurrent source generation', async () => {
-	const sources = Array.from({ length: 3 }, (_, index) => ({
+	const sources = createFixtureArray(3, (index) => ({
 		...SOURCE,
 		id: `source-${index}`,
 		storageKey: `stored-source-${index}`,
@@ -302,7 +303,7 @@ function createResidentFixture(
 	}> = {},
 ) {
 	const baseSource = options.source ?? SOURCE;
-	const sources = Array.from({ length: sourceCount }, (_, index) => ({
+	const sources = createFixtureArray(sourceCount, (index) => ({
 		...baseSource,
 		id: `source-${index}`,
 		storageKey: `stored-source-${index}`,

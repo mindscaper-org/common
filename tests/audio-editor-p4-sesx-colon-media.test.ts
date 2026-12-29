@@ -19,6 +19,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { encodeWav } from '../src/common/editor/wav.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -29,7 +30,7 @@ for (const [reference, location] of [
 	const directory = await createTestTempDirectory(context, 'p4-sesx-colon-');
 	const actual = location === 'absolutePath' ? 'Room:wet.wav' : reference;
 	const mediaPath = join(directory, actual); await mkdir(dirname(mediaPath), { recursive: true });
-	const samples = Float32Array.from({ length: 480 }, (_value, index) => index % 2 ? -.125 : .25);
+	const samples = createFixtureSamples(480, (index) => index % 2 ? -.125 : .25);
 	await writeFile(mediaPath, encodeWav([samples], { sampleRate: 48_000, float: true }));
 	// A basename fallback must never choose this different, healthy recording.
 	if (actual.includes('/')) await writeFile(join(directory, 'take.wav'), encodeWav([new Float32Array(480).fill(.75)], { sampleRate: 48_000, float: true }));

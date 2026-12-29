@@ -29,6 +29,7 @@ import {
 } from '../scripts/lib/native-addon-payload-manifest.mjs';
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
 import { validateDesktopRuntimeManifests } from '../scripts/desktop-release-assets.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -201,7 +202,7 @@ test('desktop release assembly requires the immutable no-FFmpeg provider policy'
 		bundles: ['sherpa-onnx-node', 'onnxruntime-node', 'whisper-cpp', 'llama-cpp', 'kokoro-g2p']
 			.map((familyId) => ({ familyId, sha256: 'b'.repeat(64), byteLength: 128 })),
 	};
-	const manifests = Array.from({ length: 6 }, (_, index) => ({
+	const manifests = createFixtureArray(6, (index) => ({
 		name: `runtime-manifest-${index}.json`,
 		value: {
 			desktopCodecPolicy: { ...DESKTOP_CODEC_POLICY, bundledFfmpeg: true },

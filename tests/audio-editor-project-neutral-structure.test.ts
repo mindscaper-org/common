@@ -19,6 +19,7 @@ import {
 import {
 	validateProjectTrackLocks,
 } from '../src/common/editor/project-track-lock-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-20T09:00:00.000Z';
 
@@ -59,7 +60,7 @@ test('the neutral retime step preserves exact current authority', () => {
 test('ordinary Bin clips pass through without copies or a second restoration array', context => {
 	const options = retimeOptions();
 	const template = options.clips[0]!;
-	const ordinaryClips = Array.from({ length: 64 }, (_, index) => ({
+	const ordinaryClips = createFixtureArray(64, (index) => ({
 		...template, id: `ordinary-bin-${index}`, binItemId: `item-${index}`, retimeMap: null,
 	}));
 	let canonicalBinClip: unknown;

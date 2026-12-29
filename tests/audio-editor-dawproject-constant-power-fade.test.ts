@@ -21,6 +21,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function project(edge: 'in' | 'out', shape: number | undefined) {
 	return createCurrentAudioEditorProject({ id: 'fades', sampleRate: 8000,
@@ -61,7 +62,7 @@ for (const shape of [undefined, 2, 0.5]) test(`DAWproject keeps the existing omi
 
 /** Actual browser-source profile; no native audio decoder or substitute renderer is used. */
 async function actualFadeCustody(context: TestContext, edge: 'in' | 'out', shape: number | undefined) {
-	const pcm = Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 38_400 }, (_, frame) =>
+	const pcm = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(38_400, (frame) =>
 		Math.round(Math.sin(2 * Math.PI * 330 * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * .35 * 32767) / 32768 || 0));
 	const input = new File([Uint8Array.from(encodeWav(pcm, { sampleRate: 48_000, bitDepth: 16, dither: 'none' }))], 'browser-tone-a.wav', { type: 'audio/wav' });
 	const saved: Blob[] = [];

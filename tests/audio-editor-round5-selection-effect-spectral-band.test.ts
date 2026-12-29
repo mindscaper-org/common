@@ -8,6 +8,7 @@ import { applyReviewedUtilityGainSelection } from '../src/common/editor/reviewed
 import { initializePffft } from '../src/common/editor/pffft.js';
 import { applySpectralGain } from '../src/common/editor/spectral-edit.js';
 import { EDITOR_OPTIONAL_EXECUTION_CHUNK_TEST, EDITOR_SELECTION_EFFECTS_RUNTIME_CHUNK_TEST } from '../scripts/lib/build-chunk-tests.mjs';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const spectralSelection = { minimumFrequency: 900, maximumFrequency: 1100, windowSize: 2048 };
@@ -71,7 +72,7 @@ test('the spectral compositor stays with its lazy spectral primitive owner', () 
 });
 
 function tones(): Float32Array {
-	return Float32Array.from({ length: sampleRate }, (_, frame) => 0.2 * (
+	return createFixtureSamples(sampleRate, (frame) => 0.2 * (
 		Math.sin(2 * Math.PI * 1000 * frame / sampleRate) + Math.sin(2 * Math.PI * 6000 * frame / sampleRate)));
 }
 

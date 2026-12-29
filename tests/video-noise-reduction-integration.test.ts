@@ -9,6 +9,7 @@ import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ff
 import { noiseReductionReferenceV1 } from './helpers/video-noise-reduction-reference.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};
 	exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void }
@@ -22,7 +23,7 @@ test.before(async()=>{
 const defaults=Object.freeze({luminance:0,luminanceDetail:50,luminanceContrast:0,color:0,colorDetail:50,colorSmoothness:50});
 
 test('shared recipe serialization and graph dispatch execute pinned noise GEQ with all alpha values and stage order',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	const first={luminance:37.125,luminanceDetail:1.5,luminanceContrast:50,color:72.25,colorDetail:3.125,colorSmoothness:50};
 	const second={luminance:100,luminanceDetail:0,luminanceContrast:0,color:100,colorDetail:0,colorSmoothness:100};
 	for(const controls of [[first],[second],[first,second],[second,first]]){
@@ -31,10 +32,10 @@ test('shared recipe serialization and graph dispatch execute pinned noise GEQ wi
 		const browser=await applyVideoExactBrowserEffectsFinishing({width:16,height:16,pixels:source},effects,new AbortController().signal);
 		try{assert.deepEqual([...browser.pixels],independent);assert.deepEqual(execute(source,effects),independent);}
 		finally{browser.pixels.fill(0);}
-		assert.deepEqual(independent.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
+		assert.deepEqual(independent.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));
 		assert.deepEqual(independent.slice(0,4),[...source.slice(0,4)]);
 	}
-	assert.deepEqual([...source],Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	assert.deepEqual([...source],createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 });
 
 test('shared noise creation closes every scalar and option even when disabled or neutral',()=>{

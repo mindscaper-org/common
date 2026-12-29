@@ -7,6 +7,7 @@ import {
 import {
 	createEbuR128MeterNode,
 } from '../src/common/editor/ebu-r128-node.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const LOUDNESS_SAMPLE_RATE = 24_000;
 const TRUE_PEAK_SAMPLE_RATE = 48_000;
@@ -26,7 +27,7 @@ test('tone fixtures reuse equal-level PCM within a block and preserve phase acro
 		}
 		for (const [index, channel] of channels.entries()) {
 			const level = index < 2 ? -28 : index === 2 ? -24 : -30;
-			const expected = Float32Array.from({ length: channel.length }, (_, frame) => (
+			const expected = createFixtureSamples(channel.length, (frame) => (
 				10 ** (level / 20) * Math.sin(2 * Math.PI * 1_000 * (cursor + frame) / LOUDNESS_SAMPLE_RATE)
 			));
 			assert.deepEqual(channel, expected);
@@ -147,7 +148,7 @@ test('Tech 3341 true-peak cases 15-23 meet their minimum tolerances', () => {
 
 test('streaming state is chunk-invariant and pause, continue, and reset retain the specified state', () => {
 	const sampleRate = 16_000;
-	const signal = Float32Array.from({ length: sampleRate * 8 }, (_, frame) => (
+	const signal = createFixtureSamples(sampleRate * 8, (frame) => (
 		10 ** (-23 / 20) * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate)
 	));
 	const oneShot = createEbuR128Meter({ sampleRate, channelCount: 2, running: true });
@@ -160,7 +161,7 @@ test('streaming state is chunk-invariant and pause, continue, and reset retain t
 	assert.deepEqual(chunked.snapshot(), oneShot.snapshot());
 
 	chunked.setRunning(false);
-	const loudIdle = Float32Array.from({ length: sampleRate * 2 }, (_, frame) => (
+	const loudIdle = createFixtureSamples(sampleRate * 2, (frame) => (
 		10 ** (-10 / 20) * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate)
 	));
 	chunked.push([loudIdle, loudIdle]);
@@ -213,7 +214,7 @@ test('silence, mono/stereo summation, sample-rate variation, telemetry cadence, 
 	}
 
 	const sampleRate = 16_000;
-	const tone = Float32Array.from({ length: sampleRate * 4 }, (_, frame) => (
+	const tone = createFixtureSamples(sampleRate * 4, (frame) => (
 		10 ** (-23 / 20) * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate)
 	));
 	const mono = createEbuR128Meter({ sampleRate, channelCount: 1, running: true });
@@ -230,7 +231,7 @@ test('silence, mono/stereo summation, sample-rate variation, telemetry cadence, 
 	);
 
 	const longMeter = createEbuR128Meter({ sampleRate, channelCount: 1, running: true });
-	const longTone = Float32Array.from({ length: sampleRate * 60 }, (_, frame) => (
+	const longTone = createFixtureSamples(sampleRate * 60, (frame) => (
 		0.05 * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate)
 	));
 	longMeter.push([longTone.subarray(0, sampleRate * 59)]);
@@ -289,7 +290,7 @@ test('AudioWorklet processing is transparent and emits meter telemetry at 10 Hz'
 		}
 		assert.equal(processor.port.messages.filter(({ type }) => type === 'meter').length, 0);
 		for (let block = 0; block < 38; block += 1) {
-			const left = Float32Array.from({ length: 128 }, (_, frame) => ((block * 128 + frame) % 31) / 31 - 0.5);
+			const left = createFixtureSamples(128, (frame) => ((block * 128 + frame) % 31) / 31 - 0.5);
 			const right = Float32Array.from(left, (sample) => -sample);
 			const output = [new Float32Array(128), new Float32Array(128)];
 			assert.equal(processor.process([[left, right]], [output]), true);
@@ -374,7 +375,7 @@ function pushToneSegments(meter, segments) {
 	for (const [seconds, levelsValue] of segments) {
 		const levels = Array.isArray(levelsValue)
 			? levelsValue
-			: Array.from({ length: meter.snapshot().peak === undefined ? 1 : inferChannelCount(levelsValue, segments) }, () => levelsValue);
+			: createFixtureArray(meter.snapshot().peak === undefined ? 1 : inferChannelCount(levelsValue, segments), () => levelsValue);
 		let framesLeft = Math.round(seconds * LOUDNESS_SAMPLE_RATE);
 		while (framesLeft > 0) {
 			const frames = Math.min(4_096, framesLeft);
@@ -383,7 +384,7 @@ function pushToneSegments(meter, segments) {
 				const cached = pcmByLevel.get(level);
 				if (cached) return cached;
 				const amplitude = 10 ** (level / 20);
-				const pcm = Float32Array.from({ length: frames }, (_, frame) => (
+				const pcm = createFixtureSamples(frames, (frame) => (
 					amplitude * Math.sin(2 * Math.PI * 1_000 * (cursor + frame) / LOUDNESS_SAMPLE_RATE)
 				));
 				pcmByLevel.set(level, pcm);
@@ -401,13 +402,13 @@ function inferChannelCount(_level, segments) {
 }
 
 function repeatSegments(segments, count) {
-	return Array.from({ length: count }, () => segments).flat();
+	return createFixtureArray(count, () => segments).flat();
 }
 
 function taperedTruePeakTone({ divisor, amplitude, phase }) {
 	const frames = Math.round(TRUE_PEAK_SAMPLE_RATE * 0.25);
 	const fadeFrames = Math.round(TRUE_PEAK_SAMPLE_RATE * 0.01);
-	return Float32Array.from({ length: frames }, (_, frame) => {
+	return createFixtureSamples(frames, (frame) => {
 		const taper = Math.max(0, Math.min(1, frame / fadeFrames, (frames - 1 - frame) / fadeFrames));
 		return amplitude * Math.sin(2 * Math.PI * frame / divisor + phase * Math.PI / 180) * taper;
 	});
@@ -456,7 +457,7 @@ function phaseOffsetTruePeakFixtures() {
 	const fixtures = [];
 	for (let phase = 0; phase < oversample; phase += 1) {
 		const frames = Math.floor((highRateFrames - 2_000 - phase) / oversample) - 500;
-		const channel = Float32Array.from({ length: frames }, (_, frame) => (
+		const channel = createFixtureSamples(frames, (frame) => (
 			filtered[1_000 + phase + frame * oversample] / maximum
 		));
 		fixtures.push([channel, channel]);

@@ -7,6 +7,7 @@ import { publishImportFailureStatus } from '../src/common/editor/controller/impo
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('a failed native media import retains the file and its diagnostic after publishing the summary', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -35,7 +36,7 @@ test('the final import diagnostic keeps localization identity and bounds repeate
 	const failure = createLocalizedError(Error, copy, 'storageFull');
 	let text = '', descriptor: LocalizedPresentationMessage | undefined;
 	publishImportFailureStatus((value, state, localization) => { assert.equal(state, 'error'); text = value; descriptor = localization; },
-		copy, 1, 5, Array.from({ length: 5 }, (_, index) => ({ fileName: `März-${index}.wav`, error: failure })));
+		copy, 1, 5, createFixtureArray(5, (index) => ({ fileName: `März-${index}.wav`, error: failure })));
 	assert.equal(text, '1 imported, 5 failed.\nMärz-0.wav: Storage is full.\nMärz-1.wav: Storage is full.\nMärz-2.wav: Storage is full.');
 	assert.ok(descriptor);
 	assert.equal(formatPresentationMessage({ importSummary: '{successes} importiert, {failures} fehlgeschlagen.', storageFull: 'Speicher voll.' }, descriptor),

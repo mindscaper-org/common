@@ -13,9 +13,10 @@ import { createScapeArchiveManifest } from '../src/common/editor/scape-archive-m
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
 import { currentScapeArchiveManifest, recordScapeArchiveManifest, retireScapeArchiveManifests } from '../src/common/editor/controller/document/internal/scape/scape-archive-manifest-action.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const PROJECT = new TextEncoder().encode('{"schemaVersion":9}');
-const MEDIA = Uint8Array.from({ length: 5_000 }, (_value, index) => index % 253);
+const MEDIA = createFixtureBytes(5_000, (index) => index % 253);
 
 test('a manifest is built by the real archive reader from the finished ZIP bytes', async () => {
 	const manifest = await createScapeArchiveManifest(await archive(), {

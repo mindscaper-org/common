@@ -27,6 +27,7 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './react-test-dom.ts';
 import { captureTestProperty } from './test-property-override.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 type MacroProject = ReturnType<typeof macroProject>;
 
@@ -39,7 +40,7 @@ export const SERIALIZED_NOISE_PROFILE = Object.freeze({
 	windowType: 'hann-hann',
 	channelCount: 1,
 	windowCount: 2,
-	meanPowers: Object.freeze(Array.from({ length: 1_025 }, () => 0.25)),
+	meanPowers: Object.freeze(createFixtureArray(1_025, () => 0.25)),
 });
 
 export type MacroEntry = Readonly<{

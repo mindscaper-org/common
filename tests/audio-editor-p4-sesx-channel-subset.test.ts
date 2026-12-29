@@ -15,6 +15,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { sesxDesktopHardwareFixture } from './helpers/sesx-desktop-hardware-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const { label, channels, map } of [
 	{ label: 'left identity subset of stereo', channels: 2, map: [0] },
@@ -25,7 +26,7 @@ for (const { label, channels, map } of [
 	{ label: 'duplicated mono', channels: 1, map: [0, 0] },
 	{ label: 'implicit stereo', channels: 2, map: null },
 ]) test(`SESX ${label} map preserves authored sample channels`, async context => {
-	const selection = map ?? Array.from({ length: channels }, (_, index) => index);
+	const selection = map ?? createFixtureArray(channels, (index) => index);
 	const xml = `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks><audioTrack>
 	<trackAudioParameters audioChannelType="${map?.length === 1 ? 'mono' : 'stereo'}"/>
 	<audioClip id="selected" fileID="recording" startPoint="0" endPoint="4800" sourceInPoint="0" sourceOutPoint="4800">
@@ -46,7 +47,7 @@ for (const { label, channels, map } of [
 	<trackAudioParameters audioChannelType="${map?.length === 1 ? 'mono' : 'stereo'}"/><audioClip fileID="0" startPoint="0" endPoint="4800" sourceInPoint="0" sourceOutPoint="4800">
 	${map ? `<channelMap>${map.map((sourceIndex, index) => `<channel index="${index}" sourceIndex="${sourceIndex}"/>`).join('')}</channelMap>` : ''}
 	</audioClip></audioTrack></tracks></session><files><file id="0" relativePath="Stereo.wav"/></files></sesx>`;
-	const pcm = Array.from({ length: channels }, (_, index) => new Float32Array(4800).fill(index ? .375 : .125));
+	const pcm = createFixtureArray(channels, (index) => new Float32Array(4800).fill(index ? .375 : .125));
 	const wave = Uint8Array.from(encodeWav(pcm, { sampleRate: 48_000, float: true }));
 	const hardware = await sesxDesktopHardwareFixture(sourceXml, wave); context.after(hardware.close);
 	const native = createSoundscaperScapeNativeRuntime();

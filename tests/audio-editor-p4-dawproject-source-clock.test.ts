@@ -9,10 +9,11 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sourceRate of [3_000, 44_100, 48_000]) {
 	test(`File Open DAWproject keeps ${String(sourceRate)} Hz source PCM in an admitted programme clock`, async () => {
-		const channel = Float32Array.from({ length: sourceRate }, (_, frame) => (frame % 17 - 8) / 16);
+		const channel = createFixtureSamples(sourceRate, (frame) => (frame % 17 - 8) / 16);
 		const audio = new Blob([encodeWav([channel], { sampleRate: sourceRate, float: true }) as Uint8Array<ArrayBuffer>]);
 		const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Source clock</Title></MetaData>',
 			projectXml: `<Project version="1.0"><Transport><Tempo unit="bpm" value="120"/></Transport>

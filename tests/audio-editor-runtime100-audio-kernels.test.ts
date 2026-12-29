@@ -4,9 +4,10 @@ import test from 'node:test';
 import { createStandardFilterProcessor } from '../src/common/editor/first-party-effects/standard/filters-dsp.ts';
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { createImpulseResponse } from '../src/common/editor/engine/buffer-math.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function signal(frames: number): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => Math.sin(frame * .13) * .3);
+	return createFixtureSamples(frames, (frame) => Math.sin(frame * .13) * .3);
 }
 
 test('A01 standard filter resolves each channel buffer once per block', () => {
@@ -41,7 +42,7 @@ test('A02 impulse generation shares the decay envelope between stereo channels',
 	assert.equal(decayCalculations, frames);
 	for (let channel = 0; channel < 2; channel++) {
 		let seed = 0x1234567 + channel * 997;
-		const expected = Float32Array.from({ length: frames }, (_, index) => {
+		const expected = createFixtureSamples(frames, (index) => {
 			seed = (seed * 16807) % 2147483647;
 			return (seed / 1073741823.5 - 1) * ((1 - index / frames) ** 2.7);
 		});

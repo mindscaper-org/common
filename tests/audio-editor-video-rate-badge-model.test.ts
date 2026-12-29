@@ -14,6 +14,7 @@ import {
 	createVideoTimingAssetPublication,
 	validateVideoTimingAssetBytes,
 } from '../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SOURCE_SHA = '8'.repeat(64);
 const RATE = Object.freeze({ num: 24, den: 1 });
@@ -25,7 +26,7 @@ test('CFR badge derives fixed-source/program rate and ignores stale speedRatio',
 		encoding: 'soundscaper-video-timing-v1',
 		timescale: 1_000,
 		frameCount: 24,
-		presentationTicks: Object.freeze(Array.from({ length: 24 }, (_, index) => BigInt(index) * 1_000n)),
+		presentationTicks: Object.freeze(createFixtureArray(24, (index) => BigInt(index) * 1_000n)),
 		finalFrameDurationTicks: 1_000n,
 		endTicks: 24_000n,
 	}));

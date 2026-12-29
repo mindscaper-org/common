@@ -11,6 +11,7 @@ import type { FrequencyWaveformProjection } from '../src/common/editor/ui/timeli
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createTestAnimationFrames } from './helpers/animation-frame-driver.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type DisplayMode = 'waveform' | 'waveform-three-band' | 'waveform-rainbow';
 type Point = readonly [number, number];
@@ -28,15 +29,15 @@ const rendering = {
 	startFrame: 0, endFrame: FRAME_COUNT, frameCount: FRAME_COUNT,
 	pixelWidth: 96, pixelsPerSample: 96 / FRAME_COUNT, peakBlockSize: 128,
 	channels: [{
-		minimum: Float32Array.from({ length: 96 }, (_, column) => -0.4 - 0.3 * Math.abs(Math.sin(column / 5))),
-		maximum: Float32Array.from({ length: 96 }, (_, column) => 0.3 + 0.4 * Math.abs(Math.cos(column / 7))),
+		minimum: createFixtureSamples(96, (column) => -0.4 - 0.3 * Math.abs(Math.sin(column / 5))),
+		maximum: createFixtureSamples(96, (column) => 0.3 + 0.4 * Math.abs(Math.cos(column / 7))),
 		rms: new Float32Array(96).fill(0.25),
 	}],
 };
 const frequency: FrequencyWaveformProjection = {
 	sampleRate: FRAME_COUNT, peakBlockSize: 128,
 	bands: { low: frequencyBand(1), mid: frequencyBand(0.5), high: frequencyBand(1 / 3) },
-	centroidHz: Float32Array.from({ length: 96 }, (_, column) => 120 + column * 150),
+	centroidHz: createFixtureSamples(96, (column) => 120 + column * 150),
 	centroidWeight: new Float32Array(96).fill(1),
 };
 

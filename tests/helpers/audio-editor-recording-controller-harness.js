@@ -6,6 +6,7 @@
 // its suites can sit in separate files.
 
 import { registerMockModuleUrls } from './mock-module-urls.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 registerMockModuleUrls({
 	'@ffmpeg/core?url': 'data:text/javascript,export default "mock-ffmpeg-asset"',
@@ -150,7 +151,7 @@ export function createRecordingEngine(options = {}) {
 			if (listeners.get(type) === listener) listeners.delete(type);
 		},
 		createBuffer(channelCount, frameCount, sampleRate) {
-			const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
+			const channels = createFixtureArray(channelCount, () => new Float32Array(frameCount));
 			return {
 				numberOfChannels: channelCount,
 				length: frameCount,

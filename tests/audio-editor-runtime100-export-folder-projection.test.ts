@@ -6,12 +6,13 @@ import test from 'node:test';
 import { createDawprojectExport } from '../src/common/editor/dawproject-export.ts';
 import { createDawprojectFolderBusReader, dawprojectAdditionalFolderBusIds, dawprojectStructureTree, readDawprojectMixerRouting } from '../src/common/editor/dawproject-export-context.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function folderProject(count: number) {
-	const tracks = Array.from({ length: 20 }, (_, index) => ({ id: `t${index}`, type: 'audio', clipIds: [] }));
+	const tracks = createFixtureArray(20, (index) => ({ id: `t${index}`, type: 'audio', clipIds: [] }));
 	return { sampleRate: 48_000, tracks, clips: [], sources: [],
-		trackFolders: Object.freeze(Array.from({ length: count }, (_, index) => Object.freeze({ id: `folder-${index}` }))),
-		mixer: { groups: Array.from({ length: count }, (_, index) => ({ id: `folder-${index}`, name: `Group ${index}` })),
+		trackFolders: Object.freeze(createFixtureArray(count, (index) => Object.freeze({ id: `folder-${index}` }))),
+		mixer: { groups: createFixtureArray(count, (index) => ({ id: `folder-${index}`, name: `Group ${index}` })),
 			sends: [], routes: Object.fromEntries(tracks.map(track => [track.id, { groupId: `folder-${count - 1}` }] as const)) } };
 }
 

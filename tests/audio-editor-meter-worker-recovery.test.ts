@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const frameCount = 4_096;
@@ -23,7 +24,7 @@ async function openAnalysisProject(context: TestContext, id: string, native: Ret
 	});
 	const source = project.sources[0];
 	assert.ok(source?.kind === 'audio');
-	const pcm = Float32Array.from({ length: frameCount }, (_, frame) => .5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate));
+	const pcm = createFixtureSamples(frameCount, (frame) => .5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate));
 	pcm.fill(1.25, 3_000, 3_010);
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	await writer.write([pcm]);

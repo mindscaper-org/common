@@ -10,6 +10,7 @@ import type { EngineRealtimeRenderOptions } from '../src/common/editor/engine/pu
 import { registerNativePluginOfflineRuntimeProvider } from '../src/common/editor/native-plugin-realtime-node.js';
 import { MockGainRenderingOfflineAudioContext, MockOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
 import { MockAudioBuffer } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const ranges = [{ startFrame: 0, endFrame: 24_000 }, { startFrame: 48_000, endFrame: 96_000 }];
 
@@ -87,7 +88,7 @@ test('stateless exact-warp streaming skips the gap while retaining original sour
 	const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null,
 		audioWarpRealtimeAcceleration: false, softwareRenderer: options => {
 			const start = Number(options.captureStartFrame), end = Number(options.endFrame); calls.push([start, end]);
-			return { sampleRate: 48_000, channels: [Float32Array.from({ length: end - start }, (_, frame) => start + frame)] };
+			return { sampleRate: 48_000, channels: [createFixtureSamples(end - start, (frame) => start + frame)] };
 		} });
 	const warped = project();
 	const clip = warped.clips?.[0]; assert.ok(clip);

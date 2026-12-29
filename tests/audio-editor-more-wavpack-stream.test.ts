@@ -8,13 +8,14 @@ import { decodeDedicatedAudioFile, encodeDedicatedAudioPcm } from '../src/common
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { resolveDesktopOriginalExportSettings } from '../src/common/editor/desktop-original-export-settings.ts';
 import { withWavPackTotalFrames } from './helpers/wavpack-import-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const loadPayload = async (_format: unknown, url: URL) => Uint8Array.from(await readFile(url));
 
 // WavPack's pinned pack_utils.c explicitly supports SetConfiguration(total_samples=-1)
 // for unseekable writers; only the optional post-encode rewrite needs a known total.
 test('an unseekable WavPack recording with an unknown first total imports exact PCM through bounded groups', async () => {
-	const pcm = Float32Array.from({ length: 96_000 }, (_value, index) => Math.sin(index / 19) / 4);
+	const pcm = createFixtureSamples(96_000, (index) => Math.sin(index / 19) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 2 * 1024 ** 2 }, { loadPayload });
 	const unknown = Uint8Array.from(encoded);
@@ -56,7 +57,7 @@ function md5Block(first: Uint8Array, pcm: Float32Array): Uint8Array<ArrayBuffer>
 
 for (const placement of ['leading', 'trailing'] as const) test(`a WavPack file with a standard ${placement} metadata block imports all audible PCM`, async () => {
 	const { loadWavPackWasm } = await import('../src/common/editor/wavpack/runtime.js');
-	const pcm = Float32Array.from({ length: 32_000 }, (_value, index) => Math.sin(index / 19) / 4);
+	const pcm = createFixtureSamples(32_000, (index) => Math.sin(index / 19) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 }, { loadPayload });
 	const trailer = md5Block(encoded, pcm);

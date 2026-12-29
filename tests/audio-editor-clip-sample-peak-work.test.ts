@@ -10,6 +10,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { loadEbuWeightingModule } from '../src/common/editor/ebu-r128/k-weighting.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('actual Normalize Peak emits the exact gain without instantiating the K-weighting module', async context => {
 	const frames = 48_000, lifetime = new EditorControllerLifetime(); lifetime.markReady();
@@ -34,7 +35,7 @@ test('actual Normalize Peak emits the exact gain without instantiating the K-wei
 });
 
 test('peak-only analysis preserves silence, mono and multichannel finite-sample admission', async () => {
-	for (const channels of [[new Float32Array(16)], [Float32Array.of(-0.25, 0.5)], Array.from({ length: 10 }, (_, index) => Float32Array.of(index / 10, -index / 10))]) {
+	for (const channels of [[new Float32Array(16)], [Float32Array.of(-0.25, 0.5)], createFixtureArray(10, (index) => Float32Array.of(index / 10, -index / 10))]) {
 		const expected = Math.max(0, ...channels.flatMap(channel => [...channel].map(Math.abs)));
 		assert.deepEqual(await analyzeClipNormalizationChannels(channels, 48_000, ENGLISH_COPY, new AbortController().signal, true), { peakAmplitude: expected, integratedLufs: null });
 	}

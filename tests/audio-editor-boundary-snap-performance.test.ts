@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBoundarySnapIndex, resolveBoundarySnap, resolveClipMoveBoundarySnap } from '../src/common/editor/ui/timeline/boundary-snap.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('indexed snapping never revisits track membership or loop metadata', () => {
 	let memberships = 0;
 	let loopReads = 0;
-	const clips = Array.from({ length: 10_000 }, (_, ordinal) => ({
+	const clips = createFixtureArray(10_000, (ordinal) => ({
 		id: `clip-${ordinal}`, kind: 'audio', timelineStartFrame: ordinal * 1_000, durationFrames: 500,
 		get opaqueExtensions() { loopReads += 1; return {}; },
 	}));
@@ -38,7 +39,7 @@ void test('loop snapping keeps offset, internal-only boundaries, exclusions and 
 
 void test('microfade candidate and collision queries do not reread distant track geometry', () => {
 	let geometryReads = 0;
-	const clips = Array.from({ length: 10_000 }, (_, ordinal) => ({
+	const clips = createFixtureArray(10_000, (ordinal) => ({
 		id: `clip-${ordinal}`, kind: 'audio',
 		get timelineStartFrame() { geometryReads += 1; return 1_000 + ordinal * 1_000; },
 		get durationFrames() { geometryReads += 1; return 100; },

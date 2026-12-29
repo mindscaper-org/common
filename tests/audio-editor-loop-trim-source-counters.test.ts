@@ -10,11 +10,12 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const grouped of [false, true]) for (const reversed of [false, true]) {
 	for (const edge of ['left', 'right'] as const) for (const extending of [false, true]) {
 		test(`${grouped ? 'grouped' : 'single'} ${reversed ? 'reversed' : 'forward'} loop ${edge} ${extending ? 'extension' : 'cut'} reconciles source trim counters`, () => {
-			const sources = Array.from({ length: grouped ? 2 : 1 }, (_, index) => createAudioSource({
+			const sources = createFixtureArray(grouped ? 2 : 1, (index) => createAudioSource({
 				id: `source-${String(index)}`, sampleRate: 24_000, frameCount: 180, channelCount: 1,
 			}));
 			const clips = sources.map((source, index) => {

@@ -9,12 +9,13 @@ import {
 	type StandardFilterEffectType,
 } from '../src/common/editor/first-party-effects/standard/filters-definition.ts';
 import { createStandardFilterProcessor } from '../src/common/editor/first-party-effects/standard/filters-dsp.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const TYPES: StandardFilterEffectType[] = ['highpass-filter', 'lowpass-filter', 'notch-filter', 'shelf-filter'];
 
 function tone(frequency: number, frames = SAMPLE_RATE): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => Math.sin(2 * Math.PI * frequency * frame / SAMPLE_RATE));
+	return createFixtureSamples(frames, (frame) => Math.sin(2 * Math.PI * frequency * frame / SAMPLE_RATE));
 }
 
 function render(type: StandardFilterEffectType, params: Readonly<Record<string, unknown>>, input: Float32Array): Float32Array {
@@ -218,8 +219,8 @@ test('filter parameter extremes stay finite in mono and stereo at common audio s
 				params.rolloff = 48;
 				for (const channelCount of [1, 2]) {
 					const processor = createStandardFilterProcessor({ type, sampleRate, channelCount, params });
-					const input = Array.from({ length: channelCount }, () => Float32Array.from({ length: 8192 }, (_, i) => i === 0 ? 1 : 0));
-					const output = Array.from({ length: channelCount }, () => new Float32Array(8192));
+					const input = createFixtureArray(channelCount, () => createFixtureSamples(8192, (i) => i === 0 ? 1 : 0));
+					const output = createFixtureArray(channelCount, () => new Float32Array(8192));
 					processor.processBlock(input, output, 8192);
 					assert.ok(output.every((channel) => channel.every(Number.isFinite)), `${type} ${String(sampleRate)}`);
 				}

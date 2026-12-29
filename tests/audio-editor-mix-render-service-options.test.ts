@@ -16,6 +16,7 @@ import type {
 	SourceWriter,
 } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { createImportedSourceProvenance } from '../src/common/editor/source-provenance.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('individual Mix and Render skips empty targets and stages project-ordered outputs in one commit', async () => {
 	const project = fixture({ sources: [
@@ -414,7 +415,7 @@ function buffer(channels: readonly Float32Array[], sampleRate = 48_000): AudioBu
 }
 
 function derived(id: string, rendered: AudioBufferLike, name: string): DerivedSourceRecord {
-	const channels = Array.from({ length: rendered.numberOfChannels }, (_, channel) => rendered.getChannelData(channel));
+	const channels = createFixtureArray(rendered.numberOfChannels, (channel) => rendered.getChannelData(channel));
 	return { source: { ...source(id), name, frameCount: rendered.length, channelCount: rendered.numberOfChannels },
 		buffer: rendered, channels };
 }

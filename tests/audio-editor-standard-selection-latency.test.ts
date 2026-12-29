@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyStandardEffect } from '../src/common/editor/first-party-effects/standard/dsp.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('gate selection preview preserves the first transient at its original timestamp and flushes the final samples', () => {
 	for (const sampleRate of [8000, 48000, 192000]) {
@@ -20,7 +21,7 @@ test('gate selection preview preserves the first transient at its original times
 });
 
 test('gate selection compensation preserves every frame when preview spans multiple processing blocks', () => {
-	const input = [Float32Array.from({ length: 1025 }, (_, frame) => .4 * Math.sin(frame / 13) + .1)];
+	const input = [createFixtureSamples(1025, (frame) => .4 * Math.sin(frame / 13) + .1)];
 	const untouched = input[0].slice();
 	const output = applyStandardEffect('noise-gate', input, 48000, { lookahead: .123, rangeDb: 0 });
 	assert.deepEqual(output, input);

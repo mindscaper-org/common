@@ -5,6 +5,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createAutoTuneProcessor } from '../src/common/editor/first-party-effects/auto-tune/dsp.ts';
 import { instantiateStaffPadWasm } from '../src/common/editor/staffpad/wasm-instance.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 class ProcessorBase {
 	readonly messages: unknown[] = [];
@@ -27,7 +28,7 @@ test('real Auto-Tune worklet matches the streaming kernel, accepts controls and 
 				worklet.port.onmessage?.({ data: { type: 'configure', params: { key: 'c', scale: 'major', mix: 50 }, revision: 1 } } as MessageEvent);
 				reference.updateParams({ key: 'c', scale: 'major', mix: 50 });
 			}
-			const input = [Float32Array.from({ length: 128 }, (_, frame) => .3 * Math.sin(2 * Math.PI * 280 * (block * 128 + frame) / 48000))];
+			const input = [createFixtureSamples(128, (frame) => .3 * Math.sin(2 * Math.PI * 280 * (block * 128 + frame) / 48000))];
 			const actual = [new Float32Array(128)], expected = [new Float32Array(128)];
 			assert.equal(worklet.process([input], [actual]), true);
 			reference.processBlock(input, expected, 128);

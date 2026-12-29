@@ -5,11 +5,12 @@ import test from 'node:test';
 import { analyzeMicrophoneBleedBlock, buildMicrophoneBleedCurves, normalizeMicrophoneBleedOptions } from '../src/common/editor/microphone-bleed.ts';
 import { composeMicrophoneBleedEnvelope } from '../src/common/editor/microphone-bleed-envelope.ts';
 import { createEnvelopeValueEvaluator } from '../src/common/editor/automation.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 8000;
 function voice(seed: number, seconds = 2): Float32Array {
 	let state = seed, smooth = 0;
-	return Float32Array.from({ length: rate * seconds }, () => {
+	return createFixtureSamples(rate * seconds, () => {
 		state = Math.imul(state, 1664525) + 1013904223 | 0;
 		smooth = .85 * smooth + .15 * state / 2 ** 31;
 		return smooth;
@@ -38,7 +39,7 @@ test('silence, constant signals, equally loud microphones and unrelated sounds d
 test('a louder microphone prepares each lag window once per decision', context => {
 	const frameCount = 1600, contextFrames = 320, decisions = 10, lagCount = 81;
 	let seed = 837749;
-	const tracks = Array.from({ length: 8 }, (_, track) => [Float32Array.from({ length: frameCount + 2 * contextFrames }, () => {
+	const tracks = createFixtureArray(8, (track) => [createFixtureSamples(frameCount + 2 * contextFrames, () => {
 		seed = Math.imul(seed, 1664525) + 1013904223 | 0;
 		return .003 * 2 ** track * seed / 2 ** 31;
 	})]);
@@ -49,7 +50,7 @@ test('a louder microphone prepares each lag window once per decision', context =
 });
 
 test('sparse curves hold speech open, anticipate interruptions, and join chunks without a seam', () => {
-	const decisions = Array.from({ length: 100 }, (_, i) => i < 50 || i >= 60);
+	const decisions = createFixtureArray(100, (i) => i < 50 || i >= 60);
 	const curves = buildMicrophoneBleedCurves([decisions], rate, 16000, {});
 	const value = createEnvelopeValueEvaluator(curves[0], 16000);
 	assert.equal(value(0), 1);
@@ -102,7 +103,7 @@ test('partial selections and clips that start mid-selection retain their existin
 
 test('48 kHz speech-shaped copies survive a non-grid delay and modest microphone coloration', () => {
 	let seed = 311, smooth = 0;
-	const a = Float32Array.from({ length: 96000 }, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; smooth = .98 * smooth + .02 * seed / 2 ** 31; return smooth; });
+	const a = createFixtureSamples(96000, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; smooth = .98 * smooth + .02 * seed / 2 ** 31; return smooth; });
 	const b = Float32Array.from(a, (_, i) => .1 * ((a[i - 157] ?? 0) + (a[i - 159] ?? 0)));
 	const result = analyzeMicrophoneBleedBlock({ tracks: [[a], [b]], sampleRate: 48000, offsetFrames: 0, frameCount: a.length, options: {} });
 	assert.ok(result[1]!.slice(5, -5).filter(Boolean).length > result[1]!.slice(5, -5).length * .9);
@@ -111,7 +112,7 @@ test('48 kHz speech-shaped copies survive a non-grid delay and modest microphone
 test('the six-decibel dominance threshold counts a 6.01 dB reference but not 5.99 dB', () => {
 	const sampleRate = 48_000;
 	let seed = 17;
-	const reference = Float32Array.from({ length: sampleRate }, () => {
+	const reference = createFixtureSamples(sampleRate, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return seed / 2 ** 32;
 	});

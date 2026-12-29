@@ -11,6 +11,7 @@ import { createFramescaperNativeRenderPlanAuthorityNativeMedia } from '../src/fr
 import { createFramescaperProjectUnifiedExactRenderPlanFinishing } from '../src/framescaper/editor-project-unified-render-plan-finishing.ts';
 import { createUnifiedExactRenderVisualPreviewConsumerV13 } from '../src/common/editor/unified-exact-render-visual-consumers-v13.ts';
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('owned visual frames retain preset availability and track visibility from their immutable plan', () => {
 	const count = 100, options = visualProjectOptions();
@@ -24,7 +25,7 @@ test('owned visual frames retain preset availability and track visibility from t
 	(options.sequences as Record<string, unknown>[])[0]!.trackIds = tracks.map(item => item.id);
 	const model = options.visualModel as { adjustmentLayers: Record<string, unknown>[]; presets: Record<string, unknown>[] };
 	const sha256 = fingerprintNativeMediaPlan(model.adjustmentLayers[0]).sha256;
-	model.presets = Array.from({ length: count }, (_, index) => ({ ...model.presets[0], id: `preset-${index}`, authoredStateSha256: sha256 }));
+	model.presets = createFixtureArray(count, (index) => ({ ...model.presets[0], id: `preset-${index}`, authoredStateSha256: sha256 }));
 	const project = createFramescaperProjectNativeMedia(PROFILE, options);
 	const authority = createFramescaperNativeRenderPlanAuthorityNativeMedia(project);
 	const plan = createFramescaperProjectUnifiedExactRenderPlanFinishing(FOUNDATION,

@@ -11,12 +11,13 @@ import { createVideoTimingAssetPublication } from '../src/common/editor/video-ti
 import { videoExportSourceInventory } from '../src/common/editor/controller/export/video-export-source-inventory.ts';
 import { createFramescaperBaselineImageFixture } from './helpers/framescaper-baseline-image-fixture.ts';
 import { createFixture } from './helpers/export-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const missing of ['original', 'timing'] as const) {
 	test(`MI18: movie selection export needs no ${missing} asset from a later clip outside the delivered range`, async () => {
 		const digest = 'ab'.repeat(32);
 		const timing = createVideoTimingAssetPublication(digest, { timescale: 30,
-			presentationTicks: Array.from({ length: 30 }, (_, index) => BigInt(index)), finalFrameDurationTicks: 1n });
+			presentationTicks: createFixtureArray(30, (index) => BigInt(index)), finalFrameDurationTicks: 1n });
 		const sources = ['healthy', 'offline'].map(id => createVideoSource({ id, name: `${id}.mp4`, storageKey: `${id}.mp4`,
 			contentSha256: digest, sampleFrameCount: 48_000, sourceFrameCount: 30,
 			frameRate: { num: 30, den: 1 }, width: 320, height: 180,

@@ -20,6 +20,7 @@ import type {
 } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { apply, createFixture } from './helpers/audio-editor-model-harness.js';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function projectFixture(overrides: Partial<ControllerProject> = {}): ControllerProject {
 	return {
@@ -117,7 +118,7 @@ function createResampleFixture(initialProject: ControllerProject, inputChannels?
 				return audio && clips.some((clip) => clip.sourceId === source.id) ? [audio] : [];
 			}),
 			async sourceChannelsForEdit(source) {
-				return inputChannels ?? Array.from({ length: source.channelCount }, () => Float32Array.of(1, 2, 3, 4));
+				return inputChannels ?? createFixtureArray(source.channelCount, () => Float32Array.of(1, 2, 3, 4));
 			},
 			async persistDerivedSource(template, channels, name, prefix) {
 				if (persistenceFails) throw new Error('Persistence failed');

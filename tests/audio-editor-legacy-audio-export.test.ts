@@ -15,6 +15,7 @@ import { validateLegacyAudioOutput } from '../src/common/editor/legacy-audio/leg
 import { normalizeMediaExportSettings } from '../src/common/editor/media-export.js';
 import type { TemporaryFileSink } from '../src/common/editor/controller/export/temporary-export.ts';
 import { normalizeEditorExportSettings } from '../src/common/editor/controller/export/export-settings.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const legacyPayload = () => readFile(new URL('../src/common/editor/legacy-audio/legacy-audio.wasm', import.meta.url));
 const apePayload = () => readFile(new URL('../src/common/editor/ape/ape-encoder.wasm', import.meta.url));
@@ -35,7 +36,7 @@ test('Monkey’s Audio export writes an exact seek table and decodes each 24-bit
 	const frameCount = 147_457;
 	const request = { format: 'ape', frameCount, sampleRate: 32_000, channelCount: 2, settings: {} } as const;
 	const session = await openBrowserAudioEncodeWorkerSession(request, { loadApePayload: apePayload });
-	const pcm = Float32Array.from({ length: frameCount * 2 }, (_, index) => {
+	const pcm = createFixtureSamples(frameCount * 2, (index) => {
 		return Math.round(Math.sin(index / 137) * 7_000_000) / 8_388_608;
 	});
 	const output: Uint8Array[] = [];
@@ -89,7 +90,7 @@ test('MLP and TrueHD preserve both rails of signed 24-bit PCM', async () => {
 	for (const format of ['mlp', 'truehd'] as const) {
 		const values = [-1, -8_388_607 / 8_388_608, 0, 4_194_305 / 8_388_608, 8_388_607 / 8_388_608];
 		const frames = 800;
-		const input = Float32Array.from({ length: frames }, (_, index) => values[index % values.length]!);
+		const input = createFixtureSamples(frames, (index) => values[index % values.length]!);
 		const settings = { format, frameCount: frames, sampleRate: 48_000, channelCount: 1, bitrateKbps: 0 };
 		const encoder = await openLegacyAudioEncoder(settings, legacyPayload);
 		let bytes: Buffer;
@@ -291,8 +292,8 @@ test('bounded WAV staging encodes every legacy audio file and validates its publ
 		for (const sampleRate of sampleRates) {
 			for (const channelCount of channelCounts) {
 				const frames = 4607;
-				const input = Array.from({ length: channelCount }, (_unused, channel) =>
-					Float32Array.from({ length: frames }, (_empty, index) => Math.sin(index * (0.13 + channel * 0.01)) * 0.2));
+				const input = createFixtureArray(channelCount, (channel) =>
+					createFixtureSamples(frames, (index) => Math.sin(index * (0.13 + channel * 0.01)) * 0.2));
 				const wav = encodeWav(input, { float: true, bitDepth: 32, sampleRate });
 				const encoded = await encodeBrowserAudioFileStreamed(new Blob([Uint8Array.from(wav)]), format, { sampleRate }, undefined, {
 					async openSession(request) {

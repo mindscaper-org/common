@@ -4,6 +4,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioSource, createAudioClip, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 /** A normal native project retaining an already supported spectrogram scale. */
 export function spectrogramScaleProject(scale = 'logarithmic') {
@@ -22,7 +23,7 @@ export async function logarithmicScaleProjectFile() {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 4800 }, (_, frame) => .1 * Math.sin(frame * 2 * Math.PI * 440 / 48000))]);
+		await writer.write([createFixtureSamples(4800, (frame) => .1 * Math.sin(frame * 2 * Math.PI * 440 / 48000))]);
 		await writer.commit();
 		const archive = await exportScapeProject(project, store);
 		assert.ok(archive.blob, 'the native archive producer must return a downloadable file');

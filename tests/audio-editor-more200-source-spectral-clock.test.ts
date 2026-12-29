@@ -4,10 +4,11 @@ import test from 'node:test';
 import { createSpectrogramSampleViews } from '../src/common/editor/spectrogram-sample-view.ts';
 import { pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../src/common/editor/pffft-spectrogram.js';
 import { clipSourceSpectrogramOptions } from '../src/common/editor/ui/inspector/clip-source-spectrogram-options.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sourceRate of [24_000, 48_000, 96_000]) test(`Source Editor frequency labels match projected ${sourceRate}Hz source PCM on its 48k timeline`, async () => {
 	const sampleRate = 48_000;
-	const source = Float32Array.from({ length: sourceRate }, (_, frame) => .3 * Math.sin(2 * Math.PI * 1000 * frame / sourceRate));
+	const source = createFixtureSamples(sourceRate, (frame) => .3 * Math.sin(2 * Math.PI * 1000 * frame / sourceRate));
 	const views = createSpectrogramSampleViews([source], { timelineStartFrame: 0, durationFrames: sampleRate,
 		sourceStartFrame: 0, sourceDurationFrames: source.length, waveformStartFrame: 0, waveformEndFrame: sampleRate },
 	{ project: { sampleRate, tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } } });

@@ -12,6 +12,7 @@ import {
 	type MutationHistory,
 	type MutationProject,
 } from '../src/common/editor/controller/document/project-mutation-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface FenceTrack {
 	readonly id: string;
@@ -110,7 +111,7 @@ function historyFixture(project: FenceProject, entries: number): FenceHistory {
 	return {
 		present: project,
 		dropped: 0,
-		undoStack: Array.from({ length: entries }, () => ({ project })),
+		undoStack: createFixtureArray(entries, () => ({ project })),
 	};
 }
 

@@ -17,6 +17,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createAudioGeneratorService, type AudioGeneratorDocument } from '../src/common/editor/controller/edit/generator-service.ts';
 import { createFixture } from './helpers/audio-editor-generator-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const { widths, streamed, requestedWidth } of [
 	{ widths: [1, 2], streamed: false }, { widths: [2, 1], streamed: false }, { widths: [2, 2, 6], streamed: false },
@@ -41,12 +42,12 @@ for (const { widths, streamed, requestedWidth } of [
 				generateStream: async (_type, options) => {
 					const channelCount = Number(options.channelCount);
 					return { type: 'silence', sampleRate: 48_000, frameCount: 100, channelCount,
-						async *chunks() { yield Array.from({ length: channelCount }, () => new Float32Array(100)); },
+						async *chunks() { yield createFixtureArray(channelCount, () => new Float32Array(100)); },
 						finish: async () => ({ version: 1, channelCount, levels: [] }),
 						close() { closedStreams++; } };
 				},
 				createEmptyBuffer: async (channelCount, length, sampleRate) => {
-					const channels = Array.from({ length: channelCount }, () => new Float32Array(length));
+					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 					return { length, sampleRate, numberOfChannels: channelCount, getChannelData: channel => channels[channel]! };
 				},
 			} : {}),

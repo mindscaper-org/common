@@ -5,10 +5,11 @@ import test from 'node:test';
 import { generateSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
 import { projectUnwarpedClipSourceRange } from '../src/common/editor/audio-clip-source-projection.ts';
 import { createSpectrogramSampleViews } from '../src/common/editor/spectrogram-sample-view.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const reversed of [false, true]) for (const offsetFrames of [0, 37]) {
 test(`looped spectrogram FFT context retains reverse=${reversed} offset=${offsetFrames} through bounded reads`, async () => {
-	const samples = Float32Array.from({ length: 700 }, (_, frame) => frame / 700);
+	const samples = createFixtureSamples(700, (frame) => frame / 700);
 	const clip = { id: 'clip', sourceId: 'source', timelineStartFrame: 0,
 		durationFrames: 1280, sourceStartFrame: 20, sourceDurationFrames: 640,
 		waveformStartFrame: 0, waveformEndFrame: 1280,
@@ -25,7 +26,7 @@ test(`looped spectrogram FFT context retains reverse=${reversed} offset=${offset
 			return { startFrame: start, endFrame: end, channels: [samples.slice(start, end)] };
 		},
 		analyze(view, width, options) {
-			return Array.from({ length: options.pixelEnd - options.pixelStart }, (_, offset) => {
+			return createFixtureArray(options.pixelEnd - options.pixelStart, (offset) => {
 				const center = Math.floor((options.pixelStart + offset) * view.length / width);
 				return [view.sampleAt(center - 16), view.sampleAt(center), view.sampleAt(center + 15)];
 			});

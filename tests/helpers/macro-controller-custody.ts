@@ -12,6 +12,7 @@ import { registerMockModuleUrls } from './mock-module-urls.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { readPcm } from './project-store-pcm-fixture.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 /** A real script host/transaction/controller/store; only worker transport and playback are ports. */
 export async function macroControllerCustody(context: TestContext, frameCount = 38_400) {
@@ -21,7 +22,7 @@ export async function macroControllerCustody(context: TestContext, frameCount = 
 		engineFactory: () => { throw new Error('Controller programs must not use a synthetic DSP renderer.'); },
 	});
 	const source = createAudioSource({ id: 'source', name: 'Voice.wav', sampleRate: 48_000, channelCount: 1, frameCount });
-	const pcm = [Float32Array.from({ length: frameCount }, (_, frame) => frame % 2 === 0 ? .25 : -.125)];
+	const pcm = [createFixtureSamples(frameCount, (frame) => frame % 2 === 0 ? .25 : -.125)];
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	for (let frame = 0; frame < frameCount; frame += 65_536) await writer.write(pcm.map(channel => channel.subarray(frame, frame + 65_536)));
 	await writer.commit();

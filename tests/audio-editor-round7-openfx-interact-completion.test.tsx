@@ -13,6 +13,7 @@ import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/fr
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(`a normal OpenFX drag with ${motions} moves saves after releases${heldModifiers ? ' with held modifiers' : ''}`, async () => {
 	const dom = installReactTestDom();
@@ -106,7 +107,7 @@ test('one busy OpenFX Interact draw collapses queued draft replays without chang
 		assert.equal(mounted.commits.length, 1);
 		const completed = mounted.commits[0]!;
 		assert.equal(completed.events.length, 164);
-		assert.deepEqual(completed.events.map(event => event.sequence), Array.from({ length: 164 }, (_, index) => index));
+		assert.deepEqual(completed.events.map(event => event.sequence), createFixtureArray(164, (index) => index));
 		assert.deepEqual(completed.events.at(-1), { kind: 'focus', focused: false, sequence: 163 });
 		context.diagnostic(`${mounted.requests.length} native requests, ${mounted.requests.reduce((sum, request) => sum + request.events.length, 0)} replayed events`);
 		assert.equal(mounted.requests.length, 3);

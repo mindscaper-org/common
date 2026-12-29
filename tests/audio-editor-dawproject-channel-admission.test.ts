@@ -9,6 +9,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { writeDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 // The archive helpers deflate through zip.js, which starts a worker per archive;
 // several of those isolates do not fit the address space the suite runs under.
@@ -34,7 +35,7 @@ function projectXml(channelCount: number): string {
 }
 
 async function dawprojectFile(channelCount: number): Promise<Blob & { name: string }> {
-	const channels = Array.from({ length: channelCount }, (_, channel) => (
+	const channels = createFixtureArray(channelCount, (channel) => (
 		new Float32Array(FRAMES).map((_value, index) => ((index + channel) % 100) / 100 - 0.5)
 	));
 	const wav = new Blob(

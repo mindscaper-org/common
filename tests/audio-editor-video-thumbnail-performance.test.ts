@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createVideoThumbnailTimestampLookup } from '../src/common/editor/ui/timeline/video-thumbnail-timestamp-index.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('I-frame filmstrips choose the nearest available source timestamp instead of a grid ordinal', () => {
 	const candidates = [
@@ -22,7 +23,7 @@ void test('I-frame filmstrips choose the nearest available source timestamp inst
 
 void test('thumbnail timestamp lookup preserves first authored matches and strict tolerance without rescanning the catalog', () => {
 	let reads = 0;
-	const candidates = Array.from({ length: 10_000 }, (_, index) => ({ url: `blob:${index}`, get timestamp() { reads++; return index / 10; } }));
+	const candidates = createFixtureArray(10_000, (index) => ({ url: `blob:${index}`, get timestamp() { reads++; return index / 10; } }));
 	const lookup = createVideoThumbnailTimestampLookup(candidates)!;
 	reads = 0;
 	for (let index = 0; index < 100; index++) assert.equal(lookup(index * 9.1)?.url, `blob:${index * 91}`);
@@ -34,7 +35,7 @@ void test('thumbnail timestamp lookup preserves first authored matches and stric
 
 void test('filmstrip queries collapse duplicate timestamps while preserving authored order and nearest ties', () => {
 	const outside = { timestamp: 0, url: 'out of range' };
-	const dense = Array.from({ length: 10_000 }, (_, index) => ({ timestamp: 1.08 - index % 20 / 200, url: String(index) }));
+	const dense = createFixtureArray(10_000, (index) => ({ timestamp: 1.08 - index % 20 / 200, url: String(index) }));
 	const candidates = [outside, ...dense, { timestamp: 1.08, url: 'duplicate' }];
 	const lookup = createVideoThumbnailTimestampLookup(candidates)!;
 	const queries = [0.98, 1, 1.05, 1.1, 1.12, 1.13, 1.15];

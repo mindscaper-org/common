@@ -12,6 +12,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { projectForCommandConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { brandRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface MutableCommandFixture extends Record<string, unknown> {
 	clips: (Record<string, unknown> & { id: string; sourceId: string; timelineStartFrame: number; durationFrames: number; groupId?: string | null; gain?: number })[];
@@ -20,7 +21,7 @@ interface MutableCommandFixture extends Record<string, unknown> {
 }
 
 function commandFixture(count = 40): MutableCommandFixture {
-	const clips = Array.from({ length: count }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(count, (index) => createAudioClip({
 		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20,
 	}));
 	const tracks = clips.map((clip, index) => createAudioTrack({ id: `track-${String(index)}`, clipIds: [clip.id] }));
@@ -66,7 +67,7 @@ void test('rendered replacement resolves independent components without repeated
 		const id = clip.id;
 		Object.defineProperty(clip, 'id', { get: () => { reads += 1; return id; }, configurable: true, enumerable: true });
 	}
-	const entries = Array.from({ length: 25 }, (_, index) => ({ clipId: `clip-${String(index)}`, source: {
+	const entries = createFixtureArray(25, (index) => ({ clipId: `clip-${String(index)}`, source: {
 		id: `rendered-${String(index)}`, storageKey: `rendered-${String(index)}`, frameCount: 20, channelCount: 1,
 	} }));
 	replaceRenderedClips(project, { entries });
@@ -98,7 +99,7 @@ void test('rendered duration changes scale related clips and ripple only their o
 void test('valid unrelated authored membership order survives local commands while touched tracks sort', () => {
 	const base = createCurrentAudioEditorProject({
 		sources: [createAudioSource({ id: 'source', storageKey: 'source', frameCount: 1000, channelCount: 1 })],
-		clips: Array.from({ length: 4 }, (_, index) => createAudioClip({ id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20 })),
+		clips: createFixtureArray(4, (index) => createAudioClip({ id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20 })),
 		tracks: [createAudioTrack({ id: 'touched', clipIds: ['clip-0', 'clip-1'] }), createAudioTrack({ id: 'unrelated', clipIds: ['clip-3', 'clip-2'] })],
 	});
 	for (const command of [
@@ -114,7 +115,7 @@ void test('valid unrelated authored membership order survives local commands whi
 
 void test('relationship chains visit each relationship a bounded number of times and preserve project order', context => {
 	let reads = 0;
-	const clips = Array.from({ length: 600 }, (_, index) => ({
+	const clips = createFixtureArray(600, (index) => ({
 		id: `clip-${String(index)}`,
 		get groupId() { reads += 1; return `group-${String(Math.floor(index / 2))}`; },
 		get avLinkId() { reads += 1; return `link-${String(Math.floor((index + 1) / 2))}`; },
@@ -134,7 +135,7 @@ void test('empty related selection never reads unrelated project clips', () => {
 
 void test('selection ownership traverses each track membership once per resolution', context => {
 	let reads = 0;
-	const clips = Array.from({ length: 250 }, (_, index) => ({ id: `clip-${String(index)}`, timelineStartFrame: index * 20, durationFrames: 10 }));
+	const clips = createFixtureArray(250, (index) => ({ id: `clip-${String(index)}`, timelineStartFrame: index * 20, durationFrames: 10 }));
 	const tracks = clips.map(clip => ({ id: `track-${clip.id}`, get clipIds() { reads += 1; return [clip.id]; } }));
 	const project = { clips, tracks, selection: { clipIds: clips.map(clip => clip.id) } };
 	assert.equal(resolveEditingSelectionAuthority({ project }).clipTrackIds.length, tracks.length);
@@ -147,7 +148,7 @@ void test('selection ownership traverses each track membership once per resoluti
 
 void test('sorting decorates geometry once and keeps deterministic code-unit ties', context => {
 	let reads = 0;
-	const clips = Array.from({ length: 1000 }, (_, index) => ({ get id() { reads += 1; return `clip-${String(index).padStart(4, '0')}`; }, timelineStartFrame: 1000 - index }));
+	const clips = createFixtureArray(1000, (index) => ({ get id() { reads += 1; return `clip-${String(index).padStart(4, '0')}`; }, timelineStartFrame: 1000 - index }));
 	const track = { clipIds: clips.map(clip => clip.id) };
 	reads = 0;
 	sortTrack({ clips }, track);
@@ -161,7 +162,7 @@ void test('sorting decorates geometry once and keeps deterministic code-unit tie
 
 void test('sorting a small early track stops before scanning a large unrelated project tail', () => {
 	let reads = 0;
-	const clips = Array.from({ length: 10_000 }, (_, index) => ({ get id() { reads += 1; return `clip-${String(index)}`; }, timelineStartFrame: index }));
+	const clips = createFixtureArray(10_000, (index) => ({ get id() { reads += 1; return `clip-${String(index)}`; }, timelineStartFrame: index }));
 	const track = { clipIds: ['clip-1', 'clip-0'] };
 	sortTrack({ clips }, track);
 	assert.deepEqual(track.clipIds, ['clip-0', 'clip-1']);
@@ -216,7 +217,7 @@ void test('invocation-local indexes reflect clip edits and ownership changes bet
 
 void test('completed frame prefix matches reductions at every boundary without later entry reads', () => {
 	let reads = 0;
-	const entries = Array.from({ length: 1000 }, (_, index) => ({ get endFrame() { reads += 1; return Math.floor(index / 2) * 10; }, frames: index % 7 }));
+	const entries = createFixtureArray(1000, (index) => ({ get endFrame() { reads += 1; return Math.floor(index / 2) * 10; }, frames: index % 7 }));
 	const sumAt = createCompletedFrameSum(entries);
 	reads = 0;
 	for (const frame of [-1, 0, 9, 10, 3000, 4990, 5000]) {

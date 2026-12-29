@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chunkRecord, copyOnWriteFixture, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('whole-buffer loading refuses a replacement clock before decoding PCM', async () => {
 	const fixture = sourceFixture([sourceRecord('audio', 'original')], [
@@ -70,7 +71,7 @@ for (const [label, frames, channels] of [
 }
 
 function destination(channelCount: number, frameCount: number, sampleRate: number) {
-	const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
+	const channels = createFixtureArray(channelCount, () => new Float32Array(frameCount));
 	return {
 		sampleRate,
 		getChannelData: (channel: number) => channels[channel]!,

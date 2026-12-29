@@ -12,6 +12,7 @@ import { buildModuleTestSuites } from '../scripts/lib/module-test-suites.ts';
 import { qualityExecution } from '../scripts/lib/quality-execution.ts';
 import { boundProductQualityRunners } from '../scripts/plan-quality-workflow.ts';
 import { PRODUCT_IDS } from '../src/common/product-identities.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkflowJob {
 	needs?: string | string[];
@@ -39,8 +40,8 @@ test('shared qualification and four product workflows fit in 19 concurrent test 
 	}));
 	const policy = parseModulePolicy({ schemaVersion: 1, modules, browserTests });
 	const scopes = [...PRODUCT_IDS, 'shared'];
-	const node = scopes.flatMap(id => Array.from({ length: 1_500 }, (_, index) => `tests/${id}-${index}.test.ts`));
-	const browser = scopes.flatMap(id => Array.from({ length: 600 }, (_, index) => `tests/browser/${id}-${index}.spec.ts`));
+	const node = scopes.flatMap(id => createFixtureArray(1_500, (index) => `tests/${id}-${index}.test.ts`));
+	const browser = scopes.flatMap(id => createFixtureArray(600, (index) => `tests/browser/${id}-${index}.spec.ts`));
 	const plan: RepositoryModulePlan = {
 		schemaVersion: 1, revision: 'head', comparisonRevision: null, sourceFingerprint: 'fingerprint',
 		mode: 'full', modules: PRODUCT_IDS, products: PRODUCT_IDS, reasons: [], nodeTests: node, browserTests: browser,
@@ -65,8 +66,8 @@ test('four independent products retain all engines within the 19-runner cap', ()
 	const plans = new Map<string, RepositoryModulePlan>(PRODUCT_IDS.map(id => [id, {
 		schemaVersion: 1, revision: 'head', comparisonRevision: 'base', sourceFingerprint: 'fingerprint',
 		mode: 'focused', productGate: true, modules: [id], products: [id], reasons: [],
-		nodeTests: Array.from({ length: 1_500 }, (_, index) => `tests/${id}-${index}.test.ts`),
-		browserTests: Array.from({ length: 400 }, (_, index) => `tests/browser/${id}-${index}.spec.ts`),
+		nodeTests: createFixtureArray(1_500, (index) => `tests/${id}-${index}.test.ts`),
+		browserTests: createFixtureArray(400, (index) => `tests/browser/${id}-${index}.spec.ts`),
 	}]));
 	const bounded = boundProductQualityRunners(plans);
 	let runners = 0;

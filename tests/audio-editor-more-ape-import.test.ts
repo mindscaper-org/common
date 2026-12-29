@@ -6,6 +6,7 @@ import test from 'node:test';
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { prepareImportedSourceProvenance } from '../src/common/editor/controller/import/internal/imported-source-provenance.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function apeTags(entries: Readonly<Record<string, string>>): Blob {
 	const encoder = new TextEncoder();
@@ -26,7 +27,7 @@ function apeTags(entries: Readonly<Record<string, string>>): Blob {
 }
 
 test('File Import retains a complete APE recording date when a compatibility Year tag follows it', async () => {
-	const pcm = Float32Array.from({ length: 480 }, (_value, index) => Math.sin(index / 19) / 4);
+	const pcm = createFixtureSamples(480, (index) => Math.sin(index / 19) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 65536 }, {
 		loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)),

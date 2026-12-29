@@ -17,6 +17,7 @@ import {
 	trimVideoKeyframeTimeDomain,
 } from '../src/common/editor/video-keyframe-time-domain.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const rational = (num: number, den = 1) => ({ num, den });
 const timeDomain = (duration: number) => ({
@@ -112,7 +113,7 @@ test('the compiler bounds structural traversal before compiling oversized curves
 		videoKeyframes: {
 			schemaVersion: 1,
 			timeDomain: timeDomain(1),
-			curves: Array.from({ length: 100_001 }, () => null),
+			curves: createFixtureArray(100_001, () => null),
 		},
 		sequenceFrameCount: rational(1),
 		composition: DEFAULT_VIDEO_CLIP_COMPOSITION,

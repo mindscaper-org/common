@@ -13,6 +13,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000, FRAMES = 48_000;
 type Position = 'pre-fader' | 'post-fader';
@@ -29,7 +30,7 @@ const PROFILES: readonly Profile[] = [
 ];
 
 // This is the exact original authored Float32 programme, not a rendered reference.
-const ORIGINAL_PCM = Float32Array.from({ length: FRAMES }, (_, frame) => frame < 480 || frame >= 47_520
+const ORIGINAL_PCM = createFixtureSamples(FRAMES, (frame) => frame < 480 || frame >= 47_520
 	? 0 : .25 * Math.sin(2 * Math.PI * 1000 * frame / RATE));
 
 function originalProject([position, gain, mixDown, width, control]: Profile) {
@@ -91,7 +92,7 @@ for (const profile of PROFILES) {
 			for (const source of authored.sources) {
 				assert.ok(source.kind === 'audio');
 				const writer = await donor.beginSourceWrite(source.storageKey, source);
-				await writer.write(Array.from({ length: source.channelCount }, () => ORIGINAL_PCM)); await writer.commit();
+				await writer.write(createFixtureArray(source.channelCount, () => ORIGINAL_PCM)); await writer.commit();
 			}
 			const exported = await archive.exportScapeProject(authored, donor); assert.ok(exported.blob);
 			await controller.actions.project.openScapeFile(new File([exported.blob], 'Print.sscape', { type: 'application/zip' }), () => 'copy');
@@ -103,7 +104,7 @@ for (const profile of PROFILES) {
 			assert.deepEqual(await store.loadProject(initial.id), controller.project);
 			for (const source of initial.sources) {
 				assert.ok(source.kind === 'audio');
-				assertPcmChannelsEqual(await readCustodyPcm(store, source), Array.from({ length: source.channelCount }, () => ORIGINAL_PCM), `original ${source.id}`);
+				assertPcmChannelsEqual(await readCustodyPcm(store, source), createFixtureArray(source.channelCount, () => ORIGINAL_PCM), `original ${source.id}`);
 			}
 			const renderDelivery = async () => {
 				const project = clipboardProject(controller.project), buffers = new Map<string, AudioBuffer>();
@@ -120,7 +121,7 @@ for (const profile of PROFILES) {
 						includeTail: plan.tailFrames ? plan.tailFrames / RATE : false });
 					assert.ok(output instanceof AudioBuffer); assert.equal(output.sampleRate, RATE);
 					assert.equal(output.numberOfChannels, 2); assert.equal(output.length, plan.outputFrames);
-					return Array.from({ length: output.numberOfChannels }, (_, channel) => output.getChannelData(channel).slice());
+					return createFixtureArray(output.numberOfChannels, (channel) => output.getChannelData(channel).slice());
 				} finally { await renderer.dispose(); }
 			};
 			const before = await renderDelivery();
@@ -170,7 +171,7 @@ for (const profile of PROFILES) {
 				if (control !== 'reverb') {
 					const scale = mixDown ? gain + .2 : position === 'post-fader' ? gain : 1;
 					const expected = Float32Array.from(ORIGINAL_PCM, sample => sample * scale);
-					closeProgramme(stored, Array.from({ length: source.channelCount }, () => expected), 1, 'every stored printed sample');
+					closeProgramme(stored, createFixtureArray(source.channelCount, () => expected), 1, 'every stored printed sample');
 				} else {
 					// Both original routes carry this same real convolved programme; neither strip has pan.
 					closeProgramme(stored, before, 1 / (gain + .2), 'every stored real Reverb sample');
@@ -188,7 +189,7 @@ for (const profile of PROFILES) {
 			await controller.actions.project.flush(); assert.deepEqual(await store.loadProject(initial.id), controller.project);
 			for (const source of initial.sources) {
 				assert.ok(source.kind === 'audio');
-				assertPcmChannelsEqual(await readCustodyPcm(store, source), Array.from({ length: source.channelCount }, () => ORIGINAL_PCM), `unchanged original ${source.id} after print/Undo/Redo`);
+				assertPcmChannelsEqual(await readCustodyPcm(store, source), createFixtureArray(source.channelCount, () => ORIGINAL_PCM), `unchanged original ${source.id} after print/Undo/Redo`);
 			}
 			assert.ok(native.snapshot().offlineContexts >= 3, 'the public operation and independent deliveries use real offline contexts');
 		} finally { await donor.close(); await controller.dispose(); await native.dispose(); }

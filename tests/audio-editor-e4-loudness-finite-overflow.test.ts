@@ -7,9 +7,10 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
 import { createBiquad, processBiquad } from '../src/common/editor/audacity-effects/basic-loudness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const frequency of [1000, 8000]) test(`LUFS normalizes finite hot float WAV at ${String(frequency)}Hz`, async () => {
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => 3e38 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
+	const samples = createFixtureSamples(48_000, (frame) => 3e38 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
 	const file = new File([new Uint8Array(encodeWav([samples], { sampleRate: 48_000, float: true }))], 'Hot.wav');
 	const descriptor = await inspectWavBlobPcm(file);
 	const { channels } = await createWavBlobPcmChunkReader(file, { descriptor }).readChunk(0);

@@ -6,6 +6,7 @@ import test from 'node:test';
 import { renderSoundVisualizerRgba } from '../src/common/editor/sound-visualizer-rgba.ts';
 import { SOUND_VISUALIZER_SPECTRUM_SIZE, soundVisualizerSpectrumWindowStarts,
 } from '../src/common/editor/sound-visualizer-spectrum-windows.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const base = {
 	mode: 'waveform' as const,
@@ -43,7 +44,7 @@ test('a silent waveform still animates with the output frame', () => {
 
 test('a waveform renders the changing sample envelope', () => {
 	const silence = renderSoundVisualizerRgba({ ...base, channels: [new Float32Array(1_024)] });
-	const alternating = Float32Array.from({ length: 1_024 }, (_, frame) => frame % 2 ? 0.8 : -0.8);
+	const alternating = createFixtureSamples(1_024, (frame) => frame % 2 ? 0.8 : -0.8);
 	const active = renderSoundVisualizerRgba({ ...base, channels: [alternating] });
 	assert.ok(foregroundCount(active.pixels, base.width, 10) > foregroundCount(silence.pixels, base.width, 10) + 8);
 });
@@ -54,7 +55,7 @@ test('the spectrum follows the existing FFT rather than a fixed picture', () => 
 	const width = 37;
 	const foreground = [102, 211, 197, 255];
 	const background = [0, 0, 0, 255];
-	const sine = Float32Array.from({ length: 1_024 }, (_, frame) => Math.sin(2 * Math.PI * 128 * frame / 1_024));
+	const sine = createFixtureSamples(1_024, (frame) => Math.sin(2 * Math.PI * 128 * frame / 1_024));
 	const input = { ...base, mode: 'spectrum' as const, width };
 	const signal = renderSoundVisualizerRgba({ ...input, channels: [sine] });
 	const silent = renderSoundVisualizerRgba({ ...input, channels: [new Float32Array(1_024)] });
@@ -62,14 +63,14 @@ test('the spectrum follows the existing FFT rather than a fixed picture', () => 
 	assert.notDeepEqual(signal.pixels, renderSoundVisualizerRgba({ ...input, channels: [sine], timelineFrame: 1 }).pixels);
 	assert.deepEqual(pixel(signal.pixels, width, 28, 0), foreground);
 	assert.deepEqual(pixel(signal.pixels, width, 16, 0), background);
-	const lowerSine = Float32Array.from({ length: 1_024 }, (_, frame) => Math.sin(2 * Math.PI * 16 * frame / 1_024));
+	const lowerSine = createFixtureSamples(1_024, (frame) => Math.sin(2 * Math.PI * 16 * frame / 1_024));
 	const lower = renderSoundVisualizerRgba({ ...input, channels: [lowerSine] });
 	assert.deepEqual(pixel(lower.pixels, width, 16, 0), foreground);
 	assert.deepEqual(pixel(lower.pixels, width, 28, 0), background);
 });
 
 test('packed spectrum snapshots render the same temporal average as a full window', () => {
-	const full = Float32Array.from({ length: 2_000 }, (_, frame) => frame >= 256 && frame < 512
+	const full = createFixtureSamples(2_000, (frame) => frame >= 256 && frame < 512
 		? Math.sin(2 * Math.PI * 128 * frame / 1_024) : 0);
 	const packed = new Float32Array(2_048);
 	packed.set(full.subarray(0, 1_024), 0);

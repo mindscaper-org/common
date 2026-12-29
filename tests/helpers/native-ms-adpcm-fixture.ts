@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|MS_ADPCM written with sf_writef_float at48kHz.
 // FFmpeg5.1.4 and libsndfile independently decode every sample identically.
 // fact counts the authored frames; full final compressed blocks contain encoder padding.
@@ -122,6 +123,6 @@ export function nativeMsAdpcmFixture(): Readonly<{ file: File; channels: readonl
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	const decodedFrames = reference.length / 8;
-	const channels = [0, 1].map(channel => Float32Array.from({ length: decodedFrames }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4)));
+	const channels = [0, 1].map(channel => createFixtureSamples(decodedFrames, (frame) => reference.readFloatLE((frame * 2 + channel) * 4)));
 	return { file: new File([bytes], 'Ordinary ADPCM.wav', { type: 'audio/wav' }), channels, decodedFrames };
 }

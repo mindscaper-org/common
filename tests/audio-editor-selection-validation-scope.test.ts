@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects-runtime.js';
 import { loadParametricEqWasmModule } from '../src/common/editor/parametric-eq/wasm-loader.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('immediate standard and band dispatch validates each public input without a second DSP finite scan', async () => {
 	for (const type of ['tremolo', 'noise-gate', 'deesser', 'multiband-compressor']) {
-		const channels = [Float32Array.from({ length: 513 }, (_, index) => Math.sin(index * 0.017) * 0.3)];
+		const channels = [createFixtureSamples(513, (index) => Math.sin(index * 0.017) * 0.3)];
 		let scans = 0;
 		Object.defineProperty(channels[0], 'every', { value: function(this: Float32Array,
 			predicate: (sample: number, index: number, array: Float32Array) => unknown) {
@@ -32,7 +33,7 @@ test('EQ retains input and complete WASM output validation without rescanning th
 	const wasmModule = await loadParametricEqWasmModule();
 	const scans: number[] = [];
 	for (const frames of [17, 31]) {
-		const input = Float32Array.from({ length: frames }, (_, index) => index / 100);
+		const input = createFixtureSamples(frames, (index) => index / 100);
 		const isFinite = Number.isFinite;
 		let checks = 0;
 		const spy = mock.method(Number, 'isFinite', (value: unknown) => { checks += 1; return isFinite(value); });

@@ -6,6 +6,7 @@ import test, { type TestContext } from 'node:test';
 import { installChunkStreamWorker } from '../src/common/editor/chunk-stream-worker.js';
 import { createOfflineChunkResampleBuffer } from '../src/common/editor/engine/offline-chunk-resample.ts';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface StreamMessage {
 	readonly type: string;
@@ -13,8 +14,7 @@ interface StreamMessage {
 }
 
 function fixture(context: TestContext) {
-	const channels = Array.from({ length: 2 }, (_, channel) => Float32Array.from(
-		{ length: 8_192 }, (_, frame) => Math.sin(frame * 0.13 + channel) * 0.8,
+	const channels = Array.from({ length: 2 }, (_, channel) => createFixtureSamples(8_192, (frame) => Math.sin(frame * 0.13 + channel) * 0.8,
 	));
 	let copiedBytes = 0;
 	for (const channel of channels) {

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { chaseMidiAudioEvents, compileMidiAudioTimeline } from '../src/common/editor/engine/midi-audio-events.ts';
 import { openMidiLibraryRenderer, type MidiLibrarySynth } from '../src/common/editor/engine/midi-library-renderer.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('live seeking chases patch/controller order and held or sustained keys without replaying audio history', async () => {
 	const events = [
@@ -33,13 +34,13 @@ test('pedal release, reset and panic cannot resurrect released keys during chase
 
 test('ordinary controllers do not scan every currently sounding key during MIDI chase', () => {
 	let reads = 0;
-	const notes = Array.from({ length: 512 }, (_, index) => new Proxy([0x90 | index % 4, index % 128, 100], {
+	const notes = createFixtureArray(512, (index) => new Proxy([0x90 | index % 4, index % 128, 100], {
 		get(target, key, receiver) {
 			if (key === '0') reads++;
 			return Reflect.get(target, key, receiver);
 		},
 	}));
-	const controllers = Array.from({ length: 512 }, (_, index) => [0xb0 | index % 4, 11, index % 128]);
+	const controllers = createFixtureArray(512, (index) => [0xb0 | index % 4, 11, index % 128]);
 	const chased = chaseMidiAudioEvents([...notes, ...controllers].map((data, frame) => ({ frame, data })), 1024);
 	assert.ok(reads < 4 * notes.length, `chase inspected sounding keys ${reads} times`);
 	assert.deepEqual(chased.map(event => event.data), [...controllers, ...notes]);

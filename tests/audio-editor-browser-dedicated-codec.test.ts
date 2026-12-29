@@ -9,6 +9,7 @@ import {
 	encodeDedicatedAudioPcm,
 	type BrowserDedicatedAudioFormat,
 } from '../src/common/editor/browser-dedicated-audio-codec.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PAYLOADS: Readonly<Record<BrowserDedicatedAudioFormat, URL>> = Object.freeze({
 	flac: new URL('../src/common/editor/flac/flac.wasm', import.meta.url),
@@ -231,7 +232,7 @@ function indexOfAscii(bytes: Uint8Array, text: string): number {
 
 function readInterleaved(bytes: Uint8Array): number[] {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	return Array.from({ length: bytes.byteLength / 4 }, (_value, index) => view.getFloat32(index * 4, true));
+	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }
 
 /** Every distinct MPEG-1 Layer III frame rate in the stream, ascending. */

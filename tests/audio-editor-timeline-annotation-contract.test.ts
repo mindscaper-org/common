@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/timeline-annotation.ts';
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from '../src/common/editor/project-foundation-validation.ts';
 import type { HoldTempoMap } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const TEMPO_MAP: HoldTempoMap = {
 	mode: 'musical',
@@ -78,7 +79,7 @@ test('sample-only collections validate tempo events without allocating a beat in
 		}
 		return freeze(value);
 	});
-	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	})) };
 	const collection = [sampleMarker(), sampleRegion()];
@@ -101,7 +102,7 @@ test('collection creation checks each canonical musical row only once', context 
 			&& 'den' in value && value.den === 2) canonicalBeats++;
 		return freeze(value);
 	});
-	const markers = Array.from({ length: 64 }, (_, index) => musicalMarker({ id: `marker-${index}` }));
+	const markers = createFixtureArray(64, (index) => musicalMarker({ id: `marker-${index}` }));
 	assert.deepEqual(createTimelineAnnotationsV11(markers, COLLECTION_CONTEXT), markers);
 	assert.equal(canonicalBeats, markers.length * 2);
 	assert.throws(() => createTimelineAnnotationsV11([markers[0], markers[0]], COLLECTION_CONTEXT), /duplicate annotation ID/u);
@@ -167,7 +168,7 @@ test('annotation collection factories retain document order and clone opaque ext
 
 test('annotation collection validation bounds count, identity, sequence ownership, and batches', () => {
 	assert.equal(AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations, 4_096);
-	const maximum = Array.from({ length: 4_096 }, (_, index) => sampleMarker({
+	const maximum = createFixtureArray(4_096, (index) => sampleMarker({
 		id: `annotation-${String(index)}`,
 		positionFrame: index,
 	}));

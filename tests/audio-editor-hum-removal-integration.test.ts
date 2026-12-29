@@ -8,6 +8,7 @@ import { PROJECT_FEATURE_AUDIO_EFFECT_TYPES } from '../src/common/editor/project
 import { applyAudioSelectionEffectAsync, estimateAudioSelectionEffectOutputFrames } from '../src/common/editor/selection-effects.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
 import { nativeEffectParameterLabel } from '../src/common/editor/ui/inspector/effect-helpers.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Hum removal is reachable from Noise removal and repair and available in selection and realtime racks', () => {
 	assert.ok(audioEffectTypes().includes('hum-removal'));
@@ -33,7 +34,7 @@ test('Hum removal is reachable from Noise removal and repair and available in se
 
 test('selection Hum removal retains duration, reduces mains hum and leaves its input unchanged', async () => {
 	const rate = 8000;
-	const input = Float32Array.from({ length: rate * 4 }, (_, frame) => .4 * Math.sin(2 * Math.PI * 60 * frame / rate));
+	const input = createFixtureSamples(rate * 4, (frame) => .4 * Math.sin(2 * Math.PI * 60 * frame / rate));
 	const before = input.slice();
 	const params = { frequency: 60, harmonics: 3, bandwidth: 4, reduction: 30 };
 	assert.equal(estimateAudioSelectionEffectOutputFrames('hum-removal', input.length, params), input.length);

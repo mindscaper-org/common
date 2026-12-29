@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4 TTA1 encoder/muxer: stereo96k,4800 float input frames ->PCM24 lossless stream.
 // Reference is the separately invoked FFmpeg TTA decoder's complete interleaved f32le output.
 const ENCODED = [
@@ -50,5 +51,5 @@ export function nativeTtaFixture(): Readonly<{ file: File; channels: readonly Fl
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.tta', { type: 'audio/x-tta' }),
-		channels: [0, 1].map(channel => Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		channels: [0, 1].map(channel => createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { projectClipsToViewport } from '../src/common/editor/design-system-adapters/timeline.ts';
 import { createTimelineViewportClipIndex } from '../src/common/editor/design-system-adapters/timeline-viewport-index.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('indexed viewport projections preserve input order, long overlaps, and overscan boundaries', () => {
 	const clips = [
@@ -24,7 +25,7 @@ test('indexed viewport projections preserve input order, long overlaps, and over
 });
 
 test('indexed viewport queries agree with a scan throughout an unordered overlapping session', () => {
-	const clips = Array.from({ length: 400 }, (_, ordinal) => ({
+	const clips = createFixtureArray(400, (ordinal) => ({
 		id: String(ordinal),
 		timelineStartFrame: ordinal * 719 % 10_000,
 		durationFrames: 1 + ordinal * 317 % 3_000,
@@ -38,7 +39,7 @@ test('indexed viewport queries agree with a scan throughout an unordered overlap
 
 test('indexed scrolling reads only intersecting clip geometry after the snapshot is indexed', () => {
 	let geometryReads = 0;
-	const clips = Array.from({ length: 10_000 }, (_, ordinal) => ({
+	const clips = createFixtureArray(10_000, (ordinal) => ({
 		id: String(ordinal),
 		get timelineStartFrame() { geometryReads += 1; return ordinal * 1_000; },
 		get durationFrames() { geometryReads += 1; return 500; },

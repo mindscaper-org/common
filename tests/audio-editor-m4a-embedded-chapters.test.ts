@@ -11,6 +11,7 @@ import { isFileBackedAudioExport, registerRangeBackedAudioExport } from '../src/
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { createDesktopAudioCodecResult } from '../desktop/desktop-audio-codec-operation-contract.ts';
+import { createFixtureArray, createFixtureBytes, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const chapters = [
 	{ startFrame: 12_000, endFrame: 24_000, title: '日本語 = #1;\\\r\n' },
@@ -29,7 +30,7 @@ function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 test('M4A chapters reject container limits and malformed files without truncation', async () => {
 	const blob = new Blob([atom('ftyp'), atom('moov')]);
 	assert.equal(await embedM4aChapters(blob, [], 48_000), blob);
-	await assert.rejects(embedM4aChapters(blob, Array.from({ length: 256 }, () => chapters[0]!), 48_000), /255.*chapter|chapter.*255/iu);
+	await assert.rejects(embedM4aChapters(blob, createFixtureArray(256, () => chapters[0]!), 48_000), /255.*chapter|chapter.*255/iu);
 	await assert.rejects(embedM4aChapters(blob, [{ ...chapters[0]!, title: 'é'.repeat(128) }], 48_000), /255.*UTF|UTF.*255/iu);
 	await assert.rejects(embedM4aChapters(new Blob([Uint8Array.of(1)]), chapters, 48_000), /M4A|MP4/iu);
 	await assert.rejects(embedM4aChapters(new Blob([atom('ftyp')]), chapters, 48_000), /moov|movie/iu);
@@ -63,7 +64,7 @@ test('M4A metadata changes read box headers and metadata while retaining encoded
 });
 
 test('M4A chapters retain the encoded audio in a streamed desktop scratch file', async () => {
-	const mediaAtom = atom('mdat', Uint8Array.from({ length: 4096 }, (_, index) => index & 255));
+	const mediaAtom = atom('mdat', createFixtureBytes(4096, (index) => index & 255));
 	const start = atom('ftyp');
 	const movie = atom('moov');
 	const raw = new Blob([start, movie, mediaAtom], { type: 'audio/mp4' });
@@ -140,7 +141,7 @@ test('the shipped FFmpeg reader decodes browser and desktop M4A chapters without
 		const coreModuleName = '@ffmpeg/core';
 		const { default: createCore } = await import(coreModuleName) as { default(options: { wasmBinary: Uint8Array }): Promise<Core> };
 		const core = await createCore({ wasmBinary: await readFile(new URL('../node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm', import.meta.url)) });
-		const pcm = Float32Array.from({ length: 96_000 }, (_, frame) => Math.sin(frame * 2 * Math.PI * 440 / 48_000) * 0.25);
+		const pcm = createFixtureSamples(96_000, (frame) => Math.sin(frame * 2 * Math.PI * 440 / 48_000) * 0.25);
 		core.FS.writeFile('mix.wav', encodeWav([pcm], { sampleRate: 48_000, bitDepth: 16, dither: false }));
 		for (const mode of ['tail', 'faststart', 'fragmented', 'native-fragments']) {
 			const flags = mode === 'faststart' ? ['-movflags', '+faststart']

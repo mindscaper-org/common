@@ -38,6 +38,7 @@ import {
 	withDirectory,
 	workflowHarness,
 } from './fixtures/desktop-assistance-workflow-owned-video-highlight-stage-runtime.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the main bridge executes all seven closed transforms through authenticated custody', async () => {
 	assert.deepEqual(ASSISTANCE_WORKFLOW_OWNED_VIDEO_HIGHLIGHT_STAGE_IDS, [
@@ -230,10 +231,10 @@ test('guided dense-shot sampling crosses one producer as ordered strict frame pa
 		const video = Uint8Array.of(1, 3, 3, 7);
 		const authority = { ...selectedVideoAuthority(digest(video)), sourceEndFrame, timescale: 1,
 			selectionEndFrame: sourceEndFrame * 48_000,
-			frames: Array.from({ length: sourceEndFrame + 1 }, (_, sourceFrame) => ({
+			frames: createFixtureArray(sourceEndFrame + 1, (sourceFrame) => ({
 				sourceFrame, presentationTick: String(sourceFrame), timelineFrame: sourceFrame * 48_000,
 			})) };
-		const boundaries = Array.from({ length: shotCount - 1 }, (_, index) => {
+		const boundaries = createFixtureArray(shotCount - 1, (index) => {
 			const sourceFrame = (index + 1) * shotFrames;
 			return { sourceFrame, presentationTick: String(sourceFrame), score: 1 };
 		});

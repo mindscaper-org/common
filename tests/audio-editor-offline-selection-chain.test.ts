@@ -5,11 +5,12 @@ import { runOfflineSelectionSegment } from '../src/common/editor/controller/effe
 import { runSelectionEffectChain } from '../src/common/editor/selection-effect-chain.ts';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
 import { matchAudacitySelectionChannels } from '../src/common/editor/audacity-selection.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const effect = (type: string) => ({ type, params: {} });
 test('private offline segments use bounded packets and retain every context-dependent execution barrier', async () => {
 	const packets: string[][] = []; const individual: string[] = [];
-	const steps = [...Array.from({ length: 35 }, () => effect('audacity-reverse')), effect('audacity-repair'), effect('audacity-amplify'), effect('audacity-normalize')];
+	const steps = [...createFixtureArray(35, () => effect('audacity-reverse')), effect('audacity-repair'), effect('audacity-amplify'), effect('audacity-normalize')];
 	const initial = [Float32Array.of(1, 2)];
 	const result = await runOfflineSelectionSegment(steps, initial, async (step, channels) => {
 		individual.push(step.type); return channels;

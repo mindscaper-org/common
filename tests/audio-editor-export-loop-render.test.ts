@@ -10,6 +10,7 @@ import { applyMediaChannelMapping, normalizeMediaExportSettings } from '../src/c
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { encodeWav, createWavStreamEncoder } from '../src/common/editor/wav.js';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
 const captured = [Float32Array.of(.125, .25, .375, .5, .25, .125, 0, 0, .125, .25)];
@@ -36,7 +37,7 @@ test('offline export wraps tails before resampling and encoding the exact loop e
 				resampled = true;
 				assert.deepEqual(Array.from(runtime.encodingRuntime.audioBufferChannels(buffer)[0]!), expected);
 				assert.equal(frames, 8);
-				const channels = [Float32Array.from({ length: frames }, (_, index) => expected[Math.floor(index / 2)]!)];
+				const channels = [createFixtureSamples(frames, (index) => expected[Math.floor(index / 2)]!)];
 				return { sampleRate, length: frames, numberOfChannels: 1, getChannelData: () => channels[0]! };
 			},
 		},

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import { placeUnifiedExactLinearRgbaFrameV13 } from '../src/common/editor/unified-exact-linear-rgba-v13.ts';
+import { createFixtureArray, createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('axis-aligned exact placement prepares interpolation addresses per row and column', () => {
 	const floor = Math.floor;
@@ -82,7 +83,7 @@ test('accessor-backed frame dimensions retain live reads through the affine path
 function fixture(variant: number): Parameters<typeof placeUnifiedExactLinearRgbaFrameV13>[0] {
 	const float = variant % 2 === 1;
 	const width = 11, height = 7;
-	const values = Array.from({ length: width * height * 4 }, (_unused, index) => (
+	const values = createFixtureArray(width * height * 4, (index) => (
 		((index * 73 + variant * 29) % 256) / (float ? 255 : 1)
 	));
 	const crop = variant % 3 === 0
@@ -110,7 +111,7 @@ function fixture(variant: number): Parameters<typeof placeUnifiedExactLinearRgba
 		},
 		intervalProgress: (variant % 7) / 7, opacity: (variant % 5) / 4,
 		...(variant % 3 === 0 ? {} : {
-			mask: Uint8Array.from({ length: 19 * 13 }, (_unused, index) => (index * 29) % 256),
+			mask: createFixtureBytes(19 * 13, (index) => (index * 29) % 256),
 		}),
 	};
 }

@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -23,10 +24,10 @@ const inversion = () => createVideoEffect('point-curves-v1', { params: { master:
 const shadows = () => createVideoEffect('parametric-curves-v1', { params: { masterShadows: 100 } });
 
 test('actual pinned WASM curve graphs preserve literal independent point/parametric byte goldens and every alpha value', () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n, n, n, n]).flat());
-	assert.deepEqual(execute(source, [inversion()]), Array.from({ length: 256 }, (_, n) => [255 - n, 255 - n, 255 - n, n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, n, n, n]).flat());
+	assert.deepEqual(execute(source, [inversion()]), createFixtureArray(256, (n) => [255 - n, 255 - n, 255 - n, n]).flat());
 	// Default shadows has knots (0,0), (1/8,1/4), (3/8,3/8), followed by identity.
-	assert.deepEqual(execute(source, [shadows()]), Array.from({ length: 256 }, (_, n) => {
+	assert.deepEqual(execute(source, [shadows()]), createFixtureArray(256, (n) => {
 		const byte = n <= 31 ? 2 * n : n <= 95 ? Math.floor(n / 2 + 48.3125) : n; return [byte, byte, byte, n];
 	}).flat());
 	assert.deepEqual(execute(Uint8Array.of(0, 32, 64, 1, 128, 192, 255, 127), [inversion(), shadows()]), [255, 223, 191, 1, 127, 79, 0, 127]);
@@ -34,8 +35,8 @@ test('actual pinned WASM curve graphs preserve literal independent point/paramet
 });
 
 test('pinned WASM follows exact Float64 knots, fractional splits and both ordered chains through the shared CPU owner', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n, (n * 17) % 256, 255 - n, n]).flat());
-	const point = () => createVideoEffect('point-curves-v1', { params: { master: Array.from({ length: 32 }, (_, n) => ({ x: n / 31, y: ((n * 17) % 32) / 31 })),
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (n * 17) % 256, 255 - n, n]).flat());
+	const point = () => createVideoEffect('point-curves-v1', { params: { master: createFixtureArray(32, (n) => ({ x: n / 31, y: ((n * 17) % 32) / 31 })),
 		red: [{ x: 0, y: 0.2 }, { x: 0.5, y: 0.1 }, { x: 0.5000000000000001, y: 0.9 }, { x: 1, y: 0.3 }] } });
 	const parametric = () => createVideoEffect('parametric-curves-v1', { params: { masterShadows: 33.3, masterDarks: -73.25,
 		greenLights: -37.125, blueHighlights: 12.5, shadowSplit: 0.1, midtoneSplit: 0.6, highlightSplit: 0.9 } });

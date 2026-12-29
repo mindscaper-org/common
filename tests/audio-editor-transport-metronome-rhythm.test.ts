@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/controller/transport/internal/transport-service.ts';
 import { createRoutedRecordingCaptureService } from '../src/common/editor/controller/recording/internal/routed-recording-capture-service.ts';
 import { createRecordingCaptureFixture, createScope } from './fixtures/recording-capture-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const BPM = 120;
@@ -56,7 +57,7 @@ test('timer jitter cannot change the pulse train at all', async () => {
 });
 
 test('a loop that ends between beats schedules the first pulse at every wrap', async () => {
-	const expected = Array.from({ length: RUN_SECONDS / 0.75 }, (_, loop) => [loop * 0.75, loop * 0.75 + 0.5]).flat();
+	const expected = createFixtureArray(RUN_SECONDS / 0.75, (loop) => [loop * 0.75, loop * 0.75 + 0.5]).flat();
 	for (const options of [
 		{ jitterSeconds: 0, stallEvery: 0, stallSeconds: 0 },
 		{ jitterSeconds: 0.03, stallEvery: 5, stallSeconds: 0.06 },
@@ -66,7 +67,7 @@ test('a loop that ends between beats schedules the first pulse at every wrap', a
 });
 
 test('a loop starting between beats keeps its project-time pulse phase across wraps', async () => {
-	const expected = Array.from({ length: RUN_SECONDS }, (_, loop) => [loop + 0.25, loop + 0.75]).flat();
+	const expected = createFixtureArray(RUN_SECONDS, (loop) => [loop + 0.25, loop + 0.75]).flat();
 	const clicks = await runMetronome({ jitterSeconds: 0.03, stallEvery: 5, stallSeconds: 0.06 }, 1, 0.25);
 	assert.deepEqual(clicks, expected);
 });
@@ -92,7 +93,7 @@ test('a stall longer than the lookahead drops pulses rather than firing them lat
 });
 
 function expectedPulses(count: number): readonly number[] {
-	return Array.from({ length: count }, (_, index) => Number((index * BEAT_SECONDS).toFixed(9)));
+	return createFixtureArray(count, (index) => Number((index * BEAT_SECONDS).toFixed(9)));
 }
 
 async function runMetronome(

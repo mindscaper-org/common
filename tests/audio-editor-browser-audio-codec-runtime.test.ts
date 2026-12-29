@@ -18,6 +18,7 @@ import {
 } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('browser audio runtime deinterleaves dedicated decode bytes and rejects inconsistent geometry', async () => {
 	const requests: unknown[] = [];
@@ -70,8 +71,8 @@ test('the browser FLAC runtime publishes mapped audio and metadata through the b
 		},
 		webCodecsAac: false,
 	});
-	const left = Float32Array.from({ length: 192 }, (_, index) => (index % 8 - 4) / 8);
-	const right = Float32Array.from({ length: 192 }, (_, index) => (index % 6 - 3) / 8);
+	const left = createFixtureSamples(192, (index) => (index % 8 - 4) / 8);
+	const right = createFixtureSamples(192, (index) => (index % 6 - 3) / 8);
 	const file = new Blob([Uint8Array.from(encodeWav([left, right], {
 		sampleRate: 48_000, bitDepth: 32, float: true,
 	}))], { type: 'audio/wav' });

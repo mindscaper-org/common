@@ -4,6 +4,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createCurrentAudioEditorProject } from '../../src/common/editor/project-current.ts';
 import { projectForCommandConsumers } from '../../src/common/editor/project-current-runtime.ts';
 import { brandRuntimeProjectProjection } from '../../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export interface CommandClip extends Record<string, unknown> {
 	id: string;
@@ -24,7 +25,7 @@ export interface CommandFixture extends Record<string, unknown> {
 }
 
 export function commandFixture(count = 120, tracks = 1): CommandFixture {
-	const clips = Array.from({ length: count }, (_, index) => createAudioClip({
+	const clips = createFixtureArray(count, (index) => createAudioClip({
 		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100,
 		sourceStartFrame: index * 20, sourceDurationFrames: 20, durationFrames: 20,
 	}));

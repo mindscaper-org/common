@@ -7,6 +7,7 @@ import { createSelectionEffectPreviewService } from '../src/common/editor/contro
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { defaultMixerChannelMapV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const wider of [2, 6]) test(`Amplify Preview mixes a mono selection into a ${wider}-channel target using the normal mono route`, async () => {
 	const params = { gainDb: 0, allowClipping: true };
@@ -26,7 +27,7 @@ for (const wider of [2, 6]) test(`Amplify Preview mixes a mono selection into a 
 		}) }, estimateAudioSelectionEffectPeakBytes: () => 0, getProject: () => ({}),
 		mixNyquistPreviewChannels, normalizeAudioSelectionEffectParams, projectDurationFrames: () => 480,
 		projectSampleRate: () => 48_000, publishDocumentSnapshot() {}, setStatus() {},
-		renderDryTrackRange: async (track: string) => Array.from({ length: track === '0' ? 1 : wider }, () => new Float32Array(480).fill(track === '0' ? .25 : 0)),
+		renderDryTrackRange: async (track: string) => createFixtureArray(track === '0' ? 1 : wider, () => new Float32Array(480).fill(track === '0' ? .25 : 0)),
 		resolveInteractiveAudacityParams: (_type: string, options: unknown) => options,
 		runSelectionEffectWorker: async (request: { effectType: string; channels: Float32Array[]; sampleRate: number; params: typeof params }) => ({
 			channels: await applyAudacityEffectAsync(request.effectType, request.channels, request.sampleRate, request.params),

@@ -7,13 +7,14 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { fcpxmlSplitEdit } from './helpers/fcpxml-split-edit-fixture.ts';
 import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-fcpxml-import.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) for (const [start, duration] of [[1, 4], [3, 1], [1, undefined]] as const) {
 	test(`FCPXML ${host} split audio has its own extent, start=${String(start)}, duration=${String(duration)}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {
-			const channel = Float32Array.from({ length: 6 * 48000 }, (_, frame) => .1 + .01 * Math.floor(frame / 48000));
+			const channel = createFixtureSamples(6 * 48000, (frame) => .1 + .01 * Math.floor(frame / 48000));
 			await controller.actions.project.importFiles([
 				new File([fcpxmlSplitEdit(host, start, duration)], 'Split.fcpxml', { type: 'application/xml' }),
 				new File([Uint8Array.from(encodeWav([channel], { sampleRate: 48000, float: true }))], 'dialogue.wav', { type: 'audio/wav' }),

@@ -11,6 +11,7 @@ import test, { type TestContext } from 'node:test';
 import { validateNativeSourceWitnesses } from '../scripts/lib/e2e-native-source-witness.mjs';
 import { sha256Digest, stableSha256Digest } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { E2E_REPOSITORY_URL_PREFIX } from '../scripts/lib/e2e-coverage-prefixes.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const surface = 'browser-chromium-soundscaper-renderer';
 const otherSurface = 'browser-chromium-framescaper-renderer';
@@ -45,7 +46,7 @@ function fixture(t: TestContext, generated: string, options: { original?: string
 	const mappings = generated.split('\n').map((text, line) => {
 		const targetLine = options.originalLine ? options.originalLine(line) : line;
 		let previousGeneratedColumn = 0;
-		return Array.from({ length: text.length }, (_, column) => {
+		return createFixtureArray(text.length, (column) => {
 			const source = targetLine === null || options.ownedColumn?.(line, column) === false ? 0 : 1, originalLine = source === 0 ? 0 : targetLine ?? 0;
 			const fields = [column - previousGeneratedColumn, source - previousSource, originalLine - previousLine, column - previousColumn];
 			previousGeneratedColumn = column; previousSource = source; previousLine = originalLine; previousColumn = column;

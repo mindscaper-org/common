@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|PCM_16,1000Hz/1000frames and48000Hz/48000frames.
 // One-second .25-amplitude80Hz sine, sf_writef_float; independently read with sf_readf_float.
 const ENCODED_1000 = [
@@ -73,6 +74,6 @@ export function lowClockPcmFixture(rate: 1000 | 48000): Readonly<{ file: File; c
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(rate === 1000 ? ENCODED_1000 : ENCODED_48000, 'base64')));
 	assert.equal(createHash('sha256').update(bytes).digest('hex'), rate === 1000 ? SHA256_1000 : SHA256_48000);
 	const reference = inflateSync(Buffer.from(rate === 1000 ? REFERENCE_1000 : REFERENCE_48000, 'base64'));
-	const channel = Float32Array.from({ length: rate }, (_, frame) => reference.readFloatLE(frame * 4));
+	const channel = createFixtureSamples(rate, (frame) => reference.readFloatLE(frame * 4));
 	return { file: new File([bytes], `Original ${rate}.wav`, { type: 'audio/wav' }), channel };
 }

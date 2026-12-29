@@ -12,11 +12,12 @@ import { validateSoundscaperProject, type SoundscaperProject } from '../src/soun
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 44_100;
-const mono = Float32Array.from({ length: rate }, (_, frame) => (frame % 83 - 41) / 64);
+const mono = createFixtureSamples(rate, (frame) => (frame % 83 - 41) / 64);
 const planesFor = (width: number) => [mono, ...Array.from({ length: width - 1 }, (_, index) =>
-	Float32Array.from({ length: rate }, (_, frame) => ((frame + index * 3) % 83 - 41) * (index + 2) / 2_048))];
+	createFixtureSamples(rate, (frame) => ((frame + index * 3) % 83 - 41) * (index + 2) / 2_048))];
 const wave = (name = 'Dialogue.wav', channels: readonly Float32Array[] = [mono]) =>
 	new File([Uint8Array.from(encodeWav(channels, { sampleRate: rate, float: true }))], name, { type: 'audio/wav' });
 const time = (value: number) => ({ OTIO_SCHEMA: 'RationalTime.1', rate: 24, value });

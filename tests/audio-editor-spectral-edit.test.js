@@ -7,13 +7,14 @@ import {
 	deleteSpectralSelection,
 } from '../src/common/editor/spectral-edit.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 test('spectral Delete attenuates the selected band while preserving other frequencies and time', () => {
 	const sampleRate = 8_192;
 	const frames = sampleRate;
-	const input = Float32Array.from({ length: frames }, (_, frame) => (
+	const input = createFixtureSamples(frames, (frame) => (
 		0.45 * Math.sin(2 * Math.PI * 1_024 * frame / sampleRate)
 		+ 0.35 * Math.sin(2 * Math.PI * 3_072 * frame / sampleRate)
 	));
@@ -33,7 +34,7 @@ test('spectral Delete attenuates the selected band while preserving other freque
 
 test('spectral Amplify applies dB gain and does not mutate inputs', () => {
 	const sampleRate = 8_192;
-	const input = Float32Array.from({ length: 4_096 }, (_, frame) => 0.1 * Math.sin(2 * Math.PI * 512 * frame / sampleRate));
+	const input = createFixtureSamples(4_096, (frame) => 0.1 * Math.sin(2 * Math.PI * 512 * frame / sampleRate));
 	const before = input.slice();
 	const output = applySpectralGain([input], {
 		sampleRate,
@@ -61,11 +62,11 @@ test('spectral editor validates ranges and supports exact pass-through copies', 
 test('spectral replacement takes processed bins only inside the selected band', () => {
 	const sampleRate = 8_192;
 	const frames = sampleRate;
-	const input = Float32Array.from({ length: frames }, (_, frame) => (
+	const input = createFixtureSamples(frames, (frame) => (
 		0.2 * Math.sin(2 * Math.PI * 512 * frame / sampleRate)
 		+ 0.25 * Math.sin(2 * Math.PI * 2_048 * frame / sampleRate)
 	));
-	const replacement = Float32Array.from({ length: frames }, (_, frame) => (
+	const replacement = createFixtureSamples(frames, (frame) => (
 		0.5 * Math.sin(2 * Math.PI * 512 * frame / sampleRate)
 		+ 0.05 * Math.sin(2 * Math.PI * 2_048 * frame / sampleRate)
 	));
@@ -84,8 +85,8 @@ test('spectral replacement takes processed bins only inside the selected band', 
 });
 
 test('spectral replacement preserves time outside the rectangle and validates layouts', () => {
-	const input = Float32Array.from({ length: 256 }, (_, frame) => Math.sin(frame / 8));
-	const replacement = Float32Array.from({ length: 256 }, () => 0);
+	const input = createFixtureSamples(256, (frame) => Math.sin(frame / 8));
+	const replacement = createFixtureSamples(256, () => 0);
 	const output = applySpectralReplacement([input], [replacement], {
 		sampleRate: 8_000,
 		startFrame: 64,

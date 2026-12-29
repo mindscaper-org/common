@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-preparation.ts';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [operation, modelRate, mono] of [
 	['speech-enhancement', 48000, false], ['dereverberation', 44100, false], ['source-separation', 44100, false],
@@ -19,8 +20,7 @@ for (const [operation, modelRate, mono] of [
 	for (const inputRate of [16000, 44100, 48000, 96000]) {
 		const frames = Math.floor(inputRate / 4) + 17;
 		async function* chunks() {
-			for (let start = 0; start < frames; start += 307) yield [0.4, 0.2].map(gain => Float32Array.from(
-				{ length: Math.min(307, frames - start) }, (_, i) => gain * Math.sin(2 * Math.PI * 997 * (start + i) / inputRate)));
+			for (let start = 0; start < frames; start += 307) yield [0.4, 0.2].map(gain => createFixtureSamples(Math.min(307, frames - start), (i) => gain * Math.sin(2 * Math.PI * 997 * (start + i) / inputRate)));
 		}
 		const body = await createLocalAssistanceAudioWaveFromChunks(operation, chunks(), frames, inputRate, 2);
 		try {

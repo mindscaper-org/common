@@ -7,8 +7,9 @@ import { createEffectControlsService } from '../src/common/editor/controller/eff
 import { createEffectPresetActions } from '../src/common/editor/controller/effects/effect-library-action-groups.ts';
 import { createEffectMacroLibraryService, createInitialEffectMacroLibrary } from '../src/common/editor/controller/effects/effect-macro-library-service.ts';
 import { createAudioEditorEffectPresets, listAudioEditorEffectPresets } from '../src/common/editor/effect-presets.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const points = Array.from({ length: 32 }, (_, index) => ({ frequency: 20 + index * 100, gain: Math.sin(index) * 6 }));
+const points = createFixtureArray(32, (index) => ({ frequency: 20 + index * 100, gain: Math.sin(index) * 6 }));
 const stamp = '2026-10-25T10:00:00.000Z';
 function ownedLibraries() {
 	const owned = createControllerOwnedStateComposition({ effectPresets: createAudioEditorEffectPresets(),
@@ -40,7 +41,7 @@ test('rack preset listing retains an owned unchanged catalog and detaches all pu
 	const actions = createEffectPresetActions({ ...service, effectLibraryState: state,
 		state: { selectedTrackId: null, projectAdministrationPending: false }, listAudioEditorEffectPresets },
 		(_capability, operation) => operation);
-	await actions.import(JSON.stringify({ schemaVersion: 1, presets: Array.from({ length: 40 }, (_, index) => ({
+	await actions.import(JSON.stringify({ schemaVersion: 1, presets: createFixtureArray(40, (index) => ({
 		id: `curve-${index}`, name: `Curve ${index}`, effectType: 'audacity-filter-curve-eq', params: { points }, createdAt: stamp, updatedAt: stamp,
 	})) }));
 	assert.equal(writes, 1);
@@ -56,7 +57,7 @@ test('rack preset listing retains an owned unchanged catalog and detaches all pu
 });
 
 test('owned macro name edits validate only the edited draft and retain storage publication', async () => {
-	const initial = createInitialEffectMacroLibrary({ schemaVersion: 1, macros: Array.from({ length: 40 }, (_, index) => ({
+	const initial = createInitialEffectMacroLibrary({ schemaVersion: 1, macros: createFixtureArray(40, (index) => ({
 		id: `macro-${index}`, name: `Macro ${index}`, effects: [{ id: 'curve-step', type: 'audacity-filter-curve-eq', params: { points }, enabled: true }],
 	})) });
 	const { state, ports } = ownedLibraries(); ports.bootstrap.setEffectMacros(initial);

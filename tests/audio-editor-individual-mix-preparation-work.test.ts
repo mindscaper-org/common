@@ -10,15 +10,16 @@ import { EditorControllerLifetime } from '../src/common/editor/controller/shared
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { ControllerProject, ControllerSource } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(count = 20) {
 	const base = createSoundscaperProject({ id: 'individual-work',
 		sources: [{ id: 'source', storageKey: 'source', frameCount: 4, channelCount: 2, sampleRate: 48_000 }],
-		tracks: Array.from({ length: count }, (_, index) => ({ id: `track-${index}`, name: `Track ${index}`, clipIds: [`clip-${index}`], gain: .25 })),
-		clips: Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
+		tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`, name: `Track ${index}`, clipIds: [`clip-${index}`], gain: .25 })),
+		clips: createFixtureArray(count, (index) => ({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: 0,
 			sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4 })),
-		selection: { startFrame: 0, endFrame: 0, trackIds: Array.from({ length: count }, (_, index) => `track-${index}`), clipIds: [] },
-		automationLanes: Array.from({ length: count }, (_, index) => ({ id: `gain-${index}`,
+		selection: { startFrame: 0, endFrame: 0, trackIds: createFixtureArray(count, (index) => `track-${index}`), clipIds: [] },
+		automationLanes: createFixtureArray(count, (index) => ({ id: `gain-${index}`,
 			address: { kind: 'strip', strip: { kind: 'track', id: `track-${index}` }, parameterId: 'gain' },
 			timebase: 'absolute-samples', points: [{ id: `point-${index}`, position: 0, value: .5 }], segments: [] })) });
 	return createSoundscaperProject({ ...base, mixer: { ...base.mixer, edges: base.mixer.edges.map(edge =>

@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { preparePffftSpectrogram } from '../src/common/editor/pffft-spectrogram.js';
 import { drawAudacityClipSpectrogram } from '../src/common/editor/ui/timeline/TimelineCanvasRenderer.jsx';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrogram canvas paints compact streamed columns through the right edge', () => {
 	const rectangles: Array<{ x: number; width: number; color: string }> = [];
@@ -23,7 +24,7 @@ test('spectrogram canvas paints compact streamed columns through the right edge'
 		columns: {
 			width: 32,
 			pixelSkip: 4,
-			channels: [Array.from({ length: 8 }, () => new Array(16).fill(0.001))],
+			channels: [createFixtureArray(8, () => new Array(16).fill(0.001))],
 		},
 		fftWindowSize: 64,
 		sampleRate: 48_000,
@@ -39,7 +40,7 @@ test('spectrogram canvas paints compact streamed columns through the right edge'
 
 test('direct spectrogram renders FFT detail across more than 200 visible frequency bands', async () => {
 	await preparePffftSpectrogram(2_048);
-	const samples = Float32Array.from({ length: 8_192 }, (_, frame) => (
+	const samples = createFixtureSamples(8_192, (frame) => (
 		Math.sin(2 * Math.PI * 440 * frame / 48_000)
 	));
 	const rows: number[] = [];

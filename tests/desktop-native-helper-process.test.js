@@ -36,6 +36,7 @@ import {
 	validateHelperAudioDeviceOpenResult,
 } from '../desktop/native-helper-results.ts';
 import { NATIVE_AUDIO_INVENTORY_HANDLE } from '../desktop/native-helper-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const JOB_ID = 'a'.repeat(40);
 const OTHER_JOB_ID = 'b'.repeat(40);
@@ -449,7 +450,7 @@ test('the largest inventory the schema admits is one the helper wire can carry',
 		backend: 'alsa'.padEnd(254, 'x'),
 		status: 'available',
 		detail: 'd'.repeat(MAXIMUM_NATIVE_AUDIO_INVENTORY_DETAIL_BYTES - 2),
-		devices: Array.from({ length: MAXIMUM_NATIVE_AUDIO_DEVICES }, (_, index) => ({
+		devices: createFixtureArray(MAXIMUM_NATIVE_AUDIO_DEVICES, (index) => ({
 			handle: maximalText(`hw:${String(index)},0`),
 			label: maximalText('ALSA PCM hint'),
 			direction: 'duplex',
@@ -479,7 +480,7 @@ test('an inventory larger than one answer is trimmed deliberately rather than fa
 				detail: '',
 				devices: [
 					{ handle: 'z'.repeat(300), label: 'Unnameable', direction: 'input' },
-					...Array.from({ length: 400 }, (_, index) => ({
+					...createFixtureArray(400, (index) => ({
 						handle: `hw:${String(index)},0`.padEnd(190, 'h'),
 						label: 'An ALSA PCM hint with a description far longer than one answer can carry'.repeat(8),
 						direction: 'input',

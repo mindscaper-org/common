@@ -5,10 +5,11 @@ import { readFile } from 'node:fs/promises';
 import { encodeDedicatedAudioPcm } from '../../src/common/editor/browser-dedicated-audio-codec.ts';
 import { metadataBytes, vorbisCommentBytes } from '../../src/common/editor/audio-metadata-values.ts';
 import { oggPageCrc } from '../../src/common/editor/ogg-page-crc.ts';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 /** Separate, repeated records are the Xiph-recommended representation of multiple performers. */
 export async function repeatedVorbisCommentsFixture(format: 'flac' | 'ogg-vorbis' | 'opus', repeated = true): Promise<File> {
-	const pcm = Float32Array.from({ length: 4800 }, (_, frame) => Math.sin(frame * .04) * .15);
+	const pcm = createFixtureSamples(4800, (frame) => Math.sin(frame * .04) * .15);
 	const encoded = await encodeDedicatedAudioPcm({ format, input: new Uint8Array(pcm.buffer),
 		frameCount: pcm.length, sampleRate: 48_000, channelCount: 1, maximumOutputBytes: 1024 ** 2,
 		settings: format === 'flac' ? { compressionLevel: 5 } : format === 'opus' ? { bitrateKbps: 128, vbrMode: 0 } : { quality: 4 } },

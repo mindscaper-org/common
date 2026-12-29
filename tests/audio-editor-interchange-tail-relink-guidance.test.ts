@@ -6,10 +6,11 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
-const left = Float32Array.from({ length: rate }, (_, frame) => (frame % 23 - 7) / 64);
-const right = Float32Array.from({ length: rate }, (_, frame) => (frame % 11 + 3) / 64);
+const left = createFixtureSamples(rate, (frame) => (frame % 23 - 7) / 64);
+const right = createFixtureSamples(rate, (frame) => (frame % 11 + 3) / 64);
 const recording = (length: number) => new File([Uint8Array.from(encodeWav([left.subarray(0, length), right.subarray(0, length)],
 	{ sampleRate: rate, float: true }))], 'Dialogue.wav', { type: 'audio/wav' });
 const fcpxml = `<fcpxml version="1.10"><resources><format id="format" frameDuration="1/24s"/>

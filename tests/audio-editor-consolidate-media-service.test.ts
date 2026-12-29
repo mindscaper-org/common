@@ -9,8 +9,9 @@ import {
 	type ConsolidateMediaStore,
 } from '../src/common/editor/controller/document/consolidate-media-service.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
-const AUDIO = Uint8Array.from({ length: 4_096 }, (_value, index) => index % 251);
+const AUDIO = createFixtureBytes(4_096, (index) => index % 251);
 const AUDIO_DIGEST = digestScapeBytes(AUDIO);
 
 test('a linked source is copied under its own key and then unlinked, in that order', async () => {

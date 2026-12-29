@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { withDetailSharpenPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-sharpen-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -28,7 +29,7 @@ test('actual pinned WASM detail graph preserves literal replicated-edge and nega
 });
 
 test('actual pinned WASM detail graph preserves every alpha and agrees with independent rational neighborhoods for fractional/clipped controls', async () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n,255-n,(n*17)%256,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n,255-n,(n*17)%256,n]).flat());
 	for (const [amount, threshold] of [[37.125,3],[200,0],[50,1],[0,0]] as const) {
 		const expected = reference(source, 16, amount, threshold), effect = sharp(amount, threshold);
 		const actual = execute(source, 16, [effect]), mismatch = actual.findIndex((n,i) => n !== expected[i]);
@@ -36,14 +37,14 @@ test('actual pinned WASM detail graph preserves every alpha and agrees with inde
 		const cpu = await withDetailSharpenPixelFrameV1({ frame: { descriptor: { schemaVersion: 1, width: 16, height: 16,
 			sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: source }, effect }, view => [...view.pixels],
 		{ limits: { maximumSidePixels: 16, maximumPixels: 256, maximumBytes: 1024 } });
-		assert.deepEqual(cpu, expected); assert.deepEqual(expected.filter((_, n) => n % 4 === 3), Array.from({ length: 256 }, (_, n) => n));
+		assert.deepEqual(cpu, expected); assert.deepEqual(expected.filter((_, n) => n % 4 === 3), createFixtureArray(256, (n) => n));
 	}
 	const hidden = Uint8Array.of(255,0,255,0,100,40,10,127,0,255,0,0);
 	assert.deepEqual(execute(hidden, 3, [sharp()]), [...hidden]);
 });
 
 test('owning multi-input graph composes two sharpen stages and an ordered curve with independent alpha/hidden-RGB goldens', () => {
-	const source = new Uint8Array(Array.from({ length: 256 }, (_, n) => [n,255-n,(n*17)%256,n]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n,255-n,(n*17)%256,n]).flat());
 	const invert = createVideoEffect('point-curves-v1', { params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } });
 	const inverted = (bytes: readonly number[]) => bytes.map((n,i) => i%4===3 ? n : 255-n);
 	const first = reference(source,16,37.125,3), twice = reference(new Uint8Array(first),16,50,1);
@@ -51,7 +52,7 @@ test('owning multi-input graph composes two sharpen stages and an ordered curve 
 	assert.deepEqual(execute(source,16,[sharp(37.125,3),invert,sharp(50,1)]),reference(new Uint8Array(inverted(first)),16,50,1));
 	assert.deepEqual(execute(source,16,[invert,sharp(50,1),sharp(37.125,3)]),
 		reference(new Uint8Array(reference(new Uint8Array(inverted([...source])),16,50,1)),16,37.125,3));
-	assert.deepEqual([...source].filter((_,i)=>i%4===3),Array.from({length:256},(_,n)=>n));
+	assert.deepEqual([...source].filter((_,i)=>i%4===3),createFixtureArray(256, (n)=>n));
 });
 
 test('owning graph joins wheel → sharpen → curve and a second sharpen without label collisions or alpha transport loss', () => {

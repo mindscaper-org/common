@@ -12,10 +12,11 @@ import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 /** The browser's exact RIFF16 tuple: only its fourth-index channel carries a 440 Hz signal. */
 function originalSurround() {
-	const bytes = Buffer.alloc(44 + 4800 * 6 * 2), pcm = Array.from({ length: 6 }, () => new Float32Array(4800));
+	const bytes = Buffer.alloc(44 + 4800 * 6 * 2), pcm = createFixtureArray(6, () => new Float32Array(4800));
 	bytes.write('RIFF', 0); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write('WAVEfmt ', 8);
 	bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(6, 22);
 	bytes.writeUInt32LE(48000, 24); bytes.writeUInt32LE(48000 * 12, 28); bytes.writeUInt16LE(12, 32);

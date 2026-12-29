@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/ui/timeline/spectral-center-gesture.ts';
 import { spectrogramFrequencyFraction, spectrogramScaleValue } from '../src/common/editor/ui/timeline/geometry.ts';
 import { clipLoopUpdateFields } from '../src/common/editor/audio-clip-loop.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('moving a spectral band preserves its displayed bandwidth and time selection', () => {
 	const band = { startFrame: 10, endFrame: 100, minimumFrequency: 200, maximumFrequency: 800 };
@@ -28,7 +29,7 @@ test('moving a spectral band preserves its displayed bandwidth and time selectio
 
 test('peak snapping analyzes the selected source interval and independent stereo channels', () => {
 	const rate = 8_192;
-	const samples = Float32Array.from({ length: rate * 2 }, (_, frame) => Math.sin(2 * Math.PI * (frame < rate ? 256 : 768) * frame / rate));
+	const samples = createFixtureSamples(rate * 2, (frame) => Math.sin(2 * Math.PI * (frame < rate ? 256 : 768) * frame / rate));
 	const clips = [{ id: 'audio', sourceId: 'source', timelineStartFrame: 0, durationFrames: rate * 2,
 		sourceStartFrame: 0, waveformStartFrame: 0, waveformEndFrame: rate * 2 }];
 	const controller = { getClipVisualData: () => ({ pcmWindow: { startFrame: rate, endFrame: rate * 2,
@@ -41,7 +42,7 @@ test('peak snapping analyzes the selected source interval and independent stereo
 
 test('linked source playback ignores the retained independent pitch when snapping spectral peaks', () => {
 	const sampleRate = 8192;
-	const samples = Float32Array.from({ length: sampleRate }, (_, frame) => Math.sin(2 * Math.PI * 256 * frame / sampleRate));
+	const samples = createFixtureSamples(sampleRate, (frame) => Math.sin(2 * Math.PI * 256 * frame / sampleRate));
 	const controller = { getClipVisualData: () => ({ buffer: { numberOfChannels: 1, getChannelData: () => samples } }) };
 	const clip = { id: 'audio', sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: 0,
 		sourceDurationFrames: sampleRate, durationFrames: sampleRate / 2, waveformStartFrame: 0, waveformEndFrame: sampleRate / 2,
@@ -52,7 +53,7 @@ test('linked source playback ignores the retained independent pitch when snappin
 
 test('looped spectral snapping keeps the repeat speed through later repetitions and splits', () => {
 	const sampleRate = 8192;
-	const samples = Float32Array.from({ length: sampleRate }, (_, frame) => Math.sin(2 * Math.PI * 256 * frame / sampleRate));
+	const samples = createFixtureSamples(sampleRate, (frame) => Math.sin(2 * Math.PI * 256 * frame / sampleRate));
 	const controller = { getClipVisualData: () => ({ buffer: { numberOfChannels: 1, getChannelData: () => samples } }) };
 	for (const periodFrames of [sampleRate, sampleRate / 2]) {
 		for (const offsetFrames of [0, periodFrames / 4]) {
@@ -90,7 +91,7 @@ test('moving a band back into a zoomed display retains its full bandwidth', () =
 
 test('spectral snapping finds real selected-audio peaks, ignoring silence and leakage', () => {
 	const rate = 8_192;
-	const samples = Float32Array.from({ length: 8_192 }, (_, frame) => Math.sin(2 * Math.PI * 512 * frame / rate)
+	const samples = createFixtureSamples(8_192, (frame) => Math.sin(2 * Math.PI * 512 * frame / rate)
 		+ 0.5 * Math.sin(2 * Math.PI * 1_024 * frame / rate));
 	const peaks = spectralSelectionPeaks([samples], rate, 2_048);
 	assert.ok(peaks.some(frequency => Math.abs(frequency - 512) < 4));
@@ -102,7 +103,7 @@ test('spectral snapping finds real selected-audio peaks, ignoring silence and le
 });
 
 test('peak snapping estimates frequencies between FFT bins', () => {
-	const samples = Float32Array.from({ length: 4_096 }, (_, frame) => Math.sin(2 * Math.PI * 512 * frame / 48_000));
+	const samples = createFixtureSamples(4_096, (frame) => Math.sin(2 * Math.PI * 512 * frame / 48_000));
 	const peak = snapSpectralCenterToPeak(550, spectralSelectionPeaks([samples], 48_000));
 	assert.ok(Math.abs(peak - 512) < 1);
 });

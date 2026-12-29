@@ -8,13 +8,14 @@ import { createAssistanceEmbeddingMatrixV1, reviewAssistanceEmbeddingMatrixV1 } 
 import { ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE, createAssistanceSemanticDerivativeBundleV1 } from '../src/common/editor/assistance/semantic-derivative-bundle-v1.ts';
 import { prepareLocalAssistanceGuidedHighlightVisualEvidenceV1 } from '../src/common/editor/controller/assistance/internal/guided/local-assistance-guided-highlight-visual-evidence.ts';
 import type { LocalAssistanceGuidedHighlightVideoSignalsV1 } from '../src/common/editor/controller/assistance/internal/guided/local-assistance-guided-highlight-signals.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const vector = new Float32Array(768); vector[0] = 1;
-const matrix = createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: Array.from({ length: 13_200 }, () => vector) });
+const matrix = createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: createFixtureArray(13_200, () => vector) });
 const bytes = createAssistanceSemanticDerivativeBundleV1({
 	provider: 'visual', schemaFamily: 'framescaper', schemaVersion: 1,
 	projectId: 'project', projectRevision: 7, sequenceId: 'sequence', sourceId: 'video-source', matrix,
-	rows: Array.from({ length: 13_200 }, (_, index) => ({ resultId: `visual-${String(index)}`, timelineFrame: index * 24_000, label: 'Visual sample' })), ocr: [],
+	rows: createFixtureArray(13_200, (index) => ({ resultId: `visual-${String(index)}`, timelineFrame: index * 24_000, label: 'Visual sample' })), ocr: [],
 });
 const record = { recordVersion: 1, derivativeVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,
 	kind: 'visual-index', projectId: 'project', mediaType: ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE,

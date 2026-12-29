@@ -5,11 +5,12 @@ import test from 'node:test';
 
 import { createSampleFrameBeatProjector, deriveSampleLockedTempoEventBeats, sampleFrameRangeToBeats, sampleFrameToBeat, validateSampleLockedTempoBeatAuthority } from '../src/common/editor/timeline-tempo-inverse.ts';
 import { beatToSampleFrame, type HoldTempoMap, type SampleFrame } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('maximum-size tempo maps invert one frame without quadratic event projections', () => {
 	const tempoMap = {
 		mode: 'musical' as const,
-		events: Array.from({ length: 4_096 }, (_, index) => ({
+		events: createFixtureArray(4_096, (index) => ({
 			id: `tempo-${String(index)}`,
 			beat: { num: index * 4, den: 1 },
 			bpm: { num: index % 2 ? 90 : 120, den: 1 },
@@ -26,7 +27,7 @@ test('maximum-size tempo maps invert one frame without quadratic event projectio
 
 for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} boundaries use the validated event facts`, () => {
 	let reads = 0;
-	const tempoMap: HoldTempoMap = { mode, events: Array.from({ length: 128 }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode, events: createFixtureArray(128, (index) => ({
 		get beat() { reads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
 		...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
 	})) };
@@ -88,7 +89,7 @@ test('one-shot inversion retains the admitted tempo at the chosen boundary', () 
 });
 
 test('prepared inverse searches the validated frame order without a prefix pass', context => {
-	const tempoMap: HoldTempoMap = { mode: 'musical', events: Array.from({ length: 128 }, (_, index) => ({
+	const tempoMap: HoldTempoMap = { mode: 'musical', events: createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
 	})) };
 	let prefixComparisons = 0;
@@ -149,7 +150,7 @@ test('one-shot inversion reuses the exact increment for edges in the same tempo 
 
 test('sample-locked authority validates each event in one derivation pass', () => {
 	let reads = 0;
-	const raw = Array.from({ length: 128 }, (_, index) => ({
+	const raw = createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 }, samplePosition: (24_000 * index) as SampleFrame,
 	}));
 	const events = new Proxy(raw, { get(target, key, receiver) {
@@ -171,7 +172,7 @@ test('sample-lock derivation reuses exact sample increments across adjacent equa
 			&& 'denominator' in value && (value.denominator === 24_000n || value.denominator === 32_000n)) increments++;
 		return freeze(value);
 	});
-	const events = Array.from({ length: 64 }, (_, index) => {
+	const events = createFixtureArray(64, (index) => {
 		const bpm = index < 32 ? 120 : 90;
 		return { samplePosition: 48_000 * index, bpm: index % 2 ? { num: bpm * 2, den: 2 } : { num: bpm, den: 1 } };
 	});

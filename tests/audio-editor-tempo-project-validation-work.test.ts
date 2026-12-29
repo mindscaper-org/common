@@ -6,17 +6,18 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { validateProjectFoundation } from '../src/common/editor/project-foundation-validation.ts';
 import { createLabel, createLabelTrack } from '../src/common/editor/project-media-factory.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';
 const BPM = { num: 120, den: 1 };
 const MEDIA = { sources: [], clips: [], tracks: [], binClips: [] };
 
 function fixture(mode: 'musical' | 'sampleLocked', size = 128) {
-	const events = Array.from({ length: size }, (_, index) => ({
+	const events = createFixtureArray(size, (index) => ({
 		id: `validation-tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
 		...(mode === 'sampleLocked' ? { samplePosition: 24_000 * index } : {}),
 	}));
-	const signatureMap = { events: Array.from({ length: size }, (_, index) => ({
+	const signatureMap = { events: createFixtureArray(size, (index) => ({
 		id: `validation-signature-${index}`, bar: index, numerator: 4, denominator: 4,
 	})) };
 	const tempoMap = { mode, events };
@@ -92,7 +93,7 @@ test('tempo and signature stable IDs are admitted once per persisted map', conte
 
 test('musical labels reuse the tempo lookup throughout foundation validation', () => {
 	const { project, events } = fixture('musical');
-	const labels = Array.from({ length: 64 }, (_, index) => createLabel({
+	const labels = createFixtureArray(64, (index) => createLabel({
 		id: `label-${index}`, anchor: 'musical', startBeat: { num: index, den: 1 }, endBeat: { num: index + 1, den: 1 },
 	}));
 	const withLabels = createCurrentAudioEditorProject({ ...project, tracks: [createLabelTrack({ id: 'labels', labels })],

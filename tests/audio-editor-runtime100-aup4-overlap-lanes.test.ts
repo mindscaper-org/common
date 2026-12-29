@@ -6,9 +6,10 @@ import test from 'node:test';
 import { assignAup4OverlapLanes } from '../src/common/editor/aup4-export-overlap-lanes.ts';
 import { legacyOverlapLanes } from './helpers/runtime100-aup4-overlap-legacy.ts';
 import { createAup4ExportPlan } from '../src/common/editor/aup4-export.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(count = 160) {
-	const clips = Array.from({ length: count }, (_, index) => ({ id: `clip-${String(index).padStart(3, '0')}`, sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 100, durationFrames: 100, trimStartFrames: 0, trimEndFrames: 0, envelope: [] })).reverse();
+	const clips = createFixtureArray(count, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 100, durationFrames: 100, trimStartFrames: 0, trimEndFrames: 0, envelope: [] })).reverse();
 	return { id: 'overlap-project', title: 'Overlap partition', sampleRate: 48000, selection: { startFrame: 0, endFrame: 0, trackIds: [] }, metadata: {}, master: { effects: [] }, sources: [{ id: 'source', name: 'Source', storageKey: 'source', sampleRate: 48000, originalSampleRate: 48000, channelCount: 1, frameCount: 100, sampleFormat: 'float32', mimeType: 'audio/wav' }], clips, tracks: [{ id: 'track', type: 'audio', name: 'Track', clipIds: clips.map(clip => clip.id), effects: [], envelope: [] }] };
 }
 
@@ -70,14 +71,14 @@ test('overlap lane choice matches an independent first-fit oracle over ties, reu
 	let seed = 0x19af10;
 	const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed; };
 	for (let trial = 0; trial < 150; trial++) {
-		const clips = Array.from({ length: 100 + random() % 200 }, (_, index) => ({ id: `clip-${index % 63}`, timelineStartFrame: trial % 3 ? random() % 30 : random() % 300, durationFrames: 1 + random() % 150 }));
+		const clips = createFixtureArray(100 + random() % 200, (index) => ({ id: `clip-${index % 63}`, timelineStartFrame: trial % 3 ? random() % 30 : random() % 300, durationFrames: 1 + random() % 150 }));
 		const expected = linearOracle(clips);
 		assert.deepEqual(assignAup4OverlapLanes(clips), expected, `trial ${trial}`);
 		assert.deepEqual(legacyOverlapLanes(clips), expected, `legacy trial ${trial}`);
 	}
 	for (const value of [-1, -0, 0, Number.NaN, Infinity, 1.5, Number.MAX_SAFE_INTEGER, '12', null, undefined]) {
 		for (const field of ['timelineStartFrame', 'durationFrames'] as const) {
-			const clips = [...Array.from({ length: 80 }, (_, index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 })), { id: 'late-invalid', timelineStartFrame: 0, durationFrames: 100, [field]: value }];
+			const clips = [...createFixtureArray(80, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 })), { id: 'late-invalid', timelineStartFrame: 0, durationFrames: 100, [field]: value }];
 			const expected = capture(() => linearOracle(clips));
 			assert.deepEqual(capture(() => assignAup4OverlapLanes(clips)), expected, `${field}: ${String(value)}`);
 			assert.deepEqual(capture(() => legacyOverlapLanes(clips)), expected, `legacy ${field}: ${String(value)}`);
@@ -93,8 +94,8 @@ test('overlap lane choice matches an independent first-fit oracle over ties, reu
 });
 
 test('large overlap inventories match the independent oracle across dense and sparse phases', () => {
-	const dense = Array.from({ length: 4000 }, (_, index) => ({ id: `c${index}`, timelineStartFrame: 0, durationFrames: 100 }));
-	const sparse = Array.from({ length: 30000 }, (_, index) => ({ id: `c${index}`, timelineStartFrame: index * 2, durationFrames: 1 }));
+	const dense = createFixtureArray(4000, (index) => ({ id: `c${index}`, timelineStartFrame: 0, durationFrames: 100 }));
+	const sparse = createFixtureArray(30000, (index) => ({ id: `c${index}`, timelineStartFrame: index * 2, durationFrames: 1 }));
 	const tail = sparse.map(clip => ({ ...clip, timelineStartFrame: clip.timelineStartFrame + 1000 }));
 	const mixed = [...dense.slice(0, 256), ...tail], wideMixed = [...dense, ...tail];
 	for (const [name, clips] of [['dense', dense], ['sparse', sparse], ['dense-then-sparse', mixed], ['wide-dense-then-sparse', wideMixed]] as const) {
@@ -103,7 +104,7 @@ test('large overlap inventories match the independent oracle across dense and sp
 });
 
 test('heap reuse chooses the lowest free lane ID before the earliest ending lane', () => {
-	const clips = [...Array.from({ length: 80 }, (_, index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: index === 8 ? 50 : index === 9 ? 10 : 100 })),
+	const clips = [...createFixtureArray(80, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: index === 8 ? 50 : index === 9 ? 10 : 100 })),
 		{ id: 'later-a', timelineStartFrame: 75, durationFrames: 100 }, { id: 'later-b', timelineStartFrame: 75, durationFrames: 100 }];
 	const lanes = assignAup4OverlapLanes(clips);
 	assert.deepEqual(lanes, linearOracle(clips));
@@ -114,7 +115,7 @@ test('heap reuse chooses the lowest free lane ID before the earliest ending lane
 test('overlap admission does not invoke numeric accessors on custom sorted arrays', () => {
 	function input() {
 		const trace: string[] = [];
-		const clips = Array.from({ length: 160 }, (_, index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 }));
+		const clips = createFixtureArray(160, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 }));
 		Object.defineProperty(clips, 'slice', { value: () => {
 			const sorted = [...clips], observed = sorted[63]!;
 			Object.defineProperty(sorted, 'sort', { value: () => {

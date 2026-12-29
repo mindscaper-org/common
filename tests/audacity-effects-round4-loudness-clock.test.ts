@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
 import { applyAudacityLoudnessNormalization } from '../src/common/editor/audacity-effects/basic.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [11_025, 22_050, 48_000]) {
 	for (const duration of [1, 2]) {
 		test(`a phrase followed by silence reaches the LUFS target at ${sampleRate} Hz over ${duration} seconds`, () => {
-			const samples = Float32Array.from({ length: sampleRate * duration }, (_, frame) =>
+			const samples = createFixtureSamples(sampleRate * duration, (frame) =>
 				frame < sampleRate * 0.4 ? 0.3 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate) : 0);
 			const normalized = applyAudacityLoudnessNormalization([samples], sampleRate, {
 				targetLufs: -23, dualMono: false,

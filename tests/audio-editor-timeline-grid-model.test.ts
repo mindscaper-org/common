@@ -10,6 +10,7 @@ import {
 	resolveTimelineRulerScale,
 	type TimelineRulerScale,
 } from '../src/common/editor/ui/timeline/timeline-grid-model.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const MINUTES_SECONDS: TimelineRulerScale = Object.freeze({ kind: 'minutes-seconds' as const });
@@ -135,7 +136,7 @@ test('a scrolled or fractionally zoomed viewport keeps whole-pixel columns on th
 	const fractional = lines(MINUTES_SECONDS, 133.7);
 	assert.deepEqual(
 		fractional.map(([x]) => x),
-		Array.from({ length: 22 }, (_, step) => Math.floor(CLIP_CONTENT_OFFSET + step * 0.2 * 133.7)),
+		createFixtureArray(22, (step) => Math.floor(CLIP_CONTENT_OFFSET + step * 0.2 * 133.7)),
 	);
 	assert.ok(fractional.every(([x]) => Number.isInteger(x)));
 	assert.ok(fractional.every(([x], index) => index === 0 || x > fractional[index - 1]![0]));

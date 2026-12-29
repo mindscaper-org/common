@@ -12,9 +12,10 @@ import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/edito
 import { withPhotoDevelopProxyFrameV1, withPhotoDevelopFullResolutionFrameV1 } from '../src/lightscaper/controller/photo-develop-frame-v1.ts';
 import { defaultPhotoDevelopV1 } from '../src/lightscaper/catalog/develop-state.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const params = { amount:100, size:2, roughness:0, seed:7 };
-const source = () => new Uint8Array(Array.from({ length:8 }, () => [128,128,128,127]).flat());
+const source = () => new Uint8Array(createFixtureArray(8, () => [128,128,128,127]).flat());
 const gray = (values:readonly number[]) => values.flatMap(value => [value,value,value,127]);
 const expected = gray([124,128,128,123,125,134,140,142]);
 const grain = () => createVideoEffect('grain-v1', { id:'grain', params });

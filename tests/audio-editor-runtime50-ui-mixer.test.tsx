@@ -10,6 +10,7 @@ import { prepareMixerPanelRouting } from '../src/common/editor/ui/workspace/mixe
 import { mixerTrackSurfaceRouteV21 } from '../src/common/editor/mixer-graph-surface-v21.ts';
 import { projectStripPanAvailable } from '../src/common/editor/terminal-channel-widths.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface MeasuredChannel { channelProps: { panDisabled: boolean; effectFooter?: ReactElement<Record<string, unknown>> } }
 function findChannels(value: ReactNode): readonly MeasuredChannel[] | null {
@@ -24,7 +25,7 @@ async function measureMixer(check: (counts: { sourceReads: number; edgeReads: nu
 	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let sourceReads = 0, edgeReads = 0, sendReads = 0, normalizationReads = 0;
-	const tracks = Array.from({ length: 100 }, (_, index) => ({ id: `t${index}`, name: `Track ${index}`, type: 'audio', clipIds: [`c${index}`] }));
+	const tracks = createFixtureArray(100, (index) => ({ id: `t${index}`, name: `Track ${index}`, type: 'audio', clipIds: [`c${index}`] }));
 	const graph = createDefaultMixerGraphV21(tracks, 2);
 	const send = { id: 'send', name: 'Send', color: '#000000', gain: 1, pan: 0, mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 };
 	const edges: readonly MixerEdgeV21[] = [...graph.edges, ...tracks.map(track => ({ id: `send:track:${track.id}:mixer-node:send`, kind: 'send' as const, source: { kind: 'track' as const, id: track.id }, destination: { kind: 'mixer-node' as const, id: 'send' }, position: 'post-fader' as const, level: 0.5, enabled: true, channelMap: [0, 1] }))];

@@ -18,6 +18,7 @@ import {
 import {
 	createAsyncPlanarPcmSinkQueue,
 } from '../src/common/editor/pcm-sink.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('realtime PCM admission derives exact non-raiseable queue geometry', () => {
 	const maximumPacket = planRealtimePcmSinkQueueAdmission({
@@ -150,9 +151,7 @@ test('async PCM sink queue rejects packet geometry that can hide retained backin
 		message: RegExp;
 	}>> = [
 		{
-			channels: Array.from(
-				{ length: AUDIO_EDITOR_PCM_SINK_MAX_CHANNELS + 1 },
-				() => Float32Array.of(0),
+			channels: createFixtureArray(AUDIO_EDITOR_PCM_SINK_MAX_CHANNELS + 1, () => Float32Array.of(0),
 			),
 			message: /1 to 32 channels/u,
 		},

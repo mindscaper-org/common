@@ -14,6 +14,7 @@ import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/de
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { withWavPackTotalFrames } from './helpers/wavpack-import-fixture.ts';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => Uint8Array.from(await readFile(url)) };
 async function recording(pcm: Float32Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
@@ -22,7 +23,7 @@ async function recording(pcm: Float32Array<ArrayBuffer>): Promise<Uint8Array<Arr
 }
 
 for (const footer of [true, false]) test(`File Import retains Original WavPack past leading APEv2 (footer ${footer})`, async () => {
-	const pcm = Float32Array.from({ length: 4800 }, (_value, index) => Math.sin(index / 30) / 4);
+	const pcm = createFixtureSamples(4800, (index) => Math.sin(index / 30) / 4);
 	const encoded = await recording(pcm);
 	const bundled = await loadBundledWavPackAudioCodecRuntime({ target: 'linux-x64' }); assert.ok(bundled);
 	const runtime = createDesktopAudioCodecRuntimeComposition({ target: 'linux-x64', scratchRoot: '/tmp/wavpack-original-prefix-test',
@@ -40,7 +41,7 @@ for (const footer of [true, false]) test(`File Import retains Original WavPack p
 				const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await blob.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);
 				const view = new DataView(decoded.interleaved.buffer);
 				return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_value, channel) =>
-					Float32Array.from({ length: decoded.frameCount }, (_value, frame) => view.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+					createFixtureSamples(decoded.frameCount, (frame) => view.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
 			} };
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,

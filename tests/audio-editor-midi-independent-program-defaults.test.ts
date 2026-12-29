@@ -6,6 +6,7 @@ import { parseMidiFile } from '../src/common/editor/midi-file.ts';
 import { openMidiAudioRenderer } from '../src/common/editor/engine/midi-audio-renderer.ts';
 import type { MidiFileEvent } from '../src/common/editor/midi-file-types.ts';
 import { quietMidiClipPerformanceEvents, type MidiPerformanceOccurrence } from '../src/common/editor/midi-project-performance-state.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note = { id: 'key', pitch: 67, channel: 0, velocity: 100, startFrame: 0, durationFrames: 4000 };
 
@@ -63,7 +64,7 @@ for (const foreign of [false, true]) test(`program defaults never rewrite ${fore
 		{ track: 0, start: 0, end: 16000, notes: [note], events: [{ frame: 0, status: 192, data: [40] }], eligible: true },
 		{ track: foreign ? 1 : 0, start, end: start + 16000, notes: [{ ...note, pitch: 72, startFrame: start }], events: [], eligible: true },
 	];
-	const tracks = Array.from({ length: foreign ? 2 : 1 }, (_, index) => ({ name: String(index),
+	const tracks = createFixtureArray(foreign ? 2 : 1, (index) => ({ name: String(index),
 		notes: occurrences.filter(value => value.track === index).flatMap(value => value.notes),
 		events: occurrences.filter(value => value.track === index).flatMap(value => value.events),
 	}));

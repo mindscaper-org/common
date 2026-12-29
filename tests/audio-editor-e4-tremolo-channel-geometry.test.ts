@@ -6,6 +6,7 @@ import { createStandardEffectNode, ensureStandardEffectWorklet } from '../src/co
 import { createTremoloProcessor } from '../src/common/editor/first-party-effects/standard/tremolo-dsp.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode } from './helpers/audio-editor-runtime-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const width of [1, 2, 6, 32]) test(`Tremolo follows actual input channels on a ${width}-channel strip`, async () => {
 	const context = new MockAudioContext() as unknown as BaseAudioContext;
@@ -36,7 +37,7 @@ test('one Tremolo oscillator keeps its exact phase while native output narrows a
 	const mono = createTremoloProcessor({ sampleRate: 48_000, channelCount: 1, params });
 	for (const width of [6, 1, 2, 1, 6]) {
 		const frames = 257;
-		const input = Array.from({ length: width }, (_, channel) => new Float32Array(frames).fill((channel + 1) / 8));
+		const input = createFixtureArray(width, (channel) => new Float32Array(frames).fill((channel + 1) / 8));
 		const output = input.map(() => new Float32Array(frames));
 		const reference = [new Float32Array(frames)];
 		adaptive.processBlock(input, output, frames);

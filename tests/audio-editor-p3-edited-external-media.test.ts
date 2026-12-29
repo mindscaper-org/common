@@ -14,13 +14,14 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryClipTimePitchCache, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const authenticated of [false, true]) for (const edit of ['none', 'pencil', 'render'] as const) test(`desktop native Save retains edited samples with authenticated original=${String(authenticated)} and edit=${edit}`, async context => {
 	const seed = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-seed` });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-working` });
 	const fresh = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-fresh` });
-	const pcm = Float32Array.from({ length: 4800 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 330 * frame / 48_000));
+	const pcm = createFixtureSamples(4800, (frame) => .25 * Math.sin(2 * Math.PI * 330 * frame / 48_000));
 	const wav = Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }));
 	const original = new Blob([wav], { type: 'audio/wav' });
 	const rawSource = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: pcm.length, sampleRate: 48_000, channelCount: 1 });

@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planDerivativeCacheEviction } from '../src/common/editor/storage/derivative-cache-policy.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('R04 fitting unexpired derivative inventories need no eviction ordering', context => {
-	const records = Array.from({ length: 1200 }, (_, index) => ({ key: `entry-${index}`, size: 100,
+	const records = createFixtureArray(1200, (index) => ({ key: `entry-${index}`, size: 100,
 		committedAt: new Date(100_000 + index).toISOString() }));
 	const original = Array.prototype.sort;
 	let sorts = 0;

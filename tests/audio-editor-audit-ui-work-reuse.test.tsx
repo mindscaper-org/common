@@ -12,6 +12,7 @@ import { listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadat
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioSource, createAudioClip, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 async function mounted(run: (root: Root, dom: ReturnType<typeof installReactTestDom>) => Promise<void>) {
@@ -64,7 +65,7 @@ test('unwarped bin waveforms retain their PCM reduction across unrelated project
 }));
 
 test('attribution presentation retains its prepared report across UI-only rerenders', async () => mounted(async (root) => {
-	const sources = Array.from({ length: 50 }, (_, i) => createAudioSource({ id: `source-${i}`, sampleRate: 48000, frameCount: 48000, channelCount: 1 }));
+	const sources = createFixtureArray(50, (i) => createAudioSource({ id: `source-${i}`, sampleRate: 48000, frameCount: 48000, channelCount: 1 }));
 	const clips = sources.map((source, i) => createAudioClip({ id: `clip-${i}`, sourceId: source.id, timelineStartFrame: i * 48000, durationFrames: 48000 }));
 	const raw = createSoundscaperProject({ id: 'attribution-reuse', sources, clips, tracks: [createAudioTrack({ id: 'voice', clipIds: clips.map(clip => clip.id) })] });
 	let reads = 0;
@@ -77,7 +78,7 @@ test('attribution presentation retains its prepared report across UI-only rerend
 }));
 
 test('ADM channel labels resolve each strip in linear work', () => {
-	const raw = createSoundscaperProject({ id: 'adm-reuse', tracks: Array.from({ length: 200 }, (_, i) => createAudioTrack({ id: `track-${i}`, name: `Voice ${i}` })) });
+	const raw = createSoundscaperProject({ id: 'adm-reuse', tracks: createFixtureArray(200, (i) => createAudioTrack({ id: `track-${i}`, name: `Voice ${i}` })) });
 	let reads = 0;
 	const project = { ...raw, tracks: raw.tracks.map(track => ({ ...track, get id() { reads++; return track.id; } })) };
 	const channels = listAdmEditorSourceChannels(project);
@@ -127,7 +128,7 @@ test('background job controls use prepared positions rather than searching the q
 	const { default: Dialog } = await import('../src/common/editor/ui/dialogs/FramescaperNativeServicesDialog.tsx');
 	const { framescaperNativeRendererSnapshot, framescaperNativeQueueRow, createFramescaperNativeServicesBridgeFixture } = await import('./helpers/framescaper-native-services-surface-fixture.ts');
 	const base = framescaperNativeRendererSnapshot({ runtimeAvailable: true, nativeMediaEnabled: true });
-	const queue = Array.from({ length: 100 }, (_, position) => ({ ...framescaperNativeQueueRow(), position, jobId: String(position).padStart(40, '0') }));
+	const queue = createFixtureArray(100, (position) => ({ ...framescaperNativeQueueRow(), position, jobId: String(position).padStart(40, '0') }));
 	const original = Array.prototype.indexOf;
 	let searches = 0;
 	Array.prototype.indexOf = function (this: unknown[], value: unknown, start?: number) { if (value && typeof value === 'object' && 'jobId' in value) searches++; return Reflect.apply(original, this, [value, start]) as number; };

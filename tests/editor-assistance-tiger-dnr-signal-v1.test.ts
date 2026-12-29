@@ -13,6 +13,7 @@ import {
 	tigerDnrIstftV1,
 	tigerDnrStftV1,
 } from '../src/common/editor/assistance/tiger-dnr-signal-v1.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('TIGER-DnR chunk planning reproduces the pinned 12s/4s reference geometry', () => {
 	assert.equal(ASSISTANCE_TIGER_DNR_SAMPLE_RATE, 44_100);
@@ -34,8 +35,8 @@ test('TIGER-DnR chunk planning reproduces the pinned 12s/4s reference geometry',
 
 test('TIGER-DnR extraction and overlap-add preserve multichannel identity geometry', () => {
 	const channels = [
-		Float32Array.from({ length: 1_000 }, (_, index) => Math.sin(index / 31) * 0.5),
-		Float32Array.from({ length: 1_000 }, (_, index) => Math.cos(index / 17) * 0.25),
+		createFixtureSamples(1_000, (index) => Math.sin(index / 31) * 0.5),
+		createFixtureSamples(1_000, (index) => Math.cos(index / 17) * 0.25),
 	];
 	const plan = createTigerDnrChunkPlanV1({ schemaVersion: 1, sourceFrameCount: 1_000 });
 	const chunks = plan.chunks.map((chunk) => ({
@@ -56,9 +57,9 @@ test('TIGER-DnR extraction and overlap-add preserve multichannel identity geomet
 
 test('owned TIGER-DnR STFT/ISTFT round-trips the pinned centered Hann geometry', () => {
 	const channels = [
-		Float32Array.from({ length: 4_096 }, (_, index) =>
+		createFixtureSamples(4_096, (index) =>
 			0.4 * Math.sin(2 * Math.PI * 440 * index / ASSISTANCE_TIGER_DNR_SAMPLE_RATE)),
-		Float32Array.from({ length: 4_096 }, (_, index) => index % 257 === 0 ? 0.25 : 0),
+		createFixtureSamples(4_096, (index) => index % 257 === 0 ? 0.25 : 0),
 	];
 	const spectrum = tigerDnrStftV1({ schemaVersion: 1,
 		sampleRate: ASSISTANCE_TIGER_DNR_SAMPLE_RATE, channels });

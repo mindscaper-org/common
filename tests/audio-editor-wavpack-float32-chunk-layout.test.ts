@@ -7,6 +7,7 @@ import {
 	interleavePlanarFloat32Chunk,
 	planarFloat32Chunk,
 } from '../src/common/editor/wavpack-float32-chunk-layout.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('WavPack Float32 layout extracts a middle interleaved frame range as planar words', () => {
 	const inputStorage = new Uint8Array((12 + 2) * Uint32Array.BYTES_PER_ELEMENT);
@@ -115,8 +116,6 @@ function writeWords(output: Uint8Array, values: readonly number[]): void {
 
 function readWords(input: Uint8Array): number[] {
 	const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
-	return Array.from(
-		{ length: input.byteLength / Uint32Array.BYTES_PER_ELEMENT },
-		(_value, index) => view.getUint32(index * Uint32Array.BYTES_PER_ELEMENT, true),
+	return createFixtureArray(input.byteLength / Uint32Array.BYTES_PER_ELEMENT, (index) => view.getUint32(index * Uint32Array.BYTES_PER_ELEMENT, true),
 	);
 }

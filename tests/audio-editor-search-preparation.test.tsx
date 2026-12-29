@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/search.js';
 import { useWorkspaceSearchRuntime } from '../src/common/editor/ui/workspace/useWorkspaceSearchRuntime.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('owned search entries normalize fields once and preserve every ranking tier', context => {
 	const entries = createAudioEditorSearchEntries({
@@ -65,7 +66,7 @@ test('prepared search text has bounded entry and character retention', context =
 	let calls = 0;
 	String.prototype.normalize = function (form?: string) { calls += 1; return normalize.call(this, form); };
 	context.after(() => { String.prototype.normalize = normalize; });
-	const entries = prepareAudioEditorSearchEntries(Array.from({ length: 16_385 }, (_, index) => ({
+	const entries = prepareAudioEditorSearchEntries(createFixtureArray(16_385, (index) => ({
 		key: String(index), label: `Entry ${String(index)}`, sourceOrder: index,
 	})));
 	searchAudioEditorEntries(entries, 'entry');

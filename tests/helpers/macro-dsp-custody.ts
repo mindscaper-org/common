@@ -16,6 +16,7 @@ import { clipboardDocument, clipboardProject } from './clipboard-source-custody.
 import { readCustodyPcm } from './audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import { createMacroThreadOwner } from './macro-thread-worker-transport.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export const MACRO_RATE = 48_000;
 type Session = Awaited<ReturnType<typeof controllerSession>>;
@@ -28,7 +29,7 @@ export function macroRecording(name: string, frequency: number, frames = 38_400,
 	bytes.writeUInt32LE(MACRO_RATE, 24); bytes.writeUInt32LE(MACRO_RATE * channels * 2, 28);
 	bytes.writeUInt16LE(channels * 2, 32); bytes.writeUInt16LE(16, 34);
 	bytes.write('data', 36); bytes.writeUInt32LE(frames * channels * 2, 40);
-	const pcm = Array.from({ length: channels }, () => new Float32Array(frames));
+	const pcm = createFixtureArray(channels, () => new Float32Array(frames));
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels; channel++) {
 		const value = Math.round(Math.sin(2 * Math.PI * frequency * frame / MACRO_RATE + (channel ? Math.PI / 3 : 0)) * amplitude * 32_767);
 		bytes.writeInt16LE(value, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = (value || 0) / 32_768;
@@ -111,7 +112,7 @@ export async function macroDspCustody(context: TestContext) {
 				renderer.loadProject(projectForRuntimeConsumers(project), buffers);
 				const output = await renderer.renderMix({ startFrame: 0, endFrame: frames }); assert.ok(output instanceof AudioBuffer);
 				assert.deepEqual([output.numberOfChannels, output.sampleRate, output.length], [2, MACRO_RATE, frames]);
-				return Array.from({ length: 2 }, (_, channel) => {
+				return createFixtureArray(2, (channel) => {
 					const pcm = new Float32Array(frames); output.copyFromChannel(pcm, channel); return pcm;
 				});
 			} finally { await renderer.dispose(); }

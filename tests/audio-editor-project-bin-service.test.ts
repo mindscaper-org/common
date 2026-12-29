@@ -7,6 +7,7 @@ import {
 	createPreviewEngine,
 	projectFixture,
 } from './helpers/project-bin-service-harness.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function deferred() {
 	let resolve: () => void = () => undefined;
@@ -102,7 +103,7 @@ test('project-bin metadata and instance actions use one semantic source inventor
 
 test('selecting many Project Bin instances reads each owning track once in selection order', () => {
 	let trackReads = 0;
-	const instances = Array.from({ length: 240 }, (_, index) => clipFixture({
+	const instances = createFixtureArray(240, (index) => clipFixture({
 		id: `instance-${index}`, sourceId: 'original', timelineStartFrame: index * 1_100,
 	}));
 	const idsForTrack = [instances.filter((_, index) => index % 2 !== 0), instances.filter((_, index) => index % 2 === 0)];
@@ -182,11 +183,11 @@ test('replacement staging restores the active document and applies compatible me
 
 test('replacement shortfall reuses its source pair across many timeline instances', async () => {
 	let unrelatedSourceReads = 0;
-	const unrelatedSources = Array.from({ length: 1_200 }, (_, index) => ({
+	const unrelatedSources = createFixtureArray(1_200, (index) => ({
 		get id() { unrelatedSourceReads += 1; return `unrelated-${index}`; },
 		kind: 'audio' as const, sampleRate: 48_000, frameCount: 1_000,
 	}));
-	const instances = Array.from({ length: 120 }, (_, index) => clipFixture({
+	const instances = createFixtureArray(120, (index) => clipFixture({
 		id: `instance-${index}`, sourceId: 'original', timelineStartFrame: index * 1_100,
 	}));
 	const base = projectFixture({

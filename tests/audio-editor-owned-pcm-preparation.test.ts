@@ -8,6 +8,7 @@ import { createMasteringSequenceOutput, writeMasteringSequenceEntry } from '../s
 import { createAudioEditorSignalRenderer } from '../src/common/editor/signal-generator-renderer.ts';
 import { createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
 import { createAiffStreamEncoder, encodeAiff } from '../src/common/editor/aiff.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('mastering copies the unity interior and retains exact fade and signed-zero samples', (context) => {
 	const originalSet = Float32Array.prototype.set;
@@ -16,7 +17,7 @@ test('mastering copies the unity interior and retains exact fade and signed-zero
 		copied += input.length;
 		return originalSet.call(this, input, offset);
 	});
-	const source = Float32Array.from({ length: 100 }, (_, index) => index % 3 ? index / 100 : -0);
+	const source = createFixtureSamples(100, (index) => index % 3 ? index / 100 : -0);
 	for (const [fadeInFrames, fadeOutFrames] of [[0, 0], [1, 1], [4, 6], [50, 50]]) {
 		const plan = createMasteringSequenceDeliveryPlan(createMasteringSequenceV23({
 			id: 'album', sequenceId: 'main', name: 'Album', entries: [{ id: 'entry', annotationId: 'region', gapBeforeFrames: 3, fadeInFrames, fadeOutFrames }],

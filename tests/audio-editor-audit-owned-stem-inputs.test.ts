@@ -11,6 +11,7 @@ import { createAudioEditorSignalRenderer } from '../src/common/editor/signal-gen
 import { encodeWav } from '../src/common/editor/wav.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore, audioBuffer } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('actual owned stem export serializes immutable inputs once while every WAV remains exact', async context => {
 	context.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 9, 25) });
@@ -21,8 +22,8 @@ test('actual owned stem export serializes immutable inputs once while every WAV 
 	const metadata = { title: 'Stem input fence', lyrics: 'la '.repeat(2_000) };
 	const project = createSoundscaperProject({ id: 'stem-input-fence', title: 'Stem input fence', sampleRate: rate,
 		sources: [{ id: 'audio', storageKey: 'audio', name: 'Chirp', mimeType: 'audio/wav', frameCount: frames, channelCount: 2, sampleRate: rate }],
-		clips: Array.from({ length: stems }, (_, index) => ({ id: `clip-${index}`, sourceId: 'audio', sourceDurationFrames: frames, durationFrames: frames })),
-		tracks: Array.from({ length: stems }, (_, index) => ({ id: `track-${index}`, name: `Stem ${index}`, clipIds: [`clip-${index}`] })),
+		clips: createFixtureArray(stems, (index) => ({ id: `clip-${index}`, sourceId: 'audio', sourceDurationFrames: frames, durationFrames: frames })),
+		tracks: createFixtureArray(stems, (index) => ({ id: `track-${index}`, name: `Stem ${index}`, clipIds: [`clip-${index}`] })),
 	});
 	const chunks: Uint8Array<ArrayBuffer>[] = [];
 	let renders = 0, commits = 0, serializations = 0;

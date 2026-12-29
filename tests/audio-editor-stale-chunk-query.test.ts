@@ -11,6 +11,7 @@ import { SourceRecordRepository } from '../src/common/editor/storage/source-reco
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const store of ['sourceChunks', MEDIA_ASSET_CHUNK_STORE_NAME] as const) {
 	test(`cleanup of ${store} consults ownership before reading retained payloads`, async (context) => {
@@ -39,7 +40,7 @@ for (const store of ['sourceChunks', MEDIA_ASSET_CHUNK_STORE_NAME] as const) {
 			fixture.seed(`p${String(index).padStart(2, '0')}`, 'between', 1);
 		}
 		await fixture.sweep(new Set(['between']));
-		assert.deepEqual(fixture.keys(), Array.from({ length: 19 }, (_, index) => `p${String(index).padStart(2, '0')}`));
+		assert.deepEqual(fixture.keys(), createFixtureArray(19, (index) => `p${String(index).padStart(2, '0')}`));
 		assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
 
 		fixture.seed('absent-token', undefined, 1);
@@ -49,7 +50,7 @@ for (const store of ['sourceChunks', MEDIA_ASSET_CHUNK_STORE_NAME] as const) {
 		fixture.seed('empty-token', '', 1);
 		await fixture.sweep(new Set(['between', '']));
 		const kept = store === 'sourceChunks' ? ['empty-token', 'recent-token'] : [];
-		assert.deepEqual(fixture.keys(), [...kept, ...Array.from({ length: 19 }, (_, index) => `p${String(index).padStart(2, '0')}`)].sort());
+		assert.deepEqual(fixture.keys(), [...kept, ...createFixtureArray(19, (index) => `p${String(index).padStart(2, '0')}`)].sort());
 		assert.equal(fixture.indexedDB.stats.activeTransactions, 0);
 	});
 
@@ -79,7 +80,7 @@ test('cleanup consults an encoded spool root once for all of its chunks in each 
 		key: 'framescaper-encoded-capture-spool-v1:project:late-spool', value: { spoolToken: 'capturing' },
 	});
 	await fixture.sweep(new Set());
-	assert.deepEqual(fixture.keys(), Array.from({ length: 6 }, (_, index) => `capture:${String(index)}`));
+	assert.deepEqual(fixture.keys(), createFixtureArray(6, (index) => `capture:${String(index)}`));
 	assert.equal(fixture.indexedDB.stats.keyCursorRequests.filter(({ store, index }) => store === 'analysis' && index === 'value.spoolToken').length, 2);
 	assert.deepEqual(fixture.payloadReads(), ['orphan']);
 });

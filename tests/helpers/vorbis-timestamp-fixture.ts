@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
 // Untouched FFmpeg5.1.4/core0.12.10 libvorbis q6,48kHz stereo,4800frames.
 // -output_ts_offset0/1 -page_duration1 preserves an absolute broadcast clock;
@@ -172,5 +173,5 @@ export function vorbisTimestampFixture(absolute = false): File {
 
 export function vorbisTimestampReference(): readonly Float32Array[] {
 	const bytes = inflateSync(Buffer.from(REFERENCE, 'base64'));
-	return Array.from({ length: 2 }, (_, channel) => Float32Array.from({ length: 4800 }, (_, frame) => bytes.readFloatLE((frame * 2 + channel) * 4)));
+	return Array.from({ length: 2 }, (_, channel) => createFixtureSamples(4800, (frame) => bytes.readFloatLE((frame * 2 + channel) * 4)));
 }

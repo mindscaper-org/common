@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-host-service.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function deferred<Value>() {
 	let resolve: (value: Value) => void = () => undefined;
@@ -180,7 +181,7 @@ test('Nyquist resolves the active event in a maximum-size tempo map without orig
 	harness.updateProject({
 		tempoMap: {
 			mode: 'musical',
-			events: Array.from({ length: 4_096 }, (_, index) => ({
+			events: createFixtureArray(4_096, (index) => ({
 				id: `tempo-${String(index)}`, beat: { num: index * 4, den: 1 },
 				bpm: { num: index % 2 ? 90 : 120, den: 1 },
 			})),

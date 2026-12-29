@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { EngineEffect, EngineProject } from '../../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 export function parallelPlanningFixture(seed: number): EngineProject {
 	const strip = (id: string, effects: EngineEffect[] = []) => ({
@@ -8,10 +9,10 @@ export function parallelPlanningFixture(seed: number): EngineProject {
 		collapsed: false, effectsActive: true, effects, channelCount: 2,
 	});
 	const trackCount = seed % 8 + 2;
-	const groups = Array.from({ length: seed % 5 + 1 }, (_, index) => strip(`group-${String(index)}`));
+	const groups = createFixtureArray(seed % 5 + 1, (index) => strip(`group-${String(index)}`));
 	const sends = [strip('send')];
 	const cues = [strip('cue')];
-	const tracks = Array.from({ length: trackCount }, (_, index) => ({
+	const tracks = createFixtureArray(trackCount, (index) => ({
 		...strip(`track-${String(index)}`, index % 2 === 0 ? [
 			{ id: `crush-${String(index)}`, type: 'bitcrusher', params: { bitDepth: 8 } },
 			{ id: `limit-${String(index)}`, type: 'limiter', params: { lookahead: .001 * (seed % 4), ceiling: 0 } },

@@ -8,6 +8,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.js';
 import { audioBuffer, COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const type of ['levels', 'spectrum'] as const) {
 	test(`Analyze ${type} recomputes reopened document branches with the same ID and revision`, async (context) => {
@@ -25,7 +26,7 @@ for (const type of ['levels', 'spectrum'] as const) {
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			renderSnapshot: async (snapshot: typeof project, range: { startFrame: number; endFrame: number }) => {
 				renders++;
-				const pcm = Float32Array.from({ length: range.endFrame - range.startFrame }, (_, frame) =>
+				const pcm = createFixtureSamples(range.endFrame - range.startFrame, (frame) =>
 					0.5 * snapshot.master.gain * Math.sin(2 * Math.PI * 1000 * frame / snapshot.sampleRate));
 				return audioBuffer([pcm], snapshot.sampleRate);
 			} };

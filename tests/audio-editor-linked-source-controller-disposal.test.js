@@ -5,6 +5,7 @@ import { register } from 'node:module';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { waveformPeakBlockSizes } from '../src/common/editor/waveform-peak-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -23,7 +24,7 @@ globalThis.Worker = class ImmediateAnalysisWorker {
 		if (message.type === 'start' && Number.isSafeInteger(message.frameCount)) {
 			this.levels = waveformPeakBlockSizes(message.frameCount, message.channelCount).map((blockSize) => ({
 				blockSize,
-				channels: Array.from({ length: message.channelCount }, () => ({
+				channels: createFixtureArray(message.channelCount, () => ({
 					minimums: new Float32Array(Math.ceil(message.frameCount / blockSize)),
 					maximums: new Float32Array(Math.ceil(message.frameCount / blockSize)),
 					rms: new Float32Array(Math.ceil(message.frameCount / blockSize)),

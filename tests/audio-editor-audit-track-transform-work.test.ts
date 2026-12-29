@@ -8,15 +8,16 @@ import { createDerivedSourceService } from '../src/common/editor/controller/trac
 import { createTrackTransformService } from '../src/common/editor/controller/track-audio/internal/track-transform-service.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('resampling a many-clip track to its existing rate resolves clip and source inventories once', async () => {
 	const count = 1000;
 	const admitted = createSoundscaperProject({ id: 'track-transform-work',
-		sources: Array.from({ length: count }, (_, index) => ({ id: `s${index}`, storageKey: `s${index}`,
+		sources: createFixtureArray(count, (index) => ({ id: `s${index}`, storageKey: `s${index}`,
 			name: `Source ${index}`, sampleRate: 48_000, channelCount: 1, frameCount: 64 })),
-		clips: Array.from({ length: count }, (_, index) => ({ id: `c${index}`, sourceId: `s${index}`,
+		clips: createFixtureArray(count, (index) => ({ id: `c${index}`, sourceId: `s${index}`,
 			sourceStartFrame: 0, sourceDurationFrames: 64, timelineStartFrame: index * 64, durationFrames: 64 })),
-		tracks: [{ id: 'track', clipIds: Array.from({ length: count }, (_, index) => `c${index}`) }],
+		tracks: [{ id: 'track', clipIds: createFixtureArray(count, (index) => `c${index}`) }],
 	});
 	assert.ok(validateSoundscaperProject(admitted));
 	const runtime = projectForRuntimeConsumers(admitted);

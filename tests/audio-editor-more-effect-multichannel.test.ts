@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyAudacityEffect } from '../src/common/editor/audacity-effects/index.js';
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const channelCount of [4, 5, 6, 8]) test(`independent Loudness Normalization reaches its programme target for ${String(channelCount)} channels`, () => {
 	const sampleRate = 48_000;
-	const channels = Array.from({ length: channelCount }, (_, channel) =>
-		Float32Array.from({ length: sampleRate }, (_value, frame) => Math.sin(frame * 2 * Math.PI * 997 / sampleRate) * (channel + 1) / 20));
+	const channels = createFixtureArray(channelCount, (channel) =>
+		createFixtureSamples(sampleRate, (frame) => Math.sin(frame * 2 * Math.PI * 997 / sampleRate) * (channel + 1) / 20));
 	const output = applyAudacityEffect('audacity-loudness-normalization', channels, sampleRate,
 		{ mode: 'lufs', targetLufs: -23, stereoIndependent: true, dualMono: false });
 	const measured = analyzeAudioChannels(output, sampleRate).integratedLufs;

@@ -9,10 +9,11 @@ import { midiDocumentFromProject } from '../src/common/editor/midi-project-inter
 import { midiClipOccurrences } from '../src/common/editor/midi-project-source-projection.ts';
 import { evaluateAudioWarpMapAtSource } from '../src/common/editor/audio-warp-domain.ts';
 import { roundRational } from '../src/common/editor/timeline-time.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('numeric Allegro import prepares tempo ordering without rebuilding every preceding declaration', () => {
 	const count = 1024;
-	const text = Array.from({ length: count }, (_, index) => `T${index / 4} -tempor:${90 + index % 60}\nT${index / 4} V0 P60 U0.1 L90`).join('\n');
+	const text = createFixtureArray(count, (index) => `T${index / 4} -tempor:${90 + index % 60}\nT${index / 4} V0 P60 U0.1 L90`).join('\n');
 	const { result, work } = countSortWork(() => parseAllegroFile(text));
 	assert.equal(result.tempos.length, count);
 	assert.equal(result.tracks[0]?.notes.length, count);
@@ -22,7 +23,7 @@ test('numeric Allegro import prepares tempo ordering without rebuilding every pr
 
 test('looped MIDI export prepares imported controller ordering once for all repeated source windows', () => {
 	const count = 512;
-	const events = Array.from({ length: count }, (_, index) => ({ frame: (count - index - 1) * 100, status: 0xb0, data: [1, index % 128] }));
+	const events = createFixtureArray(count, (index) => ({ frame: (count - index - 1) * 100, status: 0xb0, data: [1, index % 128] }));
 	const clip = createMidiClip({ id: 'clip', sourceId: 'source', title: 'Imported', timelineStartFrame: 0,
 		sourceStartFrame: 1000, sourceDurationFrames: 1000, durationFrames: 1000, notes: [], interchange: { events, tempos: [], signatures: [] } });
 	assert.ok(typeof clip.durationFrames === 'number');
@@ -42,11 +43,11 @@ test('lazy Allegro tempo preparation stays fresh when numeric declarations and b
 });
 
 test('dense MIDI warp export retains exact rational source projection at boundaries and between anchors', () => {
-	const points = Array.from({ length: 129 }, (_, index) => ({ outer: { num: index * 200 + (index === 128 ? 0 : index % 3 * 2), den: 1 }, source: { num: index * 100, den: 1 }, mode: 'forward' as const }));
+	const points = createFixtureArray(129, (index) => ({ outer: { num: index * 200 + (index === 128 ? 0 : index % 3 * 2), den: 1 }, source: { num: index * 100, den: 1 }, mode: 'forward' as const }));
 	const map = { feature: 'audio-warp' as const, points };
 	const clip = createMidiClip({ id: 'clip', sourceId: 'source', title: 'Warped', timelineStartFrame: 1000,
 		sourceStartFrame: 0, sourceDurationFrames: 12_800, durationFrames: 25_600, notes: [], warpMap: map });
-	const frames = [0, 100, 12_800, ...Array.from({ length: 64 }, (_, index) => 6401 + index * 97)];
+	const frames = [0, 100, 12_800, ...createFixtureArray(64, (index) => 6401 + index * 97)];
 	const expected = frames.map(frame => { const outer = evaluateAudioWarpMapAtSource(map, frame); return 1000 + roundRational(outer.num, outer.den, 'point'); });
 	const occurrence = [...midiClipOccurrences({ sampleRate: 48_000, tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } }, { ...clip })][0]!;
 	assert.deepEqual(frames.map(frame => occurrence.global(frame)), expected);

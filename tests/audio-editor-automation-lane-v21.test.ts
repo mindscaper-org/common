@@ -19,6 +19,7 @@ import {
 	type ParameterAddress,
 	type ParameterDescriptor,
 } from '../src/common/editor/parameter-address.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ADDRESS: ParameterAddress = Object.freeze({
 	kind: 'strip',
@@ -160,12 +161,12 @@ test('musical lanes resolve through the authoritative hold tempo map without nor
 });
 
 test('the exact 4096-point ceiling is accepted and one more point is rejected', () => {
-	const points = Array.from({ length: AUTOMATION_LANE_MAXIMUM_POINTS_V21 }, (_, index) => ({
+	const points = createFixtureArray(AUTOMATION_LANE_MAXIMUM_POINTS_V21, (index) => ({
 		id: `point-${String(index)}`,
 		position: index,
 		value: index % 2,
 	}));
-	const segments = Array.from({ length: points.length - 1 }, () => ({ kind: 'linear' as const }));
+	const segments = createFixtureArray(points.length - 1, () => ({ kind: 'linear' as const }));
 	assert.equal(normalizeAutomationLaneV21(sampleLane({ points, segments })).points.length, 4_096);
 	assert.throws(() => normalizeAutomationLaneV21(sampleLane({
 		points: [...points, { id: 'overflow', position: points.length, value: 0 }],
@@ -210,10 +211,10 @@ test('the uniqueness sweep still enforces the persisted point cap on cached lane
 		id: 'g',
 		address: { kind: 'strip', strip: { kind: 'track', id: 't' }, parameterId: 'gain' },
 		timebase: 'absolute-samples',
-		points: Array.from({ length: count }, (_value, index) => ({
+		points: createFixtureArray(count, (index) => ({
 			id: `p${String(index)}`, position: index, value: 0,
 		})),
-		segments: Array.from({ length: count - 1 }, () => ({ kind: 'hold' as const })),
+		segments: createFixtureArray(count - 1, () => ({ kind: 'hold' as const })),
 	});
 	const capture = normalizeAutomationLaneCaptureV21(lane(5_000));
 	assert.equal(capture.points.length, 5_000);

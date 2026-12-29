@@ -10,11 +10,12 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 function profile(rate: number) {
-	return captureAudacityNoiseProfile([Float32Array.from({ length: 4096 }, (_, frame) =>
+	return captureAudacityNoiseProfile([createFixtureSamples(4096, (frame) =>
 		.2 * Math.sin(2 * Math.PI * 750 * frame / rate))], rate);
 }
 

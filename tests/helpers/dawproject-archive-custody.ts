@@ -12,13 +12,14 @@ import { validateSoundscaperProject, type SoundscaperProject } from '../../src/s
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 import { createFixture } from './native-project-service-fixture.ts';
 import { readPcm } from './project-store-pcm-fixture.ts';
+import { createFixtureArray } from './generated-fixture-arrays.ts';
 
 /** Real format services and stores; only the browser's save picker is replaced. */
 export async function dawprojectArchiveCustody(
 	project: SoundscaperProject,
 	channels: ReadonlyMap<string, readonly Float32Array[]>,
 ) {
-	const stores = Array.from({ length: 3 }, () => createProjectStore({
+	const stores = createFixtureArray(3, () => createProjectStore({
 		indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID(),
 	}));
 	const [original, imported, reopenedStore] = stores;

@@ -15,6 +15,7 @@ import {
 import { installChunkStreamWorker } from '../src/common/editor/chunk-stream-worker.js';
 import { createImmutablePcmChunks } from '../src/common/editor/pcm-chunks.js';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('chunk stream worklet loading coalesces per context and remains retryable', async () => {
 	const pending = deferred();
@@ -98,8 +99,8 @@ test('worker demand-loads one 65,536-frame chunk and enforces packet backpressur
 	const request = scope.messages.find(({ message }) => message.type === 'need-storage-chunk').message;
 	assert.equal(request.frames, AUDIO_EDITOR_STORAGE_CHUNK_FRAMES);
 	const channels = [
-		Float32Array.from({ length: request.frames }, (_, frame) => frame),
-		Float32Array.from({ length: request.frames }, (_, frame) => -frame),
+		createFixtureSamples(request.frames, (frame) => frame),
+		createFixtureSamples(request.frames, (frame) => -frame),
 	];
 	scope.dispatch({
 		type: 'storage-chunk',
@@ -154,7 +155,7 @@ test('worker windowed-sinc resamples a source range into bounded playback packet
 	});
 	scope.dispatch({ type: 'start-stream', streamId: 'resample-test' });
 	const request = scope.messages.find(({ message }) => message.type === 'need-storage-chunk').message;
-	const input = Float32Array.from({ length: request.frames }, (_, frame) => Math.sin(frame * Math.PI / 20));
+	const input = createFixtureSamples(request.frames, (frame) => Math.sin(frame * Math.PI / 20));
 	scope.dispatch({
 		type: 'storage-chunk',
 		streamId: 'resample-test',
@@ -202,7 +203,7 @@ test('worker windowed-sinc preserves a fractional seek phase with physical pre-r
 	});
 	scope.dispatch({ type: 'start-stream', streamId: 'fractional-resample-test' });
 	const request = scope.messages.find(({ message }) => message.type === 'need-storage-chunk').message;
-	const input = Float32Array.from({ length: request.frames }, (_, frame) => frame);
+	const input = createFixtureSamples(request.frames, (frame) => frame);
 	scope.dispatch({
 		type: 'storage-chunk',
 		streamId: 'fractional-resample-test',

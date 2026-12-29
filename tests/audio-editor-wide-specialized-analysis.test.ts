@@ -5,6 +5,7 @@ import test, { type TestContext } from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 48_000;
 const frames = 4_096;
@@ -13,7 +14,7 @@ const peakFrequency = 750;
 const toneAmplitude = .5;
 
 function spectrumRecording(channelCount: number) {
-	const channels = Array.from({ length: channelCount }, () => new Float32Array(frames));
+	const channels = createFixtureArray(channelCount, () => new Float32Array(frames));
 	const last = channels[channelCount - 1]!;
 	for (let frame = 0; frame < spectrumFrames; frame++) last[frame] = toneAmplitude * Math.sin(2 * Math.PI * peakFrequency * frame / sampleRate);
 	last.fill(-1.25, 3_000, 3_005);
@@ -87,7 +88,7 @@ test('loudness meters retain their actual eight-channel analyser boundary', asyn
 
 for (const channelCount of [8, 12, 32]) test(`stock Contrast measures all ${channelCount} master channels`, async context => {
 	const half = 24_000;
-	const channels = Array.from({ length: channelCount }, () => new Float32Array(2 * half + 32));
+	const channels = createFixtureArray(channelCount, () => new Float32Array(2 * half + 32));
 	channels[0]!.fill(.25, 0, half).fill(.25 / 16, half, 2 * half);
 	channels[channelCount - 1]!.fill(-.5, 0, half).fill(-.5 / 16, half, 2 * half);
 	const { controller, engine } = await openWideRecording(context, channels);

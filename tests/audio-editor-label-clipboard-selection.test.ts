@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { selectedLabelsForProject } from '../src/common/editor/label-clipboard-selection.ts';
 import { createSelectedLabelClipboardService } from '../src/common/editor/controller/edit/internal/selected-label-clipboard.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('empty label selection never scans a large cue sheet during snapshots or ordinary media edits', () => {
 	let labelReads = 0, projectReads = 0;
-	const labels = Array.from({ length: 100_000 }, (_, index) => ({ id: `cue-${String(index)}` }));
+	const labels = createFixtureArray(100_000, (index) => ({ id: `cue-${String(index)}` }));
 	const project = { id: 'large-cues', sampleRate: 48_000, tracks: [{ id: 'cues', type: 'label',
 		get labels() { labelReads++; return labels; } }] };
 	const state = { selectedLabels: [], selectedLabelsProjectId: project.id,
@@ -30,7 +31,7 @@ test('empty label selection never scans a large cue sheet during snapshots or or
 
 test('snapshot selection stops reading cue IDs when every selected label has been found', () => {
 	let reads = 0;
-	const labels = Array.from({ length: 6000 }, (_, index) => ({
+	const labels = createFixtureArray(6000, (index) => ({
 		get id() { reads++; return `cue-${index}`; },
 	}));
 	const project = { id: 'large-cues', tracks: [{ id: 'cues', type: 'label', labels }] };

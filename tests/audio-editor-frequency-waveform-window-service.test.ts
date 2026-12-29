@@ -20,6 +20,7 @@ import {
 } from '../src/common/editor/frequency-waveform-analysis.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -71,7 +72,7 @@ test('window padding covers worst-case supported low-crossover settling and FFT 
 test('48 kHz service padding keeps panned centroids equal to full-source analysis', () => {
 	const crossovers = { lowMidHz: 250, midHighHz: 4_000 };
 	const padding = frequencyWaveformWindowPaddingFrames(48_000, crossovers);
-	const source = Float32Array.from({ length: 8_000 }, (_, frame) => (
+	const source = createFixtureSamples(8_000, (frame) => (
 		0.6 * Math.sin(2 * Math.PI * (900 + frame / 20) * frame / 48_000)
 	));
 	const full = generateFrequencyWaveformAnalysisWithFft(
@@ -218,7 +219,7 @@ test('bounded frequency jobs keep PCM reads behind available generation slots', 
 });
 
 test('byte-bounded residency keeps more than eight simultaneously visible tiny clips', async () => {
-	const sources = Array.from({ length: 12 }, (_, index) => ({
+	const sources = createFixtureArray(12, (index) => ({
 		...SOURCE,
 		id: `source-${index}`,
 		storageKey: `stored-source-${index}`,

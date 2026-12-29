@@ -11,6 +11,7 @@ import { createClipboardCustody, clipboardProject } from './helpers/clipboard-so
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Custody = Awaited<ReturnType<typeof createClipboardCustody>>;
 type Fixture = ReturnType<typeof mountControllerDataDom>;
@@ -44,7 +45,7 @@ for (const scope of ['clip', 'track'] as const) test(`NP059: ${scope} Resample r
 	const original = createSoundscaperProject({ id: scope === 'clip' ? 'stored-surround' : 'stored-track', sources: [source],
 		clips: [createAudioClip({ id: 'clip', title: 'Surround recording', sourceId: source.id, durationFrames: source.frameCount, sourceDurationFrames: source.frameCount })],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
-	const pcm = Array.from({ length: 6 }, (_, channel) => new Float32Array(1_440_000).fill((channel + 1) / 16));
+	const pcm = createFixtureArray(6, (channel) => new Float32Array(1_440_000).fill((channel + 1) / 16));
 	await custody.open(original, new Map([[source.id, pcm]]));
 	assertConstantPcm(await readCustodyPcm(store, source), 1_440_000, false);
 	controller.actions.timeline.selectClip('clip');
@@ -86,7 +87,7 @@ for (const scope of ['clip', 'track'] as const) test(`NP059: ${scope} Resample r
 
 test('NP059: wider source-edit reads preserve StaffPad default admission', async () => {
 	const source = { frameCount: 2, channelCount: 6, storageKey: 'wide' };
-	const store = { readSourceChunks: async function* () { yield { channels: Array.from({ length: 6 }, () => Float32Array.of(.25, .5)) }; } };
+	const store = { readSourceChunks: async function* () { yield { channels: createFixtureArray(6, () => Float32Array.of(.25, .5)) }; } };
 	await assert.rejects(loadStoredSourceChannels(store, source), /between 1 and 2/u);
 	const channels = await loadStoredSourceChannels(store, source, { maximumChannelCount: 64 });
 	assert.equal(channels.length, 6);

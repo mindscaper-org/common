@@ -7,6 +7,7 @@ import {
 	estimateAudioSelectionEffectPeakBytes,
 } from '../src/common/editor/selection-effects.js';
 import { loadParametricEqWasmModule } from '../src/common/editor/parametric-eq/wasm-loader.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const wasmModule = await loadParametricEqWasmModule();
 
@@ -65,7 +66,7 @@ test('EQ selection estimates include pre-roll while preserving length and valida
 });
 
 test('reviewed Utility Gain processes selections in bounded pure-WASM blocks', async () => {
-	const input = Float32Array.from({ length: 4_097 }, (_, index) => (index % 17) / 17 - 0.5);
+	const input = createFixtureSamples(4_097, (index) => (index % 17) / 17 - 0.5);
 	const rollback = input.slice();
 	assert.equal(estimateAudioSelectionEffectOutputFrames(
 		'reviewed-utility-gain', input.length, { gain: 2 },

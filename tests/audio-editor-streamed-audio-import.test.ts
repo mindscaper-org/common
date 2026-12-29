@@ -5,6 +5,7 @@ import test from 'node:test';
 import { hasContinuousAudioPacketTimeline, prepareStreamedAudioImport, type StreamedAudioImportSession } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import type { BrowserContainerAudioSample } from '../src/common/editor/browser-container-audio-decode.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(values: readonly number[], options: { duration?: number; signal?: AbortSignal } = {}) {
 	const events: string[] = [];
@@ -142,7 +143,7 @@ test('a verified continuous stream preserves PCM when native sample timestamps r
 		sampleRate: 48000, channelCount: 1, durationSeconds: 0.5, timelineOrigin: 0,
 		async *samples() {
 			for (let start = -1024; start < 24000; start += 1024) {
-				const data = Float32Array.from({ length: 1024 }, (_value, index) => start + index);
+				const data = createFixtureSamples(1024, (index) => start + index);
 				yield { timestamp: (start >= 16384 ? start - 1024 : start) / 48000, duration: 1024 / 48000,
 					sampleRate: 48000, numberOfChannels: 1, numberOfFrames: 1024,
 					copyTo(destination: Float32Array, copy: { frameOffset?: number; frameCount?: number }) {
@@ -154,7 +155,7 @@ test('a verified continuous stream preserves PCM when native sample timestamps r
 	const prepared = await prepareStreamedAudioImport(new Blob(['AAC']), { openSession: async () => session });
 	const values: number[] = [];
 	await prepared.stream({ chunkFrames: 8192, onChunk(channels) { values.push(...channels[0]!); } });
-	assert.deepEqual(values, Array.from({ length: 24000 }, (_value, index) => index));
+	assert.deepEqual(values, createFixtureArray(24000, (index) => index));
 });
 
 test('cancellation rejects a pending decoder pull and closes any sample that arrives later', async () => {
@@ -223,7 +224,7 @@ test('an unverified timestamped stream retains real gaps and refuses overlapping
 	const prepared = await prepareStreamedAudioImport(new Blob(['AAC']), { openSession: async () => session });
 	const values: number[] = [];
 	await prepared.stream({ chunkFrames: 128, onChunk(channels) { values.push(...channels[0]!); } });
-	assert.deepEqual(values, [1, 2, 3, ...Array.from({ length: 100 }, () => 0), 4, 5, 6]);
+	assert.deepEqual(values, [1, 2, 3, ...createFixtureArray(100, () => 0), 4, 5, 6]);
 	const overlap: StreamedAudioImportSession = { ...session, durationSeconds: 0.5,
 		async *samples() { for (let index = 0; index < 2; index++) yield { timestamp: 0, duration: 1024 / 48000,
 			sampleRate: 48000, numberOfChannels: 1, numberOfFrames: 1024, copyTo() {}, close() {} }; },

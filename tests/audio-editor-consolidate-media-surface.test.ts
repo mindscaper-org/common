@@ -13,6 +13,7 @@ import {
 	createProjectMediaActionGroup,
 } from '../src/common/editor/controller/document/project-media-action-group.ts';
 import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 interface MenuItem {
 	readonly id: string;
@@ -22,7 +23,7 @@ interface MenuItem {
 	readonly items?: readonly MenuItem[];
 }
 
-const MEDIA = Uint8Array.from({ length: 64 }, (_value, index) => index);
+const MEDIA = createFixtureBytes(64, (index) => index);
 const DIGEST = digestScapeBytes(MEDIA);
 
 test('consolidate is reachable from File > Project management and blocked on a read-only project', () => {

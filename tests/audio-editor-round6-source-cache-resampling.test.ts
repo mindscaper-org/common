@@ -7,10 +7,11 @@ import type { EngineChunkSource, EngineProject } from '../src/common/editor/engi
 import { clipLoopUpdateFields } from '../src/common/editor/audio-clip-loop.ts';
 import { applyMultibandCompressor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
 import { MockAudioContext, MockAudioBuffer } from './helpers/mock-audio-context.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [8_000, 96_000]) {
 	test(`identical native PCM uses the same offline conversion before and after a ${String(sampleRate)} Hz source edit`, async () => {
-		const original = Float32Array.from({ length: sampleRate }, (_, frame) => .4 * Math.sin(2 * Math.PI * sampleRate * .475 * frame / sampleRate));
+		const original = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * sampleRate * .475 * frame / sampleRate));
 		const edited = applyMultibandCompressor([original], sampleRate, { lowRatio: 1, midRatio: 1, highRatio: 1 })[0]!;
 		assert.ok(original.every((value, frame) => Math.abs(value - edited[frame]!) < 1e-7), 'the ordinary neutral effect preserves native source PCM');
 		const streamed = await scheduledPcm(original, sampleRate, false);
@@ -23,14 +24,14 @@ for (const sampleRate of [8_000, 96_000]) {
 }
 
 test('a same-rate source cache retains its exact native PCM without a conversion', async () => {
-	const original = Float32Array.from({ length: 48_000 }, (_, frame) => Math.sin(frame * .2));
+	const original = createFixtureSamples(48_000, (frame) => Math.sin(frame * .2));
 	const cached = await scheduledPcm(original, 48_000, true);
 	assert.equal(cached.sampleRate, 48_000);
 	assert.deepEqual(cached.getChannelData(0), original);
 });
 
 for (const reversed of [false, true]) test(`direct offline buffers retain only the ${reversed ? 'reversed' : 'forward'} PCM crop`, async () => {
-	const input = Float32Array.from({ length: 3 * 4_096 }, (_, frame) => (frame % 127 - 63) / 256);
+	const input = createFixtureSamples(3 * 4_096, (frame) => (frame % 127 - 63) / 256);
 	const start = 4_096 - 17, frames = 123;
 	const rendered = await scheduledPcm(input, 48_000, false, {
 		sourceStartFrame: start, sourceDurationFrames: frames, durationFrames: frames, reversed,
@@ -42,7 +43,7 @@ for (const reversed of [false, true]) test(`direct offline buffers retain only t
 
 for (const reversed of [false, true]) {
 	test(`cached native-rate conversion retains a cropped ${reversed ? 'reversed' : 'forward'} source window`, async () => {
-		const input = Float32Array.from({ length: 96_000 }, (_, frame) => Math.sin(frame * .31));
+		const input = createFixtureSamples(96_000, (frame) => Math.sin(frame * .31));
 		const changes = { sourceStartFrame: 400, sourceDurationFrames: 12_000, durationFrames: 6_000, reversed };
 		const streamed = await scheduledPcm(input, 96_000, false, changes);
 		const cached = await scheduledPcm(input, 96_000, true, changes);
@@ -52,7 +53,7 @@ for (const reversed of [false, true]) {
 }
 
 test('a cached native-rate loop preserves source phase across every repetition', async () => {
-	const input = Float32Array.from({ length: 8_000 }, (_, frame) => Math.sin(frame * .23));
+	const input = createFixtureSamples(8_000, (frame) => Math.sin(frame * .23));
 	const loop = clipLoopUpdateFields({ kind: 'audio', sourceId: 'source', sourceStartFrame: 0,
 		sourceDurationFrames: 8_000, durationFrames: 48_000 }, { periodFrames: 48_000, offsetFrames: 12_000, durationFrames: 96_000 });
 	const streamed = await scheduledPcm(input, 8_000, false, loop);

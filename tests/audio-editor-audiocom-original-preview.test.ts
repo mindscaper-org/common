@@ -8,12 +8,13 @@ import { encodeDedicatedAudioPcm, decodeDedicatedAudioFile } from '../src/common
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
 import { prepareAudiocomPreview } from '../src/common/editor/controller/import/internal/audiocom-original-preview.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const loadPayload = async (_format: unknown, url: URL) => new Uint8Array(await readFile(url));
 const previewUrl = 'https://soundscaper.org/api/audiocom/preview?url=signed-original';
 
 test('an Audiocity AIFF original becomes a temporary playable WAV with its actual duration and PCM', async () => {
-	const pcm = Float32Array.from({ length: 800 }, (_value, frame) => Math.sin(frame * 0.1) * 0.25);
+	const pcm = createFixtureSamples(800, (frame) => Math.sin(frame * 0.1) * 0.25);
 	const encoded = encodeAiff([pcm], { sampleRate: 8000, sampleFormat: 'int16', dither: 'none' });
 	assert.ok(encoded instanceof Uint8Array);
 	let playable: Blob | undefined;
@@ -36,7 +37,7 @@ test('an Audiocity AIFF original becomes a temporary playable WAV with its actua
 });
 
 test('an Audiocity WavPack original uses the existing bounded decoder without losing float PCM', async () => {
-	const pcm = Float32Array.from({ length: 4800 }, (_value, frame) => Math.sin(frame * 0.1) * 0.25);
+	const pcm = createFixtureSamples(4800, (frame) => Math.sin(frame * 0.1) * 0.25);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48000, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 * 1024 }, { loadPayload });
 	let playable: Blob | undefined;

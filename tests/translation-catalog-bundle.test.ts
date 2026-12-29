@@ -21,6 +21,7 @@ import {
 	translationCatalogPartId,
 } from '../scripts/lib/translation-catalog-partition.mjs';
 import { loadBundledTranslationCatalogModule } from './helpers/translation-catalog-module-loader.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function loadModule(source: string): Promise<Record<string, unknown>> {
 	return await import(`data:text/javascript,${encodeURIComponent(source)}`) as Record<string, unknown>;
@@ -46,7 +47,7 @@ function literalModule(catalog: Record<string, unknown>): string {
 }
 function contiguousCatalog(count: number) {
 	return { schemaVersion: 2, locale: 'fr', provenance: {}, entries: Object.fromEntries(
-		Array.from({ length: count }, (_, index) => [`entry${index}`, ['machine', `English${index}`, `Texte${index}`]])) };
+		createFixtureArray(count, (index) => [`entry${index}`, ['machine', `English${index}`, `Texte${index}`]])) };
 }
 function originInternedModule(catalog: ReturnType<typeof contiguousCatalog>): string {
 	const entries = Object.entries(catalog.entries).map(([key, tuple]) =>
@@ -135,7 +136,7 @@ test('repeated escaped translation text compacts without interpreting tuple-like
 	const catalog = {
 		schemaVersion: 2, locale: 'fr',
 		provenance: JSON.parse('{"__proto__":{"license":"AGPL-3.0-only"}}') as unknown,
-		entries: Object.fromEntries(Array.from({ length: 12 }, (_, index) => [
+		entries: Object.fromEntries(createFixtureArray(12, (index) => [
 			index === 0 ? '__proto__' : `entry-${index}`,
 			[index % 2 === 0 ? 'machine' : 'human', english, translated],
 		])),
@@ -172,7 +173,7 @@ test('catalog rendering preserves JSON serialization semantics before interning 
 
 test('short repetitions and unique strings do not add an unprofitable string dictionary', async () => {
 	const catalog = { schemaVersion: 2, locale: 'fr',
-		entries: Array.from({ length: 64 }, (_, index) => ['a', 'b', `unique-${index}`]) };
+		entries: createFixtureArray(64, (index) => ['a', 'b', `unique-${index}`]) };
 	const source = renderTranslationCatalogModule(catalog);
 	assert.ok(Buffer.byteLength(source) <= Buffer.byteLength(JSON.stringify(catalog)) + 256,
 		'Short values must remain literals when references cannot recover their own cost.');
@@ -199,7 +200,7 @@ test('repeated catalog text compacts without changing literal keys or escaped va
 	const english = 'Repeated English with "quotes", \\paths,\nnewlines and a literal __catalogText_0';
 	const translated = 'बार-बार दोहराया गया पाठ — 日本語 😀 __proto__';
 	const catalog = { schemaVersion: 2, locale: 'hi', entries: Object.fromEntries([
-		...Array.from({ length: 40 }, (_, index) => [String(index), ['machine', english, translated]]),
+		...createFixtureArray(40, (index) => [String(index), ['machine', english, translated]]),
 		['__proto__', ['human', english, translated]],
 		[english, ['audacity', translated, english]],
 	]), community: { previousEntry: ['machine', english, translated] } };
@@ -315,7 +316,7 @@ test('a genuinely under-budget locale retains its synchronous catalog dependency
 	const directory = await mkdtemp(join(tmpdir(), 'scape-catalog-synchronous-'));
 	const catalogs = join(directory, 'src/common/i18n/translations'), importer = join(catalogs, 'index.js');
 	const catalog = (locale: string) => ({ schemaVersion: 2, locale, provenance: { human: { contributor: 'Example' } },
-		entries: Object.fromEntries(Array.from({ length: 50 }, (_, index) => [`entry${index}`,
+		entries: Object.fromEntries(createFixtureArray(50, (index) => [`entry${index}`,
 			['human', `Shared English source description ${index}`, `${locale} translation ${index}`]])) });
 	const plugin = createTranslationCatalogBundlePlugin();
 	try {

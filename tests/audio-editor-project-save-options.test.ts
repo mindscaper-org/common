@@ -8,6 +8,7 @@ import {
 	projectProtectedLinkedVideoSourceIds,
 	projectPublicationAdmission,
 } from '../src/common/editor/storage/project-publication-options.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('project save options snapshot and deterministically unite kindful caller roots', () => {
 	const requested = [
@@ -85,9 +86,7 @@ test('kindful project save roots are closed, bounded, and canonical', () => {
 	);
 	assert.throws(
 		() => projectProtectedLinkedOriginalSourceReferences({
-			protectedLinkedOriginalSourceReferences: Array.from(
-				{ length: 100_001 },
-				() => ({ kind: 'audio', sourceId: 'source-a' }),
+			protectedLinkedOriginalSourceReferences: createFixtureArray(100_001, () => ({ kind: 'audio', sourceId: 'source-a' }),
 			),
 		}),
 		/array limit/iu,
@@ -118,7 +117,7 @@ test('invalid or incomplete source protection cannot authorize destructive clean
 });
 
 test('storage reuses a complete protected-root snapshot admitted by the same module', () => {
-	const request = Array.from({ length: 256 }, (_, index) => ({
+	const request = createFixtureArray(256, (index) => ({
 		kind: index % 2 === 0 ? 'audio' : 'video',
 		sourceId: `retained-${String(index)}`,
 	}));

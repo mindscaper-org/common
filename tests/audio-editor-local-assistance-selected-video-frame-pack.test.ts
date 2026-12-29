@@ -17,6 +17,7 @@ import {
 	reviewAssistanceVisualFramePackV2,
 } from '../src/common/editor/assistance/visual-frame-pack-v2.ts';
 import { reviewAssistanceSubjectResultV1 } from '../src/common/editor/assistance/visual-semantic-results-v1.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BODY = new Blob(['video'], { type: 'video/mp4' });
 
@@ -152,8 +153,7 @@ test('visual packing chunks long timing without retaining one unbounded RGBA inv
 	const reviewed = await Promise.all(packs.map(async (pack) =>
 		reviewAssistanceVisualFramePackV2(new Uint8Array(await pack.arrayBuffer()))));
 	assert.deepEqual(reviewed.map(({ frameCount }) => frameCount), [2, 1]);
-	assert.deepEqual(reviewed.flatMap((pack) => Array.from({ length: pack.frameCount },
-		(_, index) => pack.frame(index).sourceFrame)), [1, 2, 3]);
+	assert.deepEqual(reviewed.flatMap((pack) => createFixtureArray(pack.frameCount, (index) => pack.frame(index).sourceFrame)), [1, 2, 3]);
 });
 
 test('5K model video retains source geometry through bounded packing and subject review', async () => {

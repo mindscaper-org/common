@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_VOC|SF_FORMAT_PCM_16, sf_writef_float:
 // Separate untouched48000Hz and96000Hz recordings, each4800 stereo frames, .15-amplitude200/300Hz tones.
 // Independent FFmpeg5.1.4/core0.12.10 demux/decode matches every libsndfile sample.
@@ -146,5 +147,5 @@ export function nativeVocFixture(sampleRate: 48_000 | 96_000 = 48_000): Readonly
 	const reference = inflateSync(Buffer.from(sampleRate === 96_000 ? REFERENCE_96 : REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], sampleRate === 96_000 ? 'Recording96.voc' : 'Recording.voc', { type: 'audio/x-voc' }), channels: [0, 1].map(channel =>
-		Float32Array.from({ length: 4800 }, (_, frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
+		createFixtureSamples(4800, (frame) => reference.readFloatLE((frame * 2 + channel) * 4))) };
 }

@@ -9,10 +9,11 @@ import { spectralSelectionTargetLocked } from '../src/common/editor/ui/dialogs/s
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('checking an editable spectral selection does not read unrelated timeline clip geometry', () => {
 	let clipInventoryReads = 0;
-	const clips = Array.from({ length: 6000 }, (_, index) => ({ id: `clip-${index}`, kind: 'audio',
+	const clips = createFixtureArray(6000, (index) => ({ id: `clip-${index}`, kind: 'audio',
 		timelineStartFrame: index * 4800, durationFrames: 4800 }));
 	const selected = { id: 'voice', type: 'audio', clipIds: clips.map(({ id }) => id) };
 	const notes = { id: 'notes', type: 'label', locked: true };

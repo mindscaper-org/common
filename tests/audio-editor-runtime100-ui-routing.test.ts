@@ -4,13 +4,14 @@ import test from 'node:test';
 import { validateSoundscaperRoutingFolderAuthority } from '../src/common/editor/ui/workspace/soundscaper-routing-folder-authority.ts';
 import { layoutSoundscaperRoutingGraph } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-layout.ts';
 import { createDefaultMixerGraphV21, type MixerGraphV21, type MixerEdgeV21, type MixerStripV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function strip(id: string, name: string): MixerStripV21 {
 	return { id, name, channelCount: 2, color: '#000000', gain: 1, pan: 0, mute: false, solo: false, collapsed: false, effectsActive: true, effects: [] };
 }
 
 function folderFixture(count: number, shared = false) {
-	const tracks = Array.from({ length: count }, (_, i) => ({ id: `t${i}`, type: 'audio', clipIds: [] }));
+	const tracks = createFixtureArray(count, (i) => ({ id: `t${i}`, type: 'audio', clipIds: [] }));
 	const trackFolders = tracks.map((_, i) => ({ id: `f${i}` }));
 	const groups = trackFolders.map(({ id }) => strip(id, id));
 	const trackNodes = [...trackFolders.map(({ id }, i) => ({ kind: 'folder', id, parentFolderId: shared && i ? `f${i - 1}` : null })), ...tracks.map(({ id }, i) => ({ kind: 'track', id, parentFolderId: shared ? `f${count - 1}` : `f${i}` }))];
@@ -41,7 +42,7 @@ void test('U06 routing folder discovery stops at already traversed shared ancest
 });
 
 function graphFixture() {
-	const tracks = Array.from({ length: 60 }, (_, i) => ({ id: `t${i}`, type: 'audio', clipIds: [] }));
+	const tracks = createFixtureArray(60, (i) => ({ id: `t${i}`, type: 'audio', clipIds: [] }));
 	const groups = tracks.map((_, i) => strip(`g${i}`, `G${i}`));
 	const base = createDefaultMixerGraphV21(tracks);
 	const edges = [...base.edges.filter(({ source }) => source.kind === 'master'), ...groups.flatMap(({ id }, i) => [edge(`e${i}`, { kind: 'track', id: `t${59 - i}` }, { kind: 'mixer-node', id }), edge(`m${i}`, { kind: 'mixer-node', id }, { kind: 'master' })])];

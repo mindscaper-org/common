@@ -6,6 +6,7 @@ import { PhotoLibraryOriginalRecoveryV1 } from '../src/common/editor/controller/
 import type { PhotoLibraryOriginalInspectionPageV1, PhotoLibraryOriginalRestoreTargetV1,
 	PhotoLibraryOriginalRestorationReceiptV1 } from '../src/common/editor/photo-library-original-recovery-port-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const binding = Object.freeze({ catalogId: 'catalog-1', importId: 'import-1', photoId: 'photo-1',
 	assetId: 'original-1', sourceId: 'source-1', sha256: 'a'.repeat(64), size: 3, name: 'Exact original.png', mimeType: 'image/png' });
@@ -120,7 +121,7 @@ test('pages are detached, deeply frozen and reject invalid authority, sparse arr
 	assert.ok(Object.isFrozen(result.rows[0]?.inspection)); assert.ok(Object.isFrozen(result.startupFailure));
 	Object.assign(raw.rows[0]!.binding, { name: 'Changed after publication.png' }); assert.equal(result.rows[0]?.binding.name, binding.name);
 	for (const invalid of [{ ...page(), schemaVersion: 2 }, { ...page(), rows: Array(1) },
-		{ ...page(), rows: Array.from({ length: 65 }, () => page().rows[0]) }, { ...page(), scanned: 0 },
+		{ ...page(), rows: createFixtureArray(65, () => page().rows[0]) }, { ...page(), scanned: 0 },
 		{ ...page(), rows: [{ ...page().rows[0], photoId: 'wrong-photo' }] },
 		{ ...page(), rows: [{ ...page().rows[0], binding: { ...binding, catalogId: 'wrong-catalog' } }] },
 		{ ...page(), activeImportId: null }, { ...page(), cursor: 'x'.repeat(2049) }, { ...page(), cursor: undefined },

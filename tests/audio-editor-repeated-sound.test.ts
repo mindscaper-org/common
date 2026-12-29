@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findRepeatedSoundMatches } from '../src/common/editor/repeated-sound-correlation.ts';
 import { selectRepeatedSoundMatches } from '../src/common/editor/repeated-sound.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function noise(length: number, seed = 7): Float32Array {
-	return Float32Array.from({ length }, () => {
+	return createFixtureSamples(length, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return (seed / 2 ** 32 - .5) * .6;
 	});

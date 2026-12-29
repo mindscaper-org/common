@@ -5,6 +5,7 @@ import test from 'node:test';
 import { packParametricEqParams } from '../src/common/editor/parametric-eq/parameters.js';
 import { loadParametricEqWasmModule } from '../src/common/editor/parametric-eq/wasm-loader.js';
 import { ParametricEqWorkletProcessor } from '../src/common/editor/parametric-eq/worklet.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const transitionFrames = 128;
 const highPass = { id: 'low-cut', type: 'highpass', enabled: true, frequency: 120, gain: 0, q: 1, slope: 12 };
@@ -26,7 +27,7 @@ async function openWorklet(bands: readonly typeof highPass[]) {
 		assert.equal(worklet.revision, revision);
 	};
 	const block = () => {
-		const input = [[Float32Array.from({ length: transitionFrames }, (_, frame) => 0.25 * Math.sin(frame / 30))]];
+		const input = [[createFixtureSamples(transitionFrames, (frame) => 0.25 * Math.sin(frame / 30))]];
 		const output = [[new Float32Array(transitionFrames)]];
 		assert.equal(worklet.process(input, output), true);
 		assert.ok(output[0]![0]!.every(Number.isFinite));

@@ -8,6 +8,7 @@ import {
 	type RenderedAudioEncodingPlan,
 	type RenderedAudioEncodingRuntime,
 } from '../src/common/editor/controller/export/internal/rendered-audio-encoding.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface TestBuffer {
 	readonly sampleRate: number;
@@ -18,8 +19,8 @@ function buffer(sampleRate = 48_000, frameCount = 4): TestBuffer {
 	return Object.freeze({
 		sampleRate,
 		channels: Object.freeze([
-			Float32Array.from({ length: frameCount }, (_, frame) => (frame + 1) / 10),
-			Float32Array.from({ length: frameCount }, (_, frame) => -(frame + 1) / 10),
+			createFixtureSamples(frameCount, (frame) => (frame + 1) / 10),
+			createFixtureSamples(frameCount, (frame) => -(frame + 1) / 10),
 		]),
 	});
 }

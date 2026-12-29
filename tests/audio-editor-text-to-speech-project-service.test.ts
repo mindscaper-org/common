@@ -8,6 +8,7 @@ import { createAssistanceTtsScriptBodyPublicationV1 } from '../src/common/editor
 import { createTextToSpeechProjectPort } from '../src/common/editor/controller/assistance/local-assistance-text-to-speech-project-service.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand, snapshotSoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function pcm16Wave(samples: readonly number[], sampleRate = 24_000): Blob {
 	const bytes = new Uint8Array(44 + samples.length * 2);
@@ -299,7 +300,7 @@ test('regenerating speech retains the authored playback speed and its matching t
 		tracks: initial.tracks.map(value => ({ ...value })), assistanceAssets: [...initial.assistanceAssets] },
 		selectedClipId: 'voice-clip', existingBodyBytes: prior.bytes });
 	assert.equal((await state.port.loadInitial())?.text, 'Original voice');
-	await state.port.accept({ ...REVIEWED, audio: pcm16Wave(Array.from({ length: 12000 }, (_, index) =>
+	await state.port.accept({ ...REVIEWED, audio: pcm16Wave(createFixtureArray(12000, (index) =>
 		Math.round(Math.sin(index / 20) * 8000))) });
 	const regenerated = applySoundscaperProjectCommand(initial, snapshotSoundscaperProjectCommand(state.commands[0]));
 	const clip = regenerated.clips.find(value => value.id === 'voice-clip');

@@ -8,6 +8,7 @@ import { createAudioTrack } from '../src/common/editor/project-media-factory.ts'
 import { useTrackAutomationControls } from '../src/common/editor/ui/timeline/useTrackAutomationControls.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 (globalThis as unknown as { React: unknown }).React = React;
 
@@ -25,7 +26,7 @@ async function mountControls(enabled: boolean) {
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const original = createSoundscaperProject({ id: 'menu-opt-in',
-		tracks: Array.from({ length: 100 }, (_, index) => createAudioTrack({ id: `track-${index}` })) });
+		tracks: createFixtureArray(100, (index) => createAudioTrack({ id: `track-${index}` })) });
 	let inventoryReads = 0;
 	const project = { ...original, get automationLanes() { inventoryReads += 1; return original.automationLanes; } };
 	let model: ReturnType<typeof useTrackAutomationControls> | null = null;

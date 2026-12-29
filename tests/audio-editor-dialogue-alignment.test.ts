@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { analyzeDialogueAlignment, dialogueSourceAtOutput } from '../src/common/editor/dialogue-alignment.ts';
 import { dialogueFixture } from './helpers/dialogue-alignment-fixture.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('dialogue alignment follows internal voiced units rather than just total duration', () => {
 	const reference = dialogueFixture([.45, .6, .35, .5]);
@@ -45,7 +46,7 @@ test('unequal durations and incomplete final analysis frames retain bounded rate
 
 test('alignment reuses adjacent distances inside the search corridor', context => {
 	const sampleRate = 8000, frameCount = sampleRate;
-	const reference = Float32Array.from({ length: frameCount }, (_, index) => .2 * Math.sin(index * (.07 + index * .00001)));
+	const reference = createFixtureSamples(frameCount, (index) => .2 * Math.sin(index * (.07 + index * .00001)));
 	const min = Math.min;
 	let distanceClamps = 0;
 	context.mock.method(Math, 'min', (...values: number[]) => {
@@ -72,7 +73,7 @@ test('silent, excessive, invalid and unsupported selections fail before allocati
 test('unrelated noise and reversed speech units do not produce an accepted acoustic match', () => {
 	const reference = dialogueFixture([.45, .6, .35, .5]);
 	let seed = 42;
-	const noise = Float32Array.from({ length: reference.length }, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; return seed / 2 ** 33; });
+	const noise = createFixtureSamples(reference.length, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; return seed / 2 ** 33; });
 	for (const replacement of [noise, reference.slice().reverse()]) {
 		assert.throws(() => analyzeDialogueAlignment({ reference: [reference], replacement: [replacement], sampleRate: 8000, strength: 1 }), /not sufficiently similar/i);
 	}

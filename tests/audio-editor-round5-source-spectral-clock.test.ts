@@ -11,6 +11,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { applySpectralGain } from '../src/common/editor/spectral-edit.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
@@ -21,7 +22,7 @@ const cases = [
 ];
 
 for (const { sourceRate, range, remainingTone } of cases) test(`spectral source deletion uses the ${sourceRate} Hz clock for ${range.minimumFrequency}–${range.maximumFrequency} Hz`, async () => {
-	const input = Float32Array.from({ length: sourceRate }, (_, frame) =>
+	const input = createFixtureSamples(sourceRate, (frame) =>
 		0.35 * Math.sin(2 * Math.PI * 1000 * frame / sourceRate)
 		+ 0.1 * Math.sin(2 * Math.PI * 6000 * frame / sourceRate));
 	const source = createAudioSource({ id: 'tone', frameCount: sourceRate, channelCount: 1,

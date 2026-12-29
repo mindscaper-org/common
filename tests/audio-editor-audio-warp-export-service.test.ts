@@ -18,8 +18,9 @@ import { createStreamingWindowedSincResampler } from '../src/common/editor/resam
 import { createAiffStreamEncoder } from '../src/common/editor/aiff.js';
 import { createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
 import { encodeAiff } from '../src/common/editor/aiff.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const SOURCE_PCM = Float32Array.from({ length: 9 }, (_value, frame) => frame / 8);
+const SOURCE_PCM = createFixtureSamples(9, (frame) => frame / 8);
 const EXPECTED_PCM = Float32Array.of(0, 0.0625, 0.125, 0.1875, 0.25, 0.4375, 0.625, 0.8125);
 
 test('direct WAV export emits nonidentity exact-offline warp PCM at breakpoints and interiors', async () => {
@@ -160,9 +161,7 @@ function decodeFloat32Wav(bytes: Uint8Array): Float32Array {
 		const size = view.getUint32(offset + 4, true);
 		if (id === 'data') {
 			assert.equal(size % Float32Array.BYTES_PER_ELEMENT, 0);
-			return Float32Array.from(
-				{ length: size / Float32Array.BYTES_PER_ELEMENT },
-				(_value, index) => view.getFloat32(offset + 8 + index * Float32Array.BYTES_PER_ELEMENT, true),
+			return createFixtureSamples(size / Float32Array.BYTES_PER_ELEMENT, (index) => view.getFloat32(offset + 8 + index * Float32Array.BYTES_PER_ELEMENT, true),
 			);
 		}
 		offset += 8 + size + (size % 2);

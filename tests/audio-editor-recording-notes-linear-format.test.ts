@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatRecordingNotes } from '../src/common/editor/recording-notes-markdown.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('multiline Code indexes each selected line without rebuilding the whole notebook per line', () => {
-	const value = Array.from({ length: 1000 }, (_, i) => `Session note ${i}: microphone placement and levels`).join('\n');
+	const value = createFixtureArray(1000, (i) => `Session note ${i}: microphone placement and levels`).join('\n');
 	const original = String.prototype.matchAll;
 	let indexedCharacters = 0;
 	String.prototype.matchAll = function (this: string, expression: RegExp) { if (expression.source === '`+') indexedCharacters += this.length; return Reflect.apply(original, this, [expression]) as RegExpStringIterator<RegExpExecArray>; };

@@ -16,6 +16,7 @@ import {
 	evaluateAutomationLaneAtFrameV21,
 } from '../src/common/editor/automation-lane-v21.ts';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ADDRESS = Object.freeze({
 	kind: 'strip' as const,
@@ -146,14 +147,12 @@ test('inserting beyond the 4096-point cap fails without partially mutating the l
 		id: 'full-lane',
 		address: ADDRESS,
 		timebase: 'absolute-samples' as const,
-		points: Array.from({ length: AUTOMATION_LANE_MAXIMUM_POINTS_V21 }, (_value, index) => ({
+		points: createFixtureArray(AUTOMATION_LANE_MAXIMUM_POINTS_V21, (index) => ({
 			id: `point-${String(index)}`,
 			position: index * 2,
 			value: index % 2 === 0 ? -1 : 1,
 		})),
-		segments: Array.from(
-			{ length: AUTOMATION_LANE_MAXIMUM_POINTS_V21 - 1 },
-			() => ({ kind: 'linear' as const }),
+		segments: createFixtureArray(AUTOMATION_LANE_MAXIMUM_POINTS_V21 - 1, () => ({ kind: 'linear' as const }),
 		),
 	};
 	const original = structuredClone(lane);

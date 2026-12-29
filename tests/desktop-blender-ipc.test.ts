@@ -8,6 +8,7 @@ import test from 'node:test';
 
 import { registerBlenderIpc } from '../desktop/blender-ipc.ts';
 import { BLENDER_CHANNELS, type BlenderManifest } from '../src/common/editor/blender-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const WAVE = Uint8Array.from(Buffer.from('524946462400000057415645666d7420100000000100010080bb000000770100020010006461746100000000', 'hex'));
 const PROJECT = { projectId: 'project-1', projectName: 'Dialogue', tracks: [{ id: 'track-1', name: 'Voice', startSeconds: 1.5, durationSeconds: 0, mute: false }] };
@@ -113,7 +114,7 @@ test('desktop Blender rejects excess queued chunks to bound pending memory', asy
 	try {
 		const { sessionId } = await fixture.invoke('select', { live: false }) as { sessionId: string };
 		const publication = await fixture.invoke('begin', { sessionId, ...PROJECT }) as { publicationId: string };
-		const results = await Promise.allSettled(Array.from({ length: 5 }, () => fixture.invoke('write', {
+		const results = await Promise.allSettled(createFixtureArray(5, () => fixture.invoke('write', {
 			sessionId, ...publication, trackId: 'track-1', offset: 0, bytes: WAVE,
 		})));
 		const last = results[4]!;

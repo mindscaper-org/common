@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createSameConvolver } from '../src/common/editor/audacity-effects/spectral-convolution.ts';
 import { initializePffft } from '../src/common/editor/pffft.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 await initializePffft();
 
 test('A19 spectral convolution clears only the unfilled FFT suffix', () => {
 	const convolve = createSameConvolver(Float64Array.from({ length: 17 }, (_, index) => Math.sin(index * .3) / 17));
-	const input = Float32Array.from({ length: 1000 }, (_, index) => Math.sin(index * .13));
+	const input = createFixtureSamples(1000, (index) => Math.sin(index * .13));
 	const original = Float64Array.prototype.fill;
 	let cleared = 0;
 	Float64Array.prototype.fill = function (this: Float64Array, value, start = 0, end = this.length) { cleared += end - start; return original.call(this, value, start, end); };

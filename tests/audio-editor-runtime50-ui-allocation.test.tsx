@@ -7,12 +7,13 @@ import { createAudioTrackVisualRevisionReader } from '../src/common/editor/ui/ti
 import { createAudioTrackRowPropReader, type AudioTrackRowMemoProps } from '../src/common/editor/ui/timeline/audio-track-row-props.ts';
 import { useSpreadsheetRows, type SpreadsheetRowPresentation } from '../src/common/editor/ui/clip-spreadsheet/row-presentation.ts';
 import type { ClipSpreadsheetRow } from '../src/common/editor/clip-spreadsheet.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('U10 unchanged visual polls avoid scratch revision storage while observing every mutable visual', () => {
 	let polls = 0, revisionWrites = 0;
 	let buffer: unknown = {};
 	const controller = { getClipVisualData: () => { polls++; return { available: true, buffer }; } };
-	const clips = Array.from({ length: 100 }, (_, index) => ({ id: String(index) }));
+	const clips = createFixtureArray(100, (index) => ({ id: String(index) }));
 	const read = createAudioTrackVisualRevisionReader();
 	const first = read(controller as never, clips);
 	const push = Array.prototype.push;
@@ -57,7 +58,7 @@ void test('U12 spreadsheet rows share column descriptors by editability shape an
 	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let labelReads = 0;
 	let labels = { selectRow: 'Row {row}', get pitch() { labelReads++; return 'Pitch'; }, readOnly: 'Read only', linkedPitchReadOnly: 'Linked' };
-	let rows = Array.from({ length: 500 }, (_, index) => ({ id: String(index), editable: true, pitchLinked: false, warpMapped: false, cells: {} } as unknown as ClipSpreadsheetRow));
+	let rows = createFixtureArray(500, (index) => ({ id: String(index), editable: true, pitchLinked: false, warpMapped: false, cells: {} } as unknown as ClipSpreadsheetRow));
 	let presentation: readonly SpreadsheetRowPresentation[] = [];
 	function Harness() { presentation = useSpreadsheetRows(rows, labels); return null; }
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);

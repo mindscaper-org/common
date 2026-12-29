@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AiDenoiseStream } from '../src/common/editor/first-party-effects/ai-denoise/stream.ts';
 import { AI_DENOISE_HOP, AI_DENOISE_LATENCY, aiDenoiseLatencyFrames, type AiDenoiseBlock } from '../src/common/editor/first-party-effects/ai-denoise/contract.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('stream preserves stereo order across quantum/hop boundaries and ring wraps at its declared latency', () => {
 	const pending: AiDenoiseBlock[] = [];
 	const stream = new AiDenoiseStream(2, block => pending.push(block));
 	let previous: Float32Array[] | null = null;
 	for (let start = 0; start < 30_720; start += 128) {
-		const input = [Float32Array.from({ length: 128 }, (_, i) => (start + i + 1) / 65536),
-			Float32Array.from({ length: 128 }, (_, i) => -(start + i + 1) / 65536)];
+		const input = [createFixtureSamples(128, (i) => (start + i + 1) / 65536),
+			createFixtureSamples(128, (i) => -(start + i + 1) / 65536)];
 		const output = [new Float32Array(128), new Float32Array(128)];
 		stream.process(input, output);
 		for (let i = 0; i < 128; i++) {
@@ -56,8 +57,8 @@ for (const rate of [8000, 16000, 32000, 44100, 88200, 96000, 192000, 768000]) {
 		let previous: Float32Array[] | null = null, error = 0, samples = 0, sent = 0;
 		const latency = aiDenoiseLatencyFrames(rate), frames = Math.ceil(rate * .4 / 128) * 128;
 		for (let start = 0; start < frames; start += 128) {
-			const input = [Float32Array.from({ length: 128 }, (_, i) => .4 * Math.sin(2 * Math.PI * 997 * (start + i) / rate)),
-				Float32Array.from({ length: 128 }, (_, i) => .2 * Math.cos(2 * Math.PI * 331 * (start + i) / rate))];
+			const input = [createFixtureSamples(128, (i) => .4 * Math.sin(2 * Math.PI * 997 * (start + i) / rate)),
+				createFixtureSamples(128, (i) => .2 * Math.cos(2 * Math.PI * 331 * (start + i) / rate))];
 			const output = [new Float32Array(128), new Float32Array(128)];
 			stream.process(input, output);
 			for (let i = 0; i < 128; i++) {
@@ -89,7 +90,7 @@ test('downsampling rejects content above the model Nyquist frequency', () => {
 		stream.receive({ ...block, outputFrames: block.sequence ? 480 : 0 });
 	}, 96000);
 	for (let start = 0; start < 96000; start += 128) stream.process([
-		Float32Array.from({ length: 128 }, (_, i) => Math.sin(2 * Math.PI * 33000 * (start + i) / 96000)),
+		createFixtureSamples(128, (i) => Math.sin(2 * Math.PI * 33000 * (start + i) / 96000)),
 	], [new Float32Array(128)]);
 });
 

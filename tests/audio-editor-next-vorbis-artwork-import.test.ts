@@ -11,6 +11,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { normalizeSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { createController, createTwoTrackFixture, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function coverImage(): Uint8Array<ArrayBuffer> {
 	const size = 256;
@@ -41,7 +42,7 @@ test('File Open decodes an exported Vorbis recording with an ordinary cover imag
 	const png = coverImage();
 	assert.ok(png.length > 262_144 && png.length < 4 * 1024 ** 2);
 	const picture = await createId3Artwork(new File([png], 'Cover.png', { type: 'image/png' }));
-	const pcm = Float32Array.from({ length: 4800 }, (_, index) => Math.cos(index * .03) * .1);
+	const pcm = createFixtureSamples(4800, (index) => Math.cos(index * .03) * .1);
 	const bytes = await encodeDedicatedAudioPcm({ format: 'ogg-vorbis', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		sampleRate: 48_000, channelCount: 1, settings: { quality: 6 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

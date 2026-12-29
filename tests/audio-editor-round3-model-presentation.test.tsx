@@ -8,12 +8,13 @@ import type { LocalModelManagerModel } from '../src/common/editor/ui/local-model
 import LocalAssistanceOutputReviewList from '../src/common/editor/ui/dialogs/LocalAssistanceOutputReview.tsx';
 import { useLocalAssistanceReviewIdentity, localAssistanceReviewIdentity } from '../src/common/editor/ui/dialogs/local-assistance-review-identity.ts';
 import type { LocalAssistanceValidatedResult } from '../src/common/editor/ui/local-assistance-session-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('model progress does not rebuild catalog filters, task options, maintenance choices or activity membership', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	let modelReads = 0, labelCalls = 0;
-	const models: LocalModelManagerModel[] = Array.from({ length: 500 }, (_, index) => ({ modelId: `model${index}`, version: '1',
+	const models: LocalModelManagerModel[] = createFixtureArray(500, (index) => ({ modelId: `model${index}`, version: '1',
 		get task() { modelReads++; return 'speech-recognition'; }, availability: 'installable', installedBytes: null, downloadBytes: 100, attributionRequired: false }));
 	const purpose = (_copy: object, value: string) => { labelCalls++; return value; }; const copy = {};
 	const progress = [{ modelId: 'model1', fileName: 'weights', completedBytes: 1, totalBytes: 100 }];
@@ -42,7 +43,7 @@ void test('retained output identity and read-only semantic review skip deep outp
 	const copy = {};
 	const result: LocalAssistanceValidatedResult = { operation: 'speech-recognition', outputs: [{ bytes: new Blob(),
 		claim: { claimVersion: 1, get claimId() { claimReads++; return 'claim'; }, jobId: 'job', role: 'transcript', mediaType: 'application/json', byteLength: 1, sha256: 'a'.repeat(64) },
-		review: { kind: 'transcript', language: 'en', segments: Array.from({ length: 1000 }, (_, index) => ({ startSeconds: index, endSeconds: index + 1,
+		review: { kind: 'transcript', language: 'en', segments: createFixtureArray(1000, (index) => ({ startSeconds: index, endSeconds: index + 1,
 			get text() { segmentReads++; return `Segment ${index}`; }, speaker: null, words: [] })) },
 	}] };
 	function Harness({ revision }: { revision: number }) { identity = useLocalAssistanceReviewIdentity(result); return <><span>{revision}</span><LocalAssistanceOutputReviewList copy={copy} outputs={result.outputs} /></>; }

@@ -6,6 +6,7 @@ import { encodeDesktopAudioStreamFile } from '../src/common/editor/desktop-audio
 import { createWavHeader, encodeWav } from '../src/common/editor/wav.js';
 import { DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES } from '../desktop/desktop-audio-codec-operation-contract.ts';
 import type { DesktopAudioStreamCommand } from '../desktop/desktop-audio-stream-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const frames = 40_000;
 const operationId = `desktop-audio-stream-${'c'.repeat(32)}`;
@@ -98,7 +99,7 @@ test('large desktop WAV delivery aborts during native staging without publishing
 	const frameCount = DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES / (2 * Float32Array.BYTES_PER_ELEMENT) + 1;
 	const header = Uint8Array.from(createWavHeader({ totalFrames: frameCount, sampleRate: 48_000, channelCount: 2, bitDepth: 32, float: true }));
 	const chunk = new Uint8Array(4 * 1024 ** 2);
-	const data = Array.from({ length: DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES / chunk.byteLength }, () => chunk);
+	const data = createFixtureArray(DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES / chunk.byteLength, () => chunk);
 	const file = new Blob([header, ...data, new Uint8Array(8)], { type: 'audio/wav' });
 	const aborts: unknown[] = [];
 	try {

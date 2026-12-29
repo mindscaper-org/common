@@ -7,9 +7,10 @@ import { createAudioSource, createAudioClip, createAudioTrack } from '../../src/
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './audio-editor-controller-fixtures.js';
+import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
 
 export async function linkedClipboardFixture(context: test.TestContext, linked: boolean, frameCount = 4096, clipCount = 1) {
-	const pcm = Float32Array.from({ length: frameCount }, (_, frame) => (frame % 97 - 48) / 256);
+	const pcm = createFixtureSamples(frameCount, (frame) => (frame % 97 - 48) / 256);
 	const encoded = encodeWav([pcm], { sampleRate: 48_000, float: true, dither: 'none' });
 	assert.ok(encoded instanceof Uint8Array);
 	const original = new Blob([Uint8Array.from(encoded)], { type: 'audio/wav' });
@@ -26,9 +27,9 @@ export async function linkedClipboardFixture(context: test.TestContext, linked: 
 	await controller.ready;
 	const source = createAudioSource({ id: 'linked', sampleRate: 48_000, frameCount: pcm.length, channelCount: 1 });
 	const project = createSoundscaperProject({
-		id: 'origin', sources: [source], clips: Array.from({ length: clipCount }, (_, index) => createAudioClip({ id: `clip-${index}`, sourceId: source.id,
+		id: 'origin', sources: [source], clips: createFixtureArray(clipCount, (index) => createAudioClip({ id: `clip-${index}`, sourceId: source.id,
 			timelineStartFrame: index * 32, durationFrames: index === 0 ? pcm.length : 32, sourceDurationFrames: index === 0 ? pcm.length : 32 })),
-		tracks: [createAudioTrack({ id: 'voice', clipIds: Array.from({ length: clipCount }, (_, index) => `clip-${index}`) })],
+		tracks: [createAudioTrack({ id: 'voice', clipIds: createFixtureArray(clipCount, (index) => `clip-${index}`) })],
 	});
 	if (linked) await store.bindLinkedAudioOriginal(project.id, source, 'original_locator_00001', { expectedSnapshot: original });
 	else {

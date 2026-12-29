@@ -19,6 +19,7 @@ import {
 	compileVideoRetimeCurve,
 	evaluateVideoRetimeCurve,
 } from '../src/common/editor/video-retime-curve.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const rational = (num: number, den = 1) => ({ num, den });
 
@@ -42,7 +43,7 @@ test('legacy envelope interpolation is a linear vocabulary subset with unity end
 
 test('legacy envelope adapter preserves 4096 interior points plus its two implicit endpoints', () => {
 	const duration = 4_097;
-	const points = Array.from({ length: 4_096 }, (_, index) => ({
+	const points = createFixtureArray(4_096, (index) => ({
 		frame: index + 1,
 		value: (index % 16) / 16,
 	}));

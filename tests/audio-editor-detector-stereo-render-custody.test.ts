@@ -13,6 +13,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48_000, FRAMES = 96_000;
 type Position = 'pre-fader' | 'post-fader';
@@ -41,7 +42,7 @@ function originalFixture(keyMuted: boolean, pairMuted: boolean, position: Positi
 	] } });
 	const inputs = new Map(sources.map(source => {
 		const frequency = source.id === 'programme' ? 440 : source.id === 'partner' ? 660 : 880;
-		return [source.id, [Float32Array.from({ length: FRAMES }, (_, frame) =>
+		return [source.id, [createFixtureSamples(FRAMES, (frame) =>
 			(source.id === 'key' ? .5 : .1) * Math.sin(2 * Math.PI * frequency * frame / RATE))]] as const;
 	}));
 	const programmeInput = inputs.get('programme')?.[0], partner = inputs.get('partner')?.[0], key = inputs.get('key')?.[0];
@@ -51,7 +52,7 @@ function originalFixture(keyMuted: boolean, pairMuted: boolean, position: Positi
 	const keyGain = position === 'post-fader' ? Math.SQRT1_2 : 1;
 	const firstOpen = Math.ceil(Math.asin(10 ** (-30 / 20) / (.5 * keyGain)) / (2 * Math.PI * 880 / RATE));
 	const left = Float32Array.from(programmeInput, (sample, frame) => sample * (closed || frame < firstOpen ? .0001 : 1));
-	const before = Array.from({ length: 2 }, () => Float32Array.from({ length: FRAMES }, (_, frame) =>
+	const before = createFixtureArray(2, () => createFixtureSamples(FRAMES, (frame) =>
 		((pairMuted ? 0 : left[frame]! + partner[frame]!) + (keyMuted ? 0 : key[frame]!)) * Math.SQRT1_2));
 	const delivered = (muted: boolean) => [left, partner].map(channel => Float32Array.from(channel, (sample, frame) =>
 		(muted ? 0 : sample) + (keyMuted ? 0 : key[frame]! * Math.SQRT1_2)));
@@ -113,7 +114,7 @@ for (const [keyMuted, pairMuted, position] of PROFILES) {
 					renderer.loadProject(projectForRuntimeConsumers(project), buffers);
 					const output = await renderer.renderMix({ startFrame: 0, endFrame: FRAMES }); assert.ok(output instanceof AudioBuffer);
 					assert.deepEqual([output.length, output.sampleRate, output.numberOfChannels], [FRAMES, RATE, 2]);
-					return Array.from({ length: 2 }, (_, channel) => {
+					return createFixtureArray(2, (channel) => {
 						const pcm = new Float32Array(FRAMES); output.copyFromChannel(pcm, channel); return pcm;
 					});
 				} finally { await renderer.dispose(); }

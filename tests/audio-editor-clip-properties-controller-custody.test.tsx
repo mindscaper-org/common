@@ -20,6 +20,7 @@ import { reactProps } from './helpers/react-test-dom.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 type Fixture = ReturnType<typeof mountControllerDataDom>;
@@ -52,7 +53,7 @@ function liveClipVisual(controller: Controller, id: string): TimelineClipVisualD
 
 /** The original browser RIFF16 fixture, with independently retained input PCM, never decoded by a fake engine. */
 function originalTone(name: string, frequency: number, frames: number, channels: number) {
-	const bytes = Buffer.alloc(44 + frames * channels * 2), pcm = Array.from({ length: channels }, () => new Float32Array(frames));
+	const bytes = Buffer.alloc(44 + frames * channels * 2), pcm = createFixtureArray(channels, () => new Float32Array(frames));
 	bytes.write('RIFF', 0); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write('WAVEfmt ', 8);
 	bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(channels, 22);
 	bytes.writeUInt32LE(48_000, 24); bytes.writeUInt32LE(48_000 * channels * 2, 28);

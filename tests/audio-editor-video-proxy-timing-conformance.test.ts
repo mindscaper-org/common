@@ -22,6 +22,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_FRAMES,
 	type VideoTimingAssetReference,
 } from '../src/common/editor/video-timing-asset.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NTSC = Object.freeze({ num: 30_000, den: 1_001 });
 const ORIGINAL_SHA256 = '8d'.repeat(32);
@@ -332,5 +333,5 @@ function vfrTiming(options: Readonly<{
 }
 
 function uniformTicks(frameCount: number, step: bigint): readonly bigint[] {
-	return Object.freeze(Array.from({ length: frameCount }, (_value, index) => BigInt(index) * step));
+	return Object.freeze(createFixtureArray(frameCount, (index) => BigInt(index) * step));
 }

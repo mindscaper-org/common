@@ -13,6 +13,7 @@ import { createAup3Fixture } from './aup3-fixture.js';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createAudacityDamagedNeighborsFixture, createAudacityDamagedNonfiniteFixture, createAudacityDamagedOverflowFixture,
 	createAudacitySharedNonfiniteTailsFixture } from './helpers/audacity-damaged-overflow-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('normal Audacity recovery salvages broken overflow prefixes and streams exact silence for their tails', async () => {
 	const damaged = await createAudacityDamagedOverflowFixture();
@@ -30,7 +31,7 @@ test('normal Audacity recovery salvages broken overflow prefixes and streams exa
 		assert.equal(samples.length, 8192);
 		const firstSilent = samples.indexOf(0);
 		assert.ok(firstSilent > 0 && firstSilent < 8192);
-		assert.deepEqual(samples.slice(0, firstSilent), Array.from({ length: firstSilent }, (_, index) => index % 2 ? -0.5 : 0.25));
+		assert.deepEqual(samples.slice(0, firstSilent), createFixtureArray(firstSilent, (index) => index % 2 ? -0.5 : 0.25));
 		assert.ok(samples.slice(firstSilent).every(sample => sample === 0));
 		const loss = recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE');
 		assert.equal(loss?.data.silentFrames, 8192 - firstSilent);
@@ -77,7 +78,7 @@ for (const damageOverflow of [false, true]) test(`Audacity recovery reports exac
 			assert.ok('channelPlans' in plan);
 			const pcm: number[] = [];
 			for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) pcm.push(...chunk[0]!);
-			assert.deepEqual(pcm, Array.from({ length: plan.frameCount }, (_, index) => index >= 64 && index % 4 === 0
+			assert.deepEqual(pcm, createFixtureArray(plan.frameCount, (index) => index >= 64 && index % 4 === 0
 				? 0 : index % 2 ? -0.125 : 0.25));
 		}
 		const losses = recovered.validation.compatibilityReport.items.filter(item => item.code === 'RECOVERED_AUDIO_SILENCE');
@@ -107,7 +108,7 @@ test('raw-page recovery restores readable audio inside an originally grouped los
 		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
 		const firstSilent = samples.indexOf(0);
 		assert.ok(firstSilent > 0 && firstSilent < 8192);
-		assert.deepEqual(samples.slice(0, firstSilent), Array.from({ length: firstSilent }, (_, index) => index % 2 ? -0.5 : 0.25));
+		assert.deepEqual(samples.slice(0, firstSilent), createFixtureArray(firstSilent, (index) => index % 2 ? -0.5 : 0.25));
 		assert.deepEqual(samples.slice(firstSilent), new Array(8195 - firstSilent).fill(0));
 		assert.ok(recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO'));
 		assert.deepEqual(damaged, before);
@@ -150,8 +151,8 @@ for (const authoredMiddleLength of [true, false]) test(`ordinary Audacity recove
 		const rightPrefix = samples.indexOf(0, 8195);
 		assert.ok(leftPrefix > 1 && leftPrefix < 8193);
 		assert.ok(rightPrefix > 8195 && rightPrefix < samples.length);
-		assert.deepEqual(samples.slice(1, leftPrefix), Array.from({ length: leftPrefix - 1 }, (_, index) => index % 2 ? -0.5 : 0.25));
-		assert.deepEqual(samples.slice(8195, rightPrefix), Array.from({ length: rightPrefix - 8195 }, (_, index) => index % 2 ? 0.5 : -0.25));
+		assert.deepEqual(samples.slice(1, leftPrefix), createFixtureArray(leftPrefix - 1, (index) => index % 2 ? -0.5 : 0.25));
+		assert.deepEqual(samples.slice(8195, rightPrefix), createFixtureArray(rightPrefix - 8195, (index) => index % 2 ? 0.5 : -0.25));
 		assert.ok(samples.slice(leftPrefix, 8193).every(sample => sample === 0));
 		assert.ok(samples.slice(rightPrefix).every(sample => sample === 0));
 		assert.deepEqual(bytes, before);
@@ -175,7 +176,7 @@ test('editing recovery checks separate ambiguous ranges and leaves genuinely abs
 });
 
 test('a large Audacity project retains editable audio and timing within the editor document limits', async () => {
-	const bytes = await createAup3Fixture({ tracks: [{ name: 'Long edit', clips: Array.from({ length: 771 }, (_, index) => ({
+	const bytes = await createAup3Fixture({ tracks: [{ name: 'Long edit', clips: createFixtureArray(771, (index) => ({
 		offset: index * 2, samples: [0.25, -0.5], envelope: true,
 	})) }] });
 	const database = new SQL.Database(bytes);

@@ -12,6 +12,7 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const FRAME_COUNT = 8;
@@ -244,7 +245,7 @@ class TestAudioBuffer {
 		readonly sampleRate: number,
 	) {
 		this.duration = length / sampleRate;
-		this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
 	getChannelData(channel: number): Float32Array { return this.channels[channel]!; }

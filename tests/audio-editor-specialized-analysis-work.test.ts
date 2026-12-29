@@ -7,6 +7,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('specialized modal reports publish and cache without running unused levels analysis', async () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 2_048 });
@@ -14,7 +15,7 @@ test('specialized modal reports publish and cache without running unused levels 
 	const project = createSoundscaperProject({ id: 'analysis', sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
-	const channels = [Float32Array.from({ length: 2_048 }, (_, frame) => Math.sin(frame / 20))];
+	const channels = [createFixtureSamples(2_048, (frame) => Math.sin(frame / 20))];
 	let levels = 0; let specialized = 0;
 	const shown: unknown[] = [];
 	const dependencies: AnalysisDependencies = {

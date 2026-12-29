@@ -12,11 +12,11 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(frames: number, copy = ENGLISH_COPY, renderedFrames = frames) {
 	const sampleRate = 48_000;
-	const channels = Array.from({ length: 2 }, () => Float32Array.from({ length: renderedFrames },
-		(_, frame) => 0.5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate)));
+	const channels = createFixtureArray(2, () => createFixtureSamples(renderedFrames, (frame) => 0.5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate)));
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
 		sampleRate, channelCount: 2, frameCount: frames });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, title: 'Recording',

@@ -7,6 +7,7 @@ import { exportSequenceMixer } from '../src/common/editor/export-sequence-mixer.
 import { mixerDetectorInputClosure } from '../src/common/editor/mixer-detector-input-closure.ts';
 import { createExportClipProject } from '../src/common/editor/export-clips.ts';
 import type { MixerEdgeV21, MixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function route(id: string, source: MixerEdgeV21['source'], destination: MixerEdgeV21['destination']): MixerEdgeV21 {
 	return { id, kind: destination.kind === 'effect-sidechain' ? 'sidechain' : 'assignment', source, destination,
@@ -14,7 +15,7 @@ function route(id: string, source: MixerEdgeV21['source'], destination: MixerEdg
 }
 function chain(depth: number) {
 	const base = createSoundscaperProject({ id: 'routing-work', tracks: [{ id: 'audio', clipIds: [] }, { id: 'foreign', clipIds: [] }] });
-	const groups = Array.from({ length: depth }, (_, index) => ({ id: `g${index}`, name: `Group ${index}`, color: '#555555',
+	const groups = createFixtureArray(depth, (index) => ({ id: `g${index}`, name: `Group ${index}`, color: '#555555',
 		gain: 1, pan: 0, mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 }));
 	const edges = [route('audio-group', { kind: 'track', id: 'audio' }, { kind: 'mixer-node', id: 'g0' }),
 		...groups.map((group, index) => route(`group-${index}`, { kind: 'mixer-node', id: group.id },
@@ -58,7 +59,7 @@ test('sequence routing reuses adjacency and preserves authored edge order while 
 });
 
 test('clip export retires disabled detector inputs and preserves enabled muted control recordings', () => {
-	const controlClips = Array.from({ length: 100 }, (_, index) => ({ id: `control-${index}`, sourceId: 'source',
+	const controlClips = createFixtureArray(100, (index) => ({ id: `control-${index}`, sourceId: 'source',
 		timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 }));
 	const base = createSoundscaperProject({ id: 'detector-work',
 		sources: [{ id: 'source', storageKey: 'source', frameCount: 64, channelCount: 2, sampleRate: 48_000 }],

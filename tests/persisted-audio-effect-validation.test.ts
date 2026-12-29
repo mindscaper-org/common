@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { validatePersistedAudioEffects } from '../src/common/editor/persisted-audio-effect-validation.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function parametricEq(overrides: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
 	return {
@@ -52,7 +53,7 @@ test('persisted audio effects accept canonical EQ aliases without mutating the r
 
 test('persisted audio effects reject invalid parametric EQ state', () => {
 	const invalid: readonly (readonly [Record<string, unknown>, RegExp])[] = [
-		[parametricEq({ params: { bands: Array.from({ length: 13 }, () => ({})) } }),
+		[parametricEq({ params: { bands: createFixtureArray(13, () => ({})) } }),
 			/supports between zero and 12 bands/iu],
 		[parametricEq({ params: { bands: [
 			{ id: 'duplicate', frequency: 100, gain: 0, q: 1 },

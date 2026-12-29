@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { paintSpectrogram, pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../src/common/editor/pffft-spectrogram.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('spectrogram band geometry is prepared once rather than per column or sample', async () => {
 	await preparePffftSpectrogram(256);
-	const input = Float32Array.from({ length: 4097 }, (_, frame) => Math.sin(frame * .071));
+	const input = createFixtureSamples(4097, (frame) => Math.sin(frame * .071));
 	const options = { fftWindowSize: 256, frequencyBands: 31, pixelSkip: 1 };
 	pffftSpectrogramBandEnergies(input, 64, options);
 	const original = Math.floor; let count = 0;

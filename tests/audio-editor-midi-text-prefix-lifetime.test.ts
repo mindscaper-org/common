@@ -7,6 +7,7 @@ import { writeAllegroFile } from '../src/common/editor/allegro-file.ts';
 import { normalizeMidiClipData, readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const prefix = [255, 32, 1, 2], lyric = [255, 5, 2, 104, 105];
 const scoped = /text.*channel.*(association|prefix)|channel.*text.*(association|prefix)/iu;
@@ -77,7 +78,7 @@ test('scoped track names refuse their unsupported representation while a channel
 });
 
 test('injected text prefixes count against the existing MIDI reader event budget', () => {
-	const events = Array.from({ length: 125_000 }, (_, index) => ({ frame: index, status: 255, metaType: 5, data: [104], textChannel: index % 2 }));
+	const events = createFixtureArray(125_000, (index) => ({ frame: index, status: 255, metaType: 5, data: [104], textChannel: index % 2 }));
 	assert.throws(() => writeMidiFile({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{ name: 'Many scopes', notes: [], events }] }), /reader event limit/iu);
 });
 

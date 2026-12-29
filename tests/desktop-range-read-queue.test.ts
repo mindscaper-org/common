@@ -10,6 +10,7 @@ import { MAX_READ_CAPABILITIES_PER_OWNER } from '../desktop/constants.js';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
 import { remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Kind = 'audio' | 'video' | 'archive';
 
@@ -65,7 +66,7 @@ test('separate project archives share the desktop range queue', async (context) 
 
 test('linked media waits when the sixteen-request pool is occupied', async (context) => {
 	const { request } = await fixture(context, 'audio', 17);
-	const active = await Promise.all(Array.from({ length: 16 }, (_, index) => request(index)));
+	const active = await Promise.all(createFixtureArray(16, (index) => request(index)));
 	const queued = request(16);
 	assert.equal(await remainsPending(queued), true);
 	await active[0]!.arrayBuffer();
@@ -91,7 +92,7 @@ test('the desktop read queue bounds pending requests and cancelled waiters retur
 	const active = store.acquireRequest(descriptor.id, descriptor.readProfile);
 	assert.ok(active);
 	const controller = new AbortController();
-	const queued = Array.from({ length: MAX_READ_CAPABILITIES_PER_OWNER }, () =>
+	const queued = createFixtureArray(MAX_READ_CAPABILITIES_PER_OWNER, () =>
 		store.acquireQueuedRequest(descriptor.id, descriptor.readProfile, controller.signal));
 	const settled = Promise.allSettled(queued);
 	const overflowController = new AbortController();

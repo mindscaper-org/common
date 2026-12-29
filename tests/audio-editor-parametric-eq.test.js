@@ -16,9 +16,10 @@ import {
 	designParametricEq,
 	sectionMagnitudeSquared,
 } from '../src/common/editor/parametric-eq/design.js';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('parametric EQ migrates legacy bands and emits a bounded versioned DSP packet', () => {
-	const bands = Array.from({ length: 14 }, (_, index) => ({
+	const bands = createFixtureArray(14, (index) => ({
 		id: index < 2 ? 'duplicate' : undefined,
 		frequency: index === 0 ? -20 : 50_000,
 		gain: index % 2 ? -99 : 99,
@@ -136,7 +137,7 @@ test('a broad 16 kHz bell keeps its analog half-gain edge where an RBJ bell cram
 
 test('f64 TPT processing is neutral when flat and agrees with the analytic response', () => {
 	const sampleRate = 48_000;
-	const input = Float32Array.from({ length: sampleRate }, (_, frame) => 0.125 * Math.sin(2 * Math.PI * 16_000 * frame / sampleRate));
+	const input = createFixtureSamples(sampleRate, (frame) => 0.125 * Math.sin(2 * Math.PI * 16_000 * frame / sampleRate));
 	const snapshot = input.slice();
 	const flat = processParametricEqChannels([input], sampleRate, {});
 	let flatError = 0;
@@ -180,7 +181,7 @@ test('realtime smoothing advances once per frame, preserves channels, and keeps 
 		outputGain: 0,
 	};
 	const processor = new ParametricEqProcessor(48_000, enabled);
-	const input = Float32Array.from({ length: 1_024 }, (_, frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / 48_000));
+	const input = createFixtureSamples(1_024, (frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / 48_000));
 	processor.process([input, input]);
 	processor.configure({ ...enabled, bands: [{ ...enabled.bands[0], gain: -18 }] }, { transitionFrames: 128 });
 	const stereo = processor.process([input, input]);
@@ -193,7 +194,7 @@ test('realtime smoothing advances once per frame, preserves channels, and keeps 
 	const restored = processor.process([input]);
 	for (const value of restored[0]) assert.ok(Number.isFinite(value));
 
-	const tooMany = Array.from({ length: 33 }, () => new Float32Array(128));
+	const tooMany = createFixtureArray(33, () => new Float32Array(128));
 	assert.throws(() => processor.process(tooMany), /at most 32 channels/);
 });
 
@@ -239,7 +240,7 @@ test('worklet wrapper registers the stable processor name and accepts revisioned
 	});
 	assert.equal(messages.length, acknowledgedMessages, 'duplicate revisions are ignored');
 	assert.equal(processor.params.outputGain, 3);
-	const input = [Float32Array.from({ length: 128 }, () => 0.25)];
+	const input = [createFixtureSamples(128, () => 0.25)];
 	const output = [new Float32Array(128)];
 	assert.equal(processor.process([input], [output]), true);
 	for (const value of output[0]) assert.ok(Number.isFinite(value));
@@ -313,7 +314,7 @@ test('WASM worklet uses its fixed channel capacity and coalesces structural edit
 
 	const stereoOutput = [new Float32Array(128), new Float32Array(128)];
 	assert.equal(processor.process([monoInput], [stereoOutput]), true, 'output may grow within configured capacity');
-	const excessiveOutput = Array.from({ length: 3 }, () => new Float32Array(128).fill(1));
+	const excessiveOutput = createFixtureArray(3, () => new Float32Array(128).fill(1));
 	assert.equal(processor.process([monoInput], [excessiveOutput]), true);
 	assert.ok(excessiveOutput.every((channel) => channel.every((value) => value === 0)));
 	assert.match(messages.at(-1).message, /configured capacity/);

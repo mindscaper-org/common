@@ -8,6 +8,7 @@ import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture,
 import { normalizeSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { withWavPackTotalFrames } from './helpers/wavpack-import-fixture.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) };
 
@@ -26,7 +27,7 @@ for (const trackNumber of [null, 7]) test(`File Open retains a WavPack recording
 			const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await file.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);
 			const data = new DataView(decoded.interleaved.buffer);
 			return { sampleRate: decoded.sampleRate, channels: Array.from({ length: decoded.channelCount }, (_, channel) =>
-				Float32Array.from({ length: decoded.frameCount }, (_, frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
+				createFixtureSamples(decoded.frameCount, (frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
 		}, dispose() {},
 	};
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;

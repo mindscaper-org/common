@@ -11,6 +11,7 @@ import { TRACK_COPY_BY_LOCALE } from '../src/common/i18n/track-copy.js';
 import { createRecordingCaptureFixture, createScope } from './fixtures/recording-capture-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [fromWidth, toWidth, start, occupied, expected] of [
 	[1, 2, 2, false, 2], [2, 1, 2, false, 2], [1, 2, 2, true, 0], [1, 2, 1, false, 0],
@@ -46,7 +47,7 @@ for (const [fromWidth, toWidth, start, occupied, expected] of [
 	const recorder = capture.recorderOptionsList[0];
 	const frameStart = capture.recorderStartOptions[0]?.startFrame;
 	assert.ok(recorder && frameStart !== undefined);
-	const channels = Array.from({ length: 4 }, (_, channel) => new Float32Array(4).fill((channel + 1) / 10));
+	const channels = createFixtureArray(4, (channel) => new Float32Array(4).fill((channel + 1) / 10));
 	await recorder.onChunk({ frameStart, frames: 4, channels });
 	assert.deepEqual(capture.writerRecords[0]!.writes[0], channels.slice(expected, expected + toWidth),
 		'the next take must retain the selected physical microphone rather than silently recording input one');

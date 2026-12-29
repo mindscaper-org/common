@@ -12,6 +12,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const scope of ['master', 'group', 'send'] as const) for (const upstreamMuted of [false, true]) for (const listening of ['vca', 'output'] as const) {
 	test(`${scope} Get Noise Profile excludes master ${listening} but preserves upstream mute=${upstreamMuted}`, async context => {
@@ -22,7 +23,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const upstreamMut
 			tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 			clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: source.frameCount, sourceDurationFrames: source.frameCount })] });
 		const store = createMemoryStore();
-		store.audioSources.set(source.id, [Float32Array.from({ length: 4096 }, (_, frame) => .25 * Math.sin(frame / 8)), new Float32Array(4096)]);
+		store.audioSources.set(source.id, [createFixtureSamples(4096, (frame) => .25 * Math.sin(frame / 8)), new Float32Array(4096)]);
 		const captured: Parameters<ReturnType<typeof createAudioEditorEngine>['loadProject']>[0][] = [];
 		const factory: NonNullable<Options['engineFactory']> = options => {
 			const engine = createAudioEditorEngine({ ...options, audioContextFactory: null,

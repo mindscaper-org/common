@@ -5,9 +5,10 @@ import test from 'node:test';
 
 import { projectForCommand } from '../src/common/editor/command-project-view.ts';
 import { isRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('command projection visits each Project Bin clip once and retains indexed musical coordinates', () => {
-	const clips = Array.from({ length: 1_000 }, (_, index) => ({
+	const clips = createFixtureArray(1_000, (index) => ({
 		id: `bin-${String(index)}`, kind: 'audio', sourceId: 'source', anchor: 'musical',
 		musicalStartBeat: { num: index, den: 1 }, musicalExtent: 'beat', musicalDurationBeats: { num: 1, den: 1 },
 		sourceStartFrame: 0, sourceDurationFrames: 48_000,

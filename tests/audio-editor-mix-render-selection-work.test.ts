@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { createMixRenderPlan, selectAudioTracksForMix } from '../src/common/editor/controller/track-audio/mix-render-model.ts';
 import type { ControllerClip, ControllerProject, ControllerTrack } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(tracks: ControllerTrack[], clips: ControllerClip[], selected: string[]): ControllerProject {
 	return { schemaVersion: 1, id: 'mix', title: 'Mix', sampleRate: 48_000,
@@ -13,16 +14,16 @@ function fixture(tracks: ControllerTrack[], clips: ControllerClip[], selected: s
 test('mix selection and clip bounds inspect each inventory once while preserving authored order', () => {
 	const count = 1_000;
 	let trackReads = 0, clipReads = 0;
-	const tracks: ControllerTrack[] = Array.from({ length: count }, (_, index) => ({
+	const tracks: ControllerTrack[] = createFixtureArray(count, (index) => ({
 		get id() { trackReads++; return `track-${index}`; },
 		name: `Track ${index}`, type: 'audio', clipIds: [`clip-${index}`],
 	}));
-	const clips: ControllerClip[] = Array.from({ length: count }, (_, index) => ({
+	const clips: ControllerClip[] = createFixtureArray(count, (index) => ({
 		get id() { clipReads++; return `clip-${index}`; },
 		sourceId: 'source', timelineStartFrame: index * 10, sourceStartFrame: 0,
 		sourceDurationFrames: 10, durationFrames: 10,
 	}));
-	const project = fixture(tracks, clips, Array.from({ length: count }, (_, index) => `track-${count - index - 1}`));
+	const project = fixture(tracks, clips, createFixtureArray(count, (index) => `track-${count - index - 1}`));
 	const selected = selectAudioTracksForMix(project, null, null);
 	assert.deepEqual(selected, tracks);
 	assert.ok(trackReads <= count * 4, `${trackReads} track ID reads for ${count} tracks`);

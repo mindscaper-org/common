@@ -17,6 +17,7 @@ import {
 	createLoudnessMeasurementReport,
 	loudnessMeasurementScope,
 } from '../src/common/editor/loudness-measurement-report.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -176,7 +177,7 @@ test('silence is reported as unmeasurable rather than as a loudness of null', as
 test('authored 7.1 measurement excludes the semantic LFE channel', async () => {
 	const silence = new Float32Array(SAMPLE_RATE * 3);
 	const lfe = tone(0.1);
-	const channels = Array.from({ length: 8 }, (_value, channel) => channel === 3 ? lfe : silence);
+	const channels = createFixtureArray(8, (channel) => channel === 3 ? lfe : silence);
 	const harness = service({
 		getProject: () => ({
 			id: 'loudness-project', revision: 1, clips: [{}], masterChannels: 8,

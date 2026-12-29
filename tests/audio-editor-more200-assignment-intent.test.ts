@@ -9,6 +9,7 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { renderStoredProject, writeProjectPcm } from './helpers/native-render-custody.ts';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const custom of [false, true]) for (const level of [1, .4]) test(`ordinary selection preserves the authored direct assignment (custom=${String(custom)}, level=${String(level)})`, () => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 4800, channelCount: 2 });
@@ -55,7 +56,7 @@ for (const custom of [false, true, 'send-only'] as const) for (const channelCoun
 		const { controller, store } = await controllerSession(context, { engine: native.createEngine(), engineFactory: native.createEngine });
 		try {
 			await writeProjectPcm(store, project, new Map([[source.id,
-				Array.from({ length: channelCount }, (_, channel) => new Float32Array(4800).fill(channel ? -.125 : .25))]]));
+				createFixtureArray(channelCount, (channel) => new Float32Array(4800).fill(channel ? -.125 : .25))]]));
 			await controller.actions.project.open(project);
 			await assertProgramme();
 			controller.actions.timeline.selectClip('clip');

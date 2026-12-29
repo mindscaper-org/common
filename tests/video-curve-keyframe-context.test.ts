@@ -6,6 +6,7 @@ import { normalizeContextVideoEffects } from '../src/common/editor/video-keyfram
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { normalizeVideoKeyframeCurves, createDefaultVideoKeyframeCurves } from '../src/common/editor/video-keyframe-curves.ts';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('keyframe context retains closed point recipes without weakening any old numeric parameter admission', () => {
 	const points = [{ x: 0, y: 1 }, { x: 1, y: 0 }], input = createVideoEffect('point-curves-v1', { id: 'p', params: { master: points } });
@@ -41,5 +42,5 @@ test('keyframe context keeps closed effect fields, unique IDs, dense4096 bound a
 	const effect = createVideoEffect('point-curves-v1', { id: 'p' });
 	assert.throws(() => normalizeContextVideoEffects([effect, effect], 'context'));
 	assert.throws(() => normalizeContextVideoEffects([{ ...effect, future: 1 }], 'context'));
-	assert.throws(() => normalizeContextVideoEffects(Array.from({ length: 4097 }, () => effect), 'context'));
+	assert.throws(() => normalizeContextVideoEffects(createFixtureArray(4097, () => effect), 'context'));
 });

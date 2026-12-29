@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEbuR128Meter } from '../src/common/editor/ebu-r128.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
-const shifted = Float32Array.from({ length: rate }, (_, frame) => .6 * Math.sin(Math.PI / 2 * frame + Math.PI / 4));
-const aligned = Float32Array.from({ length: rate }, (_, frame) => .6 * Math.sin(Math.PI / 2 * frame));
+const shifted = createFixtureSamples(rate, (frame) => .6 * Math.sin(Math.PI / 2 * frame + Math.PI / 4));
+const aligned = createFixtureSamples(rate, (frame) => .6 * Math.sin(Math.PI / 2 * frame));
 
 function peak(channel: Float32Array): number {
 	let maximum = 0;

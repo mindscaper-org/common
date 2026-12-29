@@ -5,6 +5,7 @@ import test from 'node:test';
 import { calculateAudioAnalysisReportInWorker } from '../src/common/editor/audio-analysis-report-worker-client.ts';
 import { calculateAudioAnalysisReport, executeAudioAnalysisReportRequest, type AudioAnalysisReportRequest } from '../src/common/editor/audio-analysis-report-worker-runtime.ts';
 import type { OneShotWorkerPort } from '../src/common/editor/one-shot-worker-task.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Listener = Parameters<OneShotWorkerPort['addEventListener']>[1];
 class Worker implements OneShotWorkerPort {
@@ -29,7 +30,7 @@ class Worker implements OneShotWorkerPort {
 for (const kind of ['spectrum', 'clipping', 'loudness'] as const) {
 	test(`worker ${kind} reports preserve exact results and borrowed PCM`, async () => {
 		const worker = new Worker();
-		const channels = [Float32Array.from({ length: 32_000 }, (_, frame) => Math.sin(frame / 5) * 1.1)];
+		const channels = [createFixtureSamples(32_000, (frame) => Math.sin(frame / 5) * 1.1)];
 		const request = { kind, channels, sampleRate: 8_000, scope: 'track', range: { startFrame: 500, endFrame: 32_500 },
 			options: { size: 512, minimumConsecutiveSamples: 2 }, channelWeights: [1] };
 		const expected = calculateAudioAnalysisReport(request);
@@ -44,8 +45,8 @@ for (const kind of ['spectrum', 'clipping', 'loudness'] as const) {
 	test(`unavailable report workers preserve exact ${kind} results across local work batches`, async () => {
 		const sampleRate = 48_000;
 		const frameCount = 145_123;
-		const first = Float32Array.from({ length: frameCount }, (_, frame) => .5 * Math.sin(frame / 10));
-		const second = Float32Array.from({ length: frameCount }, (_, frame) => .25 * Math.sin(frame / 17));
+		const first = createFixtureSamples(frameCount, (frame) => .5 * Math.sin(frame / 10));
+		const second = createFixtureSamples(frameCount, (frame) => .25 * Math.sin(frame / 17));
 		first.fill(1.25, 65_532, 65_542);
 		second.fill(-1.5, 65_539, 65_547);
 		first.fill(1, frameCount - 5);
@@ -118,7 +119,7 @@ for (const malformed of [{ type: 'error', error: null }, { type: 'result' }, { t
 
 for (const kind of ['spectrum', 'clipping', 'loudness'] as const) test(`large recovered ${kind} yields to a host task and can be cancelled`, async context => {
 	const frames = 262_144;
-	const channels = Array.from({ length: kind === 'loudness' ? 2 : 12 }, () => new Float32Array(frames));
+	const channels = createFixtureArray(kind === 'loudness' ? 2 : 12, () => new Float32Array(frames));
 	const controller = new AbortController();
 	const reason = new DOMException('The analysis was cancelled.', 'AbortError');
 	const pending = calculateAudioAnalysisReportInWorker({ kind, scope: 'master', channels,

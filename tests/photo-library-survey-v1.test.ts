@@ -6,6 +6,7 @@ import { PhotoLibrarySurveyV1 } from '../src/common/editor/controller/shared/pho
 import type { PhotoLibraryCullReceiptV1 } from '../src/common/editor/controller/shared/photo-library-culling-v1.ts';
 import type { PhotoLibraryPageV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function page(ids = ['a', 'b', 'c', 'd']): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Library', totalCount: ids.length, cursor: null,
@@ -60,7 +61,7 @@ test('closed inert admission refuses duplicate, foreign, sparse, cyclic, getter 
 	const accessor = ['a', 'b']; Object.defineProperty(accessor, '0', { enumerable: true, get() { getters++; return 'a'; } });
 	const cyclic: unknown[] = []; cyclic.push(cyclic, 'a'); const before = owner.snapshot();
 	for (const ids of [[], ['a'], ['a', 'a'], ['a', 'foreign'], Array(2), accessor, cyclic,
-		Array.from({ length: 65 }, (_, index) => `photo-${index}`), ['a', 'x'.repeat(257)]]) {
+		createFixtureArray(65, (index) => `photo-${index}`), ['a', 'x'.repeat(257)]]) {
 		assert.throws(() => owner.open(ids as string[])); assert.deepEqual(owner.snapshot(), before);
 	}
 	const hostile = Object.defineProperty({ generation: 'library' }, 'pageIdentity', { enumerable: true,
@@ -71,7 +72,7 @@ test('closed inert admission refuses duplicate, foreign, sparse, cyclic, getter 
 });
 
 test('opaque identities and prototype-like IDs stay inert through the full bounded review pool', async () => {
-	const owner = new PhotoLibrarySurveyV1(), ids = ['__proto__', 'constructor', ...Array.from({ length: 62 }, (_, index) => `p${index}`)];
+	const owner = new PhotoLibrarySurveyV1(), ids = ['__proto__', 'constructor', ...createFixtureArray(62, (index) => `p${index}`)];
 	const token = new Proxy({}, { get() { throw new Error('Opaque token traversed'); }, ownKeys() { throw new Error('Opaque token enumerated'); } });
 	await owner.setPage(ids, context(token, token)); owner.open(ids);
 	for (let index = 0; index < 256; index++) {
@@ -254,7 +255,7 @@ test('admission reentry cannot overwrite a newer closed review and observers are
 		if (key === '0') void owner.close(); return Reflect.getOwnPropertyDescriptor(target, key);
 	} });
 	assert.throws(() => owner.open(selected)); assert.equal(owner.snapshot().open, false);
-	const removals = Array.from({ length: 64 }, () => owner.subscribe(() => undefined));
+	const removals = createFixtureArray(64, () => owner.subscribe(() => undefined));
 	assert.throws(() => owner.subscribe(() => undefined)); for (const remove of removals) remove();
 	assert.doesNotThrow(() => owner.subscribe(() => undefined)());
 });

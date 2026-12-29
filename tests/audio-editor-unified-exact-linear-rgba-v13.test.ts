@@ -14,6 +14,7 @@ import {
 	encodeUnifiedExactLinearFrameV13,
 	placeUnifiedExactLinearRgbaFrameV13,
 } from '../src/common/editor/unified-exact-linear-rgba-v13.ts';
+import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 test('straight 50-percent alpha is premultiplied once and composited in linear light', () => {
 	const backdrop = createUnifiedExactLinearPremultipliedFrameV13(1, 1, [0, 0, 1, 1]);
@@ -88,8 +89,7 @@ test('linear placement rejects invalid floats and leaves a transparent backgroun
 });
 
 test('exact placement agrees with premultiplied bilinear sampling across affine crops and alpha masks', () => {
-	const frame = { width: 7, height: 5, pixels: Uint8Array.from(
-		{ length: 7 * 5 * 4 }, (_unused, index) => (index * 37 + 11) % 256,
+	const frame = { width: 7, height: 5, pixels: createFixtureBytes(7 * 5 * 4, (index) => (index * 37 + 11) % 256,
 	) };
 	for (const transform of [
 		[1, 0, 0, 1, 0, 0], [1.3, 0, 0, 0.8, 0.3, -0.2],
@@ -98,7 +98,7 @@ test('exact placement agrees with premultiplied bilinear sampling across affine 
 		const renderDescription = { ...description(0.7, 7, 5), sourceDisplayToCanvas: transform,
 			crop: { normalized: { left: 0.1, top: 0, right: 0.1, bottom: 0 },
 				sourcePixels: { x: 0.7, y: 0, width: 5.6, height: 5 } } };
-		const mask = Uint8Array.from({ length: 9 * 6 }, (_unused, index) => (index * 29) % 256);
+		const mask = createFixtureBytes(9 * 6, (index) => (index * 29) % 256);
 		const actual = placeUnifiedExactLinearRgbaFrameV13({
 			frame, displayWidth: 7, displayHeight: 5, outputWidth: 9, outputHeight: 6,
 			renderDescription, opacity: 0.8, mask,

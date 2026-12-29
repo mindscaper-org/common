@@ -10,6 +10,7 @@ import { withTexturePixelFrameV1 } from '../src/common/editor/imaging/pixel-fram
 import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../src/common/editor/video-effects.js';
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Core{FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void}
 let core:Core;
@@ -26,23 +27,23 @@ test('pinned Texture GEQ preserves independently literal signed and fractional m
 	const source=new Uint8Array([64,128,192].flatMap(n=>[n,n,n,255]));
 	for(const [amount,expected]of [[100,[59,128,197]],[-100,[69,128,187]],[50,[62,128,195]]]as const)
 		assert.deepEqual(execute(source,3,[{texture:amount}]),expected.flatMap(n=>[n,n,n,255]));
-	const medium=new Uint8Array(Array.from({length:4},()=>[96,128,160,128]).flat().flatMap(n=>[n,n,n,127]));
+	const medium=new Uint8Array(createFixtureArray(4, ()=>[96,128,160,128]).flat().flatMap(n=>[n,n,n,127]));
 	assert.deepEqual(execute(medium,16,[{texture:37.125}]).slice(16,32),[94,128,162,128].flatMap(n=>[n,n,n,127]));
 });
 
 test('pinned Texture graph preserves all256 alpha and independent BigInt dual neighborhoods through original-alpha transport',async()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat());
 	for(const amount of [-100,-50,37.125,100,0]){
 		const expected=reference(source,16,amount),actual=execute(source,16,[{texture:amount}]);assert.deepEqual(actual,expected);
 		const cpu=await withTexturePixelFrameV1({frame:{descriptor:{schemaVersion:1,width:16,height:16,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels:source},effect:effect(amount)},
 			view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}});
-		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
+		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),createFixtureArray(256, (n)=>n));
 	}
 	const hidden=Uint8Array.of(255,0,255,0,64,128,192,1,0,255,0,0);assert.deepEqual(execute(hidden,3,[{texture:100}]),[...hidden]);
 });
 
 test('two Texture phases and an owning curve compose exact scoped labels; copied compiled operations refuse before graph mutation',()=>{
-	const source=new Uint8Array(Array.from({length:256},(_,n)=>[n,255-n,(n*17)%256,n]).flat()),first=reference(source,16,37.125);
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,(n*17)%256,n]).flat()),first=reference(source,16,37.125);
 	assert.deepEqual(execute(source,16,[{texture:37.125},{texture:-50}]),reference(new Uint8Array(first),16,-50));
 	const invert=createVideoEffect('point-curves-v1',{params:{master:[{x:0,y:1},{x:1,y:0}]}});
 	const inverted=first.map((n,i)=>i%4===3?n:255-n);

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effects/live.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 // These cases select non-reverb processors from the JavaScript factory union.
 interface Processor {
@@ -17,7 +18,7 @@ const WARM_FRAMES = 13_333;
 const TYPE = 'audacity-click-removal';
 
 function recording(frames: number, offset = 0): Float32Array {
-	return Float32Array.from({ length: frames }, (_, frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
+	return createFixtureSamples(frames, (frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
 }
 
 test('a live Click Removal threshold edit retains its audible analysis clock', () => {

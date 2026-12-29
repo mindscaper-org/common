@@ -5,13 +5,14 @@ import React, { act } from 'react';
 import NativePluginParameterControls, { type NativePluginParameterRuntime } from '../src/common/editor/ui/dialogs/NativePluginParameterControls.tsx';
 import { useCommittedCallbacks } from '../src/common/editor/ui/useCommittedCallbacks.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 test('editing one native parameter leaves unchanged descriptor rows untouched', async () => {
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const reads = Array.from({ length: 50 }, () => 0);
+	const reads = createFixtureArray(50, () => 0);
 	const parameters = reads.map((_, i) => ({ index: i, id: `parameter-${i}`, get name() { reads[i] = (reads[i] ?? 0) + 1; return `Parameter ${i}`; }, label: '', defaultValue: 0.5, minimumValue: 0, maximumValue: 1, flags: 0 }));
 	const runtime: NativePluginParameterRuntime = { capabilities: async () => ({ parameterCount: 50, hasVendorUi: false }), describeParameters: async () => parameters, readParameter: async () => 0.5, writeParameter: async (_id, _index, value) => value };
 	try {
@@ -44,7 +45,7 @@ test('mastering sequence name typing does not revisit unchanged entry forms', as
 	const { default: Editor } = await import('../src/common/editor/ui/dialogs/SoundscaperMasteringSequenceEditor.tsx');
 	const { SOUNDSCAPER_MASTERING_SEQUENCE_COPY } = await import('../src/common/editor/ui/soundscaper-mastering-sequence-copy.ts');
 	const base = createSoundscaperProject({ id: 'mastering-work' });
-	const project = createSoundscaperProject({ ...base, timelineAnnotations: [{ id: 'region', sequenceId: base.primarySequenceId, kind: 'region', anchor: 'sample', name: 'Region', startFrame: 0, endFrame: 48000, color: 'auto', batchId: null, opaqueExtensions: {} }], masteringSequences: [{ id: 'album', sequenceId: base.primarySequenceId, name: 'Album', entries: Array.from({ length: 20 }, (_, i) => ({ id: `entry-${i}`, annotationId: 'region' })) }] });
+	const project = createSoundscaperProject({ ...base, timelineAnnotations: [{ id: 'region', sequenceId: base.primarySequenceId, kind: 'region', anchor: 'sample', name: 'Region', startFrame: 0, endFrame: 48000, color: 'auto', batchId: null, opaqueExtensions: {} }], masteringSequences: [{ id: 'album', sequenceId: base.primarySequenceId, name: 'Album', entries: createFixtureArray(20, (i) => ({ id: `entry-${i}`, annotationId: 'region' })) }] });
 	const snapshot = createDocumentMasteringSequenceSnapshot(project);
 	let titles = 0;
 	const sequences = snapshot.sequences.map(sequence => ({ ...sequence, entries: sequence.entries.map(entry => ({ ...entry, get title() { titles++; return entry.title; } })) }));

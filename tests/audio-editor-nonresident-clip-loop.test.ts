@@ -8,6 +8,7 @@ import { createOfflineChunkResampleBuffer } from '../src/common/editor/engine/of
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const reversed of [false, true]) test(`nonresident ${reversed ? 'reversed' : 'forward'} loop reads only its source period`, async context => {
 	const sampleRate = 48_000, chunkFrames = 4_096, start = chunkFrames - 73, period = 480, phase = 117;
@@ -18,7 +19,7 @@ for (const reversed of [false, true]) test(`nonresident ${reversed ? 'reversed' 
 		sourceDurationFrames: period, durationFrames, reversed,
 		opaqueExtensions: withClipLoop(undefined, { periodFrames: period, offsetFrames: phase }) });
 	const project = createSoundscaperProject({ id: 'loop', sampleRate, sources: [source], tracks: [track], clips: [clip] });
-	const samples = Float32Array.from({ length: frameCount }, (_, index) => ((index * 19 % 251) - 125) / 512);
+	const samples = createFixtureSamples(frameCount, (index) => ((index * 19 % 251) - 125) / 512);
 	const reads: number[] = [];
 	const { createEngine } = createNodeWebAudioEngineFactory(context);
 	const engine = createEngine();

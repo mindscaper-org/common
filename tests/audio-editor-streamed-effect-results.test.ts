@@ -6,10 +6,11 @@ import { runStreamedSelectionProcessing } from '../src/common/editor/streamed-ef
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import type { StreamedEffectStep } from '../src/common/editor/streamed-effects/admission.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function fixture(options: { source?: boolean; clips?: boolean; failWrite?: number; cancel?: boolean; failRelease?: boolean; selectedTrackId?: string } = {}) {
 	const length = 140003, frames = options.source ? length + 41 : length;
-	const original = Float32Array.from({ length: frames }, (_, f) => .1 + Math.sin(f * .03) * .2);
+	const original = createFixtureSamples(frames, (f) => .1 + Math.sin(f * .03) * .2);
 	const sources = new Map<string, Float32Array[]>(), writes = new Map<string, number[]>(), deleted: string[] = [], activated: string[] = [], publications: AudioEditorCommand[] = [];
 	const focus: { trackId: string; clipId?: string }[] = [];
 	let id = 0, writeCount = 0, stale = false, maximumRead = 0;
@@ -36,7 +37,7 @@ function fixture(options: { source?: boolean; clips?: boolean; failWrite?: numbe
 		prepareReplacement: (t, source) => ({ type: 'range/replace', trackId: t.track.id, startFrame: t.startFrame, endFrame: t.endFrame, source, clipId: 'replacement', splitClipIds: {} }),
 		publish: (command, trackId, clipId) => { publications.push(command); focus.push({ trackId, clipId }); },
 	});
-	const run = (effects: readonly StreamedEffectStep[] = [{ type: 'audacity-normalize', params: { removeDc: false, peakDb: -3 } }], targets = 1) => service(Array.from({ length: targets }, (_, index) => ({ target: { ...target, track: { ...target.track, id: `track-${index}` } }, effects })),
+	const run = (effects: readonly StreamedEffectStep[] = [{ type: 'audacity-normalize', params: { removeDc: false, peakDb: -3 } }], targets = 1) => service(createFixtureArray(targets, (index) => ({ target: { ...target, track: { ...target.track, id: `track-${index}` } }, effects })),
 		{ sampleRate: 48000, effectName: 'Effect', selectionDetails: {}, signal: new AbortController().signal,
 			assertCurrent: () => { if (stale) throw new Error('cancelled'); } });
 	return { run, original, target, sources, writes, deleted, activated, publications, focus, maximumRead: () => maximumRead };

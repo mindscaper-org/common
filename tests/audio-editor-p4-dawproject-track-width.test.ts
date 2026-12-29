@@ -9,6 +9,7 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import type { DeliveryReport } from '../src/common/editor/delivery-report.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [declared, physical] of [[1, 2], [2, 2], [4, 2], [null, 2], [1, 1], [null, 1]] as const) test(`DAWproject File Open discloses declared width ${String(declared)} over ${String(physical)} source channels`, async () => {
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Track widths</Title></MetaData>',
@@ -39,7 +40,7 @@ for (const order of [[1, 2], [2, 1]]) test(`DAWproject mixed-width track reports
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData/>',
 		projectXml: `<Project version="1.0"><Application name="Track widths" version="1"/><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular" audioChannels="2"/></Track><Track id="empty" name="Empty" contentType="audio"><Channel role="regular" audioChannels="1"/></Track></Structure><Arrangement><Lanes timeUnit="seconds"><Lanes track="voice"><Clips>${clips}</Clips></Lanes></Lanes></Arrangement></Project>`,
 		files: order.map((width, index) => ({ path: `audio/${String(index)}.wav`, blob: new Blob([Uint8Array.from(encodeWav(
-			Array.from({ length: width }, () => new Float32Array(4800).fill(.125)), { sampleRate: 48_000, float: true }))]) })) });
+			createFixtureArray(width, () => new Float32Array(4800).fill(.125)), { sampleRate: 48_000, float: true }))]) })) });
 	let nextId = 0;
 	const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject, createStableId: prefix => `${prefix}-${String(++nextId)}` });
 	const opened = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Mixed widths.dawproject'));

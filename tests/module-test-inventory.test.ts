@@ -8,6 +8,7 @@ import { parseModuleNodeSelection } from '../scripts/lib/module-test-selection.t
 import { browserSuiteFiles, browserSuiteTestMatch, parseBrowserSuiteShard } from '../scripts/lib/module-browser-suites.ts';
 import { partitionModuleTestSuites } from '../scripts/lib/module-test-suites.ts';
 import { listNodeTestFiles, NODE_TEST_SHARD_IDS } from '../scripts/lib/node-test-shards.mjs';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('the repository inventory and scheduled union retain every Node test and fixture consumer', () => {
 	const root = resolve(import.meta.dirname, '..');
@@ -25,7 +26,7 @@ test('the repository inventory and scheduled union retain every Node test and fi
 	}
 	const browser = suites.filter(suite => suite.runtime === 'browser');
 	const files = browser.flatMap(suite => suite.files);
-	const browserSlots = Array.from({ length: 4 }, (_, index) => browserSuiteFiles(root, suites, files, index + 1, 4));
+	const browserSlots = createFixtureArray(4, (index) => browserSuiteFiles(root, suites, files, index + 1, 4));
 	assert.deepEqual(browserSlots.flat().sort(), files.sort());
 	assert.equal(new Set(browserSlots.flat()).size, files.length);
 });

@@ -8,6 +8,7 @@ import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effec
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
 import { loadStaffPadWasm } from '../src/common/editor/staffpad/runtime.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 interface WorkerRequest {
 	readonly effectType: string;
@@ -29,7 +30,7 @@ for (const scenario of [
 	{ name: 'three successive faster echoes', seconds: 12, pitchShift: 2, mix: 1, echoes: 3, bounded: true },
 ]) test(`Speed Delay ${scenario.name} preview retains the applied echo`, async () => {
 	const frames = scenario.seconds * sampleRate;
-	const input = Float32Array.from({ length: Math.min(frames, 12 * sampleRate) }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
+	const input = createFixtureSamples(Math.min(frames, 12 * sampleRate), (frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / sampleRate));
 	const params = normalizeAudioSelectionEffectParams(type, { pitchMode: 'speed',
 		pitchShift: scenario.pitchShift, mix: scenario.mix, echoes: scenario.echoes ?? 1, echoGain: 0, time: .1 });
 	const applied = (await applyAudioSelectionEffectAsync(type, [input], sampleRate, params, { staffPadRuntime }))[0];

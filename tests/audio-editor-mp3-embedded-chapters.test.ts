@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createEmbeddedMp3ChapterTag, embedAudioChapters } from '../src/common/editor/audio-embedded-chapter-container.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function synchsafe(bytes: Uint8Array, offset: number): number {
 	return bytes.subarray(offset, offset + 4).reduce((value, byte) => value * 128 + byte, 0);
@@ -43,7 +44,7 @@ test('native MP3 chapters write ID3 CHAP frames with literal UTF-8 titles and mi
 });
 
 test('MP3 tables of contents support more than 255 labels with ordered nested nodes', () => {
-	const chapters = Array.from({ length: 300 }, (_, index) => ({ startFrame: index * 48_000, endFrame: (index + 1) * 48_000, title: String(index) }));
+	const chapters = createFixtureArray(300, (index) => ({ startFrame: index * 48_000, endFrame: (index + 1) * 48_000, title: String(index) }));
 	const actual = frames(createEmbeddedMp3ChapterTag(chapters, 48_000));
 	assert.equal(actual.filter(({ id }) => id === 'CHAP').length, 300);
 	const contents = actual.filter(({ id }) => id === 'CTOC');

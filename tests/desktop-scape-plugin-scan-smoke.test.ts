@@ -6,6 +6,7 @@ import test from 'node:test';
 import { runDesktopRendererSmoke } from '../desktop/renderer-smoke-runtime-soundscaper.js';
 import { runScapeOpenRendererSmoke } from '../desktop/scape-open-renderer-smoke.js';
 import { runScapeReopenRendererSmoke } from '../desktop/scape-reopen-renderer-smoke.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const PROJECT = {
 	id: 'packaged-scape-open-project',
@@ -252,7 +253,7 @@ test('Scape persisted-reopen waits for scan alerts that return during playback a
 
 test('Scape persisted-reopen bounds plugin scan activity throughout playback', async () => {
 	const fixture = rendererFixture({
-		alertsByFrame: Array.from({ length: 512 }, () => [toast('native-plugin-scan-stuck', 'info')]),
+		alertsByFrame: createFixtureArray(512, () => [toast('native-plugin-scan-stuck', 'info')]),
 	});
 
 	await assert.rejects(() => runScapeReopenRendererSmoke(fixture.scope, REOPEN_PLAN),

@@ -12,6 +12,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createRepairFixture } from './helpers/media-catalog-original-repair-fixture.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('IndexedDB counts chunks and loads the first exact key in one readonly transaction', async (context) => {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -84,7 +85,7 @@ test('cancellation between exact media reads refuses the next body before openin
 test('retained media loads five byte-backed chunks in three bounded readonly transactions', async context => {
 	const fixture = await createRepairFixture(context, 'chunks'), sourceId = 'multi-page-original';
 	const page = MEDIA_ASSET_STREAM_CHUNK_BYTES;
-	const bodies = Array.from({ length: 4 }, (_, index) => new Uint8Array(page).fill(10 + index));
+	const bodies = createFixtureArray(4, (index) => new Uint8Array(page).fill(10 + index));
 	bodies.push(Uint8Array.of(17, 91, 123));
 	const hash = createHash('sha256');
 	for (const body of bodies) hash.update(body);

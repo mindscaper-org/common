@@ -15,13 +15,14 @@ import {
 	createProject,
 } from './helpers/audio-editor-runtime-harness.js';
 import { waitFor } from './helpers/async-test-control.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('recording worklet emits bounded transferable chunks and monitor output', () => {
 	const processor = new StreamingRecorderProcessor({ processorOptions: { channelCount: 1, chunkFrames: 128, monitor: true } });
 	const messages = [];
 	processor.port.postMessage = (message, transfer = []) => messages.push({ message, transfer });
 	processor.port.onmessage({ data: { type: 'start', startFrame: 0, stopFrame: 128 } });
-	const input = Float32Array.from({ length: 128 }, (_, index) => index / 128);
+	const input = createFixtureSamples(128, (index) => index / 128);
 	const output = new Float32Array(128);
 	processor.process([[input]], [[output]]);
 	assert.deepEqual(output, input);
@@ -153,8 +154,8 @@ test('realtime render worklet emits bounded stereo chunks at the requested frame
 		const processor = new RenderCaptureProcessor({ processorOptions: { startFrame: 64, totalFrames: 160, chunkFrames: 128 } });
 		const messages = [];
 		processor.port.postMessage = (message, transfer = []) => messages.push({ message, transfer });
-		const left = Float32Array.from({ length: 128 }, (_, index) => index / 128);
-		const right = Float32Array.from({ length: 128 }, (_, index) => -index / 128);
+		const left = createFixtureSamples(128, (index) => index / 128);
+		const right = createFixtureSamples(128, (index) => -index / 128);
 		assert.equal(processor.process([[left, right]], [[new Float32Array(128), new Float32Array(128)]]), true);
 		globalThis.currentFrame = 128;
 		assert.equal(processor.process([[left, right]], [[new Float32Array(128), new Float32Array(128)]]), false);

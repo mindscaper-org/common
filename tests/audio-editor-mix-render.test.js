@@ -12,6 +12,7 @@ import {
 	storedSample,
 	writeSource,
 } from './helpers/audio-editor-mix-render-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 // Render fixtures keep the native high-pass history charged after their input
 // ends, instead of returning a buffer that truncates the requested release.
@@ -78,8 +79,8 @@ test('Mix-down to renders whole selected tracks, replaces them atomically, and r
 
 	const renderCalls = [];
 	let failRender = false;
-	const left = Float32Array.from({ length: 16 }, (_, index) => index / 100);
-	const right = Float32Array.from({ length: 16 }, (_, index) => -index / 100);
+	const left = createFixtureSamples(16, (index) => index / 100);
+	const right = createFixtureSamples(16, (index) => -index / 100);
 	let renderedChannels;
 	const controller = createAudioEditorController(null, {
 		headless: true,

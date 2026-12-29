@@ -7,6 +7,7 @@ import { generateAudioEditorSignalStream } from '../src/common/editor/signal-gen
 import { createSignalGeneratorStreamRuntime } from '../src/common/editor/signal-generator-stream-runtime.ts';
 import { createWaveformPeakBuilder } from '../src/common/editor/waveform-peak-builder.ts';
 import type { OneShotWorkerPort } from '../src/common/editor/one-shot-worker-task.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Listener = Parameters<OneShotWorkerPort['addEventListener']>[1];
 class StreamWorker implements OneShotWorkerPort {
@@ -47,7 +48,7 @@ for (const type of ['silence', 'tone', 'chirp', 'noise', 'dtmf', 'morse']) {
 		const expected = generateAudioEditorSignal(type, options);
 		const stream = await generateAudioEditorSignalStream(type, options, { workerFactory: () => worker });
 		assert.equal(worker.requests.length, 1, 'metadata admission produces no PCM blocks');
-		const actual = Array.from({ length: stream.channelCount }, () => new Float32Array(stream.frameCount));
+		const actual = createFixtureArray(stream.channelCount, () => new Float32Array(stream.frameCount));
 		let frames = 0;
 		for await (const block of stream.chunks()) {
 			assert.ok(block[0]!.length <= 65_536);

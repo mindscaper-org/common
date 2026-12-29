@@ -9,6 +9,7 @@ import {
 	validateMixerGraphV21,
 } from '../src/common/editor/mixer-graph-v21.ts';
 import { mixerTrackSurfaceRouteV21 } from '../src/common/editor/mixer-graph-surface-v21.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const context = Object.freeze({
 	audioTracks: Object.freeze([
@@ -257,7 +258,7 @@ test('rejects accessors, symbols, sparse arrays, noncanonical numbers, and graph
 	const sparse = new Array(1);
 	assert.throws(() => normalizeMixerGraphV21({ ...valid, edges: sparse }), /data property|dense|array/iu);
 	assert.throws(() => normalizeMixerGraphV21({ ...valid, edges: valid.edges.map((value, index) => index ? value : { ...value, level: -0 }) }), /level|negative zero/iu);
-	assert.throws(() => normalizeMixerGraphV21({ ...valid, groups: Array.from({ length: 4_097 }, (_, index) => strip(`g-${index}`)) }), /4,096|4096|maximum/iu);
+	assert.throws(() => normalizeMixerGraphV21({ ...valid, groups: createFixtureArray(4_097, (index) => strip(`g-${index}`)) }), /4,096|4096|maximum/iu);
 });
 
 function strip(id: string): Readonly<Record<string, unknown>> {
@@ -277,8 +278,8 @@ function edge(
 
 test('shared output reachability stays linear across many tracks and routing vertices', () => {
 	const size = 256;
-	const tracks = Array.from({ length: size }, (_value, index) => ({ id: `track-${String(index)}` }));
-	const nodes = Array.from({ length: size }, (_value, index) => strip(`shared-${String(index)}`));
+	const tracks = createFixtureArray(size, (index) => ({ id: `track-${String(index)}` }));
+	const nodes = createFixtureArray(size, (index) => strip(`shared-${String(index)}`));
 	const graph = {
 		schemaVersion: 1,
 		groups: nodes, sends: [], cues: [], vcas: [],
@@ -365,7 +366,7 @@ test('the deepest admissible routing chain is decided, accepted and cyclic alike
 	// Four fixed edges frame the chain, and the cyclic variant adds one more, so this
 	// is the deepest chain that leaves both variants inside the cap.
 	const depth = MIXER_GRAPH_V21_MAX_ITEMS - 4;
-	const nodes = Array.from({ length: depth }, (_value, index) => strip(`node-${String(index)}`));
+	const nodes = createFixtureArray(depth, (index) => strip(`node-${String(index)}`));
 	const chain = nodes.slice(0, -1).map((node, index) => edge(
 		`link-${String(index)}`,
 		{ kind: 'mixer-node', id: node.id },

@@ -17,6 +17,7 @@ import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../src/
 import { createImportedSourceProvenance, type SourceProvenanceV1 } from '../src/common/editor/source-provenance.ts';
 import { formatPresentationMessage, type LocalizedPresentationMessage } from '../src/common/i18n/presentation-message.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-12T12:00:00.000Z';
 
@@ -149,7 +150,7 @@ test('an audition resolves clip titles from the selected source inventory', asyn
 test('whole-lane audition resolves its takes without a fresh search for each ID', async () => {
 	const base = project(false);
 	const group = base.takeGroups[0]!;
-	const takes = Array.from({ length: 64 }, (_, index) => ({
+	const takes = createFixtureArray(64, (index) => ({
 		...group.takes[0], id: `multi-take-${String(index).padStart(2, '0')}`, sourceStartSample: index,
 	}));
 	const initialProject = createAudioEditorProjectV17({

@@ -11,6 +11,7 @@ import { evaluateAutomationLaneAtFrameV21 as evaluate, normalizeAutomationLaneV2
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { commitAutomationWriteModeV21, type AutomationWriteModeV21 } from '../src/common/editor/automation-write-mode-v21.ts';
 import type { InterpolationShape } from '../src/common/editor/interpolation-curve.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const musical of [false, true]) for (const kind of ['linear', 'hold', 'eased', 'bezier'] as const) {
 	test(`Touch preserves every outside programme sample of a ${musical ? 'musical' : 'sample'} ${kind} segment`, () => {
@@ -65,8 +66,8 @@ for (const start of [0, 40]) test(`a one-sample Touch at ${start} restores the o
 for (const wide of [false, true]) test(`a full persisted lane ${wide ? 'can replace its interior without an oversized intermediate document' : 'refuses capture that cannot retain both outside samples within its point cap'}`, () => {
 	const fixture = createFixture(false, 'linear');
 	const lane = normalizeAutomationLaneV21({ ...fixture.lane,
-		points: Array.from({ length: 4096 }, (_, i) => ({ id: `authored-${i}`, position: i * 2, value: .5 })),
-		segments: Array.from({ length: 4095 }, () => ({ kind: 'linear' })) });
+		points: createFixtureArray(4096, (i) => ({ id: `authored-${i}`, position: i * 2, value: .5 })),
+		segments: createFixtureArray(4095, () => ({ kind: 'linear' })) });
 	const samples = [1000, ...(wide ? [6000] : [])].map((position, i) => ({ id: `capture-${i}`, position,
 		phase: 'gesture' as const, laneValue: .5, controlValue: .2, trimDelta: 0 }));
 	const commit = () => commitAutomationWriteModeV21(lane, 'touch', samples);

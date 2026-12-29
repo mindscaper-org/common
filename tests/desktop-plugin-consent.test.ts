@@ -14,6 +14,7 @@ import {
 	MAXIMUM_CUSTOM_PLUGIN_ROOTS,
 	PLUGIN_FORMATS,
 } from '../desktop/plugin-consent.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Gate {
 	readonly opened: Promise<void>;
@@ -283,7 +284,7 @@ test('two dialogs open at once cannot push past the custom-root ceiling', async 
 });
 
 test('a persisted state may not carry more custom roots than the ceiling allows', () => {
-	const roots = Array.from({ length: MAXIMUM_CUSTOM_PLUGIN_ROOTS + 1 }, (_unused, index) => ({
+	const roots = createFixtureArray(MAXIMUM_CUSTOM_PLUGIN_ROOTS + 1, (index) => ({
 		rootId: `r${String(index)}`,
 		origin: 'custom' as const,
 		name: `plugins-${String(index)}`,

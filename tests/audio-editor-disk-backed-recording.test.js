@@ -12,6 +12,7 @@ import {
 	settleController,
 	restoreWorkerAfterSuite,
 } from './helpers/audio-editor-disk-backed-harness.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 restoreWorkerAfterSuite();
 
@@ -123,7 +124,7 @@ test('many individually small sources share one global byte-bounded AudioBuffer 
 	const sourceCount = 7;
 	const store = new LogicalPcmStore();
 	const engine = new ControllerEngine({
-		decoded: Array.from({ length: sourceCount }, (_, index) => realAudioBuffer(framesPerSource, index / 10)),
+		decoded: createFixtureArray(sourceCount, (index) => realAudioBuffer(framesPerSource, index / 10)),
 	});
 	const controller = createTestController({
 		store,

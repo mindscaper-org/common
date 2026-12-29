@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { preparePffftSpectrogram } from '../src/common/editor/pffft-spectrogram.js';
 import { drawAudacityClipSpectrogram } from '../src/common/editor/ui/timeline/TimelineCanvasRenderer.jsx';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function harness() {
 	let paints = 0;
@@ -90,8 +91,8 @@ test('spectrogram redraw copies cached pixels and gain/geometry changes reuse FF
 test('streamed column changes, stereo ratio and device scale invalidate spectrogram pixels', () => {
 	const h = harness();
 	const columns = { pixelSkip: 4, channels: [
-		Array.from({ length: 8 }, () => [0.01, 0.1]),
-		Array.from({ length: 8 }, () => [0.1, 0.01]),
+		createFixtureArray(8, () => [0.01, 0.1]),
+		createFixtureArray(8, () => [0.1, 0.01]),
 	] };
 	drawAudacityClipSpectrogram(h.context, null, { ...OPTIONS, columns, channelHeightRatio: 0.5 });
 	const first = h.snapshot();

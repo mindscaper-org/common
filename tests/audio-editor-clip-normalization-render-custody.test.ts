@@ -10,6 +10,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 interface Profile {
 	readonly name: string;
@@ -45,7 +46,7 @@ function originalRecording(profile: Profile) {
 	bytes.writeUInt32LE(48_000, 24); bytes.writeUInt32LE(48_000 * profile.channels * 2, 28);
 	bytes.writeUInt16LE(profile.channels * 2, 32); bytes.writeUInt16LE(16, 34);
 	bytes.write('data', 36); bytes.writeUInt32LE(bytes.length - 44, 40);
-	const pcm = Array.from({ length: profile.channels }, () => new Float32Array(frames));
+	const pcm = createFixtureArray(profile.channels, () => new Float32Array(frames));
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < profile.channels; channel++) {
 		const value = Math.round(Math.sin(2 * Math.PI * profile.frequency * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * profile.amplitude * 32_767);
 		bytes.writeInt16LE(value, 44 + (frame * profile.channels + channel) * 2);
@@ -87,7 +88,7 @@ for (const profile of PROFILES) test(`real clip normalization: ${profile.name}`,
 			if (observing) {
 				assert.ok(output instanceof AudioBuffer);
 				assert.equal(output.sampleRate, 48_000);
-				previews.push(Array.from({ length: output.numberOfChannels }, (_, channel) => {
+				previews.push(createFixtureArray(output.numberOfChannels, (channel) => {
 					const pcm = new Float32Array(output.length); output.copyFromChannel(pcm, channel); return pcm;
 				}));
 			}

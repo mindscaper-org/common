@@ -9,6 +9,7 @@ import { createEarGainCalculator } from '../src/common/editor/ear/gain-calculato
 import { renderEarProgramme } from '../src/common/editor/ear/render.ts';
 import { admBedSpeakers } from '../src/common/editor/adm-bed-layout.ts';
 import { normalizeAdmProjectMetadata, type AdmAuthoredMetadata } from '../src/common/editor/adm-project-metadata.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const metadata = normalizeAdmProjectMetadata({
 	mode: 'authored', programme: { name: 'Programme', language: 'eng' },
@@ -67,7 +68,7 @@ test('height objects reach height channels and objects never feed the LFE', asyn
 test('EAR renders the full bed and object programme without changing input or duration', async () => {
 	const gains = await calculator();
 	try {
-		const channels = Array.from({ length: 7 }, () => new Float32Array(4));
+		const channels = createFixtureArray(7, () => new Float32Array(4));
 		channels[0]![0] = 0.25;
 		channels[3]![1] = 0.5;
 		channels[6]![2] = 0.75;

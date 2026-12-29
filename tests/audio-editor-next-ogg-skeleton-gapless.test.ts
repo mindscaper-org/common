@@ -8,6 +8,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { resolveDesktopOriginalExportSettings } from '../src/common/editor/desktop-original-export-settings.ts';
 import { createController, createTwoTrackFixture, storedSample } from './helpers/audio-editor-multitrack-selection-harness.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 function skeletonPage(): Uint8Array<ArrayBuffer> {
 	// Standard 64-byte fishead with version3 and rational presentation/base times.
@@ -32,7 +33,7 @@ function skeletonPage(): Uint8Array<ArrayBuffer> {
 
 for (const format of ['opus', 'ogg-vorbis'] as const) test(`File Open retains the ${format} programme length beside a leading Skeleton stream`, async () => {
 	const frames = 48_001;
-	const pcm = Float32Array.from({ length: frames }, (_, index) => Math.cos(index * .03) * .1);
+	const pcm = createFixtureSamples(frames, (index) => Math.cos(index * .03) * .1);
 	const bytes = await encodeDedicatedAudioPcm({ format, input: new Uint8Array(pcm.buffer), frameCount: frames,
 		sampleRate: 48_000, channelCount: 1, settings: format === 'opus' ? { bitrateKbps: 128, vbrMode: 1 } : { quality: 6 },
 		maximumOutputBytes: 1024 ** 2 }, { loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

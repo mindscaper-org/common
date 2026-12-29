@@ -18,6 +18,7 @@ import { COPY, audioBuffer, createAudioEditorController, createMemoryEngine } fr
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 // Actual FFmpeg 5.1.4 / @ffmpeg/core 0.12.10 outputs. Input: 4800 mono samples,
 // sin(i*.1)*.2, 48 kHz s16 WAV (dither:false). Encode with adpcm_ima_wav,
@@ -93,7 +94,7 @@ for (const codec of ['ima', 'mp3', 'pcm']) for (const desktop of codec === 'ima'
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const bytes = recording(codec), file = new File([bytes], `${codec}.wav`, { type: 'audio/wav' });
 		const expected = codec === 'pcm' ? readWavePcm(bytes).channels
-			: [Float32Array.from({ length: 4800 }, (_, frame) => (frame % 17 - 8) / 64)];
+			: [createFixtureSamples(4800, (frame) => (frame % 17 - 8) / 64)];
 		const native = desktop ? await nativeOriginalImportFixture(file) : null;
 		const fileService = native ? createAudioEditorFileService({ bridge: {
 			chooseFiles: native.bridge.chooseFiles, releaseRead: native.bridge.releaseRead,

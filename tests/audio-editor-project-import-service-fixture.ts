@@ -2,6 +2,7 @@
 
 import { createAudioImportDerivativeScheduler, type AudioImportDerivativeRequest } from '../src/common/editor/controller/import/internal/audio-import-derivatives.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 export interface TestFile {
 	readonly name: string;
@@ -273,7 +274,7 @@ export function createFixture() {
 			_input: unknown,
 			{ descriptor, onChunk }: { descriptor: { channelCount: number; frameCount: number };
 				onChunk: (channels: Float32Array[]) => Promise<void> },
-		) => onChunk(Array.from({ length: descriptor.channelCount }, () => new Float32Array(descriptor.frameCount))),
+		) => onChunk(createFixtureArray(descriptor.channelCount, () => new Float32Array(descriptor.frameCount))),
 		stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
 		switchProject: async (project: Record<string, unknown>) => {
 			calls.push(`switch:${String(project.id)}`);

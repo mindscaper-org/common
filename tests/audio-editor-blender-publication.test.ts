@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { publishBlenderTracks, type BlenderRenderProject } from '../src/common/editor/controller/export/blender-publication.ts';
 import type { BlenderBridge, BlenderBeginRequest, BlenderWriteRequest } from '../src/common/editor/blender-contract.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function fixture() {
 	const project: BlenderRenderProject = { id: 'project-a', title: 'Audio', revision: 2, sampleRate: 48_000,
@@ -38,7 +39,7 @@ test('Blender publication preserves track identity, timing, mute and solo while 
 	assert.deepEqual(f.begins[0]?.tracks.map(({ id, startSeconds, durationSeconds, mute }) => ({ id, startSeconds, durationSeconds, mute })),
 		[{ id: 'a', startSeconds: 0, durationSeconds: 1.001, mute: false },
 			{ id: 'b', startSeconds: 0, durationSeconds: 1.001, mute: true }]);
-	assert.deepEqual(ranges, Array.from({ length: 2 }, () => ({ startFrame: 0, endFrame: 48_000, includeTail: .001, includeMaster: false, respectMuteSolo: true })));
+	assert.deepEqual(ranges, createFixtureArray(2, () => ({ startFrame: 0, endFrame: 48_000, includeTail: .001, includeMaster: false, respectMuteSolo: true })));
 	assert.equal(f.events.at(-1), 'commit');
 	for (const trackId of ['a', 'b']) {
 		const chunks = f.writes.filter((write) => write.trackId === trackId);
@@ -80,7 +81,7 @@ test('Blender publication refuses mismatched rendered geometry before writing an
 
 test('Blender track capacity is checked before preparing or publishing any stems', async () => {
 	const f = fixture();
-	const project = { ...f.project, tracks: Array.from({ length: 129 }, (_, index) => ({
+	const project = { ...f.project, tracks: createFixtureArray(129, (index) => ({
 		...f.project.tracks[0]!, id: `track-${String(index)}`,
 	})) };
 	await assert.rejects(publishBlenderTracks({ getProject: () => project,

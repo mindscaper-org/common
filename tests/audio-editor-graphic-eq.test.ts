@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGraphicEqGesture, type GraphicEqBandBounds } from '../src/common/editor/controller/effects/graphic-eq-gesture.ts';
 import { createGraphicEqCurve, GRAPHIC_EQ_FREQUENCIES } from '../src/common/editor/audacity-effects/spectral-equalization-curves.js';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const bands: readonly GraphicEqBandBounds[] = Array.from({ length: 31 }, (_, index) => ({
+const bands: readonly GraphicEqBandBounds[] = createFixtureArray(31, (index) => ({
 	left: index * 32, right: index * 32 + 16, top: 0, bottom: 100,
 }));
 const flat = Array<number>(31).fill(0);

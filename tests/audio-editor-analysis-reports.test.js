@@ -7,6 +7,7 @@ import {
 	findAudioClippingRegions,
 	findNearestAudioZeroCrossing,
 } from '../src/common/editor/analysis.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 test('Find Clipping returns linked regions with configurable consecutive samples', () => {
 	const left = Float32Array.of(0, 1.1, 1.2, 1.3, 0, 1.1, 0);
@@ -22,8 +23,8 @@ test('Find Clipping returns linked regions with configurable consecutive samples
 });
 
 test('Contrast reports the RMS difference and pass threshold', () => {
-	const foreground = [Float32Array.from({ length: 1_000 }, () => 0.5)];
-	const background = [Float32Array.from({ length: 1_000 }, () => 0.025)];
+	const foreground = [createFixtureSamples(1_000, () => 0.5)];
+	const background = [createFixtureSamples(1_000, () => 0.025)];
 	const report = analyzeAudioContrast(foreground, background);
 	assert.ok(Math.abs(report.differenceDb - 26.0206) < 0.01);
 	assert.equal(report.passes, true);
@@ -32,7 +33,7 @@ test('Contrast reports the RMS difference and pass threshold', () => {
 
 test('Plot Spectrum resolves a windowed tone into the expected frequency bin', () => {
 	const sampleRate = 8_192;
-	const input = Float32Array.from({ length: 2_048 }, (_, frame) => Math.sin(2 * Math.PI * 1_024 * frame / sampleRate));
+	const input = createFixtureSamples(2_048, (frame) => Math.sin(2 * Math.PI * 1_024 * frame / sampleRate));
 	const spectrum = calculateAudioSpectrum([input], sampleRate, { size: 2_048 });
 	const peak = spectrum.bins.reduce((best, bin) => bin.amplitude > best.amplitude ? bin : best);
 	assert.equal(peak.frequency, 1_024);

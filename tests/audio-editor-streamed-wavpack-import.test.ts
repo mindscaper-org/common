@@ -6,6 +6,7 @@ import test from 'node:test';
 import { encodeDedicatedAudioPcm, decodeDedicatedAudioFile } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { createAudacityWavPackFixture, withWavPackTotalFrames } from './helpers/wavpack-import-fixture.ts';
+import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const loadPayload = async (_format: unknown, url: URL) => new Uint8Array(await readFile(url));
 
@@ -30,7 +31,7 @@ test('bounded WavPack groups preserve exact lossless PCM across source chunk bou
 			assert.ok(group.size < 4 * 1024 * 1024);
 			const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await group.arrayBuffer()), maximumOutputBytes: 2 * 1024 * 1024 }, { loadPayload });
 			const data = new DataView(decoded.interleaved.buffer);
-			const channels = Array.from({ length: decoded.channelCount }, (_, channel) => Float32Array.from({ length: decoded.frameCount }, (_value, frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true)));
+			const channels = createFixtureArray(decoded.channelCount, (channel) => createFixtureSamples(decoded.frameCount, (frame) => data.getFloat32((frame * decoded.channelCount + channel) * 4, true)));
 			return { channels, sampleRate: decoded.sampleRate };
 		},
 	} });

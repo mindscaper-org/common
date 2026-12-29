@@ -10,12 +10,13 @@ import { audioEffectTypes, audioSelectionEffectTypes, audioSelectionEffectLabel,
 import { applyAudioSelectionEffectAsync, estimateAudioSelectionEffectOutputFrames,
 	estimateAudioSelectionEffectPeakBytes } from '../src/common/editor/selection-effects.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const RATE = 48000;
 const TYPE = 'automatic-phase-correction';
 
 function noise(frames: number, seed = 37): Float32Array {
-	return Float32Array.from({ length: frames }, () => {
+	return createFixtureSamples(frames, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return seed / 2 ** 32;
 	});
@@ -78,7 +79,7 @@ test('known positive and negative integer offsets align at every supported clock
 
 test('fractional alignment restores shared transients without changing gain or duration', async () => {
 	for (const lag of [-6.25, 12.4]) {
-		const left = Float32Array.from({ length: RATE }, (_, frame) => signal(frame, RATE) + .12);
+		const left = createFixtureSamples(RATE, (frame) => signal(frame, RATE) + .12);
 		const right = Float32Array.from(left, (_, frame) => .4 * signal(frame - lag, RATE) - .07);
 		const analysis = await analyzePhaseCorrection([left, right], RATE);
 		assert.equal(analysis.status, 'correctable', JSON.stringify(analysis));
@@ -97,7 +98,7 @@ test('fractional alignment restores shared transients without changing gain or d
 
 test('silence, DC, short, already aligned, unrelated, periodic and inverted material remain unchanged', async () => {
 	const left = noise(RATE);
-	const periodic = Float32Array.from({ length: RATE }, (_, frame) => Math.sin(frame * Math.PI * 2 / 48));
+	const periodic = createFixtureSamples(RATE, (frame) => Math.sin(frame * Math.PI * 2 / 48));
 	const pairs = [
 		[new Float32Array(RATE), new Float32Array(RATE)],
 		[new Float32Array(RATE).fill(.2), new Float32Array(RATE).fill(-.3)],

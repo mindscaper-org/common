@@ -8,6 +8,7 @@ import { audioRenderCustody, independentlyHashPcm } from './helpers/audio-render
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertAudioProjectArchivePcm, readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const FRAMES = 12_000;
 function assertOriginalProgramme(actual: readonly Float32Array[], expected: Float32Array, label: string) {
@@ -31,7 +32,7 @@ for (const microfades of [true, false]) test(`actual Flatten comp retains all or
 			laneOrder: ['lane'], lanes: [{ id: 'lane' }], takes: [{ id: 'take', laneId: 'lane', sourceId: source.id, startSample: 0, endSample: FRAMES, sourceStartSample: 0 }],
 			compRegions: [{ id: 'region', takeId: 'take', startSample: 0, endSample: FRAMES }] }],
 	});
-	const pcm = Float32Array.from({ length: FRAMES }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const pcm = createFixtureSamples(FRAMES, (frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	await custody.open(project, new Map([[source.id, [pcm, pcm]]]));
 	await controller.actions.preferences.update({ editing: { applyMicrofadesToNewClips: microfades } });
 	const preferences = controller.getSnapshot().preferences;

@@ -10,6 +10,7 @@ import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { createAudioTrackRowClipViewModels } from '../src/common/editor/ui/timeline/audio-track-row-view-model.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('ruler child elements and automation target groups stay retained when controls receive unrelated updates', async () => {
 	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -46,7 +47,7 @@ void test('ruler child elements and automation target groups stay retained when 
 void test('audio-row model construction resolves a shared track color once and applies envelope previews in the same pass', () => {
 	let colorConversions = 0;
 	const trackColor = { [Symbol.toPrimitive]() { colorConversions++; return 0; } };
-	const clips = Array.from({ length: 200 }, (_, index) => ({ id: String(index), kind: 'audio', sourceId: 'source', title: 'Clip',
+	const clips = createFixtureArray(200, (index) => ({ id: String(index), kind: 'audio', sourceId: 'source', title: 'Clip',
 		timelineStartFrame: index * 100, durationFrames: 100, sourceStartFrame: 0, sourceDurationFrames: 100, waveformStartFrame: 0, waveformEndFrame: 100 }));
 	const points = [{ time: 0, value: 0.5 }];
 	const models = createAudioTrackRowClipViewModels({ controller: { getClipVisualData: () => null }, sourceLookup: new Map(), clips,

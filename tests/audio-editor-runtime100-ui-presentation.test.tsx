@@ -15,11 +15,12 @@ import { createTranslationDraft, createContributionSnapshot } from '../src/commo
 import AudacityDynamicsEffectLayout from '../src/common/editor/ui/AudacityDynamicsEffectLayout.jsx';
 import { createAdmBedAssignmentReader } from '../src/common/editor/ui/adm-bed-assignment-reader.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('U17 custom toolbar rendering resolves action identities once for the whole button group', t => {
 	let reads = 0;
-	const actions = Array.from({ length: 200 }, (_, i) => ({ get actionId() { reads++; return `a${i}`; }, label: 'Action', path: ['Edit'], disabled: false, onClick() {} }));
-	const buttons = Array.from({ length: 100 }, (_, i) => ({ id: `b${i}`, name: 'Button', icon: 'CUT', actionId: 'a199' }));
+	const actions = createFixtureArray(200, (i) => ({ get actionId() { reads++; return `a${i}`; }, label: 'Action', path: ['Edit'], disabled: false, onClick() {} }));
+	const buttons = createFixtureArray(100, (i) => ({ id: `b${i}`, name: 'Button', icon: 'CUT', actionId: 'a199' }));
 	const tree = CustomToolbarButtonGroup({ buttons, actions, copy: {}, run: operation => operation() });
 	assert.ok(tree); t.diagnostic(`action ID reads ${reads}`); assert.ok(reads <= 200);
 	assert.equal(CustomToolbarButtonGroup({ buttons: [], actions, copy: {}, run: operation => operation() }), null);
@@ -45,7 +46,7 @@ void test('U19 keyboard-map modifier changes reuse the owned extra-key rows', as
 	} finally { Array.prototype.flat = original; await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; restoreReact(); dom.restore(); }
 });
 void test('U20 custom action search reuses bounded frozen action text over repeated search edits', t => {
-	let reads = 0; const actions = Object.freeze(Array.from({ length: 200 }, (_, i) => { const path = Object.freeze(['Edit', `Action ${i}`]); return new Proxy(Object.freeze({ actionId: `a${i}`, path, label: `Action ${i}`, disabled: false }), { get(target, key, receiver) { if (key === 'path') reads++; return Reflect.get(target, key, receiver) as unknown; } }); }));
+	let reads = 0; const actions = Object.freeze(createFixtureArray(200, (i) => { const path = Object.freeze(['Edit', `Action ${i}`]); return new Proxy(Object.freeze({ actionId: `a${i}`, path, label: `Action ${i}`, disabled: false }), { get(target, key, receiver) { if (key === 'path') reads++; return Reflect.get(target, key, receiver) as unknown; } }); }));
 	const find = prepareCustomToolbarActionSearch(actions); for (let i = 0; i < 30; i++) assert.equal(find('  Action 199  ')[0]?.actionId, 'a199');
 	t.diagnostic(`action path reads ${reads}`); assert.ok(reads <= 400);
 	const mutable = [{ actionId: 'x', path: ['Before'], label: 'Before', disabled: false }]; const fresh = prepareCustomToolbarActionSearch(mutable); mutable[0]!.path[0] = 'After'; assert.equal(fresh('After').length, 1);
@@ -53,23 +54,23 @@ void test('U20 custom action search reuses bounded frozen action text over repea
 void test('U21 symbol searches reuse bounded normalized glyph names', t => {
 	let replacements = 0; const original = String.prototype.replaceAll;
 	String.prototype.replaceAll = function(this: string, search: string | RegExp, replacement: string | ((substring: string, ...args: unknown[]) => string)): string { if (String(this).startsWith('SYMBOL_')) replacements++; return Reflect.apply(original, this, [search, replacement]) as string; };
-	try { const find = prepareCustomToolbarSymbolSearch(Object.freeze(Array.from({ length: 200 }, (_, i) => `SYMBOL_${i}`))); for (let i = 0; i < 30; i++) assert.deepEqual(find(' symbol_199 '), ['SYMBOL_199']); } finally { String.prototype.replaceAll = original; }
+	try { const find = prepareCustomToolbarSymbolSearch(Object.freeze(createFixtureArray(200, (i) => `SYMBOL_${i}`))); for (let i = 0; i < 30; i++) assert.deepEqual(find(' symbol_199 '), ['SYMBOL_199']); } finally { String.prototype.replaceAll = original; }
 	t.diagnostic(`symbol normalization calls ${replacements}`); assert.equal(replacements, 200);
 });
 void test('U22 translation option-source presentation shares the current draft reader', t => {
-	let reads = 0; const draft = { ...createTranslationDraft(createContributionSnapshot('fr', {}, {})), entries: Object.freeze(Array.from({ length: 200 }, (_, i) => new Proxy(Object.freeze({ key: `k${i}`, source: `Source ${i}`, baselineText: '', baselineEntry: null, translation: 'Text' }), { get(target, key, receiver) { if (key === 'key') reads++; return Reflect.get(target, key, receiver) as unknown; } }))) };
+	let reads = 0; const draft = { ...createTranslationDraft(createContributionSnapshot('fr', {}, {})), entries: Object.freeze(createFixtureArray(200, (i) => new Proxy(Object.freeze({ key: `k${i}`, source: `Source ${i}`, baselineText: '', baselineEntry: null, translation: 'Text' }), { get(target, key, receiver) { if (key === 'key') reads++; return Reflect.get(target, key, receiver) as unknown; } }))) };
 	const read = createCommunityTranslationDraftReader(draft); for (let i = 0; i < 200; i++) assert.equal(read(`k${i}`)?.source, `Source ${i}`);
 	t.diagnostic(`draft option key reads ${reads}`); assert.ok(reads <= 400);
 });
 void test('U25 dynamics parameter presentation uses constant-time parameter membership', t => {
 	let reads = 0; const original = Array.prototype.includes; Array.prototype.includes = function(this: unknown[], search: unknown, from?: number): boolean { if (this.length > 100 && this[0] === 'lowCrossover') reads += this.length; return original.call(this, search, from); };
-	const names = ['lowCrossover', 'highCrossover', 'attack', 'release', 'lowThreshold', 'lowRatio', 'lowGain', 'midThreshold', 'midRatio', 'midGain', 'highThreshold', 'highRatio', 'highGain', ...Array.from({ length: 200 }, (_, i) => `p${i}`)];
+	const names = ['lowCrossover', 'highCrossover', 'attack', 'release', 'lowThreshold', 'lowRatio', 'lowGain', 'midThreshold', 'midRatio', 'midGain', 'highThreshold', 'highRatio', 'highGain', ...createFixtureArray(200, (i) => `p${i}`)];
 	const restorePrior = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try { const markup = renderToStaticMarkup(<AudacityDynamicsEffectLayout effectType="multiband-compressor" definition={{ params: Object.fromEntries(names.map(name => [name, {}])) }} renderParameter={(name: string) => <span>{name}</span>} copy={{}} />); assert.match(markup, /data-audacity-parameter="p199"/u); } finally { Array.prototype.includes = original; restorePrior(); }
 	t.diagnostic(`parameter list membership work ${reads}`); assert.equal(reads, 0);
 });
 void test('U26 ADM bed rows share assignment lookup and preserve first duplicate authority', t => {
-	let reads = 0; const assignments = Array.from({ length: 200 }, (_, i) => ({ stripKind: 'track' as const, get stripId() { reads++; return `t${i}`; }, sourceChannel: 0, bedChannel: 'L' as const, gain: 0.5 }));
+	let reads = 0; const assignments = createFixtureArray(200, (i) => ({ stripKind: 'track' as const, get stripId() { reads++; return `t${i}`; }, sourceChannel: 0, bedChannel: 'L' as const, gain: 0.5 }));
 	const read = createAdmBedAssignmentReader(assignments); for (let i = 0; i < 200; i++) assert.equal(read({ stripKind: 'track', stripId: `t${i}`, sourceChannel: 0 })?.gain, 0.5);
 	t.diagnostic(`assignment strip ID reads ${reads}`); assert.ok(reads <= 400);
 	assert.equal(createAdmBedAssignmentReader([{ ...assignments[0]!, gain: 0.2 }, { ...assignments[0]!, gain: 0.8 }])({ stripKind: 'track', stripId: 't0', sourceChannel: 0 })?.gain, 0.2);
@@ -83,7 +84,7 @@ void test('prepared dialog search respects mutable, accessor and entry/character
 	const long = 'x'.repeat(4_194_305);
 	const oversized = prepareCustomToolbarActionSearch(Object.freeze([Object.freeze({ actionId: 'a', path: Object.freeze([long]), label: 'A', disabled: false })]));
 	assert.equal(oversized('xxx').length, 1);
-	const symbols = Object.freeze(Array.from({ length: 16_385 }, (_, i) => `SYMBOL_${i}`));
+	const symbols = Object.freeze(createFixtureArray(16_385, (i) => `SYMBOL_${i}`));
 	assert.deepEqual(prepareCustomToolbarSymbolSearch(symbols)('symbol_16384'), ['SYMBOL_16384']);
 	const draft = { ...createTranslationDraft(createContributionSnapshot('fr', {}, {})), entries: [{ key: 'before', source: 'A', baselineText: '', baselineEntry: null, translation: 'B' }] };
 	const read = createCommunityTranslationDraftReader(draft); draft.entries = [{ key: 'after', source: 'C', baselineText: '', baselineEntry: null, translation: 'D' }];

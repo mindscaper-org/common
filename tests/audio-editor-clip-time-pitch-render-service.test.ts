@@ -14,6 +14,7 @@ import {
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('rendering commits persisted StaffPad output as one source/clip replacement batch', async () => {
 	const harness = createHarness(projectFixture());
@@ -373,8 +374,7 @@ function createHarness(
 			return (prefix: string) => `${prefix}-${++next}`;
 		})(),
 		writeBuffer: async (writer, buffer) => {
-			await writer.write(Array.from(
-				{ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel),
+			await writer.write(createFixtureArray(buffer.numberOfChannels, (channel) => buffer.getChannelData(channel),
 			));
 		},
 		generateWaveformPeaks: options.generatePeaks ?? (async () => ({ version: 1 })),

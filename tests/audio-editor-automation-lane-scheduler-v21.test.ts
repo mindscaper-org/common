@@ -16,6 +16,7 @@ import {
 	type ScheduledParameterMessage,
 } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ADDRESS: ParameterAddress = {
 	kind: 'effect',
@@ -57,8 +58,8 @@ function lane() {
 
 function denseLane() {
 	return { ...lane(),
-		points: Array.from({ length: 1_025 }, (_, index) => ({ id: `point-${index}`, position: index * 480, value: index % 2 })),
-		segments: Array.from({ length: 1_024 }, () => ({ kind: 'eased' })),
+		points: createFixtureArray(1_025, (index) => ({ id: `point-${index}`, position: index * 480, value: index % 2 })),
+		segments: createFixtureArray(1_024, () => ({ kind: 'eased' })),
 	};
 }
 
@@ -150,8 +151,8 @@ test('lane compilation emits exact set/linear events over a bounded playback ran
 
 test('short absolute automation windows use authored samples without projecting the full lane', context => {
 	const authored = normalizeAutomationLaneV21({ ...lane(),
-		points: Array.from({ length: 256 }, (_, index) => ({ id: `point-${index}`, position: index * 10, value: index % 2 })),
-		segments: Array.from({ length: 255 }, () => ({ kind: 'linear' })),
+		points: createFixtureArray(256, (index) => ({ id: `point-${index}`, position: index * 10, value: index % 2 })),
+		segments: createFixtureArray(255, () => ({ kind: 'linear' })),
 	});
 	const frozen = context.mock.method(Object, 'freeze');
 	assert.deepEqual(compileAutomationLaneEventsV21(authored, {

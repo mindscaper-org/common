@@ -23,6 +23,7 @@ import {
 	timelineAnnotationRegionWidth,
 } from '../src/common/editor/ui/timeline/timeline-annotation-ui-model.ts';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
+import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('annotation UI model filters the primary sequence and preserves deterministic runtime order', () => {
 	const model = createTimelineAnnotationUiModel({
@@ -179,7 +180,7 @@ test('plain selected-group gestures preserve drag IDs and collapse only on click
 	assert.deepEqual(resolveTimelineAnnotationPointerCompletion(plan, 0), { type: 'select', ids: ['a'] });
 	assert.equal(resolveTimelineAnnotationPointerCompletion(plan, 12, true), null);
 
-	const capIds = Array.from({ length: 4_096 }, (_, index) => `annotation-${index}`);
+	const capIds = createFixtureArray(4_096, (index) => `annotation-${index}`);
 	const capPlan = planTimelineAnnotationPointerGesture('annotation-2048', capIds, {});
 	const completion = resolveTimelineAnnotationPointerCompletion(capPlan, 1);
 	assert.equal(completion?.type, 'move');
