@@ -10,13 +10,13 @@ import {
 	shareTargetFunctionSources,
 } from '../scripts/lib/offline-share-target-worker.mjs';
 import { collectSharedFiles } from '../src/common/offline/share-target-launch.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ORIGIN = 'https://soundscaper.org';
 type ShareHandler = typeof handleShareTargetSubmission;
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {};
-	const ready = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: ready, resolve: release } = createTestDeferred<void>();
 	return { ready, release };
 }
 

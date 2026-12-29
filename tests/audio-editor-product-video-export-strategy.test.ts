@@ -20,6 +20,7 @@ import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-
 import { legacyVideoFfmpegFixture } from './helpers/export-service-fixture.ts';
 import { createPictureOnlyFixture } from './helpers/product-picture-export-fixture.ts';
 import { installWebCodecsSupport } from './helpers/webcodecs-test-environment.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const SAMPLE_RATE = 48_000;
 const ACTIVE_SOURCE_ID = 'active-video';
@@ -301,7 +302,7 @@ function createFixture(options: FixtureOptions) {
 	let written = 0;
 	const linkedOriginalBlob = new Blob([Uint8Array.of(9)], { type: 'video/mp4' });
 	const runtime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: Readonly<{ channels: readonly Float32Array[] }>) => buffer.channels,
 		cloneProject: <Value>(value: Value): Value => structuredClone(value),
 		copy: {

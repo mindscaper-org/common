@@ -19,6 +19,7 @@ import { createAiffStreamEncoder } from '../src/common/editor/aiff.js';
 import { createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
 import { encodeAiff } from '../src/common/editor/aiff.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const SOURCE_PCM = createFixtureSamples(9, (frame) => frame / 8);
 const EXPECTED_PCM = Float32Array.of(0, 0.0625, 0.125, 0.1875, 0.25, 0.4375, 0.625, 0.8125);
@@ -45,7 +46,7 @@ test('direct WAV export emits nonidentity exact-offline warp PCM at breakpoints 
 		abort() {},
 	});
 	const runtime: ExportServiceRuntime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		applyMediaChannelMapping,
 		cloneProject: (value: unknown) => structuredClone(value),
 		copy: {

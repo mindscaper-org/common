@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -139,10 +139,6 @@ function handle(result: Readonly<{ exitCode: number; stdout: string; stderr: str
 		completion: Promise.resolve({ ...result, isolationChecksPassed: true }),
 		cancel: async () => undefined,
 	};
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }
 
 function effect(binarySha256: string) {

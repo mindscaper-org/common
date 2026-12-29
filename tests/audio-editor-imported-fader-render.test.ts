@@ -74,7 +74,7 @@ for (const format of ['legacy-aup', 'aup3'] as const) for (const gain of [8, 10 
 
 async function modernProject(gain: number, samples: Float32Array) {
 	const fixture = createAup3ProjectData({ sampleRate: RATE, tracks: [{ name: 'Voice', gain,
-		clips: [{ samples: Array.from(samples) }] }] });
+		clips: [{ samples: [...samples] }] }] });
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
 	return await decodeAudacityProjectTree(root, () => createAup4SampleBlock(samples), { sourceGeneration: 'aup3' });
 }

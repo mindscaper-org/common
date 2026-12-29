@@ -16,7 +16,7 @@ test('packaged Kokoro canaries cover all nine language variants with a published
 		assert.ok(Buffer.byteLength(script, 'utf8') < 64 * 1024);
 		assert.ok(!script.includes('\0'));
 		if (language !== 'a' && language !== 'b') {
-			assert.ok(Array.from(script).some((symbol) => symbol.codePointAt(0) > 127),
+			assert.ok([...script].some((symbol) => symbol.codePointAt(0) > 127),
 				`${language} must exercise multilingual text normalization.`);
 		}
 		assert.equal(speed, 1);

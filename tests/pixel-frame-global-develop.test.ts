@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withGlobalDevelopPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-global-develop-v1.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const LIMITS = { maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 67_108_864 };
 const SOURCE = [0, 32, 64, 0, 64, 128, 192, 1, 128, 128, 128, 127, 255, 224, 16, 255];
@@ -18,7 +19,7 @@ async function render(effects: readonly unknown[], source = frame(), signal?: Ab
 	return withGlobalDevelopPixelFrameV1({ frame: source, effects, ...(!!signal && { signal }) },
 		rendered => Array.from(rendered.pixels), { limits: LIMITS });
 }
-function held() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }
+function held() { const { promise, resolve: release } = createTestDeferred<void>(); return { promise, release }; }
 
 // Independently calculated sRGB transfer/mask goldens, including zero and partial alpha.
 test('relative white balance uses fixed linear channel gains and preserves every alpha byte', async () => {

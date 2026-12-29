@@ -22,8 +22,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function rejectWhenAborted(signal: AbortSignal): Promise<never> {

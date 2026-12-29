@@ -32,6 +32,7 @@ import {
 } from '../src/common/editor/project-current.ts';
 import { collectHistorySourceIds } from '../src/common/editor/retention.js';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const SOURCE = Object.freeze({
 	id: 'source-original',
@@ -285,7 +286,7 @@ test('clip source replacement is one undoable command and retains both immutable
 });
 
 test('cancelled sample edit drains its provider before rolling back backing data', async () => {
-	const cancellation = Object.assign(new Error('sample edit stopped'), { name: 'AbortError' });
+	const cancellation = fixtureError('sample edit stopped', { name: 'AbortError' });
 	const fixture = sampleEditServiceFixture({ activationFailure: cancellation });
 	const pending = fixture.service.applySamplePencil({ points: [] });
 	await fixture.cleanupStarted;

@@ -11,6 +11,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import type { LinkedOriginalPort } from '../src/common/editor/storage/linked-original-resolver.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PCM = Float32Array.of(.125, -.25, .25, -.125);
 type Failure = 'healthy' | 'ENOENT' | 'ENOTDIR' | 'EACCES' | 'EIO' | 'ENETDOWN' | 'invalid-stat' | 'revoked' | 'revision' | 'retired' | 'race-before' | 'race-after' | 'cleanup' | 'changed-after' | 'changed-after-cleanup';
@@ -68,7 +69,7 @@ async function setup(context: test.TestContext) {
 		},
 	};
 	const native = new DesktopLinkedVideoLocatorStore({ readCapabilities: port, stat: async selectedPath => {
-		if (['ENOENT', 'ENOTDIR', 'EACCES', 'EIO', 'ENETDOWN'].includes(failure)) throw Object.assign(new Error('Native file read failed.'), { code: failure });
+		if (['ENOENT', 'ENOTDIR', 'EACCES', 'EIO', 'ENETDOWN'].includes(failure)) throw fixtureError('Native file read failed.', { code: failure });
 		const metadata = await stat(selectedPath);
 		if (failure === 'race-before') native.revokeOwner(owner);
 		if (failure.startsWith('changed-after') && registrations > 0) return { ...metadata, isFile: () => true, mtimeMs: metadata.mtimeMs + 1 };

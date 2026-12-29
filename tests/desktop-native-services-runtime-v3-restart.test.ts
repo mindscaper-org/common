@@ -18,14 +18,13 @@ import { createFramescaperProjectUnifiedExactRenderPlanNativeMedia } from '../sr
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('graceful V3 shutdown leaves active atomic work recoverable instead of cancelling it', async (t) => {
 	const root = await createTestTempDirectory(t, 'framescaper-v3-shutdown-');
 	const databasePath = join(root, 'services.sqlite');
 	let now = 1_000;
-	let started!: () => void;
-	const didStart = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: didStart, resolve: started } = createTestDeferred<void>();
 	const cleanup: string[] = [];
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-shutdown-first', instanceId: 'instance-shutdown-first',
@@ -161,8 +160,7 @@ test('a rich-plan proxy restarts without waiting for renderer carrier regenerati
 	const root = await createTestTempDirectory(t, 'framescaper-v3-ready-');
 	const databasePath = join(root, 'services.sqlite');
 	let now = 20_000;
-	let firstStarted!: () => void;
-	const didFirstStart = new Promise<void>((resolve) => { firstStarted = resolve; });
+	const { promise: didFirstStart, resolve: firstStarted } = createTestDeferred<void>();
 	const firstCleanup: string[] = [];
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-ready-first', instanceId: 'instance-ready-first',

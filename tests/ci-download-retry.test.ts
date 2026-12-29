@@ -8,6 +8,7 @@ import test from 'node:test';
 import { downloadCiBytes } from '../scripts/lib/ci-download-retry.mjs';
 import { stageWmvCorrespondingSource } from '../scripts/lib/wmv-corresponding-source.mjs';
 import { deferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('CI downloads discard transient responses and retry the complete bounded body', async () => {
 	let requests = 0;
@@ -60,7 +61,7 @@ test('a transient stream failure discards the incomplete archive', async () => {
 			if (requests > 1) return new Response('good');
 			return new Response(new ReadableStream({ start(controller) {
 				controller.enqueue(Uint8Array.of(1));
-				controller.error(Object.assign(new Error('socket closed'), { code: 'UND_ERR_SOCKET' }));
+				controller.error(fixtureError('socket closed', { code: 'UND_ERR_SOCKET' }));
 			} }));
 		},
 		wait: async () => undefined,

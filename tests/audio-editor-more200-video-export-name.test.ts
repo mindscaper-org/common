@@ -36,8 +36,8 @@ for (const format of ['mp4', 'webm']) for (const title of ['東京の街', '音�
 		assert.ok(Buffer.byteLength(name) <= 255); assert.ok(name.endsWith(`.${format}`));
 		assert.equal(new TextDecoder().decode(new TextEncoder().encode(name)), name);
 		const stem = name.slice(0, -(format.length + 1));
-		const limit = Math.min(96, Math.floor((255 - format.length - 1) / Buffer.byteLength(Array.from(title)[0]!)));
-		assert.equal(stem, title.includes('Café') ? 'Cafe-Film' : Array.from(title).slice(0, limit).join(''));
+		const limit = Math.min(96, Math.floor((255 - format.length - 1) / Buffer.byteLength([...title][0]!)));
+		assert.equal(stem, title.includes('Café') ? 'Cafe-Film' : [...title].slice(0, limit).join(''));
 		assert.ok(stem.length > 0); assert.notEqual(stem, 'video-project');
 	});
 }

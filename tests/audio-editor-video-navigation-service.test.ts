@@ -18,8 +18,7 @@ interface Deferred<T> {
 }
 
 function deferred<T>(): Deferred<T> {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 function document(id = 'project-1') {

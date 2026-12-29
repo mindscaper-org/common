@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createDesktopNightlyTestsWindow } from '../desktop/nightly-tests-window.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('packaged diagnostic window is visible without activation, loopback-only, sandboxed, and bridge-free', async () => {
 	const observations = { options: null, url: null, openHandler: null, events: [] };
@@ -66,7 +67,7 @@ test('packaged diagnostic window permits the harness to replace its initial navi
 		};
 		showInactive() {}
 		async loadURL() {
-			throw Object.assign(new Error('navigation replaced'), { code: 'ERR_ABORTED' });
+			throw fixtureError('navigation replaced', { code: 'ERR_ABORTED' });
 		}
 	}
 

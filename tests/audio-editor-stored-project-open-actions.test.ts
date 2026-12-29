@@ -6,6 +6,7 @@ import type { ProjectOpenRecoveryNotice } from '../src/common/editor/controller/
 
 import { createStoredProjectOpenActions } from
 	'../src/common/editor/controller/document/stored-project-open-actions.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('openById forwards explicit active-session revision adoption to an open tab', async () => {
 	const project = Object.freeze({ id: 'project-a' });
@@ -53,7 +54,7 @@ for (const entry of ['openById', 'openRecent'] as const) {
 
 test('stored open does not recover cancellation or inaccessible storage', async () => {
 	for (const name of ['AbortError', 'EditorDisposedError', 'SecurityError', 'QuotaExceededError']) {
-		const failure = Object.assign(new Error(name), { name });
+		const failure = fixtureError(name, { name });
 		const actions = createStoredProjectOpenActions({
 			copy: { projectNotFound: 'Not found' }, state: { recentProjectIds: [], projects: [] },
 			store: { loadProject: () => Promise.reject(failure) }, sessionTab: () => null,

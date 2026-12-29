@@ -13,6 +13,7 @@ import type {
 	OpfsSyncWriter,
 } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import type { OpfsSyncOperationId } from '../src/common/editor/storage/opfs-sync-worker-protocol.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 interface ReadCall {
 	readonly path: string;
@@ -107,7 +108,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 
 	#file(path: string): Uint8Array {
 		const bytes = this.files.get(path);
-		if (!bytes) throw Object.assign(new Error('missing'), { name: 'NotFoundError' });
+		if (!bytes) throw fixtureError('missing', { name: 'NotFoundError' });
 		return bytes;
 	}
 }
@@ -123,7 +124,7 @@ test('OPFS repository serves a shared container index parse to readers whose pee
 	const source = await writeOneChunkContainer(repository);
 	const abortedReader = new AbortController();
 	const liveReader = new AbortController();
-	const abortReason = Object.assign(new Error('the first reader stopped'), { name: 'AbortError' });
+	const abortReason = fixtureError('the first reader stopped', { name: 'AbortError' });
 
 	const first = repository.readPcmContainerChunk(source, 0, decodeRawChunk, abortedReader.signal);
 	const firstSettled = first.catch(() => undefined);

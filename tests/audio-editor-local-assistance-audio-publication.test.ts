@@ -48,7 +48,7 @@ test('enhancement authenticates the reviewed Blob before an explicit Project Bin
 	const pcmPacket = new Uint8Array(36);
 	const packetView = new DataView(pcmPacket.buffer);
 	packetView.setUint32(0, 4, true);
-	for (const [index, sample] of stored.flatMap(plane => Array.from(plane)).entries()) {
+	for (const [index, sample] of stored.flatMap(plane => [...plane]).entries()) {
 		packetView.setFloat32(4 + index * 4, sample, true);
 	}
 	assert.equal(source.contentSha256, bytesToHex(sha256(pcmPacket)));

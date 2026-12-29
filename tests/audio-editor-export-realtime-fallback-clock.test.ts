@@ -9,6 +9,7 @@ import { createEditorExportService } from '../src/common/editor/controller/expor
 import { AUDIO_EDITOR_PCM_SINK_MAX_PENDING_BYTES } from '../src/common/editor/pcm-sink-admission.ts';
 import { createWavStreamEncoder, inspectWavLayout } from '../src/common/editor/wav.js';
 import { createDirectPcmExportFixture, directPlan } from './helpers/direct-pcm-export-fixture.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 for (const format of ['wav', 'bwf', 'aiff'] as const) {
 	test(`the ${format.toUpperCase()} download fallback keeps a continuous bounded capture clock`, async () => {
@@ -27,7 +28,7 @@ for (const format of ['wav', 'bwf', 'aiff'] as const) {
 				const engine = createRenderEngine();
 				return { ...engine, async renderMixRealtime(request: Readonly<Record<string, unknown>>) {
 					if (request.suspendForBackpressure !== false) {
-						throw Object.assign(new Error('The realtime capture clock skipped audio frames.'), { code: 'REALTIME_CAPTURE_CLOCK_GAP' });
+						throw fixtureError('The realtime capture clock skipped audio frames.', { code: 'REALTIME_CAPTURE_CLOCK_GAP' });
 					}
 					return engine.renderMixRealtime(request);
 				} };

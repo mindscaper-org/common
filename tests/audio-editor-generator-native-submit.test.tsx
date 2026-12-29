@@ -9,6 +9,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import type { AudioEditorEditBlockingSnapshot } from '../src/common/editor/edit-blocking.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const type of ['morse', 'dtmf'] as const) test(`${type} text entry has its existing Generate button as a native form submitter`, async context => {
 	const f = await mount(context, { type });
@@ -77,8 +78,7 @@ async function mount(context: TestContext, options: Readonly<{
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const root = createRoot(dom.container as unknown as Element);
-	let release = () => {};
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const requests: Readonly<Record<string, unknown>>[] = [];
 	let closes = 0;
 	context.after(async () => {

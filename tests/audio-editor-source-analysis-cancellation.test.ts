@@ -17,8 +17,7 @@ const generatedPeaks: Peaks = Object.freeze({ levels: [2], rms: true });
 type WaveformPhase = 'generation' | 'cache write' | 'legacy cleanup';
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function fixture(long: boolean, held?: WaveformPhase, providerAvailable = true) {

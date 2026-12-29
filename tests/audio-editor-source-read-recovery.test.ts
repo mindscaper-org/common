@@ -10,6 +10,7 @@ import {
 import { createLinkedOriginalRangeByteSource } from '../src/common/editor/storage/linked-original-range-byte-source.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { readDesktopLinkedOriginalRange } from '../src/common/editor/storage/desktop-linked-original-range-reader.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('source reads automatically recover transient I/O while retaining cancellation identity', async () => {
 	const signal = new AbortController().signal;
@@ -17,7 +18,7 @@ test('source reads automatically recover transient I/O while retaining cancellat
 	const messages: string[] = [];
 	const actual = await readSourceWithRecovery(async current => {
 		attempts.push(current);
-		if (attempts.length < 3) throw Object.assign(new Error('private mounted path'), { code: 'ENOENT' });
+		if (attempts.length < 3) throw fixtureError('private mounted path', { code: 'ENOENT' });
 		return 42;
 	}, { signal, retryDelayMs: 0, log: message => { messages.push(message); } });
 	assert.equal(actual, 42);
@@ -117,7 +118,7 @@ test('a linked original range retries the same exact byte request after a tempor
 	const requests: Array<Readonly<{ offset: number; length: number }>> = [];
 	const source = createLinkedOriginalRangeByteSource({ size: 4, type: 'audio/wav', readRange(request) {
 		requests.push({ offset: request.offset, length: request.length });
-		if (requests.length === 1) throw Object.assign(new Error('temporarily disconnected share'), { code: 'ENOENT' });
+		if (requests.length === 1) throw fixtureError('temporarily disconnected share', { code: 'ENOENT' });
 		return Uint8Array.of(1, 2);
 	} });
 	assert.deepEqual(await source.slice(1, 3), Uint8Array.of(1, 2));

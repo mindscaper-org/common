@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { access, chmod, copyFile, mkdir, readFile, realpath, readdir, stat, symlink, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -294,10 +294,6 @@ async function descriptor(path: string): Promise<FramescaperMediaHostExecutableD
 		path: canonical, byteLength: bytes.byteLength, sha256: digest(bytes),
 		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }
 
 const MEDIA_HOST_SOURCE = String.raw`

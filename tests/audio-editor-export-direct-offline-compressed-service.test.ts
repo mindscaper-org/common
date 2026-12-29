@@ -13,6 +13,7 @@ import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const FORMAT_CASES: readonly Readonly<{
 	format: DirectCompressedFormat;
@@ -183,7 +184,7 @@ function serviceFixture(
 	const project = projectFixture();
 	let taskController: AbortController | null = null;
 	let stale = false;
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const throwIfAborted = (signal?: AbortSignal | null) => { if (signal?.aborted) throw signal.reason ?? abortError(); };
 	const runtime: ExportServiceRuntime = {
 		abortError,
@@ -267,7 +268,7 @@ function serviceFixture(
 			async renderSnapshot() {
 				events.push('render:offline');
 				if (options.renderFailure === 'abort') throw abortError();
-				if (options.renderFailure === 'integrity') throw Object.assign(new Error('integrity'), { code: 'PROJECT_AUDIO_FALLBACK_INTEGRITY' });
+				if (options.renderFailure === 'integrity') throw fixtureError('integrity', { code: 'PROJECT_AUDIO_FALLBACK_INTEGRITY' });
 				if (options.renderFailure === 'ordinary') throw new Error('renderer failed');
 				if (options.renderFailure === 'stale') { stale = true; throw new Error('renderer failed'); }
 				return { sampleRate: plan.sampleRate, channels: renderedChannels(plan.encoding.inputChannelCount, plan.outputFrames) };

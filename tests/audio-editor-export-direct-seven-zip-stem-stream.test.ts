@@ -14,6 +14,7 @@ import {
 } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { createSevenZipStemArchivePlan } from '../src/common/editor/controller/export/stem-archive.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const FINAL_PREFIX_BYTES = 32;
 const DIRECT_SEVEN_ZIP_GOLDEN_BASE64 =
@@ -275,7 +276,7 @@ function serviceFixture() {
 		exportGeneration: 0, exportAbort: null, mobile: false, outputUrl: null,
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const throwIfAborted = (signal?: AbortSignal | null) => {
 		if (signal?.aborted) throw abortError();
 	};

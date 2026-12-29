@@ -4,6 +4,7 @@ import test from 'node:test';
 import { validateOrdinaryRecordingRecoveryPrefix } from '../src/common/editor/controller/recording/internal/ordinary-recording-recovery-prefix.ts';
 import { normalizeRecordingRecoveryJournal } from '../src/common/editor/storage/recording-recovery-journal-repository.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const journal = () => normalizeRecordingRecoveryJournal({ version: 1, projectId: 'project', id: 'capture', base: { id: 'project' }, decision: null, target: null, targetBase: null,
 	lanes: [{ id: 'lane', destination: { trackId: 'track', startFrame: 20, sourceOffsetFrames: 2, sampleRate: 48_000, selection: null },
@@ -41,7 +42,7 @@ test('middle gaps, cancellation, storage unavailability and ownership loss never
 	const port = { getMetadata: (id: string) => Promise.resolve({ id, frameCount: 4, sampleRate: 48_000, channelCount: 1 }),
 		async *chunks() { yield { frames: 4, channels: [new Float32Array(4)] }; } };
 	await assert.rejects(validateOrdinaryRecordingRecoveryPrefix(journal(), { ...port, getMetadata: (id) => Promise.resolve(id === 'first' ? null : { id, frameCount: 4, sampleRate: 48_000, channelCount: 1 }) }), /checkpoint/u);
-	for (const failure of [Object.assign(new Error('Cancelled'), { name: 'AbortError' }), new Error('Origin-private audio storage is unavailable.'), new Error('Source storage ownership changed.')]) {
+	for (const failure of [fixtureError('Cancelled', { name: 'AbortError' }), new Error('Origin-private audio storage is unavailable.'), new Error('Source storage ownership changed.')]) {
 		await assert.rejects(validateOrdinaryRecordingRecoveryPrefix(journal(), { ...port, async *chunks(id) { if (id === 'last') throw failure; yield { frames: 4, channels: [new Float32Array(4)] }; } }), (error) => error === failure);
 	}
 });

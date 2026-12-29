@@ -12,6 +12,7 @@ import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.
 import { COPY, createAudioEditorController } from './helpers/audio-editor-controller-harness.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function document(warped = false) {
 	const source = createAudioSource({ id: 'source', frameCount: 48_000, channelCount: 2, sampleRate: 48_000 });
@@ -74,8 +75,8 @@ test('a loop moved into the silent ending while StaffPad prepares starts at the 
 		offlineAudioContextFactory: options => new MockOfflineAudioContext(options) as unknown as OfflineAudioContext });
 	context.after(async () => { await engine.dispose(); });
 	engine.loadProject(document(), new Map([['source', new MockAudioBuffer(2, 48_000, 48_000) as unknown as AudioBuffer]]));
-	let entered!: () => void; const preparing = new Promise<void>(resolve => { entered = resolve; });
-	let release!: () => void; const ready = new Promise<void>(resolve => { release = resolve; });
+	const { promise: preparing, resolve: entered } = createTestDeferred<void>();
+	const { promise: ready, resolve: release } = createTestDeferred<void>();
 	const playing = engine.playAtSpeed(1.25, { preservePitch: true, pitchPreserver: async channels => {
 		entered(); await ready; return channels.map(() => new Float32Array(38_400));
 	} });

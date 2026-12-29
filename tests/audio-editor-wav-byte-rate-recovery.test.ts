@@ -74,7 +74,7 @@ test('a stale float WAV byte rate preserves exact PCM and trailing metadata', as
 	assert.equal(descriptor.metadataWarnings[0]?.code, 'wav-byte-rate-corrected');
 	const samples: number[] = [];
 	await streamWavBlobPcm(blob, { descriptor, onChunk: (channels: Float32Array[]) => { samples.push(...channels[0]); } });
-	assert.deepEqual(samples, Array.from(pcm));
+	assert.deepEqual(samples, [...pcm]);
 });
 
 for (const [problem, change, reason] of [

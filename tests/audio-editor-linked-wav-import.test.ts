@@ -10,7 +10,7 @@ import {
 } from './helpers/project-import-runtime-fixture.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { encodeWav } from '../src/common/editor/wav.js';
-import { remainsPending } from './helpers/async-test-control.ts';
+import { remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { importFixture, LOCATOR_ID, LOCATOR_REVISION } from './helpers/linked-pcm-import-rollback-harness.ts';
 
 test('linked WAV import binds and activates canonical PCM without publishing an owned body', async () => {
@@ -457,7 +457,6 @@ function projectFixture() {
 }
 
 function deferred() {
-	let resolvePromise: () => void = () => undefined;
-	const promise = new Promise<void>((resolve) => { resolvePromise = resolve; });
+	const { promise, resolve: resolvePromise } = createTestDeferred<void>();
 	return { promise, resolve: resolvePromise };
 }

@@ -6,12 +6,12 @@ import test from 'node:test';
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 type Stage = 'root' | 'directory' | 'handle' | 'file';
 
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 function fixture(options: Readonly<{
@@ -94,7 +94,7 @@ test('root acquisition NotFound and spoofed NotFound names are errors, never pro
 	const rootFailure = new DOMException('OPFS root failed', 'NotFoundError');
 	await assert.rejects(fixture({ useStorageManager: true, failures: { root: rootFailure } })
 		.repository.inspectBinaryRecord(stored), error => error === rootFailure);
-	for (const failure of [Object.assign(new Error('Fake missing'), { name: 'NotFoundError' }),
+	for (const failure of [fixtureError('Fake missing', { name: 'NotFoundError' }),
 		{ name: 'NotFoundError' }, Object.create(DOMException.prototype) as unknown]) {
 		await assert.rejects(fixture({ failures: { handle: failure } }).repository.inspectBinaryRecord(stored),
 			error => error === failure);

@@ -15,6 +15,7 @@ import {
 	PLUGIN_NON_FAULT_KINDS,
 	PLUGIN_QUARANTINE_SCHEMA_VERSION,
 } from '../desktop/plugin-quarantine.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const DIGEST_A = 'a'.repeat(64);
 const DIGEST_B = 'b'.repeat(64);
@@ -379,7 +380,7 @@ test('an untrustworthy file is reset and reported rather than silently believed'
 
 test('an unreadable file is a reset, and a missing one is an ordinary empty start', async () => {
 	const disk = createDisk();
-	disk.failReadWith = Object.assign(new Error('permission denied'), { code: 'EACCES' });
+	disk.failReadWith = fixtureError('permission denied', { code: 'EACCES' });
 	const harness = createStore(disk);
 	const load = await harness.store.load();
 	assert.equal(load.status, 'reset');

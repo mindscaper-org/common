@@ -58,7 +58,7 @@ test('PFFFT spectrogram scratch buffers do not leak energy between edge columns 
 	const second = pffftSpectrogramBandEnergies(samples, 70, options);
 
 	assert.deepEqual(second, first);
-	assert.ok(first.at(-1).every((energy) => Number.isFinite(energy)));
+	assert.ok(first.at(-1).every(Number.isFinite));
 });
 
 test('overlapping Hann windows spread an impulse smoothly across adjacent pixels', async () => {

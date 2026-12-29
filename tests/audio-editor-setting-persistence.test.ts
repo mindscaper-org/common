@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSettingPersistence } from '../src/common/editor/controller/preferences/setting-persistence.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('best-effort setting writes resolve with a controlled warning', async () => {
 	const failure = new Error('quota');
@@ -49,8 +50,7 @@ test('atomic collection writes retain required failure reporting', async () => {
 });
 
 test('Clear Data drains atomic collection writes before clearing and resetting', async () => {
-	let release = () => {};
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const events: string[] = [];
 	const persistence = createSettingPersistence({ write: async () => { throw new Error('Plain write must not run'); } });
 	const writing = persistence.persist('delivery-presets', null, { policy: 'required', write: async () => {

@@ -11,6 +11,7 @@ import {
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/pcm.js';
 import { deferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const chunk = { index: 0, frames: 1, channels: [Float32Array.of(0.25)] };
 const source = { id: 'source', frameCount: 1, channelCount: 1, sampleRate: 48_000, chunkFrames: 1 };
@@ -124,7 +125,7 @@ test('a genuine worker failure retains its identity even when release begins bef
 
 test('an active backend AbortError remains a primary failure when no request or lifetime was cancelled', async () => {
 	const f = fixture();
-	const failure = Object.assign(new Error('backend independently aborted its decode'), { name: 'AbortError' });
+	const failure = fixtureError('backend independently aborted its decode', { name: 'AbortError' });
 	const rejection = assert.rejects(f.session.chunk(0), (error: unknown) => error === failure);
 	await f.started.promise;
 	f.fail(failure);

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyCaptureSourceSettings } from '../src/common/editor/controller/capture/internal/framescaper-capture-preview-resources.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('editing a capture source format preserves its previously authored native constraints', async () => {
 	let constraints: Readonly<Record<string, unknown>> = {
@@ -32,10 +32,8 @@ test('tracks without native constraints retain the existing requested-format ada
 });
 
 test('quick source format choices merge after the preceding native constraints settle', async () => {
-	let releaseFirst!: () => void;
-	const firstReady = new Promise<void>(resolve => { releaseFirst = resolve; });
-	let startFirst!: () => void;
-	const firstStarted = new Promise<void>(resolve => { startFirst = resolve; });
+	const { promise: firstReady, resolve: releaseFirst } = createTestDeferred<void>();
+	const { promise: firstStarted, resolve: startFirst } = createTestDeferred<void>();
 	let nativeTail = Promise.resolve();
 	let calls = 0;
 	let constraints: Readonly<Record<string, unknown>> = { frameRate: { exact: 60 } };

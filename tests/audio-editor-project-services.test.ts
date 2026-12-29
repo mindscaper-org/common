@@ -6,7 +6,7 @@ import { createProjectSaveService } from '../src/common/editor/controller/docume
 import { createProjectSessionService } from '../src/common/editor/controller/document/internal/project/project-session-service.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { ProjectLinkedOriginalSourceReference } from '../src/common/editor/storage/project-publication-options.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestProject {
 	readonly id: string;
@@ -154,8 +154,7 @@ test('an exact snapshot flush persists selection state after an older save marks
 
 test('autosaves collect immutable deduplicated kindful roots when the queued write starts', async () => {
 	const project: TestProject = { id: 'project', revision: 1 };
-	let releaseQueue: () => void = () => undefined;
-	const queueGate = new Promise<void>((resolve) => { releaseQueue = resolve; });
+	const { promise: queueGate, resolve: releaseQueue } = createTestDeferred<void>();
 	const state = {
 		autosaveTimer: 0,
 		saveGeneration: 0,

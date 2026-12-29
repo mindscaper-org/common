@@ -14,7 +14,7 @@ test('Reverse MIDI delivery refuses to silently drop a released pedal-held voice
     assert.ok(clip && typeof clip.durationFrames === 'number');
     f.apply({ type: 'clip/update', clipId: clip.id, changes: { reversed: true } });
     assert.ok(validateAudioEditorProjectV17(f.project()));
-    const original = f.pcm.get(clip.sourceId)?.flatMap(chunk => Array.from(chunk));
+    const original = f.pcm.get(clip.sourceId)?.flatMap(chunk => [...chunk]);
     assert.ok(original);
     const durationFrames = clip.durationFrames;
     const from = durationFrames - 10000, to = durationFrames - 8000;

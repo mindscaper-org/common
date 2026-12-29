@@ -9,8 +9,7 @@ const geometry = { sampleRate: 48_000, channelCount: 2, bitrate: 192_000 };
 const decoderConfig = { codec: 'mp4a.40.2', sampleRate: 48_000, numberOfChannels: 2, description: Uint8Array.of(17, 144) };
 const unit = (): Uint8Array<ArrayBuffer> => new Uint8Array(1_024 * 8);
 function deferred<Value = void>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 function harness() {
 	let callbacks!: Parameters<NativeAacResources['createEncoder']>[0];

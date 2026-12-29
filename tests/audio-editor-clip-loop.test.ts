@@ -70,7 +70,7 @@ test('waveforms and source windows repeat the actual content instead of stretchi
 	const clip = { sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4, reversed: false };
 	const repeated = { ...clip, ...clipLoopUpdateFields({ ...clip, kind: 'audio' }, { periodFrames: 4, durationFrames: 10 }) };
 	const waveform = prepareBoundedWaveformWindow([Float32Array.of(0.2, 0.4, -0.2, -0.4)], repeated, { pixelWidth: 100 });
-	assert.deepEqual(Array.from(waveform.channels[0]!), Array.from(Float32Array.of(0.2,0.4,-0.2,-0.4,0.2,0.4,-0.2,-0.4,0.2,0.4)));
+	assert.deepEqual(Array.from(waveform.channels[0]!), [...Float32Array.of(0.2,0.4,-0.2,-0.4,0.2,0.4,-0.2,-0.4,0.2,0.4)]);
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 5, 7), { startFrame: 1, endFrame: 3 });
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 3, 5), { startFrame: 0, endFrame: 4 });
 	const views = createSpectrogramSampleViews([Float32Array.of(0.2,0.4,-0.2,-0.4)], { ...repeated, timelineStartFrame: 0, waveformStartFrame: 0, waveformEndFrame: 10 }, {});

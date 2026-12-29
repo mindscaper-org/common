@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -19,15 +19,12 @@ import {
 	type AssistanceWhisperCppChild,
 	type AssistanceWhisperCppSpawn,
 } from '../desktop/assistance-whisper-cpp-worker.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const JOB_ID = '1'.repeat(40);
 const INPUT_ID = '2'.repeat(40);
 const OUTPUT_ID = '3'.repeat(40);
 const VAD_INPUT_ID = '5'.repeat(40);
-
-function digest(value: Uint8Array | string): string {
-	return fixtureSha256(value);
-}
 
 class FakeChild extends EventEmitter implements AssistanceWhisperCppChild {
 	readonly stdout = new PassThrough();
@@ -467,7 +464,7 @@ test('a GPU CLI without an observed exit is never overlapped by a CPU fallback',
 		starts += 1;
 		const child = new FakeChild();
 		child.kill = () => true;
-		queueMicrotask(() => child.emit('error', Object.assign(new Error('backend failed'), { code: 'ELIBBAD' })));
+		queueMicrotask(() => child.emit('error', fixtureError('backend failed', { code: 'ELIBBAD' })));
 		return child;
 	};
 	await assert.rejects(createAssistanceWhisperCppWorkerSpawnerV1({ spawn, terminationGraceMs: 5 })(job, {

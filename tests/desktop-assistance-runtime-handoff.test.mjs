@@ -19,6 +19,7 @@ import {
 	readDesktopAssistanceRuntimeHandoff,
 	stageDesktopAssistanceRuntimeHandoff,
 } from '../scripts/lib/desktop-assistance-runtime-handoff.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const SOURCE_REVISION = 'a'.repeat(40);
 const TARGET_ID = 'linux-x64';
@@ -282,7 +283,7 @@ for (const failure of ['http', 'stream']) test(`handoff retries a transient ${fa
 				return new Response(new ReadableStream({ pull(controller) {
 					if (reads++ === 0) controller.enqueue(Buffer.from('partial archive'));
 					else controller.error(new TypeError('terminated', {
-						cause: Object.assign(new Error('HTTP/2 stream closed'), { code: 'ERR_HTTP2_STREAM_ERROR' }),
+						cause: fixtureError('HTTP/2 stream closed', { code: 'ERR_HTTP2_STREAM_ERROR' }),
 					}));
 				} }), { headers: { 'Access-Control-Allow-Origin': 'https://soundscaper.org' } });
 			},

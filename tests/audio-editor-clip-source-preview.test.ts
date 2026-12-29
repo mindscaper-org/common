@@ -6,7 +6,7 @@ import { createClipSourcePreviewProject, type ClipSourcePreviewProject } from '.
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { createEffect } from '../src/common/editor/effects.js';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture(prepare: () => Promise<unknown> = async () => undefined, disposeEngine: () => Promise<void> = async () => undefined, waitForOutput: () => Promise<void> = async () => undefined) {
 	const events: string[] = [];
@@ -133,8 +133,7 @@ test('timeline playback and leaving the source editor pause its private transpor
 });
 
 test('a pending preview cannot begin playback after focus is lost', async () => {
-	let resolve!: () => void;
-	const pending = new Promise<void>((complete) => { resolve = complete; });
+	const { promise: pending, resolve } = createTestDeferred<void>();
 	const { service, events } = fixture(() => pending);
 	const playback = service.playPause('clip');
 	service.blur();
@@ -145,8 +144,7 @@ test('a pending preview cannot begin playback after focus is lost', async () => 
 });
 
 test('Stop cancels source preparation while preserving source transport focus', async () => {
-	let release!: () => void;
-	const pending = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
 	const { service, events } = fixture(() => pending);
 	const playback = service.playPause('clip');
 	assert.equal(service.snapshot().state, 'loading');
@@ -225,8 +223,7 @@ test('loop boundaries remain independent of a later source selection', async () 
 });
 
 test('all dispose callers await the same engine cleanup fence', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const { service, events } = fixture(undefined, () => gate);
 	await service.playPause('clip');
 	const first = service.dispose();

@@ -14,6 +14,7 @@ import {
 	validateHelperVampAnalyzerScanResult,
 } from '../desktop/vamp-analyzer-scan-service.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const OWNER = {};
 const ROOT = Object.freeze({
@@ -131,7 +132,7 @@ test('an isolated Vamp discovery peer crash quarantines the main-owned scan root
 	const service = new DesktopVampAnalyzerScanService({
 		supervisor: {
 			runJob: async () => {
-				throw Object.assign(new Error('the Vamp peer exited'), { code: 'vamp-peer-crash' });
+				throw fixtureError('the Vamp peer exited', { code: 'vamp-peer-crash' });
 			},
 			snapshot: () => ({ state: 'ready', quarantined: false }),
 		},

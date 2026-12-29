@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, readFile, readdir, symlink, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -322,5 +322,3 @@ function mutate(value, operation) {
 	operation(copy);
 	return copy;
 }
-
-function hash(bytes) { return fixtureSha256(bytes); }

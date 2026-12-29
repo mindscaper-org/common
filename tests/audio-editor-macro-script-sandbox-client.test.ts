@@ -15,6 +15,7 @@ import {
 	MacroSandboxError,
 } from '../src/common/editor/macro-script/sandbox-client.ts';
 import { MACRO_SANDBOX_SOURCE_URL_PREFIX } from '../src/common/editor/macro-script/dynamic-source-contract.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const ENV = Object.freeze({
 	productId: 'soundscaper', locale: 'en', seed: 'abc', startedAt: '2026-01-01T00:00:00.000Z', dryRun: false,
@@ -93,7 +94,7 @@ test('a call is answered, and its result crosses back as plain data', async () =
 
 test('a refused call is reported to the program rather than ending the run', async () => {
 	const harness = createHarness({
-		dispatch: async () => { throw Object.assign(new Error('nope'), { code: 'MACRO_GRANT_DENIED' }); },
+		dispatch: async () => { throw fixtureError('nope', { code: 'MACRO_GRANT_DENIED' }); },
 	});
 	const run = harness.client.runMacroSandbox({ runId: 'run-1', source: '', env: ENV });
 

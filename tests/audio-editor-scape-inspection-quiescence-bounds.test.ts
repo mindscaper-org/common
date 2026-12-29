@@ -15,6 +15,7 @@ import {
 	type ScapeInspectionQuiescenceLimits,
 } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const EXPECTED_HARD_LIMITS = Object.freeze({
 	maximumActiveInspections: 8,
@@ -126,7 +127,7 @@ test('fence and close reasons take precedence over capacity refusal', async () =
 
 	assert.throws(() => quiescence.admit(), (error: unknown) => error === fenceReason);
 	fence.release();
-	const closeReason = Object.assign(new Error('The editor controller was disposed.'), {
+	const closeReason = fixtureError('The editor controller was disposed.', {
 		code: 'DISPOSED',
 	});
 	quiescence.close(closeReason);

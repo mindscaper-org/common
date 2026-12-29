@@ -22,6 +22,7 @@ import {
 	runDirectWavRendererSmoke,
 } from '../desktop/direct-wav-renderer-smoke.js';
 import { createRendererScope } from './helpers/desktop-direct-wav-renderer-scope.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PLAN = Object.freeze({
 	schemaVersion: 1,
@@ -99,13 +100,13 @@ test('direct WAV target harness pins argv, creates one exclusive private root, a
 		argv,
 		mkdirImpl: async (path, options) => {
 			mkdirCalls.push([path, options]);
-			if (directories.has(path)) throw Object.assign(new Error('exists'), { code: 'EEXIST' });
+			if (directories.has(path)) throw fixtureError('exists', { code: 'EEXIST' });
 			directories.set(path, options.mode);
 		},
 		statImpl: async (path) => {
 			if (directories.has(path)) return fakeDirectoryStat(directories.get(path));
 			if (files.has(path)) return fakeFileStat(files.get(path));
-			throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+			throw fixtureError('missing', { code: 'ENOENT' });
 		},
 		readdirImpl: async (path) => [...files.keys()]
 			.filter((candidate) => candidate.startsWith(`${path}/`))
@@ -139,7 +140,7 @@ test('direct WAV target harness pins argv, creates one exclusive private root, a
 	}), join(smokeRoot, 'completed-bw64.wav'));
 	files.set(join(smokeRoot, 'completed-bw64.wav'), DIRECT_BW64_SMOKE_FILE_BYTES);
 	assert.deepEqual(await harness.evidence(), {
-		selectionPurposes: Array.from({ length: 5 }, () => 'audio-pcm-mix'),
+		selectionPurposes: Array(5).fill('audio-pcm-mix'),
 		completedBytes: DIRECT_WAV_SMOKE_FILE_BYTES,
 		completedAiffBytes: DIRECT_AIFF_SMOKE_FILE_BYTES,
 		completedBwfBytes: DIRECT_BWF_SMOKE_FILE_BYTES,
@@ -210,7 +211,7 @@ test('direct WAV target harness reports bounded directory state when native evid
 		statImpl: async (path) => {
 			if (path === smokeRoot) return fakeDirectoryStat(0o700);
 			if (files.has(path)) return fakeFileStat(files.get(path));
-			throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+			throw fixtureError('missing', { code: 'ENOENT' });
 		},
 		readdirImpl: async () => [...files.keys()].map((path) => path.slice(smokeRoot.length + 1)),
 		waitImpl: async () => {},
@@ -261,7 +262,7 @@ test('direct WAV result validation closes renderer and native evidence schemas',
 		...PLAN,
 		renderer,
 		native: {
-			selectionPurposes: Array.from({ length: 5 }, () => 'audio-pcm-mix'),
+			selectionPurposes: Array(5).fill('audio-pcm-mix'),
 			completedBytes: DIRECT_WAV_SMOKE_FILE_BYTES,
 			completedAiffBytes: DIRECT_AIFF_SMOKE_FILE_BYTES,
 			completedBwfBytes: DIRECT_BWF_SMOKE_FILE_BYTES,
@@ -382,7 +383,7 @@ test('renderer smoke is self-contained and drives import, completed export, and 
 	assert.equal(scope.document.fixture.admLayout, '5.1');
 	assert.deepEqual(scope.document.fixture.admRoutes, ['L', 'R', 'L', 'R', 'C', 'LFE', 'Ls', 'Rs']);
 	assert.deepEqual(scope.document.fixture.admRoutesAtStart[4], ['L', 'R', 'L', 'R', 'C', 'LFE', 'Ls', 'Rs']);
-	assert.deepEqual(scope.document.fixture.metadataFields, Array.from({ length: 8 }, () => ''));
+	assert.deepEqual(scope.document.fixture.metadataFields, Array(8).fill(''));
 	assert.equal(scope.document.fixture.customMetadata, '{}');
 	assert.equal(scope.document.fixture.completedRuns, 4);
 	assert.equal(scope.document.fixture.cancelledRuns, 1);

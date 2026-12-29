@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -25,10 +25,6 @@ const INPUT_ID = '2'.repeat(40);
 const OUTPUT_ID = '3'.repeat(40);
 
 type AudioTask = 'audio-tagging' | 'beat-tracking';
-
-function digest(value: Uint8Array | string): string {
-	return fixtureSha256(value);
-}
 
 function taskSpec(task: AudioTask) {
 	return task === 'audio-tagging' ? Object.freeze({

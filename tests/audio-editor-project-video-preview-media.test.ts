@@ -7,6 +7,7 @@ import { createProjectVisualService, type ProjectVisualProject } from '../src/co
 import { createVideoTimingAssetPublication, decodeVideoTimingAsset } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('a replaced composition cannot exempt missing media or appear in Source Monitor, timeline or Bin', async (context) => {
 	const source = { id: 'source', kind: 'video', storageKey: 'virtual' };
@@ -115,7 +116,7 @@ test('a strict product preview refusal never falls through to the original loade
 		tracks: Object.freeze([{ id: 'track', clipIds: Object.freeze(['clip']) }]),
 	});
 	let originalReads = 0;
-	const refusal = Object.assign(new Error('Proxy mode is unavailable.'), {
+	const refusal = fixtureError('Proxy mode is unavailable.', {
 		code: 'FRAMESCAPER_PROXY_PREVIEW_UNAVAILABLE',
 	});
 	const service = createProjectVisualService({

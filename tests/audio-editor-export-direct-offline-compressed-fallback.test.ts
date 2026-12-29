@@ -20,6 +20,7 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const CANONICAL_SOURCE_ID = 'canonical-audio';
 const FALLBACK_SOURCE_ID = 'fallback-audio';
@@ -65,7 +66,7 @@ test('private rendered fallback publishes an admitted offline compressed mix dir
 		async abort() { events.push('target:abort'); },
 	};
 	const runtime: ExportServiceRuntime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		applyMediaChannelMapping: () => { throw new Error('renderer-side mapping reached'); },
 		audioBufferChannels: (value: Readonly<{ channels: readonly Float32Array[] }>) => value.channels,
 		cloneProject: (project: AudioEditorProjectCurrent) => structuredClone(project),

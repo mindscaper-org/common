@@ -23,7 +23,7 @@ import {
 } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
-import { settle, waitFor } from './helpers/async-test-control.ts';
+import { settle, waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PROFILE = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 const PROJECT_OPTIONS = framescaperV20Options();
@@ -324,10 +324,8 @@ test('startup leaves terminal rows visible without invoking project exact-plan r
 });
 
 test('runtime close waits for an in-progress watch reconciliation before closing its database', async () => {
-	let enterScan!: () => void;
-	const scanEntered = new Promise<void>((resolve) => { enterScan = resolve; });
-	let releaseScan!: () => void;
-	const scanBarrier = new Promise<void>((resolve) => { releaseScan = resolve; });
+	const { promise: scanEntered, resolve: enterScan } = createTestDeferred<void>();
+	const { promise: scanBarrier, resolve: releaseScan } = createTestDeferred<void>();
 	const runtime = startFramescaperNativeServicesRuntimeV3({
 		databasePath: ':memory:', leaseId: 'lease-watch-close', instanceId: 'instance-watch-close',
 		processId: 50, runtimeAvailable: () => true, nativeMediaEnabled: () => true,

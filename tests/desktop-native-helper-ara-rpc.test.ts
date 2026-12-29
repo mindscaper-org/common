@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createAraPluginRpc } from '../desktop/native-helper-ara-rpc.js';
 import { admitAraSource, type AraSource } from '../src/common/editor/ara-contract.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const source = Object.freeze({ sourceId: 'clip-1', name: 'Voice', sampleRate: 48_000, channelCount: 2,
 	frameCount: 4, sourceStartSeconds: 0, playbackStartSeconds: 2, durationSeconds: 4 / 48_000 });
@@ -20,7 +21,7 @@ function fixture(supported = true, expectedSource: AraSource = source) {
 		bindAra: () => { calls.push('bind'); return true; },
 		renderAra: (_value: unknown, request: Readonly<{ startFrame: number; frameCount: number; channelCount: number }>) => {
 			calls.push('render');
-			if (analyzing) throw Object.assign(new Error('analysis pending'), { code: 'ara-analysis-incomplete' });
+			if (analyzing) throw fixtureError('analysis pending', { code: 'ara-analysis-incomplete' });
 			return { channels: createFixtureArray(request.channelCount, () => new Float32Array(request.frameCount).fill(0.25)), latencyFrames: 0 };
 		},
 	}, instance);

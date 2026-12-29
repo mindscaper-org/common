@@ -8,9 +8,10 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { decodeStandaloneAudioForImport } from '../src/common/editor/controller/import/internal/standalone-audio-import-decoder.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {}; const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
+	const { promise: ready, resolve: release } = createTestDeferred<void>(); return { ready, release };
 }
 
 for (const rejectLate of [false, true]) test(`File Import Cancel retires a pending native decode before fresh import (late failure=${rejectLate})`, async () => {

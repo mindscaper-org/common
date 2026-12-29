@@ -9,7 +9,7 @@ import { createNativePersistentVampAnalyzerJobRunner } from '../desktop/native-h
 import { createNativeVampAnalyzerBackendFactory } from '../desktop/native-vamp-analyzer-helper-backend.ts';
 import type { VampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.ts';
 import type { VampAnalyzerExecutionGrant } from '../desktop/vamp-analyzer-registry.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the supervised persistent analyzer path configures, streams, finishes and closes pathlessly', async () => {
 	const links: ReturnType<typeof channel>[] = [];
@@ -70,8 +70,7 @@ test('the supervised persistent analyzer path configures, streams, finishes and 
 test('persistent analyzer cancellation fences a pending operation and releases the exact peer once', async () => {
 	const link = channel();
 	let release!: () => void;
-	let announce!: () => void;
-	const started = new Promise<void>((resolve) => { announce = resolve; });
+	const { promise: started, resolve: announce } = createTestDeferred<void>();
 	const blocked = new Promise<void>((resolve) => { release = resolve; });
 	let cancels = 0, closes = 0;
 	const runner = createNativePersistentVampAnalyzerJobRunner({
@@ -160,11 +159,9 @@ function startCleanupFixture(port: FakePort, closeAnalyzer: () => void | Promise
 
 test('the main analyzer backend cancels out of band while process is awaiting its helper', async () => {
 	const link = channel();
-	let processStarted!: () => void;
-	const processingRequest = new Promise<void>((resolve) => { processStarted = resolve; });
+	const { promise: processingRequest, resolve: processStarted } = createTestDeferred<void>();
 	let supervisorDisposals = 0;
-	let settleCompletion!: (value: unknown) => void;
-	const completion = new Promise((resolve) => { settleCompletion = resolve; });
+	const { promise: completion, resolve: settleCompletion } = createTestDeferred();
 	link.port1.on('message', ({ data }: { data: Record<string, unknown> }) => {
 		if (data.kind === 'configure') {
 			link.port1.postMessage({

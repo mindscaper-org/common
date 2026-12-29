@@ -7,6 +7,7 @@ import {
 	createScapeOpenDecisionContinuation,
 	isExpectedWorkspaceCancellation,
 } from '../src/common/editor/ui/workspace/scape-open-decision-continuation.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('replacement rejects the prior prompt and only the current opaque prompt can settle', async () => {
 	const published: unknown[] = [];
@@ -130,8 +131,8 @@ test('each decision kind only settles with one of its closed choices', async () 
 
 test('workspace cancellation classification suppresses lifecycle unwind only', () => {
 	assert.equal(isExpectedWorkspaceCancellation(new DOMException('Superseded.', 'AbortError')), true);
-	assert.equal(isExpectedWorkspaceCancellation(Object.assign(new Error('Changed.'), { code: 'PROJECT_CHANGED' })), true);
-	assert.equal(isExpectedWorkspaceCancellation(Object.assign(new Error('Disposed.'), { code: 'DISPOSED' })), true);
+	assert.equal(isExpectedWorkspaceCancellation(fixtureError('Changed.', { code: 'PROJECT_CHANGED' })), true);
+	assert.equal(isExpectedWorkspaceCancellation(fixtureError('Disposed.', { code: 'DISPOSED' })), true);
 	assert.equal(isExpectedWorkspaceCancellation(new Error('Malformed archive.')), false);
 	assert.equal(isExpectedWorkspaceCancellation('AbortError'), false);
 });

@@ -29,7 +29,7 @@ test('local macro draft persistence and local guarded processing remain availabl
 	const draft = createEffectMacroDraft({ name: 'Local guard', effects: [{ type: 'audacity-amplify', params: { gainDb: 6, allowClipping: false } }] });
 	assert.deepEqual(normalizeEffectMacroDraft(JSON.parse(JSON.stringify(draft))).effects, draft.effects);
 	const input = [Float32Array.of(0.8, 0.1)];
-	assert.deepEqual(applyAudacityAmplify(input, 48000, draft.effects[0]?.params).map((channel: Float32Array) => Array.from(channel)), [[1, 0.125]]);
+	assert.deepEqual(applyAudacityAmplify(input, 48000, draft.effects[0]?.params).map((channel: Float32Array) => [...channel]), [[1, 0.125]]);
 });
 
 test('interactive native Amplify presets still retain their real no-clipping option', () => {

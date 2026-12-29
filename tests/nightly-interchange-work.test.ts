@@ -7,6 +7,7 @@ import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { relocateNightlyPython, withNightlyInterchangeWork } from '../scripts/lib/nightly-interchange-work.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('Python relocation waits out transient Windows file locks', async () => {
 	const delays: number[] = [];
@@ -16,7 +17,7 @@ test('Python relocation waits out transient Windows file locks', async () => {
 			assert.equal(source, 'temporary/python');
 			assert.equal(destination, 'reference/python');
 			attempts += 1;
-			return attempts < 3 ? Promise.reject(Object.assign(new Error('DLL locked'), { code: 'EPERM' })) : Promise.resolve();
+			return attempts < 3 ? Promise.reject(fixtureError('DLL locked', { code: 'EPERM' })) : Promise.resolve();
 		},
 		delay: milliseconds => { delays.push(milliseconds); return Promise.resolve(); },
 	});
@@ -26,7 +27,7 @@ test('Python relocation waits out transient Windows file locks', async () => {
 
 test('Python relocation stops on permanent errors and bounds lock retries', async () => {
 	for (const code of ['ENOENT', 'EPERM']) {
-		const failure = Object.assign(new Error(code), { code });
+		const failure = fixtureError(code, { code });
 		let attempts = 0;
 		await assert.rejects(relocateNightlyPython('source', 'destination', {
 			move: () => { attempts += 1; return Promise.reject(failure); },

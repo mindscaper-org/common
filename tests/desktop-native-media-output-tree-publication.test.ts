@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { lstat, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -17,6 +17,7 @@ import { createFramescaperNativePublicationNodePort } from '../desktop/native-se
 import { publishVerifiedNativeMediaOutput } from '../desktop/native-services-publication.ts';
 import type { FramescaperNativeRootGrant } from '../desktop/native-services-root-repository.ts';
 import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const JOB_ID = 'ab'.repeat(20);
 const PLAN = 'cd'.repeat(32);
@@ -73,7 +74,7 @@ test('tree publication is no-clobber and never copies after a cross-device renam
 	const crossDevice = await treeFixture(t, 'cross-device');
 	const crossDevicePort = createFramescaperNativePublicationNodePort(crossDevice.root, {
 		renameDirectory: async () => {
-			throw Object.assign(new Error('simulated cross-device rename'), { code: 'EXDEV' });
+			throw fixtureError('simulated cross-device rename', { code: 'EXDEV' });
 		},
 	});
 	await assert.rejects(
@@ -247,5 +248,3 @@ async function exists(path: string): Promise<boolean> {
 		throw error;
 	}
 }
-
-function digest(value: Uint8Array): string { return fixtureSha256(value); }

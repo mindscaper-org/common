@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withClarityPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-clarity-v1.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const limits = { maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 };
 const effect = () => ({ id: 'clarity', type: 'clarity-v1', enabled: true, params: { amount: 100 } });
 function frame(large = false) { return { descriptor: { schemaVersion: 1, width: large ? 512 : 3, height: large ? 256 : 1,
 	sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: new Uint8Array(large
 		? Array.from({ length: 512*256*4 }, (_, n) => n%4===3?127:80) : [64,64,64,255,128,128,128,255,192,192,192,255]) }; }
-function held() { let release!: () => void; const promise = new Promise<void>(resolve => { release=resolve; }); return { promise, release }; }
+function held() { const { promise, resolve: release } = createTestDeferred<void>(); return { promise, release }; }
 
 test('Clarity joins held success/refusal and retires the scoped output', async () => {
 	for(const fail of [false,true]){

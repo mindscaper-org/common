@@ -6,6 +6,7 @@ import { PassThrough } from 'node:stream';
 import test from 'node:test';
 
 import { runBoundedSmokeChild } from '../scripts/lib/desktop-smoke-child.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const options = {
 	cwd: '/admitted', environment: { ADMITTED: 'yes' },
@@ -73,7 +74,7 @@ test('smoke child bounds failed tree termination with independent abandonment', 
 	child.kill = (signal) => { fallbackSignals.push(signal); throw new Error('kill failed'); };
 	const promise = runBoundedSmokeChild('command', [], options, {
 		spawnChild: () => child, platform: 'linux',
-		killGroup: () => { throw Object.assign(new Error('denied'), { code: 'EPERM' }); },
+		killGroup: () => { throw fixtureError('denied', { code: 'EPERM' }); },
 	});
 	const rejected = assert.rejects(promise, { message: 'Packaged test child output exceeds 8 bytes' });
 	child.stdout.write('12345');
@@ -93,7 +94,7 @@ test('smoke child treats an already vanished POSIX group as terminated', async (
 	const child = childFixture();
 	const promise = runBoundedSmokeChild('command', [], options, {
 		spawnChild: () => child, platform: 'linux',
-		killGroup: () => { throw Object.assign(new Error('gone'), { code: 'ESRCH' }); },
+		killGroup: () => { throw fixtureError('gone', { code: 'ESRCH' }); },
 	});
 	const rejected = assert.rejects(promise, /timed out/u);
 	t.mock.timers.tick(20);

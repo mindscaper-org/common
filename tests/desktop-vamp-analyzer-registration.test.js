@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { nativeTierScanEntry } from './helpers/desktop-native-tier-fixtures.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const ELECTRON = 'stub-electron:vamp-analyzer-registration';
 registerHooks({
@@ -426,7 +427,7 @@ test('repeated analyzer configuration refusals do not charge the plug-in host qu
 	const userDataPath = await createTestTempDirectory(t, 'vamp-refusal-registration-');
 	const rootPath = join(userDataPath, 'vamp');
 	await mkdir(rootPath);
-	const failure = Object.assign(new Error('configuration refused'), { code: 'configuration-refused' });
+	const failure = fixtureError('configuration refused', { code: 'configuration-refused' });
 	let backendCalls = 0;
 	const backend = Object.freeze({ open: async () => {
 		backendCalls += 1;

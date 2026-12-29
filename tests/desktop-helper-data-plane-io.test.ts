@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
 import { mkdtemp, open, readFile, rm, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -458,10 +458,6 @@ function binding(
 
 function completion(value: HelperDataPlaneBinding) {
 	return { streamId: value.streamId, byteLength: value.byteLength, sha256: value.sha256 };
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {

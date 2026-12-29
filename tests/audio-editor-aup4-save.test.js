@@ -52,7 +52,7 @@ test('AUP4 save lazily reads one referenced source at a time and reserves only t
 			assert.equal(first.value.sampleRate, 48_000);
 			assert.deepEqual(
 				first.value.channels.map((channel) => Array.from(channel)),
-				[Array.from(Float32Array.of(0.1, 0.2, 0.3, 0.4))],
+				[[...Float32Array.of(0.1, 0.2, 0.3, 0.4)]],
 			);
 			assert.deepEqual(readEvents.values.map(eventLabel), [
 				'start:source-a',
@@ -64,8 +64,8 @@ test('AUP4 save lazily reads one referenced source at a time and reserves only t
 			assert.equal(second.done, false);
 			assert.equal(second.value.sourceId, 'source-b');
 			assert.deepEqual(second.value.channels.map((channel) => Array.from(channel)), [
-				Array.from(Float32Array.of(-0.1, -0.2, -0.3)),
-				Array.from(Float32Array.of(0.5, 0.6, 0.7)),
+				[...Float32Array.of(-0.1, -0.2, -0.3)],
+				[...Float32Array.of(0.5, 0.6, 0.7)],
 			]);
 			assert.deepEqual(readEvents.values.map(eventLabel), [
 				'start:source-a',

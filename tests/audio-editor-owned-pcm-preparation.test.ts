@@ -63,7 +63,7 @@ test('native PCM settlement visits outstanding writes and preserves sticky failu
 	const originalAll = Promise.all.bind(Promise);
 	let visits = 0;
 	context.mock.method(Promise, 'all', <T>(input: Iterable<T | PromiseLike<T>>) => {
-		const entries = Array.from(input); visits += entries.length;
+		const entries = [...input]; visits += entries.length;
 		return originalAll(entries);
 	});
 	for (const create of [createWavStreamEncoder, createAiffStreamEncoder]) {

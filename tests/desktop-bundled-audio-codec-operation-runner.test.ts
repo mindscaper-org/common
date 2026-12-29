@@ -6,7 +6,7 @@ import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 import { setTimeout as delay, setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 import {
 	createBundledAudioCodecOperationRunner,
@@ -146,8 +146,7 @@ test('startup canary verifies, forks once, and drains the terminal helper', asyn
 test('startup canary uses its short deadline and drains a killed child', async (context) => {
 	const scratchRoot = await scratch(context);
 	let child: FakeChild;
-	let resolveCanarySpawn: (() => void) | undefined;
-	const canarySpawned = new Promise<void>((resolve) => { resolveCanarySpawn = resolve; });
+	const { promise: canarySpawned, resolve: resolveCanarySpawn } = createTestDeferred<void>();
 	const runner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot, verifyPayload: async () => configuration,
 		spawn: () => {
@@ -244,8 +243,7 @@ test('runner authenticates execution output and source-authoritative geometry', 
 test('abort kills the helper and waits for child exit before resolving', async (context) => {
 	const scratchRoot = await scratch(context);
 	let child: FakeChild;
-	let ready: (() => void) | undefined;
-	const spawned = new Promise<void>((resolve) => { ready = resolve; });
+	const { promise: spawned, resolve: ready } = createTestDeferred<void>();
 	const runner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot, verifyPayload: async () => configuration,
 		spawn: () => {
@@ -279,8 +277,7 @@ test('abort kills the helper and waits for child exit before resolving', async (
 test('timeout and malformed or duplicate messages kill and drain the child', async (context) => {
 	const timeoutRoot = await scratch(context);
 	let timeoutChild: FakeChild;
-	let resolveTimeoutSpawn: (() => void) | undefined;
-	const timeoutSpawned = new Promise<void>((resolve) => { resolveTimeoutSpawn = resolve; });
+	const { promise: timeoutSpawned, resolve: resolveTimeoutSpawn } = createTestDeferred<void>();
 	const timeoutRunner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot: timeoutRoot, verifyPayload: async () => configuration,
 		spawn: () => {
@@ -304,8 +301,7 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 
 	const protocolRoot = await scratch(context);
 	let protocolChild: FakeChild;
-	let resolveProtocolSpawn: (() => void) | undefined;
-	const protocolSpawned = new Promise<void>((resolve) => { resolveProtocolSpawn = resolve; });
+	const { promise: protocolSpawned, resolve: resolveProtocolSpawn } = createTestDeferred<void>();
 	const protocolRunner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot: protocolRoot, verifyPayload: async () => configuration,
 		spawn: () => {
@@ -327,8 +323,7 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 	});
 
 	const duplicateRoot = await scratch(context);
-	let resolveDuplicateChild: ((child: FakeChild) => void) | undefined;
-	const duplicateSpawned = new Promise<FakeChild>((resolve) => { resolveDuplicateChild = resolve; });
+	const { promise: duplicateSpawned, resolve: resolveDuplicateChild } = createTestDeferred<FakeChild>();
 	const duplicateRunner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot: duplicateRoot, verifyPayload: async () => configuration,
 		spawn: () => {

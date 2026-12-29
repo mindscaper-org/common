@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -203,7 +203,3 @@ test('AUP4 schema validation permits only pinned tables and SQLite-owned objects
 	);
 
 });
-
-function sha256(bytes) {
-	return fixtureSha256(bytes);
-}

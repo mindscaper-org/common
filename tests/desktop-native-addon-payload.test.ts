@@ -12,6 +12,7 @@ import {
 	describeNativeAddonAvailability,
 	nativeAddonTargetFor,
 } from '../desktop/native-addon-payload.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const applicationRoot = resolve(import.meta.dirname, '..');
 const developmentLocation = Object.freeze({
@@ -78,7 +79,7 @@ test('a missing or altered payload is reported rather than loaded', async () => 
 	const manifestPath = join(applicationRoot, 'config/native-addon-payload-manifest.json');
 	const missing = await describeNativeAddonAvailability(developmentLocation, async (path) => {
 		if (path === manifestPath) return readFile(path);
-		throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
+		throw fixtureError('ENOENT: no such file or directory', { code: 'ENOENT' });
 	});
 	assert.equal(missing.status, 'unavailable');
 	assert.equal(missing.reason, 'payload-missing');

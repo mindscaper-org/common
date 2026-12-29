@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -174,8 +174,4 @@ function decodeRequest(format: Extract<DesktopAudioCodecFormat, 'mp3' | 'mp2'>, 
 		settings: Object.freeze({ sampleFormat: 'f32le' }), maximumOutputBytes: 1024 * 1024,
 		requestId: `mpg123-${format}-decode`,
 	});
-}
-
-function sha256(value: Uint8Array): string {
-	return fixtureSha256(value);
 }

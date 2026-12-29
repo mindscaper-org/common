@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -368,8 +368,4 @@ function preferenceStatus(): ExternalFfmpegPreferenceStatus {
 		state: 'quarantined', location: FFMPEG, version: null,
 		detail: 'quarantined', canInstall: false, canBrowse: true, canClear: true,
 	});
-}
-
-function sha256(value: Uint8Array): string {
-	return fixtureSha256(value);
 }

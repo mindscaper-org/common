@@ -18,6 +18,7 @@ import {
 } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
 import { PACKAGED_RUNTIME_ARTIFACT_PATHS } from '../scripts/lib/desktop-nightly-tests-packaged-runtime.mjs';
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PRODUCT = Object.freeze({
 	id: 'soundscaper',
@@ -313,7 +314,7 @@ test('terminal result replacement falls back safely when Windows refuses rename-
 		rename: async (source, target) => {
 			if (!simulatedReplacementFailure && target === join(runRoot, 'run.json')) {
 				simulatedReplacementFailure = true;
-				throw Object.assign(new Error('destination exists'), { code: 'EPERM' });
+				throw fixtureError('destination exists', { code: 'EPERM' });
 			}
 			await rename(source, target);
 		},

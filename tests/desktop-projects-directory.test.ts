@@ -10,6 +10,7 @@ import {
 	resolveDesktopProjectsDirectory,
 	type DesktopProjectsDirectoryOptions,
 } from '../desktop/desktop-projects-directory.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const homePath = resolve('test-projects-home');
 const configHomePath = join(homePath, '.config');
@@ -65,7 +66,7 @@ test('missing or unreadable configuration falls back to the conventional Project
 	for (const code of ['ENOENT', 'EACCES']) {
 		assert.equal(await resolveDesktopProjectsDirectory({
 			...defaults,
-			readFile: () => Promise.reject(Object.assign(new Error('cannot read'), { code })),
+			readFile: () => Promise.reject(fixtureError('cannot read', { code })),
 		}), join(homePath, 'Projects'));
 	}
 });

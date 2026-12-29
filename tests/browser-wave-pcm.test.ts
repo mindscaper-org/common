@@ -26,7 +26,7 @@ test('the browser export oracle reads interleaved float PCM without resampling o
 	const backing = Buffer.concat([Buffer.of(1, 2, 3), file]);
 	const decoded = readWavePcm(backing.subarray(3));
 	assert.equal(decoded.sampleRate, 48_000);
-	assert.deepEqual(decoded.channels.map(channel => Array.from(channel)), [[.25, .75], [-.5, 0]]);
+	assert.deepEqual(decoded.channels.map(channel => [...channel]), [[.25, .75], [-.5, 0]]);
 });
 
 for (const bits of [16, 24, 32]) test(`the browser export oracle normalizes ${bits}-bit signed PCM`, () => {

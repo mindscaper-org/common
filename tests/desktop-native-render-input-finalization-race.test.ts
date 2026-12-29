@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { access, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -92,8 +92,4 @@ function float32Wav(sampleRate: number, frameCount: number, channels: number): B
 	output.writeUInt16LE(channels * 4, 32); output.writeUInt16LE(32, 34);
 	output.write('data', 36, 'ascii'); output.writeUInt32LE(dataBytes, 40);
 	return output;
-}
-
-function digest(value: Uint8Array): string {
-	return fixtureSha256(value);
 }

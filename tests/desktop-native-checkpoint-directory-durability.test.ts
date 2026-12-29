@@ -8,6 +8,7 @@ import {
 	isDirectorySyncUnsupported,
 	syncDirectory,
 } from '../desktop/desktop-directory-durability.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('the shared checkpoint store syncs its directory after atomic rename', async () => {
 	const source = await readFile(new URL(
@@ -21,11 +22,11 @@ test('the shared checkpoint store syncs its directory after atomic rename', asyn
 
 test('checkpoint directory sync tolerates only unsupported-platform errors', async () => {
 	for (const code of ['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EISDIR', 'EPERM']) {
-		const error = Object.assign(new Error(code), { code });
+		const error = fixtureError(code, { code });
 		assert.equal(isDirectorySyncUnsupported(error), true);
 		await syncDirectory('/checkpoint', async () => { throw error; });
 	}
-	const storageFailure = Object.assign(new Error('I/O failure'), { code: 'EIO' });
+	const storageFailure = fixtureError('I/O failure', { code: 'EIO' });
 	assert.equal(isDirectorySyncUnsupported(storageFailure), false);
 	await assert.rejects(
 		syncDirectory('/checkpoint', async () => { throw storageFailure; }),

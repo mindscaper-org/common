@@ -11,6 +11,7 @@ import {
 	createNightlyAssistanceHostDisposal, resolveNightlyAssistanceHostPlan, startNightlyAssistanceHost,
 	summarizeNightlyAssistanceError,
 } from '../desktop/nightly-tests-assistance-host.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const ARGV = [NIGHTLY_ASSISTANCE_HOST_FLAG, '--user-data-dir=/tmp/model-profile',
 	'--remote-debugging-address=127.0.0.1', '--remote-debugging-port=45000'];
@@ -68,7 +69,7 @@ test('the diagnostic document scheme is registered before Electron becomes ready
 
 test('the nightly error summary keeps causes while redacting private paths', () => {
 	const failure = new Error('Archive extraction failed.');
-	failure.cause = Object.assign(new Error("ENOENT: missing C:\\Users\\Jane Doe\\private model\\secret.bin; /home/Jane Doe/models/data"), {
+	failure.cause = fixtureError("ENOENT: missing C:\\Users\\Jane Doe\\private model\\secret.bin; /home/Jane Doe/models/data", {
 		code: 'ENOENT',
 	});
 	const summary = summarizeNightlyAssistanceError(failure);

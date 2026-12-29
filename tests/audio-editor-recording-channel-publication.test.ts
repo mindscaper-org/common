@@ -101,6 +101,5 @@ test('a snapshot publication failure still awaits the already required routing w
 });
 
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }

@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { IPC } from '../desktop/constants.js';
 import { registerDesktopLinkedVideoLocatorIpc } from '../desktop/linked-video-locator-ipc.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const LOCATOR_ID = 'a'.repeat(64);
 const REVISION = 'b'.repeat(64);
@@ -139,7 +140,7 @@ test('linked-audio IPC validates materialized and ranged classic AIFF descriptor
 test('linked-original IPC distinguishes a registry outage from missing or invalid media', async () => {
 	const fixture = harness();
 	const request = { locatorId: LOCATOR_ID, expectedRevision: REVISION };
-	fixture.loaded = Object.assign(new Error('Cannot read /private/registry.json'), {
+	fixture.loaded = fixtureError('Cannot read /private/registry.json', {
 		code: 'linked-original-registry-unavailable',
 	});
 	assert.equal(await fixture.handlers.get(IPC.loadLinkedAudioOriginal)(fixture.event, { ...request, range: true }),

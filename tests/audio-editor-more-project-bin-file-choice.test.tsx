@@ -9,7 +9,7 @@ import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.j
 import { ProjectBinReplacementProvider, useProjectBinReplacementRequest } from '../src/common/editor/ui/workspace/ProjectBinReplacementProvider.tsx';
 import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
 import { findMenuItem } from './helpers/application-menu-fixture.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
@@ -43,8 +43,7 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 		const imported: string[] = [], released: unknown[] = [];
 		let generation = 1;
 		let chooserCalls = 0;
-		let resolveChoice: (value: { file: File; locatorId: string; locatorRevision: string }) => void = () => undefined;
-		const choice = new Promise<{ file: File; locatorId: string; locatorRevision: string }>((resolve) => { resolveChoice = resolve; });
+		const { promise: choice, resolve: resolveChoice } = createTestDeferred<{ file: File; locatorId: string; locatorRevision: string }>();
 		const controller = { captureProjectGeneration: () => ({ projectId: project.id, generation }), getSnapshot: () => ({ project }), actions: { projectBin: {}, project: {
 			importFiles: async () => { imported.push(project.id); },
 		} } };

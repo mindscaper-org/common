@@ -26,8 +26,7 @@ import { deferred as createTestDeferred } from '../helpers/async-test-control.ts
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
 export function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 function createPreview(

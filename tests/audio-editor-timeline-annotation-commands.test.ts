@@ -217,13 +217,13 @@ function fixtureProject(): MutableTimelineAnnotationProject {
 		sampleRate: CONTEXT.sampleRate,
 		tempoMap: CONTEXT.tempoMap,
 		sequences: [{ id: 'main' }, { id: 'secondary' }],
-		timelineAnnotations: Array.from(structuredClone(createTimelineAnnotationsV11([
+		timelineAnnotations: [...structuredClone(createTimelineAnnotationsV11([
 			marker('sample-marker', 'main', 10),
 			musicalMarker('musical-marker', 'main', { num: 1, den: 1 }),
 			region('sample-region', 'main', 20, 40),
 			musicalRegion('musical-region', 'main', { num: 2, den: 1 }, { num: 3, den: 1 }),
 			marker('secondary-marker', 'secondary', 50),
-		], CONTEXT))),
+		], CONTEXT))],
 	};
 }
 

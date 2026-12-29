@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { fixtureSha256 } from './fixture-sha256.ts';
+import { fixtureSha256 as digest } from './fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -88,8 +88,4 @@ export async function nativeGpuWorkerFixture(
 	] }) : JSON.stringify({ schemaVersion: 1, candidates: [{ candidateId: 'candidate-a',
 		title: 'Opening', hook: 'A promise', chapters: [], explanation: 'A clear opening.' }] });
 	return { job, output, body, companion };
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

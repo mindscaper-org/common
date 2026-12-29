@@ -8,6 +8,7 @@ import {
 	handleExportFailure,
 } from '../src/common/editor/controller/export/internal/export-task-lifecycle.ts';
 import type { EditorExportState } from '../src/common/editor/controller/export/export-state.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('one export task owns generation, project and lifetime currentness', () => {
 	const events: string[] = [];
@@ -103,7 +104,7 @@ test('export failure cleanup preserves the primary error and attempts every clea
 });
 
 test('abort failures are cleaned up without user-facing reporting', async () => {
-	const error = Object.assign(new Error('cancelled'), { name: 'AbortError' });
+	const error = fixtureError('cancelled', { name: 'AbortError' });
 	let reported = false;
 	await handleExportFailure({
 		error,

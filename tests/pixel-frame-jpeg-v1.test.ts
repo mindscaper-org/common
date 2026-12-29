@@ -18,8 +18,7 @@ function jpeg(width = 2, height = 2): Uint8Array<ArrayBuffer> {
 		3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0, 0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0, 7, 0xff, 0xd9);
 }
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 function nativeFixture(context: TestContext, mode: 'offscreen' | 'html' = 'offscreen') {
 	let codec: () => Promise<Blob | null> = () => Promise.resolve(new Blob([jpeg()], { type: 'image/jpeg' }));
@@ -36,7 +35,7 @@ function nativeFixture(context: TestContext, mode: 'offscreen' | 'html' = 'offsc
 			assert.equal(kind, '2d'); assert.deepEqual(settings, { alpha: false, colorSpace: 'srgb' });
 			return { putImageData: (input: Data, x: number, y: number) => {
 				assert.equal(x, 0); assert.equal(y, 0); assert.equal(input.width, this.width); assert.equal(input.height, this.height);
-				copied.push(Array.from(input.data));
+				copied.push([...input.data]);
 			} };
 		}
 		convertToBlob(input: ImageEncodeOptions) { calls.push({ type: input.type, quality: input.quality }); return codec(); }

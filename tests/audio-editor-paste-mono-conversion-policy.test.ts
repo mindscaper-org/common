@@ -163,7 +163,7 @@ test('the PCM conversion matches Audacity by averaging left and right without mu
 	const beforeRight = right.slice();
 
 	assert.deepEqual(
-		Array.from(downmixStereoPasteSource([left, right])),
+		[...downmixStereoPasteSource([left, right])],
 		[0, 0, 0.5, 0.25],
 	);
 	assert.deepEqual(left, beforeLeft);

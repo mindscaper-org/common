@@ -15,12 +15,13 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { createUnreportedVideoSourceCharacteristicsV25 } from '../src/common/editor/video-source-professional-characteristics-v25.ts';
 import { normalizeNativeMediaImageSequenceSourceV25 } from '../src/common/editor/native-media-image-sequence-v25.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('selected V14 never downgrades authority or publication failures', async () => {
 	const fixture = executionFixture();
 	for (const error of [
 		new Error('destination authority changed'),
-		Object.assign(new Error('source changed'), { code: 'source-changed' }),
+		fixtureError('source changed', { code: 'source-changed' }),
 	]) {
 		let webCalls = 0;
 		await assert.rejects(() => executeNativeMediaPlanV14({

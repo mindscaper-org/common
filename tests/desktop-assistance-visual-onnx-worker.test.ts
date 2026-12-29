@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { basename, join } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
@@ -93,7 +93,7 @@ test('SigLIP2 embeds VFR-ordered frame packs with exact CPU graph tensors', asyn
 	await run(value, runtime);
 	assert.deepEqual(seenInput?.dims, [2, 3, 224, 224]);
 	assert.deepEqual(seenTagInput?.dims, [ASSISTANCE_VISUAL_TAG_PROMPTS_V1.length, 64]);
-	assert.deepEqual(Array.from((seenInput?.data as Float32Array).subarray(0, 3)), [1, 1, 1]);
+	assert.deepEqual([...(seenInput?.data as Float32Array).subarray(0, 3)], [1, 1, 1]);
 	const matrix = reviewAssistanceEmbeddingMatrixV1(await readFile(value.output));
 	assert.equal(matrix.rowCount, 2 + ASSISTANCE_VISUAL_TAG_PROMPTS_V1.length);
 	assert.equal(matrix.dimensions, 768);
@@ -460,8 +460,4 @@ function tensor(
 	dims: readonly number[],
 ): AssistanceOnnxTensorV1 {
 	return { type, data, dims };
-}
-
-function digest(value: Uint8Array | string): string {
-	return fixtureSha256(value);
 }

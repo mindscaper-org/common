@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { migrateDesktopStorageEntriesSync } from '../desktop/desktop-storage-migration-sync.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function fixture(context: TestContext) {
 	const root = mkdtempSync(join(tmpdir(), 'scape-storage-sync-'));
@@ -18,7 +19,7 @@ function fixture(context: TestContext) {
 }
 
 const crossDeviceRename: typeof renameSync = () => {
-	throw Object.assign(new Error('Different filesystems'), { code: 'EXDEV' });
+	throw fixtureError('Different filesystems', { code: 'EXDEV' });
 };
 
 test('synchronous migration skips missing sources and the same normalized path', (context) => {

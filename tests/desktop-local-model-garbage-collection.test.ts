@@ -9,6 +9,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { collectLocalModelGarbage } from '../desktop/local-model-garbage-collection.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function artifact(fileName: string, contents: string): LocalModelArtifact {
 	return Object.freeze({
@@ -79,7 +80,7 @@ test('a transient artifact read error aborts collection without uninstalling the
 	await store.commitInstall({ modelId: 'healthy-model', version: '1', artifacts: [expected] });
 	const verifyArtifact = store.verifyArtifact.bind(store);
 	store.verifyArtifact = async () => {
-		throw Object.assign(new Error('The model blob is temporarily busy.'), { code: 'EBUSY' });
+		throw fixtureError('The model blob is temporarily busy.', { code: 'EBUSY' });
 	};
 
 	await assert.rejects(

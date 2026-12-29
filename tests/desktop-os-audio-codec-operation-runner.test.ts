@@ -5,7 +5,7 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
-import { remainsPending } from './helpers/async-test-control.ts';
+import { remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 import {
 	createOperatingSystemAudioCodecOperationRunner,
@@ -352,8 +352,7 @@ test('runner rejects malformed evidence and output digest mismatches', async (co
 test('runner kills a hung helper on cancellation and enforces one active job', async (context) => {
 	const scratchRoot = await scratch(context);
 	let child: FakeChild;
-	let resolveSpawn: (() => void) | undefined;
-	const spawned = new Promise<void>((resolve) => { resolveSpawn = resolve; });
+	const { promise: spawned, resolve: resolveSpawn } = createTestDeferred<void>();
 	const runner = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot, verifyAddon: async () => descriptor,
 		spawn: () => {

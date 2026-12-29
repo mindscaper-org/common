@@ -5,7 +5,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createControllerDisposal, type ControllerDisposalDependencies } from '../src/common/editor/controller/composition/controller-disposal.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	const calls: string[] = [];
@@ -114,8 +114,7 @@ test('an external product reader can veto source retirement and store close', as
 
 test('both capture producers are awaited after either fails before source retirement', async () => {
 	const f = fixture(), failure = new Error('capture failure');
-	let resolveProxy!: () => void;
-	const proxy = new Promise<void>(resolve => { resolveProxy = resolve; });
+	const { promise: proxy, resolve: resolveProxy } = createTestDeferred<void>();
 	const dispose = createControllerDisposal({ ...f.dependencies,
 		disposeCapture() { throw failure; }, disposeCaptureProxy: () => proxy,
 	});

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { mkdtemp, open, readdir, readFile, readlink, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
@@ -144,8 +144,4 @@ async function openBodyHandles(root: string): Promise<number> {
 	const fds = await readdir(fdDirectory);
 	const paths = await Promise.all(fds.map(fd => readlink(join(fdDirectory, fd)).catch(() => '')));
 	return paths.filter(path => path.startsWith(`${root}${sep}`)).length;
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

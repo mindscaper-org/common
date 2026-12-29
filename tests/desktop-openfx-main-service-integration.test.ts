@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { access, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -592,8 +592,4 @@ async function executable(path: string) {
 	const [bytes, details] = await Promise.all([readFile(path), stat(path)]);
 	return { path, byteLength: bytes.byteLength, sha256: digest(bytes),
 		identity: { dev: details.dev, ino: details.ino } };
-}
-
-function digest(value: Uint8Array): string {
-	return fixtureSha256(value);
 }

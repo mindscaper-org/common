@@ -5,6 +5,7 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { verifiedNightlyPythonArchive } from '../scripts/provision-nightly-interchange.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const url = 'https://github.com/astral-sh/python-build-standalone/releases/download/pin/python.tar.gz';
 const metadataUrl = 'https://api.github.com/repos/astral-sh/python-build-standalone/releases/tags/pin';
@@ -34,7 +35,7 @@ test('nightly Python retries an interrupted body and authenticates only the comp
 		requests += 1;
 		if (requests > 1) return new Response(bytes);
 		return new Response(new ReadableStream({ start(controller) {
-			controller.error(Object.assign(new Error('HTTP/2 stream refused'), { code: 'ERR_HTTP2_STREAM_ERROR' }));
+			controller.error(fixtureError('HTTP/2 stream refused', { code: 'ERR_HTTP2_STREAM_ERROR' }));
 		} }));
 	};
 	assert.equal((await verifiedNightlyPythonArchive(pin, fetchImpl)).toString(), bytes);

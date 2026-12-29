@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STREAM_CHUNK_BYTES as CHUNK_BYTES } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
@@ -184,8 +184,4 @@ function countByteAllocations(context: TestContext): number[] {
 	});
 	context.after(() => { Object.defineProperty(globalThis, 'Uint8Array', descriptor); });
 	return sizes;
-}
-
-function hash(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

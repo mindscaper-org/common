@@ -10,6 +10,7 @@ import type { EnginePublicApi } from '../src/common/editor/engine/public-api.ts'
 import type { SoundscaperNativeServicesBridge } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires on activation' : 'survives its own revision'}`, async () => {
 	const dom = installReactTestDom();
@@ -20,8 +21,7 @@ for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires o
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	let generation = 1, commits = 0, closes = 0;
-	let acknowledge = (): void => {};
-	const acknowledged = new Promise<void>(resolve => { acknowledge = resolve; });
+	const { promise: acknowledged, resolve: acknowledge } = createTestDeferred<void>();
 	const project = { id: 'vamp', revision: 0, sampleRate: 48_000, tracks: [{ id: 'voice', type: 'audio', clipIds: [] }], clips: [],
 		selection: { startFrame: 0, endFrame: 4, trackIds: ['voice'], clipIds: [] } };
 	const controller = { project,

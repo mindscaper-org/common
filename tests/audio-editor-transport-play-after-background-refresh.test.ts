@@ -19,6 +19,7 @@ import {
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('play starts again after playback ended while a background cache refresh is still rendering', async () => {
 	const harness = createPlaybackHarness({
@@ -41,7 +42,7 @@ test('play cancels a foreground cache preparation that the previous press is sti
 	const harness = createPlaybackHarness({
 		resolveForPlayback: (signal) => new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
 			signal?.addEventListener('abort', () => {
-				reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+				reject(fixtureError('Aborted', { name: 'AbortError' }));
 			});
 		}),
 	});
@@ -62,7 +63,7 @@ test('play supersedes a foreground cache preparation started by project hydratio
 			if (++preparations > 1) return Promise.resolve(cacheEntry('ready'));
 			return new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
 				signal?.addEventListener('abort', () => {
-					reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+					reject(fixtureError('Aborted', { name: 'AbortError' }));
 				});
 			});
 		},
@@ -162,7 +163,7 @@ function staleEntry(signal: AbortSignal | null | undefined): ClipTimePitchCacheE
 		// A StaffPad render that is still running when playback ends.
 		pending: new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
 			signal?.addEventListener('abort', () => {
-				reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+				reject(fixtureError('Aborted', { name: 'AbortError' }));
 			});
 		}),
 	});

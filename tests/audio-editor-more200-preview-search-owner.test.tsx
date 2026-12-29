@@ -9,7 +9,7 @@ import {
 } from '../src/common/editor/controller/import/audiocom-panel-session.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import { settle } from './helpers/async-test-control.ts';
+import { settle, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain.ogg', pageUrl: 'https://freesound.org/s/42/',
@@ -25,9 +25,7 @@ const SOUND = {
 };
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (error: Error) => void;
-	const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

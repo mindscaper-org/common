@@ -13,6 +13,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 // A desktop save target expires 15 minutes after the native dialog registers it
 // and cannot be renewed, so a target chosen before the render is spent by the
@@ -159,7 +160,7 @@ function serviceFixture(mode: 'stream' | 'cancelled') {
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
 	let taskController: AbortController | null = null;
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const runtime: ExportServiceRuntime = {
 		abortError,
 		applyMediaChannelMapping,

@@ -9,6 +9,7 @@ import { createAudioEditorPreferencesV1, createCustomAudioEditorWorkspace } from
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const moved of [false, true]) test(`workspace creation completion respects later focus=${moved}`, async () => {
 	const dom = installReactTestDom();
@@ -18,8 +19,7 @@ for (const moved of [false, true]) test(`workspace creation completion respects 
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	let finish: () => void = () => {};
-	const pending = new Promise<void>(resolve => { finish = resolve; });
+	const { promise: pending, resolve: finish } = createTestDeferred<void>();
 	let preferences = createAudioEditorPreferencesV1({});
 	const controller = { actions: { preferences: { createWorkspace(name: string) {
 		preferences = createCustomAudioEditorWorkspace(preferences, { id: 'review', name });

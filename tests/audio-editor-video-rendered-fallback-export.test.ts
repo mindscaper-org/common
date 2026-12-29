@@ -11,6 +11,7 @@ import { projectForVideoRenderedFallbackExport } from '../src/common/editor/cont
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
 import { PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS } from '../src/common/editor/project-feature-video-rendered-fallback.ts';
 import type { ProjectVideoFallbackIntegritySelector } from '../src/common/editor/project-fallback-integrity.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 interface ExportProject extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -191,7 +192,7 @@ function createFixture(options: ExportFixtureOptions = {}) {
 		});
 	});
 	const runtime: ExportServiceRuntime = {
-		abortError: () => Object.assign(new Error('cancelled'), { name: 'AbortError' }),
+		abortError: () => fixtureError('cancelled', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: Readonly<{ channels: readonly Float32Array[] }>) => buffer.channels,
 		cloneProject: <Project>(project: Project): Project => structuredClone(project),
 		copy: {
@@ -261,7 +262,7 @@ function createFixture(options: ExportFixtureOptions = {}) {
 					finish() { events.push('task-finish'); },
 				});
 			},
-			cancelTask() { activeController?.abort(Object.assign(new Error('cancelled'), { name: 'AbortError' })); },
+			cancelTask() { activeController?.abort(fixtureError('cancelled', { name: 'AbortError' })); },
 		},
 		options: {
 			async renderSnapshot(project: ExportProject) {

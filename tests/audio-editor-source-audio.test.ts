@@ -401,14 +401,14 @@ test('channel buffers validate shape and support both copy APIs', async () => {
 		audioContextFixture(),
 		copy,
 	);
-	assert.deepEqual(audioBufferChannels(copied).map((channel) => Array.from(channel)), [[1, 2], [3, 4]]);
+	assert.deepEqual(audioBufferChannels(copied).map((channel) => [...channel]), [[1, 2], [3, 4]]);
 	const assigned = await bufferFromChannels(
 		[Float32Array.of(5, 6)],
 		48_000,
 		audioContextFixture(false),
 		copy,
 	);
-	assert.deepEqual(Array.from(assigned.getChannelData(0)), [5, 6]);
+	assert.deepEqual([...assigned.getChannelData(0)], [5, 6]);
 });
 
 test('ordinary resampling preserves requested rates and exact frame counts', async () => {

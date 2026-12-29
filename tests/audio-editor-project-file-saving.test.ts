@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectFileSaving } from '../src/common/editor/controller/document/internal/project-file-saving.ts';
 import type { ProjectFileReference, ProjectFileTarget } from '../src/common/editor/file-save-stream.ts';
-import { deferred, settle } from './helpers/async-test-control.ts';
+import { deferred, settle, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Project = { id: string; title: string; revision: number; tracks: unknown[]; clips?: unknown[] };
 function fixture(
@@ -276,8 +276,7 @@ test('a published save with no renewed grant records the file baseline and offer
 
 test('canceling a close does not undo an unrelated project switch during its flush', async () => {
 	const f = fixture();
-	let resume = () => {};
-	const blockedFlush = new Promise<void>(resolve => { resume = resolve; });
+	const { promise: blockedFlush, resolve: resume } = createTestDeferred<void>();
 	f.setFlush(() => blockedFlush);
 	await f.service.opened(f.getProject(), {});
 	f.edit();

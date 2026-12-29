@@ -71,7 +71,7 @@ for (const ids of [['master'], ['voice', 'voice:volume'], ['voice', 'voice:pan',
 		assert.equal(result.project.clips.length, ids.length);
 		assert.deepEqual(result.project.tracks.filter(track => track.type === 'audio').map(track => track.name),
 			ids.map((_, index) => `Voice ${index + 1}`));
-		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => Array.from(channel))]);
+		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => [...channel])]);
 	});
 }
 
@@ -87,7 +87,7 @@ for (const uppercase of [false, true]) for (const comments of [' Ordinary commen
 		assert.deepEqual(result.project.metadata.tags, CREDIT_TAGS);
 		assert.deepEqual([result.project.metadata.title, result.project.metadata.artist, result.project.metadata.album,
 			result.project.metadata.year, result.project.metadata.comments], ['Credits', 'Performer', 'Album', '2026', comments]);
-		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => Array.from(channel))]);
+		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => [...channel])]);
 	});
 }
 
@@ -149,7 +149,7 @@ for (const sender of ['track', 'bus'] as const) for (const mode of ['master', 'b
 		assert.deepEqual(reopened.mixer.edges.filter(edge => edge.kind === 'send' && edge.source.kind !== 'master'
 			&& edge.source.id === originStrip.id).map(edge => [edge.position, edge.level, edge.destination, edge.channelMap]), mode === 'parallel-sends' ? [['pre-fader', .2, strip(reopened, 'Wet return').endpoint, [0, 1]], ['post-fader', .3, strip(reopened, 'Wet return').endpoint, [0, 1]]]
 			: mode === 'send-only' ? [['post-fader', .3, strip(reopened, 'Wet return').endpoint, [0, 1]]] : []);
-		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(values => Array.from(values))]);
+		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(values => [...values])]);
 	});
 }
 
@@ -216,7 +216,7 @@ for (const route of MASTER_ROUTES) test(`DAWproject Master route custody: ${rout
 			.map(edge => ({ to: edge.destination, level: edge.level, position: edge.position, channelMap: edge.channelMap })),
 		[{ to: strip(reopened, 'Dry bus').endpoint, level: .4, position: 'post-fader', channelMap: [0, 1] }]);
 	}
-	assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => Array.from(channel))]);
+	assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => [...channel])]);
 });
 
 for (const automated of [false, true]) for (const route of FOREIGN_ROUTES) {
@@ -257,6 +257,6 @@ for (const automated of [false, true]) for (const route of FOREIGN_ROUTES) {
 				{ kind: 'strip', strip: { kind: 'mixer-node', id: reopenedBus.id }, parameterId: 'gain' });
 			assert.deepEqual(result.project.automationLanes[0]?.points.map(point => [point.position, point.value]), [[0, .2]]);
 		}
-		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => Array.from(channel))]);
+		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => [...channel])]);
 	});
 }

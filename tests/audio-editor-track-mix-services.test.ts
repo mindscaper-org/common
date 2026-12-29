@@ -116,7 +116,7 @@ test('mix model scopes routing and auto-duck control tracks without mutating the
 			clipFixture('ignored-clip', 'ignored-source'),
 		],
 		sources: ['first-source', 'second-source', 'control-source', 'ignored-source']
-			.map((id) => sourceFixture(id)),
+			.map(sourceFixture),
 		selection: { startFrame: 10, endFrame: 20, trackIds: ['first', 'second'], clipIds: [] },
 		mixer: {
 			groups: [{ id: 'group', effects: [], pan: 0 }],

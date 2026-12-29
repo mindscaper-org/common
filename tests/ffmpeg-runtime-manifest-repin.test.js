@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -16,10 +16,6 @@ import {
 import { createFixture } from './helpers/ffmpeg-runtime-fixture.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
-
-function sha256(bytes) {
-	return fixtureSha256(bytes);
-}
 
 function collectFilePins(value, pins = []) {
 	if (Array.isArray(value)) {

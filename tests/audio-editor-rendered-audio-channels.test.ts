@@ -25,5 +25,5 @@ void test('Web Audio channel reads retain their borrowed channel views', () => {
 void test('array-like software channels become Float32Array views accepted by effect processing', () => {
 	const channels = audioBufferChannels({ channels: [[0.25, -0.5]] });
 	assert.ok(channels[0] instanceof Float32Array);
-	assert.deepEqual(Array.from(channels[0]), [0.25, -0.5]);
+	assert.deepEqual([...channels[0]], [0.25, -0.5]);
 });

@@ -29,7 +29,7 @@ test('Nyquist numeric drafts survive negative prefixes and canonical live echoes
 		await act(async () => reactProps(input).onBlur());
 		assert.equal(current, -0.5);
 		assert.equal(input.value, '-0.5');
-		assert.equal(changes.some(value => Number.isNaN(value)), false);
+		assert.equal(changes.some(Number.isNaN), false);
 		await act(async () => reactProps(input).onFocus());
 		await act(async () => reactProps(input).onChange({ currentTarget: { value: '10', valueAsNumber: 10 } }));
 		await act(async () => reactProps(input).onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} }));

@@ -32,9 +32,9 @@ for (const tab of ['General', 'ID3']) test(`${tab} metadata preserves multiline 
 		project={controller.project} copy={ENGLISH_COPY} locale="en" disabled={false}
 		onUpdate={changes => { pending = controller.actions.metadata.update(changes); }} />)); };
 	await render();
-	const button = Array.from(dom.container.querySelectorAll('button')).find(node => node.textContent === tab);
+	const button = [...dom.container.querySelectorAll('button')].find(node => node.textContent === tab);
 	assert.ok(button); await act(async () => reactProps(button).onClick?.());
-	const field = Array.from(dom.container.querySelectorAll('input, textarea')).find(node =>
+	const field = [...dom.container.querySelectorAll('input, textarea')].find(node =>
 		String(reactProps(node).name) === `${tab === 'ID3' ? 'id3-custom-' : 'tag-'}X-NOTES`);
 	assert.ok(field);
 	assert.equal(field.tagName, 'TEXTAREA', 'the existing line break must remain editable as text');

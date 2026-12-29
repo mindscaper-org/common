@@ -9,6 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { RecordingRecoveryJournalRepository } from '../src/common/editor/storage/recording-recovery-journal-repository.ts';
 import { createOrdinaryRecordingRecoveryService } from '../src/common/editor/controller/recording/internal/ordinary-recording-recovery-service.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('activation failure retries the published recovery copy without publishing a second copy', async (context) => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, preferOpfs: false });
@@ -62,7 +63,7 @@ test('startup salvage never masks cancellation, disposal or inaccessible storage
 	const store = { readProjectRecoveryCandidates: () => { reads += 1; return Promise.resolve([]); } };
 	for (const name of ['AbortError', 'EditorDisposedError', 'EditorStoreClosedError', 'EditorStoreBlockedError',
 		'EditorStoreVersionStaleError', 'SecurityError', 'NotAllowedError', 'InvalidStateError', 'QuotaExceededError']) {
-		assert.equal(await hasSoundscaperProjectOpenRecovery(store, 'project', Object.assign(new Error(name), { name })), false);
+		assert.equal(await hasSoundscaperProjectOpenRecovery(store, 'project', fixtureError(name, { name })), false);
 	}
 	assert.equal(reads, 0);
 	const failure = new Error('The project database is unavailable.');
@@ -80,7 +81,7 @@ test('startup repair requires damaged document evidence or a missing or corrupt 
 	assert.equal(await hasSoundscaperProjectOpenRecovery(damaged, project.id, new TypeError('Malformed tracks.')), true);
 	const history = { readProjectRecoveryCandidates: () => Promise.resolve([{ ...current, kind: 'revision' as const }]) };
 	assert.equal(await hasSoundscaperProjectOpenRecovery(history, project.id,
-		Object.assign(new Error('Current document is missing.'), { name: 'MissingStartupProjectError' })), true);
+		fixtureError('Current document is missing.', { name: 'MissingStartupProjectError' })), true);
 	assert.equal(await hasSoundscaperProjectOpenRecovery(history, project.id,
 		new Error('Soundscaper desktop baseline immutable file failed SHA-256 snapshot verification')), true);
 });
@@ -123,7 +124,7 @@ test('startup media inspection propagates storage, permission and cancellation f
 		tracks: [createAudioTrack({ id: 'startup-blocked-track', clipIds: [clip.id] })] });
 	await store.saveProject(project);
 	for (const failure of [new DOMException('Permission denied', 'SecurityError'), new DOMException('Quota exhausted', 'QuotaExceededError'),
-		Object.assign(new Error('Blocked by another tab'), { name: 'EditorStoreBlockedError' }), new DOMException('Cancelled', 'AbortError'),
+		fixtureError('Blocked by another tab', { name: 'EditorStoreBlockedError' }), new DOMException('Cancelled', 'AbortError'),
 		new Error('Origin-private audio storage is unavailable.')]) {
 		const blocked = { readProjectRecoveryCandidates: store.readProjectRecoveryCandidates.bind(store),
 			getSourceMetadata: () => Promise.resolve(source),

@@ -12,7 +12,7 @@ function legacyWindow(channel: RecordingPeakChannel | null | undefined, clip: Cl
 	const pairCount = Math.max(1, Math.floor(channel.length / 2));
 	const startPair = Math.max(0, Math.min(pairCount - 1, Math.floor(clip.waveformStartFrame / clip.durationFrames * pairCount)));
 	const endPair = Math.max(startPair + 1, Math.min(pairCount, Math.ceil(clip.waveformEndFrame / clip.durationFrames * pairCount)));
-	return Array.from(channel.slice(startPair * 2, endPair * 2));
+	return [...channel.slice(startPair * 2, endPair * 2)];
 }
 
 test('U39 public recording preview avoids copying its native peak windows before boxing', context => {

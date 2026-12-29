@@ -5,6 +5,7 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { verifyMirroredArtifact } from '../scripts/lib/local-model-mirror-publication.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PAYLOAD = Buffer.from('verified model bytes');
 const URL = 'https://assets.soundscaper.org/models/example/1.0.0/model.onnx';
@@ -41,7 +42,7 @@ test('public mirror verification retries a transient connection timeout', async 
 			attempts += 1;
 			if (attempts === 1) {
 				throw new TypeError('fetch failed', {
-					cause: Object.assign(new Error('Connect Timeout Error'), {
+					cause: fixtureError('Connect Timeout Error', {
 						code: 'UND_ERR_CONNECT_TIMEOUT',
 					}),
 				});
@@ -61,7 +62,7 @@ function interruptedBody() {
 		pull(controller) {
 			if (reads++ === 0) controller.enqueue(PAYLOAD.subarray(0, 7));
 			else controller.error(new TypeError('terminated', {
-				cause: Object.assign(new Error('HTTP/2 stream closed'), { code: 'ERR_HTTP2_STREAM_ERROR' }),
+				cause: fixtureError('HTTP/2 stream closed', { code: 'ERR_HTTP2_STREAM_ERROR' }),
 			}));
 		},
 	});
@@ -147,7 +148,7 @@ test('public mirror verification preserves aborts instead of retrying a broken s
 				return new Response(new ReadableStream({ pull(controller) {
 					abort.abort(reason);
 					controller.error(new TypeError('terminated', {
-						cause: Object.assign(new Error('socket closed'), { code: 'UND_ERR_SOCKET' }),
+						cause: fixtureError('socket closed', { code: 'UND_ERR_SOCKET' }),
 					}));
 				} }), { headers: CORS });
 			}

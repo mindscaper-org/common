@@ -53,7 +53,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 		});
 		if (!('getChannelData' in unisolated)) assert.fail('Expected an offline AudioBuffer render.');
 		assert.deepEqual(
-			Array.from(unisolated.getChannelData(0)),
+			[...unisolated.getChannelData(0)],
 			new Array<number>(FRAME_COUNT).fill(1),
 			'the PCM harness must expose the authored non-target pre-fader route',
 		);
@@ -67,7 +67,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 		});
 		if (!('getChannelData' in isolated)) assert.fail('Expected an offline AudioBuffer render.');
 		assert.deepEqual(
-			Array.from(isolated.getChannelData(0)),
+			[...isolated.getChannelData(0)],
 			new Array<number>(FRAME_COUNT).fill(0),
 		);
 
@@ -79,7 +79,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 			respectMuteSolo: true,
 		});
 		if (!('getChannelData' in projected)) assert.fail('Expected an offline AudioBuffer render.');
-		assert.deepEqual(Array.from(projected.getChannelData(0)), new Array<number>(FRAME_COUNT).fill(0));
+		assert.deepEqual([...projected.getChannelData(0)], new Array<number>(FRAME_COUNT).fill(0));
 		assert.deepEqual(project, authoredProject);
 	} finally {
 		await engine.dispose();

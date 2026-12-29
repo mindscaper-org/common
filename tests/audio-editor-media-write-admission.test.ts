@@ -205,7 +205,7 @@ async function settlementsBeforeRelease(
 	promises: readonly Promise<unknown>[],
 ): Promise<boolean[]> {
 	try {
-		return await Promise.all(promises.map((promise) => settlesWithinEventLoopTurns(promise)));
+		return await Promise.all(promises.map(settlesWithinEventLoopTurns));
 	} finally {
 		release();
 	}

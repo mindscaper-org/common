@@ -13,7 +13,7 @@ import { receiveTransferArchives } from '../src/common/transfer/transfer-session
 import { confirmFileSizeWarning } from '../src/common/editor/controller/shared/file-size-warning.ts';
 import { negotiateTransferSizeOffer } from '../src/common/transfer/project-transfer-size-warning.ts';
 import { PROJECT_TRANSFER_MAX_ENTRY_BYTES } from '../src/common/transfer/project-transfer-handshake-wire.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function wire() {
 	const subscribers = [new Set<(message: ProjectTransferInboundMessage) => void>(), new Set<(message: ProjectTransferInboundMessage) => void>()];
@@ -31,8 +31,7 @@ const entry = { entryId: 'project', name: 'project.scape', byteLength: 9, payloa
 
 test('large transfer negotiation asks both origins before sending payload bytes', async () => {
 	const ports = wire();
-	let approve!: (accepted: boolean) => void;
-	const pending = new Promise<boolean>((resolve) => { approve = resolve; });
+	const { promise: pending, resolve: approve } = createTestDeferred<boolean>();
 	let accepted = 0, senderPrompts = 0;
 	const receiving = receiveProjectTransfer({ port: ports.receiver, targetOrigin: 'https://peer.example',
 		allowedOrigins: ['https://peer.example'], sessionId: 'session', maxEntryBytes: 8,

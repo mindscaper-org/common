@@ -87,6 +87,5 @@ function coverage() {
 }
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }

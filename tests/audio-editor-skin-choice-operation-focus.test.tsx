@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import SkinPreferences from '../src/common/editor/ui/skins/SkinPreferences.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers disabled-control focus and preserves later choices=${chooseLaterFocus}`, async () => {
 	const dom = installReactTestDom();
@@ -14,8 +15,7 @@ for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers di
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-	let finish = () => {};
-	const pending = new Promise<void>(resolve => { finish = resolve; });
+	const { promise: pending, resolve: finish } = createTestDeferred<void>();
 	const controller = { actions: { preferences: { setSkin: () => pending } } };
 	const root = createRoot(dom.container as unknown as Element);
 	const render = (skin: string) => root.render(<><SkinPreferences controller={controller} copy={{ skin: 'Skin' }} savedSkin={skin}

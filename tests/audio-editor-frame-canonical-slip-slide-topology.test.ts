@@ -123,7 +123,7 @@ test('two disjoint selected and grouped clips on one lane slip atomically', () =
 		{ clipId: 'first-video', trackId: 'video-track', changes: { sourceStartFrame: 12 } },
 		{ clipId: 'second-video', trackId: 'video-track', changes: { sourceStartFrame: 22 } },
 	]);
-	assert.deepEqual(plan.previews.map((preview) => programRange(preview)), [
+	assert.deepEqual(plan.previews.map(programRange), [
 		[boundary(0, PAL), boundary(2, PAL)],
 		[boundary(4, PAL), boundary(6, PAL)],
 	]);

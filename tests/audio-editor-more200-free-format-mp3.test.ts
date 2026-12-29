@@ -4,6 +4,7 @@ import test from 'node:test';
 import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry } from '../src/common/editor/controller/import/internal/native-container-audio-admission.ts';
 import { freeFormatMp3Fixture, paddedFreeFormatMp3Fixture, crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const tagged of [false, true]) test(`native free-format MP3 source clock and programme are admitted (ID3=${tagged})`, async () => {
 	const original = freeFormatMp3Fixture();
@@ -43,7 +44,7 @@ test('whole-file and declared PCM bounds are enforced before native decode', asy
 
 test('Cancel retires an outstanding native packet range and preserves the abort reason', { timeout: 2000 }, async () => {
 	const original = freeFormatMp3Fixture(), abort = new AbortController();
-	let enter: () => void = () => {}; const entered = new Promise<void>(resolve => { enter = resolve; });
+	const { promise: entered, resolve: enter } = createTestDeferred<void>();
 	let finish: (value: ArrayBuffer) => void = () => {};
 	class Held extends File { override slice(start = 0, end = this.size): Blob {
 		const blob = super.slice(start, end);

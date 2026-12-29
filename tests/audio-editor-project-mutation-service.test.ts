@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { mutationFixture, projectFixture, type TestHistory, type TestProject, type TestRouting } from './helpers/project-mutation-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('commit executes one atomic history transition before project publication and autosave', () => {
 	const initial = projectFixture(1);
@@ -270,7 +271,7 @@ test('superseded playback preparation cannot apply or report an expected cancell
 		captureProject: (projectId) => ({ projectId, generation }),
 		assertProject: (token) => {
 			if (token.generation !== generation || token.projectId !== project?.id) {
-				throw Object.assign(new Error('Project changed'), { name: 'AbortError' });
+				throw fixtureError('Project changed', { name: 'AbortError' });
 			}
 		},
 		handleError: () => { handled += 1; },

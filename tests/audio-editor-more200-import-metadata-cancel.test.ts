@@ -7,10 +7,10 @@ import { createDesktopSelectedRangeBlob, retireDesktopSelectedRangeBlob, type De
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {};
-	const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
+	const { promise: ready, resolve: release } = createTestDeferred<void>(); return { ready, release };
 }
 
 for (const phase of ['header', 'metadata'] as const) test(`Cancel retires the foreground import while its native ${phase} read remains pending`, async () => {

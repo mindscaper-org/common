@@ -15,6 +15,7 @@ import {
 	normalizeVideoColorGradeV1, prepareManagedSdrGradeStackV1, defaultVideoSourceColorInterpretationV1,
 } from '../src/common/editor/video-color-management-v27.ts';
 import { withManagedSdrPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-managed-sdr-grade-v1.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const effect = (params: unknown = {}, enabled = true) => ({ id: 'wheels', type: 'color-wheels-v1', enabled, params });
 const interpretation = defaultVideoSourceColorInterpretationV1('still', 'wheels-test');
@@ -138,7 +139,7 @@ test('neutral/disabled wheels preserve every encoded RGB/alpha byte while pass c
 test('existing managed frame consumer stays joined and borrowed pixels are wiped on success/failure/cancel', async () => {
 	for (const outcome of ['success', 'failure', 'cancel'] as const) {
 		const stop = new AbortController(), source = new Uint8Array([128, 128, 128, 127]);
-		let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+		const { promise: held, resolve: release } = createTestDeferred<void>();
 		let output: Uint8Array | undefined, settled = false, inspections = 0;
 		const reason = new Proxy({}, { get() { inspections++; throw new Error('opaque read'); }, getPrototypeOf() { inspections++; throw new Error('opaque prototype'); } });
 		const failure = new Error('consumer failure');
@@ -202,7 +203,7 @@ test('current CPU table and recipe-only preview binding retire once their held l
 	finally { globalThis.Uint8Array = nativeArray; }
 	assert.ok(pass); assert.equal(tables.length, 1, 'Only the currently prepared CPU stage owns a lookup table.');
 	assert.equal(tables[0]![128 * 4], 176);
-	let release!: () => void; const held = new Promise<void>(resolve => { release = resolve; });
+	const { promise: held, resolve: release } = createTestDeferred<void>();
 	const stop = new AbortController(), reason = new DOMException('held wheel render canceled', 'AbortError');
 	const pending = (async () => {
 		try { await held; Reflect.apply(AbortSignal.prototype.throwIfAborted, stop.signal, []); }

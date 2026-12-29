@@ -12,6 +12,7 @@ import {
 import type {
 	ExternalFfmpegInstallRunnerRequest,
 } from '../desktop/external-ffmpeg-installer.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const WINGET_PATH = 'C:\\Users\\tester\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe';
 
@@ -79,7 +80,7 @@ test('ENOENT, EACCES, and other launch errors remain distinguishable failures', 
 		['EIO', /EIO.*could not be started/iu],
 	] as const) {
 		const runner = createExternalFfmpegInstallerNodeRunner({
-			spawn() { throw Object.assign(new Error('launch failed'), { code }); },
+			spawn() { throw fixtureError('launch failed', { code }); },
 		});
 		const result = await runner(invocation());
 		assert.equal(result.status, 'failed');
@@ -89,7 +90,7 @@ test('ENOENT, EACCES, and other launch errors remain distinguishable failures', 
 	const child = fakeChild();
 	const runner = createExternalFfmpegInstallerNodeRunner({ spawn: () => child });
 	const running = runner(invocation());
-	queueMicrotask(() => child.emit('error', Object.assign(new Error('missing'), { code: 'ENOENT' })));
+	queueMicrotask(() => child.emit('error', fixtureError('missing', { code: 'ENOENT' })));
 	const result = await running;
 	assert.equal(result.status, 'failed');
 	if (result.status === 'failed') assert.match(result.detail, /ENOENT.*not found/iu);

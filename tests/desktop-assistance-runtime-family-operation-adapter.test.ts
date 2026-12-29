@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -31,10 +31,6 @@ async function files(t: TestContext) {
 	await writeFile(modelPath, 'model');
 	await (await open(outputPath, 'w')).close();
 	return { inputPath, modelPath, outputPath };
-}
-
-function digest(value: string): string {
-	return fixtureSha256(value);
 }
 
 test('runtime-family task routing is closed over the three isolated CPU families', () => {

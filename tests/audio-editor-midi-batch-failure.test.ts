@@ -7,6 +7,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { writeMidiFile } from '../src/common/editor/midi-file.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createMidiImportFiles } from '../src/common/editor/controller/composition/internal/midi-import-files.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const { createAudioEditorController } = await import('../src/common/editor/app.js');
 
@@ -28,8 +29,8 @@ for (const good of ['wav', 'midi'] as const) for (const badFirst of [true, false
 	assert.equal(controller.project?.clips.length, 1, 'a failed sibling must not discard a healthy file later in the same user-selected batch');
 });
 
-for (const error of [new DOMException('Cancelled', 'AbortError'), Object.assign(new Error('Read aborted'), { code: 'ABORTED' }),
-	Object.assign(new Error('Editor disposed'), { code: 'DISPOSED' }), new Error('Read cancelled', { cause: new DOMException('Cancelled', 'AbortError') })]) {
+for (const error of [new DOMException('Cancelled', 'AbortError'), fixtureError('Read aborted', { code: 'ABORTED' }),
+	fixtureError('Editor disposed', { code: 'DISPOSED' }), new Error('Read cancelled', { cause: new DOMException('Cancelled', 'AbortError') })]) {
 	test(`terminal read errors stop the remaining batch: ${error.message}`, async () => {
 		const project = { id: 'owner', sampleRate: 48000 };
 		let ordinaryImports = 0;

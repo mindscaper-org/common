@@ -7,6 +7,7 @@ import { isMissingMediaAssetError } from '../src/common/editor/storage/media-ass
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { OpfsSyncStoragePort } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const body = new File(['asset'], 'original.blob');
 const record = { sourceId: 'original', storage: 'opfs', path: body.name, size: body.size, mimeType: 'video/webm' };
@@ -46,7 +47,7 @@ test('retained media loads preserve native permission failures, while exact abse
 });
 
 test('a modeled NotFoundError on the file API proves no absence', async context => {
-	const failure = Object.assign(new Error('Unconfirmed file lookup.'), { name: 'NotFoundError' });
+	const failure = fixtureError('Unconfirmed file lookup.', { name: 'NotFoundError' });
 	const store = storeWith(root(async () => ({ async getFileHandle() { throw failure; } })));
 	context.after(() => store.close());
 	await assert.rejects(store.loadMediaAsset(record.sourceId), error => error === failure && !isMissingMediaAssetError(error));
@@ -148,7 +149,7 @@ test('worker-reported absence is checked on the acquired directory before declar
 	let directReads = 0, failure: Error | undefined;
 	const worker: OpfsSyncStoragePort = {
 		initialize: async () => true,
-		snapshot: async () => { throw Object.assign(new Error('Worker could not open the body.'), { name: 'NotFoundError' }); },
+		snapshot: async () => { throw fixtureError('Worker could not open the body.', { name: 'NotFoundError' }); },
 		read: async () => assert.fail('Unexpected positional read'),
 		openWriter: async () => assert.fail('Unexpected writer'),
 		remove: async () => assert.fail('Unexpected removal'),

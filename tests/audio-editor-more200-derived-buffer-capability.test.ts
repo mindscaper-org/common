@@ -6,6 +6,7 @@ import { createDerivedSourceService, type DerivedSourceServiceDependencies } fro
 import { SOURCE_CHUNK_FRAMES, writeBuffer, type AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import type { ControllerProject, ControllerSource } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const pcm = createFixtureSamples(SOURCE_CHUNK_FRAMES + 5, (index) => (index % 13) / 13);
 const unsupported = new DOMException('Sample rate is not in the supported range.', 'NotSupportedError');
@@ -51,7 +52,7 @@ function createFixture(failure: Error | null, retireOnAllocation = false) {
 	const dependencies: DerivedSourceServiceDependencies = {
 		lifetime: { assertActive() {} }, copy: { effectInvalidAudio: 'Invalid audio' }, sourceBuffers: buffers, sourcePeaks: peaks,
 		sourceChunkFrames: SOURCE_CHUNK_FRAMES, getProject: () => project, captureProject: () => ({ generation: 1, projectId: project.id }),
-		assertProject() { if (!current) throw Object.assign(new Error('Project changed'), { code: 'PROJECT_CHANGED' }); },
+		assertProject() { if (!current) throw fixtureError('Project changed', { code: 'PROJECT_CHANGED' }); },
 		createId: () => 'derived', projectSampleRate: () => 48_000, getAudioContext: async () => ({}),
 		createBufferFromChannels: async (channels, sampleRate) => {
 			if (retireOnAllocation) current = false;

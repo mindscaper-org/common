@@ -76,7 +76,7 @@ test('the program chooser retains the previous program when marked bytes are dam
 		const text = serializeMacroScriptEnvelope({ name: 'Unicode', source });
 		const utf32 = new Uint8Array((text.length + 1) * 4);
 		const codeUnits = new DataView(utf32.buffer);
-		for (const [index, unit] of Array.from(`\uFEFF${text}`).entries()) {
+		for (const [index, unit] of [...`\uFEFF${text}`].entries()) {
 			codeUnits.setUint32(index * 4, unit.codePointAt(0)!, true);
 		}
 		for (const bytes of [Uint8Array.of(0xff, 0xfe, 0x7b), utf32]) {

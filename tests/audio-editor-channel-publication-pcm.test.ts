@@ -59,7 +59,7 @@ for (const operation of ['split', 'track-resample', 'clip-resample'] as const) {
 		controller.actions.edit.undo();
 		assert.deepEqual(controller.project?.clips, before.clips);
 		assert.deepEqual(controller.project?.tracks, before.tracks);
-		assert.deepEqual(await readPcm(store, source.storageKey), originalPcm.map(channel => Array.from(channel)));
+		assert.deepEqual(await readPcm(store, source.storageKey), originalPcm.map(channel => [...channel]));
 		controller.actions.edit.redo();
 		assert.deepEqual(controller.project?.clips, after.clips);
 		await assertPublishedPcm(after, store, operation, expectedPcm);

@@ -12,6 +12,7 @@ import {
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { estimateAudioSelectionEffectPeakBytes } from '../src/common/editor/selection-effects.js';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('Amplify preview and dialog preparation derive automatic gain from every complete target', async () => {
 	const state = {
@@ -59,7 +60,7 @@ test('Amplify preview and dialog preparation derive automatic gain from every co
 	const execution = createSelectionEffectExecutionService({
 		AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES: 1_000_000_000,
 		AUDIO_SELECTION_EFFECT_DEFINITIONS,
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		captureProject: () => ({ id: 'project-a' }),
 		assertProject: () => undefined,
 		assertAudacityEffectOutput: () => undefined,
@@ -174,7 +175,7 @@ test('multi-clip previews preserve disjoint timeline offsets for processed and E
 			['track-a', 10, 12],
 			['track-b', 13, 15],
 		], effectType);
-		assert.deepEqual(preview.channels.map((channel) => Array.from(channel)), [[
+		assert.deepEqual(preview.channels.map((channel) => [...channel]), [[
 			Math.fround(0.1), Math.fround(0.2), 0,
 			Math.fround(0.3), Math.fround(0.4), 0,
 		]], effectType);
@@ -210,7 +211,7 @@ async function previewDisjointTargets(effectType: string): Promise<Readonly<{
 	const execution = createSelectionEffectExecutionService({
 		AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES: 1_000_000,
 		AUDIO_SELECTION_EFFECT_DEFINITIONS: { [effectType]: {} },
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		assertAudacityEffectOutput: () => undefined,
 		audacityEffectMemoryError: () => new Error('Effect is too large'),
 		audacityEffectTargets: () => [

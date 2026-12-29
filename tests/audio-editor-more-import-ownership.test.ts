@@ -9,8 +9,7 @@ import { createFixture, nativeFile, project } from './helpers/native-project-ser
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 test('a late label read cannot clear the busy flag of a newer project-file import', async () => {

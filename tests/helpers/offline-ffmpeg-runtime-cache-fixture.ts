@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { fixtureSha256 } from './fixture-sha256.ts';
+import { fixtureSha256 as digest } from './fixture-sha256.ts';
 
 import type {
 	VerifiedRuntimeRelease,
@@ -184,8 +184,4 @@ function byteResponse(bytes: Uint8Array, contentType: string): Response {
 			'content-type': contentType,
 		},
 	});
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

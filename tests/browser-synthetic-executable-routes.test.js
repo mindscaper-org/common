@@ -12,6 +12,7 @@ import {
 	ScriptTarget,
 } from 'typescript';
 import { assertBrowserCoverageObserverSpec } from '../scripts/lib/browser-coverage-observer-policy.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const BROWSER_SPECS = new URL('browser/', import.meta.url);
 const COVERAGE_FIXTURE = /from\s+['"]\.\/(?:audio-editor-test-fixtures|helpers\/browser-coverage-fixture)\.js['"]/u;
@@ -113,7 +114,7 @@ test('browser helper traversal follows static imports and exports without parsin
 });
 
 test('browser helper traversal preserves read failures for actual imports', async () => {
-	const missing = Object.assign(new Error('Missing browser helper'), { code: 'ENOENT' });
+	const missing = fixtureError('Missing browser helper', { code: 'ENOENT' });
 	await assert.rejects(sourceWithLocalBrowserHelpers(
 		new URL('synthetic-missing-helper.spec.js', BROWSER_SPECS),
 		'import "./helpers/synthetic-missing.js";',

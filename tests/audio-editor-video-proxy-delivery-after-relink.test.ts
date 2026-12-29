@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createEditorVideoExportAction } from '../src/common/editor/controller/export/internal/video/video-export-service.ts';
 import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-export-plan-version.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const ORIGINAL_BYTES = Uint8Array.of(1, 2, 3, 4);
 const PROXY_BYTES = Uint8Array.of(9, 8, 7, 6);
@@ -33,7 +34,7 @@ test('video delivery refuses an offline linked original despite its proxy, then 
 		disposed: false,
 	};
 	const runtime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: { channels: readonly Float32Array[] }) => buffer.channels,
 		copy: { localSourcesMissing: 'Original missing', rendering: 'Rendering', encoding: 'Encoding', done: 'Done' },
 		createVideoExportPlan: () => videoPlan(),

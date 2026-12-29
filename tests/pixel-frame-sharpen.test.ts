@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withDetailSharpenPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-sharpen-v1.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const limits = { maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 };
 const effect = () => ({ id: 'sharp', type: 'detail-sharpen-v1', enabled: true, params: { amount: 100 } });
@@ -10,7 +11,7 @@ function frame(large = false) { return { descriptor: { schemaVersion: 1, width: 
 	sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' },
 	pixels: new Uint8Array(large ? Array.from({ length: 512 * 256 * 4 }, (_, n) => n % 4 === 3 ? 127 : 80)
 		: [40,40,40,255,100,100,100,255,160,160,160,255]) }; }
-function held() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }
+function held() { const { promise, resolve: release } = createTestDeferred<void>(); return { promise, release }; }
 
 test('detail sharpening joins a held consumer and wipes its output on fulfillment and refusal', async () => {
 	for (const fail of [false, true]) {

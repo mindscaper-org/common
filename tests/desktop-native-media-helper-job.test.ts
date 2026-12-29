@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -488,10 +488,6 @@ function completion(binding: HelperDataPlaneBinding) {
 async function identity(path: string) {
 	const details = await stat(path);
 	return Object.freeze({ dev: details.dev, ino: details.ino });
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }
 
 function deferred<T>() {

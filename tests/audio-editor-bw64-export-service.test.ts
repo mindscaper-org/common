@@ -16,6 +16,7 @@ import {
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PRE_DATA = Uint8Array.of(0x63, 0x68, 0x6e, 0x61, 0, 0, 0, 0);
 const TRAILING = Uint8Array.of(0x61, 0x78, 0x6d, 0x6c, 0, 0, 0, 0);
@@ -105,7 +106,7 @@ function harness(strategy: 'offline' | 'realtime-stream') {
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
 	const runtime: ExportServiceRuntime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		applyMediaChannelMapping: (value: Float32Array[]) => value,
 		audioBufferChannels: (value: typeof audio) => value.channels,
 		cloneProject: (value: typeof project) => structuredClone(value),

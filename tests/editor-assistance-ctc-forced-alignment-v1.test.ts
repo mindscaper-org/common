@@ -129,6 +129,6 @@ test('CTC alignment requires exact fields, token bounds, and a Float32 emission 
 		words: [{ segmentIndex: 0, wordIndex: 0, text: 'bad', tokenIds: [3] }],
 	})), /token/iu);
 	assert.throws(() => alignAssistanceCtcWordsV1(request({
-		emissionLogProbabilities: Array.from(request().emissionLogProbabilities),
+		emissionLogProbabilities: [...request().emissionLogProbabilities],
 	})), /Float32Array/iu);
 });

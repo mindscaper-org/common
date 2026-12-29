@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { lstat, mkdtemp, mkdir, open, readFile, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -132,8 +132,4 @@ async function treeFixture() {
 		const { rm } = await import('node:fs/promises');
 		await rm(root, { recursive: true, force: true });
 	} });
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

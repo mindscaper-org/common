@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { lstat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -162,7 +162,6 @@ async function missing(path: string): Promise<boolean> {
 	try { await lstat(path); return false; }
 	catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return true; throw error; }
 }
-function digest(bytes: Uint8Array): string { return fixtureSha256(bytes); }
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	peer: Port | null = null;

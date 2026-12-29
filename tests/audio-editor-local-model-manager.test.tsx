@@ -61,8 +61,7 @@ function status(models: readonly LocalModelManagerModel[] = [INSTALLABLE_MODEL])
 }
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function bridgeFixture() {

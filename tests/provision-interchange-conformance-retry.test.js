@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { fetchWithTransientRetry } from '../scripts/provision-interchange-conformance.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('interchange reference provisioning retries a temporary connection timeout', async () => {
 	let attempts = 0;
@@ -13,7 +14,7 @@ test('interchange reference provisioning retries a temporary connection timeout'
 		fetchImpl: async () => {
 			attempts += 1;
 			if (attempts < 3) throw new TypeError('fetch failed', {
-				cause: Object.assign(new Error('Connect Timeout Error'), {
+				cause: fixtureError('Connect Timeout Error', {
 					code: 'UND_ERR_CONNECT_TIMEOUT',
 				}),
 			});
@@ -44,7 +45,7 @@ test('interchange reference provisioning stops after three transient failures', 
 		fetchImpl: async () => {
 			attempts += 1;
 			throw new TypeError('fetch failed', {
-				cause: Object.assign(new Error('connection reset'), { code: 'ECONNRESET' }),
+				cause: fixtureError('connection reset', { code: 'ECONNRESET' }),
 			});
 		},
 		delayImpl: async () => {},

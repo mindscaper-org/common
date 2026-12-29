@@ -65,7 +65,7 @@ for (const at of [-4, 0, null]) test(`foreign tempo point ${at} retains literal 
 		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames], [expectedFrames, expectedFrames, 0, expectedFrames]);
 	}
 	assert.equal(result.pcm.size, 1);
-	assertPcmChannelsEqual([...result.pcm.values()][0], channels.map(channel => Array.from(channel)));
+	assertPcmChannelsEqual([...result.pcm.values()][0], channels.map(channel => [...channel]));
 });
 
 function recording() {

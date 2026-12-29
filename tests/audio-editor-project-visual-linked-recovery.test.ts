@@ -8,7 +8,7 @@ import { createOfflineTimelineSourceRecovery } from '../src/common/editor/contro
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalPort } from '../src/common/editor/storage/linked-video-original-resolver.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const source = {
 	kind: 'video', id: 'recovered-video', storageKey: 'saved-video-storage', mimeType: 'video/mp4',
@@ -93,8 +93,7 @@ test('a denied or cancelled managed read does not resolve a linked original', as
 
 test('one slow linked playback release does not keep other sources open', async () => {
 	const second = { ...source, id: 'other-video', storageKey: 'other-video' };
-	let finishFirst!: () => void;
-	const firstRelease = new Promise<void>((resolve) => { finishFirst = resolve; });
+	const { promise: firstRelease, resolve: finishFirst } = createTestDeferred<void>();
 	const released: string[] = [];
 	const { service } = visualFixture({
 		loadMediaAsset: async () => null,

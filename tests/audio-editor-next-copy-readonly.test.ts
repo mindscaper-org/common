@@ -9,11 +9,11 @@ import { createEditorEditService } from '../src/common/editor/controller/edit/in
 import { evaluateAudacityActionEnablement } from '../src/common/editor/audacity-action-parity.js';
 import { createMemoryFfmpeg, storedChannelSample } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a supported project that loses its write lock can copy audio into a new project', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-	let lose = (): void => {};
-	const lost = new Promise<void>(resolve => { lose = resolve; });
+	const { promise: lost, resolve: lose } = createTestDeferred<void>();
 	let lockedProject = '';
 	let hasLost = false;
 	const runtime = createSoundscaperProjectRuntimeSelection();

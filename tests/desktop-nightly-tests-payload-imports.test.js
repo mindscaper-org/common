@@ -262,7 +262,7 @@ test('the nightly test payload satisfies every import its browser specs reach', 
 		// carries whatever electron-builder's filter admits, so a staged file the
 		// filter drops is still missing from the artifact the tester runs.
 		...reached
-			.map((input) => packagedPathOf(input))
+			.map(packagedPathOf)
 			.filter((packaged) => packaged !== null
 				&& !packagedFilter.some((pattern) => matchesGlob(packaged, pattern)))
 			.map((packaged) => `the nightly-tests extraResources filter drops ${packaged}`),

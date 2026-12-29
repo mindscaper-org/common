@@ -44,7 +44,7 @@ test('bouncing delays shorten or lengthen successive echo intervals', () => {
 		const processor = createStandardDelayProcessor({ sampleRate, channelCount: 1,
 			params: { time: .015, echoes: 3, echoGain: 0, delayType } });
 		const output = render(processor, [impulse])[0];
-		assert.deepEqual(Array.from(output.keys()).filter(index => output[index] !== 0), expected);
+		assert.deepEqual([...output.keys()].filter(index => output[index] !== 0), expected);
 	}
 });
 

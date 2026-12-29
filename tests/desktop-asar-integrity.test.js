@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -10,10 +10,6 @@ import { createPackageFromStreams, extractFile, statFile } from '@electron/asar'
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ASAR_BLOCK_SIZE = 4 * 1024 * 1024;
-
-function sha256(bytes) {
-	return fixtureSha256(bytes);
-}
 
 test('streamed ASAR entries record integrity for the archived bytes', async (context) => {
 	const root = await createTestTempDirectory(context, 'soundscaper-asar-integrity-');

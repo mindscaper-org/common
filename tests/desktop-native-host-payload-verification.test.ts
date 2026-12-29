@@ -17,6 +17,7 @@ import {
 import {
 	framescaperOpenFxHostTargetFor,
 } from '../desktop/framescaper-openfx-host-payload.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const BYTES = Buffer.from('authenticated native host');
 const PAYLOAD = Object.freeze({
@@ -100,8 +101,8 @@ test('isolation inventory order and missing-file classification are shared and e
 		'launcher', 'profile', 'policy', 'library-a', 'library-b',
 	]);
 	assert.equal(Object.isFrozen(identities), true);
-	assert.equal(isMissingNativeHostPayloadError(Object.assign(new Error('missing'), { code: 'ENOENT' })), true);
-	assert.equal(isMissingNativeHostPayloadError(Object.assign(new Error('denied'), { code: 'EACCES' })), false);
+	assert.equal(isMissingNativeHostPayloadError(fixtureError('missing', { code: 'ENOENT' })), true);
+	assert.equal(isMissingNativeHostPayloadError(fixtureError('denied', { code: 'EACCES' })), false);
 });
 
 function fileStat(options: Readonly<{

@@ -75,8 +75,7 @@ export interface VideoProxyFixtureOptions {
 }
 
 export function deferred<Value>(): Deferred<Value> {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) {

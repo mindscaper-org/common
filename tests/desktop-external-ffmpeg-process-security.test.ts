@@ -13,6 +13,7 @@ import {
 	spawnExternalFfmpegProcess,
 	superviseExternalFfmpegProcess,
 } from '../desktop/external-ffmpeg-process-security.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('one external FFmpeg process authority launches without a shell in the private cwd and environment', async (context) => {
 	const directory = await createTestTempDirectory(context, 'soundscaper-ffmpeg-process-security-');
@@ -54,7 +55,7 @@ test('one external FFmpeg digest authority hashes regular files and preserves ca
 		fixtureSha256(bytes),
 	);
 
-	const refusal = Object.assign(new Error('caller-owned refusal'), { name: 'TypedDigestRefusal' });
+	const refusal = fixtureError('caller-owned refusal', { name: 'TypedDigestRefusal' });
 	await assert.rejects(
 		sha256ExternalFfmpegRegularFile(directory, { notRegularFile: () => refusal }),
 		(error: unknown) => error === refusal,

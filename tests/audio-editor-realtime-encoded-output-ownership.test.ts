@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { createAiffStreamEncoder } from '../src/common/editor/aiff.js';
 import { createWavStreamEncoder } from '../src/common/editor/wav.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 interface FailureOptions {
 	readonly abort?: Error;
@@ -251,7 +252,7 @@ function ownershipFixture(options: FixtureOptions) {
 		exportGeneration: 0, exportAbort: null, mobile: false, outputUrl: null,
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const observeEncoderSettlements = <Encoder extends { settled(): Promise<void> }>(encoder: Encoder): Encoder => ({
 		...encoder,
 		async settled() {

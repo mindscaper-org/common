@@ -89,6 +89,5 @@ test('a custom button admits one pending save and remains editable after a persi
 });
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }

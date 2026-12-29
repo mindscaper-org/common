@@ -14,8 +14,7 @@ import assert from 'node:assert/strict';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 export function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (reason: unknown) => void } {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 /** Let the page's promise chain and the protocol's microtasks run out. */

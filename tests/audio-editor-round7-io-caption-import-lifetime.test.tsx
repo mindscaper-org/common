@@ -15,7 +15,7 @@ import { normalizeVideoCaptionTrackV1 } from '../src/common/editor/video-caption
 import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixture.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { framescaperLifetimeController, LifetimeFinishingDialog, lifetimeButton, lifetimeChange } from './helpers/framescaper-lifetime-controller-fixture.tsx';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const mode of ['healthy', 'closed', 'new-project', 'retargeted'] as const) test(`pending caption file belongs to its original dialog and project (${mode})`, async context => {
 	const dom = installReactTestDom();
@@ -26,8 +26,7 @@ for (const mode of ['healthy', 'closed', 'new-project', 'retargeted'] as const) 
 	const root = createRoot(dom.container as unknown as Element);
 	let current = createFramescaperProject(PROFILE, { id: 'original' });
 	const original = current;
-	let resolveChoice: (value: readonly unknown[]) => void = () => undefined;
-	const choosing = new Promise<readonly unknown[]>(resolve => { resolveChoice = resolve; });
+	const { promise: choosing, resolve: resolveChoice } = createTestDeferred<readonly unknown[]>();
 	let opened = 0;
 	let released = 0;
 	let commits = 0;

@@ -28,7 +28,7 @@ for (const decision of ['recover', 'discard'] as const) test(`a completed ${deci
 		controller={{ actions: { recording: { cycle: { recover: finish, discard: finish } } } }}
 		copy={copy} run={operation => operation()} onClose={() => { closed++; }} />);
 	const submit = () => {
-		const button = Array.from(dom.container.querySelectorAll('button')).find(element => element.textContent === (decision === 'recover' ? 'Recover takes' : 'Discard takes'));
+		const button = [...dom.container.querySelectorAll('button')].find(element => element.textContent === (decision === 'recover' ? 'Recover takes' : 'Discard takes'));
 		assert.ok(button);
 		reactProps(button).onClick?.();
 	};
@@ -44,7 +44,7 @@ for (const decision of ['recover', 'discard'] as const) test(`a completed ${deci
 		await act(async () => submit());
 		await act(async () => retiredCompletion());
 		assert.equal(closed, 1, 'an earlier decision must not close a refreshed recovery authority');
-		const working = Array.from(dom.container.querySelectorAll('button')).find(element => element.textContent === (decision === 'recover' ? 'Recovering' : 'Discarding'));
+		const working = [...dom.container.querySelectorAll('button')].find(element => element.textContent === (decision === 'recover' ? 'Recovering' : 'Discarding'));
 		assert.ok(working);
 		assert.equal(reactProps(working).disabled, true, 'earlier completion must not clear a newer pending decision');
 		await act(async () => root.render(<div role="dialog">Preferences</div>));

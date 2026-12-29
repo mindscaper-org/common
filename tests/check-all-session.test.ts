@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { prepareCheckAllSession, type CheckAllSessionHost } from '../scripts/lib/check-all-session.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function fixture() {
 	const commands: { args: readonly string[]; privileged: boolean; env: NodeJS.ProcessEnv }[] = [];
@@ -100,7 +101,7 @@ test('check-all refuses unavailable kernel support before privileged setup', asy
 		assert.equal(f.commands.length, 0);
 	}
 	const f = fixture();
-	f.host.read = () => Promise.reject(Object.assign(new Error('not found'), { code: 'ENOENT' }));
+	f.host.read = () => Promise.reject(fixtureError('not found', { code: 'ENOENT' }));
 	await assert.rejects(prepareCheckAllSession(f.options), /cgroup v2/iu);
 	assert.equal(f.commands.length, 0);
 });

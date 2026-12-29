@@ -103,7 +103,7 @@ test('the production baseline ports stream pathless bytes over the negotiated Me
 	await ports.complete!(request);
 	assert.equal(fixture.probedFrames, 2);
 	assert.equal(controlValues.some((value) => JSON.stringify(value).includes(fixture.root)), false);
-	assert.equal(controlValues.some((value) => containsBytes(value)), false,
+	assert.equal(controlValues.some(containsBytes), false,
 		'control IPC never carries media bytes');
 	const transactionId = (controlValues.find((value) => (
 		(value as { operation?: string }).operation === 'prepare-write'

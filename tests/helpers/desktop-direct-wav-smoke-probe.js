@@ -23,7 +23,7 @@ export function validDesktopDirectWavRendererResult(overrides = {}) {
 }
 
 export function validDesktopDirectWavNativeEvidence({
-	selectionPurposes = Array.from({ length: 5 }, () => 'audio-pcm-mix'),
+	selectionPurposes = Array(5).fill('audio-pcm-mix'),
 	...overrides
 } = {}) {
 	return {

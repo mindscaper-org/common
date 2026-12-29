@@ -5,7 +5,7 @@ import { writeMidiFile } from '../../src/common/editor/midi-file.ts';
 import { rawMidi } from './midi-chronology-custody-fixtures.ts';
 
 export function exactWave(name: string, channels: readonly Float32Array[], sampleRate = 48_000): File {
-	return new File([Uint8Array.from(encodeWav(Array.from(channels), { sampleRate, bitDepth: 32, float: true, dither: false }))], name, { type: 'audio/wav' });
+	return new File([Uint8Array.from(encodeWav([...channels], { sampleRate, bitDepth: 32, float: true, dither: false }))], name, { type: 'audio/wav' });
 }
 
 export function fastConductorMidi(): Uint8Array<ArrayBuffer> {

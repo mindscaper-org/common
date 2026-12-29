@@ -19,7 +19,7 @@ import {
 } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PROFILE = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 const PROJECT = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options());
@@ -107,10 +107,8 @@ test('deferred work waits for an explicit wake and hardware reservations stay ex
 		let active = 0;
 		let maximumActive = 0;
 		let helperStarts = 0;
-		let enterFirst!: () => void;
-		const firstStarted = new Promise<void>((resolve) => { enterFirst = resolve; });
-		let releaseFirst!: () => void;
-		const firstBarrier = new Promise<void>((resolve) => { releaseFirst = resolve; });
+		const { promise: firstStarted, resolve: enterFirst } = createTestDeferred<void>();
+		const { promise: firstBarrier, resolve: releaseFirst } = createTestDeferred<void>();
 		const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 			queue: runtime.queue, roots: runtime.roots, lease: () => runtime.lease.lease(),
 			now: () => ++now, available: () => true, nativeMediaEnabled: () => true,
@@ -166,8 +164,7 @@ test('reorder changes the next durable dispatch rather than only its displayed p
 	await runtime.ready;
 	try {
 		const records = queueRecords(runtime, 3, ++now);
-		let releaseFirst!: () => void;
-		const firstBarrier = new Promise<void>((resolve) => { releaseFirst = resolve; });
+		const { promise: firstBarrier, resolve: releaseFirst } = createTestDeferred<void>();
 		const started: string[] = [];
 		const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 			queue: runtime.queue, roots: runtime.roots, lease: () => runtime.lease.lease(),
@@ -200,10 +197,8 @@ test('async dispatcher disposal aborts a running job and waits for authenticated
 	await runtime.ready;
 	try {
 		const [record] = queueRecords(runtime, 1, ++now);
-		let releaseCleanup!: () => void;
-		const cleanupBarrier = new Promise<void>((resolve) => { releaseCleanup = resolve; });
-		let helperStarted!: () => void;
-		const helperStart = new Promise<void>((resolve) => { helperStarted = resolve; });
+		const { promise: cleanupBarrier, resolve: releaseCleanup } = createTestDeferred<void>();
+		const { promise: helperStart, resolve: helperStarted } = createTestDeferred<void>();
 		const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 			queue: runtime.queue, roots: runtime.roots, lease: () => runtime.lease.lease(),
 			now: () => ++now, available: () => true, nativeMediaEnabled: () => true,
@@ -239,8 +234,7 @@ test('pausing a running selected V14 job reports paused cleanup for regenerated 
 	await runtime.ready;
 	try {
 		const [record] = queueRecords(runtime, 1, ++now);
-		let helperStarted!: () => void;
-		const started = new Promise<void>((resolve) => { helperStarted = resolve; });
+		const { promise: started, resolve: helperStarted } = createTestDeferred<void>();
 		const outcomes: string[] = [];
 		const dispatcher = new FramescaperNativeMediaQueueDispatcherV3({
 			queue: runtime.queue, roots: runtime.roots, lease: () => runtime.lease.lease(),

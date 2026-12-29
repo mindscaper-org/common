@@ -286,8 +286,7 @@ test('a stale native meter startup failure cannot clear a newer replacement inte
 });
 
 test('an attached replacement starts before obsolete acquisition settles and keeps its input after late cleanup', async () => {
-	let release: () => void = () => {};
-	const pending = new Promise<void>(resolve => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
 	const original = fakeStream('old-native'), replacementStream = fakeStream('new-native');
 	const oldContext = new InputContext({ sampleRate: 48_000 }), currentContext = new InputContext({ sampleRate: 96_000 });
 	let requests = 0;

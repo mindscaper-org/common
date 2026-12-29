@@ -6,6 +6,7 @@ import test from 'node:test';
 import { verifyScapeReopenAssets } from '../src/common/editor/scape-project-reopen-assets.ts';
 import { ScapeExpandedByteBudget } from '../src/common/scape/expanded-byte-budget.ts';
 import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../src/common/scape/archive-envelope.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function asset(name: string, bytes: Uint8Array) {
 	const descriptor: ScapeAssetDescriptor = { sourceId: name, kind: 'video', encoding: 'original', entry: name,
@@ -117,7 +118,7 @@ test('reopen compares current OPFS video slices against the authenticated archiv
 	emitted = Uint8Array.of(10, 20, 30, 40, 255);
 	await assert.rejects(verify(), /SHA-256 verification/u);
 	emitted = bytes;
-	const uncertain = Object.assign(new Error('Could not establish whether the video exists.'), { name: 'NotFoundError' });
+	const uncertain = fixtureError('Could not establish whether the video exists.', { name: 'NotFoundError' });
 	failRead = uncertain;
 	await assert.rejects(verify(), error => error === uncertain);
 	failRead = new DOMException('Gone', 'NotFoundError');
@@ -144,8 +145,8 @@ test('valid archive PCM offers a separate copy when its local body is missing, p
 	const missing = new Error('The requested local audio source is missing.', { cause: new DOMException('Missing', 'NotFoundError') });
 	await assert.rejects(verify(missing), { name: 'ScapeProjectReopenConflictError' });
 	const unavailable = [
-		Object.assign(new Error('Could not establish whether the source exists.'), { name: 'NotFoundError' }),
-		Object.assign(new Error('Backend failed to verify the source.'), { name: 'PcmStorageCorruptionError' }),
+		fixtureError('Could not establish whether the source exists.', { name: 'NotFoundError' }),
+		fixtureError('Backend failed to verify the source.', { name: 'PcmStorageCorruptionError' }),
 	];
 	for (const failure of unavailable) await assert.rejects(verify(failure), error => error === failure);
 	const denied = new DOMException('Storage access denied', 'NotAllowedError');

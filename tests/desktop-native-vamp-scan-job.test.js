@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createNativePluginScanJobRunner } from '../desktop/native-helper-scan-job.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('the scanner returns exact Vamp analyzer-library observations instead of effect entries', async () => {
 	const runner = createNativePluginScanJobRunner({
@@ -19,7 +20,7 @@ test('the scanner returns exact Vamp analyzer-library observations instead of ef
 			scanExactLibrary: async (path, sampleRate, context) => {
 				assert.equal(sampleRate, 48_000);
 				assert.equal(context.sha256, path.endsWith('a.so') ? 'a'.repeat(64) : 'b'.repeat(64));
-				if (path.endsWith('not-vamp.so')) throw Object.assign(new Error('not Vamp'), { code: 'library-malformed' });
+				if (path.endsWith('not-vamp.so')) throw fixtureError('not Vamp', { code: 'library-malformed' });
 				return [descriptor()];
 			},
 		}),

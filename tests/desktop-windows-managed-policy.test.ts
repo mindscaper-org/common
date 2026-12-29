@@ -9,6 +9,7 @@ import test from 'node:test';
 import { promisify } from 'node:util';
 import ts from 'typescript';
 import { executeWindowsRegistryQuery, loadWindowsManagedPolicy } from '../desktop/windows-managed-policy.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('the registry subprocess receives EOF and can return both Unicode launch presets', async () => {
 	const script = `
@@ -164,7 +165,7 @@ test('unrecognized native registry output falls back to the policy reader', asyn
 });
 
 test('a registry query timeout reports the deadline instead of the command', async () => {
-	const timedOut = Object.assign(new Error('Command failed: powershell.exe -Command payload'), { code: 'ETIMEDOUT' });
+	const timedOut = fixtureError('Command failed: powershell.exe -Command payload', { code: 'ETIMEDOUT' });
 	await assert.rejects(loadWindowsManagedPolicy({ platform: 'win32', productId: 'soundscaper', environment: { SystemRoot: 'C:\\Windows' },
 		execute: async () => { throw timedOut; } }), { message: 'The Windows registry policy query timed out after 30 seconds.' });
 });

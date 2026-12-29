@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digestOf } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,12 +18,13 @@ import {
 	resolveLocalModelRoot,
 	type LocalModelArtifact,
 } from '../desktop/local-model-store.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('directory sync portability errors are benign but storage failures are not', () => {
 	for (const code of ['EINVAL', 'ENOTSUP', 'EISDIR', 'EPERM']) {
-		assert.equal(isLocalModelDirectorySyncErrorBenign(Object.assign(new Error(code), { code })), true);
+		assert.equal(isLocalModelDirectorySyncErrorBenign(fixtureError(code, { code })), true);
 	}
-	assert.equal(isLocalModelDirectorySyncErrorBenign(Object.assign(new Error('I/O'), { code: 'EIO' })), false);
+	assert.equal(isLocalModelDirectorySyncErrorBenign(fixtureError('I/O', { code: 'EIO' })), false);
 });
 
 async function createStore(): Promise<{ store: FileLocalModelStore; root: string }> {
@@ -31,10 +32,6 @@ async function createStore(): Promise<{ store: FileLocalModelStore; root: string
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 	return { store, root };
-}
-
-function digestOf(contents: string): string {
-	return fixtureSha256(contents);
 }
 
 async function publish(

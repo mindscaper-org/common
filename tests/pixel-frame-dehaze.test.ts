@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withDehazePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-dehaze-v1.ts';
 import { DEHAZE_SOURCE_V1 } from './helpers/video-dehaze-reference.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const limits = { maximumSidePixels: 1024, maximumPixels: 262144, maximumBytes: 1048576 };
 const effect = () => ({ id: 'dehaze', type: 'dehaze-v1', enabled: true, params: { amount: 100 } });
 function frame(large = false) { return { descriptor: { schemaVersion: 1, width: large ? 512 : 2, height: large ? 256 : 2,
 	sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: new Uint8Array(large ? Array.from({ length: 512 * 256 * 4 }, (_, n) => n % 4 === 3 ? 255 : 128) : DEHAZE_SOURCE_V1) }; }
-function held() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }
+function held() { const { promise, resolve: release } = createTestDeferred<void>(); return { promise, release }; }
 
 test('Dehaze joins held consumers and wipes captured output backing through fulfillment or opaque refusal', async () => {
 	for (const fail of [false,true]) {

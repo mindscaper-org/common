@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, MockAudioBuffer } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const generic of [false, true]) test(`File Import preserves the MPEG programme when its file identity is generic=${generic}`, async () => {
 	const original = await crcOffsetMp3Fixture('unprotected');
@@ -58,7 +59,7 @@ test('generic MPEG sniffing preserves explicit identities, free-format and malfo
 test('Cancel releases an outstanding generic identity range and retains its exact reason', { timeout: 2000 }, async () => {
 	const { inspectStreamedAudioImportFile } = await import('../src/common/editor/streamed-audio-content-admission.ts');
 	const original = await crcOffsetMp3Fixture('unprotected'), abort = new AbortController();
-	let enter = (): void => {}; const entered = new Promise<void>(resolve => { enter = resolve; });
+	const { promise: entered, resolve: enter } = createTestDeferred<void>();
 	let finish = (_bytes: ArrayBuffer): void => {};
 	class Held extends File { override slice(start = 0, end = this.size, type = ''): Blob {
 		const blob = super.slice(start, end, type); blob.arrayBuffer = () => new Promise(resolve => { finish = resolve; enter(); }); return blob;

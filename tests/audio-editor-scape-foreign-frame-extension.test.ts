@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -121,4 +121,3 @@ async function fixture(t: TestContext, withAudio: boolean) {
 	return { project, archive: exported.blob, source, sourceMetadata: withAudio ? await source.getSourceMetadata(SOURCE) : null,
 		destination, retention, frame: createFramescaperScapeNativeRuntime(PROFILE) };
 }
-function hash(bytes: Uint8Array): string { return fixtureSha256(bytes); }

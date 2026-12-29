@@ -186,7 +186,7 @@ test('spectrogram tiles bound nonlinear warp requests by mapped source frames', 
 	assert.ok(spans.length > 1);
 	assert.ok(spans.every((span) => span <= 252));
 	assert.deepEqual(result.channels[0]!.map((column) => column[0]),
-		[0, 20 / 320, 40 / 320, 180 / 320].map((value) => Math.fround(value)));
+		[0, 20 / 320, 40 / 320, 180 / 320].map(Math.fround));
 });
 
 test('PFFFT retains a sustained tone through the first, middle, and last streamed PCM tiles', async () => {

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 import {
 	createEditorTransportService,
@@ -396,8 +396,7 @@ test('metronome replaces a queued click when audible playback starts later', asy
 
 test('turning the metronome off fences an in-flight audio-context lookup', async () => {
 	const fixture = createTransportFixture();
-	let resolveContext!: (value: unknown) => void;
-	const openingContext = new Promise<unknown>((resolve) => { resolveContext = resolve; });
+	const { promise: openingContext, resolve: resolveContext } = createTestDeferred<unknown>();
 	const starts: number[] = [];
 	fixture.setAudioContext(openingContext);
 	fixture.state.metronomeEnabled = true;
@@ -415,8 +414,7 @@ test('turning the metronome off fences an in-flight audio-context lookup', async
 
 test('restarting during audio-context lookup cannot overlap metronome schedulers', async () => {
 	const fixture = createTransportFixture();
-	let resolveContext!: (value: unknown) => void;
-	const openingContext = new Promise<unknown>((resolve) => { resolveContext = resolve; });
+	const { promise: openingContext, resolve: resolveContext } = createTestDeferred<unknown>();
 	const starts: number[] = [];
 	let scheduledTimers = 0;
 	const realSetTimeout = globalThis.setTimeout;

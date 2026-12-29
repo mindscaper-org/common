@@ -32,7 +32,7 @@ for (const kind of ['clip', 'time', 'empty'] as const) test(`Manage labels match
 			snapshot={controller.getSnapshot()} copy={{ ...COPY, newLabel: 'New label' }} locale="en" run={(operation: () => unknown) => operation()}
 			fileService={null} playbackMeterSettings={null} showArmControls={false} displayAudioSupported={false}
 			onOpenEffects={() => undefined} effectsPanelTarget={null} onEffectWindowChange={() => undefined} blocked={false} />); });
-		const add = Array.from(dom.container.querySelectorAll('button')).find(button => button.textContent === 'New label');
+		const add = [...dom.container.querySelectorAll('button')].find(button => button.textContent === 'New label');
 		assert.ok(add); await act(async () => { reactProps(add).onClick(); });
 		const exported = await controller.actions.labels.export({ download: false });
 		const [start, end] = exported.text.split('\t').map(Number);

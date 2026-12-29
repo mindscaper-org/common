@@ -93,7 +93,7 @@ function recording(mute = false) {
 }
 function pcm() { return [new Float32Array(4800).fill(.25), new Float32Array(4800).fill(-.125)]; }
 function assertPcm(values: ReadonlyMap<string, number[][]>): void {
-	assert.equal(values.size, 1); assertPcmChannelsEqual([...values.values()][0], pcm().map(channel => Array.from(channel)));
+	assert.equal(values.size, 1); assertPcmChannelsEqual([...values.values()][0], pcm().map(channel => [...channel]));
 }
 function assignment(project: SoundscaperProject, sourceName: string, destinationName: string): void {
 	const endpoint = (name: string) => {

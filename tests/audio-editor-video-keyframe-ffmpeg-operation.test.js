@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const ffmpegModuleUrl = `data:text/javascript,${encodeURIComponent(`
 	export class FFmpeg {
@@ -336,7 +337,7 @@ test('tearing down a stream after the runtime is gone is a no-op, not a refusal'
 		terminateRuntime() { terminated = true; },
 		isRuntimeTerminated() { return terminated; },
 	});
-	const cancelled = Object.assign(new Error('The video export was cancelled.'), { name: 'AbortError' });
+	const cancelled = fixtureError('The video export was cancelled.', { name: 'AbortError' });
 
 	await assert.rejects(
 		runVideoKeyframeEncoderOperation(host, async (lease) => {

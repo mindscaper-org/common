@@ -6,10 +6,11 @@ import { createStoredChunkProvider } from '../src/common/editor/controller/sourc
 import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
 import { SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from '../src/common/editor/storage/source-pcm-read-session.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const source = { id: 'owned', storageKey: 'owned', frameCount: 1, channelCount: 1, sampleRate: 48_000, chunkFrames: 1 };
 const metadata = { ...source, storage: 'opfs', sourceToken: 'generation', chunkCount: 1 };
-const released = Object.assign(new Error('Source PCM read sessions are being released.'), { name: SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME });
+const released = fixtureError('Source PCM read sessions are being released.', { name: SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME });
 
 test('a real maintenance-aborted opening reopens once and later provider reads remain playable', async () => {
 	const started = deferred<void>();

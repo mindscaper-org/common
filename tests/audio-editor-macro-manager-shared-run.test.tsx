@@ -6,6 +6,7 @@ import { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { changeFile, click, macroSnapshot, mountedMacroManagerFixture } from './helpers/macro-manager-fixture.tsx';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('the footer Run macro button runs the selected program and then the selected step macro', async () => {
 	const fixture = await mountedMacroManagerFixture();
@@ -55,7 +56,7 @@ test('the footer disables an empty program and cancels a running program', async
 		await click(fixture.button('Cancel run'));
 		assert.equal(fixture.cancels(), 1);
 		await act(async () => {
-			fixture.scriptRuns[0]!.settlement.reject(Object.assign(new Error('Cancelled'), { name: 'AbortError' }));
+			fixture.scriptRuns[0]!.settlement.reject(fixtureError('Cancelled', { name: 'AbortError' }));
 			await Promise.resolve();
 		});
 		assert.equal(fixture.find('[data-macro-script-log]')?.getAttribute('data-outcome'), 'cancelled');

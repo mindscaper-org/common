@@ -7,6 +7,7 @@ import {
 	readBoundedRegularFile,
 	type BoundedRegularFileHandle,
 } from '../desktop/bounded-regular-file.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('bounded regular-file reads require every byte promised by the initial stat', async () => {
 	const handle = fakeHandle({ declaredSize: 3, chunks: [Uint8Array.of(1, 2), new Uint8Array()] });
@@ -97,7 +98,7 @@ test('bounded reads stop before the next packet and close after cancellation', a
 });
 
 test('preserved bounded reads propagate open, inspection, and close failures', async () => {
-	const denied = Object.assign(new Error('denied'), { code: 'EACCES' });
+	const denied = fixtureError('denied', { code: 'EACCES' });
 	await assert.rejects(readBoundedRegularFile('/scratch/output', 8, {
 		failureMode: 'preserve',
 		openFile: async () => { throw denied; },

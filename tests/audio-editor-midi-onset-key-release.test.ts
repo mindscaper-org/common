@@ -25,7 +25,7 @@ for (const mode of [123, 124, 125, 126, 127]) for (const after of [false, true])
 		assert.equal(note.durationFrames, after ? 1 : 96_000);
 		await controller.actions.midi.updateNote(clip.id, note.id, { durationFrames: 96_000 });
 		const updated = controller.project!.clips[0]!;
-		const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => Array.from(chunk)));
+		const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => [...chunk]));
 		if (after) assert.equal(peak(samples), 0);
 		else assert.ok(peak(samples) > 0.02);
 	});
@@ -116,7 +116,7 @@ for (const held of [false, true]) test(`shared-channel causal release keeps file
 	const clip = controller.project!.clips[0]!, note = readMidiClip(clip)!.notes[0]!;
 	await controller.actions.midi.updateNote(clip.id, note.id, { durationFrames: 96_000 });
 	const updated = controller.project!.clips.find(value => value.id === clip.id)!;
-	const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => Array.from(chunk)));
+	const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => [...chunk]));
 	if (held) assert.ok(peak(samples) > 0.02);
 	else assert.equal(peak(samples), 0);
 });

@@ -332,6 +332,5 @@ test('repeated capture failures stop the filmstrip while waveform analysis succe
 });
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }

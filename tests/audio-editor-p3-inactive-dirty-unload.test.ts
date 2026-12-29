@@ -5,6 +5,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 type Tab = Readonly<{ projectId: string; dirty: boolean }>;
@@ -14,7 +15,7 @@ for (const operation of ['new', 'close-active', 'close-inactive'] as const) for 
 	Object.assign(window, { addEventListener(type: string, listener: (event: BeforeUnloadEvent) => void) {
 		if (type === 'beforeunload') listeners.push(listener);
 	} });
-	let lose = (): void => {}; const lost = new Promise<void>(resolve => { lose = resolve; });
+	const { promise: lost, resolve: lose } = createTestDeferred<void>();
 	let hasLost = false, rejectProjectSave = false, firstId = '';
 	const runtime = createSoundscaperProjectRuntimeSelection(), session = runtime.createSessionController();
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });

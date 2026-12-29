@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { OpfsSyncStoragePort } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function unusedStorageWorker(): OpfsSyncStoragePort {
 	return {
@@ -172,7 +173,7 @@ test('an error named NotFoundError cannot grant async creation and cleanup right
 	const directory = {
 		async getFileHandle(_path: string, options?: { create?: boolean }) {
 			operations.push(options?.create ? 'create' : 'lookup');
-			throw Object.assign(new Error('Unconfirmed file lookup.'), { name: 'NotFoundError' });
+			throw fixtureError('Unconfirmed file lookup.', { name: 'NotFoundError' });
 		},
 		async removeEntry() { operations.push('remove'); },
 	};

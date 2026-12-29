@@ -11,6 +11,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createEffect } from '../src/common/editor/effects.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const [name, changes] of [
 	['gain', { gain: 0.5 }],
@@ -60,8 +61,7 @@ function createFixture(context: test.TestContext, initial: Readonly<Record<strin
 		sources: [createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 38_400, channelCount: 1 })],
 		clips: [createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 38_400, sourceDurationFrames: 38_400, ...initial })],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
-	let begin: () => void = () => {};
-	const started = new Promise<void>(resolve => { begin = resolve; });
+	const { promise: started, resolve: begin } = createTestDeferred<void>();
 	let finish: () => void = () => {};
 	const analysis = new Promise<{ peakAmplitude: number; integratedLufs: number }>(resolve => {
 		finish = () => resolve({ peakAmplitude: 0.1, integratedLufs: -20 });

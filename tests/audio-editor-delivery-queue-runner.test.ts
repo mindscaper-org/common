@@ -5,9 +5,10 @@ import test from 'node:test';
 
 import { createDeliveryQueueRunner } from '../src/common/editor/controller/export/internal/delivery/delivery-queue-runner.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function abortError() {
-	return Object.assign(new Error('Aborted'), { name: 'AbortError' });
+	return fixtureError('Aborted', { name: 'AbortError' });
 }
 
 function job(jobId: string) {
@@ -47,7 +48,7 @@ test('a failing job is recorded as failed and does not stop the queue', async ()
 	const runner = createDeliveryQueueRunner({
 		runJob: async (entry) => {
 			ran.push(entry.jobId);
-			if (entry.jobId === 'a') throw Object.assign(new Error('encoder died'), { name: 'EncoderFault' });
+			if (entry.jobId === 'a') throw fixtureError('encoder died', { name: 'EncoderFault' });
 		},
 	});
 	runner.enqueue(job('a'));

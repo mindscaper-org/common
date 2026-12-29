@@ -9,6 +9,7 @@ import type { ClipTransformProject } from '../src/common/editor/controller/clip-
 import { createEffect } from '../src/common/editor/effects.js';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import type { EngineRenderMixOptions } from '../src/common/editor/engine/public-api.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture(prepare: () => Promise<void> = async () => {}) {
 	const clip = { id: 'pitched', sourceId: 'source', kind: 'audio' as const, timelineStartFrame: 0,
@@ -44,8 +45,7 @@ test('clip normalization prepares only its transformed target before measuring a
 });
 
 test('canceled normalization preparation cannot allocate a late measurement engine', async () => {
-	let finish = () => {};
-	const held = new Promise<void>(resolve => { finish = resolve; });
+	const { promise: held, resolve: finish } = createTestDeferred<void>();
 	const f = fixture(() => held), abort = new AbortController();
 	const result = renderClipNormalizationAudio(f.resources, f.project, f.clip, f.buffer, abort.signal);
 	const rejected = assert.rejects(result, { name: 'AbortError' });

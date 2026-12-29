@@ -11,8 +11,7 @@ const importer = { AUDACITY_SHORTCUT_IMPORT_MAX_BYTES, parseAudacityShortcutImpo
 const plan = parseAudacityShortcutImport('<audacitykeyboard><command name="NewMonoTrack" key="Alt+N"/></audacitykeyboard>', {});
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function fixture(options: {

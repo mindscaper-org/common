@@ -148,7 +148,7 @@ test('waveform helpers map source windows and compute validated peak pyramids', 
 	assert.equal(waveformPeaksHaveRms(peaks, { frameCount: 8, channelCount: '1' }), false);
 	assert.equal(peaks.levels[0]?.channels[0]?.minimums[0], -1);
 	assert.equal(peaks.levels[0]?.channels[0]?.maximums[0], 1);
-	assert.deepEqual(Array.from(mixToMono([channels[0] as Float32Array, channels[0] as Float32Array])), Array.from(channels[0] as Float32Array));
+	assert.deepEqual([...mixToMono([channels[0] as Float32Array, channels[0] as Float32Array])], Array.from(channels[0] as Float32Array));
 	assert.equal(peakCacheKey('source'), 'audio-editor-peaks-v2:source');
 	assert.equal(legacyPeakCacheKey('source'), 'audio-editor-peaks-v1:source');
 });

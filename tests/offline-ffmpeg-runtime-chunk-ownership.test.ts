@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -18,10 +18,6 @@ import {
 
 const encoder = new TextEncoder();
 const version = FFMPEG_RUNTIME_PUBLIC_PREFIX.split('/').at(-1)!;
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
-}
 
 function mutatingResponse(bytes: Uint8Array, index: number, contentType: string): Response {
 	const shared = bytes.slice();

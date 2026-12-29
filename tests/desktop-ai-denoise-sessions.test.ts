@@ -5,6 +5,7 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { AiDenoiseSessions, type AiDenoisePort } from '../desktop/ai-denoise-sessions.ts';
 import type { SherpaExecutionProvider } from '../desktop/assistance-sherpa-acceleration.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const request = (id = 0) => ({ sessionId: id.toString(16).padStart(40, '0'), sampleRate: 48000, channelCount: 1 });
 class Owner extends EventEmitter { isDestroyed() { return false; } }
@@ -126,7 +127,7 @@ test('failed fallback process creation closes its held port without throwing fro
 function scratchFailureFixture(providers: readonly SherpaExecutionProvider[], stage?: () => Promise<{ scratchError: unknown }>) {
 	const children: Child[] = [], errors: unknown[] = [];
 	const owner = new Owner(), port = new Port();
-	const scratchError = Object.assign(new Error('WebGPU staging directory is full'), { code: 'ENOSPC' });
+	const scratchError = fixtureError('WebGPU staging directory is full', { code: 'ENOSPC' });
 	const grant = { modelPath: '/private/pinned.onnx', executionProviders: providers };
 	let stageCalls = 0;
 	const sessions = new AiDenoiseSessions({
@@ -202,7 +203,7 @@ test('strict validation keeps WebGPU as the sole route on a classified scratch r
 });
 
 test('an unclassified read failure never retries a provider even with the same errno', async t => {
-	const error = Object.assign(new Error('Reading the original model failed'), { code: 'ENOSPC' });
+	const error = fixtureError('Reading the original model failed', { code: 'ENOSPC' });
 	const run = scratchFailureFixture(['webgpu', 'cpu'], async () => { throw error; });
 	t.after(() => run.sessions.dispose());
 	await run.sessions.open(request(), run.port, run.owner);

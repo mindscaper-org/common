@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createSourcePcmReadSession, SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from '../src/common/editor/storage/source-pcm-read-session.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function fixture(maximumConcurrentReads = 2) {
 	const pending = new Map<number, Readonly<{ resolve(): void; reject(error: unknown): void }>>();
@@ -20,7 +21,7 @@ function fixture(maximumConcurrentReads = 2) {
 			peakActive = Math.max(peakActive, active);
 			try {
 				await new Promise<void>((resolve, reject) => {
-					const onAbort = () => { reject(Object.assign(new Error('backend abort'), { name: 'AbortError' })); };
+					const onAbort = () => { reject(fixtureError('backend abort', { name: 'AbortError' })); };
 					signal?.addEventListener('abort', onAbort, { once: true });
 					pending.set(index, {
 						resolve() { signal?.removeEventListener('abort', onAbort); resolve(); },

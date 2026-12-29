@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -50,10 +50,6 @@ interface TensorValue {
 	readonly type: string;
 	readonly data: Uint8Array | Float32Array | BigInt64Array;
 	readonly dims: readonly number[];
-}
-
-function digest(value: Uint8Array | string): string {
-	return fixtureSha256(value);
 }
 
 function audio(frameCount = 1_001, sampleRate = 48_000): Uint8Array {

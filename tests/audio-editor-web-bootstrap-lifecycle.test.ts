@@ -15,8 +15,7 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 function confirmation(log: string[]): MonoConversionConfirmation {

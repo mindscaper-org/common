@@ -30,7 +30,7 @@ for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true
 		await controller.actions.midi.updateNote(clip.id, note.id, { durationFrames: 96_000 });
 		const updated = controller.project!.clips.find(value => value.id === clip.id)!;
 		assert.equal(readMidiClip(updated)!.notes[0]!.durationFrames, 96_000, 'the authored edit remains intact');
-		const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => Array.from(chunk)));
+		const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => [...chunk]));
 		assert.ok(peak(samples, 4800, 9600) > 0.02, 'the original key onset remains audible');
 		if (sustain) assert.ok(peak(samples, 30_000, 40_000) > 0.02, 'pedal-held sound survives key release');
 		assert.equal(peak(samples, sustain ? 78_000 : 30_000, sustain ? 88_000 : 40_000), 0,

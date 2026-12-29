@@ -7,9 +7,10 @@ import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, MockAudioBuffer } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { aacLcAdtsPceFixture } from './helpers/os-audio-codec-fixtures.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {}; const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
+	const { promise: ready, resolve: release } = createTestDeferred<void>(); return { ready, release };
 }
 
 for (const rejectLate of [false, true]) test(`File Import Cancel retires the optional marker signature read (late failure=${rejectLate})`, async () => {

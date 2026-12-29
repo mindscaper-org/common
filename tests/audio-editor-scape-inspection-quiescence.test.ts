@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createScapeInspectionQuiescence } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('a fence drains every admitted inspection generation after replacement', async () => {
 	const quiescence = createScapeInspectionQuiescence();
@@ -79,7 +80,7 @@ test('overlapping fences retain admission and permanent close preserves its exac
 	secondFence.release();
 
 	const active = quiescence.admit();
-	const closeReason = Object.assign(new Error('The editor controller was disposed.'), {
+	const closeReason = fixtureError('The editor controller was disposed.', {
 		code: 'DISPOSED',
 	});
 	quiescence.close(closeReason);

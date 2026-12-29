@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -65,10 +65,6 @@ function createFixture(mutate = () => undefined) {
 	mutate(manifest, { root, sourceRoot, payloadRoot });
 	writeFileSync(join(root, NATIVE_HELPER_ADDON_ROOT, 'source-manifest.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
 	return root;
-}
-
-function digest(bytes) {
-	return fixtureSha256(bytes);
 }
 
 test('the checked-in native helper addon sources and payloads match their pins', () => {

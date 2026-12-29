@@ -5,6 +5,7 @@ import { registerHooks } from 'node:module';
 import test from 'node:test';
 import { DesktopVampAnalyzerRegistry } from '../desktop/vamp-analyzer-registry.ts';
 import { admitVampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 registerHooks({ resolve(specifier, context, nextResolve) {
 	const prefix = './project-library-runtime/desktop/';
 	return nextResolve(specifier.startsWith(prefix) ? `./${specifier.slice(prefix.length).replace(/\.js$/u, '.ts')}` : specifier, context);
@@ -21,7 +22,7 @@ const descriptors = Array.from({ length: 100 }, (_, index) => admitVampAnalyzerD
 test('Vamp allowance persistence stores each complete authenticated catalog once and restores decisions', async () => {
 	let contents: string | null = null;
 	const fileSystem = { statSync: () => ({ size: Buffer.byteLength(contents ?? '') }),
-		readFileSync: () => { if (contents === null) throw Object.assign(new Error('missing'), { code: 'ENOENT' }); return contents; },
+		readFileSync: () => { if (contents === null) throw fixtureError('missing', { code: 'ENOENT' }); return contents; },
 		writeFile: async (_path: string, value: string) => { contents = value; } };
 	const errors: unknown[] = [];
 	const store = createVampAnalyzerAllowanceStore({ filePath: '/allowances.json', fileSystem,

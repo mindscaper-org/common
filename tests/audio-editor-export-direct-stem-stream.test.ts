@@ -16,6 +16,7 @@ import {
 } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { inspectZip32Layout } from '../src/common/editor/controller/export/internal/archive/zip32.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('streams a reconstructible two-stem ZIP, closes it, and only then commits it', async () => {
 	const plan = eligiblePlan();
@@ -279,7 +280,7 @@ test('a stem whose bytes disagree with the plan fails the direct archive deliver
 
 	assert.equal(fixture.target.commits(), 0, 'a refused delivery is never committed');
 	assert.match(
-		fixture.errors.map((error) => String(error)).join('\n'),
+		fixture.errors.map(String).join('\n'),
 		/conformance|sample rate/iu,
 		'the delivery is refused for what conformance found, not published silently',
 	);
@@ -339,7 +340,7 @@ function serviceFixture(
 		exportGeneration: 0, exportAbort: null, mobile: false, outputUrl: null,
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const throwIfAborted = (signal?: AbortSignal | null) => {
 		if (signal?.aborted) throw abortError();
 	};

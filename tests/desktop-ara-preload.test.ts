@@ -24,7 +24,7 @@ test('ARA preload exposes pathless native operations with private PCM ownership'
 	const uploaded = (calls[1]!.value as { channels: Float32Array[] }).channels[0]!
 	assert.notEqual(uploaded.buffer, input.buffer)
 	input.fill(0)
-	assert.deepEqual(Array.from(uploaded), [1, 2, 3, 4])
+	assert.deepEqual([...uploaded], [1, 2, 3, 4])
 	await bridge.bind(session); await bridge.openEditor(session)
 	const output = await bridge.render({ ...session, startFrame: 0, frameCount: 4 })
 	assert.notEqual(output.channels[0]!.buffer, rendered.buffer)

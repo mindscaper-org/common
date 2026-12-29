@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import {
 	cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile,
 } from 'node:fs/promises';
@@ -301,8 +301,4 @@ async function withAliasedTemporaryDirectory(context, operation) {
 async function writeJson(path, value) {
 	await mkdir(dirname(path), { recursive: true });
 	await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
-}
-
-function digest(bytes) {
-	return fixtureSha256(bytes);
 }

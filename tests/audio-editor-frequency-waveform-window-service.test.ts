@@ -19,7 +19,7 @@ import {
 	generateFrequencyWaveformWindowWithFft,
 } from '../src/common/editor/frequency-waveform-analysis.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
-import { deferred, settle } from './helpers/async-test-control.ts';
+import { deferred, settle, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
@@ -277,11 +277,9 @@ function createFixture(options: Readonly<{
 	}>> = [];
 	let publishes = 0;
 	let firstSignal: AbortSignal | null = null;
-	let resolveStarted: () => void = () => undefined;
-	const firstGenerationStarted = new Promise<void>((resolve) => { resolveStarted = resolve; });
+	const { promise: firstGenerationStarted, resolve: resolveStarted } = createTestDeferred<void>();
 	let firstPcmSignal: AbortSignal | null = null;
-	let resolvePcmStarted: () => void = () => undefined;
-	const firstPcmReadStarted = new Promise<void>((resolve) => { resolvePcmStarted = resolve; });
+	const { promise: firstPcmReadStarted, resolve: resolvePcmStarted } = createTestDeferred<void>();
 	let project = { id: 'project', clips: [CLIP.id, ...options.extraClips ?? []].map(id => ({ ...CLIP, id, sourceStartFrame: 0 })),
 		sources: [{ ...SOURCE, frameCount: Number(SOURCE.frameCount) }] };
 	const service = createFrequencyWaveformWindowService({

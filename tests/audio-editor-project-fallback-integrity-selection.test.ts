@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256, fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -223,9 +223,5 @@ function audioDigest(sample: number): string {
 	const bytes = Buffer.alloc(8);
 	bytes.writeUInt32LE(1, 0);
 	bytes.writeFloatLE(sample, 4);
-	return fixtureSha256(bytes);
-}
-
-function digest(bytes: Uint8Array): string {
 	return fixtureSha256(bytes);
 }

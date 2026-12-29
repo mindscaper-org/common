@@ -42,7 +42,7 @@ test('body independently authenticates one native read and wipes its borrowed pi
 		assert.equal(nativeBody, input.body, 'native reading must not create an extra Blob handle');
 		assert.ok(nativeBuffer && frame);
 		assert.equal(frame.pixels.buffer, nativeBuffer);
-		assert.deepEqual([...frame.pixels], Array.from({ length: 24 }, () => 0));
+		assert.deepEqual([...frame.pixels], Array(24).fill(0));
 	} finally { heldRead = null; }
 });
 
@@ -87,7 +87,7 @@ test('a held native read joins cancellation and wipes its late buffer without in
 		cancel.abort(reason); await Promise.resolve();
 		assert.equal(settled, false, 'the owned read must drain before the operation settles');
 		pending.resolve(buffer); await assert.rejects(work, error => error === reason);
-		assert.equal(consumed, 0); assert.deepEqual([...new Uint8Array(buffer)], Array.from({ length: 24 }, () => 0));
+		assert.equal(consumed, 0); assert.deepEqual([...new Uint8Array(buffer)], Array(24).fill(0));
 	} finally { pending.resolve(buffer); heldRead = null; }
 });
 

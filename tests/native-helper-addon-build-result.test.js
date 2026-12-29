@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import {
 	chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
@@ -32,10 +32,6 @@ import {
 } from '../scripts/lib/native-fixture-plugins.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
-
-function digest(bytes) {
-	return fixtureSha256(bytes);
-}
 
 function createCheckoutFixture() {
 	const root = mkdtempSync(join(tmpdir(), 'soundscaper-native-helper-checkout-'));

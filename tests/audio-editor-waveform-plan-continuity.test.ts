@@ -29,7 +29,7 @@ test('pending zoom crops a retained summary to the new frame range', () => {
 	assert.equal(result.mode, 'summary');
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.3, 0.3, 0.4, 0.4)));
+	assert.deepEqual([...channel.maximum], [...Float32Array.of(0.3, 0.3, 0.4, 0.4)]);
 });
 
 test('pending zoom rejects changed source, edits, and nonoverlapping windows', () => {
@@ -46,7 +46,7 @@ test('a retained window follows zoom even when its source frame range stays unch
 	assert.equal(result.pixelsPerSample, 0.08);
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4)));
+	assert.deepEqual([...channel.maximum], [...Float32Array.of(0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4)]);
 	assert.strictEqual(reprojectPendingWaveform(result, sameRange, 100, 8), result);
 });
 
@@ -86,7 +86,7 @@ test('zooming out preserves the covered part in place without stretching it into
 	assert.ok(result);
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.1, 0.2, 0.3, 0.4, 0, 0, 0, 0)));
+	assert.deepEqual([...channel.maximum], [...Float32Array.of(0.1, 0.2, 0.3, 0.4, 0, 0, 0, 0)]);
 });
 
 test('multichannel retained summaries share column boundaries at the same resolution', context => {
@@ -114,7 +114,7 @@ test('reprojected frequency colors and bands follow the cropped audio window', a
 	assert.ok(rendering);
 	const result = reprojectPendingFrequencyWaveform(projection, rendering);
 	assert.ok(result);
-	assert.deepEqual(Array.from(result.centroidHz), [30, 30, 40, 40]);
+	assert.deepEqual([...result.centroidHz], [30, 30, 40, 40]);
 	assert.deepEqual(result.bands.low.channels, rendering.channels);
 	assert.strictEqual(reprojectPendingFrequencyWaveform(projection, plan), projection);
 });

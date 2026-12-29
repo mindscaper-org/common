@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { openAudacityWithRecovery } from '../src/common/editor/controller/document/internal/native-project/audacity-recovery-open.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('a damaged import retries the same untouched file once with recovery enabled', async () => {
 	const calls: Array<{ id: string; file: Blob; recover?: boolean }> = [];
@@ -10,7 +11,7 @@ test('a damaged import retries the same untouched file once with recovery enable
 	const client = {
 		async openFile(id: string, input: Blob, options: { readonly recover?: boolean }) {
 			calls.push({ id, file: input, recover: options.recover });
-			if (!options.recover) throw Object.assign(new Error('Missing sample block.'), { code: 'MISSING_SAMPLE_BLOCK' });
+			if (!options.recover) throw fixtureError('Missing sample block.', { code: 'MISSING_SAMPLE_BLOCK' });
 			return { readOnly: false };
 		},
 	};
@@ -24,7 +25,7 @@ test('a damaged import retries the same untouched file once with recovery enable
 test('unsafe schema, newer formats, cancellation, quota and size failures are never recovery retries', async () => {
 	for (const code of ['UNSAFE_SCHEMA', 'UNSUPPORTED_SCHEMA', 'NEWER_DATABASE', 'ABORTED', 'QUOTA_EXCEEDED', 'PROJECT_TOO_LARGE']) {
 		let calls = 0;
-		const failure = Object.assign(new Error(code), { code });
+		const failure = fixtureError(code, { code });
 		const client = { openFile() { calls += 1; return Promise.reject(failure); } };
 		await assert.rejects(openAudacityWithRecovery(client, 'copy', new Blob(), {}), (error) => error === failure);
 		assert.equal(calls, 1);
@@ -33,7 +34,7 @@ test('unsafe schema, newer formats, cancellation, quota and size failures are ne
 
 test('explicit recovery runs once and preserves its actionable failed recovery diagnostic', async () => {
 	let calls = 0;
-	const failure = Object.assign(new Error('Keep the original and try Audacity Project Tools.'), { code: 'AUDACITY_RECOVERY_FAILED' });
+	const failure = fixtureError('Keep the original and try Audacity Project Tools.', { code: 'AUDACITY_RECOVERY_FAILED' });
 	const client = { openFile(_id: string, _file: Blob, options: { readonly recover?: boolean }) {
 		calls += 1; assert.equal(options.recover, true); return Promise.reject(failure);
 	} };

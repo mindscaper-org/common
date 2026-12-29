@@ -90,6 +90,5 @@ test('a stalled linked read release reports a bounded cleanup error while main k
 });
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }

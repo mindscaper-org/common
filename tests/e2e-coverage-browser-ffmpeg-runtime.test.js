@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
@@ -140,8 +140,4 @@ function addBrowserFfmpeg(fixture, url, source) {
 	profile.result.push(v8Entry(url));
 	if (source !== undefined) profile['script-source-cache'][url] = source;
 	writeJson(path, profile);
-}
-
-function sha256(value) {
-	return fixtureSha256(value);
 }

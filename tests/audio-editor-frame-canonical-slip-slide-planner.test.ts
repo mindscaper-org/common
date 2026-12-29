@@ -301,7 +301,7 @@ test('one common slide clamp controls the triplet and its immutable start is a n
 	assert.equal(clamped.appliedSequenceStartFrame, 2);
 	assert.equal(clamped.sequenceFrameDelta, 1);
 	assert.equal(clamped.clamped, true);
-	assert.deepEqual(clamped.previews.map((preview) => programRange(preview)), [
+	assert.deepEqual(clamped.previews.map(programRange), [
 		[boundary(0, NTSC), boundary(2, NTSC)],
 		[boundary(2, NTSC), boundary(3, NTSC)],
 		[boundary(3, NTSC), boundary(4, NTSC)],

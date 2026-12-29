@@ -57,7 +57,7 @@ test('MI17: multiline burned subtitles fit vertically inside the delivered movie
 	assert.ok(textHeight <= 720 - 2 * stage.bottomMarginPx,
 		`${lines} caption lines need ${textHeight}px, outside the delivered title-safe height`);
 	assert.ok(stage.fontSizePx >= 12, 'retain the maintained readable minimum');
-	assert.throws(() => captionPlan(Array.from({ length: 100 }, () => 'W').join('\n'), 1_280, 720),
+	assert.throws(() => captionPlan(Array(100).fill('W').join('\n'), 1_280, 720),
 		/caption.*(?:tall|height)|(?:tall|height).*caption/iu,
 		'a subtitle too tall even at the minimum needs a clear refusal before file encoding');
 });

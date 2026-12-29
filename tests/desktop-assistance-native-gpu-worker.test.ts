@@ -19,6 +19,7 @@ import {
 	type NativeFamily,
 } from './helpers/desktop-assistance-native-gpu-worker-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const FAMILIES = ['whisper-cpp', 'llama-cpp'] as const;
 
@@ -78,7 +79,7 @@ for (const family of FAMILIES) {
 					seen.push(executable);
 					const child = new NativeGpuTestChild();
 					if (seen.length === 1) {
-						const error = Object.assign(new Error('OS loader failed'), { code });
+						const error = fixtureError('OS loader failed', { code });
 						if (event === 'throw') throw error;
 						queueMicrotask(() => { child.emit('error', error); child.emit('close', -1, null); });
 					} else {
@@ -99,7 +100,7 @@ for (const family of FAMILIES) {
 				let starts = 0;
 				const spawn: AssistanceLlamaCppSpawn = () => {
 					starts += 1;
-					const error = Object.assign(new Error('unexpected spawn failure'), { code });
+					const error = fixtureError('unexpected spawn failure', { code });
 					if (event === 'throw') throw error;
 					const child = new NativeGpuTestChild();
 					queueMicrotask(() => { child.emit('error', error); child.emit('close', -1, null); });
@@ -180,7 +181,7 @@ for (const family of FAMILIES) {
 					});
 					return true;
 				};
-				queueMicrotask(() => child.emit('error', Object.assign(new Error('loader failed'), { code: 'ELIBBAD' })));
+				queueMicrotask(() => child.emit('error', fixtureError('loader failed', { code: 'ELIBBAD' })));
 			} else {
 				assert.equal(gpuClosed, true);
 				queueMicrotask(() => { child.stdout.end(fixture.body); child.emit('close', 0, null); });

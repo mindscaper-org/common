@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -369,10 +369,6 @@ function float32Wav(sampleRate: number, frameCount: number, channels: number): B
 	output.write('data', 36, 'ascii');
 	output.writeUInt32LE(dataBytes, 40);
 	return output;
-}
-
-function digest(value: Uint8Array): string {
-	return fixtureSha256(value);
 }
 
 function stageDirectory(root: string, kind: 'durable' | 'live', stageId: string): string {

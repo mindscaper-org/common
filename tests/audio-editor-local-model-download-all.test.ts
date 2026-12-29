@@ -16,8 +16,7 @@ const MODELS = ['speech-model', 'vad-model'].map((modelId) => Object.freeze({
 } satisfies LocalModelManagerModel));
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function fixture() {

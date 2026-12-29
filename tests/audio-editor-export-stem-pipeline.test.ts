@@ -10,8 +10,9 @@ import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { createFixture, defaultPlan } from './helpers/export-service-fixture.ts';
 import { encodeWav, createWavStreamEncoder } from '../src/common/editor/wav.js';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-function deferred() { let resolve = (): void => {}; const promise = new Promise<void>((accept) => { resolve = accept; }); return { promise, resolve }; }
+function deferred() { const { promise, resolve } = createTestDeferred<void>(); return { promise, resolve }; }
 const tick = () => new Promise<void>((resolve) => { setImmediate(resolve); });
 
 test('Speed renders the following stem during archive backpressure with identical deterministic ZIP bytes and monotonic raw progress', async (context) => {

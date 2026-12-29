@@ -124,7 +124,7 @@ test('flatten renders the selected take samples and the published clip re-render
 	);
 	assert.equal(reopened.length, 400);
 	assert.deepEqual(
-		Array.from(reopened.getChannelData(0)),
+		[...reopened.getChannelData(0)],
 		Array.from(persisted.getChannelData(0)),
 	);
 	await composition.dispose();

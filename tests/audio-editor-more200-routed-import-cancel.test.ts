@@ -7,10 +7,10 @@ import { importWorkspaceRoutedFiles } from '../src/common/editor/ui/workspace/im
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture, createAudioEditorController, createMemoryEngine, ENGLISH_COPY } from './helpers/audio-editor-nyquist-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {};
-	const ready = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: ready, resolve: release } = createTestDeferred<void>();
 	return { ready, release };
 }
 

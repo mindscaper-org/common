@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -41,7 +42,7 @@ function memoryFile(initial = null) {
 	return {
 		fileSystem: {
 			readFileSync: () => {
-				if (contents === null) throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+				if (contents === null) throw fixtureError('missing', { code: 'ENOENT' });
 				return contents;
 			},
 			statSync: () => ({ size: contents?.length ?? 0 }),

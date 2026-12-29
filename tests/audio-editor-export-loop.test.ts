@@ -60,8 +60,8 @@ test('wrap remainder sums multichannel tails repeatedly without extending or cli
 	const rendered = wrapLoopRender([Float32Array.of(1, 2, 3, 4, 5, 6), Float32Array.of(-1, -2, -3, -4, -5, -6)], 2, sampleRate);
 	assert.equal(rendered.length, 2);
 	assert.equal(rendered.sampleRate, sampleRate);
-	assert.deepEqual(Array.from(rendered.getChannelData(0)), [9, 12]);
-	assert.deepEqual(Array.from(rendered.getChannelData(1)), [-9, -12]);
+	assert.deepEqual([...rendered.getChannelData(0)], [9, 12]);
+	assert.deepEqual([...rendered.getChannelData(1)], [-9, -12]);
 	assert.throws(() => wrapLoopRender([new Float32Array(1)], 2, sampleRate), /loop/iu);
 });
 
@@ -79,7 +79,7 @@ for (const loopFrames of [2, 20_000]) test(`streamed wrapping matches offline PC
 		chunk.forEach((channel, index) => actual[index]!.push(...channel));
 	}
 	const expected = wrapLoopRender([left, right], loopFrames, sampleRate);
-	assert.deepEqual(actual, expected.channels.map(channel => Array.from(channel)));
+	assert.deepEqual(actual, expected.channels.map(channel => [...channel]));
 });
 
 test('streamed loop wrapping honors cancellation before reading PCM', async () => {

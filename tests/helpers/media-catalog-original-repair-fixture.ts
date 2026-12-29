@@ -96,8 +96,7 @@ export function assertNoRepairLease(fixture: RepairFixture): void {
 }
 
 export function deferred() {
-	const { promise, resolve, reject } = createTestDeferred<void>();
-	return { promise, resolve, reject };
+	return createTestDeferred<void>();
 }
 
 function fakeRepairOpfs() {

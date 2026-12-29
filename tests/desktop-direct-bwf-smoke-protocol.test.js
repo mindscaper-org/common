@@ -15,6 +15,7 @@ import {
 	validateDirectWavSmokeResult,
 } from '../desktop/direct-wav-smoke.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const PLAN = Object.freeze({
 	schemaVersion: 1,
@@ -88,7 +89,7 @@ function createHarness(appDataPath, files) {
 		statImpl: async (path) => {
 			if (path === root) return { mode: 0o700, isDirectory: () => true, isFile: () => false };
 			if (files.has(path)) return { size: files.get(path), isDirectory: () => false, isFile: () => true };
-			throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+			throw fixtureError('missing', { code: 'ENOENT' });
 		},
 		readdirImpl: async () => [...files.keys()].map((path) => path.slice(root.length + 1)),
 		waitImpl: async () => {},

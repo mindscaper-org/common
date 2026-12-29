@@ -16,7 +16,7 @@ import {
 	type VideoKeyframeMediabunnyExecutionDependencies,
 } from '../src/common/editor/video-keyframe-mediabunny-execution.ts';
 import type { VideoMediabunnyMuxRequest, VideoMediabunnyMuxResult } from '../src/common/editor/video-mediabunny-muxer.ts';
-import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, settle, waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('direct execution produces complete H.264/AAC MP4 and VP9/Opus WebM profiles', async () => {
 	for (const profile of [
@@ -325,8 +325,7 @@ function executionHarness(options: Readonly<{
 	hangFinalize?: boolean;
 	startFailure?: Error;
 }> = {}) {
-	let resolveFinalizeStarted!: () => void;
-	const finalizeStarted = new Promise<void>((resolve) => { resolveFinalizeStarted = resolve; });
+	const { promise: finalizeStarted, resolve: resolveFinalizeStarted } = createTestDeferred<void>();
 	const emittedMetadata = {
 		decoderConfig: {
 			codec: 'avc1.4d001f',

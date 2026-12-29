@@ -7,6 +7,7 @@ import { isStoredPcmReadDamage } from '../src/common/editor/storage/source-read-
 import { PCM_CONTAINER_STORAGE_TYPE } from '../src/common/editor/wavpack/container.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { chunkRecord, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const geometry = { chunkCount: 1, frameCount: 2, chunkFrames: 2, channelCount: 1, sampleRate: 48_000 };
 const canonical = sourceRecord('canonical', 'canonical-token', {
@@ -120,7 +121,7 @@ for (const mode of ['point', 'ordered legacy', 'positional'] as const) {
 }
 
 test('a file lookup error named like native absence survives retained PCM playback', async () => {
-	let failure: Error = Object.assign(new Error('Unconfirmed lookup.'), { name: 'NotFoundError' });
+	let failure: Error = fixtureError('Unconfirmed lookup.', { name: 'NotFoundError' });
 	const reader = repository({ opfsRoot: root(async () => ({ async getFileHandle() { throw failure; } })) });
 	await assert.rejects(reader.readLegacyChunk(legacy, 0), error => error === failure);
 	failure = absent();

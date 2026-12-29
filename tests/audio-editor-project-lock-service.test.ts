@@ -11,15 +11,10 @@ import {
 import { PROJECT_BIN_LINKED_VIDEO_RELINK_TASK } from '../src/common/editor/controller/import/project-bin-linked-video-relink-service.ts';
 import { TAKE_CYCLE_RECORDING_TASK } from '../src/common/editor/controller/recording/take-cycle-recording-service.ts';
 import type { ProjectLifecycleLock } from '../src/common/editor/controller/document/project-lifecycle-types.ts';
-import { settle } from './helpers/async-test-control.ts';
+import { settle, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	let reject: (error: unknown) => void = () => undefined;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }
 

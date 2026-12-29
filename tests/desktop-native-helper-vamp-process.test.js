@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createNativeHelperWorker } from '../desktop/native-helper-process.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const JOB_ID = 'a'.repeat(40);
 
@@ -12,7 +13,7 @@ test('the scanner helper preserves the closed isolated Vamp child-crash code', a
 	const worker = createNativeHelperWorker({
 		role: 'plugin-scanner', post: (message) => posted.push(message),
 		runJob: () => ({
-			completion: Promise.reject(Object.assign(new Error('isolated child exited'), {
+			completion: Promise.reject(fixtureError('isolated child exited', {
 				code: 'vamp-peer-crash',
 			})),
 			cancel: async () => undefined,

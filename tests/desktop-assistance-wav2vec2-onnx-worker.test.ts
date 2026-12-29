@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -34,10 +34,6 @@ const TRANSCRIPT_ID = '3'.repeat(40);
 const OUTPUT_ID = '4'.repeat(40);
 const PINNED_MODEL_SHA256 =
 	'b73fe60ddcd3fd07f91d65d50b4f10ba99039104c4fb5db5bdafbb27610bb6eb';
-
-function digest(value: Uint8Array | string): string {
-	return fixtureSha256(value);
-}
 
 function samples(length = 2_000): Float32Array {
 	return createFixtureSamples(length, (index) => ((index % 17) - 8) / 8);

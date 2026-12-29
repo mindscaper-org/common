@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as hash } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -212,8 +212,6 @@ async function descriptor(path: string): Promise<NativeChildIsolationArtifactDes
 		}),
 	});
 }
-
-function hash(bytes: Uint8Array): string { return fixtureSha256(bytes); }
 
 const PEER_SOURCE = String.raw`
 #include <errno.h>

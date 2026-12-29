@@ -28,7 +28,7 @@ function tone(rate: number, frames: number, frequency = 1000): Float32Array {
 
 function render(profileRate: number, deviceRate: number, blocks: readonly number[], reductionDb = 0) {
 	const captured = captureAudacityNoiseProfile([tone(profileRate, 4096)], profileRate);
-	const profile = { ...captured, meanPowers: Array.from(captured.meanPowers) };
+	const profile = { ...captured, meanPowers: [...captured.meanPowers] };
 	const effect = createEffect('audacity-noise-reduction', { id: 'noise', params: { reductionDb }, context: { noiseProfile: profile } });
 	const processor = createAudacityLiveProcessor(effect.type, deviceRate, effect.params, { noiseProfile: profile });
 	const latency = effectLatencyFrames(effect, deviceRate);

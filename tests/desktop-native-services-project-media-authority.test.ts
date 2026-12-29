@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { FramescaperNativeProjectMediaAuthority } from '../desktop/native-services-project-media-authority.ts';
@@ -446,10 +446,6 @@ test('the baseline prepares one exact original as a native ProRes Proxy MOV job'
 	assert.deepEqual(publication.events, []); assert.equal(recordedProxyOutput, false);
 	await oversized.cleanup?.('failed');
 });
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
-}
 
 function publicationHarness(
 	record: Readonly<{ relativeDestination: string; planFingerprint: string;

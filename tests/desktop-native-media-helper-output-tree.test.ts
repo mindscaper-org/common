@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { access, lstat, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -95,5 +95,3 @@ async function identity(path: string) {
 	const stat = await lstat(path);
 	return Object.freeze({ dev: stat.dev, ino: stat.ino });
 }
-
-function digest(bytes: Uint8Array): string { return fixtureSha256(bytes); }

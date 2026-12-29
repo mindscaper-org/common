@@ -21,7 +21,7 @@ test('DAWproject exchange retains a drawn MIDI part with an audible persisted fa
     const exportFixture = createFixture({ getProject: () => project, loadStoredSourceChannels: async (_store, source) => {
             const chunks = f.pcm.get(source.id);
             assert.ok(chunks);
-            return [Float32Array.from(chunks.flatMap(chunk => Array.from(chunk)))];
+            return [Float32Array.from(chunks.flatMap(chunk => [...chunk]))];
         }, fileService: { isDesktop: false, chooseSaveTarget: async () => null,
             prepareSave: async (request) => ({ mode: 'blob', fileName: request.suggestedName, target: null }),
             saveFile: async (request) => { archive = request.blob; return { fileName: request.suggestedName }; } } });

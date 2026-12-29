@@ -34,6 +34,7 @@ import type {
 import { createVideoExportPlan } from '../src/common/editor/video-export.js';
 import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-export-plan-version.ts';
 import { availableDesktopVideoExportCapabilities } from './helpers/desktop-video-export-capabilities.js';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 
 interface VideoPlanInput {
@@ -168,7 +169,7 @@ test('desktop mixed video export composes admitted audio and clip-local video fa
 	});
 
 	const runtime = {
-		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
+		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: Readonly<{ channels: readonly Float32Array[] }>) => buffer.channels,
 		cloneProject: (project: AudioEditorProjectCurrent) => structuredClone(project),
 		copy: {

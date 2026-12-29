@@ -12,6 +12,7 @@ import { createFramescaperNativeServicesNodePorts } from '../desktop/native-serv
 import { createFramescaperNativePublicationNodePort } from '../desktop/native-services-publication-node-port.ts';
 import { publishVerifiedNativeMediaOutput } from '../desktop/native-services-publication.ts';
 import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 const JOB_ID = 'ab'.repeat(20);
 const PLAN = 'cd'.repeat(32);
@@ -129,7 +130,7 @@ test('file publication falls back to same-filesystem rename when hard links are 
 	await writeFile(join(rootPath, temporary), 'finished');
 	let renamed = false;
 	const publication = createFramescaperNativePublicationNodePort(grant, {
-		linkFile: async () => { throw Object.assign(new Error('links unsupported'), { code: 'ENOTSUP' }); },
+		linkFile: async () => { throw fixtureError('links unsupported', { code: 'ENOTSUP' }); },
 		renameFile: async (source, destination) => { renamed = true; await rename(source, destination); },
 	});
 	await publication.renameTemporarySibling(temporary, 'output.mov');

@@ -75,7 +75,7 @@ test('intrinsic clamped samples and a nonzero source offset retain exact geometr
 	const raw = Uint8ClampedArray.of(17, 31, 41, 51, 127, 29);
 	const source = { ...frame(1, 1, rgba(1)), pixels: raw.subarray(1, 5) };
 	assert.deepEqual(Array.from((await render(source)).pixels), [31, 41, 51, 127]);
-	assert.deepEqual(Array.from(raw), [17, 31, 41, 51, 127, 29]);
+	assert.deepEqual([...raw], [17, 31, 41, 51, 127, 29]);
 });
 
 test('pre-cancellation preserves an opaque reason before reflecting on source or geometry', async () => {

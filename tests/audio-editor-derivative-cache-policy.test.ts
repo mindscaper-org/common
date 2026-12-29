@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -140,8 +140,4 @@ test('derivative cleanup compare-and-delete preserves a replacement published af
 
 function record(key: string, size: number, committedAt: string) {
 	return Object.freeze({ key, size, committedAt });
-}
-
-function digest(value: string): string {
-	return fixtureSha256(value);
 }

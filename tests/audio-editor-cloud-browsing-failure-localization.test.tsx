@@ -15,7 +15,7 @@ import { createFreesoundImportService } from '../src/common/editor/controller/im
 import { AudiocomApiError } from '../src/common/editor/controller/import/internal/audiocom-api-client.ts';
 import { onlineMediaFailure } from '../src/common/editor/online-media-failure.ts';
 import { createFreesoundClientTransport } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
-import { settle, waitFor } from './helpers/async-test-control.ts';
+import { settle, waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 const noop = () => {};
 const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, projectUploadCancelled: 'Abgebrochen. Cloud-Liste vor erneutem Speichern aktualisieren.',
 	projectArchiveInvalid: 'Ungültige Projektdatei.', previewFailed: 'Vorschau konnte nicht abgespielt werden.' };
@@ -28,7 +28,7 @@ const baseState = { auth: { status: 'connected' as const }, search: { query: '',
 
 test('real cloud-project cancellation fences the late upload and renders localized primary archive feedback', async () => {
 	let release!: (value: Awaited<ReturnType<AudiocomProjectArchiveClient['upload']>>) => void;
-	let started!: () => void; const uploading = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: uploading, resolve: started } = createTestDeferred<void>();
 	const item = { id: 'cloud', name: 'Session', format: 'aup3' as const, size: 32, snapshotId: null };
 	const client: AudiocomProjectArchiveClient = { capabilities: async () => ({ formats: ['aup3'], maximumBytes: 1000000 }),
 		list: async () => ({ results: [], page: 1, hasNext: false }), upload: () => new Promise((resolve) => { release = resolve; started(); }) };

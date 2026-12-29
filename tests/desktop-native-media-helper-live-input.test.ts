@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -238,7 +238,6 @@ function binding(bytes: Uint8Array): HelperDataPlaneBinding {
 		direction: 'host-to-helper', byteLength: bytes.byteLength, sha256: digest(bytes),
 		maximumChunkBytes: 64, maximumInFlightChunks: 1 });
 }
-function digest(bytes: Uint8Array): string { return fixtureSha256(bytes); }
 async function identity(path: string) { const value = await stat(path); return { dev: value.dev, ino: value.ino }; }
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {
@@ -263,7 +262,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 }
 function portPair(): readonly [Port, Port] { const a = new Port(); const b = new Port(); a.peer = b; b.peer = a; return [a, b]; }
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>(); return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 function typeOf(value: unknown): unknown { return (value as { type?: unknown } | null)?.type; }
 async function within<T>(promise: PromiseLike<T>, label: string): Promise<T> {

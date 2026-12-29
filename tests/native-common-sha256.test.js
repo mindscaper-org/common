@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -41,7 +41,3 @@ test('the neutral native SHA-256 core preserves every domain adapter boundary', 
 	], { cwd: ROOT, encoding: 'utf8' });
 	assert.equal(run.status, 0, run.stderr || run.stdout);
 });
-
-function digest(bytes) {
-	return fixtureSha256(bytes);
-}

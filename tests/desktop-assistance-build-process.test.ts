@@ -10,6 +10,7 @@ import test from 'node:test';
 
 import { desktopAssistanceCommandTimeout, runDesktopAssistanceBuildCommand,
 	withDesktopAssistanceBuildWork } from '../scripts/lib/desktop-assistance-build-process.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function compiler() {
 	return Object.assign(new EventEmitter(), {
@@ -135,7 +136,7 @@ test('failed compiler tree termination has an independent settlement bound', asy
 
 test('build cleanup retries Windows locks and preserves both the build error and cleanup error', async () => {
 	const failure = new Error('Whisper timed out while compiling shaders');
-	const locked = Object.assign(new Error('compiler directory remains busy'), { code: 'EBUSY' });
+	const locked = fixtureError('compiler directory remains busy', { code: 'EBUSY' });
 	await assert.rejects(withDesktopAssistanceBuildWork('/work', () => Promise.reject(failure), {
 		remove: (_path: string, options: { maxRetries: number; retryDelay: number }) => {
 			assert.ok(options.maxRetries >= 10);

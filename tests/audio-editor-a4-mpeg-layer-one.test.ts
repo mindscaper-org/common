@@ -10,6 +10,7 @@ import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const generic of [false, true]) test(`File Import retains native LayerI PCM with opaque identity=${generic}`, async () => {
 	const { file: original, channels } = nativeMpegLayerOneFixture();
@@ -85,7 +86,7 @@ test('native LayerI admission preserves desktop ownership and encoded/decoded ad
 
 test('Cancel retires a pending LayerI header without traversing or replacing the original reason', { timeout: 2000 }, async () => {
 	const original = nativeMpegLayerOneFixture().file, abort = new AbortController(); let reads = 0;
-	let enter = (): void => {}; const entered = new Promise<void>(resolve => { enter = resolve; });
+	const { promise: entered, resolve: enter } = createTestDeferred<void>();
 	let complete = (_bytes: ArrayBuffer): void => {};
 	class Held extends File { override slice(start = 0, end = this.size): Blob {
 		const part = super.slice(start, end); const read = part.arrayBuffer.bind(part);

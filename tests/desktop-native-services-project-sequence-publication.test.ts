@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -153,5 +153,3 @@ function treeObservation(tree: NativeMediaOutputTreeSummaryV1): NativeMediaAuthe
 		identity: Object.freeze({ dev: 7, ino: 11 }), tree,
 	});
 }
-
-function digest(bytes: Uint8Array): string { return fixtureSha256(bytes); }

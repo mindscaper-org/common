@@ -26,7 +26,7 @@ for (const trackName of ['Dialogue', 'Opening\nRoom tone', '楽'.repeat(200), '�
  const object=adm.objects?.[0];assert.ok(object);
  assert.equal(object.stripId,'track');assert.equal(object.sourceChannel,0);
  assert.ok(object.name.length>0);assert.ok(new TextEncoder().encode(object.name).byteLength<=512);
- assert.equal(Array.from(object.name).some(character => character.charCodeAt(0) < 0x20 || character.charCodeAt(0) === 0x7f || character === '\ufffd'), false);
+ assert.equal([...object.name].some(character => character.charCodeAt(0) < 0x20 || character.charCodeAt(0) === 0x7f || character === '\ufffd'), false);
  if(trackName==='Dialogue') assert.equal(object.name,'Dialogue — channel 1');
  if(trackName.includes('\n')) assert.equal(object.name,'Opening Room tone — channel 1');
  assert.equal(project.tracks[0]?.name,trackName);

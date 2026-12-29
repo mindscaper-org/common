@@ -9,6 +9,7 @@ import test, { type TestContext } from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { migrateDesktopStorageEntries } from '../desktop/desktop-storage-migration.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 async function fixture(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'scape-storage-migration-');
@@ -16,7 +17,7 @@ async function fixture(context: TestContext) {
 }
 
 const crossDeviceRename: typeof rename = async () => {
-	throw Object.assign(new Error('Different filesystems'), { code: 'EXDEV' });
+	throw fixtureError('Different filesystems', { code: 'EXDEV' });
 };
 
 test('missing storage and the same normalized path leave the filesystem untouched', async (context) => {
@@ -280,7 +281,7 @@ test('a filesystem without hard links keeps the compatible exclusive-copy path',
 		copyStageDirectory,
 		link: async () => {
 			links++;
-			throw Object.assign(new Error('Hard links are unavailable'), { code: 'ENOTSUP' });
+			throw fixtureError('Hard links are unavailable', { code: 'ENOTSUP' });
 		},
 		copyFile: async (from, to, mode) => {
 			copies.push(String(to));

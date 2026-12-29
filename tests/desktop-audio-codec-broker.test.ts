@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -414,8 +414,4 @@ function encodeRequest(format: DesktopAudioCodecFormat): DesktopAudioCodecReques
 		operation: 'audio-encode', format, input: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 		sampleRate: amr?.sampleRates[0] ?? 48_000, channelCount: amr ? 1 : 2, settings, maximumOutputBytes: 1_024,
 	} as DesktopAudioCodecRequest;
-}
-
-function sha256(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }

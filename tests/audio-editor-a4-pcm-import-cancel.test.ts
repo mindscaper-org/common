@@ -11,10 +11,10 @@ import { inspectAiffBlobPcm } from '../src/common/editor/aiff-pcm-chunk-reader.t
 import { readBlobBytes } from '../src/common/editor/wav-import-io.ts';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function latch(): { ready: Promise<void>; release: () => void } {
-	let release = (): void => {};
-	const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
+	const { promise: ready, resolve: release } = createTestDeferred<void>(); return { ready, release };
 }
 
 for (const format of ['wav', 'aiff'] as const) test(`Cancel releases a ${format} import while its mandatory native PCM read remains pending`, async () => {

@@ -8,6 +8,7 @@ import { adaptNativeAudioInventory } from '../src/common/editor/controller/recor
 import type { RecordingInputRoute } from '../src/common/editor/controller/recording/internal/recording-input-coordination-service.ts';
 import { createFixture, type OutputDeviceResult } from './helpers/recording-routing-service-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 
 test('recording preferences preserve explicit routes and persist the next recording sample rate', async () => {
@@ -243,7 +244,7 @@ test('audio output failures restore the preference and classify browser errors',
 		['SecurityError', 'denied'],
 		['AbortError', 'error'],
 	] as const) {
-		const outputError = Object.assign(new Error(name), { name });
+		const outputError = fixtureError(name, { name });
 		const fixture = createFixture({ setOutputDevice: async () => { throw outputError; } });
 		fixture.state.audioOutputDevices = [{ deviceId: 'speaker' }];
 		fixture.state.preferredOutputDeviceId = 'previous';
@@ -299,7 +300,7 @@ test('a stale audio output failure still rejects without replacing the newer suc
 	const newerSelection = fixture.service.setAudioOutputDevice('speaker-b');
 	speakerB.resolve({ activeDeviceId: 'speaker-b' });
 	await newerSelection;
-	const staleError = Object.assign(new Error('Speaker A access was revoked.'), { name: 'NotAllowedError' });
+	const staleError = fixtureError('Speaker A access was revoked.', { name: 'NotAllowedError' });
 	speakerA.reject(staleError);
 
 	await assert.rejects(olderSelection, (error) => error === staleError);
@@ -325,7 +326,7 @@ test('an older audio output success cannot erase the newer selection error', asy
 
 	const olderSelection = fixture.service.setAudioOutputDevice('speaker-a');
 	const newerSelection = fixture.service.setAudioOutputDevice('speaker-b');
-	const selectionError = Object.assign(new Error('Speaker B access was denied.'), { name: 'NotAllowedError' });
+	const selectionError = fixtureError('Speaker B access was denied.', { name: 'NotAllowedError' });
 	speakerB.reject(selectionError);
 	await assert.rejects(newerSelection, (error) => error === selectionError);
 	speakerA.resolve({ activeDeviceId: 'speaker-a' });
@@ -361,7 +362,7 @@ test('a manual output selection retires an older device reconciliation', async (
 	const selection = fixture.service.setAudioOutputDevice('speaker-b');
 	speakerB.resolve({ activeDeviceId: 'speaker-b' });
 	await selection;
-	speakerA.reject(Object.assign(new Error('Speaker A disappeared.'), { name: 'NotAllowedError' }));
+	speakerA.reject(fixtureError('Speaker A disappeared.', { name: 'NotAllowedError' }));
 	await reconciliation;
 
 	assert.deepEqual(sinkCalls, ['speaker-a', 'speaker-b']);
@@ -521,8 +522,7 @@ test('pool synchronization publishes sources before reconciling route health', (
 });
 
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 test('pending Record admission retains capture input and prevents source or host replacement', async () => {

@@ -16,7 +16,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const tokenizer: AssistanceTokenizerV1 = Object.freeze({
 	encode(value: string): readonly number[] {
 		if (value === '\n') return [tokenId(value)];
-		return value.trim().split(/\s+/u).filter(Boolean).map((token) => tokenId(token));
+		return value.trim().split(/\s+/u).filter(Boolean).map(tokenId);
 	},
 });
 

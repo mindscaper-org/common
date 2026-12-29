@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { assembleWorkspace, materializeWorkspaceRevision } from '../.github/actions/assemble-workspace/main.mjs';
 import { retryPinnedFetch } from '../.github/actions/assemble-workspace/git.mjs';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 function git(root, ...args) {
 	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
@@ -130,7 +131,7 @@ test('fetches each public pin from an independent shallow object database', cont
 
 test('retries transient public pin transport failures within a fixed budget', () => {
 	const failures = [
-		Object.assign(new Error('Git timed out'), { code: 'ETIMEDOUT' }),
+		fixtureError('Git timed out', { code: 'ETIMEDOUT' }),
 		Object.assign(new Error('Git returned an HTTP error'), { stderr: 'The requested URL returned error: 403' }),
 	];
 	let attempts = 0;

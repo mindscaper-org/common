@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -339,10 +339,6 @@ function role(slotId: string): AssistanceOutputClaim['role'] {
 function mediaType(slotId: string): string {
 	return slotId === 'embeddings' || slotId === 'visual-embeddings'
 		? 'application/vnd.soundscaper.embedding-matrix-v1' : 'application/json';
-}
-
-function digest(bytes: Uint8Array): string {
-	return fixtureSha256(bytes);
 }
 
 async function withTempDirectory(

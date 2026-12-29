@@ -4,7 +4,7 @@ import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject, type ProjectVisualSource, type ProjectVisualStore } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
-import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { deferred, remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture(options: Readonly<{
 	id?: string; proxy?: boolean; beforeActivation?: () => Promise<void>;
@@ -231,8 +231,7 @@ test('disposal during a media rewrite cannot republish the retired decoder', asy
 });
 
 test('a retired product preview cannot start reading the original after yielding', async () => {
-	let resume!: () => void;
-	const gate = new Promise<void>((resolve) => { resume = resolve; });
+	const { promise: gate, resolve: resume } = createTestDeferred<void>();
 	const entered = deferred<void>();
 	const f = fixture({ beforeActivation: () => { entered.resolve(); return gate; } });
 	const pending = f.activate();
@@ -278,8 +277,7 @@ for (const change of ['replace', 'remove'] as const) {
 
 for (const changed of ['timing', 'proxy'] as const) {
 	test(`an in-flight preview cannot publish after its source ${changed} changes`, async () => {
-		let resume!: () => void;
-		const gate = new Promise<void>((resolve) => { resume = resolve; });
+		const { promise: gate, resolve: resume } = createTestDeferred<void>();
 		const f = fixture({ beforeActivation: () => gate });
 		const contentSha256 = 'd'.repeat(64);
 		const timing = createVideoTimingAssetPublication(contentSha256, {

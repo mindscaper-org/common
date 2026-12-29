@@ -188,8 +188,7 @@ function portPair(): readonly [Port, Port] {
 	return [left, right] as const;
 }
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 function messageType(value: unknown): unknown {
 	return value && typeof value === 'object' ? (value as Record<string, unknown>).type : null;

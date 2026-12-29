@@ -8,6 +8,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping, buildMediaFfmpegEncoderArgs } from '../src/common/editor/media-export.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 interface ServiceCase {
 	readonly applyDither: boolean;
@@ -297,7 +298,7 @@ function serviceFixture(entry: ServiceCase, mode: PrepareMode, options: Readonly
 	const target = preparedTarget(() => plan.outputs[0].fileName, events, options.onCommit);
 	const project = realtimeProject();
 	let taskController: AbortController | null = null;
-	const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
 	const throwIfAborted = (signal?: AbortSignal | null) => { if (signal?.aborted) throw abortError(); };
 	const runtime: ExportServiceRuntime = {
 		abortError,

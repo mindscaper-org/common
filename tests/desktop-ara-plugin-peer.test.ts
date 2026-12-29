@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAraPluginPeerMethods } from '../desktop/ara-plugin-peer.ts';
+import { fixtureError } from './helpers/fixture-error.ts';
 
 test('ARA peer uploads source planes, binds the document, and renders through distinct operations', async () => {
 	const calls: { operation: number; fields: unknown[] }[] = [];
@@ -13,7 +14,7 @@ test('ARA peer uploads source planes, binds the document, and renders through di
 				text(value: string): void; number(value: number): void; unsigned32(value: number): void;
 				floats(value: Float32Array): void; blob(value: Uint8Array): void;
 			}) => void) {
-				if (operation === 16 && analysisPending) throw Object.assign(new Error('analyzing'), { code: 'mode-refused' });
+				if (operation === 16 && analysisPending) throw fixtureError('analyzing', { code: 'mode-refused' });
 				const fields: unknown[] = [];
 				build?.({ text: (v) => fields.push(v), number: (v) => fields.push(v), unsigned32: (v) => fields.push(v),
 					floats: (v) => fields.push([...v]), blob: (v) => fields.push([...v]) });
