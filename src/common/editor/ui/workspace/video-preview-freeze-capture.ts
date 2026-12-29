@@ -59,7 +59,7 @@ function assertCurrent(
 	if (project.id !== request.projectId || project.revision !== request.projectRevision
 		|| typeof sequenceId !== 'string' || !sequenceId
 		|| project.primarySequenceId !== sequenceId || evaluated?.sequenceId !== sequenceId
-		|| evaluated?.projectId !== request.projectId
+		|| evaluated.projectId !== request.projectId
 		|| evaluated.projectRevision !== request.projectRevision
 		|| evaluated.timelineSample !== request.timelineSample
 		|| resolveSource(project, request.clipId) !== request.sourceId) {

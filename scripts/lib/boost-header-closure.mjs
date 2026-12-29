@@ -104,7 +104,7 @@ function normalizeRoots(value) {
 	if (!Array.isArray(value) || value.length < 1 || value.length > 16) {
 		throw new TypeError('Boost header closure roots must be a bounded nonempty array.');
 	}
-	const roots = value.map((entry) => normalizeHeaderPath(entry));
+	const roots = value.map(normalizeHeaderPath);
 	if (new Set(roots).size !== roots.length) throw new RangeError('Boost header closure roots must be unique.');
 	return roots;
 }

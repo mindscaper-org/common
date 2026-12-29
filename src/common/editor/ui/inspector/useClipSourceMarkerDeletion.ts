@@ -13,7 +13,7 @@ export function useClipSourceMarkerDeletion(
 		pendingRef.current = null;
 		const wave = waveRef.current;
 		if (!pending || !wave?.isConnected || pending.current.isConnected) return;
-		const next = Array.from(wave.querySelectorAll<HTMLButtonElement>('[data-source-sample]'))
+		const next = [...wave.querySelectorAll<HTMLButtonElement>('[data-source-sample]')]
 			.find(marker => marker.getAttribute('data-source-sample') === pending.nextSample);
 		(next ?? wave).focus({ preventScroll: true });
 	}, [warpMap, waveRef]);

@@ -444,7 +444,7 @@ export function createTimelineClipViewModel({
 						maxSamples: maximumSamples,
 						pixelWidth,
 						sourceFrameOffset: waveformSource === waveformPcmWindow
-							? waveformPcmWindow?.startFrame ?? 0
+							? waveformPcmWindow.startFrame ?? 0
 							: 0,
 					},
 				)
@@ -453,7 +453,7 @@ export function createTimelineClipViewModel({
 				endFrame: clip.waveformEndFrame,
 				maxSamples: maximumSamples,
 				pixelWidth,
-				sourceFrameOffset: waveformSource === waveformPcmWindow ? waveformPcmWindow?.startFrame ?? 0 : 0,
+				sourceFrameOffset: waveformSource === waveformPcmWindow ? waveformPcmWindow.startFrame ?? 0 : 0,
 				reuseSummaryForCompatibility,
 			})
 			: isWarped
@@ -494,7 +494,7 @@ export function createTimelineClipViewModel({
 				envelope: clip.envelope || [],
 			},
 			...(!!(provideAudacitySpectrogram && spectralPcmChannels?.length) && { spectrogramWaveform: createSpectrogramSampleViews(
-					Array.from(spectralPcmChannels),
+					[...spectralPcmChannels],
 					clip,
 					{
 						sourceFrameOffset: !waveformBuffer

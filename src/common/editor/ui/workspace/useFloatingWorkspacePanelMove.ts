@@ -59,7 +59,7 @@ export function useFloatingWorkspacePanelMove(input: Readonly<{
 					input.onPanelMove(panelId, placement);
 					focusWorkspaceMeterSettings(root.ownerDocument, panelId, element.querySelector('.kw-audio-editor__audacity-level-button'));
 				},
-				getDropTargets: () => Array.from(root.querySelectorAll<HTMLElement>('[data-workspace-drop-target], [data-panel-dock]'))
+				getDropTargets: () => [...root.querySelectorAll<HTMLElement>('[data-workspace-drop-target], [data-panel-dock]')]
 					.map((candidate) => ({
 						dock: candidate.dataset.workspaceDropTarget ?? candidate.dataset.panelDock ?? '',
 						bounds: candidate.getBoundingClientRect(),

@@ -15,7 +15,7 @@ export function masteringRemovalFocusFallback(
 		editor.querySelector<HTMLElement>('[data-mastering-action="remove-sequence"]')
 		?? editor.querySelector<HTMLElement>('[data-mastering-action="new-sequence"]')
 	);
-	const entries = Array.from(editor.querySelectorAll<HTMLElement>('[data-mastering-entry]'));
+	const entries = [...editor.querySelectorAll<HTMLElement>('[data-mastering-entry]')];
 	const index = entries.findIndex(entry => entry.contains(target));
 	return () => {
 		const remaining = editor.querySelectorAll<HTMLElement>('[data-mastering-entry]');

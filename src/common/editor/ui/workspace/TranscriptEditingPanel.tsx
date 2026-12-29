@@ -50,7 +50,7 @@ function TranscriptEditingSurface({ controller, snapshot, copy, locale, fileServ
 			if (group) group.push(word);
 			else byClip.set(word.clipId, [word]);
 		}
-		return Array.from(byClip.entries());
+		return [...byClip.entries()];
 	}, [words]);
 	const wordPositions = useMemo(() => indexTranscriptWordPositions(words), [words]);
 	const hasSegmentTiming = useMemo(() => words.some(word => word.granularity === 'segment'), [words]);

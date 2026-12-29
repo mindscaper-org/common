@@ -47,7 +47,7 @@ export function readMotionAeHostScalarExpression(input: unknown): string {
 		if (identifier[0] !== 'Math') return fail(); take('.');
 		const member = /^[A-Za-z][A-Za-z0-9]*/.exec(source.substr(position)); if (!member) return fail(); position += member[0].length;
 		if (member[0] === 'PI' || member[0] === 'E') return 'number';
-		const arity = Object.prototype.hasOwnProperty.call(scalarMathArity, member[0]) ? scalarMathArity[member[0]] : undefined; if (!arity) return fail();
+		const arity = Object.hasOwn(scalarMathArity, member[0]) ? scalarMathArity[member[0]] : undefined; if (!arity) return fail();
 		take('('); let argumentsCount = 0;
 		if (next() !== ')') for (;;) {
 			numeric(expression(depth + 1)); if (++argumentsCount > arity[1]) fail(); if (next() !== ',') break; take(',');

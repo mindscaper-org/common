@@ -39,6 +39,6 @@ export async function readExistingOpfsFile(
 	if (typeof directory.getFileHandle !== 'function') throw opfsInspectionUnavailable();
 	const handle = await readExistingOpfsEntry(() => directory.getFileHandle(path, { create: false }), signal);
 	if (handle === null) return null;
-	if (typeof handle?.getFile !== 'function') throw opfsInspectionUnavailable();
+	if (typeof handle.getFile !== 'function') throw opfsInspectionUnavailable();
 	return readExistingOpfsEntry(() => handle.getFile(), signal);
 }

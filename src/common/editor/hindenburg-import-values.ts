@@ -52,7 +52,7 @@ export function hindenburgMediaPath(value: string): string {
 	if (!value) return '';
 	const parts = value.replaceAll('\\', '/').split('/');
 	if (value.length > 4096 || parts.length > 32 || parts.some(part => !part || part === '.' || part === '..'
-		|| part.length > 255 || part.includes(':') || Array.from(part).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127))) {
+		|| part.length > 255 || part.includes(':') || [...part].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127))) {
 		throw new SyntaxError('Hindenburg media path must be a bounded relative path.');
 	}
 	return parts.join('/');

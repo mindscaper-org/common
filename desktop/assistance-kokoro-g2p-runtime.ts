@@ -428,7 +428,7 @@ function reviewResponse(bytes: Uint8Array): readonly string[] {
 	if (root.schemaVersion !== 1 || !Array.isArray(root.chunks)
 		|| root.chunks.length < 1 || root.chunks.length > MAXIMUM_CHUNKS
 		|| root.chunks.some((chunk) => typeof chunk !== 'string' || !chunk
-			|| Array.from(chunk).length > MAXIMUM_PHONEMES)) {
+			|| [...chunk].length > MAXIMUM_PHONEMES)) {
 		throw new TypeError('Offline Kokoro G2P returned an invalid protocol response.');
 	}
 	return Object.freeze([...root.chunks] as string[]);

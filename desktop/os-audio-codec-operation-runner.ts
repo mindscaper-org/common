@@ -302,7 +302,7 @@ async function executeStaged(options: Readonly<{
 			|| tuple.frameCount !== frameCount
 			|| tuple.bitrateKbps !== encodeBitrateKbps(options.request)
 			|| inspected?.sampleRate !== options.request.sampleRate
-			|| inspected?.channelCount !== options.request.channelCount
+			|| inspected.channelCount !== options.request.channelCount
 			|| options.request.format === 'mp3'
 				&& mp3Profile?.bitrateKbps !== encodeBitrateKbps(options.request)) return unavailable('output-invalid');
 		return Object.freeze({ status: 'executed', output: output.bytes });

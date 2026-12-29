@@ -84,7 +84,7 @@ export async function readAdlPackage(blob: Blob, signal?: AbortSignal): Promise<
 
 function safePath(path: string, directory: boolean): string {
 	const normalized = directory ? path.replace(/\/$/u, '') : path;
-	if (!normalized || path.length > 4096 || /[\\:]/u.test(path) || Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+	if (!normalized || path.length > 4096 || /[\\:]/u.test(path) || [...path].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
 		|| normalized.split('/').some(part => !part || part === '.' || part === '..')) throw new TypeError('Unsafe ADL package member path.');
 	return path;
 }

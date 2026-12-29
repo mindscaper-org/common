@@ -26,7 +26,7 @@ function prepareTexts(texts: readonly string[]): readonly PreparedText[] {
 	const prepareGrapheme = (text: string): PreparedGrapheme => {
 		let retained = graphemes.get(text);
 		if (!retained) {
-			const characters = Array.from(text.normalize('NFD')).filter(character => !/\p{M}/u.test(character));
+			const characters = [...text.normalize('NFD')].filter(character => !/\p{M}/u.test(character));
 			retained = { text, advances: characters.map(character => {
 				const point = character.codePointAt(0)!;
 				// Preserve conservative non-ASCII metrics and per-character ceil rounding.

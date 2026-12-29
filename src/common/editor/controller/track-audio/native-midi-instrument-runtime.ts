@@ -36,7 +36,7 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 	const receive = (event: Event) => {
 		const message = event as MessageEvent<{ type?: string; offer?: unknown }>;
 		if (message.source !== windowValue || message.data?.type !== 'soundscaper-native-plugin-rpc-port-v1') return;
-		acceptNativeMidiPort(message.data.offer, Array.from(message.ports));
+		acceptNativeMidiPort(message.data.offer, [...message.ports]);
 	};
 	windowValue?.addEventListener('message', receive);
 	const unregister = registerMidiInstrumentProvider(async (instrument, sampleRate) => {
@@ -78,7 +78,7 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 			const entry = registry.entries.find(entry => entry.installations.some(item => item.installationId === request.installationId));
 			if (entry?.classification !== 'instrument') return core.bridge.instantiateNativePlugin(request);
 			const track = project?.tracks?.find(track => track.id === trackId);
-			if (!trackId || !readMidiTrack(track) || !controller?.actions.midi) throw new Error('Select a MIDI track before assigning a native instrument.');
+			if (!trackId || !readMidiTrack(track) || !controller.actions.midi) throw new Error('Select a MIDI track before assigning a native instrument.');
 			const session = await open(request.installationId, project?.sampleRate ?? 48_000);
 			try {
 				const old = readMidiTrack(track)?.instrument;

@@ -157,7 +157,7 @@ function statByteLength(stat: unknown, label: string): number {
 		throw new TypeError(`${label} FFmpeg output stat must be an object with an own size.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(stat, 'size');
-	if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
 		throw new TypeError(`${label} FFmpeg output stat must have an own data size.`);
 	}
 	return assertBrowserExportOutputSize(descriptor.value, label, Number.MAX_SAFE_INTEGER);

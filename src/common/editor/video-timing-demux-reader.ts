@@ -81,7 +81,7 @@ class BlobTimingReader implements VideoTimingDemuxReader {
 		const cached = cache?.read(offset, lengthRead);
 		if (cached) return cached;
 		if (cache && offset >= this.#windowOffset && end <= this.#windowOffset + this.#window.byteLength) {
-			cache?.remember(offset, lengthRead, this.#windowOffset, this.#window);
+			cache.remember(offset, lengthRead, this.#windowOffset, this.#window);
 			return this.#window.slice(offset - this.#windowOffset, end - this.#windowOffset);
 		}
 		let start = offset, readEnd = end;

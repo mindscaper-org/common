@@ -269,7 +269,7 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 					onSave={() => savePreset(selectedPresetId)}
 					onSaveAs={(name) => {
 						setPresetName(name);
-						return savePreset(null, name).then((saved) => Boolean(saved));
+						return savePreset(null, name).then(Boolean);
 					}}
 					onReset={() => applyPreset()}
 					onDelete={deletePreset}

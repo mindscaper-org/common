@@ -198,7 +198,7 @@ export default function FramescaperCaptureRecordControl({
 					onClick={() => invoke(capture.phase === 'paused' ? actions?.resume : actions?.pause)} close={close} />}
 				<CaptureMenuItem label={webVcrActive ? copy.webVcrRecord : copy.captureStopImport}
 					disabled={webVcrActive
-						? recordingBlocked || webVcr?.phase !== 'ready' || webVcr.navigation.loading || !webVcrActions?.record
+						? recordingBlocked || webVcr.phase !== 'ready' || webVcr.navigation.loading || !webVcrActions?.record
 					: !['countdown', 'recording', 'paused'].includes(capture.phase) || !actions?.stop}
 					onClick={() => invoke(webVcrActive ? webVcrActions?.record : actions?.stop)} close={close} />
 				{webVcrActive && <CaptureMenuItem label={copy.captureStopImport}

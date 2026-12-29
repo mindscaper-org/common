@@ -32,7 +32,7 @@ export function readDesktopLightscaperArchiveOpenDescriptorCurrentV1(value: unkn
 	const field = (key: string): unknown => readClosedDomainField(input, key, 'Lightscaper archive descriptor');
 	const id = archiveId(field('id')), name = field('name');
 	if (typeof name !== 'string' || !name || name.length > 255 || name.includes('/') || name.includes('\\')
-		|| Array.from(name).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+		|| [...name].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
 		|| !isProjectFileName(name)) throw new TypeError('Lightscaper archive requires a safe terminal Scape name.');
 	if (field('readProfile') !== DESKTOP_READ_PROFILE_SCAPE_RANGE || field('mimeType') !== DESKTOP_SCAPE_MIME_TYPE) {
 		throw new TypeError('Lightscaper archive requires the native Scape range profile.');

@@ -411,7 +411,7 @@ export class FramescaperNativeServicesLifecycleV3 {
 	externalDisplays(): FramescaperNativeExternalDisplayProjection {
 		const external = this.#externalDisplay;
 		if (!external) return Object.freeze({ displays: Object.freeze([]), activeDisplayId: null });
-		const displays = external.list().map((display) => displayProjection(display));
+		const displays = external.list().map(displayProjection);
 		const activeDisplayId = external.activeDisplayId();
 		if (activeDisplayId !== null && !displays.some((display) => display.displayId === activeDisplayId)) {
 			throw new Error('The active external display is absent from the current inventory.');

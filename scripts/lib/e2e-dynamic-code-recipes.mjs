@@ -261,7 +261,7 @@ function rendererAttestationCall(node, statements, productName, sourceName, befo
 		|| node.arguments.length !== 1 || !ts.isObjectLiteralExpression(node.arguments[0])) return false;
 	const object = node.arguments[0];
 	if (object.properties.length !== 3) return false;
-	const properties = new Map(object.properties.map((property) => propertyNode(property))
+	const properties = new Map(object.properties.map(propertyNode)
 		.filter((entry) => entry !== null));
 	return identifierNamed(properties.get('productId'), productName)
 		&& identifierNamed(properties.get('source'), sourceName)
@@ -328,7 +328,7 @@ function identifierNamed(node, name) {
 function exactObject(node, expected) {
 	if (!node || !ts.isObjectLiteralExpression(node)
 		|| node.properties.length !== Object.keys(expected).length) return false;
-	const actual = new Map(node.properties.map((property) => propertyValue(property))
+	const actual = new Map(node.properties.map(propertyValue)
 		.filter((entry) => entry !== null));
 	return Object.entries(expected).every(([name, value]) => actual.get(name) === value);
 }

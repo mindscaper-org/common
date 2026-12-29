@@ -182,7 +182,7 @@ export function validateAssistanceSpeechJobGrant(value: unknown): AssistanceSpee
 			joiner: validateFileGrant(model.joiner, 'joiner'),
 			tokens: validateFileGrant(model.tokens, 'tokens'),
 		}),
-		language: language,
+		language,
 		threads: record.threads as number,
 	});
 }

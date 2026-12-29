@@ -90,7 +90,7 @@ function assertDesktopSelectedAudioReadProfile(descriptor: AudioRangeDescriptor)
 	const name = descriptor.name;
 	const extension = typeof name === 'string' ? /\.([^.]+)$/u.exec(name)?.[1]?.toLowerCase() : null;
 	if (descriptor.readProfile !== 'linked-audio-range-v1' || typeof name !== 'string' || name !== name.trim()
-		|| name.length > 255 || name.includes('/') || name.includes('\\') || Array.from(name).some((character) => character.charCodeAt(0) < 32)
+		|| name.length > 255 || name.includes('/') || name.includes('\\') || [...name].some((character) => character.charCodeAt(0) < 32)
 		|| !extension || !extensions[extension] || descriptor.mimeType !== extensions[extension]) {
 		throw new TypeError('A canonical selected-audio desktop range profile is required.');
 	}

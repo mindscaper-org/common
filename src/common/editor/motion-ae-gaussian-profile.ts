@@ -16,7 +16,7 @@ export interface MotionAeGaussianProfile {
 function record(input: unknown, allowed: readonly string[]): Record<string, unknown> {
 	if (!input || typeof input !== 'object' || Object.prototype.toString.call(input) === '[object Array]') throw new Error('Gaussian profile requires a record.');
 	const value = input as Record<string, unknown>; let count = 0;
-	for (const key in value) if (Object.prototype.hasOwnProperty.call(value, key)) {
+	for (const key in value) if (Object.hasOwn(value, key)) {
 		if (++count > allowed.length) throw new Error('Gaussian profile field budget exceeded.');
 		let known = false; for (let index = 0; index < allowed.length; index++) if (key === allowed[index]) known = true;
 		if (!known) throw new Error('Gaussian profile has an unsupported field.');

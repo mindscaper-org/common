@@ -31,7 +31,7 @@ export function bindNativeAutoDuckControls(
 	effects: readonly MacroEffect[], project: NativeControlProject,
 	targets: readonly MacroTargetOwner[], explicitTarget: boolean,
 ): NativeControlBinding {
-	if (!effects.some(effect => nativeAutoDuckContext(effect))) return { effects, refusal: null };
+	if (!effects.some(nativeAutoDuckContext)) return { effects, refusal: null };
 	const owners = targets.map(target => target.sourceTrackId ?? target.track.id);
 	const selected = new Set(explicitTarget || targets.some(target => target.sourceId || target.sourceTrackId)
 		? owners : project.selection?.trackIds?.length ? project.selection.trackIds : owners);

@@ -121,7 +121,7 @@ export function normalizeRecordingRecoveryJournal(value: unknown): RecordingReco
 function assertCapturing(journal: RecordingRecoveryJournal): void { if (journal.decision !== null) throw new Error('Recording recovery is already settling.'); }
 function key(projectId: string): string { return `${RECORDING_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'projectId'))}`; }
 function identifier(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value.length || value.length > 512 || value.trim() !== value || Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) throw new TypeError(`Recording recovery ${label} is invalid.`);
+	if (typeof value !== 'string' || !value.length || value.length > 512 || value.trim() !== value || [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return value;
 }
 function integer(value: unknown, label: string, minimum = 0): number {

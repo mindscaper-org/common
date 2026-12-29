@@ -32,7 +32,7 @@ export async function seekMotionSustainedPreview(dialog: Locator, frames: 300 | 
 			const data = await canvas.evaluate((element: HTMLCanvasElement) => {
 				if (element.width !== 160 || element.height !== 90) throw new Error('Preview geometry changed.');
 				const context = element.getContext('2d'); if (!context) throw new Error('Preview canvas unavailable.');
-				return Array.from(context.getImageData(0, 0, 160, 90).data);
+				return [...context.getImageData(0, 0, 160, 90).data];
 			});
 			selected.push({ index: frame, rgba: Uint8Array.from(data) });
 		}
@@ -53,7 +53,7 @@ export async function motionSustainedRenderProgress(dialog: Locator, frames: num
 	const observed = await dialog.evaluate(element => ({
 		alerts: Array.from(element.querySelectorAll('[role="alert"]'), node => node.textContent ?? ''),
 		statuses: Array.from(element.querySelectorAll('[role="status"]'), node => node.textContent ?? ''),
-		progress: Array.from(element.querySelectorAll('progress, [role="progressbar"]'))
+		progress: [...element.querySelectorAll('progress, [role="progressbar"]')]
 			.filter(node => node.getAttribute('aria-label') === 'Rendered frames').map(node => node.getAttribute('value')),
 	}));
 	if (observed.alerts.length) throw new Error(observed.alerts.join('\n'));

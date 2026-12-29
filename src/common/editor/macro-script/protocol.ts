@@ -227,7 +227,7 @@ export function readMacroWorkerMessage(
 				type: 'log',
 				runId,
 				entries: Object.freeze((Array.isArray(message.entries) ? message.entries : [])
-					.map((entry) => readLogEntry(entry))),
+					.map(readLogEntry)),
 			});
 		case 'done':
 			return Object.freeze({

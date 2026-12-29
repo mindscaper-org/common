@@ -236,7 +236,7 @@ function readMediaPath(bytes: Uint8Array): string | null {
 	if (end < 0 && bytes.length > MAXIMUM_TEXT_BYTES) throw new RangeError('The SES media path exceeds its length limit.');
 	if (end <= 0) return null;
 	const path = latin1(bytes.subarray(0, end));
-	return Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? null : path;
+	return [...path].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? null : path;
 }
 
 function terminatedString(bytes: Uint8Array): string {

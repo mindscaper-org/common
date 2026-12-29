@@ -132,7 +132,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 						if (selected) distinct(selected.map(value => value.decodedSha256));
 						outputs.push({ kind: format, destination: result.destination, transfer: result.transfer, ...(!!result.png && { png: { ...result.png, selected } }) });
 					}
-					const references = pictures.pictures.map(value => ({ index: value.index, rgba: Array.from(value.webmRgba) }));
+					const references = pictures.pictures.map(value => ({ index: value.index, rgba: [...value.webmRgba] }));
 					outputs.push(await verifyMotionSustainedBrowserVideo(application, { url: config.browser.url, bundle: verifierBundle, directoryName: opfsName,
 						fileName: 'output.webm', frames, references, transfer: webmTransfer!, outputPath: join(directory, 'webm-reference.json') }));
 					const cancel = await qualifyMotionSustainedCancellation(application, { directory, frames, revisionDigest: fixture.revision.digest, phase: 'browser' });

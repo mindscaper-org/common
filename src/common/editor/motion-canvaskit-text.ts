@@ -42,7 +42,7 @@ export function createMotionParagraph(kit: CanvasKit, document: EvaluatedMotionS
 		shapedLines = paragraph.getShapedLines();
 		const metrics: MotionShapedText = freezeMotionValue({ width: paragraph.getLongestLine(), height: paragraph.getHeight(), unresolvedCodepoints,
 			lines: shapedLines.map((line) => ({ first: line.textRange.first, last: line.textRange.last, top: line.top, bottom: line.bottom, baseline: line.baseline,
-				runs: line.runs.map((run) => ({ glyphs: Array.from(run.glyphs), positions: Array.from(run.positions), clusters: Array.from(run.offsets), size: run.size })) })) });
+				runs: line.runs.map((run) => ({ glyphs: [...run.glyphs], positions: [...run.positions], clusters: [...run.offsets], size: run.size })) })) });
 		const retained = paragraph;
 		let disposed = false;
 		return { paragraph: retained, metrics, shapedLines, dispose() { if (!disposed) { disposed = true; for (const line of shapedLines) for (const run of line.runs) run.typeface?.delete(); retained.delete(); release(); } } };

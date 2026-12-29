@@ -64,7 +64,7 @@ function verifyRoute(plan, descriptor) {
 			`${route} has an unexpected href for hreflang=${alternate.hreflang}`);
 	}
 	assert(seen.size === expectedAlternates.size
-		&& Array.from(expectedAlternates.keys()).every((locale) => seen.has(locale)),
+		&& [...expectedAlternates.keys()].every((locale) => seen.has(locale)),
 		`${route} is missing one or more committed hreflang alternates`);
 }
 

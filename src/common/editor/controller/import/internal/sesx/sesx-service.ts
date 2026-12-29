@@ -224,5 +224,5 @@ function mediaLookupPath(reference: SesxAudioReference): string | null {
 }
 
 function hasControlCharacter(value: string): boolean {
-	return Array.from(value).some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
+	return [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }

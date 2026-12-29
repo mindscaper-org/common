@@ -51,7 +51,7 @@ export function createNyquistArchiveStore(storage) {
 	const reload = () => {
 		try {
 			const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
-			records = Array.isArray(saved) ? saved.filter((record) => parsedInstalledPlugin(record)) : [];
+			records = Array.isArray(saved) ? saved.filter(parsedInstalledPlugin) : [];
 		} catch {
 			records = [];
 		}

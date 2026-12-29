@@ -44,7 +44,7 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 		report('source-omitted', 'REAPER MIDI, video, generated, reversed and section sources are not imported.'); return null;
 	}
 	const path = reaperValues(source.entries, 'FILE')?.[0];
-	if (!path || path.length > 4096 || Array.from(path).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) {
+	if (!path || path.length > 4096 || [...path].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) {
 		throw new SyntaxError('REAPER media requires a bounded file path.');
 	}
 	const start = reaperTime(common('POSITION')?.[0], true), duration = reaperTime(common('LENGTH')?.[0], true);

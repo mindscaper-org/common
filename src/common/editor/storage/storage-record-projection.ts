@@ -6,7 +6,7 @@ import { cloneStorageValue } from './storage-clone.ts';
 export function selectStorageRecords<RecordType extends object = StorageRecord>(
 	values: Iterable<unknown>, matches?: (record: RecordType) => boolean,
 ): RecordType[] {
-	const result = Array.from(values);
+	const result = [...values];
 	let retained = 0;
 	for (let index = 0; index < result.length; index++) {
 		const value = result[index];

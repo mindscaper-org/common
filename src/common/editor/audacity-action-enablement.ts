@@ -55,14 +55,14 @@ export function resolveAudacityActionSelectionFacts(snapshot: ActionSnapshot) {
 	const findTrack = (id: string) => indexed
 		? indexed.firstTracks.get(id) : tracks.find(track => track.id === id);
 	const selectedTracks = selectedTrackIds
-		.map((trackId) => findTrack(trackId))
+		.map(findTrack)
 		.filter((track): track is EditingAuthorityTrack => Boolean(track));
 	const selectedTrack = selectedTracks[0] ?? null;
 	const selectedAudioTrack = selectedTracks.find((track) => track.type === 'audio') ?? null;
 	const focusedTrack = typeof snapshot.selectedTrackId === 'string' ? findTrack(snapshot.selectedTrackId) ?? null : null;
 	const selectionNamesTracks = rangeTrackIds.length > 0;
 	const selectionAudioTrack = selectionNamesTracks
-		? rangeTrackIds.map((trackId) => findTrack(trackId))
+		? rangeTrackIds.map(findTrack)
 			.find((track) => track?.type === 'audio') ?? null
 		: selectedAudioTrack;
 	const selectionTrackIds = authority.trackIds;

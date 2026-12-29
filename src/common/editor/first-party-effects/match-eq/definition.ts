@@ -47,7 +47,7 @@ export function normalizeMatchEqProfile(value: unknown): MatchEqProfile {
 		|| !Array.isArray(input) || input.length !== MATCH_EQ_FREQUENCIES.length) {
 		throw new RangeError('Invalid Match EQ reference profile.');
 	}
-	const bands = Array.from(input);
+	const bands = [...input];
 	if (bands.length !== MATCH_EQ_FREQUENCIES.length
 		|| bands.some((db: unknown) => typeof db !== 'number' || !Number.isFinite(db) || db < -120 || db > 0)) {
 		throw new RangeError('Invalid Match EQ reference profile.');

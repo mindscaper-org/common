@@ -29,8 +29,8 @@ let next = 0;
 const project = createCurrentAudioEditorProject(buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}` }).project);
 const phrase = project.clips.find(clip => clip.title === 'Vocal1-3.1');
 assert.equal(phrase?.timelineStartFrame, 278705475);
-assert.equal(phrase?.durationFrames, 8407596);
-assert.equal(phrase?.sourceStartFrame, 0);
+assert.equal(phrase.durationFrames, 8407596);
+assert.equal(phrase.sourceStartFrame, 0);
 
 // Python's standard library supplies an independent ZIP writer and WAV payload.
 const directory = await mkdtemp(join(tmpdir(), 'native-daw-audit-'));
@@ -62,7 +62,7 @@ with zipfile.ZipFile(sys.argv[1],'w',compression=zipfile.ZIP_DEFLATED) as archiv
 		assert.equal(archive.document.title, 'Independent bundle');
 		const clip = archive.document.tracks[0]?.clips[0];
 		assert.deepEqual(clip?.start, { num: 1, den: 2 });
-		assert.deepEqual(clip?.sourceStart, { num: 1, den: 4 });
+		assert.deepEqual(clip.sourceStart, { num: 1, den: 4 });
 		assert.equal((await archive.readMedia('Audio Files/voice.wav'))?.size, 96044);
 		const imported = createCurrentAudioEditorProject(buildTimelineInterchangeProject(archive.document, { createStableId: prefix => `${prefix}-${++next}` }).project);
 		assert.equal(readMidiTrack(imported.tracks[1])?.instrument, 'triangle');

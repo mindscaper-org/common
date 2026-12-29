@@ -310,7 +310,7 @@ function primitiveFence(value: unknown): LocalAssistanceGuidedPrimitiveFence {
 		throw new RangeError('Highlight selection requires the current timeline project schema.');
 	}
 	const occurrenceIds = Array.isArray(row.occurrenceIds)
-		? row.occurrenceIds.map((id) => String(id)) : [];
+		? row.occurrenceIds.map(String) : [];
 	if (occurrenceIds.length < 1) throw new TypeError('Highlight occurrence authority is unavailable.');
 	return Object.freeze({ projectId: identifier(row.projectId, 'project'),
 		schemaFamily: identity.schemaFamily, schemaVersion: PROJECT_SCHEMA_VERSION,

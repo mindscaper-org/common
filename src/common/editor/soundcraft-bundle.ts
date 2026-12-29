@@ -61,7 +61,7 @@ export async function openSoundcraftBundle(blob: Blob, signal?: AbortSignal): Pr
 
 function safePath(value: string): string | null {
 	if (value.length > 4096 || value.includes('\\') || value.includes(':')
-		|| Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
+		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return null;
 	const parts = value.split('/');
 	return parts.length <= 32 && parts.every(part => part && part !== '.' && part !== '..' && part.length <= 255) ? value : null;
 }

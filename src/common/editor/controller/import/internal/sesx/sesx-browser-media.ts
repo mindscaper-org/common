@@ -139,7 +139,7 @@ function safeRelativePath(value: string | null | undefined): string | null {
 	if (!value || value.length > 4096 || /^[a-z]:/iu.test(value)) return null;
 	const parts = value.normalize('NFC').replaceAll('\\', '/').split('/').filter(part => part !== '.');
 	if (parts.length > 32 || !parts.length || parts.some(part => !part || part === '..' || part.length > 255
-		|| Array.from(part).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127))) return null;
+		|| [...part].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127))) return null;
 	return parts.join('/');
 }
 

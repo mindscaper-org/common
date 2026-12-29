@@ -63,7 +63,7 @@ function resolveSelectedCueProgram(cue: File, program: AudioEditorCueProgram, se
 		const path = name.split(/[\\/]/u);
 		const basename = path.at(-1)!;
 		if (basename === '.' || path.some(part => part === '' || part === '..') || name.includes(':')
-			|| Array.from(name).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
+			|| [...name].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 			throw new AudioEditorCueImportError('CUE FILE entries must name files from the current selection.', 'CUE_COMPANION_NAME');
 		}
 		const matches = selectedByName.get(basename);

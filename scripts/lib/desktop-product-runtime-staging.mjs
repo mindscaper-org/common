@@ -131,7 +131,7 @@ export async function collectApplicationDesktopRuntimeReferences({
 		}
 		for (const argumentsList of staticCallArguments(source, /\bjoin\s*\(/gu)) {
 			if (argumentsList[0]?.trim() !== 'import.meta.dirname') continue;
-			const segments = argumentsList.slice(1).map((argument) => staticString(argument));
+			const segments = argumentsList.slice(1).map(staticString);
 			if (segments.some((segment) => segment === null)) {
 				throw new Error(`Desktop application ${name} has a nonliteral desktop runtime loader.`);
 			}

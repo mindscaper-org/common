@@ -114,7 +114,7 @@ export function createBw64AdmExport(project, resolved, { range, outputFrames, en
 		}
 		const outputEligibility = evaluateAdmPassthroughEligibility(metadata, {
 			projectRevision: project.revision,
-			sourceId: source?.id ?? '',
+			sourceId: source.id ?? '',
 			sampleRate: encoding.sampleRate,
 			channelCount: encoding.channelCount,
 			frameCount: outputFrames,
@@ -128,10 +128,10 @@ export function createBw64AdmExport(project, resolved, { range, outputFrames, en
 		}
 		const sourceEligibility = evaluateAdmPassthroughEligibility(metadata, {
 			projectRevision: project.revision,
-			sourceId: source?.id ?? '',
-			sampleRate: source?.sampleRate ?? 0,
-			channelCount: source?.channelCount ?? 0,
-			frameCount: source?.frameCount ?? 0,
+			sourceId: source.id ?? '',
+			sampleRate: source.sampleRate ?? 0,
+			channelCount: source.channelCount ?? 0,
+			frameCount: source.frameCount ?? 0,
 			bitDepth: metadata.geometry.bitDepth,
 			float: metadata.geometry.float,
 			startFrame: range.startFrame,

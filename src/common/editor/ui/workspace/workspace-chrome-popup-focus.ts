@@ -7,6 +7,6 @@ export function workspaceChromeOwnsPopupFocus(panel: Element, target: Element): 
 	const popup = target.closest('[role="dialog"], [role="menu"], [role="listbox"]');
 	const id = popup?.getAttribute('id');
 	if (!id) return false;
-	return Array.from(panel.querySelectorAll('[aria-expanded="true"]')).some(trigger =>
+	return [...panel.querySelectorAll('[aria-expanded="true"]')].some(trigger =>
 		trigger.getAttribute('aria-controls')?.split(/\s+/u).includes(id) === true);
 }

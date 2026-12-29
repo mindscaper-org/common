@@ -7,7 +7,7 @@ export function motionAeLayerBlend(layer: Readonly<{ blendMode: unknown; adjustm
 	if (capture !== undefined) {
 		if (capture === null || typeof capture !== 'object' || Object.prototype.toString.call(capture) === '[object Array]') throw new Error('AE compositing metadata requires an object.');
 		const fields = capture as Record<string, unknown>; let count = 0;
-		for (const key in fields) if (Object.prototype.hasOwnProperty.call(fields, key)) {
+		for (const key in fields) if (Object.hasOwn(fields, key)) {
 			if (++count > 2 || key !== 'preserveTransparency' && key !== 'collapseTransformation') throw new Error('AE compositing metadata contains unsupported fields.');
 		}
 		if (count !== 2 || typeof fields.preserveTransparency !== 'boolean' || typeof fields.collapseTransformation !== 'boolean') throw new Error('AE compositing switches require booleans.');

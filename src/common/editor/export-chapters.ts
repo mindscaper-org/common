@@ -208,7 +208,7 @@ function annotationBoundaries(project: DataRecord): readonly ChapterBoundary[] {
 function labelTrackBoundaries(project: DataRecord, labelTrackId?: string): readonly ChapterBoundary[] {
 	const tracks = Array.isArray(project.tracks) ? project.tracks : [];
 	const track = tracks
-		.map((value) => dataRecord(value))
+		.map(dataRecord)
 		.find((candidate) => candidate.type === 'label' && (labelTrackId === undefined || candidate.id === labelTrackId)
 			&& Array.isArray(candidate.labels) && candidate.labels.length > 0);
 	if (!track) return [];

@@ -22,7 +22,7 @@ export function useMatchEqSelection({ effects, project, reportKey, params, run, 
 }>) {
 	const [source, setSource] = useState<'original' | 'corrected'>('corrected');
 	const [analysis, setAnalysis] = useState<Readonly<{ project: object | null; key: string; reports: readonly MatchEqPreviewReport[] }> | null>(null);
-	const reports = analysis?.project === project && analysis?.key === reportKey ? analysis.reports : null;
+	const reports = analysis?.project === project && analysis.key === reportKey ? analysis.reports : null;
 	const remember = (result: unknown): void => {
 		const next = matchEqPreviewReports(result);
 		if (next) setAnalysis({ project, key: reportKey, reports: next });

@@ -405,7 +405,7 @@ function validateRequest(
 		|| !plainObject(request)
 		|| Reflect.ownKeys(request).some((key) => typeof key !== 'string'
 			|| key !== 'operation' && key !== 'input' && key !== 'signal')
-		|| !Object.prototype.hasOwnProperty.call(request, 'operation')
+		|| !Object.hasOwn(request, 'operation')
 		|| !(request.input instanceof Uint8Array)
 		|| request.signal !== undefined && !(request.signal instanceof AbortSignal)) {
 		return 'request-rejected';
@@ -417,7 +417,7 @@ function validAdmission<Operation>(
 	value: ExternalFfmpegAudioOperationAdmission<Operation>,
 ): value is Extract<ExternalFfmpegAudioOperationAdmission<Operation>, { status: 'admitted' }> {
 	return Boolean(value && typeof value === 'object' && value.status === 'admitted'
-		&& Object.prototype.hasOwnProperty.call(value, 'operation'));
+		&& Object.hasOwn(value, 'operation'));
 }
 
 function validateOptions<Operation>(options: ExternalFfmpegAudioOperationRunnerOptions<Operation>): void {

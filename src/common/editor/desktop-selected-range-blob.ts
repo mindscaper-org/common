@@ -22,7 +22,7 @@ export function assertDesktopSelectedRangeDescriptor(descriptor: DesktopSelected
 		|| typeof descriptor.name !== 'string' || !descriptor.name
 		|| descriptor.name.length > 255 || descriptor.name === '.' || descriptor.name === '..'
 		|| descriptor.name.includes('/') || descriptor.name.includes('\\')
-		|| Array.from(descriptor.name).some((character) => character.charCodeAt(0) < 32)
+		|| [...descriptor.name].some((character) => character.charCodeAt(0) < 32)
 		|| /\.(?:sscape|fscape|liscape|scape)$/iu.test(descriptor.name)
 		|| typeof descriptor.mimeType !== 'string' || !descriptor.mimeType
 		|| descriptor.mimeType === 'application/vnd.soundscaper.scape+zip'

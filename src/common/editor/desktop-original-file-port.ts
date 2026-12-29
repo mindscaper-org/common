@@ -18,7 +18,7 @@ export function registerDesktopOriginalFile(
 	if (typeof id !== 'string' || !/^[a-f0-9]{48}$/u.test(id)
 		|| typeof name !== 'string' || !name || name.length > 255
 		|| name === '.' || name === '..' || name.includes('/') || name.includes('\\')
-		|| Array.from(name).some((character) => character.charCodeAt(0) < 32)) return;
+		|| [...name].some((character) => character.charCodeAt(0) < 32)) return;
 	originalFiles.set(media, Object.freeze({ id, name }));
 	if (release) releaseCallbacks.set(id, release);
 }

@@ -85,7 +85,7 @@ export function TrackViewportRow({
 				reveal();
 				const slot = slotRef.current;
 				const candidates = slot?.querySelectorAll<HTMLElement>('[tabindex]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"])');
-				const target = reverse ? candidates?.item((candidates?.length || 1) - 1) : slot?.querySelector<HTMLElement>('.track') || candidates?.item(0);
+				const target = reverse ? candidates?.item((candidates.length || 1) - 1) : slot?.querySelector<HTMLElement>('.track') || candidates?.item(0);
 				target?.focus({ preventScroll: true });
 			}
 		}}

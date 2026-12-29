@@ -37,7 +37,7 @@ export default function SkinCarousel({ current, copy, children }: {
 		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 		const element = viewport.current;
 		if (!element || !(event.target instanceof HTMLButtonElement)) return;
-		const buttons = Array.from(element.querySelectorAll<HTMLButtonElement>('button'));
+		const buttons = [...element.querySelectorAll<HTMLButtonElement>('button')];
 		const index = buttons.indexOf(event.target);
 		const forward = getComputedStyle(element).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
 		const backward = forward === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';

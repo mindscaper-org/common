@@ -210,7 +210,7 @@ function reviewVocabulary(bytes: Uint8Array): ReadonlyMap<string, number> {
 	}
 	const entries = Object.entries(vocab).filter(([symbol]) => symbol !== '$');
 	if (entries.length < 3 || entries.length > 512 || entries.some(([symbol, id]) =>
-		Array.from(symbol).length !== 1 || !Number.isSafeInteger(id) || Number(id) < 1
+		[...symbol].length !== 1 || !Number.isSafeInteger(id) || Number(id) < 1
 		|| Number(id) > 1_024)) {
 		throw new TypeError('The Kokoro vocabulary entries are invalid.');
 	}
@@ -223,8 +223,8 @@ function reviewPhonemeChunks(
 ): readonly string[] {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_CHUNKS
 		|| value.some((chunk) => typeof chunk !== 'string' || chunk.length < 1
-			|| Array.from(chunk).length > MAXIMUM_TOKENS
-			|| Array.from(chunk).some((symbol) => !vocabulary.has(symbol)))) {
+			|| [...chunk].length > MAXIMUM_TOKENS
+			|| [...chunk].some((symbol) => !vocabulary.has(symbol)))) {
 		throw new TypeError('The offline Kokoro phonemizer returned invalid vocabulary chunks.');
 	}
 	return Object.freeze([...value] as string[]);

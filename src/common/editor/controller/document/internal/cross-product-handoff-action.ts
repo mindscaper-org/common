@@ -81,7 +81,7 @@ export async function saveCrossProductEditableCopy(
 		throw new TypeError('The desktop runtime cannot export editable cross-product copies.');
 	}
 	const exported = await runtime.exportEditableCopy(project as never, scope.store, {
-		intent: intent,
+		intent,
 		signal,
 		maximumBlobBytes: MAXIMUM_EDITABLE_COPY_BYTES,
 	});

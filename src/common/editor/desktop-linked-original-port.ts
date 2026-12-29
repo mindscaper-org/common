@@ -129,7 +129,7 @@ export function createDesktopLinkedOriginalAccess(
 		&& typeof bridge.reconcileLinkedOriginals === 'function'
 		&& typeof bridge.releaseLinkedOriginal === 'function'
 		&& typeof bridge.releaseRead === 'function';
-	const audioAvailable = available && typeof bridge?.chooseLinkedAudioOriginal === 'function';
+	const audioAvailable = available && typeof bridge.chooseLinkedAudioOriginal === 'function';
 	const port: DesktopLinkedOriginalPort | null = available
 		? Object.freeze(typeof options.fetch === 'function' && releaseRead
 			? { leaseRange, load, reconcile, release }
@@ -142,7 +142,7 @@ export function createDesktopLinkedOriginalAccess(
 	): Promise<Readonly<DesktopLinkedAudioOriginalChoice> | null> {
 		if (!audioAvailable || !port) return null;
 		throwIfAborted(request.signal);
-		const rawChoice = await bridge?.chooseLinkedAudioOriginal?.();
+		const rawChoice = await bridge.chooseLinkedAudioOriginal?.();
 		if (rawChoice === null) return null;
 		const cleanupReference = possibleAudioReference(rawChoice);
 		try {

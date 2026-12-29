@@ -281,5 +281,5 @@ async function readTimelineText(file: NativeProjectFile, signal: AbortSignal | u
 
 function safeBasename(value: string): boolean {
 	return Boolean(value) && !/[\\/]/u.test(value) && value !== '.' && value !== '..' && value.length <= 255
-		&& !/^[a-z]:/iu.test(value) && !Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
+		&& !/^[a-z]:/iu.test(value) && ![...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }

@@ -28,7 +28,7 @@ function ardourAutomationPoints(list: XmlElement, time: ArdourSessionTime, sampl
 export function ardourRegionEnvelope(region: XmlElement, time: ArdourSessionTime, origin: Rational, durationFrames: number, sampleRate: number,
 	issues: TimelineInterchangeDocument['issues'][number][]) {
 	const envelope = childElement(region, 'Envelope'), list = envelope && (childElement(envelope, 'AutomationList') ?? envelope);
-	if (!list || ['0', 'no', 'false'].includes(region.attributes['envelope-active'] ?? envelope?.attributes.active ?? '')) return [];
+	if (!list || ['0', 'no', 'false'].includes(region.attributes['envelope-active'] ?? envelope.attributes.active ?? '')) return [];
 	if (!['Linear', 'Discrete', undefined].includes(list.attributes['interpolation-style'])) issues.push(timelineImportIssue('ardour', 'envelope-interpolation-converted', 'The region envelope retains its control points with linear interpolation.', 'converted'));
 	let clamped = false;
 	const result = interchangeClipEnvelope(ardourAutomationPoints(list, time, sampleRate, origin), durationFrames, value => value, {

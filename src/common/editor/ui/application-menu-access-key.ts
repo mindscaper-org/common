@@ -90,7 +90,7 @@ export function createApplicationMenuAccessKeyController(
 
 		const plainAltAccessKey = event.altKey
 			&& hasNoAccessKeyModifiers(event)
-			&& Array.from(event.key).length === 1;
+			&& [...event.key].length === 1;
 		if (plainAltAccessKey) {
 			altPress = 'cancelled';
 			const key = normalizeAccessKey(event.key);

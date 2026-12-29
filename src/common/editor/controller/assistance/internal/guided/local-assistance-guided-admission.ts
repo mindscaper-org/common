@@ -36,7 +36,7 @@ export function primitiveFence(value: unknown): PrimitiveFence {
 		throw new RangeError('Primitive selection requires the current timeline project schema.');
 	}
 	const occurrenceIds = Array.isArray(row.occurrenceIds)
-		? row.occurrenceIds.map((id) => String(id)) : [];
+		? row.occurrenceIds.map(String) : [];
 	if (occurrenceIds.length < 1) throw new TypeError('Primitive selection occurrences are unavailable.');
 	return Object.freeze({ projectId: String(row.projectId), schemaFamily: identity.schemaFamily,
 		schemaVersion: PROJECT_SCHEMA_VERSION,

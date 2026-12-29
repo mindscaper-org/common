@@ -137,7 +137,7 @@ export function recordingPreviewWaveformWindow(
 		&& !Object.hasOwn(channel, 'buffer') && NATIVE_PEAK_BUFFER.call(channel) instanceof ArrayBuffer
 		? Float32Array.prototype.subarray.call(channel, startPair * 2, endPair * 2)
 		: channel.slice(startPair * 2, endPair * 2);
-	return Array.from(window);
+	return [...window];
 }
 
 export function prepareRecordingPreviewWaveform(

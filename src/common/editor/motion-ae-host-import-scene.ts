@@ -31,7 +31,7 @@ export function readMotionAeImportScene(layer: Record<string, unknown>, transfor
 	readNumeric: (property: Record<string, unknown>, warnings: string[], budget: { properties: number; keys: number }) => MotionAeImportNumeric): MotionAeImportScene | undefined {
 	if (layer.kind !== 'camera' && layer.kind !== 'light') { if (layer.scene !== undefined) throw new Error('AE scene metadata has no camera/light owner.'); return undefined; }
 	const scene = object(layer.scene), camera = layer.kind === 'camera';
-	for (const name in scene) if (Object.prototype.hasOwnProperty.call(scene, name) && name !== 'autoOrient' && (camera || name !== 'lightType')) throw new Error('AE scene metadata has an unsupported field.');
+	for (const name in scene) if (Object.hasOwn(scene, name) && name !== 'autoOrient' && (camera || name !== 'lightType')) throw new Error('AE scene metadata has an unsupported field.');
 	if (scene.autoOrient !== 'none' || (!camera && scene.lightType !== 'ambient') || layer.parentId !== null || layer.matte !== null || layer.sourceId !== null || layer.adjustment !== false || layer.blendMode !== 'normal' || layer.threeD !== true) throw new Error('AE camera/ambient scene requires no automatic orientation, parent, source, matte, adjustment or blend override.');
 	const roots = array(layer.properties), groupName = camera ? 'ADBE Camera Options Group' : 'ADBE Light Options Group';
 	let found = false, foundTransform = false; const properties: MotionAeImportNumeric[] = [], names: Record<string, boolean> = {};

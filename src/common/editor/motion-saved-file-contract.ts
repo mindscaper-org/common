@@ -51,5 +51,5 @@ function closed(value: unknown, fields: readonly string[]): Record<string, unkno
 	return result;
 }
 function identity(value: unknown): string { if (typeof value !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/u.test(value)) throw new TypeError('Invalid Motion saved-file capability identity.'); return value; }
-function displayName(value: unknown): string { if (typeof value !== 'string' || !value || value.length > 512 || (value.includes('/') || value.includes('\\') || Array.from(value).some(character => character.charCodeAt(0) < 32))) throw new TypeError('Invalid Motion saved-file display name.'); return value; }
+function displayName(value: unknown): string { if (typeof value !== 'string' || !value || value.length > 512 || (value.includes('/') || value.includes('\\') || [...value].some(character => character.charCodeAt(0) < 32))) throw new TypeError('Invalid Motion saved-file display name.'); return value; }
 function count(value: unknown, maximum: number, minimum: number): number { if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Motion saved-file response exceeds its numeric admission.'); return value; }

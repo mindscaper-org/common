@@ -26,7 +26,7 @@ export function useTrackAutomationKeyboardDeletion(
 		pendingRef.current = null;
 		const svg = svgRef.current;
 		if (!pending || !svg?.isConnected || pending.current.isConnected) return;
-		const next = Array.from(svg.querySelectorAll<SVGCircleElement>('[data-automation-point-id]'))
+		const next = [...svg.querySelectorAll<SVGCircleElement>('[data-automation-point-id]')]
 			.find(point => point.getAttribute('data-automation-point-id') === pending.nextId);
 		(next ?? svg.querySelector<SVGPathElement>('[data-automation-insert-point]'))?.focus({ preventScroll: true });
 	}, [lane, svgRef]);

@@ -122,8 +122,8 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 				effects: Array.isArray(replacementClip.effects) ? replacementClip.effects : [], effectsActive: replacementClip.effectsActive !== false });
 			deps.commit({ type: 'batch', commands: [
 				{ type: 'source/add', source: record.source },
-				{ type: 'track/add', track: track },
-				{ type: 'clip/add', trackId, clip: clip },
+				{ type: 'track/add', track },
+				{ type: 'clip/add', trackId, clip },
 			] }, { selectTrackId: trackId, selectClipId: clipId });
 			record = null; prepared = null; return clipId;
 		} catch (cause) { if (record) await deps.derivedSources.rollbackDerivedSources([record]); throw cause; }

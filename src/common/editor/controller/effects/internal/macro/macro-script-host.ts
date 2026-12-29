@@ -364,13 +364,13 @@ function readSelection(runtime: MacroScriptHostRuntime): MacroValue {
 	return {
 		startFrame: Number(selection?.startFrame ?? 0),
 		endFrame: Number(selection?.endFrame ?? 0),
-		trackIds: asArray(selection?.trackIds).map((id) => String(id)),
+		trackIds: asArray(selection?.trackIds).map(String),
 	};
 }
 
 function currentTrackIds(runtime: MacroScriptHostRuntime): readonly string[] {
 	const selection = requireProject(runtime).selection as Record<string, unknown> | null | undefined;
-	return asArray(selection?.trackIds).map((id) => String(id));
+	return asArray(selection?.trackIds).map(String);
 }
 
 /** The host already resolved clip geometry into its project-sample read model. */
@@ -414,7 +414,7 @@ function optionsOf(value: unknown): Readonly<Record<string, unknown>> {
 }
 
 function trackIdsOf(options: Readonly<Record<string, unknown>>): readonly string[] | null {
-	return Array.isArray(options.trackIds) ? options.trackIds.map((id) => String(id)) : null;
+	return Array.isArray(options.trackIds) ? options.trackIds.map(String) : null;
 }
 
 function asArray(value: unknown): Record<string, unknown>[] {

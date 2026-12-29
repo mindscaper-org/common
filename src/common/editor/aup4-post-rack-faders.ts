@@ -151,7 +151,7 @@ function restoreDirectAssignments(project: Project, mixer: MixerGraphV21, owners
 
 /** Promote the verified legacy constant to ordinary production graph gain controls. */
 export function applyAudacityPostRackFaderStages(mixer: MixerGraphV21, stages: ReadonlyMap<string, FaderStage>): MixerGraphV21 {
-	const followingCount = Array.from(stages.values()).filter(stage => stage.followingGroupId !== undefined).length;
+	const followingCount = [...stages.values()].filter(stage => stage.followingGroupId !== undefined).length;
 	if (mixer.groups.length + followingCount > MIXER_GRAPH_V21_MAX_ITEMS || mixer.edges.length + followingCount > MIXER_GRAPH_V21_MAX_ITEMS) {
 		throw new Aup4Error('The Audacity post-rack faders require more mixer groups or assignments than the editor can hold.', 'UNSUPPORTED_TRACK_GAIN');
 	}

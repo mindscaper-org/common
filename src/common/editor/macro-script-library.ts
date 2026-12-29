@@ -47,7 +47,7 @@ export function createMacroScriptLibrary(value: unknown = {}): MacroScriptLibrar
 		throw new RangeError(`Unsupported macro script library schema: ${String(source.schemaVersion)}.`);
 	}
 	const scripts = Array.isArray(source.scripts)
-		? source.scripts.map((script) => normalizeMacroScript(script))
+		? source.scripts.map(normalizeMacroScript)
 		: [];
 	return freezeLibrary(scripts);
 }
