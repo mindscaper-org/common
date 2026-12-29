@@ -24,9 +24,10 @@ test('Project Bin Play preserves a moved clip external detector without mixing i
 		const engine = native.createEngine(options), load = engine.loadProject.bind(engine);
 		engine.loadProject = (project, ...args) => {
 			if (project?.title === 'Project Bin preview') previews.add(engine);
-			load(project, ...args);
+			const loaded = load(project, ...args);
 			if (engine === engines[0]) detectorApplied = project?.clips?.some(clip => clip.id === 'main-clip'
 				&& clip.effects?.some(effect => effect.type === 'audacity-auto-duck')) ?? false;
+			return loaded;
 		};
 		engines.push(engine); return engine;
 	};
