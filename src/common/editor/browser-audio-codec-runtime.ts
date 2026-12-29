@@ -92,10 +92,10 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 	const trimMedia = createLazyBrowserTrimMediaRuntime(options, () => new BrowserCodecRuntimeDisposedError());
 	const openSndfile = options.openSndfileImport;
 	const runtime = Object.freeze({
-		...(openSndfile ? { async openSndfileImport(file: Blob, signal?: AbortSignal) {
+		...(!!openSndfile && { async openSndfileImport(file: Blob, signal?: AbortSignal) {
 			assertActive();
 			return await openSndfile(file, operationSignal(signal, lifetimeAbort.signal));
-		} } : {}),
+		} }),
 		async load() {
 			assertActive();
 			return runtime;
@@ -310,7 +310,7 @@ async function stagedPcm(
 	const input = new Uint8Array(byteLength);
 	await streamWavBlobPcm(file, {
 		descriptor,
-		...(settings.signal ? { signal: settings.signal } : {}),
+		...(!!settings.signal && { signal: settings.signal }),
 		onChunk(packet: readonly Float32Array[], details: Readonly<{ frameOffset: number }>) {
 			const channels = applyMediaChannelMapping(packet, media.channelMapping) as readonly Float32Array[];
 			writeInterleavedFloat32Pcm(input, channels, {

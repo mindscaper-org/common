@@ -84,7 +84,7 @@ function readPorts(owner: ScalarSession): PhotoLibraryQueryNavigationPort {
 	const saved = data(owner, 'savedCollections');
 	return { readPage: pin(owner, 'readPage'), readQueryStep: pin(owner, 'readQueryStep'), readStackQueryStep: pin(owner, 'readStackQueryStep'),
 		readQueryStepV2: pin(owner, 'readQueryStepV2'), readStackQueryStepV2: pin(owner, 'readStackQueryStepV2'),
-		...(saved ? { savedCollections: { readPage: pin(saved, 'readPage'), readSnapshot: pin(saved, 'readSnapshot'), apply: pin(saved, 'apply'), readQueryStep: pin(saved, 'readQueryStep') } } : {}) };
+		...(!!saved && { savedCollections: { readPage: pin(saved, 'readPage'), readSnapshot: pin(saved, 'readSnapshot'), apply: pin(saved, 'apply'), readQueryStep: pin(saved, 'readQueryStep') } }) };
 }
 
 /** Coordinate an existing foreground action; no additional Session or read queue. */

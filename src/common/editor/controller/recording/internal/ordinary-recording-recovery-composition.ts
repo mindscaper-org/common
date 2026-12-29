@@ -131,7 +131,7 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 				metadata, checkpointFrames: Math.round(Number(metadata.sampleRate) * 10),
 				createSourceId: () => createStableId('recording'),
 				openWriter: async (id) => createCoalescingSourceWriter(await store.beginSourceWrite(id, metadata)),
-				...(service && captureJournalEnabled && destination ? { onCheckpoint: (segment) => service.checkpoint(sourceId, segment) } : {}),
+				...(!!(service && captureJournalEnabled && destination) && { onCheckpoint: (segment) => service.checkpoint(sourceId, segment) }),
 			});
 		},
 		async finalizeCapture(input: RecordingFinalizationSnapshot, publish: () => Promise<boolean>) {

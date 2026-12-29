@@ -173,9 +173,9 @@ function captureSession(value: Session): NativeSession {
 	const develop = normalizeImageDevelopStateThroughV4(saved.value);
 	let closing: Promise<void> | null = null;
 	return { value, develop,
-		...(native ? { nativeCurrent: true as const } : {}),
-		...(capturedDraft ? { withDraftFrame: capturedDraft } : {}),
-		...(brushMasks ? { brushMasks } : {}), ...(capturedBrushDraft ? { withBrushDraftFrame: capturedBrushDraft } : {}),
+		...(!!native && { nativeCurrent: true as const }),
+		...(!!capturedDraft && { withDraftFrame: capturedDraft }),
+		...(!!brushMasks && { brushMasks }), ...(!!capturedBrushDraft && { withBrushDraftFrame: capturedBrushDraft }),
 		isCurrent: () => Reflect.apply(current, value, []) === true,
 		withOriginalFrame: <Result,>(consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) =>
 			Reflect.apply(withOriginalFrame, value, [consume, options]) as Promise<Result>,

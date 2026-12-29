@@ -110,7 +110,7 @@ export async function encodeBrowserAacM4a(
 		frameCount: request.frameCount,
 		channelCount: request.channelCount,
 		sampleRate: request.sampleRate,
-		...(request.signal ? { signal: request.signal } : {}),
+		...(!!request.signal && { signal: request.signal }),
 	});
 	throwIfAborted(request.signal);
 	return bytes;
@@ -267,8 +267,8 @@ function normalizeRequest(request: BrowserAacEncodeRequest): BrowserAacEncodeReq
 	return Object.freeze({
 		input: Uint8Array.from(request.input), frameCount, channelCount, sampleRate, bitrate,
 		maximumOutputBytes,
-		...(request.metadata ? { metadata: Object.freeze({ ...request.metadata }) } : {}),
-		...(request.signal ? { signal: request.signal } : {}),
+		...(!!request.metadata && { metadata: Object.freeze({ ...request.metadata }) }),
+		...(!!request.signal && { signal: request.signal }),
 	});
 }
 
@@ -288,7 +288,7 @@ function normalizeValidationExpectation(
 		frameCount,
 		sampleRate,
 		channelCount,
-		...(value.signal ? { signal: value.signal } : {}),
+		...(!!value.signal && { signal: value.signal }),
 	});
 }
 

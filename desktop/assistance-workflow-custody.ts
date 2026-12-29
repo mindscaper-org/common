@@ -151,7 +151,7 @@ export class AssistanceWorkflowCustody {
 		const claim = await this.stageRawInput({ jobId: request.jobId,
 			role: spec.role as AssistanceInputRole, mediaType: request.mediaType,
 			byteLength: request.byteLength, bytes: request.bytes,
-			...(request.signal ? { signal: request.signal } : {}) });
+			...(!!request.signal && { signal: request.signal }) });
 		return this.bindStagedInput({ jobId: request.jobId, workflowId: request.workflowId,
 			stageId: request.stageId, slotId: request.slotId, claim });
 	}
@@ -318,7 +318,7 @@ export class AssistanceWorkflowCustody {
 		return this.#staging.stageInput({ jobId: custody.jobId,
 			role,
 			mediaType: resolved.claim.mediaType, byteLength: resolved.claim.byteLength,
-			bytes, ...(signal ? { signal } : {}) });
+			bytes, ...(!!signal && { signal }) });
 	}
 
 	/** Resolve a workflow-v1 identity to its richer main-only custody token. */

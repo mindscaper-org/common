@@ -218,7 +218,7 @@ function normalizeCompositionClip(
 		playbackRate: positiveNumber(planNumber(clip.playbackRate, version), `${name}.playbackRate`),
 		opacityStart,
 		opacityEnd,
-		...(renderDescription ? { renderDescription } : {}),
+		...(!!renderDescription && { renderDescription }),
 		videoEffects: version >= 3
 			? normalizeVideoEffects(clip.videoEffects ?? [], `${name}.videoEffects`, {
 				allowedTypes: version === 3 ? VIDEO_EFFECT_V5_TYPES : undefined,

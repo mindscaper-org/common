@@ -88,7 +88,7 @@ export function snapshotAssistanceAssetUpsertCommandV1(
 		type: ASSISTANCE_ASSET_UPSERT_COMMAND_TYPE_V1,
 		expectedReference,
 		reference,
-		...(additionalReferences.length ? { additionalReferences } : {}),
+		...(!!additionalReferences.length && { additionalReferences }),
 		commands,
 	});
 }

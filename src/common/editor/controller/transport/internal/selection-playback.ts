@@ -9,7 +9,7 @@ export function bindPlaybackToTimeSelection(engine: TransportEngine, selection: 
 	const range = engine.setPlayRange?.(selection && {
 		startFrame: selection.startFrame,
 		endFrame: selection.endFrame,
-		...(overrideLoop ? { overrideLoop: true } : {}),
+		...(!!overrideLoop && { overrideLoop: true }),
 	});
 	if (!range) return null;
 	const position = engine.getPositionFrames();

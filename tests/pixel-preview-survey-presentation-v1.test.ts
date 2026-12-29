@@ -28,7 +28,7 @@ function ready(photoId: string, tier: PhotoLibraryPreviewTierV1, width = 2, heig
 const readPreview = (id: string, tier: PhotoLibraryPreviewTierV1) => Promise.resolve(ready(id, tier));
 function owner(stage?: Stage) {
 	const painted = new Map<HTMLCanvasElement, Uint8Array>(), borrowed: PixelFrameV1['pixels'][] = [];
-	const presentation = new PixelPreviewPresentationV1({ ...(stage ? { stage } : {}),
+	const presentation = new PixelPreviewPresentationV1({ ...(!!stage && { stage }),
 		paint: (target, frame) => {
 			borrowed.push(frame.pixels); painted.set(target, new Uint8Array(frame.pixels));
 			target.width = frame.descriptor.width; target.height = frame.descriptor.height;

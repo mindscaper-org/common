@@ -473,7 +473,7 @@ for (const proxy of [false, true]) {
 			f.missingSourceIds.add('camera');
 			f.offlineLinkedSourceIds.add('camera');
 			const source = { id: 'camera', kind: 'video', storageKey: proxy ? 'original' : 'replacement' };
-			f.update({ ...source, ...(proxy ? { proxyAttachment: { storageKey: 'proxy' } } : {}) });
+			f.update({ ...source, ...(!!proxy && { proxyAttachment: { storageKey: 'proxy' } }) });
 
 			assert.equal(await f.service.synchronizeVideoSources({ restoreHistory: true }), true);
 			assert.equal(await f.body(), proxy ? 'proxy' : 'replacement');

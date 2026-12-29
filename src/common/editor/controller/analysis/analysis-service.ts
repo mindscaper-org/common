@@ -373,7 +373,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 				? await dependencies.measureLoudnessChannels(channels, rendered.sampleRate, range, channelWeights ?? undefined, task.signal)
 				: createLoudnessMeasurementReport({
 				measurement: measureBextLoudness(channels, rendered.sampleRate, {
-					...(channelWeights ? { channelWeights } : {}),
+					...(!!channelWeights && { channelWeights }),
 				}),
 				sampleRate: rendered.sampleRate,
 				channelCount: channels.length,
@@ -437,7 +437,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			channels.length,
 		);
 		return dependencies.analyzeChannels(channels, sampleRate, signal, {
-			...(channelWeights ? { channelWeights } : {}),
+			...(!!channelWeights && { channelWeights }),
 		});
 	}
 

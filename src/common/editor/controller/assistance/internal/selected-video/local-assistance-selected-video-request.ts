@@ -54,6 +54,6 @@ export function localAssistanceSelectedVideoPreparationRequest(value: unknown): 
 		throw new TypeError('The selected requested source ID is invalid.');
 	}
 	return Object.freeze({ sourceId: record.sourceId, operation, shotDetectionMode,
-		...(inputRole ? { inputRole } : {}), ...(publicationTarget ? { publicationTarget } : {}),
-		...(record.signal ? { signal: record.signal } : {}) });
+		...(!!inputRole && { inputRole }), ...(!!publicationTarget && { publicationTarget }),
+		...(!!record.signal && { signal: record.signal }) });
 }

@@ -67,9 +67,7 @@ function createHarness() {
 					return {
 						...effect,
 						...(typeof command.changes.enabled === 'boolean' && { enabled: command.changes.enabled }),
-						...(command.changes.params
-							? { params: command.changes.params as Readonly<Record<string, number>> }
-							: {}),
+						...(!!command.changes.params && { params: command.changes.params as Readonly<Record<string, number>> }),
 					};
 				}));
 			} else if (command.type === 'video-effect/reorder') {

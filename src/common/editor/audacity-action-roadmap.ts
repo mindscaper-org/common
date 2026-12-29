@@ -154,7 +154,7 @@ export function createAudacityActionDefinition({
 		upstreamAction,
 		upstreamSource,
 		origin,
-		...(reason ? { reason } : {}),
+		...(!!reason && { reason }),
 		...(menuVisible === false && { menuVisible: false }),
 		...audacityActionRoadmapContract(id, status),
 	};

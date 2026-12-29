@@ -148,7 +148,7 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 							r.now() + (data.time - context.currentTime) * 1000);
 					};
 					if (settings.receive === 'ltc') {
-						stream = await r.navigator.mediaDevices.getUserMedia({ audio: { ...(settings.audioInput ? { deviceId: { exact: settings.audioInput } } : {}),
+						stream = await r.navigator.mediaDevices.getUserMedia({ audio: { ...(!!settings.audioInput && { deviceId: { exact: settings.audioInput } }),
 							channelCount: { ideal: settings.inputChannel + 1 }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
 						if (closed || signal?.aborted) { for (const track of stream.getTracks()) track.stop(); assertCurrent(); }
 						const channels = stream.getAudioTracks()[0]?.getSettings().channelCount;

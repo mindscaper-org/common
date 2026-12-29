@@ -391,8 +391,8 @@ export function createClipTransformService(
 				clipId: item.id,
 				trackId: findClipTrack(project, item.id)?.id,
 				changes: {
-					...(trimsLeft ? { timelineStartFrame: item.timelineStartFrame + deltaFrames } : {}),
-					...(isWarpedAudioClip(item) ? {} : {
+					...(!!trimsLeft && { timelineStartFrame: item.timelineStartFrame + deltaFrames }),
+					...(!isWarpedAudioClip(item) && {
 						sourceStartFrame: trimsLeft
 							? item.sourceStartFrame + (item.reversed ? 0 : removedSourceFrames)
 							: item.reversed

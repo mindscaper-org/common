@@ -133,10 +133,8 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 				memberId: member.memberId,
 				state,
 				fileName: state === 'delivered' ? result?.fileName ?? null : null,
-				...(entry?.lastFailureCode && state === 'failed'
-					? { failureMessage: entry.lastFailureCode }
-					: {}),
-				...(state === 'delivered' && result?.report ? { report: result.report } : {}),
+				...(!!(entry?.lastFailureCode && state === 'failed') && { failureMessage: entry.lastFailureCode }),
+				...(!!(state === 'delivered' && result?.report) && { report: result.report }),
 			});
 		});
 	}

@@ -33,7 +33,7 @@ function fixture(browser: boolean, toolingBrowser: boolean) {
 	write('config/module-policy.json', JSON.stringify({ schemaVersion: 1, modules: [{ id,
 		sourcePrefixes: browser ? ['src/common/imaging/'] : ['scripts/'], nodeTests: ['tests/unit.test.js'],
 		browserTests: browser || toolingBrowser ? ['tests/browser/preview.spec.js'] : [], products: ['framescaper'],
-		...(browser ? { independent: true, coverageScope: 'editor' } : {}),
+		...(!!browser && { independent: true, coverageScope: 'editor' }),
 	}] }));
 	write('src/common/imaging/output.js', 'export function nodePath() {\n return 1;\n}\nexport function browserPath() {\n return 2;\n}\n');
 	write('tests/unit.test.js', "import { nodePath } from '../src/common/imaging/output.js'; nodePath();\n");

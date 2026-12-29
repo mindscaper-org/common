@@ -328,10 +328,10 @@ function createController(
 		store,
 		engine: createMemoryEngine(),
 		engineFactory: createMemoryRenderEngine,
-		...(projectRuntime ? {
+		...(!!projectRuntime && {
 			projectRuntime,
 			sessionController: projectRuntime.createSessionController(),
-		} : {}),
+		}),
 		fileService: {
 			...createAudioEditorFileService(),
 			async saveFile(request: Readonly<Record<string, unknown>> = {}) {

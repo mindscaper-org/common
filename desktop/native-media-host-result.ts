@@ -218,11 +218,11 @@ function decode(record: Record<string, unknown>): NativeMediaHostDecodeControl {
 		frameCount: nonNegativeInteger(record.frameCount),
 		width: positiveInteger(record.width), height: positiveInteger(record.height),
 		byteLength: nonNegativeInteger(record.byteLength), sha256: digest(record.sha256),
-		...(imageSequence ? {
+		...(!!imageSequence && {
 			sourcePackVersion: 1 as const,
 			profile: record.profile as NonNullable<NativeMediaHostDecodeControl['profile']>,
 			exportAuthority: 'image-sequence-source-pack' as const,
-		} : {}),
+		}),
 	});
 }
 

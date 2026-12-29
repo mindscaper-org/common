@@ -73,9 +73,9 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 				: allSoundOff ? { kind: 'all-sound-off' as const, frame: startFrame, channel: start.status & 15 } : null;
 			notes.push({ id: `midi-${trackIndex}-${noteIndex++}`, pitch: start.data[0]!, channel: start.status & 15,
 				velocity: start.data[1]!, startFrame, durationFrames: Math.max(1, endFrame - startFrame),
-				...(releaseVelocity ? { releaseVelocity } : {}),
-				...(hasPorts ? { midiPort: port } : {}),
-				...(stop && endFrame === startFrame ? { onsetStop: stop } : {}) });
+				...(!!releaseVelocity && { releaseVelocity }),
+				...(!!hasPorts && { midiPort: port }),
+				...(!!(stop && endFrame === startFrame) && { onsetStop: stop }) });
 		};
 		for (const [order, event] of track.events.entries()) {
 			const type = event.status & 240;
@@ -95,15 +95,15 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 				}
 			} else {
 				events.push({ frame: tickToFrame(event.tick), status: event.status, data: event.data, ...(event.metaType !== undefined && { metaType: event.metaType }),
-					...(type === 176 && [123, 124, 125, 126, 127].includes(event.data[0]!) ? { releaseId: midiFileNoteReleaseId(trackIndex, order) } : {}),
-					...(hasTextChannels && event.status === 255 && [1, 2, 4, 5, 6, 7, 8, 9].includes(event.metaType ?? -1) ? { textChannel } : {}),
+					...(!!(type === 176 && [123, 124, 125, 126, 127].includes(event.data[0]!)) && { releaseId: midiFileNoteReleaseId(trackIndex, order) }),
+					...(!!(hasTextChannels && event.status === 255 && [1, 2, 4, 5, 6, 7, 8, 9].includes(event.metaType ?? -1)) && { textChannel }),
 					...(event.metaType === 0x54 && { conductor: format === 0 || trackIndex === 0 }) });
 			}
 		}
 		notes.sort((a, b) => a.startFrame - b.startFrame || a.pitch - b.pitch);
-		return { name: track.name, notes, durationFrames: tickToFrame(track.endTick), ...(events.length ? { events } : {}),
-			...(!track.named && track.events.length && track.events.every(event => event.metaType === 81 || event.metaType === 88) ? { conductorOnly: true as const } : {}),
-			...(notes.length ? { noteDestinations: midiFileNoteDestinations(track.events) } : {}) };
+		return { name: track.name, notes, durationFrames: tickToFrame(track.endTick), ...(!!events.length && { events }),
+			...(!!(!track.named && track.events.length && track.events.every(event => event.metaType === 81 || event.metaType === 88)) && { conductorOnly: true as const }),
+			...(!!notes.length && { noteDestinations: midiFileNoteDestinations(track.events) }) };
 	});
 	if (!signatures.some(signature => signature.frame === 0)) signatures.unshift({ frame: 0, numerator: 4, denominator: 4 });
 	const document = { sampleRate, tracks: result, tempos, signatures: signatures.sort((a, b) => a.frame - b.frame) };

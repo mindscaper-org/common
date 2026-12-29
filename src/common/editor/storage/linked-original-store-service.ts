@@ -116,14 +116,14 @@ export class LinkedOriginalStoreService {
 			? new LinkedOriginalLifecycleCoordinator(
 				repositories.linkedOriginalBindings,
 				repositories.linkedOriginals,
-				{ ...(options.onCleanupError ? { onCleanupError: options.onCleanupError } : {}), ...releaseOptions },
+				{ ...(!!options.onCleanupError && { onCleanupError: options.onCleanupError }), ...releaseOptions },
 			)
 			: null;
 		this.#lifecycle = this.linkedOriginalLifecycle
 			?? new LinkedVideoOriginalLifecycleCoordinator(
 				repositories.linkedVideoOriginalBindings,
 				repositories.linkedVideoOriginals,
-				{ ...(options.onCleanupError ? { onCleanupError: options.onCleanupError } : {}), ...releaseOptions },
+				{ ...(!!options.onCleanupError && { onCleanupError: options.onCleanupError }), ...releaseOptions },
 			);
 		this.linkedVideoOriginalLifecycle = this.#lifecycle;
 	}
@@ -282,8 +282,8 @@ export class LinkedOriginalStoreService {
 					expectedBindingToken: current.bindingToken,
 					expectedLocatorRevision: options.expectedLocatorRevision,
 					expectedSnapshot: selected,
-					...(options.assertCanPublish ? { assertCanPublish: options.assertCanPublish } : {}),
-					...(options.signal ? { signal: options.signal } : {}),
+					...(!!options.assertCanPublish && { assertCanPublish: options.assertCanPublish }),
+					...(!!options.signal && { signal: options.signal }),
 				});
 			},
 		);
@@ -383,8 +383,8 @@ export class LinkedOriginalStoreService {
 				expectedBindingToken: current.bindingToken,
 				expectedLocatorRevision: options.expectedLocatorRevision,
 				expectedSnapshot: selected,
-				...(options.assertCanPublish ? { assertCanPublish: options.assertCanPublish } : {}),
-				...(options.signal ? { signal: options.signal } : {}),
+				...(!!options.assertCanPublish && { assertCanPublish: options.assertCanPublish }),
+				...(!!options.signal && { signal: options.signal }),
 			});
 		};
 		return this.linkedOriginalLifecycle

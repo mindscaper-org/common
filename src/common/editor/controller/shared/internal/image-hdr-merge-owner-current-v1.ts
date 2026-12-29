@@ -30,7 +30,7 @@ export async function withCapturedImageHdrMergeCurrentV1<Result>(captured: Reado
 			const store = captureStore(storeValue), staged = await stageSources(captured, store, check); check();
 			encoded = await renderMaster(captured, store, staged.handles, staged.aligned, check);
 			backing = Reflect.apply(BUFFER, encoded.bytes, []) as ArrayBuffer; length = Number(Reflect.apply(SIZE, backing, []));
-		}, { ...(captured.signal ? { signal: captured.signal } : {}) });
+		}, { ...(!!captured.signal && { signal: captured.signal }) });
 		check(); if (!encoded || !backing) throw new TypeError('HDR staging did not complete its captured work.');
 		const result = await consume(encoded); check(); outcome = { value: result };
 	} catch (error) { outcome = { error }; }
@@ -67,7 +67,7 @@ async function stageSources(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 						reference = Object.freeze({ width: guide.width, height: guide.height, pixels });
 					} else {
 						if (!reference) throw new Error('HDR registration requires its captured reference guide.');
-						offsets[index] = await alignImageHdrGuidesV1(reference, guide, { ...(captured.signal ? { signal: captured.signal } : {}) });
+						offsets[index] = await alignImageHdrGuidesV1(reference, guide, { ...(!!captured.signal && { signal: captured.signal }) });
 					}
 				}, captured.signal);
 				source.check();
@@ -101,7 +101,7 @@ async function renderMaster(captured: Readonly<CapturedImageHdrMergeCurrentV1>, 
 				}, captured.signal);
 			}); check();
 		}
-		const bytes = await encodeImageHdrOriginalV1({ descriptor: aligned.descriptor, pixels }, provenance, { ...(captured.signal ? { signal: captured.signal } : {}) });
+		const bytes = await encodeImageHdrOriginalV1({ descriptor: aligned.descriptor, pixels }, provenance, { ...(!!captured.signal && { signal: captured.signal }) });
 		encoded = Object.freeze({ bytes, byteLength: bytes.byteLength, sha256: bytesToHex(sha256(bytes)), provenance, diagnostics: Object.freeze(diagnostics) });
 		return encoded;
 	}); } catch (error) {

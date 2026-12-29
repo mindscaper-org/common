@@ -292,7 +292,7 @@ function externalRuntime(options: Readonly<{
 				});
 				const outcome = await runner.execute(Object.freeze({
 					operation: request, input: request.input,
-					...(executionOptions.signal ? { signal: executionOptions.signal } : {}),
+					...(!!executionOptions.signal && { signal: executionOptions.signal }),
 				}));
 				if (outcome.status !== 'executed') {
 					if (outcome.reason === 'identity-changed'

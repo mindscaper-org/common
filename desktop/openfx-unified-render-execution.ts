@@ -225,7 +225,7 @@ export function createUnifiedExactOfxHostAttemptV1(
 		kind: 'ofx-host' as const,
 		grant,
 		dataPlaneTransfers: transfers,
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	});
 	return Object.freeze({ invocation, request });
 }

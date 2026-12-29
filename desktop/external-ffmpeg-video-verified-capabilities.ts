@@ -70,7 +70,7 @@ export function createExternalFfmpegVideoVerifiedCapabilities(
 	const verify = options.verify ?? ((admission, signal) => verifyExternalFfmpegVideoAdmission({
 		scratchRoot: join(options.scratchRoot, 'verification'), admission,
 		digestExecutable: options.digestExecutable,
-		...(options.spawn ? { spawn: options.spawn } : {}),
+		...(!!options.spawn && { spawn: options.spawn }),
 		environment: options.environment, signal, platform: options.platform ?? process.platform,
 	}));
 	const cached = new WeakMap<ExternalFfmpegRuntimeAdmission, Promise<ExternalFfmpegVideoVerificationResult>>();
@@ -101,7 +101,7 @@ export function createExternalFfmpegVideoVerifiedCapabilities(
 				return createDesktopExternalFfmpegVideoCapabilities(null);
 			}
 			return Object.freeze({ schemaVersion: capabilities.schemaVersion, formats: capabilities.formats,
-				...(capabilities.pictureOnlyMp4 ? { pictureOnlyMp4: true as const } : {}) });
+				...(!!capabilities.pictureOnlyMp4 && { pictureOnlyMp4: true as const }) });
 		},
 		async admission(format: DesktopVideoCodecFormat, pictureOnly = false) {
 			assertOpen(disposal);

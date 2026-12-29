@@ -66,7 +66,7 @@ function dependencyRule(source: string, target: string, typeOnly: boolean) {
 		from: { path: `${CONTROLLER_ROOT}${source}/` },
 		to: {
 			path: publicModulesForDomain(target),
-			...(typeOnly ? { dependencyTypes: ERASED_TYPESCRIPT_DEPENDENCIES } : {}),
+			...(!!typeOnly && { dependencyTypes: ERASED_TYPESCRIPT_DEPENDENCIES }),
 		},
 	};
 }

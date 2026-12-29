@@ -466,7 +466,7 @@ function nightlyTestsPackage(version, releaseVersion) {
 		name: 'soundscaper-nightly-tests',
 		productName: 'Soundscaper Nightly Tests',
 		desktopName: 'org.soundscaper.desktop.nightly-tests',
-		version, ...(releaseVersion ? { releaseVersion } : {}),
+		version, ...(!!releaseVersion && { releaseVersion }),
 		description: 'Portable Soundscaper Playwright browser test runner',
 		main: 'desktop/nightly-tests-main.mjs',
 		type: 'module',

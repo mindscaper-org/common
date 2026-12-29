@@ -279,7 +279,7 @@ function renderedTrack(
 		effects: [],
 		clipIds: [],
 		opaqueExtensions: {},
-		...(isSoundscaperProductionProject(project) ? {} : { envelope: [] }),
+		...(!isSoundscaperProductionProject(project) && { envelope: [] }),
 	};
 	delete rendered.audioFreeze;
 	return rendered;
@@ -288,7 +288,7 @@ function renderedTrack(
 function neutralTrackChanges(project: ControllerProject): Record<string, unknown> {
 	return {
 		gain: 1, pan: 0, mute: false, solo: false, armed: false,
-		...(isSoundscaperProductionProject(project) ? {} : { envelope: [] }),
+		...(!isSoundscaperProductionProject(project) && { envelope: [] }),
 	};
 }
 

@@ -47,8 +47,8 @@ export async function withProjectedImageDevelopMaskCoverageCurrentV1<Result>(bin
 		for (const transform of transforms) {
 			checkSource();
 			const next = await owner.stage(accept => transform.kind === 'geometry'
-				? withGeometryPixelFrameV1({ frame: current, geometry: transform.geometry, ...(signal ? { signal } : {}) }, accept, { limits: profile.render })
-				: withLensDistortionPixelFrameV1({ frame: current, amount: transform.amount, ...(signal ? { signal } : {}) }, accept, { limits: profile.render }));
+				? withGeometryPixelFrameV1({ frame: current, geometry: transform.geometry, ...(!!signal && { signal }) }, accept, { limits: profile.render })
+				: withLensDistortionPixelFrameV1({ frame: current, amount: transform.amount, ...(!!signal && { signal }) }, accept, { limits: profile.render }));
 			owner.retire(backing); current = next; backing = owner.buffer(next.pixels);
 		}
 		const projected = owner.bytes(current.descriptor.width * current.descriptor.height, 'projection coverage');

@@ -122,7 +122,7 @@ function pcmFixture(overrides: Readonly<{ contentSha256?: string }> = {}) {
 	const source = Object.freeze({
 		id: 'source-a', storageKey: 'stored-source-a', kind: 'audio',
 		frameCount: 10, channelCount: 2, chunkFrames: 4, sampleRate: 48_000,
-		...(overrides.contentSha256 ? { contentSha256: overrides.contentSha256 } : {}),
+		...(!!overrides.contentSha256 && { contentSha256: overrides.contentSha256 }),
 	}) satisfies TransientAnalysisPcmSource;
 	const chunks = [
 		chunk(0, [0, 1, 2, 3], [100, 101, 102, 103]),

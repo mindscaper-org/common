@@ -169,7 +169,7 @@ export function validateAssistanceOperationRequest(value: unknown): AssistanceOp
 		jobId,
 		operation,
 		selectionFence,
-		...(settings ? { settings } : {}),
+		...(!!settings && { settings }),
 		models: Object.freeze(models),
 		inputs: Object.freeze(inputs),
 		outputs: Object.freeze(outputs),

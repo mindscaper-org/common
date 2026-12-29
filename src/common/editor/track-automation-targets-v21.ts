@@ -236,7 +236,7 @@ function target(input: Readonly<{
 	}
 	return Object.freeze({
 		key,
-		...(input.presentation ? { presentation: Object.freeze(input.presentation) } : {}),
+		...(!!input.presentation && { presentation: Object.freeze(input.presentation) }),
 		address: input.descriptor.address,
 		descriptor: input.descriptor,
 		label: input.label,

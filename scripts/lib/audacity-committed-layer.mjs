@@ -142,7 +142,7 @@ export function mergeAudacityMessages(catalog, locale, messages, provenance, eng
 	}
 	return {
 		catalog: { locale, provenance: { ...(catalog?.provenance ?? {}), audacity: provenance },
-			...(catalog?.community ? { community: catalog.community } : {}), entries },
+			...(!!catalog?.community && { community: catalog.community }), entries },
 		summary,
 	};
 }

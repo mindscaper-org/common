@@ -277,7 +277,7 @@ export function createLocalAssistanceSelectedVideoReframeFramePackTiming(
 function framePackTiming(state: TimingState, timescale: number, frames: LocalAssistanceSelectedVideoFrameTiming[]):
 LocalAssistanceSelectedVideoFramePackTiming {
 	return Object.freeze({ timescale, frames: Object.freeze(frames),
-		...(state.sourceIndex ? { sourceIndex: state.sourceIndex } : {}) });
+		...(!!state.sourceIndex && { sourceIndex: state.sourceIndex }) });
 }
 
 /** Read one exact source-frame tick without materializing the complete selected range. */

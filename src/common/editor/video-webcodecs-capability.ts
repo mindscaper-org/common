@@ -150,7 +150,7 @@ export async function resolveVideoWebCodecsSupport(
 			codec,
 			canvas: { width, height, frameRate },
 			bitrate,
-			...(hardwareAcceleration ? { hardwareAcceleration } : {}),
+			...(!!hardwareAcceleration && { hardwareAcceleration }),
 			...(videoCodec === 'h264' && { h264Format: 'avc' as const }),
 		}));
 	} catch (error) {

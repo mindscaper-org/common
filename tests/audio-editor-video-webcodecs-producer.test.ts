@@ -86,7 +86,7 @@ test('native mux production requests AVC and preserves each chunk metadata callb
 		writeChunk(chunk, emittedMetadata) {
 			(received as { chunk: unknown; metadata?: EncodedVideoChunkMetadata }[]).push({
 				chunk,
-				...(emittedMetadata ? { metadata: emittedMetadata } : {}),
+				...(!!emittedMetadata && { metadata: emittedMetadata }),
 			});
 		},
 	});

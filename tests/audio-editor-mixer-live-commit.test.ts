@@ -46,7 +46,7 @@ async function fixture(t: TestContext, channelCount = 1, native = true) {
 		} });
 	const projectRuntime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, engine,
-		...(native ? { projectRuntime, sessionController: projectRuntime.createSessionController() } : {}),
+		...(!!native && { projectRuntime, sessionController: projectRuntime.createSessionController() }),
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: t.name }) });
 	t.after(async () => { await controller.dispose(); }); await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: .25, channelCount, durationSeconds: 5, frequency: 440 });

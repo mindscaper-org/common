@@ -102,7 +102,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 				.filter((candidate) => candidate.id === trackId)
 				.map((candidate) => ({
 					...candidate,
-					...(clipIdSet ? { clipIds: candidate.clipIds.filter((clipId) => clipIdSet.has(clipId)) } : {}),
+					...(!!clipIdSet && { clipIds: candidate.clipIds.filter((clipId) => clipIdSet.has(clipId)) }),
 					...(processing !== 'authored' && {
 						gain: 1, pan: 0, mute: false, solo: false, effects: [], envelope: [],
 					}),
@@ -395,10 +395,9 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 		renderDryTrackRange,
 		createId: runtime.createId,
 		preflightStorage: runtime.preflightStorage,
-		...(runtime.assistanceStore ? { assistanceStore: runtime.assistanceStore } : {}),
-		...(runtime.assistanceVideoStore ? { assistanceVideoStore: runtime.assistanceVideoStore } : {}),
-		...(runtime.assistanceDerivativeRepository
-			? { assistanceDerivativeRepository: runtime.assistanceDerivativeRepository } : {}),
+		...(!!runtime.assistanceStore && { assistanceStore: runtime.assistanceStore }),
+		...(!!runtime.assistanceVideoStore && { assistanceVideoStore: runtime.assistanceVideoStore }),
+		...(!!runtime.assistanceDerivativeRepository && { assistanceDerivativeRepository: runtime.assistanceDerivativeRepository }),
 		commit: runtime.commit,
 	});
 

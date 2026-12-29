@@ -62,8 +62,8 @@ export async function retainNativeScapeArchive(
 		}
 		return { projectId: request.projectId, archive, manifest: request.manifest,
 			cleanup: async () => { try { await sink.remove(); } finally { await releaseCopySource(); } },
-			...(projectCopySourceId ? { projectCopySourceId } : {}),
-			...(isDesktopScapeArchiveByteSource(input) ? { copySource: createRetainedDesktopScapeArchiveByteSource(input, archive) } : {}),
+			...(!!projectCopySourceId && { projectCopySourceId }),
+			...(!!isDesktopScapeArchiveByteSource(input) && { copySource: createRetainedDesktopScapeArchiveByteSource(input, archive) }),
 		};
 	} catch (error) {
 		try { await sink.abort(); } finally { await releaseCopySource(); }

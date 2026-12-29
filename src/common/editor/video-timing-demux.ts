@@ -66,7 +66,7 @@ export async function demuxVideoTiming(
 		throw new VideoTimingDemuxError('The container does not state exact video frame timing.');
 	}
 	const characteristics = await readContainerVideoSourceCharacteristics(input, {
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 	}).catch(() => {
 		options.signal?.throwIfAborted();
 		// The separate metadata reader does not own the verified presentation index.
@@ -107,7 +107,7 @@ export function createContainerVideoTimingProbe(): VideoTimingProbePort {
 
 /** Inspect only ISO box headers and the first edit entries, without walking samples. */
 export async function hasDeclaredLeadingVideoEdit(input: Blob, signal?: AbortSignal): Promise<boolean> {
-	const reader = createVideoTimingDemuxReader(input, { ...(signal ? { signal } : {}),
+	const reader = createVideoTimingDemuxReader(input, { ...(!!signal && { signal }),
 		maximumTotalBytes: MAXIMUM_EDIT_INSPECTION_BYTES });
 	return isIsobmffHeader(await reader.readAtMost(0, SNIFF_BYTES)) && await hasLeadingIsobmffVideoEdit(reader, signal);
 }
@@ -118,11 +118,11 @@ async function demuxContainer(
 ): Promise<ContainerTrack | null> {
 	const head = await reader.readAtMost(0, SNIFF_BYTES);
 	if (head.byteLength >= 4 && MATROSKA_MAGIC.every((byte, index) => head[index] === byte)) {
-		const timing = await demuxMatroskaVideoTiming(reader, { ...(signal ? { signal } : {}) });
+		const timing = await demuxMatroskaVideoTiming(reader, { ...(!!signal && { signal }) });
 		return timing?.needsDecoderTiming ? null : timing;
 	}
 	if (isIsobmffHeader(head)) {
-		return demuxIsobmffVideoTiming(reader, { ...(signal ? { signal } : {}) });
+		return demuxIsobmffVideoTiming(reader, { ...(!!signal && { signal }) });
 	}
 	return null;
 }

@@ -48,7 +48,7 @@ export function createAssistanceWorkflowOperationStageRuntime(
 			request = validateAssistanceOperationRequest({ contractVersion: 1,
 				jobId: stage.request.jobId, operation,
 				selectionFence: selectionFence(stage, range),
-				...(settings ? { settings } : {}),
+				...(!!settings && { settings }),
 				models: operationModelBindings(stage, operation),
 				inputs, outputs });
 		} catch (error) {

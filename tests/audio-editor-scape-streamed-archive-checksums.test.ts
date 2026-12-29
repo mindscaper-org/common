@@ -182,7 +182,7 @@ async function prepareSaveFixture(context: TestContext, options: Readonly<{
 				async abort() { await handle.close(); },
 			};
 		},
-		...(options.writeOnly ? {} : { async getFile() {
+		...(!options.writeOnly && { async getFile() {
 			readbacks += 1;
 			assert.equal(this, target);
 			const written = await writtenFile();

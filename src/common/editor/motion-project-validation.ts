@@ -33,8 +33,8 @@ export function normalizeMotionscaperProject(value: unknown): MotionscaperProjec
 		id: motionId(record.id, 'project ID'), title: motionString(record.title, 'project title'),
 		revision: motionInteger(record.revision, 'project revision'), sampleRate: motionInteger(record.sampleRate, 'project sample rate', 8000, 768000),
 		primaryCompositionId: motionId(record.primaryCompositionId), compositions, assets,
-		...(Object.hasOwn(record, 'interchangeCustody') ? { interchangeCustody: normalizeMotionAeProjectCustody(record.interchangeCustody, assets) } : {}),
-		...(Object.hasOwn(record, 'nativeImport') ? { nativeImport: normalizeMotionNativeImportCustody(record.nativeImport, assets) } : {}),
+		...(!!Object.hasOwn(record, 'interchangeCustody') && { interchangeCustody: normalizeMotionAeProjectCustody(record.interchangeCustody, assets) }),
+		...(!!Object.hasOwn(record, 'nativeImport') && { nativeImport: normalizeMotionNativeImportCustody(record.nativeImport, assets) }),
 	};
 	validateMotionscaperProjectGraph(project);
 	let analyses = 0; let samples = 0;
@@ -65,9 +65,9 @@ export function normalizeMotionComposition(value: unknown): MotionComposition {
 		background: motionColor(record.background as Parameters<typeof motionColor>[0]).value,
 		color: { workingSpace: motionEnum(color.workingSpace, ['linear-rec709-d65'], 'working space'),
 			outputSpace: motionEnum(color.outputSpace, ['srgb', 'rec709'], 'output space'), alphaMode: motionEnum(color.alphaMode, ['premultiplied'], 'working alpha') },
-		layers, audio, ...(Object.hasOwn(record, 'workArea') ? { workArea: normalizeMotionWorkArea(record.workArea, durationFrames) } : {}),
-		...(Object.hasOwn(record, 'temporal') ? { temporal: normalizeMotionTemporalSettings(record.temporal) } : {}),
-		...(Object.hasOwn(record, 'depthOfFieldSamples') ? { depthOfFieldSamples: motionDepthOfFieldSamples(record.depthOfFieldSamples) } : {}),
-		...(tracking ? { tracking } : {}), ...(applications ? { trackingApplications: applications } : {}),
+		layers, audio, ...(!!Object.hasOwn(record, 'workArea') && { workArea: normalizeMotionWorkArea(record.workArea, durationFrames) }),
+		...(!!Object.hasOwn(record, 'temporal') && { temporal: normalizeMotionTemporalSettings(record.temporal) }),
+		...(!!Object.hasOwn(record, 'depthOfFieldSamples') && { depthOfFieldSamples: motionDepthOfFieldSamples(record.depthOfFieldSamples) }),
+		...(!!tracking && { tracking }), ...(!!applications && { trackingApplications: applications }),
 	});
 }

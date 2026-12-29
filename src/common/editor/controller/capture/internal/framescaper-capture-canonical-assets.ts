@@ -142,7 +142,7 @@ async function publishRawPcm(
 		committed = await writer.commit({
 			sampleRate: storage.sampleRate,
 			channelCount: storage.channelCount,
-		}, { ...(signal ? { signal } : {}), ifAbsent: true });
+		}, { ...(!!signal && { signal }), ifAbsent: true });
 		assertExistingAudio(committed, storage, timeline.outputFrameCount, fingerprint);
 		return Object.freeze({
 			source: framescaperCaptureAudioSource(streamManifest, spool, timeline.outputFrameCount, name),
@@ -276,7 +276,7 @@ async function publishVideoBody(
 	}, {
 		expectedBytes: input.material.byteLength,
 		expectedSha256: input.material.sha256,
-		...(input.signal ? { signal: input.signal } : {}),
+		...(!!input.signal && { signal: input.signal }),
 	});
 	let publication: OwnedMediaAssetPublication | null = null;
 	try {

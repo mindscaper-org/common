@@ -121,7 +121,7 @@ export function effectParameterInventory(
 			taper: taperOf(definition, minimum),
 			automationTolerance: toleranceOf(definition, minimum, maximum),
 			automatable: !latencyChanging && !explicitlyBlocked && !workletQueueBlocked,
-			...(automationBlockReason ? { automationBlockReason } : {}),
+			...(!!automationBlockReason && { automationBlockReason }),
 			latencyFrames,
 			tailFrames,
 		}));

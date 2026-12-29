@@ -185,7 +185,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 					startFrame: selection.startFrame,
 					endFrame: selection.endFrame,
 					trackIds: exactClipEdit ? selectedClipTrackIds : affectedTrackIds,
-					...(exactClipEdit ? { clipIds: selectedClipIds } : {}),
+					...(!!exactClipEdit && { clipIds: selectedClipIds }),
 				};
 				if (action === 'copy') {
 					setSessionClipboard(createClipboardDescriptor(getProject(), clipboardOptions));

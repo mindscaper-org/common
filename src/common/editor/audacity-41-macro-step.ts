@@ -18,7 +18,7 @@ export function readAudacity41NativeStep(value: unknown): Audacity41NativeStep {
 		throw new TypeError('An Audacity macro step must have one command, macro reference, or custom identifier.');
 	}
 	if (key === 'macro') return Object.freeze({ macro: id });
-	if (key === 'custom') return Object.freeze({ custom: id, ...(Object.hasOwn(input, 'data') ? { data: input.data } : {}) });
+	if (key === 'custom') return Object.freeze({ custom: id, ...(!!Object.hasOwn(input, 'data') && { data: input.data }) });
 	return Object.freeze({ command: id, params: record(input.params ?? {}) });
 }
 

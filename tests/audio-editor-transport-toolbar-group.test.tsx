@@ -48,12 +48,12 @@ function render(buttons: readonly string[], audioRecording = true, toolbarButton
 			onOpenTimedRecording={() => undefined}
 			recordLabel={ENGLISH_COPY.record}
 			run={() => undefined}
-			snapshot={{ ...snapshot, recording, ...(framescaper ? {
+			snapshot={{ ...snapshot, recording, ...(!!framescaper && {
 				productId: 'framescaper', project: { ...snapshot.project, sampleRate: 48_000, primarySequenceId: 'main', sequences: [{
 					id: 'main', name: 'Main sequence', rate: { num: 30, den: 1 }, dropFrame: false,
 					startTimecode: { negative: false, hours: 0, minutes: 0, seconds: 0, frames: 0 },
 				}] },
-			} : {}) }}
+			}) }}
 			toggleRecording={() => undefined}
 			toolbarButtons={toolbarButtons}
 		/>,

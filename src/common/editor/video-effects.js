@@ -13,8 +13,8 @@ function parameter(label, labelKey, defaultValue, minimum, maximum, step, option
 		step,
 		integer: Boolean(options.integer),
 		control: options.control || 'number',
-		...(options.options ? { options: Object.freeze(options.options) } : {}),
-		...(options.unit ? { unit: options.unit } : {}),
+		...(!!options.options && { options: Object.freeze(options.options) }),
+		...(!!options.unit && { unit: options.unit }),
 	});
 }
 

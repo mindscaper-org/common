@@ -66,7 +66,7 @@ export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRat
 			gain = MAXIMUM_CLIP_GAIN;
 		}
 	}
-	return { ...(envelope ? { envelope } : {}), gain: boundedGain(gain, MAXIMUM_CLIP_GAIN, format, draft), fadeInFrames, fadeOutFrames };
+	return { ...(!!envelope && { envelope }), gain: boundedGain(gain, MAXIMUM_CLIP_GAIN, format, draft), fadeInFrames, fadeOutFrames };
 }
 
 function boundedGain(value: number, maximum: number, format: TimelineInterchangeFormat, draft: Draft): number {

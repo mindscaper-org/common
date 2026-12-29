@@ -15,7 +15,7 @@ function effect(type: string, params: Record<string, number> = {}, id = type) {
 	return { id, type, enabled: true, params };
 }
 async function render(effects: readonly unknown[], source = frame(), signal?: AbortSignal) {
-	return withGlobalDevelopPixelFrameV1({ frame: source, effects, ...(signal ? { signal } : {}) },
+	return withGlobalDevelopPixelFrameV1({ frame: source, effects, ...(!!signal && { signal }) },
 		rendered => Array.from(rendered.pixels), { limits: LIMITS });
 }
 function held() { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve; }); return { promise, release }; }

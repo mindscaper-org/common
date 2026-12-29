@@ -33,7 +33,7 @@ export function createPluginPresetSession(dependencies: {
 			if (!current()) return null;
 			const params = structuredClone(await dependencies.read());
 			if (!current() || token !== operation) return null;
-			return await dependencies.library.save({ effectType: dependencies.effectType, name, params, ...(id ? { id } : {}) });
+			return await dependencies.library.save({ effectType: dependencies.effectType, name, params, ...(!!id && { id }) });
 		},
 		async apply(preset: PluginPreset): Promise<boolean> {
 			if (!current() || preset.effectType !== dependencies.effectType) return false;

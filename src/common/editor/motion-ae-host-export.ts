@@ -48,7 +48,7 @@ export function exportMotionAeHostProject(host: MotionAeExportHost, transferId: 
 		}
 		const exchange: MotionAeExchange = { format: 'org.motionscaper.ae-exchange', version: 1, transferId,
 			producer: { application: 'after-effects', version: host.version, bridgeVersion: '0.1.0' }, source: { name: host.projectName, revisionDigest: null },
-			color: host.color, compositions, footage, report, ...(host.gaussianProfile ? { gaussianProfile: normalizeMotionAeGaussianProfile(host.gaussianProfile) } : {}) };
+			color: host.color, compositions, footage, report, ...(!!host.gaussianProfile && { gaussianProfile: normalizeMotionAeGaussianProfile(host.gaussianProfile) }) };
 		host.checkCancelled(); const serialized = stringifyMotionAeHostJson(exchange); host.checkCancelled(); transaction.publish(serialized); return exchange;
 	} catch (error) {
 		try { transaction.rollback(); } catch (cleanup) {

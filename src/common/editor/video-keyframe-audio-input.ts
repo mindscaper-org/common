@@ -283,9 +283,9 @@ function normalizeOptions(
 	}
 	return Object.freeze({
 		maximumBytes,
-		...(value.confirmFileSizeWarning ? { confirmFileSizeWarning: value.confirmFileSizeWarning } : {}),
-		...(value.signal ? { signal: value.signal } : {}),
-		...(value.assertCurrent ? { assertCurrent: value.assertCurrent } : {}),
+		...(!!value.confirmFileSizeWarning && { confirmFileSizeWarning: value.confirmFileSizeWarning }),
+		...(!!value.signal && { signal: value.signal }),
+		...(!!value.assertCurrent && { assertCurrent: value.assertCurrent }),
 	});
 }
 

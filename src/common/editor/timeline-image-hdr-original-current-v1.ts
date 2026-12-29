@@ -66,7 +66,7 @@ export async function withFramescaperHdrImageOriginalCurrentV1<Result>(value: Fr
 		try {
 			const header = decodeFramescaperImageFramePackHeaderV1(await read(0, FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES), pack);
 			if (header.receiptByteLength !== expected.length) throw new RangeError('Frame HDR conversion receipt exceeds its exact metadata plan.');
-			const opened = await openFramescaperImageFramePackV1({ source: pack, read, assertCurrent: fence, ...(signal ? { signal } : {}) });
+			const opened = await openFramescaperImageFramePackV1({ source: pack, read, assertCurrent: fence, ...(!!signal && { signal }) });
 			await fence(); const actual = encodeFramescaperImageConversionReceiptV1(opened.receipt);
 			try { if (actual.length !== expected.length || actual.some((byte, index) => byte !== expected[index])) throw new Error('Frame HDR pack receipt differs from its native source authority.'); }
 			finally { actual.fill(0); }
@@ -77,7 +77,7 @@ export async function withFramescaperHdrImageOriginalCurrentV1<Result>(value: Fr
 			}
 			await fence();
 			if (bytesToHex(sha256(original)) !== source.original.sha256) throw new Error('Frame HDR retained Original differs from its complete digest binding.');
-			return await withDecodedImageHdrOriginalV1({ bytes: original, ...(signal ? { signal } : {}) }, async view => {
+			return await withDecodedImageHdrOriginalV1({ bytes: original, ...(!!signal && { signal }) }, async view => {
 				// The codec has ended its encoded borrow before this callback. From
 				// here onward all current fences are independent of encoded bytes.
 				Reflect.apply(FILL, original, [0]); await fence();

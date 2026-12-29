@@ -371,7 +371,7 @@ function slipFixture(options: Readonly<{
 	const sources: MediaSourceLeaf[] = [videoSource];
 	const tracks: MediaTrackLeaf[] = [createVideoTrack({
 		id: 'video-track', clipIds: ['video'], locked: false,
-		...(options.linkedAudio ? { laneGroupId: 'linked-lanes' } : {}),
+		...(!!options.linkedAudio && { laneGroupId: 'linked-lanes' }),
 	})];
 	if (options.linkedAudio) {
 		const audioSource = createAudioSource({
@@ -425,7 +425,7 @@ function slideFixture(options: Readonly<{
 	const sources: MediaSourceLeaf[] = [videoSource];
 	const tracks: MediaTrackLeaf[] = [createVideoTrack({
 		id: 'video-track', clipIds: specifications.map(({ role }) => `${role}-video`),
-		locked: false, ...(options.linkedAudio ? { laneGroupId: 'linked-lanes' } : {}),
+		locked: false, ...(!!options.linkedAudio && { laneGroupId: 'linked-lanes' }),
 	})];
 	if (options.linkedAudio) {
 		const audioSource = createAudioSource({

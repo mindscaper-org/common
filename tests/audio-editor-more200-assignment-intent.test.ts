@@ -48,7 +48,7 @@ for (const custom of [false, true, 'send-only'] as const) for (const channelCoun
 			collapsed: false, effectsActive: true, effects: [], channelCount: 2 };
 		const edges = base.mixer.edges.map(edge => edge.source.kind === 'track' ? { ...edge,
 			id: custom ? 'reviewed-voice-output' : edge.id, level: .4,
-			...(sendOnly ? { kind: 'send', destination: { kind: 'mixer-node', id: send.id } } : {}) } : edge);
+			...(!!sendOnly && { kind: 'send', destination: { kind: 'mixer-node', id: send.id } }) } : edge);
 		if (sendOnly) edges.push({ id: 'wet-output', kind: 'assignment', source: { kind: 'mixer-node', id: send.id }, destination: { kind: 'master' },
 			position: 'post-fader', level: 1, enabled: true, channelMap: [0, 1] });
 		const project = createSoundscaperProject({ ...base, mixer: { ...base.mixer, sends: sendOnly ? [send] : [], edges } });

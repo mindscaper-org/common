@@ -31,13 +31,13 @@ function createHarness(options: Readonly<{
 	const target: EffectTarget = {
 		track: project.tracks[0]!, startFrame: 100, endFrame: 200, durationFrames: 100,
 		channelCount: 1, hasAudio: true,
-		...(options.sourceFocus ? { sourceId: 'source-a', sourceTrackId: 'track-a', sourceSampleRate: 44_100 } : {}),
+		...(!!options.sourceFocus && { sourceId: 'source-a', sourceTrackId: 'track-a', sourceSampleRate: 44_100 }),
 	};
 	const targets = [target, { ...target,
 		track: { id: 'track-b', name: 'Stereo microphone', type: 'audio' as const, clipIds: ['clip-b'] },
 		channelCount: 2,
 	}].map((item, index) => ({ ...item,
-		...(options.clipSelection ? { clipId: `clip-${index}`, clipIds: [`clip-${index}`] } : {}),
+		...(!!options.clipSelection && { clipId: `clip-${index}`, clipIds: [`clip-${index}`] }),
 	}));
 	if (options.multiTrack) project = { ...project,
 		tracks: targets.map((item) => ({ ...item.track, type: 'audio' as const,
@@ -78,12 +78,12 @@ function createHarness(options: Readonly<{
 		activeSelection: () => options.clipSelection ? null : project.selection ?? null,
 		audacityEffectTarget: () => target,
 		persistAudacityEffectResult: async (...args) => { replacementCalls.push(args); return 'replacement'; },
-		...(options.multiTrack ? {
+		...(!!options.multiTrack && {
 			audacityEffectTargets: () => targets,
 			persistAudacityEffectResults: async (...args: unknown[]) => {
 				batchReplacementCalls.push(args); return 'replacement-batch';
 			},
-		} : {}),
+		}),
 		matchAudacitySelectionChannels: (channels, count) => createFixtureArray(count, (index) => channels[Math.min(index, channels.length - 1)]!.slice()),
 		assertAudioOutput: () => undefined,
 		projectSampleRate: () => project.sampleRate,

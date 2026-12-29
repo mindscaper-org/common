@@ -121,13 +121,13 @@ export function normalizeRequest(value: VideoKeyframeVideoEncoderRequest, deskto
 			optional(record, 'quality', undefined),
 			'video keyframe video encoder request.quality',
 		),
-		...(audioMix ? { audioMix } : {}),
+		...(!!audioMix && { audioMix }),
 		maximumAudioBytes,
 		maximumOutputBytes,
 		maximumOutputChunkBytes,
-		...(signal ? { signal } : {}),
-		...(assertCurrent ? { assertCurrent } : {}),
-		...(confirmFileSizeWarning ? { confirmFileSizeWarning } : {}),
+		...(!!signal && { signal }),
+		...(!!assertCurrent && { assertCurrent }),
+		...(!!confirmFileSizeWarning && { confirmFileSizeWarning }),
 	};
 	for (const key of WORKLOAD_OPTION_FIELDS) {
 		if (Object.hasOwn(record, key)) result[key] = data(record, key, 'video keyframe video encoder request');
@@ -150,7 +150,7 @@ export function encoderWorkloadRequest(
 		format: request.format,
 		quality: request.quality,
 		inputPath: paths.input,
-		...(paths.audio ? { audioInputPath: paths.audio } : {}),
+		...(!!paths.audio && { audioInputPath: paths.audio }),
 		outputPath: paths.output,
 	};
 	for (const key of WORKLOAD_OPTION_FIELDS) {
@@ -254,7 +254,7 @@ export function normalizeDependencies(
 		: undefined;
 	return Object.freeze({
 		createJobToken() { return Reflect.apply(createJobToken, value, []) as string; },
-		...(executeBrowserWebCodecs ? {
+		...(!!executeBrowserWebCodecs && {
 			executeBrowserWebCodecs(request: Parameters<NonNullable<
 				VideoKeyframeVideoEncoderDependencies['executeBrowserWebCodecs']
 			>>[0]) {
@@ -262,7 +262,7 @@ export function normalizeDependencies(
 					VideoKeyframeVideoEncoderDependencies['executeBrowserWebCodecs']
 				>>;
 			},
-		} : {}),
+		}),
 	});
 }
 
@@ -273,8 +273,8 @@ export function operationOptions(
 ): VideoKeyframeEncoderOperationOptions {
 	const pictureCadence = videoKeyframeExportSourcePictureCadence(request.frameSource);
 	return Object.freeze({
-		...(request.signal ? { signal: request.signal } : {}),
-		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+		...(!!request.signal && { signal: request.signal }),
+		...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 		...(workload.videoEncoder === 'ffmpeg' && {
 			desktopExternalFfmpeg: Object.freeze({
 				plan: Object.freeze({
@@ -295,7 +295,7 @@ export function operationOptions(
 					maximumOutputBytes: request.maximumOutputBytes,
 				}),
 				videoInputPath: workload.inputPath,
-				...(workload.audioInputPath ? { audioInputPath: workload.audioInputPath } : {}),
+				...(!!workload.audioInputPath && { audioInputPath: workload.audioInputPath }),
 				outputPath: workload.outputPath,
 				ffmpegArguments: workload.ffmpegArguments,
 			}),

@@ -121,7 +121,7 @@ function SequenceTimingEditor({ project, view, disabled, controller, copy, run }
 			placements={project.subsequences}
 			disabled={disabled}
 			copy={copy}
-			onCommit={(rate) => update({ rate, ...(isSequenceDropFrameRate(rate) ? {} : { dropFrame: false }) })}
+			onCommit={(rate) => update({ rate, ...(!isSequenceDropFrameRate(rate) && { dropFrame: false }) })}
 		/>
 		<label className="kw-audio-editor__sequence-drop-frame">
 			<input

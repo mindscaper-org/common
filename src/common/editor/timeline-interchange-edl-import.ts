@@ -80,7 +80,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			else previous = [];
 			for (const kind of kinds) {
 				const event: Event = { id: `${match[1]}-${kind}-${events.length}`, reel: match[2]!, kind, sourceIn, sourceOut, recordIn, recordOut, name: match[2]!, path: match[2]!,
-					...(kind === 'audio' && sourceChannels ? { sourceChannels } : {}) };
+					...(!!(kind === 'audio' && sourceChannels) && { sourceChannels }) };
 				events.push(event);
 				previous.push(event);
 			}
@@ -118,10 +118,10 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 			const sourceKind = channels ? `audio-channel-${channels.map(channel => channel + 1).join(',')}` : kind;
 			const mediaId = `${sourceKind}:${path}`;
 			if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: event.name, kind, rate,
-				...(channels ? { channelIndices: channels } : {}) });
+				...(!!channels && { channelIndices: channels }) });
 			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount),
 				duration: seconds(event.recordOut - event.recordIn), sourceStart: event.sourceOffset ?? seconds(event.sourceIn),
-				...(event.sourceOffset ? { sourceStartClock: 'media' as const } : {}) });
+				...(!!event.sourceOffset && { sourceStartClock: 'media' as const }) });
 		}
 		if (clips.length) tracks.push({ id: kind, name: kind === 'video' ? 'Video' : 'Audio', kind, clips });
 	}

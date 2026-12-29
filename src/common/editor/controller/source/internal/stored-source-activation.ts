@@ -81,7 +81,7 @@ async function completeStoredSourceActivation<Buffer, Provider, Peaks, Metadata>
 	const peaks = options.peaks ?? await raceAbortableRead(() => peakBuffer
 		? runtime.generateWaveformPeaks(runtime.audioBufferChannels(peakBuffer), runtime.copy, signal)
 		: runtime.generateStoredWaveformPeaks(runtime.store, source, runtime.copy, {
-			...(signal ? { signal } : {}), onProgress: (value) => {
+			...(!!signal && { signal }), onProgress: (value) => {
 				signal?.throwIfAborted();
 				if (ownsSource()) onProgress?.(0.98 * value);
 			},

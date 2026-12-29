@@ -43,11 +43,11 @@ function fixture(peak: boolean, product = false, maximumEntries = 4) {
 		clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(), copy: {},
 		createStoredChunkProviderCandidate: () => createStoredChunkProvider(store, source, metadata), engine: {},
-		...(product ? { resolveProductAudioSource: ({ signal }: Readonly<{ signal?: AbortSignal }>) => {
+		...(!!product && { resolveProductAudioSource: ({ signal }: Readonly<{ signal?: AbortSignal }>) => {
 			productSignals.push(signal);
 			productStarted.resolve();
 			return productResult.promise;
-		} } : {}),
+		} }),
 		findClip: (value, id) => value.clips.find(clip => clip.id === id),
 		findSource: (value, id) => value.sources.find(candidate => candidate.id === id),
 		generateStoredWaveformPeaks: () => null, generateWaveformPeaks: () => null,

@@ -52,7 +52,7 @@ function harness(
 			return operations as never;
 		},
 		createTransfers: () => transfers as never,
-		...(keyedVideo ? { createKeyedVideo: () => keyedVideo as never } : {}),
+		...(!!keyedVideo && { createKeyedVideo: () => keyedVideo as never }),
 		confirmOperation,
 		onError,
 	});

@@ -59,7 +59,7 @@ test('desktop audio selections exceeding four active reads queue instead of retu
 test('a selected read keeps its slot until the response body completes', async (context) => {
 	const { handler, descriptors } = await fixture(context, 5);
 	const request = (index: number, signal?: AbortSignal) => handler(new Request(descriptors[index]!.url, {
-		headers: { Range: 'bytes=0-3' }, ...(signal ? { signal } : {}),
+		headers: { Range: 'bytes=0-3' }, ...(!!signal && { signal }),
 	}));
 	const active = await Promise.all([0, 1, 2, 3].map((index) => request(index)));
 	assert.deepEqual(active.map((response) => response.status), [206, 206, 206, 206]);

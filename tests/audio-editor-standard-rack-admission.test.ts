@@ -34,9 +34,9 @@ function fixture(type: string, sampleRate = 48000, channels = 2, production = fa
 		mixer: {
 			groups: [{ id: 'group-a', channelCount: channels, effects: [effect] }],
 			sends: [{ id: 'send-a', channelCount: channels, effects: [effect] }],
-			...(production ? { schemaVersion: 1, edges: [] } : {}),
+			...(!!production && { schemaVersion: 1, edges: [] }),
 		},
-		...(production ? { automationLanes: [] } : {}),
+		...(!!production && { automationLanes: [] }),
 	};
 }
 

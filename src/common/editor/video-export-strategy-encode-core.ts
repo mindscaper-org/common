@@ -70,7 +70,7 @@ export function createVideoExportOfflineRequest(
 		project: request.exportProject,
 		timingBySourceId: request.timingBySourceId,
 		sources,
-		...(generatedSources ? { generatedSources } : {}),
+		...(!!generatedSources && { generatedSources }),
 		canvas: Object.freeze({
 			width: plan.canvas.width, height: plan.canvas.height,
 			frameRate: plan.canvas.frameRate, fit: plan.canvas.fit,
@@ -81,8 +81,8 @@ export function createVideoExportOfflineRequest(
 		...(plan.pictureCadence !== undefined && { pictureCadence: plan.pictureCadence }),
 		format: plan.format,
 		quality: plan.quality,
-		...(Object.hasOwn(backend, 'webCodecs') ? { webCodecs: backend.webCodecs } : {}),
-		...(Object.hasOwn(backend, 'editorFfmpeg') ? { editorFfmpeg: backend.editorFfmpeg } : {}),
+		...(!!Object.hasOwn(backend, 'webCodecs') && { webCodecs: backend.webCodecs }),
+		...(!!Object.hasOwn(backend, 'editorFfmpeg') && { editorFfmpeg: backend.editorFfmpeg }),
 		...(request.audioMix instanceof Blob && { audioMix: request.audioMix }),
 		...(request.maximumOutputBytes !== undefined && {
 			maximumOutputBytes: request.maximumOutputBytes as number,

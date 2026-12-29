@@ -145,7 +145,7 @@ function narrowMedia(
 		.filter((track) => track.type === 'audio' && renderTrackIds.has(track.id))
 		.map((track) => {
 			const result = (targetIds.has(track.id)
-				? { ...track, mute: false, solo: false, ...(renderEffects ? {} : { effects: [] }) }
+				? { ...track, mute: false, solo: false, ...(!renderEffects && { effects: [] }) }
 				: { ...track }
 			) as Record<string, unknown>;
 			delete result.envelope;

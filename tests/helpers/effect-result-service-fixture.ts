@@ -226,7 +226,7 @@ export function target(
 			name: `Track ${id}`,
 			type: 'audio' as const,
 		},
-		...(options.clipId ? { clipId: options.clipId } : {}),
+		...(!!options.clipId && { clipId: options.clipId }),
 	};
 }
 

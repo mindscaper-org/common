@@ -209,7 +209,7 @@ async function saveAudacityProjectResult(result, options) {
 		mimeType: result.mimeType || 'application/x-audacity-project',
 		blob: new Blob([bytes], { type: result.mimeType || 'application/x-audacity-project' }),
 		target: options.saveTarget ?? options.fileHandle ?? { browserDownload: true, name: fileName },
-		...(options.fileHandle && !options.saveTarget ? { downloadOnUnavailableTarget: true } : {}),
+		...(!!(options.fileHandle && !options.saveTarget) && { downloadOnUnavailableTarget: true }),
 		signal: options.signal,
 	});
 }
@@ -254,7 +254,7 @@ function deviceOptions(options) {
 	const deviceMemory = options.deviceMemory ?? globalThis.navigator?.deviceMemory;
 	return {
 		mobile: Boolean(mobile),
-		...(Number.isFinite(Number(deviceMemory)) ? { deviceMemory: Number(deviceMemory) } : {}),
+		...(!!Number.isFinite(Number(deviceMemory)) && { deviceMemory: Number(deviceMemory) }),
 		...(options.quota != null && { quota: Number(options.quota) }),
 		...(options.usage != null && { usage: Number(options.usage) }),
 		workingBytes: Math.max(0, Number(options.workingBytes) || 0),

@@ -238,8 +238,7 @@ export function createLocalAssistanceSelectedVideoPreparation(
 					readLocalAssistanceSelectedVideoSourceFrameTick(selected, sourceFrame),
 			});
 			const prepared = await createLocalAssistanceSelectedVideoModelFramePack({
-				...(dependencies.createVisualFramePack
-					? { createFramePack: dependencies.createVisualFramePack } : {}),
+				...(!!dependencies.createVisualFramePack && { createFramePack: dependencies.createVisualFramePack }),
 			}, { operation: modelOperation, body: bytes,
 				timing: createLocalAssistanceSelectedVideoReframeFramePackTiming(
 					state.binding, shotAnchors, request.publicationTarget === 'reframe'

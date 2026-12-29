@@ -83,7 +83,7 @@ export async function executeBundledVideoExport(request: BundledVideoExecutionRe
 			blob, format, extension: `.${descriptor.extension}` as const, mimeType: descriptor.mimeType,
 			videoEncoder: wmv ? 'bundled-wmv' as const : 'bundled-legacy-video' as const, codec: descriptor.videoCodec,
 			frameCount, chunkCount: frameCount,
-			...(audioSource ? { audioByteLength: audioSource.byteLength, audioChunkCount } : {}),
+			...(!!audioSource && { audioByteLength: audioSource.byteLength, audioChunkCount }),
 		});
 	} finally { worker.dispose(); }
 

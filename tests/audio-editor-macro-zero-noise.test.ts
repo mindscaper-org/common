@@ -28,7 +28,7 @@ for (const { output, frequencyRange } of [
 			engine: createMemoryEngine() as unknown as Options['engine'],
 			acquireProjectLock: async projectId => ({
 				projectId, readOnly, method: 'test', retryAt: Date.now() + 60_000,
-				...(readOnly ? {} : { lost }), release() {},
+				...(!readOnly && { lost }), release() {},
 			}),
 			renderSnapshot: async (_project, range) => audioBuffer([pcm.slice(range.startFrame, range.endFrame)], 48000),
 		};

@@ -66,7 +66,7 @@ export async function decodeStandaloneAudioForImport<
 	StandaloneAudioImportDecodeResult<Context, Decoded>
 > {
 	options.signal?.throwIfAborted();
-	const codecSettings = { sampleRate: options.sampleRate, ...(options.signal ? { signal: options.signal } : {}) };
+	const codecSettings = { sampleRate: options.sampleRate, ...(!!options.signal && { signal: options.signal }) };
 	if (isDesktopMainAudioCodecRuntime(options.codecRuntime)) {
 		const codec = await raceAbortableRead(() => options.decodeWithCodec(options.file, codecSettings), options.signal);
 		const context = await raceAbortableRead(() => options.getAudioContext(), options.signal);

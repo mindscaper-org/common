@@ -246,11 +246,11 @@ export function admitVideoKeyframeEncoderWorkload(
 		extension: descriptor.extension,
 		mimeType: descriptor.mimeType,
 		inputPath,
-		...(audioInputPath ? {
+		...(!!audioInputPath && {
 			audioInputPath,
 			audioRingCapacityBytes,
 			aggregateRingCapacityBytes,
-		} : {}),
+		}),
 		outputPath,
 		ffmpegArguments,
 	});

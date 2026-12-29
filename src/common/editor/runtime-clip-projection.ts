@@ -208,11 +208,11 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 			clips: Object.freeze((Array.isArray(project.projectBin?.clips) ? project.projectBin.clips : [])
 				.map((clip) => resolveRuntimeClipProjection(project, clip, context))),
 		}),
-		...(hasTimelineAnnotationCapability(project) ? {
+		...(!!hasTimelineAnnotationCapability(project) && {
 			timelineAnnotations: resolveRuntimeTimelineAnnotationsInDocumentOrder(
 				project as unknown as RuntimeTimelineAnnotationProject, context.preparedBeatFrame,
 			),
-		} : {}),
+		}),
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,
 	};
 	if (playbackSpeedForClip) {

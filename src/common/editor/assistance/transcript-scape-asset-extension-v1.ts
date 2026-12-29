@@ -315,7 +315,7 @@ async function stageBody(
 		{
 			expectedBytes: material.reference.byteLength,
 			expectedSha256: material.reference.sha256,
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 		},
 	);
 	if (!writerValue || typeof writerValue.commitOwned !== 'function'

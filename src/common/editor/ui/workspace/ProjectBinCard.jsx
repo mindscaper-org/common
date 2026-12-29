@@ -322,7 +322,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 						disabled={disabled}
 						aria-label={`${copy.projectBinAddToTimeline}: ${name}`}
 						onClick={() => run(() => controller.actions.projectBin.place(clip.id, {
-							...(selectedMediaTrack ? { trackId: selectedMediaTrack.id } : {}),
+							...(!!selectedMediaTrack && { trackId: selectedMediaTrack.id }),
 						}))}
 					>
 						<Icon name="plus" size={15} />

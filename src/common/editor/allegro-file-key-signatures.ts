@@ -17,7 +17,7 @@ export function allegroKeySignatures(parts: readonly AllegroKeyPart[]): readonly
 		if (part.key !== undefined) key = part.key;
 		if (part.minor !== undefined) minor = part.minor;
 		if (key !== undefined && minor !== undefined) {
-			result.push({ track: part.track, ...(part.positionId ? { positionId: part.positionId } : {}), event: { frame: part.frame, status: 255, metaType: 89, data: [key & 255, minor ? 1 : 0] } });
+			result.push({ track: part.track, ...(!!part.positionId && { positionId: part.positionId }), event: { frame: part.frame, status: 255, metaType: 89, data: [key & 255, minor ? 1 : 0] } });
 			key = undefined; minor = undefined;
 		}
 	}

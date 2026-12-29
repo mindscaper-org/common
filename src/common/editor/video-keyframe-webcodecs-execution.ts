@@ -77,8 +77,8 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 	const executed = await runVideoKeyframeExecution({
 		ffmpeg: request.ffmpeg,
 		videoStream: request.videoStream,
-		...(request.audioStream ? { audioStream: request.audioStream } : {}),
-		...(request.audioSource ? { audioSource: request.audioSource } : {}),
+		...(!!request.audioStream && { audioStream: request.audioStream }),
+		...(!!request.audioSource && { audioSource: request.audioSource }),
 		...(workload.audioRingCapacityBytes !== undefined && { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
 		ffmpegArguments: workload.ffmpegArguments,
 		// The encoder decides how large a compressed stream is, so completion
@@ -89,8 +89,8 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 			videoAndAudio: 'FFmpeg execution completed before the encoded video and audio streams were complete.',
 		}),
 		produceVideo: (context) => writeEncodedStream(context, request),
-		...(request.signal ? { signal: request.signal } : {}),
-		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+		...(!!request.signal && { signal: request.signal }),
+		...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 	});
 	return Object.freeze({
 		exitCode: 0 as const,
@@ -100,14 +100,12 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 		totalRgbaBytes: workload.totalRgbaBytes,
 		videoByteLength: executed.videoByteLength,
 		chunkCount: executed.videoChunkCount,
-		...(request.audioSource
-			? { audioByteLength: executed.audioByteLength, audioChunkCount: executed.audioChunkCount }
-			: {}),
+		...(!!request.audioSource && { audioByteLength: executed.audioByteLength, audioChunkCount: executed.audioChunkCount }),
 		format: workload.format,
 		extension: workload.extension,
 		mimeType: workload.mimeType,
 		inputPath: workload.inputPath,
-		...(workload.audioInputPath ? { audioInputPath: workload.audioInputPath } : {}),
+		...(!!workload.audioInputPath && { audioInputPath: workload.audioInputPath }),
 		outputPath: workload.outputPath,
 		ffmpegArguments: workload.ffmpegArguments,
 		codec: webCodecs.codec,
@@ -127,7 +125,7 @@ async function writeEncodedStream(
 		codec: webCodecs.codec,
 		bitrate: webCodecs.bitrate,
 		...(webCodecs.rgbaColorSpace !== undefined && { rgbaColorSpace: webCodecs.rgbaColorSpace }),
-		...(webCodecs.hardwareAcceleration ? { hardwareAcceleration: webCodecs.hardwareAcceleration } : {}),
+		...(!!webCodecs.hardwareAcceleration && { hardwareAcceleration: webCodecs.hardwareAcceleration }),
 		encoderClass: webCodecs.encoderClass as never,
 		videoFrameClass: webCodecs.videoFrameClass as never,
 		// Split against the ring exactly as the RGBA tier splits a frame. An
@@ -137,7 +135,7 @@ async function writeEncodedStream(
 		// delivery minutes into rendering rather than fall back to anything.
 		write: (bytes) => writeThroughRing(context, workload, bytes),
 		signal: context.signal,
-		...(context.assertCurrent ? { assertCurrent: context.assertCurrent } : {}),
+		...(!!context.assertCurrent && { assertCurrent: context.assertCurrent }),
 	});
 	await context.stream.close();
 }

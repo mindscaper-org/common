@@ -164,7 +164,7 @@ export function createFixture() {
 				bitDepth: (plan.encoding.bitDepth ?? 24) as 24,
 				float: plan.encoding.floatingPoint === true,
 				dither: 'none',
-				...(plan.bext ? { bext: plan.bext } : {}),
+				...(!!plan.bext && { bext: plan.bext }),
 			},
 		) as Uint8Array<ArrayBuffer>;
 	}

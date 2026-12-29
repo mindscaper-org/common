@@ -117,7 +117,7 @@ export class ReadCapabilityStore {
 			}
 			return this.#admitPath(filePath, {
 				owner, mimeType, displayName,
-				...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}),
+				...(!!expectedIdentity && { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) }),
 			}, READ_PROFILE_LINKED_AUDIO_RANGE_V1);
 		} catch (error) { return Promise.reject(error); }
 	}

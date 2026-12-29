@@ -102,7 +102,7 @@ export class NativeMediaHelperFilesystem {
 		await sealNativeMediaOutputTree({
 			path: this.#expectedOutput.path, maximumBytes: this.#expectedOutput.maximumBytes,
 			identity: this.#expectedOutput.identity,
-			...(nativeManifestSha256 ? { nativeManifestSha256 } : {}),
+			...(!!nativeManifestSha256 && { nativeManifestSha256 }),
 		});
 	}
 

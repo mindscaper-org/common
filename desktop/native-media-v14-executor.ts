@@ -119,7 +119,7 @@ export async function executeNativeMediaPlanV14(input: Readonly<{
 	const common = {
 		jobId, envelope: input.envelope, sources, rootGrantId,
 		relativeDestination: input.relativeDestination, stages,
-		...(input.signal ? { signal: input.signal } : {}),
+		...(!!input.signal && { signal: input.signal }),
 	};
 	const failedBackends: string[] = [];
 	for (const backend of input.backendPlan.attempts) {

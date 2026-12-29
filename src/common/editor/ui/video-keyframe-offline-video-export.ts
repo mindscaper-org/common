@@ -359,7 +359,7 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 		: undefined;
 	return Object.freeze({
 		project,
-		...(generatedSources ? { generatedSources } : {}),
+		...(!!generatedSources && { generatedSources }),
 		timingBySourceId,
 		sources: Object.freeze(sources),
 		canvas: snapshotCanvas(request.canvas),
@@ -368,8 +368,8 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 		...(pictureCadence !== undefined && { pictureCadence }),
 		format: request.format,
 		quality: normalizeVideoDeliveryQuality(request.quality, 'offline video export quality'),
-		...(editorFfmpeg ? { editorFfmpeg } : {}),
-		...(webCodecs ? { webCodecs } : {}),
+		...(!!editorFfmpeg && { editorFfmpeg }),
+		...(!!webCodecs && { webCodecs }),
 		...(request.audioMix !== undefined && {
 			audioMix: canonicalMediaContentBlob(request.audioMix),
 		}),
@@ -454,7 +454,7 @@ function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecisio
 	if (decision.hardwareAcceleration !== undefined && decision.hardwareAcceleration !== 'prefer-hardware') {
 		throw new TypeError('offline video export webCodecs.hardwareAcceleration must be prefer-hardware.');
 	}
-	return Object.freeze({ codec, bitrate, ...(rgbaColorSpace !== undefined && { rgbaColorSpace }), ...(decision.hardwareAcceleration ? { hardwareAcceleration: decision.hardwareAcceleration } : {}) });
+	return Object.freeze({ codec, bitrate, ...(rgbaColorSpace !== undefined && { rgbaColorSpace }), ...(!!decision.hardwareAcceleration && { hardwareAcceleration: decision.hardwareAcceleration }) });
 }
 
 function snapshotEditorFfmpeg(value: unknown): VideoKeyframeVideoEditorFfmpeg {
@@ -488,11 +488,11 @@ function normalizeDependencies(value: unknown): VideoKeyframeOfflineVideoExportD
 		encodeVideo: ((...arguments_: Parameters<typeof encodeVideoKeyframeVideo>) => Reflect.apply(
 			encodeVideo, value, arguments_,
 		) as ReturnType<typeof encodeVideoKeyframeVideo>),
-		...(encodeVideoToSink ? {
+		...(!!encodeVideoToSink && {
 			encodeVideoToSink: ((...arguments_: Parameters<typeof encodeVideoKeyframeVideoToSink<unknown>>) => Reflect.apply(
 				encodeVideoToSink, value, arguments_,
 			) as ReturnType<typeof encodeVideoKeyframeVideoToSink<unknown>>),
-		} : {}),
+		}),
 	});
 }
 

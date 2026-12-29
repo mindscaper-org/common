@@ -239,7 +239,7 @@ export async function loadOperatingSystemAudioCodecRuntime(
 					: failed('unavailable', admission.reason);
 			}
 			const result = await runner.execute(admission.request, Object.freeze({
-				...(executionOptions?.signal ? { signal: executionOptions.signal } : {}),
+				...(!!executionOptions?.signal && { signal: executionOptions.signal }),
 			}));
 			return mapOperatingSystemAudioCodecOperationResult(result, admission.request.operation);
 		},

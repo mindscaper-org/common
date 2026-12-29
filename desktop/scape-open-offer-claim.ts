@@ -104,7 +104,7 @@ export async function createScapeOpenOfferClaim({
 			return false;
 		}
 		return Object.freeze({
-			descriptor: Object.freeze({ ...replacement, ...(descriptor.originalFile ? { originalFile: descriptor.originalFile } : {}) }),
+			descriptor: Object.freeze({ ...replacement, ...(!!descriptor.originalFile && { originalFile: descriptor.originalFile }) }),
 			discard,
 		});
 	};

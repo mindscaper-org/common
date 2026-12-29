@@ -229,7 +229,7 @@ async function reviewSemantics(
 				claimId: output.claim.claimId, jobId: output.claim.jobId, role,
 				mediaType: output.body.type, byteLength: output.body.size, sha256: output.sha256 });
 			return [output.claim.slotId, await reviewLocalAssistanceOutput(
-				claim, output.body, { ...(authority.audioWave ? { audioWave: authority.audioWave } : {}) },
+				claim, output.body, { ...(!!authority.audioWave && { audioWave: authority.audioWave }) },
 			)] as const;
 		}));
 		return new Map(reviewed);

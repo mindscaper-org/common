@@ -25,7 +25,7 @@ export function createControllerPresentationState(dependencies: {
 	const { state, copy, publishDocument, publishTelemetry } = dependencies;
 	function setStatus(message: string, status = 'info', localization?: LocalizedPresentationMessage): void {
 		const identity = localization ? freezePresentationMessage(localization) : !message ? Object.freeze({ key: 'ready' }) : undefined;
-		state.status = { message: identity && dependencies.formatMessage ? dependencies.formatMessage(identity) : message || copy.ready, state: status, ...(identity ? { localization: identity } : {}) };
+		state.status = { message: identity && dependencies.formatMessage ? dependencies.formatMessage(identity) : message || copy.ready, state: status, ...(!!identity && { localization: identity }) };
 		publishDocument();
 	}
 	return Object.freeze({

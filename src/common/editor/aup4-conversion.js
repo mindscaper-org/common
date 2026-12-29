@@ -249,7 +249,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 				preserveFormants: pitchAndSpeedPreset === 1,
 				stretchToTempo,
 				opaqueExtensions: {
-					...(audacityCutLineCount ? { audacityCutLineCount } : {}),
+					...(!!audacityCutLineCount && { audacityCutLineCount }),
 					aup4WaveClip: opaqueWaveClipNode(clipNode),
 					aup4WaveClips: alignedChannels.map(opaqueWaveClipNode),
 					aup4PitchAndSpeedPreset: {
@@ -340,9 +340,9 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			),
 			height: Math.max(40, Math.round(positive(audacityXmlAttribute(group[0], 'height', 160), 160))),
 			opaqueExtensions: {
-				...(retainEmptyTrackGain ? { aup4EmptyTrackGain: importedGain } : {}),
-				...(faderGroup ? { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name,
-					...(outputLevel > 1 && { outputLevel }), ...(followingGroupId ? { followingGroupId } : {}) } } : {}),
+				...(!!retainEmptyTrackGain && { aup4EmptyTrackGain: importedGain }),
+				...(!!faderGroup && { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name,
+					...(outputLevel > 1 && { outputLevel }), ...(followingGroupId ? { followingGroupId } : {}) } }),
 				aup4WaveTracks: group.map(opaqueWaveTrackNode),
 				aup4TrackColor: {
 					value: integerInRange(audacityXmlAttribute(group[0], 'colorindex', 0), 0, 0x7fff_ffff, 0),

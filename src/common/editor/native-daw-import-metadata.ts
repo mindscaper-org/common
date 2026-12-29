@@ -21,7 +21,7 @@ export function soundcraftMetadata(root: Readonly<Record<string, unknown>>, issu
 	const meters = root.tempo === undefined ? [] : dawArray(dawRecord(root.tempo).meters ?? []).map(value => {
 		const meter = dawRecord(value); return { beat: dawInteger(meter.tick, 'meter tick') / 960, numerator: dawInteger(meter.numerator, 'meter numerator', 1), denominator: dawInteger(meter.denominator, 'meter denominator', 1) };
 	});
-	return { markers, ...(tempos.length ? { tempoMap: tempoMap(tempos) } : {}), ...(meters.length ? { signatureMap: signatureMap(meters, 'soundcraft', issues) } : {}) };
+	return { markers, ...(!!tempos.length && { tempoMap: tempoMap(tempos) }), ...(!!meters.length && { signatureMap: signatureMap(meters, 'soundcraft', issues) }) };
 }
 
 export function ardourMetadata(root: XmlElement, time: ArdourSessionTime, sampleRate: number, issues: TimelineInterchangeDocument['issues'][number][]) {
@@ -46,7 +46,7 @@ export function ardourMetadata(root: XmlElement, time: ArdourSessionTime, sample
 			if (!quarters) throw new RangeError('Unsupported Ardour meter position.');
 			return { beat: Number(quarters[1]) + Number(quarters[2]) / ARDOUR_TICKS_PER_QUARTER, numerator: Number(node.attributes['divisions-per-bar']), denominator: Number(node.attributes['note-value']) };
 		});
-		return { markers, ardourTempoPoints, ...(meters.length ? { signatureMap: signatureMap(meters, 'ardour', issues) } : {}) };
+		return { markers, ardourTempoPoints, ...(!!meters.length && { signatureMap: signatureMap(meters, 'ardour', issues) }) };
 	}
 	catch { issues.push(timelineImportIssue('ardour', 'meter-omitted', 'The Ardour meter locations could not be resolved.')); return { markers, ardourTempoPoints }; }
 }

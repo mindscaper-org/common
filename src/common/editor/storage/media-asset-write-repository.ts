@@ -310,8 +310,8 @@ export class MediaAssetWriteRepository {
 					lease,
 					database,
 					{
-						...(signal ? { signal } : {}),
-						...(videoProxyClaim ? { videoProxyClaim } : {}),
+						...(!!signal && { signal }),
+						...(!!videoProxyClaim && { videoProxyClaim }),
 					},
 				);
 				state = 'committed';

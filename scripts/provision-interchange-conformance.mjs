@@ -71,7 +71,7 @@ function runPython(args, pythonPath = null) {
 	return execFileSync(pythonExecutable(), args, {
 		encoding: 'utf8',
 		stdio: ['ignore', 'pipe', 'pipe'],
-		...(pythonPath ? { env: { ...process.env, PYTHONPATH: pythonPath } } : {}),
+		...(!!pythonPath && { env: { ...process.env, PYTHONPATH: pythonPath } }),
 	});
 }
 

@@ -39,11 +39,11 @@ export function projectAnalysisTrackDetectors<Project extends AnalysisRenderProj
 			edges: graph.edges.filter(edge => masterControl || edge.destination.kind !== 'effect-sidechain' || edge.destination.strip.kind !== 'master')
 				.map(edge => retained.has(edge.id) ? edge : { ...edge, level: 0 }),
 		},
-		...(project.automationLanes ? { automationLanes: project.automationLanes.filter(({ address }) => {
+		...(!!project.automationLanes && { automationLanes: project.automationLanes.filter(({ address }) => {
 			if (address.kind === 'edge') return retained.has(address.edgeId);
 			if (address.strip.kind === 'master') return masterControl;
 			return address.kind !== 'strip' || address.parameterId !== 'mute' || isControl(mixerEndpointKeyV21(address.strip));
-		}) } : {}),
+		}) }),
 	};
 	return { project: isolated, requiredTrackIds };
 }

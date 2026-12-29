@@ -29,7 +29,7 @@ export function useDesktopExportAvailability(
 	const desktop = fileService?.isDesktop === true;
 	const store = useMemo(() => createExportFormatAvailability({
 		readFfmpegStatus: () => fileService?.getExternalFfmpegStatus?.(),
-		...(fileService?.installExternalFfmpeg ? { installFfmpeg: () => fileService.installExternalFfmpeg!() } : {}),
+		...(!!fileService?.installExternalFfmpeg && { installFfmpeg: () => fileService.installExternalFfmpeg!() }),
 	}), [fileService]);
 	const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 	const query = useMemo(() => {

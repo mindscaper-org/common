@@ -307,7 +307,7 @@ type SupervisionOptions = Readonly<{
 function supervise(options: SupervisionOptions): Promise<SupervisionResult> {
 	return superviseOneShotMessageChild<HelperResult, SupervisionFailure>({
 		child: options.child,
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 		maximumDurationMs: options.maximumDurationMs,
 		killWaitMs: options.killWaitMs,
 		inspectReady: (value) => inspectReady(value, options.configuration),
@@ -426,8 +426,7 @@ function inspectExecution(value: unknown): HelperResult {
 		status: 'executed',
 		outputBytes: integer(record.outputBytes, 1, 128 * 1024 * 1024, 'output byte length'),
 		outputSha256: record.outputSha256,
-		...(Object.hasOwn(record, 'decodedGeometry')
-			? { decodedGeometry: decodedGeometry(record.decodedGeometry, Number(record.outputBytes)) } : {}),
+		...(!!Object.hasOwn(record, 'decodedGeometry') && { decodedGeometry: decodedGeometry(record.decodedGeometry, Number(record.outputBytes)) }),
 	});
 }
 

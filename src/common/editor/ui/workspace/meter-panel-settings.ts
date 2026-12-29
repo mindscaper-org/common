@@ -10,7 +10,7 @@ export function resolveMeterPanelSettingsChange(
 	update: MeterSettingsUpdate,
 	panelVisible = false,
 ): { settings: MeterSettings; panelVisible: boolean } {
-	const displayed: MeterSettings = { ...current, ...(panelVisible ? { position: 'panel' } : {}) };
+	const displayed: MeterSettings = { ...current, ...(!!panelVisible && { position: 'panel' }) };
 	const settings = typeof update === 'function' ? update(displayed) : update;
 	return { settings, panelVisible: settings.position === 'panel' };
 }

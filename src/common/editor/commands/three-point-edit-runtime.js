@@ -291,7 +291,7 @@ function placeEditedClips(project, command, range) {
 					...(placement.sourceCount != null && { sourceDurationFrames: placement.sourceCount }),
 				}),
 			...(placement.title != null && { title: placement.title }),
-			...(avLinkId ? { avLinkId } : {}),
+			...(!!avLinkId && { avLinkId }),
 		});
 	}
 }

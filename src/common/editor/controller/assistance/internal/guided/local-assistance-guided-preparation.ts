@@ -353,8 +353,8 @@ async function prepareExternalInputs(
 	const inputRole = operation === 'shot-detection'
 		? slotId as 'video' | 'frame-pack' : undefined;
 	const value = await dependencies.selected.prepareSelectedMedia({
-		sourceId: source[0]!.sourceId, operation, ...(mode ? { shotDetectionMode: mode } : {}),
-		...(inputRole ? { inputRole } : {}), ...(settings.workflowId === 'reframe' && { publicationTarget: 'reframe' as const }), signal,
+		sourceId: source[0]!.sourceId, operation, ...(!!mode && { shotDetectionMode: mode }),
+		...(!!inputRole && { inputRole }), ...(settings.workflowId === 'reframe' && { publicationTarget: 'reframe' as const }), signal,
 	});
 	const prepared = primitivePrepared(value, source[0]!.sourceId, operation, mode);
 	const matches = prepared.inputs.filter((candidate) => candidate.role === slotId);

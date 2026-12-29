@@ -73,7 +73,7 @@ export function createLocalAssistancePreparationRuntime(
 		try {
 			return resolveLocalAssistanceSelectedAudioAuthority({
 				...selectedMediaDependencies,
-				...(assistanceVideoStore ? { videoStore: assistanceVideoStore } : {}),
+				...(!!assistanceVideoStore && { videoStore: assistanceVideoStore }),
 			}).fence;
 		}
 		catch (audioError) {
@@ -85,7 +85,7 @@ export function createLocalAssistancePreparationRuntime(
 		try {
 			const audio = resolveLocalAssistanceSelectedAudioAuthority({
 				...selectedMediaDependencies,
-				...(assistanceVideoStore ? { videoStore: assistanceVideoStore } : {}),
+				...(!!assistanceVideoStore && { videoStore: assistanceVideoStore }),
 			});
 			if (audio.fence.sourceId === sourceId) return audio.fence;
 		} catch { /* The selected source may be video-only. */ }
@@ -99,11 +99,11 @@ export function createLocalAssistancePreparationRuntime(
 		importMidiDocument: dependencies.importMidiDocument,
 		currentAuthority: () => resolveLocalAssistanceSelectedAudioAuthority({
 			...selectedMediaDependencies,
-			...(assistanceVideoStore ? { videoStore: assistanceVideoStore } : {}),
+			...(!!assistanceVideoStore && { videoStore: assistanceVideoStore }),
 		}),
-		...(assistanceVideoStore ? {
+		...(!!assistanceVideoStore && {
 			currentVideoAuthority,
-		} : {}),
+		}),
 		captureProject: dependencies.captureProject,
 		store: assistanceStore,
 		audioStore: assistanceStore,
@@ -114,18 +114,18 @@ export function createLocalAssistancePreparationRuntime(
 	}) : null;
 	const selectedPreparation = createLocalAssistanceSelectedPreparation({
 		...selectedMediaDependencies,
-		...(assistanceVideoStore ? { videoStore: assistanceVideoStore } : {}),
-		...(resultAcceptance ? { acceptValidatedResult: resultAcceptance.acceptValidatedResult } : {}),
+		...(!!assistanceVideoStore && { videoStore: assistanceVideoStore }),
+		...(!!resultAcceptance && { acceptValidatedResult: resultAcceptance.acceptValidatedResult }),
 	});
 	const advancedSelectedPreparation = createLocalAssistanceAdvancedSelectedContextPreparation({
 		getProject: dependencies.getProject,
 		selectionFenceForSource,
-		...(assistanceStore ? {
+		...(!!assistanceStore && {
 			loadTranscriptBody: (storageKey: string, signal: AbortSignal) => {
 				signal.throwIfAborted();
 				return assistanceStore.loadMediaAsset(storageKey);
 			},
-		} : {}),
+		}),
 		selected: selectedPreparation,
 	});
 	const publicationFenceResolver = createLocalAssistanceGuidedPublicationFenceResolver({
@@ -133,15 +133,15 @@ export function createLocalAssistancePreparationRuntime(
 		captureProject: dependencies.captureProject,
 		assertProject: dependencies.assertProject,
 		currentSelectionFence,
-		...(assistanceVideoStore ? {
+		...(!!assistanceVideoStore && {
 			currentVideoSelectionFence: () => currentVideoAuthority().fence,
-		} : {}),
-		...(assistanceStore ? {
+		}),
+		...(!!assistanceStore && {
 			loadTranscriptBody: (storageKey: string, signal: AbortSignal) => {
 				signal.throwIfAborted();
 				return assistanceStore.loadMediaAsset(storageKey);
 			},
-		} : {}),
+		}),
 		selected: selectedPreparation,
 	});
 	const guidedAcceptance = resultAcceptance ? createLocalAssistanceGuidedResultAcceptance({
@@ -194,10 +194,10 @@ export function createLocalAssistancePreparationRuntime(
 		assertProject: dependencies.assertProject,
 		preflightStorage: (bytes) => dependencies.preflightStorage(bytes, 'effect'),
 		currentSelectionFence,
-		...(assistanceStore ? {
+		...(!!assistanceStore && {
 			loadTranscriptBody: (storageKey: string) => assistanceStore.loadMediaAsset(storageKey),
-		} : {}),
-		...(dependencies.assistanceDerivativeRepository ? {
+		}),
+		...(!!dependencies.assistanceDerivativeRepository && {
 			loadVisualIndexDerivatives: async (projectId: string, signal: AbortSignal) => {
 				signal.throwIfAborted();
 				const records = await dependencies.assistanceDerivativeRepository!.listProject(
@@ -214,7 +214,7 @@ export function createLocalAssistancePreparationRuntime(
 				signal.throwIfAborted();
 				return records;
 			},
-		} : {}),
+		}),
 		selected: selectedPreparation,
 	});
 
@@ -331,11 +331,11 @@ export function createLocalAssistancePreparationRuntime(
 			}
 			return accepted;
 		},
-		...(resultAcceptance ? {
+		...(!!resultAcceptance && {
 			prepareTranscriptCleanup: resultAcceptance.prepareTranscriptCleanup,
 			acceptTranscriptCleanup: resultAcceptance.acceptTranscriptCleanup,
 			rejectTranscriptCleanup: resultAcceptance.rejectTranscriptCleanup,
 			cancelTranscriptCleanup: resultAcceptance.cancelTranscriptCleanup,
-		} : {}),
+		}),
 	});
 }

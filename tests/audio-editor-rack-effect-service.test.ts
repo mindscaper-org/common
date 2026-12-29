@@ -87,9 +87,7 @@ function createHarness() {
 					? effect
 					: {
 						...effect,
-						...(command.changes.params
-							? { params: command.changes.params as EffectParameters }
-							: {}),
+						...(!!command.changes.params && { params: command.changes.params as EffectParameters }),
 						...(typeof command.changes.enabled === 'boolean' && { enabled: command.changes.enabled }),
 					}),
 			}),

@@ -113,7 +113,7 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 		});
 		return { id: ids.get(comp.id)!, name, width: comp.width, height: comp.height, frameRate: comp.frameRate, durationFrames: comp.durationFrames,
 			background: [0, 0, 0, 0], color: { workingSpace: 'linear-rec709-d65', outputSpace: 'srgb', alphaMode: 'premultiplied' }, layers: materializeAepMattes(layers, scope, context), audio: [],
-			...(comp.workArea ? { workArea: { startFrame: motionAeBoundedClock(comp.workArea[0]).value, endFrame: motionAeBoundedClock(comp.workArea[1]).value } } : {}) } satisfies MotionComposition;
+			...(!!comp.workArea && { workArea: { startFrame: motionAeBoundedClock(comp.workArea[0]).value, endFrame: motionAeBoundedClock(comp.workArea[1]).value } }) } satisfies MotionComposition;
 	});
 	const primary = options.primaryCompositionId ?? document.compositions[0]!.id;
 	if (!ids.has(primary)) throw new TypeError('Choose a composition present in this AEP.');

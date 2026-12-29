@@ -9,10 +9,10 @@ export function createFramescaperSuccessorMenuBinding(controller: Controller) {
 	let native: Promise<typeof import('./FramescaperNativeDeliveryDialog.tsx')> | null = null;
 	let disposed = false;
 	const unbind = bindFramescaperSuccessorMenuRuntime(controller, {
-		...((globalThis as { framescaperSuccessorDesktop?: object }).framescaperSuccessorDesktop ? { async openNativeDelivery() {
+		...(!!(globalThis as { framescaperSuccessorDesktop?: object }).framescaperSuccessorDesktop && { async openNativeDelivery() {
 			native ??= import('./FramescaperNativeDeliveryDialog.tsx'); const module = await native;
 			if (!disposed) module.openFramescaperNativeDelivery(controller, framescaperSuccessorControllerContext(controller));
-		} } : {}),
+		} }),
 		async openLinks() {
 			loaded ??= import('./FramescaperCompositionLinksDialog.tsx'); const module = await loaded;
 			if (!disposed) module.openFramescaperCompositionLinksDialog(controller, framescaperSuccessorControllerContext(controller));

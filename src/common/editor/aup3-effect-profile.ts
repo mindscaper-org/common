@@ -67,8 +67,8 @@ export function aup3EffectOmission(
 		reason: 'unsupported-aup3-effect-binary-state',
 		byteLength: blobState.byteLength,
 		active,
-		...(nativeId ? { nativeId } : {}),
-		...(type ? { type } : {}),
+		...(!!nativeId && { nativeId }),
+		...(!!type && { type }),
 	};
 	if (!type || AUP3_REALTIME_EFFECT_TYPES.has(type)) return null;
 	return {

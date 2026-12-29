@@ -50,8 +50,8 @@ export function videoExportDialogCanvas(settings, targetOptions = statedVideoDel
 	return {
 		size: { width: fixed.width, height: fixed.height },
 		frameRate: fixed.frameRate,
-		...(canvas.fit ? { fit: canvas.fit } : {}),
-		...(canvas.backgroundColor ? { backgroundColor: canvas.backgroundColor } : {}),
+		...(!!canvas.fit && { fit: canvas.fit }),
+		...(!!canvas.backgroundColor && { backgroundColor: canvas.backgroundColor }),
 	};
 }
 
@@ -96,17 +96,16 @@ export function createExportDialogRequest(settings, options = {}) {
 			// A delivery target supplies the geometry and codec it stands for;
 			// anything the dialog states explicitly still wins over it, which is
 			// what makes the target a starting point rather than a lock.
-			...(targetOptions ? { ...targetOptions, deliveryTarget: target.presetId } : {}),
-			...(target?.degradedFrom ? { degradedFrom: target.degradedFrom } : {}),
+			...(!!targetOptions && { ...targetOptions, deliveryTarget: target.presetId }),
+			...(!!target?.degradedFrom && { degradedFrom: target.degradedFrom }),
 			// Attached only when the dialog actually states geometry or a tier, so
 			// an untouched dialog produces the request it always produced.
-			...(Object.keys(canvas).length > 0 || targetOptions?.canvas ? { canvas } : {}),
-			...(quality ? { quality } : {}),
-			...(audioLayout ? { audioLayout } : {}),
-			...(settings.videoAudioCodec === 'ac3' && (format === 'mp4' || format === 'mov') && includeAudio
-				? { audioCodec: 'ac3' } : {}),
+			...(!!(Object.keys(canvas).length > 0 || targetOptions?.canvas) && { canvas }),
+			...(!!quality && { quality }),
+			...(!!audioLayout && { audioLayout }),
+			...(!!(settings.videoAudioCodec === 'ac3' && (format === 'mp4' || format === 'mov') && includeAudio) && { audioCodec: 'ac3' }),
 			...(!includeAudio && { includeAudio: false }),
-			...(captions ? { captions } : {}),
+			...(!!captions && { captions }),
 		};
 	}
 	const floatingPoint = isFloatingPointExportSampleFormat(settings.sampleFormat);
@@ -116,12 +115,11 @@ export function createExportDialogRequest(settings, options = {}) {
 	return {
 		mode: settings.format === 'bw64' ? 'mix' : settings.mode,
 		...(settings.mode === 'chapters' && { chapterSource: settings.chapterSource === 'markers' ? 'markers' : 'labels' }),
-		...(settings.mode === 'chapters' && settings.chapterSource !== 'markers' && settings.chapterLabelTrackId
-			? { chapterLabelTrackId: settings.chapterLabelTrackId } : {}),
+		...(!!(settings.mode === 'chapters' && settings.chapterSource !== 'markers' && settings.chapterLabelTrackId) && { chapterLabelTrackId: settings.chapterLabelTrackId }),
 		range,
 		format: settings.format,
-		...(['bwf', 'bw64'].includes(settings.format) ? { bext: masteringBext } : {}),
-		...(settings.format === 'bw64' || settings.earLayout ? { adm: options.adm ?? settings.adm } : {}),
+		...(!!['bwf', 'bw64'].includes(settings.format) && { bext: masteringBext }),
+		...(!!(settings.format === 'bw64' || settings.earLayout) && { adm: options.adm ?? settings.adm }),
 		sampleFormat: settings.sampleFormat,
 		...(settings.format === 'raw' && { byteOrder: settings.byteOrder }),
 		bitDepth: Number(settings.sampleFormat.replace(/\D/g, '')) || undefined,
@@ -149,10 +147,10 @@ export function createExportDialogRequest(settings, options = {}) {
 		...exportDialogEmbeddedChapterRequest(settings, options.project),
 		// Stated only when a target was chosen: there is no default target, and an
 		// untouched dialog must keep producing the request it always produced.
-		...(exportDialogSupportsLoudnessNormalization(settings) && settings.loudnessNormalization ? { loudnessNormalization: settings.loudnessNormalization } : {}),
-		...(settings.mode === 'mix' && settings.binaural ? { binaural: true } : {}),
-		...(settings.mode === 'mix' && settings.earLayout ? { earLayout: settings.earLayout } : {}),
-		...(settings.masteringSequenceId ? { masteringSequenceId: settings.masteringSequenceId } : {}),
+		...(!!(exportDialogSupportsLoudnessNormalization(settings) && settings.loudnessNormalization) && { loudnessNormalization: settings.loudnessNormalization }),
+		...(!!(settings.mode === 'mix' && settings.binaural) && { binaural: true }),
+		...(!!(settings.mode === 'mix' && settings.earLayout) && { earLayout: settings.earLayout }),
+		...(!!settings.masteringSequenceId && { masteringSequenceId: settings.masteringSequenceId }),
 	};
 }
 

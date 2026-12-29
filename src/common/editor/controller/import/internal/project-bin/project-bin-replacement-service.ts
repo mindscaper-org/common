@@ -194,7 +194,7 @@ export function createProjectBinReplacementService(
 			await dependencies.replacementSaves.drain().catch(() => undefined);
 			assertCurrent(task, projectToken);
 			const result = await dependencies.importProjectBinFile(file, { signal: task.signal, onImported,
-				...(indices ? { projection: { indices, incompatible } } : {}) });
+				...(!!indices && { projection: { indices, incompatible } }) });
 			assertCurrent(task, projectToken);
 			if (!result) return null;
 			const { checkpoint, clips: importedItemClips, sources: importedSources } = admission.receipt ?? recordImport(result);

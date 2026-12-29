@@ -173,9 +173,9 @@ export async function createFramescaperBrowserAudioRecorder(
 	if (Processor && !monitoring && format.nativeSampleRateAvailable && format.nativeChannelCountAvailable) {
 		return createFramescaperBrowserAudioProcessorRecorder({
 			options, Processor, format, chunkFrames, maximumPendingChunks, inputGain, sink, failures,
-			...(options.context ? { createFallback: () => createWorkletRecorder({
+			...(!!options.context && { createFallback: () => createWorkletRecorder({
 				options, format, chunkFrames, maximumPendingChunks, monitoring, inputGain, sink, failures,
-			}) } : {}),
+			}) }),
 		});
 	}
 	if (!options.context) {

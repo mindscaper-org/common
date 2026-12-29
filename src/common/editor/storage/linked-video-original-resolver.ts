@@ -468,7 +468,7 @@ async function verifyPlaybackBytes(
 		);
 		let bytes: Uint8Array;
 		try {
-			bytes = await lease.readRange({ offset, length, ...(signal ? { signal } : {}) });
+			bytes = await lease.readRange({ offset, length, ...(!!signal && { signal }) });
 		} catch (error) {
 			throwIfAborted(signal);
 			throw error;

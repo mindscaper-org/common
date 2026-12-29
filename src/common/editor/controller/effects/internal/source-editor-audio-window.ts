@@ -43,7 +43,7 @@ export async function loadSourceEditorAudioWindow(source: SourceEditorAudioSourc
 	if (!isStoredSourceMetadata(metadata) || !Number.isSafeInteger(metadata.chunkFrames) || Number(metadata.chunkFrames) < 1) return null;
 	const provider = createStoredChunkProvider({
 		readSourceChunk: (...args) => store.readSourceChunk!(...args),
-		...(store.openSourceReadSession ? { openSourceReadSession: (...args: Parameters<NonNullable<StoredSourceReader['openSourceReadSession']>>) => store.openSourceReadSession!(...args) } : {}),
+		...(!!store.openSourceReadSession && { openSourceReadSession: (...args: Parameters<NonNullable<StoredSourceReader['openSourceReadSession']>>) => store.openSourceReadSession!(...args) }),
 	}, source, metadata);
 	try {
 		const channels = await readWaveformPcmWindow(provider as Parameters<typeof readWaveformPcmWindow>[0], request, request);

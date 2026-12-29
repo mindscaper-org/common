@@ -24,7 +24,7 @@ export function captureSessionTransitionFixture(options: Readonly<{ onChange?: (
 	let clock = 100;
 	const service = createFramescaperCaptureSessionService({
 		enabled: true, embedded: false, originGuard: origin,
-		...(options.onChange ? { onChange: options.onChange } : {}),
+		...(!!options.onChange && { onChange: options.onChange }),
 		sourcePort: {
 			async probe() { return createCaptureRuntimeAvailability({ status: 'available', sourceRoles: ['camera', 'microphone'] }); },
 			async enumerate() { return { devices: [] }; },

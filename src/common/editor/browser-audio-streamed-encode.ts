@@ -111,7 +111,7 @@ export async function encodeBrowserAudioFileStreamed(
 	};
 	const readPcm = async (accept: (bytes: Uint8Array<ArrayBuffer>, frames: number, offset: number) => Promise<void>): Promise<void> => {
 		await streamWavBlobPcm(file, {
-			descriptor, chunkFrames: LARGE_AUDIO_PCM_CHUNK_FRAMES, ...(signal ? { signal } : {}),
+			descriptor, chunkFrames: LARGE_AUDIO_PCM_CHUNK_FRAMES, ...(!!signal && { signal }),
 			async onChunk(packet: readonly Float32Array[], details: Readonly<{ frames: number; frameOffset: number }>) {
 				assertCurrent();
 				const channels = preserve ? packet : applyMediaChannelMapping(packet, mapping) as readonly Float32Array[];
@@ -135,7 +135,7 @@ export async function encodeBrowserAudioFileStreamed(
 			assertCurrent();
 			await encodeBrowserAacStreamed({
 				...media, frameCount: descriptor.frameCount, bitrate: media.bitRate! * 1000,
-				readPcm, write, ...(signal ? { signal } : {}),
+				readPcm, write, ...(!!signal && { signal }),
 			});
 		} else {
 			session = await (dependencies.openSession ?? openBrowserAudioEncodeStreamSession)({
@@ -159,8 +159,8 @@ export async function encodeBrowserAudioFileStreamed(
 		if (blob.size !== byteLength) throw new Error('The encoded file size does not match its streamed writes.');
 		await (dependencies.validateOutput ?? validateStreamedAudioOutput)(blob, {
 			format, frameCount: descriptor.frameCount, channelCount: media.channelCount, sampleRate: media.sampleRate,
-			...(isLegacyAudioFileFormat(format) || isAmrFormat(format) ? { settings: codecSettings(format, media) } : {}),
-			...(signal ? { signal } : {}),
+			...(!!(isLegacyAudioFileFormat(format) || isAmrFormat(format)) && { settings: codecSettings(format, media) }),
+			...(!!signal && { signal }),
 		});
 		assertCurrent();
 		const delivered = await embedBrowserAudioChapters(blob, format, settings, media.sampleRate, maximum);
@@ -204,9 +204,9 @@ export async function streamBrowserAudioEncodedResult<Output>(
 					: encoded.bytes.slice(offset, offset + maximumBytes);
 			},
 		}, 'audio-encoded-file', sink, {
-			...(settings.signal ? { signal: settings.signal } : {}),
-			...(settings.assertCurrent ? { assertCurrent: settings.assertCurrent } : {}),
-			...(settings.maximumOutputChunkBytes ? { maximumChunkBytes: settings.maximumOutputChunkBytes } : {}),
+			...(!!settings.signal && { signal: settings.signal }),
+			...(!!settings.assertCurrent && { assertCurrent: settings.assertCurrent }),
+			...(!!settings.maximumOutputChunkBytes && { maximumChunkBytes: settings.maximumOutputChunkBytes }),
 		});
 	} catch (error) {
 		try { await encoded.cleanup?.(); }

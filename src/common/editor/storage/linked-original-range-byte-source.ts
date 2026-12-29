@@ -77,7 +77,7 @@ export function createLinkedOriginalRangeByteSource(
 		let bytes: Uint8Array;
 		try {
 			bytes = boundedReads
-				? await readRange({ offset, length, ...(signal ? { signal } : {}) })
+				? await readRange({ offset, length, ...(!!signal && { signal }) })
 				: await readSourceWithRecovery(current => readRange({ offset, length, signal: current }), { signal });
 		} catch (error) {
 			throwIfAborted(signal);

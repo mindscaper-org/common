@@ -68,7 +68,7 @@ test('preview declared sizes warn before body reads and unknown streams warn onc
 			url: ORIGINAL_URL,
 			confirmFileSizeWarning: async (warning) => { calls.push('warning'); assert.ok(warning.byteLength > 4); return true; },
 			fetch: async () => new Response(body, { headers: {
-				'Content-Type': 'audio/ogg', ...(declared ? { 'Content-Length': '9' } : {}),
+				'Content-Type': 'audio/ogg', ...(!!declared && { 'Content-Length': '9' }),
 			} }),
 		});
 		assert.equal(result.blob.size, 9);

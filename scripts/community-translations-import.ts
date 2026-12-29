@@ -33,9 +33,9 @@ export function selectCommunityTranslations(
 		const contributor = entry.contributor ?? contribution.contributor;
 		community[key] = {
 			sourceOrigin, previousEntry,
-			...(contributor ? { contributor } : {}),
-			...(entry.note ? { note: entry.note } : {}),
-			...(upstreamProvenance ? { upstreamProvenance } : {}),
+			...(!!contributor && { contributor }),
+			...(!!entry.note && { note: entry.note }),
+			...(!!upstreamProvenance && { upstreamProvenance }),
 		};
 		entries[key] = ['human', entry.source, entry.translation];
 	}

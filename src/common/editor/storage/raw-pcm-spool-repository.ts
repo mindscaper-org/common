@@ -123,7 +123,7 @@ export class RawPcmSpoolRepository {
 			frameCount: 0,
 			chunkCount: 0,
 			data: snapshotData(request.data),
-			...(framescaper ? { appendProtocol: 'framescaper-manifest-v1' as const } : {}),
+			...(!!framescaper && { appendProtocol: 'framescaper-manifest-v1' as const }),
 		});
 		await this.#reserveGlobal(record, request.creationFence);
 		try {
@@ -210,7 +210,7 @@ export class RawPcmSpoolRepository {
 			frames,
 			channels: channels.map((channel) => channel.buffer.slice(0)),
 			createdAt: Date.now(),
-			...(timing ? { framescaperCaptureTimingV1: timing } : {}),
+			...(!!timing && { framescaperCaptureTimingV1: timing }),
 		};
 		if (expected.appendProtocol !== 'framescaper-manifest-v1') {
 			await this.#assertCurrent(expected);

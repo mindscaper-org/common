@@ -113,7 +113,7 @@ export async function saveFramescaperCaptionSidecarFile(input: Readonly<{
 		suggestedName: `${base}.${profile.extension}`,
 		mimeType: profile.mimeType,
 		text: input.text,
-		...(input.signal ? { signal: input.signal } : {}),
+		...(!!input.signal && { signal: input.signal }),
 	};
 	return input.fileService.saveFile(request);
 }

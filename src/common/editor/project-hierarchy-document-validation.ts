@@ -157,7 +157,7 @@ function validateHierarchy(project: unknown, expectedSchemaVersion: number, opti
 		tracks: media.tracks.map((track) => ({
 			id: track.id,
 			type: track.type,
-			...(Object.hasOwn(track, 'laneGroupId') ? { laneGroupId: track.laneGroupId } : {}),
+			...(!!Object.hasOwn(track, 'laneGroupId') && { laneGroupId: track.laneGroupId }),
 		})),
 	});
 	const tempoMap = candidate.tempoMap as HoldTempoMap;

@@ -176,7 +176,7 @@ class ScapeZipByteSourceReader extends Reader<ScapeArchiveByteSource> {
 		return readScapeArchiveByteRange(this.#source, {
 			offset,
 			length: availableLength,
-			...(this.#signal ? { signal: this.#signal } : {}),
+			...(!!this.#signal && { signal: this.#signal }),
 		});
 	}
 }

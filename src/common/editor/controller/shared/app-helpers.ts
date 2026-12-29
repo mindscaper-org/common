@@ -220,7 +220,7 @@ export async function saveLabelExport(
 		suggestedName: result.fileName,
 		mimeType: result.mimeType,
 		blob,
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	});
 	if (!globalThis.document?.createElement || !globalThis.URL?.createObjectURL) return { ...result, blob };
 	const url = URL.createObjectURL(blob);

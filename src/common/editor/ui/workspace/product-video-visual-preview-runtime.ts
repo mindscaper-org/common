@@ -152,9 +152,9 @@ export function createProductVideoVisualPreviewRuntime(
 	if (generatedSources !== undefined && (typeof generatedSources.ownsSource !== 'function' || typeof generatedSources.createFrame !== 'function')) throw new TypeError('Generated visual sources require exact ownership and frame factories.');
 	const runtime = Object.freeze({
 		create,
-		...(createProjectBinThumbnail ? { createProjectBinThumbnail } : {}),
-		...(createTimelineFilmstrip ? { createTimelineFilmstrip } : {}),
-		...(generatedSources ? { generatedSources: Object.freeze({ ...generatedSources }) } : {}),
+		...(!!createProjectBinThumbnail && { createProjectBinThumbnail }),
+		...(!!createTimelineFilmstrip && { createTimelineFilmstrip }),
+		...(!!generatedSources && { generatedSources: Object.freeze({ ...generatedSources }) }),
 	});
 	RUNTIMES.add(runtime);
 	return runtime;

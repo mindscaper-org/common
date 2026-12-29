@@ -102,8 +102,8 @@ function wrapCroppedRecorder(
 			], 'Web VCR recorder did not dispose cleanly.');
 			return disposePromise;
 		},
-		...(recorder.setMonitoring ? { setMonitoring: (enabled: boolean) => recorder.setMonitoring?.(enabled) } : {}),
-		...(recorder.setInputGain ? { setInputGain: (value: number) => recorder.setInputGain?.(value) } : {}),
+		...(!!recorder.setMonitoring && { setMonitoring: (enabled: boolean) => recorder.setMonitoring?.(enabled) }),
+		...(!!recorder.setInputGain && { setInputGain: (value: number) => recorder.setInputGain?.(value) }),
 	});
 }
 

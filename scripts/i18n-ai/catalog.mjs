@@ -250,7 +250,7 @@ export async function writeTranslationCatalog(catalog, directory = TRANSLATION_C
 	}
 	const community = Object.fromEntries(Object.entries(catalog.community ?? {}).filter(([key]) => entries[key]?.[0] === 'human'));
 	const document = { schemaVersion: TRANSLATION_CATALOG_SCHEMA_VERSION, locale: catalog.locale, provenance,
-		...(Object.keys(community).length ? { community } : {}), entries };
+		...(!!Object.keys(community).length && { community }), entries };
 	assertTranslationCatalogFile(document, catalog.locale);
 	await writeAtomically(path, serializeTranslationCatalog(document));
 	return path;

@@ -218,7 +218,7 @@ export default function FramescaperFinishingDialog({
 			const abort = new AbortController();
 			captionReadAbortRef.current = abort;
 			const opened = await openFramescaperCaptionSidecarFile({
-				...(file ? { file } : {}), fileService, signal: abort.signal,
+				...(!!file && { file }), fileService, signal: abort.signal,
 			}).finally(() => {
 				if (captionReadAbortRef.current === abort) captionReadAbortRef.current = null;
 			});

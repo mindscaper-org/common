@@ -72,7 +72,7 @@ export async function resolveDesktopOriginalExportSettings(
 			if (!pcm || pcm.channelCount > 2) return null;
 			return Object.freeze({ ...audioBase(pcm.format ?? format, pcm.sampleRate, pcm.channelCount),
 				sampleFormat: pcm.sampleFormat, bitDepth: pcm.bitDepth,
-				...(pcm.aifcCompression ? { aifcCompression: pcm.aifcCompression } : {}) });
+				...(!!pcm.aifcCompression && { aifcCompression: pcm.aifcCompression }) });
 		}
 		if (!matchesEncodedContainer(format, header)) {
 			const movie = format === 'aac-m4a' && ascii(header, 4, 4) === 'ftyp'
@@ -162,7 +162,7 @@ function videoSettings(extension: string, video: DataRecord, sources: readonly D
 	return Object.freeze({ format, range: 'project',
 		canvas: Object.freeze({ size: Object.freeze({ width, height }),
 			frameRate: Object.freeze({ num: rate.num, den: rate.den }), fit: 'contain' }),
-		...(audio ? { audioLayout: audio.channelCount === 1 ? 'mono' : audio.channelCount === 2 ? 'stereo' : 'preserve' } : {}) });
+		...(!!audio && { audioLayout: audio.channelCount === 1 ? 'mono' : audio.channelCount === 2 ? 'stereo' : 'preserve' }) });
 }
 
 function matchesEncodedContainer(format: string, bytes: Uint8Array): boolean {

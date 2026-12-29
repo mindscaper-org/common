@@ -16,11 +16,11 @@ function fixture(warped = true, sourceStart = 0, sourceDuration = 48_000) {
 		{ type: 'project-bin/add', clip: { ...clip, id: 'bin', kind: 'audio' } },
 		{ type: 'track/add', track: { id: 'track', name: 'Production' } },
 		{ type: 'clip/add', trackId: 'track', clip: { ...clip, id: 'timeline', kind: 'audio',
-			...(warped ? { warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points: [
+			...(!!warped && { warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points: [
 				{ outer: 0, source: sourceStart, mode: 'forward' },
 				{ outer: 24_000, source: { num: 4 * sourceStart + 3 * sourceDuration, den: 4 }, mode: 'forward' },
 				{ outer: 48_000, source: sourceStart + sourceDuration, mode: 'forward' },
-			] }) } : {}) } },
+			] }) }) } },
 	] });
 	return project;
 }

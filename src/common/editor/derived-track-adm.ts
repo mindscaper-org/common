@@ -29,7 +29,7 @@ export function duplicateTrackAdmCommands(
 	return [{ type: 'metadata/update', changes: { adm: normalizeAdmProjectMetadata({
 		...adm,
 		bed: { ...adm.bed, assignments: [...adm.bed.assignments, ...assignments] },
-		...(objects.length ? { objects: [...(adm.objects ?? []), ...objects] } : {}),
+		...(!!objects.length && { objects: [...(adm.objects ?? []), ...objects] }),
 	}) } }];
 }
 

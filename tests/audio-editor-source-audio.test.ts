@@ -43,11 +43,11 @@ function bufferFixture(
 		numberOfChannels: stored.length,
 		sampleRate,
 		getChannelData: (channel) => stored[channel] ?? new Float32Array(),
-		...(copyToChannel ? {
+		...(!!copyToChannel && {
 			copyToChannel(source: Float32Array, channel: number, offset = 0) {
 				stored[channel]?.set(source, offset);
 			},
-		} : {}),
+		}),
 	};
 }
 

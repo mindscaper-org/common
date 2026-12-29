@@ -167,7 +167,7 @@ async function startActiveFramescaperNativeMediaRuntime(
 				},
 				spawn: () => options.spawnHelper(currentDescriptor, index),
 				mintJobId: options.mintJobId ?? (() => randomBytes(20).toString('hex')),
-				...(options.sampleRss ? { sampleRss: () => options.sampleRss!(index) } : {}),
+				...(!!options.sampleRss && { sampleRss: () => options.sampleRss!(index) }),
 			});
 			const worker = Object.freeze({
 				runJob: (request: NativeMediaHelperPoolJobRequest) => supervisor.runJob(request),

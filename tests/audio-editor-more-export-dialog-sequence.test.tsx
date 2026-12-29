@@ -19,7 +19,7 @@ function Output({ mode = 'clips', sequences }: Readonly<{
 	mode?: string; sequences?: readonly Readonly<{ id: string; name: string; deliverable: boolean }>[];
 }>) {
 	const [settings, setSettings] = useState({ mode, format: 'mp3', chapterSource: 'labels', range: 'project' });
-	const output = useExportDialogOutput({ project, copy: {}, hasSelection: false, hasLoop: false, settings, setSettings, ...(sequences ? { sequences } : {}) });
+	const output = useExportDialogOutput({ project, copy: {}, hasSelection: false, hasLoop: false, settings, setSettings, ...(!!sequences && { sequences }) });
 	return <select value={output.outputValue} onChange={() => undefined}>{output.outputOptions.map(option =>
 		<option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}</select>;
 }

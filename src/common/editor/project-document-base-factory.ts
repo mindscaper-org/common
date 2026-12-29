@@ -100,7 +100,7 @@ function createMetadata(value: unknown, projectTitle: string): DataRecord & { ad
 		trackNumber: String(input.trackNumber ?? ''),
 		year: String(input.year ?? ''),
 		comments: String(input.comments ?? ''),
-		...(Object.hasOwn(input, 'recordingNotes') ? { recordingNotes: recordingNotesValue(input.recordingNotes) } : {}),
+		...(!!Object.hasOwn(input, 'recordingNotes') && { recordingNotes: recordingNotesValue(input.recordingNotes) }),
 		tags: normalizedTags,
 		bext: input.bext == null ? null : normalizeProjectBextMetadata(input.bext),
 		...(input.ixml != null && { ixml: normalizeIxmlMetadata(input.ixml) }),

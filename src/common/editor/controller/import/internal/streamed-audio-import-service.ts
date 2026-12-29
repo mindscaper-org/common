@@ -40,7 +40,7 @@ export async function importStreamedAudioFile(
 	try {
 		const sourceMetadata = markerScan?.metadataWarnings?.length && metadata && typeof metadata === 'object'
 			? { ...metadata, warnings: [...metadataWarnings(metadata), ...markerScan.metadataWarnings] } : metadata;
-		return await importPcm(file, { ...prepared.descriptor, stream: prepared.stream, ...(markerScan ? { markers: markerScan.markers } : {}) }, options,
+		return await importPcm(file, { ...prepared.descriptor, stream: prepared.stream, ...(!!markerScan && { markers: markerScan.markers }) }, options,
 			sourceMetadata, { requireChunkStream: true }, { assertCurrent, projectToken, reportProgress });
 	} catch (error) {
 		options.signal?.throwIfAborted(); assertCurrent();

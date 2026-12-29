@@ -141,7 +141,7 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 		},
 	});
 	const copy = async (reference: Readonly<VideoCubeLutReferenceV1>, bytes: Uint8Array<ArrayBuffer>) => {
-		await withCubeLutResourceV1({ reference, bytes, ...(signal ? { signal } : {}) }, async resource => {
+		await withCubeLutResourceV1({ reference, bytes, ...(!!signal && { signal }) }, async resource => {
 			check(); const values = new NativeDoubles(reference.size ** 3 * 3), buffer = Reflect.apply(BUFFER, values, []) as ArrayBuffer;
 			owned.set(buffer, Number(Reflect.apply(SIZE, buffer, [])));
 			let supported = reference.domainMin.every((value, channel) => Math.fround(value) < Math.fround(reference.domainMax[channel]!));

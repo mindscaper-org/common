@@ -24,7 +24,7 @@ const xmlAttributes = audacityXmlAttributes as unknown as (node: unknown, name: 
 function nativeProject(gain: number, { withClips = false, withRack = false } = {}) {
 	const data = createAup3ProjectData({ tracks: [
 		{ name: 'Healthy', samples: SAMPLES },
-		{ name: 'Imported fader', gain, ...(withClips ? { clips: [{ samples: [0.125], offset: 1 }] } : {}) },
+		{ name: 'Imported fader', gain, ...(!!withClips && { clips: [{ samples: [0.125], offset: 1 }] }) },
 	] });
 	const { root } = decodeAudacityBinaryXml(data.dictionary, data.document);
 	if (withRack) xmlChildren(root, 'wavetrack')[1]!.content.push({ kind: 'node',

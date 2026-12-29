@@ -183,7 +183,7 @@ function adaptPreview(
 		...preview,
 		slipSlideMode: mode,
 		...(preview.changeKind === 'source-slip' && { sourceSlipPreview: true as const }),
-		...(kind === 'audio' && sourceChanging ? { waveformPreviewKind: 'trim' as const } : {}),
+		...(!!(kind === 'audio' && sourceChanging) && { waveformPreviewKind: 'trim' as const }),
 	});
 }
 

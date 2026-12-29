@@ -120,7 +120,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 			const onMetadataIssue = (issue: DawprojectMetadataIssue): void => { metadataIssue = issue; };
 			archive = await readDawprojectArchive(file, { signal, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
 				onMetadataIssue,
-				...(temporaryDirectory ? { temporaryDirectory, maximumEntryBytes: Number.MAX_SAFE_INTEGER } : {}) });
+				...(!!temporaryDirectory && { temporaryDirectory, maximumEntryBytes: Number.MAX_SAFE_INTEGER }) });
 			assertReady();
 			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml, { maximumBytes: archive.xmlMaximumBytes, onMetadataIssue });
 			const references = dawprojectArrangementAudioReferences(document);

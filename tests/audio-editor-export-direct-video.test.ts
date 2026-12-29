@@ -378,7 +378,7 @@ function createFixture(options: FixtureOptions = {}) {
 				downloads.push(request);
 				return {
 					cancelled: false, url: 'blob:legacy-video', method: 'object-url',
-					...(options.downloadCleanup ? { cleanup: async () => { events.push('download-cleanup'); } } : {}),
+					...(!!options.downloadCleanup && { cleanup: async () => { events.push('download-cleanup'); } }),
 				};
 			},
 			async saveFile() {

@@ -494,7 +494,7 @@ function videoClip(
 	return {
 		kind: 'video',
 		id,
-		...(inBin ? { binItemId: `${id}-item` } : {}),
+		...(!!inBin && { binItemId: `${id}-item` }),
 		sourceId,
 		title: id,
 		sequenceId: 'main',

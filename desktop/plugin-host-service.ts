@@ -140,7 +140,7 @@ export class DesktopPluginHostService {
 			owner,
 			binarySha256: descriptor.binarySha256,
 			format: descriptor.format,
-			...(requestedId ? { instanceId: requestedId } : {}),
+			...(!!requestedId && { instanceId: requestedId }),
 		})
 		if (acquisition.status !== 'hosted') throw new Error(acquisition.message)
 		const instanceId = acquisition.instance.instanceId

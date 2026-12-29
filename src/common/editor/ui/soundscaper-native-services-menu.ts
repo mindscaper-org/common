@@ -119,7 +119,7 @@ export function createSoundscaperNativeServicesMenuItems(
 						: input.effectTargetAvailable ? '' : copy.selectAudioTrack;
 					return Object.freeze({ id: effect.menuId, label: juceEffectLabel(effect, input.copy),
 						disabled: Boolean(reason), disabledReason: reason,
-						...(reason ? {} : { onClick: () => actions.open('native-effect-manage', effect.stablePluginId) }) });
+						...(!reason && { onClick: () => actions.open('native-effect-manage', effect.stablePluginId) }) });
 				})),
 			}),
 		]),
@@ -149,6 +149,6 @@ function entry({ id, label, disabledReason, open }: Readonly<{
 		label,
 		disabled,
 		disabledReason: disabled ? disabledReason : '',
-		...(disabled ? {} : { onClick: () => open(id) }),
+		...(!disabled && { onClick: () => open(id) }),
 	});
 }

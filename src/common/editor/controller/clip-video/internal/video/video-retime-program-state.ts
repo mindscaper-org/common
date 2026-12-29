@@ -43,11 +43,11 @@ export function createVideoRetimeProgramStateResolver(
 			state = Object.freeze({
 				project,
 				bridge: createBridge(project, playback),
-				...(Array.isArray(owner.subsequences) && owner.subsequences.length > 0 ? {
+				...(!!(Array.isArray(owner.subsequences) && owner.subsequences.length > 0) && {
 					nestedPlayback: () => nestedState ??= Object.freeze({
 						project: playback, bridge: createBridge(playback, playback),
 					}),
-				} : {}),
+				}),
 			});
 			ownerProject = currentProject;
 		}

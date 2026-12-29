@@ -43,7 +43,7 @@ export function reinterpretedClipCommands(trackId: string, clip: ControllerClip,
 			trimStartFrames: sourceFrame(clip.trimStartFrames ?? 0), trimEndFrames: sourceFrame(clip.trimEndFrames ?? 0), durationFrames,
 			...(typeof clip.fadeInFrames === 'number' && { fadeInFrames: timelineFrame(clip.fadeInFrames) }),
 			...(typeof clip.fadeOutFrames === 'number' && { fadeOutFrames: timelineFrame(clip.fadeOutFrames) }),
-			...(scaledEnvelope ? { envelope: scaledEnvelope } : {}),
+			...(!!scaledEnvelope && { envelope: scaledEnvelope }),
 		}),
 	];
 }

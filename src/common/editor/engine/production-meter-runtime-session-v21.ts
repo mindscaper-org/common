@@ -98,7 +98,7 @@ export function sampleProductionMeterSessionV21(
 		}
 		const loudness = session.loudnessHistory.push(masterLoudness);
 		return Object.freeze({ productionMeters: demandedSnapshots(parallel.client.snapshot(), demand, banks),
-			...(loudness ? { productionLoudnessHistory: loudness } : {}) });
+			...(!!loudness && { productionLoudnessHistory: loudness }) });
 	}
 	if (parallel) {
 		parallel.client.dispose();
@@ -114,7 +114,7 @@ export function sampleProductionMeterSessionV21(
 	const loudness = session.loudnessHistory.push(masterLoudness);
 	return Object.freeze({
 		productionMeters: demandedSnapshots(session.meterStore.snapshot(), demand, banks),
-		...(loudness ? { productionLoudnessHistory: loudness } : {}),
+		...(!!loudness && { productionLoudnessHistory: loudness }),
 	});
 }
 

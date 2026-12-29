@@ -67,7 +67,7 @@ export function createMotionPreviewRenderSession(options: MotionPreviewSessionOp
 			const runtime = await (options.loadRuntime ? options.loadRuntime() : loadMotionRasterRuntime(signal)); assertActive(signal);
 			fontProviders ??= createMotionFontProviderOwner(runtime.kit);
 			const rasterizer = createCanvasKitMotionRasterizer(runtime.kit, { fontProviders, assets: retained.assets, fallbackFonts: runtime.fallbackFonts, loadAsset: bytesFor,
-				...(decodeFootage ? { decodeFootage } : {}) });
+				...(!!decodeFootage && { decodeFootage }) });
 			const render = () => renderMotionTemporalSamples({ evaluator: compiled, plan, expressionAudio: expressionAudio ?? undefined, signal, maximumWorkingBytes: options.maximumWorkingBytes,
 				render: (frame, quality) => renderMotionCompositionFrame(frame, { rasterizer, compositor: gpu ?? motionCpuCompositor, signal, onProgress, ...quality }) })
 				.catch((error: unknown) => {

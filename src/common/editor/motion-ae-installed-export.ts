@@ -135,7 +135,7 @@ function readComposition(comp: AeComposition, report: MotionAeReportEntry[], bud
 		}
 		const scene = sceneMetadata(source, kind);
 		const compositing = !scene && typeof source.preserveTransparency === 'boolean' && typeof source.collapseTransformation === 'boolean' ? { preserveTransparency: source.preserveTransparency, collapseTransformation: source.collapseTransformation } : undefined;
-		layers.push({ ...(typeof source.effectsActive === 'boolean' && { effectsActive: source.effectsActive }), ...(compositing ? { compositing } : {}), ...(scene ? { scene } : {}), id: layerId, name: source.name, kind, sourceId: kind === 'composition' ? 'comp-' + String(source.source!.id) : kind === 'footage' ? 'footage-' + String(source.source!.id) : null,
+		layers.push({ ...(typeof source.effectsActive === 'boolean' && { effectsActive: source.effectsActive }), ...(!!compositing && { compositing }), ...(!!scene && { scene }), id: layerId, name: source.name, kind, sourceId: kind === 'composition' ? 'comp-' + String(source.source!.id) : kind === 'footage' ? 'footage-' + String(source.source!.id) : null,
 			parentId: source.parent ? id + '-layer-' + String(source.parent.index) : null, matte,
 			startTime: source.startTime, inPoint: source.inPoint, outPoint: source.outPoint, stretch: source.stretch,
 			enabled: source.enabled, threeD: source.threeDLayer === true || kind === 'camera' || kind === 'light', adjustment: source.adjustmentLayer === true,
@@ -197,7 +197,7 @@ export function runMotionAeInstalledExport(sampled = false, rendered = false, re
 		const gaussianProfile = reviewedGaussian ? chooseMotionAeGaussianProfile() : null; if (reviewedGaussian && !gaussianProfile) return;
 		const parent = Folder.selectDialog('Choose a parent folder for a new Motionscaper exchange package.'); if (!parent) return;
 		const transferId = 'motion-transfer-' + String(new Date().getTime()), sourceFiles: Record<string, AeFile> = {}, budget = { properties: 0, keys: 0, layers: 0 };
-		const host: MotionAeExportHost = { ...(gaussianProfile ? { gaussianProfile } : {}), version: app.version, projectName: project.file?.name ?? 'Untitled.aep',
+		const host: MotionAeExportHost = { ...(!!gaussianProfile && { gaussianProfile }), version: app.version, projectName: project.file?.name ?? 'Untitled.aep',
 			color: { workingSpace: project.workingSpace, linearBlending: project.linearBlending, bitsPerChannel: project.bitsPerChannel }, checkCancelled: () => {},
 			begin: (id) => transaction(parent, id, sourceFiles, active instanceof CompItem ? active : undefined),
 			compositions: (report) => {

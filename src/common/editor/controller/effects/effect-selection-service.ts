@@ -191,7 +191,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		if (!channelCount) return null;
 		return {
 			track,
-			...(trackClip ? { clipId: trackClip.id, clipIds: [trackClip.id] } : {}),
+			...(!!trackClip && { clipId: trackClip.id, clipIds: [trackClip.id] }),
 			startFrame,
 			endFrame,
 			durationFrames: endFrame - startFrame,

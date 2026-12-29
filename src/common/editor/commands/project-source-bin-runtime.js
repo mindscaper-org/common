@@ -97,7 +97,7 @@ function setSelection(project, command) {
 		...range,
 		trackIds,
 		clipIds,
-		...(supportsAnnotations ? { annotationIds } : {}),
+		...(!!supportsAnnotations && { annotationIds }),
 		frequencyRange: normalizeFrequencyRange(command.frequencyRange, project.sampleRate),
 	};
 }
@@ -138,10 +138,10 @@ function addProjectBinClip(project, value) {
 		...value,
 		...cloneVideoCompositionCarrierFields(value, `Project Bin clip ${String(value?.id ?? '')}`),
 		groupId: null,
-		...(hasProjectBinMediaAuthority(project) ? {
+		...(!!hasProjectBinMediaAuthority(project) && {
 			avLinkId: null,
 			binItemId: value?.binItemId || value?.id,
-		} : {}),
+		}),
 	});
 	assertUnusedClipId(project, clip.id);
 	assertClipSourceBounds(project, clip);
@@ -172,10 +172,10 @@ function moveTimelineClipsToProjectBin(project, clipIds) {
 			...cloneVideoCompositionCarrierFields(clip, `Moved Project Bin clip ${clip.id}`),
 			groupId: null,
 			id: clip.id,
-			...(hasProjectBinMediaAuthority(project) ? {
+			...(!!hasProjectBinMediaAuthority(project) && {
 				avLinkId: null,
 				binItemId: binItemByClipId.get(clip.id) || clip.id,
-			} : {}),
+			}),
 		}));
 	for (const track of project.tracks) {
 		if (!Array.isArray(track.clipIds)) continue;
@@ -231,8 +231,8 @@ function placeProjectBinClip(project, command) {
 			id: clipId,
 			timelineStartFrame,
 			groupId: null,
-			...(videoEffects ? { videoEffects } : {}),
-			...(hasProjectBinMediaAuthority(project) ? { avLinkId, binItemId: null } : {}),
+			...(!!videoEffects && { videoEffects }),
+			...(!!hasProjectBinMediaAuthority(project) && { avLinkId, binItemId: null }),
 		};
 		candidate = frameCommandCarriersV2(project).rebindVideoKeyframeCarrierEffects(
 			candidate,
@@ -274,7 +274,7 @@ function updateProjectBinClip(project, clipId, changes = {}) {
 			...changes,
 			id: candidate.id,
 			groupId: null,
-			...(hasProjectBinMediaAuthority(project) ? { avLinkId: null, binItemId: candidate.binItemId } : {}),
+			...(!!hasProjectBinMediaAuthority(project) && { avLinkId: null, binItemId: candidate.binItemId }),
 		})
 		: candidate);
 }
@@ -396,17 +396,17 @@ function replaceProjectBinMedia(project, command) {
 					Math.max(0, replacement.newSource.frameCount - template.sourceStartFrame - template.sourceDurationFrames),
 				),
 				groupId: null,
-				...(hasProjectBinMediaAuthority(project) ? {
+				...(!!hasProjectBinMediaAuthority(project) && {
 					avLinkId: null,
 					binItemId: clip.binItemId,
-				} : {}),
+				}),
 			})];
 		}
 		const next = remapReplacementClip(project, clip, replacement.oldSource, replacement.newSource);
 		return next ? [{
 			...next,
 			groupId: null,
-			...(hasProjectBinMediaAuthority(project) ? { avLinkId: null, binItemId: clip.binItemId } : {}),
+			...(!!hasProjectBinMediaAuthority(project) && { avLinkId: null, binItemId: clip.binItemId }),
 		}] : [];
 	});
 

@@ -36,10 +36,10 @@ export function appendParallelStackProcessingMenu(
 	const { preferences, status, blocked } = input;
 	const entry = (id: string, label: string, checked: boolean, patch: Partial<ParallelStackPreferences>): ParallelStackMenuItem => ({
 		id, label, checked, disabled: blocked,
-		...(blocked ? { disabledReason: copy.stopRequired } : {}),
-		...(!blocked || input.isBlocked ? { onClick: () => change(patch) } : {}),
-		...(input.isBlocked ? { resolve: () => input.isBlocked?.()
-			? { disabled: true, disabledReason: copy.stopRequired } : { disabled: false } } : {}),
+		...(!!blocked && { disabledReason: copy.stopRequired }),
+		...(!!(!blocked || input.isBlocked) && { onClick: () => change(patch) }),
+		...(!!input.isBlocked && { resolve: () => input.isBlocked?.()
+			? { disabled: true, disabledReason: copy.stopRequired } : { disabled: false } }),
 	});
 	const sampleRate = status.sampleRate;
 	const latency = sampleRate && Number.isFinite(sampleRate) && sampleRate > 0

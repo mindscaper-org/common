@@ -201,9 +201,9 @@ export function validateAup4References(database, root, options = {}) {
 		blockReferenceCount,
 		distinctSampleBlockCount: blockCache.size - missingSampleBlockIds.size,
 		sampleBytes,
-		...(missingSampleBlockIds.size ? {
+		...(!!missingSampleBlockIds.size && {
 			missingSampleBlockIds: [...missingSampleBlockIds].sort((left, right) => left - right),
-		} : {}),
+		}),
 	};
 }
 

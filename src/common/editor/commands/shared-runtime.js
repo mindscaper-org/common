@@ -144,19 +144,19 @@ export function segmentOfClip(project, clip, segmentStartFrame, segmentEndFrame,
 		sourceDurationFrames: warpSegment ? warpSegment.sourceDurationFrames : segmentSourceDuration,
 		trimStartFrames: segmentStartFrame === clip.timelineStartFrame ? clip.trimStartFrames : 0,
 		trimEndFrames: segmentEndFrame === clipEndFrame(clip) ? clip.trimEndFrames : 0,
-		...(warpSegment ? { warpMap: warpSegment.warpMap } : {}),
+		...(!!warpSegment && { warpMap: warpSegment.warpMap }),
 		...clipLoopSegmentFields(clip, offsetFrames, durationFrames),
-		...(envelope ? { envelope } : {}),
-		...(Number.isSafeInteger(clip.fadeInFrames) ? {
+		...(!!envelope && { envelope }),
+		...(!!Number.isSafeInteger(clip.fadeInFrames) && {
 			fadeInFrames: segmentStartFrame === clip.timelineStartFrame
 				? Math.min(clip.fadeInFrames, durationFrames)
 				: 0,
-		} : {}),
-		...(Number.isSafeInteger(clip.fadeOutFrames) ? {
+		}),
+		...(!!Number.isSafeInteger(clip.fadeOutFrames) && {
 			fadeOutFrames: segmentEndFrame === clipEndFrame(clip)
 				? Math.min(clip.fadeOutFrames, durationFrames)
 				: 0,
-		} : {}),
+		}),
 	}, clip, `Segment ${id}`), clip, `Segment ${id}`);
 	if (clip.kind === 'video' && id !== clip.id && clip.videoEffects?.length) {
 		value.videoEffects = cloneVideoEffectsWithCommandIds(

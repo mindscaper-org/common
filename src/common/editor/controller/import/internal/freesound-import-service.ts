@@ -198,7 +198,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 			assertCurrent: assertProjectCurrent,
 			fetch: variant === 'original' ? fetchOriginal : fetchRequest,
 			url: soundUrl(soundId, variant === 'original' ? '/original' : '/preview'),
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 		});
 		assertProjectCurrent();
 		const file = new File([download.blob], download.fileName, {
@@ -229,7 +229,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 			destination: request.destination,
 			trackId: request.trackId ?? null,
 			timelineStartFrame: request.timelineStartFrame ?? 0,
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 			sourceProvenance,
 		}, assertProjectCurrent);
 	}

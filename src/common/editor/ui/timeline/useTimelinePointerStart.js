@@ -101,7 +101,7 @@ export function useTimelinePointerStart({
 				snapDisabled: false, boundarySnapped: startSnap.snapped,
 			};
 			setBoundarySnapGuideFrames(startSnap.snapped ? [startFrame] : []);
-			setSelectionPreview({ startFrame, endFrame: startFrame, ...(trackIds ? { trackIds } : {}) });
+			setSelectionPreview({ startFrame, endFrame: startFrame, ...(!!trackIds && { trackIds }) });
 		};
 		if (event.target.closest?.('[data-timeline-annotation-interactive]')) return;
 		if (event.target.closest?.('[data-track-automation-interactive]')) return;

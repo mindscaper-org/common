@@ -97,7 +97,7 @@ function resolve(options: Readonly<{
 		focusedClipId: options.focusedClipId,
 		clipForId: (clipId) => CLIPS.find(({ id }) => id === clipId) ?? null,
 		isVideoClip: (clip) => clip.kind === 'video',
-		...(options.admitTargetClip ? { admitTargetClip: options.admitTargetClip } : {}),
+		...(!!options.admitTargetClip && { admitTargetClip: options.admitTargetClip }),
 		owningTracksForClipId: (clipId) => options.ownersUnavailable
 			? null
 			: tracks.filter(({ clipIds }) => clipIds.includes(clipId)),

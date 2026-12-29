@@ -87,7 +87,7 @@ export function midiDocumentFromProject(project: MidiExportProject,
 					reserveEvents(1);
 					const onsetStop = note.onsetStop?.kind === 'all-notes-off'
 						? { ...note.onsetStop, releaseId: `${prefix}:${note.onsetStop.releaseId}` } : note.onsetStop;
-					notes.push({ ...note, id: `${prefix}:${note.id}`, ...(onsetStop ? { onsetStop } : {}) });
+					notes.push({ ...note, id: `${prefix}:${note.id}`, ...(!!onsetStop && { onsetStop }) });
 				}
 				const visible = eventProjection.events(start, sourceFrames, timelineStart, global, initializePerformance);
 				occurrences.push({ track: trackIndex, start: timelineStart, end: timelineEnd, notes: notes.slice(firstOccurrenceNote), events: visible,

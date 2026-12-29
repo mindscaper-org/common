@@ -24,10 +24,10 @@ function fixture(sourceRate: number, reversed: boolean, repeated = false, warped
 	const project = createSoundscaperProject({ id: 'source-trim-history', sampleRate,
 		sources: [createAudioSource({ id: 'source', sampleRate: sourceRate, frameCount: sourceRate, channelCount: 1, storageKey: 'source' })],
 		clips: [createAudioClip({ ...clip, ...(repeated ? clipLoopUpdateFields(clip, { periodFrames: sampleRate, durationFrames: sampleRate * 3 }) : {}),
-			...(warped ? { warpMap: { feature: 'audio-warp', points: [
+			...(!!warped && { warpMap: { feature: 'audio-warp', points: [
 				{ outer: 0, source: 0, mode: 'forward' }, { outer: 12_000, source: sourceRate / 2, mode: 'forward' },
 				{ outer: sampleRate, source: sourceRate, mode: 'forward' },
-			] } } : {}),
+			] } }),
 		})],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});

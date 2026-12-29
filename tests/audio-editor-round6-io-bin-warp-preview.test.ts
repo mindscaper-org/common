@@ -21,12 +21,12 @@ function fixture(musical = false, warped = true) {
 		{ type: 'track/add', track: { id: 'track', name: 'Interview' } },
 		{ type: 'clip/add', trackId: 'track', clip: { id: 'clip', kind: 'audio', title: 'Interview', sourceId: 'audio',
 			timelineStartFrame: 24_000, durationFrames: 72_000, sourceStartFrame: 0, sourceDurationFrames: 72_000,
-			...(musical ? { anchor: 'musical', musicalStartBeat: 1, musicalExtent: 'beat', musicalDurationBeats: 2 } : {}),
-			...(warped ? { warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points: [
+			...(!!musical && { anchor: 'musical', musicalStartBeat: 1, musicalExtent: 'beat', musicalDurationBeats: 2 }),
+			...(!!warped && { warpMap: normalizeAudioWarpMap({ feature: 'audio-warp', points: [
 				{ outer: 0, source: 0, mode: 'forward' },
 				{ outer: musical ? 1 : 24_000, source: 48_000, mode: 'forward' },
 				{ outer: musical ? 2 : 72_000, source: 72_000, mode: 'forward' },
-			] }) } : {}) } },
+			] }) }) } },
 	] });
 	return applyEditorCommand(project, { type: 'project-bin/move-from-timeline', clipIds: ['clip'] });
 }

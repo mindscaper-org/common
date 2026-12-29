@@ -39,7 +39,7 @@ export class FramescaperNativeRenderInputRouter {
 	constructor(options: FramescaperNativeRenderInputRouterOptions) {
 		const common = {
 			mintStageId: options.mintStageId,
-			...(options.now ? { now: options.now } : {}),
+			...(!!options.now && { now: options.now }),
 		};
 		this.#durable = new FramescaperNativeRenderInputStaging({
 			...common, root: join(options.root, 'durable'),
@@ -47,7 +47,7 @@ export class FramescaperNativeRenderInputRouter {
 		this.#live = new FramescaperNativeLiveRenderInputStaging({
 			...common, root: join(options.root, 'live'),
 			createMessageChannel: options.createMessageChannel,
-			...(options.storageAdmission ? { storageAdmission: options.storageAdmission } : {}),
+			...(!!options.storageAdmission && { storageAdmission: options.storageAdmission }),
 		});
 	}
 

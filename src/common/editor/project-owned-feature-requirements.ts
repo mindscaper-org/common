@@ -192,7 +192,7 @@ function foundationOwned(
 		requirement: requirementValue,
 		conflictMessage: `The reserved owned ${requirementValue.id} requirement conflicts with publisher data.`,
 		projectNeedsRequirement: predicate,
-		...(refusesPublisherSubstitution ? { refusesPublisherSubstitution } : {}),
+		...(!!refusesPublisherSubstitution && { refusesPublisherSubstitution }),
 	});
 }
 

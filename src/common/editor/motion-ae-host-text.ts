@@ -25,7 +25,7 @@ export function captureMotionAeTextStyle(value: Readonly<Record<string, unknown>
 		const orientation = value.lineOrientation === enums.horizontal ? 'horizontal' : value.lineOrientation === enums.verticalRight ? 'vertical-right-to-left' : value.lineOrientation === enums.verticalLeft ? 'vertical-left-to-right' : undefined;
 		if (orientation && value.boxText === true) { const size = value.boxTextSize as readonly number[], position = value.boxTextPos as readonly number[]; layout = { kind: 'box', orientation, size: [size[0]!, size[1]!], position: [position[0]!, position[1]!] }; }
 		else if (orientation && value.pointText === true) layout = { kind: 'point', orientation };
-		if (typeof value.characterRange !== 'function') return { styleScope, styleSupport, ...(layout ? { layout } : {}) };
+		if (typeof value.characterRange !== 'function') return { styleScope, styleSupport, ...(!!layout && { layout }) };
 		const range = (value.characterRange as (first: number, last: number) => Readonly<Record<string, unknown>>).call(value, 0, -1);
 		const fields = ['font', 'fontSize', 'applyFill', 'applyStroke', 'tracking', 'leading', 'autoLeading', 'justification'];
 		if (range.applyFill === true) fields.push('fillColor'); if (range.applyStroke === true) fields.push('strokeColor', 'strokeWidth');
@@ -47,7 +47,7 @@ export function captureMotionAeTextStyle(value: Readonly<Record<string, unknown>
 			if (value[check[0]] !== check[1] && styleSupport !== 'unavailable') styleSupport = 'unsupported';
 		}
 	} catch { styleScope = 'unavailable'; styleSupport = 'unavailable'; }
-	return { styleScope, styleSupport, ...(layout ? { layout } : {}) };
+	return { styleScope, styleSupport, ...(!!layout && { layout }) };
 }
 /** FontsObject can return several faces with the same PostScript name; never choose an arbitrary substitute.
  * https://ae-scripting.docsforadobe.dev/text/fontsobject/#fontsobjectgetfontsbypostscriptname

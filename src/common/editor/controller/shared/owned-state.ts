@@ -69,13 +69,13 @@ export function createOwnedStateAccess<State extends object, Owner extends objec
 			enumerable: descriptor.enumerable === true,
 			configurable: false,
 			get: () => Reflect.get(owned ? owner : state, key),
-			...(owned || sharedWritable ? {
+			...(!!(owned || sharedWritable) && {
 				set: (value: unknown) => {
 					if (!Reflect.set(owned ? owner : state, key, value)) {
 						throw new TypeError(`Controller state field ${String(key)} is not writable.`);
 					}
 				},
-			} : {}),
+			}),
 		});
 	}
 	return access as OwnedStateAccess<State, Owner>;
@@ -205,13 +205,13 @@ function readonlyProxyHandler(readonlyView: ReadonlyView, source?: object): Prox
 			const origin = source ?? target;
 			return readonlyView(Reflect.get(origin, key, origin));
 		},
-		...(source ? {
+		...(!!source && {
 			has: (_target: object, key: PropertyKey) => Reflect.has(source, key),
 			ownKeys: () => Reflect.ownKeys(source),
 			getOwnPropertyDescriptor: (target: object, key: PropertyKey) => (
 				readonlyPropertyDescriptor(target, source, key, readonlyView)
 			),
-		} : {}),
+		}),
 		set: rejectReadonlyMutation,
 		deleteProperty: rejectReadonlyMutation,
 		defineProperty: rejectReadonlyMutation,

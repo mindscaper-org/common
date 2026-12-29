@@ -30,7 +30,7 @@ function manifest(familyId: AssistanceRuntimeFamilyId, targetId: string, executi
 			...(executionProviders !== undefined && { executionProviders }),
 			files: [{ path: 'runtime', byteLength: BYTES.byteLength, sha256: SHA,
 				executable: familyId !== 'onnxruntime-node' }],
-			...(gpu ? { entrypoint: gpu.entrypoint, files: gpu.files } : {}),
+			...(!!gpu && { entrypoint: gpu.entrypoint, files: gpu.files }),
 		}),
 	};
 }

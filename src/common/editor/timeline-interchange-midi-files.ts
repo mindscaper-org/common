@@ -52,7 +52,7 @@ export function expandTimelineInterchangeMidiFiles(document: TimelineInterchange
 						name: parts && parts.length > 1 ? `${track.name} / ${part?.name ?? index + 1}` : track.name, clips } };
 					lanes.set(key, lane);
 				}
-				lane.clips.push({ ...clip, id: `${clip.id}:${index}`, ...(part ? { midi: part.data } : {}) });
+				lane.clips.push({ ...clip, id: `${clip.id}:${index}`, ...(!!part && { midi: part.data }) });
 			}
 		}
 		return [...(regular.length || !lanes.size ? [{ ...track, clips: regular }] : []), ...[...lanes.values()].map(lane => lane.track)];

@@ -39,6 +39,6 @@ export function unavailableCapability(
 		}
 	}
 	return Object.freeze({ ...tuple, available: false, provider: null, reason,
-		...(missing.length ? { missingCapabilities: Object.freeze(missing) } : {}),
+		...(!!missing.length && { missingCapabilities: Object.freeze(missing) }),
 	});
 }

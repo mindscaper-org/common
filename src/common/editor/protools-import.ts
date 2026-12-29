@@ -40,7 +40,7 @@ export function parseProToolsDocument(bytes: Uint8Array, options: Readonly<{ fil
 			if (!media.has(id)) {
 				media.set(id, { id, name: file ? timelineInterchangeMediaName(file.name) : `Missing Pro Tools source ${region.sourceIndex}`,
 					path: file ? audioPath(file.name) : '', kind: 'audio', ...(file ? { aliases: [file.name] } : { missingSourceRecord: true }),
-					...(file?.frames ? { duration: seconds(file.frames) } : {}) });
+					...(!!file?.frames && { duration: seconds(file.frames) }) });
 				if (!file) issues.push(timelineImportIssue('protools', 'source-reference-missing', 'A region references an absent audio file table entry; its offline edit is retained.', 'missing', { sourceIndex: region.sourceIndex }));
 			}
 			clips.push({ id: `lane:${lane.index}:clip:${index}`, name: region.name, mediaId: id, start: seconds(placement.start),

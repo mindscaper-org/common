@@ -142,7 +142,7 @@ export function normalizeMidiNote(value: unknown): MidiNote {
 		velocity: integer(input.velocity, 0, 127, 'MIDI note.velocity'),
 		...(input.releaseVelocity !== undefined && { releaseVelocity: integer(input.releaseVelocity, 0, 127, 'MIDI note.releaseVelocity') }),
 		...(input.midiPort !== undefined && { midiPort: integer(input.midiPort, 0, 255, 'MIDI note.midiPort') }),
-		channel, ...(onsetStop ? { onsetStop } : {}),
+		channel, ...(!!onsetStop && { onsetStop }),
 	};
 }
 

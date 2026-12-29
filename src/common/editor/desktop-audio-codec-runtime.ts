@@ -477,7 +477,7 @@ function rendererBridge(value: unknown): DesktopAudioCodecRendererBridge {
 	const execute = dataMethod(value, 'execute', 'desktop audio codec bridge');
 	const cancel = dataMethod(value, 'cancel', 'desktop audio codec bridge');
 	return Object.freeze({
-		...((value as { stream?: unknown })?.stream ? { stream: (command: Parameters<DesktopAudioStreamCommandBridge>[0]) => Reflect.apply(dataMethod(value, 'stream', 'desktop audio codec bridge'), value, [command]) } : {}),
+		...(!!(value as { stream?: unknown })?.stream && { stream: (command: Parameters<DesktopAudioStreamCommandBridge>[0]) => Reflect.apply(dataMethod(value, 'stream', 'desktop audio codec bridge'), value, [command]) }),
 		capabilities(query: DesktopAudioCodecCapabilityQuery) {
 			return Reflect.apply(dataMethod(value, 'capabilities', 'desktop audio codec bridge'), value, [query]);
 		},

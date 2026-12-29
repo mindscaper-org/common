@@ -57,7 +57,7 @@ async function readDesktopRangeAttempt(
 			headers: { Range: rangeHeader(request) },
 			cache: 'no-store',
 			credentials: 'omit',
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 		}), request.signal, late => { if (late.body) cancelTransport(late.body, request.signal?.reason); });
 	} catch (error) {
 		throwIfAborted(request.signal, `Desktop ${label} range read cancelled.`);

@@ -48,7 +48,7 @@ function editorWebRoute(pathname, productId) {
 		productId,
 		locale: segments[0] || 'en',
 		embedded,
-		...(privacyPolicy ? { privacyPolicy: true } : {}),
+		...(!!privacyPolicy && { privacyPolicy: true }),
 	};
 }
 
@@ -109,6 +109,6 @@ function createRoute(productId, locale, embedded, desktop, privacyPolicy = false
 		direction: descriptor.direction,
 		embedded,
 		desktop,
-		...(privacyPolicy ? { privacyPolicy: true } : {}),
+		...(!!privacyPolicy && { privacyPolicy: true }),
 	});
 }

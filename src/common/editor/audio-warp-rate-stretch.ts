@@ -18,8 +18,7 @@ export function stretchAudioWarpClipRate(
 	if (!previous) return null;
 	const musical = isMusicalAudioWarpClip(clip);
 	const next = { ...clip, timelineStartFrame, durationFrames,
-		...(musical && timelineStartFrame !== clip.timelineStartFrame
-			? { musicalStartBeat: sampleFrameToBeat(timelineStartFrame, project.tempoMap, project.sampleRate) } : {}),
+		...(!!(musical && timelineStartFrame !== clip.timelineStartFrame) && { musicalStartBeat: sampleFrameToBeat(timelineStartFrame, project.tempoMap, project.sampleRate) }),
 	};
 	const points = previous.points.map((point, index) => ({ ...point,
 		outer: !musical ? multiplyRationals(point.outer, { num: durationFrames, den: clip.durationFrames })

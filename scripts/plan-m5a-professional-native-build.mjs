@@ -34,6 +34,6 @@ const plan = createSoundscaperProfessionalNativeBuildPlan({
 		id,
 		resolve(sourcesRoot, id, register.sources.find((source) => source.id === id).archive.fileName),
 	])),
-	...(argumentsByName['macos-sdk'] ? { macosSdkPath: argumentsByName['macos-sdk'] } : {}),
+	...(!!argumentsByName['macos-sdk'] && { macosSdkPath: argumentsByName['macos-sdk'] }),
 });
 process.stdout.write(`${JSON.stringify(plan, null, '\t')}\n`);

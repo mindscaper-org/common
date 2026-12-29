@@ -50,7 +50,7 @@ function source(
 	channelCount: number,
 	deviceId?: string,
 ): RecordingPoolSource {
-	return { key, kind, channelCount, ...(deviceId ? { deviceId } : {}) };
+	return { key, kind, channelCount, ...(!!deviceId && { deviceId }) };
 }
 
 function createFixture(options: FixtureOptions = {}) {

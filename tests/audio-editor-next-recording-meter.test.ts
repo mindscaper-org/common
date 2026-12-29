@@ -26,7 +26,7 @@ function fixture(acquireHardware?: () => Promise<RecordingMediaStream>) {
 	const service = createMicrophoneMeterService({
 		state: createOwnedStateAccess(state, state), defaultDeviceId: 'default',
 		recordingCapturePool: { ...capture.runtime.capturePool, releaseHardware() {},
-			...(acquireHardware ? { acquireHardware } : {}) },
+			...(!!acquireHardware && { acquireHardware }) },
 		getAudioContext: async () => context,
 		createLoudnessMeterNode: async (_context, options) => {
 			meterCount++;

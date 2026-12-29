@@ -71,7 +71,7 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 					const provenance = target.sourceId ? deriveSourceProvenanceForIds(runtime.getProject().sources ?? [], [target.sourceId]) : deriveEffectResultProvenance(runtime.getProject(), target);
 					const source: EffectResultSource = { id: sourceId, storageKey: sourceId, name, mimeType: 'audio/wav',
 						frameCount: final && target.sourceId ? target.sourceFrameCount! : target.durationFrames,
-						channelCount: target.channelCount, sampleRate, originalSampleRate: sampleRate, ...(provenance ? { provenance } : {}) };
+						channelCount: target.channelCount, sampleRate, originalSampleRate: sampleRate, ...(!!provenance && { provenance }) };
 					const writer = await runtime.store.beginSourceWrite(sourceId, { name, mimeType: 'audio/wav', sampleRate, channelCount: target.channelCount, chunkFrames: runtime.chunkFrames });
 					try {
 						assertCurrent(); const peaks = final ? createWaveformPeakBuilder(source) : undefined;

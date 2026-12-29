@@ -181,9 +181,7 @@ export function createWavStreamEncoder(options) {
 				header,
 				byteLength: totalByteLength,
 				frames: writtenFrames,
-				...(callerTrailingChunk.byteLength + metadataChunk.byteLength
-					? { metadataBytes: callerTrailingChunk.byteLength + metadataChunk.byteLength }
-					: {}),
+				...(!!(callerTrailingChunk.byteLength + metadataChunk.byteLength) && { metadataBytes: callerTrailingChunk.byteLength + metadataChunk.byteLength }),
 			};
 		}
 

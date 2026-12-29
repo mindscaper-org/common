@@ -105,7 +105,7 @@ export class DawprojectMediaRegistry {
 			path: external ? `offline-${path}` : path,
 			sourceId,
 			kind,
-			...(external ? { external: true as const } : {}),
+			...(!!external && { external: true as const }),
 		});
 		this.#entries.set(sourceId, entry);
 		return entry;
@@ -325,7 +325,7 @@ function readGraphRouting(graph: DataRecord): DawprojectMixerRouting {
 		routes: exportRoutes(routes, 'track'),
 		nodeRoutes: exportRoutes(nodeRoutes, 'mixer-node'),
 		omittedNodes: records(graph.cues).length + records(graph.vcas).length,
-		...(masterDisconnected ? { masterDisconnected: true } : {}),
+		...(!!masterDisconnected && { masterDisconnected: true }),
 	});
 
 	function exportRoutes(entries: typeof routes, kind: string): ReadonlyMap<string, DawprojectTrackRoute> {

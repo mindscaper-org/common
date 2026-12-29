@@ -144,7 +144,7 @@ export function chooseRenderStrategy(options = {}) {
 			: !withinLegacyThresholds
 				? outputBytes > thresholds.outputBytes ? 'output-memory' : 'total-memory'
 				: 'offline-render-output-memory',
-		...(hasOfflineRenderAdmission ? { offlineRenderAdmission } : {}),
+		...(!!hasOfflineRenderAdmission && { offlineRenderAdmission }),
 	};
 }
 
@@ -194,10 +194,10 @@ export function createExportPlan(project, options = {}) {
 		sampleRate: options.sampleRate ?? runtimeProject.sampleRate ?? AUDIO_EDITOR_SAMPLE_RATE,
 		inputChannelCount: bw64Adm?.channelCount
 			?? options.inputChannelCount ?? runtimeProject.masterChannels ?? AUDIO_EDITOR_MASTER_CHANNELS,
-		...(bw64Adm ? { channelMapping: 'preserve' } : {}),
+		...(!!bw64Adm && { channelMapping: 'preserve' }),
 		// A binaural delivery is two channels whatever the programme was, and the
 		// renderer places the sources itself, so no mapping precedes it.
-		...(ear || binaural ? { channelCount: ear?.channelCount ?? 2, channelMapping: 'preserve', inputChannelCount: ear?.channelCount ?? 2 } : {}),
+		...(!!(ear || binaural) && { channelCount: ear?.channelCount ?? 2, channelMapping: 'preserve', inputChannelCount: ear?.channelCount ?? 2 }),
 	});
 	const preservedRiffChunks = bw64Adm?.metadata.mode === 'passthrough'
 		? inspectPreservedAdmRiffChunks(bw64Adm.metadata)
@@ -344,9 +344,9 @@ export function createExportPlan(project, options = {}) {
 			metadata: spanMetadata[spanIndex],
 			...markerExport.outputs[spanIndex],
 			// Where this file, rather than the whole delivery, sits on the timeline.
-			...(spanBext ? { bext: spanBext[spanIndex] } : {}),
-			...(cart ? { cart: cartMetadata(span) } : {}),
-			...(ixml ? { ixml: spanIxml[spanIndex] } : {}),
+			...(!!spanBext && { bext: spanBext[spanIndex] }),
+			...(!!cart && { cart: cartMetadata(span) }),
+			...(!!ixml && { ixml: spanIxml[spanIndex] }),
 		}))
 		: mode === 'mix'
 			? [{
@@ -468,22 +468,22 @@ export function createExportPlan(project, options = {}) {
 		ixmlOmittedTrackCount: ixmlChannels.omittedTrackCount,
 		ixmlFileUidOmitted: ixmlDelivery.omittedFileUid,
 		cart,
-		...(bext ? { bext } : {}),
-		...(aifcCompression ? { aifcCompression } : {}),
-		...(adm ? {
+		...(!!bext && { bext }),
+		...(!!aifcCompression && { aifcCompression }),
+		...(!!adm && {
 			container: 'bw64',
 			adm,
 			preDataChunks: adm.preDataChunks,
 			trailingChunks: adm.trailingChunks,
-		} : {}),
+		}),
 		loudnessNormalization,
-		...(loudnessChannelWeights ? { loudnessChannelWeights } : {}),
-		...(ear ? { ear } : {}),
-		...(binaural ? { binaural } : {}),
-		...(masteringSequence ? { masteringSequence: masteringSequence.plan } : {}),
+		...(!!loudnessChannelWeights && { loudnessChannelWeights }),
+		...(!!ear && { ear }),
+		...(!!binaural && { binaural }),
+		...(!!masteringSequence && { masteringSequence: masteringSequence.plan }),
 		range: masteringSequence ? masteringSequence.sourceRange : range,
 		tailFrames,
-		...(renderAsLoop ? { renderAsLoop } : {}),
+		...(!!renderAsLoop && { renderAsLoop }),
 		outputFrames,
 		outputBytesPerRender: outputBytes,
 		// Spans differ in length; each output and archive entry states its own size.

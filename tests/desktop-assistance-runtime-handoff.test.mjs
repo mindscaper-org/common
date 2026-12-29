@@ -30,7 +30,7 @@ const descriptor = (path, bytes) => ({ path, byteLength: bytes.length, sha256: s
 
 function packageRecord(name, fileName, bytes, common = false) {
 	return { name, version: '2.0.1', sourceUrl: `https://registry.npmjs.org/${name}/-/${name}-2.0.1.tgz`,
-		integrity: 'sha512-AAAA', ...(common ? { entry: 'sherpa-onnx.js' } : {}),
+		integrity: 'sha512-AAAA', ...(!!common && { entry: 'sherpa-onnx.js' }),
 		files: { [fileName]: { byteLength: bytes.length, sha256: sha256(bytes) } } };
 }
 
@@ -122,9 +122,8 @@ function publicFetch({ archiveRoot, bundles, calls = [], corruptFullBody = false
 		return new Response(body, { status: ranged ? 206 : 200, headers: {
 			'Access-Control-Allow-Origin': 'https://soundscaper.org',
 			'Access-Control-Expose-Headers': 'Content-Range',
-			...(!omitFullGetLength || init.method === 'HEAD' || ranged
-				? { 'Content-Length': String(ranged ? 1 : bytes.length) } : {}),
-			...(ranged ? { 'Content-Range': `bytes 0-0/${bytes.length}` } : {}),
+			...(!!(!omitFullGetLength || init.method === 'HEAD' || ranged) && { 'Content-Length': String(ranged ? 1 : bytes.length) }),
+			...(!!ranged && { 'Content-Range': `bytes 0-0/${bytes.length}` }),
 		} });
 	};
 }

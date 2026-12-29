@@ -103,11 +103,11 @@ export function createLocalAssistanceSelectedMediaPreparationRouter<
 		listSelectedMedia,
 		prepareSelectedMedia,
 		describeSelectedVideoSourceTime,
-		...(dependencies.audio.acceptValidatedResult ? {
+		...(!!dependencies.audio.acceptValidatedResult && {
 			acceptValidatedResult: (request: unknown) => (
 				dependencies.audio.acceptValidatedResult!(request)
 			),
-		} : {}),
+		}),
 	});
 }
 

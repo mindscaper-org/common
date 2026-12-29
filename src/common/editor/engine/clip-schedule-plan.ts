@@ -220,7 +220,7 @@ export function buildClipSchedulePlans({
 					const phase = (segmentStart - start + loop.offsetFrames) % loop.periodFrames;
 					plans.push({ clip, ...(crossfades.get(String(clip.id)) ?? { crossfadeInRanges: [], crossfadeOutRanges: [] }),
 						trackInput, originalBuffer: resolved.buffer, chunkSource: chunkLoopRange ? resolved.chunkSource : null, reversed: resolved.reversed,
-						...(chunkLoopRange ? { chunkLoopRange } : {}),
+						...(!!chunkLoopRange && { chunkLoopRange }),
 						loopSourceStartFrame, loopSourceEndFrame: loopSourceStartFrame + bufferFrames,
 						offsetFrame: loopSourceStartFrame + phase * bufferFrames / loop.periodFrames, sourceSampleRate: bufferRate,
 						playbackRate: bufferFrames * sampleRate / (loop.periodFrames * bufferRate),

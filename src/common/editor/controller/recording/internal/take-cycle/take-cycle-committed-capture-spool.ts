@@ -59,7 +59,7 @@ export async function passEvidenceFromStoredCapture(
 	let accumulator: PcmEvidenceAccumulator | null = null;
 	let expectedChunkIndex = 0;
 	for await (const chunk of sources.chunks(seed.draftId, {
-		...(signal ? { signal } : {}), expectedSource: stored,
+		...(!!signal && { signal }), expectedSource: stored,
 	})) {
 		throwIfAborted(signal);
 		const span = spans[expectedChunkIndex];

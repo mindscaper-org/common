@@ -47,7 +47,7 @@ function deliver(options: Record<string, unknown> = {}, frames = 480) {
 		float: plan.encoding.floatingPoint,
 		dither: 'none',
 		markers: plan.markers,
-		...(plan.bext ? { bext: plan.bext } : {}),
+		...(!!plan.bext && { bext: plan.bext }),
 	});
 	return { plan, bytes };
 }

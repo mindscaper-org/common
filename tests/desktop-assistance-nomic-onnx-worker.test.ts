@@ -42,7 +42,7 @@ async function fixture(
 ) {
 	const root = await createTestTempDirectory(context, 'soundscaper-nomic-onnx-');
 	const artifacts = { ...nomicTokenizerArtifactFixture(),
-		...(overrides.tokenizer ? { tokenizer: overrides.tokenizer } : {}) };
+		...(!!overrides.tokenizer && { tokenizer: overrides.tokenizer }) };
 	const values = Object.freeze({
 		model_quantized: UTF8.encode('onnx-network'), tokenizer: artifacts.tokenizer,
 		tokenizer_config: artifacts.tokenizerConfig,

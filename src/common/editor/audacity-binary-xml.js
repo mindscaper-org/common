@@ -297,7 +297,7 @@ function buildTree(tokens, maxDepth) {
 				kind: 'attribute', name: token.name, type: token.type, value: token.value, ...(token.digits != null && { digits: token.digits }),
 				...(token.valueOffset != null && { valueOffset: token.valueOffset }),
 			});
-			else nodes.at(-1).content.push({ kind: token.kind, ...(token.name ? { name: token.name } : {}), value: cloneValue(token.value) });
+			else nodes.at(-1).content.push({ kind: token.kind, ...(!!token.name && { name: token.name }), value: cloneValue(token.value) });
 		}
 	}
 	if (nodes.length) throw new AudacityBinaryXmlError('The Audacity document has unclosed elements.', 'UNCLOSED_TAG');

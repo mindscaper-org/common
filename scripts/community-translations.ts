@@ -48,7 +48,7 @@ export async function importCommunityTranslationFile(options: CommunityTranslati
 			currentSource: snapshot.entries[entry.key]?.source ?? null,
 			before: entry.baselineText, current: snapshot.entries[entry.key]?.baselineText ?? null,
 			after: entry.translation, origin: publishedTranslationOrigin(snapshot.entries[entry.key]),
-			...(entry.note ? { note: entry.note } : {}),
+			...(!!entry.note && { note: entry.note }),
 		})),
 	};
 }

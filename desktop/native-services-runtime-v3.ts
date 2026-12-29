@@ -165,10 +165,10 @@ export function startFramescaperNativeServicesRuntimeV3(
 			leaseId: options.leaseId,
 			instanceId: options.instanceId,
 			processId: options.processId,
-			...(options.now ? { now: options.now } : {}),
-			...(options.schedule ? { schedule: options.schedule } : {}),
-			...(options.cancelSchedule ? { cancelSchedule: options.cancelSchedule } : {}),
-			...(options.onFenced ? { onFenced: options.onFenced } : {}),
+			...(!!options.now && { now: options.now }),
+			...(!!options.schedule && { schedule: options.schedule }),
+			...(!!options.cancelSchedule && { cancelSchedule: options.cancelSchedule }),
+			...(!!options.onFenced && { onFenced: options.onFenced }),
 		});
 		lease.start();
 		const now = options.now ?? (() => Date.now());
@@ -192,8 +192,8 @@ export function startFramescaperNativeServicesRuntimeV3(
 				projectState: options.watchProjectState!,
 				lease: () => lease!.lease(),
 				importFile: options.watchImportFile!,
-				...(options.watchImportRecorded ? { importRecorded: options.watchImportRecorded } : {}),
-				...(options.onWatchError ? { onEntryError: options.onWatchError } : {}),
+				...(!!options.watchImportRecorded && { importRecorded: options.watchImportRecorded }),
+				...(!!options.onWatchError && { onEntryError: options.onWatchError }),
 			})
 			: null;
 		const watchCoordinator = new FramescaperNativeWatchCoordinator({
@@ -203,10 +203,10 @@ export function startFramescaperNativeServicesRuntimeV3(
 			reconcile: async () => {
 				if (watchReconciler !== null) void await watchReconciler.reconcile(now());
 			},
-			...(options.watchFactory ? { watch: options.watchFactory } : {}),
-			...(options.schedule ? { schedule: options.schedule } : {}),
-			...(options.cancelSchedule ? { cancelSchedule: options.cancelSchedule } : {}),
-			...(options.onWatchError ? { onError: options.onWatchError } : {}),
+			...(!!options.watchFactory && { watch: options.watchFactory }),
+			...(!!options.schedule && { schedule: options.schedule }),
+			...(!!options.cancelSchedule && { cancelSchedule: options.cancelSchedule }),
+			...(!!options.onWatchError && { onError: options.onWatchError }),
 		});
 		const queueExecution = options.nativeQueueExecution;
 		const queueDispatcher = queueExecution
@@ -217,8 +217,8 @@ export function startFramescaperNativeServicesRuntimeV3(
 				capacity: (activeAttempts) => queueExecution.capacity({ queue: queue.list(), scratch: scratch.list(), activeAttempts }),
 				pool: queueExecution.pool,
 				prepare: queueExecution.prepare,
-				...(options.removeRenderInputs ? { removeInactiveCarrier: options.removeRenderInputs } : {}),
-				...(queueExecution.onError ? { onError: queueExecution.onError } : {}),
+				...(!!options.removeRenderInputs && { removeInactiveCarrier: options.removeRenderInputs }),
+				...(!!queueExecution.onError && { onError: queueExecution.onError }),
 			})
 			: null;
 		const updatePreference = options.setPreference;
@@ -250,29 +250,29 @@ export function startFramescaperNativeServicesRuntimeV3(
 			lease: () => lease!.lease(),
 			now,
 			watchCoordinator,
-			...(options.mintOpaqueId ? { mintOpaqueId: options.mintOpaqueId } : {}),
-			...(options.mintJobId ? { mintJobId: options.mintJobId } : {}),
-			...(options.selectRoot ? { selectRoot: options.selectRoot } : {}),
-			...(options.probeRoot ? { probeRoot: options.probeRoot } : {}),
+			...(!!options.mintOpaqueId && { mintOpaqueId: options.mintOpaqueId }),
+			...(!!options.mintJobId && { mintJobId: options.mintJobId }),
+			...(!!options.selectRoot && { selectRoot: options.selectRoot }),
+			...(!!options.probeRoot && { probeRoot: options.probeRoot }),
 			reauthorizeQueue: async (record, root) => revalidate({
 				record, root, rootAuthorized: true,
 			}),
-			...(options.scratchCleanup ? { scratchCleanup: options.scratchCleanup } : {}),
-			...(options.publicationPortFor ? { publicationPortFor: options.publicationPortFor } : {}),
-			...(publicationFence ? {
+			...(!!options.scratchCleanup && { scratchCleanup: options.scratchCleanup }),
+			...(!!options.publicationPortFor && { publicationPortFor: options.publicationPortFor }),
+			...(!!publicationFence && {
 				publicationFenceFor: (record: NativeQueueRecordV3, root: FramescaperNativeRootGrant) => (
 					publicationFence.for(record, root)
 				),
-			} : {}),
-			...(options.removeRenderInputs ? { removeRenderInputs: options.removeRenderInputs } : {}),
-			...(options.checkpointInspectFor ? { checkpointInspectFor: options.checkpointInspectFor } : {}),
-			...(options.checkpointStore ? { checkpointStore: options.checkpointStore } : {}),
-			...(options.externalDisplay ? { externalDisplay: options.externalDisplay } : {}),
-			...(queueDispatcher ? {
+			}),
+			...(!!options.removeRenderInputs && { removeRenderInputs: options.removeRenderInputs }),
+			...(!!options.checkpointInspectFor && { checkpointInspectFor: options.checkpointInspectFor }),
+			...(!!options.checkpointStore && { checkpointStore: options.checkpointStore }),
+			...(!!options.externalDisplay && { externalDisplay: options.externalDisplay }),
+			...(!!queueDispatcher && {
 				onQueueEnqueued: (record: NativeQueueRecordV3) => {
 					void queueDispatcher.dispatch([record]).catch((error: unknown) => options.onWatchError?.(error));
 				},
-			} : {}),
+			}),
 		});
 		const controller = new FramescaperNativeServicesControllerV3({
 			queue,
@@ -283,15 +283,15 @@ export function startFramescaperNativeServicesRuntimeV3(
 			now,
 			runtimeAvailable: options.runtimeAvailable,
 			nativeMediaEnabled: options.nativeMediaEnabled,
-			...(options.preferences ? { preferences: options.preferences } : {}),
-			...(options.capabilities ? { capabilities: options.capabilities } : {}),
-			...(options.watchProjectState ? { projectState: options.watchProjectState } : {}),
-			...(setPreference ? { setPreference } : {}),
-			...(options.reserveQueue ? { reserveQueue: options.reserveQueue } : {}),
+			...(!!options.preferences && { preferences: options.preferences }),
+			...(!!options.capabilities && { capabilities: options.capabilities }),
+			...(!!options.watchProjectState && { projectState: options.watchProjectState }),
+			...(!!setPreference && { setPreference }),
+			...(!!options.reserveQueue && { reserveQueue: options.reserveQueue }),
 			rootDisplayName: (grant) => basename(grant.rootPath) || 'Authorized folder',
-			...(queueDispatcher ? {
+			...(!!queueDispatcher && {
 				onQueueControl: (record, action) => queueDispatcher.control(record, action),
-			} : {}),
+			}),
 		});
 		let shutdownRequested = false;
 		const ready = (async () => {

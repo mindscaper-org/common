@@ -74,7 +74,7 @@ export async function footerTaggedMp3Fixture(legacyTrailer = false, leading = fa
 	const cover = (description: string, blue: boolean): string => JSON.stringify([{ mimeType: 'image/png', description, pictureType: 3,
 		data: blue ? 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQkTsBAAFEAPtKtXAbAAAAAElFTkSuQmCC'
 			: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4IScCAAKsAPs2xCzlAAAAAElFTkSuQmCC' }]);
-	const text = Uint8Array.from(createAudioMetadataId3Tag({ title: 'Footer title', artist: 'Footer performer', ...(artwork ? { id3Artwork: cover('Reviewed cover', true) } : {}) }));
+	const text = Uint8Array.from(createAudioMetadataId3Tag({ title: 'Footer title', artist: 'Footer performer', ...(!!artwork && { id3Artwork: cover('Reviewed cover', true) }) }));
 	const extended = update ? Uint8Array.of(0, 0, 0, 7, 1, 64, 0) : new Uint8Array();
 	const frames = Buffer.concat([extended, text.subarray(10)]);
 	const header = Uint8Array.of(73, 68, 51, 4, 0, update ? 80 : 16,
@@ -83,7 +83,7 @@ export async function footerTaggedMp3Fixture(legacyTrailer = false, leading = fa
 	const legacy = new Uint8Array(legacyTrailer ? 128 : 0);
 	if (legacyTrailer) { legacy.set([84, 65, 71]); legacy.set(new TextEncoder().encode('Legacy title'), 3); }
 	const earlier = Uint8Array.from(createAudioMetadataId3Tag({ title: 'Earlier title', album: 'Earlier album',
-		...(artwork ? { id3Artwork: JSON.stringify([...JSON.parse(cover('Reviewed cover', false)) as unknown[], ...JSON.parse(cover('Back retained', false)) as unknown[]]) } : {}) }));
+		...(!!artwork && { id3Artwork: JSON.stringify([...JSON.parse(cover('Reviewed cover', false)) as unknown[], ...JSON.parse(cover('Back retained', false)) as unknown[]]) }) }));
 	const seek = new Uint8Array(14); seek.set(new TextEncoder().encode('SEEK')); seek[7] = 4;
 	new DataView(seek.buffer).setUint32(10, audio.length);
 	const earlierSize = earlier.length - 10 + seek.length;

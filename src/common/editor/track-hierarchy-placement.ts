@@ -31,9 +31,8 @@ export function trackHierarchyPlacement(project: object, trackId: string, offset
 		}
 		const flatIndex = hierarchy.tracks?.findIndex(track => track.id === trackId) ?? -1;
 		return { ...(sequence.id !== hierarchy.primarySequenceId && { sequenceId: sequence.id }),
-			...(supportsTrackFolders && hierarchy.trackFolders?.length === 0 && flatIndex >= 0
-				? { index: flatIndex + offset } : {}),
-			...(supportsTrackFolders ? { parentFolderId, parentIndex: parentIndex + offset } : {}) };
+			...(!!(supportsTrackFolders && hierarchy.trackFolders?.length === 0 && flatIndex >= 0) && { index: flatIndex + offset }),
+			...(!!supportsTrackFolders && { parentFolderId, parentIndex: parentIndex + offset }) };
 	}
 	return {};
 }

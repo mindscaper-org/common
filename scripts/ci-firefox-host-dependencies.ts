@@ -90,7 +90,7 @@ function execute(command: DependencyCommand): DependencyResult {
 		stdio: command.executable === 'bash' ? 'inherit' : 'pipe',
 		timeout: command.timeoutMs, maxBuffer: outputLimit, killSignal: 'SIGTERM',
 	});
-	return { stdout: result.stdout ?? '', stderr: result.stderr ?? '', status: result.status, signal: result.signal, ...(result.error ? { error: result.error } : {}) };
+	return { stdout: result.stdout ?? '', stderr: result.stderr ?? '', status: result.status, signal: result.signal, ...(!!result.error && { error: result.error }) };
 }
 
 export function installFirefoxHostDependencies({

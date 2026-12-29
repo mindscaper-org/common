@@ -15,8 +15,8 @@ export function createAudacityEditingProject(options: AudioEditorProjectCurrentO
 	const sources = options.sources?.map(source => omitNativeXml(source, ['aup4Sequence', 'aup4ChannelSequences']));
 	const compactClip = (clip: Readonly<Record<string, unknown>>) => omitNativeXml(clip, ['aup4WaveClip', 'aup4WaveClips']);
 	const project = createCurrentAudioEditorProject({ ...options, sources, clips: options.clips?.map(compactClip),
-		...(options.projectBin ? { projectBin: { ...options.projectBin,
-			clips: Array.isArray(options.projectBin.clips) ? options.projectBin.clips.map(compactClip) : [] } } : {}) });
+		...(!!options.projectBin && { projectBin: { ...options.projectBin,
+			clips: Array.isArray(options.projectBin.clips) ? options.projectBin.clips.map(compactClip) : [] } }) });
 	addAup4CompatibilityItem(context.report, { code: context.recover ? 'RECOVERY_NATIVE_CLIP_METADATA_OMITTED' : 'NATIVE_CLIP_METADATA_OMITTED',
 		severity: 'warning', disposition: 'omitted',
 		scope: { kind: 'project' }, data: { originalFilePreserved: true },

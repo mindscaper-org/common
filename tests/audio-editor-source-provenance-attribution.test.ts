@@ -442,7 +442,7 @@ function audioSource(
 ) {
 	return createAudioSource({
 		id, name, storageKey: id, mimeType: 'audio/wav', frameCount: 480_000,
-		channelCount: 1, sampleRate: 48_000, ...(provenance ? { provenance } : {}),
+		channelCount: 1, sampleRate: 48_000, ...(!!provenance && { provenance }),
 	});
 }
 

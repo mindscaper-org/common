@@ -118,7 +118,7 @@ export function framescaperOpenFxExecutionRequestV1(
 		outputOrdinal: Number(record.outputOrdinal),
 		inputs: Object.freeze(inputs),
 		retimerSourceTime: (record.retimerSourceTime ?? null) as OfxRetimerSourceTimeV1 | null,
-		...(record.signal ? { signal: record.signal as AbortSignal } : {}),
+		...(!!record.signal && { signal: record.signal as AbortSignal }),
 	});
 }
 

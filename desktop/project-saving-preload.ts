@@ -79,7 +79,7 @@ export function createProjectSavingPreload(ipc: Ipc, helpers: Helpers) {
 			const row = record(value, ['baseline', 'originalFile']);
 			return Object.freeze({ baseline: digest(row.baseline), originalFile: row.originalFile === null ? null : helpers.original(row.originalFile) });
 		}),
-		...(helpers.readDescriptor ? { scapeFiles: createScapeFilesPreload(ipc, helpers) } : {}),
+		...(!!helpers.readDescriptor && { scapeFiles: createScapeFilesPreload(ipc, helpers) }),
 		temporaryDataStatus: () => ipc.invoke(`${prefix}temporaryDataStatus`).then(folderStatus),
 		chooseTemporaryDataFolder: () => ipc.invoke(`${prefix}chooseTemporaryDataFolder`).then(folderStatus),
 		confirmProjectSave: (value: Record<string, unknown>) => {

@@ -125,7 +125,7 @@ function workflowRaw(custody: Record<string, unknown>, readOutput?: (request: un
 	return { createJob: async () => ({ contractVersion: 1, jobId: WORKFLOW_JOB_ID }),
 		run: async () => { throw new Error('unused'); },
 		cancel: async () => ({ contractVersion: 1, jobId: WORKFLOW_JOB_ID, outcome: 'cancelled' }),
-		onProgress: () => () => undefined, ...(readOutput ? { readOutput } : {}), custody };
+		onProgress: () => () => undefined, ...(!!readOutput && { readOutput }), custody };
 }
 
 function token(value: Omit<AssistanceWorkflowCustodyClaimV1,

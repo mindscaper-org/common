@@ -168,7 +168,7 @@ function createRuntime(
 			catch { return failed('security-failed', 'The Opus request failed main-process validation.'); }
 			throwIfAborted(options?.signal);
 			const tuple = await provider.preflight(options?.operation, Object.freeze({
-				...(options?.signal ? { signal: options.signal } : {}),
+				...(!!options?.signal && { signal: options.signal }),
 			}));
 			if (tuple.disposition !== 'supported' || request.format !== 'opus') {
 				return failed('unavailable', 'The bundled Opus provider does not support this exact operation.');

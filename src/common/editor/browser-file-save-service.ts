@@ -84,7 +84,7 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 		if (request.useFileSystemAccess && typeof scope.showSaveFilePicker === 'function') {
 			try {
 				return await scope.showSaveFilePicker({ suggestedName,
-					...(Array.isArray(request.types) ? { types: request.types } : {}), excludeAcceptAllOption: false });
+					...(!!Array.isArray(request.types) && { types: request.types }), excludeAcceptAllOption: false });
 			} catch (error) {
 				if (!(error instanceof DOMException) || error.name !== 'SecurityError') throw error;
 				throwIfAborted(request.signal);

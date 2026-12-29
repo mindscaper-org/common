@@ -252,7 +252,7 @@ function canvasFixture(options: Readonly<{ copyImageData?: boolean; alpha?: bool
 		#cleared = false;
 		getContextAttributes() {
 			if (!options.legacy) return { alpha: options.alpha ?? true, colorSpace: options.colorSpace ?? 'srgb' };
-			return { desynchronized: false, willReadFrequently: false, ...(options.reportsColorSpace ? { colorSpace: 'srgb' } : {}) };
+			return { desynchronized: false, willReadFrequently: false, ...(!!options.reportsColorSpace && { colorSpace: 'srgb' }) };
 		}
 		clearRect(x: number, y: number, width: number, height: number) {
 			assert.deepEqual([x, y, width, height], [0, 0, 1, 1]); events.push('clear-alpha'); this.#cleared = true;

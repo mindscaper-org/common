@@ -468,7 +468,7 @@ async function readRange(context: LayoutContext, offset: number, length: number)
 	const bytes = await readScapeArchiveByteRange(context.source, {
 		offset,
 		length,
-		...(context.signal ? { signal: context.signal } : {}),
+		...(!!context.signal && { signal: context.signal }),
 	});
 	throwIfScapeAborted(context.signal);
 	if (bytes.byteLength !== length) throw new Error('The Scape byte-range read was incomplete.');

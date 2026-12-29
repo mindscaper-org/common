@@ -35,7 +35,7 @@ export function admitInterchangeVisualProject(project: DataRecord, original: Dat
 			tracks: records(project.tracks).map(track => Array.isArray(track.clipIds)
 				? { ...track, clipIds: track.clipIds.filter(id => !omittedIds.has(String(id))) }
 				: track),
-			...(bin ? { projectBin: { ...bin, clips: binClips.filter(clip => !omittedIds.has(String(clip.id))) } } : {}),
+			...(!!bin && { projectBin: { ...bin, clips: binClips.filter(clip => !omittedIds.has(String(clip.id))) } }),
 		}),
 		omissions: Object.freeze(omissions),
 	});

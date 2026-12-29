@@ -148,7 +148,7 @@ export function createClipSelectionNavigationService<
 		const range = nativeAdjacentClipRange(project, selection, next);
 		if (!range) return null;
 		const command = { ...selectionCommand(selection, range.startFrame, range.endFrame), clipIds: [],
-			...(Object.hasOwn(selection, 'annotationIds') ? { annotationIds: [] } : {}) };
+			...(!!Object.hasOwn(selection, 'annotationIds') && { annotationIds: [] }) };
 		const clipId = dependencies.state.selectedClipId, annotationId = dependencies.state.selectedAnnotationId;
 		dependencies.state.selectedClipId = null; dependencies.state.selectedAnnotationId = null;
 		try { return dependencies.updateSelection(command); }
@@ -343,9 +343,9 @@ function selectionCommand(
 		trackIds: Object.freeze([...trackIds]),
 		clipIds: Object.freeze(selectionIds(selection.clipIds, 'selection.clipIds')),
 		frequencyRange: frequencyRange(selection.frequencyRange),
-		...(Object.hasOwn(selection, 'annotationIds') ? {
+		...(!!Object.hasOwn(selection, 'annotationIds') && {
 			annotationIds: Object.freeze(selectionIds(selection.annotationIds, 'selection.annotationIds')),
-		} : {}),
+		}),
 	};
 	return Object.freeze(command);
 }
@@ -376,9 +376,9 @@ function exactClipSelectionCommand(
 		trackIds: Object.freeze(trackIds),
 		clipIds: Object.freeze(clipIds),
 		frequencyRange: null,
-		...(Object.hasOwn(selection, 'annotationIds') ? {
+		...(!!Object.hasOwn(selection, 'annotationIds') && {
 			annotationIds: Object.freeze([] as string[]),
-		} : {}),
+		}),
 	});
 }
 

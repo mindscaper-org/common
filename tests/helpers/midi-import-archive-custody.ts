@@ -85,14 +85,14 @@ export async function midiImportArchiveCustody(context: TestContext, options: Cu
 		};
 		const service = createAudioEditorFileService();
 		const engine = createMemoryEngine();
-		const codec = { ...createMemoryFfmpeg(), ...(options.legacyAuImport ? { decode: async (file: File) => ({
+		const codec = { ...createMemoryFfmpeg(), ...(!!options.legacyAuImport && { decode: async (file: File) => ({
 			channels: [decodeAuBlockFile(new Uint8Array(await file.arrayBuffer()))], sampleRate: 48_000,
-		}) } : {}) };
+		}) }) };
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(),
 			playbackProjectService: createSoundscaperPlaybackProjectService(),
 			scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
-			...(options.legacyAuImport || options.audacityProjectAdapter ? { adaptAudacityProject: importSoundscaperAudacityProject } : {}),
+			...(!!(options.legacyAuImport || options.audacityProjectAdapter) && { adaptAudacityProject: importSoundscaperAudacityProject }),
 			engine: (options.legacyAuImport ? { ...engine, decodeAudioData: async () => {
 				throw new DOMException('Native decoders are unavailable in Node', 'NotSupportedError');
 			} } : engine) as unknown as Options['engine'],

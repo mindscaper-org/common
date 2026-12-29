@@ -59,7 +59,7 @@ export function combinedAdmMixCommands(
 		? { ...object, stripId: outputTrackId, sourceChannel: channels.length + index, gain: 1 }
 		: object);
 	return [{ type: 'metadata/update', changes: { adm: normalizeAdmProjectMetadata({
-		...adm, bed: { ...adm.bed, assignments }, ...(objects ? { objects } : {}),
+		...adm, bed: { ...adm.bed, assignments }, ...(!!objects && { objects }),
 	}) } }];
 }
 

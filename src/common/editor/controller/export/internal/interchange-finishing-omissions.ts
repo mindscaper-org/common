@@ -23,10 +23,10 @@ export function createInterchangeFinishingOmissions(project: Data, tracks: reado
 			}
 		}
 		return {
-			...(masks.size ? { videoMaskMattes: [...masks].sort() } : {}),
-			...(compositing.size ? { videoVisualPresentations: [...compositing].sort() } : {}),
-			...(grades.size ? { videoColorGrades: [...grades].sort() } : {}),
-			...(processors.size ? { videoProcessorStacks: [...processors].sort() } : {}),
+			...(!!masks.size && { videoMaskMattes: [...masks].sort() }),
+			...(!!compositing.size && { videoVisualPresentations: [...compositing].sort() }),
+			...(!!grades.size && { videoColorGrades: [...grades].sort() }),
+			...(!!processors.size && { videoProcessorStacks: [...processors].sort() }),
 		};
 	};
 }

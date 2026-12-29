@@ -70,7 +70,7 @@ export function prepareClipboardPasteTrackPlan(project: ClipboardEditProject, se
 			}, project.sampleRate),
 			...(placement !== null && {
 				...(placement.sequenceId === project.primarySequenceId ? {} : { sequenceId: placement.sequenceId }),
-				...(project.trackFolders?.length ? { parentFolderId: placement.parentFolderId } : {}),
+				...(!!project.trackFolders?.length && { parentFolderId: placement.parentFolderId }),
 			}),
 		});
 		return { id: trackId, type, name: clipboardTrack.sourceTrackName, laneGroupId, clipIds: [] };

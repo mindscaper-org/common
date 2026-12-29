@@ -208,7 +208,7 @@ export function createDesktopAudioCodecBroker(options: Readonly<{
 			const coordinated = await coordinator.execute(operation, {
 				inputDigests: Object.freeze([inputDigest]),
 				settings: request.settings,
-				...(executionOptions.signal ? { signal: executionOptions.signal } : {}),
+				...(!!executionOptions.signal && { signal: executionOptions.signal }),
 				run: async (selection): Promise<DesktopCodecExecutionResult<DesktopAudioCodecResult>> => {
 					const runtime = runtimesByProvider.get(selection.provider);
 					if (runtime === undefined) {
@@ -277,7 +277,7 @@ export async function bindDesktopAudioCodecRuntimeToRequest(
 			const tuple = await source.preflight(operation, options);
 			if (tuple.disposition !== 'supported') return tuple;
 			return await preflightRequest.call(selected, request, Object.freeze({
-				operation, ...(options.signal ? { signal: options.signal } : {}),
+				operation, ...(!!options.signal && { signal: options.signal }),
 			}));
 		},
 	});
@@ -293,7 +293,7 @@ async function selectedRuntime(
 	const selector = runtime.selectRequestRuntime;
 	if (selector === undefined) return runtime;
 	const selected = await selector.call(runtime, request, Object.freeze({
-		operation, ...(signal ? { signal } : {}),
+		operation, ...(!!signal && { signal }),
 	}));
 	if (selected === null) return runtime;
 	if (!selected || typeof selected !== 'object' || Array.isArray(selected)
@@ -319,7 +319,7 @@ async function runSelectedRuntime(
 	let rawResult: unknown;
 	try {
 		rawResult = await runtime.execute(request, Object.freeze({
-			operation, ...(signal ? { signal } : {}),
+			operation, ...(!!signal && { signal }),
 		}));
 	} catch (error) {
 		const cancelled = signal?.aborted || isAbortError(error);

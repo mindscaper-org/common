@@ -117,7 +117,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 			const body = await currentBody(locatorId);
 			return body ? { blob: body, locatorRevision: REVISION } : null;
 		},
-		...(ranged ? { leaseRange: async (_kind: unknown, locatorId: string) => {
+		...(!!ranged && { leaseRange: async (_kind: unknown, locatorId: string) => {
 			const body = await currentBody(locatorId);
 			return body ? { locatorRevision: REVISION, byteLength: body.size, mimeType: body.type,
 				readRange: async ({ offset, length }: Readonly<{ offset: number; length: number }>) => {
@@ -126,7 +126,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 				},
 				release: () => { releases++; if (failure === 'cleanup') throw new Error('External range lease cleanup failed.'); },
 			} : null;
-		} } : {}),
+		} }),
 	};
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name, linkedOriginalPort: port });
 	context.after(async () => { await store.close(); });

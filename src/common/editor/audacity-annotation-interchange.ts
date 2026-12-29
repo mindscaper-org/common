@@ -160,13 +160,13 @@ export function createAudacityAnnotationImport(
 				color: 'auto' as const,
 				batchId,
 				opaqueExtensions: withTimelineMarkerGroup({
-					...(label.retainCrossingTiming && originalStart < 0 ? {
+					...(!!(label.retainCrossingTiming && originalStart < 0) && {
 						audacityOriginCrossing: { id, sequenceId, sampleRate, startSeconds: originalStart, endSeconds },
-					} : {}),
-					...(track.nativePlacement ? {
+					}),
+					...(!!track.nativePlacement && {
 						audacityLabelTrackBinding: { id, sequenceId, batchId, sampleRate, count: labels.length,
 							afterTrackId: track.nativePlacement.afterTrackId },
-					} : {}),
+					}),
 					audacityLabel: {
 						trackName,
 						trackIndex,

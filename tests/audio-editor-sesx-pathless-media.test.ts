@@ -33,7 +33,7 @@ for (const desktop of [false, true]) {
 		if (hardware) context.after(hardware.close);
 		const { controller, store } = await controllerSession(context, {
 			adaptAudacityProject: importSoundscaperAudacityProject,
-			...(hardware ? { fileService: hardware.fileService } : {}),
+			...(!!hardware && { fileService: hardware.fileService }),
 		});
 		const missingNames: string[][] = [];
 		const claimed: File[] = [];

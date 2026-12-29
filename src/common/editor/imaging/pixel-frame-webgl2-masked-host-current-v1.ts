@@ -90,7 +90,7 @@ export async function withPixelFrameWebGl2MaskedHostCurrentV1<Result>(value: unk
 				}
 			};
 			if (checkpoints.executedCheckpoints.length) await withPixelFrameWebGl2MaskReceiptsCurrentV1(phase.checkpointPlan, receipts => attempt({
-				phase: phaseValue, receipts, ...(scope ? { scope } : {}), ...(overlay ? { overlay } : {}), checkCurrent: checkSource,
+				phase: phaseValue, receipts, ...(!!scope && { scope }), ...(!!overlay && { overlay }), checkCurrent: checkSource,
 			}), signal);
 			// Zero executed checkpoints need full declaration authentication but no
 			// token/receipt owner; otherwise its64KiB scratch would be uncharged.
@@ -105,7 +105,7 @@ export async function withPixelFrameWebGl2MaskedHostCurrentV1<Result>(value: unk
 		};
 		const deliver = async (overlay?: Readonly<ImageDevelopMaskOverlayViewV1>): Promise<Result> => {
 			checkSource(); if (!context) throw new TypeError('Masked GPU has no completed native context.'); context.assertCurrent(); entered = true;
-			const result = await consume(Object.freeze({ backend: 'webgl2', frame: Object.freeze({ descriptor: checkpoints.finalDescriptor, pixels: context.pixels }), ...(overlay ? { overlay } : {}) }));
+			const result = await consume(Object.freeze({ backend: 'webgl2', frame: Object.freeze({ descriptor: checkpoints.finalDescriptor, pixels: context.pixels }), ...(!!overlay && { overlay }) }));
 			checkSource(); context.assertCurrent(); return result;
 		};
 		const inside = async (storage?: Readonly<PixelFrameWebGl2MaskOverlayStorageCurrentV1>): Promise<Result> => {

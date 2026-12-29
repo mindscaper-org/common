@@ -23,8 +23,8 @@ function fixture(count = 500, handles = false) {
 	const video = clips.find(clip => clip.kind === 'video')!, audio = clips.find(clip => clip.kind === 'audio')!;
 	const videoTrack = tracks.find(track => track.type === 'video')!, audioTrack = tracks.find(track => track.type === 'audio')!;
 	const nextClips = createFixtureArray(count, (index) => [
-		{ ...video, id: `v${index}`, avLinkId: `link${index}`, ...(handles ? { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 } : {}) },
-		{ ...audio, id: `a${index}`, avLinkId: `link${index}`, ...(handles ? { sourceStartFrame: 4_800, sourceDurationFrames: 38_400, durationFrames: 38_400 } : {}) },
+		{ ...video, id: `v${index}`, avLinkId: `link${index}`, ...(!!handles && { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 }) },
+		{ ...audio, id: `a${index}`, avLinkId: `link${index}`, ...(!!handles && { sourceStartFrame: 4_800, sourceDurationFrames: 38_400, durationFrames: 38_400 }) },
 	]).flat();
 	const nextTracks = createFixtureArray(count, (index) => [
 		{ ...videoTrack, id: `vt${index}`, laneGroupId: `lane${index}`, clipIds: [`v${index}`] },

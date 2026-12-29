@@ -154,7 +154,7 @@ export function createFixture(options: Readonly<{
 		refreshAudioDevices: async (options) => { events.push(`refresh-devices:${options.publish}`); },
 		setRemoveDeviceChangeListener: (remove) => { removeDeviceListener = remove; },
 		loadRecentProjectState: async () => lastProjectId,
-		...(options.startupProjectId ? { startupProjectId: options.startupProjectId } : {}),
+		...(!!options.startupProjectId && { startupProjectId: options.startupProjectId }),
 		openProject: (value) => openProject(value),
 		newProject: async () => { events.push('new-project'); },
 		openRecovery: {

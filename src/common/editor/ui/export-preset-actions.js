@@ -54,7 +54,7 @@ export function createExportPresetActions({
 		onNameChange: setPresetName,
 		onSave: async (name) => {
 			const preset = await store.save({
-				...(presetId && name === undefined ? { id: presetId } : {}),
+				...(!!(presetId && name === undefined) && { id: presetId }),
 				label: (name ?? presetName).trim(),
 				kind: presetKind,
 				format: presetFormatFromDialog(settings.format, presetKind),

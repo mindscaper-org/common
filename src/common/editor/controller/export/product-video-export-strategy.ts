@@ -145,7 +145,7 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 		createExportProject(request: ProductVideoExportProjectRequest) {
 			return Reflect.apply(createExportProject, strategy, [request]) as Readonly<Record<string, unknown>>;
 		},
-		...(hasPicture ? {
+		...(!!hasPicture && {
 			hasPicture(exportProject: Readonly<Record<string, unknown>>): boolean {
 				const result = Reflect.apply(hasPicture, strategy, [exportProject]);
 				if (typeof result !== 'boolean') {
@@ -153,12 +153,12 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 				}
 				return result;
 			},
-		} : {}),
-		...(hasAudio ? { hasAudio(exportProject: Readonly<Record<string, unknown>>): boolean {
+		}),
+		...(!!hasAudio && { hasAudio(exportProject: Readonly<Record<string, unknown>>): boolean {
 			const result = Reflect.apply(hasAudio, strategy, [exportProject]);
 			if (typeof result !== 'boolean') throw new TypeError('Product video export strategy.hasAudio must return boolean.');
 			return result;
-		} } : {}),
+		} }),
 		createPlan(request: ProductVideoExportStrategyPlanRequest) {
 			return Reflect.apply(createPlan, strategy, [request]) as ProductVideoExportPlan | null;
 		},
@@ -175,14 +175,14 @@ export function resolveProductVideoExportStrategy(options: unknown): ProductVide
 				PromiseLike<ProductVideoExportSinkOutput<Output>> | ProductVideoExportSinkOutput<Output>
 			));
 		},
-		...(captureTimingSourceIds ? {
+		...(!!captureTimingSourceIds && {
 			captureTimingSourceIds(plan: ProductVideoExportPlan): readonly string[] {
 				return Reflect.apply(captureTimingSourceIds, strategy, [plan]) as readonly string[];
 			},
-		} : {}),
-		...(captureGeneratedSources ? { captureGeneratedSources(plan: ProductVideoExportPlan) {
+		}),
+		...(!!captureGeneratedSources && { captureGeneratedSources(plan: ProductVideoExportPlan) {
 			return snapshotVideoExportGeneratedSources(Reflect.apply(captureGeneratedSources, strategy, [plan]));
-		} } : {}),
+		} }),
 	});
 }
 

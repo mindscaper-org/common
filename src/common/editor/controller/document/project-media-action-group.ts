@@ -175,7 +175,7 @@ export function createProjectMediaActionGroup(runtime: ProjectMediaActionRuntime
 			const projectId = runtime.getProject()?.id;
 			const result = await saveCurrentScapeArchiveManifest({
 				state: runtime.state,
-				...(runtime.fileService ? { fileService: runtime.fileService } : {}),
+				...(!!runtime.fileService && { fileService: runtime.fileService }),
 			}, projectId);
 			if (runtime.getProject()?.id !== projectId) return result;
 			if (result.saved) {
@@ -213,7 +213,7 @@ function trimRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSignal) {
 			assertCurrent();
 			if (generation) runtime.assertProjectGeneration?.(generation);
 		},
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	};
 }
 
@@ -253,6 +253,6 @@ function consolidateRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSi
 			assertCurrent();
 			if (generation) runtime.assertProjectGeneration?.(generation);
 		},
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	};
 }

@@ -58,7 +58,7 @@ export async function beginNativeScapeSave(
 	const copySourceId = request.projectCopySourceId;
 	const prepared = await runtime.fileService.prepareSave({
 		purpose: copySourceId ? 'project-copy' : 'project',
-		...(copySourceId ? { projectCopySourceId: copySourceId } : {}),
+		...(!!copySourceId && { projectCopySourceId: copySourceId }),
 		suggestedName: fileName,
 		mimeType: runtime.scapeMimeType,
 		target: copySourceId ? undefined : request.options.saveTarget,

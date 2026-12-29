@@ -253,7 +253,7 @@ export function repinNativeHelperAddonSources({ repositoryRoot, build = null, fi
 			[fixtures.targetId]: { status: 'built', files: fixtures.files },
 		};
 	}
-	const updated = { ...manifest, sourceFiles, ...(sharedSourceFiles ? { sharedSourceFiles } : {}), targets, fixturePlugins };
+	const updated = { ...manifest, sourceFiles, ...(!!sharedSourceFiles && { sharedSourceFiles }), targets, fixturePlugins };
 	writeFileSync(path, `${JSON.stringify(updated, null, '\t')}\n`);
 	return updated;
 }

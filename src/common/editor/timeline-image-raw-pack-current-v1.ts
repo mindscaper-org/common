@@ -43,8 +43,8 @@ export async function withFramescaperRawImageOriginalCurrentV1<Result>(value: Fr
 	if (typeof decode !== 'function') throw new TypeError('Frame RAW Original requires a native decode method.');
 	return withFramescaperRawImageEncodedOriginalCurrentV1({ binding: { pack: framescaperImagePackSourceCurrentV1(plan.source), raw: plan.source.raw },
 		read: (offset, length) => Reflect.apply(read, value, [offset, length]) as Uint8Array | Promise<Uint8Array>,
-		...(current ? { assertCurrent: () => Reflect.apply(current, value, []) as void | Promise<void> } : {}), ...(signal ? { signal } : {}) }, async original => {
-		const result = await (Reflect.apply(decode, dependencies, [{ bytes: original.originalBytes, ...(signal ? { signal } : {}) }, async (view: Readonly<RawDecodedOriginalV1>) => {
+		...(!!current && { assertCurrent: () => Reflect.apply(current, value, []) as void | Promise<void> }), ...(!!signal && { signal }) }, async original => {
+		const result = await (Reflect.apply(decode, dependencies, [{ bytes: original.originalBytes, ...(!!signal && { signal }) }, async (view: Readonly<RawDecodedOriginalV1>) => {
 			await original.assertCurrent(); await verifyFramescaperRawOriginalBindingViewCurrentV1(original.binding, view, signal); await original.assertCurrent();
 			const result = await consume(Object.freeze({ frame: view.frame, rawFlip: view.rawFlip, originalBytes: original.originalBytes }));
 			await original.assertCurrent(); return result;

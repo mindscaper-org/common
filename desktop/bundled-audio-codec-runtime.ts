@@ -44,7 +44,7 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 			for (const runtime of runtimes) {
 				const tuple = await runtime.provider.preflight(
 					executionOptions.operation,
-					Object.freeze({ ...(executionOptions.signal ? { signal: executionOptions.signal } : {}) }),
+					Object.freeze({ ...(!!executionOptions.signal && { signal: executionOptions.signal }) }),
 				);
 				if (tuple.disposition === 'rejected') return runtime;
 				if (tuple.disposition !== 'supported') continue;
@@ -64,7 +64,7 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 			let exactFallback: DesktopCodecPreflightResult | null = null;
 			for (const runtime of runtimes) {
 				const tuple = await runtime.provider.preflight(executionOptions.operation, Object.freeze({
-					...(executionOptions.signal ? { signal: executionOptions.signal } : {}),
+					...(!!executionOptions.signal && { signal: executionOptions.signal }),
 				}));
 				if (tuple.disposition === 'rejected') return tuple;
 				if (tuple.disposition !== 'supported') continue;
@@ -88,7 +88,7 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 			for (const runtime of runtimes) {
 				const preflight = await runtime.provider.preflight(
 					executionOptions.operation,
-					Object.freeze({ ...(executionOptions.signal ? { signal: executionOptions.signal } : {}) }),
+					Object.freeze({ ...(!!executionOptions.signal && { signal: executionOptions.signal }) }),
 				);
 				if (preflight.disposition === 'rejected') {
 					return failed('security-failed', 'A reviewed bundled codec rejected the operation.');

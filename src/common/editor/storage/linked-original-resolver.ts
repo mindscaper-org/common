@@ -176,7 +176,7 @@ export class LinkedOriginalResolver {
 		throwIfAborted(options.signal);
 		const snapshot = await this.#port.load(base.kind, base.locatorId, {
 			expectedRevision: expectedLocatorRevision,
-			...(options.signal ? { signal: options.signal } : {}),
+			...(!!options.signal && { signal: options.signal }),
 		});
 		throwIfAborted(options.signal);
 		const loaded = snapshotValue(snapshot);
@@ -218,7 +218,7 @@ export class LinkedOriginalResolver {
 		const { binding } = inspected;
 		const snapshot = await this.#port.load(binding.kind, binding.locatorId, {
 			expectedRevision: binding.locatorRevision,
-			...(options.signal ? { signal: options.signal } : {}),
+			...(!!options.signal && { signal: options.signal }),
 		});
 		throwIfAborted(options.signal);
 		if (snapshot === null) {
@@ -257,7 +257,7 @@ export class LinkedOriginalResolver {
 		throwIfAborted(options.signal);
 		const rawLease = await this.#port.leaseRange(binding.kind, binding.locatorId, {
 			expectedRevision: binding.locatorRevision,
-			...(options.signal ? { signal: options.signal } : {}),
+			...(!!options.signal && { signal: options.signal }),
 		});
 		let lease;
 		try { lease = await verifyLinkedOriginalRangeLease(rawLease, binding, options.signal); }

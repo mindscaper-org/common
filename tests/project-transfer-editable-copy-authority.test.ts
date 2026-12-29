@@ -216,7 +216,7 @@ function audioWarpProject(projectBin = false): ReturnType<typeof createSoundscap
 	});
 	const clip = createAudioClip({
 		id: 'warp-clip', sourceId: source.id, title: 'Warp clip',
-		...(projectBin ? { binItemId: 'warp-clip' } : {}),
+		...(!!projectBin && { binItemId: 'warp-clip' }),
 		timelineStartFrame: 0, durationFrames: 8,
 		sourceStartFrame: 0, sourceDurationFrames: 8,
 		warpMap: { feature: 'audio-warp', points: [

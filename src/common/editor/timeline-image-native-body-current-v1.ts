@@ -25,7 +25,7 @@ export async function validateFramescaperNativeImageBodyCurrentV1(value: unknown
 	const size = Number(Reflect.apply(Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!, body, []));
 	if (size !== source.assetByteLength) throw new RangeError('Frame native archive body differs from its exact native size.');
 	const slice = Blob.prototype.slice, readBody = Blob.prototype.arrayBuffer;
-	const request = { source, ...(signal ? { signal } : {}), read: async (offset: number, length: number) =>
+	const request = { source, ...(!!signal && { signal }), read: async (offset: number, length: number) =>
 		new Uint8Array(await Reflect.apply(readBody, Reflect.apply(slice, body, [offset, offset + length]) as Blob, []) as ArrayBuffer) };
 	if (source.schemaVersion === 4) {
 		const owner = await import('./timeline-image-raw-pack-current-v1.ts'); checkRepairSignalV1(signal);

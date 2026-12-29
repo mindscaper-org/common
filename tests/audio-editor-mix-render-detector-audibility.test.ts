@@ -27,9 +27,9 @@ function fixture(folder = false, vca = false) {
 		mute: !folder, gain: id === 'programme' ? .5 : .25, solo: id === 'programme',
 		...(id === 'programme' && { effects: [{ id: 'gate', type: 'gate', params: {} }] }) }) }));
 	const base = createSoundscaperProject({ id: 'muted-key-print', sources: [source], clips, tracks,
-		...(folder ? { trackFolders: [{ id: 'folder', name: 'Muted', mute: true }], sequences: [{ id: 'main',
+		...(!!folder && { trackFolders: [{ id: 'folder', name: 'Muted', mute: true }], sequences: [{ id: 'main',
 			trackNodes: [{ kind: 'folder', id: 'folder' }, { kind: 'track', id: 'programme', parentFolderId: 'folder' },
-				{ kind: 'track', id: 'key', parentFolderId: 'folder' }] }], primarySequenceId: 'main' } : {}) });
+				{ kind: 'track', id: 'key', parentFolderId: 'folder' }] }], primarySequenceId: 'main' }) });
 	const graph = normalizeMixerGraphV21({ ...base.mixer, edges: [...base.mixer.edges,
 		{ id: 'key-feed', kind: 'sidechain', source: { kind: 'track', id: 'key' },
 			destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: 'programme' }, effectId: 'gate' },

@@ -95,7 +95,7 @@ export function collectCustomToolbarButtonActions(
 							&& !isActionEnabled(actionId));
 					actions.set(actionId, Object.freeze({
 						actionId, label: item.label, path: Object.freeze([...path]), disabled: stateDisabled,
-						...(stateDisabled && reason ? { disabledReason: reason } : {}),
+						...(!!(stateDisabled && reason) && { disabledReason: reason }),
 						...(!stateDisabled && { onClick: item.onClick }),
 					}));
 				}

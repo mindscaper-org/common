@@ -27,17 +27,17 @@ async function openAnalysisProject(context: TestContext, {
 			timelineStartFrame: id === 'detector' ? 0 : id === 'other' && laterOnProgramme ? RATE : HALF_SECOND,
 			durationFrames: id === 'detector' ? HALF_SECOND : RATE,
 			sourceDurationFrames: id === 'detector' || (id === 'other' && stretchOther) ? HALF_SECOND : RATE,
-			...(id === 'other' && stretchOther ? { speedRatio: .5 } : {}),
-			...(id === 'other' && withLookahead ? { effectsActive: true, effects: [createEffect('delay', { params: { time: .4, feedback: .5, mix: .75 } })] } : {}),
+			...(!!(id === 'other' && stretchOther) && { speedRatio: .5 }),
+			...(!!(id === 'other' && withLookahead) && { effectsActive: true, effects: [createEffect('delay', { params: { time: .4, feedback: .5, mix: .75 } })] }),
 		})),
 		tracks: inputs.filter(({ id }) => id !== 'other' || !laterOnProgramme).map(({ id }) => ({
 			id, name: id, clipIds: id === 'programme' && laterOnProgramme ? ['programme-clip', 'other-clip'] : [`${id}-clip`],
 			...(id === 'programme' && { color: 'orange' }),
-			...(withDetector && id === 'programme' ? { effectsActive: true, effects: [createEffect('gate', {
+			...(!!(withDetector && id === 'programme') && { effectsActive: true, effects: [createEffect('gate', {
 				id: 'gate', params: { threshold: -35, attack: 0, hold: 1, release: .01, rangeDb: -80 },
-			})] } : {}),
+			})] }),
 		})),
-		...(withLookahead ? { master: { effectsActive: true, effects: [createEffect('limiter', { params: { ceiling: -24, lookahead: .05, release: .1 } })] } } : {}),
+		...(!!withLookahead && { master: { effectsActive: true, effects: [createEffect('limiter', { params: { ceiling: -24, lookahead: .05, release: .1 } })] } }),
 	});
 	const project = withDetector ? createSoundscaperProject({ ...base,
 		mixer: { ...base.mixer, edges: [...base.mixer.edges, { id: 'key', kind: 'sidechain',

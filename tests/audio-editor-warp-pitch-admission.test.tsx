@@ -111,9 +111,9 @@ function projectFixture(options: { warped?: boolean; linked?: boolean; pitchCent
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
 	const one = createAudioClip({ id: 'one', sourceId: source.id, title: 'Recording', durationFrames: 48_000,
 		sourceDurationFrames: 48_000, linkPitchAndTempo: options.linked ?? false, pitchCents: options.pitchCents ?? 0,
-		...(options.warped ? { warpMap: { feature: 'audio-warp', points: [
+		...(!!options.warped && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' }, { outer: 48_000, source: 48_000, mode: 'forward' },
-		] } } : {}) });
+		] } }) });
 	const two = createAudioClip({ id: 'two', sourceId: source.id, timelineStartFrame: 96_000, durationFrames: 48_000, sourceDurationFrames: 48_000 });
 	const clips = options.ordinaryPeer ? [one, two] : [one];
 	const track = createAudioTrack({ id: 'track', clipIds: clips.map(clip => clip.id), locked: false });

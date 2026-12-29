@@ -129,11 +129,9 @@ export async function canonicalizeImportedMediaMetadata(
 	const namespaceRecord = isMetadataRecord(canonicalNamespaces) ? canonicalNamespaces : undefined;
 	return Object.freeze({
 		metadata: Object.freeze({
-			...(Object.keys(normalized).length ? { normalized: Object.freeze(normalized) } : {}),
-			...(raw && Object.keys(raw).length ? { raw: Object.freeze(raw) } : {}),
-			...(namespaceRecord && Object.keys(namespaceRecord).length
-				? { namespaces: Object.freeze(namespaceRecord) }
-				: {}),
+			...(!!Object.keys(normalized).length && { normalized: Object.freeze(normalized) }),
+			...(!!(raw && Object.keys(raw).length) && { raw: Object.freeze(raw) }),
+			...(!!(namespaceRecord && Object.keys(namespaceRecord).length) && { namespaces: Object.freeze(namespaceRecord) }),
 		}),
 		attachments: Object.freeze(context.attachments),
 		warnings: Object.freeze(context.warnings),
@@ -209,10 +207,10 @@ async function describeBinaryValue(
 		? boundedAttachmentText(kindValue, MAXIMUM_METADATA_KEY_LENGTH, `${path}.kind`, context) : undefined;
 	const descriptor = Object.freeze({
 		path,
-		...(kind ? { kind } : {}),
+		...(!!kind && { kind }),
 		mimeType,
-		...(name ? { name } : {}),
-		...(description ? { description } : {}),
+		...(!!name && { name }),
+		...(!!description && { description }),
 		byteLength,
 		sha256: await sha256Hex(bytes),
 	});

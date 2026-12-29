@@ -195,7 +195,7 @@ function ProjectVideoProxyDialog({
 		perform(regenerate ? 'regenerate' : 'generate', (signal) => runtime[
 			regenerate ? 'regenerate' : 'generate'
 		](selectedSourceId, {
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 			onProgress: (next) => { setProgress(next); },
 		}));
 	};
@@ -206,7 +206,7 @@ function ProjectVideoProxyDialog({
 	const attachCandidate = (candidate: Blob): void => {
 		if (!runtime || !selectedSourceId) return;
 		perform('attach', (signal) => withWebFileLoadLimitContext(() => runtime.attachExisting(selectedSourceId, candidate, {
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 			onProgress: (next) => { setProgress(next); },
 		})));
 	};
@@ -226,7 +226,7 @@ function ProjectVideoProxyDialog({
 					throwIfAborted(signal);
 					assertProjectEditable();
 					await runtime.attachExisting(selectedSourceId, candidate, {
-						...(signal ? { signal } : {}),
+						...(!!signal && { signal }),
 						onProgress: (next) => { setProgress(next); },
 					});
 				});
@@ -473,7 +473,7 @@ async function applyOriginalRelink(
 		throwIfAborted(signal);
 		assertCurrent();
 		const result = await runtime.relinkOriginal(sourceId, choice, {
-			...(allowChangedContent ? { allowChangedContent } : {}),
+			...(!!allowChangedContent && { allowChangedContent }),
 			signal,
 			onLocatorTransferred: () => { transferred = true; },
 		});

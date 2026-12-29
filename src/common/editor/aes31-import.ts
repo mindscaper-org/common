@@ -52,8 +52,8 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		if (start < 0 || end <= start || sourceStart.num < 0) throw new RangeError('Invalid ADL edit range.');
 		const mediaId = `${sourceId}:${values[2]}`;
 		if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, name: source.name, path: source.path, kind: 'audio',
-			...(source.alias && source.alias !== source.name ? { aliases: [source.alias] } : {}),
-			channelIndices: channels, ...(source.duration ? { duration: source.duration } : {}) });
+			...(!!(source.alias && source.alias !== source.name) && { aliases: [source.alias] }),
+			channelIndices: channels, ...(!!source.duration && { duration: source.duration }) });
 		const trackId = `channels-${values[3]}`;
 		const track = tracks.get(trackId) ?? { id: trackId, name: `Channels ${values[3]}`, kind: 'audio' as const, clips: [] };
 		tracks.set(trackId, track);

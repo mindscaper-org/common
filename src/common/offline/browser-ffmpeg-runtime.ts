@@ -79,9 +79,9 @@ export function createBrowserFfmpegRuntimeManager(
 		return installLatest({
 			pointerUrl: options.pointerUrl ?? DEFAULT_FFMPEG_RUNTIME_POINTER_URL,
 			store: activeStore,
-			...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
-			...(installOptions.signal ? { signal: installOptions.signal } : {}),
-			...(installOptions.onProgress ? { onProgress: installOptions.onProgress } : {}),
+			...(!!options.fetchImpl && { fetchImpl: options.fetchImpl }),
+			...(!!installOptions.signal && { signal: installOptions.signal }),
+			...(!!installOptions.onProgress && { onProgress: installOptions.onProgress }),
 		});
 	}
 

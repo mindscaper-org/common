@@ -119,13 +119,13 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 					}
 					admission.throwIfCancelled();
 					for (const record of removed) await deletePair(stores, record.key);
-					await Promise.all([request(cacheStore(stores, PAYLOAD).put({ ...scalar, ...(path ? {} : { blob }) })), request(cacheStore(stores, INVENTORY).put(scalar))]);
+					await Promise.all([request(cacheStore(stores, PAYLOAD).put({ ...scalar, ...(!path && { blob }) })), request(cacheStore(stores, INVENTORY).put(scalar))]);
 					return [...removed, ...(previous ? [previous.scalar] : [])];
 				});
 				committed = publication !== null;
 				admission.setIdentity({});
 				const errors = await this.#dispose(database, publication ?? (path ? [{ storage: 'opfs', path }] : []));
-				return Object.freeze({ outcome: committed ? 'stored' : 'pressure', ...(errors.length ? { cleanupErrors: Object.freeze(errors) } : {}) });
+				return Object.freeze({ outcome: committed ? 'stored' : 'pressure', ...(!!errors.length && { cleanupErrors: Object.freeze(errors) }) });
 			} catch (error) {
 				if (committed) throw error;
 				admission.setIdentity({});
@@ -154,7 +154,7 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 			});
 			const errors = await this.#dispose(database, result.removed);
 			return Object.freeze({ removedEntries: result.removed.length, removedBytes: result.removed.reduce((sum, record) => sum + record.size, 0),
-				more: result.more, ...(errors.length ? { cleanupErrors: Object.freeze(errors) } : {}) });
+				more: result.more, ...(!!errors.length && { cleanupErrors: Object.freeze(errors) }) });
 		});
 	}
 

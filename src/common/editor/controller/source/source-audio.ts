@@ -248,7 +248,7 @@ export function createStoredChunkProvider(
 				const session = await waitForStoredSourceSession(pending, signal);
 				if (disposed) throw disposedError;
 				if (!session) return store.readSourceChunk(sourceId, chunkIndex, context);
-				return await session.chunk(chunkIndex, { ...(signal ? { signal } : {}),
+				return await session.chunk(chunkIndex, { ...(!!signal && { signal }),
 					...(typeof context.renderStartFrame === 'number' && { renderStartFrame: context.renderStartFrame }) });
 			} catch (error) {
 				if (attempt > 0 || disposed || signal?.aborted

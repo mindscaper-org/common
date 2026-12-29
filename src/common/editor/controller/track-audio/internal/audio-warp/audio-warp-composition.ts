@@ -276,7 +276,7 @@ export function createAudioWarpControllerComposition(
 			deleteAnalysis: dependencies.store.deleteAnalysis.bind(dependencies.store),
 			resolveSourceSha256: pcmAccess.resolveSourceSha256,
 			readSourceRange: pcmAccess.readSourceRange,
-			...(dependencies.analyzeChannels ? { analyzeChannels: dependencies.analyzeChannels } : {}),
+			...(!!dependencies.analyzeChannels && { analyzeChannels: dependencies.analyzeChannels }),
 		});
 		return transientAnalysis;
 	}

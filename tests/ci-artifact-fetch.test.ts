@@ -77,7 +77,7 @@ test('CI mirror reads negotiate HTTP/1.1 when the TLS server offers a failing HT
 			'Access-Control-Allow-Origin': 'https://soundscaper.org',
 			'Access-Control-Expose-Headers': 'Content-Range',
 			'Content-Length': ranged ? 1 : bytes.length,
-			...(ranged ? { 'Content-Range': `bytes 0-0/${bytes.length}` } : {}),
+			...(!!ranged && { 'Content-Range': `bytes 0-0/${bytes.length}` }),
 		});
 		if (request.method === 'HEAD') response.end();
 		else response.end(ranged ? bytes.subarray(0, 1) : bytes);

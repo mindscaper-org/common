@@ -169,27 +169,27 @@ export function createClipboardRuntimeOwner(owner) {
 							sourceFrameCount: segment.sourceDurationFrames,
 							retimeMap: cloneBreakpointMap(segment.retimeMap),
 						}),
-						...(Number.isFinite(segment.gain) ? { gain: segment.gain } : {}),
-						...(Number.isSafeInteger(segment.fadeInFrames) ? { fadeInFrames: segment.fadeInFrames } : {}),
-						...(Number.isSafeInteger(segment.fadeOutFrames) ? { fadeOutFrames: segment.fadeOutFrames } : {}),
-						...(isClipFadeShape(segment.fadeInShape) ? { fadeInShape: segment.fadeInShape } : {}),
-						...(isClipFadeShape(segment.fadeOutShape) ? { fadeOutShape: segment.fadeOutShape } : {}),
+						...(!!Number.isFinite(segment.gain) && { gain: segment.gain }),
+						...(!!Number.isSafeInteger(segment.fadeInFrames) && { fadeInFrames: segment.fadeInFrames }),
+						...(!!Number.isSafeInteger(segment.fadeOutFrames) && { fadeOutFrames: segment.fadeOutFrames }),
+						...(!!isClipFadeShape(segment.fadeInShape) && { fadeInShape: segment.fadeInShape }),
+						...(!!isClipFadeShape(segment.fadeOutShape) && { fadeOutShape: segment.fadeOutShape }),
 						...(typeof segment.reversed === 'boolean' && { reversed: segment.reversed }),
 						...(typeof segment.inverted === 'boolean' && { inverted: segment.inverted }),
-						...(Array.isArray(segment.envelope) ? { envelope: segment.envelope } : {}),
-						...(Number.isFinite(segment.pitchCents) ? { pitchCents: segment.pitchCents } : {}),
+						...(!!Array.isArray(segment.envelope) && { envelope: segment.envelope }),
+						...(!!Number.isFinite(segment.pitchCents) && { pitchCents: segment.pitchCents }),
 						...(typeof segment.linkPitchAndTempo === 'boolean' && { linkPitchAndTempo: segment.linkPitchAndTempo }),
 						...(typeof segment.preserveFormants === 'boolean' && { preserveFormants: segment.preserveFormants }),
 						...(typeof segment.stretchToTempo === 'boolean' && { stretchToTempo: segment.stretchToTempo }),
-						...(Array.isArray(segment.effects) ? { effects: structuredClone(segment.effects) } : {}),
+						...(!!Array.isArray(segment.effects) && { effects: structuredClone(segment.effects) }),
 						...(typeof segment.effectsActive === 'boolean' && { effectsActive: segment.effectsActive }),
 						opaqueExtensions: structuredClone(midiTransferExtensions(segment, track)),
-						...(Number.isSafeInteger(segment.renderCacheRevision) ? {
+						...(!!Number.isSafeInteger(segment.renderCacheRevision) && {
 							renderCacheRevision: segment.renderCacheRevision,
-						} : {}),
-						...(segment.kind === 'video' && Array.isArray(segment.videoEffects) ? {
+						}),
+						...(!!(segment.kind === 'video' && Array.isArray(segment.videoEffects)) && {
 							videoEffects: owner.cloneEffects(segment.videoEffects),
-						} : {}),
+						}),
 						...cloneVideoCompositionCarrierFields(segment, `Clipboard clip ${segment.id}`),
 						...owner.cloneKeyframes(segment, `Clipboard clip ${segment.id}`),
 					}];
@@ -198,28 +198,28 @@ export function createClipboardRuntimeOwner(owner) {
 					sourceTrackId: track.id,
 					sourceTrackName: track.name,
 					sourceTrackType: track.type || 'audio',
-					...(currentClipboard ? { sourceSequenceId: sequenceByTrackId.get(track.id).id } : {}),
+					...(!!currentClipboard && { sourceSequenceId: sequenceByTrackId.get(track.id).id }),
 					sourceLaneGroupId: track.laneGroupId && pairedLaneGroupIds.has(track.laneGroupId)
 						? track.laneGroupId
 						: null,
 					clips,
 				};
 			}),
-			...(currentClipboard ? {
+			...(!!currentClipboard && {
 				annotations: options.includeTimelineAnnotations === false ? [] : createTimelineAnnotationClipboardDescriptors(project, {
 					startFrame: range.startFrame,
 					endFrame: range.endFrame,
 					sourceSequenceIds,
 					annotationIds: options.annotationIds,
 				}),
-			} : {}),
-			...(takeClipboard ? {
+			}),
+			...(!!takeClipboard && {
 				takeGroups: createTakeCompClipboardGroups(project, {
 					startFrame: range.startFrame,
 					endFrame: range.endFrame,
 					trackIds,
 				}),
-			} : {}),
+			}),
 		};
 		return owner.normalizeClipboard(descriptor);
 	}

@@ -54,7 +54,7 @@ export async function acquireFramescaperCaptureAudioContext(
 		await context.resume();
 		await routing.settle();
 		routing.activate();
-		return { context, ...(output ? { monitorDestination: output.node } : {}), dispose };
+		return { context, ...(!!output && { monitorDestination: output.node }), dispose };
 	} catch (error) {
 		const failures = [error];
 		try { await dispose(); }

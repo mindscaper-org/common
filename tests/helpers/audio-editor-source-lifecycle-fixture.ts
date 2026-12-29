@@ -177,7 +177,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 	});
 	const loadedBuffer = options.buffer === undefined ? defaultBuffer : options.buffer;
 	const metadata = options.metadata === undefined ? Object.freeze({
-		...(options.generatedMidi ? { storage: 'midi-generated-v1' } : {}),
+		...(!!options.generatedMidi && { storage: 'midi-generated-v1' }),
 		id: source.id,
 		frameCount: source.frameCount,
 		channelCount: source.channelCount,

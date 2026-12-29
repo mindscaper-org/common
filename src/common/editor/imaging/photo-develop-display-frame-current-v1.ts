@@ -70,7 +70,7 @@ export async function withPhotoDevelopDisplayFrameCurrentV1<Result>(value: unkno
 			if (budget.visit()) await budget.yield();
 		}
 		current(); const descriptor = Object.freeze({ ...frame.descriptor, ...size, sampleFormat: 'unorm8' as const });
-		const result = await consume(Object.freeze({ frame: Object.freeze({ descriptor, pixels }), ...(overlay ? { overlay: Object.freeze({ descriptor, pixels: overlay }) } : {}) }));
+		const result = await consume(Object.freeze({ frame: Object.freeze({ descriptor, pixels }), ...(!!overlay && { overlay: Object.freeze({ descriptor, pixels: overlay }) }) }));
 		current(); return result;
 	});
 }

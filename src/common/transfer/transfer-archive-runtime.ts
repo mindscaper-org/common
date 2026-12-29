@@ -116,7 +116,7 @@ function editableCopyExporter(
 			sourceProject: project,
 		});
 		const exported = await exportProject(converted.project, owner ?? store, {
-			...(options.signal ? { signal: options.signal } : {}),
+			...(!!options.signal && { signal: options.signal }),
 			maximumBlobBytes: options.maximumBlobBytes,
 			confirmFileSizeWarning: options.confirmFileSizeWarning,
 		});

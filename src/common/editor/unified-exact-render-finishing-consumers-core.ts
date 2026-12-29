@@ -278,9 +278,9 @@ async function temporalDenoise(
 			current: channelFrame(frame, channel),
 			neighbors: motionNeighbors,
 			strength,
-			...(accelerator ? { accelerator } : {}),
-			...(onAcceleratorFallback ? { onAcceleratorFallback } : {}),
-			...(signal ? { signal } : {}),
+			...(!!accelerator && { accelerator }),
+			...(!!onAcceleratorFallback && { onAcceleratorFallback }),
+			...(!!signal && { signal }),
 		});
 		writeChannel(pixels, channel, output);
 	}
@@ -318,7 +318,7 @@ async function exactTemporalNeighbors(
 		const candidate = request.resolveTemporalFrame
 			? await request.resolveTemporalFrame(Object.freeze({
 				clipId, sourceFrame: ordinal, width: frame.width, height: frame.height,
-				...(request.signal ? { signal: request.signal } : {}),
+				...(!!request.signal && { signal: request.signal }),
 			}))
 			: supplied.get(ordinal) ?? null;
 		throwIfAborted(request.signal);

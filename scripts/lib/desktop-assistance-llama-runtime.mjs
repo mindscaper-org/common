@@ -128,7 +128,7 @@ export async function stageDesktopLlamaCppRuntime({
 			targetId, executionProviders: plan.executionProviders,
 			source: { url: SOURCE_URL, commit: COMMIT, sha256: SOURCE_SHA256, byteLength: SOURCE_BYTES },
 			cmakeVersion, compiler: archivedCompiler, sourceDateEpoch: Number(SOURCE_DATE_EPOCH), configureArgs: plan.configureArgs,
-			...(vulkan ? { acceleration: { vulkan: vulkan.provenance } } : {}),
+			...(!!vulkan && { acceleration: { vulkan: vulkan.provenance } }),
 			notices: notices.map(({ path, bytes, sources }) => ({ path, sources, byteLength: bytes.byteLength, sha256: hash(bytes) })),
 			patches: [{ id: 'completion-reasoning-and-json-stdout-v1', file: 'tools/completion/completion.cpp',
 				inputSha256: COMPLETION_SOURCE_SHA256, outputSha256: hash(patchedCompletion),
@@ -170,7 +170,7 @@ export async function stageDesktopLlamaCppRuntime({
 				executionProvider: 'cpu', runtimePrefix: `assistance/llama-cpp/${LLAMA_RUNTIME_VERSION}`,
 				targets: LLAMA_RUNTIME_BUILD_TARGETS.map((id) => id === targetId
 					? { id, status: 'authenticated', entrypoint: plan.executable, executionProviders: plan.executionProviders,
-						...(accelerationEntrypoints ? { accelerationEntrypoints } : {}), files }
+						...(!!accelerationEntrypoints && { accelerationEntrypoints }), files }
 					: { id, status: 'package-generated', packageBehavior: 'The runtime and its available execution providers are compiled and verified by its own target package build.' }),
 			},
 			summary: { familyId: 'llama-cpp', targetId, runtimeVersion: LLAMA_RUNTIME_VERSION, provenance, buildCompiler,

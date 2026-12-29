@@ -102,7 +102,7 @@ export function planAudacityMasterControlProjection(project: MasterControlProjec
 		return media.width === 2 && !media.overlaps && !media.hasClipFades
 			&& audacityTrackGainFits(trackGain) && audacityTrackGainFits(trackGain * gain);
 	});
-	return { ...(gainsFit ? { gain } : {}), ...(mute ? { mute: true } : {}) };
+	return { ...(!!gainsFit && { gain }), ...(!!mute && { mute: true }) };
 }
 
 /** Deliver an independent constant gain lane using the receiving track's editable native fader. */

@@ -45,7 +45,7 @@ export async function presentPhotoDevelopLinearAfterV1(view: Readonly<PhotoDevel
 	const check = () => { Reflect.apply(CHECK, signal, []); }, resolution = view.resolution ?? 'proxy';
 	const full = PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1;
 	check(); let completed: Rendered | null = null;
-	await runtime[resolution === 'full' ? 'withFullResolution' : 'withProxy']({ frame, develop: view.develop, signal, ...(view.maskOverlay ? { maskOverlay: view.maskOverlay } : {}) }, async output => {
+	await runtime[resolution === 'full' ? 'withFullResolution' : 'withProxy']({ frame, develop: view.develop, signal, ...(!!view.maskOverlay && { maskOverlay: view.maskOverlay }) }, async output => {
 		check(); if (!current()) return;
 		if (view.maskOverlay && (!output.maskOverlay || output.maskOverlay.maskId !== view.maskOverlay.maskId || output.maskOverlay.effectId !== view.maskOverlay.effectId)) {
 			throw new RangeError('Native mask coverage does not match the selected adjustment.');
@@ -54,7 +54,7 @@ export async function presentPhotoDevelopLinearAfterV1(view: Readonly<PhotoDevel
 			completed = await presentPhotoDevelopProofAfterCurrentV1(view, output, signal, paint, current, original); return;
 		}
 		await withLinearPixelFrameDisplayV1({ frame: output.frame, signal }, encoded => withPhotoDevelopDisplayFrameV1({ frame: encoded, signal,
-			...(view.maskOverlay ? { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode } : {}) }, display => {
+			...(!!view.maskOverlay && { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode }) }, display => {
 			check(); if (!current()) return;
 			paint(view.after, display.frame, { limits: full.render, signal }); check();
 			if (display.overlay && view.overlay) paint(view.overlay, display.overlay, { limits: full.render, signal });

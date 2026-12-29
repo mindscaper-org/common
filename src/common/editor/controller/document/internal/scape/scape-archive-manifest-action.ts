@@ -131,7 +131,7 @@ async function manifestRecord(
 		const inspect = async (file: Blob | ScapeArchiveByteSource): Promise<ArchiveManifest> => {
 			const { createScapeArchiveManifest } = await import('../../../../scape-archive-manifest.ts');
 			return createScapeArchiveManifest(file, {
-				...(request.projectTitle ? { projectTitle: request.projectTitle } : {}),
+				...(!!request.projectTitle && { projectTitle: request.projectTitle }),
 				committed: archive instanceof Blob ? undefined : archive.committed,
 				signal,
 			});

@@ -27,7 +27,7 @@ function fixture(options: { coreRate?: number; coreChannels?: number; rate?: num
 	let output: AudioDecoderInit['output']; let decoded = 0; let decoderClosed = 0; let read = 0;
 	const session = createNativeStreamedAacImport({ config: { codec: 'mp4a.40.2', sampleRate: coreRate, numberOfChannels: coreChannels },
 		...{ allowImplicitSbr: options.implicit !== false },
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 		packets: async function* () { for (let index = 0; index < (options.packetCount ?? 2); index++) { read++;
 			yield { data: new Uint8Array(10), byteLength: 10, type: 'key' as const, timestamp: index * 1024 / coreRate, duration: 1024 / coreRate }; } },
 		createChunk: settings => ({ timestamp: settings.timestamp } as EncodedAudioChunk),

@@ -27,7 +27,7 @@ function fixture(values: readonly number[], options: { duration?: number; signal
 		dispose() { events.push('dispose'); },
 	};
 	return { events, session, prepare: () => prepareStreamedAudioImport(new Blob(['mp3']), {
-		...(options.signal ? { signal: options.signal } : {}), openSession: async () => session,
+		...(!!options.signal && { signal: options.signal }), openSession: async () => session,
 	}) };
 }
 

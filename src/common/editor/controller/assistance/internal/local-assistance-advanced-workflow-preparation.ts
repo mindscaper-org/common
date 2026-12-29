@@ -115,11 +115,11 @@ export function createLocalAssistanceAdvancedWorkflowPreparation(
 			request.signal.throwIfAborted();
 			const preparedValue = audioScope.capture(await dependencies.selected.prepareSelectedMedia({
 				sourceId: request.sourceId, operation: request.operation,
-				...(mode ? { shotDetectionMode: mode } : {}), signal: request.signal,
+				...(!!mode && { shotDetectionMode: mode }), signal: request.signal,
 			}));
 			const prepared = normalizeLocalAssistancePreparedMedia(preparedValue, {
 				sourceId: request.sourceId, operation: request.operation,
-				...(mode ? { shotDetectionMode: mode } : {}),
+				...(!!mode && { shotDetectionMode: mode }),
 			});
 			dependencies.assertProject(token);
 			const reviewAuthority = await deriveLocalAssistanceReviewAuthority(prepared);

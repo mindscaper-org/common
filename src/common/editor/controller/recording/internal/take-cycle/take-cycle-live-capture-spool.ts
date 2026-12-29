@@ -310,7 +310,7 @@ export function createTakeCycleLiveCaptureSpool(
 			passCount,
 			channelCount: intent.source.channelCount,
 			chunkFrames: intent.source.chunkFrames,
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 		const publications = plan.passes.map((_pass, index) => Object.freeze({
 			...identities[index]!, ...evidence[index]!,

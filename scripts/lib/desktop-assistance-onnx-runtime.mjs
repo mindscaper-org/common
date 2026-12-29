@@ -143,7 +143,7 @@ export async function stageDesktopAssistanceOnnxRuntime({
 				fileCount: target.files.length,
 				byteLength: target.files.reduce((total, { byteLength }) => total + byteLength, 0),
 				sourceSha256: payloads.sources.map(({ id, sha256 }) => ({ id, sha256 })),
-				...(nativeBuild ? { nativeBuild: nativeBuild.provenance } : {}),
+				...(!!nativeBuild && { nativeBuild: nativeBuild.provenance }),
 			},
 		};
 	} finally {

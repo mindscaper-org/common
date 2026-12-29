@@ -393,7 +393,7 @@ function mediaSource(id: string, channelCount = 1, contentSha256?: string) {
 	return createAudioSource({
 		id, storageKey: id, name: id, mimeType: 'audio/wav', frameCount: 4, channelCount,
 		sampleRate: 48_000, originalSampleRate: 48_000, sampleFormat: 'float32', chunkFrames: 65_536,
-		...(contentSha256 ? { contentSha256 } : {}),
+		...(!!contentSha256 && { contentSha256 }),
 	});
 }
 

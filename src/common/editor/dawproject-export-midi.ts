@@ -21,7 +21,7 @@ export function dawprojectTrackMidiAttributes(track: DataRecord, context: Dawpro
 		scope: { kind: 'track', id: String(track.id) }, data: { instrument: typeof owner.instrument === 'string' ? owner.instrument : owner.instrument.name, program: owner.program ?? null },
 		message: 'Instrument and program settings are retained in a Soundscaper comment namespace; other DAWs must assign an instrument to the standard Notes.' });
 	return { contentType: hasNotes ? hasAudio ? 'audio notes' : 'notes' : 'audio',
-		...(owner ? { comment: dawprojectMidiComment(serializeMidiTrackData(owner)) } : {}) };
+		...(!!owner && { comment: dawprojectMidiComment(serializeMidiTrackData(owner)) }) };
 }
 
 export function buildDawprojectMidiClip(clip: DataRecord, context: DawprojectExportContext): XmlElement | null {
@@ -37,7 +37,7 @@ export function buildDawprojectMidiClip(clip: DataRecord, context: DawprojectExp
 		const local = (frame: number): number => Math.max(0, occurrence.global(frame) - start);
 		for (const note of projectNote(occurrence.start, occurrence.sourceFrames, local)) {
 			notes.push({ ...note, id: count ? `${note.id}:loop-${count}` : note.id,
-				...(note.onsetStop?.kind === 'all-notes-off' && count ? { onsetStop: { ...note.onsetStop, releaseId: `${note.onsetStop.releaseId}:loop-${count}` } } : {}) });
+				...(!!(note.onsetStop?.kind === 'all-notes-off' && count) && { onsetStop: { ...note.onsetStop, releaseId: `${note.onsetStop.releaseId}:loop-${count}` } }) });
 		}
 		events.push(...projectEvent.events(occurrence.start, occurrence.sourceFrames,
 			occurrence.timelineStart - start, local, occurrence.initializePerformance).map(event =>
@@ -50,9 +50,9 @@ export function buildDawprojectMidiClip(clip: DataRecord, context: DawprojectExp
 		count += 1;
 		if (notes.length + events.length > 1_000_000) throw new RangeError('DAWproject MIDI delivery contains too many events.');
 	}
-	const data: MidiClipData = { version: 1, notes, ...(midi.interchange ? { interchange: {
+	const data: MidiClipData = { version: 1, notes, ...(!!midi.interchange && { interchange: {
 		events, tempos, signatures,
-	} } : {}) };
+	} }) };
 	addDeliveryReportItem(context.draft, { code: 'dawproject.midi-notes-preserved', disposition: 'preserved', severity: 'info',
 		scope: { kind: 'clip', id: String(clip.id) }, data: { notes: notes.length, messages: events.length },
 		message: 'Editable notes use standard DAWproject Notes. Auxiliary MIDI messages and source note details use a Soundscaper comment namespace.' });

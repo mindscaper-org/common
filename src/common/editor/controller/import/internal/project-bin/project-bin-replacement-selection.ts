@@ -25,7 +25,7 @@ export function replacementSelectionChange(
 		type: 'selection/set', startFrame, endFrame,
 		trackIds: selectedIds(data(selection, 'trackIds'), new Set(base.tracks.map(track => track.id))),
 		clipIds: selectedIds(data(selection, 'clipIds'), new Set(base.clips.map(clip => clip.id))),
-		...(annotationIds ? { annotationIds: selectedIds(data(selection, 'annotationIds'), annotationIds) } : {}),
+		...(!!annotationIds && { annotationIds: selectedIds(data(selection, 'annotationIds'), annotationIds) }),
 		frequencyRange: typeof minimumFrequency === 'number' && typeof maximumFrequency === 'number'
 			? { minimumFrequency, maximumFrequency } : null,
 	};

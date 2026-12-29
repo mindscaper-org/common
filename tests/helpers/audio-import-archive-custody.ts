@@ -45,7 +45,7 @@ export async function importAndReopenAudio(context: TestContext, file: File, opt
 	} } : {}) };
 	const controller = createAudioEditorController(null, { headless: true, productId: product, locale: 'en', copy: COPY, store: sender,
 		projectRuntime: runtime as unknown as Options['projectRuntime'], sessionController: runtime.createSessionController(),
-		...(service ? { fileService: service } : {}), engine: engine as unknown as Options['engine'],
+		...(!!service && { fileService: service }), engine: engine as unknown as Options['engine'],
 		ffmpeg: options.codecRuntime ?? createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); await recipient.close(); await native?.close(); });
 	await controller.ready;

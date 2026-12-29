@@ -144,7 +144,7 @@ export function createMixRenderSnapshot(
 	snapshot.tracks = snapshot.tracks
 		.filter((track) => track.type === 'audio' && renderTrackIds.has(track.id))
 		.map((track) => targetIds.has(track.id)
-			? { ...track, mute: false, solo: false, ...(renderEffects ? {} : { effects: [] }) }
+			? { ...track, mute: false, solo: false, ...(!renderEffects && { effects: [] }) }
 			: { ...track, gain: 0, pan: 0, mute: false, solo: false, effects: [], envelope: [] });
 	const clipIds = new Set(snapshot.tracks.flatMap((track) => (track.clipIds ?? [])));
 	snapshot.clips = snapshot.clips.filter((clip) => clipIds.has(clip.id));

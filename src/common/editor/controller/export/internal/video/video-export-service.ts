@@ -157,7 +157,7 @@ export function createEditorVideoExportAction(
 				canvas: requestedSettings.canvas,
 				quality: requestedSettings.quality,
 				audioLayout: includeAudio ? requestedSettings.audioLayout : undefined,
-				...(bundledAudioCodec ? { bundledAudioCodec } : {}),
+				...(!!bundledAudioCodec && { bundledAudioCodec }),
 				captions: requestedSettings.captions,
 			}) ?? null;
 			if (!productPlan && graphic.request?.opacity) throw new Error('Graphic watermark requires the exact product picture export route.');
@@ -207,16 +207,16 @@ export function createEditorVideoExportAction(
 			// composed graph asks FFmpeg to build the picture itself.
 			const encoderDecision = await resolvePlatformVideoDeliveryEncoder(fileService, {
 				format: bundledAudioCodec ? 'mp4' : format,
-				...(bundledAudioCodec ? { pictureOnlyMp4: true } : {}),
+				...(!!bundledAudioCodec && { pictureOnlyMp4: true }),
 				canvas: plan.canvas,
 				quality: plan.quality,
 				eligible: Boolean(productPlan),
-				...(includeAudio && !bundledAudioCodec ? {
+				...(!!(includeAudio && !bundledAudioCodec) && {
 					audio: {
 						sampleRate: Number(plan.sampleRate),
 						channelCount: stagedAudioChannelCount(plan, exportProject),
 					},
-				} : {}),
+				}),
 			});
 			assertVideoExportCurrent();
 			// Same rule as the audio path: the report describes the plan that runs.
@@ -224,14 +224,10 @@ export function createEditorVideoExportAction(
 			const plannedDeliveryReport = createVideoDeliveryReportForPlan(plan, {
 				hasNonMediaStreams: videoSourcesCarryNonMediaStreams(exportProject, plan),
 				videoEncoder: encoderDecision.tier,
-				...(encoderDecision.codec ? { videoEncoderCodec: encoderDecision.codec } : {}),
-				...(encoderDecision.reason ? { videoEncoderReason: encoderDecision.reason } : {}),
-				...(requestedSettings.deliveryTarget
-					? { deliveryTargetId: String(requestedSettings.deliveryTarget) }
-					: {}),
-				...(requestedSettings.degradedFrom
-					? { degradedFrom: String(requestedSettings.degradedFrom) }
-					: {}),
+				...(!!encoderDecision.codec && { videoEncoderCodec: encoderDecision.codec }),
+				...(!!encoderDecision.reason && { videoEncoderReason: encoderDecision.reason }),
+				...(!!requestedSettings.deliveryTarget && { deliveryTargetId: String(requestedSettings.deliveryTarget) }),
+				...(!!requestedSettings.degradedFrom && { degradedFrom: String(requestedSettings.degradedFrom) }),
 			});
 			const fileName = fitExportFileName(sanitizeVideoExportFileName(exportProject.title), '', `.${plan.extension}`);
 			const directPreparation = await prepareDirectVideoDestination(
@@ -344,7 +340,7 @@ export function createEditorVideoExportAction(
 								videoBlobs, audioMixBlob, ffmpeg, abort.signal,
 								assertVideoExportCurrent, browserMaximumOutputBytes, runtime.options?.confirmFileSizeWarning,
 								encoderDecision.tier === 'webcodecs'
-									? { codec: encoderDecision.codec!, bitrate: encoderDecision.bitrate!, ...(encoderDecision.hardwareAcceleration ? { hardwareAcceleration: encoderDecision.hardwareAcceleration } : {}) }
+									? { codec: encoderDecision.codec!, bitrate: encoderDecision.bitrate!, ...(!!encoderDecision.hardwareAcceleration && { hardwareAcceleration: encoderDecision.hardwareAcceleration }) }
 									: null, generatedSources,
 							),
 							graphic.request, request => withVideoExportTextRequest(request, text.request,
@@ -358,8 +354,8 @@ export function createEditorVideoExportAction(
 							{
 								signal: abort.signal, assertCurrent: assertVideoExportCurrent,
 								maximumOutputBytes: browserMaximumOutputBytes, confirmFileSizeWarning: runtime.options?.confirmFileSizeWarning,
-								...(captionDocument ? { captions: captionDocument } : {}),
-								...(burnInFonts ? { burnInFonts } : {}),
+								...(!!captionDocument && { captions: captionDocument }),
+								...(!!burnInFonts && { burnInFonts }),
 							},
 						);
 				} catch (error) {
@@ -378,14 +374,14 @@ export function createEditorVideoExportAction(
 						videoBlobs, audioMixBlob, ffmpeg, abort.signal,
 						assertVideoExportCurrent, browserMaximumOutputBytes, runtime.options?.confirmFileSizeWarning,
 						encoderDecision.tier === 'webcodecs'
-							? { codec: encoderDecision.codec!, bitrate: encoderDecision.bitrate!, ...(encoderDecision.hardwareAcceleration ? { hardwareAcceleration: encoderDecision.hardwareAcceleration } : {}) }
+							? { codec: encoderDecision.codec!, bitrate: encoderDecision.bitrate!, ...(!!encoderDecision.hardwareAcceleration && { hardwareAcceleration: encoderDecision.hardwareAcceleration }) }
 							: null, generatedSources,
 					), graphic.request, request => withVideoExportTextRequest(request, text.request,
 						request => productStrategy!.encode(request), text.reader), graphic.reader)
 					: await ffmpeg.encodeVideo(videoBlobs, audioMixBlob, plan, {
 						signal: abort.signal, maximumOutputBytes: browserMaximumOutputBytes, confirmFileSizeWarning: runtime.options?.confirmFileSizeWarning,
-						...(captionDocument ? { captions: captionDocument } : {}),
-						...(burnInFonts ? { burnInFonts } : {}),
+						...(!!captionDocument && { captions: captionDocument }),
+						...(!!burnInFonts && { burnInFonts }),
 					});
 			}
 			assertVideoExportCurrent();

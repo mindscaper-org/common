@@ -152,7 +152,7 @@ async function outcomeBeforeDeadline(operation: Promise<unknown>): Promise<unkno
 async function encodeFixture(frameCount: number, offsets?: readonly number[], signal?: AbortSignal, options: { chunkFrames?: number; pcmFill?: number; write?(bytes: Uint8Array): Promise<void> } = {}): Promise<Blob> {
 	const parts: Uint8Array<ArrayBuffer>[] = [];
 	await encodeBrowserAacStreamed({
-		sampleRate: 48_000, channelCount: 2, bitrate: 192_000, frameCount, metadata: { title: 'Exact source duration' }, ...(signal ? { signal } : {}),
+		sampleRate: 48_000, channelCount: 2, bitrate: 192_000, frameCount, metadata: { title: 'Exact source duration' }, ...(!!signal && { signal }),
 		async readPcm(accept) {
 			if (offsets) {
 				for (const offset of offsets) await accept(new Uint8Array(2_048 * 8), 2_048, offset);

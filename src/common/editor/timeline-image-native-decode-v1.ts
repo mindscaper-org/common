@@ -91,7 +91,7 @@ export async function decodeFramescaperBrowserNativeImageV1(
 	try {
 		session = await request.open({
 			bytes: request.bytes, format: classification.format, mimeType,
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 		});
 		const metadata = normalizeMetadata(session.metadata);
 		const route = routeImageDecoder({

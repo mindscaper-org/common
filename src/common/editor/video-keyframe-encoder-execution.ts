@@ -48,8 +48,8 @@ export async function executeVideoKeyframeEncoder(
 	const executed = await runVideoKeyframeExecution({
 		ffmpeg: request.ffmpeg,
 		videoStream: request.videoStream,
-		...(request.audioStream ? { audioStream: request.audioStream } : {}),
-		...(request.audioSource ? { audioSource: request.audioSource } : {}),
+		...(!!request.audioStream && { audioStream: request.audioStream }),
+		...(!!request.audioSource && { audioSource: request.audioSource }),
 		...(workload.audioRingCapacityBytes !== undefined && { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
 		ffmpegArguments: workload.ffmpegArguments,
 		expectedVideoBytes: workload.totalRgbaBytes,
@@ -60,8 +60,8 @@ export async function executeVideoKeyframeEncoder(
 		produceVideo: (context) => writeRgbaFrames(context, {
 			frameSource, producer, target, workload, signal, assertCurrent,
 		}),
-		...(signal ? { signal } : {}),
-		...(assertCurrent ? { assertCurrent } : {}),
+		...(!!signal && { signal }),
+		...(!!assertCurrent && { assertCurrent }),
 	});
 	return Object.freeze({
 		exitCode: 0 as const,
@@ -71,14 +71,12 @@ export async function executeVideoKeyframeEncoder(
 		totalRgbaBytes: workload.totalRgbaBytes,
 		videoByteLength: executed.videoByteLength,
 		chunkCount: executed.videoChunkCount,
-		...(request.audioSource
-			? { audioByteLength: executed.audioByteLength, audioChunkCount: executed.audioChunkCount }
-			: {}),
+		...(!!request.audioSource && { audioByteLength: executed.audioByteLength, audioChunkCount: executed.audioChunkCount }),
 		format: workload.format,
 		extension: workload.extension,
 		mimeType: workload.mimeType,
 		inputPath: workload.inputPath,
-		...(workload.audioInputPath ? { audioInputPath: workload.audioInputPath } : {}),
+		...(!!workload.audioInputPath && { audioInputPath: workload.audioInputPath }),
 		outputPath: workload.outputPath,
 		ffmpegArguments: workload.ffmpegArguments,
 	});

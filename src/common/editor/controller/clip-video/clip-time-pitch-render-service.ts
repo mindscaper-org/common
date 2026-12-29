@@ -288,7 +288,7 @@ function renderedSource(
 	const { contentSha256: _contentSha256, byteLength: _byteLength, ...contentIndependent } = withoutExternalMedia(source);
 	return {
 		...contentIndependent,
-		...(provenance ? { provenance } : {}),
+		...(!!provenance && { provenance }),
 		id,
 		storageKey: id,
 		name,
@@ -328,7 +328,7 @@ function renderedClip(
 	);
 	return {
 		...clip,
-		...(loop && nativePlayback ? { opaqueExtensions: withoutClipLoop(clip.opaqueExtensions) } : {}),
+		...(!!(loop && nativePlayback) && { opaqueExtensions: withoutClipLoop(clip.opaqueExtensions) }),
 		sourceId,
 		sourceStartFrame: 0,
 		sourceDurationFrames: frameCount,
@@ -337,7 +337,7 @@ function renderedClip(
 		trimEndFrames: 0,
 		pitchCents: 0,
 		speedRatio: 1,
-		...(nativePlayback ? { linkPitchAndTempo: false, warpMap: null } : {}),
+		...(!!nativePlayback && { linkPitchAndTempo: false, warpMap: null }),
 		preserveFormants: false,
 		reversed: false,
 		fadeInFrames: Math.min(clip.fadeInFrames, durationFrames),

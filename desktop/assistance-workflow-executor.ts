@@ -241,8 +241,8 @@ function normalizeOptions(value: unknown): NormalizedExecutorOptions {
 		}
 	}
 	return Object.freeze({
-		...(resolver ? { resolveCustody: resolver as AssistanceWorkflowCustodyResolver } : {}),
-		...(primitive ? { runPrimitiveStage: primitive as AssistanceWorkflowPrimitiveStagePort } : {}),
+		...(!!resolver && { resolveCustody: resolver as AssistanceWorkflowCustodyResolver }),
+		...(!!primitive && { runPrimitiveStage: primitive as AssistanceWorkflowPrimitiveStagePort }),
 		deterministicHandlers: handlers,
 	});
 }

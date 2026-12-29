@@ -82,13 +82,13 @@ test('cached and fresh overlap geometry agree for unbound and bound interchange 
 	const source = { id: '73', channelCount: 1, frameCount: 1_000, sampleRate: 48_000,
 		opaqueExtensions: Object.freeze({ 'soundscaper.interchange': Object.freeze({ format: 'otio', mediaId: 'original', offline: true }) }) };
 	for (const bound of [false, true]) {
-		const original = Object.freeze({ ...source, ...(bound ? { contentSha256: 'a'.repeat(64) } : {}) });
+		const original = Object.freeze({ ...source, ...(!!bound && { contentSha256: 'a'.repeat(64) }) });
 		const project = Object.freeze({ clips, tracks: Object.freeze([track]), sources: Object.freeze([original]) });
 		const sources = new Map<string | number, AudioBuffer>(options.sources);
 		if (bound) sources.set(73, sources.get('audio')!);
 		const range = { ...options, sources, fromFrame: 110, toFrame: 120 };
 		for (const offlineSampleRate of [undefined, 48_000]) {
-			const settings = { ...range, ...(offlineSampleRate ? { offlineSampleRate } : {}) };
+			const settings = { ...range, ...(!!offlineSampleRate && { offlineSampleRate }) };
 			const indexed = buildClipSchedulePlans({ ...settings, project });
 			assert.deepEqual(indexed, buildClipSchedulePlans({ ...settings, project: { ...project } }));
 			assert.deepEqual(indexed.find(plan => plan.clip.id === 'right')?.crossfadeInRanges, bound ? [[0, 100]] : []);

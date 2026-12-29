@@ -16,6 +16,6 @@ export function createNonImportedSourceProvenance(
 		schemaVersion: 1,
 		classification,
 		contributions: Object.freeze([]),
-		...(extensions ? { extensions } : {}),
+		...(!!extensions && { extensions }),
 	});
 }

@@ -92,7 +92,7 @@ async function handle(type, args, context) {
 		const entry = requireProject(args.projectId);
 		context.checkCancelled();
 		if (type === 'inspect-recovery') return {
-			...inspectAudacityRecovery(entry.database), ...(entry.audacityWalTailOmitted ? { walTailOmitted: true } : {}),
+			...inspectAudacityRecovery(entry.database), ...(!!entry.audacityWalTailOmitted && { walTailOmitted: true }),
 		};
 		if (entry.openedSize > portableLimit(args, Boolean(entry.pool))) throw operationError('The native copy exceeds the admitted save limit.', 'PROJECT_TOO_LARGE');
 		if (!(entry.audacityWalTailOmitted && inspectAudacityRecovery(entry.database).nativeCopyVerified)) {
@@ -367,7 +367,7 @@ async function planImport(args, context) {
 		? entry.recoveryRead(block, offset, frames)
 		: readAup4ImportSamples(entry.database, block, offset, frames));
 	const portable = portableValidation(validation, entry);
-	return { ...decoded, sources: [], ...(sampleBlockStorage ? { sampleBlockStorage } : {}), validation: portable,
+	return { ...decoded, sources: [], ...(!!sampleBlockStorage && { sampleBlockStorage }), validation: portable,
 		compatibilityReport: mergeCompatibilityReports(portable.compatibilityReport, decoded.compatibilityReport) };
 }
 

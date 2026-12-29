@@ -25,8 +25,8 @@ for (const namespace of ['cart', 'ixml', 'both']) test(`${namespace} broadcast m
 	const pcm = new Float32Array(48_000).fill(.125);
 	const file = new File([Uint8Array.from(encodeWav([pcm], {
 		sampleRate: 48_000, bitDepth: 16, dither: false, bext: { description: 'Recorder description' },
-		...(hasCart ? { cart: { title: 'Radio continuity take', postTimers: [{ usage: 'SEC1', value: 24_000 }] } } : {}),
-		...(hasIxml ? { ixml: { project: 'Radio series', scene: 'Studio A', take: '12', note: 'Keep the complete take.' } } : {}),
+		...(!!hasCart && { cart: { title: 'Radio continuity take', postTimers: [{ usage: 'SEC1', value: 24_000 }] } }),
+		...(!!hasIxml && { ixml: { project: 'Radio series', scene: 'Studio A', take: '12', note: 'Keep the complete take.' } }),
 	}))], `studio-take-${namespace}.wav`, { type: 'audio/wav' });
 	const project = await importedAndReopened(context, file, [new Float32Array(48_000).fill(.125)]);
 	assert.equal(project.metadata.bext?.description, 'Recorder description');

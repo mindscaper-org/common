@@ -68,7 +68,7 @@ test('individual service jobs and commit share one authored pre-fader routing pr
 			uniqueClipSources: () => assert.fail('Not used'), sourceChannelsForEdit: () => assert.fail('Not used'), persistDerivedSource: () => assert.fail('Not used'),
 			persistRenderedMixSource: async (audio, name, provenance) => {
 				const source: ControllerSource = { id: `render-${persisted.length}`, storageKey: `render-${persisted.length}`, name,
-					mimeType: 'audio/wav', frameCount: audio.length, channelCount: audio.numberOfChannels, sampleRate: audio.sampleRate, originalSampleRate: audio.sampleRate, ...(provenance ? { provenance } : {}) };
+					mimeType: 'audio/wav', frameCount: audio.length, channelCount: audio.numberOfChannels, sampleRate: audio.sampleRate, originalSampleRate: audio.sampleRate, ...(!!provenance && { provenance }) };
 				persisted.push(source); return { source, buffer: audio, channels: null };
 			}, rollbackDerivedSources: async () => undefined,
 		},

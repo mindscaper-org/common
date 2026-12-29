@@ -216,7 +216,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 		tracks: [...tracks.entries()].sort(([a], [b]) => a - b).map(([, track]) => ({
 			name: track.name,
 			notes: offsetAllegroNotes(track.notes, offset),
-			...(track.events.length ? { events: track.events.map(event => ({ ...event, frame: offsetAllegroFrame(event.frame, offset, 'Allegro event time') })) } : {}),
+			...(!!track.events.length && { events: track.events.map(event => ({ ...event, frame: offsetAllegroFrame(event.frame, offset, 'Allegro event time') })) }),
 		})),
 	};
 	validateMidiFileDocument(document);

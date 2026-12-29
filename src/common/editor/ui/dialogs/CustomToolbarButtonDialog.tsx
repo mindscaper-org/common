@@ -73,7 +73,7 @@ export default function CustomToolbarButtonDialog({ button, copy, actions, onSav
 		<form id={formId} onSubmit={(event) => {
 			event.preventDefault();
 			if (canSave) persist(() => onSave({ id: button?.id ?? `custom-${globalThis.crypto.randomUUID()}`, name: name.trim(), icon, actionId,
-				...(iconColor ? { iconColor } : {}),
+				...(!!iconColor && { iconColor }),
 			}));
 		}}>
 			<p id={descriptionId}>{copy.customToolbarButtonHelp}</p>

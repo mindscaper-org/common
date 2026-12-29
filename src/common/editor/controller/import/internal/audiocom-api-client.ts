@@ -49,7 +49,7 @@ export function createAudiocomApiClient(options: ClientOptions = {}): AudiocomAp
 		const data = record(value);
 		if (typeof data.connected !== 'boolean') throw new Error('Invalid audio.com account response.');
 		const user = data.user == null ? null : record(data.user);
-		return { connected: data.connected, ...(user && typeof user.username === 'string' ? { user: { username: user.username } } : {}) };
+		return { connected: data.connected, ...(!!(user && typeof user.username === 'string') && { user: { username: user.username } }) };
 	};
 	return {
 		session: async signal => {
@@ -161,8 +161,8 @@ function normalizeResult(value: unknown, requestUrl: (path: string) => string, p
 	return Object.freeze({
 		id, url: url.href, title: requiredString(data.title), authorName: text(data.authorName), username: text(data.username),
 		description: text(data.description), license: text(data.license), isDownloadable: data.isDownloadable === true,
-		durationSeconds: duration, ...(preview ? { previewUrl: requestUrl(`${preview.pathname}${preview.search}`) } : {}),
-		...(typeof data.previewMime === 'string' && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/iu.test(data.previewMime) ? { previewMime: data.previewMime.toLowerCase() } : {}),
+		durationSeconds: duration, ...(!!preview && { previewUrl: requestUrl(`${preview.pathname}${preview.search}`) }),
+		...(!!(typeof data.previewMime === 'string' && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/iu.test(data.previewMime)) && { previewMime: data.previewMime.toLowerCase() }),
 	});
 }
 

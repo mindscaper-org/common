@@ -172,7 +172,7 @@ async function setup(addonText?: string) {
 		isOwnerCurrent: () => true,
 		windowFor: () => null,
 		dialog: { showOpenDialog: async () => ({ canceled, filePaths: [parent] }) },
-		...(addonPath ? { addonPath } : {}),
+		...(!!addonPath && { addonPath }),
 	});
 	return {
 		owner, service, parent, removed,

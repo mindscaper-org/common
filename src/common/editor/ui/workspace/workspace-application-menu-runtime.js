@@ -110,13 +110,13 @@ export function createWorkspaceApplicationMenus({
 		copy,
 		productId,
 		productName: copy.title,
-		...((typeof __SCAPE_DESKTOP_RENDERER__ === 'undefined' || __SCAPE_DESKTOP_RENDERER__) ? {
+		...(!!(typeof __SCAPE_DESKTOP_RENDERER__ === 'undefined' || __SCAPE_DESKTOP_RENDERER__) && {
 			openMcpConnection: productId === 'soundscaper'
 				&& typeof fileService.readMcpStatus === 'function'
 				&& typeof fileService.startMcp === 'function'
 				&& typeof fileService.stopMcp === 'function'
 				? () => openSurface('desktop-mcp') : undefined,
-		} : {}),
+		}),
 	});
 	const { selectionMenu, viewMenu } = createWorkspaceSelectionViewMenuPorts({
 		controller, parityRuntime, snapshot, run, zoomProject, setShowArmControls, toggleWorkspacePanel, openSurface,
@@ -317,14 +317,14 @@ export function createWorkspaceApplicationMenus({
 					}
 					globalThis.location.assign(`/transfer/send/?${serializeCrossProductHandoffLaunchIntent(intent)}`);
 				}),
-				...(fileService.isDesktop ? {
+				...(!!fileService.isDesktop && {
 					cancelCrossProductCopy: () => run(() => (
 						controller.actions.project.cancelCrossProductCopy()
 					)),
 					crossProductCopyActive: () => (
 						controller.actions.project.crossProductCopyActive()
 					),
-				} : {}),
+				}),
 				executeEdit,
 				addLabel: () => run(() => parityRuntime.actions.labels.add()),
 				openLabels: () => openWorkspacePanel('labels'),

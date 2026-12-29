@@ -69,7 +69,7 @@ export function resolveCoverageTestLayers({ policy, inventory }) {
 		return Object.freeze({
 			...source,
 			layer: policyEntry ? 'node-deterministic' : 'native',
-			...(policyEntry ? { policyEntry } : {}),
+			...(!!policyEntry && { policyEntry }),
 		});
 	}));
 	return Object.freeze({

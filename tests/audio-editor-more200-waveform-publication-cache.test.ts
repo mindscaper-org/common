@@ -31,7 +31,7 @@ for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failC
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 			renderSnapshot: async () => ({ length: 4800, sampleRate: 48_000, numberOfChannels: 1, getChannelData: () => new Float32Array(4800).fill(.25) }),
-			...(nyquist ? { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) } : {}),
+			...(!!nyquist && { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) }),
 		};
 		const controller = createAudioEditorController(null, options);
 		context.after(async () => { await controller.dispose(); }); await controller.ready;

@@ -164,7 +164,7 @@ export function prepareMotionAeHostImport(json: string): MotionAeImportPlan {
 			const textDocument = layer.kind === 'text' ? readMotionAeImportText(layer.properties, warnings, budget) : null;
 			if (layer.kind === 'text' && !textDocument) throw new Error('AE text layer requires reviewed Source Text; render the original composition when it cannot be captured.');
 			const transform = properties(layer.properties, warnings, budget), scene = readMotionAeImportScene(layer, transform, warnings, budget, numericProperty);
-			layers.push({ gaussian: readMotionAeImportGaussian(layer, gaussianProfile, warnings, budget, numericProperty), blendMode: admittedBlend ?? 'normal', ...(scene ? { scene } : {}), shapes: layer.kind === 'shape' ? readMotionAeImportShapes(layer.properties, warnings, budget, numericProperty) : null, text: textDocument, id: id(layer.id), name: text(layer.name), kind: layer.kind, sourceId: layer.sourceId === null ? null : id(layer.sourceId), parentId: layer.parentId === null ? null : id(layer.parentId),
+			layers.push({ gaussian: readMotionAeImportGaussian(layer, gaussianProfile, warnings, budget, numericProperty), blendMode: admittedBlend ?? 'normal', ...(!!scene && { scene }), shapes: layer.kind === 'shape' ? readMotionAeImportShapes(layer.properties, warnings, budget, numericProperty) : null, text: textDocument, id: id(layer.id), name: text(layer.name), kind: layer.kind, sourceId: layer.sourceId === null ? null : id(layer.sourceId), parentId: layer.parentId === null ? null : id(layer.parentId),
 				startTime: number(layer.startTime, -10800, 10800), inPoint, outPoint, stretch, enabled: boolean(layer.enabled), threeD: boolean(layer.threeD), matte: matte(layer.matte), properties: transform, masks: readMotionAeImportMasks(layer.properties, warnings, budget, numericProperty) });
 		}
 		const width = number(comp.width, 4, 30_000), height = number(comp.height, 4, 30_000);
@@ -178,6 +178,6 @@ export function prepareMotionAeHostImport(json: string): MotionAeImportPlan {
 	const reports = array(input.report, 65_536);
 	for (let index = 0; index < reports.length; index++) if (record(reports[index]).status === 'unsupported') { warnings.push('The source exchange contains unsupported content. Review its original transfer report and compare reference frames.'); break; }
 	if (muteAudio) warnings.push('This Motion-authored editable subset is video-only. Imported footage and nested composition layers will be muted; original audio is preserved in original.mscape.');
-	const plan = { ...(gaussianProfile ? { gaussianProfile } : {}), muteAudio, transferId: id(input.transferId), footage, compositions, warnings, color: { workingSpace: text(color.workingSpace, 256), linearBlending: boolean(color.linearBlending), bitsPerChannel: bits } };
+	const plan = { ...(!!gaussianProfile && { gaussianProfile }), muteAudio, transferId: id(input.transferId), footage, compositions, warnings, color: { workingSpace: text(color.workingSpace, 256), linearBlending: boolean(color.linearBlending), bitsPerChannel: bits } };
 	verifyGraph(plan); return plan;
 }

@@ -263,8 +263,8 @@ export function createDeliveryReportForPlan(
 			disposition: conversion.disposition,
 			severity: conversion.severity,
 			data: conversion.data,
-			...(conversion.scope ? { scope: conversion.scope } : {}),
-			...(conversion.message ? { message: conversion.message } : {}),
+			...(!!conversion.scope && { scope: conversion.scope }),
+			...(!!conversion.message && { message: conversion.message }),
 		});
 	}
 	if (loudness) addDeliveryLoudnessItem(draft, loudness);
@@ -311,8 +311,8 @@ export function addDeliveryLoudnessItem(draft: Parameters<typeof addDeliveryRepo
 			loudnessErrorLu: error.loudnessErrorLu,
 			truePeakErrorDb: error.truePeakErrorDb,
 		}),
-		...(loudness.target ? { targetLufs: loudness.target.integratedLufs, ceilingDb: loudness.target.truePeakCeilingDb } : {}),
-		...(loudness.targetShortfallLu ? { shortfallLu: loudness.targetShortfallLu } : {}),
+		...(!!loudness.target && { targetLufs: loudness.target.integratedLufs, ceilingDb: loudness.target.truePeakCeilingDb }),
+		...(!!loudness.targetShortfallLu && { shortfallLu: loudness.targetShortfallLu }),
 	};
 	if (error.withinTolerance === false) {
 		// The delivered samples do not measure what the gain was supposed to

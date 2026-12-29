@@ -52,12 +52,12 @@ export function translationTextsForElement(element: Element): readonly Translati
 			const text = candidate.getAttribute(attribute)?.trim();
 			const messageKey = candidate.getAttribute(`data-translation-key-${attribute}`)
 				?? candidate.getAttribute('data-translation-key');
-			if (text) result.push({ attribute, text, ...(messageKey ? { messageKey } : {}) });
+			if (text) result.push({ attribute, text, ...(!!messageKey && { messageKey }) });
 		}
 		if (!candidate.matches('input, textarea, [contenteditable="true"]')) {
 			const text = candidate.textContent?.trim();
 			const messageKey = candidate.getAttribute('data-translation-key-text') ?? candidate.getAttribute('data-translation-key');
-			if (text && text.length <= 2_000) result.push({ attribute: 'text', text, ...(messageKey ? { messageKey } : {}) });
+			if (text && text.length <= 2_000) result.push({ attribute: 'text', text, ...(!!messageKey && { messageKey }) });
 		}
 		if (candidate.matches('[data-audio-editor], [role="dialog"]')) break;
 	}

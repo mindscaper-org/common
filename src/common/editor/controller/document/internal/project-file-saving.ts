@@ -88,7 +88,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		const previous = entries.get(project.id);
 		const replacingMissingBrowserTarget = Boolean(saveAs && previous?.missingBrowserTarget);
 		const entry: Entry = { ...previous, ...target, baseline, confirmAssociation: saveAs?.confirmAssociation ?? previous?.confirmAssociation,
-			...(replacingMissingBrowserTarget ? { fileHandle: target.fileHandle, missingBrowserTarget: undefined } : {}) };
+			...(!!replacingMissingBrowserTarget && { fileHandle: target.fileHandle, missingBrowserTarget: undefined }) };
 		entries.set(project.id, entry);
 		const canRecoverAssociation = saveAs !== undefined || entry.confirmAssociation !== undefined;
 		let remembered = false;

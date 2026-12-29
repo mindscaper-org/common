@@ -74,13 +74,13 @@ function cleanupProject(linked: boolean, durationFrames = DURATION_FRAMES) {
 		id: 'audio-clip', sourceId: audioSource.id, title: 'Dialogue',
 		timelineStartFrame: 0, durationFrames,
 		sourceStartFrame: 0, sourceDurationFrames: durationFrames,
-		...(linked ? { avLinkId: 'camera-link' } : {}),
+		...(!!linked && { avLinkId: 'camera-link' }),
 	});
 	const sources: Record<string, unknown>[] = [audioSource];
 	const clips: Record<string, unknown>[] = [audioClip];
 	const tracks: Record<string, unknown>[] = [createAudioTrack({
 		id: 'audio-track', name: 'Dialogue', clipIds: [audioClip.id],
-		...(linked ? { laneGroupId: 'camera-lanes' } : {}),
+		...(!!linked && { laneGroupId: 'camera-lanes' }),
 	})];
 	const trackIds = ['audio-track'];
 	if (linked) {

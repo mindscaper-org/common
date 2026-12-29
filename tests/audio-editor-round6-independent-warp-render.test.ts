@@ -23,11 +23,11 @@ for (const warped of [false, true]) for (const speed of [1, 2]) {
 			sourceStartFrame, sourceDurationFrames, durationFrames, speedRatio: speed, pitchCents: 200,
 			linkPitchAndTempo: false, gain: .4, inverted: true, fadeInFrames: 37, fadeOutFrames: 21,
 			envelope: [{ frame: 0, value: .7 }, { frame: durationFrames, value: 1 }],
-			...(warped ? { warpMap: { feature: 'audio-warp', points: [
+			...(!!warped && { warpMap: { feature: 'audio-warp', points: [
 				{ outer: 0, source: sourceStartFrame, mode: 'forward' },
 				{ outer: durationFrames / 2, source: sourceStartFrame + sourceDurationFrames * .75, mode: 'forward' },
 				{ outer: durationFrames, source: sourceStartFrame + sourceDurationFrames, mode: 'forward' },
-			] } } : {}) });
+			] } }) });
 		const original = createSoundscaperProject({ id: 'project', sampleRate: 48_000, sources: [source], clips: [clip],
 			tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 		let history = createSoundscaperProjectHistory(original);

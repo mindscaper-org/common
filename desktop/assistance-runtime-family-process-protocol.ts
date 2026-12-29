@@ -134,8 +134,8 @@ export function validateAssistanceRuntimeFamilyDescriptorV1(
 		familyId, runtimeVersion: definition.runtimeVersion,
 		target: record.target as AssistanceRuntimeFamilyTargetId,
 		executionProvider: 'cpu', entrypoint, files: Object.freeze(files),
-		...(executionProviders ? { executionProviders } : {}),
-		...(accelerationEntrypoints ? { accelerationEntrypoints } : {}),
+		...(!!executionProviders && { executionProviders }),
+		...(!!accelerationEntrypoints && { accelerationEntrypoints }),
 	});
 }
 

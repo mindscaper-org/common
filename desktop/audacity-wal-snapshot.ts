@@ -49,7 +49,7 @@ export async function prepareAudacityWalSnapshot(original: string, { recover = f
 		for (const [index, source] of paths.entries()) {
 			if (!same(stamps[index] ?? null, await stamp(source))) throw new Error('The Audacity project or its companions changed during recovery. Close Audacity and try again.');
 		}
-		return { path, dispose, ...(prefix?.walTailOmitted ? { walTailOmitted: true } : {}) };
+		return { path, dispose, ...(!!prefix?.walTailOmitted && { walTailOmitted: true }) };
 	} catch (error) { await dispose(); throw error; }
 }
 

@@ -37,7 +37,7 @@ export function createApplicationWindowMenu(context, viewMenu, actions) {
 			...(projects.length ? [divider()] : []),
 			...workspaceSwitcherOptions(productId, copy, preferences.workspace.custom).map((workspace) => ({
 				id: `workspace-${workspace.id}`,
-				...(customWorkspaceIds.has(workspace.id) ? { documentationId: 'workspace-custom' } : {}),
+				...(!!customWorkspaceIds.has(workspace.id) && { documentationId: 'workspace-custom' }),
 				label: workspace.name,
 				checked: preferences.workspace.activeId === workspace.id,
 				onClick: () => viewMenu.setWorkspace(workspace.id),

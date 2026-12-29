@@ -92,7 +92,7 @@ export async function renderMotionCompositionFrame(frame: MotionCompositionFrame
 					const local = await renderMotionLayerLocalSource(layer, current, { ...options, renderPrecomposition: render });
 					options.onProgress?.();
 					const matte = layer.state.matte ? layers.get(layer.state.matte.layerId) : undefined;
-					group.push({ ...plane, local, ...(layer.state.matte ? { matte: { surface: matte ? await sourceFor(matte) : null, opacity: matte?.state.transform.opacity ?? 1, mode: layer.state.matte.mode } } : {}) }); mark(layer); continue;
+					group.push({ ...plane, local, ...(!!layer.state.matte && { matte: { surface: matte ? await sourceFor(matte) : null, opacity: matte?.state.transform.opacity ?? 1, mode: layer.state.matte.mode } }) }); mark(layer); continue;
 				}
 				if (!matteIds.has(layer.state.id)) await flushDepth();
 				if (layer.state.kind === 'adjustment') {

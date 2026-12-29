@@ -28,7 +28,7 @@ export function createWebVttCueIdentities(
 		losses.push(captionLoss('cue-identity-normalized', `cues.${cue.id}.id`, ffmpegOnly
 			? 'The cue identifier was changed so FFmpeg reads this block as a subtitle.'
 			: 'WebVTT reserves this cue identifier as a global block keyword.',
-		{ source: cue.id, id: identifier, ...(ffmpegOnly ? { consumer: 'ffmpeg' } : {}) }));
+		{ source: cue.id, id: identifier, ...(!!ffmpegOnly && { consumer: 'ffmpeg' }) }));
 	}
 	return identities;
 }

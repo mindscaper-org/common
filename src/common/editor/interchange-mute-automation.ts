@@ -52,7 +52,7 @@ export function interchangeMuteAutomationMayOpen(project: unknown): (kind: Strip
 		}
 		if (!delivered.length) continue;
 		const options = { sampleRate: Number(document.sampleRate),
-			...(isTempoMap(document.tempoMap) ? { tempoMap: document.tempoMap } : {}) };
+			...(!!isTempoMap(document.tempoMap) && { tempoMap: document.tempoMap }) };
 		const points = resolveAutomationLanePointFramesV21(lane, options);
 		const at = createAutomationLaneFrameEvaluatorV21(lane, options);
 		// Mute is a discrete native parameter: its admitted segments are holds.

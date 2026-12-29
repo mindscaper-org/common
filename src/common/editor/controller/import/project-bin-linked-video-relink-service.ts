@@ -271,7 +271,7 @@ export function createProjectBinLinkedVideoRelinkService(
 				source,
 				candidate.locatorId,
 				Object.freeze({
-					...(changedContent ? { admission: 'changed-content' as const } : {}),
+					...(!!changedContent && { admission: 'changed-content' as const }),
 					expectedBindingToken: oldBinding.bindingToken,
 					expectedLocatorRevision: candidate.locatorRevision,
 					expectedSnapshot: file,

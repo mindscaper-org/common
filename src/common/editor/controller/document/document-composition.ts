@@ -118,9 +118,9 @@ export function createDocumentComposition(dependencies: DocumentCompositionDepen
 		hasUnsavedSessionChanges: () => session.getSnapshot().tabs.some(tab => tab.dirty),
 		isReadOnly: () => state.readOnly || Boolean(state.takeCycleRecovery || state.takeCycleRecoveryInspecting),
 		loadPersistedSnapshot: store.loadProject?.bind(store),
-		...(store.saveProjectIfCurrentWithWriteFence ? { getWriteFence: (projectId: string) =>
+		...(!!store.saveProjectIfCurrentWithWriteFence && { getWriteFence: (projectId: string) =>
 			state.projectLock?.projectId === projectId && !state.projectLock.readOnly
-				? state.projectLock.writeFence ?? null : null } : {}),
+				? state.projectLock.writeFence ?? null : null }),
 		cloneProject: projectRuntime.cloneProject,
 		prepareSnapshot: dependencies.prepareProjectSnapshot
 			? async (snapshot, purpose) => {
@@ -133,17 +133,15 @@ export function createDocumentComposition(dependencies: DocumentCompositionDepen
 		admitProjectPublication: (bytes) => dependencies.preflightStorage(bytes, 'project'),
 		collectProtectedLinkedOriginalSourceReferences: () => retention.liveSessionLinkedOriginalSourceReferences(),
 		saveProject: (snapshot, saveOptions) => store.saveProject(snapshot, saveOptions),
-		...(store.createProjectIfAbsent ? { createProjectIfAbsent: (snapshot: DocumentProject, saveOptions: Parameters<DocumentCompositionStore['saveProject']>[1]) =>
-			createInitialProjectSnapshot((candidate, options) => store.createProjectIfAbsent!(candidate, options), snapshot, saveOptions) } : {}),
-		...(store.saveProjectIfCurrentWithWriteFence
-			? { saveProjectIfCurrentWithWriteFence: async (
+		...(!!store.createProjectIfAbsent && { createProjectIfAbsent: (snapshot: DocumentProject, saveOptions: Parameters<DocumentCompositionStore['saveProject']>[1]) =>
+			createInitialProjectSnapshot((candidate, options) => store.createProjectIfAbsent!(candidate, options), snapshot, saveOptions) }),
+		...(!!store.saveProjectIfCurrentWithWriteFence && { saveProjectIfCurrentWithWriteFence: async (
 				expected: DocumentProject, snapshot: DocumentProject, writeFence: string,
 				saveOptions: Parameters<NonNullable<typeof store.saveProjectIfCurrentWithWriteFence>>[3],
 			) => saveFencedProjectSnapshot(
 				(value, candidate, fence, options) => store.saveProjectIfCurrentWithWriteFence!(value, candidate, fence, options),
 				expected, snapshot, writeFence, saveOptions,
-			) }
-			: {}),
+			) }),
 		onPublicationConflict: (projectId) => {
 			if (document.get()?.id !== projectId) return;
 			state.readOnly = true;

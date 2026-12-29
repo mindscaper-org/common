@@ -122,7 +122,7 @@ export class MotionSustainedCdp {
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(() => { this.#pending.delete(id); reject(new Error(`CDP observation timed out: ${method}`)); }, 10000);
 			this.#pending.set(id, { resolve, reject, timer, sessionId });
-			try { this.#socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); }
+			try { this.#socket.send(JSON.stringify({ id, method, params, ...(!!sessionId && { sessionId }) })); }
 			catch (error) { clearTimeout(timer); this.#pending.delete(id); reject(error); }
 		});
 	}

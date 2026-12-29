@@ -108,8 +108,8 @@ function changesForClip(clip: ClipFadeTarget, edit: SelectedClipFadeEdit, sample
 	if (edit.kind !== 'properties') return changes;
 	return {
 		...changes,
-		...(Object.hasOwn(edit.changes, 'fadeInShape') ? { fadeInShape: edit.changes.fadeInShape } : {}),
-		...(Object.hasOwn(edit.changes, 'fadeOutShape') ? { fadeOutShape: edit.changes.fadeOutShape } : {}),
+		...(!!Object.hasOwn(edit.changes, 'fadeInShape') && { fadeInShape: edit.changes.fadeInShape }),
+		...(!!Object.hasOwn(edit.changes, 'fadeOutShape') && { fadeOutShape: edit.changes.fadeOutShape }),
 	};
 }
 

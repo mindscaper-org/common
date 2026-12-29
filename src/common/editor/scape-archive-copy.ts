@@ -75,7 +75,7 @@ export async function copyFutureScapeArchive(
 		const chunk = await source.read({
 			offset,
 			length: Math.min(source.maximumReadBytes, source.size - offset),
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 		await write(chunk);
 		offset += chunk.byteLength;

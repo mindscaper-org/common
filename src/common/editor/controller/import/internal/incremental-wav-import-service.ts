@@ -160,13 +160,13 @@ export function createIncrementalPcmImporter(runtime: IncrementalPcmImportRuntim
 				originalSampleRate: descriptor.sampleRate,
 				contentSha256: contentIdentity.contentSha256,
 				byteLength: contentIdentity.byteLength,
-				...((wavMetadata.sourceBext || wavMetadata.sourceIxml || wavMetadata.sourceCart || wavMetadata.sourceAdm || descriptor.rexLoop) ? { opaqueExtensions: {
+				...(!!(wavMetadata.sourceBext || wavMetadata.sourceIxml || wavMetadata.sourceCart || wavMetadata.sourceAdm || descriptor.rexLoop) && { opaqueExtensions: {
 					...(descriptor.rexLoop ? { [REX_LOOP_EXTENSION]: descriptor.rexLoop } : {}),
 					...(wavMetadata.sourceBext ? { bext: wavMetadata.sourceBext } : {}),
 					...(wavMetadata.sourceIxml ? { ixml: wavMetadata.sourceIxml } : {}),
 					...(wavMetadata.sourceCart ? { cart: wavMetadata.sourceCart } : {}),
 					...(wavMetadata.sourceAdm ? { adm: wavMetadata.sourceAdm } : {}),
-				} } : {}),
+				} }),
 			};
 			const prepared = prepareImportedMediaCommand(source, {
 				title: trackName,

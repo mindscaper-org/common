@@ -160,7 +160,7 @@ function createRuntime(
 			catch { return failed('security-failed', 'The FLAC request failed main-process validation.'); }
 			throwIfAborted(options?.signal);
 			const preflight = await provider.preflight(options?.operation, Object.freeze({
-				...(options?.signal ? { signal: options.signal } : {}),
+				...(!!options?.signal && { signal: options.signal }),
 			}));
 			if (preflight.disposition !== 'supported' || request.format !== 'flac') {
 				return failed('unavailable', 'The bundled FLAC provider does not support this exact operation.');

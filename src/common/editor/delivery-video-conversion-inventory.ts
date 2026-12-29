@@ -115,8 +115,8 @@ export function inventoryVideoDeliveryConversions(
 			severity: source.degradedFrom ? 'warning' : 'info',
 			data: {
 				target: source.deliveryTargetId,
-				...(source.degradedFrom ? { requested: source.degradedFrom } : {}),
-				...(source.degradedFrom ? { blocker: 'executor-unavailable' } : {}),
+				...(!!source.degradedFrom && { requested: source.degradedFrom }),
+				...(!!source.degradedFrom && { blocker: 'executor-unavailable' }),
 			},
 		});
 	}

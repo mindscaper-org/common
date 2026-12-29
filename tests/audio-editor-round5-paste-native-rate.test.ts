@@ -44,8 +44,8 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 		tracks: [{ sourceTrackId: 'copied-track', sourceTrackName: 'Copied', sourceTrackType: 'audio',
 			clips: [{ key: 'copy', kind: 'audio', sourceId: copied.id, offsetFrame: 0,
 				sourceStartFrame: 0, sourceDurationFrames: copied.frameCount, durationFrames, reversed,
-				...(options.loop ? { opaqueExtensions: { 'org.soundscaper.clip-loop/v1': {
-					periodFrames: frames, offsetFrames: 0 } } } : {}) }] }] };
+				...(!!options.loop && { opaqueExtensions: { 'org.soundscaper.clip-loop/v1': {
+					periodFrames: frames, offsetFrames: 0 } } }) }] }] };
 	const command: Extract<AudioEditorCommand, { type: 'clipboard/paste' }> = {
 		type: 'clipboard/paste', clipboard, atFrame: 2400, mode: 'overlap', pasteIntoExistingClip: true,
 		trackMap: { 'copied-track': 'track' }, clipIds: { copy: 'pasted' }, collisionClipIds: ['clip'],

@@ -116,7 +116,7 @@ export async function planFramescaperDurableScapeExportAssets(
 			mimeType: reference.mimeType,
 			size,
 			expectedSha256: reference.sha256,
-			...(reference.timingReference ? { timingReference: reference.timingReference } : {}),
+			...(!!reference.timingReference && { timingReference: reference.timingReference }),
 		}));
 	}
 	return Object.freeze(assets);

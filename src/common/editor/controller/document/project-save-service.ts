@@ -445,16 +445,14 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 				}
 			};
 			const saveOptions = {
-				...(allowFileSizeWarning ? { confirmFileSizeWarning: dependencies.confirmFileSizeWarning } : {}),
+				...(!!allowFileSizeWarning && { confirmFileSizeWarning: dependencies.confirmFileSizeWarning }),
 				assertCurrent: () => { assertWriteAccess(allowFileSizeWarning); },
 				admitProjectPublication: async (bytes: number) => {
 					assertWriteAccess();
 					await dependencies.admitProjectPublication(bytes);
 					assertWriteAccess();
 				},
-				...(protectedLinkedOriginalSourceReferences
-					? { protectedLinkedOriginalSourceReferences }
-					: {}),
+				...(!!protectedLinkedOriginalSourceReferences && { protectedLinkedOriginalSourceReferences }),
 			};
 			try {
 				if (dependencies.saveProjectIfCurrentWithWriteFence) {

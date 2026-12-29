@@ -66,7 +66,7 @@ export function createCaptureComposition<Binding>(
 	const { recordPersistedSnapshot } = dependencies.app;
 	const proxyScheduler = dependencies.proxy.createScheduler?.({
 		runtime: dependencies.proxy.runtime, helperTimingProbe: dependencies.proxy.helperTimingProbe,
-		...(recordPersistedSnapshot ? { recordPersistedSnapshot } : {}),
+		...(!!recordPersistedSnapshot && { recordPersistedSnapshot }),
 		quiesceProjectSaves: runtime.createProxySaveQuiescence(dependencies.proxy.saves),
 		synchronizeActiveProject: runtime.createProxyActiveProjectSynchronizer(dependencies.proxy.activeProject),
 	}) ?? null;
@@ -74,7 +74,7 @@ export function createCaptureComposition<Binding>(
 		...dependencies.derivatives,
 		createVideoFrameExtractor: createAudioEditorVideoFrameExtractor,
 		videoThumbnailTimes: audioEditorVideoThumbnailTimes,
-		...(proxyScheduler ? { scheduleProxy: proxyScheduler } : {}),
+		...(!!proxyScheduler && { scheduleProxy: proxyScheduler }),
 	});
 	const authority = runtime.createProjectWriteAuthority(dependencies.authority);
 	const binding = runtime.createAppBinding({

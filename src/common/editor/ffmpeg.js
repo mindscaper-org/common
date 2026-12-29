@@ -441,7 +441,7 @@ export function createEditorFfmpeg(options = {}) {
 		return runFfmpegMediaFileOperation(
 			{ run, terminateRuntime },
 			operation,
-			{ ...(settings.signal ? { signal: settings.signal } : {}), prefix: 'editor-trim' },
+			{ ...(!!settings.signal && { signal: settings.signal }), prefix: 'editor-trim' },
 		);
 	}
 
@@ -451,7 +451,7 @@ export function createEditorFfmpeg(options = {}) {
 		return runFfmpegMediaFileOperation(
 			{ run, terminateRuntime },
 			operation,
-			{ ...(settings.signal ? { signal: settings.signal } : {}), prefix: 'editor-proxy' },
+			{ ...(!!settings.signal && { signal: settings.signal }), prefix: 'editor-proxy' },
 		);
 	}
 

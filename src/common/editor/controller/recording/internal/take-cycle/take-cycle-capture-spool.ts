@@ -299,7 +299,7 @@ export function createTakeCycleCaptureSourceSpool(
 		let writtenFrames = 0;
 		let expectedChunkIndex = 0;
 		for await (const chunk of sources.chunks(draft.draftId, {
-			...(signal ? { signal } : {}), expectedSource: stored,
+			...(!!signal && { signal }), expectedSource: stored,
 		})) {
 			throwIfAborted(signal);
 			const span = draft.lane.captureSpans[expectedChunkIndex];

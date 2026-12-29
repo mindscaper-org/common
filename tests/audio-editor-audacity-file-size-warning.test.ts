@@ -23,7 +23,7 @@ function audacityFixture(accept: boolean, failOpfsCreate = false) {
 		confirmFileSizeWarning: async (warning) => { warnings.push(warning.byteLength); return accept; } });
 	const base = fixture.runtime.createAup4Client({});
 	const client: NativeAup4Client = { ...base,
-		...(failOpfsCreate ? { initialize: async () => ({ opfs: true }) } : {}),
+		...(!!failOpfsCreate && { initialize: async () => ({ opfs: true }) }),
 		create: async () => { creates += 1; return failOpfsCreate ? { backend: 'memory' } : undefined; },
 		openFile: async (_id, _file, options) => { opened.push(options); return { readOnly: false }; },
 		writeSnapshot: async (_id, _project, _sources, options) => {

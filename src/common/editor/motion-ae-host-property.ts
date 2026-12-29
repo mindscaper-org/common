@@ -41,7 +41,7 @@ export function readMotionAeHostProperty(
 		if (matchName === 'ADBE Mask Atom' && host.mask) return { kind, name, matchName, children, mask: host.mask(property) };
 		if (matchName.indexOf('ADBE Vector ') === 0 || matchName === 'ADBE Gaussian Blur 2') {
 			const style = matchName.indexOf('ADBE Vector ') === 0 ? host.vector?.(property) : undefined;
-			return { kind, name, matchName, children, ...(property.canSetEnabled === true && typeof property.enabled === 'boolean' && { enabled: property.enabled }), ...(style ? { vectorStyle: style } : {}) };
+			return { kind, name, matchName, children, ...(property.canSetEnabled === true && typeof property.enabled === 'boolean' && { enabled: property.enabled }), ...(!!style && { vectorStyle: style }) };
 		}
 		return { kind, name, matchName, children };
 	}

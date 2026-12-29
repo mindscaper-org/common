@@ -90,7 +90,7 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 		const detail = decoded.warnings.map(formatLegacyAupWarning).filter(Boolean).join(' ');
 		const missingSamples: unknown = structure.missingAudioSamples;
 		const noticeLocalization: LocalizedPresentationMessage = {
-			key: 'aupImported', fallback: copy.aupImported, ...(detail ? { suffix: ` ${detail}` } : {}),
+			key: 'aupImported', fallback: copy.aupImported, ...(!!detail && { suffix: ` ${detail}` }),
 			...(typeof missingSamples === 'number' && missingSamples > 0 && {
 				append: [' ', { key: 'aupRecoveredMissingAudio', parameters: { count: missingSamples } }],
 			}),

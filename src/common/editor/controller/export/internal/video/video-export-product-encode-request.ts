@@ -31,7 +31,7 @@ export function productEncodeRequest(
 		timingBySourceId: timingIndexes.timingBySourceId,
 		timingViewsBySourceId: timingIndexes.timingViewsBySourceId,
 		videoBlobs,
-		...(generatedSources ? { generatedSources } : {}),
+		...(!!generatedSources && { generatedSources }),
 		audioMix,
 		editorFfmpeg,
 		webCodecs,

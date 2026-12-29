@@ -52,7 +52,7 @@ export function parametricEqProcessingError(value: unknown): ParametricEqProcess
 		{
 			name: 'ParametricEqProcessingError',
 			...(details.status != null && { status: details.status }),
-			...(details.effectId ? { effectId: details.effectId } : {}),
+			...(!!details.effectId && { effectId: details.effectId }),
 		},
 	);
 }

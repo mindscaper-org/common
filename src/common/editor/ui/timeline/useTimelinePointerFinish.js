@@ -115,8 +115,8 @@ export function useTimelinePointerFinish({
 				currentTrackId: session.lane.dataset.trackId ?? null, pixelsPerSecond, sampleRate,
 			});
 			run(() => controller.actions.timeline.adjustSelection(selection.startFrame, selection.endFrame, {
-				...(session.trackIds ? { trackIds: session.trackIds } : {}),
-				...(session.frequencyRange ? { frequencyRange: session.frequencyRange } : {}),
+				...(!!session.trackIds && { trackIds: session.trackIds }),
+				...(!!session.frequencyRange && { frequencyRange: session.frequencyRange }),
 			}, { snap: false }));
 			return;
 		}
@@ -432,7 +432,7 @@ export function useTimelinePointerFinish({
 					const endFrame = session.lastRawEndFrame ?? session.startFrame;
 					setSelectionPreview({
 						...timelineSelectionDragRange(project, session.startFrame, endFrame, false, durationFrames),
-						...(session.lastTrackIds ? { trackIds: session.lastTrackIds } : {}),
+						...(!!session.lastTrackIds && { trackIds: session.lastTrackIds }),
 					});
 				} else if (session.unsnappedPreview) {
 					session.preview = session.unsnappedPreview;

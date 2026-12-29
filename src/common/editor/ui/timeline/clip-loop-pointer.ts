@@ -66,7 +66,7 @@ export function clipStretchPointerPreview(session: Session, clientX: number, pix
 			sourceStartFrame: original.sourceStartFrame, sourceDurationFrames: original.sourceDurationFrames,
 			opaqueExtensions: original.opaqueExtensions,
 			...clipLoopTransformFields(original, { durationFrames: nextDuration }),
-			...(readClipLoop(stored) ? { waveformPreviewKind: 'rate-stretch' as const } : {}),
+			...(!!readClipLoop(stored) && { waveformPreviewKind: 'rate-stretch' as const }),
 		};
 	};
 	const previews = originals.map(({ clipId, clip }) => previewFor(clipId, clip));

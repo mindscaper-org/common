@@ -38,7 +38,7 @@ for (const { widths, streamed, requestedWidth } of [
 		let closedStreams = 0;
 		const fixture = createFixture({ getProject: () => project as unknown as AudioGeneratorDocument,
 			createId: prefix => `generated-${prefix}-${++ids}`,
-			...(streamed ? {
+			...(!!streamed && {
 				generateStream: async (_type, options) => {
 					const channelCount = Number(options.channelCount);
 					return { type: 'silence', sampleRate: 48_000, frameCount: 100, channelCount,
@@ -50,7 +50,7 @@ for (const { widths, streamed, requestedWidth } of [
 					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 					return { length, sampleRate, numberOfChannels: channelCount, getChannelData: channel => channels[channel]! };
 				},
-			} : {}),
+			}),
 			commit: command => { project = applySoundscaperProjectCommand(project, command); commits++; } });
 		fixture.state.selectedTrackId = 'track-0';
 		await createAudioGeneratorService(fixture.dependencies).generateSignal('silence', { channelCount: requestedWidth });

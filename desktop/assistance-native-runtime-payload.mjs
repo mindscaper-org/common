@@ -65,7 +65,7 @@ export function assistanceNativeRuntimeStageSummary(manifestValue, targetId) {
 		runtimeId: manifest.runtimeId,
 		version: manifest.version,
 		manifestSha256,
-		...(target.executionProviders ? { executionProviders: [...target.executionProviders] } : {}),
+		...(!!target.executionProviders && { executionProviders: [...target.executionProviders] }),
 		payload: {
 			root: manifest.runtimePrefix,
 			files: Object.fromEntries(packages.flatMap((descriptor) => (

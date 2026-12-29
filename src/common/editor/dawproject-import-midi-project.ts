@@ -35,7 +35,7 @@ export function appendDawprojectMidi(events: readonly DawprojectMidiEvent[], bui
 		const color = dawprojectImportColor(event.color, build.draft, { kind: 'clip', id: clipId });
 		clips.push(withMidiClipData({ kind: 'audio', id: clipId, title: name, sourceId,
 			timelineStartFrame: event.startFrame, sourceStartFrame: 0, sourceDurationFrames: duration,
-			durationFrames: duration, ...dawprojectImportedClipFades(event, event.startFrame, duration), ...(color ? { color } : {}) }, event.data));
+			durationFrames: duration, ...dawprojectImportedClipFades(event, event.startFrame, duration), ...(!!color && { color }) }, event.data));
 		track.clipIds.push(clipId);
 		widths.set(track.id, Math.max(widths.get(track.id) ?? 0, 1));
 		output.push({ sourceId, sampleRate: build.sampleRate, frameCount: duration, instrument: owner?.instrument ?? 'triangle', data: event.data });

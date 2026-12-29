@@ -43,8 +43,8 @@ function fixture(grouped: boolean) {
 		tracks: [{ type: 'video', id: 'picture', name: 'Picture', clipIds: ['take'] }],
 		sequences: [{ id: 'main', name: 'Main', rate: { num: 25, den: 1 }, trackIds: ['picture'] }],
 		primarySequenceId: 'main',
-		...(grouped ? { multicameraGroups: [{ id: 'group', projectId: 'programme', sequenceId: 'main', outputClipId: 'take', activeMemberId: 'a',
+		...(!!grouped && { multicameraGroups: [{ id: 'group', projectId: 'programme', sequenceId: 'main', outputClipId: 'take', activeMemberId: 'a',
 			members: [{ id: 'a', groupId: 'group', sourceId: 'camera-a', syncOffsetSamples: 0 },
-				{ id: 'b', groupId: 'group', sourceId: 'camera-b', syncOffsetSamples: 0 }] }] } : {}),
+				{ id: 'b', groupId: 'group', sourceId: 'camera-b', syncOffsetSamples: 0 }] }] }),
 	});
 }

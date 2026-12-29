@@ -333,7 +333,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 				hasAudio: Boolean(canonicalAudio),
 				posterStorageKey: null,
 				thumbnailStorageKey: null,
-				opaqueExtensions: {}, ...(importOptions.sourceProvenance ? { provenance: importOptions.sourceProvenance } : {}),
+				opaqueExtensions: {}, ...(!!importOptions.sourceProvenance && { provenance: importOptions.sourceProvenance }),
 			}, conformedAtIngest ? null : importOptions.externalMedia, 'video');
 			if (canonicalAudio && !audioContentIdentity) throw new Error(
 				'Extracted audio content identity is unavailable after persistence.');
@@ -355,7 +355,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 					...(selectedAudioStreamIndex !== undefined && { videoAudioProgramme: {
 						streamIndex: selectedAudioStreamIndex, pictureFrameCount: timelineDurationFrames,
 					} }) },
-				...(importOptions.sourceProvenance ? { provenance: importOptions.sourceProvenance } : {}),
+				...(!!importOptions.sourceProvenance && { provenance: importOptions.sourceProvenance }),
 			}, conformedAtIngest || !importOptions.externalMedia ? null : { ...importOptions.externalMedia, decodeSampleRate: decodedAudioSampleRate }, 'video-audio') : null;
 			const videoClip = {
 				kind: 'video',
@@ -477,7 +477,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 				clipId: videoClipId,
 				audioClipId,
 				trackId: selectedTrackId,
-				...(audioDecodeNotice ? { notice: audioDecodeNotice } : {}),
+				...(!!audioDecodeNotice && { notice: audioDecodeNotice }),
 			});
 		} catch (error) {
 			await pendingPublication;

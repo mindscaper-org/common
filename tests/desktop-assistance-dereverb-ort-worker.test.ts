@@ -117,7 +117,7 @@ function fakeRuntime(
 			options: Parameters<AssistanceOnnxRuntimeModuleV1['InferenceSession']['create']>[1]) => {
 			onCreate?.(modelPath, options);
 			return Object.freeze({ inputNames, outputNames, run,
-				...(release ? { release } : {}) });
+				...(!!release && { release }) });
 		},
 	}) });
 }

@@ -105,8 +105,8 @@ export async function main(args: readonly string[]): Promise<void> {
 	const options = parseModuleCommandArguments(args, resolve(import.meta.dirname, '..'));
 	const event = process.env.GITHUB_EVENT_NAME;
 	const canFocus = event === 'pull_request' || (event === 'push' && ['refs/heads/main', 'refs/heads/next'].includes(process.env.GITHUB_REF ?? ''));
-	const plan = collectRepositoryModulePlan(options.root, { ...(options.base ? { base: options.base } : {}),
-		...(options.modules ? { modules: options.modules } : {}), productChecks: options.ci, full: options.ci && (!canFocus || !options.base || options.base === 'full') });
+	const plan = collectRepositoryModulePlan(options.root, { ...(!!options.base && { base: options.base }),
+		...(!!options.modules && { modules: options.modules }), productChecks: options.ci, full: options.ci && (!canFocus || !options.base || options.base === 'full') });
 	if (options.output) {
 		const file = resolve(options.root, options.output);
 		mkdirSync(dirname(file), { recursive: true });

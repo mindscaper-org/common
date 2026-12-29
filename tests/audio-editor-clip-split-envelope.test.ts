@@ -49,7 +49,7 @@ function projectWith(envelope: readonly EnvelopePoint[], fades = true) {
 			durationFrames: DURATION,
 			sourceStartFrame: 0,
 			envelope: envelope.map((point) => ({ ...point })),
-			...(fades ? { fadeInFrames: 200, fadeOutFrames: 200 } : {}),
+			...(!!fades && { fadeInFrames: 200, fadeOutFrames: 200 }),
 		})],
 		sequences: [{ id: 'main', trackIds: ['track'] }],
 		primarySequenceId: 'main',

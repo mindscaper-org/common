@@ -33,7 +33,7 @@ function desktopFixture(options: Readonly<{ missing?: boolean; relink?: boolean;
 	const fileService: NativeProjectFileService = {
 		isDesktop: true,
 		async resolveSesxMedia({ relativePath, mediaRootId }) {
-			lookups.push({ relativePath, ...(mediaRootId ? { mediaRootId } : {}) });
+			lookups.push({ relativePath, ...(!!mediaRootId && { mediaRootId }) });
 			if (options.missing || (options.relink && !mediaRootId)) return { status: 'missing' };
 			return { status: 'found', descriptor: { id: 'c'.repeat(64), name: relativePath,
 				readProfile: 'linked-audio-range-v1', size: audio.size, lastModified: 0, mimeType: 'audio/wav',

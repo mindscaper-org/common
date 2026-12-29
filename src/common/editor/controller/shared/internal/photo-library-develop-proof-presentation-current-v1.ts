@@ -20,7 +20,7 @@ export async function presentPhotoDevelopProofAfterCurrentV1(view: Readonly<Phot
 	if (!view.softProof) throw new TypeError('Output proof requires its captured policy.');
 	return withImageOutputSoftProofCurrentV1({ frame: output.frame, softProof: view.softProof, signal }, proof =>
 		withPhotoDevelopDisplayFrameCurrentV1({ frame: proof.frame, signal,
-			...(view.maskOverlay ? { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode } : {}) }, display => {
+			...(!!view.maskOverlay && { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode }) }, display => {
 			checkRepairSignalV1(signal); if (!current()) return null;
 			paint(view.after, display.frame, { limits: PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1.render, signal }); checkRepairSignalV1(signal);
 			if (display.overlay && view.overlay) { paint(view.overlay, display.overlay, { limits: PHOTO_DEVELOP_FULL_RESOLUTION_LIMITS_V1.render, signal }); checkRepairSignalV1(signal); }

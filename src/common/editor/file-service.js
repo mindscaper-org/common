@@ -91,13 +91,13 @@ export function createAudioEditorFileService(options = {}) {
 		temporaryDataStatus: () => bridge?.temporaryDataStatus?.() ?? null,
 		chooseTemporaryDataFolder: () => bridge?.chooseTemporaryDataFolder?.() ?? null,
 		confirmProjectSave: (value) => bridge?.confirmProjectSave?.(value) ?? 'cancel',
-		...((typeof __SCAPE_DESKTOP_RENDERER__ === 'undefined' || __SCAPE_DESKTOP_RENDERER__) ? {
+		...(!!(typeof __SCAPE_DESKTOP_RENDERER__ === 'undefined' || __SCAPE_DESKTOP_RENDERER__) && {
 			readMcpStatus: () => bridge?.readMcpStatus?.() ?? null,
 			startMcp: () => bridge?.startMcp?.() ?? null,
 			stopMcp: () => bridge?.stopMcp?.() ?? null,
 			onMcpRequest: (listener) => subscribeBridgeEvent(bridge, 'onMcpRequest', listener),
 			respondMcpRequest: (response) => bridge?.respondMcpRequest?.(response),
-		} : {}),
+		}),
 		chooseFiles,
 		protectProjectCopySource,
 		openReadDescriptor,
@@ -153,7 +153,7 @@ export function createAudioEditorFileService(options = {}) {
 		if (!bridge?.chooseFiles) return [];
 		const descriptors = await bridge.chooseFiles({
 			purpose: normalizePurpose(request.purpose, ['project', 'scape', 'audacity-recovery', 'audio', 'video', 'audio-video', 'media', 'image', 'labels', 'lut', 'legacy-video', 'cineform']),
-			...(request.multiple ? { multiple: true } : {}),
+			...(!!request.multiple && { multiple: true }),
 		});
 		return Array.isArray(descriptors) ? descriptors.filter(isReadDescriptor) : [];
 	}
@@ -259,7 +259,7 @@ export function createAudioEditorFileService(options = {}) {
 				purpose,
 				suggestedName,
 				...(request.projectCopySourceId !== undefined && { projectCopySourceId: request.projectCopySourceId }),
-				...(request.mimeType ? { mimeType: String(request.mimeType) } : {}),
+				...(!!request.mimeType && { mimeType: String(request.mimeType) }),
 			});
 		}
 		if (purpose === 'audio-sd2') throw new TypeError('Sound Designer II export requires the desktop app.');

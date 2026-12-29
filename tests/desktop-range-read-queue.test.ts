@@ -35,7 +35,7 @@ async function fixture(context: TestContext, kind: Kind, count = 1) {
 	}
 	const handler = createProtocolHandler({ rendererRoot: directory, runtimeRoot: directory, readCapabilities: store });
 	const request = (index = 0, signal?: AbortSignal) => handler(new Request(descriptors[index]!.url, {
-		headers: { Range: 'bytes=0-3' }, ...(signal ? { signal } : {}),
+		headers: { Range: 'bytes=0-3' }, ...(!!signal && { signal }),
 	}));
 	return { owner, store, descriptors, request };
 }

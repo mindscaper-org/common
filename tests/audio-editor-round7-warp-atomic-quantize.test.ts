@@ -18,10 +18,10 @@ for (const alreadyMapped of [true, false]) test(`one ordinary Quantize is atomic
 		sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', title: 'Drums', sourceId: source.id,
 		timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 48_000, sourceDurationFrames: 48_000,
-		...(alreadyMapped ? { warpMap: { feature: 'audio-warp', points: [
+		...(!!alreadyMapped && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' },
 			{ outer: 48_000, source: 48_000, mode: 'forward' },
-		] } } : {}) });
+		] } }) });
 	const original = createSoundscaperProject({ id: 'warp-atomic', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	let history = createSoundscaperProjectHistory(original);

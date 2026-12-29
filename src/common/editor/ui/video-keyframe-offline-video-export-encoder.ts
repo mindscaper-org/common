@@ -56,8 +56,8 @@ export function createVideoKeyframeOfflineEncoderRequest(
 		rgbaOutput: normalizeVideoRgbaOutput(request.rgbaOutput),
 		format: request.format,
 		quality: request.quality,
-		...(request.webCodecs ? { webCodecs: webCodecsEncode(request.webCodecs) } : {}),
-		...(request.audioMix ? { audioMix: request.audioMix } : {}),
+		...(!!request.webCodecs && { webCodecs: webCodecsEncode(request.webCodecs) }),
+		...(!!request.audioMix && { audioMix: request.audioMix }),
 		...request.encoderOptions,
 		signal: request.signal,
 		assertCurrent: request.assertCurrent, confirmFileSizeWarning: request.confirmFileSizeWarning,
@@ -74,9 +74,9 @@ export async function preflightVideoKeyframeOfflineEncoder(
 		frameSource,
 		format: request.format,
 		quality: request.quality,
-		...(request.webCodecs ? { videoEncoder: 'webcodecs' as const } : {}),
+		...(!!request.webCodecs && { videoEncoder: 'webcodecs' as const }),
 		inputPath: '/framescaper-keyframes-preflight.rgba',
-		...(request.audioMix ? { audioInputPath: '/framescaper-keyframes-preflight.wav' } : {}),
+		...(!!request.audioMix && { audioInputPath: '/framescaper-keyframes-preflight.wav' }),
 		outputPath: `/framescaper-keyframes-preflight.${getVideoExportFormat(request.format).extension}`,
 	};
 	for (const key of [
@@ -138,7 +138,7 @@ function webCodecsEncode(decision: VideoKeyframeOfflineWebCodecsDecision) {
 		codec: decision.codec,
 		bitrate: decision.bitrate,
 		...(rgbaColorSpace !== undefined && { rgbaColorSpace }),
-		...(decision.hardwareAcceleration ? { hardwareAcceleration: decision.hardwareAcceleration } : {}),
+		...(!!decision.hardwareAcceleration && { hardwareAcceleration: decision.hardwareAcceleration }),
 		encoderClass,
 		videoFrameClass,
 	});

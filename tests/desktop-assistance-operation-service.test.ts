@@ -64,9 +64,9 @@ async function fixture(t: TestContext, overrides: Readonly<{
 	});
 	const progress: unknown[] = [];
 	const service = createAssistanceOperationService({ registry, models, runtime,
-		...(overrides.voiceActivityRuntime ? { voiceActivityRuntime: overrides.voiceActivityRuntime } : {}),
-		...(overrides.diarizationRuntime ? { diarizationRuntime: overrides.diarizationRuntime } : {}),
-		...(overrides.shotDetectionRuntime ? { shotDetectionRuntime: overrides.shotDetectionRuntime } : {}),
+		...(!!overrides.voiceActivityRuntime && { voiceActivityRuntime: overrides.voiceActivityRuntime }),
+		...(!!overrides.diarizationRuntime && { diarizationRuntime: overrides.diarizationRuntime }),
+		...(!!overrides.shotDetectionRuntime && { shotDetectionRuntime: overrides.shotDetectionRuntime }),
 		onProgress: (value) => progress.push(value) });
 	return { service, registry, runtime, stagingRoot, modelPaths, progress };
 }

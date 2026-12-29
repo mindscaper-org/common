@@ -373,7 +373,7 @@ function richSoundscaperProject(midi = false) {
 	const clip = createClip({
 		id: 'voice-clip', sourceId: source.id, title: 'Voice', timelineStartFrame: 0,
 		durationFrames: 48_000, sourceStartFrame: 0, sourceDurationFrames: 48_000,
-		...(midi ? { notes: [{ id: 'midi-note', pitch: 60, startFrame: 0, durationFrames: 24_000, velocity: 100, channel: 0 }] } : {}),
+		...(!!midi && { notes: [{ id: 'midi-note', pitch: 60, startFrame: 0, durationFrames: 24_000, velocity: 100, channel: 0 }] }),
 	});
 	return createSoundscaperProject({
 		id: 'menu-reference-soundscaper', title: 'Menu reference', now: '2026-09-20T00:00:00.000Z',
@@ -410,10 +410,10 @@ function richSoundscaperVideoProject(linked = false) {
 	const options = framescaperV20Options();
 	return createSoundscaperProject({
 		...options,
-		...(linked ? {
+		...(!!linked && {
 			clips: (options.clips as readonly Record<string, unknown>[]).map(clip => ({ ...clip, avLinkId: 'camera-link' })),
 			tracks: (options.tracks as readonly Record<string, unknown>[]).map(track => ({ ...track, laneGroupId: 'camera-lanes' })),
-		} : {}),
+		}),
 		selection: { startFrame: 0, endFrame: 4_800, trackIds: ['video-track'], clipIds: ['video-clip'] },
 		loop: { enabled: true, startFrame: 0, endFrame: 4_800 },
 		snap: { enabled: true, unit: '1/4', division: '1/4', mode: 'nearest', triplets: false },
@@ -434,8 +434,8 @@ function richFramescaperProject(grouped: boolean, selection: 'video' | 'audio') 
 		sources: [...options.sources as readonly unknown[], secondVideoSource],
 		clips: (options.clips as readonly Readonly<Record<string, unknown>>[]).map((clip) => ({
 			...clip, avLinkId: grouped ? 'picture-and-sound-link' : null,
-			...(grouped && clip.id === 'video-clip' ? { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 } : {}),
-			...(grouped && clip.id === 'audio-clip' ? { sourceDurationFrames: 38_400, durationFrames: 38_400 } : {}),
+			...(!!(grouped && clip.id === 'video-clip') && { sourceInFrame: 1, sourceFrameCount: 8, sequenceFrameCount: 8 }),
+			...(!!(grouped && clip.id === 'audio-clip') && { sourceDurationFrames: 38_400, durationFrames: 38_400 }),
 		})),
 		tracks: (options.tracks as readonly Readonly<Record<string, unknown>>[]).map((track) => ({
 			...track, laneGroupId: 'picture-and-sound',

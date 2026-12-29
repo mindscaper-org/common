@@ -180,9 +180,9 @@ export function resolveLocalAssistanceBridge(value: unknown): LocalAssistanceBri
 	const invoke = (method: typeof API_METHODS[number], ...args: readonly unknown[]) =>
 		(candidate[method] as (...values: readonly unknown[]) => unknown).apply(candidate, [...args]);
 	const bridge: LocalAssistanceBridge = Object.freeze({
-		...(workflow ? { workflow } : {}),
-		...(semanticSearch ? { semanticSearch } : {}),
-		...(videoKeying ? { videoKeying } : {}),
+		...(!!workflow && { workflow }),
+		...(!!semanticSearch && { semanticSearch }),
+		...(!!videoKeying && { videoKeying }),
 		async models() {
 			return normalizeModels(await invoke('models'));
 		},
@@ -325,7 +325,7 @@ function normalizeRunRequest(value: unknown): LocalAssistanceRunRequest {
 	const settings = speech?.settings ?? (operation === 'video-keying' && Object.hasOwn(record, 'settings') ? normalizeCorridorKeyHintSettings(record.settings) : undefined);
 	if (!settings && Object.hasOwn(record, 'settings')) throw new TypeError('This operation does not admit settings.');
 	return Object.freeze({ contractVersion: 1, jobId: expectedJobId, operation,
-		selectionFence: speech ? speech.selectionFence : validateAssistanceSelectionFence(record.selectionFence), ...(settings ? { settings } : {}), models,
+		selectionFence: speech ? speech.selectionFence : validateAssistanceSelectionFence(record.selectionFence), ...(!!settings && { settings }), models,
 		inputs: Object.freeze(inputs), outputs: Object.freeze(outputs) });
 }
 

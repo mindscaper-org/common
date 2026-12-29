@@ -61,7 +61,7 @@ export function serializeDeliveryReport(
 			code: item.code,
 			disposition: item.disposition,
 			severity: item.severity,
-			...(item.message ? { message: item.message } : {}),
+			...(!!item.message && { message: item.message }),
 			scope: sortedRecord(item.scope),
 			data: sortedRecord(item.data),
 		})),

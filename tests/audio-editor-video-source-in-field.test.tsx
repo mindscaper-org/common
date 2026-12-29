@@ -27,7 +27,7 @@ for (const variableRate of [false, true]) {
 		});
 		const source = { id: 'source', kind: 'video', name: recording.file.name,
 			frameRate: recording.nominalRate, sourceFrameCount: recording.presentationTicks.length,
-			contentSha256: recording.sourceSha256, ...(variableRate ? { timingAsset: publication.reference } : {}),
+			contentSha256: recording.sourceSha256, ...(!!variableRate && { timingAsset: publication.reference }),
 			timingDecision: { mode: variableRate ? 'exact' : 'conform-cfr-at-ingest', rate: recording.nominalRate, backend: 'demuxer' },
 		};
 		if (variableRate) registerVideoTimingIndex(source, validateVideoTimingAssetBytes(publication.reference, publication.bytes));

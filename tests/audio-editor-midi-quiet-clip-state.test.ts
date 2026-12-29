@@ -131,7 +131,7 @@ function fixture(rows: readonly Occurrence[]) {
 	const document: MidiFileDocument = { sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [{ frame: 0, numerator: 4, denominator: 4 }], tracks };
 	validateMidiFileDocument(document);
 	const clips = rows.map((row, index) => createMidiClip({ id: `clip-${index}`, sourceId: `source-${index}`, title: `Clip ${index}`, timelineStartFrame: row.start,
-		durationFrames: row.end - row.start, ...(row.eligible ? {} : { reversed: true }), notes: row.notes.map((note, i) => ({ ...note, id: `${index}-${i}`, startFrame: note.startFrame - row.start })),
+		durationFrames: row.end - row.start, ...(!row.eligible && { reversed: true }), notes: row.notes.map((note, i) => ({ ...note, id: `${index}-${i}`, startFrame: note.startFrame - row.start })),
 		interchange: { events: row.events.map(event => ({ ...event, frame: event.frame - row.start })), tempos: [], signatures: [] } }));
 	const project = createSoundscaperProject({ sampleRate: 8000,
 		sources: rows.map((row, index) => ({ id: `source-${index}`, name: `Source ${index}`, sampleRate: 8000, channelCount: 1, frameCount: row.end - row.start, sampleFormat: 'float32', storageKey: `source-${index}` })), clips,

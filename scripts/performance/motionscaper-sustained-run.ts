@@ -130,7 +130,7 @@ async function qualify(config: Config, inputPin: Awaited<ReturnType<typeof hashM
 								comparison: compareMotionSustainedRgba(pixels, pictures.pictures[index]!.surface) };
 						});
 						if (selected) distinct(selected.map(value => value.decodedSha256));
-						outputs.push({ kind: format, destination: result.destination, transfer: result.transfer, ...(result.png ? { png: { ...result.png, selected } } : {}) });
+						outputs.push({ kind: format, destination: result.destination, transfer: result.transfer, ...(!!result.png && { png: { ...result.png, selected } }) });
 					}
 					const references = pictures.pictures.map(value => ({ index: value.index, rgba: Array.from(value.webmRgba) }));
 					outputs.push(await verifyMotionSustainedBrowserVideo(application, { url: config.browser.url, bundle: verifierBundle, directoryName: opfsName,

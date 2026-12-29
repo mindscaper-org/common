@@ -21,8 +21,8 @@ export function createDesktopVampAnalyzerRuntime(options) {
 	});
 	const sessions = new DesktopVampAnalyzerSessions({
 		registry, backend: options.backend,
-		...(options.mintSessionId ? { mintSessionId: options.mintSessionId } : {}),
-		...(options.onSessionFault ? { onFault: options.onSessionFault } : {}),
+		...(!!options.mintSessionId && { mintSessionId: options.mintSessionId }),
+		...(!!options.onSessionFault && { onFault: options.onSessionFault }),
 	});
 	return Object.freeze({
 		async scanRoot(owner, value) {

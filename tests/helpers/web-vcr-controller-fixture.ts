@@ -177,7 +177,7 @@ export function harness(options: Readonly<{
 				};
 			},
 		},
-		...((options.admissionGate || options.admissionFailure) ? {
+		...(!!(options.admissionGate || options.admissionFailure) && {
 			startAdmission: {
 				begin() {
 					calls.push('admission:begin');
@@ -198,7 +198,7 @@ export function harness(options: Readonly<{
 					};
 				},
 			},
-		} : {}),
+		}),
 	});
 	return {
 		controller, calls, capture, arms, frozenCrops, recordingTokens, previewStream, warnings, commands,

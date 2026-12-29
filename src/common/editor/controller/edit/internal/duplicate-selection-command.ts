@@ -93,7 +93,7 @@ export function prepareDuplicateSelectionCommand(
 		endFrame: range.endFrame,
 		trackIds: range.trackIds.filter(id => trackById.get(id)?.type !== 'label'),
 		includeTimelineAnnotations: false,
-		...(range.exactClips ? { clipIds: range.clipIds } : {}),
+		...(!!range.exactClips && { clipIds: range.clipIds }),
 	});
 	const requested = new Set([...range.trackIds, ...clipboard.tracks.map((track) => track.sourceTrackId)]);
 	const sourceTracks = project.tracks.filter((track) => requested.has(track.id));
@@ -187,8 +187,8 @@ function duplicatePlacement(project: DuplicateProject, sourceTrackId: string, pl
 	const framescaper = isSelectedFramescaperProjectSchema(project);
 	if (!withFolders && !framescaper) return {};
 	const forSequence = (sequenceId: string, parentFolderId: string | null) => ({
-		...(framescaper || sequenceId !== project.primarySequenceId ? { sequenceId } : {}),
-		...(withFolders ? { parentFolderId } : {}),
+		...(!!(framescaper || sequenceId !== project.primarySequenceId) && { sequenceId }),
+		...(!!withFolders && { parentFolderId }),
 	});
 	if (placements) {
 		const placement = placements.get(sourceTrackId);

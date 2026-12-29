@@ -152,7 +152,7 @@ export function registerAssistance({
 	const runtimeRoot = join(dataRoot, 'runtime');
 	const runtimeInstaller = createAssistanceRuntimeInstaller({
 		runtimeRoot, fetchImpl, publishedReleases: {},
-		...(storagePaths?.xdgEnabled ? { archiveCacheRoot: join(cacheRoot, 'runtime-archives') } : {}),
+		...(!!storagePaths?.xdgEnabled && { archiveCacheRoot: join(cacheRoot, 'runtime-archives') }),
 		distributionPath: resolve(import.meta.dirname, '..', 'config',
 			'assistance-runtime-distribution.json'),
 	});

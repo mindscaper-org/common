@@ -102,7 +102,7 @@ export function readSpectrogram(node, sampleRate, projectRate = sampleRate) {
 		algorithm: integerInRange(audacityXmlAttribute(node, 'algorithm', 0), 0, 0x7fff_ffff, 0),
 		aup4ScaleType: { value: nativeScaleType, model: scale },
 		aup4WindowType: { value: nativeWindowType, model: windowType },
-		...(nativeRange ? { aup4NativeFrequencyRange: nativeRange } : {}),
+		...(!!nativeRange && { aup4NativeFrequencyRange: nativeRange }),
 	};
 }
 

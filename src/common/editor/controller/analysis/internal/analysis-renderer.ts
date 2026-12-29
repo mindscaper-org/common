@@ -54,9 +54,9 @@ const audibleStrips = <Strip extends AnalysisRenderMixerStrip>(strips: readonly 
  */
 function isolateMixer(mixer: AnalysisRenderMixer): AnalysisRenderMixer {
 	return { ...mixer,
-		...(mixer.groups ? { groups: audibleStrips(mixer.groups) } : {}),
-		...(mixer.sends ? { sends: audibleStrips(mixer.sends) } : {}),
-		...(mixer.cues ? { cues: audibleStrips(mixer.cues) } : {}),
+		...(!!mixer.groups && { groups: audibleStrips(mixer.groups) }),
+		...(!!mixer.sends && { sends: audibleStrips(mixer.sends) }),
+		...(!!mixer.cues && { cues: audibleStrips(mixer.cues) }),
 	};
 }
 
@@ -87,10 +87,10 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 				tracks: inherited.tracks.map((track) => track.type === 'audio'
 					? { ...track, mute: track.id !== selected.id, solo: false } : track),
 				master: { gain: 1, effects: [] },
-				...(inherited.automationLanes ? { automationLanes: inherited.automationLanes.filter(({ address }) =>
+				...(!!inherited.automationLanes && { automationLanes: inherited.automationLanes.filter(({ address }) =>
 					address.kind === 'edge' || (address.strip.kind !== 'master'
-						&& !(address.kind === 'strip' && address.parameterId === 'mute'))) } : {}),
-				...(inherited.mixer ? { mixer: isolateMixer(inherited.mixer) } : {}),
+						&& !(address.kind === 'strip' && address.parameterId === 'mute'))) }),
+				...(!!inherited.mixer && { mixer: isolateMixer(inherited.mixer) }),
 			};
 			const inputs = projectAnalysisTrackInputs(isolated, detectors?.requiredTrackIds ?? new Set([selected.id]), range.endFrame);
 			assertSourcesAvailable(inputs?.inventory);
@@ -99,7 +99,7 @@ export function createAnalysisRenderer<Project extends AnalysisRenderProject, Bu
 		return dependencies.renderSnapshot(snapshot, {
 			startFrame: range.startFrame, endFrame: range.endFrame, includeTail: false,
 			preRollFrames: Math.min(range.startFrame, dependencies.projectSampleRate() * 10),
-			...(masterInputs ? { timePitchClipIds: masterInputs.cacheClipIds } : {}),
+			...(!!masterInputs && { timePitchClipIds: masterInputs.cacheClipIds }),
 		}, dependencies.sourceBuffers, signal);
 	};
 }

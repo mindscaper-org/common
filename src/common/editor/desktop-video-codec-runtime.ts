@@ -59,7 +59,7 @@ export function createDesktopVideoCodecOperationRunner(
 		const plan = normalizeDesktopVideoCodecOperationPlan(contextValue.plan);
 		const local = Object.freeze({
 			videoInputPath: contextValue.videoInputPath,
-			...(contextValue.audioInputPath ? { audioInputPath: contextValue.audioInputPath } : {}),
+			...(!!contextValue.audioInputPath && { audioInputPath: contextValue.audioInputPath }),
 			outputPath: contextValue.outputPath,
 			ffmpegArguments: Object.freeze([...contextValue.ffmpegArguments]),
 		});

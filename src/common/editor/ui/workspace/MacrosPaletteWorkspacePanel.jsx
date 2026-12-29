@@ -55,8 +55,8 @@ function PaletteSession({ controller, snapshot, copy, locale, fileService, run }
 				const script = scripts.find((candidate) => candidate.id === entry.id);
 				if (!script) return;
 				return controller.actions.macros.runScript({ scriptId: script.id, name: script.name, source: script.source,
-					...(fileService?.isDesktop ? { resolveAudioInput: createMacroAudioInputResolver(fileService,
-						(bytes, sampleRate) => controller.engine.decodeAudioData(bytes, { sampleRate })) } : {}) });
+					...(!!fileService?.isDesktop && { resolveAudioInput: createMacroAudioInputResolver(fileService,
+						(bytes, sampleRate) => controller.engine.decodeAudioData(bytes, { sampleRate })) }) });
 			})} />
 		<WorkspacePanelOverlayPortal target={host.current?.closest('[data-audio-editor]')}>
 			<Suspense fallback={<p role="status">{copy.loading}</p>}>

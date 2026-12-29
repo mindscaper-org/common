@@ -106,7 +106,7 @@ export function FreesoundPanelContainer({
 	);
 	const apiClient = useMemo(() => createFreesoundApiClient(transport), [transport]);
 	const account = useMemo(() => freesoundPanelSession(controller, apiClient, {
-		...(clipMaterializer ? { materializeClip: clipMaterializer } : {}),
+		...(!!clipMaterializer && { materializeClip: clipMaterializer }),
 		prepareFile: prepareUploadFile ?? prepareFreesoundUploadFile,
 	}), [apiClient, clipMaterializer, controller, prepareUploadFile]);
 	const accountSnapshot = useSyncExternalStore(account.subscribe, account.getSnapshot, account.getSnapshot);

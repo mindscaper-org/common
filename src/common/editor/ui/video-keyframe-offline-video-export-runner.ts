@@ -52,7 +52,7 @@ export async function runVideoKeyframeOfflineVideoResources<Result>(
 		throw new AggregateError(
 			hasPrimary ? [primary, ...cleanupFailures] : cleanupFailures,
 			'Offline video encoding and browser resource cleanup did not both complete successfully.',
-			{ ...(hasPrimary ? { cause: primary } : {}) },
+			{ ...(!!hasPrimary && { cause: primary }) },
 		);
 	}
 	if (!completed) throw new Error('Offline video export produced no exact result.');

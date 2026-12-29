@@ -108,10 +108,10 @@ for (const includeAutomation of [false, true]) test(`mixed flat import sends pre
 			{ trackId: 'voice', sendId: 'delay', position: 'pre-fader', level: 0.4 },
 			{ trackId: 'music', sendId: 'reverb', position: 'pre-fader' },
 		],
-		...(includeAutomation ? { automationLanes: [{
+		...(!!includeAutomation && { automationLanes: [{
 			id: 'delay-gain', address: { kind: 'edge', edgeId: 'imported-track-send:1', parameterId: 'level' },
 			timebase: 'absolute-samples', points: [{ id: 'delay-gain-start', position: 0, value: 0.1 }], segments: [],
-		}] } : {}),
+		}] }),
 	});
 	assert.deepEqual(imported.mixer.edges.flatMap(edge => edge.kind === 'send' && edge.source.kind === 'track'
 		&& edge.destination.kind === 'mixer-node' ? [[edge.source.id, edge.destination.id, edge.position, edge.level]] : []), [

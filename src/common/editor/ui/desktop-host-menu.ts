@@ -215,7 +215,7 @@ function item(
 	shortcut?: string,
 	items?: readonly DesktopHostMenuItem[],
 ): DesktopHostMenuItem {
-	return Object.freeze({ id, label, ...(shortcut ? { shortcut } : {}), ...(items ? { items } : {}), ...(onClick ? { onClick } : {}) });
+	return Object.freeze({ id, label, ...(!!shortcut && { shortcut }), ...(!!items && { items }), ...(!!onClick && { onClick }) });
 }
 
 function checkedItem(id: string, label: string, checked: boolean, onClick: () => void): DesktopHostMenuItem {

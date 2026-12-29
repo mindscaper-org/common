@@ -83,10 +83,10 @@ export function createM5NativeHelperResult(
 	);
 	const isV2 = measurementSnapshot.schemaVersion === 2;
 	const computed = computeM5NativeHelperMetrics(measurement, {
-		...(isV2 ? { budgetSha256 } : {}),
+		...(!!isV2 && { budgetSha256 }),
 		fixtureSpecification: fixture.specification,
 		measurementPolicy: policy,
-		...(isV2 ? { diagnosticEnvironment: NATIVE_DIAGNOSTIC_ENVIRONMENT } : {}),
+		...(!!isV2 && { diagnosticEnvironment: NATIVE_DIAGNOSTIC_ENVIRONMENT }),
 	});
 	const evaluation = evaluateQualityWorkload(config, workload, computed.metrics);
 	const metricGatePassed = evaluation.passed;

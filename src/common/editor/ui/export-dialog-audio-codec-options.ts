@@ -339,7 +339,7 @@ export function normalizeExportDialogAudioSettings(
 			sampleRate: constrainExportDialogSampleRate(settings.sampleRate, format, desktop),
 			...((format === 'aac-adts' || format === 'mp2-lsf') && { bitRate: closestOption(settings.bitRate,
 				exportDialogBitRateOptions(format, desktop), Number(mediaExportDefaultBitRate(format))) }),
-			...(spatial ? {} : { binaural: false, earLayout: '' }),
+			...(!spatial && { binaural: false, earLayout: '' }),
 		});
 	}
 	// Both current WavPack providers deliver float32. Retire old integer preset

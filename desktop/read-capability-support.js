@@ -19,7 +19,7 @@ export function selectedRangeFileAdmission(filePath, options, wbPlusImportEnable
 		throw new TypeError('Selected range requires an accepted non-Scape path');
 	}
 	return { owner, recoverAudacity, inspectWaveHeader, assertCurrent: inspectWaveHeader ? assertCurrent : undefined,
-		...(expectedIdentity ? { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) } : {}) };
+		...(!!expectedIdentity && { expectedIdentity: normalizeReadCapabilityFileIdentity(expectedIdentity) }) };
 }
 
 /** Qualify the same open handle that will serve the selected file. */

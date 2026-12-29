@@ -26,7 +26,7 @@ type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPr
 function owner(options: Readonly<{ stage?: Stage; paint?: (canvas: HTMLCanvasElement, frame: PixelFrameV1) => void }> = {}) {
 	const painted = new Map<HTMLCanvasElement, number[]>(), borrowed: PixelFrameV1['pixels'][] = [];
 	const presentation = new PixelPreviewPresentationV1({
-		...(options.stage ? { stage: options.stage } : {}),
+		...(!!options.stage && { stage: options.stage }),
 		paint: (target, frame) => {
 			borrowed.push(frame.pixels); painted.set(target, [...frame.pixels]); options.paint?.(target, frame);
 			target.width = frame.descriptor.width; target.height = frame.descriptor.height;

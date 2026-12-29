@@ -128,9 +128,9 @@ function memberData(
 		mode: member.mode,
 		format: member.settings.format ?? null,
 		fileName: outcome.fileName ?? null,
-		...(outcome.failureMessage ? { failureMessage: outcome.failureMessage } : {}),
+		...(!!outcome.failureMessage && { failureMessage: outcome.failureMessage }),
 		// By reference: a batch report says what happened to each member, and the
 		// member's own report says what its delivery did to the material.
-		...(outcome.report ? { report: outcome.report } : {}),
+		...(!!outcome.report && { report: outcome.report }),
 	});
 }

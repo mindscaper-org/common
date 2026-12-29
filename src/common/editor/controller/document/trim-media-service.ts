@@ -179,9 +179,9 @@ async function runProjectTrim(request: TrimMediaProjectRequest, plan: TrimMediaP
 				&& !(source.kind === 'video' && request.ffmpeg) && !managed?.supported.has(String(source.id)))
 			.map(source => String(source.id)),
 	}, createTrimMediaPorts(request, digests, managed), {
-		...(request.signal ? { signal: request.signal } : {}),
-		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
-		...(request.onProgress ? { onProgress: request.onProgress } : {}),
+		...(!!request.signal && { signal: request.signal }),
+		...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
+		...(!!request.onProgress && { onProgress: request.onProgress }),
 	});
 	const edit = createTrimMediaProjectEdit({
 		project: request.project,
@@ -237,7 +237,7 @@ export function createTrimMediaPorts(
 					frameRate: rationalRate(record.frameRate),
 					container,
 					extension,
-					...(options.signal ? { signal: options.signal } : {}),
+					...(!!options.signal && { signal: options.signal }),
 				}),
 				options.signal ? { signal: options.signal } : {},
 			);
@@ -283,7 +283,7 @@ async function writeManaged(
 		writer = await request.store.beginMediaAssetWrite(storageKey, { mimeType: '' }, {
 			expectedBytes: bytes.byteLength,
 			expectedSha256: sha256,
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 	} catch (error) {
 		// Undo retains immutable media. An identical repeated cut may reuse that

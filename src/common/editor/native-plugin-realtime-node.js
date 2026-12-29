@@ -424,7 +424,7 @@ async function stateRequest(instanceId, type, bytes, fields = {}) {
 		}, 10_000);
 		pendingRpc.set(key, { resolve, reject, timer });
 		try {
-			const message = { type, requestId, ...fields, ...(bytes ? { bytes } : {}) };
+			const message = { type, requestId, ...fields, ...(!!bytes && { bytes }) };
 			node.port.postMessage(message, bytes ? [bytes.buffer] : []);
 		} catch (error) {
 			clearTimeout(timer);

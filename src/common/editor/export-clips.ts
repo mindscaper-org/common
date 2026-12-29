@@ -48,10 +48,10 @@ export function createExportClipProject<Project extends object>(projectValue: Pr
 	}
 	const snapshot = {
 		...project,
-		...(mixer ? { mixer: mixer.graph, automationLanes: (Array.isArray(lanes) ? lanes : []).filter(value => {
+		...(!!mixer && { mixer: mixer.graph, automationLanes: (Array.isArray(lanes) ? lanes : []).filter(value => {
 			const { address } = normalizeAutomationLaneV21(value);
 			return address.kind !== 'edge' || mixer.retainedEdges.has(address.edgeId);
-		}) } : {}),
+		}) }),
 		clips: project.clips.filter(candidate => clipIds.has(candidate.id)),
 		tracks: project.tracks.map((value) => {
 			const { audioFreeze: _audioFreeze, ...track } = value as DataRecord;

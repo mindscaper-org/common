@@ -169,7 +169,7 @@ export class DesktopNativeRealtimeBroker {
 		this.#owner = request.owner;
 		this.#issued += 1;
 		this.#pending = { generation: this.#issued, owner: request.owner, format, port: null,
-			...(request.sessionId ? { sessionId: request.sessionId } : {}) };
+			...(!!request.sessionId && { sessionId: request.sessionId }) };
 		return Object.freeze({ status: 'authorized' as const, generation: this.#issued, format });
 	}
 

@@ -96,7 +96,7 @@ export function preparePhotoDevelopPresentationViewForProfileV1(profile: PhotoDe
 	if (overlay !== undefined && (!overlay || typeof overlay !== 'object' || overlay === before || overlay === after)) throw new TypeError('Mask overlay requires a distinct canvas target.');
 	const maskOverlay = rawSelection === undefined ? undefined : prepareImageDevelopMaskOverlaySelectionV1(rawSelection);
 	const result = Object.freeze({ photoId: id, develop, resolution, revision: revision, before: before as HTMLCanvasElement, after: after as HTMLCanvasElement,
-		...(maskOverlay ? { maskOverlay, maskOverlayMode, overlay: overlay as HTMLCanvasElement } : {}), ...(softProof ? { softProof } : {}), ...(renderer ? { previewRenderer: renderer } : {}), ...(inputQuality ? { inputQuality } : {}) });
+		...(!!maskOverlay && { maskOverlay, maskOverlayMode, overlay: overlay as HTMLCanvasElement }), ...(!!softProof && { softProof }), ...(!!renderer && { previewRenderer: renderer }), ...(!!inputQuality && { inputQuality }) });
 	PREPARED.set(result, profile); return result;
 }
 
@@ -254,7 +254,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 		const before = await createPixelFrameHistogramV1(frame, { limits: profile.source, signal }); check(signal);
 		this.#ports.paint(view.before, frame, { limits: profile.source, signal }); check(signal);
 		let completed: Rendered | null = null;
-		await Reflect.apply(render, runtime, [{ frame, develop: view.develop, signal, ...(view.maskOverlay ? { maskOverlay: view.maskOverlay } : {}) }, (output: Parameters<Parameters<PhotoLibraryDevelopProxyRuntimeCurrentV1['withProxy']>[1]>[0]) => {
+		await Reflect.apply(render, runtime, [{ frame, develop: view.develop, signal, ...(!!view.maskOverlay && { maskOverlay: view.maskOverlay }) }, (output: Parameters<Parameters<PhotoLibraryDevelopProxyRuntimeCurrentV1['withProxy']>[1]>[0]) => {
 			check(signal); if (this.#view !== view) return;
 			this.#ports.paint(view.after, output.frame, { limits: profile.render, signal }); check(signal);
 			if (view.maskOverlay && view.overlay) {
@@ -296,7 +296,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 			}, resolution);
 		});
 		check(signal); let completed: Rendered | null = null;
-		await runtime[resolution === 'full' ? 'withFullResolution' : 'withProxy']({ frame, develop: view.develop, signal, ...(view.maskOverlay ? { maskOverlay: view.maskOverlay } : {}) }, async output => {
+		await runtime[resolution === 'full' ? 'withFullResolution' : 'withProxy']({ frame, develop: view.develop, signal, ...(!!view.maskOverlay && { maskOverlay: view.maskOverlay }) }, async output => {
 			check(signal); if (this.#view !== view) return;
 			if (view.maskOverlay && (!output.maskOverlay || output.maskOverlay.maskId !== view.maskOverlay.maskId || output.maskOverlay.effectId !== view.maskOverlay.effectId)) {
 				throw new RangeError('Mask coverage does not match the selected adjustment.');
@@ -305,7 +305,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 				completed = await presentPhotoDevelopProofAfterCurrentV1(view, output, signal, this.#ports.paint, () => this.#view === view, original); return;
 			}
 			await withPhotoDevelopDisplayFrameV1({ frame: output.frame, signal,
-				...(view.maskOverlay ? { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode } : {}) }, display => {
+				...(!!view.maskOverlay && { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode }) }, display => {
 				check(signal); if (this.#view !== view) return;
 				this.#ports.paint(view.after, display.frame, { limits: full.render, signal }); check(signal);
 				if (display.overlay && view.overlay) { this.#ports.paint(view.overlay, display.overlay, { limits: full.render, signal }); check(signal); }

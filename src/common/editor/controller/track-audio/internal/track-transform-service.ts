@@ -379,7 +379,7 @@ export function createTrackTransformService(
 					...template,
 					sampleRate: sourceRate,
 					originalSampleRate: template.originalSampleRate || template.sampleRate || sourceRate,
-					...(provenance ? { provenance } : {}),
+					...(!!provenance && { provenance }),
 				}, [leftChannels[0]!, rightChannels[0]!], `${track.name} — ${publishedCopyFor(dependencies.copy).stereo}`, 'stereo-source');
 				derived.push(stereo);
 				assertOwned(ownership);

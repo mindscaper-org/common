@@ -315,9 +315,9 @@ export function createClipPropertyService(
 					clipId: item.id,
 					trackId: findClipTrack(project, item.id)?.id,
 					changes: {
-						...(stretchesLeft ? {
+						...(!!stretchesLeft && {
 							timelineStartFrame: item.timelineStartFrame + item.durationFrames - nextDurationFrames,
-						} : {}),
+						}),
 						durationFrames: nextDurationFrames,
 						speedRatio: sourceTimelineFrames(project, item) / nextDurationFrames,
 						fadeInFrames: Math.min(item.fadeInFrames, nextDurationFrames),

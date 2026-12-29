@@ -156,9 +156,9 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 		clips,
 		tracks: build.tracks.map((track) => ({
 			type: 'audio', id: track.id, name: track.name, gain: track.gain, pan: track.pan,
-			...(track.color ? { color: track.color } : {}),
+			...(!!track.color && { color: track.color }),
 			mute: track.mute, solo: track.solo, effects: track.effects ?? [], clipIds: track.clipIds, envelope: track.envelope,
-			...(track.opaqueExtensions ? { opaqueExtensions: track.opaqueExtensions } : {}),
+			...(!!track.opaqueExtensions && { opaqueExtensions: track.opaqueExtensions }),
 		})),
 		trackFolders: build.folders,
 		sequences: [{ id: 'main-sequence', trackNodes: build.trackNodes }],

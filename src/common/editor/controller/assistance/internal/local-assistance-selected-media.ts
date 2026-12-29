@@ -368,7 +368,7 @@ function prepareRequest(value: unknown): Readonly<{
 	}
 	return Object.freeze({ sourceId: text(record.sourceId, 'requested source id'),
 		operation: normalizeAssistanceOperation(record.operation),
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	});
 }
 

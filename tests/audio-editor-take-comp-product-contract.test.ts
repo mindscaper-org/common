@@ -234,7 +234,7 @@ function flattenFixture(initial: TakeCompProject, options: {
 				if (options.expireOnPersist) projectCurrent = false;
 				return { source: createAudioSource({ id: 'flat-source', storageKey: 'flat-source', name,
 					mimeType: 'audio/wav', frameCount: rendered.length, channelCount: rendered.numberOfChannels,
-					sampleRate: rendered.sampleRate, ...(value ? { provenance: value } : {}) }), buffer: rendered, channels: null };
+					sampleRate: rendered.sampleRate, ...(!!value && { provenance: value }) }), buffer: rendered, channels: null };
 			},
 			async rollbackDerivedSources() {
 				rollbacks += 1;

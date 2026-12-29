@@ -152,7 +152,7 @@ export function createDesktopCodecCoordinator(options: Readonly<{
 			for (const provider of providers) {
 				throwIfAborted(executionOptions.signal);
 				const preflight = validatePreflight(await provider.preflight(
-					operation, Object.freeze({ ...(executionOptions.signal ? { signal: executionOptions.signal } : {}) }),
+					operation, Object.freeze({ ...(!!executionOptions.signal && { signal: executionOptions.signal }) }),
 				));
 				throwIfAborted(executionOptions.signal);
 				if (preflight.disposition === 'rejected') {
@@ -172,14 +172,14 @@ export function createDesktopCodecCoordinator(options: Readonly<{
 				}
 				const executed = validateExecutionResult(await executionOptions.run(Object.freeze({
 					provider, operation,
-					...(executionOptions.signal ? { signal: executionOptions.signal } : {}),
+					...(!!executionOptions.signal && { signal: executionOptions.signal }),
 				})), operation);
 				throwIfAborted(executionOptions.signal);
 				const receiptOperation = executed.resolvedOperation ?? operation;
 				if (receiptOperation !== operation) {
 					const resolvedPreflight = validatePreflight(await provider.preflight(
 						receiptOperation,
-						Object.freeze({ ...(executionOptions.signal ? { signal: executionOptions.signal } : {}) }),
+						Object.freeze({ ...(!!executionOptions.signal && { signal: executionOptions.signal }) }),
 					));
 					throwIfAborted(executionOptions.signal);
 					if (resolvedPreflight.disposition !== 'supported') {

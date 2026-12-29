@@ -125,7 +125,7 @@ function lanePoints(lane: DataRecord, context: DawprojectExportContext): readonl
 		normalized = normalizeAutomationLaneV21(lane);
 		resolved = resolveAutomationLanePointFramesV21(normalized, {
 			sampleRate: context.sampleRate,
-			...(context.tempoMap ? { tempoMap: context.tempoMap } : {}),
+			...(!!context.tempoMap && { tempoMap: context.tempoMap }),
 		});
 	} catch (error) {
 		addDeliveryReportItem(context.draft, {

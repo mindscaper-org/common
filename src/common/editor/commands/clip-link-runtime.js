@@ -75,9 +75,9 @@ export function prepareSplitCommand(clipId, atFrame, idFactory = createStableId,
 		clipId,
 		atFrame,
 		rightClipId: idFactory('clip'),
-		...(videoEffects.length ? {
+		...(!!videoEffects.length && {
 			rightVideoEffectIds: videoEffects.map(() => idFactory('video-effect')),
-		} : {}),
+		}),
 	};
 }
 
@@ -102,12 +102,12 @@ export function prepareLinkedSplitCommand(project, clipId, atFrame, idFactory = 
 		rightClipId: idFactory('clip'),
 		linkedRightClipId: idFactory('clip'),
 		rightAvLinkId: idFactory('av-link'),
-		...(clip.videoEffects?.length ? {
+		...(!!clip.videoEffects?.length && {
 			rightVideoEffectIds: clip.videoEffects.map(() => idFactory('video-effect')),
-		} : {}),
-		...(linkedClip.videoEffects?.length ? {
+		}),
+		...(!!linkedClip.videoEffects?.length && {
 			linkedRightVideoEffectIds: linkedClip.videoEffects.map(() => idFactory('video-effect')),
-		} : {}),
+		}),
 	};
 }
 
@@ -384,7 +384,7 @@ function applyClipJoinRun(project, { clips, track, loopFields }) {
 			trimStartFrames: Math.min(first.trimStartFrames, retainedSourceStart),
 			trimEndFrames: Math.min(last.trimEndFrames, sourceFrames - retainedSourceEnd),
 		} : { trimEndFrames: last.trimEndFrames }),
-		...(Number.isSafeInteger(last.fadeOutFrames) ? { fadeOutFrames: last.fadeOutFrames } : {}),
+		...(!!Number.isSafeInteger(last.fadeOutFrames) && { fadeOutFrames: last.fadeOutFrames }),
 		...(first.kind === 'audio' && { fadeOutShape: last.fadeOutShape }),
 		envelope: joinClipEnvelopes(clips),
 		id: first.id,

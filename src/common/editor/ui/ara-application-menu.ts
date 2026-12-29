@@ -27,6 +27,6 @@ export function createAraApplicationMenuItems(input: Readonly<{
 		: !selected ? input.copy?.['ui.ara.selectClip'] ?? ARA_COPY_BY_LOCALE.en.selectClip : ''
 	return [Object.freeze({ id: 'ara-clip-editor', label: input.copy?.['ui.ara.clipEditor'] ?? 'Edit selected clip with ARA',
 		disabled: disabledReason !== '', disabledReason,
-		...(disabledReason ? {} : { onClick: open }),
+		...(!disabledReason && { onClick: open }),
 	})]
 }

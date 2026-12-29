@@ -49,8 +49,7 @@ const plan = createOsAudioCodecHostBuildPlan({
 	sourceSnapshotRoot,
 	buildRoot: resolve(outputRoot, 'build'),
 	installRoot: resolve(outputRoot, 'artifact'),
-	...(argumentsByName['macos-sdk']
-		? { macosSdkPath: resolve(argumentsByName['macos-sdk']) } : {}),
+	...(!!argumentsByName['macos-sdk'] && { macosSdkPath: resolve(argumentsByName['macos-sdk']) }),
 });
 const build = executeOsAudioCodecHostBuild(plan, {
 	onStepOutput(step, stdout, stderr) {

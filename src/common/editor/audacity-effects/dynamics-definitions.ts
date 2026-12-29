@@ -2,7 +2,7 @@
 
 /** Audacity 4 dial defaults, with Soundscaper's optional true peak limiter. */
 const number = (value: number, minimum: number, maximum: number, unit?: string) => ({
-	kind: 'number', default: value, minimum, maximum, step: .1, ...(unit ? { unit } : {}),
+	kind: 'number', default: value, minimum, maximum, step: .1, ...(!!unit && { unit }),
 });
 
 export const audacityCompressorDefinition = {

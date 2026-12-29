@@ -160,7 +160,7 @@ export function validateHelperPluginScanResult(value: unknown): HelperPluginScan
 		status,
 		detail: boundedDetail(record.detail),
 		entries: Object.freeze(admitted),
-		...(Object.hasOwn(record, 'next') ? { next: validatePluginScanCursor(record.next) } : {}),
+		...(!!Object.hasOwn(record, 'next') && { next: validatePluginScanCursor(record.next) }),
 	});
 	if (utf8ByteLength(JSON.stringify(result)) > MAXIMUM_PLUGIN_SCAN_RESULT_BYTES) {
 		throw new HelperContractViolationError('oversized',

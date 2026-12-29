@@ -25,9 +25,9 @@ export function exportSequenceProject<Project extends object>(
 		tracks,
 		clips: records(data.clips).filter(clip => clipIds.has(String(clip.id))),
 		...exportSequenceMixer(data, new Set(tracks.map(track => String(track.id)))),
-		...(Array.isArray(data.timelineAnnotations) ? {
+		...(!!Array.isArray(data.timelineAnnotations) && {
 			timelineAnnotations: records(data.timelineAnnotations).filter(annotation => annotation.sequenceId === id),
-		} : {}),
+		}),
 	});
 }
 

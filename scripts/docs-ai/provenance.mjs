@@ -23,8 +23,8 @@ export function createProvenance(options) {
 		schemaVersion: 1,
 		operation: options.operation,
 		model: options.model,
-		...(options.modelDigest ? { modelDigest: options.modelDigest } : {}),
-		...(options.modelProvider ? { modelProvider: options.modelProvider } : {}),
+		...(!!options.modelDigest && { modelDigest: options.modelDigest }),
+		...(!!options.modelProvider && { modelProvider: options.modelProvider }),
 		promptVersion: options.promptVersion,
 		sourceSha256: sha256(options.source),
 		sourceLocale: options.sourceLocale,
@@ -36,8 +36,8 @@ export function createProvenance(options) {
 		const basedOn = options.basedOnProvenance;
 		provenance.basedOnProvenance = {
 			model: basedOn.model,
-			...(basedOn.modelProvider ? { modelProvider: basedOn.modelProvider } : {}),
-			...(basedOn.modelDigest && basedOn.modelDigest !== 'manual' ? { modelDigest: basedOn.modelDigest } : {}),
+			...(!!basedOn.modelProvider && { modelProvider: basedOn.modelProvider }),
+			...(!!(basedOn.modelDigest && basedOn.modelDigest !== 'manual') && { modelDigest: basedOn.modelDigest }),
 		};
 	}
 	return provenance;

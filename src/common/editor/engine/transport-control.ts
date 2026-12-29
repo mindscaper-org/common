@@ -464,7 +464,7 @@ getState() {
 			loop: { ...this.loop, enabled: isPlaybackLoopEnabled(this) && !cutPreview },
 			playbackRate: this.playbackRate,
 			playbackMode: this.playbackMode,
-			...(this.state === 'playing' && playbackSessionIsAtSpeed(this) ? { playAtSpeedActive: true } : {}),
+			...(!!(this.state === 'playing' && playbackSessionIsAtSpeed(this)) && { playAtSpeedActive: true }),
 		};
 	},
 

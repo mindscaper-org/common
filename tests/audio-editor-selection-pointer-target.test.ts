@@ -13,7 +13,7 @@ import {
 function pointerTarget({
 	trackId = 'track-a', selector = '', ruler = false, clip = false,
 } = {}) {
-	const lane = { dataset: { trackId, ...(ruler ? { rulerInteraction: '' } : {}) } } as unknown as HTMLElement;
+	const lane = { dataset: { trackId, ...(!!ruler && { rulerInteraction: '' }) } } as unknown as HTMLElement;
 	const clipDisplay = { getBoundingClientRect: () => ({ left: 0, right: 300, top: 0, height: 90 }) };
 	const target = {
 		closest: (query: string) => {

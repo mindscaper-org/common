@@ -26,5 +26,5 @@ export function fcpxmlPredefinedFormat(name: string | undefined): FcpxmlPredefin
 	const width = shortHeight === '720' ? 1280 : shortHeight === '1080' ? 1920 : Number(codedWidth);
 	const height = Number(shortHeight ?? codedHeight);
 	const validRaster = [width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION);
-	return { rate: Object.freeze({ ...rate }), ...(validRaster ? { width, height } : {}) };
+	return { rate: Object.freeze({ ...rate }), ...(!!validRaster && { width, height }) };
 }

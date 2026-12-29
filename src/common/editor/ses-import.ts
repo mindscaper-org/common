@@ -70,7 +70,7 @@ export function parseSesDocument(
 		'Legacy SES import preserves supported audio tracks, clip timing, trims, static gains and mute/solo states. Effects, envelopes, pan, fades, loops, routing and other legacy settings may be omitted; verify the mix against the original session.' }];
 	const warn = (code: string, message: string): void => {
 		if (!warnings.some(warning => warning.code === code)) warnings.push({ code, message,
-			...(code.endsWith('-converted') ? { disposition: 'converted' as const } : {}) });
+			...(!!code.endsWith('-converted') && { disposition: 'converted' as const }) });
 	};
 	const files = readFiles(indexed, warn);
 	const trackTable = readTable(requiredChunk(indexed, 'trks'), [72, 96, 152], MAXIMUM_TRACKS, 'track');

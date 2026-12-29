@@ -28,7 +28,7 @@ for (const clipSelection of [true, false]) test(`linked silence detection retain
 		getProject: () => ({ id: 'dialogue' }), activeSelection: () => null, editingBlocked: () => false,
 		audacityEffectTargets: () => tracks.map((track, index) => ({ track, startFrame: 0, endFrame: 2_000,
 			durationFrames: 2_000, channelCount: 1, hasAudio: true,
-			...(clipSelection ? { clipId: `clip-${index}`, clipIds: [`clip-${index}`] } : {}) })),
+			...(!!clipSelection && { clipId: `clip-${index}`, clipIds: [`clip-${index}`] }) })),
 		audacitySpectralEffectContext: () => null, audacityEffectSelectionDetails: () => ({}),
 		projectSampleRate: () => 1_000, projectDurationFrames: () => 2_000,
 		estimateAudioSelectionEffectPeakBytes: () => 32_000,

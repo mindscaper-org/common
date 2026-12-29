@@ -275,13 +275,13 @@ export function createFixture(
 			events.push(`record-opened:${projectId}`);
 		},
 		maintainOpenedProject: (projectId: string, isCurrentWritable: () => boolean) => maintainOpenedProject(projectId, isCurrentWritable),
-		...(options.createOnly ? {
+		...(!!options.createOnly && {
 			createProjectIfAbsent: async (value: TestProject) => {
 				events.push(`create-project:${value.id}`);
 				createdProjects.push(structuredClone(value));
 				return value;
 			},
-		} : {}),
+		}),
 		saveProject: (value: TestProject) => saveProject(value),
 		listProjects: async () => currentProject ? [currentProject] : [],
 		synchronizeMicrophoneMeterTarget: () => { events.push('sync-meter'); },

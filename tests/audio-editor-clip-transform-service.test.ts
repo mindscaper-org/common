@@ -400,7 +400,7 @@ function createHarness(project: ClipTransformProject, snap = (frame: unknown) =>
 			? project.selection ?? null
 			: null,
 		commit: (command, selection) => {
-			commits.push({ command, ...(selection ? { selection } : {}) });
+			commits.push({ command, ...(!!selection && { selection }) });
 			return project;
 		},
 	});

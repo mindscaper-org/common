@@ -367,7 +367,7 @@ function normalizeAuthored(input: Record<string, unknown>): AdmAuthoredMetadata 
 			layout,
 			assignments: Object.freeze(assignments),
 		}),
-		...(objects.length ? { objects } : {}),
+		...(!!objects.length && { objects }),
 	});
 }
 
@@ -432,10 +432,10 @@ function normalizePassthrough(input: Record<string, unknown>): AdmPassthroughMet
 	return Object.freeze({
 		mode: 'passthrough',
 		payload,
-		...(normalizedSerialPayload ? { serialPayload: normalizedSerialPayload } : {}),
-		...(auxiliaryPayloads?.length ? { auxiliaryPayloads } : {}),
-		...(riffChunkSequence?.length ? { riffChunkSequence } : {}),
-		...(opaqueRiffChunks?.length ? { opaqueRiffChunks } : {}),
+		...(!!normalizedSerialPayload && { serialPayload: normalizedSerialPayload }),
+		...(!!auxiliaryPayloads?.length && { auxiliaryPayloads }),
+		...(!!riffChunkSequence?.length && { riffChunkSequence }),
+		...(!!opaqueRiffChunks?.length && { opaqueRiffChunks }),
 		chna: Object.freeze({ entries: Object.freeze(entries), rawBase64: rawChnaBase64 }),
 		source: Object.freeze({
 			id: nonEmptyText(source.id, 'ADM source ID', MAX_ADM_NAME_BYTES),

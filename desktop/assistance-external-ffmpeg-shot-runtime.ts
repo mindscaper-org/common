@@ -125,7 +125,7 @@ export function createExternalFfmpegAssistanceShotRuntimeAdapter(
 			try {
 				const result = await detector.detect(Object.freeze({
 					sourcePath: normalized.videoPath,
-					...(normalized.signal ? { signal: normalized.signal } : {}),
+					...(!!normalized.signal && { signal: normalized.signal }),
 				}));
 				throwIfCancelled(normalized.signal);
 				return preferences.admission() === admission ? result : null;
@@ -198,7 +198,7 @@ function normalizeRequest(request: AssistanceShotDetectionRequest): AssistanceSh
 	if (videoPath === dirname(videoPath)) {
 		throw new TypeError('The staged shot-detection source must name a file.');
 	}
-	return Object.freeze({ videoPath, ...(request.signal ? { signal: request.signal } : {}) });
+	return Object.freeze({ videoPath, ...(!!request.signal && { signal: request.signal }) });
 }
 
 function signalOptions(signal: AbortSignal | undefined): Readonly<{ readonly signal?: AbortSignal }> {

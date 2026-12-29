@@ -134,7 +134,7 @@ function normalizeOptions(value: TakeCycleRoutedPcmStreamOptions): TakeCycleRout
 	return Object.freeze({
 		inputSampleRate, projectSampleRate, channelCount, chunkFrames,
 		loopStartSample, loopEndSample, maximumPasses, append: value.append,
-		...(value.createResampler ? { createResampler: value.createResampler } : {}),
+		...(!!value.createResampler && { createResampler: value.createResampler }),
 	});
 }
 

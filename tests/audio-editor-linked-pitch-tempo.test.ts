@@ -117,7 +117,7 @@ test('fast linked rates preserve adjacent sample markers as distinct rational po
 
 function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, tempoMap?: HoldTempoMap) {
 	let project = createCurrentAudioEditorProject({ id: 'linked-project', now: '2026-10-02T12:00:00.000Z', sampleRate: 48_000,
-		...(tempoMap ? { tempoMap } : {}),
+		...(!!tempoMap && { tempoMap }),
 		sources: [createAudioSource({ id: 'source', frameCount: 48_000, sampleRate: 24_000, channelCount: 1 })],
 		clips: [createAudioClip({ id: 'clip', sourceId: 'source', timelineStartFrame: 400, sourceDurationFrames: 48_000,
 			durationFrames: 96_000, pitchCents: 300, gain: 0.5, fadeInFrames: 100, ...clipChanges })],

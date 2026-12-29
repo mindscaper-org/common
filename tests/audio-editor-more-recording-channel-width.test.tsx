@@ -32,7 +32,7 @@ for (const [fromWidth, toWidth, start, occupied, expected] of [
 	});
 	const capture = createRecordingCaptureFixture({ streamChannelCount: 4 });
 	capture.state.recordingRouting = { routes: { 'track-1': { kind: 'device', deviceId: 'mic', channelStart: start, channelCount: fromWidth },
-		...(occupied ? { 'track-2': { kind: 'device' as const, deviceId: 'mic', channelStart: 3, channelCount: 1 } } : {}) }, offsets: {} };
+		...(!!occupied && { 'track-2': { kind: 'device' as const, deviceId: 'mic', channelStart: 3, channelCount: 1 } }) }, offsets: {} };
 	const track = { id: 'track-1', name: 'Microphone', type: 'audio' };
 	const controller = { actions: { recording: { setTrackInput(_track: string, route: RecordingRoute | null) {
 		capture.state.recordingRouting = setRecordingTrackRoute(capture.state.recordingRouting, track, route);

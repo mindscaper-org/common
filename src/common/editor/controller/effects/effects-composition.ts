@@ -172,11 +172,11 @@ export function createEffectsComposition(dependencies: EffectsCompositionDepende
 		importMidiDocument: dependencies.importMidiDocument,
 		renderSourceRange: sourceEditor.renderRange,
 		lifetime: dependencies.lifetime,
-		...(dependencies.projectRuntime.assistanceAssetCommands ? {
+		...(!!dependencies.projectRuntime.assistanceAssetCommands && {
 			assistanceStore: store,
 			assistanceVideoStore: store,
 			assistanceDerivativeRepository: store.assistanceDerivativeRepository,
-		} : {}),
+		}),
 		captureProject,
 		assertProject,
 		state,

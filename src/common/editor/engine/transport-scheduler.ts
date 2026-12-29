@@ -241,7 +241,7 @@ async [ENGINE_ENSURE_MASTER_LOUDNESS_METER](context) {
 			try {
 				const meter = await createEbuR128MeterNode(context, {
 					channelCount: meterChannelCount,
-					...(meterChannelWeights ? { channelWeights: meterChannelWeights } : {}),
+					...(!!meterChannelWeights && { channelWeights: meterChannelWeights }),
 					passthrough: true,
 					running: this.state === 'playing' && !this.loudnessMeasurementManuallyPaused,
 					onMeter: (reading: unknown) => {

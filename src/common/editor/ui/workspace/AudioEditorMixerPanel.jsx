@@ -184,7 +184,7 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 			onPanGestureCancel: () => automationRouter.cancel(stripAddress('pan')) || staticGestures.cancel(stripAddress('pan')),
 			...(isTrack ? {
 				onAddEffect: () => onOpenEffects(targetId, null, scope),
-				...(sends.length ? {
+				...(!!sends.length && {
 					effectFooter: <MixerSendControls
 						track={channel}
 						route={routes[targetId] || EMPTY_ROUTE}
@@ -195,8 +195,8 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 							routing={routing}
 							onChange={(sendId, gain) => run(() => controller.actions.mixer.setSend(targetId, sendId, gain))}
 					/>,
-				} : {}),
-				...(showArmControls ? {
+				}),
+				...(!!showArmControls && {
 					inputControls: (
 						<RecordingInputSelectors
 							controller={controller}
@@ -209,7 +209,7 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 							surface="mixer"
 						/>
 					),
-				} : {}),
+				}),
 			} : {
 				onAddEffect: () => onOpenEffects(isMaster ? null : targetId, null, scope),
 			}),

@@ -195,9 +195,9 @@ export function createFreesoundPanelSession(
 		describe: async (request, signal) => await authenticatedOperation(
 			() => client.describe(request, signal),
 		),
-		...(runtime.materializeClip ? { materializeClip: runtime.materializeClip } : {}),
-		...(runtime.prepareFile ? { prepareFile: runtime.prepareFile } : {}),
-		...(runtime.createId ? { createId: runtime.createId } : {}),
+		...(!!runtime.materializeClip && { materializeClip: runtime.materializeClip }),
+		...(!!runtime.prepareFile && { prepareFile: runtime.prepareFile }),
+		...(!!runtime.createId && { createId: runtime.createId }),
 	});
 	const now = runtime.now ?? Date.now;
 	const wait = runtime.wait ?? abortableWait;

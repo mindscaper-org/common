@@ -107,7 +107,7 @@ export async function readScapeArchiveByteRange(
 		const chunk = await source.read({
 			offset: normalized.offset + written,
 			length,
-			...(normalized.signal ? { signal: normalized.signal } : {}),
+			...(!!normalized.signal && { signal: normalized.signal }),
 		});
 		throwIfScapeAborted(normalized.signal);
 		bytes.set(chunk, written);
@@ -157,7 +157,7 @@ function normalizeReadRequest(
 	return Object.freeze({
 		offset,
 		length,
-		...(request.signal ? { signal: request.signal } : {}),
+		...(!!request.signal && { signal: request.signal }),
 	});
 }
 

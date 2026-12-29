@@ -20,7 +20,7 @@ test('archive damage discovered during import is reinspected and requires recove
 	const service = createScapeOpenRequestService({
 		lifetime: new EditorControllerLifetime(),
 		inspectScape: async (_file, options) => ({ exists: false,
-			...(options.recover ? { recoveryChanges: [{ path: 'sources[1]', reason: 'Missing audio', reasonCode: 'media-unavailable' as const }] } : {}),
+			...(!!options.recover && { recoveryChanges: [{ path: 'sources[1]', reason: 'Missing audio', reasonCode: 'media-unavailable' as const }] }),
 		}),
 		openScape: async (_file, options) => {
 			opens.push(options.recover === true);

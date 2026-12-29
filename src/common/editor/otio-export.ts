@@ -390,10 +390,10 @@ function buildClip(
 			? {
 				OTIO_SCHEMA: 'ExternalReference.1',
 				target_url: target,
-				...(extent ? { available_range: timeRange(cameraTimecode?.frame ?? 0, extent.frameCount, extent.rate.num / extent.rate.den) } : {}),
+				...(!!extent && { available_range: timeRange(cameraTimecode?.frame ?? 0, extent.frameCount, extent.rate.num / extent.rate.den) }),
 				metadata: { [OTIO_METADATA_NAMESPACE]: {
 					sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key',
-					...(cameraTimecode ? { sourceDropFrame: cameraTimecode.dropFrame } : {}),
+					...(!!cameraTimecode && { sourceDropFrame: cameraTimecode.dropFrame }),
 					...(extent?.kind === 'audio' && { audioGeometry: { sampleRate: extent.rate.num, channelCount: extent.channelCount } }),
 				} },
 			}

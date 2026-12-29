@@ -104,19 +104,19 @@ export function createProjectVisualService(
 		const prepareSpectrogramPcm = source ? dependencies.prepareSpectrogramPcm?.(project, clip, source) : undefined;
 		return Object.freeze({
 			clip,
-			...(prepareSpectrogramPcm ? { prepareSpectrogramPcm } : {}),
+			...(!!prepareSpectrogramPcm && { prepareSpectrogramPcm }),
 			track,
 			source,
 			buffer: dependencies.sourceBuffers.get(clip.sourceId) ?? null,
 			peaks: dependencies.sourcePeaks.get(clip.sourceId) ?? null,
-			...(frequencyAnalysis ? { frequencyAnalysis } : {}),
-			...(frequencyWindow ? { frequencyWindow } : {}),
+			...(!!frequencyAnalysis && { frequencyAnalysis }),
+			...(!!frequencyWindow && { frequencyWindow }),
 			available: Boolean(source && (!dependencies.missingSourceIds.has(source.id)
 				|| video?.mediaKind === 'proxy' || video?.mediaKind === 'composition')),
 			mediaUrl: record?.picturePlaybackUrl ?? video?.mediaUrl ?? null,
 			posterUrl: video?.posterUrl ?? null,
 			thumbnails: video?.thumbnails ?? Object.freeze([]),
-			...(video?.mediaKind ? { mediaKind: video.mediaKind } : {}),
+			...(!!video?.mediaKind && { mediaKind: video.mediaKind }),
 			...(pcmWindow !== undefined && { pcmWindow }),
 			...(peakWindow !== undefined && { peakWindow }),
 		});
@@ -143,21 +143,20 @@ export function createProjectVisualService(
 		const prepareSpectrogramPcm = source ? dependencies.prepareSpectrogramPcm?.(project, clip, source) : undefined;
 		return Object.freeze({
 			clip,
-			...(prepareSpectrogramPcm ? { prepareSpectrogramPcm } : {}),
+			...(!!prepareSpectrogramPcm && { prepareSpectrogramPcm }),
 			track: null,
 			source,
 			buffer: dependencies.sourceBuffers.get(clip.sourceId) ?? null,
 			peaks: dependencies.sourcePeaks.get(clip.sourceId) ?? null,
-			...(frequencyAnalysis ? { frequencyAnalysis } : {}),
-			...(frequencyWindow ? { frequencyWindow } : {}),
+			...(!!frequencyAnalysis && { frequencyAnalysis }),
+			...(!!frequencyWindow && { frequencyWindow }),
 			available: Boolean(source && (!dependencies.missingSourceIds.has(source.id)
 				|| video?.mediaKind !== undefined)),
-			...(source && dependencies.offlineLinkedSourceIds?.size
+			...(!!(source && dependencies.offlineLinkedSourceIds?.size
 				&& itemClips.some(({ sourceId }) => dependencies.missingSourceIds.has(sourceId))
 				&& itemClips.every(({ sourceId }) => !dependencies.missingSourceIds.has(sourceId)
-					|| dependencies.offlineLinkedSourceIds?.has(sourceId))
-				? { canRecoverOfflineMedia: true } : {}),
-			...(videoClip ? {
+					|| dependencies.offlineLinkedSourceIds?.has(sourceId))) && { canRecoverOfflineMedia: true }),
+			...(!!videoClip && {
 				itemClips: item ? itemClips : Object.freeze(itemClips),
 				videoClip,
 				mediaUrl: (videoSource?.characteristics?.audioStreams?.length === 0 ? record?.picturePlaybackUrl : null)
@@ -165,7 +164,7 @@ export function createProjectVisualService(
 				posterUrl: video?.posterUrl ?? null,
 				thumbnails: video?.thumbnails ?? Object.freeze([]),
 				...(video?.mediaKind ? { mediaKind: video.mediaKind } : {}),
-			} : {}),
+			}),
 		});
 	}
 
@@ -176,12 +175,12 @@ export function createProjectVisualService(
 		const visual = record?.visual;
 		return Object.freeze({
 			source,
-			...(options?.sourceMonitor && record?.sourceMonitorBlob ? { sourceMonitorBlob: record.sourceMonitorBlob } : {}),
+			...(!!(options?.sourceMonitor && record?.sourceMonitorBlob) && { sourceMonitorBlob: record.sourceMonitorBlob }),
 			available: !dependencies.missingSourceIds.has(source.id) || visual?.mediaKind === 'proxy' || visual?.mediaKind === 'composition',
 			mediaUrl: record?.picturePlaybackUrl ?? visual?.mediaUrl ?? null,
 			posterUrl: visual?.posterUrl ?? null,
 			thumbnails: visual?.thumbnails ?? Object.freeze([]),
-			...(visual?.mediaKind ? { mediaKind: visual.mediaKind } : {}),
+			...(!!visual?.mediaKind && { mediaKind: visual.mediaKind }),
 		});
 	}
 

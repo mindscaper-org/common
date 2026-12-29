@@ -338,9 +338,9 @@ export async function writeFixturePackage(repositoryRoot, name, metadata) {
 	await writeFixtureFile(repositoryRoot, `node_modules/${name}/package.json`, `${JSON.stringify({
 		name,
 		version: metadata.version ?? '1.0.0',
-		...(metadata.dependencies ? { dependencies: metadata.dependencies } : {}),
-		...(metadata.optionalDependencies ? { optionalDependencies: metadata.optionalDependencies } : {}),
-		...(metadata.os ? { os: metadata.os, cpu: metadata.cpu } : {}),
+		...(!!metadata.dependencies && { dependencies: metadata.dependencies }),
+		...(!!metadata.optionalDependencies && { optionalDependencies: metadata.optionalDependencies }),
+		...(!!metadata.os && { os: metadata.os, cpu: metadata.cpu }),
 	})}\n`);
 	await writeFixtureFile(repositoryRoot, `node_modules/${name}/index.js`, 'module.exports = {};\n');
 	for (const license of metadata.licenses ?? []) {

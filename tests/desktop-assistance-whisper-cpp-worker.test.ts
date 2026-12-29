@@ -90,7 +90,7 @@ async function fixture(
 		descriptor: {
 			familyId: 'whisper-cpp' as const, runtimeVersion: 'v1.9.3', target: executionProviders?.includes('metal') ? 'mac-arm64' as const : 'linux-x64' as const,
 			executionProvider: 'cpu' as const, entrypoint: '/runtime/whisper-cli',
-			...(executionProviders ? { executionProviders } : {}),
+			...(!!executionProviders && { executionProviders }),
 			files: [{ path: '/runtime/whisper-cli', relativePath: 'whisper-cli',
 				byteLength: 1, sha256: '4'.repeat(64), executable: true }],
 		},

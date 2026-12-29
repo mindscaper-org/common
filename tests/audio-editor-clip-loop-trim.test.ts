@@ -137,7 +137,7 @@ test('legacy single-pass controller geometry uses its audible media when trimmin
 			snapTimelineFrame: frame => Number(frame), activeSelection: () => null,
 			commit: command => { document = applySoundscaperProjectCommand(document, command); return document; },
 		});
-		service.trimClips('clip', { durationFrames: 25, ...(left ? { timelineStartFrame: 125 } : {}) });
+		service.trimClips('clip', { durationFrames: 25, ...(!!left && { timelineStartFrame: 125 }) });
 		assert.equal(document.clips[0]!.durationFrames, 25);
 		assert.equal(document.clips[0]!.sourceDurationFrames, 50);
 		assert.equal(document.clips[0]!.sourceStartFrame, left ? 120 : 70);

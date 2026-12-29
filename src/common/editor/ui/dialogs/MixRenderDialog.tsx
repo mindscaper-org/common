@@ -118,7 +118,7 @@ export default function MixRenderDialog({
 			mixDown,
 			renderEffects,
 			replaceOriginals,
-			...(mixDown ? { mixDownChannelCount } : {}),
+			...(!!mixDown && { mixDownChannelCount }),
 		};
 		operation.perform('mix-render', () => controller.actions.track.mixAndRender(options), {
 			onStart: () => { setError(''); },

@@ -10,9 +10,9 @@ import { getClipSpreadsheetRows, isClipSpreadsheetCellEditable, planClipSpreadsh
 function fixture(warped: boolean) {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording.wav', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', title: source.name, sourceId: source.id, sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000,
-		...(warped ? { warpMap: { feature: 'audio-warp', points: [
+		...(!!warped && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' }, { outer: 48_000, source: 48_000, mode: 'forward' },
-		] } } : {}) });
+		] } }) });
 	return createSoundscaperProject({ id: 'project', sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 }
 

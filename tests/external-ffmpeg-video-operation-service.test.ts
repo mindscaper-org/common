@@ -160,7 +160,7 @@ test('video service rejects pending input when a ready session is cancelled or e
 		const root = await mkdtemp(join(tmpdir(), `soundscaper-video-service-${idle ? 'idle' : 'ready-cancel'}-`));
 		let launches = 0;
 		const fixture = serviceFixture(root, () => { launches += 1; return fakeChild(new PassThrough(), null); }, {
-			...(idle ? { maximumIdleMs: 10 } : {}),
+			...(!!idle && { maximumIdleMs: 10 }),
 		});
 		try {
 			const session = await fixture.service.begin(fixture.owner, PLAN);

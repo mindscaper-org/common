@@ -44,8 +44,8 @@ export function registerEffectAudioParam(
 	if (!descriptor) return;
 	options.parameterRegistry?.registerAudioParam(descriptor, param, {
 		latencyFrames: latencyFrames(options.parameterLatencyFrames),
-		...(options.transformValue ? { transformValue: options.transformValue } : {}),
-		...(options.transformLinearRamp ? { transformLinearRamp: options.transformLinearRamp } : {}),
+		...(!!options.transformValue && { transformValue: options.transformValue }),
+		...(!!options.transformLinearRamp && { transformLinearRamp: options.transformLinearRamp }),
 	});
 }
 

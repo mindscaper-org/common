@@ -60,12 +60,12 @@ function sequenceMixer(project: Data, trackIds: ReadonlySet<string>, strict: boo
 		vcas: graph.vcas.map(vca => ({ ...vca, members: vca.members.filter(keepStrip) })),
 	});
 	const edgeIds = new Set(edges.map(edge => edge.id));
-	return { mixer, ...(Array.isArray(project.automationLanes) ? {
+	return { mixer, ...(!!Array.isArray(project.automationLanes) && {
 		automationLanes: project.automationLanes.filter(value => {
 			const { address } = normalizeAutomationLaneV21(value);
 			return address.kind === 'edge' ? audibleEdges.has(address.edgeId) && edgeIds.has(address.edgeId) : keepStrip(address.strip);
 		}),
-	} : {}) };
+	}) };
 }
 
 function record(value: unknown): Data { return value && typeof value === 'object' && !Array.isArray(value) ? value as Data : {}; }

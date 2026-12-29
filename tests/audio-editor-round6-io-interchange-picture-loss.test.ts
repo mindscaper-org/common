@@ -64,9 +64,9 @@ function fixture(opacity: number, options: { processing?: boolean; hidden?: bool
 	const clip = { kind: 'video', id: 'take', title: 'Take', sourceId: 'camera', sequenceId: 'main',
 		sequenceStartFrame: 0, sequenceFrameCount: 25, sourceInFrame: 0, sourceFrameCount: 25,
 		videoComposition: { ...DEFAULT_VIDEO_CLIP_COMPOSITION, opacity },
-		...(options.processing ? {
+		...(!!options.processing && {
 			videoEffects: [createVideoEffect('vignette', { id: 'shade' }), createVideoEffect('pixelate', { id: 'disabled', enabled: false })],
-		} : {}),
+		}),
 	};
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'programme', title: 'Programme', now: '2026-10-09T12:00:00.000Z',

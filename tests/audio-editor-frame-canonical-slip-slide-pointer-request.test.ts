@@ -183,10 +183,10 @@ function pointerProject(options: Readonly<{ vfr?: boolean }> = {}) {
 	const source = createVideoSource({
 		id: 'video-source', sampleFrameCount: 2_000_000, sampleRate: SAMPLE_RATE,
 		width: 16, height: 16, frameRate: RATE, sourceFrameCount,
-		...(vfr ? {
+		...(!!vfr && {
 			contentSha256: SOURCE_SHA256,
 			timingAsset: VFR_PUBLICATION.reference,
-		} : {}),
+		}),
 		timingDecision: vfr
 			? { mode: 'exact', rate: RATE, backend: 'fixture' }
 			: { mode: 'conform-cfr-at-ingest', rate: RATE },

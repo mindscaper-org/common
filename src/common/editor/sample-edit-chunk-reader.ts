@@ -14,7 +14,7 @@ export async function* readSampleEditChunks(
 	if (store.openSourceReadSession) {
 		const expectedSource = await store.getSourceMetadata?.(source.id);
 		const session = await store.openSourceReadSession(source.id, {
-			...(signal ? { signal } : {}), ...(expectedSource ? { expectedSource } : {}),
+			...(!!signal && { signal }), ...(!!expectedSource && { expectedSource }),
 		});
 		if (session) {
 			let failure: unknown; let failed = false;

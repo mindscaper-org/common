@@ -25,7 +25,7 @@ for (const [name, videoOnly, reportsAudioStreams] of [
 	const publication = createVideoTimingAssetPublication(sourceSha256, timing);
 	const source = {
 		id: 'video', kind: 'video', contentSha256: sourceSha256, timingAsset: publication.reference,
-		...(reportsAudioStreams ? { characteristics } : {}),
+		...(!!reportsAudioStreams && { characteristics }),
 	};
 	const project = {
 		id: 'project', schemaVersion: 1, sources: [source], tracks: [],

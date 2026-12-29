@@ -110,7 +110,7 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 		else if (!(pans.length === 2 && pans[0] === -1 && pans[1] === 1)) omit('pan-omitted', 'Independent channel panners are replaced by centered stereo balance.');
 		if (dawBoolean(mixer.phase_invert)) omit('polarity-omitted', 'Track polarity inversion is not imported.');
 		if (pan < -1 || pan > 1) throw new RangeError('SoundCraft pan is outside -1..1.');
-		tracks.push({ id, name: dawText(track.name), kind: 'audio', clips, ...soundcraftMixStrip(track, issues), ...folder, ...(midi ? { midi: true as const } : {}),
+		tracks.push({ id, name: dawText(track.name), kind: 'audio', clips, ...soundcraftMixStrip(track, issues), ...folder, ...(!!midi && { midi: true as const }),
 			gain: dbGain(dawNumber(mixer.volume_db, 0) + dawNumber(mixer.trim_db, 0)), pan,
 			mute: dawBoolean(mixer.mute) || dawBoolean(track.inactive), solo: dawBoolean(mixer.solo) });
 	}
@@ -153,8 +153,8 @@ function soundcraftMovies(value: unknown, issues: TimelineInterchangeDocument['i
 			const height = dawInteger(movie.height ?? 0, 'SoundCraft movie height');
 			const rate = rationalFromDouble(dawNumber(movie.frame_rate, 0));
 			const duration = rationalFromDouble(dawNumber(movie.duration, 0));
-			movies.set(id, { id, kind: 'video', path, name, ...(path || name ? {} : { noAuthoredLocator: true }),
-				...(width && height ? { width, height } : {}), ...(rate.num > 0 && { rate }),
+			movies.set(id, { id, kind: 'video', path, name, ...(!(path || name) && { noAuthoredLocator: true }),
+				...(!!(width && height) && { width, height }), ...(rate.num > 0 && { rate }),
 				...(duration.num > 0 && { duration }) });
 		} catch (error) {
 			if (!(error instanceof TypeError || error instanceof RangeError)) throw error;

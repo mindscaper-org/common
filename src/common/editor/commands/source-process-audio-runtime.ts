@@ -77,19 +77,19 @@ export function processSourceAudio(projectValue: object, command: Extract<AudioE
 		const changes: RecordValue = {
 			sourceId: next.id, sourceStartFrame, sourceDurationFrames, durationFrames,
 			renderCacheRevision: (clip.renderCacheRevision ?? 0) + 1,
-			...(delta ? {
+			...(!!delta && {
 				fadeInFrames: Math.min(clip.fadeInFrames ?? 0, durationFrames),
 				fadeOutFrames: Math.min(clip.fadeOutFrames ?? 0, durationFrames),
 				trimStartFrames: 0, trimEndFrames: 0,
 				...(clip.envelope ? { envelope: remapProcessedSourceEnvelope(clip, durationFrames, sourceStartFrame,
 					sourceDurationFrames, mapFrame, startFrame, endFrame) } : {}),
-			} : {}),
-			...(warpMap ? { warpMap: { ...warpMap, points: warpMap.points.map((point) => ({
+			}),
+			...(!!warpMap && { warpMap: { ...warpMap, points: warpMap.points.map((point) => ({
 				...point, source: mapRational(point.source),
 				outer: remapWarpOuter(project, clip, point.outer, durationFrames),
-			})) } } : {}),
+			})) } }),
 			...stretchMemory,
-			...(changedLoop ? { opaqueExtensions: withClipLoop(stretchMemory.opaqueExtensions ?? clip.opaqueExtensions, changedLoop) } : {}),
+			...(!!changedLoop && { opaqueExtensions: withClipLoop(stretchMemory.opaqueExtensions ?? clip.opaqueExtensions, changedLoop) }),
 		};
 		const updated = normalizeClipForProject(project, { ...clip, ...changes }) as Clip;
 		assertClipSourceBounds(project, updated);

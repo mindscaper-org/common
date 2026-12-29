@@ -26,7 +26,7 @@ export function normalizeMotionLayerContent(value: unknown): MotionLayerContent 
 		case 'shapes': {
 			const shapes = motionArray(record.shapes, 1024, 'layer shapes', 1).map(normalizeShape);
 			uniqueMotionIds(shapes, 'layer shapes');
-			return freezeMotionValue({ kind, shapes, ...(Object.hasOwn(record, 'operators') ? { operators: normalizeMotionShapeOperators(record.operators) } : {}) });
+			return freezeMotionValue({ kind, shapes, ...(!!Object.hasOwn(record, 'operators') && { operators: normalizeMotionShapeOperators(record.operators) }) });
 		}
 		case 'solid': return freezeMotionValue({ kind, color: motionPropertyOfKind(record.color, 'color'), size: motionPropertyOfKind(record.size, 'vector2') });
 		case 'null': return Object.freeze({ kind });
@@ -63,7 +63,7 @@ function normalizeText(value: unknown): MotionTextDocument {
 	});
 	return freezeMotionValue({ runs, align: motionEnum(record.align, ['left', 'center', 'right', 'justify'], 'text alignment'),
 		lineHeight: motionPropertyOfKind(record.lineHeight, 'scalar'), boxSize: motionPropertyOfKind(record.boxSize, 'vector2'),
-		...(Object.hasOwn(record, 'animators') ? { animators: normalizeMotionTextAnimators(record.animators) } : {}) });
+		...(!!Object.hasOwn(record, 'animators') && { animators: normalizeMotionTextAnimators(record.animators) }) });
 }
 
 function normalizeShape(value: unknown): MotionShape {

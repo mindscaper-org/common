@@ -57,7 +57,7 @@ export function createTimelineSelectionBoundaryEdit(
 	return {
 		kind: 'selection-resize', edge,
 		anchorFrame: hasRange ? (edge === 'start' ? selection.endFrame : selection.startFrame) : playheadFrame,
-		...(trackIds ? { trackIds: [...trackIds] } : {}),
+		...(!!trackIds && { trackIds: [...trackIds] }),
 	};
 }
 
@@ -84,7 +84,7 @@ export function previewTimelineSelectionBoundaryEdit({
 		selection: {
 			startFrame: Math.min(session.anchorFrame, frame),
 			endFrame: Math.max(session.anchorFrame, frame),
-			...(session.trackIds ? { trackIds: session.trackIds } : {}),
+			...(!!session.trackIds && { trackIds: session.trackIds }),
 		},
 		guideFrames: snap.snapped ? [frame] : [],
 	};

@@ -290,7 +290,7 @@ export function ExportDialog({
 		});
 		const graphicWatermark = productId === 'framescaper' && videoFormat ? graphic.capture() : undefined;
 		const textWatermark = productId === 'framescaper' && videoFormat ? statedVideoTextWatermark(admittedSettings) : undefined;
-		return controller.actions.export.start({ ...request, ...(graphicWatermark ? { graphicWatermark } : {}), ...(textWatermark ? { textWatermark } : {}) });
+		return controller.actions.export.start({ ...request, ...(!!graphicWatermark && { graphicWatermark }), ...(!!textWatermark && { textWatermark }) });
 	});
 
 	const qualityChannelCount = desktop

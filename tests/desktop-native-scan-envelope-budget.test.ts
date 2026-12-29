@@ -37,7 +37,7 @@ test('scan pages cover more than 512 candidates and resume within a multi-plugin
 	do {
 		const message = validateHelperHostMessage({ contractVersion: 1, type: 'job', jobId: 'a'.repeat(40),
 			kind: 'plugin-scan', jobContractVersion: 1,
-			grant: { rootPath: '/plugins', format: 'vst3', identity: { dev: 1, ino: 2 }, ...(cursor ? { cursor } : {}) },
+			grant: { rootPath: '/plugins', format: 'vst3', identity: { dev: 1, ino: 2 }, ...(!!cursor && { cursor }) },
 			resourcePolicy: { maximumInputBytes: 1, maximumJobDurationMs: 300_000, maximumRssBytes: 512 * 1024 ** 2 } });
 		assert.equal(message.type, 'job');
 		if (message.type !== 'job') return;

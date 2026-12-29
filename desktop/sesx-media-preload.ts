@@ -27,7 +27,7 @@ export function normalizeSesxMediaRequest(value: unknown, validation: RequestVal
 	return Object.freeze({
 		sessionReadId: validation.opaqueId(value.sessionReadId, 64),
 		relativePath,
-		...(hasRoot ? { mediaRootId: validation.opaqueId(value.mediaRootId, 48) } : {}),
-		...(selectedOnly ? { selectedMediaRootOnly: true as const } : {}),
+		...(!!hasRoot && { mediaRootId: validation.opaqueId(value.mediaRootId, 48) }),
+		...(!!selectedOnly && { selectedMediaRootOnly: true as const }),
 	});
 }

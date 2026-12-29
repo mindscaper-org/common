@@ -468,8 +468,8 @@ export function materializeAudacityDisabledMenuActions(menus, { locale = 'en', c
 			id: definition.id,
 			label: localizedParityLabel(definition.label, localization),
 			disabled: true,
-			...(definition.shortcut ? { shortcut: definition.shortcut } : {}),
-			...(isContainer ? { items: [] } : {}),
+			...(!!definition.shortcut && { shortcut: definition.shortcut }),
+			...(!!isContainer && { items: [] }),
 		});
 	}
 	return result;
@@ -500,7 +500,7 @@ function findMenuAction(items, actionId) {
 
 function cloneMenuTree(item) {
 	return item && typeof item === 'object'
-		? { ...item, ...(item.items ? { items: item.items.map(cloneMenuTree) } : {}) }
+		? { ...item, ...(!!item.items && { items: item.items.map(cloneMenuTree) }) }
 		: item;
 }
 

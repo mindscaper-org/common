@@ -325,7 +325,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 				channelCount: channels.length,
 				sampleRate,
 				originalSampleRate: sampleRate,
-				...(provenance ? { provenance } : {}),
+				...(!!provenance && { provenance }),
 			};
 			const replacement = target.clipId || target.sourceId ? null : prepareRangeReplacementCommand(getProject(), {
 				trackId: target.track.id,
@@ -430,10 +430,8 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 			}, {
 				selectTrackId: firstEntry.target.sourceTrackId || entries.find((entry) => entry.target.track.id === state.selectedTrackId)?.target.track.id
 					|| firstEntry.target.track.id,
-				...(firstEntry.target.sourceClipId ? { selectClipId: firstEntry.target.sourceClipId } : {}),
-				...(entries.length === 1 && firstEntry.replacement
-					? { selectClipId: firstEntry.replacement.clipId }
-					: {}),
+				...(!!firstEntry.target.sourceClipId && { selectClipId: firstEntry.target.sourceClipId }),
+				...(!!(entries.length === 1 && firstEntry.replacement) && { selectClipId: firstEntry.replacement.clipId }),
 			}, { microfadeNewClips: false });
 			return entries.map((entry) => entry.replacement);
 		} catch (error) {

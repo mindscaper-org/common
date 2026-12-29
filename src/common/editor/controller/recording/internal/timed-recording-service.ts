@@ -360,7 +360,7 @@ export function createTimedRecordingService<TimerHandle>(
 			throw createLocalizedError(RangeError, { ['timedRecordingEndBeforeStart']: message }, 'timedRecordingEndBeforeStart');
 		}
 		const recordingOptions: Readonly<TimedRecordingOptions> = Object.freeze({
-			...(options.trackId ? { trackId: String(options.trackId) } : {}),
+			...(!!options.trackId && { trackId: String(options.trackId) }),
 			...(endTimeMs !== undefined && { endTimeMs }),
 		});
 		if (state.timedRecording) cancelTimedRecording({ releaseInputs: false, status: false });
@@ -388,7 +388,7 @@ export function createTimedRecordingService<TimerHandle>(
 			});
 			state.timedRecording = scheduled;
 			await runtime.startRecording({
-				...(recordingOptions.trackId ? { trackId: recordingOptions.trackId } : {}),
+				...(!!recordingOptions.trackId && { trackId: recordingOptions.trackId }),
 				timedStartTimeMs: startTimeMs,
 				...(endTimeMs !== undefined && { timedEndTimeMs: endTimeMs }),
 				timedGeneration: generation,

@@ -63,7 +63,7 @@ export function createTakeCompControllerComposition(dependencies: TakeCompCompos
 			return service.promoteTake(groupId, {
 				...request,
 				regionId: dependencies.createId('comp-region'),
-				...(splitsRegion ? { rightRemainderRegionId: dependencies.createId('comp-region') } : {}),
+				...(!!splitsRegion && { rightRemainderRegionId: dependencies.createId('comp-region') }),
 			});
 		},
 		editCompBoundary: service.editCompBoundary,

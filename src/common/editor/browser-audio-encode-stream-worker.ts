@@ -36,7 +36,7 @@ async function execute(message: AudioEncodeStreamRequest): Promise<void> {
 			releaseSession();
 		} else throw new Error('The incremental encoder is not open.');
 		scope.postMessage({ id, status: 'ok', bytes: bytes.buffer,
-			...(prefixPatch ? { prefixPatch: prefixPatch.buffer } : {}),
+			...(!!prefixPatch && { prefixPatch: prefixPatch.buffer }),
 		}, [bytes.buffer, ...(prefixPatch ? [prefixPatch.buffer] : [])]);
 	} catch (error) {
 		try { releaseSession(); } catch { /* Preserve the operation error in the response. */ }

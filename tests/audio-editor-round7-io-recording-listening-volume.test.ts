@@ -56,7 +56,7 @@ for (const listening of [false, true]) test(`recording worklet connects to ${lis
 		createMediaStreamSource: () => ({ connect() {}, disconnect() {} }),
 	};
 	const request = { context, stream: { getTracks: () => [] }, monitor: true,
-		...(listening ? { monitorDestination: monitor as unknown as AudioNode } : {}),
+		...(!!listening && { monitorDestination: monitor as unknown as AudioNode }),
 		nodeFactory: () => ({ port: { onmessage: null, onmessageerror: null,
 			postMessage() {}, start() {} }, onprocessorerror: null,
 			connect(destination: unknown) { connected.push(destination); }, disconnect() {},

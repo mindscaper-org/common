@@ -13,7 +13,7 @@ for (const bpm of [120, 240]) for (const bin of [false, true]) {
 		const clip = createAudioClip({ id: 'clip', sourceId: source.id, title: 'Beat take',
 			anchor: 'musical', musicalStartBeat: 2, musicalExtent: 'beat', musicalDurationBeats: 2,
 			sourceStartFrame: 0, sourceDurationFrames: 48_000, speedRatio: 1, linkPitchAndTempo: false,
-			...(bin ? { binItemId: 'clip' } : {}) }, { projectSampleRate: 48_000, tempoMap });
+			...(!!bin && { binItemId: 'clip' }) }, { projectSampleRate: 48_000, tempoMap });
 		const project = createSoundscaperProject({ id: 'musical-upload', sampleRate: 48_000, tempoMap,
 			sources: [source], clips: bin ? [] : [clip], projectBin: { clips: bin ? [clip] : [] },
 			tracks: [createAudioTrack({ id: 'voice', clipIds: bin ? [] : [clip.id] })] });

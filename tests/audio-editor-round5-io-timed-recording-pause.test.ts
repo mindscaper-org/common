@@ -139,7 +139,7 @@ for (const kind of ['legacy', 'routed'] as const) {
 			const service = kind === 'legacy'
 				? createLegacyRecordingCaptureService(fixture.runtime)
 				: createRoutedRecordingCaptureService(fixture.runtime);
-			await service.capture({ trackId: 'track-1', ...(timed ? { timedStartTimeMs: 2_000, timedEndTimeMs: 3_000 } : {}) }, createScope(() => true));
+			await service.capture({ trackId: 'track-1', ...(!!timed && { timedStartTimeMs: 2_000, timedEndTimeMs: 3_000 }) }, createScope(() => true));
 			assert.equal(fixture.recorderCreations(), 1);
 			const options = fixture.recorderOptions();
 			assert.ok(options);

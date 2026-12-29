@@ -184,7 +184,7 @@ function sessionRecord() {
 				async addVideo(packet: unknown, metadata?: EncodedVideoChunkMetadata) {
 					(record.video as { packet: unknown; metadata?: EncodedVideoChunkMetadata }[]).push({
 						packet,
-						...(metadata ? { metadata } : {}),
+						...(!!metadata && { metadata }),
 					});
 				},
 				async addAudio(chunk: unknown) { (record.audio as unknown[]).push(chunk); },

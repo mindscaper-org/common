@@ -142,7 +142,7 @@ export function createFramescaperCaptureAppBinding(
 		setActiveProject: options.setActiveProject,
 		setActiveHistory: options.setActiveHistory,
 		synchronizeProject: options.synchronizeProject,
-		...(options.recordPersistedSnapshot ? { recordPersistedSnapshot: options.recordPersistedSnapshot } : {}),
+		...(!!options.recordPersistedSnapshot && { recordPersistedSnapshot: options.recordPersistedSnapshot }),
 	});
 	const startAdmission = createFramescaperCaptureStartAdmissionCoordinator({
 		captureOrigin: () => captureOrigin(options),

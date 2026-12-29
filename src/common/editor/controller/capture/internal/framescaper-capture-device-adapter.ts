@@ -67,7 +67,7 @@ export function createFramescaperCaptureDeviceAdapter(options: Readonly<{
 		adapter: Object.freeze({
 			id: 'devices' as const,
 			sourcePort: desktop ? wrapDesktopCaptureSource(options.sourcePort, desktop) : options.sourcePort,
-			...(desktop ? { displaySelection: desktop.port } : {}),
+			...(!!desktop && { displaySelection: desktop.port }),
 			createRecorder: options.createRecorder,
 		}),
 	});

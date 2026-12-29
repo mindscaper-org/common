@@ -134,9 +134,9 @@ export async function consolidateProjectMedia(
 ): Promise<Readonly<{ plan: ConsolidatePlan; run: ConsolidateRunResult }>> {
 	const plan = await planProjectConsolidation(request);
 	const run = await runConsolidate(plan, createConsolidateMediaPorts(request), {
-		...(request.signal ? { signal: request.signal } : {}),
-		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
-		...(request.onProgress ? { onProgress: request.onProgress } : {}),
+		...(!!request.signal && { signal: request.signal }),
+		...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
+		...(!!request.onProgress && { onProgress: request.onProgress }),
 	});
 	return Object.freeze({ plan, run });
 }
@@ -172,7 +172,7 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 			}
 			const writer = await store.beginMediaAssetWrite(source.sourceId, { mimeType: '' }, {
 				expectedBytes: source.byteLength, expectedSha256: source.sha256,
-				...(options.signal ? { signal: options.signal } : {}),
+				...(!!options.signal && { signal: options.signal }),
 			});
 			let byteLength = 0;
 			try {
@@ -203,7 +203,7 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 				...options,
 				ownedReadback: {
 					publication: published.publication,
-					...(assertCurrent ? {
+					...(!!assertCurrent && {
 						async canRetryDescriptorRead(signal: AbortSignal) {
 							assertCurrent();
 							const binding = consolidateBinding(await store.getLinkedOriginalBinding(projectId, published.source.sourceId));
@@ -211,7 +211,7 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 							assertCurrent();
 							return matchesPlannedBinding(binding, published.source);
 						},
-					} : {}),
+					}),
 				},
 			} : options);
 			if (!blob) throw new Error(`The managed copy for ${storageKey} could not be read back.`);
@@ -226,7 +226,7 @@ export function createConsolidateMediaPorts(request: ConsolidateProjectRequest):
 				const published = publications.get(rebindRequest.storageKey);
 				const original = await store.loadMediaAsset(rebindRequest.storageKey, {
 					signal: request.signal,
-					...(published ? { ownedReadback: { publication: published.publication } } : {}),
+					...(!!published && { ownedReadback: { publication: published.publication } }),
 				});
 				if (!original) throw new Error('The consolidated audio original is unavailable.');
 				if (!await reuseConsolidatedAudioCache(store, source, original as Blob, request.signal, request.assertCurrent)) {
@@ -276,10 +276,10 @@ async function isOriginalReachable(
 	try {
 		const resolved = binding.kind === 'video'
 			? await request.store.resolveLinkedVideoOriginal(request.projectId, source, {
-				...(request.signal ? { signal: request.signal } : {}),
+				...(!!request.signal && { signal: request.signal }),
 			})
 			: await request.store.resolveLinkedAudioOriginal(request.projectId, source, {
-				...(request.signal ? { signal: request.signal } : {}),
+				...(!!request.signal && { signal: request.signal }),
 			});
 		throwIfAborted(request.signal);
 		return Boolean(resolved?.blob);

@@ -179,7 +179,7 @@ export class StreamingRecorderProcessor extends ProcessorBase {
 			this.paused = false;
 			this.pausedAtFrame = null;
 			this.port.postMessage({ type: 'started', startFrame: this.startFrame, stopFrame: this.stopFrame,
-				...(message.confirmStart ? { requestId: message.requestId } : {}) });
+				...(!!message.confirmStart && { requestId: message.requestId }) });
 		} else if (message.type === 'reschedule') {
 			const firstAvailableFrame = Math.max(this.nextFrame,
 				Number.isFinite(globalThis.currentFrame) ? Math.floor(globalThis.currentFrame) : 0);

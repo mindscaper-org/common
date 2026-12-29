@@ -30,7 +30,7 @@ test('lost audio.com upload acknowledgement reaches the actual row through struc
 		const [id] = queue.enqueueFiles([file()]); assert.ok(id); await queue.publish(id, audioDraft);
 		assert.equal(mutations, 1); assert.equal(queue.snapshot().items[0]?.uploadFailure?.reason, 'outcomeUnknown');
 		for (const message of [undefined, localized]) {
-			const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, ...(message ? { uploadValidationOutcomeUnknown: message } : {}) };
+			const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, ...(!!message && { uploadValidationOutcomeUnknown: message }) };
 			const html = renderToStaticMarkup(<AudiocomUploadArea copy={copy} disabled={false} queue={queue.snapshot()} onFiles={() => undefined} onPublish={() => undefined} onRetry={() => undefined} onCancel={() => undefined} onRemove={() => undefined} />);
 			assert.ok(message ? html.includes(message) : /may have received.*refresh/iu.test(html));
 			assert.ok(!html.includes('private socket diagnostic'));
@@ -124,7 +124,7 @@ test('native cloud project save preserves unknown-outcome metadata through the l
 		const noop = () => undefined;
 		const state = { auth: { status: 'connected' as const }, search: { query: '', page: 1, hasNext: false, results: [], status: 'idle' as const }, uploadQueue: { items: [], active: false }, previewingId: null };
 		for (const message of [undefined, localized]) {
-			const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, ...(message ? { uploadValidationOutcomeUnknown: message } : {}) };
+			const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, ...(!!message && { uploadValidationOutcomeUnknown: message }) };
 			const html = renderToStaticMarkup(<AudiocomPanel state={state} archives={{ state: archives.getSnapshot(), onRefresh: noop, onCancel: noop }} copy={copy} onSearch={noop} onPreview={noop} onStopPreview={noop} onConnect={noop} onDisconnect={noop} onUploadFiles={noop} onPublish={noop} onRetry={noop} onCancel={noop} onRemove={noop} />);
 			assert.ok(message ? html.includes(message) : /may have received.*refresh/iu.test(html));
 			assert.ok(!html.includes('private archive network diagnostic'));

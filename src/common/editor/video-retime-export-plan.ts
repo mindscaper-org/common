@@ -140,7 +140,7 @@ export function createVideoRetimeExportIntentV6(
 		sampleDuration: input.sampleDuration,
 		sampleRate: input.sampleRate,
 		sequenceRate: input.sequenceBinding.rate,
-		...(input.outputRate ? { outputRate: input.outputRate } : {}),
+		...(!!input.outputRate && { outputRate: input.outputRate }),
 		...(input.pictureCadence !== undefined && { pictureCadence: input.pictureCadence }),
 	});
 	const zeroCountEnvelopeBytes = intentEnvelopeBytes(input, cadence);
@@ -453,12 +453,12 @@ function createCurveRow(options: {
 		segmentEndOuterCell: options.segment.segment.endOuterCell,
 		sourceStart: videoRetimeExportDecimal(options.segment.segment.sourceStart),
 		sourceEnd: videoRetimeExportDecimal(options.segment.segment.sourceEnd),
-		...(options.segment.segment.startVelocity ? {
+		...(!!options.segment.segment.startVelocity && {
 			startVelocity: videoRetimeExportDecimal(options.segment.segment.startVelocity),
 			endVelocity: videoRetimeExportDecimal(
 				videoRetimeExportRequired(options.segment.segment.endVelocity),
 			),
-		} : {}),
+		}),
 		startOuterCell,
 		endOuterCell,
 		clippedSourceStart: videoRetimeExportDecimal(options.curve.binding.mapOuterFrame(startOuterCell)),

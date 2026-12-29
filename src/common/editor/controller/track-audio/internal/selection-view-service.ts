@@ -233,7 +233,7 @@ export function createSelectionViewService<
 			type: 'selection/set',
 			startFrame: start,
 			endFrame: end,
-			...(Object.keys(details).length ? { ...details, clipIds: details.clipIds ?? [] } : {}),
+			...(!!Object.keys(details).length && { ...details, clipIds: details.clipIds ?? [] }),
 			...clearedAnnotationSelectionDetails(project),
 		};
 		const next = updateSelection(command);
@@ -457,7 +457,7 @@ export function createSelectionViewService<
 				// A clip selection becomes the time selection it described, on
 				// the tracks those clips sat on: the snapped edges are a range,
 				// and leaving the clip identifiers behind would claim both.
-				...(activeSelection() ? {} : { trackIds: selection.trackIds ?? [], clipIds: [] }),
+				...(!activeSelection() && { trackIds: selection.trackIds ?? [], clipIds: [] }),
 			});
 			setLocalizedStatus(setStatus, copy, "zeroCrossingsAligned", undefined, 'success');
 			return next.selection;

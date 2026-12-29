@@ -65,7 +65,7 @@ function importFixture(options: Readonly<{
 		sampleRate: 48_000,
 	});
 	const codecRuntime = {
-		...(options.desktop ? { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true } : {}),
+		...(!!options.desktop && { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true }),
 		async decode() {
 			events.push('codec');
 			if (options.brokerFailure) throw options.brokerFailure;

@@ -21,6 +21,6 @@ export function captureImageDevelopRawRequestCurrentV1(value: unknown) {
 		const selection = rawSelection === undefined ? undefined : prepareImageDevelopMaskOverlaySelectionV1(rawSelection);
 		const frame = field(input, 'frame', 'Current RAW Develop');
 		const develop = prepareImageDevelopRawSourceCurrentV1(saved, frame);
-		check(); return Object.freeze({ frame, develop, ...(signal ? { signal } : {}), ...(selection ? { maskOverlay: selection } : {}) });
+		check(); return Object.freeze({ frame, develop, ...(!!signal && { signal }), ...(!!selection && { maskOverlay: selection }) });
 	} catch (error) { check(); throw error; }
 }

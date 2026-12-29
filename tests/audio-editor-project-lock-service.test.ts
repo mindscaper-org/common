@@ -68,7 +68,7 @@ function createFixture(initialLock: TestLock | null = null, isPersistedSnapshotC
 		acquireProjectLock: (id, options) => acquisition(id, Boolean(options?.force)),
 		setProjectReadOnly: (id, update) => { updates.push({ projectId: id, ...update }); },
 		publishProjectState: () => { publications.resolve(); },
-		...(isPersistedSnapshotCurrent ? { isPersistedSnapshotCurrent } : {}),
+		...(!!isPersistedSnapshotCurrent && { isPersistedSnapshotCurrent }),
 		setStatus: (message, status) => { statuses.push([message, status]); },
 		handleError: (error) => { errors.push(error); },
 		invalidateRecordingAuthority: async () => { invalidations += 1; },

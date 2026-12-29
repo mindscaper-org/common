@@ -185,7 +185,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 				assertOwnership(operation.task, operation.projectToken);
 			}
 			const loaded = await runtime.importScapeProject(file, runtime.store, {
-				...(runtime.fileService?.isDesktop ? { resolveExternalMedia: runtime.fileService.externalMediaResolver?.(file), decodeExternalAudio: runtime.decodeExternalAudio } : {}),
+				...(!!runtime.fileService?.isDesktop && { resolveExternalMedia: runtime.fileService.externalMediaResolver?.(file), decodeExternalAudio: runtime.decodeExternalAudio }),
 				collision: options.collision || 'copy', recover: options.recover, copySuffix: publishedCopyFor(runtime.copy).projectCopySuffix, acquireReplaceProjectWriteAuthority: runtime.acquireReplaceProjectWriteAuthority,
 				confirmFileSizeWarning: runtime.confirmFileSizeWarning,
 				assertCurrent: () => assertOwnership(operation.task, operation.projectToken),
@@ -413,7 +413,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 				: {};
 			const compatibilityReport = rememberAup4CompatibilityReport(
 				{ ...rawCompatibilityReport, format: 'audacity-project', sourceGeneration: opened.sourceGeneration ?? sourceGeneration,
-					...(omission ? { counts: null, items: [...(Array.isArray(rawCompatibilityReport.items) ? rawCompatibilityReport.items : []), omission] } : {}) },
+					...(!!omission && { counts: null, items: [...(Array.isArray(rawCompatibilityReport.items) ? rawCompatibilityReport.items : []), omission] }) },
 				'open',
 				importedProject.id,
 			);

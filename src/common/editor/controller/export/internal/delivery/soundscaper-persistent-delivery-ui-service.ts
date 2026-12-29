@@ -133,8 +133,8 @@ export function createSoundscaperPersistentDeliveryUiService(
 			let paused = false;
 			do {
 				const page = await runtime.bridge.list({
-					limit: 250, ...(cursor ? { cursor } : {}),
-					...(currentProjectIdentity ? { currentProjectIdentity } : {}),
+					limit: 250, ...(!!cursor && { cursor }),
+					...(!!currentProjectIdentity && { currentProjectIdentity }),
 				});
 				if (!page || !Array.isArray(page.entries) || typeof page.paused !== 'boolean') {
 					throw new TypeError('The persistent delivery queue returned an invalid page.');
@@ -366,9 +366,9 @@ function batchDeliveryReport(
 		state: entry.state === 'completed' ? 'delivered'
 			: entry.state === 'failed' || entry.state === 'stale' ? 'failed'
 				: entry.state === 'cancelled' ? 'cancelled' : 'not-started',
-		...(entry.result?.publication.fileName ? { fileName: entry.result.publication.fileName } : {}),
-		...(entry.lastFailureCode ? { failureMessage: entry.lastFailureCode } : {}),
-		...(entry.report ? { report: entry.report } : {}),
+		...(!!entry.result?.publication.fileName && { fileName: entry.result.publication.fileName }),
+		...(!!entry.lastFailureCode && { failureMessage: entry.lastFailureCode }),
+		...(!!entry.report && { report: entry.report }),
 	}));
 	return createDeliveryBatchReport(Object.freeze({ batchId, members: Object.freeze(members) }), outcomes);
 }

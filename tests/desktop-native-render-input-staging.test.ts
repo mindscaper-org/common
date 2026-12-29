@@ -452,7 +452,7 @@ function keyedPlan(includeAudio: boolean) {
 			contentSha256: '12'.repeat(32),
 		}],
 		includeAudio,
-		...(includeAudio ? { audioLayout: 'stereo' as const, audioFileName: 'audio.wav' } : {}),
+		...(!!includeAudio && { audioLayout: 'stereo' as const, audioFileName: 'audio.wav' }),
 	});
 }
 

@@ -214,7 +214,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 			const job = await workflow.createJob();
 			activeJobId = job.jobId;
 			const preparedValue = await options.preparation.prepareAdvancedWorkflow({ jobId: job.jobId,
-				workflowId, sourceId, operation, ...(mode ? { shotDetectionMode: mode } : {}),
+				workflowId, sourceId, operation, ...(!!mode && { shotDetectionMode: mode }),
 				settings: defaultAssistanceWorkflowSettingsV1(workflowId), models,
 				custody: workflow.custody, signal });
 			const prepared = normalizeAdvancedPreparation(preparedValue, job.jobId, workflowId,
@@ -243,7 +243,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 							output.role, bytes, signal);
 						const review = await reviewLocalAssistanceOutput(outputClaim, bytes, prepared.reviewAuthority);
 						if (mode) assertLocalAssistanceShotDetectionReviewMode(mode, review);
-						return Object.freeze({ ...(output.slotId ? { slotId: output.slotId } : {}),
+						return Object.freeze({ ...(!!output.slotId && { slotId: output.slotId }),
 							claim: outputClaim, bytes, review });
 					}));
 					completed = Object.freeze({ operation, outputs: Object.freeze(bodies) });
@@ -377,7 +377,7 @@ function normalizeAdvancedPreparation(
 		throw new TypeError('Advanced preparation lost exact workflow authority.');
 	}
 	const prepared = normalizeLocalAssistancePreparedMedia(row.prepared, { sourceId, operation,
-		...(mode ? { shotDetectionMode: mode } : {}) });
+		...(!!mode && { shotDetectionMode: mode }) });
 	const bound = workflow.models.map(({ modelId, version, artifactSha256s }) => ({
 		modelId, version, artifactSha256s,
 	}));

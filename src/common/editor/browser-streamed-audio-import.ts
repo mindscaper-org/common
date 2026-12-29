@@ -414,7 +414,7 @@ async function openBrowserAudioImportSession(file: Blob, signal?: AbortSignal, r
 			const { createNativeStreamedAacImport, primeNativeStreamedAacImport } = await import('./browser-native-streamed-aac-import.ts');
 			const implicitSbr = await input.getFormat() === ADTS;
 			const native = createNativeStreamedAacImport({ config, packets: () => new EncodedPacketSink(track).packets(),
-				wrapSample: data => new AudioSample(data), allowImplicitSbr: implicitSbr, ...(signal ? { signal } : {}),
+				wrapSample: data => new AudioSample(data), allowImplicitSbr: implicitSbr, ...(!!signal && { signal }),
 			});
 			const primed = implicitSbr ? await primeNativeStreamedAacImport(native, signal) : null;
 			signal?.throwIfAborted();

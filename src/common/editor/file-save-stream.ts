@@ -115,9 +115,7 @@ export function createDesktopPreparedSave(options: Readonly<{
 				? {
 					targetId,
 					size: byteLength,
-					...(writableOptions.finalPrefixByteLength
-						? { finalPrefixByteLength: writableOptions.finalPrefixByteLength }
-						: {}),
+					...(!!writableOptions.finalPrefixByteLength && { finalPrefixByteLength: writableOptions.finalPrefixByteLength }),
 				}
 				: { targetId, maximumSize: byteLength };
 			const session = await bridge.beginWrite(declaration);
@@ -148,7 +146,7 @@ export function createDesktopPreparedSave(options: Readonly<{
 					}
 					return {
 						...(result.originalFile === null && { originalFile: null }),
-						...(options?.scapeReadback && result.scapeReadback !== undefined ? { scapeReadback: result.scapeReadback } : {}),
+						...(!!(options?.scapeReadback && result.scapeReadback !== undefined) && { scapeReadback: result.scapeReadback }),
 					};
 				},
 				async abort() {

@@ -158,7 +158,7 @@ async function exportOneProject(
 ): Promise<ProjectTransferEntry> {
 	const { maximumEntryBytes, signal } = admitted;
 	const result = await admitted.exportProject(project, admitted.store, {
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 		maximumBlobBytes: maximumEntryBytes,
 		confirmFileSizeWarning: admitted.confirmFileSizeWarning,
 	});
@@ -284,7 +284,7 @@ async function importOneEntry(
 		inspected = asProjectTransferRecord(await admitted.inspectProject(
 			admitted.toArchiveInput(entry.bytes), store, {
 				confirmFileSizeWarning: admitted.confirmFileSizeWarning,
-				...(signal ? { signal } : {}),
+				...(!!signal && { signal }),
 				...(entry.conversionReportSidecar !== null && { canonicalProjectDigest: true }),
 			},
 		));
@@ -427,7 +427,7 @@ async function importAdmittedArchive(
 		// that appears between inspect and import refuses instead of landing a copy.
 		const result = asProjectTransferRecord(await admitted.importProject(
 			admitted.toArchiveInput(entry.bytes), witness.store,
-			{ ...(signal ? { signal } : {}), collision: 'cancel', confirmFileSizeWarning: admitted.confirmFileSizeWarning },
+			{ ...(!!signal && { signal }), collision: 'cancel', confirmFileSizeWarning: admitted.confirmFileSizeWarning },
 		));
 		if (result.readOnly === true) {
 			return transferRecord({

@@ -306,7 +306,7 @@ export function createTransferStoreFederation(
 				listings.push({
 					storeId: source.id,
 					storeLabel: source.label,
-					...(source.schemaFamily ? { schemaFamily: source.schemaFamily } : {}),
+					...(!!source.schemaFamily && { schemaFamily: source.schemaFamily }),
 					projects: await listOneStore(source.store),
 				});
 			} catch (error) {

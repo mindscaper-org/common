@@ -142,8 +142,8 @@ export function planTrackAlignment(
 	return Object.freeze({
 		transforms: Object.freeze(transforms),
 		trackIds: Object.freeze(blocks.flatMap(({ trackIds }) => trackIds)),
-		...(labelCommands.length ? { labelCommands: Object.freeze(labelCommands) } : {}),
-		...(takeCommands.length ? { takeCommands: Object.freeze(takeCommands) } : {}),
+		...(!!labelCommands.length && { labelCommands: Object.freeze(labelCommands) }),
+		...(!!takeCommands.length && { takeCommands: Object.freeze(takeCommands) }),
 	});
 }
 

@@ -107,7 +107,7 @@ for (const codec of ['ima', 'mp3', 'pcm']) for (const desktop of codec === 'ima'
 			decodes += 1; return audioBuffer(expected.map(channel => channel.slice()), 48_000);
 		} };
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
-			projectRuntime: runtime, sessionController: runtime.createSessionController(), ...(fileService ? { fileService } : {}),
+			projectRuntime: runtime, sessionController: runtime.createSessionController(), ...(!!fileService && { fileService }),
 			engine: engine as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 		context.after(async () => { await controller.dispose(); await recipient.close(); await native?.close(); });
 		await controller.ready;

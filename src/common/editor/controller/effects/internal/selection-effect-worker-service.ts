@@ -217,7 +217,7 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 			);
 			runtime.assertProject(projectToken);
 			throwIfAborted(options.signal);
-			return { channels, ...(phaseCorrectionAnalysis ? { phaseCorrectionAnalysis } : {}), ...(matchEqAnalysis ? { matchEqAnalysis } : {}) };
+			return { channels, ...(!!phaseCorrectionAnalysis && { phaseCorrectionAnalysis }), ...(!!matchEqAnalysis && { matchEqAnalysis }) };
 		}
 
 		selectionOwner?.cancel(new WorkerRequestCancelledError());

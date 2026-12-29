@@ -32,7 +32,7 @@ export function splitTimelineMidiChannels(tracks: readonly TimelineInterchangeTr
 			for (const part of parts) {
 				const clips = channels.get(part.channel) ?? [];
 				clips.push(parts.length === 1 ? clip : { ...clip, id: `${clip.id}:channel-${part.channel}`, midi: {
-					...data, notes: part.notes, ...(data.interchange ? { interchange: { ...data.interchange, events: part.events ?? [] } } : {}),
+					...data, notes: part.notes, ...(!!data.interchange && { interchange: { ...data.interchange, events: part.events ?? [] } }),
 				} });
 				channels.set(part.channel, clips);
 			}

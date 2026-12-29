@@ -104,14 +104,14 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 				const name = document.files.get(clip.fileId)?.name || clip.name || id;
 				source = {
 					id, name, mimeType: dawprojectImportedAudioMimeType(name), storageKey: id,
-					...(options.sourceProvenance?.has(clip.fileId) ? { provenance: options.sourceProvenance.get(clip.fileId) } : {}),
+					...(!!options.sourceProvenance?.has(clip.fileId) && { provenance: options.sourceProvenance.get(clip.fileId) }),
 					frameCount: info.frameCount, channelCount: info.channelCount,
 					sampleRate: info.sampleRate, originalSampleRate: info.sampleRate,
 					sampleFormat: 'float32',
-					...(projectedChannels ? {
+					...(!!projectedChannels && {
 						opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId,
 							channelIndices: projectedChannels } },
-					} : {}),
+					}),
 				};
 				sources.push(source);
 				sourceByLayout.set(layoutKey, source);
@@ -181,9 +181,9 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 			frameCount: clip.sourceOutFrame, channelCount: info?.channelCount ?? channels?.length ?? track.channelCount,
 			sampleRate, originalSampleRate: sampleRate, sampleFormat: 'float32',
 			opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: clip.fileId, path, offline: true,
-				...(channels ? { channelIndices: channels } : {}),
-				...(channelMapStatus ? { channelMapStatus } : {}),
-				...(reference ? {} : { missingSourceRecord: true }), ...(path ? {} : { noAuthoredLocator: true }) } },
+				...(!!channels && { channelIndices: channels }),
+				...(!!channelMapStatus && { channelMapStatus }),
+				...(!reference && { missingSourceRecord: true }), ...(!path && { noAuthoredLocator: true }) } },
 		};
 		offlineByLayout.set(layoutKey, placeholder);
 		sources.push(placeholder);

@@ -49,7 +49,7 @@ export async function processTemporalDenoiseV1(request: Readonly<{
 	if (request.accelerator.kind !== 'webgl2') throw new TypeError('The motion accelerator must be WebGL2.');
 	try {
 		const accelerated = frameValue(await request.accelerator.temporalDenoise({
-			current, neighbors, strength, ...(request.signal ? { signal: request.signal } : {}),
+			current, neighbors, strength, ...(!!request.signal && { signal: request.signal }),
 		}), 'accelerated temporal denoise frame');
 		throwIfAborted(request.signal);
 		if (accelerated.width !== current.width || accelerated.height !== current.height) {

@@ -128,7 +128,7 @@ export function deriveClipSourceTemplate(
 			originalSampleRate: sampleRate,
 			sampleFormat: 'float32',
 		},
-		...(provenance ? { provenance } : {}),
+		...(!!provenance && { provenance }),
 	};
 }
 
@@ -142,6 +142,6 @@ export function deriveJoinedPasteSourceTemplate(
 	return {
 		...existingSource,
 		sampleRate,
-		...(provenance ? { provenance } : {}),
+		...(!!provenance && { provenance }),
 	};
 }

@@ -15,7 +15,7 @@ function fixture(options: Readonly<Record<string, unknown>> = {}, interchange?: 
 	const clip = createMidiClip({ id: 'clip', sourceId: 'source', title: 'Clip', timelineStartFrame: 1000,
 		sourceStartFrame: 100, sourceDurationFrames: 200, durationFrames: 400,
 		notes: [note('hidden', 0, 50), note('left', 50, 100), note('middle', 150, 100, 64), note('right', 250, 100, 67)],
-		...options, ...(interchange ? { interchange } : {}) });
+		...options, ...(!!interchange && { interchange }) });
 	const track = createMidiTrack({ id: 'track', name: 'Lead', clipIds: ['clip'], program: 40 });
 	return { sampleRate: 48_000, tracks: [{ ...track }], clips: [{ ...clip }], tempo: { bpm: 120, timeSignature: { numerator: 4, denominator: 4 } } };
 }
@@ -154,7 +154,7 @@ function loopingFixtureClip(project: ReturnType<typeof fixture>) {
 
 function assertInterchangeRoundtrip(document: MidiFileDocument): void {
 	const content = (value: MidiFileDocument) => value.tracks.filter(track => track.notes.length).map(track => ({
-		notes: track.notes.map(({ id: _id, onsetStop, ...note }) => ({ ...note, ...(onsetStop ? { onsetStop } : {}) }))
+		notes: track.notes.map(({ id: _id, onsetStop, ...note }) => ({ ...note, ...(!!onsetStop && { onsetStop }) }))
 			.sort((a, b) => a.startFrame - b.startFrame || a.pitch - b.pitch),
 		events: (track.events ?? []).filter(event => (event.status & 240) !== 192),
 	}));

@@ -319,7 +319,7 @@ function normalizeRequest(
 	if (sourcePath === workingDirectory || dirname(sourcePath) !== workingDirectory) {
 		throw detectorError('request-rejected', 'The external FFmpeg shot source is outside private staging.');
 	}
-	return Object.freeze({ sourcePath, ...(value.signal ? { signal: value.signal } : {}) });
+	return Object.freeze({ sourcePath, ...(!!value.signal && { signal: value.signal }) });
 }
 
 function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>): AbortSignal | undefined {

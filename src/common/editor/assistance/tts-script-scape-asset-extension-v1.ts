@@ -305,7 +305,7 @@ async function stageBody(material: Readonly<ScriptMaterial>,
 			encoding: ASSISTANCE_TTS_SCRIPT_SCAPE_ENCODING_V1 },
 		{ expectedBytes: material.reference.byteLength,
 			expectedSha256: material.reference.sha256,
-			...(request.signal ? { signal: request.signal } : {}) },
+			...(!!request.signal && { signal: request.signal }) },
 	);
 	if (!writerValue || typeof writerValue.commitOwned !== 'function'
 		|| writerValue.maximumChunkBytes !== SCAPE_VIDEO_MAXIMUM_CHUNK_BYTES) {

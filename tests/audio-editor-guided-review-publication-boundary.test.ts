@@ -95,7 +95,7 @@ function reviewed(workflow: AssistanceWorkflowV1, body: Blob,
 	authority?: Parameters<typeof reviewLocalAssistanceGuidedResult>[0]['authority']) {
 	return reviewLocalAssistanceGuidedResult({ workflow,
 		result: { contractVersion: 1, jobId: workflow.jobId, workflowId: workflow.workflowId, stageIds: workflow.stageIds, outputs: workflow.outputs },
-		readOutput: async () => body, ...(authority ? { authority } : {}),
+		readOutput: async () => body, ...(!!authority && { authority }),
 	});
 }
 function jsonBody(slotId: string, value: unknown): Blob { return new Blob([JSON.stringify(value)], { type: `application/vnd.soundscaper.${slotId}+json` }); }

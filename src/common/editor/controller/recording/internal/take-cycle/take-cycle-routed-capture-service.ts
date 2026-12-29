@@ -234,7 +234,7 @@ export function createTakeCycleRoutedCaptureService(
 						trackId: lane.track.id,
 						sequenceId: lane.sequenceId,
 						name: stableTakeCycleRoutedName(runtime.createRecordingName(lane.track.id)),
-						...(lane.route.kind === 'device' && lane.route.deviceId !== RECORDING_DEFAULT_DEVICE_ID && lane.route.deviceLabel ? { recordingDeviceLabel: lane.route.deviceLabel } : {}),
+						...(!!(lane.route.kind === 'device' && lane.route.deviceId !== RECORDING_DEFAULT_DEVICE_ID && lane.route.deviceLabel) && { recordingDeviceLabel: lane.route.deviceLabel }),
 						sampleRate: project.sampleRate,
 						channelCount: lane.route.channelCount,
 						chunkFrames,
@@ -249,7 +249,7 @@ export function createTakeCycleRoutedCaptureService(
 						loopEndSample: project.loop.endFrame,
 						maximumPasses,
 						append: lane.capture.append,
-						...(runtime.createResampler ? { createResampler: runtime.createResampler } : {}),
+						...(!!runtime.createResampler && { createResampler: runtime.createResampler }),
 					});
 				} catch (error) {
 					assertCaptureCurrent(pending);

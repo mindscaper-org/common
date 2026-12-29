@@ -66,7 +66,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		emit({ auth: { status: 'disconnected', requestFailure: onlineMediaFailure('connection-expired', error), errorMessage: error.message }, search: emptySearch() });
 	}
 	const applyAccount = (account: AudiocomAccount): void => {
-		emit({ auth: { status: account.connected ? 'connected' : 'disconnected', ...(account.user ? { user: account.user } : {}) } });
+		emit({ auth: { status: account.connected ? 'connected' : 'disconnected', ...(!!account.user && { user: account.user }) } });
 	};
 	const initialize = (): Promise<void> => {
 		if (initialized || disposed) return initialization ?? Promise.resolve();

@@ -166,7 +166,7 @@ export function createDerivedSourceService(
 			sampleFormat: 'float32',
 			opaqueExtensions: {},
 			chunkFrames: dependencies.sourceChunkFrames,
-			...(provenance ? { provenance } : {}),
+			...(!!provenance && { provenance }),
 		}, channels, sourceId, name, sampleRate, deriveSourceProvenance);
 		const identity = await persistBuffer(source, rendered, channels, token);
 		const authenticatedSource = Object.freeze({ ...source, ...identity });
@@ -278,7 +278,7 @@ function createDerivedSource(
 	const provenance = deriveSourceProvenance([template]);
 	return Object.freeze({
 		...contentIndependent,
-		...(provenance ? { provenance } : {}),
+		...(!!provenance && { provenance }),
 		id,
 		storageKey: id,
 		name,

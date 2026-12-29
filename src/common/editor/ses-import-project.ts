@@ -17,7 +17,7 @@ export function buildSesProject(session: SesImportResult, options: SesxImportOpt
 		addDeliveryReportItem(draft, {
 			...item,
 			code: item.code.replace(/^sesx\./u, 'ses.'),
-			...(item.message ? { message: item.message.replaceAll('SESX', 'SES') } : {}),
+			...(!!item.message && { message: item.message.replaceAll('SESX', 'SES') }),
 		});
 	}
 	for (const warning of session.warnings) {

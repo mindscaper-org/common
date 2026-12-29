@@ -62,7 +62,7 @@ class AudioRangeBlob extends Blob {
 		}
 		if (!this.size) return new ArrayBuffer(0);
 		const bytes = await readDesktopLinkedOriginalRange(this.#descriptor, {
-			offset: this.#offset, length: this.size, ...(this.#options.signal ? { signal: this.#options.signal } : {}),
+			offset: this.#offset, length: this.size, ...(!!this.#options.signal && { signal: this.#options.signal }),
 		}, this.#options.fetch, 'audio');
 		return bytes.slice().buffer;
 	}

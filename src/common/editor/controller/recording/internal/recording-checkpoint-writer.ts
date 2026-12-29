@@ -90,7 +90,7 @@ export function createRecordingCheckpointWriter(options: CheckpointWriterOptions
 					await active.abort().catch(() => undefined);
 					active = null;
 				}
-				return Object.freeze({ segments: snapshot(), ...(failure ? { failure } : {}) });
+				return Object.freeze({ segments: snapshot(), ...(!!failure && { failure }) });
 			})();
 			return finishing;
 		},

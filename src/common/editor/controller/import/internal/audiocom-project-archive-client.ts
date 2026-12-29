@@ -22,7 +22,7 @@ export function createAudiocomProjectArchiveClient(options: ClientOptions = {}):
 			const provider = data.provider ? audiocomProvider(data.provider, location) : undefined;
 			if (provider && provider.apiOrigin !== apiOrigin || !provider && apiOrigin !== 'https://api.audio.com') throw new Error('The audio provider response does not match the selected server origin.');
 			return { formats, maximumBytes: typeof data.maximumUploadBytes === 'number' && Number.isSafeInteger(data.maximumUploadBytes)
-				&& data.maximumUploadBytes > 0 ? Math.min(MAXIMUM, data.maximumUploadBytes) : MAXIMUM, ...(provider ? { provider } : {}) };
+				&& data.maximumUploadBytes > 0 ? Math.min(MAXIMUM, data.maximumUploadBytes) : MAXIMUM, ...(!!provider && { provider }) };
 		},
 		async list(page, signal) {
 			const data = record(await dataResponse(await request(`projects?page=${page}`, { signal })));

@@ -225,7 +225,7 @@ function buildAudioClip(clip: DataRecord, context: DawprojectExportContext): Xml
 		duration: durationSeconds,
 		contentTimeUnit: 'seconds',
 		playStart: contentPlayStart,
-		...(loop ? { loopStart: content === audio ? playStart : 0, loopEnd: content === audio ? playStart + sourceSpan : contentDurationSeconds } : {}),
+		...(!!loop && { loopStart: content === audio ? playStart : 0, loopEnd: content === audio ? playStart + sourceSpan : contentDurationSeconds }),
 		fadeTimeUnit: 'seconds',
 		fadeInTime: fadeIn / sampleRate,
 		fadeOutTime: fadeOut / sampleRate,

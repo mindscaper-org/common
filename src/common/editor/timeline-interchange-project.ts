@@ -140,10 +140,10 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const { startTimecode, pixelAspectRatio, width, height } = item;
 			if (item.kind === 'video' && (startTimecode || pixelAspectRatio)) source.characteristics = {
 				startTimecode: startTimecode ?? null, pixelAspectRatio: pixelAspectRatio ?? null,
-				...(pixelAspectRatio && width && height ? { codedWidth: width, codedHeight: height } : {}),
+				...(!!(pixelAspectRatio && width && height) && { codedWidth: width, codedHeight: height }),
 			};
-			const locatorState = { ...(item.missingSourceRecord ? { missingSourceRecord: true } : {}),
-				...(item.noAuthoredLocator ? { noAuthoredLocator: true } : {}) };
+			const locatorState = { ...(!!item.missingSourceRecord && { missingSourceRecord: true }),
+				...(!!item.noAuthoredLocator && { noAuthoredLocator: true }) };
 			const availableChannelCount = options.channelMismatches?.get(item.id);
 			const mismatch = availableChannelCount === undefined ? {} : { availableChannelCount, requestedChannelIndices: item.channelIndices };
 			const unlocatedReason = availableChannelCount !== undefined ? 'The embedded audio lacks the channels required by the edit.'
@@ -152,15 +152,15 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 			const sourceClockIsPlaceholder = !shortGeometry && item.nativeSampleRateUndeclared === true && Boolean(item.path)
 				&& !roundedOtioSourceBoundaries.has(item.id);
 			const marker = { format: document.format, mediaId: item.id, path: item.path,
-				...(sourceClockIsPlaceholder ? { sourceClockIsPlaceholder: true } : {}),
-				...(item.channelIndices ? { channelIndices: item.channelIndices } : {}), ...locatorState, offline: true };
+				...(!!sourceClockIsPlaceholder && { sourceClockIsPlaceholder: true }),
+				...(!!item.channelIndices && { channelIndices: item.channelIndices }), ...locatorState, offline: true };
 			source.opaqueExtensions = { 'soundscaper.interchange': marker };
 			if (!shortGeometry && item.nativeChannelCountUndeclared === true && item.path && !item.midi && source.channelCount === 2) otioStereoPlaceholders.set(sourceId, marker);
 			addDeliveryReportItem(draft, { code: `${document.format}.media-missing`, disposition: 'missing',
 				severity: item.missingSourceRecord || item.noAuthoredLocator || availableChannelCount !== undefined || midiProblem || audioEndsBeforeCuts ? 'warning' : 'error',
 				scope: { kind: 'source', id: sourceId },
 				data: { mediaId: item.id, path: item.path, placeholderGeometry: item.kind === 'video' || item.missingSourceRecord === true || audioEndsBeforeCuts || expandedOfflineExtent,
-					...locatorState, ...mismatch, ...(midiProblem ? { midiProblem } : {}), ...(audioEndsBeforeCuts ? { audioEndsBeforeCuts } : {}) },
+					...locatorState, ...mismatch, ...(!!midiProblem && { midiProblem }), ...(!!audioEndsBeforeCuts && { audioEndsBeforeCuts }) },
 				message: midiProblem
 					? `The MIDI source could not be imported. ${midiProblem} Affected cuts retain their timing offline.`
 					: audioEndsBeforeCuts
@@ -238,11 +238,11 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 		}
 		trackWidths.set(id, width);
 		const controls = track.kind === 'audio'
-			? { effects: track.effects ?? [], ...(track.color ? { color: track.color } : {}), ...interchangeTrackControls(track, document.format, draft) }
+			? { effects: track.effects ?? [], ...(!!track.color && { color: track.color }), ...interchangeTrackControls(track, document.format, draft) }
 			: { mute: Boolean(track.mute), solo: Boolean(track.solo) };
 		const importedTrack = { id, type: track.kind, name: track.name, clipIds, ...controls,
-			...(track.hidden ? { hidden: true } : {}),
-			...(track.opaqueExtensions ? { opaqueExtensions: track.opaqueExtensions } : {}) };
+			...(!!track.hidden && { hidden: true }),
+			...(!!track.opaqueExtensions && { opaqueExtensions: track.opaqueExtensions }) };
 		const channel = track.clips.flatMap(({ midi }) => midi ? midiScoreChannels(midi.notes, midi.interchange?.events) : [])[0] ?? 0;
 		tracks.push(track.midi ? withMidiTrackData({ ...importedTrack, height: 142 }, { version: 1, instrument: 'triangle', channel }) : importedTrack);
 		if (track.midi) addDeliveryReportItem(draft, { code: `${document.format}.midi-instrument-converted`, disposition: 'converted', severity: 'warning',
@@ -257,11 +257,11 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	for (const issue of production.issues) addDeliveryReportItem(draft, issue);
 	const project: Record<string, unknown> = {
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,
-		...(production.unadmittedAutomation ? { opaqueExtensions: { 'soundscaper.interchange-automation': production.unadmittedAutomation } } : {}),
+		...(!!production.unadmittedAutomation && { opaqueExtensions: { 'soundscaper.interchange-automation': production.unadmittedAutomation } }),
 		...(document.masterChannels !== undefined && { masterChannels: document.masterChannels }),
 		master: { ...interchangeTrackControls({ ...document.master, id: 'master', name: 'Master', kind: 'audio', clips: [] }, document.format, draft), effects: document.master?.effects ?? [] },
-		...(tempoMap ? { tempoMap } : {}),
-		...(document.signatureMap ? { signatureMap: document.signatureMap } : {}),
+		...(!!tempoMap && { tempoMap }),
+		...(!!document.signatureMap && { signatureMap: document.signatureMap }),
 		automationLanes: production.automationLanes, finishing: { mixer: production.mixer, automationLanes: production.automationLanes },
 		timelineAnnotations: document.markers?.map(marker => ({ id: options.createStableId('marker'), sequenceId: 'main-sequence', anchor: 'sample', ...(marker.endFrame === undefined ? { kind: 'marker', positionFrame: scaleSampleFrame(marker.frame, document.sampleRate, sampleRate, 'point') } : { kind: 'region', startFrame: scaleSampleFrame(marker.frame, document.sampleRate, sampleRate, 'point'), endFrame: scaleSampleFrame(marker.endFrame, document.sampleRate, sampleRate, 'point') }), name: marker.name, color: 'auto', batchId: null, opaqueExtensions: {} })),
 		trackFolders: trackNodes.filter(node => node.kind === 'folder').map(node => { const folder = folders.get(node.id)!; return { id: node.id, name: folder.name, mute: folder.mute, solo: folder.solo }; }),
@@ -281,7 +281,7 @@ function offlineRemainderSource(decoded: Readonly<Record<string, unknown>>, medi
 	return { id, storageKey: id, kind: 'audio', name: decoded.name, mimeType: 'audio/wav', sampleRate,
 		sampleFormat: 'float32', channelCount: decoded.channelCount, frameCount: Math.max(1, secondsToSampleFrame(extent, sampleRate, 'enclosingEnd')),
 		opaqueExtensions: { 'soundscaper.interchange': { format, mediaId: media.id, path: media.path,
-			...(media.channelIndices ? { channelIndices: media.channelIndices } : {}), offline: true } } };
+			...(!!media.channelIndices && { channelIndices: media.channelIndices }), offline: true } } };
 }
 
 function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<string, unknown>>, document: TimelineInterchangeDocument,
@@ -341,8 +341,8 @@ function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<st
 	const playback = authored.audioPlayback;
 	if (retainedDuration <= 0 || sourceDurationFrames <= 0) return null;
 	return { id, kind: 'audio', title: authored.name, sourceId: source.id, timelineStartFrame, durationFrames: retainedDuration,
-		sourceStartFrame, sourceDurationFrames, ...(authored.inverted ? { inverted: true } : {}),
-		...(playback ? { speedRatio: playback.speedRatio, linkPitchAndTempo: playback.linkPitchAndTempo } : {}),
+		sourceStartFrame, sourceDurationFrames, ...(!!authored.inverted && { inverted: true }),
+		...(!!playback && { speedRatio: playback.speedRatio, linkPitchAndTempo: playback.linkPitchAndTempo }),
 		shortened: sourceDurationFrames < statedSourceCount };
 }
 

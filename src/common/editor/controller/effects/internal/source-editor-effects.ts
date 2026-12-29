@@ -164,7 +164,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		for (let from = Math.max(0, startFrame); from < end; from += SOURCE_CHUNK_FRAMES) {
 			const to = Math.min(end, from + SOURCE_CHUNK_FRAMES);
 			const window = await raceAbortableRead(() => loadSourceWindow(source, {
-				startFrame: from, endFrame: to, ...(signal ? { signal } : {}),
+				startFrame: from, endFrame: to, ...(!!signal && { signal }),
 			}), signal ?? undefined);
 			signal?.throwIfAborted();
 			if (!window) return false;

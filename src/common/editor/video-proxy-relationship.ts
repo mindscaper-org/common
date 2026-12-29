@@ -231,7 +231,7 @@ export async function captureVideoProxyRelationshipAdoptionLease(
 			throw new Error('The adoption original generation is stale.');
 		}
 		const token = Object.freeze({ kind: 'video-proxy-relationship-adoption-lease', version: 1 }) as VideoProxyRelationshipAdoptionLease;
-		ADOPTIONS.set(token, { authority, relationship, target, task, lease, ...(request.signal ? { signal: request.signal } : {}) });
+		ADOPTIONS.set(token, { authority, relationship, target, task, lease, ...(!!request.signal && { signal: request.signal }) });
 		return token;
 	} catch (error) {
 		const cleanup = await releaseVideoProxyOriginalLease(lease, NO_FAILURE);
@@ -273,7 +273,7 @@ async function proveVideoProxyRelationshipAsync(
 			original: activeLease.blob,
 			identity: activeLease.fingerprint,
 			originalSourceId: target.sourceId,
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 			assertCurrent: () => assertOperationCurrent(authority, task, request.signal, activeLease),
 		});
 		const candidate = consumeVideoProxyCandidateObservation(observation);
@@ -510,7 +510,7 @@ function originalRequest(
 		storageKey: target.storageKey,
 		mimeType: target.mimeType,
 		contentSha256: target.contentSha256,
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	});
 }
 function assertOperationCurrent(
@@ -546,7 +546,7 @@ function captureRequest(value: unknown): Readonly<VideoProxyRelationshipRequest>
 	}
 	return Object.freeze({
 		sourceId: nonEmptyString(raw.sourceId, 'video proxy relationship sourceId'),
-		...(raw.signal ? { signal: raw.signal } : {}),
+		...(!!raw.signal && { signal: raw.signal }),
 	});
 }
 function authorityState(value: unknown): AuthorityState {

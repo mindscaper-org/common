@@ -30,7 +30,7 @@ function fixture(packetCount: number, options: { signal?: AbortSignal; pendingFl
 		};
 	};
 	const session = createNativeStreamedAacImport({ config: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 1 },
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 		packets: () => ({ [Symbol.asyncIterator]() { return {
 			async next() { if (read === packetCount) return { done: true as const, value: undefined };
 				const index = read++; events.push(`read:${index}`);

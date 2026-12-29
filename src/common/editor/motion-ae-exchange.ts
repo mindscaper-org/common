@@ -36,9 +36,9 @@ function layer(value: unknown, budget: MotionAeCustodyBudget): MotionAeLayer {
 		enabled: motionBoolean(r.enabled, 'AE layer enabled'), threeD: motionBoolean(r.threeD, 'AE layer 3D'), adjustment: motionBoolean(r.adjustment, 'AE layer adjustment'),
 		blendMode: motionString(r.blendMode, 'AE blend mode', 128), properties: normalizeMotionAeProperties(r.properties, budget),
 		...(r.effectsActive !== undefined && { effectsActive: motionBoolean(r.effectsActive, 'AE effects active') }),
-		...(compositing ? { compositing: { preserveTransparency: motionBoolean(compositing.preserveTransparency, 'AE preserve transparency'), collapseTransformation: motionBoolean(compositing.collapseTransformation, 'AE collapse transformation') } } : {}),
-		...(scene ? { scene: { autoOrient: motionEnum(scene.autoOrient, ['none', 'point-of-interest', 'along-path', 'characters', 'unavailable'], 'AE automatic orientation'),
-			...(scene.lightType !== undefined && { lightType: motionEnum(scene.lightType, ['ambient', 'point', 'spot', 'parallel', 'environment', 'unavailable'], 'AE light type') }) } } : {}) };
+		...(!!compositing && { compositing: { preserveTransparency: motionBoolean(compositing.preserveTransparency, 'AE preserve transparency'), collapseTransformation: motionBoolean(compositing.collapseTransformation, 'AE collapse transformation') } }),
+		...(!!scene && { scene: { autoOrient: motionEnum(scene.autoOrient, ['none', 'point-of-interest', 'along-path', 'characters', 'unavailable'], 'AE automatic orientation'),
+			...(scene.lightType !== undefined && { lightType: motionEnum(scene.lightType, ['ambient', 'point', 'spot', 'parallel', 'environment', 'unavailable'], 'AE light type') }) } }) };
 }
 function composition(value: unknown, budget: MotionAeCustodyBudget): MotionAeComposition {
 	const r = motionRecord(value, ['id', 'name', 'width', 'height', 'pixelAspect', 'frameRate', 'duration', 'displayStartTime', 'background', 'layers'], 'AE composition');

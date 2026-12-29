@@ -13,7 +13,7 @@ function importedMetadata(options: Readonly<{ sourceRate?: number; start?: numbe
 	const sourceCart = normalizeCartMetadata({ title: 'Radio take', postTimers: [{ usage: 'SEC1', value: sourceRate / 2 }] });
 	const descriptor = {
 		sampleRate: sourceRate, cart: sourceCart,
-		...(options.spotted ? { bext: normalizeProjectBextMetadata({ timeReference: String(sourceRate * 10) }) } : {}),
+		...(!!options.spotted && { bext: normalizeProjectBextMetadata({ timeReference: String(sourceRate * 10) }) }),
 	};
 	const original = structuredClone(descriptor);
 	const result = prepareImportedWavMetadata({

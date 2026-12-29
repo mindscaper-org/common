@@ -80,8 +80,8 @@ function fakeAnalyser(waveform: Float32Array, spectrum?: Float32Array): Analyser
 		fftSize: waveform.length,
 		frequencyBinCount: spectrum?.length ?? waveform.length / 2,
 		getFloatTimeDomainData(target: Float32Array): void { target.set(waveform); },
-		...(spectrum ? {
+		...(!!spectrum && {
 			getFloatFrequencyData(target: Float32Array): void { target.set(spectrum); },
-		} : {}),
+		}),
 	} as unknown as AnalyserNode;
 }

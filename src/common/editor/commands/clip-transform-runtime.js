@@ -99,10 +99,10 @@ export function prepareTransformClipsCommand(project, transforms, options = {}, 
 			clipId: item.clip.id,
 			trackId: item.track.id,
 			changes: { ...item.changes },
-			...(item.sequencePlacement ? {
+			...(!!item.sequencePlacement && {
 				sequencePlacement: { ...item.sequencePlacement },
-			} : {}),
-			...(item.sequenceTrimRange ? { sequenceTrimRange: { ...item.sequenceTrimRange } } : {}),
+			}),
+			...(!!item.sequenceTrimRange && { sequenceTrimRange: { ...item.sequenceTrimRange } }),
 		})),
 		overwrite,
 		splitClipIds,
@@ -260,9 +260,9 @@ function buildClipTransformState(project, transforms) {
 			...changes,
 			...(warpSegment ? warpSegmentFields(warpSegment) : {}),
 			...loopFields,
-			...(Object.hasOwn(changes, 'preserveFormants') ? {
+			...(!!Object.hasOwn(changes, 'preserveFormants') && {
 				opaqueExtensions: withoutImportedPitchPreset(loopFields?.opaqueExtensions ?? clip.opaqueExtensions),
-			} : {}),
+			}),
 			...(!Object.hasOwn(changes, 'envelope') && durationFrames !== clip.durationFrames && {
 				envelope: envelopeForTrimmedBounds(clip, timelineStartFrame, durationFrames),
 			}),
@@ -459,8 +459,8 @@ export function trimClip(project, command) {
 		sourceStartFrame,
 		sourceDurationFrames,
 		durationFrames,
-		...(warpSegment?.warpMap ? { warpMap: warpSegment.warpMap } : {}),
-		...(warpSegment?.opaqueExtensions ? { opaqueExtensions: warpSegment.opaqueExtensions } : {}),
+		...(!!warpSegment?.warpMap && { warpMap: warpSegment.warpMap }),
+		...(!!warpSegment?.opaqueExtensions && { opaqueExtensions: warpSegment.opaqueExtensions }),
 		trimStartFrames: sourceTrim?.trimStartFrames ?? command.trimStartFrames ?? clip.trimStartFrames,
 		trimEndFrames: sourceTrim?.trimEndFrames ?? command.trimEndFrames ?? clip.trimEndFrames,
 		envelope: envelopeForTrimmedBounds(clip, timelineStartFrame, durationFrames),

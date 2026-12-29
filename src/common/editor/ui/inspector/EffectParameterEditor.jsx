@@ -115,7 +115,7 @@ export default function EffectParameterEditor({
 		kind: 'effect',
 		strip: automationStrip,
 		effectId: effect.id,
-		...(elementId ? { elementId } : {}),
+		...(!!elementId && { elementId }),
 		parameterId,
 	} : null;
 	const updateParam = (name, value, automation = {}) => {

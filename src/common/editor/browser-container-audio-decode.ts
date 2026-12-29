@@ -276,7 +276,7 @@ async function openMediabunnySession(
 		const sink = new AudioSampleSink(track);
 		return Object.freeze({
 			timelineOrigin, sampleRate, channelCount, programmeCapacitySeconds, presentationEndFrame,
-			...(endPaddingFrames ? { endPaddingFrames } : {}),
+			...(!!endPaddingFrames && { endPaddingFrames }),
 			samples: (endTimestamp?: number) => sink.samples(undefined, endTimestamp),
 			dispose: () => input.dispose(),
 		});

@@ -375,7 +375,7 @@ function normalizeSession(value: unknown): FreesoundSessionResponse {
 	return Object.freeze({
 		connected: true,
 		user: Object.freeze({
-			...(Number.isSafeInteger(user.id) && Number(user.id) > 0 ? { id: Number(user.id) } : {}),
+			...(!!(Number.isSafeInteger(user.id) && Number(user.id) > 0) && { id: Number(user.id) }),
 			username,
 			...(typeof user.profileUrl === 'string' && { profileUrl: user.profileUrl }),
 		}),
@@ -397,9 +397,9 @@ function normalizeOAuthAttempt(value: unknown): FreesoundOAuthAttempt {
 function normalizeSubmittedUpload(value: unknown): FreesoundSubmittedUpload {
 	const upload = record(value);
 	return Object.freeze({
-		...(Number.isSafeInteger(upload.soundId) && Number(upload.soundId) > 0 ? { soundId: Number(upload.soundId) } : {}),
+		...(!!(Number.isSafeInteger(upload.soundId) && Number(upload.soundId) > 0) && { soundId: Number(upload.soundId) }),
 		status: requiredText(upload.status, 'upload status', 128),
-		...(typeof upload.soundUrl === 'string' && upload.soundUrl ? { soundUrl: upload.soundUrl } : {}),
+		...(!!(typeof upload.soundUrl === 'string' && upload.soundUrl) && { soundUrl: upload.soundUrl }),
 	});
 }
 
@@ -421,12 +421,12 @@ function normalizePendingUploads(value: Readonly<Record<string, unknown>>): read
 				uploadFilename: `sound-${soundId}`,
 				status,
 				soundId,
-				...(typeof sound.name === 'string' && sound.name ? { name: sound.name } : {}),
+				...(!!(typeof sound.name === 'string' && sound.name) && { name: sound.name }),
 				...(typeof sound.description === 'string' && { description: sound.description }),
 				...(typeof sound.license === 'string' && { license: sound.license }),
-				...(Array.isArray(sound.tags) ? {
+				...(!!Array.isArray(sound.tags) && {
 					tags: Object.freeze(sound.tags.filter((tag): tag is string => typeof tag === 'string')),
-				} : {}),
+				}),
 			}));
 		}
 	}

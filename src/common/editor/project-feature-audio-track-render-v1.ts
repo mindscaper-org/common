@@ -308,13 +308,13 @@ function renderedLaneClip(
 		avLinkId: null,
 		binItemId: null,
 		opaqueExtensions: Object.freeze({}),
-		...(v21 ? {
+		...(!!v21 && {
 			anchor: 'sample',
 			musicalStartBeat: null,
 			musicalExtent: 'fixedSamples',
 			musicalDurationBeats: null,
 			warpMap: null,
-		} : {}),
+		}),
 	});
 }
 

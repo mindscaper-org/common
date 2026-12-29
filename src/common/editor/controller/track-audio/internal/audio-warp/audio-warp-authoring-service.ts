@@ -169,11 +169,11 @@ export function createAudioWarpAuthoringService(
 			grid: readClosedDomainField(record, 'grid', 'audio warp groove application') as AudioWarpGridInput,
 			strength: readClosedDomainField(record, 'strength', 'audio warp groove application') as RationalInput,
 			groove: readClosedDomainField(record, 'template', 'audio warp groove application') as AudioGrooveTemplateInput,
-			...(Object.hasOwn(record, 'grooveStrength') ? {
+			...(!!Object.hasOwn(record, 'grooveStrength') && {
 				grooveStrength: readClosedDomainField(
 					record, 'grooveStrength', 'audio warp groove application',
 				) as RationalInput,
-			} : {}),
+			}),
 		}, initialWarpMap);
 	}
 

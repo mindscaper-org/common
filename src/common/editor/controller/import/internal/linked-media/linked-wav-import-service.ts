@@ -229,10 +229,10 @@ function linkedAudioSource({
 	pcmMetadata: any;
 }>): Readonly<Record<string, unknown>> {
 	const extensions = {
-		...(pcmMetadata.sourceBext ? { bext: pcmMetadata.sourceBext } : {}),
-		...(pcmMetadata.sourceIxml ? { ixml: pcmMetadata.sourceIxml } : {}),
-		...(pcmMetadata.sourceCart ? { cart: pcmMetadata.sourceCart } : {}),
-		...(pcmMetadata.sourceAdm ? { adm: pcmMetadata.sourceAdm } : {}),
+		...(!!pcmMetadata.sourceBext && { bext: pcmMetadata.sourceBext }),
+		...(!!pcmMetadata.sourceIxml && { ixml: pcmMetadata.sourceIxml }),
+		...(!!pcmMetadata.sourceCart && { cart: pcmMetadata.sourceCart }),
+		...(!!pcmMetadata.sourceAdm && { adm: pcmMetadata.sourceAdm }),
 	};
 	return Object.freeze({
 		kind: 'audio',
@@ -246,7 +246,7 @@ function linkedAudioSource({
 		channelCount: descriptor.channelCount,
 		sampleRate: descriptor.sampleRate,
 		originalSampleRate: descriptor.sampleRate,
-		...(Object.keys(extensions).length ? { opaqueExtensions: extensions } : {}),
+		...(!!Object.keys(extensions).length && { opaqueExtensions: extensions }),
 	});
 }
 

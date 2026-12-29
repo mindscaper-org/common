@@ -177,11 +177,11 @@ export function createFramescaperCaptureDurablePortBinding(
 		async findRecovery(projectId) {
 			return admitRecovery(await options.coordinator.recoveryInventory(projectId));
 		},
-		...(scanProjects ? {
+		...(!!scanProjects && {
 			async findRecoveryProjects(projectIds: readonly string[]) {
 				return admitRecovery(await scanProjects(projectIds));
 			},
-		} : {}),
+		}),
 	};
 	Object.freeze(port);
 

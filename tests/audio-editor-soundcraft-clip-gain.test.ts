@@ -22,7 +22,7 @@ async function openSoundcraft(context: TestContext) {
 		const authored = session.tracks[0]!.playlists[1]!.clips[0]!;
 		Object.assign(authored, {
 			gain_db: 20 * Math.log10(gain),
-			...(gains ? { gain_env: [[0, 20 * Math.log10(gains[0])], [authored.length, 20 * Math.log10(gains[1])]] } : {}),
+			...(!!gains && { gain_env: [[0, 20 * Math.log10(gains[0])], [authored.length, 20 * Math.log10(gains[1])]] }),
 		});
 		const file = new File([JSON.stringify(session)], 'Voice.scraft');
 		const opened = await controller.actions.project.openInterchange(file, { mediaFiles: [media] });

@@ -115,9 +115,7 @@ export function addDeliveryReportItem(
 		disposition: item.disposition,
 		scope: Object.freeze({ ...(item.scope ?? { kind: 'delivery' }) }),
 		data: Object.freeze({ ...(item.data ?? {}) }),
-		...(typeof item.message === 'string' && item.message.trim()
-			? { message: item.message.trim() }
-			: {}),
+		...(!!(typeof item.message === 'string' && item.message.trim()) && { message: item.message.trim() }),
 	});
 	report.items.push(normalized);
 	report.counts[normalized.disposition] += 1;

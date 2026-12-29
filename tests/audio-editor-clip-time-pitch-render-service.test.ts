@@ -381,7 +381,7 @@ function createHarness(
 		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
 		cacheSourceBuffer: (sourceId, buffer) => { sourceBuffers.set(sourceId, buffer); },
 		commit: (command, selection) => {
-			commits.push({ command, ...(selection ? { selection } : {}) });
+			commits.push({ command, ...(!!selection && { selection }) });
 			return project;
 		},
 		setProcessing: (value) => { processing.push(value); },

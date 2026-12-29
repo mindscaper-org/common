@@ -90,7 +90,7 @@ function freezeLibrary(macros, defaultsInitialized = false) {
 	const state = Object.freeze({
 		schemaVersion: AUDIO_EDITOR_EFFECT_MACRO_LIBRARY_SCHEMA_VERSION,
 		macros: Object.freeze(macros),
-		...(defaultsInitialized ? { defaultsInitialized: true } : {}),
+		...(!!defaultsInitialized && { defaultsInitialized: true }),
 	});
 	CANONICAL_LIBRARIES.add(state);
 	return state;

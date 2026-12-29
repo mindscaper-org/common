@@ -146,7 +146,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 			assertCurrent();
 			try {
 				const frame = await request.extractor.capture(timestamp, {
-					...(poster ? { maximumWidth: 640, maximumHeight: 360 } : {}),
+					...(!!poster && { maximumWidth: 640, maximumHeight: 360 }),
 					preferKeyframe: !poster,
 					alpha: request.source.characteristics.hasAlpha === true, signal,
 				});

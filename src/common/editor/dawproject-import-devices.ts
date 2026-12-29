@@ -40,11 +40,11 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 			const stateBytes = state === undefined ? 0 : state.length / 4 * 3 - (state.endsWith('==') ? 2 : state.endsWith('=') ? 1 : 0);
 			const retainState = state !== undefined && retainedStateBytes + stateBytes <= 64 * 1024 * 1024;
 			if (retainState) retainedStateBytes += stateBytes;
-			const payload = { device, automation, ...(retainState ? { state: { path, encoding: 'base64', data: state } } : {}) };
+			const payload = { device, automation, ...(!!retainState && { state: { path, encoding: 'base64', data: state } }) };
 			const mappings: { node: XmlElement; parameterId: string; elementId?: string; convert?: (value: number) => number }[] = [];
 			const read = (owner: XmlElement, tag: string, fallback: number, parameterId?: string, elementId?: string) => {
 				const node = childElement(owner, tag);
-				if (node && parameterId) mappings.push({ node, parameterId, ...(elementId ? { elementId } : {}) });
+				if (node && parameterId) mappings.push({ node, parameterId, ...(!!elementId && { elementId }) });
 				return number(node, fallback);
 			};
 			let effect: Readonly<Record<string, unknown>>;

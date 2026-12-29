@@ -147,7 +147,7 @@ export function createFramescaperCaptureProjectPublicationPort<
 			);
 			return Object.freeze({
 				status: 'reconcile-only' as const,
-				...(sources.length ? { sources } : {}),
+				...(!!sources.length && { sources }),
 			});
 		}
 		const targetHistory = deriveTargetHistory(options.projectRuntime, base, context.command);

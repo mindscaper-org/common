@@ -16,8 +16,8 @@ function fixture(options: { source?: boolean; clips?: boolean; failWrite?: numbe
 	let id = 0, writeCount = 0, stale = false, maximumRead = 0;
 	const target: EffectTarget = { track: { id: 'track', name: 'Track', type: 'audio' }, startFrame: options.source ? 17 : 0,
 		endFrame: options.source ? length + 17 : length, durationFrames: length, channelCount: 1, hasAudio: true,
-		...(options.source ? { sourceId: 'original', sourceFrameCount: frames, sourceClipId: 'clip', sourceTrackId: 'real-track', sourceSampleRate: 48000 } : {}),
-		...(options.clips ? { clipId: 'clip' } : {}) };
+		...(!!options.source && { sourceId: 'original', sourceFrameCount: frames, sourceClipId: 'clip', sourceTrackId: 'real-track', sourceSampleRate: 48000 }),
+		...(!!options.clips && { clipId: 'clip' }) };
 	const service = createStreamedEffectService({ chunkFrames: 65536, memoryLimitBytes: 256 * 1024 ** 2,
 		getProject: () => ({ id: 'project', sources: [], clips: [], tracks: [] }), createId: () => `processed-${++id}`,
 		getSelectedTrackId: () => options.selectedTrackId ?? null,

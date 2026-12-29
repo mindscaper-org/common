@@ -66,22 +66,22 @@ export function withImageDevelopFrameFixedKernelV1<Result>(value: unknown,
 			if (mode === 'current' && effect.type === OPTICAL_VIGNETTE_EFFECT_TYPE_V1) {
 				const optical = prepareOpticalVignetteEffectV1(effect);
 				return optical.neutral ? null : (frame, signal, limits, accept) =>
-					withOpticalVignettePixelFrameV1({ frame, effect, ...(signal ? { signal } : {}) }, accept, { limits });
+					withOpticalVignettePixelFrameV1({ frame, effect, ...(!!signal && { signal }) }, accept, { limits });
 			}
 			if (mode === 'current' && effect.type === DEFRINGE_EFFECT_TYPE_V1) {
 				const defringe = prepareDefringeEffectV1(effect);
 				return defringe.neutral ? null : (frame, signal, limits, accept) =>
-					withDefringePixelFrameV1({ frame, effect, ...(signal ? { signal } : {}) }, accept, { limits });
+					withDefringePixelFrameV1({ frame, effect, ...(!!signal && { signal }) }, accept, { limits });
 			}
 			if (mode === 'current' && effect.type === CHROMATIC_ABERRATION_EFFECT_TYPE_V1) {
 				const correction = prepareChromaticAberrationEffectV1(effect);
 				return correction.neutral ? null : (frame, signal, limits, accept) =>
-					withChromaticAberrationPixelFrameV1({ frame, red: correction.red, blue: correction.blue, ...(signal ? { signal } : {}) }, accept, { limits });
+					withChromaticAberrationPixelFrameV1({ frame, red: correction.red, blue: correction.blue, ...(!!signal && { signal }) }, accept, { limits });
 			}
 			if (mode === 'current' && effect.type === LENS_DISTORTION_EFFECT_TYPE_V1) {
 				const lens = prepareLensDistortionEffectV1(effect);
 				return lens.neutral ? null : (frame, signal, limits, accept) =>
-					withLensDistortionPixelFrameV1({ frame, amount: lens.amount, ...(signal ? { signal } : {}) }, accept, { limits });
+					withLensDistortionPixelFrameV1({ frame, amount: lens.amount, ...(!!signal && { signal }) }, accept, { limits });
 			}
 			if (effect.type !== CUBE_LUT_PROFILE_EFFECT_TYPE_V1) return undefined;
 			const reference = cubeLutProfileResourceRequirementV1(prepareCubeLutProfileResourcePlanV1(effect));

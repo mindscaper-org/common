@@ -126,8 +126,8 @@ export async function admitVideoRenderedFallbackExport(
 		runtime.store,
 		{
 			signal: options.signal,
-			...(audioSelector ? { audioFallback: audioSelector } : {}),
-			...(videoSelector ? { videoFallback: videoSelector } : {}),
+			...(!!audioSelector && { audioFallback: audioSelector }),
+			...(!!videoSelector && { videoFallback: videoSelector }),
 			assertCurrent: options.assertCurrent,
 		},
 	);

@@ -124,10 +124,10 @@ export function normalizeEditorExportSettings(
 			? 'mix'
 			: value.mode,
 		chapterSource: value.chapterSource === 'markers' ? 'markers' : 'labels',
-		...(typeof value.chapterLabelTrackId === 'string' && value.chapterLabelTrackId ? { chapterLabelTrackId: value.chapterLabelTrackId } : {}),
+		...(!!(typeof value.chapterLabelTrackId === 'string' && value.chapterLabelTrackId) && { chapterLabelTrackId: value.chapterLabelTrackId }),
 		range: normalizeExportRange(value.range),
 		format,
-		...(typeof value.outputFileName === 'string' && value.outputFileName.trim() ? { outputFileName: value.outputFileName } : {}),
+		...(!!(typeof value.outputFileName === 'string' && value.outputFileName.trim()) && { outputFileName: value.outputFileName }),
 		bitDepth,
 		sampleFormat,
 		...(format === 'raw' && { byteOrder: sndfileByteOrder(value.byteOrder) }),
@@ -156,7 +156,7 @@ export function normalizeEditorExportSettings(
 		...((format === 'bwf' || format === 'bw64') && {
 			bext: value.bext as BextMetadataInput | null | undefined,
 		}),
-		...(format === 'bw64' || value.earLayout ? { adm: value.adm } : {}),
+		...(!!(format === 'bw64' || value.earLayout) && { adm: value.adm }),
 		extension: value.extension,
 		mimeType: value.mimeType,
 		customArguments: value.customArguments,

@@ -18,7 +18,7 @@ export function createDawprojectAudioClip(event: DawprojectAudioEvent, info: Daw
 		const color = dawprojectImportColor(event.color, draft, { kind: 'clip', id: clipId });
 		return { id: clipId, sourceId: String(source.id),
 			title: event.name?.trim() ? event.name : event.mediaName?.trim() ? event.mediaName : String(source.name),
-			...(color ? { color } : {}), timelineStartFrame: startFrame, sourceStartFrame, sourceDurationFrames, durationFrames,
+			...(!!color && { color }), timelineStartFrame: startFrame, sourceStartFrame, sourceDurationFrames, durationFrames,
 			...dawprojectImportedClipFades(event, startFrame, durationFrames) };
 	};
 	if (event.loop) {

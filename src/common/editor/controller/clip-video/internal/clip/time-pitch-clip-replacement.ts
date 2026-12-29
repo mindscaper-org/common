@@ -20,7 +20,7 @@ export function timePitchClipReplacementCommands(
 		...(groupId ? [{ type: 'clip/ungroup' as const, clipIds: [clip.id] }] : []),
 		...(avLinkId ? [{ type: 'clip/unlink-av' as const, clipId: clip.id }] : []),
 		{ type: 'clip/remove', clipId: clip.id },
-		createAddClipCommand(trackId, { ...replacement, ...(avLinkId ? { avLinkId: null } : {}) }),
+		createAddClipCommand(trackId, { ...replacement, ...(!!avLinkId && { avLinkId: null }) }),
 		...(avLinkId && video ? [{ type: 'clip/link-av' as const,
 			videoClipId: video.id, audioClipId: clip.id, avLinkId }] : []),
 	];

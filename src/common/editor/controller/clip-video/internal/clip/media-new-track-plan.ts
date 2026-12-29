@@ -46,7 +46,7 @@ export function prepareMediaNewTrackPlan(project: ClipTransformProject, clips: r
 			const videoTrackId = createId('video-track');
 			commands.push({ ...createAddTrackCommand({ type: 'video', id: videoTrackId, name: track.name,
 				...(track.height !== undefined && { height: track.height }),
-				...(track.color !== undefined && { color: track.color }), ...(laneGroupId ? { laneGroupId } : {}) }),
+				...(track.color !== undefined && { color: track.color }), ...(!!laneGroupId && { laneGroupId }) }),
 				...sequencePlacement(track.id) });
 			destinationTrackIds.set(track.id, videoTrackId);
 			if (hasVideo) {

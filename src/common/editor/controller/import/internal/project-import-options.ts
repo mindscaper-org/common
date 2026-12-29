@@ -65,8 +65,7 @@ export function normalizeProjectImportOptions(
 			candidate.timelineStartFrame ?? 0,
 			timelineFramesFinite,
 		),
-		...(typeof candidate.trackIndex === 'number' && Number.isSafeInteger(candidate.trackIndex)
-			? { trackIndex: candidate.trackIndex } : {}),
+		...(!!(typeof candidate.trackIndex === 'number' && Number.isSafeInteger(candidate.trackIndex)) && { trackIndex: candidate.trackIndex }),
 		...(candidate.fileIndexOffset !== undefined && { fileIndexOffset: Number(candidate.fileIndexOffset) }),
 		...(candidate.legacyCompanionsOnly === true && { legacyCompanionsOnly: true }),
 		...normalizeLinkedOriginalImportLocator(candidate),

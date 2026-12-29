@@ -106,7 +106,7 @@ async function fixture(
 		descriptor: {
 			familyId: 'llama-cpp' as const, runtimeVersion: 'b10509', target: options.executionProviders?.includes('metal') ? 'mac-arm64' as const : 'linux-x64' as const,
 			executionProvider: 'cpu' as const, entrypoint: '/runtime/llama-completion',
-			...(options.executionProviders ? { executionProviders: options.executionProviders } : {}),
+			...(!!options.executionProviders && { executionProviders: options.executionProviders }),
 			files: [{ path: '/runtime/llama-completion', relativePath: 'llama-completion',
 				byteLength: 1, sha256: '4'.repeat(64), executable: true }],
 		},

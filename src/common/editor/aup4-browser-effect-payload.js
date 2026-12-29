@@ -122,14 +122,14 @@ export function readBrowserEffect(nativeId, parsedId, effectNode, idFactory) {
 				id: payload.id,
 				enabled: booleanAttribute(effectNode, 'active', true),
 				params: payload.params,
-				...(Object.hasOwn(payload, 'context') ? { context: payload.context } : {}),
-				...(Object.hasOwn(payload, 'state') ? { state: payload.state } : {}),
+				...(!!Object.hasOwn(payload, 'context') && { context: payload.context }),
+				...(!!Object.hasOwn(payload, 'state') && { state: payload.state }),
 			});
 			return {
 				...normalized,
 				params: clonePortableValue(payload.params),
-				...(Object.hasOwn(payload, 'context') ? { context: clonePortableValue(payload.context) } : {}),
-				...(Object.hasOwn(payload, 'state') ? { state: clonePortableValue(payload.state) } : {}),
+				...(!!Object.hasOwn(payload, 'context') && { context: clonePortableValue(payload.context) }),
+				...(!!Object.hasOwn(payload, 'state') && { state: clonePortableValue(payload.state) }),
 				opaqueAudacityNode: { kind: 'node', node: cloneNode(effectNode) },
 			};
 		} catch {

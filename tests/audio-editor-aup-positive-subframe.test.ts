@@ -179,7 +179,7 @@ for (const generation of ['aup3', 'aup4'] as const) for (const streamed of [fals
 					: null;
 				worker = new Aup4WorkerImportSession(sampleBlockStorage?.backingSources ?? plans,
 					(block, offset, frames) => readAup4ImportSamples(source, block, offset, frames));
-				return { ...planned, sources: [], ...(sampleBlockStorage ? { sampleBlockStorage } : {}) };
+				return { ...planned, sources: [], ...(!!sampleBlockStorage && { sampleBlockStorage }) };
 			};
 			client.readSourceChunks = async function* (_id, sourceId, options) {
 				assert.ok(worker);

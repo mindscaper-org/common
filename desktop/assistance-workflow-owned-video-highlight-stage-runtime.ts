@@ -377,7 +377,7 @@ async function resolveInput(
 		value = bytes.body!;
 	}
 	return Object.freeze({ value, capture: Object.freeze({ claim: resolvedClaim,
-		path: snapshot?.path ?? resolved.path }), ...(snapshot ? { dispose: snapshot.dispose } : {}) });
+		path: snapshot?.path ?? resolved.path }), ...(!!snapshot && { dispose: snapshot.dispose }) });
 }
 
 async function writePrepared(
@@ -577,7 +577,7 @@ function stage(
 }
 
 function input(slotId: string, kind: InputKind, optional = false): InputSpec {
-	return Object.freeze({ slotId, kind, ...(optional ? { optional: true } : {}) });
+	return Object.freeze({ slotId, kind, ...(!!optional && { optional: true }) });
 }
 
 function outputMaximum(stageId: StageId): number {

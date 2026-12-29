@@ -69,7 +69,7 @@ async function createDefaultRuntime(
 	const onProgress = typeof options.onProgress === 'function'
 		? options.onProgress as (progress: number, time: number) => void : null;
 	return createEditorFfmpeg({
-		...(onLoading ? { onLoading } : {}),
-		...(onProgress ? { onProgress } : {}),
+		...(!!onLoading && { onLoading }),
+		...(!!onProgress && { onProgress }),
 	});
 }

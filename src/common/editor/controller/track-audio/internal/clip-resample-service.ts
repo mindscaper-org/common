@@ -126,13 +126,13 @@ export function resampledClipCommands(
 		createAddClipCommand(trackId, removeMidiClipData({
 			...clip,
 			...resampledClipSourceStretchFields(clip, originalSource, replacement),
-			...(avLinkId ? { avLinkId: null } : {}),
+			...(!!avLinkId && { avLinkId: null }),
 			sourceId: replacement.id,
 			sourceStartFrame,
 			sourceDurationFrames,
 			trimStartFrames,
 			trimEndFrames,
-			...(warpMap ? { warpMap } : {}),
+			...(!!warpMap && { warpMap }),
 		})),
 		...(avLinkId && linkedVideo ? [{
 			type: 'clip/link-av' as const, videoClipId: linkedVideo.id, audioClipId: clip.id, avLinkId,
@@ -220,7 +220,7 @@ export function createClipResampleService(
 			const loopExtensions = remappedRexLoopExtensions(source, reinterpret ? source.frameCount : source.sampleRate,
 				reinterpret ? outputFrames : sampleRate, outputFrames);
 			record = await dependencies.derivedSources.persistDerivedSource(
-				{ ...source, ...loopExtensions, sampleRate, ...(convertPrecision ? { sampleFormat } : {}), originalSampleRate: source.originalSampleRate || source.sampleRate },
+				{ ...source, ...loopExtensions, sampleRate, ...(!!convertPrecision && { sampleFormat }), originalSampleRate: source.originalSampleRate || source.sampleRate },
 				channels,
 				`${source.name || clip.title} (${sampleRate} Hz)`,
 				reinterpret ? 'reinterpreted-source' : 'resampled-source',

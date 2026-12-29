@@ -51,8 +51,8 @@ export function readAafMidiAttachment(file: AafObjectTable, slot: AafObject, mob
 		const primaryName = timelineInterchangeMediaName(path, name);
 		const aliases = [...new Set(alternates.map(value => timelineInterchangeMediaName(value)).filter(name => name && name !== primaryName))];
 		const id = `aaf-midi-${key}`;
-		media.set(id, { id, path, name: primaryName, kind: 'audio', midi: true, ...(aliases.length ? { aliases } : {}),
-			...(bytes ? { blob: new Blob([new Uint8Array(bytes)], { type: 'audio/midi' }) } : {}) });
+		media.set(id, { id, path, name: primaryName, kind: 'audio', midi: true, ...(!!aliases.length && { aliases }),
+			...(!!bytes && { blob: new Blob([new Uint8Array(bytes)], { type: 'audio/midi' }) }) });
 		attachments.push({ trackId: track.id, mediaId: id, name });
 		return track;
 	}

@@ -196,7 +196,7 @@ export async function runVideoKeyframeExecution(
 	const videoProduction = request.produceVideo(Object.freeze({
 		stream: trackedVideoStream,
 		signal: operationAbort.signal,
-		...(assertCurrent ? { assertCurrent } : {}),
+		...(!!assertCurrent && { assertCurrent }),
 	})).catch((error: unknown) => { fail(error); });
 	const trackedAudioStream: VideoKeyframeFfmpegInputStream | undefined = audioStream
 		? Object.freeze({
@@ -218,7 +218,7 @@ export async function runVideoKeyframeExecution(
 			request.audioRingCapacityBytes!,
 			{
 				signal: operationAbort.signal,
-				...(assertCurrent ? { assertCurrent } : {}),
+				...(!!assertCurrent && { assertCurrent }),
 			},
 		).then((result) => {
 			if (audioByteLength !== result.byteLength) {

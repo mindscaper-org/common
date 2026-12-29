@@ -55,7 +55,7 @@ export async function createTwoTrackFixture(prefix, inputs, sampleRate, spectrog
 			id: trackId,
 			name: trackId,
 			clipIds: [`${trackId}-clip`],
-			...(spectrogram ? { displayMode: 'spectrogram', spectrogram: { windowSize: 1_024 } } : {}),
+			...(!!spectrogram && { displayMode: 'spectrogram', spectrogram: { windowSize: 1_024 } }),
 		})),
 		clips: [...inputs].map(([trackId, input]) => ({
 			id: `${trackId}-clip`,

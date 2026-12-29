@@ -184,7 +184,7 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 		setPresetName(preset.name);
 	});
 	const savePreset = (id = null, name = presetName) => run(() => controller.actions.effects.presets.save({
-		...(id ? { id } : {}),
+		...(!!id && { id }),
 		effectType: selectionType,
 		name,
 		params: selectionParams,

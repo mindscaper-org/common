@@ -98,8 +98,7 @@ export class AssistanceWorkflowTransfers {
 				openOutput: async () => { throw new Error('Workflow output reading is not requested here.'); },
 			},
 			mintStreamId: this.#mintStreamId,
-			...(options.negotiationTimeoutMs
-				? { negotiationTimeoutMs: options.negotiationTimeoutMs } : {}),
+			...(!!options.negotiationTimeoutMs && { negotiationTimeoutMs: options.negotiationTimeoutMs }),
 		});
 	}
 

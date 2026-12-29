@@ -17,7 +17,7 @@ export function dawprojectForeignRoute(route: typeof FOREIGN_ROUTES[number], aut
 		] });
 	const foreign = base.mixer.groups[0]; assert.ok(foreign);
 	const ordinary = { ...foreign, id: 'ordinary', name: 'Ordinary bus', gain: .4 };
-	const project = createSoundscaperProject({ ...base, ...(automated ? { automationLanes: [{ id: 'gain-lane', address: { kind: 'strip', strip: { kind: 'mixer-node', id: route.startsWith('foreign') ? 'foreign' : ordinary.id }, parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'gain-point', position: 0, value: .2 }], segments: [] }] } : {}), mixer: { ...base.mixer,
+	const project = createSoundscaperProject({ ...base, ...(!!automated && { automationLanes: [{ id: 'gain-lane', address: { kind: 'strip', strip: { kind: 'mixer-node', id: route.startsWith('foreign') ? 'foreign' : ordinary.id }, parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'gain-point', position: 0, value: .2 }], segments: [] }] }), mixer: { ...base.mixer,
 		groups: [...base.mixer.groups.map(group => ({ ...group, gain: .4 })), ...(route === 'ordinary-submix' ? [ordinary] : [])],
 		edges: [...base.mixer.edges.map(edge => edge.source.kind === 'track' && edge.source.id === 'voice'
 			? { ...edge, destination: { kind: 'mixer-node', id: route.startsWith('foreign') ? 'foreign' : ordinary.id } } : edge),

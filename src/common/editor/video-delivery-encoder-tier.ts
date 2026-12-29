@@ -130,7 +130,7 @@ export async function resolveVideoDeliveryEncoderTier(
 			tier: 'webcodecs' as const,
 			codec: support.codec,
 			bitrate,
-			...(request.hardwareAcceleration ? { hardwareAcceleration: request.hardwareAcceleration } : {}),
+			...(!!request.hardwareAcceleration && { hardwareAcceleration: request.hardwareAcceleration }),
 			reason: null,
 		});
 	} catch (error) {

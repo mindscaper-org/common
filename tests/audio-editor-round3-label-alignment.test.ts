@@ -19,10 +19,10 @@ function fixture(foldered = false): ControllerProject {
 			sourceStartFrame: 0, sourceDurationFrames: 30, durationFrames: 30 }],
 		sources: [], mixer: { groups: [], sends: [], routes: {} },
 		selection: { startFrame: 0, endFrame: 100, trackIds: ['labels'], clipIds: [] },
-		...(foldered ? { trackFolders: [{ id: 'folder', name: 'Folder' }], sequences: [{ id: 'sequence',
+		...(!!foldered && { trackFolders: [{ id: 'folder', name: 'Folder' }], sequences: [{ id: 'sequence',
 			trackNodes: [{ kind: 'folder', id: 'folder', parentFolderId: null },
 				{ kind: 'track', id: 'audio', parentFolderId: 'folder' },
-				{ kind: 'track', id: 'labels', parentFolderId: 'folder' }] }] } : {}),
+				{ kind: 'track', id: 'labels', parentFolderId: 'folder' }] }] }),
 	};
 }
 

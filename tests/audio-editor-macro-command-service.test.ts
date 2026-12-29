@@ -195,7 +195,7 @@ test('RelativeTo places each edge exactly where Audacity places it', () => {
 	];
 	for (const [relativeTo, expected] of cases) {
 		const harness = createHarness();
-		harness.run('SelectTime', { start: 1, end: 3, ...(relativeTo ? { relativeTo } : {}) });
+		harness.run('SelectTime', { start: 1, end: 3, ...(!!relativeTo && { relativeTo }) });
 		assert.deepEqual(
 			[harness.applied[0]?.[0], harness.applied[0]?.[1]],
 			expected,

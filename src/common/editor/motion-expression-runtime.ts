@@ -69,7 +69,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 		let base = bases.get(property); if (!base) { base = compileMotionProperty({ ...property, expression: null }); bases.set(property, base); } return base;
 	}
 	return Object.freeze({ createSession(options: MotionExpressionQueryOptions = {}): MotionExpressionSession {
-		const budget = options.expressionBudget ?? createMotionExpressionBudget({ maximumOperations: 65536, ...(options.signal ? { signal: options.signal } : {}) });
+		const budget = options.expressionBudget ?? createMotionExpressionBudget({ maximumOperations: 65536, ...(!!options.signal && { signal: options.signal }) });
 		const cache = new Map<string, { readonly value: MotionPropertyValue; readonly bytes: number }>(); let cacheBytes = 0;
 		const active = new Set<string>();
 		const check = (operations: number, span: MotionExpressionSpan): void => { options.signal?.throwIfAborted(); budget.consume(operations, span); };

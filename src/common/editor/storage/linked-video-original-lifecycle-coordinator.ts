@@ -92,12 +92,12 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 			bindings ? bindingAdapter(bindings) : null,
 			resolver ? resolverAdapter(resolver) : null,
 			{
-				...(options.onCleanupError ? {
+				...(!!options.onCleanupError && {
 					onCleanupError: (error: LinkedOriginalLocatorCleanupError | LinkedOriginalProjectBindingCleanupError) => {
 						options.onCleanupError!(legacyCleanupError(error));
 					},
-				} : {}),
-				...(options.withReleaseAdmission ? { withReleaseAdmission: options.withReleaseAdmission } : {}),
+				}),
+				...(!!options.withReleaseAdmission && { withReleaseAdmission: options.withReleaseAdmission }),
 			},
 		);
 	}

@@ -245,9 +245,9 @@ function inspectNativeResult(value, request) {
 			frameCount: integer(record.frameCount, 1, Number.MAX_SAFE_INTEGER, 'native frame count'),
 			sampleRate: integer(record.sampleRate, 8_000, 192_000, 'native sample rate'),
 			channelCount: integer(record.channelCount, 1, 8, 'native channel count'),
-			...(encoding ? {
+			...(!!encoding && {
 				bitrateKbps: integer(record.bitrateKbps, 1, 1_000, 'native bitrate'),
-			} : {}),
+			}),
 		});
 	}
 	integer(record.outputBytes, 0, 0, 'unavailable native output byte length');
@@ -266,7 +266,7 @@ function inspectNativeResult(value, request) {
 		frameCount: 0,
 		sampleRate: 0,
 		channelCount: 0,
-		...(encoding ? { bitrateKbps: 0 } : {}),
+		...(!!encoding && { bitrateKbps: 0 }),
 	});
 }
 

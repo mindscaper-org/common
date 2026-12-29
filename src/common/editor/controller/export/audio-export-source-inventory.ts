@@ -40,6 +40,6 @@ export function audioExportSourceInventory<Project extends SourceInventoryProjec
 	}).map(clip => clip.id));
 	return {
 		inventory: { ...project, clips: project.clips?.filter(clip => neededIds.has(clip.id)) },
-		...(scopeTimePitch ? { timePitchClipIds: Object.freeze([...neededIds].filter(id => typeof id === 'string')) } : {}),
+		...(!!scopeTimePitch && { timePitchClipIds: Object.freeze([...neededIds].filter(id => typeof id === 'string')) }),
 	};
 }

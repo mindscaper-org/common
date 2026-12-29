@@ -141,7 +141,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 			height: workload.height,
 			frameRate: workload.frameRate,
 			frameCount: workload.frameCount,
-			...(audio ? { audio } : {}),
+			...(!!audio && { audio }),
 		});
 		assertReady(request);
 		const activeMuxer = muxer;
@@ -157,7 +157,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 				codec: webCodecs.codec,
 				bitrate: webCodecs.bitrate,
 				...(webCodecs.rgbaColorSpace !== undefined && { rgbaColorSpace: webCodecs.rgbaColorSpace }),
-				...(webCodecs.hardwareAcceleration ? { hardwareAcceleration: webCodecs.hardwareAcceleration } : {}),
+				...(!!webCodecs.hardwareAcceleration && { hardwareAcceleration: webCodecs.hardwareAcceleration }),
 				encoderClass: webCodecs.encoderClass as never,
 				videoFrameClass: webCodecs.videoFrameClass as never,
 				h264Format: 'avc',
@@ -173,12 +173,12 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 					await raceAbortablePromise(activeMuxer.addVideoChunk(chunk, metadata), operationSignal, abortReason);
 				},
 				signal: operationSignal,
-				...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+				...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 			}));
 		const audioTask = audio
 			? writeAudio(request.audioSource!, activeMuxer, workload, audio, {
 				signal: operationSignal,
-				...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+				...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 			})
 			: Promise.resolve(null);
 		activeTasks = [videoTask, audioTask];
@@ -210,10 +210,10 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 			totalRgbaBytes: workload.totalRgbaBytes,
 			videoByteLength: muxed.videoByteLength,
 			chunkCount: muxed.videoChunkCount,
-			...(request.audioSource ? {
+			...(!!request.audioSource && {
 				audioByteLength: request.audioSource.byteLength,
 				audioChunkCount: muxed.audioChunkCount,
-			} : {}),
+			}),
 			format,
 			extension,
 			mimeType,

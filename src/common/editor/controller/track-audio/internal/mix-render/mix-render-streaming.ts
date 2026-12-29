@@ -115,7 +115,7 @@ export async function persistStreamedMixSource(
 			chunkFrames: dependencies.sourceChunkFrames,
 			opaqueExtensions: {},
 			...identityWriter?.contentIdentity(plan.outputFrames),
-			...(options.provenance ? { provenance: options.provenance } : {}),
+			...(!!options.provenance && { provenance: options.provenance }),
 		});
 		await dependencies.activateStoredSource(source, metadata);
 		assertCurrent();

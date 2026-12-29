@@ -30,7 +30,7 @@ export async function withImageDevelopGpuCurrentV1<Result>(value: unknown,
 	if (typeof consume !== 'function') throw new TypeError('GPU Develop requires a scoped consumer.');
 	const request = captureImageDevelopRawRequestCurrentV1(value);
 	const plan = prepareLinearDevelopMetadataCurrentV1(request, profile, options); check();
-	const ownedOptions = Object.freeze({ ...(plan.source ? { source: plan.source } : {}), ...(plan.maskSource ? { maskSource: plan.maskSource } : {}) });
+	const ownedOptions = Object.freeze({ ...(!!plan.source && { source: plan.source }), ...(!!plan.maskSource && { maskSource: plan.maskSource }) });
 	const cpu = (frame: unknown, reason: string) => withImageDevelopLinearCurrentV1({ ...request, frame },
 		(output, overlay) => consume(output, Object.freeze({ backend: 'cpu', reason }), overlay), plan.profile, ownedOptions);
 	const gpu = prepareImageDevelopGpuPlanCurrentV1(plan, plan.sourcePlan.byteLength, Boolean(request.maskOverlay));
@@ -47,14 +47,14 @@ export async function withImageDevelopGpuCurrentV1<Result>(value: unknown,
 		// checkpoint identities. No second preparation after the first await.
 		const phase = physicalBytes === plan.sourcePlan.byteLength ? gpu.maskPhase
 			: prepareImageDevelopGpuMaskPhasePlanCurrentV1(gpu.maskPipeline, gpu.maskContext, gpu.maskOverlay, physicalBytes);
-		return withPixelFrameWebGl2MaskedHostCurrentV1({ frame, phase, ...(signal ? { signal } : {}),
-			...(gpu.luts.references.length ? { lutSource: plan.source } : {}),
-			...(plan.masks.references.length ? { maskSource: plan.maskSource } : {}),
+		return withPixelFrameWebGl2MaskedHostCurrentV1({ frame, phase, ...(!!signal && { signal }),
+			...(!!gpu.luts.references.length && { lutSource: plan.source }),
+			...(!!plan.masks.references.length && { maskSource: plan.maskSource }),
 		}, view => view.backend === 'cpu' ? cpu(view.source, view.reason)
 			: consume(view.frame, Object.freeze({ backend: 'webgl2' }), view.overlay));
 	}
 	return withPixelFrameWebGl2CurrentV1({ frame, passes: gpu.passes,
-		...(gpu.luts.references.length ? { lutSource: plan.source } : {}), ...(signal ? { signal } : {}) }, view => {
+		...(!!gpu.luts.references.length && { lutSource: plan.source }), ...(!!signal && { signal }) }, view => {
 		if (view.backend === 'cpu') return cpu(view.source, view.reason);
 		return consume(view.frame, Object.freeze({ backend: 'webgl2' }));
 	});

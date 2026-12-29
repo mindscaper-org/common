@@ -183,10 +183,10 @@ export function createProjectBinPreviewService(
 				binItemId: clip.binItemId || clip.id,
 				state: videoClip ? 'paused' as const : 'playing' as const,
 				kind: videoClip ? 'video' as const : 'audio' as const,
-				...(videoClip ? {
+				...(!!videoClip && {
 					mediaUrl: dependencies.getVisualData(clipId)?.mediaUrl || null,
 					audioSourceId: source.id, videoPlaybackSession: Object.freeze({}),
-				} : {}),
+				}),
 			});
 			startingPreview = preview;
 			playbackRequested = true;

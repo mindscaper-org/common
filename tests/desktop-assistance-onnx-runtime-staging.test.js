@@ -39,7 +39,7 @@ async function fixtureBuildWebGpu({ outputRoot, targetId }) {
 		'ONNX-WebGPU-LICENSE': Buffer.from('MIT'),
 		'NODE-ADDON-API-LICENSE': Buffer.from('MIT'),
 		'NODE-LICENSE': Buffer.from('Node notices'),
-		...(targetId.startsWith('win-') ? { 'NODE-GYP-LICENSE': Buffer.from('MIT') } : {}),
+		...(!!targetId.startsWith('win-') && { 'NODE-GYP-LICENSE': Buffer.from('MIT') }),
 		'onnx-webgpu-build-provenance.json': Buffer.from('authenticated build provenance'),
 	};
 	for (const [path, bytes] of Object.entries(contents)) await writeFile(join(outputRoot, path), bytes);

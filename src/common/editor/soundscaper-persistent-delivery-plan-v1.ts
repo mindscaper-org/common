@@ -114,7 +114,7 @@ function validateTarget(value: unknown): DeliveryBatchTarget {
 	}
 	return Object.freeze({
 		kind: candidate.kind,
-		...(needsId ? { id: boundedText(candidate.id, 'target id') } : {}),
+		...(!!needsId && { id: boundedText(candidate.id, 'target id') }),
 	}) as DeliveryBatchTarget;
 }
 

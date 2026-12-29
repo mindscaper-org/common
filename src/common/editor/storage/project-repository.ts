@@ -453,7 +453,7 @@ function projectPublication(
 			projectId: snapshot.id,
 			revision,
 			project: snapshot,
-			...(creationFence ? { creationFence } : {}),
+			...(!!creationFence && { creationFence }),
 		},
 	};
 }

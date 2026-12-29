@@ -81,8 +81,8 @@ export async function streamVideoKeyframeVideoOutput<Output>(
 		request.format,
 		{
 			maximumBytes,
-			...(request.signal ? { signal: request.signal } : {}),
-			...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+			...(!!request.signal && { signal: request.signal }),
+			...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 		},
 	);
 	return streamFfmpegOutputFile(

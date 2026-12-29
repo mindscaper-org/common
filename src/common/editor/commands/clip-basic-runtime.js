@@ -45,7 +45,7 @@ export function addClip(project, trackId, value) {
 	if (!Array.isArray(track.clipIds)) throw new RangeError('Media clips can only be added to media tracks.');
 	const clip = normalizeClipForProject(project, {
 		...value,
-		...(hasProjectBinMediaAuthority(project) ? { binItemId: null } : {}),
+		...(!!hasProjectBinMediaAuthority(project) && { binItemId: null }),
 	});
 	if (hasProjectBinMediaAuthority(project) && track.type !== clip.kind) {
 		throw new RangeError(`A ${clip.kind} clip cannot be added to a ${track.type} track.`);
@@ -130,9 +130,9 @@ export function updateClip(project, clipId, changes = {}) {
 		...fields,
 		...loopFields,
 		...(loopFields.durationFrames !== undefined && loopFields.durationFrames !== clip.durationFrames && { envelope: envelopeForTrimmedBounds(clip, clip.timelineStartFrame, loopFields.durationFrames) }),
-		...(Object.hasOwn(changes, 'preserveFormants') ? {
+		...(!!Object.hasOwn(changes, 'preserveFormants') && {
 			opaqueExtensions: withoutImportedPitchPreset(loopFields.opaqueExtensions ?? clip.opaqueExtensions),
-		} : {}),
+		}),
 		id: clip.id,
 	});
 	assertClipSourceBounds(project, updated);

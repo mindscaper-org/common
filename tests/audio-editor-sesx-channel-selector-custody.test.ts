@@ -50,7 +50,7 @@ for (const platform of ['browser', 'desktop'] as const) for (const [label, pcm, 
 	const engine = native.createEngine();
 	const { controller, store } = await controllerSession(context, {
 		adaptAudacityProject: importSoundscaperAudacityProject, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
-		engine, engineFactory: native.createEngine, ...(desktop ? { fileService: desktop.fileService } : {}),
+		engine, engineFactory: native.createEngine, ...(!!desktop && { fileService: desktop.fileService }),
 	});
 	const browserRequests: string[][] = [];
 	if (desktop) {
@@ -227,7 +227,7 @@ async function openWithSelection(context: TestContext, platform: 'browser' | 'de
 	if (hardware) context.after(hardware.close);
 	const { controller, store } = await controllerSession(context, {
 		adaptAudacityProject: importSoundscaperAudacityProject,
-		...(hardware ? { fileService: hardware.fileService } : {}),
+		...(!!hardware && { fileService: hardware.fileService }),
 	});
 	let prompts = 0;
 	let mediaReads: number;

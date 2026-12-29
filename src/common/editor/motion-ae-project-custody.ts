@@ -48,7 +48,7 @@ export function normalizeMotionAeProjectCustody(value: unknown, assets: readonly
 		if (!fontNames.has(binding.postScriptName) || boundNames.has(binding.postScriptName) || boundAssets.has(binding.assetId) || asset?.kind !== 'font' || asset.sha256 !== binding.sha256 || asset.byteLength !== binding.byteLength) throw new Error('AE custody font binding is duplicated, missing or changed.');
 		boundNames.add(binding.postScriptName); boundAssets.add(binding.assetId);
 	}
-	const result: MotionAeProjectCustody = { format: record.format, version: 1, exchange, report, media, ...(fonts ? { fonts } : {}) };
+	const result: MotionAeProjectCustody = { format: record.format, version: 1, exchange, report, media, ...(!!fonts && { fonts }) };
 	if (new TextEncoder().encode(JSON.stringify(result)).byteLength > 16 * 1024 * 1024) throw new RangeError('AE project custody exceeds its 16 MiB serialized budget.');
 	return freezeMotionValue(result);
 }

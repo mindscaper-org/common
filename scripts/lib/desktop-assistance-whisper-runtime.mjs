@@ -107,7 +107,7 @@ export async function stageDesktopWhisperCppRuntime({
 			source: { url: SOURCE_URL, commit: COMMIT, sha256: SOURCE_SHA256 },
 			cmakeVersion, compiler: archivedCompiler, sourceDateEpoch: Number(environment.SOURCE_DATE_EPOCH),
 			configureArgs: plan.configureArgs,
-			...(vulkan ? { acceleration: { vulkan: vulkan.provenance } } : {}),
+			...(!!vulkan && { acceleration: { vulkan: vulkan.provenance } }),
 			notices: notices.map(({ path, bytes, sources }) => ({ path, sources,
 				byteLength: bytes.byteLength, sha256: hash(bytes) })),
 			patches: [{ id: 'piped-json-stdout-v1', file: 'examples/cli/cli.cpp',
@@ -146,7 +146,7 @@ export async function stageDesktopWhisperCppRuntime({
 			return { path, byteLength: bytes.byteLength, sha256: hash(bytes), executable: executables.includes(path) };
 		}));
 		const target = { id: targetId, status: 'authenticated', entrypoint: plan.executable,
-			executionProviders: plan.executionProviders, ...(accelerationEntrypoints ? { accelerationEntrypoints } : {}), files };
+			executionProviders: plan.executionProviders, ...(!!accelerationEntrypoints && { accelerationEntrypoints }), files };
 		return {
 			manifest: {
 				schemaVersion: 1, familyId: 'whisper-cpp', runtimeVersion: VERSION,

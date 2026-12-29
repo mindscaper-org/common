@@ -31,7 +31,7 @@ interface WebDesktopCommandOptions {
 function desktopOffers({ productId, copy, locale, organization, onUnavailable }: WebDesktopCommandOptions): Entry[] {
 	const leaf = (id: string, label: string | undefined): Entry => ({ id, label });
 	const describe = ({ id, label, items }: DesktopOffer): Entry => ({
-		id, label, ...(items ? { items: items.map(describe) } : {}),
+		id, label, ...(!!items && { items: items.map(describe) }),
 	});
 	const branch = (id: string, label: string | undefined, items: readonly DesktopOffer[]): Entry => ({
 		id, label, items: items.map(describe),

@@ -25,7 +25,7 @@ let disposeNativeResources;
 const gpuProfile = isAssistanceGpuValidationEnabled() && workerData?.operation !== 'status' && workerData?.grant?.operation !== 'status'
 	? createSherpaGpuProfileProvider(workerData?.gpuValidation) : null;
 const acceleration = () => ({ executionProviders,
-	...(gpuProfile ? { providerForModel: gpuProfile.providerForModel } : {}) });
+	...(!!gpuProfile && { providerForModel: gpuProfile.providerForModel }) });
 const runtime = createSpeechRuntimeAdapter({
 	createFactory: (module) => createSherpaRecognizerFactory(module, acceleration()),
 	load: loadVerifiedRuntime,

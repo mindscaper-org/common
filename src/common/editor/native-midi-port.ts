@@ -39,7 +39,7 @@ export function nativeMidiControl(id: string, type: string, bytes?: Uint8Array, 
 		[NATIVE_PLUGIN_CONTROL.openVendorUi]: 'open-vendor-ui', [NATIVE_PLUGIN_CONTROL.closeVendorUi]: 'close-vendor-ui',
 	};
 	const kind = kinds[type];
-	return kind ? request(kind, { ...fields, ...(bytes ? { bytes } : {}) }) : Promise.reject(new Error('Unsupported native instrument control.'));
+	return kind ? request(kind, { ...fields, ...(!!bytes && { bytes }) }) : Promise.reject(new Error('Unsupported native instrument control.'));
 }
 
 /** One admitted port owns its request queue and all timeout/close cleanup. */

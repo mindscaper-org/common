@@ -240,10 +240,10 @@ export async function describeAssistanceRuntimeFamilyAvailability(
 				runtimeVersion: manifest.runtimeVersion,
 				target: targetId,
 				executionProvider: 'cpu' as const,
-				...(target.executionProviders ? { executionProviders: target.executionProviders } : {}),
-				...(target.accelerationEntrypoints ? { accelerationEntrypoints: Object.freeze({
+				...(!!target.executionProviders && { executionProviders: target.executionProviders }),
+				...(!!target.accelerationEntrypoints && { accelerationEntrypoints: Object.freeze({
 					vulkan: resolve(targetRoot, target.accelerationEntrypoints.vulkan),
-				}) } : {}),
+				}) }),
 				entrypoint: resolve(targetRoot, target.entrypoint),
 				files,
 			}),
@@ -295,8 +295,8 @@ function validateTarget(
 		{ familyId, entrypoint, executionProviders, files });
 	validateAssistanceOnnxGpuClosure({ familyId, targetId: id, entrypoint, executionProviders, files });
 	return Object.freeze({ id, status: 'authenticated', entrypoint, files: Object.freeze(files),
-		...(executionProviders ? { executionProviders } : {}),
-		...(accelerationEntrypoints ? { accelerationEntrypoints } : {}) });
+		...(!!executionProviders && { executionProviders }),
+		...(!!accelerationEntrypoints && { accelerationEntrypoints }) });
 }
 
 function validateFile(value: unknown): AssistanceRuntimeFamilyFileV1 {

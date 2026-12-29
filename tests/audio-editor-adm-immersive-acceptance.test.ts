@@ -73,7 +73,7 @@ function immersiveProject(objects: readonly Record<string, unknown>[] = []) {
 						stripKind: 'track' as const, stripId: 'bed', sourceChannel, bedChannel,
 					})),
 				},
-				...(objects.length ? { objects } : {}),
+				...(!!objects.length && { objects }),
 			},
 		},
 	});

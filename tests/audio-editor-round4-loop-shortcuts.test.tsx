@@ -31,7 +31,7 @@ test('loop length owns plain arrows while modified and unrelated keys reach the 
 		let stopped = 0;
 		let prevented = 0;
 		await act(async () => reactProps(control).onKeyDown({ key, ctrlKey: false, metaKey: false, altKey: false,
-			shiftKey: false, ...(modifier ? { [modifier]: true } : {}),
+			shiftKey: false, ...(!!modifier && { [modifier]: true }),
 			stopPropagation() { stopped += 1; }, preventDefault() { prevented += 1; } }));
 		assert.equal(stopped, 0, `${modifier} ${key} belongs to the editor or focus navigation`);
 		assert.equal(prevented, 0);

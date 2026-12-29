@@ -206,7 +206,7 @@ export async function encodeRenderedAudio(
 		channels: encodeChannels,
 		measurementChannels,
 		sampleRate: plan.sampleRate,
-		...(plan.loudnessChannelWeights ? { channelWeights: plan.loudnessChannelWeights } : {}),
+		...(!!plan.loudnessChannelWeights && { channelWeights: plan.loudnessChannelWeights }),
 		target: plan.loudnessNormalization,
 		captureLoudness,
 	});

@@ -129,8 +129,8 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 				runtime.state.deliveryReport = plan.report;
 				setLocalizedStatus(runtime.setStatus, runtime.copy, 'sesxOpened', undefined, 'success', {
 					fallback: 'Adobe Audition session imported.',
-					...(legacy ? { append: [' ', { key: 'fileMenu', fallback: 'File' },
-						' > ', { key: 'deliveryReport', fallback: 'Delivery Report' }] } : {}),
+					...(!!legacy && { append: [' ', { key: 'fileMenu', fallback: 'File' },
+						' > ', { key: 'deliveryReport', fallback: 'Delivery Report' }] }),
 				});
 				runtime.publishDocumentSnapshot();
 				return Object.freeze({ project: importedProject, report: plan.report, companionFiles });

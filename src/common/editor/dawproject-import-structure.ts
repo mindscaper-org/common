@@ -213,7 +213,7 @@ function createAudioTrack(name: string, channel: DawprojectChannel | null, build
 	const built: TrackBuild = {
 		id,
 		name: name.trim() ? name : `Track ${build.tracks.length + 1}`,
-		...(color ? { color } : {}),
+		...(!!color && { color }),
 		gain: dawprojectStaticGain(channel?.volume, build.draft, { kind: 'track', id }),
 		pan: panOf(channel?.pan),
 		mute: importedMute(inactive, channel?.mute?.value, build, { kind: 'track', id }),

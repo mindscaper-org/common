@@ -381,11 +381,11 @@ function evidenceDigest(browser, electron, sourceRevision, includeTargetSpecific
 		browserScripts: browser.get(productId).scripts.map(digestibleScript),
 		electronDocuments: electron.get(productId).documents,
 		electronWebAssemblyResources: electron.get(productId).webAssemblyResources,
-		...(includeTargetSpecificEvidence ? {
+		...(!!includeTargetSpecificEvidence && {
 			electronArchive: electron.get(productId).packageArchive,
 			electronExecutableResources: electron.get(productId).executableResources,
 			electronExcludedRuntimeScripts: electron.get(productId).excludedRuntimeScripts,
-		} : {}),
+		}),
 		electronScripts: electron.get(productId).scripts.map(digestibleScript),
 	}));
 	return `sha256:${hash(stableJson({ products, sourceRevision }))}`;

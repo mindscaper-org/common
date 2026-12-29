@@ -414,7 +414,7 @@ export async function createRecordingController({
 				return;
 			}
 			settleStartRequest(null, { startFrame: message.startFrame,
-				...(startRequest.missed ? { missed: true, firstAvailableFrame: startRequest.firstAvailableFrame } : {}) });
+				...(!!startRequest.missed && { missed: true, firstAvailableFrame: startRequest.firstAvailableFrame }) });
 		} else if (message.type === 'rescheduled' && rescheduleRequest?.requestId === message.requestId) {
 			if (message.startFrame !== rescheduleRequest.startFrame) {
 				failRecording(new Error('The recording worklet acknowledged a different rescheduled frame.'));

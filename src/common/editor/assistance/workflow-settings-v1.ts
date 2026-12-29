@@ -150,7 +150,7 @@ export function validateAssistanceWorkflowSettingsV1(
 			}
 			return Object.freeze({ settingsVersion: 1, workflowId,
 				placement: oneOf(row.placement, ['project-bin', 'replace-selection'], 'enhancement placement'),
-				...(Object.hasOwn(row, 'modelId') ? { modelId: row.modelId as SpeechEnhancementModelId } : {}) });
+				...(!!Object.hasOwn(row, 'modelId') && { modelId: row.modelId as SpeechEnhancementModelId }) });
 		case 'reduce-reverb':
 			exact(row, ['settingsVersion', 'workflowId', 'placement']);
 			return Object.freeze({ settingsVersion: 1, workflowId,

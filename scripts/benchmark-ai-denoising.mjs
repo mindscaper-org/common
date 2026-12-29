@@ -26,7 +26,7 @@ await authenticateAiDenoiseModel(resolve(values.model));
 const runtime = await import(verified.moduleSpecifier);
 for (const channels of [1, 2]) {
 	const kernel = await createAiDenoiseKernel(runtime, resolve(values.model), channels, {
-		executionProviders: verified.executionProviders, ...(values.provider ? { provider: values.provider } : {}),
+		executionProviders: verified.executionProviders, ...(!!values.provider && { provider: values.provider }),
 	});
 	try {
 		const timings = [], input = Array.from({ length: channels }, (_, c) => Float32Array.from({ length: AI_DENOISE_HOP },

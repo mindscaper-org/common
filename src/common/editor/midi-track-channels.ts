@@ -38,7 +38,7 @@ export function splitMidiTrackChannels<Track extends MidiFileTrack>(track: Track
 
 export function midiNoteOnChannel(note: MidiNote, channel: number): MidiNote {
 	return note.channel === channel ? note : {
-		...note, channel, ...(note.onsetStop ? { onsetStop: { ...note.onsetStop, channel } } : {}),
+		...note, channel, ...(!!note.onsetStop && { onsetStop: { ...note.onsetStop, channel } }),
 	};
 }
 
@@ -55,5 +55,5 @@ export function midiClipOnChannel(data: MidiClipData, channel: number): MidiClip
 	if (channels.length > 1) throw new RangeError('This older MIDI clip contains multiple channels and cannot be moved onto a single-channel track.');
 	if (channels[0] === channel || channels.length === 0) return data;
 	return { ...data, notes: data.notes.map(note => midiNoteOnChannel(note, channel)),
-		...(data.interchange ? { interchange: { ...data.interchange, events: data.interchange.events.map(event => midiEventOnChannel(event, channel)) } } : {}) };
+		...(!!data.interchange && { interchange: { ...data.interchange, events: data.interchange.events.map(event => midiEventOnChannel(event, channel)) } }) };
 }

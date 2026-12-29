@@ -40,7 +40,7 @@ async function connected(official = false) {
 	return { repository, context, request: (signal?: AbortSignal) => new Request(`${EDITOR}/api/audiocom/uploads?title=Recording&category=recording`, {
 		method: 'POST', headers: { Origin: 'soundscaper-app://bundle', Authorization: `Bearer ${data.sessionToken}`,
 			'Content-Type': 'audio/flac', 'X-Audiocom-Filename': 'recording.flac', 'X-Audiocom-Content-Length': '4' },
-		body: Uint8Array.of(1, 2, 3, 4), ...(signal ? { signal } : {}),
+		body: Uint8Array.of(1, 2, 3, 4), ...(!!signal && { signal }),
 	}) };
 }
 

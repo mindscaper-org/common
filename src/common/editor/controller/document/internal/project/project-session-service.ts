@@ -76,7 +76,7 @@ export function createProjectSessionService<
 		dependencies.updateProjectMetadata(projectId, {
 			...projectSelection.capture(dependencies.getActiveProject()),
 			...(pixelsPerSecond !== undefined && { pixelsPerSecond, allowBelowProjectFitZoom: allowBelowProjectFitZoom === true }),
-			...(dependencies.getPlayhead ? { playheadFrame: dependencies.getPlayhead() } : {}),
+			...(!!dependencies.getPlayhead && { playheadFrame: dependencies.getPlayhead() }),
 		});
 	}
 

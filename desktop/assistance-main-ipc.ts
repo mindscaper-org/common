@@ -246,9 +246,7 @@ export function assistanceServiceFrom(options: AssistanceServiceFactoryOptions):
 		refusedIds: (register.refusedLocalModels ?? []).map(({ id }) => id),
 		runtime: options.runtime,
 		totalMemoryBytes: options.totalMemoryBytes,
-		...(options.runtimeSupply ? { runtimeSupply: options.runtimeSupply } : {}),
-		...(options.persistModelsDirectory
-			? { persistModelsDirectory: options.persistModelsDirectory }
-			: {}),
+		...(!!options.runtimeSupply && { runtimeSupply: options.runtimeSupply }),
+		...(!!options.persistModelsDirectory && { persistModelsDirectory: options.persistModelsDirectory }),
 	});
 }

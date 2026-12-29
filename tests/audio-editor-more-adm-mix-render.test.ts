@@ -24,8 +24,8 @@ for (const withObject of [false, true]) for (const replaceOriginals of [true, fa
 			timelineStartFrame: 0, durationFrames: 8, sourceDurationFrames: 8 }));
 		let project = createSoundscaperProject({ id: 'adm-mix', sources: [source], clips,
 			tracks: ['first', 'second'].map((id) => createAudioTrack({ id, clipIds: [`${id}-clip`] })) });
-		const adm = { ...createDefaultAdmMetadata(project, 'stereo'), ...(withObject ? { objects: [{ id: 'voice-object', name: 'Voice',
-			stripKind: 'track' as const, stripId: 'first', sourceChannel: 0, gain: 0.5, position: { azimuth: 30, elevation: 0, distance: 1 } }] } : {}) };
+		const adm = { ...createDefaultAdmMetadata(project, 'stereo'), ...(!!withObject && { objects: [{ id: 'voice-object', name: 'Voice',
+			stripKind: 'track' as const, stripId: 'first', sourceChannel: 0, gain: 0.5, position: { azimuth: 30, elevation: 0, distance: 1 } }] }) };
 		project = createSoundscaperProject({ ...project, masterChannels: withObject ? 3 : 2, metadata: { ...project.metadata, adm } });
 		const renders: { project: EngineProject; options: Record<string, unknown> }[] = [];
 		const factory = (options: NonNullable<Parameters<typeof createMemoryRenderEngine>[0]>) => {

@@ -202,8 +202,8 @@ export function createFramescaperCaptureAppComposition(
 		MediaRecorder,
 		MediaStreamTrackProcessor: TrackProcessor,
 		getAudioContext: options.getAudioContext, observeInput: options.observeInput, onWarning: options.onWarning,
-		...(options.recordingControllerFactory ? { recordingControllerFactory: options.recordingControllerFactory } : {}),
-		...(options.receiptTime ? { receiptTime: options.receiptTime } : {}),
+		...(!!options.recordingControllerFactory && { recordingControllerFactory: options.recordingControllerFactory }),
+		...(!!options.receiptTime && { receiptTime: options.receiptTime }),
 	});
 	const devices = createFramescaperCaptureDeviceAdapter({
 		sourcePort: browserSource,
@@ -245,7 +245,7 @@ export function createFramescaperCaptureAppComposition(
 		enabled: options.productId === 'framescaper', observeInput: options.observeInput,
 		embedded: options.embedded && !desktop,
 		sourcePort: router.sourcePort,
-		...(desktop || webAdapter ? { displaySelection: router.displaySelection } : {}),
+		...(!!(desktop || webAdapter) && { displaySelection: router.displaySelection }),
 		durable: durable?.port ?? unavailableDurablePort(),
 		originGuard,
 		setupDefaults,
@@ -253,13 +253,13 @@ export function createFramescaperCaptureAppComposition(
 			availability, productId: options.productId,
 			schemaFamily: options.schemaFamily, schemaVersion: options.schemaVersion,
 			embedded: options.embedded, desktop, MediaRecorder, TrackProcessor, getAudioContext: options.getAudioContext,
-			...(options.recordingControllerFactory ? { recordingControllerFactory: options.recordingControllerFactory } : {}),
+			...(!!options.recordingControllerFactory && { recordingControllerFactory: options.recordingControllerFactory }),
 			...(options.AudioWorkletNode !== undefined && { AudioWorkletNode: options.AudioWorkletNode }),
-			...(options.captureSpoolLockAvailable ? { captureSpoolLockAvailable: options.captureSpoolLockAvailable } : {}),
+			...(!!options.captureSpoolLockAvailable && { captureSpoolLockAvailable: options.captureSpoolLockAvailable }),
 			durable: Boolean(durable), canonical: Boolean(canonical), videoProbe: Boolean(videoProbe),
 		}),
-		...(options.recoveryProjectIds ? { recoveryProjectIds: options.recoveryProjectIds } : {}),
-		...(options.prepareRecoveryOrigin ? { prepareRecoveryOrigin: options.prepareRecoveryOrigin } : {}),
+		...(!!options.recoveryProjectIds && { recoveryProjectIds: options.recoveryProjectIds }),
+		...(!!options.prepareRecoveryOrigin && { prepareRecoveryOrigin: options.prepareRecoveryOrigin }),
 		authorizeUserAction: (generation) => { pendingUserActionGeneration = generation; },
 		releaseUserAction: (generation) => {
 			if (pendingUserActionGeneration === generation) pendingUserActionGeneration = null;
@@ -270,9 +270,9 @@ export function createFramescaperCaptureAppComposition(
 		createPreviewSurface: createBrowserFramescaperCapturePreviewSurface,
 		createLevelMonitor: createBrowserFramescaperCaptureLevelMonitor,
 		finalize: (request) => finalizeCapture(options, durable, canonical, request),
-		...(options.createId ? { createId: options.createId } : {}),
-		...(options.now ? { now: options.now } : {}),
-		...(options.waitCountdown ? { waitCountdown: options.waitCountdown } : {}),
+		...(!!options.createId && { createId: options.createId }),
+		...(!!options.now && { now: options.now }),
+		...(!!options.waitCountdown && { waitCountdown: options.waitCountdown }),
 		onChange: () => { webVcr?.synchronizeCapture(); options.onChange?.(); },
 	});
 	webVcr = createFramescaperWebVcrController({
@@ -360,7 +360,7 @@ export function createFramescaperCaptureVideoProbe(options: Readonly<{
 	return async (body, context) => {
 		const result = await probeVideoTiming(body, {
 			probes,
-			...(context.signal ? { signal: context.signal } : {}),
+			...(!!context.signal && { signal: context.signal }),
 		});
 		if (result.decision !== 'timing-asset') {
 			throw new Error('Capture video did not expose an exact timing asset.');
@@ -430,9 +430,9 @@ function createCanonicalPublisher(
 		assertProjectFence: options.projectPublication.assertProjectFence,
 		commitAtomic: options.projectPublication.commitAtomic,
 		recordRetryableRecovery: options.recordRetryableRecovery ?? ((record) => options.onWarning?.(record.error)),
-		...(options.scheduleDerivatives ? { scheduleDerivatives: options.scheduleDerivatives } : {}),
-		...(options.onWarning ? { onDerivativeWarning: options.onWarning } : {}),
-		...(options.now ? { now: options.now } : {}),
+		...(!!options.scheduleDerivatives && { scheduleDerivatives: options.scheduleDerivatives }),
+		...(!!options.onWarning && { onDerivativeWarning: options.onWarning }),
+		...(!!options.now && { now: options.now }),
 	});
 }
 
@@ -458,7 +458,7 @@ async function finalizeCapture(
 		},
 		retireCommitted: () => durable.retireCommitted(request.session),
 		refreshRecovery: () => durable.refresh(request.session).then(() => undefined),
-		...(options.onWarning ? { onCleanupWarning: options.onWarning } : {}),
+		...(!!options.onWarning && { onCleanupWarning: options.onWarning }),
 	});
 }
 

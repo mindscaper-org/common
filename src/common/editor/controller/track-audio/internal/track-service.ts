@@ -167,8 +167,8 @@ export function createEditorTrackService(
 			id: trackId,
 			name: String(options.name || `${publishedCopyFor(dependencies.copy).track} ${project.tracks.length + 1}`).trim()
 				|| publishedCopyFor(dependencies.copy).track,
-			...(color ? { color } : {}),
-			...(spectrogram ? { spectrogram } : {}),
+			...(!!color && { color }),
+			...(!!spectrogram && { spectrogram }),
 			armed: options.armed ?? project.tracks.length === 0,
 			height: options.height ?? 300,
 		}, project.sampleRate);
@@ -208,7 +208,7 @@ export function createEditorTrackService(
 				name: `${baseName} Audio`,
 				laneGroupId,
 				armed: false,
-				...(spectrogram ? { spectrogram } : {}),
+				...(!!spectrogram && { spectrogram }),
 				height: options.height ?? options.audioHeight ?? 300,
 			}, project.sampleRate),
 			index: requestedIndex + 1,

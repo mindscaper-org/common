@@ -123,12 +123,12 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 						const assetChannels = Number(asset.attributes.audioChannels);
 						media.set(mediaId, { id: mediaId, path, name, kind,
 							aliases: asset.attributes.name ? [asset.attributes.name] : [],
-							...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
-							...(pixelAspectRatio ? { pixelAspectRatio } : {}),
-							...(selectedChannels ? { channelIndices: selectedChannels } : {}),
-							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
-							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
-							...(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0 ? { channelCount: assetChannels } : {}),
+							...(!!sourceRate && { rate: sourceRate }), ...(!!startTimecode && { startTimecode }),
+							...(!!pixelAspectRatio && { pixelAspectRatio }),
+							...(!!selectedChannels && { channelIndices: selectedChannels }),
+							...(!!asset.attributes.duration && { duration: xmlTime(asset.attributes.duration) }),
+							...(!!(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate)) && { sampleRate: assetSampleRate }),
+							...(!!(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0) && { channelCount: assetChannels }),
 							...(width !== undefined && { width }), ...(height !== undefined && { height }) });
 					}
 					const trackKey = `${kind}:${lane}`;
@@ -155,7 +155,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	};
 	const spine = childElement(sequence, 'spine');
 	if (!spine) throw new TypeError('FCPXML sequence has no spine.');
-	const sequenceWindow = { start: ZERO, ...(sequence.attributes.duration ? { end: xmlTime(sequence.attributes.duration) } : {}) };
+	const sequenceWindow = { start: ZERO, ...(!!sequence.attributes.duration && { end: xmlTime(sequence.attributes.duration) }) };
 	walk(spine, origin, 0, '0', { audio: { start: ZERO }, video: { start: ZERO } }, { audio: sequenceWindow, video: sequenceWindow });
 	markerCollector.appendIssues(issues);
 	const sequenceEnd = sequenceWindow.end ?? lastSpineItemEnd;
@@ -168,7 +168,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
 		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])), media: [...media.values()],
-		...(markerCollector.markers.length ? { markers: markerCollector.markers } : {}), issues };
+		...(!!markerCollector.markers.length && { markers: markerCollector.markers }), issues };
 }
 
 function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('video' | 'audio')[] {

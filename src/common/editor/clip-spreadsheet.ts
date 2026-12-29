@@ -267,7 +267,7 @@ function planEdits(projectValue: unknown, edits: readonly ClipSpreadsheetEdit[],
 		}
 		const { transform, update } = planClip(project, clip, source, originalSource.sampleRate, fields);
 		if (missing) continue;
-		if (Object.keys(transform).length || trackId) transforms.push({ clipId: clip.id, ...(trackId ? { trackId } : {}), changes: transform });
+		if (Object.keys(transform).length || trackId) transforms.push({ clipId: clip.id, ...(!!trackId && { trackId }), changes: transform });
 		if (Object.keys(update).length) updates.push({ type: 'clip/update', clipId: clip.id, changes: update });
 	}
 	if (transforms.length) updates.unshift({ type: 'clip/transform-many', transforms });

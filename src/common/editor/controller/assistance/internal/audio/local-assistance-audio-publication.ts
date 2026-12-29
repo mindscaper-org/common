@@ -192,7 +192,7 @@ function createPublicationPlans(
 			sampleRate: canonicalRate ? authority.projectSampleRate : output.review.sampleRate,
 			originalSampleRate: output.review.sampleRate,
 			sampleFormat: 'float32', chunkFrames: SOURCE_CHUNK_FRAMES,
-			...(provenance ? { provenance } : {}),
+			...(!!provenance && { provenance }),
 			opaqueExtensions: {
 				[EXTENSION_KEY]: {
 					version: 1, operation: result.operation, slotId: output.slotId,

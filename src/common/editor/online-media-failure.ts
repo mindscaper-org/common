@@ -18,5 +18,5 @@ export function onlineMediaFailure(reason: OnlineMediaFailureReason, error?: unk
 	return Object.freeze({ reason: error instanceof OnlineMediaOperationError ? error.reason
 		: uploadValidationFailure(error)?.reason === 'outcomeUnknown' ? 'outcome-unknown' : reason,
 		diagnostic: errorDiagnosticMessage(error, ''),
-		...(typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? { status } : {}) });
+		...(!!(typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599) && { status }) });
 }

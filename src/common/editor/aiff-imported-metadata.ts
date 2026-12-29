@@ -112,22 +112,22 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 		: fileComment || stringValue(ownDataValue(firstId3 ?? null, 'comment'));
 	const normalized = {
 		...(firstId3 ?? {}),
-		...(images.length ? { images } : {}),
-		...(normalizedTitle ? { title: normalizedTitle } : {}),
-		...(normalizedArtist ? { artist: normalizedArtist } : {}),
-		...(normalizedComment ? { comment: normalizedComment } : {}),
+		...(!!images.length && { images }),
+		...(!!normalizedTitle && { title: normalizedTitle }),
+		...(!!normalizedArtist && { artist: normalizedArtist }),
+		...(!!normalizedComment && { comment: normalizedComment }),
 		raw,
 	};
 	return Object.freeze({
 		tags: Object.freeze(normalized),
 			namespaces: Object.freeze({
 				aiff: Object.freeze({
-				...(copyright ? { copyright } : {}),
-				...(annotations.length ? { annotations: Object.freeze(annotations) } : {}),
-					...(comments.length ? { comments: Object.freeze(comments) } : {}),
-					...(embeddedId3.length ? {
+				...(!!copyright && { copyright }),
+				...(!!annotations.length && { annotations: Object.freeze(annotations) }),
+					...(!!comments.length && { comments: Object.freeze(comments) }),
+					...(!!embeddedId3.length && {
 						id3: embeddedId3.length === 1 ? embeddedId3[0] : Object.freeze(embeddedId3),
-					} : {}),
+					}),
 				}),
 			}),
 		warnings: Object.freeze(warnings),

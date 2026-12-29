@@ -59,7 +59,7 @@ function supervise(
 ) {
 	return superviseOneShotMessageChild({
 		child: controlled,
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 		maximumDurationMs: options.maximumDurationMs ?? 1_000,
 		killWaitMs: options.killWaitMs ?? 10,
 		inspectReady: options.inspectReady ?? ((value) => {

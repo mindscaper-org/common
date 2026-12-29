@@ -334,7 +334,7 @@ function superviseChild(options: Readonly<{
 	type SupervisionFailure = 'cancelled' | 'helper-crashed' | 'helper-protocol' | 'helper-timeout';
 	return superviseOneShotMessageChild<HelperResult, SupervisionFailure>({
 		child: options.child,
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 		maximumDurationMs: options.maximumDurationMs,
 		killWaitMs: options.killWaitMs,
 		inspectReady: (value) => inspectReady(value, options.configuration.target),

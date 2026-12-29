@@ -182,8 +182,8 @@ export function normalizeFramescaperImageClipV1(value: unknown): FramescaperImag
 			field(record, 'sourceStartTicks', 'Framescaper image clip'),
 			'Framescaper image clip source start ticks',
 		),
-		...(Object.hasOwn(record, 'sourceStartFraction') ? { sourceStartFraction:
-			normalizeTimelineImageSourceFraction(field(record, 'sourceStartFraction', 'Framescaper image clip')) } : {}),
+		...(!!Object.hasOwn(record, 'sourceStartFraction') && { sourceStartFraction:
+			normalizeTimelineImageSourceFraction(field(record, 'sourceStartFraction', 'Framescaper image clip')) }),
 	});
 }
 

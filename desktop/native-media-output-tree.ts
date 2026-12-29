@@ -172,7 +172,7 @@ export async function acquireNativeMediaOutputTreeLease(
 ): Promise<NativeMediaOutputTreeLease> {
 	const request = admittedRequest(requestValue);
 	const directory = await acquireNativeMediaDirectoryLease({
-		path: request.path, ...(request.directoryIdentity ? { identity: request.directoryIdentity } : {}),
+		path: request.path, ...(!!request.directoryIdentity && { identity: request.directoryIdentity }),
 	});
 	try {
 		const authenticated = await inspectSealedTree(request, directory);
@@ -336,9 +336,9 @@ function admittedRequest(value: OutputTreeRequest): OutputTreeRequest {
 	}
 	return Object.freeze({
 		path: value.path, maximumBytes, identity,
-		...(value.manifestSha256 ? { manifestSha256: value.manifestSha256 } : {}),
-		...(value.directoryIdentity ? { directoryIdentity: value.directoryIdentity } : {}),
-		...(value.nativeManifestSha256 ? { nativeManifestSha256: value.nativeManifestSha256 } : {}),
+		...(!!value.manifestSha256 && { manifestSha256: value.manifestSha256 }),
+		...(!!value.directoryIdentity && { directoryIdentity: value.directoryIdentity }),
+		...(!!value.nativeManifestSha256 && { nativeManifestSha256: value.nativeManifestSha256 }),
 	});
 }
 

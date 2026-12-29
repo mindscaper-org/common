@@ -42,7 +42,7 @@ export class PhotoLibraryBrushMaskAuthoringV1 {
 		const port = capturePhotoLibraryDevelopMaskRasterPortV1(field(input, 'port', 'brush authoring options'));
 		this.#owner = new ImageBrushMaskAuthoringV1({ port, isCurrent: () => Reflect.apply(current, options, []) === true,
 			prepareAcknowledgement: preparePhotoLibraryBrushMaskAcknowledgementV1,
-			...(Object.hasOwn(input, 'signal') ? { signal: field(input, 'signal', 'brush authoring options') as AbortSignal | undefined } : {}) });
+			...(!!Object.hasOwn(input, 'signal') && { signal: field(input, 'signal', 'brush authoring options') as AbortSignal | undefined }) });
 	}
 	open(request: PhotoLibraryBrushMaskAuthoringOpenV1): Promise<void> { return this.#owner.open(request); }
 	snapshot(): Readonly<PhotoLibraryBrushMaskAuthoringSnapshotV1> { return this.#owner.snapshot(); }

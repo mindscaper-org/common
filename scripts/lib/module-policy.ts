@@ -113,7 +113,7 @@ export function parseModulePolicy(value: unknown): ModulePolicy {
 		const qualityProducts = target.qualityProducts === undefined ? undefined : strings(target.qualityProducts, 'browser Quality products');
 		if (qualityProducts?.some(id => !products.includes(id))) throw new TypeError('Browser Quality products must have declared origins.');
 		return Object.freeze({ ...(target.fallbackOrigins === true && { fallbackOrigins: true }),
-			...(qualityProducts ? { qualityProducts } : {}), files: strings(target.files, 'browser target files', true), modules: targetModules, products });
+			...(!!qualityProducts && { qualityProducts }), files: strings(target.files, 'browser target files', true), modules: targetModules, products });
 	});
 	return Object.freeze({ schemaVersion: 1, modules, globalInputs: strings(row.globalInputs ?? [], 'globalInputs', true),
 		...(runtimeInputs !== undefined && { runtimeInputs: Object.freeze(runtimeInputs) }),

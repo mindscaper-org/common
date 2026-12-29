@@ -34,7 +34,7 @@ export const LEGACY_AUDIO_EXPORT_FORMATS = Object.freeze({
 
 function descriptor(id: LegacyAudioFileFormat, label: string, labelKey: string | null, extension: string, mimeType: string, codec: string, lossless = false, bitRate?: number) {
 	return Object.freeze({
-		id, label, ...(labelKey ? { labelKey } : {}), extension, mimeType, codec, lossless,
+		id, label, ...(!!labelKey && { labelKey }), extension, mimeType, codec, lossless,
 		backend: 'ffmpeg' as const, bundled: true,
 		container: id === 'ape' ? 'APE' : extension === 'wav' ? 'WAV' : id === 'aac-adts' ? 'ADTS' : id === 'mp2-lsf' ? 'MPEG audio' : 'Raw audio',
 		sampleFormats: Object.freeze([]),

@@ -46,8 +46,8 @@ export async function withFramescaperRawImageDerivedCurrentV1<Result>(value: unk
 	if (typeof raw !== 'function' || typeof recover !== 'function') throw new TypeError('Frame RAW derived Original requires inert native decode capabilities.');
 	return withFramescaperRawImageEncodedOriginalCurrentV1({ binding,
 		read: (offset, length) => Reflect.apply(read, value, [offset, length]) as Uint8Array | Promise<Uint8Array>,
-		...(current ? { assertCurrent: () => Reflect.apply(current, value, []) as void | Promise<void> } : {}), ...(signal ? { signal } : {}) }, async original => {
-		const request = Object.freeze({ bytes: original.originalBytes, ...(signal ? { signal } : {}) });
+		...(!!current && { assertCurrent: () => Reflect.apply(current, value, []) as void | Promise<void> }), ...(!!signal && { signal }) }, async original => {
+		const request = Object.freeze({ bytes: original.originalBytes, ...(!!signal && { signal }) });
 		await Reflect.apply(raw, dependencies, [request, async (view: Readonly<RawDecodedOriginalV1>) => {
 			await original.assertCurrent(); await verifyFramescaperRawOriginalBindingViewCurrentV1(original.binding, view, signal); await original.assertCurrent();
 		}]);

@@ -14,11 +14,11 @@ function fixture(markers: readonly (readonly [number, number] | null)[]) {
 	const clips = markers.map((marker, index) => createAudioClip({ id: `clip-${index}`,
 		sourceId: sources[index]!.id, groupId: 'recordings', timelineStartFrame: 0, durationFrames: 48_000,
 		sourceStartFrame: 0, sourceDurationFrames: 48_000,
-		...(marker ? { warpMap: { feature: 'audio-warp', points: [
+		...(!!marker && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' },
 			{ outer: marker[0], source: marker[1], mode: 'forward' },
 			{ outer: 48_000, source: 48_000, mode: 'forward' },
-		] } } : {}) }));
+		] } }) }));
 	const document = createSoundscaperProject({ id: 'grouped-recordings', title: 'Aligned recordings',
 		now: '2026-10-07T00:00:00.000Z', sources, clips,
 		tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${index}`, name: 'Recording', clipIds: [clip.id] })) });

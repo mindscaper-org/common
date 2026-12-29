@@ -42,7 +42,7 @@ export function validateVideoKeyframeWebCodecsDecision(value: unknown): VideoKey
 	return Object.freeze({
 		codec, bitrate, encoderClass, videoFrameClass,
 		...(rgbaColorSpace !== undefined && { rgbaColorSpace }),
-		...(hasHardwarePreference ? { hardwareAcceleration: 'prefer-hardware' as const } : {}),
+		...(!!hasHardwarePreference && { hardwareAcceleration: 'prefer-hardware' as const }),
 	});
 }
 

@@ -147,8 +147,8 @@ export function useTimelineProjectBinDnd({
 			if (visual && lockedTrack(project, compatibleTrack?.id)) return;
 			const trackId = compatibleTrack?.id ?? target.trackId;
 			run(() => controller.actions.projectBin.place(clip.id, {
-				...(trackId ? { trackId } : {}),
-				...(visual && !compatibleTrack ? { createTrack: true } : {}),
+				...(!!trackId && { trackId }),
+				...(!!(visual && !compatibleTrack) && { createTrack: true }),
 				timelineStartFrame: target.timelineStartFrame,
 			}));
 			return;
@@ -158,7 +158,7 @@ export function useTimelineProjectBinDnd({
 			run(() => importFreesoundSound(controller, {
 				soundId: freesoundSoundId,
 				destination: 'timeline',
-				...(targetTrack ? { trackId: targetTrack.id } : {}),
+				...(!!targetTrack && { trackId: targetTrack.id }),
 				timelineStartFrame: target.timelineStartFrame,
 			}, { confirmFileSizeWarning }));
 			return;
@@ -167,7 +167,7 @@ export function useTimelineProjectBinDnd({
 		if (readLocalFile || files.length) {
 			const placement = {
 				destination: 'timeline',
-				...(target.trackId ? { trackId: target.trackId } : {}),
+				...(!!target.trackId && { trackId: target.trackId }),
 				timelineStartFrame: target.timelineStartFrame,
 			};
 			const session = editorProjectEditSessionKey(controller, project.id);

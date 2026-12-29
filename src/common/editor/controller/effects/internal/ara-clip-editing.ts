@@ -146,7 +146,7 @@ export function createAraClipEditingRuntime(
 					? result.name.trim().slice(0, 256) : `${track!.name} — ARA`;
 				const source = createAudioSource({ id: sourceId, storageKey: sourceId, name: `${name}.wav`,
 					mimeType: 'audio/wav', sampleRate, originalSampleRate: sampleRate,
-					frameCount, channelCount, ...(provenance ? { provenance } : {}),
+					frameCount, channelCount, ...(!!provenance && { provenance }),
 				});
 				writer = await dependencies.store.beginSourceWrite(sourceId, {
 					name: source.name, mimeType: 'audio/wav', sampleRate, channelCount, chunkFrames: SOURCE_CHUNK_FRAMES,

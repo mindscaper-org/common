@@ -201,7 +201,7 @@ function projectWords(project: EditingProject, sources: ReadonlyMap<unknown, Rec
 							}
 							words.push({ id: JSON.stringify([clip.id, body.assetId, segmentIndex, wordIndex, cycle]),
 								text: word.text, speaker: segment.speaker, trackId, trackName, clipId: clip.id,
-								...(wholeSegments ? { assetId: body.assetId } : {}),
+								...(!!wholeSegments && { assetId: body.assetId }),
 								startFrame, endFrame, granularity: timed ? 'word' : 'segment', locked });
 						}
 					}

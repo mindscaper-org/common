@@ -45,7 +45,7 @@ export function normalizeTakeCycleCaptureSourceBase(
 	const recordingDeviceLabel = recordingDeviceProvenanceLabel(record.recordingDeviceLabel);
 	const source = {
 		name: stableName(record.name),
-		...(recordingDeviceLabel ? { recordingDeviceLabel } : {}),
+		...(!!recordingDeviceLabel && { recordingDeviceLabel }),
 		sampleRate: boundedPositiveInteger(record.sampleRate, 768_000, 'take cycle sampleRate'),
 		channelCount: boundedPositiveInteger(record.channelCount, 64, 'take cycle channelCount'),
 		chunkFrames: boundedPositiveInteger(record.chunkFrames, WAVPACK_PCM_MAXIMUM_FRAMES, 'take cycle chunkFrames'),

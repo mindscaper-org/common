@@ -78,7 +78,7 @@ export async function readApeMetadataTags(file: Blob, signal?: AbortSignal): Pro
 	}
 	if (offset !== bytes.length) throw new RangeError('The APE tag contains trailing item bytes.');
 	const raw = Object.fromEntries(entries);
-	const tags: Record<string, unknown> = { raw, ...(images.length ? { images } : {}) };
+	const tags: Record<string, unknown> = { raw, ...(!!images.length && { images }) };
 	const names: Readonly<Record<string, string>> = { TITLE: 'title', ARTIST: 'artist', ALBUM: 'album', ALBUMARTIST: 'albumArtist', GENRE: 'genre',
 		TRACK: 'trackNumber', DISC: 'discNumber', YEAR: 'date', TOTALTRACKS: 'tracksTotal', TOTALDISCS: 'discsTotal',
 		COMMENT: 'comment', DATE: 'date', LYRICS: 'lyrics', TRACKNUMBER: 'trackNumber', TRACKTOTAL: 'tracksTotal', DISCNUMBER: 'discNumber', DISCTOTAL: 'discsTotal' };

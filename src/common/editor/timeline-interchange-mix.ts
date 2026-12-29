@@ -110,9 +110,9 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 			lanes.set(key, admitted);
 		}
 	};
-	for (const track of document.tracks) { const id = trackIds.get(track.id); if (id && track.kind === 'audio') append({ ...track, ...(track.output === undefined && track.folderId ? { output: track.folderId } : {}) }, { kind: 'track', id }, track.passThroughRouteChannels); }
+	for (const track of document.tracks) { const id = trackIds.get(track.id); if (id && track.kind === 'audio') append({ ...track, ...(!!(track.output === undefined && track.folderId) && { output: track.folderId }) }, { kind: 'track', id }, track.passThroughRouteChannels); }
 	const folderParents = new Map(document.folders?.map(folder => [folder.id, folder.parentFolderId]));
-	for (const bus of document.buses ?? []) append({ ...bus, ...(bus.output === undefined && folderParents.get(bus.id) ? { output: folderParents.get(bus.id)! } : {}) }, { kind: 'mixer-node', id: busIds.get(bus.id)! });
+	for (const bus of document.buses ?? []) append({ ...bus, ...(!!(bus.output === undefined && folderParents.get(bus.id)) && { output: folderParents.get(bus.id)! }) }, { kind: 'mixer-node', id: busIds.get(bus.id)! });
 	append(document.master ?? {}, { kind: 'master' });
 	const routedEdges = replaceOutputAssignments(edges, outputReplacements, createId, issues);
 	automationLanes.push(...lanes.values());
@@ -121,9 +121,9 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	if (automationLanes.length || groups.length || document.tracks.some(track => track.effects?.length)) issues.push(timelineImportIssue(document.format,
 		'mix-preserved', 'Supported mix routing, automation and effect records were imported. Foreign processors remain bypassed.', 'preserved',
 		{ automationLanes: automationLanes.length, buses: groups.length, sends: edges.filter(edge => edge.kind === 'send').length }));
-	return { mixer, automationLanes, issues, ...(unadmittedCurves.length ? {
+	return { mixer, automationLanes, issues, ...(!!unadmittedCurves.length && {
 		unadmittedAutomation: { format: document.format, sampleRate: document.sampleRate, curves: unadmittedCurves },
-	} : {}) };
+	}) };
 
 	function bounded(value: number, minimum: number, maximum: number): number {
 		if (!Number.isFinite(value)) throw new RangeError('Imported mix controls must be finite.');

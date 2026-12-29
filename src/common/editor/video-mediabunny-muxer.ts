@@ -200,7 +200,7 @@ function createMediabunnySession(request: VideoMediabunnyMuxRequest): VideoMedia
 				packet.sequenceNumber,
 			), metadata);
 		},
-		...(audioSource && request.audio ? {
+		...(!!(audioSource && request.audio) && {
 			async addAudio(chunk: VideoMediabunnyPcmChunk) {
 				const sample = new AudioSample({
 					format: 'f32',
@@ -212,7 +212,7 @@ function createMediabunnySession(request: VideoMediabunnyMuxRequest): VideoMedia
 				try { await audioSource.add(sample); } finally { sample.close(); }
 			},
 			closeAudio: () => audioSource.close(),
-		} : {}),
+		}),
 		closeVideo: () => videoSource.close(),
 		async finalize() {
 			await output.finalize();
@@ -258,7 +258,7 @@ function normalizeRequest(value: VideoMediabunnyMuxRequest): VideoMediabunnyMuxR
 		height: positiveInteger(value.height, 'height'),
 		frameRate,
 		frameCount: positiveInteger(value.frameCount, 'frame count'),
-		...(audio ? { audio } : {}),
+		...(!!audio && { audio }),
 	});
 }
 

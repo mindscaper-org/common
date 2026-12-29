@@ -144,7 +144,7 @@ function createFixture({
 		channelCount: 1, frameCount: AUDIO_EDITOR_STORAGE_CHUNK_FRAMES * 4,
 		chunkFrames: AUDIO_EDITOR_STORAGE_CHUNK_FRAMES,
 	}, startFrame: 0, endFrame, sourceStartFrame: 0, sourceEndFrame, resample,
-		...(resample ? { resampleInputFrames } : {}),
+		...(!!resample && { resampleInputFrames }),
 		highWaterMark: 8, packetPort: packets });
 	dispatch({ type: 'start-stream', streamId: 'lookahead' });
 	const serviced = new Set<unknown>();

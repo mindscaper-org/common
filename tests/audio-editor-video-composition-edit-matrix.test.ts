@@ -362,7 +362,7 @@ function projectWithVideoClips(
 		tracks: [
 			createVideoTrack({
 				id: 'video-track', name: 'Video',
-				...(withAudio ? { laneGroupId: 'media-lanes' } : {}),
+				...(!!withAudio && { laneGroupId: 'media-lanes' }),
 				clipIds: videoClips.map(({ id: clipId }) => String(clipId)), locked: false,
 			}),
 			...(withAudio ? [createAudioTrack({

@@ -124,8 +124,8 @@ async function inspectVideoContainerAudioTiming(blob: Blob, signal: AbortSignal 
 			&& (await import('../../../browser-container-opus-decoder.ts')).hasReviewedContainerOpusPreSkip(config);
 		throwIfAborted(signal);
 		return { offsetSeconds, programmeEndSeconds, audioTrackCount, nativeTimingShared,
-			...(packetDecodePreferred ? { packetDecodePreferred: true } : {}),
-			...(selectedAudioTrack ? { selectedAudioTrack } : {}) };
+			...(!!packetDecodePreferred && { packetDecodePreferred: true }),
+			...(!!selectedAudioTrack && { selectedAudioTrack }) };
 	} finally {
 		signal?.removeEventListener('abort', onAbort);
 		input.dispose();

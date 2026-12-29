@@ -48,7 +48,7 @@ export default function FramescaperImageDevelopMaskEditorV1(props: FramescaperIm
 		if (!presented(scope) || scope.sealed || !nativeCurrent() || !after.current) return;
 		const value = selected.current, choice = value.overlay;
 		scope.owner.setView({ develop: value.draft, after: after.current,
-			...(choice && overlay.current ? { overlay: overlay.current, maskOverlay: { maskId: choice.maskId, effectId: choice.effectId }, maskOverlayMode: choice.displayMode ?? 'color' } : {}) });
+			...(!!(choice && overlay.current) && { overlay: overlay.current, maskOverlay: { maskId: choice.maskId, effectId: choice.effectId }, maskOverlayMode: choice.displayMode ?? 'color' }) });
 	}, [presented, nativeCurrent]);
 	const retire = useCallback((scope: Scope) => { scope.sealed = true; scope.closing ??= scope.owner.close(); return scope.closing; }, []);
 	useLayoutEffect(() => {

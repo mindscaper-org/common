@@ -155,7 +155,7 @@ async function fillWitnessGaps(
 			const bytes = await source.read({
 				offset: cursor,
 				length: gapEnd - cursor,
-				...(request.signal ? { signal: request.signal } : {}),
+				...(!!request.signal && { signal: request.signal }),
 			});
 			result.set(bytes, cursor - request.offset);
 		}
@@ -165,7 +165,7 @@ async function fillWitnessGaps(
 		const bytes = await source.read({
 			offset: cursor,
 			length: end - cursor,
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 		});
 		result.set(bytes, cursor - request.offset);
 	}

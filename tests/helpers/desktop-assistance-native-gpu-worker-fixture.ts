@@ -58,7 +58,7 @@ export async function nativeGpuWorkerFixture(
 	const grant = await captureAssistanceRuntimeFamilyJobGrantV1({
 		jobId: JOB_ID, familyId: family, task,
 		settingsJson: JSON.stringify({ schemaVersion: 1, operation: task,
-			inputRoles: [inputRole], outputRoles: [outputRole], ...(speech ? { language: 'auto' } : {}) }),
+			inputRoles: [inputRole], outputRoles: [outputRole], ...(!!speech && { language: 'auto' }) }),
 		inputs: [{ claim: { claimVersion: 1, claimId: '2'.repeat(40), jobId: JOB_ID,
 			role: inputRole, mediaType: speech ? 'audio/wav' : 'application/vnd.soundscaper.editorial-context+json',
 			byteLength: inputBytes.byteLength, sha256: digest(inputBytes) }, path: input }],

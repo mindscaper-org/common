@@ -233,7 +233,7 @@ function snapshotEntry(entry) {
 	return Object.freeze({
 		key: entry.key,
 		kind: entry.kind,
-		...(entry.deviceId ? { deviceId: entry.deviceId } : {}),
+		...(!!entry.deviceId && { deviceId: entry.deviceId }),
 		channelCount: entry.channelCount,
 		state: 'open',
 	});

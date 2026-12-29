@@ -50,7 +50,7 @@ test('direct native encoding rejects malformed WebCodecs decisions before resour
 
 test('WebCodecs admission captures a frozen decision including its optional hardware preference', () => {
 	for (const hardware of [false, true]) {
-		const webCodecs = { ...decision(), ...(hardware ? { hardwareAcceleration: 'prefer-hardware' as const } : {}) };
+		const webCodecs = { ...decision(), ...(!!hardware && { hardwareAcceleration: 'prefer-hardware' as const }) };
 		const admitted = normalizeRequest({ ...fixture(), webCodecs });
 		assert.deepEqual(admitted.webCodecs, webCodecs);
 		assert.notEqual(admitted.webCodecs, webCodecs);

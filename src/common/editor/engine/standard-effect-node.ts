@@ -58,7 +58,7 @@ export function createStandardEffectNode(context: BaseAudioContext, WorkletNode:
 		...(type !== 'tremolo' && { outputChannelCount: [channelCount] }),
 		channelCount, channelCountMode: type === 'tremolo' ? 'max' : 'explicit', channelInterpretation: 'discrete',
 		processorOptions: { type, params, channelCount,
-			...(type === 'multi-tap-delay' && staffPadModules.has(context) ? { staffPadWasmModule: staffPadModules.get(context) } : {}) },
+			...(!!(type === 'multi-tap-delay' && staffPadModules.has(context)) && { staffPadWasmModule: staffPadModules.get(context) }) },
 	});
 	standardNodes.add(node);
 	return node;

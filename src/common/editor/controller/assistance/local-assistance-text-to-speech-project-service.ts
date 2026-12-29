@@ -209,7 +209,7 @@ export function createTextToSpeechProjectPort(
 		return [
 			{ ...createAddTrackCommand(createAudioTrack({ id: trackId,
 				name: 'Generated Speech' }, project.sampleRate)),
-				...(project.primarySequenceId ? { sequenceId: project.primarySequenceId } : {}) },
+				...(!!project.primarySequenceId && { sequenceId: project.primarySequenceId }) },
 			createAddClipCommand(trackId, createAudioClip({ id: clipId,
 				sourceId, title: 'Generated Speech', timelineStartFrame: start,
 				sourceStartFrame: 0, sourceDurationFrames: frameCount,

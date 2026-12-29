@@ -143,9 +143,7 @@ export function createHarness(options: HarnessOptions = {}) {
 function projectFixture(attributedSourceIds: ReadonlySet<string>) {
 	const source = <Value extends Readonly<{ id: string }>>(value: Value) => Object.freeze({
 		...value,
-		...(attributedSourceIds.has(value.id)
-			? { provenance: Object.freeze({ schemaVersion: 1 }) }
-			: {}),
+		...(!!attributedSourceIds.has(value.id) && { provenance: Object.freeze({ schemaVersion: 1 }) }),
 	});
 	return Object.freeze({
 		schemaVersion: 9,

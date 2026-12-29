@@ -79,7 +79,7 @@ export function validateSoundscaperRoutingGraphCandidate(
 		return [{
 			id: track.id,
 			effects: records(track.effects),
-			...(widths.has(track.id) ? { channelCount: widths.get(track.id) } : {}),
+			...(!!widths.has(track.id) && { channelCount: widths.get(track.id) }),
 		}];
 	});
 	validateMixerGraphV21(graph, {

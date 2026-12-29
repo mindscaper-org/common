@@ -187,14 +187,14 @@ function collectModulePlan(root: string, options: RepositoryModuleOptions, inven
 	))] };
 	const unownedNodeTests = options.productChecks ? new Set(suites.filter(suite => suite.runtime === 'node' && !suite.modules.length).flatMap(suite => suite.files)) : undefined;
 	const identity = { schemaVersion: 1 as const, revision, comparisonRevision, sourceFingerprint };
-	const planned = planModuleTests({ unownedNodeTests, productChecks: options.productChecks, policy: planningPolicy, current, ...(base ? { base } : {}), changedPaths, nodeTests, browserTests,
+	const planned = planModuleTests({ unownedNodeTests, productChecks: options.productChecks, policy: planningPolicy, current, ...(!!base && { base }), changedPaths, nodeTests, browserTests,
 		receiveProductPlans: options.receiveProductPlans && (plans => options.receiveProductPlans?.(
 			new Map([...plans].map(([product, plan]) => [product, { ...plan, ...identity }])))),
-		...(options.modules ? { modules: options.modules } : {}) });
+		...(!!options.modules && { modules: options.modules }) });
 	return { ...planned,
-		...(options.productChecks && planned.mode === 'focused' ? {
+		...(!!(options.productChecks && planned.mode === 'focused') && {
 			browserTests: planned.browserTests.filter(file => !MOTION_LINK_SPECS.some(name => file === `tests/browser/${name}`)),
-		} : {}),
+		}),
 		...identity };
 }
 

@@ -50,21 +50,21 @@ export function scaleClipboardClip(
 		...(videoPlacement || {}),
 		fadeInFrames: Math.min(timelineDurationFrames, Math.round((descriptor.fadeInFrames || 0) * scale)),
 		fadeOutFrames: Math.min(timelineDurationFrames, Math.round((descriptor.fadeOutFrames || 0) * scale)),
-		...(descriptor.kind === 'video' && Array.isArray(descriptor.videoEffects) ? {
+		...(!!(descriptor.kind === 'video' && Array.isArray(descriptor.videoEffects)) && {
 			videoEffects: cloneVideoEffectsWithCommandIds(
 				descriptor.videoEffects,
 				videoEffectIds,
 				`Pasted clip ${descriptor.key}`,
 				project,
 			),
-		} : {}),
+		}),
 		...cloneVideoCompositionCarrierFields(descriptor, `Pasted clip ${descriptor.key}`),
-		...(Array.isArray(descriptor.envelope) ? {
+		...(!!Array.isArray(descriptor.envelope) && {
 			envelope: descriptor.envelope.map((point) => ({
 				...point,
 				frame: Math.min(durationFrames, Math.max(0, scaleLocalFrame(point.frame))),
 			})).filter((point, index, values) => index === values.length - 1 || point.frame < values[index + 1].frame),
-		} : {}),
+		}),
 	};
 	return frameCommandCarriersV2(project).rebindVideoKeyframeCarrierEffects(
 		candidate,
@@ -91,8 +91,8 @@ export function cloneBreakpointMap(value) {
 			})),
 			segments: value.segments.map((segment) => ({
 				...segment,
-				...(segment.startVelocity ? { startVelocity: cloneRational(segment.startVelocity) } : {}),
-				...(segment.endVelocity ? { endVelocity: cloneRational(segment.endVelocity) } : {}),
+				...(!!segment.startVelocity && { startVelocity: cloneRational(segment.startVelocity) }),
+				...(!!segment.endVelocity && { endVelocity: cloneRational(segment.endVelocity) }),
 			})),
 		};
 	}

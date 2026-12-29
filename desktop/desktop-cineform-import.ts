@@ -134,10 +134,8 @@ export function admitCineFormImportProbe(output: string) {
 		throw new RangeError('CineForm import requires even-sized SDR 4:2:2 or RGB video without alpha, up to 4096 × 2160 pixels.');
 	}
 	return Object.freeze({ width, height, hasAudio: streams.some(stream => stream.codec_type === 'audio'),
-		...(typeof video.time_base === 'string' && /^[1-9]\d{0,8}\/[1-9]\d{0,8}$/u.test(video.time_base)
-			? { timeBase: video.time_base } : {}),
-		...(typeof video.nb_read_packets === 'string' && /^[1-9]\d{0,8}$/u.test(video.nb_read_packets)
-			? { packets: video.nb_read_packets } : {}),
+		...(!!(typeof video.time_base === 'string' && /^[1-9]\d{0,8}\/[1-9]\d{0,8}$/u.test(video.time_base)) && { timeBase: video.time_base }),
+		...(!!(typeof video.nb_read_packets === 'string' && /^[1-9]\d{0,8}$/u.test(video.nb_read_packets)) && { packets: video.nb_read_packets }),
 	});
 }
 

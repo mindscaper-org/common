@@ -198,7 +198,7 @@ function batchFixture(selection = { startFrame: 2, endFrame: 16, trackIds: ['tra
 	const renders: unknown[][] = [];
 	const runtime = createLocalAssistancePreparationRuntime({
 		getProject: () => ({ ...history.present, schemaFamily: 'soundscaper' as const, schemaVersion: 1,
-			...(selectionChanged ? { selection: { ...history.present.selection, startFrame: 3 } } : {}) }),
+			...(!!selectionChanged && { selection: { ...history.present.selection, startFrame: 3 } }) }),
 		getSelectedClipId: () => null,
 		captureProject: () => history.present,
 		assertProject: token => assert.strictEqual(token, history.present),

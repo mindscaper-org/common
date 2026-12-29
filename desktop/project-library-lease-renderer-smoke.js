@@ -40,7 +40,7 @@ export async function runDesktopProjectLibraryLeaseRendererSmoke(scope, plan) {
 			publicationId,
 			expectedMetadataRevision: catalog.metadataRevision,
 			expectedProject,
-			...(writeFence ? { writeFence, expectedDocument: JSON.parse(bundle.document) } : {}),
+			...(!!writeFence && { writeFence, expectedDocument: JSON.parse(bundle.document) }),
 			project: JSON.parse(plan.request.document),
 			bodies: [],
 		});

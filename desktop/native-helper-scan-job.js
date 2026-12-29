@@ -95,8 +95,8 @@ export function createNativePluginScanJobRunner({
 				try {
 					inspected = await addon.inspectPluginCandidate(path, format, {
 						identity: digest.identity, byteLength: digest.byteLength, sha256: digest.sha256, resourcePolicy,
-						...(grant.linuxWineVst3 ? { linuxWineVst3: true } : {}),
-						...(grant.windowsX86Vst2 ? { windowsX86Vst2: true } : {}),
+						...(!!grant.linuxWineVst3 && { linuxWineVst3: true }),
+						...(!!grant.windowsX86Vst2 && { windowsX86Vst2: true }),
 					});
 				} catch {
 					// Professional inspections own a separate supervised peer and await
@@ -126,7 +126,7 @@ export function createNativePluginScanJobRunner({
 				detail: entries.some((entry) => entry.compatibility !== 'compatible')
 					? 'Some plugins are incompatible. Review them in Plugin Manager.' : '',
 				entries: Object.freeze(entries),
-				...(next ? { next: Object.freeze(next) } : {}),
+				...(!!next && { next: Object.freeze(next) }),
 			});
 		})();
 		return Object.freeze({

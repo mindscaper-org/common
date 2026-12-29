@@ -104,7 +104,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 			|| ![settings.inputChannel, settings.outputChannel].every(validLtcChannel)
 			|| !['off', 'mtc', 'ltc'].includes(settings.receive)) throw new RangeError('Invalid timecode synchronization settings.');
 		const ownGeneration = ++generation;
-		publish({ settings: Object.freeze(settings), active: false, locked: false, ...(retainError ? {} : { error: '' }) });
+		publish({ settings: Object.freeze(settings), active: false, locked: false, ...(!retainError && { error: '' }) });
 		let releasePreparation: (() => Promise<void>) | undefined;
 		try {
 			releasePreparation = settings.sendLtc || settings.receive === 'ltc' ? d.io.prepare?.(settings) : undefined;

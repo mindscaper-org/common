@@ -213,27 +213,27 @@ export async function encodeVideoKeyframeFrames(
 			? await executeVideoKeyframeWebCodecsEncoder({
 				ffmpeg,
 				videoStream,
-				...(audioStream ? { audioStream } : {}),
-				...(audioSource ? { audioSource } : {}),
+				...(!!audioStream && { audioStream }),
+				...(!!audioSource && { audioSource }),
 				frameSource,
 				producer,
 				workload,
 				webCodecs,
 				rgbaOutput,
-				...(signal ? { signal } : {}),
-				...(assertCurrent ? { assertCurrent } : {}),
+				...(!!signal && { signal }),
+				...(!!assertCurrent && { assertCurrent }),
 			})
 			: await executeVideoKeyframeEncoder({
 				ffmpeg,
 				videoStream,
-				...(audioStream ? { audioStream } : {}),
-				...(audioSource ? { audioSource } : {}),
+				...(!!audioStream && { audioStream }),
+				...(!!audioSource && { audioSource }),
 				frameSource,
 				producer,
 				target,
 				workload,
-				...(signal ? { signal } : {}),
-				...(assertCurrent ? { assertCurrent } : {}),
+				...(!!signal && { signal }),
+				...(!!assertCurrent && { assertCurrent }),
 			});
 	} catch (error) {
 		primary = error;

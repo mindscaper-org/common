@@ -122,8 +122,8 @@ export function resolveLocalAssistanceWorkflowBridge(value: unknown): LocalAssis
 		(value[method] as (...parameters: readonly unknown[]) => unknown).apply(value, [...args]);
 	const active = new Map<string, AssistanceWorkflowV1>();
 	return Object.freeze({
-		...(custody ? { custody } : {}),
-		...(hasReadOutput ? { async readOutput(requestValue: Readonly<{
+		...(!!custody && { custody }),
+		...(!!hasReadOutput && { async readOutput(requestValue: Readonly<{
 			jobId: string; workflowId: AssistanceWorkflowId; claim: AssistanceWorkflowOutputClaimV1;
 		}>) {
 			const request = workflowOutputReadRequest(requestValue);
@@ -136,7 +136,7 @@ export function resolveLocalAssistanceWorkflowBridge(value: unknown): LocalAssis
 				throw new TypeError('The reviewed workflow output Blob disagrees with its slot.');
 			}
 			return body.slice(0, body.size, body.type);
-		} } : {}),
+		} }),
 		async createJob() {
 			const record = exactRecord(await invoke('createJob'), ['contractVersion', 'jobId'], 'job');
 			if (record.contractVersion !== 1) throw new TypeError('The workflow contract version is unsupported.');

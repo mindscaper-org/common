@@ -112,9 +112,7 @@ export function createAiffStreamEncoder(options = {}) {
 			byteLength: totalByteLength,
 			frames: writtenFrames,
 			padBytes,
-			...(markerChunk.byteLength + metadataChunk.byteLength
-				? { metadataBytes: markerChunk.byteLength + metadataChunk.byteLength }
-				: {}),
+			...(!!(markerChunk.byteLength + metadataChunk.byteLength) && { metadataBytes: markerChunk.byteLength + metadataChunk.byteLength }),
 		};
 		const result = new Uint8Array(totalByteLength);
 		let offset = 0;

@@ -91,7 +91,7 @@ export function bindAup4BinClip(
 			clipGain: clip.gain ?? 1, slots,
 			offsetSeconds: timing.offsetSeconds, trimLeftSeconds: timing.trimLeftSeconds,
 			trimRightSeconds: timing.trimRightSeconds, stretchRatio: timing.stretchRatio,
-			...(timing.positiveSubFrame ? { projectSampleRate } : {}),
+			...(!!timing.positiveSubFrame && { projectSampleRate }),
 		} },
 	};
 }

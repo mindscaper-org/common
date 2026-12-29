@@ -18,7 +18,7 @@ export async function createMotionDesktopDeliverySink(delivery: MotionDesktopDel
 }): Promise<MotionDesktopDeliverySink | null> {
 	options.signal?.throwIfAborted();
 	const pcmPlan = options.audio ? motionNativePcmPlan(options.plan, options.audio) : null;
-	const selected = await delivery.begin({ plan: options.plan, suggestedName: options.suggestedName, ...(options.audio ? { audio: options.audio } : {}) });
+	const selected = await delivery.begin({ plan: options.plan, suggestedName: options.suggestedName, ...(!!options.audio && { audio: options.audio }) });
 	if (!selected) return null;
 	let offset = 0; let terminal = false; let cancelling: Promise<void> | null = null; let cleanupFailure: MotionDeliveryCleanupFailure | null = null;
 	const cancel = async () => {
@@ -60,7 +60,7 @@ export async function createMotionDesktopDeliverySink(delivery: MotionDesktopDel
 				try {
 					signal?.throwIfAborted(); options.signal?.throwIfAborted();
 					const receipt = await writer.finish(); const audioReceipt = await audio?.finish(); signal?.throwIfAborted(); options.signal?.throwIfAborted();
-					const output = await delivery.commit({ token: selected.token, byteLength: receipt.byteLength, sha256: receipt.sha256, ...(audioReceipt ? { audio: audioReceipt } : {}) });
+					const output = await delivery.commit({ token: selected.token, byteLength: receipt.byteLength, sha256: receipt.sha256, ...(!!audioReceipt && { audio: audioReceipt }) });
 					cleanup(); return output;
 				} catch (error) { return fail(error); }
 				finally { signal?.removeEventListener('abort', onAbort); }

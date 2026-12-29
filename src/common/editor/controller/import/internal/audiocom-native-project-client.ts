@@ -33,7 +33,7 @@ export async function uploadNativeCloudProject(transport: Transport, file: File,
 		signal?.throwIfAborted();
 		const prepared = record(await transport.data(await transport.request('projects?phase=prepare', {
 			method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ name, blocks: [...blocks.keys()].map(hash => hash.toUpperCase()), ...(revision ? { id: revision.id, head: revision.snapshotId } : {}) }),
+			body: JSON.stringify({ name, blocks: [...blocks.keys()].map(hash => hash.toUpperCase()), ...(!!revision && { id: revision.id, head: revision.snapshotId }) }),
 		})));
 		if (typeof prepared.projectId !== 'string' || !ID.test(prepared.projectId) && !/^[1-9]\d{0,15}$/u.test(prepared.projectId) || typeof prepared.snapshotId !== 'string' || !ID.test(prepared.snapshotId)
 			|| revision && prepared.projectId !== revision.id || !Array.isArray(prepared.missing)

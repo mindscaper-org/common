@@ -112,7 +112,7 @@ export function createLocalAssistanceVideoKeyingWorkflow(dependencies: LocalAssi
 			if (count !== captured.sourceFrameCount || packs.length === 0) throw new RangeError('CorridorKey preparation omitted source frames.');
 			assertCurrent();
 			const outcome = await dependencies.bridge.run({ contractVersion: 1, jobId, operation: 'video-keying',
-				selectionFence: captured.selectionFence, ...(hint ? { settings: hint } : {}), models: [{ modelId: model.modelId, version: model.version,
+				selectionFence: captured.selectionFence, ...(!!hint && { settings: hint }), models: [{ modelId: model.modelId, version: model.version,
 					artifactSha256s: model.artifactSha256s }], inputs, outputs });
 			assertCurrent();
 			if (outcome.outcome !== 'completed') throw new Error(outcome.outcome === 'unavailable'

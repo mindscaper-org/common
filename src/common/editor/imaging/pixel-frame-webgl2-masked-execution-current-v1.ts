@@ -99,7 +99,7 @@ export async function executePixelFrameWebGl2MaskedSlotsCurrentV1(token: unknown
 	const idle = (a: number, b = -1) => { for (let index = 0; index < bankCount; index++) if (index !== a && index !== b) return index; throw new TypeError('Masked candidate/blend requires its distinct third bank.'); };
 	check(); if (!state.phase.eligible) unavailable('mask-working-set'); let currentBank = 0;
 	await withPixelFrameWebGl2MaskContextCurrentV1({ gl, prepared: state.phase.contextPlan, phasePlan: state.phaseValue,
-		...(state.scope ? { scope: state.scope } : {}), signal, checkCurrent: check, unavailable }, async executor => {
+		...(!!state.scope && { scope: state.scope }), signal, checkCurrent: check, unavailable }, async executor => {
 		for (const slot of state.checkpoints.slots) {
 			check(); const incoming = view(currentBank, slot.incoming), checkpoint = slot.checkpoint;
 			let candidateBank: number | undefined, candidate: Readonly<PixelFrameWebGl2MaskImageCurrentV1> | undefined;

@@ -124,7 +124,7 @@ function importFixture(options: Readonly<{
 	const sourcePeaks = new Map<string, unknown>();
 	const project = { id: 'pcm-import', revision: 0, metadata: {}, tracks: [], sources: [], clips: [] };
 	const codec = {
-		...(options.browser ? {} : { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true as const }),
+		...(!options.browser && { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true as const }),
 		async decode() { brokerCalls += 1; throw new Error('The compressed-codec broker must not receive maintained PCM.'); },
 	};
 	const decoded = Object.freeze({ length: 5, numberOfChannels: 2, sampleRate: 48_000 });

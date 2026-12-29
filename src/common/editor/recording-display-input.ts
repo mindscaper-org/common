@@ -61,7 +61,7 @@ export async function requestDisplayInput({
 	const controller = createCaptureController();
 	return getDisplayMedia.call(mediaDevices, {
 		...displayConstraints,
-		...(controller ? { controller } : {}),
+		...(!!controller && { controller }),
 		video: videoConstraints || true,
 		audio: {
 			channelCount: { ideal: 2 },

@@ -71,7 +71,7 @@ function addProcessId(processIds: Set<number>, value: unknown): void {
 
 function kernelCounts(gpuKernelCount: number, cpuKernelCount: number, processIds: ReadonlySet<number>): AssistanceOnnxGpuKernelCountsV1 {
 	return Object.freeze({ gpuKernelCount, cpuKernelCount,
-		...(processIds.size ? { processIds: Object.freeze([...processIds]) } : {}) });
+		...(!!processIds.size && { processIds: Object.freeze([...processIds]) }) });
 }
 
 // ORT emits exactly one event per line. Large streaming-model traces only

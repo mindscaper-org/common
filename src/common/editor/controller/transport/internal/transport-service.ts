@@ -291,7 +291,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		if (!loop || loop.endFrame <= loop.startFrame) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
 		return setExactSelection(loop.startFrame, loop.endFrame, {
 			trackIds: selection?.trackIds ?? [],
-			...(selection?.frequencyRange ? { clipIds: selection.clipIds ?? [], frequencyRange: selection.frequencyRange } : {}),
+			...(!!selection?.frequencyRange && { clipIds: selection.clipIds ?? [], frequencyRange: selection.frequencyRange }),
 		});
 	}
 
@@ -328,12 +328,12 @@ export function createEditorTransportService<Project extends TransportProject = 
 				type: 'selection/set',
 				startFrame: range.startFrame,
 				endFrame: range.endFrame,
-				...(hasCoreEditingProjectAuthority(project) ? {
+				...(!!hasCoreEditingProjectAuthority(project) && {
 					trackIds: selection.trackIds || [],
 					clipIds: selection.clipIds || [],
 					...(selection.annotationIds?.length ? { annotationIds: [] } : {}),
 					frequencyRange: selection.frequencyRange || null,
-				} : {}),
+				}),
 			}],
 		}, {}, { skipPlaybackEngine: true });
 	}

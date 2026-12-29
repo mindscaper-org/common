@@ -68,7 +68,7 @@ export async function buildDesktopVulkanCompanion({ plan, source, work, cacheRoo
 	const binary = await builtExecutable(build, plan.executable);
 	return { binary, notices: toolchain.notices, environment: buildEnvironment,
 		provenance: { configureArgs: plan.vulkanConfigureArgs, toolchain: toolchain.provenance,
-			...(patches.length ? { patches } : {}) } };
+			...(!!patches.length && { patches }) } };
 }
 
 /** Shader generators execute on the runner, including when targeting Windows ARM64. */

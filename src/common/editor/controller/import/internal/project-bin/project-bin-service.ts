@@ -278,9 +278,9 @@ export function createProjectBinService(
 			binClipId: itemClip.id,
 			trackId: itemClip.kind === 'video' ? videoTrack?.id : audioTrack?.id,
 			clipId: dependencies.createId('clip'),
-			...(itemClip.kind === 'video' && itemClip.videoEffects?.length ? {
+			...(!!(itemClip.kind === 'video' && itemClip.videoEffects?.length) && {
 				videoEffectIds: itemClip.videoEffects.map(() => dependencies.createId('video-effect')),
-			} : {}),
+			}),
 		}));
 		const selectedPlacement = placements.find((candidate) => candidate.binClipId === videoClip?.id)
 			?? placements[0];

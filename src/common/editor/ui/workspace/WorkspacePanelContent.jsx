@@ -62,16 +62,16 @@ const DEFERRED_WORKSPACE_PANELS = Object.freeze({
 	'clip-properties': lazyEditorModule(() => import('../inspector/ClipPropertiesPanel.tsx')),
 	metadata: lazyEditorModule(() => import('./ProjectMetadataPanel.tsx')),
 	'transcript-editing': lazyEditorModule(() => import('./TranscriptEditingPanel.tsx')),
-	...(FRAMESCAPER_BUILD ? {
+	...(!!FRAMESCAPER_BUILD && {
 		'recording-setup': lazyEditorModule(() => import('./RecordingSetupPanel.tsx')),
 		'web-vcr': lazyEditorModule(() => import('./WebVcrPanel.tsx')),
-	} : {}),
-	...(SOUNDSCAPER_BUILD ? {
+	}),
+	...(!!SOUNDSCAPER_BUILD && {
 		'macros-palette': lazyEditorModule(() => import('./MacrosPaletteWorkspacePanel.jsx')),
 		freesound: lazyEditorModule(() => import('./FreesoundPanelContainer.tsx')),
 		audiocom: lazyEditorModule(() => import('./AudiocomPanelContainer.tsx')),
 		'clip-spreadsheet': lazyEditorModule(() => import('../clip-spreadsheet/ClipSpreadsheetPanel.tsx')),
-	} : {}),
+	}),
 });
 
 function LazyInspectorFallback({ copy }) {

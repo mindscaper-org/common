@@ -116,7 +116,7 @@ export function bindProjectFileSaving(d: Readonly<{
 		async opened(project: NativeProjectDocument, input: object): Promise<void> {
 			const originalFile = desktopOriginalFileFor(input), fileHandle = browserProjectHandle(input);
 			if (originalFile) retainDesktopOriginalFile(originalFile);
-			await service.opened(project, { ...(originalFile ? { originalFile } : {}), ...(fileHandle ? { fileHandle } : {}) });
+			await service.opened(project, { ...(!!originalFile && { originalFile }), ...(!!fileHandle && { fileHandle }) });
 		},
 		prepareAssociation: (id: string) => associationSettings ? beginProjectFileAssociation(associationSettings, id) : undefined,
 		saved: (project: NativeProjectDocument, result: NativeSavedFile, confirmAssociation?: ConfirmProjectFileAssociation) =>

@@ -45,11 +45,9 @@ export async function stampSessionTranslation({
 		operation: 'translate',
 		model,
 		modelProvider,
-	...(previousProvenance && typeof previousProvenance.model === 'string' && (previousProvenance.model !== model
+	...(!!(previousProvenance && typeof previousProvenance.model === 'string' && (previousProvenance.model !== model
 			|| previousProvenance.modelProvider !== modelProvider
-			|| previousProvenance.modelDigest)
-			? { basedOnProvenance: previousProvenance }
-			: {}),
+			|| previousProvenance.modelDigest)) && { basedOnProvenance: previousProvenance }),
 		promptVersion: TRANSLATE_PROMPT_VERSION,
 		source,
 		factPacketSha256: sha256(source),

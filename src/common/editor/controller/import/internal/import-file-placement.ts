@@ -16,6 +16,6 @@ export function importFilePlacement(
 	return freezeProjectImportOptions({
 		...options, trackId: null,
 		trackIndex: targetTrackIndex < 0 ? undefined : targetTrackIndex + fileIndex,
-		...(Object.keys(placement).length ? { trackPlacement: placement } : {}),
+		...(!!Object.keys(placement).length && { trackPlacement: placement }),
 	}, Boolean(options.timelineStartExplicit));
 }

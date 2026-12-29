@@ -28,7 +28,7 @@ async function withNavigation(options: Options, check: (probe: Probe) => void) {
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const clip = { id: 'clip', kind: 'audio', sourceId: 'source', timelineStartFrame: 48_000,
 		durationFrames: 96_000, sourceStartFrame: 48_000, sourceDurationFrames: 96_000,
-		...(options.linked ? { avLinkId: 'av' } : {}),
+		...(!!options.linked && { avLinkId: 'av' }),
 	};
 	const track = { id: 'track', type: 'audio', clipIds: [clip.id] };
 	const project = { sampleRate: 48_000, tracks: [track], selection: { clipIds: [clip.id] } };

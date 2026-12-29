@@ -164,9 +164,9 @@ export function createExternalFfmpegVideoOperationService<Owner extends object =
 	const killWait = lowerLimit(options.killWaitMs, 1000, 5000, 'kill wait');
 	const verifiedCapabilities = createExternalFfmpegVideoVerifiedCapabilities({
 		productId: options.productId, scratchRoot: options.scratchRoot, preferences: options.preferences,
-		digestExecutable: digest, ...(launch ? { spawn: launch } : {}),
+		digestExecutable: digest, ...(!!launch && { spawn: launch }),
 		environment: options.environment ?? process.env, platform: options.platform ?? process.platform,
-		...(options.verifyAdmission ? { verify: options.verifyAdmission } : {}),
+		...(!!options.verifyAdmission && { verify: options.verifyAdmission }),
 	});
 	let disposed = false;
 	let disposal: Promise<void> | null = null;
@@ -402,7 +402,7 @@ async function runSession<Owner extends object>(
 			duration: options.duration, log: options.logLimit,
 			terminationGrace: options.terminationGrace, killWait: options.killWait,
 		}),
-		...(options.launch ? { spawn: options.launch } : {}),
+		...(!!options.launch && { spawn: options.launch }),
 		error: operationError,
 	});
 	session.inputs.video!.stream = process.videoInput;

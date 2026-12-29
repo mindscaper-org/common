@@ -63,7 +63,7 @@ export function resolveAifcPcmCompression(compression: unknown, bitDepth: number
 		|| (bitDepth === 24 && (compression === 'in24' || compression === '42n1'))
 		|| (bitDepth === 32 && (compression === 'in32' || compression === '23ni'))) {
 		const littleEndian = compression === 'sowt' || compression === '42n1' || compression === '23ni';
-		return { aifcCompression: compression, sampleFormat: aiffIntegerSampleFormat(bitDepth), ...(littleEndian ? { littleEndian } : {}) };
+		return { aifcCompression: compression, sampleFormat: aiffIntegerSampleFormat(bitDepth), ...(!!littleEndian && { littleEndian }) };
 	}
 	if (bitDepth === 32 && compression.toLowerCase() === 'fl32') return { aifcCompression: compression, sampleFormat: 'float32' };
 	if (bitDepth === 64 && compression.toLowerCase() === 'fl64') return { aifcCompression: compression, sampleFormat: 'float64' };

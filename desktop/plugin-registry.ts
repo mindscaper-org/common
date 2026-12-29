@@ -326,7 +326,7 @@ export class DesktopPluginRegistry {
 		const { observation } = installation;
 		return validateHelperJobGrant('plugin-host', {
 			binaryPath: observation.binaryPath,
-			...(observation.platform === 'linux' && observation.format === 'vst3' && this.#wineEnabled() ? { linuxWineVst3: true as const } : {}),
+			...(!!(observation.platform === 'linux' && observation.format === 'vst3' && this.#wineEnabled()) && { linuxWineVst3: true as const }),
 			binaryBytes: observation.binaryBytes,
 			binarySha256: observation.binarySha256,
 			format: observation.format,

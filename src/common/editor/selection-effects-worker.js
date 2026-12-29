@@ -46,8 +46,8 @@ globalThis.onmessage = async ({ data }) => {
 			context,
 		);
 		globalThis.postMessage({ type: 'result', requestId: data.requestId, channels: output,
-			...(matchEqAnalysis ? { matchEqAnalysis } : {}),
-			...(phaseCorrectionAnalysis ? { phaseCorrectionAnalysis } : {}) }, output.map((channel) => channel.buffer));
+			...(!!matchEqAnalysis && { matchEqAnalysis }),
+			...(!!phaseCorrectionAnalysis && { phaseCorrectionAnalysis }) }, output.map((channel) => channel.buffer));
 	} catch (error) {
 		globalThis.postMessage({
 			type: 'error',

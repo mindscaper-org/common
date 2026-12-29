@@ -279,8 +279,8 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 			const signature = midiInitialTimingEvent(importedTiming.signatures);
 			const tempo = midiInitialTimingEvent(importedTiming.tempos);
 			// Source tempos have a wider range than the optional global project clock.
-			commands.push({ type: 'tempo/set', ...(tempo && tempo.bpm >= 1 && tempo.bpm <= 1_000 ? { bpm: tempo.bpm } : {}),
-				...(signature ? { numerator: signature.numerator, denominator: signature.denominator } : {}) });
+			commands.push({ type: 'tempo/set', ...(!!(tempo && tempo.bpm >= 1 && tempo.bpm <= 1_000) && { bpm: tempo.bpm }),
+				...(!!signature && { numerator: signature.numerator, denominator: signature.denominator }) });
 		}
 		const created: { trackId: string; clipId: string }[] = [];
 		const current = () => { signal?.throwIfAborted(); assertCurrent(project); };

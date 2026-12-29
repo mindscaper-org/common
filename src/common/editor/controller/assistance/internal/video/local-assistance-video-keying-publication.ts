@@ -202,7 +202,7 @@ export function createLocalAssistanceVideoKeyingPublication(
 				timingAsset: timingPublication.reference,
 				timingDecision: { mode: 'exact', rate: run.frameRate, backend: inspected.characteristics.backend },
 				imageSequence: null, proxyAttachment: null, posterStorageKey: null, thumbnailStorageKey: null,
-				...(provenance ? { provenance } : {}),
+				...(!!provenance && { provenance }),
 				opaqueExtensions: { [EXTENSION_KEY]: { version: 1, modelId, modelVersion,
 					sourceId: state.selection.source.id, sourceSha256: state.selection.source.contentSha256 } },
 			}, integer(state.selection.project.sampleRate, 1, 'project sample rate'));

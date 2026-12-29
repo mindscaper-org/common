@@ -12,7 +12,7 @@ function open(text: string, midi = false) {
 	let ordinal = 0;
 	const document = parseArdourDocument(text);
 	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}`,
-		...(midi ? { midiFiles: new Map([[document.media[0]!.id, ardourMidiBytes()]]) } : {}) });
+		...(!!midi && { midiFiles: new Map([[document.media[0]!.id, ardourMidiBytes()]]) }) });
 	return createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer });
 }
 

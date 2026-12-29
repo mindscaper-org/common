@@ -282,8 +282,8 @@ async function encodeManaged<Output>(
 		const audioSource = request.audioMix
 			? await admitVideoKeyframeAudioInput(request.audioMix, {
 				maximumBytes: request.maximumAudioBytes, confirmFileSizeWarning: request.confirmFileSizeWarning,
-				...(request.signal ? { signal: request.signal } : {}),
-				...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+				...(!!request.signal && { signal: request.signal }),
+				...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 			}, request.desktopExternalFfmpeg ? Number.MAX_SAFE_INTEGER : undefined)
 			: undefined;
 		if (audioSource) {
@@ -306,7 +306,7 @@ async function encodeManaged<Output>(
 			// Named for what actually flows through it: raw frames on one tier,
 			// an elementary stream on the other.
 			input: `/framescaper-keyframes-${token}.${videoInputExtension(request)}`,
-			...(audioSource ? { audio: `/framescaper-keyframes-${token}.wav` } : {}),
+			...(!!audioSource && { audio: `/framescaper-keyframes-${token}.wav` }),
 			output: `/framescaper-keyframes-${token}.${getVideoExportFormat(request.format).extension}`,
 		});
 		if (isBundledVideoDelivery(request.format)) {
@@ -338,10 +338,10 @@ async function encodeManaged<Output>(
 					producer: managedProducer.value,
 					rgbaOutput: request.rgbaOutput,
 					webCodecs: request.webCodecs,
-					...(audioSource ? { audioSource, audioBitrate } : {}),
+					...(!!audioSource && { audioSource, audioBitrate }),
 					maximumOutputBytes: request.maximumOutputBytes, confirmFileSizeWarning: request.confirmFileSizeWarning,
-					...(request.signal ? { signal: request.signal } : {}),
-					...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+					...(!!request.signal && { signal: request.signal }),
+					...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 				});
 				let delivered: VideoKeyframeDeliveredOutput<Output>;
 				try {
@@ -359,13 +359,13 @@ async function encodeManaged<Output>(
 							workload: workloadRequest,
 							producer: managedProducer.value,
 							rgbaOutput: request.rgbaOutput,
-							...(audioSource ? { audioSource } : {}),
+							...(!!audioSource && { audioSource }),
 							outputPath: paths.output,
 							format,
-							...(request.signal ? { signal: request.signal } : {}),
-							...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+							...(!!request.signal && { signal: request.signal }),
+							...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 							deliver: delivery.deliver,
-							...(delivery.discard ? { discard: delivery.discard } : {}),
+							...(!!delivery.discard && { discard: delivery.discard }),
 						});
 					},
 					operationOptions(request, admittedWorkload, audioSource?.byteLength ?? null),

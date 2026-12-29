@@ -41,7 +41,7 @@ export async function stageDesktopKokoroG2pRuntime({ targetId, bundleRoot, runti
 			await mkdir(dirname(output), { recursive: true });
 			await cp(input, output, { errorOnExist: true, force: false });
 			const info = await fileDescriptor(output);
-			files.push({ path, ...info, ...(executablePath(path, executable) ? { executable: true } : {}) });
+			files.push({ path, ...info, ...(!!executablePath(path, executable) && { executable: true }) });
 			totalBytes += info.byteLength;
 			if (totalBytes > MAXIMUM_TOTAL_BYTES) throw new Error('Kokoro G2P build bundle exceeds its byte limit.');
 		}
@@ -78,7 +78,7 @@ export async function describeDesktopKokoroG2pBundle({ targetId, bundleRoot }) {
 	const files = [];
 	for (const path of paths) {
 		files.push({ path, ...await fileDescriptor(join(root, path)),
-			...(executablePath(path, executable) ? { executable: true } : {}) });
+			...(!!executablePath(path, executable) && { executable: true }) });
 	}
 	const manifest = {
 		schemaVersion: 1, runtimeVersion: KOKORO_G2P_VERSION, targetId,

@@ -14,7 +14,7 @@ function fixture(mode: Mode) {
 	const source = createAudioSource({ id: 'audio', frameCount: 48000, channelCount: 1 });
 	const sidechain = mode === 'muted-key' || mode === 'shared-muted-folder';
 	const tracks = ['programme', 'peer', 'key'].map(id => createAudioTrack({ id, name: id, clipIds: [`${id}-clip`],
-		...(sidechain && id === 'programme' ? { effectsActive: true, effects: [createEffect('gate', { id: 'gate' })] } : {}),
+		...(!!(sidechain && id === 'programme') && { effectsActive: true, effects: [createEffect('gate', { id: 'gate' })] }),
 	}));
 	const folders = [{ id: 'outer', name: 'Outer', mute: mode !== 'peer-solo', solo: mode === 'peer-solo' },
 		...(mode === 'nested' ? [{ id: 'inner', name: 'Inner', mute: false, solo: false }] : [])];

@@ -292,7 +292,7 @@ function createFixture(options: Readonly<{
 		analyzeChannels: options.analyze ?? ((channels, detectorOptions, signal) => (
 			fixture.defaultAnalyze(channels, detectorOptions, signal)
 		)),
-		...(options.resolveSourceSha256 ? { resolveSourceSha256: options.resolveSourceSha256 } : {}),
+		...(!!options.resolveSourceSha256 && { resolveSourceSha256: options.resolveSourceSha256 }),
 	});
 	lifetime.markReady();
 	return fixture;

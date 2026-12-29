@@ -54,7 +54,7 @@ export function registerDesktopLinkedOriginalMaintenanceIpc({ handle, ownerFor, 
 	handle(IPC.reconcileLinkedOriginals, async (event, value) => nonNegativeSafeInteger(
 		await store.reconcileStartup(
 			linkedOriginalReferences(value, scope),
-			{ owner: reference(ownerFor(event)), ...(scope ? { kind: scope } : {}) },
+			{ owner: reference(ownerFor(event)), ...(!!scope && { kind: scope }) },
 		),
 		'Linked-original reconciliation removal count',
 	));

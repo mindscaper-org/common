@@ -47,7 +47,7 @@ export function createAudacitySpectralActionRuntime(
 				if (!selection) return dependencies.spectralActions.boxSelect(rememberedFrequencyRange);
 				return dependencies.setSelection(selection.startFrame, selection.endFrame, {
 					trackIds: selection.trackIds || [],
-					...(selection.clipIds ? { clipIds: selection.clipIds } : {}),
+					...(!!selection.clipIds && { clipIds: selection.clipIds }),
 					frequencyRange: rememberedFrequencyRange,
 				});
 			}
@@ -57,7 +57,7 @@ export function createAudacitySpectralActionRuntime(
 			});
 			return dependencies.setSelection(selection.startFrame, selection.endFrame, {
 				trackIds: selection.trackIds || [],
-				...(selection.clipIds ? { clipIds: selection.clipIds } : {}),
+				...(!!selection.clipIds && { clipIds: selection.clipIds }),
 				frequencyRange: null,
 			});
 		},

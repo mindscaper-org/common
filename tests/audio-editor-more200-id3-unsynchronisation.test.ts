@@ -246,7 +246,7 @@ for (const padding of [0, 32]) for (const modernTitle of ['', 'Modern title']) {
 			trailer.set(Buffer.from(value, 'latin1'), offset);
 		}
 		trailer[125] = 0; trailer[126] = 7; trailer[127] = 17;
-		const metadata = Uint8Array.from(createAudioMetadataId3Tag({ credit: 'Modern credit', ...(modernTitle ? { title: modernTitle } : {}) }));
+		const metadata = Uint8Array.from(createAudioMetadataId3Tag({ credit: 'Modern credit', ...(!!modernTitle && { title: modernTitle }) }));
 		const contribution = await importedMetadata(metadata, trailer);
 		assert.deepEqual(contribution.warnings, []);
 		assert.equal(contribution.metadata.normalized.title, modernTitle || 'Legacy title');

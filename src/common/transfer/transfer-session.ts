@@ -183,7 +183,7 @@ export async function sendTransferArchives(
 	try {
 		lifetime.signal.throwIfAborted();
 		return await sendTransferArchivesWithLifetime({ ...options, port: lifetime.port, signal: lifetime.signal,
-			...(options.archiveFactory ? { archives: options.archiveFactory(lifetime.signal) } : {}),
+			...(!!options.archiveFactory && { archives: options.archiveFactory(lifetime.signal) }),
 		}, lifetime.stopObserving);
 	} finally { lifetime.close(); }
 }

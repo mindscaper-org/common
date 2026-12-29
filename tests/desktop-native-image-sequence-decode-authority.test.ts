@@ -411,7 +411,7 @@ async function receivePlan(
 	const path = join(directory, `helper-plan-${ordinal}.json`);
 	await receiveHelperDataPlaneFile({
 		binding, port, path,
-		...(signal ? { signal } : {}),
+		...(!!signal && { signal }),
 	});
 	return JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
 }

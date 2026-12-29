@@ -112,7 +112,7 @@ export function createProjectStructureFoundation(
 			tracks: tracks.map((track) => ({
 				id: dataValue(track, 'id', 'track'),
 				type: dataValue(track, 'type', 'track'),
-				...(Object.hasOwn(track, 'laneGroupId') ? { laneGroupId: track.laneGroupId } : {}),
+				...(!!Object.hasOwn(track, 'laneGroupId') && { laneGroupId: track.laneGroupId }),
 			})),
 		},
 	);
@@ -182,7 +182,7 @@ function createHierarchyInput(
 		return {
 			id: dataValue(foundation, 'id', 'sequence'),
 			trackNodes,
-			...(Object.hasOwn(input, 'trackIds') ? { trackIds: input.trackIds } : {}),
+			...(!!Object.hasOwn(input, 'trackIds') && { trackIds: input.trackIds }),
 		};
 	});
 }

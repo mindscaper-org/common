@@ -13,7 +13,7 @@ import { createDirectPcmExportFixture, directPlan } from './helpers/direct-pcm-e
 for (const format of ['wav', 'bwf', 'aiff'] as const) {
 	test(`the ${format.toUpperCase()} download fallback keeps a continuous bounded capture clock`, async () => {
 		const bext = format === 'bwf' ? normalizeBextMetadata({ description: 'Realtime delivery' }, { version: 2 }) : null;
-		const geometry = { sampleRate: 48_000, channelCount: 2, totalFrames: 2, bitDepth: 24, ...(bext ? { bext } : {}) } as const;
+		const geometry = { sampleRate: 48_000, channelCount: 2, totalFrames: 2, bitDepth: 24, ...(!!bext && { bext }) } as const;
 		const layout = format === 'aiff' ? inspectAiffLayout(geometry) : inspectWavLayout(geometry);
 		const plan = { ...directPlan({ format, outputFileBytesPerRender: layout.byteLength }), bext,
 			mimeType: format === 'aiff' ? 'audio/aiff' : 'audio/wav',

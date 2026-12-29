@@ -54,7 +54,7 @@ export async function createAudioEditorVideoFrameExtractor(file, options = {}) {
 	const selectedRange = selectedRangeDescriptorForBlob(file);
 	const decoderFile = selectedRange ? file
 		: await (await import('./video-webm-decoder-source.ts')).prepareVideoWebmDecoderSource(file, {
-			...(options.signal ? { signal: options.signal } : {}),
+			...(!!options.signal && { signal: options.signal }),
 		});
 	const objectUrl = selectedRange?.url || urlApi.createObjectURL(decoderFile);
 	let disposed = false;

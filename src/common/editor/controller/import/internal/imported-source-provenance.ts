@@ -41,7 +41,7 @@ export async function prepareImportedSourceProvenance(
 		? normalizeSourceProvenance(options.existing, 'import source provenance')
 		: undefined;
 	const inspected = await raceAbortableRead(() => (options.inspectMetadata ?? inspectImportedMediaMetadata)(file, {
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 	}), options.signal);
 	options.signal?.throwIfAborted();
 	if (existing) return enrichExistingProvenance(existing, inspected);
@@ -68,7 +68,7 @@ export async function prepareSessionMediaProvenance(
 ): Promise<SourceProvenanceV1> {
 	options.signal?.throwIfAborted();
 	const inspected = await raceAbortableRead(() => (options.inspectMetadata ?? inspectImportedMediaMetadata)(file, {
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 	}), options.signal);
 	options.signal?.throwIfAborted();
 	return createImportedSourceProvenance({
@@ -86,14 +86,14 @@ export async function prepareAttributedImportOptions(
 ): Promise<Readonly<NormalizedProjectImportOptions>> {
 	const sourceProvenance = await prepareImportedSourceProvenance(file, {
 		createContributionId,
-		...(options.sourceProvenance ? { existing: options.sourceProvenance } : {}),
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.sourceProvenance && { existing: options.sourceProvenance }),
+		...(!!options.signal && { signal: options.signal }),
 	});
 	const reference = externalMediaFileReference(file);
 	const externalMedia = reference ? { reference, byteLength: file.size,
 		sha256: await digestMediaContent(file, { signal: options.signal }) } : null;
 	return freezeProjectImportOptions(
-		{ ...options, sourceProvenance, ...(externalMedia ? { externalMedia } : {}) },
+		{ ...options, sourceProvenance, ...(!!externalMedia && { externalMedia }) },
 		Boolean(options.timelineStartExplicit),
 	);
 }

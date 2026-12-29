@@ -62,16 +62,16 @@ export async function runVideoKeyframeVideoOperation<Output>(
 			...request.workload,
 			producer: request.producer,
 			rgbaOutput: request.rgbaOutput,
-			...(request.webCodecs ? { webCodecs: request.webCodecs } : {}),
-			...(request.audioSource ? { audioSource: request.audioSource } : {}),
+			...(!!request.webCodecs && { webCodecs: request.webCodecs }),
+			...(!!request.audioSource && { audioSource: request.audioSource }),
 			ffmpeg: lease,
-			...(request.signal ? { signal: request.signal } : {}),
-			...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+			...(!!request.signal && { signal: request.signal }),
+			...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 		});
 		delivered = await request.deliver(lease, request.outputPath, Object.freeze({
 			format: request.format,
-			...(request.signal ? { signal: request.signal } : {}),
-			...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
+			...(!!request.signal && { signal: request.signal }),
+			...(!!request.assertCurrent && { assertCurrent: request.assertCurrent }),
 		}));
 	} catch (error) {
 		primary = error;

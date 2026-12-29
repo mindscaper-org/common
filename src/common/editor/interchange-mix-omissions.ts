@@ -36,12 +36,12 @@ export function reportInterchangeMixOmissions(draft: Parameters<typeof addDelive
 	addDeliveryReportItem(draft, {
 		code: `${draft.subject.format}.mix-processing-omitted`, disposition: 'omitted', severity: 'warning',
 		scope: { kind: 'project', id: String(project.id ?? '') },
-		data: { ...(masterChanged ? { master: true } : {}),
-			...(nodes.length ? { mixerNodes: nodes.map(node => String(node.id)) } : {}),
-			...(records(mixer.vcas).length ? { vcas: records(mixer.vcas).map(node => String(node.id)) } : {}),
-			...(edges.length ? { routingEdges: edges.map(edge => String(edge.id)) } : {}),
-			...(automation.length ? { automationLanes: automation.map(lane => String(lane.id)) } : {}),
-			...(records(project.buses).length ? { buses: records(project.buses).length } : {}) },
+		data: { ...(!!masterChanged && { master: true }),
+			...(!!nodes.length && { mixerNodes: nodes.map(node => String(node.id)) }),
+			...(!!records(mixer.vcas).length && { vcas: records(mixer.vcas).map(node => String(node.id)) }),
+			...(!!edges.length && { routingEdges: edges.map(edge => String(edge.id)) }),
+			...(!!automation.length && { automationLanes: automation.map(lane => String(lane.id)) }),
+			...(!!records(project.buses).length && { buses: records(project.buses).length }) },
 		message: 'Mixer routing, master processing and project automation remain in the native project.',
 	});
 	return true;

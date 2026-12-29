@@ -31,7 +31,7 @@ function originalInput(position: Position, detector: Detector) {
 		selection: { startFrame: 0, endFrame: FRAMES, trackIds: ['programme', 'detector'], clipIds: [] } });
 	const master = detector === 'master';
 	const project = createSoundscaperProject({ ...base,
-		...(master ? { master: { ...base.master, gain: .001, effects: [createEffect('gate', { id: 'master-control-gate' })] } } : {}),
+		...(!!master && { master: { ...base.master, gain: .001, effects: [createEffect('gate', { id: 'master-control-gate' })] } }),
 		mixer: { ...base.mixer, edges: [...base.mixer.edges.map(edge => master && edge.source.kind === 'track' && edge.source.id === 'programme'
 			? { ...edge, destination: { kind: 'output', id: 'main' } } : edge),
 			{ id: 'key', kind: 'sidechain', source: master ? { kind: 'master' } : { kind: 'track', id: 'detector' },

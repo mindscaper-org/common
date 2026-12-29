@@ -65,8 +65,8 @@ export const engineAutomationControlMethods = {
 			inputStartTime: playing ? Math.max(0, this.playbackStartTime - (this.graph.latencyFrames || 0) / this.context.sampleRate)
 				: this.context.currentTime,
 			endFrame: playing ? this.playEndFrame : this.positionFrame, tempoMap: this.project.tempoMap,
-			...(playing && isPlaybackLoopEnabled(this) ? { loop: { startFrame: this.loop.startFrame,
-				endFrame: this.loop.endFrame, scheduledThroughTime: this.loopScheduleTime } } : {}),
+			...(!!(playing && isPlaybackLoopEnabled(this)) && { loop: { startFrame: this.loop.startFrame,
+				endFrame: this.loop.endFrame, scheduledThroughTime: this.loopScheduleTime } }),
 		});
 	},
 	previewScheduledParameter(address, value) {

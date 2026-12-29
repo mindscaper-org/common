@@ -92,7 +92,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 				return withPreparedBrushMaskResourceV1({ width: view.width, height: view.height, alpha, signal: options?.signal }, prepared => {
 					const develop = authoredRecipe(generation.develop, choice.form, prepared.reference, choice.identities);
 					return Reflect.apply(renderer, receiver, [{ develop, reference: prepared.reference, bytes: prepared.bytes,
-						...(request.maskOverlay ? { maskOverlay: request.maskOverlay } : {}) }, consume, options]) as Promise<Result>;
+						...(!!request.maskOverlay && { maskOverlay: request.maskOverlay }) }, consume, options]) as Promise<Result>;
 				});
 			});
 		};
@@ -174,7 +174,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 		if (!preview || !snapshot.ready || snapshot.closed || retirement.begun || finalizing.current || !after.current) return;
 		const choice = form.showOverlay && form.bindings.includes(form.overlayEffect) ? { maskId: identities.maskId, effectId: form.overlayEffect } : null;
 		try { preview.setView({ develop: generation.develop, after: after.current,
-			...(choice && overlay.current ? { overlay: overlay.current, maskOverlay: choice, maskOverlayMode: form.displayMode } : {}) }); }
+			...(!!(choice && overlay.current) && { overlay: overlay.current, maskOverlay: choice, maskOverlayMode: form.displayMode }) }); }
 		catch (error) { rememberedFailure.current = { value: error }; setFailure(true); }
 	}, [preview, generation, snapshot.ready, snapshot.closed, snapshot.history, retirement, form.bindings, form.enabled, form.showOverlay, form.overlayEffect, form.displayMode, identities]);
 	useLayoutEffect(() => {
@@ -191,7 +191,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 		const reference = id ? normalizeBrushMaskResourceReferenceV1(masks.find(mask => mask.id === id)!.inputs[0]!.sourceRef) : null;
 		const width = reference?.width ?? 256, height = reference?.height ?? 256;
 		setForm(initial(props.develop, id, width, height)); setFailure(false);
-		setRequest({ width, height, ...(reference ? { reference } : {}), epoch: request.epoch + 1 });
+		setRequest({ width, height, ...(!!reference && { reference }), epoch: request.epoch + 1 });
 	};
 	const attempt = (action: () => void) => { if (!interactive()) return; try { action(); setFailure(false); } catch { if (current()) setFailure(true); } };
 	const stamp = () => attempt(() => owner.append({ ...brush(form), points: [{ x: fraction(form.x), y: fraction(form.y) }] }));

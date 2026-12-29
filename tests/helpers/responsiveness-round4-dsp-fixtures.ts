@@ -107,7 +107,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 	}
 	for (const type of ['dtmf', 'morse']) for (const block of [1, 127, 8192]) for (const scaled of [false, true]) {
 		const options = { sampleRate: 8000, channelCount: 2, sequence: '11A*2', text: 'TEST SOS', toneSeconds: 2.11, silenceSeconds: .013,
-			...(scaled ? { durationSeconds: 1.13 } : {}) };
+			...(!!scaled && { durationSeconds: 1.13 }) };
 		const renderer = createAudioEditorSignalRenderer(type, options); const blocks: unknown[] = []; let chunk;
 		while ((chunk = renderer.next(block))) blocks.push(chunk);
 		result[`${type}-${block}-${scaled}`] = round4Digest(blocks);

@@ -28,6 +28,6 @@ export function exportDialogMetadataFields(
 		genre: settings.metadataGenre,
 		comments: settings.metadataComments,
 		copyright: settings.metadataCopyright,
-		...(hasArtwork ? {} : { id3Artwork: settings.metadataArtwork }),
+		...(!hasArtwork && { id3Artwork: settings.metadataArtwork }),
 	};
 }

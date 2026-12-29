@@ -150,7 +150,7 @@ function createRuntime(
 			catch { return failed('security-failed', 'The WavPack request failed main-process validation.'); }
 			throwIfAborted(options?.signal);
 			const preflight = await provider.preflight(options?.operation, Object.freeze({
-				...(options?.signal ? { signal: options.signal } : {}),
+				...(!!options?.signal && { signal: options.signal }),
 			}));
 			if (preflight.disposition !== 'supported' || request.format !== 'wavpack') {
 				return failed('unavailable', 'The bundled WavPack provider does not support this exact operation.');

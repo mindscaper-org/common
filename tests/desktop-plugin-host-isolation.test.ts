@@ -131,7 +131,7 @@ async function acquire(
 	binarySha256: string,
 	instanceId?: string,
 ): Promise<PluginInstanceAcquisition> {
-	return harness.registry.acquireInstance({ owner, binarySha256, format: 'vst3', ...(instanceId ? { instanceId } : {}) });
+	return harness.registry.acquireInstance({ owner, binarySha256, format: 'vst3', ...(!!instanceId && { instanceId }) });
 }
 
 test('plug-in hosting is off until something turns it on', async () => {

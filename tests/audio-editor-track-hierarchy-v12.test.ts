@@ -59,7 +59,7 @@ function sequences(includeTrackIds = true): readonly DataRecord[] {
 			{ kind: 'track', id: 'notes', parentFolderId: 'mix' },
 			{ kind: 'folder', id: 'tail', parentFolderId: null },
 		],
-		...(includeTrackIds ? { trackIds: ['picture', 'picture-audio', 'boom', 'notes'] } : {}),
+		...(!!includeTrackIds && { trackIds: ['picture', 'picture-audio', 'boom', 'notes'] }),
 	};
 	const alternate = {
 		id: 'alternate-sequence',
@@ -67,7 +67,7 @@ function sequences(includeTrackIds = true): readonly DataRecord[] {
 			{ kind: 'folder', id: 'alternate', parentFolderId: null },
 			{ kind: 'track', id: 'alternate-track', parentFolderId: 'alternate' },
 		],
-		...(includeTrackIds ? { trackIds: ['alternate-track'] } : {}),
+		...(!!includeTrackIds && { trackIds: ['alternate-track'] }),
 	};
 	return [main, alternate];
 }

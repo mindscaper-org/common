@@ -200,10 +200,10 @@ function freezeProgress(progress: MutableTaskProgress): EditorTaskProgress {
 		id: progress.id,
 		kind: progress.kind,
 		label: progress.label,
-		...(progress.detail ? { detail: progress.detail } : {}),
+		...(!!progress.detail && { detail: progress.detail }),
 		value: progress.value,
-		...(progress.cancel ? { cancellable: true } : {}),
-		...(progress.localization ? { localization: progress.localization } : {}),
+		...(!!progress.cancel && { cancellable: true }),
+		...(!!progress.localization && { localization: progress.localization }),
 	});
 }
 

@@ -170,7 +170,7 @@ test('preview placement keeps independent lanes and grouped component timing equ
 		const project = createAudioEditorProjectV17({ sampleRate: rate,
 			sources: [createAudioSource({ id: 'source', sampleRate: rate, frameCount: rate, channelCount: 1 })],
 			clips: [0, 3 * rate].map((start, index) => ({ ...createAudioClip({ id: `clip-${index}`, sourceId: 'source',
-				timelineStartFrame: start, durationFrames: rate, sourceDurationFrames: rate, ...(grouped ? { groupId: 'group' } : {}) }) })),
+				timelineStartFrame: start, durationFrames: rate, sourceDurationFrames: rate, ...(!!grouped && { groupId: 'group' }) }) })),
 			tracks: [0, 1].map(index => ({ ...createAudioTrack({ id: `track-${index}`, clipIds: [`clip-${index}`] }, rate) })),
 		});
 		const entries = project.clips.map((clip, index) => ({ clipId: clip.id, source: {

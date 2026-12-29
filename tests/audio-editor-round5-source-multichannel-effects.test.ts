@@ -61,7 +61,7 @@ for (const channelCount of [1, 2, 6, 32]) {
 test('source and timeline processing keep the bounded native layout', async () => {
 	for (const [channelCount, sourceId] of [[33, 'recording'], [33, undefined]] as const) {
 		const harness = createHarness();
-		const selected = { ...target('audio', { channelCount }), ...(sourceId ? { sourceId } : {}) };
+		const selected = { ...target('audio', { channelCount }), ...(!!sourceId && { sourceId }) };
 		await assert.rejects(harness.service.persistAudacityEffectResults([{
 			target: selected, channels: createFixtureArray(channelCount, () => Float32Array.of(0.2)),
 		}], 'audacity-invert'), /Invalid audio/u);

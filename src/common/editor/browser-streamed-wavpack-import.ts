@@ -69,7 +69,7 @@ export async function openStreamedWavPackImportSession(
 					throw new Error('WavPack source groups are non-contiguous or change source geometry.');
 				}
 				const decoded = await decoder.decode(new Blob([group.encoded], { type: 'audio/wavpack' }), {
-					sampleRate: group.sampleRate, ...(signal ? { signal } : {}),
+					sampleRate: group.sampleRate, ...(!!signal && { signal }),
 				});
 				assertCurrent();
 				if (decoded.sampleRate !== group.sampleRate || decoded.channels.length !== group.channelCount

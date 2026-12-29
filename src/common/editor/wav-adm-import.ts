@@ -184,10 +184,10 @@ export function finalizeWavAdmImport(options: Readonly<{
 		metadata: Object.freeze({
 			container: options.container,
 			payload,
-			...(serialPayload ? { serialPayload } : {}),
-			...(auxiliaryPayloads.length ? { auxiliaryPayloads: Object.freeze(auxiliaryPayloads) } : {}),
-			...(options.riffChunkSequence?.length ? { riffChunkSequence: options.riffChunkSequence } : {}),
-			...(options.opaqueRiffChunks?.length ? { opaqueRiffChunks: options.opaqueRiffChunks } : {}),
+			...(!!serialPayload && { serialPayload }),
+			...(!!auxiliaryPayloads.length && { auxiliaryPayloads: Object.freeze(auxiliaryPayloads) }),
+			...(!!options.riffChunkSequence?.length && { riffChunkSequence: options.riffChunkSequence }),
+			...(!!options.opaqueRiffChunks?.length && { opaqueRiffChunks: options.opaqueRiffChunks }),
 			chna: Object.freeze({
 				numTracks: parsedChna?.numTracks ?? 0,
 				entries: Object.freeze(entries),

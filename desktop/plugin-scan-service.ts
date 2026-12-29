@@ -289,7 +289,7 @@ export class DesktopPluginScanService {
 					if (remaining <= 0) throw new HelperSupervisionError('resource-violation', 'The plugin scan exceeded its time limit.');
 					const page = validateHelperPluginScanResult(await this.#supervisor.runJob({
 						kind: 'plugin-scan',
-						grant: { rootPath: root.path, format, identity: root.identity, ...(cursor ? { cursor } : {}) },
+						grant: { rootPath: root.path, format, identity: root.identity, ...(!!cursor && { cursor }) },
 						resourcePolicy: cursor ? { ...PLUGIN_SCAN_RESOURCE_POLICY, maximumJobDurationMs: remaining } : PLUGIN_SCAN_RESOURCE_POLICY,
 						signal: controller.signal,
 						validateResult: validateHelperPluginScanResult,

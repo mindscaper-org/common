@@ -21,8 +21,8 @@ export function dawprojectMasterRoute(route: typeof MASTER_ROUTES[number]) {
 		collapsed: false, effectsActive: true, effects: [], channelCount: 2 };
 	const terminal = { kind: 'output', id: route === 'secondary output' ? 'cue-output' : output.id };
 	const project = createSoundscaperProject({ ...base, master: { ...base.master, gain: .2 },
-		...(automated ? { automationLanes: [{ id: 'master-gain', address: { kind: 'strip', strip: { kind: 'master' }, parameterId: 'gain' },
-			timebase: 'absolute-samples', points: [{ id: 'point', position: 0, value: .4 }], segments: [] }] } : {}),
+		...(!!automated && { automationLanes: [{ id: 'master-gain', address: { kind: 'strip', strip: { kind: 'master' }, parameterId: 'gain' },
+			timebase: 'absolute-samples', points: [{ id: 'point', position: 0, value: .4 }], segments: [] }] }),
 		mixer: { ...base.mixer, groups: route === 'bus bypass' ? [bus] : [], sends: masterDetached ? [bus] : [],
 			outputs: [...base.mixer.outputs, ...(route.includes('secondary output') ? [{ id: 'cue-output', name: 'Cue output', role: 'cue', channelCount: 2 }] : [])], edges: [
 				...base.mixer.edges.flatMap(edge => edge.source.kind === 'master' && masterDetached

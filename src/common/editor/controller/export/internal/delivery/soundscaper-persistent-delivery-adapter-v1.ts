@@ -165,7 +165,7 @@ export function createSoundscaperPersistentDeliveryQueueAdapterV1<Summary, Event
 				throw new RangeError('A persistent delivery queue page limit must be between 1 and 1000.');
 			}
 			const cursor = request.cursor === undefined ? undefined : boundedCursor(request.cursor);
-			const response = await queue.list({ limit: request.limit, ...(cursor ? { cursor } : {}), signal });
+			const response = await queue.list({ limit: request.limit, ...(!!cursor && { cursor }), signal });
 			const payload = messagePayload(response, listMessageType, 'queue list');
 			if (!Array.isArray(payload) || payload.length > request.limit) {
 				throw new RangeError('The persistent delivery queue returned an invalid page.');

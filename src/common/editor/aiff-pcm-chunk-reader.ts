@@ -380,8 +380,8 @@ function validateAiffPcmDescriptor(
 		dataByteLength,
 		formByteLength,
 		sourceByteLength,
-		...(markers ? { markers } : {}),
-		...(compression ? { aifcCompression: compression.aifcCompression } : {}),
+		...(!!markers && { markers }),
+		...(!!compression && { aifcCompression: compression.aifcCompression }),
 		...(candidate.littleEndian === true && { littleEndian: true }),
 	}, candidate.container === 'aifc');
 }

@@ -21,7 +21,7 @@ for (const automated of [false, true]) for (const route of ['foreign-folder', 'f
 	const foreign = base.mixer.groups[0]; assert.ok(foreign);
 	const ordinary = { ...foreign, id: 'ordinary', name: 'Ordinary bus', gain: .4 };
 	const destination = route === 'master' ? { kind: 'master' } : { kind: 'mixer-node', id: route.startsWith('foreign') ? foreign.id : ordinary.id };
-	const project = createSoundscaperProject({ ...base, ...(automated ? { automationLanes: [{ id: 'gain-lane', address: { kind: 'strip', strip: { kind: 'mixer-node', id: route === 'ordinary-submix' ? ordinary.id : foreign.id }, parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'gain-point', position: 0, value: .2 }], segments: [] }] } : {}), mixer: { ...base.mixer,
+	const project = createSoundscaperProject({ ...base, ...(!!automated && { automationLanes: [{ id: 'gain-lane', address: { kind: 'strip', strip: { kind: 'mixer-node', id: route === 'ordinary-submix' ? ordinary.id : foreign.id }, parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'gain-point', position: 0, value: .2 }], segments: [] }] }), mixer: { ...base.mixer,
 		groups: [...base.mixer.groups.map(group => ({ ...group, gain: .4 })), ...(route === 'ordinary-submix' ? [ordinary] : [])],
 		edges: [...base.mixer.edges.map(edge => edge.source.kind === 'track' && edge.source.id === 'voice' ? { ...edge, destination } : edge),
 			...(route === 'ordinary-submix' ? [{ id: 'ordinary-master', kind: 'assignment', source: { kind: 'mixer-node', id: ordinary.id },

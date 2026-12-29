@@ -312,7 +312,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 		const entries: PersistentDeliveryWorkerEntry[] = [];
 		let cursor: string | undefined;
 		do {
-			const page = await runtime.bridge.list({ limit: 250, ...(cursor ? { cursor } : {}) });
+			const page = await runtime.bridge.list({ limit: 250, ...(!!cursor && { cursor }) });
 			if (page.paused) return Object.freeze([]);
 			for (const entry of page.entries) {
 				if ((entry.state === 'queued' || entry.state === 'waiting-for-project')

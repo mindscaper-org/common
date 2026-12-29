@@ -124,7 +124,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 	}
 	return Object.freeze({
 		sampleStart, sampleDuration, sampleEnd, sampleRate, sequenceBinding,
-		...(outputRate ? { outputRate } : {}),
+		...(!!outputRate && { outputRate }),
 		...(pictureCadence !== undefined && { pictureCadence }),
 		topology: Object.freeze(topology),
 		canonicalClips: denseArray(

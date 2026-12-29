@@ -80,11 +80,11 @@ function resampleMidiData(data: MidiClipData, sourceRate: number, sampleRate: nu
 	const frame = (value: number) => roundRational(BigInt(value) * BigInt(sampleRate), BigInt(sourceRate), 'point');
 	return normalizeMidiClipData({ ...data, notes: data.notes.map(note => ({ ...note, startFrame: frame(note.startFrame),
 		durationFrames: Math.max(1, frame(note.startFrame + note.durationFrames) - frame(note.startFrame)),
-		...(note.onsetStop ? { onsetStop: { ...note.onsetStop, frame: frame(note.onsetStop.frame),
-			...(note.onsetStop.kind === 'all-notes-off' && { soundEndFrame: note.onsetStop.soundEndFrame === null ? null : frame(note.onsetStop.soundEndFrame) }) } } : {}),
-	})), ...(data.interchange ? { interchange: {
+		...(!!note.onsetStop && { onsetStop: { ...note.onsetStop, frame: frame(note.onsetStop.frame),
+			...(note.onsetStop.kind === 'all-notes-off' && { soundEndFrame: note.onsetStop.soundEndFrame === null ? null : frame(note.onsetStop.soundEndFrame) }) } }),
+	})), ...(!!data.interchange && { interchange: {
 		events: data.interchange.events.map(event => ({ ...event, frame: frame(event.frame) })),
 		tempos: data.interchange.tempos.map(event => ({ ...event, frame: frame(event.frame) })),
 		signatures: data.interchange.signatures.map(event => ({ ...event, frame: frame(event.frame) })),
-	} } : {}) });
+	} }) });
 }

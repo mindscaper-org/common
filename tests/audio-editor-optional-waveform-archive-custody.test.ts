@@ -14,7 +14,7 @@ import { audioProject, assertSine, optionalPcmCacheSession } from './helpers/opt
 for (const operation of ['tone', 'nyquist'] as const) test(`${operation} preserves actual authored PCM through waveform-cache failure, history and fresh Scape`, async context => {
 	const nyquist = operation === 'nyquist' ? await loadNyquistWasm(readFileSync(new URL('../src/common/editor/nyquist/nyquist.wasm', import.meta.url))) : null;
 	const { controller, store, cacheFailures } = await optionalPcmCacheSession(context, {
-		...(nyquist ? { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) } : {}),
+		...(!!nyquist && { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) }),
 	});
 	const before = audioProject(structuredClone(controller.project));
 	const history = controller.getSnapshot().history.undoEntries.length;

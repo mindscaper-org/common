@@ -229,8 +229,8 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 				}
 			}
 			check();
-			const histogram = await createPixelFrameHistogramV1(current, { limits: capturedProfile.render, ...(signal ? { signal } : {}) });
-			check(); const result = await consume(Object.freeze({ frame: current, histogram, ...(maskOverlay ? { maskOverlay } : {}) })); check(); return result;
+			const histogram = await createPixelFrameHistogramV1(current, { limits: capturedProfile.render, ...(!!signal && { signal }) });
+			check(); const result = await consume(Object.freeze({ frame: current, histogram, ...(!!maskOverlay && { maskOverlay }) })); check(); return result;
 		};
 		try {
 			// Snapshot the host pixels before any selected resource source can yield.

@@ -175,7 +175,7 @@ function coverageCollector({ portable = false } = {}) {
 		browserName: 'chromium',
 		environment: {
 			SCAPE_BROWSER_COVERAGE: '1',
-			...(portable ? { SCAPE_BROWSER_COVERAGE_SITES: JSON.stringify([site]) } : {}),
+			...(!!portable && { SCAPE_BROWSER_COVERAGE_SITES: JSON.stringify([site]) }),
 		},
 		sites: [site],
 	});

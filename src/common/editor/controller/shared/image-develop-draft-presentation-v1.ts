@@ -66,7 +66,7 @@ export class ImageDevelopDraftPresentationV1 {
 		this.#ports = Object.freeze({ withDraftFrame: pin<WithImageDevelopDraftFrameV1>(field(input, 'withDraftFrame', 'image draft presentation ports')),
 			isCurrent: pin<() => boolean>(field(input, 'isCurrent', 'image draft presentation ports')),
 			paint: pin<typeof paintPixelFrameCanvasV1>(optional('paint') ?? paintPixelFrameCanvasV1),
-			clear: pin<typeof clearPixelFrameCanvasV1>(optional('clear') ?? clearPixelFrameCanvasV1), ...(before ? { beforePresent: before } : {}) });
+			clear: pin<typeof clearPixelFrameCanvasV1>(optional('clear') ?? clearPixelFrameCanvasV1), ...(!!before && { beforePresent: before }) });
 	}
 	snapshot(): ImageDevelopDraftPresentationSnapshotV1 { return this.#snapshot; }
 	subscribe(listener: (snapshot: ImageDevelopDraftPresentationSnapshotV1) => void): () => void {
@@ -123,14 +123,14 @@ export class ImageDevelopDraftPresentationV1 {
 	async #run(view: Readonly<ImageDevelopDraftPresentationViewV1>, signal: AbortSignal): Promise<void> {
 		await this.#ports.beforePresent; this.#check(view, signal);
 		let extent: ImageDevelopDraftPresentationSnapshotV1['extent'] = null;
-		await this.#ports.withDraftFrame({ develop: view.develop, ...(view.maskOverlay ? { maskOverlay: view.maskOverlay } : {}) }, async output => {
+		await this.#ports.withDraftFrame({ develop: view.develop, ...(!!view.maskOverlay && { maskOverlay: view.maskOverlay }) }, async output => {
 			this.#check(view, signal);
 			if (view.maskOverlay && (!output.maskOverlay || output.maskOverlay.maskId !== view.maskOverlay.maskId || output.maskOverlay.effectId !== view.maskOverlay.effectId)) {
 				throw new RangeError('Observed image coverage differs from the selected adjustment.');
 			}
 			if (!view.maskOverlay && output.maskOverlay !== undefined) throw new TypeError('Unrequested image coverage cannot be presented.');
 			await withPhotoDevelopDisplayFrameV1({ frame: output.frame, signal,
-				...(view.maskOverlay ? { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode } : {}) }, display => {
+				...(!!view.maskOverlay && { maskOverlay: output.maskOverlay, maskOverlayMode: view.maskOverlayMode }) }, display => {
 				this.#check(view, signal); this.#paint(view.after, display.frame, signal); this.#check(view, signal);
 				if (view.overlay && display.overlay) { this.#paint(view.overlay, display.overlay, signal); this.#check(view, signal); }
 				extent = Object.freeze({ width: display.frame.descriptor.width, height: display.frame.descriptor.height });

@@ -179,7 +179,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 						for (const relativePath of paths) {
 							assertCurrent();
 							const resolved = await runtime.fileService.resolveSesxMedia!({ sessionReadId, relativePath,
-								...(selectedRoot ? { mediaRootId: selectedRoot, selectedMediaRootOnly: true } : {}) });
+								...(!!selectedRoot && { mediaRootId: selectedRoot, selectedMediaRootOnly: true }) });
 							if (resolved.status !== 'found') continue;
 							const descriptor = resolved.descriptor;
 							const handled = await readResolvedSessionMedia(runtime.fileService, descriptor, assertCurrent,

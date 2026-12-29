@@ -135,7 +135,7 @@ export function validateDeliveryPreset(value: unknown): DeliveryPreset {
 		label,
 		kind,
 		format,
-		settings: Object.freeze({ ...rawSettings, ...(textWatermark ? { textWatermark } : {}) }),
+		settings: Object.freeze({ ...rawSettings, ...(!!textWatermark && { textWatermark }) }),
 		licensingRowId: value.licensingRowId == null
 			? null
 			: requireNonEmptyString(value.licensingRowId, 'licensingRowId'),

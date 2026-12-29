@@ -36,7 +36,7 @@ export function createStreamedEffectsComposition(dependencies: EffectsCompositio
 			prepareReplacement: (target, source) => prepareRangeReplacementCommand(dependencies.getProject()!, {
 				trackId: target.track.id, startFrame: target.startFrame, endFrame: target.endFrame, source }),
 			publish: (command, trackId, clipId) => dependencies.commit(command,
-				{ selectTrackId: trackId, ...(clipId ? { selectClipId: clipId } : {}) }, { microfadeNewClips: false }),
+				{ selectTrackId: trackId, ...(!!clipId && { selectClipId: clipId }) }, { microfadeNewClips: false }),
 		})(plans, options);
 	};
 }

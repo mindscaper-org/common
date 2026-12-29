@@ -86,19 +86,19 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
 					? authoredName : timelineInterchangeMediaName(path, referenceName || authoredName || savedSourceId || String(node.name ?? ''));
 				entry = { id, path, name, kind,
-					...(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path)) ? { midi: true as const } : {}),
+					...(!!(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path))) && { midi: true as const }),
 					aliases: companionName ? [companionName] : [],
-					...(path || companionName ? {} : { noAuthoredLocator: true }),
-					...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
-					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
+					...(!(path || companionName) && { noAuthoredLocator: true }),
+					...(!!sourceRate && { rate: sourceRate }), ...(!!startTimecode && { startTimecode }),
+					...(!!isAudioEditorProjectSampleRate(sampleRate) && { sampleRate }),
 					...(kind === 'audio' && !declaresNativeSampleRate && { nativeSampleRateUndeclared: true }),
-					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
+					...(!!(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64) && { channelCount }),
 					...(kind === 'audio' && !declaresNativeChannelCount && { nativeChannelCountUndeclared: true }),
-					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
+					...(!!available.duration && { duration: time(record(available.duration)) }) };
 				media.set(key, entry);
 			} else if ((entry.nativeSampleRateUndeclared && declaresNativeSampleRate) || (entry.nativeChannelCountUndeclared && declaresNativeChannelCount)) {
-				entry = { ...entry, ...(declaresNativeSampleRate ? { nativeSampleRateUndeclared: false } : {}),
-					...(declaresNativeChannelCount ? { nativeChannelCountUndeclared: false } : {}) };
+				entry = { ...entry, ...(!!declaresNativeSampleRate && { nativeSampleRateUndeclared: false }),
+					...(!!declaresNativeChannelCount && { nativeChannelCountUndeclared: false }) };
 				media.set(key, entry);
 			}
 			const clipRate = record(range.duration ?? available.duration).rate;
@@ -161,7 +161,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 		'OTIO trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd: segment.duration, retainedEnd }));
 	return { format: 'otio', title: String(root.name ?? 'OTIO timeline'), sampleRate, rate, dropFrame: Boolean(metadata.dropFrame), startFrameCount,
 		tracks: nativeInterchangePictureOrder(segment.tracks), media: retained ? sources.filter(source => retained.has(source.id)) : sources,
-		...(markers.length ? { markers } : {}), issues };
+		...(!!markers.length && { markers }), issues };
 }
 
 function programmeMarkers(stack: RecordValue, sampleRate: number, issues: TimelineInterchangeDocument['issues'][number][]): NonNullable<TimelineInterchangeDocument['markers']> {

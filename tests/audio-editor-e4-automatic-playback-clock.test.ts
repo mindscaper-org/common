@@ -185,7 +185,7 @@ for (const pinned of [false, true]) test(`public Play honors a valid project fil
 		await f.engine.dispose();
 		restoreSaved();
 	});
-	await f.engine.getAudioContext({ resume: false, ...(pinned ? { sampleRate: 44_100 } : {}) });
+	await f.engine.getAudioContext({ resume: false, ...(!!pinned && { sampleRate: 44_100 }) });
 	f.engine.loadProject(project(96_000, true), new Map([['recording', new MockAudioBuffer(2, 4800, 96_000) as unknown as AudioBuffer]]));
 	if (pinned) {
 		await assert.rejects(f.engine.play(), /Nyquist/u);

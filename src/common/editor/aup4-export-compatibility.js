@@ -53,7 +53,7 @@ export function omitVideoContent(normalizedProject, originalProject) {
 				? {
 					...track,
 					clipIds: track.clipIds.filter((clipId) => !videoClipIds.has(String(clipId))),
-					...(Object.hasOwn(track, 'laneGroupId') ? { laneGroupId: null } : {}),
+					...(!!Object.hasOwn(track, 'laneGroupId') && { laneGroupId: null }),
 				}
 				: track
 		));
@@ -128,7 +128,7 @@ function reportRackEffects(effects, scope, report, rackActive) {
 				name,
 				type: effect?.type,
 				active,
-				...(nativeProfile ? {
+				...(!!nativeProfile && {
 					hasContext: effect?.context !== undefined,
 					hasState: effect?.state !== undefined,
 					extraParams: Object.keys(effect?.params || {}).filter((parameter) => {
@@ -139,7 +139,7 @@ function reportRackEffects(effects, scope, report, rackActive) {
 						if (nativeProfile.bands) known.add('gains');
 						return !known.has(parameter);
 					}),
-				} : {}),
+				}),
 			},
 		});
 	}

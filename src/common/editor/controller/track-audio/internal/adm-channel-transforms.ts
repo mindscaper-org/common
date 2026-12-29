@@ -34,6 +34,6 @@ export function admChannelTransformCommands(
 	const assignments = adm.bed.assignments.map(relocate);
 	const objects = adm.objects?.map(relocate);
 	return changed ? [{ type: 'metadata/update', changes: { adm: normalizeAdmProjectMetadata({
-		...adm, bed: { ...adm.bed, assignments }, ...(objects ? { objects } : {}),
+		...adm, bed: { ...adm.bed, assignments }, ...(!!objects && { objects }),
 	}) } }] : [];
 }

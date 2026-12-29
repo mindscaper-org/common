@@ -224,7 +224,7 @@ function request(
 	kind: NativeMediaHelperPoolJobRequest['kind'],
 	signal?: AbortSignal,
 ): NativeMediaHelperPoolJobRequest {
-	return { kind, grant: {} as never, ...(signal ? { signal } : {}) };
+	return { kind, grant: {} as never, ...(!!signal && { signal }) };
 }
 
 function poolCause(error: unknown): string | null {

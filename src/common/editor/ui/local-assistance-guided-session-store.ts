@@ -411,10 +411,9 @@ export function createLocalAssistanceGuidedSessionStore(
 		try {
 			const outcome = await options.preparation.acceptGuidedWorkflowResult({
 				workflow: retained.workflow, reviewedResult: localAssistanceGuidedAcceptanceReview(snapshot.review), selectedChoiceIds,
-				...(snapshot.reframeDraft ? { reframeDraft: snapshot.reframeDraft } : {}),
-				...(snapshot.highlightDraft ? { highlightDraft: snapshot.highlightDraft } : {}),
-				...(snapshot.highlightSourceTimeAuthority
-					? { highlightSourceTimeAuthority: snapshot.highlightSourceTimeAuthority } : {}),
+				...(!!snapshot.reframeDraft && { reframeDraft: snapshot.reframeDraft }),
+				...(!!snapshot.highlightDraft && { highlightDraft: snapshot.highlightDraft }),
+				...(!!snapshot.highlightSourceTimeAuthority && { highlightSourceTimeAuthority: snapshot.highlightSourceTimeAuthority }),
 				readOutput: (request) => workflow.readOutput!(request),
 			});
 			if (isUnsupportedAcceptance(outcome)) {

@@ -66,12 +66,12 @@ async function openExportFixture(context: TestContext, options: Readonly<{
 		clips: [{ id: 'programme-cut', sourceId: 'programme', durationFrames: endFrame, sourceDurationFrames: endFrame },
 			{ id: 'offline-cut', sourceId: 'offline', timelineStartFrame: options.missingBeforeSelection ? 0 : endFrame,
 				durationFrames: missingDuration, sourceDurationFrames: missingSourceFrames, speedRatio: options.retimed ? .5 : 1 }],
-		tracks: [{ id: 'voice', name: 'Programme', clipIds: ['programme-cut'], ...(options.withHistory ? { effectsActive: true,
-			effects: [createEffect('delay', { params: { time: .05, feedback: .5, mix: 1 } })] } : {}) },
+		tracks: [{ id: 'voice', name: 'Programme', clipIds: ['programme-cut'], ...(!!options.withHistory && { effectsActive: true,
+			effects: [createEffect('delay', { params: { time: .05, feedback: .5, mix: 1 } })] }) },
 		{ id: 'later', name: 'Offline', clipIds: ['offline-cut'] }],
-		...(options.withHistory ? { master: { effectsActive: true, effects: [createEffect('limiter', {
+		...(!!options.withHistory && { master: { effectsActive: true, effects: [createEffect('limiter', {
 			params: { ceiling: -24, lookahead: .01, release: .1 },
-		})] } } : {}),
+		})] } }),
 	});
 	const source = project.sources[0];
 	assert.ok(source?.kind === 'audio');

@@ -344,8 +344,8 @@ export async function sendHelperDataPlaneReservedFile(
 		},
 		port: request.port,
 		path: request.path,
-		...(request.signal ? { signal: request.signal } : {}),
-		...(request.localCancelReason ? { localCancelReason: request.localCancelReason } : {}),
+		...(!!request.signal && { signal: request.signal }),
+		...(!!request.localCancelReason && { localCancelReason: request.localCancelReason }),
 	});
 }
 

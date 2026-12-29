@@ -373,7 +373,7 @@ function hostRequest(
 			},
 			scratch: scratch(),
 		},
-		...(options.signal ? { signal: options.signal } : {}),
+		...(!!options.signal && { signal: options.signal }),
 	};
 }
 
@@ -396,7 +396,7 @@ function interactRequest(signal?: AbortSignal): HelperJobRequest<'ofx-host'> {
 			},
 			scratch: scratch(),
 		},
-		...(signal ? { signal } : {}), dataPlaneTransfers: [],
+		...(!!signal && { signal }), dataPlaneTransfers: [],
 	};
 }
 

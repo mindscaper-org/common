@@ -61,7 +61,7 @@ for (const { name, routed, capture, failSave } of [
 		}
 		const start = clock.now + 5_000;
 		const end = start + 10;
-		assert.ok(await controller.actions.recording.schedule(start, { ...(routed ? {} : { trackId: firstTrackId }), endTimeMs: end }));
+		assert.ok(await controller.actions.recording.schedule(start, { ...(!routed && { trackId: firstTrackId }), endTimeMs: end }));
 		const activate = [...timers.values()].at(-1);
 		assert.ok(activate);
 		assert.equal(recorders.length, routed ? 2 : 1);

@@ -15,12 +15,12 @@ export async function visitMotionTemporalSamples(options: Readonly<{
 }>): Promise<void> {
 	assertMotionTemporalSamplePlan(options.plan); options.signal?.throwIfAborted();
 	const sceneWork = createMotionSceneWorkBudget(options.maximumSceneWork ?? 262_144, options.signal);
-	const expressionBudget = createMotionExpressionBudget({ maximumOperations: options.maximumExpressionOperations ?? 1_000_000, ...(options.signal ? { signal: options.signal } : {}) });
+	const expressionBudget = createMotionExpressionBudget({ maximumOperations: options.maximumExpressionOperations ?? 1_000_000, ...(!!options.signal && { signal: options.signal }) });
 	const nativeBudget = createMotionAmplitudeNativeBudget(4_194_304);
 	for (const sample of options.plan.samples) {
 		options.signal?.throwIfAborted(); const request = { compositionId: options.plan.compositionId, time: sample.time };
 		const frame = options.expressionAudio ? await options.expressionAudio.evaluate(query => options.evaluator.evaluate(request, { ...query, expressionBudget, sceneWork }), options.signal, nativeBudget)
-			: options.evaluator.evaluate(request, { expressionBudget, sceneWork, ...(options.signal ? { signal: options.signal } : {}) });
+			: options.evaluator.evaluate(request, { expressionBudget, sceneWork, ...(!!options.signal && { signal: options.signal }) });
 		if (frame.compositionId !== request.compositionId || compareRationals(frame.time, request.time) !== 0 || frame.width !== options.plan.width || frame.height !== options.plan.height) throw new Error('Temporal evaluator returned a different composition, time or dimensions.');
 		await options.visit(sample, frame); options.signal?.throwIfAborted();
 		// CPU-only visitors must still service cancellation between expensive subframes.

@@ -25,7 +25,7 @@ export function normalizeTakeCycleSourceDescription(
 	const recordingDeviceLabel = recordingDeviceProvenanceLabel(value.recordingDeviceLabel);
 	return Object.freeze({
 		name,
-		...(recordingDeviceLabel ? { recordingDeviceLabel } : {}),
+		...(!!recordingDeviceLabel && { recordingDeviceLabel }),
 		sampleRate, channelCount, chunkFrames, frameCount,
 	});
 }

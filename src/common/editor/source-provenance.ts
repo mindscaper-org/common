@@ -150,7 +150,7 @@ export function normalizeSourceProvenance(
 		schemaVersion: SOURCE_PROVENANCE_SCHEMA_VERSION,
 		classification,
 		contributions: Object.freeze(contributions),
-		...(extensions ? { extensions } : {}),
+		...(!!extensions && { extensions }),
 	});
 }
 
@@ -215,14 +215,14 @@ export function mergeSourceProvenance(
 		schemaVersion: SOURCE_PROVENANCE_SCHEMA_VERSION,
 		classification: 'derived',
 		contributions,
-		...(recordingDeviceLabels.length ? {
+		...(!!recordingDeviceLabels.length && {
 			extensions: {
 				soundscaper: {
 					schemaVersion: SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
 					recordingDeviceLabels,
 				},
 			},
-		} : {}),
+		}),
 	});
 }
 
@@ -283,16 +283,16 @@ function normalizeOrigin(value: unknown, name: string): SourceImportOriginV1 {
 				SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits,
 			),
 			mimeType: boundedString(input.mimeType, `${name}.mimeType`, 256),
-			...(Object.hasOwn(input, 'byteLength') ? {
+			...(!!Object.hasOwn(input, 'byteLength') && {
 				byteLength: input.byteLength === null
 					? null
 					: nonNegativeSafeInteger(input.byteLength, `${name}.byteLength`),
-			} : {}),
-			...(Object.hasOwn(input, 'lastModified') ? {
+			}),
+			...(!!Object.hasOwn(input, 'lastModified') && {
 				lastModified: input.lastModified === null
 					? null
 					: canonicalTimestamp(input.lastModified, `${name}.lastModified`),
-			} : {}),
+			}),
 		});
 	}
 	if (candidate.kind !== 'freesound') throw new RangeError(`${name}.kind must be local-file or freesound.`);
@@ -307,9 +307,9 @@ function normalizeOrigin(value: unknown, name: string): SourceImportOriginV1 {
 	return Object.freeze({
 		kind: 'freesound',
 		soundId: positiveSafeInteger(input.soundId, `${name}.soundId`),
-		...(Object.hasOwn(input, 'title') ? {
+		...(!!Object.hasOwn(input, 'title') && {
 			title: boundedString(input.title, `${name}.title`, SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits),
-		} : {}),
+		}),
 		soundUrl: httpsUrl(input.soundUrl, `${name}.soundUrl`),
 		creator: boundedString(input.creator, `${name}.creator`, SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits),
 		creatorUrl: httpsUrl(input.creatorUrl, `${name}.creatorUrl`),
@@ -323,16 +323,16 @@ function normalizeOrigin(value: unknown, name: string): SourceImportOriginV1 {
 			url: httpsUrl(license.url, `${name}.license.url`),
 		}),
 		importedVariant: input.importedVariant,
-		...(Object.hasOwn(input, 'originalFileName') ? {
+		...(!!Object.hasOwn(input, 'originalFileName') && {
 			originalFileName: boundedString(
 				input.originalFileName,
 				`${name}.originalFileName`,
 				SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits,
 			),
-		} : {}),
-		...(Object.hasOwn(input, 'mimeType') ? {
+		}),
+		...(!!Object.hasOwn(input, 'mimeType') && {
 			mimeType: boundedString(input.mimeType, `${name}.mimeType`, 256),
-		} : {}),
+		}),
 	});
 }
 
@@ -423,22 +423,22 @@ function normalizeAttachment(value: unknown, name: string): SourceMetadataAttach
 	if (!SHA256.test(digest)) throw new TypeError(`${name}.sha256 must be a lowercase SHA-256 digest.`);
 	return Object.freeze({
 		path: boundedString(input.path, `${name}.path`, 1_024),
-		...(Object.hasOwn(input, 'kind') ? {
+		...(!!Object.hasOwn(input, 'kind') && {
 			kind: boundedString(input.kind, `${name}.kind`, SOURCE_PROVENANCE_LIMITS.maximumKeyCodeUnits),
-		} : {}),
-		...(Object.hasOwn(input, 'name') ? {
+		}),
+		...(!!Object.hasOwn(input, 'name') && {
 			name: boundedString(input.name, `${name}.name`, SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits),
-		} : {}),
-		...(Object.hasOwn(input, 'mimeType') ? {
+		}),
+		...(!!Object.hasOwn(input, 'mimeType') && {
 			mimeType: boundedString(input.mimeType, `${name}.mimeType`, 256),
-		} : {}),
-		...(Object.hasOwn(input, 'description') ? {
+		}),
+		...(!!Object.hasOwn(input, 'description') && {
 			description: boundedString(
 				input.description,
 				`${name}.description`,
 				SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits,
 			),
-		} : {}),
+		}),
 		byteLength: nonNegativeSafeInteger(input.byteLength, `${name}.byteLength`),
 		sha256: digest,
 	});

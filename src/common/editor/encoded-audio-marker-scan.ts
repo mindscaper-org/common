@@ -109,7 +109,7 @@ async function scanRiffMarkers(source: EncodedAudioMarkerScanSource, riffEnd: nu
 	const warnings: RiffMarkerTextWarning[] = [];
 	const markers = parseRiffMarkers(cue, adtl, codePage, littleEndian, warning => { warnings.push(warning); });
 	if (!markers.length) return null;
-	return Object.freeze({ markers, sampleRate, ...(warnings.length ? { metadataWarnings: Object.freeze(warnings) } : {}) });
+	return Object.freeze({ markers, sampleRate, ...(!!warnings.length && { metadataWarnings: Object.freeze(warnings) }) });
 }
 
 async function scanAiffMarkers(source: EncodedAudioMarkerScanSource): Promise<EncodedAudioMarkerScan | null> {

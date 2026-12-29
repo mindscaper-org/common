@@ -252,6 +252,6 @@ export function projectDescriptor(entry) {
 		backend: entry.backend,
 		...(entry.boundedMemory === true && { boundedMemory: true }),
 		readOnly: Boolean(entry.readOnly),
-		...(Number.isFinite(entry.portableLimit) ? { portableLimit: entry.portableLimit } : {}),
+		...(!!Number.isFinite(entry.portableLimit) && { portableLimit: entry.portableLimit }),
 	};
 }

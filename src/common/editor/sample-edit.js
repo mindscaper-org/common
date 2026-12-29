@@ -133,7 +133,7 @@ export function createSmoothSampleRange({ clip, source, project, startFrame, end
 		startFrame: sourceStartFrame,
 		endFrame: sourceEndFrame,
 		channel: channel == null ? null : boundedInteger(channel, 0, source.channelCount - 1, 'channel'),
-		...(segments && segments.length > 1 ? { segments } : {}),
+		...(!!(segments && segments.length > 1) && { segments }),
 	});
 }
 
@@ -253,7 +253,7 @@ function createPersistedSampleEditResult(
 	const { contentSha256: _contentSha256, byteLength: _byteLength, ...contentIndependent } = withoutExternalMedia(source);
 	const descriptor = Object.freeze({
 		...contentIndependent,
-		...(provenance ? { provenance } : {}),
+		...(!!provenance && { provenance }),
 		id: sourceId,
 		storageKey: sourceId,
 		sampleFormat: 'float32',

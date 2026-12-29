@@ -154,8 +154,8 @@ export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime)
 			update(record, {
 				status: 'submitted',
 				remoteStatus: submitted.status,
-				...(submitted.soundId ? { soundId: submitted.soundId } : {}),
-				...(submitted.soundUrl ? { soundUrl: submitted.soundUrl } : {}),
+				...(!!submitted.soundId && { soundId: submitted.soundId }),
+				...(!!submitted.soundUrl && { soundUrl: submitted.soundUrl }),
 			});
 		} catch (error) {
 			update(record, {
@@ -363,8 +363,8 @@ export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime)
 					requiresRightsConfirmation: defaults.requiresRightsConfirmation,
 					uploadFilename: pending.uploadFilename,
 					remoteStatus: pending.status,
-					...(pending.soundId ? { soundId: pending.soundId } : {}),
-					...(pending.soundUrl ? { soundUrl: pending.soundUrl } : {}),
+					...(!!pending.soundId && { soundId: pending.soundId }),
+					...(!!pending.soundUrl && { soundUrl: pending.soundUrl }),
 				}) });
 			}
 			publishSnapshot();

@@ -45,7 +45,7 @@ export function livePagesDeployment({
 			status: 200,
 			headers: {
 				'cache-control': descriptor.cacheControl,
-				...(descriptor.serviceWorkerAllowed ? { 'service-worker-allowed': descriptor.serviceWorkerAllowed } : {}),
+				...(!!descriptor.serviceWorkerAllowed && { 'service-worker-allowed': descriptor.serviceWorkerAllowed }),
 			},
 		});
 	};

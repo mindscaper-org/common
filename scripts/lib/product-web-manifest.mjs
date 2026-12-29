@@ -184,13 +184,13 @@ export function productWebManifest(product) {
 			...MANIFEST_ICON_SIZES.map((size) => manifestIcon(product.id, size, 'any')),
 			...MANIFEST_ICON_SIZES.map((size) => manifestIcon(product.id, size, 'maskable')),
 		],
-		...(features.screenshots ? { screenshots: productInstallScreenshots(product.id) } : {}),
+		...(!!features.screenshots && { screenshots: productInstallScreenshots(product.id) }),
 		launch_handler: { client_mode: ['navigate-existing', 'auto'] },
-		...(features.projectWorkflows ? {
+		...(!!features.projectWorkflows && {
 			file_handlers: product.id === 'motionscaper' ? productFileHandlers(product).slice(0, 1) : productFileHandlers(product),
 			...(product.id !== 'motionscaper' && { share_target: productShareTarget(product) }),
 			shortcuts: productShortcuts(product),
-		} : {}),
+		}),
 	};
 }
 

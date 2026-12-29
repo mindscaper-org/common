@@ -306,7 +306,7 @@ function fixture(options: FixtureOptions = {}) {
 	const videoTrackIds = ['video'];
 	const videoTrack = createVideoTrack({
 		id: 'video-track', clipIds: videoTrackIds, locked: options.lockedVideo ?? false,
-		...(linkedAudio ? { laneGroupId: 'linked-lanes' } : {}),
+		...(!!linkedAudio && { laneGroupId: 'linked-lanes' }),
 	});
 	const tracks: Record<string, unknown>[] = [videoTrack];
 	if (options.secondary) {
@@ -322,7 +322,7 @@ function fixture(options: FixtureOptions = {}) {
 			videoTrackIds.push('video-b');
 			tracks[0] = createVideoTrack({
 				id: 'video-track', clipIds: videoTrackIds, locked: options.lockedVideo ?? false,
-				...(linkedAudio ? { laneGroupId: 'linked-lanes' } : {}),
+				...(!!linkedAudio && { laneGroupId: 'linked-lanes' }),
 			});
 		}
 		else tracks.push(createVideoTrack({ id: 'video-track-b', clipIds: ['video-b'], locked: false }));
@@ -349,7 +349,7 @@ function fixture(options: FixtureOptions = {}) {
 		sources.push(audioSource);
 		tracks.push(createAudioTrack({
 			id: 'audio-track', clipIds: ['audio'], locked: false,
-			...(linkedAudio ? { laneGroupId: 'linked-lanes' } : {}),
+			...(!!linkedAudio && { laneGroupId: 'linked-lanes' }),
 		}, SAMPLE_RATE));
 	}
 	const persisted = createCurrentAudioEditorProject({

@@ -87,7 +87,7 @@ export function resolveProductDesktopMetadata(productId, releaseLinesValue) {
 		schemaVersion: calendar ? 2 : 1,
 		id: product.productId,
 		applicationVersion: product[channel].version,
-		...(calendar ? { packageVersion: calendarPackageVersion(product[channel].version) } : {}),
+		...(!!calendar && { packageVersion: calendarPackageVersion(product[channel].version) }),
 		applicationVersionChannel: channel,
 		releaseChannel: product.releaseChannel,
 		updateTagPrefix: product[channel].tagPrefix,

@@ -551,7 +551,7 @@ async function mountedLaunchedFileWorkspace(options: Readonly<{
 					controller,
 					importFiles,
 					onError: (error: unknown) => { errors.push(error); },
-					...(options.claim ? { claim: options.claim } : {}),
+					...(!!options.claim && { claim: options.claim }),
 					...(options.desktop !== undefined && { desktop: options.desktop }),
 				}));
 			});

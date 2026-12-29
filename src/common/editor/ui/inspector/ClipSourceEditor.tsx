@@ -167,7 +167,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 			return;
 		}
 		const edge = kind.endsWith('-in') ? 'in' : 'out';
-		gesture.current = { kind, startFrame: frame, pointIndex, ...(handle ? { captureTarget: handle } : {}), startX: event.clientX, startY: event.clientY, pointerId: event.pointerId, initialSelection: selectedRef.current,
+		gesture.current = { kind, startFrame: frame, pointIndex, ...(!!handle && { captureTarget: handle }), startX: event.clientX, startY: event.clientY, pointerId: event.pointerId, initialSelection: selectedRef.current,
 			initialFadeFrames: clip[fadeField(edge)] ?? 0, initialFadeShape: clip[fadeShapeField(edge)] ?? 2,
 			gainHeight: handle?.closest('.audio-editor-clip-fade')?.getBoundingClientRect().height,
 			baseGain: handle?.dataset.fadeShapeBaseGain ? Number(handle.dataset.fadeShapeBaseGain) : undefined,

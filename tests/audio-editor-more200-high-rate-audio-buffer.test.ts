@@ -95,12 +95,12 @@ function generationFixture(streamed: boolean, failure: Error = unsupportedBuffer
 	const fixture = createFixture({
 		getProject: () => active,
 		generateChannels: async () => ({ channelCount: 1, frameCount: pcm.length, channels: [pcm] }),
-		...(streamed ? { generateStream: async () => ({
+		...(!!streamed && { generateStream: async () => ({
 			type: 'tone', sampleRate: 768_000, channelCount: 1, frameCount: pcm.length,
 			async *chunks() { yield [pcm]; },
 			finish: async () => ({ version: 1, channelCount: 1, levels: [] }),
 			close() { closes++; },
-		}) } : {}),
+		}) }),
 		createBuffer: async () => { throw failure; },
 		createEmptyBuffer: async () => { throw failure; },
 	});

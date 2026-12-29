@@ -64,7 +64,7 @@ for (const action of ['bin', 'import', 'generate', 'move', 'duplicate-move', 'ny
 	const archive = await exportScapeProject(project, archiveStore); assert.ok(archive.blob instanceof Blob); await archiveStore.close();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
-		...(nyquist ? { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) } : {}),
+		...(!!nyquist && { nyquistEvaluator: (request: Parameters<typeof nyquist.evaluate>[0]) => Promise.resolve(nyquist.evaluate(request)) }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], '24k.sscape'), () => 'copy');

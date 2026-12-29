@@ -267,10 +267,10 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			: null;
 		const commands: AudioEditorCommand[] = [];
 		if (projectBext || projectIxml || projectCart || projectAdm) commands.push({ type: 'metadata/update', changes: {
-			...(projectBext ? { bext: projectBext } : {}),
-			...(projectIxml ? { ixml: projectIxml } : {}),
-			...(projectCart ? { cart: projectCart } : {}),
-			...(projectAdm ? { adm: projectAdm } : {}),
+			...(!!projectBext && { bext: projectBext }),
+			...(!!projectIxml && { ixml: projectIxml }),
+			...(!!projectCart && { cart: projectCart }),
+			...(!!projectAdm && { adm: projectAdm }),
 		} });
 		commands.push(createAddSourceCommand(attributedSource));
 		if (importOptions.destination === 'project-bin') {
@@ -283,7 +283,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 					sourceId: source.id,
 					clipId: clip.id,
 					trackId: null,
-					...(markerImport ? { timelineAnnotationInterchangeReport: markerImport.report } : {}),
+					...(!!markerImport && { timelineAnnotationInterchangeReport: markerImport.report }),
 				}),
 			};
 		}
@@ -301,7 +301,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 					id: trackId,
 					name: trackName,
 				}, projectSampleRate()),
-				...(Number.isSafeInteger(importOptions.trackIndex) ? { index: importOptions.trackIndex } : {}),
+				...(!!Number.isSafeInteger(importOptions.trackIndex) && { index: importOptions.trackIndex }),
 				...(importOptions.trackPlacement ?? {}),
 			});
 		}
@@ -318,7 +318,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 				sourceId: source.id,
 				clipId: clip.id,
 				trackId,
-				...(markerImport ? { timelineAnnotationInterchangeReport: markerImport.report } : {}),
+				...(!!markerImport && { timelineAnnotationInterchangeReport: markerImport.report }),
 			}),
 		};
 	}
@@ -474,12 +474,12 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 				originalSampleRate: originalSampleRate || decoded.sampleRate,
 				contentSha256: contentIdentity.contentSha256,
 				byteLength: contentIdentity.byteLength,
-				...((wavMetadata.sourceBext || wavMetadata.sourceIxml || wavMetadata.sourceCart || wavMetadata.sourceAdm) ? { opaqueExtensions: {
+				...(!!(wavMetadata.sourceBext || wavMetadata.sourceIxml || wavMetadata.sourceCart || wavMetadata.sourceAdm) && { opaqueExtensions: {
 					...(wavMetadata.sourceBext ? { bext: wavMetadata.sourceBext } : {}),
 					...(wavMetadata.sourceIxml ? { ixml: wavMetadata.sourceIxml } : {}),
 					...(wavMetadata.sourceCart ? { cart: wavMetadata.sourceCart } : {}),
 					...(wavMetadata.sourceAdm ? { adm: wavMetadata.sourceAdm } : {}),
-				} } : {}),
+				} }),
 			}, {
 				title: trackName,
 				sourceDurationFrames: canonical.length,

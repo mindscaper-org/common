@@ -157,8 +157,7 @@ export class FakeContext {
 								emitter.emit('Target.receivedMessageFromTarget', {
 									message: JSON.stringify({ method: 'Debugger.scriptParsed', params: {
 										scriptId: entry.scriptId,
-										...(entry.url.startsWith('wasm:')
-											? { scriptLanguage: 'WebAssembly' } : {}),
+										...(!!entry.url.startsWith('wasm:') && { scriptLanguage: 'WebAssembly' }),
 										url: entry.url,
 									} }),
 									sessionId: 'worker-session',
@@ -200,8 +199,7 @@ export class FakeContext {
 					for (const entry of page.coverageEntries()) {
 						queueMicrotask(() => emitter.emit('Debugger.scriptParsed', {
 							scriptId: entry.scriptId,
-							...(entry.url.startsWith('wasm:')
-								? { scriptLanguage: 'WebAssembly' } : {}),
+							...(!!entry.url.startsWith('wasm:') && { scriptLanguage: 'WebAssembly' }),
 							url: entry.url,
 						}));
 					}

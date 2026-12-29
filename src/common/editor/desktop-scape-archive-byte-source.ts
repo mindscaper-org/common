@@ -160,7 +160,7 @@ async function readExactDesktopRange(
 			headers: { Range: rangeHeader(request) },
 			cache: 'no-store',
 			credentials: 'omit',
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 		assertResponse(response);
 		body = response.body;

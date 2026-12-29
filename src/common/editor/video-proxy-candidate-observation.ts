@@ -164,7 +164,7 @@ export async function observeVideoProxyCandidate(
 		request.identity,
 		state.recipe,
 		Object.freeze({
-			...(request.signal ? { signal: request.signal } : {}),
+			...(!!request.signal && { signal: request.signal }),
 			assertCurrent: () => assertCurrent(request),
 		}),
 	);
@@ -312,7 +312,7 @@ function captureObservationRequest(value: unknown): Readonly<VideoProxyCandidate
 		original: raw.original as Blob,
 		identity: captureOriginalIdentity(raw.identity),
 		originalSourceId: nonEmptyString(raw.originalSourceId, 'video proxy candidate originalSourceId'),
-		...(raw.signal ? { signal: raw.signal } : {}),
+		...(!!raw.signal && { signal: raw.signal }),
 		assertCurrent: raw.assertCurrent as () => void,
 	});
 }

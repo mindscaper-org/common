@@ -69,8 +69,8 @@ export function normalizeMotionRenderPlan(value: unknown): MotionRenderPlan {
 	if (!Number.isSafeInteger(firstFrame + frameCount)) throw new RangeError('Motion render range exceeds exact frame coordinates.');
 	return freezeMotionValue({ identity: { projectId: motionId(identity.projectId), revisionDigest: motionDigest(identity.revisionDigest), compositionId: motionId(identity.compositionId) },
 		width, height, frameRate: motionRational(record.frameRate, 'render frame rate', true), firstFrame, frameCount,
-		...(Object.hasOwn(record, 'temporal') ? { temporal: normalizeMotionTemporalSettings(record.temporal) } : {}),
-		...(Object.hasOwn(record, 'depthOfFieldSamples') ? { depthOfFieldSamples: motionDepthOfFieldSamples(record.depthOfFieldSamples) } : {}) });
+		...(!!Object.hasOwn(record, 'temporal') && { temporal: normalizeMotionTemporalSettings(record.temporal) }),
+		...(!!Object.hasOwn(record, 'depthOfFieldSamples') && { depthOfFieldSamples: motionDepthOfFieldSamples(record.depthOfFieldSamples) }) });
 }
 
 /** One rendered frame at a time, with sink backpressure; duration never determines resident memory. */

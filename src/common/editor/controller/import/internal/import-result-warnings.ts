@@ -35,8 +35,8 @@ export function createImportResultWithWarnings(copy: LegacyPort) {
 		}), ...interchangeMessages].filter(Boolean))];
 		return Object.freeze({
 			...result,
-			...(warnings.length ? { metadataWarnings: Object.freeze([...warnings]) } : {}),
-			...(messages.length ? { notice: messages.join(' '), noticeLocalization: importNoticeLocalization(messages.map((text) => ({ text, localization: localized.get(text) }))) } : {}),
+			...(!!warnings.length && { metadataWarnings: Object.freeze([...warnings]) }),
+			...(!!messages.length && { notice: messages.join(' '), noticeLocalization: importNoticeLocalization(messages.map((text) => ({ text, localization: localized.get(text) }))) }),
 		});
 	};
 }

@@ -388,14 +388,14 @@ function createFixture(options: Readonly<{
 	const productCapabilities = options.productCapabilities ?? { audioEffects: false, videoEffects: true };
 	const runtime = {
 		state, productCapabilities,
-		...(options.withPlaybackPreparation ? { playbackProjectService: {
+		...(!!options.withPlaybackPreparation && { playbackProjectService: {
 			...createPlaybackProjectService(productCapabilities),
 			async prepareProjectForActivation() {
 				events.push('playback:prepared');
 				if (options.disposeAfterPlaybackPreparation) lifetime.beginDisposal();
 				return { release: () => { events.push('playback:released'); } };
 			},
-		} } : {}),
+		} }),
 		effectsState: { beginSwitch() {}, resetScope() {} },
 		lifetime, scapeInspectionQuiescence: createScapeInspectionQuiescence(),
 		projectGeneration: new EditorProjectGeneration(),

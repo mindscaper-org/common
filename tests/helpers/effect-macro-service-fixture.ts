@@ -46,11 +46,11 @@ export function createHarness(options: Readonly<{
 	const target: EffectTarget = {
 		track: targetTrack ?? project.tracks[0], startFrame: 100, endFrame: 300, durationFrames: 200,
 		channelCount: 1, hasAudio: true,
-		...(options.targetDurationFrames ? { endFrame: 100 + options.targetDurationFrames, durationFrames: options.targetDurationFrames } : {}),
-		...(options.targetClipIds ? { clipIds: options.targetClipIds } : {}),
-		...(options.sourceSampleRate ? { sourceId: 'source-a', sourceTrackId: 'track-a', sourceClipId: 'clip-a',
+		...(!!options.targetDurationFrames && { endFrame: 100 + options.targetDurationFrames, durationFrames: options.targetDurationFrames }),
+		...(!!options.targetClipIds && { clipIds: options.targetClipIds }),
+		...(!!options.sourceSampleRate && { sourceId: 'source-a', sourceTrackId: 'track-a', sourceClipId: 'clip-a',
 			sourceSampleRate: options.sourceSampleRate, sourceFrameCount: 10_000,
-			track: { ...project.tracks[0]!, id: 'source-editor:source-a' } } : {}),
+			track: { ...project.tracks[0]!, id: 'source-editor:source-a' } }),
 	};
 	const lifetime = new EditorControllerLifetime();
 	lifetime.markReady();

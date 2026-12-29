@@ -44,8 +44,8 @@ export default function MacroScriptPanel({ controller, copy, script, blocked, on
 				scriptId: script.id,
 				name: script.name,
 				source: script.source,
-				...(fileService?.isDesktop ? { resolveAudioInput: createMacroAudioInputResolver(fileService,
-					(bytes, sampleRate) => controller.engine.decodeAudioData(bytes, { sampleRate })) } : {}),
+				...(!!fileService?.isDesktop && { resolveAudioInput: createMacroAudioInputResolver(fileService,
+					(bytes, sampleRate) => controller.engine.decodeAudioData(bytes, { sampleRate })) }),
 			});
 			if (runRef.current !== operation) return;
 			// The last line is the editor's, not the program's: a run that printed

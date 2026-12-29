@@ -80,7 +80,7 @@ async function decodeBrowserUploadAudio(file: File, signal: AbortSignal | undefi
 	const presentationDuration = presentation?.duration ?? null;
 	signal?.throwIfAborted();
 	const sampleRate = inspectDecodedAudioSampleRate(inputBytes);
-	const options: AudioContextOptions = { latencyHint: 'playback', ...(sampleRate ? { sampleRate } : {}) };
+	const options: AudioContextOptions = { latencyHint: 'playback', ...(!!sampleRate && { sampleRate }) };
 	let context: DecodeContext | null = null;
 	let decoded: DecodedAudio | null = null;
 	try {

@@ -503,7 +503,7 @@ function workerContext(
 ): AssistanceRuntimeFamilyWorkerExecutionContext {
 	return Object.freeze({ job: value, grant: value.grant,
 		settings: Object.freeze(JSON.parse(value.grant.settingsJson) as Record<string, unknown>),
-		...(signal ? { signal } : {}), onProgress() {},
+		...(!!signal && { signal }), onProgress() {},
 	});
 }
 
@@ -574,7 +574,7 @@ function fakeRuntime(
 	}
 	return Object.freeze({ Tensor, InferenceSession: Object.freeze({
 		create: async () => Object.freeze({ inputNames, outputNames, run,
-			...(release ? { release } : {}) }),
+			...(!!release && { release }) }),
 	}) });
 }
 

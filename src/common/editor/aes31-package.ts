@@ -76,7 +76,7 @@ export async function readAdlPackage(blob: Blob, signal?: AbortSignal): Promise<
 			const entry = exact ?? (matches.length === 1 ? matches[0] : undefined);
 			let body = entry && extracted.get(entry.filename);
 			if (entry && !body) { body = await extract(entry); extracted.set(entry.filename, body); }
-			media.push({ ...reference, ...(body ? { blob: body } : {}) });
+			media.push({ ...reference, ...(!!body && { blob: body }) });
 		}
 		return { ...document, media };
 	} finally { await reader.close(); }

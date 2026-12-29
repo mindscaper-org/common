@@ -31,7 +31,7 @@ export function lazyAssistanceWorkflowBridge(value: unknown): LocalAssistanceWor
 		return loaded;
 	};
 	return Object.freeze({
-		...(hasCustody ? { custody: Object.freeze({
+		...(!!hasCustody && { custody: Object.freeze({
 			stageInput: async (...args: Parameters<NonNullable<LocalAssistanceWorkflowBridge['custody']>['stageInput']>) => {
 				const bridge = await resolve();
 				if (!bridge.custody) throw new TypeError('The workflow custody bridge is unavailable.');
@@ -52,14 +52,14 @@ export function lazyAssistanceWorkflowBridge(value: unknown): LocalAssistanceWor
 				if (!bridge.custody) throw new TypeError('The workflow custody bridge is unavailable.');
 				return bridge.custody.release(...args);
 			},
-		}) } : {}),
-		...(hasReadOutput ? { async readOutput(
+		}) }),
+		...(!!hasReadOutput && { async readOutput(
 			...args: Parameters<NonNullable<LocalAssistanceWorkflowBridge['readOutput']>>
 		) {
 			const bridge = await resolve();
 			if (!bridge.readOutput) throw new TypeError('Workflow output review is unavailable.');
 			return bridge.readOutput(...args);
-		} } : {}),
+		} }),
 		createJob: async () => (await resolve()).createJob(),
 		run: async (request: Parameters<LocalAssistanceWorkflowBridge['run']>[0]) =>
 			(await resolve()).run(request),

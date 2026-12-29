@@ -273,7 +273,7 @@ async function beginOrResumeMultipart(client, key, file, artifact, contentType, 
 		const created = await client.createMultipartUpload(stagingKey, {
 			contentType,
 			cacheControl: IMMUTABLE_CACHE_CONTROL,
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 		checkpoint = Object.freeze({ ...identity, stagingKey, uploadId: created.uploadId });
 		await saveUploadCheckpoint(path, checkpoint);
@@ -286,7 +286,7 @@ async function removeUploadCheckpoint(client, checkpoint, path, signal) {
 		checkpoint.stagingKey, checkpoint.uploadId, signal ? { signal } : {},
 	);
 	await client.delete(checkpoint.stagingKey, {
-		acceptedStatuses: [204, 404], ...(signal ? { signal } : {}),
+		acceptedStatuses: [204, 404], ...(!!signal && { signal }),
 	});
 	await rm(path, { force: true });
 }
@@ -304,7 +304,7 @@ async function multipartUpload({ client, key, file, handle, artifact, contentTyp
 	let { checkpoint } = upload;
 	let checkpointPath = upload.path;
 	const stagingStatus = await client.head(checkpoint.stagingKey, {
-		acceptedStatuses: [200, 404], ...(signal ? { signal } : {}),
+		acceptedStatuses: [200, 404], ...(!!signal && { signal }),
 	});
 	if (stagingStatus.status === 404) {
 		const partCount = Math.ceil(artifact.byteLength / partSize);
@@ -313,7 +313,7 @@ async function multipartUpload({ client, key, file, handle, artifact, contentTyp
 		let remoteParts = await client.listParts(
 			checkpoint.stagingKey,
 			checkpoint.uploadId,
-			{ allowMissing: true, ...(signal ? { signal } : {}) },
+			{ allowMissing: true, ...(!!signal && { signal }) },
 		);
 		if (remoteParts === null) {
 			// R2 aborts incomplete multipart uploads after its configured
@@ -328,7 +328,7 @@ async function multipartUpload({ client, key, file, handle, artifact, contentTyp
 			remoteParts = await client.listParts(
 				checkpoint.stagingKey,
 				checkpoint.uploadId,
-				{ allowMissing: true, ...(signal ? { signal } : {}) },
+				{ allowMissing: true, ...(!!signal && { signal }) },
 			);
 			assert(remoteParts !== null, 'New model mirror multipart upload is unavailable');
 		}
@@ -357,12 +357,12 @@ async function multipartUpload({ client, key, file, handle, artifact, contentTyp
 		);
 	}
 	const copied = await client.copy(checkpoint.stagingKey, key, {
-		ifNoneMatch: '*', ...(signal ? { signal } : {}),
+		ifNoneMatch: '*', ...(!!signal && { signal }),
 	});
 	assert(copied.status === 200 || copied.status === 412,
 		`Immutable model copy returned HTTP ${String(copied.status)} for ${key}`);
 	await client.delete(checkpoint.stagingKey, {
-		acceptedStatuses: [204, 404], ...(signal ? { signal } : {}),
+		acceptedStatuses: [204, 404], ...(!!signal && { signal }),
 	});
 	await rm(checkpointPath, { force: true });
 	return Object.freeze({ status: 0, multipart: true, reused: copied.status === 412 });
@@ -410,7 +410,7 @@ export async function uploadImmutableR2File({
 	}
 	throwIfAborted(signal);
 	const existing = await client.head(key, {
-		acceptedStatuses: [200, 404], ...(signal ? { signal } : {}),
+		acceptedStatuses: [200, 404], ...(!!signal && { signal }),
 	});
 	assert(existing.status === 200 || existing.status === 404,
 		`Immutable model lookup returned HTTP ${String(existing.status)} for ${key}`);
@@ -435,7 +435,7 @@ export async function uploadImmutableR2File({
 			contentType,
 			cacheControl: IMMUTABLE_CACHE_CONTROL,
 			ifNoneMatch: '*',
-			...(signal ? { signal } : {}),
+			...(!!signal && { signal }),
 		});
 		assert(response.status === 200 || response.status === 412,
 			`Immutable model write returned HTTP ${String(response.status)} for ${key}`);

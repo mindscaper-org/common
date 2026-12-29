@@ -137,7 +137,7 @@ function normalizeOutputs(
 		if (slots && record.slotId !== slots[index]) {
 			throw new TypeError('Prepared audio publication slots must be complete and canonical.');
 		}
-		return Object.freeze({ ...(slots ? { slotId: slots[index] } : {}), role,
+		return Object.freeze({ ...(!!slots && { slotId: slots[index] }), role,
 			mediaType: admittedMediaType(record.mediaType, role, LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES),
 			maximumByteLength: bytes(record.maximumByteLength) });
 	}));

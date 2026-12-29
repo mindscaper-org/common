@@ -492,8 +492,7 @@ export function createTimelineClipViewModel({
 				durationFrames: clip.durationFrames,
 				envelope: clip.envelope || [],
 			},
-			...(provideAudacitySpectrogram && spectralPcmChannels?.length
-				? { spectrogramWaveform: createSpectrogramSampleViews(
+			...(!!(provideAudacitySpectrogram && spectralPcmChannels?.length) && { spectrogramWaveform: createSpectrogramSampleViews(
 					Array.from(spectralPcmChannels),
 					clip,
 					{
@@ -502,9 +501,8 @@ export function createTimelineClipViewModel({
 							: 0,
 						project: project,
 					},
-				) }
-				: {}),
-			...(frequencyWaveform ? { frequencyWaveform } : {}),
+				) }),
+			...(!!frequencyWaveform && { frequencyWaveform }),
 		};
 		cache?.set(String(clip.id), {
 			source: waveformSource,

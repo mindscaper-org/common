@@ -59,8 +59,7 @@ export function createLabeledAudioClipboardDescriptor(
 				offsetFrame: Number(clip.offsetFrame) + offset,
 				// Each excerpt is a separate aligned pair, even when both came
 				// from the same linked recording. A link may own only two leaves.
-				...(spans.length > 1 && typeof clip.avLinkId === 'string' && clip.avLinkId
-					? { avLinkId: `labeled-${regionIndex}-${clip.avLinkId}` } : {}),
+				...(!!(spans.length > 1 && typeof clip.avLinkId === 'string' && clip.avLinkId) && { avLinkId: `labeled-${regionIndex}-${clip.avLinkId}` }),
 			}));
 			if (existing) existing.clips = [...(existing.clips as DataRecord[]), ...clips];
 			else merged.set(sourceTrackId, { ...value, clips });
