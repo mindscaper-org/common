@@ -41,7 +41,7 @@ test('Audacity band indices and the pointer bank agree from 20 Hz through 20 kHz
 		const curve = createGraphicEqCurve(gains, 'cosine', 24_000);
 		for (const frequency of GRAPHIC_EQ_FREQUENCIES) {
 			assert.ok(Math.abs(curve(frequency) - audacitySingleCosineBand(index, frequency)) < 1e-10,
-				`band ${String(index)} at ${String(frequency)} Hz`);
+				`band ${index} at ${frequency} Hz`);
 		}
 		assert.ok(curve(GRAPHIC_EQ_FREQUENCIES[index]!) > 9);
 	}

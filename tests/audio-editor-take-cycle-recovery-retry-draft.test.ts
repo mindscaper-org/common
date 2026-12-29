@@ -108,7 +108,7 @@ function recoveryFixture(
 			createTakeCycleLiveCaptureSpool(store.rawPcmSpoolRepository),
 		),
 		loadRecoveryEnvelope: () => null,
-		createId(prefix) { nextId += 1; return `${prefix}-${String(nextId)}`; },
+		createId(prefix) { nextId += 1; return `${prefix}-${nextId}`; },
 		activateCommittedSource() {},
 		listRecoveredMedia: () => [],
 	});

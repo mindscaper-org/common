@@ -80,8 +80,8 @@ test('overlap lane choice matches an independent first-fit oracle over ties, reu
 		for (const field of ['timelineStartFrame', 'durationFrames'] as const) {
 			const clips = [...createFixtureArray(80, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 })), { id: 'late-invalid', timelineStartFrame: 0, durationFrames: 100, [field]: value }];
 			const expected = capture(() => linearOracle(clips));
-			assert.deepEqual(capture(() => assignAup4OverlapLanes(clips)), expected, `${field}: ${String(value)}`);
-			assert.deepEqual(capture(() => legacyOverlapLanes(clips)), expected, `legacy ${field}: ${String(value)}`);
+			assert.deepEqual(capture(() => assignAup4OverlapLanes(clips)), expected, `${field}: ${value}`);
+			assert.deepEqual(capture(() => legacyOverlapLanes(clips)), expected, `legacy ${field}: ${value}`);
 		}
 	}
 	for (const id of [Symbol('clip'), { toString() { throw new Error('identity conversion'); } }]) {

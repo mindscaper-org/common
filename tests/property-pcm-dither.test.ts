@@ -80,7 +80,7 @@ test('a seeded generator is deterministic and stays inside [0, 1)', () => {
 			const wrapped = createSeededRandom(seed + 2 ** 32) as () => number;
 			for (let draw = 0; draw < draws; draw += 1) {
 				const value = first();
-				assert.ok(value >= 0 && value < 1, `draw ${String(draw)} was ${String(value)}`);
+				assert.ok(value >= 0 && value < 1, `draw ${draw} was ${value}`);
 				assert.equal(second(), value, 'the same seed must replay the same stream');
 				assert.equal(wrapped(), value, 'the seed is a 32-bit value');
 			}
@@ -106,10 +106,10 @@ test('a seeded generator is uniform over [0, 1)', () => {
 			counts.forEach((count, bucket) => {
 				assert.ok(
 					Math.abs(count - expected) <= expected * 0.15,
-					`bucket ${String(bucket)} held ${String(count)} of an expected ${String(expected)}`,
+					`bucket ${bucket} held ${count} of an expected ${expected}`,
 				);
 			});
-			assert.ok(Math.abs(total / DRAWS - 0.5) <= 0.01, `mean was ${String(total / DRAWS)}`);
+			assert.ok(Math.abs(total / DRAWS - 0.5) <= 0.01, `mean was ${total / DRAWS}`);
 		}),
 		{ seed: SEED, numRuns: 20 },
 	);
@@ -129,11 +129,11 @@ test('each mode stays inside the amplitude its header documents', () => {
 				for (let sample = 0; sample < samples; sample += 1) {
 					const channel = sample % channelCount;
 					const noise = noiseOf(mode, random, channel, state);
-					assert.ok(Number.isFinite(noise), `mode ${mode} produced ${String(noise)}`);
-					assert.ok(Math.abs(noise) <= peak, `mode ${mode} reached ${String(noise)} past ${String(peak)} LSB`);
+					assert.ok(Number.isFinite(noise), `mode ${mode} produced ${noise}`);
+					assert.ok(Math.abs(noise) <= peak, `mode ${mode} reached ${noise} past ${peak} LSB`);
 					// The high-pass variant differences successive centred uniform
 					// draws, so its carried state remains a bounded uniform value.
-					assert.ok(Math.abs(state[channel]) <= 1, `carried state reached ${String(state[channel])}`);
+					assert.ok(Math.abs(state[channel]) <= 1, `carried state reached ${state[channel]}`);
 				}
 				if (mode === 'none') assert.equal(state.every((value) => value === 0), true);
 			},
@@ -156,7 +156,7 @@ test('the uniform-fed entry point produces exactly what the drawing one does', (
 					const queue = [first, second];
 					const drawn = noiseOf(mode, () => queue.shift() ?? 0, channel, drawnState);
 					const supplied = noiseFromUniforms(mode, first, second, channel, suppliedState);
-					assert.equal(drawn, supplied, `mode ${mode} disagreed at index ${String(index)}`);
+					assert.equal(drawn, supplied, `mode ${mode} disagreed at index ${index}`);
 					assert.ok(Math.abs(supplied) <= DOCUMENTED_PEAK[mode]);
 				});
 				// A real-time processor draws unconditionally so the stream stays in
@@ -181,7 +181,7 @@ test('the noise a mode adds is centred on zero', () => {
 			for (let sample = 0; sample < SAMPLES; sample += 1) total += noiseOf(mode, random, 0, state);
 			assert.ok(
 				Math.abs(total / SAMPLES) <= 0.01,
-				`mode ${mode} averaged ${String(total / SAMPLES)} LSB, which would bias the quantizer`,
+				`mode ${mode} averaged ${total / SAMPLES} LSB, which would bias the quantizer`,
 			);
 		}),
 		{ seed: SEED, numRuns: 12 },

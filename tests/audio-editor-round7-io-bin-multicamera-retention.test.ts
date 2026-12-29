@@ -10,7 +10,7 @@ import { createVideoSource } from '../src/common/editor/project-media-factory.ts
 import { createFramescaperMulticameraMenuItems, type FramescaperMulticameraMenuCommand } from '../src/common/editor/ui/framescaper-multicamera-menu.ts';
 
 for (const grouped of [true, false]) for (const operation of ['remove', 'replace'] as const) {
-	test(`${operation} an inactive camera bin entry retains only its existing group ownership (${String(grouped)})`, () => {
+	test(`${operation} an inactive camera bin entry retains only its existing group ownership (${grouped})`, () => {
 		let project = createFramescaperProject(PROFILE, { id: 'programme', sampleRate: 48_000,
 			sources: ['camera-a', 'camera-b'].map((id, index) => createVideoSource({ id,
 				name: `${id}.mp4`, storageKey: `media/${id}.mp4`, mimeType: 'video/mp4', contentSha256: (index ? '34' : '12').repeat(32),

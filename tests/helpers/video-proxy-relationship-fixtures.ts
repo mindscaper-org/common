@@ -112,11 +112,11 @@ export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) 
 	const probeCount = options.probeCount ?? 1;
 	const failingProbes = options.failingProbes ?? new Set<number>();
 	const probes = createFixtureArray(probeCount, (index) => Object.freeze({
-		id: `exact-probe-${String(index + 1)}`,
+		id: `exact-probe-${index + 1}`,
 		async probe(input: Blob): Promise<VideoTimingProbeResult> {
 			counters.probeCalls += 1;
 			seen.probeCandidate = input;
-			if (failingProbes.has(index)) throw new Error(`probe ${String(index + 1)} unavailable`);
+			if (failingProbes.has(index)) throw new Error(`probe ${index + 1} unavailable`);
 			return probeResult;
 		},
 	}));

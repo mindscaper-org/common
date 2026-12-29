@@ -97,13 +97,13 @@ test('an 8 GiB logical desktop Scape descriptor reads only its requested range',
 		fetch: async (_url: string, init: RequestInit) => {
 			const range = new Headers(init.headers).get('Range');
 			assert.ok(range);
-			assert.equal(range, `bytes=${String(lastOffset)}-${String(lastOffset)}`);
+			assert.equal(range, `bytes=${lastOffset}-${lastOffset}`);
 			ranges.push(range);
 			return new Response(Uint8Array.of(0x5a), {
 				status: 206,
 				headers: {
 					'Content-Length': '1',
-					'Content-Range': `bytes ${String(lastOffset)}-${String(lastOffset)}/${String(logicalSize)}`,
+					'Content-Range': `bytes ${lastOffset}-${lastOffset}/${logicalSize}`,
 				},
 			});
 		},
@@ -115,7 +115,7 @@ test('an 8 GiB logical desktop Scape descriptor reads only its requested range',
 		async (source: ScapeArchiveByteSource) => source.read({ offset: lastOffset, length: 1 }),
 	);
 	assert.deepEqual(value, Uint8Array.of(0x5a));
-	assert.deepEqual(ranges, [`bytes=${String(lastOffset)}-${String(lastOffset)}`]);
+	assert.deepEqual(ranges, [`bytes=${lastOffset}-${lastOffset}`]);
 });
 
 test('one desktop range scope spans Scape inspection, decision, and import', async () => {
@@ -412,7 +412,7 @@ function exactRangeResponse(bytes: Uint8Array, range: string): Response {
 		status: 206,
 		headers: {
 			'Content-Length': String(body.byteLength),
-			'Content-Range': `bytes ${String(offset)}-${String(end)}/${String(bytes.byteLength)}`,
+			'Content-Range': `bytes ${offset}-${end}/${bytes.byteLength}`,
 		},
 	});
 }

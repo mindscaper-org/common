@@ -12,7 +12,7 @@ async function render(data: MidiClipData) {
 	try { return await renderer.render(0, 16000); } finally { await renderer.close(); }
 }
 
-for (const initialPan of [0, null]) test(`reversing a recorded MIDI pan trajectory retains initial pan ${String(initialPan)} on delivery`, async () => {
+for (const initialPan of [0, null]) test(`reversing a recorded MIDI pan trajectory retains initial pan ${initialPan} on delivery`, async () => {
 	const f = midiServiceFixture();
 	await f.service.importDocument(parseMidiFile(writeMidiFile(midiPanTrajectory(initialPan)), { sampleRate: 8000 }));
 	await f.service.setInstrument(f.project().tracks[0]!.id, 'fluidsynth');

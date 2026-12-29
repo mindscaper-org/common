@@ -70,7 +70,7 @@ test('serial CPU execution derives only the current table and retires it before 
 	const held = new Promise<void>(resolve => { release = resolve; }), signal = new AbortController(); let settled = false;
 	try {
 		const promise = withGlobalDevelopPixelFrameV1({ frame: { descriptor, pixels: new Native([0,0,0,0,128,128,128,1,255,255,255,127]) },
-			effects: Array.from({ length: 65 }, (_, n) => wheel({ highlightsLuminance: 100 }, `wheel-${String(n)}`)), signal: signal.signal }, async frame => {
+			effects: Array.from({ length: 65 }, (_, n) => wheel({ highlightsLuminance: 100 }, `wheel-${n}`)), signal: signal.signal }, async frame => {
 			assert.equal(tables.length, 65); assert.ok(tables.every(table => table.every(byte => byte === 0))); entered(); await held;
 			assert.equal(frame.pixels[3], 0); throw failure;
 		}, { limits, maximumEffects: 100_000 }).finally(() => { settled = true; });

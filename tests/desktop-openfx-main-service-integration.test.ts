@@ -449,7 +449,7 @@ async function createFixture(context: TestContext, options: FixtureOptions = {})
 				requestedSuites: ['OfxImageEffectSuite', 'OfxPropertySuite', 'OfxParameterSuite',
 					'OfxInteractSuite', 'OfxDrawSuite'],
 			}));
-			const path = join(root, `scan-${String(scanJobs)}.json`);
+			const path = join(root, `scan-${scanJobs}.json`);
 			await writeFile(path, descriptor);
 			const completion = { streamId: grant.descriptor.streamId,
 				byteLength: descriptor.byteLength, sha256: digest(descriptor) };
@@ -482,20 +482,20 @@ async function createFixture(context: TestContext, options: FixtureOptions = {})
 			const grant = request.grant as HelperOfxHostJobGrant;
 			const transfers = request.dataPlaneTransfers!;
 			await receiveHelperDataPlaneFile({ binding: grant.plan,
-				port: transfers[0]!.port as never, path: join(root, `plan-${String(hostJobs)}.json`) });
+				port: transfers[0]!.port as never, path: join(root, `plan-${hostJobs}.json`) });
 			let portIndex = 1;
 			for (const [index, timing] of (grant.videoTimingAssets ?? []).entries()) {
 				videoTimingStreams += 1;
 				await receiveHelperDataPlaneFile({ binding: timing.binding,
 					port: transfers[portIndex++]!.port as never,
-					path: join(root, `timing-${String(hostJobs)}-${String(index)}.scti`) });
+					path: join(root, `timing-${hostJobs}-${index}.scti`) });
 			}
 			for (const [index, input] of grant.inputs.entries()) {
 				await receiveHelperDataPlaneFile({ binding: input.frame,
 					port: transfers[portIndex + index]!.port as never,
-					path: join(root, `input-${String(hostJobs)}-${String(index)}.rgba`) });
+					path: join(root, `input-${hostJobs}-${index}.rgba`) });
 			}
-			const outputPath = join(root, `output-${String(hostJobs)}.rgba`);
+			const outputPath = join(root, `output-${hostJobs}.rgba`);
 			await writeFile(outputPath, OUTPUT_BYTES);
 			const completion = { streamId: grant.output.frame.streamId,
 				byteLength: OUTPUT_BYTES.byteLength, sha256: digest(OUTPUT_BYTES) };

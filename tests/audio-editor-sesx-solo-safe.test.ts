@@ -15,7 +15,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { encodeWav } from '../src/common/editor/wav.js';
 
 for (const solo of [false, true]) for (const safe of [false, true]) for (const muted of [false, true]) {
-	test(`Audition solo-safe programme: solo=${String(solo)}, safe=${String(safe)}, mute=${String(muted)}`, async context => {
+	test(`Audition solo-safe programme: solo=${solo}, safe=${safe}, mute=${muted}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context);
 		let ordinal = 0;
 		const plan = buildSesxProject(parseSesxDocument(sesxSoloSafeSession(solo, safe, muted)), {
@@ -48,7 +48,7 @@ test('desktop File Open imports and renders a solo-safe SESX track through real 
 		});
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 		const peak = output[0]!.reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
-		assert.ok(Math.abs(peak - .25) < .00001, `saved solo-safe programme peak ${String(peak)}`);
+		assert.ok(Math.abs(peak - .25) < .00001, `saved solo-safe programme peak ${peak}`);
 		assert.equal(hardware.releasedSessions.length, 1);
 	} finally { await controller.dispose(); await native.dispose(); }
 });

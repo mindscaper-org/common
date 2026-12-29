@@ -59,7 +59,7 @@ test('speaker attribution scales each admitted interval once', () => {
 	} finally {
 		Object.defineProperty(globalThis, 'BigInt', descriptor);
 	}
-	assert.ok(conversions <= 18, `scaled ${String(conversions)} interval bounds`);
+	assert.ok(conversions <= 18, `scaled ${conversions} interval bounds`);
 });
 
 test('speaker attribution aggregates disjoint turns and resolves exact ties by stable speaker id', () => {

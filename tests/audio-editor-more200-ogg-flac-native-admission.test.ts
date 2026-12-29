@@ -11,10 +11,10 @@ import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { libflacOggPipeFixture } from './helpers/libflac-ogg-pipe-fixture.ts';
 
-for (const generic of [true, false]) test(`File Import Ogg-FLAC retains native PCM with generic name=${String(generic)}`, async () => {
+for (const generic of [true, false]) test(`File Import Ogg-FLAC retains native PCM with generic name=${generic}`, async () => {
 	const original = await ordinaryOggFlacFixture();
 	const file = new File([original], generic ? 'Recorder.bin' : original.name, { type: generic ? '' : original.type });
-	const { store } = await createTwoTrackFixture(`ogg-flac-${String(generic)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`ogg-flac-${generic}`, new Map<string, Float32Array>(), 48_000);
 	const input = new MockAudioBuffer(1, 1024, 48_000); let decodes = 0;
 	for (let frame = 0; frame < input.length; frame++) input.getChannelData(0)[frame] = .3 * Math.sin(2 * Math.PI * 440 * frame / 48_000);
 	const engine = Object.assign(createMemoryEngine(), { async decodeAudioData(bytes: ArrayBuffer, options: Readonly<{ sampleRate: number | null }>) {

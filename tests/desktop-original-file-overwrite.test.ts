@@ -205,7 +205,7 @@ test('concurrent project publications keep both selected files and at most one r
 	const paths = [join(entry.root, 'left.sscape'), join(entry.root, 'right.sscape')];
 	const staged = await Promise.all(paths.map(async (path, index) => {
 		const target = await entry.originals.registerProjectSave(path, { owner: OWNER });
-		const bytes = new TextEncoder().encode(`snapshot ${String(index)}`);
+		const bytes = new TextEncoder().encode(`snapshot ${index}`);
 		const { writeId } = await entry.saves.begin({ targetId: target.id, size: bytes.byteLength, owner: OWNER });
 		await entry.saves.writeChunk({ writeId, offset: 0, bytes, owner: OWNER });
 		return { target, writeId };
@@ -243,7 +243,7 @@ test('native import IPC grants original authority and releases it through owner-
 		desktopSmokeProbe: { resolveOpenPaths: () => null, resolveSavePath: () => null },
 		dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [entry.path] }) },
 		handle: (channel: string, listener: (event: unknown, value: unknown) => unknown) => { handlers.set(channel, listener); },
-		opaqueId: (id: unknown, size: number) => { if (typeof id !== 'string' || !new RegExp(`^[a-f0-9]{${String(size)}}$`, 'u').test(id)) throw new TypeError('Invalid opaque identifier'); return id; },
+		opaqueId: (id: unknown, size: number) => { if (typeof id !== 'string' || !new RegExp(`^[a-f0-9]{${size}}$`, 'u').test(id)) throw new TypeError('Invalid opaque identifier'); return id; },
 		ownerFor: () => OWNER, pendingOpenProjects: {}, windowFor: () => null,
 	});
 	const selected = await handlers.get(IPC.chooseFiles)!({}, { purpose: 'audio' }) as Array<{ originalFile: { id: string; name: string } }>;

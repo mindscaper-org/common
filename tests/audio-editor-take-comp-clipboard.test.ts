@@ -76,7 +76,7 @@ function idFactory() {
 	return (prefix = 'id'): string => {
 		const count = (counts.get(prefix) || 0) + 1;
 		counts.set(prefix, count);
-		return `${prefix}-copy-${String(count)}`;
+		return `${prefix}-copy-${count}`;
 	};
 }
 

@@ -290,7 +290,7 @@ function rendererBridge(): LocalAssistanceBridge {
 }
 
 function model(index: number) {
-	return Object.freeze({ modelId: `model-${String(index + 1)}`, version: '1.0.0',
+	return Object.freeze({ modelId: `model-${index + 1}`, version: '1.0.0',
 		artifactSha256s: Object.freeze(['6'.repeat(64)]) });
 }
 

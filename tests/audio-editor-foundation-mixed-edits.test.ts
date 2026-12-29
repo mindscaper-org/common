@@ -68,7 +68,7 @@ test('sub-frame mixed ripple is one no-op even when the range intersects clips',
 test('grouped video move reuses one frame delta instead of rounding each absolute start', () => {
 	const source = videoSource();
 	const clips = [0, 3].map((sequenceStartFrame, index) => createVideoClip({
-		id: `video-${String(index + 1)}`, sourceId: source.id, sequenceId: 'main',
+		id: `video-${index + 1}`, sourceId: source.id, sequenceId: 'main',
 		sequenceStartFrame, sequenceFrameCount: 1,
 		sourceInFrame: index, sourceFrameCount: 1,
 		groupId: 'group',
@@ -267,7 +267,7 @@ test('video split uses one conformed sequence boundary for both halves', () => {
 	const runtime = projectForCommand(project);
 	let nextId = 0;
 	const command = prepareLinkedSplitCommand(runtime, 'video', 2_759, (prefix) => (
-		`${prefix}-split-${String(nextId++)}`
+		`${prefix}-split-${nextId++}`
 	));
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);
@@ -292,7 +292,7 @@ test('linked split reuses the video-conformed boundary for both A/V pairs', () =
 	const runtime = projectForCommand(project);
 	let nextId = 0;
 	const command = prepareLinkedSplitCommand(runtime, 'audio', 2_759, (prefix) => (
-		`${prefix}-split-${String(nextId++)}`
+		`${prefix}-split-${nextId++}`
 	));
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);
@@ -327,7 +327,7 @@ test('video overwrite cuts inactive material at the active clip conformed bounda
 	let nextId = 0;
 	const command = prepareTransformClipsCommand(runtime, [{
 		clipId: 'moving', trackId: 'video-track', changes: { timelineStartFrame: 2_759 },
-	}], { overwrite: true }, (prefix) => `${prefix}-overwrite-${String(nextId++)}`);
+	}], { overwrite: true }, (prefix) => `${prefix}-overwrite-${nextId++}`);
 	assertConformedOverwrite(project, command as AudioEditorCommand);
 });
 
@@ -337,7 +337,7 @@ test('single-clip overwrite cuts inactive material at the active clip conformed 
 	let nextId = 0;
 	const command = prepareOverwriteClipCommand(runtime, 'moving', {
 		trackId: 'video-track', changes: { timelineStartFrame: 2_759 },
-	}, (prefix) => `${prefix}-overwrite-${String(nextId++)}`);
+	}, (prefix) => `${prefix}-overwrite-${nextId++}`);
 	assertConformedOverwrite(project, command as AudioEditorCommand);
 });
 
@@ -347,7 +347,7 @@ test('video overwrite propagates its conformed cut through an inactive linked A/
 	let nextId = 0;
 	const command = prepareTransformClipsCommand(runtime, [{
 		clipId: 'moving', trackId: 'video-track', changes: { timelineStartFrame: 2_759 },
-	}], { overwrite: true }, (prefix) => `${prefix}-overwrite-${String(nextId++)}`);
+	}], { overwrite: true }, (prefix) => `${prefix}-overwrite-${nextId++}`);
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 
 	assert.deepEqual(

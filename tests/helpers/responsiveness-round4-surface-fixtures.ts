@@ -7,8 +7,8 @@ import { createFixtureArray } from './generated-fixture-arrays.ts';
 export function mixerSurfaceFixture(count = 30) {
 	const strip = (id: string) => ({ id, name: id, color: '', collapsed: false, gain: 1, pan: 0, mute: false,
 		solo: false, effectsActive: true, effects: [], channelCount: 2 });
-	const groups = createFixtureArray(count, (index) => strip(`group-${String(index)}`));
-	const sends = createFixtureArray(count, (index) => strip(`send-${String(index)}`));
+	const groups = createFixtureArray(count, (index) => strip(`group-${index}`));
+	const sends = createFixtureArray(count, (index) => strip(`send-${index}`));
 	const base = createDefaultMixerGraphV21([{ id: 'track', channelCount: 2 }], 2);
 	const mixer = normalizeMixerGraphV21({ ...base, groups, sends, edges: [...base.edges,
 		...[...groups, ...sends].map(node => ({ id: `assignment:mixer-node:${node.id}:master`, kind: 'assignment',

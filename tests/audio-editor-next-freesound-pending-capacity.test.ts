@@ -29,7 +29,7 @@ for (const existingLocal of [false, true]) {
 				throw new Error(`Unexpected request: ${path}`);
 			},
 		});
-		const session = createFreesoundPanelSession(client, { createId: () => `upload-${String(++id)}` });
+		const session = createFreesoundPanelSession(client, { createId: () => `upload-${++id}` });
 		const initialized = session.initialize();
 		await pendingRequested.promise;
 		assert.equal(session.getSnapshot().auth.status, 'connected');

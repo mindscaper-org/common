@@ -28,7 +28,7 @@ function identity(index = 0, body = 'body'): BinaryDerivativeCacheIdentityV1 {
 
 let serial = 0;
 async function fixture(profile = PROFILE, preferOpfs = false) {
-	const name = `binary-cache-${String(++serial)}`, indexedDB = createInstrumentedIndexedDB();
+	const name = `binary-cache-${++serial}`, indexedDB = createInstrumentedIndexedDB();
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
 	const lifecycle = new MediaAssetLifecycleCoordinator(), files = new Map<string, Blob>();
 	const writeSpans: number[] = [];
@@ -38,7 +38,7 @@ async function fixture(profile = PROFILE, preferOpfs = false) {
 	const binary = {
 		async planBinaryWriter(): Promise<OpfsBinaryWriterPlan | null> {
 			if (!preferOpfs) return null;
-			const path = `cache-${String(++paths)}.blob`;
+			const path = `cache-${++paths}.blob`;
 			const chunks: Uint8Array<ArrayBuffer>[] = [];
 			return { path, open: async () => ({ path,
 				write: async (bytes, options) => { await onWrite?.(); options?.signal?.throwIfAborted(); writeSpans.push(bytes.byteLength); chunks.push(Uint8Array.from(bytes)); files.set(path, new Blob(chunks)); },
@@ -409,14 +409,14 @@ test('prefix inventory seeks across unrelated namespaces without collecting thei
 	try {
 		await f.cache.store(identity(), new Blob(['body']), hash('body'));
 		for (let index = 0; index < 2_000; index++) {
-			f.indexedDB.seedRecord(f.name, INVENTORY, { key: `aaaa:${String(index)}`, unexpected: new Blob(['other body']) });
-			f.indexedDB.seedRecord(f.name, INVENTORY, { key: `zzzz:${String(index)}`, unexpected: new Blob(['other body']) });
+			f.indexedDB.seedRecord(f.name, INVENTORY, { key: `aaaa:${index}`, unexpected: new Blob(['other body']) });
+			f.indexedDB.seedRecord(f.name, INVENTORY, { key: `zzzz:${index}`, unexpected: new Blob(['other body']) });
 		}
 		const start = f.indexedDB.stats.cursorRequests.length;
 		const narrow = new BinaryDerivativeCacheRepositoryV1({ memory: getMemoryDatabase(f.name), database: async () => f.database }, f.binary, f.lifecycle, { ...PROFILE, maximumEntries: 0 });
 		assert.deepEqual(await narrow.trim(), { removedEntries: 1, removedBytes: 4, more: false });
 		const delivered = f.indexedDB.stats.cursorRequests.slice(start).reduce((count: number, cursor: { delivered: number }) => count + cursor.delivered, 0);
-		assert.ok(delivered <= 8, `prefix seek delivered ${String(delivered)} records`);
+		assert.ok(delivered <= 8, `prefix seek delivered ${delivered} records`);
 		assert.equal(f.indexedDB.recordCount(f.name, INVENTORY), 4_000);
 		assert.equal(f.indexedDB.stats.getAllRequests.length, 0);
 	} finally { f.database.close(); }

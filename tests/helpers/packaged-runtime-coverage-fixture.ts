@@ -136,7 +136,7 @@ export class FakeContext {
 							: {
 								scriptSource: request.params?.scriptId === 'coverage-worklet-hook'
 									? INSTALL_WORKLET_COVERAGE_CHECKPOINT
-									: `worker-source:${String(request.params?.scriptId)}`,
+									: `worker-source:${request.params?.scriptId}`,
 							};
 					} else if (request.method === 'Profiler.takePreciseCoverage') {
 						result = {
@@ -211,7 +211,7 @@ export class FakeContext {
 						.find(({ scriptId }) => scriptId === parameters?.scriptId);
 					return entry?.url.startsWith('wasm:')
 						? { bytecode: 'AGFzbQEAAAA=', scriptSource: '' }
-						: { scriptSource: `source:${String(parameters?.scriptId)}` };
+						: { scriptSource: `source:${parameters?.scriptId}` };
 				}
 				if (method === 'Profiler.takePreciseCoverage') {
 					return { result: page.takeCoverageEntries() };

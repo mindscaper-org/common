@@ -52,12 +52,12 @@ test('signature helpers reject ambiguous and invalid maps', () => {
 
 test('maximum-size signature maps resolve one boundary without quadratic rescans', () => {
 	const map = { events: createFixtureArray(4_096, (bar) => ({
-		id: `signature-${String(bar)}`, bar, numerator: bar % 2 ? 7 : 4, denominator: bar % 2 ? 8 : 4,
+		id: `signature-${bar}`, bar, numerator: bar % 2 ? 7 : 4, denominator: bar % 2 ? 8 : 4,
 	})) };
 	const target = barStartBeat(4_095, map);
 	const startedAt = performance.now();
 	const boundaries = surroundingBarBoundaries(target, map);
 	const elapsed = performance.now() - startedAt;
 	assert.equal(boundaries.lowerBar, 4_095);
-	assert.ok(elapsed < 750, `signature boundary lookup took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `signature boundary lookup took ${Math.round(elapsed)} ms`);
 });

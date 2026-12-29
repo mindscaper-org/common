@@ -21,7 +21,7 @@ const target: TrackAutomationTargetV21 = { key: descriptor.id, address, descript
 
 for (const kind of ['point', 'bezier'] as const) for (const buttons of [4, 2]) {
 	for (const phase of ['release', 'auxiliary', 'foreign', 'touch', 'pen'] as const) {
-		test(`${kind} automation respects ${phase} with buttons ${String(buttons)}`, async () => {
+		test(`${kind} automation respects ${phase} with buttons ${buttons}`, async () => {
 			const dom = installReactTestDom();
 			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 			const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

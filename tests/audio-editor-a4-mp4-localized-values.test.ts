@@ -8,7 +8,7 @@ import { BlobSource, EncodedPacketSink, Input, MP4 } from 'mediabunny';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { LOCALIZED_M4A_ARTIST, localizedM4aMetadataFixture } from './helpers/localized-m4a-metadata-fixture.ts';
 
-for (const style of ['mdta', 'ilst'] as const) for (const multiple of [false, true]) test(`MP4 ${style} import retains localized text data values; multiple=${String(multiple)}`, async () => {
+for (const style of ['mdta', 'ilst'] as const) for (const multiple of [false, true]) test(`MP4 ${style} import retains localized text data values; multiple=${multiple}`, async () => {
 	const file = await localizedM4aMetadataFixture(multiple, style);
 	const inspected = await inspectImportedMediaMetadata(file);
 	assert.deepEqual(inspected.warnings, []);

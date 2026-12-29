@@ -43,7 +43,7 @@ test('preparing a sequence-wide Bin Insert does not rebuild every lane for each 
 });
 
 for (const mode of ['insert', 'overwrite'] as const) for (const point of [0, 15]) {
-	test(`public Bin ${mode} at sequence frame ${String(point)} preserves the Title lane and one Undo`, async context => {
+	test(`public Bin ${mode} at sequence frame ${point} preserves the Title lane and one Undo`, async context => {
 		const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 			indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 			storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
@@ -112,7 +112,7 @@ for (const mode of ['insert', 'overwrite'] as const) for (const point of [0, 15]
 	});
 }
 
-for (const point of [0, 5]) test(`public Bin Insert at ${String(point)} preserves animated image source phase`, async context => {
+for (const point of [0, 5]) test(`public Bin Insert at ${point} preserves animated image source phase`, async context => {
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),

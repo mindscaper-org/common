@@ -468,7 +468,7 @@ test('finite extreme values evaluate finitely for every interpolation shape', ()
 		});
 		for (let step = 0; step <= 64; step += 1) {
 			const value = evaluateInterpolationCurve(curve, rational(step, 64));
-			assert.equal(Number.isFinite(value), true, `${shape.kind} step ${String(step)}`);
+			assert.equal(Number.isFinite(value), true, `${shape.kind} step ${step}`);
 			assert.ok(value <= maximum && value >= -maximum);
 		}
 		assert.equal(evaluateInterpolationCurve(curve, rational(1, 2)), 0);

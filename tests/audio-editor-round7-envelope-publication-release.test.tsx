@@ -13,7 +13,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const button of [1, 2]) {
-	test(`native clip-gain publication waits for the primary release after hardware ${String(button)}`, async context => {
+	test(`native clip-gain publication waits for the primary release after hardware ${button}`, async context => {
 		context.mock.timers.enable({ apis: ['setTimeout'] });
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

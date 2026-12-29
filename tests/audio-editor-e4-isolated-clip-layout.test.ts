@@ -8,12 +8,12 @@ import { audacitySelectionChannelCount } from '../src/common/editor/audacity-sel
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 
 function fixture(width: number) {
-	return createSoundscaperProject({ id: `clip-layout-${String(width)}`,
+	return createSoundscaperProject({ id: `clip-layout-${width}`,
 		sources: [createAudioSource({ id: 'mono', channelCount: 1, frameCount: 48000 }), createAudioSource({ id: 'wide', channelCount: width, frameCount: 12000 })],
 		clips: [createAudioClip({ id: 'mono-clip', sourceId: 'mono', durationFrames: 48000 }), createAudioClip({ id: 'wide-clip', sourceId: 'wide', durationFrames: 12000 })],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['mono-clip', 'wide-clip'] })] });
 }
-for (const width of [2, 6]) test(`selected mono capture does not inherit an unselected ${String(width)}-channel source layout`, () => {
+for (const width of [2, 6]) test(`selected mono capture does not inherit an unselected ${width}-channel source layout`, () => {
 	const runtime = resolveRuntimeProjectProjection(fixture(width));
 	const project = { ...runtime, tracks: runtime.tracks.filter(track => track.type === 'audio') };
 	const before = structuredClone(project);

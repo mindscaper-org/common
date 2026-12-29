@@ -13,9 +13,9 @@ export function nightlyProductSitesFixture(
 ): NonNullable<DesktopNightlyTestsDependencies['startProductSites']> {
 	return async ({ payloadRoot, environment = {} }) => {
 		const origins = Object.freeze({
-			soundscaper: `http://127.0.0.1:${String(firstPort)}`,
-			framescaper: `http://127.0.0.1:${String(firstPort + 1)}`,
-			motionscaper: `http://127.0.0.1:${String(firstPort + 2)}`,
+			soundscaper: `http://127.0.0.1:${firstPort}`,
+			framescaper: `http://127.0.0.1:${firstPort + 1}`,
+			motionscaper: `http://127.0.0.1:${firstPort + 2}`,
 		});
 		const browserEnvironment: DesktopNightlyTestsEnvironment = Object.freeze({
 			...environment,

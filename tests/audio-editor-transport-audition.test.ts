@@ -105,7 +105,7 @@ for (const promoted of [true, false]) test(`project-end transport ${promoted ? '
 	const { controller, open } = await createClipboardCustody(context);
 	const sampleRate = 48_000, frameCount = 4_800, startSample = 14_400, endSample = 19_200;
 	const compEnd = 18_003;
-	const project = createSoundscaperProject({ id: `transport-take-${String(promoted)}`, sampleRate,
+	const project = createSoundscaperProject({ id: `transport-take-${promoted}`, sampleRate,
 		sources: [{ id: 'pcm', kind: 'audio', storageKey: 'pcm', sampleRate, frameCount, channelCount: 1 }],
 		tracks: [{ id: 'voice', type: 'audio', clipIds: [] }, { id: 'guide', type: 'audio', clipIds: ['ordinary'] }],
 		clips: [{ id: 'ordinary', sourceId: 'pcm', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: frameCount }],

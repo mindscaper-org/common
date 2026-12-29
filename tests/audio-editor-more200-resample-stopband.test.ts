@@ -18,12 +18,12 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 const rms = (values: readonly number[]) => Math.sqrt(values.reduce((sum, value) => sum + value * value, 0) / values.length);
 for (const [inputRate, outputRate] of [[96_000, 8_000], [192_000, 8_000], [96_000, 48_000]] as const) {
-	test(`File Open and Resample filter unsupported frequencies at ${String(inputRate)} to ${String(outputRate)} Hz`, async context => {
+	test(`File Open and Resample filter unsupported frequencies at ${inputRate} to ${outputRate} Hz`, async context => {
 		const runtime = createSoundscaperProjectRuntimeSelection();
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const archiveStore = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}:archive` });
 		const source = createAudioSource({ id: 'source', sampleRate: inputRate, frameCount: inputRate / 2, channelCount: 2 });
-		const original = createSoundscaperProject({ id: `stopband-${String(inputRate)}-${String(outputRate)}`, sampleRate: 48_000, sources: [source],
+		const original = createSoundscaperProject({ id: `stopband-${inputRate}-${outputRate}`, sampleRate: 48_000, sources: [source],
 			clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 24_000, sourceDurationFrames: source.frameCount })],
 			tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
 		const writer = await archiveStore.beginSourceWrite(source.storageKey, source);
@@ -49,9 +49,9 @@ for (const [inputRate, outputRate] of [[96_000, 8_000], [192_000, 8_000], [96_00
 			for (const [index, channel] of chunk.channels.entries()) for (const value of channel) channels[index]!.push(value);
 		}
 		const levels = channels.map(channel => rms(channel.slice(outputRate / 10, outputRate * .4)));
-		if (outputRate === 8000) assert.ok(levels[0]! < 1e-4, `6kHz must not fold into audible 2kHz: ${String(levels[0])}`);
+		if (outputRate === 8000) assert.ok(levels[0]! < 1e-4, `6kHz must not fold into audible 2kHz: ${levels[0]}`);
 		else assert.ok(Math.abs(levels[0]! - .25 / Math.SQRT2) < 1e-4);
-		assert.ok(Math.abs(levels[1]! - .25 / Math.SQRT2) < 1e-4, `the supported 1kHz tone remains audible: ${String(levels[1])}`);
+		assert.ok(Math.abs(levels[1]! - .25 / Math.SQRT2) < 1e-4, `the supported 1kHz tone remains audible: ${levels[1]}`);
 		controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before?.clips);
 		controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, after.clips);
 	});

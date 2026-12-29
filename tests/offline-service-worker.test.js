@@ -248,7 +248,7 @@ test('install descriptors cannot exceed the four MiB in-flight ceiling', () => {
 });
 
 test('install downloads are bounded to four verified responses at a time', async () => {
-	const extras = Array.from({ length: 6 }, (_, index) => asset(`/assets/core-${String(index)}.js`, `core ${String(index)}`));
+	const extras = Array.from({ length: 6 }, (_, index) => asset(`/assets/core-${index}.js`, `core ${index}`));
 	const installUrls = [
 		'/assets/application.js',
 		...extras.map(({ url }) => url),
@@ -260,7 +260,7 @@ test('install downloads are bounded to four verified responses at a time', async
 		['/assets/application.js', 'application code'],
 		['/embed/en/', 'embedded shell'],
 		['/en/', 'root shell'],
-		...extras.map(({ url }, index) => [url, `core ${String(index)}`]),
+		...extras.map(({ url }, index) => [url, `core ${index}`]),
 	]);
 	let active = 0;
 	let maximumActive = 0;

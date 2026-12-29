@@ -7,7 +7,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { prepareExactClipEffectResultCommands } from '../src/common/editor/controller/effects/internal/effect-result-clip-commands.ts';
 
-for (const factor of [1, 2]) test(`a selection effect consumes its baked warp at output ratio ${String(factor)}`, () => {
+for (const factor of [1, 2]) test(`a selection effect consumes its baked warp at output ratio ${factor}`, () => {
 	const clip = createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 100, sourceDurationFrames: 100,
 		warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' }, { outer: 25, source: 50, mode: 'forward' },

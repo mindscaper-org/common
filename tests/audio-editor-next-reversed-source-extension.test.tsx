@@ -9,7 +9,7 @@ import type { ClipSourceController, ClipSourceProject } from '../src/common/edit
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const reversed of [false, true]) for (const speed of [.5, 2]) for (const edge of ['start', 'end'] as const) {
-	for (const sourceRate of [24_000, 48_000]) test(`Source ${edge} extension uses the unused-media clock (${sourceRate}Hz,${speed}x,reversed=${String(reversed)})`, async () => {
+	for (const sourceRate of [24_000, 48_000]) test(`Source ${edge} extension uses the unused-media clock (${sourceRate}Hz,${speed}x,reversed=${reversed})`, async () => {
 		const dom = installReactTestDom();
 		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;

@@ -14,7 +14,7 @@ function midi(retrigger = false): Uint8Array<ArrayBuffer> {
 		77, 84, 114, 107, 0, 0, track.length >> 8, track.length & 255, ...track]);
 }
 
-for (const retrigger of [false, true]) test(`MIDI onset panic retains its authored silent note and same-pitch retrigger (retrigger ${String(retrigger)})`, async () => {
+for (const retrigger of [false, true]) test(`MIDI onset panic retains its authored silent note and same-pitch retrigger (retrigger ${retrigger})`, async () => {
 	const file = new File([midi(retrigger)], 'Panic.mid');
 	const parsed = parseMidiFile(await file.arrayBuffer(), { sampleRate: 8000 });
 	assert.deepEqual(parsed.tracks[0]?.notes[0]?.onsetStop, { kind: 'all-sound-off', frame: 0, channel: 0 });

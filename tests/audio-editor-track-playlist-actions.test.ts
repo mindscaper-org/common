@@ -11,7 +11,7 @@ test('playlist creation waits for pending edits and uses the original project an
 	const ready = new Promise<void>(resolve => { release = resolve; });
 	const commands: TrackPlaylistCommand[] = [];
 	let id = 0;
-	const actions = createTrackPlaylistActionFacade({ getProject: () => project, createId: () => `id-${String(++id)}`,
+	const actions = createTrackPlaylistActionFacade({ getProject: () => project, createId: () => `id-${++id}`,
 		commit: command => { commands.push(command); }, prepare: () => ready, assertActive: () => undefined });
 	const pending = actions.create('t', ' Edited ', 'duplicate', 'Original');
 	assert.equal(commands.length, 0);

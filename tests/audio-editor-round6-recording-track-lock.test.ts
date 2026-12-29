@@ -99,7 +99,7 @@ for (const { locked, recording, disabled } of [
 	{ locked: true, recording: false, disabled: true },
 	{ locked: false, recording: false, disabled: false },
 	{ locked: true, recording: true, disabled: false },
-]) test(`record primary availability locked=${String(locked)} recording=${String(recording)} preserves new-track options`, () => {
+]) test(`record primary availability locked=${locked} recording=${recording} preserves new-track options`, () => {
 	const markup = renderToStaticMarkup(React.createElement(TransportToolbarGroup, {
 		buttons: ['record'], blocked: false, capabilities: { audioRecording: true }, controller: {},
 		copy: ENGLISH_COPY, locale: 'en', onJumpToEnd() {}, onJumpToStart() {},

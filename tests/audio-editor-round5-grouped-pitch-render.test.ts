@@ -12,7 +12,7 @@ import { createEditorHistory, executeEditorCommand, undoEditorCommand, redoEdito
 import { apply, createFixture } from './helpers/audio-editor-model-harness.js';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
 
-for (const members of [1, 2, 3]) test(`pitch render retains all ${String(members)} original occurrences in one history entry`, async () => {
+for (const members of [1, 2, 3]) test(`pitch render retains all ${members} original occurrences in one history entry`, async () => {
 	let original = createFixture({ frameCount: 4800, channelCount: 1 });
 	const ids = ['lead', 'companion', 'later'].slice(0, members);
 	for (const [index, id] of ids.entries()) original = apply(original, createAddClipCommand(index === 1 ? 'track-2' : 'track-1', {

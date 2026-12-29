@@ -23,9 +23,9 @@ test('the local diagnostics error journal is bounded and never retains error pro
 		now: () => new Date(Date.UTC(2026, 7, 29, 10, 0, sequence++)),
 	});
 	for (let index = 0; index < LOCAL_DIAGNOSTICS_ERROR_LIMIT + 3; index += 1) {
-		const error = new TypeError(`private message /home/operator/session-${String(index)}.wav`);
+		const error = new TypeError(`private message /home/operator/session-${index}.wav`);
 		Object.defineProperty(error, 'code', {
-			value: index === 0 ? '../../private' : `E_${String(index)}`,
+			value: index === 0 ? '../../private' : `E_${index}`,
 			enumerable: true,
 		});
 		journal.record(error, index % 2 ? 'workspace' : 'controller');

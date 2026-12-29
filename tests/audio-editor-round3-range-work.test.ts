@@ -9,7 +9,7 @@ void test('A/V range seeds resolve through one index with bounded identity reads
 	const project = commandFixture();
 	const reads = countPropertyReads(project.clips, 'id');
 	assert.deepEqual(collectAvLinkedClipIds(project, project.tracks[0]!.clipIds), project.tracks[0]!.clipIds);
-	context.diagnostic(`120 A/V-only range seeds: ${String(reads())} identity reads`);
+	context.diagnostic(`120 A/V-only range seeds: ${reads()} identity reads`);
 	assert.ok(reads() <= 120 * 6, String(reads()));
 });
 
@@ -17,15 +17,15 @@ void test('linked-track ripple visits track memberships, A/V relationships and o
 	const count = 80;
 	const project = commandFixture(count * 2, count);
 	for (let index = 0; index < count - 1; index += 1) {
-		project.clips[index]!.avLinkId = `link-${String(index)}`;
-		project.clips[index + count + 1]!.avLinkId = `link-${String(index)}`;
+		project.clips[index]!.avLinkId = `link-${index}`;
+		project.clips[index + count + 1]!.avLinkId = `link-${index}`;
 	}
 	const membershipReads = countPropertyReads(project.tracks, 'clipIds');
 	const linkReads = countPropertyReads(project.clips, 'avLinkId');
 	const result = collectLinkedTrackRippleTargets(project, ['track-0']);
 	assert.deepEqual(result.trackIds, project.tracks.map(track => track.id));
 	assert.deepEqual(result.clipIds, project.clips.map(clip => clip.id));
-	context.diagnostic(`80 linked tracks: ${String(membershipReads())} membership reads, ${String(linkReads())} relationship reads`);
+	context.diagnostic(`80 linked tracks: ${membershipReads()} membership reads, ${linkReads()} relationship reads`);
 	assert.ok(membershipReads() <= count * 7, String(membershipReads()));
 	assert.ok(linkReads() <= count * 12, String(linkReads()));
 });
@@ -37,8 +37,8 @@ void test('range editing resolves dense track material without per-clip project 
 		if (operation === 'process') processTrackRange(project, project.tracks[0], { startFrame: 20_000, endFrame: 20_100, durationFrames: 100 }, 'none', {});
 		if (operation === 'keep') keepRange(project, { startFrame: 0, endFrame: 20_000, trackIds: ['track-0'] });
 		if (operation === 'replace') replaceRange(project, { startFrame: 20_000, endFrame: 20_100, trackId: 'track-0', clipId: 'replacement', source: { id: 'replacement-source', storageKey: 'replacement-source', frameCount: 20, channelCount: 1 } });
-		context.diagnostic(`${operation}: ${String(reads())} identity reads for 120 clips`);
-		assert.ok(reads() <= 120 * 12, `${operation}: ${String(reads())}`);
+		context.diagnostic(`${operation}: ${reads()} identity reads for 120 clips`);
+		assert.ok(reads() <= 120 * 12, `${operation}: ${reads()}`);
 		assert.equal(project.clips.length, operation === 'replace' ? 121 : 120);
 	}
 });
@@ -48,7 +48,7 @@ void test('range delete shares requested track resolution across staging and pub
 	const command = prepareRangeDeleteCommand(project, { startFrame: 20_000, endFrame: 20_100, rippleMode: 'track' });
 	const reads = countPropertyReads(project.tracks, 'id');
 	deleteRange(project, command, 'track');
-	context.diagnostic(`120 range tracks: ${String(reads())} track identity reads`);
+	context.diagnostic(`120 range tracks: ${reads()} track identity reads`);
 	assert.ok(reads() <= 120 * 12, String(reads()));
 });
 

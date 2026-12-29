@@ -8,7 +8,7 @@ import { inspectImportedMediaMetadata } from '../src/common/editor/imported-medi
 import { translatedTaggedWebmOpusFixture } from './helpers/ordinary-ogg-opus-fixture.ts';
 
 for (const nonDefault of [true, false]) for (const flagLast of [true, false]) {
-	test(`Matroska programme credits respect the explicit original-language flag (${String(nonDefault)}, last=${String(flagLast)})`, async () => {
+	test(`Matroska programme credits respect the explicit original-language flag (${nonDefault}, last=${flagLast})`, async () => {
 		const inspection = await inspectImportedMediaMetadata(await translatedTaggedWebmOpusFixture(nonDefault, flagLast));
 		assert.deepEqual(inspection.warnings, []);
 		assert.equal(inspection.metadata.normalized?.artist, nonDefault ? 'Default performer' : 'Translated performer; Default performer');

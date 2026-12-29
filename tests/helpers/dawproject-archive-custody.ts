@@ -57,7 +57,7 @@ export async function dawprojectArchiveCustody(
 		finally { await archive.close(); }
 		let minted = 0;
 		const importing = createFixture({ store: imported, adaptAudacityProject: importSoundscaperAudacityProject,
-			createStableId: prefix => `${prefix}-${String(++minted)}` });
+			createStableId: prefix => `${prefix}-${++minted}` });
 		const opened = await createNativeProjectService(importing.runtime).openDawproject(new File([blob], 'Roundtrip.dawproject'));
 		assert.ok(opened && validateSoundscaperProject(opened.project));
 		const report = readDawprojectImportReport(opened.report);

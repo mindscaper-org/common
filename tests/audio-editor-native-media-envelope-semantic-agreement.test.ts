@@ -84,11 +84,11 @@ test('describable summaries still compare on their content alone', () => {
 			envelope({ ...summary }, version) as never,
 			envelope({ ...summary }, version) as never,
 		);
-		assert.deepEqual(same, [], `V${String(version)} equal summaries must not diverge`);
+		assert.deepEqual(same, [], `V${version} equal summaries must not diverge`);
 		const different = compare(
 			envelope(summary, version) as never,
 			envelope({ ...summary, height: 720 }, version) as never,
 		);
-		assert.deepEqual(different, ['summary'], `V${String(version)} must see a changed summary`);
+		assert.deepEqual(different, ['summary'], `V${version} must see a changed summary`);
 	}
 });

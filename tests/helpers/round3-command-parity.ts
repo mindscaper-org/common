@@ -36,8 +36,8 @@ export function round3CommandParity(modules: Modules): ParityCase[] {
 		if (variant === 'unowned') project.tracks[0]!.clipIds = project.tracks[0]!.clipIds.filter(id => id !== 'clip-0');
 		if (variant === 'unsorted') project.tracks[0]!.clipIds.reverse();
 		if (variant === 'av-chain') for (let index = 0; index < 6; index += 2) {
-			project.clips[index]!.avLinkId = `pair-${String(index)}`;
-			project.clips[index + 1]!.avLinkId = `pair-${String(index)}`;
+			project.clips[index]!.avLinkId = `pair-${index}`;
+			project.clips[index + 1]!.avLinkId = `pair-${index}`;
 		}
 		return project;
 	};
@@ -54,14 +54,14 @@ export function round3CommandParity(modules: Modules): ParityCase[] {
 			for (const mode of ['none', 'clip', 'track']) {
 				const project = fixture(variant);
 				const splitIds = Object.fromEntries(project.clips.map(clip => [clip.id, `split-${clip.id}`]));
-				record(`process/${variant}/${String(startFrame)}-${String(endFrame)}/${mode}`, project, () => modules.range.processTrackRange(
+				record(`process/${variant}/${startFrame}-${endFrame}/${mode}`, project, () => modules.range.processTrackRange(
 					project, project.tracks[0], { startFrame, endFrame, durationFrames: endFrame - startFrame }, mode, splitIds,
 					Object.fromEntries(project.clips.filter(clip => clip.avLinkId).map(clip => [clip.avLinkId, `right-${clip.avLinkId!}`])),
 				));
 			}
 			for (const operation of ['keep', 'replace']) {
 				const project = fixture(variant);
-				record(`${operation}/${variant}/${String(startFrame)}-${String(endFrame)}`, project, () => operation === 'keep'
+				record(`${operation}/${variant}/${startFrame}-${endFrame}`, project, () => operation === 'keep'
 					? modules.range.keepRange(project, { startFrame, endFrame, trackIds: ['track-0'] })
 					: modules.range.replaceRange(project, { startFrame, endFrame, trackId: 'track-0', clipId: 'replacement',
 						source: { id: 'replacement-source', storageKey: 'replacement-source', channelCount: 1, frameCount: 10 },
@@ -95,8 +95,8 @@ export function round3CommandParity(modules: Modules): ParityCase[] {
 				const clean = fixture('plain');
 				const clipboard = modules.clipboard.createClipboardDescriptor(clean, { startFrame: 0, endFrame: 250 });
 				let id = 0;
-				record(`paste/${mode}/${String(atFrame)}/${variant}`, project, () => {
-					const command = modules.clipboard.preparePasteCommand(clipboard, { mode, atFrame, project }, () => `pasted-${String(id++)}`);
+				record(`paste/${mode}/${atFrame}/${variant}`, project, () => {
+					const command = modules.clipboard.preparePasteCommand(clipboard, { mode, atFrame, project }, () => `pasted-${id++}`);
 					return modules.clipboard.pasteClipboard(project, command);
 				});
 			}

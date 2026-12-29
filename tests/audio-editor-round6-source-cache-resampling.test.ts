@@ -10,7 +10,7 @@ import { MockAudioContext, MockAudioBuffer } from './helpers/mock-audio-context.
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sampleRate of [8_000, 96_000]) {
-	test(`identical native PCM uses the same offline conversion before and after a ${String(sampleRate)} Hz source edit`, async () => {
+	test(`identical native PCM uses the same offline conversion before and after a ${sampleRate} Hz source edit`, async () => {
 		const original = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * sampleRate * .475 * frame / sampleRate));
 		const edited = applyMultibandCompressor([original], sampleRate, { lowRatio: 1, midRatio: 1, highRatio: 1 })[0]!;
 		assert.ok(original.every((value, frame) => Math.abs(value - edited[frame]!) < 1e-7), 'the ordinary neutral effect preserves native source PCM');

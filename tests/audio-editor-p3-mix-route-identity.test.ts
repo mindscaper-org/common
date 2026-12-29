@@ -12,7 +12,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const collision of [false, true]) test(`native Mix & Render preserves a peer's custom output ID collision=${String(collision)}`, async context => {
+for (const collision of [false, true]) test(`native Mix & Render preserves a peer's custom output ID collision=${collision}`, async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 4800, channelCount: 1 });
 	const writer = await store.beginSourceWrite(source.storageKey, source);

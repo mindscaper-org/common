@@ -9,13 +9,13 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a normally generated ${String(width)}-channel lane`, async context => {
+for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a normally generated ${width}-channel lane`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const projectRuntime = createSoundscaperProjectRuntimeSelection();
 	const captures: SoundscaperProject[] = [];
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
-		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-crossing-width-${String(width)}` }),
+		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-crossing-width-${width}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		engineFactory: () => createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null,
 			softwareRenderer: ({ project, captureStartFrame, endFrame, sampleRate }) => {

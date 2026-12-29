@@ -174,7 +174,7 @@ test('the progress renderer keeps every phase determinate while preparing tests'
 
 	render({ completed: 5, total: 5, label: 'Tests passed' });
 	for (let index = 0; index < 5; index += 1) {
-		assert.equal(bar(`phase-progress-${String(index)}`).value, 1);
+		assert.equal(bar(`phase-progress-${index}`).value, 1);
 	}
 	assert.equal(elements.get('current-item')?.textContent, '');
 });
@@ -356,8 +356,8 @@ async function rendererFixture() {
 		['current-item', new Element()], ['progress', new ProgressElement()],
 	]);
 	for (let index = 0; index < 5; index += 1) {
-		elements.set(`phase-progress-${String(index)}`, new ProgressElement());
-		elements.set(`phase-count-${String(index)}`, new Element());
+		elements.set(`phase-progress-${index}`, new ProgressElement());
+		elements.set(`phase-count-${index}`, new Element());
 	}
 	const context = {
 		document: { getElementById: (id: string) => elements.get(id) ?? null },

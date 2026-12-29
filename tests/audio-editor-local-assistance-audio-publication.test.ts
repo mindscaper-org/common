@@ -107,7 +107,7 @@ test('the single acceptance command applies and undoes without losing the origin
 		currentAuthority: () => resolveLocalAssistanceSelectedMediaAuthority(selectedDependencies),
 		captureProject: () => history.present,
 		assertProject: (token) => assert.strictEqual(token, history.present),
-		createId: (prefix) => `${prefix}-${String(++id)}`,
+		createId: (prefix) => `${prefix}-${++id}`,
 		preflightStorage: () => Promise.resolve(), store,
 		commit: (command) => {
 			history = executeEditorCommand(history, command as AudioEditorCommand, {

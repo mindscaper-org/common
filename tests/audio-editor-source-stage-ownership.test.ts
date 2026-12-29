@@ -400,7 +400,7 @@ test('IndexedDB source staging scans lease rows without reading accumulated revo
 	context.after(async () => { await store.close(); });
 	assert.equal(await store.getSourceMetadata('retained'), null);
 	for (let index = 0; index < 128; index++) {
-		const sourceId = `retired-source:pending:write-${String(index)}`;
+		const sourceId = `retired-source:pending:write-${index}`;
 		indexedDB.seedRecord(databaseName, MEDIA_ASSET_STAGING_STORE_NAME, {
 			key: `source-stage-revoked:${sourceId}`, sourceId, kind: 'source-stage-revocation',
 		});

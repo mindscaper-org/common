@@ -63,7 +63,7 @@ test('Vamp catalog and requests normalize closed native-independent models', () 
 });
 
 test('Vamp renderer admission matches native program and feature-value boundaries', () => {
-	const programs = createFixtureArray(513, (index) => `Program ${String(index)}`);
+	const programs = createFixtureArray(513, (index) => `Program ${index}`);
 	const catalog = normalizeVampAnalyzerCatalog([{ ...analyzer(), programs }]);
 	assert.equal(catalog[0]?.programs.length, programs.length);
 

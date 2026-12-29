@@ -262,7 +262,7 @@ function primitiveFence() {
 }
 
 function derivativeRepository(name: string): AssistanceDerivativeRepository {
-	const memory = getMemoryDatabase(`accepted-reframe-${name}-${String(Date.now())}`);
+	const memory = getMemoryDatabase(`accepted-reframe-${name}-${Date.now()}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);
 }

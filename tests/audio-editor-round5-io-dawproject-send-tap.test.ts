@@ -67,7 +67,7 @@ for (const position of ['pre-fader', 'post-fader'] as const) {
 		const xml = delivered.projectXml.replace(/type="post"/gu, `type="${position === 'pre-fader' ? 'pre' : 'post'}"`);
 		let nextId = 0;
 		const plan = buildDawprojectProject(parseDawprojectDocument(xml, delivered.metadataXml), {
-			createStableId: prefix => `${prefix}-${String(++nextId)}`,
+			createStableId: prefix => `${prefix}-${++nextId}`,
 			media: new Map(delivered.media.map(entry => [entry.path, { frameCount: 48_000, sampleRate: 48_000, channelCount: 1 }])),
 		});
 		const decoded = createCurrentAudioEditorProject(plan.project as never);

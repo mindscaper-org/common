@@ -85,7 +85,7 @@ async function run(): Promise<ParallelDesktopSmokeResult> {
 		const readyDeadline = performance.now() + 5_000;
 		while (sequences().some((sequence) => sequence < 10) || outputPeak() < .3) {
 			if (active.status() !== ParallelStackStatus.Running || errors.length > 0) {
-				throw new Error(`Parallel audio failed before the renderer stall: fault=${String(active.fault())}, ${errors.join('; ')}`);
+				throw new Error(`Parallel audio failed before the renderer stall: fault=${active.fault()}, ${errors.join('; ')}`);
 			}
 			if (performance.now() >= readyDeadline) throw new Error('Parallel audio did not become audible before the renderer stall.');
 			await new Promise<void>((resolve) => setTimeout(resolve, 10));

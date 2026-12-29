@@ -22,7 +22,7 @@ void test('lane reorder buckets groups and records block positions instead of re
 	const project = commandFixture(120, 120);
 	let reads = 0;
 	for (let index = 0; index < project.tracks.length; index++) {
-		project.tracks[index]!.laneGroupId = `lane-${String(Math.floor(index / 2))}`;
+		project.tracks[index]!.laneGroupId = `lane-${Math.floor(index / 2)}`;
 		project.tracks[index] = new Proxy(project.tracks[index]!, { get(track, property, receiver) {
 			if (property === 'laneGroupId') reads++;
 			return Reflect.get(track, property, receiver) as unknown;
@@ -37,7 +37,7 @@ void test('lane reorder buckets groups and records block positions instead of re
 	};
 	try { handlers['track/reorder'](project, { trackId: 'track-0', index: 119 }); }
 	finally { Array.prototype.findIndex = previous; }
-	context.diagnostic(`60 lane blocks: ${String(reads)} lane-group reads; ${String(blockSearches)} block searches`);
+	context.diagnostic(`60 lane blocks: ${reads} lane-group reads; ${blockSearches} block searches`);
 	assert.ok(reads <= 360, String(reads)); assert.equal(blockSearches, 0);
 	assert.deepEqual(project.tracks.slice(-2).map(track => track.id), ['track-0', 'track-1']);
 	assert.equal(project.tracks[0]!.id, 'track-2');

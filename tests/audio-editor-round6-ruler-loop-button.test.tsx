@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { TimelineRuler } from '../vendor/audacity-design-system/components/src/TimelineRuler/TimelineRuler.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-for (const button of [0, 1, 2]) test(`playback loop ruler admission, mouse button ${String(button)}`, async () => {
+for (const button of [0, 1, 2]) test(`playback loop ruler admission, mouse button ${button}`, async () => {
 	await mounted(async (surface, toggles) => {
 		await act(async () => reactProps(surface).onMouseDown?.(mouse(button)));
 		await act(async () => reactProps(surface).onMouseUp?.(mouse(button)));

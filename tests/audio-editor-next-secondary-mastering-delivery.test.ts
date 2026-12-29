@@ -11,7 +11,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 
 for (const emptyPrimary of [false, true]) test(`mastering delivery retains its owning secondary sequence (empty primary:${emptyPrimary})`, () => {
 	const ids = emptyPrimary ? ['cut'] : ['main', 'cut'];
-	const project = createSoundscaperProject({ id: `secondary-mastering-${String(emptyPrimary)}`, masterChannels: 1,
+	const project = createSoundscaperProject({ id: `secondary-mastering-${emptyPrimary}`, masterChannels: 1,
 		primarySequenceId: 'main', sequences: [{ id: 'main', trackIds: emptyPrimary ? [] : ['main-track'] }, { id: 'cut', trackIds: ['cut-track'] }],
 		sources: ids.map(id => createAudioSource({ id: `${id}-source`, frameCount: 48_000, channelCount: 1, sampleRate: 48_000 })),
 		clips: ids.map(id => createAudioClip({ id: `${id}-clip`, sourceId: `${id}-source`, durationFrames: 48_000, sourceDurationFrames: 48_000 })),

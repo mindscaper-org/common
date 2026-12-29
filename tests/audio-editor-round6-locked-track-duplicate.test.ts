@@ -13,7 +13,7 @@ for (const entry of ['track', 'selection'] as const) for (const locked of [false
 	const projectRuntime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		projectRuntime, sessionController: projectRuntime.createSessionController(),
-		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round6-locked-duplicate-${entry}-${String(locked)}` }),
+		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round6-locked-duplicate-${entry}-${locked}` }),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;

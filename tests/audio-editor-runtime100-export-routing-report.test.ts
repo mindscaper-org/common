@@ -51,5 +51,5 @@ for (const kind of ['output', 'group', 'send'] as const) test(`R03 ${kind} desti
 		} };
 		return { result: createDawprojectExport({ project }), reads };
 	}
-	for (const dynamic of [false]) assert.deepEqual(run(true, dynamic), run(false, dynamic), `dynamic=${String(dynamic)}`);
+	for (const dynamic of [false]) assert.deepEqual(run(true, dynamic), run(false, dynamic), `dynamic=${dynamic}`);
 });

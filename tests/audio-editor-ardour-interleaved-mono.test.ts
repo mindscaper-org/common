@@ -7,7 +7,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { ardourInterleavedMonoSession } from './helpers/ardour-interleaved-mono-fixture.ts';
 
-for (const [channel, withStereo] of [[0, false], [0, true], [1, false], [1, true]] as const) test(`Ardour mono region uses interleaved source channel ${channel}, stereo neighbour=${String(withStereo)}`, async context => {
+for (const [channel, withStereo] of [[0, false], [0, true], [1, false], [1, true]] as const) test(`Ardour mono region uses interleaved source channel ${channel}, stereo neighbour=${withStereo}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	const wave = encodeWav([new Float32Array(4800).fill(.125), new Float32Array(4800).fill(.375)], { sampleRate: 48000, float: true });
@@ -20,7 +20,7 @@ for (const [channel, withStereo] of [[0, false], [0, true], [1, false], [1, true
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 		const monoSample = channel === 0 ? .125 : .375;
 		assert.ok(Math.abs(output[0]![1000]! - (monoSample + (withStereo ? .5 : 0))) < .00001,
-			`the mono view must replay only source channel ${channel} (sample: ${String(output[0]![1000])})`);
+			`the mono view must replay only source channel ${channel} (sample: ${output[0]![1000]})`);
 		const clips = project.clips as readonly { sourceId: string }[];
 		const sources = project.sources as readonly { id: string; channelCount: number }[];
 		assert.equal(sources.find(source => source.id === clips[0]!.sourceId)?.channelCount, 1);

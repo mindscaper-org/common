@@ -34,7 +34,7 @@ for (const count of [5, 6]) {
 		input[count - 1] = tone(1000, .1);
 		const output = applyAudacityLoudnessNormalization(input, rate, settings);
 		const loudness = analyzeAudioChannels(output, rate).integratedLufs;
-		assert.ok(Math.abs(Number(loudness) + 23) < .05, `Delivered ${String(loudness)} LUFS`);
+		assert.ok(Math.abs(Number(loudness) + 23) < .05, `Delivered ${loudness} LUFS`);
 	});
 }
 

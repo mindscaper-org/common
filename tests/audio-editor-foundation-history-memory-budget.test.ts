@@ -89,7 +89,7 @@ function measureFoundationHistory() {
 	for (let index = editCount - AUDIO_EDITOR_HISTORY_LIMIT; index < editCount; index += 1) {
 		history = executeEditorCommand(history, {
 			type: 'project/rename',
-			title: `Long-form editorial ${String(index + 1)}`,
+			title: `Long-form editorial ${index + 1}`,
 		}, { now: '2026-08-09T12:00:00.000Z' });
 	}
 	globalThis.gc?.();
@@ -108,8 +108,8 @@ function createLongFormFoundationProject(revision: number) {
 	const clips: Array<Record<string, unknown>> = [];
 	const tracks: Array<Record<string, unknown>> = [];
 	for (let index = 0; index < 24; index += 1) {
-		const sourceId = `long-audio-source-${String(index)}`;
-		const clipId = `long-audio-clip-${String(index)}`;
+		const sourceId = `long-audio-source-${index}`;
+		const clipId = `long-audio-clip-${index}`;
 		sources.push({
 			kind: 'audio', id: sourceId, storageKey: sourceId, name: sourceId,
 			mimeType: 'audio/x-scape-f32', frameCount, channelCount: 2, sampleRate,
@@ -119,11 +119,11 @@ function createLongFormFoundationProject(revision: number) {
 			kind: 'audio', id: clipId, sourceId, title: clipId, timelineStartFrame: 0,
 			sourceStartFrame: 0, sourceDurationFrames: frameCount, durationFrames: frameCount,
 		});
-		tracks.push({ type: 'audio', id: `long-audio-track-${String(index)}`, clipIds: [clipId] });
+		tracks.push({ type: 'audio', id: `long-audio-track-${index}`, clipIds: [clipId] });
 	}
 	for (let index = 0; index < 2; index += 1) {
-		const sourceId = `long-video-source-${String(index)}`;
-		const clipId = `long-video-clip-${String(index)}`;
+		const sourceId = `long-video-source-${index}`;
+		const clipId = `long-video-clip-${index}`;
 		sources.push({
 			kind: 'video', id: sourceId, storageKey: sourceId, name: sourceId,
 			mimeType: 'video/mp4', sampleFrameCount: frameCount, sampleRate,
@@ -136,7 +136,7 @@ function createLongFormFoundationProject(revision: number) {
 			sequenceStartFrame: 0, sequenceFrameCount: 216_000,
 			sourceInFrame: 0, sourceFrameCount: 216_000,
 		});
-		tracks.push({ type: 'video', id: `long-video-track-${String(index)}`, clipIds: [clipId] });
+		tracks.push({ type: 'video', id: `long-video-track-${index}`, clipIds: [clipId] });
 	}
 	return createCurrentAudioEditorProject({
 		id: 'm3-longform-editorial-foundation',

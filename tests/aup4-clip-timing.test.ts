@@ -12,7 +12,7 @@ import { alignWaveClips } from '../src/common/editor/aup4-conversion-wave-clips.
 type AudacityXmlNode = ReturnType<typeof createAudacityXmlNode>;
 
 const closeTo = (actual: number, expected: number): void => {
-	assert.ok(Math.abs(actual - expected) < 1e-12, `${String(actual)} != ${String(expected)}`);
+	assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
 };
 
 test('Audacity clip tempo stretch follows the 4.0.1 inheritance matrix', () => {

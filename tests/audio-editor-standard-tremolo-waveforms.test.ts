@@ -16,7 +16,7 @@ function modulation(waveform: string, frequency = 4, phase = 0): Float32Array {
 }
 
 function near(actual: number, expected: number): void {
-	assert.ok(Math.abs(actual - expected) < .00001, `${String(actual)} should be ${String(expected)}`);
+	assert.ok(Math.abs(actual - expected) < .00001, `${actual} should be ${expected}`);
 }
 
 test('tremolo sawtooth and inverse sawtooth match the Nyquist tables with a half percent return ramp', () => {

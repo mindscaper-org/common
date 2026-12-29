@@ -7,7 +7,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { nativeMacroCustody } from './helpers/native-macro-import-custody.ts';
 
 for (const [command, explicit] of [['NewMonoTrack', false], ['NewStereoTrack', false], ['NewMonoTrack', true], ['NewLabelTrack', false], ['NewLabelTrack', true]] as const) {
-	test(`native file ${command} removes only its created lane with explicit=${String(explicit)}`, async context => {
+	test(`native file ${command} removes only its created lane with explicit=${explicit}`, async context => {
 		const { project } = await nativeMacroCustody(context, fixture(['Voice']),
 			`SelectAll:\n${command}:\n${explicit ? 'SelectTracks:Track="1" TrackCount="1" Mode="Set"\n' : ''}RemoveTracks:\n`);
 		assert.deepEqual(project.tracks.map(track => track.name), ['Voice']);
@@ -16,14 +16,14 @@ for (const [command, explicit] of [['NewMonoTrack', false], ['NewStereoTrack', f
 	});
 }
 
-for (const lowercaseFirst of [true, false]) test(`native file name sorting removes the lowercase owner with lowercaseFirst=${String(lowercaseFirst)}`, async context => {
+for (const lowercaseFirst of [true, false]) test(`native file name sorting removes the lowercase owner with lowercaseFirst=${lowercaseFirst}`, async context => {
 	const { project } = await nativeMacroCustody(context, fixture(lowercaseFirst ? ['b', 'B'] : ['B', 'b']),
 		'SortByName:\nSelectTracks:Track="0" TrackCount="1" Mode="Set"\nRemoveTracks:\n');
 	assert.deepEqual(project.tracks.map(track => track.name), ['B']);
 	assert.equal(project.clips.length, 1);
 });
 
-for (const empty of [true, false]) test(`native file time sorting retains chronological lanes with empty=${String(empty)}`, async context => {
+for (const empty of [true, false]) test(`native file time sorting retains chronological lanes with empty=${empty}`, async context => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 38_400 });
 	const clips = [createAudioClip({ id: 'later', sourceId: source.id, timelineStartFrame: empty ? 9600 : 19_200, durationFrames: 38_400 }),
 		...(empty ? [] : [createAudioClip({ id: 'earlier', sourceId: source.id, timelineStartFrame: 9600, durationFrames: 38_400 })])];
@@ -33,7 +33,7 @@ for (const empty of [true, false]) test(`native file time sorting retains chrono
 	assert.deepEqual(project.tracks.map(track => track.name), empty ? ['Empty', 'Later'] : ['Earlier', 'Later']);
 });
 
-for (const nonzero of [false, true]) test(`native file Disjoin preserves archived quiet PCM with nonzero=${String(nonzero)}`, async context => {
+for (const nonzero of [false, true]) test(`native file Disjoin preserves archived quiet PCM with nonzero=${nonzero}`, async context => {
 	const values = new Float32Array(48_000);
 	for (let frame = 0; frame < values.length; frame++) {
 		const middle = frame >= 12_000 && frame < 36_000;

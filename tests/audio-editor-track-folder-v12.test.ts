@@ -177,7 +177,7 @@ test('V12 folder collections are dense canonical arrays with unique bounded IDs'
 		() => validateTrackFoldersV12([COMPLETE_FOLDER, { ...COMPLETE_FOLDER }]),
 		/duplicate.*dialogue/iu,
 	);
-	const maximumInput = createFixtureArray(TRACK_FOLDER_V12_LIMITS.maximumFolders, (index) => ({ id: `folder-${String(index)}`, name: 'Folder' }),
+	const maximumInput = createFixtureArray(TRACK_FOLDER_V12_LIMITS.maximumFolders, (index) => ({ id: `folder-${index}`, name: 'Folder' }),
 	);
 	const maximum = createTrackFoldersV12(maximumInput);
 	assert.equal(maximum.length, TRACK_FOLDER_V12_LIMITS.maximumFolders);

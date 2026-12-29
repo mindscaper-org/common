@@ -8,7 +8,7 @@ import { createEditorProjectFeatureCapabilityProfile } from '../src/common/edito
 const CODE_UNIT_ORDERED_KEYS = ['audioX', 'audiob'] as const;
 
 function registration(key: string, index: number) {
-	return { key, featureId: `example.key${String(index)}`, available: true };
+	return { key, featureId: `example.key${index}`, available: true };
 }
 
 test('the profile builder requires registration keys in code-unit order', () => {

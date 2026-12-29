@@ -160,7 +160,7 @@ test('current video splits copy effect state under fresh identities', () => {
 	const runtime = projectForCommand(project);
 	let nextId = 0;
 	const command = prepareLinkedSplitCommand(runtime, 'video-clip', 48_000, (prefix) => (
-		`${prefix}-${String(nextId++)}`
+		`${prefix}-${nextId++}`
 	));
 	const edited = applyEditorCommand(project, command, { now: EDITED_AT });
 	assert.equal(edited.clips.length, 2);

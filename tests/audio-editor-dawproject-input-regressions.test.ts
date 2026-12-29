@@ -12,7 +12,7 @@ function build(content: string, transport = '<Tempo value="120" unit="bpm"/>') {
 	return buildDawprojectProject(parseDawprojectDocument(`<Project><Transport>${transport}</Transport>
 		<Structure><Track id="track" contentType="audio"/></Structure>${content}</Project>`), {
 		media: new Map([['audio/take.wav', { frameCount: 96_000, channelCount: 1, sampleRate: 48_000 }]]),
-		createStableId: (prefix) => `${prefix}-${String(++id)}`,
+		createStableId: (prefix) => `${prefix}-${++id}`,
 	});
 }
 

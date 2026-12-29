@@ -39,7 +39,7 @@ export function validDesktopDirectBw64FileEvidence() {
 			entries: createFixtureArray(6, (index) => ({
 				trackIndex: index + 1,
 				uid: `ATU_${String(index + 1).padStart(8, '0')}`,
-				trackRef: `AC_0001000${String(index + 1)}_00`,
+				trackRef: `AC_0001000${index + 1}_00`,
 				packRef: 'AP_00010003',
 			})),
 			payloadSha256: fixture.hashes.chnaPayload,

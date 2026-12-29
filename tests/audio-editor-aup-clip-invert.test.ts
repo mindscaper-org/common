@@ -330,7 +330,7 @@ for (const { wetStages, doubleStages, disabledNeighbor } of [
 	{ wetStages: 1, doubleStages: 1, disabledNeighbor: false },
 	{ wetStages: 3, doubleStages: 2, disabledNeighbor: false },
 	{ wetStages: 2, doubleStages: 3, disabledNeighbor: true },
-]) test(`Audacity trims and reopens ${String(wetStages)} reversed and ${String(doubleStages)} authored-polarity Inverts`, async t => {
+]) test(`Audacity trims and reopens ${wetStages} reversed and ${doubleStages} authored-polarity Inverts`, async t => {
 	const snapshot = await stockClipRack(t, { trimmedReverse: true, wetStages, doubleStages, disabledNeighbor });
 	const snapshotBefore = structuredClone(snapshot);
 	const originalPcm = pcm.map(channel => channel.slice());

@@ -267,7 +267,7 @@ function jsonBlob(value: unknown, slotId: string): Blob {
 }
 
 function derivativeRepository(): AssistanceDerivativeRepository {
-	const memory = getMemoryDatabase(`guided-reusable-${String(Date.now())}-${Math.random()}`);
+	const memory = getMemoryDatabase(`guided-reusable-${Date.now()}-${Math.random()}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);
 }

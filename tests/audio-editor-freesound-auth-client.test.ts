@@ -85,7 +85,7 @@ test('web OAuth reserves a synchronous popup handle before navigating it', async
 		fetch: async () => Response.json({ data: { connected: false } }),
 		scope: {
 			open: (url: string, target: string, features?: string) => {
-				events.push(`open:${url}:${target}:${String(features)}`);
+				events.push(`open:${url}:${target}:${features}`);
 				return child;
 			},
 		},

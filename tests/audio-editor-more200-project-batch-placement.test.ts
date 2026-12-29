@@ -26,7 +26,7 @@ for (const format of ['legacy48000', 'legacy44100', 'media'] as const) test(`a $
 	if (format !== 'media') {
 		const { projectFile, dataFile } = legacyAupFiles('utf-8');
 		const incomingRate = format === 'legacy44100' ? 44_100 : 48_000;
-		const xml = (await projectFile.text()).replaceAll('rate="48000"', `rate="${String(incomingRate)}"`);
+		const xml = (await projectFile.text()).replaceAll('rate="48000"', `rate="${incomingRate}"`);
 		const block = await dataFile.arrayBuffer(); new DataView(block).setUint32(16, incomingRate);
 		files = [new File([xml], projectFile.name, { type: projectFile.type }), new File([block], dataFile.name), audio];
 	} else files = [audio];

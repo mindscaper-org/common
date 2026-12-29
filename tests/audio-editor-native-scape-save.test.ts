@@ -87,7 +87,7 @@ test('direct Scape publication stages with the admitted maximum and commits afte
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable(maximumBytes) {
-			events.push(`open:${String(maximumBytes)}`);
+			events.push(`open:${maximumBytes}`);
 			return new WritableStream<Uint8Array>();
 		},
 		bytesWritten() { return 17; },
@@ -132,7 +132,7 @@ test('direct Scape publication aborts staging when ownership fails before commit
 		async createWritable() { return new WritableStream<Uint8Array>(); },
 		bytesWritten() { return 0; },
 		async commit() { events.push('commit'); return {}; },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		store: {},
@@ -242,7 +242,7 @@ test('direct Scape publication aborts once when a staged write is refused', asyn
 		},
 		bytesWritten() { return 0; },
 		async commit() { events.push('commit'); return {}; },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		store: {},
@@ -268,7 +268,7 @@ test('direct Scape commit failure cleans the destination and preserves its cause
 		async createWritable() { return new WritableStream<Uint8Array>(); },
 		bytesWritten() { return 0; },
 		async commit() { events.push('commit'); throw new Error('destination commit refused'); },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		store: {},
@@ -313,7 +313,7 @@ test('stream archive copy writes exact retained bytes and commits after ownershi
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable(maximumBytes) {
-			events.push(`open:${String(maximumBytes)}`);
+			events.push(`open:${maximumBytes}`);
 			return new WritableStream<Uint8Array>({
 				write(chunk) { staged += chunk.byteLength; },
 				close() { events.push('sealed'); },
@@ -361,7 +361,7 @@ test('stream archive copy aborts once when a staged write is refused', async () 
 		},
 		bytesWritten() { return 0; },
 		async commit() { events.push('commit'); return {}; },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		async copyFutureScapeArchive(_input: Blob, write: (bytes: Uint8Array) => Promise<unknown>) {
@@ -387,7 +387,7 @@ test('stream archive copy refuses byte-count disagreement before ownership', asy
 		},
 		bytesWritten() { return 2; },
 		async commit() { events.push('commit'); return {}; },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		async copyFutureScapeArchive(_input: Blob, write: (bytes: Uint8Array) => Promise<unknown>) {
@@ -413,7 +413,7 @@ test('stream archive copy commit failure cleans the destination and preserves it
 		},
 		bytesWritten() { return 1; },
 		async commit() { events.push('commit'); throw new Error('destination commit refused'); },
-		async abort(reason) { events.push(`abort:${String((reason as Error).message)}`); },
+		async abort(reason) { events.push(`abort:${(reason as Error).message}`); },
 	};
 	const runtime = {
 		async copyFutureScapeArchive(_input: Blob, write: (bytes: Uint8Array) => Promise<unknown>) {
@@ -476,7 +476,7 @@ function directServiceFixture(options: Readonly<{
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable(maximumBytes) {
-			events.push(`open:${String(maximumBytes)}`);
+			events.push(`open:${maximumBytes}`);
 			return new WritableStream<Uint8Array>({ close() { events.push('sealed'); } });
 		},
 		bytesWritten() { return 3; },

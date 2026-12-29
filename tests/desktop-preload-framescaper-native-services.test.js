@@ -106,7 +106,7 @@ test('queue enqueue accepts only a bounded exact-plan declaration', async () => 
 	assert.throws(() => fixture.bridge.nativeServices.enqueue({ ...request, planVersion: 6 }), /enqueue plan/iu);
 	for (const planVersion of [9, 10, 11, 12]) assert.equal((await fixture.bridge.nativeServices.enqueue({
 		...request, planVersion, derivedInputStageId: null,
-		planPayload: `{"version":${String(planVersion)}}`,
+		planPayload: `{"version":${planVersion}}`,
 	})).jobId, JOB_ID);
 	assert.throws(() => fixture.bridge.nativeServices.enqueue({
 		...request, planVersion: 12, derivedInputStageId: JOB_ID, planPayload: '{"version":12}',
@@ -207,7 +207,7 @@ test('malformed main responses never become renderer state', async () => {
 test('checkpoint control envelopes over 64 KiB are refused before IPC', async () => {
 	const fixture = await loadPreload([]);
 	const manifest = Array.from({ length: 100 }, (_, frameIndex) => ({
-		frameIndex, relativePath: `frames/${'a'.repeat(700)}-${String(frameIndex)}.png`,
+		frameIndex, relativePath: `frames/${'a'.repeat(700)}-${frameIndex}.png`,
 		byteLength: 1, sha256: '12'.repeat(32), planFingerprint: '34'.repeat(32),
 		sourceInventoryDigest: '56'.repeat(32),
 	}));

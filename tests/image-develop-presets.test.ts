@@ -122,7 +122,7 @@ test('Generated full and partial presets retain process, unselected order and re
 		enabled: fc.boolean(), value: fc.integer({ min: -5, max: 5 }) }), { maxLength: 24 });
 	fc.assert(fc.property(generator, generator, fc.boolean(), (donors, targets, full) => {
 		const build = (items: typeof donors) => state(...items.map((item, index) => ({
-			...effect(`effect-${String(index)}`, item.type, item.type === 'tone-ladder-v1' ? { exposure: item.value }
+			...effect(`effect-${index}`, item.type, item.type === 'tone-ladder-v1' ? { exposure: item.value }
 				: item.type === 'white-balance-v1' ? { tint: item.value * 20 } : { amount: (item.value + 5) / 10 }), enabled: item.enabled })));
 		const target = build(targets), donor = build(donors), preset = create(donor, full ? all : partial);
 		const reopened = parseImageDevelopPresetV1(serializeImageDevelopPresetV1(preset));

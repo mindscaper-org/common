@@ -150,7 +150,7 @@ test('metadata applies an aggregate byte budget across image attachments', async
 			images: createFixtureArray(3, (index) => ({
 				data: new Uint8Array(3 * 1024 * 1024),
 				mimeType: 'image/png',
-				name: `cover-${String(index)}.png`,
+				name: `cover-${index}.png`,
 			})),
 		}),
 	});
@@ -237,7 +237,7 @@ for (const [id, limit] of [['ID3 ', 17], ['ANNO', 4]] as const) test(`an oversiz
 	assert.deepEqual(inspected.metadata.normalized, { title: 'Harbour ambience' });
 	assert.deepEqual(inspected.attachments, []);
 	assert.deepEqual(inspected.warnings, [
-		`AIFF ${id.trim()} metadata chunk exceeded ${String(limit * 1024 * 1024)} bytes and was omitted.`,
+		`AIFF ${id.trim()} metadata chunk exceeded ${limit * 1024 * 1024} bytes and was omitted.`,
 	]);
 });
 

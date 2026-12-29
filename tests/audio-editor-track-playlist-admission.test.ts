@@ -36,15 +36,15 @@ test('activating wide source media cannot overrun a stereo rack added on a diffe
 });
 
 for (const [originalChannels, editChannels] of [[1, 2], [2, 1]] as const) {
-	test(`recalling ${String(originalChannels)}-channel media restores the default map from a ${String(editChannels)}-channel edit`, () => {
+	test(`recalling ${originalChannels}-channel media restores the default map from a ${editChannels}-channel edit`, () => {
 		let project = createSoundscaperProject({
-			sources: [1, 2].map(channelCount => ({ id: `source-${String(channelCount)}`, sampleRate: 48_000, frameCount: 512, channelCount })),
+			sources: [1, 2].map(channelCount => ({ id: `source-${channelCount}`, sampleRate: 48_000, frameCount: 512, channelCount })),
 			tracks: [{ id: 'a', type: 'audio', clipIds: ['original-clip'] }],
-			clips: [{ id: 'original-clip', sourceId: `source-${String(originalChannels)}`, durationFrames: 512 }],
+			clips: [{ id: 'original-clip', sourceId: `source-${originalChannels}`, durationFrames: 512 }],
 		});
 		project = apply(project, empty);
 		project = apply(project, { type: 'clip/add', trackId: 'a', clip: {
-			id: 'edit-clip', sourceId: `source-${String(editChannels)}`, durationFrames: 512,
+			id: 'edit-clip', sourceId: `source-${editChannels}`, durationFrames: 512,
 		} });
 		const route = (value: typeof project) => value.mixer.edges.find(edge => edge.id === 'assignment:track:a:master');
 		assert.deepEqual(route(project)?.channelMap, editChannels === 1 ? [0, 0] : [0, 1]);

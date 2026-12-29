@@ -27,7 +27,7 @@ test('the supervised persistent analyzer path configures, streams, finishes and 
 			},
 			configureAnalyzer: () => { calls.push('configure'); return { outputs: DESCRIPTOR.outputs }; },
 			processAnalyzerPcm: (_instance: unknown, chunk: { startFrame: number }) => {
-				calls.push(`process:${String(chunk.startFrame)}`);
+				calls.push(`process:${chunk.startFrame}`);
 				return [{ outputId: 'energy', timestamp: null, duration: null, values: [0.5], label: '' }];
 			},
 			finishAnalyzer: () => { calls.push('finish'); return []; },
@@ -185,7 +185,7 @@ test('the main analyzer backend cancels out of band while process is awaiting it
 		mintStreamId: () => 'b'.repeat(40),
 		mintRequestId: (() => {
 			let next = 0;
-			return () => `request-${String(next += 1)}`;
+			return () => `request-${next += 1}`;
 		})(),
 	});
 	const instance = await backend.open(GRANT);

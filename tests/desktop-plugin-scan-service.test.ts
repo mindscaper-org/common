@@ -231,7 +231,7 @@ test('an oversized answer names its fault and quarantines the location until an 
 	const overlong = createService({
 		run: async () => ({
 			...SCAN,
-			entries: createFixtureArray(513, (index) => ({ ...ENTRY, stableId: `com.example.p${String(index)}` })),
+			entries: createFixtureArray(513, (index) => ({ ...ENTRY, stableId: `com.example.p${index}` })),
 		}),
 	});
 	assert.equal(failed(await scan(overlong.service)).code, 'helper-failed');

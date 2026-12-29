@@ -31,6 +31,6 @@ test('source bar labels remain readable through an ordinary authored tempo chang
 	assert.ok(ticks.length > 1);
 	for (let index = 1; index < ticks.length; index += 1) {
 		const distance = (ticks[index]!.frame - ticks[index - 1]!.frame) / options.endFrame * options.width;
-		assert.ok(distance >= 64, `source labels overlap at ${String(distance)} pixels`);
+		assert.ok(distance >= 64, `source labels overlap at ${distance} pixels`);
 	}
 });

@@ -10,7 +10,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'foreign', 'pen'] as const) {
-	test(`spectral brush preserves ${phase} ownership with buttons ${String(buttons)}`, async () => {
+	test(`spectral brush preserves ${phase} ownership with buttons ${buttons}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const restoreReact = captureTestProperty(globalThis, 'React');

@@ -16,16 +16,16 @@ for (const grouped of [false, true]) for (const reversed of [false, true]) {
 	for (const edge of ['left', 'right'] as const) for (const extending of [false, true]) {
 		test(`${grouped ? 'grouped' : 'single'} ${reversed ? 'reversed' : 'forward'} loop ${edge} ${extending ? 'extension' : 'cut'} reconciles source trim counters`, () => {
 			const sources = createFixtureArray(grouped ? 2 : 1, (index) => createAudioSource({
-				id: `source-${String(index)}`, sampleRate: 24_000, frameCount: 180, channelCount: 1,
+				id: `source-${index}`, sampleRate: 24_000, frameCount: 180, channelCount: 1,
 			}));
 			const clips = sources.map((source, index) => {
-				const clip = { kind: 'audio' as const, id: `clip-${String(index)}`, sourceId: source.id,
+				const clip = { kind: 'audio' as const, id: `clip-${index}`, sourceId: source.id,
 					timelineStartFrame: 100, durationFrames: 200, sourceStartFrame: 20, sourceDurationFrames: 100,
 					trimStartFrames: 20, trimEndFrames: 60, reversed, groupId: grouped ? 'group' : null };
 				return createAudioClip({ ...clip, ...clipLoopUpdateFields(clip, { periodFrames: 200, durationFrames: 600 }) });
 			});
 			const original = createSoundscaperProject({ id: 'loop-trim-counters', sources, clips,
-				tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${String(index)}`, clipIds: [clip.id] })) });
+				tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${index}`, clipIds: [clip.id] })) });
 			const runtime = createSoundscaperProjectRuntimeSelection();
 			let history = runtime.createHistory(original);
 			const service = createClipTransformService({ lifetime: { assertActive() {} },

@@ -24,7 +24,7 @@ for (const format of ['aiff', 'wav'] as const) test(`${format} File Import prese
 	assert.deepEqual(result.warnings, []);
 	assert.equal(result.metadata.normalized?.title, 'Artwork programme');
 	assert.deepEqual(result.attachments.filter(attachment => attachment.mimeType === 'image/png'), pictures.map((picture, index) => ({
-		path: `images[${String(index)}]`, kind: index ? 'coverBack' : 'coverFront', mimeType: picture.mimeType,
+		path: `images[${index}]`, kind: index ? 'coverBack' : 'coverFront', mimeType: picture.mimeType,
 		description: picture.description, byteLength: Buffer.from(picture.data, 'base64').byteLength,
 		sha256: createHash('sha256').update(Buffer.from(picture.data, 'base64')).digest('hex'),
 	})));

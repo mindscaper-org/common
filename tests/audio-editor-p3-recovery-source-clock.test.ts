@@ -12,7 +12,7 @@ import { inspectSoundscaperProjectRecovery } from '../src/soundscaper/editor-pro
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true]) {
-	test(`Recover verifies physical ${String(physicalRate)} Hz PCM clock damaged=${String(damaged)}`, async context => {
+	test(`Recover verifies physical ${physicalRate} Hz PCM clock damaged=${damaged}`, async context => {
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const runtime = createSoundscaperProjectRuntimeSelection();
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,

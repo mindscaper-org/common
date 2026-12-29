@@ -79,7 +79,7 @@ test('only one successful import into an empty project enables overwrite', async
 	let imports = 0;
 	const recorder = createDesktopOriginalImportRecorder({ state, getProject: () => project }, async () => {
 		imports += 1;
-		project = { ...imported, sources: [...project.sources, { ...source, id: `source-${String(imports)}` }] };
+		project = { ...imported, sources: [...project.sources, { ...source, id: `source-${imports}` }] };
 		return 'imported';
 	});
 	assert.equal(await recorder(file), 'imported');
@@ -127,7 +127,7 @@ test('concurrent imports and resets cannot restore a pending original', async ()
 	let imports = 0;
 	const recorder = createDesktopOriginalImportRecorder({ state, getProject: () => project }, async () => {
 		imports += 1;
-		project = { ...imported, sources: [...project.sources, { ...source, id: `source-${String(imports)}` }] };
+		project = { ...imported, sources: [...project.sources, { ...source, id: `source-${imports}` }] };
 	});
 	await Promise.all([recorder(file), recorder(file)]);
 	assert.equal(desktopOriginalForProject(state, project.id), null);
@@ -212,7 +212,7 @@ test('a second import that reuses a source but adds a clip disables overwrite', 
 	const state = {};
 	let project = empty as typeof empty | typeof imported;
 	const recorder = createDesktopOriginalImportRecorder({ state, getProject: () => project }, async () => {
-		project = { ...imported, clips: [...project.clips, { id: `clip-${String(project.clips.length)}` }] };
+		project = { ...imported, clips: [...project.clips, { id: `clip-${project.clips.length}` }] };
 	});
 	await recorder(file);
 	assert.ok(desktopOriginalForProject(state, project.id));

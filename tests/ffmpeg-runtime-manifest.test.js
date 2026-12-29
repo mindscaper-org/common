@@ -464,7 +464,7 @@ function runtimePublicationTransport() {
 			const current = objects.get(key);
 			if (options.ifNoneMatch === '*' && current) return objectResponse(412);
 			if (options.ifMatch && current?.etag !== options.ifMatch) return objectResponse(412);
-			const etag = `"runtime-${String(++revision)}"`;
+			const etag = `"runtime-${++revision}"`;
 			objects.set(key, {
 				bytes: Buffer.from(bytes),
 				contentType: options.contentType,

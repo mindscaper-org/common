@@ -11,7 +11,7 @@ test('preview scratch targets allocate once on demand at their required resoluti
 	const pool = createVideoPreviewTargetPool({
 		width: 3_840, height: 2_160, blurScale: 2 / 3,
 		allocate: (width, height) => {
-			const target = `${String(width)}x${String(height)}:${String(allocated.length)}`;
+			const target = `${width}x${height}:${allocated.length}`;
 			allocated.push(target);
 			return target;
 		},

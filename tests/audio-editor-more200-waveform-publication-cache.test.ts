@@ -13,7 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failCache of [false, true]) {
-	test(`${operation} publishes durable audio when optional waveform cache rejects=${String(failCache)}`, async context => {
+	test(`${operation} publishes durable audio when optional waveform cache rejects=${failCache}`, async context => {
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const archiveStore = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}:archive` });
 		const source = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 4800, sampleRate: 48_000, channelCount: 1 });

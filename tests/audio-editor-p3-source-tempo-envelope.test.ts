@@ -18,7 +18,7 @@ for (const factor of [.5, 2, 1]) for (const reversed of [false, true]) {
 		const envelope = [0, 12_000, 24_000, 36_000, 48_000].map((frame, index) => ({ frame, value: index === 1 || index === 2 ? 0 : 1 }));
 		const clip = createAudioClip({ id: 'clip', title: 'Voice', sourceId: source.id, reversed, envelope,
 			durationFrames: 48_000, sourceDurationFrames: 48_000 });
-		const project = createSoundscaperProject({ id: `p3-source-envelope-${factor}-${String(reversed)}`, sources: [source], clips: [clip],
+		const project = createSoundscaperProject({ id: `p3-source-envelope-${factor}-${reversed}`, sources: [source], clips: [clip],
 			tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id] })],
 			projectBin: { clips: [createAudioClip({ ...clip, id: 'bin', binItemId: 'item' })] } });
 		const writer = await store.beginSourceWrite(source.storageKey, source);
@@ -53,7 +53,7 @@ for (const factor of [.5, 2, 1]) for (const reversed of [false, true]) {
 }
 
 for (const reversed of [false, true]) for (const trimmed of [false, true]) {
-	test(`partial source tempo retains piecewise gain timing reversed=${String(reversed)} trimmed=${String(trimmed)}`, async context => {
+	test(`partial source tempo retains piecewise gain timing reversed=${reversed} trimmed=${trimmed}`, async context => {
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 100 });
 		const sourceStartFrame = trimmed ? 10 : 0, sourceDurationFrames = trimmed ? 80 : 100;

@@ -67,7 +67,7 @@ test('prepared search text has bounded entry and character retention', context =
 	String.prototype.normalize = function (form?: string) { calls += 1; return normalize.call(this, form); };
 	context.after(() => { String.prototype.normalize = normalize; });
 	const entries = prepareAudioEditorSearchEntries(createFixtureArray(16_385, (index) => ({
-		key: String(index), label: `Entry ${String(index)}`, sourceOrder: index,
+		key: String(index), label: `Entry ${index}`, sourceOrder: index,
 	})));
 	searchAudioEditorEntries(entries, 'entry');
 	calls = 0;

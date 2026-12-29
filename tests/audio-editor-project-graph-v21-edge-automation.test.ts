@@ -33,7 +33,7 @@ test('the edge level node sits after the edge compensation delay', () => {
 	});
 	const makeNode = (kind: string, extra: Record<string, unknown> = {}): MockNode => {
 		const node: MockNode = {
-			id: `${kind}#${String(counter += 1)}`, kind, ...extra,
+			id: `${kind}#${counter += 1}`, kind, ...extra,
 			connect(target: MockNode) { connections.push({ from: node, to: target }); return target; },
 			disconnect() {},
 		};
@@ -126,7 +126,7 @@ test('a shipped over-length channel map still builds, routing only in-range entr
 	let counter = 0;
 	const makeNode = (kind: string): Record<string, unknown> => {
 		const node: Record<string, unknown> = {
-			id: `${kind}#${String(counter += 1)}`, kind,
+			id: `${kind}#${counter += 1}`, kind,
 			connect(target: unknown, output?: number, input?: number) {
 				connections.push({ from: node, to: target, output, input });
 				return target;
@@ -136,8 +136,8 @@ test('a shipped over-length channel map still builds, routing only in-range entr
 		return node;
 	};
 	const context = {
-		createChannelSplitter(channels: number) { return makeNode(`splitter-${String(channels)}`); },
-		createChannelMerger(channels: number) { return makeNode(`merger-${String(channels)}`); },
+		createChannelSplitter(channels: number) { return makeNode(`splitter-${channels}`); },
+		createChannelMerger(channels: number) { return makeNode(`merger-${channels}`); },
 	};
 	const nodes: unknown[] = [];
 	const input = makeNode('input');

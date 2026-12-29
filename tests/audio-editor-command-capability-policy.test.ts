@@ -298,7 +298,7 @@ test('capability policy inspects clipboard clip warp maps across every supported
 				'Framescaper',
 			),
 			/Framescaper does not support audioWarp\./u,
-			`clipboard V${String(schemaVersion)} must not introduce audio warp state`,
+			`clipboard V${schemaVersion} must not introduce audio warp state`,
 		);
 	}
 });
@@ -325,7 +325,7 @@ test('capability policy inspects clipboard video composition across every suppor
 				'Soundscaper',
 			),
 			/Soundscaper does not support videoGeometry\./u,
-			`clipboard V${String(schemaVersion)} must not introduce video composition state`,
+			`clipboard V${schemaVersion} must not introduce video composition state`,
 		);
 	}
 });
@@ -355,7 +355,7 @@ test('capability policy refuses disguised keyframes in legacy V5 and current V6 
 });
 
 test('clipboard capability inspection applies one aggregate budget to shared clip arrays', () => {
-	const clips = createFixtureArray(50_001, (index) => ({ id: `clip-${String(index)}` }));
+	const clips = createFixtureArray(50_001, (index) => ({ id: `clip-${index}` }));
 	const track = {
 		sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video' as const,
 		sourceSequenceId: 'main', clips,

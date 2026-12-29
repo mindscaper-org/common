@@ -11,7 +11,7 @@ import { renderStoredProject, writeProjectPcm } from './helpers/native-render-cu
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-for (const custom of [false, true]) for (const level of [1, .4]) test(`ordinary selection preserves the authored direct assignment (custom=${String(custom)}, level=${String(level)})`, () => {
+for (const custom of [false, true]) for (const level of [1, .4]) test(`ordinary selection preserves the authored direct assignment (custom=${custom}, level=${level})`, () => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 4800, channelCount: 2 });
 	const base = createSoundscaperProject({ sources: [source],
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800 })],

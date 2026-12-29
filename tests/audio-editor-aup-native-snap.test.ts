@@ -63,7 +63,7 @@ for (const { generation, legacySnap, modernSnap, expected } of [
 	{ generation: 'aup3', legacySnap: 'ON', modernSnap: null, expected: false },
 	{ generation: 'aup3', legacySnap: 'on', modernSnap: false, expected: false },
 	{ generation: 'aup4', legacySnap: 'off', modernSnap: true, expected: true },
-] as const) test(`native ${legacySnap}/${String(modernSnap)} snap setting survives stock ${generation} export`, async context => {
+] as const) test(`native ${legacySnap}/${modernSnap} snap setting survives stock ${generation} export`, async context => {
 	const sourceGeneration = modernSnap === null ? 'aup3' : 'aup4';
 	const saved = new SQL.Database();
 	const initialize = generation === 'aup3' ? initializeAup3Database : initializeAup4Database;

@@ -17,8 +17,8 @@ const CREDIT_TAGS = { originalArtist: 'Original performer', composer: 'Composer 
 function recording(trackIds: readonly string[] = ['voice'], channelCount = 2) {
 	const source = createAudioSource({ id: 'recording', name: 'Recording.wav', sampleRate: 48_000, frameCount: FRAMES, channelCount });
 	const project = createSoundscaperProject({ id: crypto.randomUUID(), title: 'Archive custody', sources: [source],
-		tracks: trackIds.map((id, index) => createAudioTrack({ id, name: `Voice ${String(index + 1)}`, clipIds: [`clip-${String(index)}`] })),
-		clips: trackIds.map((_, index) => createAudioClip({ id: `clip-${String(index)}`, sourceId: source.id,
+		tracks: trackIds.map((id, index) => createAudioTrack({ id, name: `Voice ${index + 1}`, clipIds: [`clip-${index}`] })),
+		clips: trackIds.map((_, index) => createAudioClip({ id: `clip-${index}`, sourceId: source.id,
 			sourceDurationFrames: FRAMES, durationFrames: FRAMES })) });
 	const pcm = createFixtureArray(channelCount, (channel) => new Float32Array(FRAMES).fill(channel % 2 ? -.125 : .25));
 	return { project, source, pcm, channels: new Map([[source.storageKey, pcm]]) };
@@ -67,16 +67,16 @@ for (const ids of [['master'], ['voice', 'voice:volume'], ['voice', 'voice:pan',
 		const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
 		unprocessedStereo(result.project, fixture.pcm[0]!.length);
 		assert.deepEqual(result.document.tracks.filter(track => track.channel?.role === 'regular').map(track => track.name),
-			ids.map((_, index) => `Voice ${String(index + 1)}`));
+			ids.map((_, index) => `Voice ${index + 1}`));
 		assert.equal(result.project.clips.length, ids.length);
 		assert.deepEqual(result.project.tracks.filter(track => track.type === 'audio').map(track => track.name),
-			ids.map((_, index) => `Voice ${String(index + 1)}`));
+			ids.map((_, index) => `Voice ${index + 1}`));
 		assert.deepEqual([...result.pcm.values()], [fixture.pcm.map(channel => Array.from(channel))]);
 	});
 }
 
 for (const uppercase of [false, true]) for (const comments of [' Ordinary comment ', '\n  Opening: retain the breath.\n\tEnding: let it ring.\n']) {
-	test(`DAWproject metadata crosses export, import and portable reopen: uppercase=${String(uppercase)}, comment=${JSON.stringify(comments)}`, async () => {
+	test(`DAWproject metadata crosses export, import and portable reopen: uppercase=${uppercase}, comment=${JSON.stringify(comments)}`, async () => {
 		const fixture = recording();
 		const tags = Object.fromEntries(Object.entries(CREDIT_TAGS).map(([key, value]) => [uppercase ? key.toUpperCase() : key, value]));
 		const project = createSoundscaperProject({ ...fixture.project, metadata: { title: 'Credits', artist: 'Performer', album: 'Album',
@@ -220,7 +220,7 @@ for (const route of MASTER_ROUTES) test(`DAWproject Master route custody: ${rout
 });
 
 for (const automated of [false, true]) for (const route of FOREIGN_ROUTES) {
-	test(`DAWproject foreign route custody: ${route}, automated=${String(automated)}`, async () => {
+	test(`DAWproject foreign route custody: ${route}, automated=${automated}`, async () => {
 		const fixture = dawprojectForeignRoute(route, automated);
 		const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
 		unprocessedStereo(result.project, fixture.pcm[0]!.length);

@@ -31,7 +31,7 @@ function createHarness(effectGate?: Promise<unknown>) {
 			return true;
 		},
 		runMacroCommand: (step) => {
-			events.push(`command:${String(step.command)}:${JSON.stringify(step.params)}`);
+			events.push(`command:${step.command}:${JSON.stringify(step.params)}`);
 		},
 		setExactSelection: (startFrame, endFrame, details) => {
 			events.push(`selection:${startFrame}-${endFrame}:${JSON.stringify(details?.trackIds ?? null)}`);

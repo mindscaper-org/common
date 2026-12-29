@@ -38,7 +38,7 @@ test('the built-in mixer reads only the written part of its output after synthes
 		assert.equal(plane[0], 0);
 		assert.equal(plane[plane.length - 1], 0);
 	}
-	assert.ok(reads < note.durationFrames * 9, `read ${String(reads)} mixed samples`);
+	assert.ok(reads < note.durationFrames * 9, `read ${reads} mixed samples`);
 });
 
 test('library MIDI reuses whole PCM planes and slices partial spans', async t => {
@@ -70,7 +70,7 @@ test('muted multi-tap delay retains future echoes while skipping current tap rea
 		return delay;
 	});
 	assert.deepEqual(dry, input);
-	assert.ok(reads <= input[0]!.length, `read ${String(reads)} delay samples`);
+	assert.ok(reads <= input[0]!.length, `read ${reads} delay samples`);
 	const reference = createStandardDelayProcessor({ sampleRate: 8_000, channelCount: 1, params });
 	reference.processBlock(input, dry, input[0]!.length);
 	processor.updateParams({ mix: 1 });

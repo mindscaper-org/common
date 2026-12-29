@@ -14,7 +14,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const chunkFrames of [1024, 65536]) for (const authenticated of [false, true]) test(`rendered time/pitch source remains freezable with authenticated input=${String(authenticated)} and input packet=${chunkFrames}`, async context => {
+for (const chunkFrames of [1024, 65536]) for (const authenticated of [false, true]) test(`rendered time/pitch source remains freezable with authenticated input=${authenticated} and input packet=${chunkFrames}`, async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const source = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 4800, sampleRate: 48_000, channelCount: 1, chunkFrames });
 	const writer = await store.beginSourceWrite(source.storageKey, source);

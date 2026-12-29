@@ -141,7 +141,7 @@ test('the transfer routes resolve from their own paths and nothing else', () => 
 		undefined,
 		42,
 	]) {
-		assert.equal(transferRouteForPath(refused as string), null, `${String(refused)} must not resolve`);
+		assert.equal(transferRouteForPath(refused as string), null, `${refused} must not resolve`);
 	}
 });
 

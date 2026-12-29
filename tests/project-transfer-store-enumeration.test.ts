@@ -86,7 +86,7 @@ test('transfer registry contains exactly the two fresh v1 family stores', () => 
 		],
 	);
 	assert.equal(new Set(TRANSFER_STORE_BASELINES.map(
-		(entry) => `${entry.schemaFamily}:${String(entry.schemaVersion)}`,
+		(entry) => `${entry.schemaFamily}:${entry.schemaVersion}`,
 	)).size, 2, 'the family-qualified tuple, not a bare version, owns a store');
 });
 

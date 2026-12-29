@@ -375,7 +375,7 @@ function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
 			return entry.journal.binding;
 		},
 		async publishProject(operation) {
-			events.push(`project:publish:${operation.plan.laneId}:${String(operation.envelope.entries.length)}`);
+			events.push(`project:publish:${operation.plan.laneId}:${operation.envelope.entries.length}`);
 			if (overrides.publishProject) return overrides.publishProject(operation, fixtureRef.current!);
 			project.current = targetEvidence(operation.envelope);
 			return project.current;
@@ -401,7 +401,7 @@ function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
 			return project.current;
 		},
 		releaseProjectPreparation({ projectFence }) {
-			events.push(`project:release:${String(projectFence.targetRevision)}`);
+			events.push(`project:release:${projectFence.targetRevision}`);
 		},
 	});
 	const fixture: Fixture = {

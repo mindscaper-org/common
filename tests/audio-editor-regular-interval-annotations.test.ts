@@ -137,7 +137,7 @@ test('Soundscaper applies a large interval marker batch in one history step with
 	const edited = executeSoundscaperProjectCommand(initial, plan.command, { now: NOW });
 	const { user, system } = process.cpuUsage(started);
 	const cpuMs = (user + system) / 1_000;
-	assert.ok(cpuMs < 3_000, `Creating ${String(count)} Soundscaper markers used ${String(Math.round(cpuMs))} ms CPU`);
+	assert.ok(cpuMs < 3_000, `Creating ${count} Soundscaper markers used ${Math.round(cpuMs)} ms CPU`);
 	assert.equal(edited.undoStack.length, 1);
 	assert.equal(edited.present.revision, project.revision + 1);
 	assert.deepEqual(edited.present.timelineAnnotations, annotations(plan.command));
@@ -186,5 +186,5 @@ function annotations(command: Readonly<{ readonly commands: readonly unknown[] }
 
 function sequentialIds(): (prefix: string) => string {
 	let index = 0;
-	return (prefix) => `${prefix}-${String(index++)}`;
+	return (prefix) => `${prefix}-${index++}`;
 }

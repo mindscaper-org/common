@@ -9,23 +9,23 @@ export function parallelPlanningFixture(seed: number): EngineProject {
 		collapsed: false, effectsActive: true, effects, channelCount: 2,
 	});
 	const trackCount = seed % 8 + 2;
-	const groups = createFixtureArray(seed % 5 + 1, (index) => strip(`group-${String(index)}`));
+	const groups = createFixtureArray(seed % 5 + 1, (index) => strip(`group-${index}`));
 	const sends = [strip('send')];
 	const cues = [strip('cue')];
 	const tracks = createFixtureArray(trackCount, (index) => ({
-		...strip(`track-${String(index)}`, index % 2 === 0 ? [
-			{ id: `crush-${String(index)}`, type: 'bitcrusher', params: { bitDepth: 8 } },
-			{ id: `limit-${String(index)}`, type: 'limiter', params: { lookahead: .001 * (seed % 4), ceiling: 0 } },
-			{ id: `off-${String(index)}`, type: 'reverb', enabled: false },
+		...strip(`track-${index}`, index % 2 === 0 ? [
+			{ id: `crush-${index}`, type: 'bitcrusher', params: { bitDepth: 8 } },
+			{ id: `limit-${index}`, type: 'limiter', params: { lookahead: .001 * (seed % 4), ceiling: 0 } },
+			{ id: `off-${index}`, type: 'reverb', enabled: false },
 		] : []), type: 'audio', solo: seed % 3 === 0 && index === 0,
 	}));
 	const edge = (id: string, source: Record<string, unknown>, destination: Record<string, unknown>,
 		kind = 'assignment', enabled = true) => ({ id, kind, source, destination, enabled,
 		position: 'post-fader', level: .8, channelMap: [0, 1],
 	});
-	const edges = tracks.map((track, index) => edge(`track-edge-${String(index)}`,
+	const edges = tracks.map((track, index) => edge(`track-edge-${index}`,
 		{ kind: 'track', id: track.id }, { kind: 'mixer-node', id: groups[index % groups.length]!.id }));
-	for (let index = 0; index < groups.length; index += 1) edges.push(edge(`group-edge-${String(index)}`,
+	for (let index = 0; index < groups.length; index += 1) edges.push(edge(`group-edge-${index}`,
 		{ kind: 'mixer-node', id: groups[index]!.id },
 		index === 0 ? { kind: 'master' } : { kind: 'mixer-node', id: groups[index - 1]!.id }));
 	edges.push(edge('send-edge', { kind: 'track', id: tracks[1]!.id }, { kind: 'mixer-node', id: 'send' }, 'send'));

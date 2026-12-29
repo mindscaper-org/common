@@ -41,7 +41,7 @@ test('revision pruning still accepts legacy noncanonical revision keys', async (
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
 	await transact(database, ['projects', 'revisions'], 'readwrite', ({ projects, revisions }) => {
 		projects.put({ id: 'legacy', revision: 1 });
-		for (const revision of [1, 2, 3]) revisions.put({ key: `legacy:old-key-${String(revision)}`,
+		for (const revision of [1, 2, 3]) revisions.put({ key: `legacy:old-key-${revision}`,
 			projectId: 'legacy', revision, project: { id: 'legacy', revision } });
 	});
 	await pruneProjectRevisions({ database: async () => database, memory: getMemoryDatabase(name) }, 'legacy', 2);

@@ -93,7 +93,7 @@ for (const [libraryName, createLibrary] of libraries) {
 		let attempts = 0;
 		const service = createLibrary(async () => {
 			attempts += 1;
-			throw new Error(`refused ${String(attempts)}`);
+			throw new Error(`refused ${attempts}`);
 		}, (error) => { errors.push(error); });
 
 		service.saveName('One');

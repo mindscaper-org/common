@@ -15,7 +15,7 @@ const matrix = createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: cre
 const bytes = createAssistanceSemanticDerivativeBundleV1({
 	provider: 'visual', schemaFamily: 'framescaper', schemaVersion: 1,
 	projectId: 'project', projectRevision: 7, sequenceId: 'sequence', sourceId: 'video-source', matrix,
-	rows: createFixtureArray(13_200, (index) => ({ resultId: `visual-${String(index)}`, timelineFrame: index * 24_000, label: 'Visual sample' })), ocr: [],
+	rows: createFixtureArray(13_200, (index) => ({ resultId: `visual-${index}`, timelineFrame: index * 24_000, label: 'Visual sample' })), ocr: [],
 });
 const record = { recordVersion: 1, derivativeVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,
 	kind: 'visual-index', projectId: 'project', mediaType: ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE,

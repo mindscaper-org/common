@@ -51,7 +51,7 @@ test('containment holds at every boundary of a fractional rate', () => {
 		for (let frame = 0; frame < 400; frame += 1) {
 			const start = sequenceFrameBoundarySample(frame, rate, sampleRate);
 			const end = sequenceFrameBoundarySample(frame + 1, rate, sampleRate);
-			assert.ok(end > start, `empty frame ${String(frame)}`);
+			assert.ok(end > start, `empty frame ${frame}`);
 			assert.equal(sequenceFrameAtSample(start, rate, sampleRate), frame);
 			assert.equal(sequenceFrameAtSample(end - 1, rate, sampleRate), frame);
 		}

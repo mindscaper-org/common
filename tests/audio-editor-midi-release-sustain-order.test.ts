@@ -14,7 +14,7 @@ function file(body: readonly number[], division = 480): Uint8Array<ArrayBuffer> 
 		77,84,114,107,0,0,events.length >> 8,events.length & 255,...events]);
 }
 for (const release of [[...off], [0x87,0x40,144,69,0], [0x87,0x40,176,123,0]]) {
-	test(`import refuses a pedal press after an already completed key release ${String(release[2])}`, () => {
+	test(`import refuses a pedal press after an already completed key release ${release[2]}`, () => {
 		assert.throws(() => parseMidiFile(file([...on,...release,...pedal(127),...pedal(0,120)])), diagnostic);
 	});
 }

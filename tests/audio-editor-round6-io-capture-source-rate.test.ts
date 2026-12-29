@@ -32,12 +32,12 @@ test('a monitored microphone retains its native rate when the shared editor cont
 		const recorder = await createFramescaperBrowserAudioRecorder(harness.options);
 		assert.equal(recorder.sampleRate, rate);
 		assert.equal(recorder.backend, 'audio-worklet');
-		assert.deepEqual(harness.events, [`create:${String(rate)}`, 'resume', 'setup']);
+		assert.deepEqual(harness.events, [`create:${rate}`, 'resume', 'setup']);
 		await recorder.start();
 		await recorder.stop();
 		await recorder.dispose();
 		await recorder.dispose();
-		assert.deepEqual(harness.events, [`create:${String(rate)}`, 'resume', 'setup', 'start', 'stop', 'detach', 'close']);
+		assert.deepEqual(harness.events, [`create:${rate}`, 'resume', 'setup', 'start', 'stop', 'detach', 'close']);
 	}
 });
 

@@ -7,7 +7,7 @@ import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.
 import { decodeLegacyAupProject } from '../src/common/editor/aup-legacy.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
 
-function ids() { let id = 0; return (prefix: string) => `${prefix}-${String(++id)}`; }
+function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 function nativeClip(offset: number) {
 	return createAudacityXmlNode('project', [
 		{ kind: 'attribute', name: 'rate', type: 'double', value: 48_000 },
@@ -34,9 +34,9 @@ test('MP01: Audacity import trims negative-time audio without moving hidden samp
 });
 
 test('MP02: trimmed legacy AUP envelopes begin at the audible source position', async () => {
-	const xml = `<project rate="48000"><wavetrack><waveclip trimleft="${String(2 / 48_000)}">
+	const xml = `<project rate="48000"><wavetrack><waveclip trimleft="${2 / 48_000}">
 		<sequence numsamples="4"><waveblock start="0"><silentblockfile len="4"/></waveblock></sequence>
-		<envelope><controlpoint t="0" val="0"/><controlpoint t="${String(2 / 48_000)}" val="1"/></envelope>
+		<envelope><controlpoint t="0" val="0"/><controlpoint t="${2 / 48_000}" val="1"/></envelope>
 		</waveclip></wavetrack></project>`;
 	const decoded = await decodeLegacyAupProject(new File([xml], 'trimmed.aup'), []);
 	const result = convertLegacyAupToProject(decoded, { idFactory: ids() });

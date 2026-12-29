@@ -62,7 +62,7 @@ test('RIFF import creates fresh primary-sequence markers and positive regions wi
 	const result = createRiffAnnotationImport(project, parsed, {
 		sourceSampleRate: 96_000,
 		timelineStartFrame: 1_000,
-		idFactory: (prefix) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 
 	assert.deepEqual(result.annotations.map(({ id, sequenceId, kind, anchor }) => ({ id, sequenceId, kind, anchor })), [
@@ -94,7 +94,7 @@ test('RIFF import keeps truncated annotation names canonical', () => {
 	}], {
 		sourceSampleRate: 48_000,
 		timelineStartFrame: 0,
-		idFactory: () => `annotation-${String(++nextId)}`,
+		idFactory: () => `annotation-${++nextId}`,
 	});
 
 	assert.deepEqual(result.annotations.map(({ name }) => name), [prefix, prefix]);
@@ -219,13 +219,13 @@ test('RIFF label export reports a positive region that collapses below one outpu
 
 test('RIFF import truncates at the annotation ceiling instead of failing the audio import', () => {
 	const markers = createFixtureArray(4_097, (index) => ({
-		id: index + 1, sampleOffset: index, sampleLength: 0, label: `Cue ${String(index)}`, note: '',
+		id: index + 1, sampleOffset: index, sampleLength: 0, label: `Cue ${index}`, note: '',
 	}));
 	let nextId = 0;
 	const options = {
 		sourceSampleRate: 48_000,
 		timelineStartFrame: 0,
-		idFactory: () => `annotation-${String(++nextId)}`,
+		idFactory: () => `annotation-${++nextId}`,
 	};
 
 	const result = createRiffAnnotationImport(annotationProject([]), markers, options);

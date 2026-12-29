@@ -143,7 +143,7 @@ test('combined folder renders are rehomed after the folder and route only to mas
 		let sequence = 0;
 		let prepared = prepareMixRenderOperationCommit(
 			project as unknown as ControllerProject,
-			[{ targetTracks: targets, source: renderedSource(`folder-mix-${String(replaceOriginals)}`, 2),
+			[{ targetTracks: targets, source: renderedSource(`folder-mix-${replaceOriginals}`, 2),
 				startFrame: 0, name: 'Mix' }],
 			normalizeMixRenderOptions({ mixDown: true, renderEffects: true, replaceOriginals }),
 			{ createId: (prefix) => `${prefix}-${++sequence}` },
@@ -362,7 +362,7 @@ function routedCommit(
 		project as unknown as ControllerProject,
 		prepared,
 		(candidate, command) => applySoundscaperProjectCommand(candidate, command, { now: NOW }),
-		(prefix) => `${prefix}-${String(next())}`,
+		(prefix) => `${prefix}-${next()}`,
 	);
 }
 

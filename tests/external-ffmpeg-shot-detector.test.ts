@@ -262,9 +262,9 @@ function metadataFrames(
 	boundaryScore = 100,
 ): string {
 	return `${pts.flatMap((value, frame) => [
-		`frame:${String(frame)} pts:${String(value)} pts_time:${String(value / 1_000_000)}`,
+		`frame:${frame} pts:${value} pts_time:${value / 1_000_000}`,
 		`lavfi.scd.score=${frame === boundaryFrame ? boundaryScore.toFixed(3) : '0.000'}`,
-		...(frame === boundaryFrame ? [`lavfi.scd.time=${String(value / 1_000_000)}`] : []),
+		...(frame === boundaryFrame ? [`lavfi.scd.time=${value / 1_000_000}`] : []),
 	]).join('\n')}\n`;
 }
 

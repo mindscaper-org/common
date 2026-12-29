@@ -67,7 +67,7 @@ test('Pages artifact binding polls through a stale policy-valid deployment and p
 		assert.equal(request.init.headers['cache-control'], 'no-cache, no-store');
 		assert.equal(request.init.headers.pragma, 'no-cache');
 		assert.equal(request.init.headers['accept-encoding'], 'identity');
-		assert.equal(request.init.signal.aborted, false, `attempt ${String(index + 1)} has a live timeout signal`);
+		assert.equal(request.init.signal.aborted, false, `attempt ${index + 1} has a live timeout signal`);
 	}
 });
 

@@ -40,7 +40,7 @@ test('page changes intersect selection and a new generation clears every selecte
 });
 
 test('preserving or extending a full page selection does not linearly probe it for every photo', () => {
-	const owner = new PhotoLibrarySelectionV1(), ids = createFixtureArray(64, (index) => `photo-${String(index)}`);
+	const owner = new PhotoLibrarySelectionV1(), ids = createFixtureArray(64, (index) => `photo-${index}`);
 	const reordered = [...ids].reverse();
 	owner.setPage(ids, context()); owner.selectAll();
 	const includes = Array.prototype.includes;

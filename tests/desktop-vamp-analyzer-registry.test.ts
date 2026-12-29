@@ -126,7 +126,7 @@ test('incompatible analyzer libraries stay pathless and cannot mint execution gr
 
 test('registry caps analyzer identities at the renderer catalog boundary', () => {
 	const registry = new DesktopVampAnalyzerRegistry({ isQuarantined: () => false });
-	const descriptors = (start: number, count: number) => createFixtureArray(count, (index) => rawDescriptor(`com.example.analyzer-${String(start + index)}`),
+	const descriptors = (start: number, count: number) => createFixtureArray(count, (index) => rawDescriptor(`com.example.analyzer-${start + index}`),
 	);
 	assert.equal(registry.recordLibrary(observation({
 		descriptors: descriptors(0, 256),

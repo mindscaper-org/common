@@ -7,7 +7,7 @@ import { applyAudacityBrowserReverb } from '../src/common/editor/audacity-effect
 import { formatPresentationMessage, localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 
 for (const gain of ['wetGainDb', 'dryGainDb'] as const) for (const value of [-60, -20.1, 10.1, 12]) {
-	test(`native Reverb macro refuses locally authored ${gain}=${String(value)}`, () => {
+	test(`native Reverb macro refuses locally authored ${gain}=${value}`, () => {
 		const draft = createEffectMacroDraft({ effects: [{ type: 'audacity-reverb', params: { [gain]: value } }] });
 		assert.equal(canEncodeAup4NativeRealtimeEffect(draft.effects[0]), false, 'the existing native profile rejects these gains');
 		assert.throws(() => serializeAudacityEffectMacro(draft.effects), (error: unknown) => {
@@ -22,12 +22,12 @@ for (const gain of ['wetGainDb', 'dryGainDb'] as const) for (const value of [-60
 }
 
 for (const wetGainDb of [-20, 10]) for (const dryGainDb of [-20, 10]) {
-	test(`native Reverb gain boundaries roundtrip wet=${String(wetGainDb)} dry=${String(dryGainDb)}`, () => {
+	test(`native Reverb gain boundaries roundtrip wet=${wetGainDb} dry=${dryGainDb}`, () => {
 		const draft = createEffectMacroDraft({ effects: [{ type: 'audacity-reverb', params: { wetGainDb, dryGainDb } }] });
 		assert.equal(canEncodeAup4NativeRealtimeEffect(draft.effects[0]), true);
 		const text = serializeAudacityEffectMacro(draft.effects);
-		assert.match(text, new RegExp(`WetGain="${String(wetGainDb)}"`, 'u'));
-		assert.match(text, new RegExp(`DryGain="${String(dryGainDb)}"`, 'u'));
+		assert.match(text, new RegExp(`WetGain="${wetGainDb}"`, 'u'));
+		assert.match(text, new RegExp(`DryGain="${dryGainDb}"`, 'u'));
 		assert.deepEqual(parseAudacityEffectMacro(text).effects[0]?.params, draft.effects[0]?.params);
 	});
 }

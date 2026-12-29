@@ -46,7 +46,7 @@ test('Audacity label peers become fresh batch-associated markers and regions', (
 		sampleRate: 48_000,
 		tempoMap: MUSICAL_ROOT,
 		sequenceId: 'main-sequence',
-		idFactory: (prefix) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 
 	assert.deepEqual(result.annotations.map(({ id, kind, batchId, name }) => ({ id, kind, batchId, name })), [
@@ -118,7 +118,7 @@ test('overlong Audacity label names remain canonical at the annotation limit', (
 		sampleRate: 48_000,
 		tempoMap: MUSICAL_ROOT,
 		sequenceId: 'main-sequence',
-		idFactory: (prefix) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 
 	assert.equal(result.annotations[0]?.name.length, 4_095);
@@ -143,7 +143,7 @@ test('legacy XML AUP labels import as current annotations instead of internal la
 	}, {
 		now: NOW,
 		projectId: 'legacy-label-project',
-		idFactory: (prefix: string) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix: string) => `${prefix}-${++nextId}`,
 	});
 
 	assert.equal(decoded.project.schemaVersion, AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION);
@@ -169,7 +169,7 @@ test('AUP4 label tracks import as selected annotations with explicit compatibili
 	], [{ kind: 'node', node: labelTrack }]);
 	const decoded = await decodeAudacityProjectTree(root, async () => null, {
 		projectId: 'aup4-label-project',
-		idFactory: (prefix: string) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix: string) => `${prefix}-${++nextId}`,
 	});
 
 	assert.equal(decoded.project.tracks.some(({ type }: { type?: string }) => type === 'label'), false);

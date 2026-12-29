@@ -29,7 +29,7 @@ export function expectedOpenFxNativeScannerDescriptor(binarySha256) {
 		{ name: 'cancelIterations', type: 'integer', animates: true },
 		{ name: 'copyDouble', type: 'double', animates: true },
 		...types.map((type, index) => ({
-			name: `parameter${String(index)}`, type, animates: true,
+			name: `parameter${index}`, type, animates: true,
 		})),
 		{ name: 'speed', type: 'double', animates: true },
 	].sort((left, right) => left.name.localeCompare(right.name));

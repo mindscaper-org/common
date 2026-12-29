@@ -268,7 +268,7 @@ function assertWarpSegmentPositions(
 			const end = segment.sourceEndFrame.num / segment.sourceEndFrame.den;
 			const exact = evaluateAudioWarpSourceFrame(project, clip, frame);
 			assert.ok(Math.abs(start + (end - start) * progress - exact.num / exact.den) <= 0.000_001,
-				`timeline frame ${String(frame)}`);
+				`timeline frame ${frame}`);
 		}
 	}
 }

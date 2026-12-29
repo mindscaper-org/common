@@ -119,7 +119,7 @@ test('invalid or incomplete source protection cannot authorize destructive clean
 test('storage reuses a complete protected-root snapshot admitted by the same module', () => {
 	const request = createFixtureArray(256, (index) => ({
 		kind: index % 2 === 0 ? 'audio' : 'video',
-		sourceId: `retained-${String(index)}`,
+		sourceId: `retained-${index}`,
 	}));
 	const roots = projectProtectedLinkedOriginalSourceReferences({ protectedLinkedOriginalSourceReferences: request });
 	assert.ok(roots);

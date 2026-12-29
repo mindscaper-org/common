@@ -27,7 +27,7 @@ for (const format of ['s16', 's24', 'f32', 'f64'] as const) {
 			assert.equal(output.length, 4);
 			for (const [index, value] of [0.25, -0.5, 0.75, -1].entries()) {
 				assert.ok(Math.abs(output[index]! - value) <= 1 / 32_768,
-					`${format} sample ${String(index)}: expected ${String(value)}, received ${String(output[index])}`);
+					`${format} sample ${index}: expected ${value}, received ${output[index]}`);
 			}
 			assert.deepEqual(bytes, original);
 		} finally { prepared.dispose(); }

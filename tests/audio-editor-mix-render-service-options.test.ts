@@ -35,7 +35,7 @@ test('individual Mix and Render skips empty targets and stages project-ordered o
 		},
 		persistRenderedMixSource: async (rendered, name, provenance) => {
 			provenanceIds.push(provenance?.contributions.map(({ id }) => id) ?? []);
-			const record = derived(`render-${String(persisted.length + 1)}`, rendered, name);
+			const record = derived(`render-${persisted.length + 1}`, rendered, name);
 			persisted.push(record);
 			return record;
 		},
@@ -177,7 +177,7 @@ test('an explicit combined layout overrides legacy automatic mono and stereo cho
 		const service = createMixRenderService(runtime(entry.project, {
 			renderSnapshot: async () => entry.rendered,
 			persistRenderedMixSource: async (rendered, name) => {
-				persisted = derived(`chosen-${String(entry.channelCount)}`, rendered, name);
+				persisted = derived(`chosen-${entry.channelCount}`, rendered, name);
 				return persisted;
 			},
 			preflightStorage: async (bytes) => { preflightBytes = bytes; },
@@ -244,7 +244,7 @@ test('Mix and Render rolls back every staged output when the atomic commit fails
 	let persisted = 0;
 	const service = createMixRenderService(runtime(project, {
 		persistRenderedMixSource: async (rendered, name) => (
-			derived(`staged-${String(++persisted)}`, rendered, name)
+			derived(`staged-${++persisted}`, rendered, name)
 		),
 		rollbackDerivedSources: async (records) => {
 			attempts.push(records[0]!.source.id);
@@ -344,7 +344,7 @@ function runtime(project: ControllerProject, overrides: RuntimeOverrides = {}): 
 				rendered: AudioBufferLike,
 				name: string,
 			) => (
-				derived(`render-${String(++id)}`, rendered, name)
+				derived(`render-${++id}`, rendered, name)
 			)),
 			rollbackDerivedSources: overrides.rollbackDerivedSources ?? (async () => undefined),
 		} as never,

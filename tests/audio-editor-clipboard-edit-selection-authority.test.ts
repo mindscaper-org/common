@@ -51,7 +51,7 @@ function createSplitFixture(
 		getPositionFrames: () => 50,
 		normalizeFrame: (value) => Math.max(0, Math.round(Number(value))),
 		snapFrame: (value) => Math.round(Number(value)),
-		createId: (prefix = 'id') => `${prefix}-${String(++nextId)}`,
+		createId: (prefix = 'id') => `${prefix}-${++nextId}`,
 		commit: (command) => { commits.push(command); },
 		setStatus: () => undefined,
 	};

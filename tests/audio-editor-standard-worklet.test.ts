@@ -161,7 +161,7 @@ test('standard selection estimates preserve frame count and account for transfer
 			const ringBytes = type === 'multi-tap-delay'
 				? (Math.ceil(standardDelayTailSeconds({ ...params, mix: 1 }) * SAMPLE_RATE) + 2) * channelCount * Float32Array.BYTES_PER_ELEMENT : 0;
 			const bytes = estimateAudioSelectionEffectPeakBytes(type, frames, params, { sampleRate: SAMPLE_RATE, channelCount });
-			assert.ok(bytes >= inputBytes * 3 + ringBytes, `${type}: ${String(channelCount)} channels`);
+			assert.ok(bytes >= inputBytes * 3 + ringBytes, `${type}: ${channelCount} channels`);
 		}
 	}
 	const mutedDelay = { ...CUSTOM_PARAMS['multi-tap-delay'], mix: 0 };

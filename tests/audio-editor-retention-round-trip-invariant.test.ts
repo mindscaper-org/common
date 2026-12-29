@@ -83,7 +83,7 @@ for (const { name, project, validate } of persistableDocuments()) {
 }
 
 function memoryRepository(label: string): ProjectRepository {
-	const memory = getMemoryDatabase(`retention-round-trip-${label}-${String(Math.random())}`);
+	const memory = getMemoryDatabase(`retention-round-trip-${label}-${Math.random()}`);
 	return new ProjectRepository({ memory, database: async () => null }, 5);
 }
 

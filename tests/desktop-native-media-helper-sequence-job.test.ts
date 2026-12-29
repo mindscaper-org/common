@@ -102,7 +102,7 @@ async function writeNativeSequence(path: string, frameCount: number) {
 	let byteLength = 0;
 	for (let ordinal = 0; ordinal < frameCount; ordinal += 1) {
 		const fileName = `frame-${String(ordinal).padStart(8, '0')}.png`;
-		const bytes = Buffer.from(`png-${String(ordinal)}`);
+		const bytes = Buffer.from(`png-${ordinal}`);
 		await writeFile(join(path, fileName), bytes);
 		byteLength += bytes.byteLength;
 		frames.push({ ordinal, fileName, byteLength: bytes.byteLength, sha256: digest(bytes) });

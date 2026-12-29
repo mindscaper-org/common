@@ -13,7 +13,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const buttons of [4, 2]) for (const phase of ['release', 'foreign', 'auxiliary', 'touch', 'pen'] as const) {
-	test(`Source selection respects ${phase} with held mouse buttons ${String(buttons)}`, async () => {
+	test(`Source selection respects ${phase} with held mouse buttons ${buttons}`, async () => {
 		const f = await fixture();
 		try {
 			await f.send('onPointerDown', 1, 200);

@@ -60,7 +60,7 @@ for (const failure of ['read-error', 'cleanup'] as const) test(`Recovery retains
 	assert.equal((await fixture.store.listProjects()).length, 1);
 });
 
-for (const missing of [false, true]) test(`The same confirmed absence authority preserves or omits linked video missing=${String(missing)}`, async context => {
+for (const missing of [false, true]) test(`The same confirmed absence authority preserves or omits linked video missing=${missing}`, async context => {
 	const bytes = Buffer.from(await readFile(new URL('./browser/fixtures/ffmpeg-aligned-camera-audio.mp4.base64', import.meta.url), 'utf8'), 'base64');
 	const body = new Blob([bytes], { type: 'video/mp4' }); let unavailable = false;
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name,

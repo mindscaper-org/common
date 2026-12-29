@@ -66,7 +66,7 @@ for (const paired of [false, true]) test(`native camera Bin items stay separate 
 		sequenceFrameCount: 25, sourceInFrame: 0, sourceFrameCount: 25, avLinkId: paired ? 'pair' : null }, { projectSampleRate: 48_000, sequence, source: camera });
 	const audio = createAudioClip({ id: 'audio', sourceId: sound.id, durationFrames: 48_000, sourceDurationFrames: 48_000,
 		avLinkId: paired ? 'pair' : null });
-	const project = createFramescaperProject(PROFILE, { id: `bin-linked-${String(paired)}`, sources: [sound, camera],
+	const project = createFramescaperProject(PROFILE, { id: `bin-linked-${paired}`, sources: [sound, camera],
 		clips: paired ? [picture, audio] : [audio],
 		tracks: paired ? [createVideoTrack({ id: 'pictures', clipIds: [picture.id], laneGroupId: 'lanes' }),
 			createAudioTrack({ id: 'sound-track', clipIds: [audio.id], laneGroupId: 'lanes' })] : [createAudioTrack({ id: 'sound-track', clipIds: [audio.id] })],

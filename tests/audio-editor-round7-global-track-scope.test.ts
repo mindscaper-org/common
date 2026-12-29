@@ -11,7 +11,7 @@ for (const selectedClip of [false, true]) test(`global track scope preserves ${s
 	const engine = createMemoryEngine();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 		store: createProjectStore({ indexedDB: null, preferOpfs: false,
-			databaseName: `round7-global-track-scope-${String(selectedClip)}` }),
+			databaseName: `round7-global-track-scope-${selectedClip}` }),
 		engine: engine as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); });

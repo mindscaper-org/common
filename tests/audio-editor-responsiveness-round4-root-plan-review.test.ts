@@ -44,7 +44,7 @@ test('independent exhaustive four-node acyclic graphs preserve task order, worke
 			return {
 				kind: 'stack', key: String(index), worker: 0, dependencies,
 				channels: 2, inputPlanes: [], inputDelayFrames: 0, prePlanes: [], postPlanes: [], effects: [],
-				edges: dependencies.map(sourceTask => ({ id: `edge-${String(sourceTask)}`, sourceTask,
+				edges: dependencies.map(sourceTask => ({ id: `edge-${sourceTask}`, sourceTask,
 					sourcePlanes: [sourceTask], matrix: [[1]], delayFrames: 0, level: 1, sidechainEffectId: null })),
 				gain: 1, pan: 0, gate: 1, vca: 1, outputDelayFrames: 0,
 			};

@@ -14,7 +14,7 @@ export function omfPhysicalChannelBytes(channels: readonly number[], embedded = 
 	};
 	const slot = (segment: number, track: number, physical?: number) => {
 		const description = writer.object('TRKD'); writer.int(description, 'TRKD:TrackID', track, 'UInt32');
-		writer.int(description, 'TRKD:Origin', 0, 'Position32'); writer.text(description, 'TRKD:TrackName', `Channel ${String(track)}`);
+		writer.int(description, 'TRKD:Origin', 0, 'Position32'); writer.text(description, 'TRKD:TrackName', `Channel ${track}`);
 		if (physical !== undefined) writer.int(description, 'TRKD:PhysicalTrack', physical, 'UInt32');
 		const result = writer.object('MSLT'); writer.rate(result, 'MSLT:EditRate', 48000);
 		writer.ref(result, 'MSLT:Segment', [segment]); writer.ref(result, 'MSLT:TrackDesc', [description]); return result;

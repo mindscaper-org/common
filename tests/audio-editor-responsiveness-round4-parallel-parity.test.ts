@@ -43,6 +43,6 @@ test('144 frozen parallel plans and refusals retain every field except reviewed 
 		}
 		if (plan) value = { plan: withoutReviewedLimiterAllocation(plan) };
 		assert.equal(createHash('sha256').update(JSON.stringify(value)).digest('hex'), sha256,
-			`seed ${String(seed)}, rate ${String(sampleRate)} must preserve the entire plan or refusal`);
+			`seed ${seed}, rate ${sampleRate} must preserve the entire plan or refusal`);
 	}
 });

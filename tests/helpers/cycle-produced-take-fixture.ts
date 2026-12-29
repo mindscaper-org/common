@@ -112,7 +112,7 @@ export async function createCycleProducedTakeFixture(
 			);
 			const envelope = await recovery.load(PROJECT_ID);
 			if (!envelope || envelope.state !== 'published') {
-				throw new Error(`The interrupted cycle fixture retained ${String(envelope?.state)} envelope state.`);
+				throw new Error(`The interrupted cycle fixture retained ${envelope?.state} envelope state.`);
 			}
 			const restartedLifetime = new EditorControllerLifetime();
 			restartedLifetime.markReady();
@@ -192,7 +192,7 @@ function finalizationRequest() {
 			captureSpans: [{ startSample: 96, endSample: 112 }],
 			interrupted: false,
 			publications: CHANNELS.map((channels, index) => ({
-				journalId: `cycle-produced-journal-${String(index)}`,
+				journalId: `cycle-produced-journal-${index}`,
 				laneId: `cycle-produced-lane-${index === 0 ? 'a' : 'b'}`,
 				takeId: `cycle-produced-take-${index === 0 ? 'a' : 'b'}`,
 				mediaId: `cycle-produced-source-${index === 0 ? 'a' : 'b'}`,

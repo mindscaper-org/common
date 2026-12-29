@@ -152,7 +152,7 @@ test('V17 identity admission accepts the exact boundary and refuses one identity
 			takeGroups: [{
 				id: 'nonoverlapping', sequenceId: 'main-sequence', trackId: 'track-a',
 				startSample: 600, endSample: 700,
-				lanes: Array.from({ length: laneCount }, (_, index) => ({ id: `old-lane-${String(index)}` })),
+				lanes: Array.from({ length: laneCount }, (_, index) => ({ id: `old-lane-${index}` })),
 			}],
 		});
 		const service = createTakeCycleRoutedCaptureService(fixture.runtime);
@@ -177,7 +177,7 @@ test('capture refuses the first pass beyond its admitted V17 identity capacity',
 		takeGroups: [{
 			id: 'nonoverlapping', sequenceId: 'main-sequence', trackId: 'track-a',
 			startSample: 600, endSample: 700,
-			lanes: Array.from({ length: 4_089 }, (_, index) => ({ id: `old-lane-${String(index)}` })),
+			lanes: Array.from({ length: 4_089 }, (_, index) => ({ id: `old-lane-${index}` })),
 		}],
 	});
 	const service = createTakeCycleRoutedCaptureService(fixture.runtime);
@@ -439,7 +439,7 @@ function captureFixture(options: FixtureOptions = {}) {
 				get frameCount() { return spans.reduce((total, span) => total + span.channels[0]!.length, 0); },
 				async append(span) {
 					fixture.appendCalls += 1;
-					events.push(`append:${lane.trackId}:${String(fixture.appendCalls)}`);
+					events.push(`append:${lane.trackId}:${fixture.appendCalls}`);
 					await options.append?.(lane.trackId, fixture.appendCalls);
 					spans.push(Object.freeze({
 						startSample: span.startSample, endSample: span.endSample,

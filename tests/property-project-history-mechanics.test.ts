@@ -71,8 +71,8 @@ function commit(history: History, step: number): History {
 
 function admit(history: History, limit: number): void {
 	assert.equal(validateEditorProjectHistory(history, REVISION), true);
-	assert.ok(history.undoStack.length <= limit, `the undo stack reached ${String(history.undoStack.length)}`);
-	assert.ok(history.redoStack.length <= limit, `the redo stack reached ${String(history.redoStack.length)}`);
+	assert.ok(history.undoStack.length <= limit, `the undo stack reached ${history.undoStack.length}`);
+	assert.ok(history.redoStack.length <= limit, `the redo stack reached ${history.redoStack.length}`);
 	assert.ok(Number.isSafeInteger(history.dropped) && (history.dropped as number) >= 0);
 }
 

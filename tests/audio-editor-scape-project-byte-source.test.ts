@@ -67,6 +67,6 @@ test('project archive entry points reject unbranded byte-source lookalikes', asy
 function memoryStore(prefix: string): ReturnType<typeof createProjectStore> {
 	return createProjectStore({
 		indexedDB: null,
-		databaseName: `${prefix}-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `${prefix}-${Date.now()}-${Math.random()}`,
 	});
 }

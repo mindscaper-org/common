@@ -8,7 +8,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const operation of ['resample', 'render'] as const) for (const failCache of [false, true]) test(`${operation} publishes committed PCM when optional waveform writes fail=${String(failCache)}`, async context => {
+for (const operation of ['resample', 'render'] as const) for (const failCache of [false, true]) test(`${operation} publishes committed PCM when optional waveform writes fail=${failCache}`, async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const source = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 4800, sampleRate: 48_000, channelCount: 1 });
 	const writer = await store.beginSourceWrite(source.storageKey, source);

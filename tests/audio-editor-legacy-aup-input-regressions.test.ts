@@ -12,7 +12,7 @@ function convert(clips: Record<string, unknown>[]) {
 	let id = 0;
 	return convertLegacyAupToProject({ sampleRate: 48_000, tracks: [
 		{ type: 'audio', name: 'Voice', rate: 48_000, clips },
-	] }, { idFactory: (prefix: string) => `${prefix}-${String(++id)}` });
+	] }, { idFactory: (prefix: string) => `${prefix}-${++id}` });
 }
 
 test('empty legacy AUP audio tracks remain available for recording and edits', () => {

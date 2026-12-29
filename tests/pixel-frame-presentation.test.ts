@@ -271,8 +271,8 @@ function canvasFixture(options: Readonly<{ copyImageData?: boolean; alpha?: bool
 	class FakeNode { get ownerDocument() { return document; } }
 	class FakeCanvas extends FakeNode {
 		#width = 7; #height = 7;
-		get width() { return this.#width; } set width(value: number) { this.#width = value; events.push(`width:${String(value)}`); }
-		get height() { return this.#height; } set height(value: number) { this.#height = value; events.push(`height:${String(value)}`); }
+		get width() { return this.#width; } set width(value: number) { this.#width = value; events.push(`width:${value}`); }
+		get height() { return this.#height; } set height(value: number) { this.#height = value; events.push(`height:${value}`); }
 		getContext(kind: string, attributes: CanvasRenderingContext2DSettings) {
 			assert.equal(kind, '2d'); assert.equal(attributes.alpha, true);
 			if (!options.legacy || options.readsColorSpace) assert.equal(attributes.colorSpace, 'srgb');

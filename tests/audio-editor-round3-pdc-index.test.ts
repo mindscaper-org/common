@@ -9,12 +9,12 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('dependency preparation reads each destination once instead of once per vertex', () => {
 	let reads = 0;
 	const dependencies = createFixtureArray(600, (index) => ({
-		source: `source-${String(index)}`,
-		get destination() { reads += 1; return `destination-${String(index)}`; },
+		source: `source-${index}`,
+		get destination() { reads += 1; return `destination-${index}`; },
 	}));
 	let matches = 0;
 	for (let index = 0; index < 600; index += 1) {
-		for (const dependency of dependencies) if (dependency.destination === `destination-${String(index)}`) matches += 1;
+		for (const dependency of dependencies) if (dependency.destination === `destination-${index}`) matches += 1;
 	}
 	assert.equal(matches, 600);
 	assert.equal(reads, 360_000);
@@ -22,7 +22,7 @@ test('dependency preparation reads each destination once instead of once per ver
 	const prepared = indexPdcDependencies(dependencies);
 	assert.equal(reads, 600);
 	for (let index = 0; index < 600; index += 1) {
-		assert.strictEqual(prepared.get(`destination-${String(index)}`)?.[0], dependencies[index]);
+		assert.strictEqual(prepared.get(`destination-${index}`)?.[0], dependencies[index]);
 	}
 	assert.equal(reads, 600);
 });
@@ -60,7 +60,7 @@ function referenceOrder(keys: readonly string[], dependencies: readonly { source
 
 test('heap frontier preserves the exact previous lexical topology order across sparse and dense DAGs', () => {
 	for (let seed = 0; seed < 32; seed += 1) {
-		const keys = createFixtureArray(40, (index) => `${index % 2 ? 'track' : 'mixer-node'}:${String(index)}`);
+		const keys = createFixtureArray(40, (index) => `${index % 2 ? 'track' : 'mixer-node'}:${index}`);
 		const dependencies = keys.flatMap((source, first) => keys.flatMap((destination, second) => (
 			second > first && (first * 7 + second * 13 + seed) % 17 < seed % 5
 				? [{ source, destination }] : []

@@ -12,14 +12,14 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const sourceRate of [3_000, 44_100, 48_000]) {
-	test(`File Open DAWproject keeps ${String(sourceRate)} Hz source PCM in an admitted programme clock`, async () => {
+	test(`File Open DAWproject keeps ${sourceRate} Hz source PCM in an admitted programme clock`, async () => {
 		const channel = createFixtureSamples(sourceRate, (frame) => (frame % 17 - 8) / 16);
 		const audio = new Blob([encodeWav([channel], { sampleRate: sourceRate, float: true }) as Uint8Array<ArrayBuffer>]);
 		const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Source clock</Title></MetaData>',
 			projectXml: `<Project version="1.0"><Transport><Tempo unit="bpm" value="120"/></Transport>
 			<Structure><Track id="track" name="Voice" contentType="audio"><Channel role="regular"/></Track></Structure>
 			<Arrangement><Lanes timeUnit="seconds"><Lanes track="track"><Clips><Clip time="0.5" duration="1" contentTimeUnit="seconds">
-			<Audio sampleRate="${String(sourceRate)}" channels="1" duration="1"><File path="audio/voice.wav"/></Audio>
+			<Audio sampleRate="${sourceRate}" channels="1" duration="1"><File path="audio/voice.wav"/></Audio>
 			</Clip></Clips></Lanes></Lanes></Arrangement></Project>`, files: [{ path: 'audio/voice.wav', blob: audio }] });
 		const written: number[] = [];
 		const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject,

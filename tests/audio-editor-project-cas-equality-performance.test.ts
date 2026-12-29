@@ -35,7 +35,7 @@ function assertSerializationParity(left: unknown, right: unknown, options?: Scap
 
 test('CAS comparison avoids reconstructing and stringifying full baseline projects', async () => {
 	const clips = createFixtureArray(500, (index) => createAudioClip({
-		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 48_000, durationFrames: 48_000,
+		id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 48_000, durationFrames: 48_000,
 	}));
 	const initial = createSoundscaperProject({
 		id: 'comparison-performance', clips,
@@ -162,7 +162,7 @@ test('generated nested documents retain serializer equality and error outcomes',
 				case 3: return -0;
 				case 4: return next() / 100;
 				case 5: return NaN;
-				case 6: return `quote"\\\n\ud800:${String(next())}`;
+				case 6: return `quote"\\\n\ud800:${next()}`;
 				case 7: return new Uint8Array([next() % 256, next() % 256]);
 				case 8: return next() / 100;
 				case 9: return 1n;

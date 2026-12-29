@@ -17,7 +17,7 @@ function removalFixture(context: TestContext, levels: readonly number[], removed
 		const row = document.createElement('div');
 		row.setAttribute('tabindex', '0');
 		row.setAttribute('data-track-folder-row', '');
-		row.setAttribute('data-folder-id', `folder-${String(index)}`);
+		row.setAttribute('data-folder-id', `folder-${index}`);
 		row.setAttribute('aria-level', String(level));
 		editor.appendChild(row);
 		return row;
@@ -32,7 +32,7 @@ function removalFixture(context: TestContext, levels: readonly number[], removed
 	Object.defineProperty(globalThis, 'requestAnimationFrame', {
 		configurable: true, value: (callback: FrameRequestCallback) => { frames.push(callback); return frames.length; },
 	});
-	const folderId = `folder-${String(removedIndex)}`;
+	const folderId = `folder-${removedIndex}`;
 	const dispositions: string[] = [];
 	const model = createTimelineMenuModel({
 		controller: { actions: { trackFolders: { remove(id: string, disposition: string) {

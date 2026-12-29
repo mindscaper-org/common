@@ -13,7 +13,7 @@ test('project actions dispatch stable-ID musical map commands', () => {
 	const runtime = new Proxy(base, {
 		get(target, name, receiver) {
 			if (name === 'commit') return (command: unknown) => { commands.push(command); return command; };
-			if (name === 'createStableId') return (prefix: unknown) => `${String(prefix)}-${String(++stableId)}`;
+			if (name === 'createStableId') return (prefix: unknown) => `${String(prefix)}-${++stableId}`;
 			return Reflect.get(target, name, receiver);
 		},
 	});

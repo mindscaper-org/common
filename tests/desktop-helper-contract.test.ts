@@ -231,7 +231,7 @@ test('helper contract v1 rejects exactly 10,000 assigned-direction malformed cas
 			: validateHelperProcessMessage;
 		assert.throws(() => validate(malformed.value), (error: unknown) => (
 			error instanceof HelperContractViolationError
-		), `case ${String(index)} (${malformed.direction}: ${malformed.label}) must reject with a typed violation`);
+		), `case ${index} (${malformed.direction}: ${malformed.label}) must reject with a typed violation`);
 	}
 });
 
@@ -405,7 +405,7 @@ function deterministicMalformedCases(count: number): MalformedCase[] {
 			return { direction, label: 'dropped required key', value: base };
 		}
 		if (strategy === 3) {
-			base[`extra_${String(ordinal)}`] = true;
+			base[`extra_${ordinal}`] = true;
 			return { direction, label: 'extra key', value: base };
 		}
 		if (strategy === 4) {
@@ -413,7 +413,7 @@ function deterministicMalformedCases(count: number): MalformedCase[] {
 			return { direction, label: 'unsupported version', value: base };
 		}
 		if (strategy === 5) {
-			base.type = `unknown-${String(ordinal)}`;
+			base.type = `unknown-${ordinal}`;
 			return { direction, label: 'unknown type', value: base };
 		}
 		if (strategy === 6) {
@@ -421,13 +421,13 @@ function deterministicMalformedCases(count: number): MalformedCase[] {
 			return { direction, label: 'bad job id', value: base };
 		}
 		if (strategy === 7) {
-			if (direction === 'host') base.kind = `unknown-${String(ordinal)}`;
+			if (direction === 'host') base.kind = `unknown-${ordinal}`;
 			else base.value = 2;
 			return { direction, label: 'invalid family value', value: base };
 		}
 		if (strategy === 8) {
 			if (direction === 'host') {
-				(base.grant as Record<string, unknown>).mediaPath = `relative-${String(ordinal)}`;
+				(base.grant as Record<string, unknown>).mediaPath = `relative-${ordinal}`;
 			} else {
 				base.value = Number.NaN;
 			}

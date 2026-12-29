@@ -9,7 +9,7 @@ import { BlobSource, Input, FLAC } from 'mediabunny';
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 
-for (const sampleRate of [64_000, 48_000, 44_101, 38_410]) test(`FLAC exported at ${String(sampleRate)}Hz retains every frame on packet import`, async () => {
+for (const sampleRate of [64_000, 48_000, 44_101, 38_410]) test(`FLAC exported at ${sampleRate}Hz retains every frame on packet import`, async () => {
 	const channels = Float32Array.from({ length: 6400 }, (_, frame) => ((frame % 101) - 50) * 127 / 32768);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(channels.buffer), frameCount: channels.length,
 		channelCount: 1, sampleRate, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },

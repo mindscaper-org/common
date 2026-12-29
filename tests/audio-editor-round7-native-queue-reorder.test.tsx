@@ -54,7 +54,7 @@ test('Background jobs moves queued jobs around each other after an ordinary canc
 		queue.enqueue(createNativeQueueRecordV3({
 			schemaFamily: 'framescaper', schemaVersion: 1, jobId, taskKind: 'encoded-export',
 			plan, projectId: 'project-1', projectRevision: 1, inputFingerprints: [],
-			rootGrantId: grantId, relativeDestination: `exports/job-${String(position + 1)}.mp4`,
+			rootGrantId: grantId, relativeDestination: `exports/job-${position + 1}.mp4`,
 			reservations: { cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 4096,
 				minimumFreeBytes: 0, hardwareBackend: null },
 			position, createdAtMs: 0,

@@ -8,7 +8,7 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { inactiveDawprojectTrackFile } from './helpers/dawproject-inactive-track-fixture.ts';
 
-for (const loaded of [undefined, true, false]) test(`FileOpen retains loaded=${String(loaded)} track silence and media`, async () => {
+for (const loaded of [undefined, true, false]) test(`FileOpen retains loaded=${loaded} track silence and media`, async () => {
 	const { project, state } = await open({ loaded });
 	const track = project.tracks.find(track => track.name === 'Voice'); assert.ok(track);
 	assert.equal(track.mute, loaded === false); assert.equal(project.clips.length, 1); assert.equal(project.sources.length, 1);
@@ -38,7 +38,7 @@ for (const role of ['submix', 'effect', 'master'] as const) test(`deactivated ${
 	assert.ok(strip); assert.equal(strip.mute, true); assert.equal(project.sources.length, 1);
 });
 
-for (const loaded of [undefined, true, false]) test(`explicit mute and solo remain authored when loaded=${String(loaded)}`, async () => {
+for (const loaded of [undefined, true, false]) test(`explicit mute and solo remain authored when loaded=${loaded}`, async () => {
 	const { project } = await open({ loaded, mute: true, solo: true });
 	const track = project.tracks[0]; assert.ok(track); assert.equal(track.mute, true); assert.equal(track.solo, true);
 });

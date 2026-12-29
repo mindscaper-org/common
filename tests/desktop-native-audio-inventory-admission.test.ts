@@ -104,7 +104,7 @@ test('an inventory result that contradicts itself or repeats a handle in the sam
 		status: 'available',
 		detail: '',
 		devices: createFixtureArray(MAXIMUM_NATIVE_AUDIO_DEVICES + 1, (index) => ({
-			handle: `hw:${String(index)}`, label: 'Device', direction: 'duplex',
+			handle: `hw:${index}`, label: 'Device', direction: 'duplex',
 		})),
 	}), /at most 128 devices/u);
 });

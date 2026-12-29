@@ -26,7 +26,7 @@ test('independently prepared preview frames reuse immutable ungraded transfer ta
 		assert.notEqual(first.pixels, second.pixels);
 		const canvas = gradeUnifiedExactLinearSourceFrame(prepareManagedSdrGradeStackV1({ decoding: 'canvas-readback', grades: [], interpretation }), frame);
 		assert.notDeepEqual(first.pixels, canvas.pixels);
-		assert.ok(tableAllocations <= 2, `created ${String(tableAllocations)} transfer tables`);
+		assert.ok(tableAllocations <= 2, `created ${tableAllocations} transfer tables`);
 	} finally {
 		if (ownFrom) Object.defineProperty(Float32Array, 'from', ownFrom);
 		else Reflect.deleteProperty(Float32Array, 'from');

@@ -235,7 +235,7 @@ test('repeating an identical ripple does not remint a boundary ID that is still 
 
 test('a boundary split that would exceed the 4096-point wire cap refuses transactionally', () => {
 	const lane = sampleLane(createFixtureArray(4_096, (index) => ({
-		id: `point-${String(index)}`, position: index * 2, value: index % 2,
+		id: `point-${index}`, position: index * 2, value: index % 2,
 	})), createFixtureArray(4_095, () => ({ kind: 'hold' as const })));
 	const before = structuredClone(lane);
 	assert.throws(() => replaceAutomationLaneTimelineIntervalV21(lane, {

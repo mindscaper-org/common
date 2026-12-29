@@ -18,15 +18,15 @@ for (const extent of ['beat', 'fixedSamples'] as const) test(`microphone bleed e
 		smooth = .85 * smooth + .15 * state / 2 ** 31; return smooth;
 	});
 	for (const [index, gain] of [1, .2].entries()) {
-		const writer = await store.beginSourceWrite(`source-${String(index)}`, { sampleRate: rate, channelCount: 1 });
+		const writer = await store.beginSourceWrite(`source-${index}`, { sampleRate: rate, channelCount: 1 });
 		await writer.write([Float32Array.from(voice, sample => sample * gain)]); await writer.commit();
 	}
 	const project = createSoundscaperProject({ id: 'beat-microphones', sampleRate: rate,
-		sources: [0, 1].map(index => ({ id: `source-${String(index)}`, storageKey: `source-${String(index)}`, sampleRate: rate, frameCount: frames, channelCount: 1 })),
-		clips: [0, 1].map(index => createAudioClip({ id: `clip-${String(index)}`, sourceId: `source-${String(index)}`,
+		sources: [0, 1].map(index => ({ id: `source-${index}`, storageKey: `source-${index}`, sampleRate: rate, frameCount: frames, channelCount: 1 })),
+		clips: [0, 1].map(index => createAudioClip({ id: `clip-${index}`, sourceId: `source-${index}`,
 			anchor: 'musical', musicalStartBeat: 2, musicalExtent: extent, musicalDurationBeats: extent === 'beat' ? 8 : null,
 			durationFrames: frames, sourceDurationFrames: frames })),
-		tracks: [0, 1].map(index => ({ id: `track-${String(index)}`, type: 'audio', clipIds: [`clip-${String(index)}`] })),
+		tracks: [0, 1].map(index => ({ id: `track-${index}`, type: 'audio', clipIds: [`clip-${index}`] })),
 	});
 	await store.saveProject(project); await controller.actions.project.open(project);
 	controller.actions.timeline.setExactSelection(rate, rate + frames, { trackIds: ['track-0', 'track-1'] });

@@ -122,7 +122,7 @@ test('Freesound search accepts the proxy maximum and an empty upstream descripti
 		results: Array.from({ length: 20 }, (_, index) => ({
 			...SOUND,
 			id: index + 1,
-			pageUrl: `https://freesound.org/s/${String(index + 1)}/`,
+			pageUrl: `https://freesound.org/s/${index + 1}/`,
 			waveform: { available: false, url: null },
 			description: index === 0 ? '' : 'x'.repeat(65_536),
 			})),

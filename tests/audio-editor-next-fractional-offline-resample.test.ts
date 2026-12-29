@@ -27,7 +27,7 @@ async function sourceFixture(name: string, frames = 70_000) {
 }
 
 for (const reversed of [false, true]) test(`a selection export of a ${reversed ? 'reversed ' : ''}speed-changed chunk source respects fractional source bounds`, async () => {
-	const { store, pcm } = await sourceFixture(`next-fractional-resample-${String(reversed)}`);
+	const { store, pcm } = await sourceFixture(`next-fractional-resample-${reversed}`);
 	const controller = createController(store, undefined);
 	const offline: MockOfflineAudioContext[] = [];
 	const engine = createAudioEditorEngine({

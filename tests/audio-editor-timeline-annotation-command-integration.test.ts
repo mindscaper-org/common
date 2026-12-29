@@ -237,7 +237,7 @@ test('maximum annotation and tempo maps remain bounded through command and share
 		tempoMap: {
 			mode: 'musical',
 			events: createFixtureArray(count, (index) => ({
-				id: `tempo-${String(index)}`,
+				id: `tempo-${index}`,
 				beat: { num: index, den: 1 },
 				bpm: { num: index % 2 === 0 ? 120 : 90, den: 1 },
 			})),
@@ -255,7 +255,7 @@ test('maximum annotation and tempo maps remain bounded through command and share
 
 	assert.equal(edited.timelineAnnotations.length, count);
 	assert.equal(projected.timelineAnnotations?.length, count);
-	assert.ok(elapsedCpuMs < 2_000, `maximum annotation command and projection used ${String(Math.round(elapsedCpuMs))} ms CPU`);
+	assert.ok(elapsedCpuMs < 2_000, `maximum annotation command and projection used ${Math.round(elapsedCpuMs)} ms CPU`);
 });
 
 test('annotation factories validate IDs and defensively clone every nested payload', () => {

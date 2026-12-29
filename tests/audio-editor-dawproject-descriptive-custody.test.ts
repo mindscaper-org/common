@@ -46,7 +46,7 @@ for (const [encoded, expected] of [['Room microphone', 'Room microphone'], ['  R
 	});
 }
 
-for (const [declared, physical] of [[1, 2], [2, 2], [4, 2], [null, 2], [1, 1], [null, 1]] as const) test(`foreign DAW width ${String(declared)}/${physical} retains PCM and truthful conversion report through archives`, async () => {
+for (const [declared, physical] of [[1, 2], [2, 2], [4, 2], [null, 2], [1, 1], [null, 1]] as const) test(`foreign DAW width ${declared}/${physical} retains PCM and truthful conversion report through archives`, async () => {
 	const result = await importedDawprojectArchiveCustody(await foreignRecording({ declared, physical }));
 	for (const project of [result.initial, result.project]) {
 		const source = project.sources[0]; assert.ok(source?.kind === 'audio');

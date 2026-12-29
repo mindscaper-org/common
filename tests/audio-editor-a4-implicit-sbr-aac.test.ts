@@ -94,7 +94,7 @@ test('primed reconstructed geometry precedes canonical storage without dropping 
 });
 
 for (const encodedOrigin of [0, 3, -1024 / 48_000]) {
-	test(`dense AAC retains all PCM when native timestamps arrive late at encoded origin ${String(encodedOrigin)}`, async () => {
+	test(`dense AAC retains all PCM when native timestamps arrive late at encoded origin ${encodedOrigin}`, async () => {
 		const coreRate = encodedOrigin < 0 ? 48_000 : 24_000;
 		const current = fixture({ coreRate, packetCount: 5, timestampOffset: Math.max(0, encodedOrigin) + 8192 / 48_000 });
 		const primed = await primeNativeStreamedAacImport(current.session);

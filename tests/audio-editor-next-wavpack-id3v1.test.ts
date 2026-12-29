@@ -21,7 +21,7 @@ for (const trackNumber of [null, 7]) test(`File Open retains a WavPack recording
 	write(0, 'TAG'); write(3, 'Field caf'); tag[12] = 0xe9; write(33, 'Ada'); write(63, 'Album'); write(93, '2026'); write(97, 'The comment');
 	if (trackNumber !== null) tag[126] = trackNumber;
 	tag[127] = 17; // Standard ID3v1 Rock genre.
-	const { store } = await createTwoTrackFixture(`next-id3v1-${String(trackNumber)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`next-id3v1-${trackNumber}`, new Map<string, Float32Array>(), 48_000);
 	const codec = { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true,
 		async decode(file: Blob) {
 			const decoded = await decodeDedicatedAudioFile({ format: 'wavpack', input: new Uint8Array(await file.arrayBuffer()), maximumOutputBytes: 1024 ** 2 }, dependencies);

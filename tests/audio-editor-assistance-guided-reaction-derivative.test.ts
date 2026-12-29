@@ -76,7 +76,7 @@ function audioTags() {
 }
 
 function derivativeRepository(): AssistanceDerivativeRepository {
-	const memory = getMemoryDatabase(`guided-reactions-${String(Date.now())}-${Math.random().toString(16)}`);
+	const memory = getMemoryDatabase(`guided-reactions-${Date.now()}-${Math.random().toString(16)}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);
 }

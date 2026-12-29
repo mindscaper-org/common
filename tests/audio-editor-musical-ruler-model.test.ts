@@ -188,12 +188,12 @@ test('zoomed-out wide meters skip invisible denominator pulses before enumeratio
 	// The whole authored range is narrower than one pixel at this zoom.
 	assert.equal(ticks.length, 1);
 	assert.equal(ticks[0]?.frame, 0);
-	assert.ok(elapsed < 750, `wide-meter ruler generation took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `wide-meter ruler generation took ${Math.round(elapsed)} ms`);
 });
 
 test('maximum-size per-bar signature maps render without quadratic rescans', () => {
 	const signatureMap = { events: createFixtureArray(4_096, (bar) => ({
-		id: `signature-${String(bar)}`, bar, numerator: bar % 2 ? 3 : 4, denominator: 4,
+		id: `signature-${bar}`, bar, numerator: bar % 2 ? 3 : 4, denominator: 4,
 	})) };
 	const startedAt = performance.now();
 	const ticks = createMusicalRulerTicks({
@@ -206,7 +206,7 @@ test('maximum-size per-bar signature maps render without quadratic rescans', () 
 	});
 	const elapsed = performance.now() - startedAt;
 	assert.ok(ticks.length > 1);
-	assert.ok(elapsed < 750, `musical ruler generation took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `musical ruler generation took ${Math.round(elapsed)} ms`);
 });
 
 test('large tempo and signature maps render together without cross-product scans', () => {
@@ -214,11 +214,11 @@ test('large tempo and signature maps render together without cross-product scans
 	const startedAt = performance.now();
 	const ticks = createMusicalRulerTicks({
 		tempoMap: { mode: 'musical', events: createFixtureArray(eventCount, (index) => ({
-			id: `tempo-${String(index)}`, beat: { num: index * 4, den: 1 },
+			id: `tempo-${index}`, beat: { num: index * 4, den: 1 },
 			bpm: { num: index % 2 ? 90 : 120, den: 1 },
 		})) },
 		signatureMap: { events: createFixtureArray(eventCount, (bar) => ({
-			id: `signature-${String(bar)}`, bar, numerator: 4, denominator: 4,
+			id: `signature-${bar}`, bar, numerator: 4, denominator: 4,
 		})) },
 		sampleRate: 48_000,
 		startFrame: 0,
@@ -228,7 +228,7 @@ test('large tempo and signature maps render together without cross-product scans
 	const elapsed = performance.now() - startedAt;
 	assert.ok(ticks.length > 1);
 	assert.ok(ticks.every((tick, index) => index === 0 || (tick.frame - ticks[index - 1]!.frame) / 48_000 >= 4));
-	assert.ok(elapsed < 750, `combined musical ruler generation took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `combined musical ruler generation took ${Math.round(elapsed)} ms`);
 });
 
 test('the musical ruler reads each sample-locked tempo boundary only once for both viewport endpoints', () => {
@@ -244,7 +244,7 @@ test('the musical ruler reads each sample-locked tempo boundary only once for bo
 	const ticks = createMusicalRulerTicks({ tempoMap, signatureMap: SIGNATURE_MAP,
 		sampleRate: 48_000, startFrame: 0, endFrame: 96_000 });
 	assert.deepEqual(ticks.map(({ frame }) => frame), [0, 24_000, 48_000, 72_000, 96_000]);
-	assert.ok(positionReads < 6_100, `read ${String(positionReads)} tempo positions`);
+	assert.ok(positionReads < 6_100, `read ${positionReads} tempo positions`);
 });
 
 test('the musical ruler reuses meter lengths over runs of many bars', () => {
@@ -255,5 +255,5 @@ test('the musical ruler reuses meter lengths over runs of many bars', () => {
 		signatureMap, sampleRate: 48_000, startFrame: 0, endFrame: 72_000 * 1_000 });
 	assert.equal(ticks.length, 4_501);
 	assert.equal(ticks.find(({ bar }) => bar === 500)?.frame, 36_000_000);
-	assert.ok(meterReads < 40, `read ${String(meterReads)} meter denominators`);
+	assert.ok(meterReads < 40, `read ${meterReads} meter denominators`);
 });

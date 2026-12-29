@@ -15,7 +15,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { readDawprojectArchive } from '../src/common/editor/dawproject-archive.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
-for (const [mute, solo] of [[false, false], [true, false], [false, true], [true, true]] as const) test(`own DAWproject folder round trip preserves mute=${String(mute)} solo=${String(solo)}`, () => {
+for (const [mute, solo] of [[false, false], [true, false], [false, true], [true, true]] as const) test(`own DAWproject folder round trip preserves mute=${mute} solo=${solo}`, () => {
 	let project = createSoundscaperProject({ id: 'programme', tracks: [createAudioTrack({ id: 'voice', name: 'Voice' })] });
 	project = applySoundscaperProjectCommand(project, createAddTrackFolderCommand('main-sequence', { id: 'dialogue', name: 'Dialogue' }));
 	project = applySoundscaperProjectCommand(project, createMoveTrackNodeCommand('main-sequence', 'voice', 'dialogue', 0));
@@ -75,7 +75,7 @@ test('the structure-only audio-free folder profile explicitly reports authored g
 	assert.equal(loss?.severity, 'warning');
 });
 
-for (const [mute, leafMute] of [[false, false], [true, false], [false, true], [true, true]] as const) test(`the real DAWproject save service retains leaf mute=${String(leafMute)} under folder mute=${String(mute)}`, async () => {
+for (const [mute, leafMute] of [[false, false], [true, false], [false, true], [true, true]] as const) test(`the real DAWproject save service retains leaf mute=${leafMute} under folder mute=${mute}`, async () => {
 	let project = createSoundscaperProject({ id: 'programme', tracks: [createAudioTrack({ id: 'voice', name: 'Voice', mute: leafMute })] });
 	project = applySoundscaperProjectCommand(project, createAddTrackFolderCommand('main-sequence', { id: 'dialogue', name: 'Dialogue' }));
 	project = applySoundscaperProjectCommand(project, createMoveTrackNodeCommand('main-sequence', 'voice', 'dialogue', 0));

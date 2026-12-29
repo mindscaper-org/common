@@ -159,7 +159,7 @@ test('guided highlight visual evidence derives semantic interest and duplication
 		projectId: 'project-a', projectRevision: 7,
 		sequenceId: 'sequence-a', sourceId: 'video-source', matrix,
 		rows: [5_000, 10_000, 20_000, 25_000, 35_000, 40_000].map((timelineFrame, index) => ({
-			resultId: `visual-${String(index)}`, timelineFrame, label: 'Authenticated visual sample',
+			resultId: `visual-${index}`, timelineFrame, label: 'Authenticated visual sample',
 		})), ocr: [],
 	});
 	const videoFence = { ...fence('video-source', VIDEO_SHA256, 0, 45, '78'.repeat(32)),
@@ -233,7 +233,7 @@ test('guided highlight visual evidence rejects a Float32-scale cancelling centro
 		projectId: 'project-a', projectRevision: 7,
 		sequenceId: 'sequence-a', sourceId: 'video-source', matrix,
 		rows: [1, 2].map((timelineFrame, index) => ({
-			resultId: `cancelling-visual-${String(index)}`, timelineFrame,
+			resultId: `cancelling-visual-${index}`, timelineFrame,
 			label: 'Cancelling visual sample',
 		})), ocr: [],
 	});

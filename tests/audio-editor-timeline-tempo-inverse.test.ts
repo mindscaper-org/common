@@ -11,7 +11,7 @@ test('maximum-size tempo maps invert one frame without quadratic event projectio
 	const tempoMap = {
 		mode: 'musical' as const,
 		events: createFixtureArray(4_096, (index) => ({
-			id: `tempo-${String(index)}`,
+			id: `tempo-${index}`,
 			beat: { num: index * 4, den: 1 },
 			bpm: { num: index % 2 ? 90 : 120, den: 1 },
 		})),
@@ -22,7 +22,7 @@ test('maximum-size tempo maps invert one frame without quadratic event projectio
 	const resolved = sampleFrameToBeat(targetFrame, tempoMap, 48_000);
 	const elapsed = performance.now() - startedAt;
 	assert.deepEqual(resolved, targetBeat);
-	assert.ok(elapsed < 750, `tempo-map inversion took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `tempo-map inversion took ${Math.round(elapsed)} ms`);
 });
 
 for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} boundaries use the validated event facts`, () => {

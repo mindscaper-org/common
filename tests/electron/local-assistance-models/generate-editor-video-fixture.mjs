@@ -38,5 +38,5 @@ try {
 		return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
 	}, photos);
 	await writeFile(new URL('./fixtures/editor-workflows.webm', import.meta.url), Buffer.from(bytes));
-	process.stdout.write(`Authored with Chromium ${browser.version()}: ${String(bytes.length)} bytes\n`);
+	process.stdout.write(`Authored with Chromium ${browser.version()}: ${bytes.length} bytes\n`);
 } finally { await browser.close(); }

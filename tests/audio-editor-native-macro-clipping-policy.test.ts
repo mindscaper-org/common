@@ -7,7 +7,7 @@ import { parseAudacityEffectPreset } from '../src/common/editor/audacity-effect-
 import { applyAudacityAmplify } from '../src/common/editor/audacity-effects/basic.js';
 
 const unsupported = /Amplify.*(clipping|batch)|clipping.*(macro|Amplify)/iu;
-for (const gainDb of [-12, 0, 6]) test(`native macro export refuses the local no-clipping guard at ${String(gainDb)}dB`, () => {
+for (const gainDb of [-12, 0, 6]) test(`native macro export refuses the local no-clipping guard at ${gainDb}dB`, () => {
 	const draft = createEffectMacroDraft({ name: 'Guarded gain', effects: [{ type: 'audacity-amplify', params: { gainDb, allowClipping: false } }] });
 	assert.throws(() => serializeAudacityEffectMacro(draft.effects), unsupported);
 });

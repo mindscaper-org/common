@@ -199,7 +199,7 @@ test('RelativeTo places each edge exactly where Audacity places it', () => {
 		assert.deepEqual(
 			[harness.applied[0]?.[0], harness.applied[0]?.[1]],
 			expected,
-			`RelativeTo ${String(relativeTo)}`,
+			`RelativeTo ${relativeTo}`,
 		);
 		assert.deepEqual(harness.applied[0]?.[2], { trackIds: [] },
 			'a time command leaves the track selection where it is');

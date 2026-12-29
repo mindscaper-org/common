@@ -303,7 +303,7 @@ async function recordPass(
 function nextId(ids: Map<string, number>, prefix: string): string {
 	const next = (ids.get(prefix) ?? 0) + 1;
 	ids.set(prefix, next);
-	return `${prefix}-${String(next)}`;
+	return `${prefix}-${next}`;
 }
 
 function uniqueName(): string {

@@ -7,7 +7,7 @@ import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
 
 for (const independent of [false, true]) for (const removeDc of [false, true]) {
-	test(`Normalize preserves finite denormal WAV samples (independent=${String(independent)}, DC=${String(removeDc)})`, async () => {
+	test(`Normalize preserves finite denormal WAV samples (independent=${independent}, DC=${removeDc})`, async () => {
 		const input = [Float32Array.of(0, 1e-40, 0, -1e-40), Float32Array.of(0, 5e-41, 0, -5e-41)];
 		const bytes = encodeWav(input, { float: true, sampleRate: 48_000 });
 		const file = new File([new Uint8Array(bytes)], 'Quiet float.wav', { type: 'audio/wav' });

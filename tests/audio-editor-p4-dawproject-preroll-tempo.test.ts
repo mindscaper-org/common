@@ -8,12 +8,12 @@ import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-auda
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
-for (const at of [-4, 0, null]) test(`File Open uses the tempo held at the arrangement origin after a point at ${String(at)}`, async () => {
+for (const at of [-4, 0, null]) test(`File Open uses the tempo held at the arrangement origin after a point at ${at}`, async () => {
 	const xml = `<Project version="1.0"><Application name="Preroll tempo" version="1"/><Transport><Tempo unit="bpm" value="120" id="tempo"/></Transport>
 	<Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular" audioChannels="2"/></Track></Structure>
 	<Arrangement><Lanes timeUnit="beats"><Lanes track="voice"><Clips><Clip time="2" duration="2" contentTimeUnit="seconds">
 	<Audio channels="2" sampleRate="48000" duration="2"><File path="voice.wav"/></Audio></Clip></Clips></Lanes></Lanes>
-	${at === null ? '' : `<TempoAutomation unit="bpm"><Target parameter="tempo"/><RealPoint time="${String(at)}" value="60" interpolation="hold"/></TempoAutomation>`}</Arrangement></Project>`;
+	${at === null ? '' : `<TempoAutomation unit="bpm"><Target parameter="tempo"/><RealPoint time="${at}" value="60" interpolation="hold"/></TempoAutomation>`}</Arrangement></Project>`;
 	const pcm = new Float32Array(96_000).fill(.25);
 	const archive = await writeDawprojectArchive({ projectXml: xml, metadataXml: '<MetaData/>', files: [{ path: 'voice.wav', blob: new Blob([Uint8Array.from(encodeWav([pcm, pcm], { sampleRate: 48_000, float: true }))]) }] });
 	const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject });

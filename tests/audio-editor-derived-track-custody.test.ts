@@ -26,7 +26,7 @@ for (const operation of ['split', 'duplicate'] as const) for (const mode of ['cl
 		const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 2, frameCount: 38_400 });
 		const pcm = [new Float32Array(38_400).fill(.25), new Float32Array(38_400).fill(-.125)];
 		const writer = await store.beginSourceWrite(source.storageKey, source); await writer.write(pcm); await writer.commit();
-		const original = createSoundscaperProject({ id: `derived-${operation}-${mode}-${String(foldered)}`, sources: [source],
+		const original = createSoundscaperProject({ id: `derived-${operation}-${mode}-${foldered}`, sources: [source],
 			tracks: [createAudioTrack({ id: 'empty', name: 'Track 1' }),
 				createAudioTrack({ id: 'alpha', name: 'Alpha', clipIds: ['voice'] }), createAudioTrack({ id: 'bravo', name: 'Bravo', clipIds: ['companion'] })],
 			clips: ['voice', 'companion'].map(id => createAudioClip({ id, title: id, sourceId: source.id, durationFrames: 38_400, sourceDurationFrames: 38_400 })) });

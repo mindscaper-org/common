@@ -81,7 +81,7 @@ test('a timed end stops the capture even while its pause remains active', () => 
 });
 
 for (const fixedStopFrame of [undefined, false]) {
-	test(`ordinary bounded punch retains its recorded duration through a pause (${String(fixedStopFrame)})`, () => {
+	test(`ordinary bounded punch retains its recorded duration through a pause (${fixedStopFrame})`, () => {
 		const recording = createProcessor(fixedStopFrame);
 		recording.process();
 		recording.send({ type: 'pause' });
@@ -130,7 +130,7 @@ test('the microphone controller carries a timed deadline to its actual worklet n
 
 for (const kind of ['legacy', 'routed'] as const) {
 	for (const timed of [true, false]) {
-		test(`${kind} capture distinguishes an absolute timed end from an ordinary selected punch (${String(timed)})`, async () => {
+		test(`${kind} capture distinguishes an absolute timed end from an ordinary selected punch (${timed})`, async () => {
 			const fixture = createRecordingCaptureFixture({ selection: timed ? null : { startFrame: 20, endFrame: 80 } });
 			if (kind === 'routed') fixture.state.recordingRouting = {
 				routes: { 'track-1': { kind: 'device', deviceId: 'mic', channelStart: 0, channelCount: 1 } },

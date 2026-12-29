@@ -184,7 +184,7 @@ function writePackagedProfiles(runRoot, evidenceRoot) {
 		const electronRoot = join(evidenceRoot, 'electron', product);
 		const executablePath = `/opt/${product}/${product}`;
 		const appOrigin = `${product}-app://bundle`;
-		const baseOrigin = `http://127.0.0.1:${String(45678 + index)}`;
+		const baseOrigin = `http://127.0.0.1:${45678 + index}`;
 		const rendererUrl = `${appOrigin}/assets/app.js`;
 		const browserUrl = `${baseOrigin}/assets/app.js`;
 		const preloadPath = `/opt/${product}/resources/app.asar/desktop/preload.js`;

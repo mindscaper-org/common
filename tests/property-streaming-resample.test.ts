@@ -133,7 +133,7 @@ test('the output length follows the rate ratio whatever the chunking', () => {
 			const linear = driveResampler(linearResampler(inputRate, outputRate, 1), source, plan);
 			assert.ok(
 				Math.abs(linear[0].length - expected) <= 1,
-				`linear produced ${String(linear[0].length)} frames for an expected ${String(expected)}`,
+				`linear produced ${linear[0].length} frames for an expected ${expected}`,
 			);
 			const sinc = driveResampler(sincResampler(inputRate, outputRate, 1), source, plan);
 			assert.equal(sinc[0].length, expected, 'the windowed-sinc resampler lands on the ratio exactly');
@@ -186,7 +186,7 @@ test('a constant input stays that constant, and silence stays silent', () => {
 					for (const value of driveResampler(make(inputRate, outputRate, 1), constant, plan)[0]) {
 						assert.ok(
 							Math.abs(value - level) <= FLOAT32_SLACK,
-							`constant ${String(level)} resampled to ${String(value)}`,
+							`constant ${level} resampled to ${value}`,
 						);
 					}
 					for (const value of driveResampler(make(inputRate, outputRate, 1), silence, plan)[0]) {
@@ -214,13 +214,13 @@ test('neither resampler exceeds the peak its filter can produce', () => {
 			const linear = driveResampler(linearResampler(inputRate, outputRate, 1), source, plan)[0];
 			assert.ok(
 				peakOf(linear) <= peak + FLOAT32_SLACK,
-				`linear resampling raised the peak from ${String(peak)} to ${String(peakOf(linear))}`,
+				`linear resampling raised the peak from ${peak} to ${peakOf(linear)}`,
 			);
 			const bound = peak * windowedSincPeakGain(inputRate, outputRate, values.length) + FLOAT32_SLACK;
 			const sinc = driveResampler(sincResampler(inputRate, outputRate, 1), source, plan)[0];
 			assert.ok(
 				peakOf(sinc) <= bound,
-				`windowed-sinc resampling reached ${String(peakOf(sinc))} past its ${String(bound)} bound`,
+				`windowed-sinc resampling reached ${peakOf(sinc)} past its ${bound} bound`,
 			);
 		}),
 		{ seed: SEED, numRuns: RUNS },

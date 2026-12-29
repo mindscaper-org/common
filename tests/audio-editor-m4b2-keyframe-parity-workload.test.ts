@@ -74,7 +74,7 @@ test('the workload fixes every curve shape at exact segment start, interior, and
 				canvas: { width: 128, height: 72 },
 			});
 			assert.ok(Math.abs(state.composition.opacity - query.expectedValue) < 1e-12,
-				`${definition.id}/${query.id} resolved ${String(state.composition.opacity)}`);
+				`${definition.id}/${query.id} resolved ${state.composition.opacity}`);
 		}
 	}
 });

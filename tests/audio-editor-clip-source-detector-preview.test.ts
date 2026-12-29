@@ -36,7 +36,7 @@ test('source audition retains a moved clip detector input without leaking its pr
 		const measured = audioBufferChannels(await audition.renderMix(options))[0]!;
 		const error = measured.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame]!)), 0);
 		assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1));
-		assert.ok(error < 1e-6, `source audition must preserve the authored ducking, error ${String(error)}`);
+		assert.ok(error < 1e-6, `source audition must preserve the authored ducking, error ${error}`);
 	} finally { await audition.dispose(); }
 });
 

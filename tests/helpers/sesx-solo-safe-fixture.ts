@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 export function sesxSoloSafeSession(solo: boolean, safe: boolean, muted: boolean) {
 	return `<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks>
-<audioTrack><trackParameters><name>Solo</name></trackParameters><trackAudioParameters audioChannelType="mono" solo="${String(solo)}"/></audioTrack>
+<audioTrack><trackParameters><name>Solo</name></trackParameters><trackAudioParameters audioChannelType="mono" solo="${solo}"/></audioTrack>
 <audioTrack><trackParameters><name>Programme</name></trackParameters>
-<trackAudioParameters audioChannelType="mono" solo="false" soloSafe="${String(safe)}">
+<trackAudioParameters audioChannelType="mono" solo="false" soloSafe="${safe}">
 <component id="trackPan"><parameter name="Pan" parameterValue="-1"/></component>
 <component id="trackMute"><parameter name="mute" parameterValue="${muted ? 1 : 0}"/></component>
 </trackAudioParameters>

@@ -8,7 +8,7 @@ import { EnvelopeInteractionLayer, type EnvelopePoint } from '../vendor/audacity
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const existingPoint of [false, true]) for (const button of [0, 1, 2]) {
-	test(`clip gain ${existingPoint ? 'point removal' : 'point insertion'} requires primary button, hardware ${String(button)}`, async () => {
+	test(`clip gain ${existingPoint ? 'point removal' : 'point insertion'} requires primary button, hardware ${button}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

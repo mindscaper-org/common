@@ -94,7 +94,7 @@ test('dereverb-room fade merge is an exact identity over pass-through chunks', (
 		assert.equal(merged.length, frameCount);
 		for (let frame = 0; frame < frameCount; frame += 1) {
 			assert.ok(Math.abs(merged[frame]! - channel[frame]!) < 1e-6,
-				`frame ${String(frame)} of ${String(frameCount)}`);
+				`frame ${frame} of ${frameCount}`);
 		}
 	}
 });
@@ -125,7 +125,7 @@ test('dereverb-room streaming overlap equals the batch merge exactly', () => {
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		const padded = plan.borderFrames + frame;
 		assert.ok(Math.abs(drained[padded]! - batch[frame]!) < 1e-7,
-			`streaming frame ${String(frame)}`);
+			`streaming frame ${frame}`);
 	}
 });
 
@@ -153,7 +153,7 @@ test('owned dereverb-room STFT/ISTFT round-trips the pinned centered Hann geomet
 	assert.equal(spectrum.timeFrameCount, 9);
 	const restored = dereverbRoomIstftV1({ schemaVersion: 1, spectrum, sourceFrameCount: 4_096 });
 	for (let frame = 0; frame < channel.length; frame += 1) {
-		assert.ok(Math.abs(restored[frame]! - channel[frame]!) < 2e-4, `frame ${String(frame)}`);
+		assert.ok(Math.abs(restored[frame]! - channel[frame]!) < 2e-4, `frame ${frame}`);
 	}
 });
 

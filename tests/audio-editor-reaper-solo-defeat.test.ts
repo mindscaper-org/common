@@ -11,7 +11,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { reaperSoloDefeatSession } from './helpers/reaper-solo-defeat-fixture.ts';
 
 for (const solo of [false, true]) for (const defeated of [false, true]) for (const muted of [false, true]) {
-	test(`REAPER solo defeat keeps its programme audible: solo=${String(solo)}, defeat=${String(defeated)}, mute=${String(muted)}`, async context => {
+	test(`REAPER solo defeat keeps its programme audible: solo=${solo}, defeat=${defeated}, mute=${muted}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context);
 		let ordinal = 0;
 		const plan = buildTimelineInterchangeProject(parseReaperDocument(reaperSoloDefeatSession(solo, defeated, muted)), {

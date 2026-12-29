@@ -107,7 +107,7 @@ function harness(overrides: Record<string, unknown> = {}) {
 			trackIds: (options.placements as { trackId: string }[]).map(({ trackId }) => trackId),
 			placements: (options.placements as Record<string, unknown>[]).map((placement) => ({
 				...placement,
-				clipId: `clip-${String(clipIndex++)}`,
+				clipId: `clip-${clipIndex++}`,
 			})),
 		}) as unknown as AudioEditorCommand,
 	});

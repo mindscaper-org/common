@@ -315,7 +315,7 @@ test('stash cleanup attempts every body after an individual deletion fails', asy
 				? new Response(JSON.stringify({
 					schemaVersion: 1,
 					files: [0, 1, 2].map((index) => ({
-						name: `${String(index)}.wav`, type: 'audio/wav', byteLength: 1,
+						name: `${index}.wav`, type: 'audio/wav', byteLength: 1,
 					})),
 				}))
 				: new Response('x')

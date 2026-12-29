@@ -6,7 +6,7 @@ import { applyAudacityEffect } from '../src/common/editor/audacity-effects/index
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-for (const channelCount of [4, 5, 6, 8]) test(`independent Loudness Normalization reaches its programme target for ${String(channelCount)} channels`, () => {
+for (const channelCount of [4, 5, 6, 8]) test(`independent Loudness Normalization reaches its programme target for ${channelCount} channels`, () => {
 	const sampleRate = 48_000;
 	const channels = createFixtureArray(channelCount, (channel) =>
 		createFixtureSamples(sampleRate, (frame) => Math.sin(frame * 2 * Math.PI * 997 / sampleRate) * (channel + 1) / 20));
@@ -15,6 +15,6 @@ for (const channelCount of [4, 5, 6, 8]) test(`independent Loudness Normalizatio
 	const measured = analyzeAudioChannels(output, sampleRate).integratedLufs;
 	assert.equal(typeof measured, 'number');
 	assert.ok(measured !== null);
-	assert.ok(Math.abs(measured + 23) < 0.05, `Expected -23 LUFS, measured ${String(measured)}.`);
+	assert.ok(Math.abs(measured + 23) < 0.05, `Expected -23 LUFS, measured ${measured}.`);
 	if (channelCount === 6) assert.deepEqual(output[3], channels[3], 'Independent programme loudness cannot derive a gain for its excluded LFE channel.');
 });

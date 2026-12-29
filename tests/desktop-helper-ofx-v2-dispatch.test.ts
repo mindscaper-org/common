@@ -50,7 +50,7 @@ function outputReservation() {
 
 function invocation(version: 1 | 2) {
 	const common = {
-		invocationId: `ofx-v${String(version)}-dispatch`,
+		invocationId: `ofx-v${version}-dispatch`,
 		unifiedPlanVersion: version === 1 ? 12 : 14,
 		unifiedPlanSha256: PLAN_SHA256,
 		nodeId: 'openfx-node',
@@ -64,7 +64,7 @@ function invocation(version: 1 | 2) {
 		outputFrameStreamId: OUTPUT_STREAM_ID,
 		outputOrdinal: 7,
 		requestedBackend: 'cpu',
-		abortSignalId: `abort-v${String(version)}-dispatch`,
+		abortSignalId: `abort-v${version}-dispatch`,
 	};
 	return version === 1
 		? createOfxHostInvocationV1(common)
@@ -124,7 +124,7 @@ test('OFX helper generations enforce the same bounded render grant body', () => 
 			assert.throws(
 				() => validateHelperNativeJobGrant('ofx-host', candidate),
 				unsafeGrant,
-				`V${String(version)} must reject the same invalid render-grant body`,
+				`V${version} must reject the same invalid render-grant body`,
 			);
 		}
 	}

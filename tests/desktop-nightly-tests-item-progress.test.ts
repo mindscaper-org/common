@@ -28,8 +28,8 @@ function reporterFixture(total = 3) {
 	const writes: string[] = [];
 	const reporter = new NightlyTestsProgressReporter({ output: { write: (value: string) => { writes.push(value); } } });
 	const tests = createFixtureArray(total, (index) => ({
-		id: `test-${String(index)}`, expectedStatus: 'passed' as const, retries: 1,
-		titlePath: () => ['', 'chromium', 'fixture.spec.js', `Test ${String(index)}`],
+		id: `test-${index}`, expectedStatus: 'passed' as const, retries: 1,
+		titlePath: () => ['', 'chromium', 'fixture.spec.js', `Test ${index}`],
 	}));
 	reporter.onBegin({}, { allTests: () => tests });
 	return { reporter, tests, writes };
@@ -221,7 +221,7 @@ test('the runtime attributes streamed item progress to each of its five phases',
 		runPlaywright: async (_plan, onItems) => {
 			invocation += 1;
 			onItems?.({ completed: 0, total: invocation, label: 'Preparing tests' });
-			onItems?.({ completed: invocation, total: invocation, label: `Test ${String(invocation)}` });
+			onItems?.({ completed: invocation, total: invocation, label: `Test ${invocation}` });
 			return { code: 0, signal: null };
 		},
 		writeMetricsDiagnostics: async () => ({ passed: true }),
@@ -237,6 +237,6 @@ test('the runtime attributes streamed item progress to each of its five phases',
 		assert.equal(started!.items, undefined);
 		assert.equal(preparing!.label, started!.label);
 		assert.equal(finished!.label, started!.label);
-		assert.deepEqual(finished!.items, { completed: phase + 1, total: phase + 1, label: `Test ${String(phase + 1)}` });
+		assert.deepEqual(finished!.items, { completed: phase + 1, total: phase + 1, label: `Test ${phase + 1}` });
 	}
 });

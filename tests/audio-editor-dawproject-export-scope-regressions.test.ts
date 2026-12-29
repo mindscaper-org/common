@@ -39,7 +39,7 @@ test('seconds-based time signatures resolve through the imported tempo map', () 
 	const document = parseDawprojectDocument(`<Project><Transport><Tempo unit="bpm" value="120"/></Transport>
 		<Arrangement><TimeSignatureAutomation timeUnit="seconds"><TimeSignaturePoint time="4" numerator="3" denominator="4"/>
 		</TimeSignatureAutomation></Arrangement></Project>`);
-	const result = buildDawprojectProject(document, { media: new Map(), createStableId: (prefix) => `${prefix}-${String(++id)}` });
+	const result = buildDawprojectProject(document, { media: new Map(), createStableId: (prefix) => `${prefix}-${++id}` });
 	const map = result.project.signatureMap as { events: { bar: number; numerator: number }[] };
 	assert.deepEqual(map.events.map(({ bar, numerator }) => [bar, numerator]), [[0, 4], [2, 3]]);
 });

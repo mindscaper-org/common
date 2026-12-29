@@ -6,13 +6,13 @@ import { startTakeCycleRoutedPlayback } from '../src/common/editor/controller/re
 
 function recorder(events: string[], name: string, confirmedFrame: number) {
 	return {
-		start(options?: Readonly<{ startFrame?: number }>) { events.push(`${name}:legacy:${String(options?.startFrame)}`); },
+		start(options?: Readonly<{ startFrame?: number }>) { events.push(`${name}:legacy:${options?.startFrame}`); },
 		async startConfirmed(options: Readonly<{ startFrame: number }>) {
-			events.push(`${name}:confirm:${String(options.startFrame)}`);
+			events.push(`${name}:confirm:${options.startFrame}`);
 			return { startFrame: confirmedFrame };
 		},
 		async rescheduleConfirmed(options: Readonly<{ startFrame: number }>) {
-			events.push(`${name}:move:${String(options.startFrame)}`);
+			events.push(`${name}:move:${options.startFrame}`);
 			return { startFrame: options.startFrame };
 		},
 		pause() { return false; }, resume() { return false; },
@@ -39,15 +39,15 @@ test('take cycle confirms its recorder before playback sources start and shifts 
 	const acknowledgement = new Promise<{ startFrame: number }>((resolve) => { acknowledge = resolve; });
 	const source = { ...recorder(events, 'mic', confirmedFrame),
 		startConfirmed(options: Readonly<{ startFrame: number }>) {
-			events.push(`mic:confirm:${String(options.startFrame)}`);
+			events.push(`mic:confirm:${options.startFrame}`);
 			return acknowledgement;
 		} };
 	const starting = startTakeCycleRoutedPlayback({ context, engine, loopStartFrame: 100,
 		sources: [{ kind: 'device', controller: source }], assertCurrent() {} });
-	assert.deepEqual(events, [`mic:confirm:${String(requestedFrame)}`]);
+	assert.deepEqual(events, [`mic:confirm:${requestedFrame}`]);
 	acknowledge({ startFrame: confirmedFrame });
 	await starting;
-	assert.deepEqual(events, [`mic:confirm:${String(requestedFrame)}`, 'playback-source-start']);
+	assert.deepEqual(events, [`mic:confirm:${requestedFrame}`, 'playback-source-start']);
 	assert.equal(Math.round((sourceStartTime + 128 / context.sampleRate) * context.sampleRate), confirmedFrame);
 });
 

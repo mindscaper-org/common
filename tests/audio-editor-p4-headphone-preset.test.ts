@@ -10,7 +10,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const headphones of [false, true]) test(`actual Export preset save/file/reimport retains the portable headphone mode=${String(headphones)}`, async context => {
+for (const headphones of [false, true]) test(`actual Export preset save/file/reimport retains the portable headphone mode=${headphones}`, async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });

@@ -57,10 +57,10 @@ test('loudness gating avoids empty-bin conversion and resolves percentile ranks 
 	const module = await instrument(); const sparse = module.createLoudnessHistogram();
 	sparse.push(10 ** (-61 / 10)); sparse.push(10 ** (-1 / 10));
 	module.work.bins = 0; sparse.integratedLufs();
-	assert.ok(module.work.bins <= 2, `only occupied bins need loudness conversion, got ${String(module.work.bins)}`);
+	assert.ok(module.work.bins <= 2, `only occupied bins need loudness conversion, got ${module.work.bins}`);
 	const histogram = module.createLoudnessHistogram();
 	for (let bin = 0; bin < 100; bin++) histogram.push(10 ** ((bin * .1 - 11) / 10));
 	module.work.ranks = 0;
 	assert.ok((histogram.loudnessRangeLu() ?? 0) > 0);
-	assert.ok(module.work.ranks <= 100, `four percentile ranks share one bin traversal, got ${String(module.work.ranks)}`);
+	assert.ok(module.work.ranks <= 100, `four percentile ranks share one bin traversal, got ${module.work.ranks}`);
 });

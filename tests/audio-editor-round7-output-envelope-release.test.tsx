@@ -10,7 +10,7 @@ import { installReactTestDom, reactProps, ReactTestElement } from './helpers/rea
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const scope of ['master', 'group', 'send'] as const) for (const button of [0, 1, 2]) {
-	test(`${scope} envelope commits only its primary release after auxiliary ${String(button)}`, async () => {
+	test(`${scope} envelope commits only its primary release after auxiliary ${button}`, async () => {
 		const dom = installReactTestDom();
 		const prior = new Map<string, PropertyDescriptor | undefined>();
 		for (const [key, value] of Object.entries({ React, IS_REACT_ACT_ENVIRONMENT: true })) {

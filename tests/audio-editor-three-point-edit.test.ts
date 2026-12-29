@@ -72,7 +72,7 @@ test('the extent depends on the source count and not on where the range starts',
 		assert.equal(
 			later.sequenceFrameCount,
 			first.sequenceFrameCount,
-			`48 source frames from ${String(start)} must still be ${String(first.sequenceFrameCount)} sequence frames`,
+			`48 source frames from ${start} must still be ${first.sequenceFrameCount} sequence frames`,
 		);
 	}
 });

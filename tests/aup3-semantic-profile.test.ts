@@ -42,7 +42,7 @@ test('AUP3 import records cut-line loss for a later compatibility report', async
 	const root = decodeAudacityBinaryXml(fixture.dictionary, fixture.document).root;
 	let sequence = 0;
 	const decoded = await decodeAudacityProjectTree(root, () => null, {
-		idFactory: (prefix: string) => `${prefix}-${String(++sequence)}`,
+		idFactory: (prefix: string) => `${prefix}-${++sequence}`,
 		planAudio: true,
 		sourceGeneration: 'aup3',
 	});

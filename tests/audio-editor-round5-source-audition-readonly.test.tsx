@@ -11,7 +11,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [readOnly, recording, previewDisabled] of [[true, false, false], [true, true, true], [false, false, false]] as const) {
-	test(`source audition admission separates readOnly=${String(readOnly)} from recording=${String(recording)}`, () => {
+	test(`source audition admission separates readOnly=${readOnly} from recording=${recording}`, () => {
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		try {

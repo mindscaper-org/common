@@ -59,7 +59,7 @@ function assertNativeExport(
 	} finally { database.close(); }
 }
 
-for (const gain of [1, 100, 257]) for (const planAudio of [false, true]) test(`saved Audacity audio wholly before zero remains in Project Bin (gain ${gain}, streamed ${String(planAudio)})`, async () => {
+for (const gain of [1, 100, 257]) for (const planAudio of [false, true]) test(`saved Audacity audio wholly before zero remains in Project Bin (gain ${gain}, streamed ${planAudio})`, async () => {
 	const samples = [0.25, -0.5, 0.75, 0];
 	const original = { name: 'Hidden cut', offset: -1, trimLeft: 0, samples };
 	const bytes = await createAup3Fixture({ SQL, tracks: [{ name: 'Hidden take', gain, clips: [original] }] });

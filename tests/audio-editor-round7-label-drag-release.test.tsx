@@ -13,7 +13,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const control of ['label-box', 'left-ear', 'right-ear']) for (const button of [1, 2]) {
-	test(`native label ${control} retains its primary draft after auxiliary release ${String(button)}`, async () => {
+	test(`native label ${control} retains its primary draft after auxiliary release ${button}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorReact = globals.React, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -41,7 +41,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear']) for (const button 
 			if (listener) windowListeners.get(type)?.delete(listener);
 		};
 		const label = { id: 'intro', title: 'Intro', startFrame: 12_000, endFrame: 36_000 };
-		const initial = createSoundscaperProject({ id: `label-release-${control}-${String(button)}`, sampleRate: 48_000,
+		const initial = createSoundscaperProject({ id: `label-release-${control}-${button}`, sampleRate: 48_000,
 			tracks: [createLabelTrack({ id: 'labels', labels: [label] })],
 			sequences: [{ id: 'main', trackIds: ['labels'] }], primarySequenceId: 'main' });
 		let history = createSoundscaperProjectHistory(initial);

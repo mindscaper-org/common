@@ -9,9 +9,9 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 
 function fixture(markers: readonly (readonly [number, number] | null)[]) {
-	const sources = markers.map((_, index) => createAudioSource({ id: `source-${String(index)}`,
-		storageKey: `source-${String(index)}`, name: 'Recording', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 }));
-	const clips = markers.map((marker, index) => createAudioClip({ id: `clip-${String(index)}`,
+	const sources = markers.map((_, index) => createAudioSource({ id: `source-${index}`,
+		storageKey: `source-${index}`, name: 'Recording', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 }));
+	const clips = markers.map((marker, index) => createAudioClip({ id: `clip-${index}`,
 		sourceId: sources[index]!.id, groupId: 'recordings', timelineStartFrame: 0, durationFrames: 48_000,
 		sourceStartFrame: 0, sourceDurationFrames: 48_000,
 		...(marker ? { warpMap: { feature: 'audio-warp', points: [
@@ -21,7 +21,7 @@ function fixture(markers: readonly (readonly [number, number] | null)[]) {
 		] } } : {}) }));
 	const document = createSoundscaperProject({ id: 'grouped-recordings', title: 'Aligned recordings',
 		now: '2026-10-07T00:00:00.000Z', sources, clips,
-		tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${String(index)}`, name: 'Recording', clipIds: [clip.id] })) });
+		tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${index}`, name: 'Recording', clipIds: [clip.id] })) });
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	let history = runtime.createHistory(document);
 	let commands = 0;

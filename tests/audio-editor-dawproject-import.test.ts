@@ -110,7 +110,7 @@ function ids() {
 	return (prefix: string) => {
 		const next = (counters.get(prefix) ?? 0) + 1;
 		counters.set(prefix, next);
-		return `${prefix}-${String(next)}`;
+		return `${prefix}-${next}`;
 	};
 }
 

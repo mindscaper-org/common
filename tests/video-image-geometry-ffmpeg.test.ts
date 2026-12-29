@@ -39,13 +39,13 @@ test('the actual pinned FFmpeg engine renders independent crop, quarter-turn and
 		const effect = createVideoEffect('develop-geometry-v1', { params: fixture.params }), filters: string[] = [];
 		const operations = serializeVideoEffectsToFfmpegOperations([effect]); assert.equal(operations.length, 1);
 		appendVideoEffectOperation({ filters, inputLabel: '0:v', outputLabel: 'geometry', operation: operations[0]!, width: fixture.width, height: fixture.height });
-		const input = `geometry-${String(index)}.rgba`, output = `geometry-output-${String(index)}.rgba`, logs: string[] = [];
+		const input = `geometry-${index}.rgba`, output = `geometry-output-${index}.rgba`, logs: string[] = [];
 		core.FS.writeFile(input, fixture.source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 		try {
-			core.reset(); const code = core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${String(fixture.width)}x${String(fixture.height)}`,
+			core.reset(); const code = core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${fixture.width}x${fixture.height}`,
 				'-i', input, '-filter_complex', filters.join(';'), '-map', '[geometry]', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', output);
 			assert.equal(code, 0, logs.join('\n'));
-			assert.deepEqual(Array.from(core.FS.readFile(output)), Array.from(fixture.expected), `actual FFmpeg geometry case ${String(index)}`);
+			assert.deepEqual(Array.from(core.FS.readFile(output)), Array.from(fixture.expected), `actual FFmpeg geometry case ${index}`);
 		} finally { core.FS.unlink(input); try { core.FS.unlink(output); } catch { /* No output exists after native failure. */ } }
 	}
 });

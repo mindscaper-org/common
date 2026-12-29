@@ -111,7 +111,7 @@ test('rejects malformed scores, timing drift, and presentation-tick overflow', (
 	overflow.pushStderr('[showinfo] config in time_base: 2/1000, frame_rate: 25/1\n');
 	overflow.pushMetadata([
 		'frame:0 pts:0 pts_time:0', 'lavfi.scd.score=0.000',
-		`frame:1 pts:${String(0x7fff_ffff_ffff_ffffn)} pts_time:1`,
+		`frame:1 pts:${0x7fff_ffff_ffff_ffffn} pts_time:1`,
 		'lavfi.scd.score=20.000', 'lavfi.scd.time=1',
 	].join('\n'));
 	assert.throws(() => overflow.finish(), ExternalFfmpegShotOutputError);

@@ -19,7 +19,7 @@ test('only a validated ordinary two-byte LC configuration can identify initial d
 	assert.equal(initialAacSbrError(config, { sampleRate: 48_000, numberOfChannels: 6 }), null);
 });
 
-for (const priorOutput of [false, true]) test(`AAC initial-profile refusal cannot identify a mismatch after accepted output=${String(priorOutput)}`, async () => {
+for (const priorOutput of [false, true]) test(`AAC initial-profile refusal cannot identify a mismatch after accepted output=${priorOutput}`, async () => {
 	let callbacks: AudioDecoderInit, closed = 0, released = 0;
 	const session = createNativeStreamedAacImport({ config, packets: async function* () {
 		yield { data: Uint8Array.of(1), type: 'key', timestamp: 0, duration: 1024 / 24_000, byteLength: 1 };

@@ -8,7 +8,7 @@ import { createEffect, effectTailFrames, rackTailFrames } from '../src/common/ed
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const [sampleRate, channelCount] of [[8000, 1], [48000, 2]] as const) {
-	test(`Phaser reserves and completes its independent feedback release at ${String(sampleRate)} Hz`, () => {
+	test(`Phaser reserves and completes its independent feedback release at ${sampleRate} Hz`, () => {
 		const params = { depth: 0, feedbackPercent: 100, dryWet: 255, outputGainDb: -30 };
 		const processor = createAudacityLiveProcessor('audacity-phaser', sampleRate, params);
 		const input = createFixtureSamples(sampleRate, (frame) => (
@@ -68,7 +68,7 @@ for (const params of [
 	{ depth: 0, stages: 24, frequency: 4, feedbackPercent: -100, dryWet: 255, outputGainDb: 30 },
 	{ depth: 0, stages: 2, frequency: .001, feedbackPercent: 100, dryWet: 1, outputGainDb: 30 },
 ] as const) {
-	test(`Phaser completes physical release with depth ${String(params.depth)}, stages ${String(params.stages)} and feedback ${String(params.feedbackPercent)}`, () => {
+	test(`Phaser completes physical release with depth ${params.depth}, stages ${params.stages} and feedback ${params.feedbackPercent}`, () => {
 		const sampleRate = 48_000;
 		const processor = createAudacityLiveProcessor('audacity-phaser', sampleRate, params);
 		const input = createFixtureSamples(sampleRate, (frame) => (

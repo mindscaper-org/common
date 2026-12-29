@@ -14,7 +14,7 @@ import { installReactTestDom, reactProps, ReactTestElement } from './helpers/rea
 
 Object.assign(ReactTestElement.prototype, { select: () => undefined });
 
-for (const initiallyBlocked of [true, false]) test(`Source rename releases live mutation admission (initially blocked=${String(initiallyBlocked)})`, async () => {
+for (const initiallyBlocked of [true, false]) test(`Source rename releases live mutation admission (initially blocked=${initiallyBlocked})`, async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

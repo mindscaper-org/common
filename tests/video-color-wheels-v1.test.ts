@@ -65,7 +65,7 @@ test('ordinary all256 channel samples remain compatible with the existing manage
 });
 
 for (const [luminance, green, blue, legacy, wheel] of [[-9.310940439148165, 0, 255, 7, 8], [8.74628412503394, 255, 0, 8, 9]]) {
-	test(`new scalar wheels explicitly differ from unchanged legacy mixed-RGB rounding at luminance ${String(luminance)}`, () => {
+	test(`new scalar wheels explicitly differ from unchanged legacy mixed-RGB rounding at luminance ${luminance}`, () => {
 		const params = { highlightsLuminance: luminance }, grade = colorWheelsGradeV1(params);
 		const prepared = prepareManagedSdrGradeStackV1({ interpretation, grades: [grade] });
 		const linear = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared, 8 / 255, green! / 255, blue! / 255, 1);

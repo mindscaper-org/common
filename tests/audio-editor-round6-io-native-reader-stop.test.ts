@@ -9,7 +9,7 @@ import {
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const closeAtStop of [false, true]) {
-	test(`normal native source closure during Stop (${String(closeAtStop)}) retains its PCM tail`, async () => {
+	test(`normal native source closure during Stop (${closeAtStop}) retains its PCM tail`, async () => {
 		let controller!: ReadableStreamDefaultController<FramescaperAudioDataLike>;
 		const readable = new ReadableStream<FramescaperAudioDataLike>({
 			start(value) { controller = value; },

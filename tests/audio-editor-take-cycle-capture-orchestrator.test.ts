@@ -445,7 +445,7 @@ function orchestratorFixture(storage: ReturnType<typeof storageFixture>, options
 		loadRecoveryEnvelope: (projectId) => options.recoveryEnvelopeGeneration == null
 			? null
 			: recoveryEnvelopeAuthority(projectId, options.recoveryEnvelopeGeneration),
-		createId(prefix) { ids.push(prefix); identity += 1; return `${prefix}-${String(identity)}`; },
+		createId(prefix) { ids.push(prefix); identity += 1; return `${prefix}-${identity}`; },
 		async activateCommittedSource(media) { activated.push(media); },
 		listRecoveredMedia: async () => options.recoveredBindings ?? [],
 	});

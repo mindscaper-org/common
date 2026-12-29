@@ -10,7 +10,7 @@ import { createAudioSource } from '../src/common/editor/project-media-factory.ts
 import { createCycleProducedTakeFixture } from './helpers/cycle-produced-take-fixture.ts';
 
 for (const grouped of [true, false]) for (const operation of ['remove', 'replace'] as const) {
-	test(`${operation} a placed cycle take's bin entry retains the recorded group's source (${String(grouped)})`, async context => {
+	test(`${operation} a placed cycle take's bin entry retains the recorded group's source (${grouped})`, async context => {
 		const fixture = await createCycleProducedTakeFixture();
 		context.after(async () => { await fixture.store.close(); });
 		const document = fixture.project;

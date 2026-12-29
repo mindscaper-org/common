@@ -99,8 +99,8 @@ test('the shipped proxy arguments produce a body that conforms to its original',
 	assert.equal(core.exec(
 		'-hide_banner', '-nostdin', '-y',
 		'-f', 'rawvideo', '-pix_fmt', 'rgba',
-		'-s', `${String(WIDTH)}x${String(HEIGHT)}`,
-		'-r', `${String(RATE.num)}/${String(RATE.den)}`,
+		'-s', `${WIDTH}x${HEIGHT}`,
+		'-r', `${RATE.num}/${RATE.den}`,
 		'-i', 'frames.raw',
 		'-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-pix_fmt', 'yuv420p',
 		'original.mp4',
@@ -131,8 +131,8 @@ test('the shipped proxy arguments produce a body that conforms to its original',
 			originalTime.numerator === proxyTime.numerator
 				&& originalTime.denominator === proxyTime.denominator,
 			true,
-			`boundary ${String(boundary)}: ${String(originalTime.numerator)}/${String(originalTime.denominator)}`
-				+ ` against ${String(proxyTime.numerator)}/${String(proxyTime.denominator)}`,
+			`boundary ${boundary}: ${originalTime.numerator}/${originalTime.denominator}`
+				+ ` against ${proxyTime.numerator}/${proxyTime.denominator}`,
 		);
 	}
 
@@ -158,8 +158,8 @@ test('a rotated original yields a proxy that is already turned and declares noth
 	assert.equal(core.exec(
 		'-hide_banner', '-nostdin', '-y',
 		'-f', 'rawvideo', '-pix_fmt', 'rgba',
-		'-s', `${String(WIDTH)}x${String(HEIGHT)}`,
-		'-r', `${String(RATE.num)}/${String(RATE.den)}`,
+		'-s', `${WIDTH}x${HEIGHT}`,
+		'-r', `${RATE.num}/${RATE.den}`,
 		'-i', 'frames.raw',
 		'-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-pix_fmt', 'yuv420p',
 		'upright.mp4',
@@ -186,7 +186,7 @@ test('a rotated original yields a proxy that is already turned and declares noth
 	// The frames themselves carry the turn instead: a 160x120 source stored with
 	// a quarter turn is a 120x160 picture, and that is the size the proxy is.
 	const stream = described.find((line) => line.includes('Video:'));
-	assert.ok(stream?.includes(`${String(HEIGHT)}x${String(WIDTH)}`), String(stream));
+	assert.ok(stream?.includes(`${HEIGHT}x${WIDTH}`), String(stream));
 });
 
 /** Everything the pinned build prints about one file. */

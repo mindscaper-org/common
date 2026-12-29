@@ -17,7 +17,7 @@ import { freeformM4aMetadataFixture, iTunesGenreM4aFixture, multiValueM4aArtwork
 // The browser witness covers decoding and File-menu wiring. These cases exercise
 // the real metadata reader, attribution, source admission, archive and reopen paths.
 for (const legacy of [false, true]) {
-	test(`Scape save and reopen retain MP3 footer metadata with legacy trailer=${String(legacy)}`, async context => {
+	test(`Scape save and reopen retain MP3 footer metadata with legacy trailer=${legacy}`, async context => {
 		const contribution = await savedContribution(context, await footerTaggedMp3Fixture(legacy));
 		assert.deepEqual(contribution.warnings, []);
 		assert.equal(contribution.metadata.normalized.title, 'Footer title');
@@ -27,7 +27,7 @@ for (const legacy of [false, true]) {
 }
 
 for (const legacyFirst of [true, false]) {
-	test(`Scape save and reopen retain modern QuickTime metadata with legacy first=${String(legacyFirst)}`, async context => {
+	test(`Scape save and reopen retain modern QuickTime metadata with legacy first=${legacyFirst}`, async context => {
 		const contribution = await savedContribution(context, await quickTimeMetadataPrecedenceFixture(legacyFirst));
 		assert.deepEqual(contribution.warnings, []);
 		assert.equal(contribution.metadata.normalized.title, 'Two retained covers');

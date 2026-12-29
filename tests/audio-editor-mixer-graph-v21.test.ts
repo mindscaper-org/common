@@ -278,24 +278,24 @@ function edge(
 
 test('shared output reachability stays linear across many tracks and routing vertices', () => {
 	const size = 256;
-	const tracks = createFixtureArray(size, (index) => ({ id: `track-${String(index)}` }));
-	const nodes = createFixtureArray(size, (index) => strip(`shared-${String(index)}`));
+	const tracks = createFixtureArray(size, (index) => ({ id: `track-${index}` }));
+	const nodes = createFixtureArray(size, (index) => strip(`shared-${index}`));
 	const graph = {
 		schemaVersion: 1,
 		groups: nodes, sends: [], cues: [], vcas: [],
 		outputs: [{ id: 'main', name: 'Main', role: 'main', channelCount: 2 }],
 		edges: [
 			...tracks.map((track, index) => edge(
-				`track-shared-${String(index)}`,
+				`track-shared-${index}`,
 				{ kind: 'track', id: track.id },
 				{ kind: 'mixer-node', id: 'shared-0' },
 			)),
 			...nodes.slice(0, -1).map((_node, index) => edge(
-				`shared-link-${String(index)}`,
-				{ kind: 'mixer-node', id: `shared-${String(index)}` },
-				{ kind: 'mixer-node', id: `shared-${String(index + 1)}` },
+				`shared-link-${index}`,
+				{ kind: 'mixer-node', id: `shared-${index}` },
+				{ kind: 'mixer-node', id: `shared-${index + 1}` },
 			)),
-			edge('shared-master', { kind: 'mixer-node', id: `shared-${String(size - 1)}` }, { kind: 'master' }),
+			edge('shared-master', { kind: 'mixer-node', id: `shared-${size - 1}` }, { kind: 'master' }),
 			edge('shared-output', { kind: 'master' }, { kind: 'output', id: 'main' }),
 		],
 	};
@@ -366,11 +366,11 @@ test('the deepest admissible routing chain is decided, accepted and cyclic alike
 	// Four fixed edges frame the chain, and the cyclic variant adds one more, so this
 	// is the deepest chain that leaves both variants inside the cap.
 	const depth = MIXER_GRAPH_V21_MAX_ITEMS - 4;
-	const nodes = createFixtureArray(depth, (index) => strip(`node-${String(index)}`));
+	const nodes = createFixtureArray(depth, (index) => strip(`node-${index}`));
 	const chain = nodes.slice(0, -1).map((node, index) => edge(
-		`link-${String(index)}`,
+		`link-${index}`,
 		{ kind: 'mixer-node', id: node.id },
-		{ kind: 'mixer-node', id: `node-${String(index + 1)}` },
+		{ kind: 'mixer-node', id: `node-${index + 1}` },
 	));
 	const acyclic = {
 		schemaVersion: 1,
@@ -380,7 +380,7 @@ test('the deepest admissible routing chain is decided, accepted and cyclic alike
 			edge('voice-head', { kind: 'track', id: 'voice' }, { kind: 'mixer-node', id: 'node-0' }),
 			edge('music-head', { kind: 'track', id: 'music' }, { kind: 'mixer-node', id: 'node-0' }),
 			...chain,
-			edge('tail-master', { kind: 'mixer-node', id: `node-${String(depth - 1)}` }, { kind: 'master' }),
+			edge('tail-master', { kind: 'mixer-node', id: `node-${depth - 1}` }, { kind: 'master' }),
 			edge('master-main', { kind: 'master' }, { kind: 'output', id: 'main' }),
 		],
 	};
@@ -391,7 +391,7 @@ test('the deepest admissible routing chain is decided, accepted and cyclic alike
 		...acyclic,
 		edges: [...acyclic.edges, edge(
 			'tail-head',
-			{ kind: 'mixer-node', id: `node-${String(depth - 1)}` },
+			{ kind: 'mixer-node', id: `node-${depth - 1}` },
 			{ kind: 'mixer-node', id: 'node-0' },
 		)],
 	};

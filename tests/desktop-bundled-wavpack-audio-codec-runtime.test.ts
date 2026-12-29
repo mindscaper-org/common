@@ -463,7 +463,7 @@ function metadata(input: Uint8Array, expectedId: number): Readonly<{
 		if ((rawId & 0x3f) === expectedId) return Object.freeze({ headerOffset, dataOffset: offset, dataLength });
 		offset += storedBytes;
 	}
-	throw new Error(`Missing WavPack metadata ${String(expectedId)}.`);
+	throw new Error(`Missing WavPack metadata ${expectedId}.`);
 }
 
 function insertMetadataBeforeBlockChecksum(

@@ -13,7 +13,7 @@ void test('group and ungroup share first-match reads and replacement slots acros
 		project.clips = array;
 		if (operation === 'group') groupClips(project, ids, 'group');
 		else ungroupClips(project, ids);
-		context.diagnostic(`120-clip ${operation}: ${String(reads())} identity reads`);
+		context.diagnostic(`120-clip ${operation}: ${reads()} identity reads`);
 		assert.ok(reads() <= 120 * 5, String(reads()));
 		assert.ok(project.clips.every(clip => clip.groupId === (operation === 'group' ? 'group' : null)));
 	}
@@ -29,7 +29,7 @@ void test('join preflight resolves selection and owners once while retaining exa
 		for (let index = 0; index < project.clips.length; index += 1) project.clips[index]!.timelineStartFrame = index * 20;
 		const reads = property === 'identity' ? countPropertyReads(project.clips, 'id') : countPropertyReads(project.tracks, 'clipIds');
 		assert.equal(canJoinClips(project, ids), true);
-		context.diagnostic(`120-clip join ${property}: ${String(reads())} reads`);
+		context.diagnostic(`120-clip join ${property}: ${reads()} reads`);
 		assert.ok(reads() <= 120 * 8, String(reads()));
 	}
 	const missing = commandFixture(2);
@@ -46,12 +46,12 @@ void test('linked join preflight indexes A/V members rather than filtering the d
 		clip.kind = index % 2 ? 'audio' : 'video';
 		clip.timelineStartFrame = Math.floor(index / 2) * 20;
 		clip.sourceStartFrame = Math.floor(index / 2) * 20;
-		clip.avLinkId = `pair-${String(Math.floor(index / 2))}`;
+		clip.avLinkId = `pair-${Math.floor(index / 2)}`;
 	}
 	const ids = project.clips.map(clip => clip.id);
 	const reads = countPropertyReads(project.clips, 'avLinkId');
 	assert.equal(canJoinClips(project, ids), true);
-	context.diagnostic(`120 linked join participants: ${String(reads())} relationship reads`);
+	context.diagnostic(`120 linked join participants: ${reads()} relationship reads`);
 	assert.ok(reads() <= 120 * 8, String(reads()));
 });
 
@@ -75,7 +75,7 @@ void test('join sorts selection once and publishes survivors in one pass', conte
 		Array.prototype.sort = originalSort;
 		Array.prototype.filter = originalFilter;
 	}
-	context.diagnostic(`${String(selectionSorts)} selection sorts; ${String(publicationFilters)} intermediate publication filters`);
+	context.diagnostic(`${selectionSorts} selection sorts; ${publicationFilters} intermediate publication filters`);
 	assert.equal(selectionSorts, 1);
 	assert.equal(publicationFilters, 0);
 	assert.equal(project.clips.length, 119);

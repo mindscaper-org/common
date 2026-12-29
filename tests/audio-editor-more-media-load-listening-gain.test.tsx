@@ -42,7 +42,7 @@ function installMetadataEvents() {
 	} };
 }
 
-for (const requestedGain of [1, 0, .25]) test(`mounted speech media restores current requested gain ${String(requestedGain)} after native initialization`, async () => {
+for (const requestedGain of [1, 0, .25]) test(`mounted speech media restores current requested gain ${requestedGain} after native initialization`, async () => {
 	const dom = installReactTestDom();
 	const metadata = installMetadataEvents();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

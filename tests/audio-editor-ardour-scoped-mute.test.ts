@@ -13,7 +13,7 @@ const profiles = [
 	...[['Main'], ['PreFader'], ['Main', 'PreFader']].flatMap(points => [false, true].map(post => ({ points, muted: false, post, automated: true, active: true }))),
 	...[false, true].map(post => ({ points: ['Main'], muted: false, post, automated: false, active: false })),
 ];
-for (const { points, muted, post, automated, active } of profiles) test(`Ardour File Import retains scoped mute [${points.join(',')}], muted=${String(muted)}, post=${String(post)}, automated=${String(automated)}, active=${String(active)}`, async context => {
+for (const { points, muted, post, automated, active } of profiles) test(`Ardour File Import retains scoped mute [${points.join(',')}], muted=${muted}, post=${post}, automated=${automated}, active=${active}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	try {
@@ -27,7 +27,7 @@ for (const { points, muted, post, automated, active } of profiles) test(`Ardour 
 			const main = mute && points.includes('Main') ? 0 : .125;
 			const cue = mute && points.includes(post ? 'PostFader' : 'PreFader') ? 0 : .0625;
 			const expected = active ? main + cue : 0;
-			assert.ok(Math.abs(pcm[frame]! - expected) < .00001, `sample ${String(frame)}: ${String(pcm[frame])} must equal ${String(expected)}`);
+			assert.ok(Math.abs(pcm[frame]! - expected) < .00001, `sample ${frame}: ${pcm[frame]} must equal ${expected}`);
 		}
 	} finally { await controller.dispose(); await native.dispose(); }
 });

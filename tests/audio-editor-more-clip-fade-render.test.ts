@@ -33,6 +33,6 @@ for (const edge of ['in', 'out'] as const) test(`a menu-authored S-curve fade ${
 	const actual = edge === 'in' ? fadeIn : fadeOut;
 	for (const frame of [6000, 12_000, 18_000, 30_000, 36_000, 42_000]) {
 		const expected = evaluateClipFadeAt(frame, 48_000, 48_000, edge, 2);
-		assert.ok(Math.abs(actual.at(frame / 48_000) - expected) < 0.001, `The authored ${edge} gain differs at frame${String(frame)}.`);
+		assert.ok(Math.abs(actual.at(frame / 48_000) - expected) < 0.001, `The authored ${edge} gain differs at frame${frame}.`);
 	}
 });

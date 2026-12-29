@@ -132,7 +132,7 @@ test('durable root collection avoids indexing the full source inventory', async 
 	const fixture = await createFixture(context, 'memory');
 	const live = audioSource('live-source');
 	const project = rootedProject(1, live);
-	const unused = createFixtureArray(256, (index) => audioSource(`unused-source-${String(index)}`));
+	const unused = createFixtureArray(256, (index) => audioSource(`unused-source-${index}`));
 	const retained = { ...project, sources: [...project.sources, ...unused] };
 	await fixture.projects.save(retained);
 	// The production writer compacts unused source metadata before save.

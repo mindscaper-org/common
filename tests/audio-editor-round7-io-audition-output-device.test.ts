@@ -29,7 +29,7 @@ for (const output of ['', 'speakers-a']) test(`controller audition resources inh
 	}
 });
 
-for (const rapidChoices of [false, true]) test(`audition routing waits for its latest native device and retires cleanly, rapid=${String(rapidChoices)}`, async () => {
+for (const rapidChoices of [false, true]) test(`audition routing waits for its latest native device and retires cleanly, rapid=${rapidChoices}`, async () => {
 	let releaseOutput: (() => void) | undefined;
 	const firstOutput = new Promise<void>(resolve => { releaseOutput = resolve; });
 	const playedOutputs: string[] = [];

@@ -154,7 +154,7 @@ test('comp regions reuse canonical take IDs admitted by the same graph', context
 		return normalize.call(this, form);
 	});
 	const compRegions = createFixtureArray(64, (index) => ({
-		id: `sample-region-${String(index)}`, takeId: 'take-b', startSample: 100 + index * 2, endSample: 101 + index * 2,
+		id: `sample-region-${index}`, takeId: 'take-b', startSample: 100 + index * 2, endSample: 101 + index * 2,
 	}));
 	const group = normalizeTakeCompGroup(fixture({ compRegions }));
 	assert.equal(takeChecks, group.takes.length);
@@ -299,7 +299,7 @@ test('promotion preserves the admitted region order without sorting the edited a
 	const group = normalizeTakeCompGroup(fixture({
 		startSample: 0, endSample: 1024,
 		compRegions: createFixtureArray(64, (index) => ({
-			id: `region-${String(index)}`, takeId: 'take-a', startSample: index * 16 + 4, endSample: index * 16 + 12,
+			id: `region-${index}`, takeId: 'take-a', startSample: index * 16 + 4, endSample: index * 16 + 12,
 		})),
 	}));
 	const sort = Array.prototype.sort;

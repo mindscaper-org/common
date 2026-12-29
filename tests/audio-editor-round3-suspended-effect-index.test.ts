@@ -11,7 +11,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('suspended effect targets inspect each lane once and preserve exact descriptor registration', () => {
 	const strip = { kind: 'track' as const, id: 'one' };
 	const effects = createFixtureArray(20, (index) => ({
-		id: `effect-${String(index)}`, type: 'compressor', params: { threshold: -18, ratio: 4 },
+		id: `effect-${index}`, type: 'compressor', params: { threshold: -18, ratio: 4 },
 	}));
 	const inventories = effects.map(effect => effectParameterInventory(strip, effect, { sampleRate: 48_000 }));
 	const descriptors = inventories.map(inventory => {
@@ -23,7 +23,7 @@ test('suspended effect targets inspect each lane once and preserve exact descrip
 	const lanes = createFixtureArray(500, (index) => {
 		const descriptor = descriptors[index % descriptors.length]!;
 		const lane = normalizeAutomationLaneV21({
-			id: `lane-${String(index)}`, address: descriptor.address, timebase: 'absolute-samples',
+			id: `lane-${index}`, address: descriptor.address, timebase: 'absolute-samples',
 			points: [{ id: 'point', position: 0, value: descriptor.defaultValue }], segments: [],
 		});
 		return { ...lane, get address() { reads += 1; return lane.address; } };

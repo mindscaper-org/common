@@ -57,7 +57,7 @@ test('a canonical plan that states no fit at all is refused rather than assumed'
 
 	assert.throws(
 		() => filterGraphFor(plan),
-		new RegExp(`plan\\.canvas\\.fit is required from version ${String(CANONICAL_VIDEO_EXPORT_PLAN_VERSION)}`, 'u'),
+		new RegExp(`plan\\.canvas\\.fit is required from version ${CANONICAL_VIDEO_EXPORT_PLAN_VERSION}`, 'u'),
 	);
 });
 

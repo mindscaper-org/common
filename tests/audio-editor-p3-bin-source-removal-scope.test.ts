@@ -13,7 +13,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const [grouped, lockedPeer] of [[true, false], [false, false], [true, true]]) test(`Remove Bin source retains other media when grouped=${String(grouped)} lockedPeer=${String(lockedPeer)}`, async context => {
+for (const [grouped, lockedPeer] of [[true, false], [false, false], [true, true]]) test(`Remove Bin source retains other media when grouped=${grouped} lockedPeer=${lockedPeer}`, async context => {
 	const sources = ['voice', 'music'].map(id => createAudioSource({ id, name: id, sampleRate: 48_000, channelCount: 1, frameCount: 480 }));
 	const clips = sources.map(source => createAudioClip({ id: source.id, title: source.name, sourceId: source.id,
 		durationFrames: 480, sourceDurationFrames: 480, groupId: grouped ? 'group' : null }));

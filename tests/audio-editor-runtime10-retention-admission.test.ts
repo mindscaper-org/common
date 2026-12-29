@@ -12,9 +12,9 @@ test('cold history admission shares one clip and assistance traversal per owned 
 	let assistanceReads = 0;
 	const countedClip = (id: string) => Object.freeze({ get id() { clipReads++; return id; } });
 	const documents = Array.from({ length: 200 }, (_, snapshot) => Object.freeze({
-		clips: Object.freeze(createFixtureArray(1_000, (clip) => countedClip(`clip-${String(clip)}`))),
-		projectBin: Object.freeze({ clips: Object.freeze(createFixtureArray(100, (clip) => countedClip(`bin-${String(clip)}`))) }),
-		assistanceAssets: Object.freeze([{ get sourceId() { assistanceReads++; return `assistance-${String(snapshot)}`; } }]),
+		clips: Object.freeze(createFixtureArray(1_000, (clip) => countedClip(`clip-${clip}`))),
+		projectBin: Object.freeze({ clips: Object.freeze(createFixtureArray(100, (clip) => countedClip(`bin-${clip}`))) }),
+		assistanceAssets: Object.freeze([{ get sourceId() { assistanceReads++; return `assistance-${snapshot}`; } }]),
 	}));
 	const first = documents[199]!;
 	const initial = { present: first, undoStack: documents.slice(0, -1).map(project => ({ project })) };

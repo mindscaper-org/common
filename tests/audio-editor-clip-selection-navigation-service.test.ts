@@ -177,7 +177,7 @@ test('clip navigation only projects clip timing in the selected audio tracks', (
 	const right = musicalClip('selected-right', 4, 1);
 	let unrelatedTimingReads = 0;
 	const otherClips = createFixtureArray(1_024, (index) => ({
-		...sampleClip(`unrelated-${String(index)}`, 1_000 + 20 * index, 10),
+		...sampleClip(`unrelated-${index}`, 1_000 + 20 * index, 10),
 		get sourceStartFrame() { unrelatedTimingReads++; return 0; },
 	}));
 	const fixture = createFixture(projectFixture({

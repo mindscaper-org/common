@@ -51,7 +51,7 @@ function createFixture(initial = folderedProject()) {
 		lifetime,
 		getProject: () => project,
 		editingBlocked: () => false,
-		createId: (prefix: string) => `${prefix}-${String(++identity)}`,
+		createId: (prefix: string) => `${prefix}-${++identity}`,
 		commit: (command: AudioEditorCommand) => {
 			project = applyEditorCommand(project, command, { now: NOW });
 			return project;

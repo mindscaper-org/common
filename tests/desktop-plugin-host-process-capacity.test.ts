@@ -34,7 +34,7 @@ function createHarness(): Readonly<{
 	let minted = 0;
 	const registry = new PluginHostIsolationRegistry({
 		isEnabled: () => true,
-		mintId: () => `capacity-${String(++minted)}`,
+		mintId: () => `capacity-${++minted}`,
 		startHost: (launch) => {
 			launches.push(launch);
 			const process: PluginHostProcess = {

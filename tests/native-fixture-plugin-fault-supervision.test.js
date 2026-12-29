@@ -252,7 +252,7 @@ test('a fixture that really hangs mid-scan is killed by the heartbeat watchdog a
 	// The heartbeat watchdog is what gave up, not the job-duration ceiling: a
 	// helper whose thread is gone would otherwise hold the scan for five minutes.
 	assert.ok(elapsed < PLUGIN_SCAN_RESOURCE_POLICY.maximumJobDurationMs / 4,
-		`a wedged scanner must be given up on inside its watchdog budget (took ${String(elapsed)}ms)`);
+		`a wedged scanner must be given up on inside its watchdog budget (took ${elapsed}ms)`);
 	const [helper] = rig.children;
 	await once(helper.child, 'exit');
 	assert.equal(helper.exit.signal, 'SIGKILL', 'the supervisor, not the fixture, must end a hung helper');

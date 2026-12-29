@@ -12,10 +12,10 @@ function fixture(video: boolean) {
 		hasAudio: false, videoCodec: 'vp9', audioCodec: null }) : createAudioSource({ id: 'target', storageKey: 'target',
 		frameCount: 1000, channelCount: 1, sampleRate: 48_000 });
 	const sources: (Record<string, unknown> & { id: string })[] = createFixtureArray(120, (index) => (
-		{ ...source, id: `other-${String(index)}` }
+		{ ...source, id: `other-${index}` }
 	));
 	sources.push({ ...source });
-	const clips = createFixtureArray(120, (index) => ({ id: `clip-${String(index)}`, kind: video ? 'video' : 'audio',
+	const clips = createFixtureArray(120, (index) => ({ id: `clip-${index}`, kind: video ? 'video' : 'audio',
 		sourceId: 'target', sourceStartFrame: 0, sourceDurationFrames: 10, durationFrames: 10 }));
 	return { sampleRate: 48_000, sources, clips: clips.slice(0, 60), projectBin: { clips: clips.slice(60) } };
 }
@@ -32,8 +32,8 @@ for (const mode of ['reprobe', 'rewrite'] as const) void test(`${mode} resolves 
 		clips: clips.map(clip => ({ clipId: clip.id, sourceInFrame: 0, sourceFrameCount: 10 })) });
 	else rewriteSourceMedia(project, { sourceId: 'target', changes: { storageKey: 'trimmed', frameCount: 100 },
 		clips: clips.map(clip => ({ clipId: clip.id, sourceStartFrame: 0 })) });
-	context.diagnostic(`121 sources / 120 references: ${String(reads)} source ID reads`);
-	assert.ok(reads <= 900, `${String(reads)} source identity reads`);
+	context.diagnostic(`121 sources / 120 references: ${reads} source ID reads`);
+	assert.ok(reads <= 900, `${reads} source identity reads`);
 	assert.equal(project.sources[120]!.storageKey, mode === 'reprobe' ? 'target' : 'trimmed');
 	assert.equal(project.projectBin.clips.length, 60);
 });

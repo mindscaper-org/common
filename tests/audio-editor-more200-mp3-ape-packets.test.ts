@@ -15,7 +15,7 @@ async function duration(file: Blob): Promise<number> {
 	} finally { input.dispose(); }
 }
 
-for (const header of [false, true]) for (const legacy of [false, true]) test(`MP3 binary APE preview stays outside programme packets (header=${String(header)}, ID3v1=${String(legacy)})`, async () => {
+for (const header of [false, true]) for (const legacy of [false, true]) test(`MP3 binary APE preview stays outside programme packets (header=${header}, ID3v1=${legacy})`, async () => {
 	const file = await apePreviewMp3Fixture(header, legacy);
 	assert.equal(Math.round(await duration(file) * 48_000), 6912);
 	const prepared = await prepareStreamedAudioImport(file);
@@ -26,7 +26,7 @@ test('ordinary MP3 and text-only APE tags keep exactly their existing packet ext
 	assert.equal(await duration(await crcOffsetMp3Fixture('unprotected')), await duration(await apePreviewMp3Fixture(true, false, false)));
 });
 
-for (const field of [8, 12, 20, 24]) test(`a mismatching APE header field ${String(field)} cannot conceal subsequent MPEG packets`, async () => {
+for (const field of [8, 12, 20, 24]) test(`a mismatching APE header field ${field} cannot conceal subsequent MPEG packets`, async () => {
 	const original = await crcOffsetMp3Fixture('unprotected'); const file = await apePreviewMp3Fixture();
 	const bytes = new Uint8Array(await file.arrayBuffer()); bytes[original.size + field] = bytes[original.size + field]! ^ 1;
 	assert.equal(Math.round(await duration(new Blob([bytes])) * 48_000), 13824);

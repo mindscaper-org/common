@@ -9,7 +9,7 @@ import type { EngineChunkSource } from '../src/common/editor/engine/types.ts';
 import { MockOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-for (const shortChannel of [0, 1]) test(`reversed offline resampling rejects a short channel ${String(shortChannel)} before manufacturing PCM`, async () => {
+for (const shortChannel of [0, 1]) test(`reversed offline resampling rejects a short channel ${shortChannel} before manufacturing PCM`, async () => {
 	const source: EngineChunkSource = {
 		channelCount: 2, frameCount: 8, sampleRate: 48_000, chunkFrames: 4,
 		readStorageChunk: () => [0, 1].map(channel => new Float32Array(channel === shortChannel ? 2 : 4).fill(channel + 1)),

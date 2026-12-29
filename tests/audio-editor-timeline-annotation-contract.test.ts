@@ -169,7 +169,7 @@ test('annotation collection factories retain document order and clone opaque ext
 test('annotation collection validation bounds count, identity, sequence ownership, and batches', () => {
 	assert.equal(AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations, 4_096);
 	const maximum = createFixtureArray(4_096, (index) => sampleMarker({
-		id: `annotation-${String(index)}`,
+		id: `annotation-${index}`,
 		positionFrame: index,
 	}));
 	assert.equal(validateTimelineAnnotationsV11(maximum, COLLECTION_CONTEXT), true);

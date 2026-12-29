@@ -10,7 +10,7 @@ import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-f
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) for (const [start, duration] of [[1, 4], [3, 1], [1, undefined]] as const) {
-	test(`FCPXML ${host} split audio has its own extent, start=${String(start)}, duration=${String(duration)}`, async context => {
+	test(`FCPXML ${host} split audio has its own extent, start=${start}, duration=${duration}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {
@@ -23,7 +23,7 @@ for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) for (const [sta
 			const end = start + (duration ?? 2);
 			for (const second of [.5, 1.5, 2.5, 3.5, 4.5, 5.5]) {
 				const expected = second >= start && second < end ? (.1 + .01 * Math.floor(second)) / Math.sqrt(2) : 0;
-				assert.ok(Math.abs(pcm[second * 48000]! - expected) < .00001, `audio sample at ${String(second)} seconds: ${String(pcm[second * 48000])}, expected ${String(expected)}`);
+				assert.ok(Math.abs(pcm[second * 48000]! - expected) < .00001, `audio sample at ${second} seconds: ${pcm[second * 48000]}, expected ${expected}`);
 			}
 			const clip = controller.project?.clips[0]; assert.ok(clip);
 			assert.equal(clip.timelineStartFrame, start * 48000);

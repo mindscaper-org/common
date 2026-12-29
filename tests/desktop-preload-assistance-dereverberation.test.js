@@ -40,7 +40,7 @@ const FENCE = Object.freeze({
 
 test('localAssistance admits every catalog model task through its authenticated choices', async () => {
 	const models = LOCAL_MODEL_TASKS.map((task, index) => ({
-		modelId: `catalog-task-${String(index)}`,
+		modelId: `catalog-task-${index}`,
 		version: '1.0.0',
 		task,
 		artifactSha256s: [DIGEST],

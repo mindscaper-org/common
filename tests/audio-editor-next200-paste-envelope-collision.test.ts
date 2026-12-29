@@ -41,7 +41,7 @@ test('cross-rate clipboard paste retains the departing gain when envelope points
 test('Copy and Paste preserve touching clip edges between 44.1 kHz and 48 kHz projects', async context => {
 	const source = createAudioSource({ id: 'narration', sampleRate: 44_100, frameCount: 3_000, channelCount: 1 });
 	const clips = [0, 1, 2].map(index => createAudioClip({
-		id: `phrase-${String(index)}`, sourceId: source.id, timelineStartFrame: index * 1_000,
+		id: `phrase-${index}`, sourceId: source.id, timelineStartFrame: index * 1_000,
 		durationFrames: 1_000, sourceStartFrame: index * 1_000, sourceDurationFrames: 1_000,
 	}));
 	const original = createSoundscaperProject({ id: 'voice-edit', sampleRate: 44_100, sources: [source],

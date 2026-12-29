@@ -89,7 +89,7 @@ for (const durable of [false, true]) {
 			const raw = createInstrumentedIndexedDB();
 			const store = createProjectStore({
 				indexedDB: durable ? raw as unknown as IDBFactory : null,
-				databaseName: `waveform-rollback-generation-${String(durable)}-${String(rewrite)}`,
+				databaseName: `waveform-rollback-generation-${durable}-${rewrite}`,
 				preferOpfs: false,
 			});
 			const source = { id: 'existing-source' };

@@ -227,7 +227,7 @@ test('take document intake reuses the admitted PCM bounds shared by many takes',
 		return normalize.call(this, form);
 	});
 	const takes = createFixtureArray(64, (index) => ({
-		id: `owned-take-${String(index)}`, laneId: 'lane-a', sourceId: 'source-a',
+		id: `owned-take-${index}`, laneId: 'lane-a', sourceId: 'source-a',
 		startSample: 100, endSample: 500, sourceStartSample: index,
 	}));
 	const candidate = group({ takes, compRegions: [] });

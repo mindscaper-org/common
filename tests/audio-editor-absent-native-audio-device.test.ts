@@ -94,7 +94,7 @@ function createHost(initialDevices: readonly NativeAudioDeviceReport[]) {
 		describeNativeAudioBackend: async () => ({ status: 'described', inventory: { backend: 'alsa', detail: '', status: 'available', devices } }),
 		openNativeAudioSession: async (request: NativeAudioSessionOpenRequestV1) => {
 			opened.push(request);
-			return { status: 'opened', sessionId: `session-${String(opened.length)}` };
+			return { status: 'opened', sessionId: `session-${opened.length}` };
 		},
 		bindNativeAudioSession: async () => ({ status: 'bound' }),
 		closeNativeAudioSession: async ({ sessionId }: { sessionId: string }) => { closed.push(sessionId); return true; },

@@ -324,7 +324,7 @@ test('shot acceptance refuses source mismatch, model authority, stale selection,
 	await assert.rejects(acceptance.acceptValidatedResult(reviewed()), /stale|selection/iu);
 
 	const full = createFixtureArray(4_096, (index) => Object.freeze({
-		id: `manual-${String(index)}`, sequenceId: 'main-sequence', name: '', color: 'auto',
+		id: `manual-${index}`, sequenceId: 'main-sequence', name: '', color: 'auto',
 		batchId: null, opaqueExtensions: Object.freeze({}), kind: 'marker', anchor: 'sample',
 		positionFrame: index,
 	}));

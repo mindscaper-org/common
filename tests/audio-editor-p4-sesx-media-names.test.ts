@@ -25,7 +25,7 @@ for (const name of ['  Dialogue take  ', '\n\tDialogue\n', 'Ordinary name', '   
 		registerDesktopReadCapability(file, 'a'.repeat(64));
 		let written = new Float32Array(); let released = 0; let nextId = 0;
 		const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject,
-			createStableId: prefix => `${prefix}-${String(++nextId)}`,
+			createStableId: prefix => `${prefix}-${++nextId}`,
 			store: { estimateStorage: async () => ({ usage: 0, quota: 1e9 }), beginSourceWrite: async () => ({
 				write: async channels => { const channel = channels[0]; assert.ok(channel); written = channel.slice(); },
 				commit: async () => undefined, abort: async () => undefined,

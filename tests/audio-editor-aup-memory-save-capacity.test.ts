@@ -106,7 +106,7 @@ async function setup(context: TestContext, generation: AudacityProjectGeneration
 }
 
 for (const generation of ['aup3', 'aup4'] as const) test(`native ${generation} writes exact audio with a bounded memory database under origin pressure`, async context => {
-	for (const [free, opfs] of [[0, false], [64, false], [0, true], [64, true], [64 * 1024 * 1024, true]] as const) await context.test(`${free} origin bytes, OPFS ${String(opfs)}`, async subcontext => {
+	for (const [free, opfs] of [[0, false], [64, false], [0, true], [64, true], [64 * 1024 * 1024, true]] as const) await context.test(`${free} origin bytes, OPFS ${opfs}`, async subcontext => {
 		const fixture = await setup(subcontext, generation, { free, opfs });
 		const result = await fixture.save();
 		assert.ok(!('cancelled' in result));

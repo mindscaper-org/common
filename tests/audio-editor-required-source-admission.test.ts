@@ -7,7 +7,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const kind of ['audio', 'video'] as const) {
 	test(`required ${kind} sources read each saved identity once for a multi-source manifest`, () => {
-		const inventoryIds = createFixtureArray(64, (index) => `source-${String(index)}`);
+		const inventoryIds = createFixtureArray(64, (index) => `source-${index}`);
 		let identityReads = 0;
 		const sources = inventoryIds.map(id => ({
 			get id() { identityReads += 1; return id; }, kind,

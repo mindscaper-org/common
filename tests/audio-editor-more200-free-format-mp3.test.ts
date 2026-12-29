@@ -5,7 +5,7 @@ import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry } fro
 import { freeFormatMp3Fixture, paddedFreeFormatMp3Fixture, crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
 
-for (const tagged of [false, true]) test(`native free-format MP3 source clock and programme are admitted (ID3=${String(tagged)})`, async () => {
+for (const tagged of [false, true]) test(`native free-format MP3 source clock and programme are admitted (ID3=${tagged})`, async () => {
 	const original = freeFormatMp3Fixture();
 	const file = tagged ? new File([Uint8Array.from(createAudioMetadataId3Tag({ title: 'Native free format' })), original], original.name) : original;
 	const admission = await nativeContainerAudioAdmission(file, { nativeSampleRate: () => 44_100 });

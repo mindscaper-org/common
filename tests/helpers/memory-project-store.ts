@@ -13,7 +13,7 @@ export function createMemoryProjectStore(
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,
-		databaseName: `${label}-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `${label}-${Date.now()}-${Math.random()}`,
 	});
 	context.after(async () => { await store.close(); });
 	return store;

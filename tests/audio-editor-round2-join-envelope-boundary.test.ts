@@ -33,6 +33,6 @@ for (const [name, left, right] of [
 	for (let frame = 0; frame < 200; frame += 1) {
 		const expected = envelopeValueAtFrame(frame < 100 ? left : right, frame % 100, 100);
 		assert.ok(Math.abs(envelopeValueAtFrame(clip.envelope, frame, 200) - expected) < 1e-12,
-			`frame ${String(frame)} retains its independently authored gain`);
+			`frame ${frame} retains its independently authored gain`);
 	}
 });

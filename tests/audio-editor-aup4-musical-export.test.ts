@@ -94,7 +94,7 @@ test('AUP4 round-trip recovers a bounded rational tempo from its native floating
 	const tree = createAup4ProjectTree(createAup4ExportPlan(project).project);
 	let stableId = 0;
 	const decoded = await decodeAudacityProjectTree(tree, async () => null, {
-		idFactory: (prefix: string) => `${prefix}-${String(++stableId)}`,
+		idFactory: (prefix: string) => `${prefix}-${++stableId}`,
 	});
 	assert.deepEqual(decoded.project.tempoMap.events[0].bpm, { num: 100, den: 3 });
 });

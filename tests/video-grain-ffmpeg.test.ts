@@ -58,11 +58,11 @@ test('shader centers/hash stay highp unsigned and bounded compiled GEQ cannot be
 function execute(source:Uint8Array,width:number,stages:readonly unknown[]):number[]{
 	const filters:string[]=[],logs:string[]=[];let label='0:v';
 	for(const [index,params]of stages.entries()){
-		const operation=serializeGrainEffectToFfmpegV1(effect(params));assert.ok(operation);const next=`grain_${String(index)}`;
+		const operation=serializeGrainEffectToFfmpegV1(effect(params));assert.ok(operation);const next=`grain_${index}`;
 		appendGrainFfmpegOperationV1({filters,inputLabel:label,outputLabel:next,operation});label=next;
 	}
 	core.FS.writeFile('grain.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
-	try{core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','grain.rgba',
+	try{core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','grain.rgba',
 		'-filter_complex',filters.join(';'),'-map',`[${label}]`,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','grain-out.rgba'),0,logs.join('\n'));
 		const output=core.FS.readFile('grain-out.rgba');assert.equal(output.length,source.length);return [...output];
 	}finally{core.reset();core.FS.unlink('grain.rgba');try{core.FS.unlink('grain-out.rgba');}catch{/* Refused output may not exist. */}}

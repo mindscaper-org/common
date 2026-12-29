@@ -12,7 +12,7 @@ import { resolveDesktopOriginalExportSettings } from '../src/common/editor/deskt
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1]] as const) {
-	test(`Original refuses an unrepresentable ${String(channelCount)}-channel WAVE mask ${String(channelMask)}`, async () => {
+	test(`Original refuses an unrepresentable ${channelCount}-channel WAVE mask ${channelMask}`, async () => {
 		const channels = createFixtureArray(channelCount, () => Float32Array.of(.125, -.0625));
 		const file = new File([new Uint8Array(encodeWav(channels, { sampleRate: 48_000, bitDepth: 20, channelMask, dither: false })).buffer], 'Roles.wav');
 		const descriptor = await inspectWavBlobPcm(file);
@@ -23,7 +23,7 @@ for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1]] as
 	});
 }
 for (const [channelCount, channelMask] of [[2, 3], [2, 0], [1, 4], [1, 0]] as const) {
-	test(`Original keeps its admitted ${String(channelCount)}-channel WAVE mask ${String(channelMask)} profile`, async () => {
+	test(`Original keeps its admitted ${channelCount}-channel WAVE mask ${channelMask} profile`, async () => {
 		const channels = createFixtureArray(channelCount, () => Float32Array.of(.125, -.0625));
 		const file = new File([new Uint8Array(encodeWav(channels, { sampleRate: 48_000, bitDepth: 20, channelMask, dither: false })).buffer], 'Roles.wav');
 		const descriptor = await inspectWavBlobPcm(file);

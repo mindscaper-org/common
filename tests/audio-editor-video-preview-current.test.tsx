@@ -137,7 +137,7 @@ for (const stopped of [true, false]) test(`a queued ${stopped ? 'stopped' : 'pla
 		const value = owner as Readonly<{ id: string; revision: number }>;
 		return { exactPlaying: true, resolve: () => frame, resolveTransitionWeight: () => null, dispose() {},
 			async renderExact() {
-				drawn.push(`${value.id}:${String(value.revision)}`); pixel = value.revision;
+				drawn.push(`${value.id}:${value.revision}`); pixel = value.revision;
 				return { frame, layers: [], renderedEffectIds: [] };
 			} };
 	}, { project: freezeProject('old-project', 1), stopped, pixel: () => pixel });

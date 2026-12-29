@@ -46,7 +46,7 @@ test('the metronome keeps an exact pulse under a jittery, stalling timer', async
 	// repeated one whenever it ran early, so both the count and the spacing followed the
 	// jitter instead of the tempo.
 	assert.deepEqual(clicks, expectedPulses(clicks.length));
-	assert.ok(clicks.length >= Math.floor(RUN_SECONDS / BEAT_SECONDS) - 1, `only ${String(clicks.length)} clicks`);
+	assert.ok(clicks.length >= Math.floor(RUN_SECONDS / BEAT_SECONDS) - 1, `only ${clicks.length} clicks`);
 	assert.equal(new Set(clicks).size, clicks.length, 'no pulse is scheduled twice');
 });
 

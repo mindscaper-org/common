@@ -10,7 +10,7 @@ import { reactProps } from './helpers/react-test-dom.ts';
 for (const complete of [false, true]) {
 	test(`a macro step drag ${complete ? 'commits its preview only on drop' : 'cancels without writing the library'}`, async () => {
 		const effects = ['audacity-invert', 'audacity-fade-in', 'audacity-fade-out'].map((type, index) => (
-			createEffectMacroStep(type, { id: `step-${String(index)}` })
+			createEffectMacroStep(type, { id: `step-${index}` })
 		));
 		const fixture = await mountedMacroManagerFixture({ id: 'macro', name: 'Three steps', effects });
 		try {

@@ -88,7 +88,7 @@ test('desktop Overwrite Original retains the AIFF-C profile and mono programme l
 		// Compare the programme interior beyond the renderer's existing boundary fades.
 		const error = pcm.slice(256, -256).reduce((maximum, sample, frame) =>
 			Math.max(maximum, Math.abs(sample - expected[frame + 256]!)), 0);
-		assert.ok(error <= 2 ** -23, `interior PCM differs by ${String(error)}`);
+		assert.ok(error <= 2 ** -23, `interior PCM differs by ${error}`);
 		if (edit === 'none') {
 			if (!classicPcm) classicPcm = pcm;
 			else assert.deepEqual(pcm, classicPcm);

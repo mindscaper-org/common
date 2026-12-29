@@ -151,7 +151,7 @@ function audioTags() {
 }
 
 function derivativeRepository(): AssistanceDerivativeRepository {
-	const memory = getMemoryDatabase(`guided-runtime-reactions-${String(Date.now())}`);
+	const memory = getMemoryDatabase(`guided-runtime-reactions-${Date.now()}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);
 }

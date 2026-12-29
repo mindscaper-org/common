@@ -11,16 +11,16 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 
 function fixture(reversed = false, companionLoop = true) {
-	const sources = [0, 1].map(index => createAudioSource({ id: `source-${String(index)}`, storageKey: `source-${String(index)}`,
+	const sources = [0, 1].map(index => createAudioSource({ id: `source-${index}`, storageKey: `source-${index}`,
 		name: 'Recording', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 }));
 	const clips = sources.map((source, index) => {
-		const clip = createAudioClip({ id: `clip-${String(index)}`, sourceId: source.id, groupId: 'recordings', timelineStartFrame: 0,
+		const clip = createAudioClip({ id: `clip-${index}`, sourceId: source.id, groupId: 'recordings', timelineStartFrame: 0,
 			durationFrames: 38_400, sourceStartFrame: 4800, sourceDurationFrames: 38_400, reversed });
 		const frames = { ...clip, timelineStartFrame: 0, durationFrames: 38_400, sourceStartFrame: 4800, sourceDurationFrames: 38_400 };
 		return index === 0 || companionLoop ? { ...frames, ...clipLoopUpdateFields(frames, { periodFrames: 38_400, durationFrames: 76_800 }) } : frames;
 	});
 	const document = createSoundscaperProject({ id: 'grouped-loops', title: 'Recording loops', now: '2026-10-07T00:00:00.000Z', sources, clips,
-		tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${String(index)}`, name: 'Recording', clipIds: [clip.id] })) });
+		tracks: clips.map((clip, index) => createAudioTrack({ id: `track-${index}`, name: 'Recording', clipIds: [clip.id] })) });
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	let history = runtime.createHistory(document);
 	let commands = 0;
@@ -33,7 +33,7 @@ function fixture(reversed = false, companionLoop = true) {
 		undo: () => { history = runtime.undo(history); }, redo: () => { history = runtime.redo(history); } };
 }
 
-for (const edge of ['left', 'right'] as const) for (const reversed of [false, true]) test(`grouped loops share ${edge} source trims when reversed=${String(reversed)}`, () => {
+for (const edge of ['left', 'right'] as const) for (const reversed of [false, true]) test(`grouped loops share ${edge} source trims when reversed=${reversed}`, () => {
 	const edit = fixture(reversed);
 	const original = edit.present().clips;
 	edit.service.trimClips('clip-0', edge === 'left' ? { timelineStartFrame: 4800, durationFrames: 72_000 } : { durationFrames: 72_000 });
@@ -58,7 +58,7 @@ for (const [edge, delta, expected] of [
 	['right', -90, [51, 1]], ['left', -50, [104, 54]],
 ] as const) test(`shared loop ${edge} trimming clamps to the companion source and period bounds`, () => {
 	const clips = [100, 50].map((period, index) => {
-		const clip = { kind: 'audio' as const, id: `clip-${String(index)}`, sourceId: `source-${String(index)}`,
+		const clip = { kind: 'audio' as const, id: `clip-${index}`, sourceId: `source-${index}`,
 			timelineStartFrame: 0, durationFrames: period, sourceStartFrame: index === 0 ? 20 : 4, sourceDurationFrames: period };
 		return { ...clip, ...clipLoopUpdateFields(clip, { periodFrames: period, durationFrames: 200 }) };
 	});

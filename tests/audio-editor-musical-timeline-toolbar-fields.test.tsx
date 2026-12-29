@@ -80,7 +80,7 @@ async function withMusicalToolbar(
 						throw new RangeError('The root tempo event cannot be below 1 BPM.');
 					}
 					tempo = { ...tempo, bpm: changes.bpm };
-					commits.push(`tempo ${String(changes.bpm.num)}/${String(changes.bpm.den)}`);
+					commits.push(`tempo ${changes.bpm.num}/${changes.bpm.den}`);
 				},
 				updateSignatureEvent(
 					id: string,
@@ -95,7 +95,7 @@ async function withMusicalToolbar(
 						throw new RangeError('signature event.denominator must be a positive safe power of two.');
 					}
 					signature = next;
-					commits.push(`signature ${String(next.numerator)}/${String(next.denominator)}`);
+					commits.push(`signature ${next.numerator}/${next.denominator}`);
 				},
 			},
 		},

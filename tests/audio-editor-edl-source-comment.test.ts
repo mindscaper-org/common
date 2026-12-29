@@ -9,7 +9,7 @@ import { edlSourceComments } from './helpers/edl-source-comment-fixture.ts';
 import { parseEdlTimeline } from '../src/common/editor/timeline-interchange-edl-import.ts';
 
 for (const fileFirst of [false, true]) for (const keyword of ['SOURCE FILE', 'FROM FILE'] as const) {
-	test(`EDL File Import retains ${keyword} companion binding before clip name=${String(fileFirst)}`, async context => {
+	test(`EDL File Import retains ${keyword} companion binding before clip name=${fileFirst}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {

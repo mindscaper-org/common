@@ -110,7 +110,7 @@ function editCommand(project: ProjectRecord, options: Record<string, unknown>): 
 	return prepareThreePointEditCommand(
 		projectForCommand(project as unknown as Record<string, unknown>),
 		options,
-		(prefix?: string) => `${String(prefix)}-${String(next++)}`,
+		(prefix?: string) => `${prefix}-${next++}`,
 	) as unknown as ReturnType<typeof editCommand>;
 }
 

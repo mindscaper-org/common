@@ -9,7 +9,7 @@ import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { vorbisTimestampFixture, vorbisTimestampReference } from './helpers/vorbis-timestamp-fixture.ts';
 import { vorbisMissingGranuleFixture } from './helpers/vorbis-missing-granule-fixture.ts';
 
-for (const [absolute, missingPages] of [[false, 0], [true, 0], [false, Infinity], [true, 2]] as const) test(`Vorbis File Import preserves recorded extent independently of broadcast timestamp=${String(absolute)}, missing page clocks=${String(missingPages)}`, async () => {
+for (const [absolute, missingPages] of [[false, 0], [true, 0], [false, Infinity], [true, 2]] as const) test(`Vorbis File Import preserves recorded extent independently of broadcast timestamp=${absolute}, missing page clocks=${missingPages}`, async () => {
 	const previous = globalThis.fetch;
 	globalThis.fetch = async url => { assert.ok(url instanceof URL); return new Response(Uint8Array.from(await readFile(url))); };
 	try {
@@ -25,7 +25,7 @@ for (const [absolute, missingPages] of [[false, 0], [true, 0], [false, Infinity]
 				assert.equal(decoded[channel]!.length, 4800);
 				let error = 0;
 				for (let frame = 0; frame < 4800; frame++) error = Math.max(error, Math.abs(decoded[channel]![frame]! - reference[channel]![frame]!));
-				assert.ok(error < 1e-6, `Independent FFmpeg PCM error ${String(error)}.`);
+				assert.ok(error < 1e-6, `Independent FFmpeg PCM error ${error}.`);
 			}
 		} finally { prepared.dispose(); }
 	} finally { globalThis.fetch = previous; }

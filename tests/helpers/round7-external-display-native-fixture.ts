@@ -39,7 +39,7 @@ export function createRound7ExternalDisplayNativeFixture() {
 	const frames: PresentedFrame[] = [];
 	let windowCount = 0;
 	let displays = ['Programme A', 'Programme B'].map((label, index) => ({
-		displayId: `display-${String(index + 2)}`, label, primary: false,
+		displayId: `display-${index + 2}`, label, primary: false,
 		width: 640, height: 360, hdrCapable: false, colorManaged: false,
 		bounds: { x: (index + 1) * 640, y: 0, width: 640, height: 360 },
 	}));

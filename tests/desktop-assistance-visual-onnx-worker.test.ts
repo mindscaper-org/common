@@ -208,7 +208,7 @@ test('visual workers reject graph substitution before publishing reserved output
 
 test('composite YuNet and D-FINE publish non-biometric face/person detections', async (context) => {
 	const labels = Object.fromEntries(createFixtureArray(80, (index) =>
-		[String(index), index === 0 ? 'person' : `class-${String(index)}`]));
+		[String(index), index === 0 ? 'person' : `class-${index}`]));
 	const value = await fixture(context, {
 		task: 'subject-detection', operation: 'subject-detection', inputRole: 'frame-pack',
 		inputMediaType: 'application/vnd.soundscaper.frame-pack',
@@ -240,7 +240,7 @@ test('composite YuNet and D-FINE publish non-biometric face/person detections', 
 
 test('PP-OCRv4 executes detection, orientation, and CTC recognition with one model grant',
 	async (context) => {
-		const dictionary = ['A', ...createFixtureArray(6_622, (index) => `x${String(index)}`)]
+		const dictionary = ['A', ...createFixtureArray(6_622, (index) => `x${index}`)]
 			.join('\n') + '\n';
 		const value = await fixture(context, {
 			task: 'optical-character-recognition', operation: 'optical-character-recognition',
@@ -285,7 +285,7 @@ async function fixture(context: TestContext, options: WorkerFixtureOptions) {
 	const models = [];
 	for (const [index, artifact] of options.artifacts.entries()) {
 		const path = join(root, `${artifact.role}${artifact.role.includes('model') ? '.onnx' : '.bin'}`);
-		const body = Buffer.from(artifact.body ?? `model-${String(index)}`);
+		const body = Buffer.from(artifact.body ?? `model-${index}`);
 		await writeFile(path, body);
 		models.push({ modelId: artifact.modelId, version: artifact.version,
 			artifactRole: artifact.role, path, byteLength: body.byteLength, sha256: digest(body) });
@@ -391,11 +391,11 @@ function yunetSession(): AssistanceOnnxInferenceSessionV1 {
 			const cls = new Float32Array(rows);
 			const objectness = new Float32Array(rows);
 			if (stride === 8) { cls[40 * 80 + 40] = 1; objectness[40 * 80 + 40] = 1; }
-			result[`cls_${String(stride)}`] = tensor('float32', cls, [1, rows, 1]);
-			result[`obj_${String(stride)}`] = tensor('float32', objectness, [1, rows, 1]);
-			result[`bbox_${String(stride)}`] = tensor('float32', new Float32Array(rows * 4),
+			result[`cls_${stride}`] = tensor('float32', cls, [1, rows, 1]);
+			result[`obj_${stride}`] = tensor('float32', objectness, [1, rows, 1]);
+			result[`bbox_${stride}`] = tensor('float32', new Float32Array(rows * 4),
 				[1, rows, 4]);
-			result[`kps_${String(stride)}`] = tensor('float32', new Float32Array(rows * 10),
+			result[`kps_${stride}`] = tensor('float32', new Float32Array(rows * 10),
 				[1, rows, 10]);
 		}
 		return result;

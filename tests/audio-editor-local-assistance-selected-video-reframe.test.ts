@@ -432,7 +432,7 @@ function withAcceptedShotAnchor(project: ReturnType<typeof baseProject>, sourceF
 	const digest = 'ab'.repeat(32);
 	const mapped = 10 + sourceFrame - 20;
 	return { ...project, timelineAnnotations: [{
-		id: `assistance-shot:${digest}:${String(sourceFrame)}`,
+		id: `assistance-shot:${digest}:${sourceFrame}`,
 		batchId: `assistance-shot-batch:${digest}`, sequenceId: 'main-sequence',
 		name: 'Shot 1', color: 'orange', kind: 'marker', anchor: 'sample',
 		positionFrame: sequenceFrameBoundarySample(mapped, { num: 24, den: 1 }, 48_000),

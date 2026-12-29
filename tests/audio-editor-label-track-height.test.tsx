@@ -21,7 +21,7 @@ for (const scenario of [
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	const labels = createFixtureArray(scenario.count, (index) => ({
-		id: `cue-${String(index)}`, title: `Cue ${String(index + 1)}`,
+		id: `cue-${index}`, title: `Cue ${index + 1}`,
 		startFrame: 24_000 + index * 480, endFrame: 24_000 + index * 480,
 	}));
 	const project = resolveRuntimeProjectProjection({

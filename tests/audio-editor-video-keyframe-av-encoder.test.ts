@@ -57,7 +57,7 @@ test('A/V admission owns exact MP4 and WebM command shapes under a 16 MiB aggreg
 		assert.equal(admitted.ffmpegArguments.includes('-frames:v'), false);
 		assert.deepEqual(
 			admitted.ffmpegArguments.slice(14, 16),
-			['-filter:a', `apad=whole_len=${String(paddedSamples)}`],
+			['-filter:a', `apad=whole_len=${paddedSamples}`],
 		);
 		assert.deepEqual(
 			admitted.ffmpegArguments.slice(
@@ -89,7 +89,7 @@ test('A/V admission owns exact MP4 and WebM command shapes under a 16 MiB aggreg
 			audioInputPath: '/mix.wav',
 			outputPath: `/encoded.${format}`,
 		});
-		assert.equal(admitted.ffmpegArguments.includes(`apad=whole_len=${String(expectedPad)}`), true);
+		assert.equal(admitted.ffmpegArguments.includes(`apad=whole_len=${expectedPad}`), true);
 		assert.deepEqual(admitted.ffmpegArguments.slice(-3), ['-t', '0.033333334', `/encoded.${format}`]);
 	}
 	assert.throws(() => admitVideoKeyframeEncoderWorkload({

@@ -8,7 +8,7 @@ import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-for (const rate of [6000, 7350, 8000]) for (const trebleDb of [-6, 6]) test(`Bass/Treble retains finite ${String(rate)}Hz PCM with treble ${String(trebleDb)}`, async () => {
+for (const rate of [6000, 7350, 8000]) for (const trebleDb of [-6, 6]) test(`Bass/Treble retains finite ${rate}Hz PCM with treble ${trebleDb}`, async () => {
 	const input = createFixtureSamples(rate, (frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
 	const file = new Blob([new Uint8Array(encodeWav([input], { sampleRate: rate, float: true }))]);
 	const descriptor = await inspectWavBlobPcm(file);

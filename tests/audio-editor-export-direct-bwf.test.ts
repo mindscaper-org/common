@@ -75,7 +75,7 @@ function directBwfPlanForDepth(bitDepth: 16 | 20 | 24): BwfPlan {
 		encoding: Object.freeze({
 			bitDepth,
 			floatingPoint: false,
-			sampleFormat: `int${String(bitDepth)}`,
+			sampleFormat: `int${bitDepth}`,
 			bext: BEXT,
 		}),
 	});
@@ -124,7 +124,7 @@ test('direct BWF admission is closed over canonical integer Broadcast WAV plans'
 				return Object.freeze({ mode: 'blob' });
 			},
 		}, directBwfPlanForDepth(bitDepth), {}, new AbortController().signal);
-		assert.equal(prepareCalls, 1, `int${String(bitDepth)}`);
+		assert.equal(prepareCalls, 1, `int${bitDepth}`);
 	}
 	const richPlan = exactDirectBwfPlan({
 		metadata: Object.freeze({ artist: 'Soundscaper' }),

@@ -32,7 +32,7 @@ test('the shared Win32 path kernel keeps C allocation and C++ length policies di
 			'-I', fake, join(fixtures, source), object, '-o', executable], { encoding: 'utf8' });
 		assert.equal(built.status, 0, built.stderr || built.stdout);
 		const executed = spawnSync(executable, [], { encoding: 'utf8' });
-		assert.equal(executed.status, 0, executed.stderr || `${source} exited ${String(executed.status)}`);
+		assert.equal(executed.status, 0, executed.stderr || `${source} exited ${executed.status}`);
 	}
 });
 

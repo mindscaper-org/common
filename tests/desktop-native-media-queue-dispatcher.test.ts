@@ -277,8 +277,8 @@ test('pausing a running selected V14 job reports paused cleanup for regenerated 
 
 function serviceRuntime(now: () => number) {
 	return startFramescaperNativeServicesRuntimeV3({
-		databasePath: ':memory:', leaseId: `lease-${String(now())}`,
-		instanceId: `instance-${String(now())}`, processId: 42,
+		databasePath: ':memory:', leaseId: `lease-${now()}`,
+		instanceId: `instance-${now()}`, processId: 42,
 		runtimeAvailable: () => false, nativeMediaEnabled: () => false, now,
 	});
 }
@@ -301,7 +301,7 @@ function queueRecords(
 			taskKind: 'encoded-export', plan: PLAN,
 			projectId: String(PROJECT.id), projectRevision: Number(PROJECT.revision),
 			inputFingerprints: [], rootGrantId,
-			relativeDestination: `output-${String(index)}.mov`, reservations: {
+			relativeDestination: `output-${index}.mov`, reservations: {
 				cpuCores: 1, processTreeRssBytes: 1_024, scratchBytes: 0,
 				minimumFreeBytes: 0, hardwareBackend: null, ...reservationOverrides,
 			}, position: index, createdAtMs,

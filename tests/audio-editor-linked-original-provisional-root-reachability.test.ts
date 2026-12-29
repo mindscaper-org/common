@@ -141,7 +141,7 @@ test('IndexedDB pruning pairs provisional roots from its complete binding invent
 	assert.ok(indexedDB);
 	await fixture.projects.save(project());
 	for (let index = 0; index < 32; index++) {
-		const sourceId = `provisional-inventory-${String(index)}`;
+		const sourceId = `provisional-inventory-${index}`;
 		assert.ok(await fixture.bindings.putIfCurrent({
 			...bindingInput(`locator_inventory_${String(index).padStart(16, '0')}`),
 			sourceId,

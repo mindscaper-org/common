@@ -67,7 +67,7 @@ test('a database from another application is refused rather than extended', () =
 
 test('a database written by a newer build is refused outright', () => {
 	const database = new DatabaseSync(':memory:');
-	database.exec(`PRAGMA application_id = ${String(FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID)}`);
+	database.exec(`PRAGMA application_id = ${FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID}`);
 	database.exec('PRAGMA user_version = 99');
 
 	assert.throws(

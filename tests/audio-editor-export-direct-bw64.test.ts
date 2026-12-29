@@ -153,7 +153,7 @@ test('direct BW64 admission is closed over exact authored integer ADM plans', as
 					return Object.freeze({ mode: 'blob' });
 				},
 			}, directBw64Plan({ layout, bitDepth }), {}, new AbortController().signal);
-			assert.equal(prepareCalls, 1, `${layout}:int${String(bitDepth)}`);
+			assert.equal(prepareCalls, 1, `${layout}:int${bitDepth}`);
 		}
 	}
 });
@@ -374,7 +374,7 @@ function directBw64Plan(options: Readonly<{
 		channelMapping: normalizeMediaChannelMapping(channelCount, 'preserve'),
 		bext: BEXT,
 		encoding: Object.freeze({
-			bitDepth, floatingPoint: false, sampleFormat: `int${String(bitDepth)}`, bext: BEXT,
+			bitDepth, floatingPoint: false, sampleFormat: `int${bitDepth}`, bext: BEXT,
 		}),
 		metadata: options.metadata ?? Object.freeze({}),
 		markers: options.markers ?? Object.freeze([]),

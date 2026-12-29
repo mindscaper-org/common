@@ -142,16 +142,16 @@ function importedFreesoundProvenance(
 			: family === 'cc-by-nc' ? 'CC BY-NC'
 				: 'Sampling+';
 	return createImportedSourceProvenance({
-		id: `sound-${String(soundId)}`,
+		id: `sound-${soundId}`,
 		origin: {
-			kind: 'freesound', soundId, title: `Sound ${String(soundId)}`,
-			soundUrl: `https://freesound.org/s/${String(soundId)}/`,
+			kind: 'freesound', soundId, title: `Sound ${soundId}`,
+			soundUrl: `https://freesound.org/s/${soundId}/`,
 			creator,
 			creatorUrl: `https://freesound.org/people/${creator}/`,
 			license: {
 				family, name: licenseName, url: 'https://creativecommons.org/licenses/by/4.0/',
 			},
-			importedVariant: 'original', originalFileName: `${String(soundId)}.wav`, mimeType: 'audio/wav',
+			importedVariant: 'original', originalFileName: `${soundId}.wav`, mimeType: 'audio/wav',
 		},
 	});
 }

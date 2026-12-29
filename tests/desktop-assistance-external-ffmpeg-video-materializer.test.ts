@@ -91,7 +91,7 @@ test('the admitted FFmpeg materializer emits ordered strict packs beyond 341 lon
 	const admission = admitted();
 	const calls: AssistanceExternalFfmpegFrameDecodeRequestV1[] = [];
 	const frames = createFixtureArray(342 * 3, (index) => Object.freeze({
-		resultId: `visual-sample:${String(index)}`, shotId: `shot:${String(Math.floor(index / 3))}`,
+		resultId: `visual-sample:${index}`, shotId: `shot:${Math.floor(index / 3)}`,
 		anchor: ['first-quarter', 'midpoint', 'third-quarter'][index % 3] as
 			'first-quarter' | 'midpoint' | 'third-quarter',
 		sourceFrame: index * 10, presentationTick: String(index * 100 + 1),
@@ -153,7 +153,7 @@ test('the frame materializer typed-refuses absent, underqualified, changed, and 
 	assert.deepEqual(invalidated, ['identity-changed']);
 
 	const oversizedPlan = { ...PLAN, width: 4_096, height: 4_096,
-		frames: createFixtureArray(4_033, (index) => ({ resultId: `visual-sample:${String(index)}`,
+		frames: createFixtureArray(4_033, (index) => ({ resultId: `visual-sample:${index}`,
 			shotId: 'shot:000000', anchor: 'midpoint' as const, sourceFrame: index,
 			presentationTick: String(index), timelineFrame: index })) };
 	let decoded = false;

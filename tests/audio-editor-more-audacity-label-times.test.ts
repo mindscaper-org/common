@@ -7,7 +7,7 @@ import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.
 import { decodeLegacyAupProject } from '../src/common/editor/aup-legacy.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
 
-function ids() { let id = 0; return (prefix: string) => `${prefix}-${String(++id)}`; }
+function ids() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }
 
 test('MP24: Audacity projects with labels before origin still open and retain the visible region', async () => {
 	const root = createAudacityXmlNode('project', [], [createAudacityXmlNode('labeltrack', [], [

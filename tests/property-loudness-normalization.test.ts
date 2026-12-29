@@ -75,7 +75,7 @@ test('the gain reaches the target or stops exactly at the ceiling, never past it
 			assert.equal(decision.gainDb, Math.min(desired, headroom));
 			assert.ok(
 				(decision.projectedTruePeakDb as number) <= target.truePeakCeilingDb + ARITHMETIC_SLACK,
-				`projected ${String(decision.projectedTruePeakDb)} dBTP passed the ceiling`,
+				`projected ${decision.projectedTruePeakDb} dBTP passed the ceiling`,
 			);
 			assert.ok(decision.targetShortfallLu >= 0, 'a shortfall is never negative');
 
@@ -84,7 +84,7 @@ test('the gain reaches the target or stops exactly at the ceiling, never past it
 				assert.ok(
 					Math.abs((decision.projectedLoudnessLufs as number) - target.integratedLufs)
 						<= LOUDNESS_NORMALIZATION_EPSILON_DB + ARITHMETIC_SLACK,
-					`projected ${String(decision.projectedLoudnessLufs)} LUFS missed ${String(target.integratedLufs)}`,
+					`projected ${decision.projectedLoudnessLufs} LUFS missed ${target.integratedLufs}`,
 				);
 			} else {
 				assert.ok(decision.targetShortfallLu > LOUDNESS_NORMALIZATION_EPSILON_DB);
@@ -118,7 +118,7 @@ test('a quieter measurement never earns less gain than a louder one', () => {
 				).gainDb;
 				assert.ok(
 					gainOf(quieter) >= gainOf(louder),
-					`gain was not monotonic between ${String(quieter)} and ${String(louder)} LUFS`,
+					`gain was not monotonic between ${quieter} and ${louder} LUFS`,
 				);
 			},
 		),
@@ -187,11 +187,11 @@ test('the delivered error is the distance from the projection, judged by the del
 				const errors = loudnessDeliveryError(delivered);
 				assert.ok(
 					Math.abs((errors.loudnessErrorLu as number) - Math.abs(loudnessDrift)) <= ARITHMETIC_SLACK,
-					`loudness error ${String(errors.loudnessErrorLu)} did not match the drift`,
+					`loudness error ${errors.loudnessErrorLu} did not match the drift`,
 				);
 				assert.ok(
 					Math.abs((errors.truePeakErrorDb as number) - Math.abs(peakDrift)) <= ARITHMETIC_SLACK,
-					`true-peak error ${String(errors.truePeakErrorDb)} did not match the drift`,
+					`true-peak error ${errors.truePeakErrorDb} did not match the drift`,
 				);
 				assert.equal(
 					errors.withinTolerance,

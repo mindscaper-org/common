@@ -247,7 +247,7 @@ test('V7 staging bounds pending stages and aggregate declared durable bytes befo
 				await byteStaging.begin(OWNER, beginRequest(envelope, [Object.freeze({
 					role: 'evaluated-rgba-frame-pack' as const,
 					byteLength: half,
-					sha256: digest(`declared-${String(index)}`),
+					sha256: digest(`declared-${index}`),
 				})]));
 			}
 			await assert.rejects(() => byteStaging.begin(OWNER, beginRequest(envelope, [
@@ -575,7 +575,7 @@ function float32Wav(sampleRate: number, frameCount: number, channels: number): B
 
 async function sourceFiles(root: string, values: readonly Uint8Array[]): Promise<readonly string[]> {
 	return Promise.all(values.map(async (value, index) => {
-		const path = join(root, `source-${String(index)}.bin`);
+		const path = join(root, `source-${index}.bin`);
 		await writeFile(path, value);
 		return path;
 	}));

@@ -60,11 +60,11 @@ function execute(source: Uint8Array,width: number,stages: readonly number[]): nu
 	const filters: string[] = [],logs: string[] = []; let label = '0:v';
 	for (const [n,amount] of stages.entries()) {
 		const operation = serializeDehazeEffectToFfmpegV1(effect(amount)); if (!operation) continue;
-		const next = `dehaze_${String(n)}`; appendDehazeFfmpegOperationV1({ filters,inputLabel: label,outputLabel: next,operation }); label = next;
+		const next = `dehaze_${n}`; appendDehazeFfmpegOperationV1({ filters,inputLabel: label,outputLabel: next,operation }); label = next;
 	}
 	core.FS.writeFile('dehaze.rgba',source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try { core.reset(); const graph = filters.length ? ['-filter_complex',filters.join(';'),'-map',`[${label}]`] : [];
-		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length / (4 * width))}`,'-i','dehaze.rgba',
+		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length / (4 * width)}`,'-i','dehaze.rgba',
 			...graph,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','dehaze-out.rgba'),0,logs.join('\n'));
 		const output = core.FS.readFile('dehaze-out.rgba'); assert.equal(output.length,source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('dehaze.rgba'); try { core.FS.unlink('dehaze-out.rgba'); } catch { /* Refused output can be absent. */ } }

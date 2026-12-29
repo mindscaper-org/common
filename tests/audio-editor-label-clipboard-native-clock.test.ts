@@ -27,7 +27,7 @@ test('native label paste preserves musical anchor authority at a new tempo and s
 	let nextId = 0;
 	const service = createSelectedLabelClipboardService({ state,
 		getProject: () => resolveRuntimeProjectProjection(history.present), getPositionFrames: () => 24_000,
-		createId: prefix => `${prefix}-${String(++nextId)}`,
+		createId: prefix => `${prefix}-${++nextId}`,
 		updateSelection: command => { history = { ...history, present: applySoundscaperProjectCommand(history.present, command) }; },
 		commit: command => { history = executeSoundscaperProjectCommand(history, command); },
 		prepareClipboard: descriptor => {
@@ -83,7 +83,7 @@ test('cross-rate label paste keeps a one-frame region distinct from a marker', (
 	let id = 0;
 	const service = createSelectedLabelClipboardService({ state,
 		getProject: () => resolveRuntimeProjectProjection(project), getPositionFrames: () => 100,
-		createId: () => `pasted-${String(++id)}`,
+		createId: () => `pasted-${++id}`,
 		updateSelection: command => { project = applySoundscaperProjectCommand(project, command); },
 		commit: command => { project = applySoundscaperProjectCommand(project, command); },
 		prepareClipboard: descriptor => () => { state.clipboard = descriptor; },
@@ -109,7 +109,7 @@ test('Framescaper uses the same label-only native commands and retains target lo
 	let nextId = 0;
 	const service = createSelectedLabelClipboardService({ state,
 		getProject: () => resolveRuntimeProjectProjection(project), getPositionFrames: () => 24_000,
-		createId: prefix => `${prefix}-${String(++nextId)}`,
+		createId: prefix => `${prefix}-${++nextId}`,
 		updateSelection: command => { project = applyFramescaperProjectCommand(PROFILE, project, command); },
 		commit: command => { project = applyFramescaperProjectCommand(PROFILE, project, command); },
 		prepareClipboard: descriptor => () => { state.clipboard = descriptor; },

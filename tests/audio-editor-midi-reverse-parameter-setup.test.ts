@@ -22,13 +22,13 @@ test('reversed MIDI retains an onset RPN pitch range before the first delivered 
 	await f.service.importDocument(parseMidiFile(writeMidiFile(midiPitchRangeSetup()), { sampleRate: 8000 }));
 	const clip = f.project().clips[0]!;
 	const original = await pitch(readMidiClip(clip)!);
-	assert.ok(original > 500 && original < 540, `source octave bend ${String(original)}`);
+	assert.ok(original > 500 && original < 540, `source octave bend ${original}`);
 	f.apply({ type: 'clip/update', clipId: clip.id, changes: { reversed: true } });
 	await f.service.exportFile('midi');
 	const bytes = f.saves[0]?.bytes; assert.ok(bytes instanceof Uint8Array);
 	const recipient = midiServiceFixture(); await recipient.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
 	const delivered = await pitch(readMidiClip(recipient.project().clips[0])!);
-	assert.ok(Math.abs(delivered - original) < 2, `delivered pitch ${String(delivered)} must retain source ${String(original)}`);
+	assert.ok(Math.abs(delivered - original) < 2, `delivered pitch ${delivered} must retain source ${original}`);
 });
 
 test('a reversed changing RPN programme is refused instead of delivering the wrong sounding pitch', async () => {

@@ -62,7 +62,7 @@ for (const damage of ['metadata', 'missing-picture', 'broken-sound'] as const) t
 test('recovery admits intact clips together while preserving stored order and track ownership', () => {
 	const clips = [
 		{ id: 'picture', avLinkId: 'camera' }, { id: 'music' }, { id: 'sound', avLinkId: 'camera' },
-		...createFixtureArray(64, (index) => ({ id: `effect-${String(index)}` })),
+		...createFixtureArray(64, (index) => ({ id: `effect-${index}` })),
 	];
 	const tracks = [
 		{ id: 'video-track', clipIds: ['picture'] },

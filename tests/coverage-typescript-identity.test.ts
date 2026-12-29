@@ -104,7 +104,7 @@ for (const variant of ['native first', 'tsx first', 'one process', 'separate sha
 }
 
 for (const [extension, callEveryFunction] of [['ts', false], ['ts', true], ['js', false], ['js', true]] as const) {
-	test(`CommonJS export getters preserve actual ${extension} source execution (all called: ${String(callEveryFunction)})`, () => {
+	test(`CommonJS export getters preserve actual ${extension} source execution (all called: ${callEveryFunction})`, () => {
 		const workspace = mkdtempSync(join(tmpdir(), 'soundscaper-commonjs-coverage-'));
 		try {
 			writeFileSync(join(workspace, 'package.json'), '{"type":"module"}');

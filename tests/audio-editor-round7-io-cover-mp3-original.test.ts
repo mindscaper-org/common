@@ -8,7 +8,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { ordinaryCoverMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 import { nativeOriginalImportFixture } from './helpers/native-original-import-fixture.ts';
 
-for (const illustrated of [false, true]) test(`ordinary MP3 original overwrite retains its supported frame profile with album artwork=${String(illustrated)}`, async () => {
+for (const illustrated of [false, true]) test(`ordinary MP3 original overwrite retains its supported frame profile with album artwork=${illustrated}`, async () => {
 	const file = await ordinaryCoverMp3Fixture(illustrated);
 	const native = await nativeOriginalImportFixture(file);
 	try {

@@ -181,26 +181,26 @@ test('nested collapse, hidden, mute, solo, and leaf flags remain independent acr
 		const unrelated = audioState(states, 'unrelated');
 		const nestedVideo = videoState(states, 'nested-video');
 
-		assert.equal(nestedAudio?.rowHidden, outerCollapsed || innerCollapsed, `audio row matrix ${String(matrix)}`);
-		assert.equal(nestedVideo?.rowHidden, outerCollapsed || innerCollapsed, `video row matrix ${String(matrix)}`);
+		assert.equal(nestedAudio?.rowHidden, outerCollapsed || innerCollapsed, `audio row matrix ${matrix}`);
+		assert.equal(nestedVideo?.rowHidden, outerCollapsed || innerCollapsed, `video row matrix ${matrix}`);
 		assert.equal(
 			nestedVideo?.effectiveHidden,
 			outerHidden || innerHidden || videoHidden,
-			`video hidden matrix ${String(matrix)}`,
+			`video hidden matrix ${matrix}`,
 		);
-		assert.equal(nestedAudio?.effectiveSoloed, outerSolo || innerSolo || audioSolo, `audio solo matrix ${String(matrix)}`);
-		assert.equal(nestedAudio?.effectiveMuted, outerMute || innerMute || audioMute, `audio mute matrix ${String(matrix)}`);
+		assert.equal(nestedAudio?.effectiveSoloed, outerSolo || innerSolo || audioSolo, `audio solo matrix ${matrix}`);
+		assert.equal(nestedAudio?.effectiveMuted, outerMute || innerMute || audioMute, `audio mute matrix ${matrix}`);
 		assert.equal(
 			unrelated?.effectiveMuted,
 			unrelatedMute,
-			`unrelated mute matrix ${String(matrix)}`,
+			`unrelated mute matrix ${matrix}`,
 		);
 		assert.equal(
 			projection.structuralSoloActive,
 			structuralSoloActive,
-			`structural solo matrix ${String(matrix)}`,
+			`structural solo matrix ${matrix}`,
 		);
-		assert.equal(unrelated?.rowHidden, false, `unrelated row matrix ${String(matrix)}`);
+		assert.equal(unrelated?.rowHidden, false, `unrelated row matrix ${matrix}`);
 		assert.equal(unrelated?.mute, unrelatedMute);
 		assert.equal(unrelated?.solo, false);
 		assert.equal(nestedAudio?.mute, audioMute);
@@ -346,7 +346,7 @@ test('projection validates exact V12 hierarchy, context, and leaf flags', () => 
 });
 
 test('projection admits the current node ceiling, rejects overflow, and never mutates leaf flags or route extensions', () => {
-	const admittedFolderIds = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth + 1, (index) => `folder-${String(index)}`,
+	const admittedFolderIds = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth + 1, (index) => `folder-${index}`,
 	);
 	const admittedFolders = createTrackFoldersV12(admittedFolderIds.map((id) => ({ id, name: id })));
 	const admittedNodes = admittedFolderIds.map((id, index) => ({
@@ -378,7 +378,7 @@ test('projection admits the current node ceiling, rejects overflow, and never mu
 	}], { trackFolders: overflowFolders, tracks: [] }), /depth.*32|maximum.*depth/iu);
 
 	const maximum = TRACK_HIERARCHY_V12_LIMITS.maximumNodes;
-	const tracks = createFixtureArray(maximum, (index) => audio(`track-${String(index)}`));
+	const tracks = createFixtureArray(maximum, (index) => audio(`track-${index}`));
 	const nodes = tracks.map(({ id }) => ({ kind: 'track', id, parentFolderId: null }));
 	const hierarchy = exactHierarchy(nodes, [], tracks);
 	const projection = deriveTrackFolderStateProjectionV12(hierarchy, { trackFolders: [], tracks });

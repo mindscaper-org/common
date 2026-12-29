@@ -596,5 +596,5 @@ async function repositoryFixture(
 }
 
 function uniqueName(prefix: string): string {
-	return `${prefix}-${String(Date.now())}-${Math.random().toString(16).slice(2)}`;
+	return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }

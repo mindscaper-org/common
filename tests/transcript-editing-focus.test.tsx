@@ -26,7 +26,7 @@ async function mountPanel(context: TestContext, text: readonly string[]) {
 		}
 	});
 	const project = { id: 'transcript-focus', revision: 0, sampleRate: 48_000 };
-	let words: readonly TranscriptEditingWord[] = text.map((value, index) => ({ id: `word-${String(index)}`, text: value,
+	let words: readonly TranscriptEditingWord[] = text.map((value, index) => ({ id: `word-${index}`, text: value,
 		speaker: null, trackId: 'track', trackName: 'Speech', clipId: 'clip', startFrame: index * 24_000,
 		endFrame: (index + 1) * 24_000, granularity: 'word', locked: false }));
 	const controller = { getSnapshot: () => ({ project }), actions: {

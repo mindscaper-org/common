@@ -17,7 +17,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createMemoryClip
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const authenticated of [false, true]) for (const edit of ['none', 'pencil', 'render'] as const) test(`desktop native Save retains edited samples with authenticated original=${String(authenticated)} and edit=${edit}`, async context => {
+for (const authenticated of [false, true]) for (const edit of ['none', 'pencil', 'render'] as const) test(`desktop native Save retains edited samples with authenticated original=${authenticated} and edit=${edit}`, async context => {
 	const seed = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-seed` });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-working` });
 	const fresh = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}-fresh` });

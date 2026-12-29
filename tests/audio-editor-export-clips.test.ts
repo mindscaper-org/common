@@ -152,7 +152,7 @@ test('clips refuse mix-only containers and normalization and unavailable clips',
 
 test('overlapping clips render independently instead of charging every clip at once', () => {
 	const clips = createFixtureArray(100, (index) => ({
-		id: `clip-${String(index)}`, kind: 'audio', sourceId: 'long', title: 'Layer',
+		id: `clip-${index}`, kind: 'audio', sourceId: 'long', title: 'Layer',
 		timelineStartFrame: SAMPLE_RATE, sourceStartFrame: 0,
 		durationFrames: 10 * SAMPLE_RATE, sourceDurationFrames: 10 * SAMPLE_RATE,
 	}));

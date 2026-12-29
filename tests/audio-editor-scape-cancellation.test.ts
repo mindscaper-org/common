@@ -425,7 +425,7 @@ test('a successful streamed export closes and publishes its destination exactly 
 function memoryStore(prefix: string) {
 	return createProjectStore({
 		indexedDB: null,
-		databaseName: `${prefix}-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `${prefix}-${Date.now()}-${Math.random()}`,
 	});
 }
 

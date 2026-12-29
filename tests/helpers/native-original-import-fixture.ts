@@ -57,7 +57,7 @@ export async function nativeOriginalImportFixture(file: File, options: {
 		handle: (channel: string, listener: (event: unknown, value: unknown) => unknown) => { handlers.set(channel, listener); },
 		opaqueId: (value: unknown, size: number) => {
 			assert.equal(typeof value, 'string');
-			assert.match(String(value), new RegExp(`^[a-f0-9]{${String(size)}}$`, 'u'));
+			assert.match(String(value), new RegExp(`^[a-f0-9]{${size}}$`, 'u'));
 			return String(value);
 		}, ownerFor: (event: { owner?: object }) => event.owner ?? owner,
 		pendingOpenProjects: { dispatch: async () => undefined }, readCapabilities: reads, saves,

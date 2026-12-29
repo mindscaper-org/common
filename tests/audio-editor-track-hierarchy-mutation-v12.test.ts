@@ -170,7 +170,7 @@ test('depth, node, and folder budgets reject before the sequence is rewritten', 
 	// A root folder sits at depth 0, so a chain of 33 folders is exactly the
 	// deepest legal hierarchy and a 34th nested folder must reject.
 	const nodes = [folderNode('f0')];
-	for (let depth = 1; depth <= 32; depth += 1) nodes.push(folderNode(`f${String(depth)}`, `f${String(depth - 1)}`));
+	for (let depth = 1; depth <= 32; depth += 1) nodes.push(folderNode(`f${depth}`, `f${depth - 1}`));
 	const sequences: MutableHierarchySequenceV12[] = [{ id: 'main', trackNodes: nodes, trackIds: [] }];
 	assertHierarchyValid(sequences);
 

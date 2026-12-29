@@ -85,7 +85,7 @@ for (const variant of ['flat', 'separate directories', 'ambiguous', 'shared', 'a
 	});
 }
 
-for (const reverse of [false, true]) test(`a dropped legacy project batch reports ambiguity before publication, reverse=${String(reverse)}`, async context => {
+for (const reverse of [false, true]) test(`a dropped legacy project batch reports ambiguity before publication, reverse=${reverse}`, async context => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,

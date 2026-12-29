@@ -182,7 +182,7 @@ test('Nyquist resolves the active event in a maximum-size tempo map without orig
 		tempoMap: {
 			mode: 'musical',
 			events: createFixtureArray(4_096, (index) => ({
-				id: `tempo-${String(index)}`, beat: { num: index * 4, den: 1 },
+				id: `tempo-${index}`, beat: { num: index * 4, den: 1 },
 				bpm: { num: index % 2 ? 90 : 120, den: 1 },
 			})),
 		},
@@ -194,7 +194,7 @@ test('Nyquist resolves the active event in a maximum-size tempo map without orig
 	);
 	const elapsed = performance.now() - startedAt;
 	assert.ok(properties.PROJECT.TEMPO > 0);
-	assert.ok(elapsed < 750, `Nyquist tempo lookup took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `Nyquist tempo lookup took ${Math.round(elapsed)} ms`);
 });
 
 test('Nyquist source selection uses native frame seconds and retains the owning track identity', () => {

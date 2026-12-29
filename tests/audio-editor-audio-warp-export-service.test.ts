@@ -172,7 +172,7 @@ function decodeFloat32Wav(bytes: Uint8Array): Float32Array {
 function assertSignal(actual: Float32Array, expected: Float32Array): void {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
-		assert.ok(Math.abs(actual[frame]! - expected[frame]!) <= 0.000_001, `frame ${String(frame)}`);
+		assert.ok(Math.abs(actual[frame]! - expected[frame]!) <= 0.000_001, `frame ${frame}`);
 	}
 }
 

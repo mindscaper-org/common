@@ -86,7 +86,7 @@ class FakeContext {
 	#make(kind: string, fields: Record<string, unknown>): FakeNode & Record<string, unknown> {
 		const index = (this.#counters.get(kind) ?? 0) + 1;
 		this.#counters.set(kind, index);
-		const node = Object.assign(new FakeNode(`${kind}-${String(index)}`), fields);
+		const node = Object.assign(new FakeNode(`${kind}-${index}`), fields);
 		this.created.push(node);
 		return node;
 	}

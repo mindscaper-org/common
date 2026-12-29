@@ -85,7 +85,7 @@ test('maintenance aborts an admitted whole-blob digest read before publication',
 });
 
 function repository(): Readonly<{ media: MediaRepository; opfs: OpfsRepository }> {
-	const memory = getMemoryDatabase(`media-write-maintenance-${String(Date.now())}-${String(Math.random())}`);
+	const memory = getMemoryDatabase(`media-write-maintenance-${Date.now()}-${Math.random()}`);
 	const opfs = new OpfsRepository({ preferOpfs: false });
 	const media = new MediaRepository({ memory, database: async () => null }, opfs);
 	return { media, opfs };

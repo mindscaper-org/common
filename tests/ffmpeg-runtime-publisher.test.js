@@ -260,7 +260,7 @@ function memoryPointerClient(initial) {
 		etag: () => currentEtag,
 		replace(bytes) {
 			stored = Buffer.from(bytes);
-			currentEtag = `"revision-${String(++revision)}"`;
+			currentEtag = `"revision-${++revision}"`;
 		},
 		client: {
 			async put(key, bytes, options) {
@@ -268,7 +268,7 @@ function memoryPointerClient(initial) {
 				if (fixture.conflict || (options.ifMatch && options.ifMatch !== currentEtag)
 					|| (options.ifNoneMatch === '*' && stored)) return response(412);
 				stored = Buffer.from(bytes);
-				currentEtag = `"revision-${String(++revision)}"`;
+				currentEtag = `"revision-${++revision}"`;
 				return response(200, { etag: currentEtag });
 			},
 			async get() {
@@ -307,7 +307,7 @@ function runtimeTransport() {
 			const current = objects.get(key);
 			if (options.ifNoneMatch === '*' && current) return response(412);
 			if (options.ifMatch && current?.etag !== options.ifMatch) return response(412);
-			const etag = `"runtime-${String(++revision)}"`;
+			const etag = `"runtime-${++revision}"`;
 			objects.set(key, {
 				bytes: Buffer.from(bytes),
 				contentType: options.contentType,

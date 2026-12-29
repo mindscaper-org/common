@@ -9,7 +9,7 @@ function channelModeFile(mode: number, sustain: boolean): File {
 	const track = [...(sustain ? [0, 0xb0, 64, 127] : []), 0, 0x90, 60, 100, 0x83, 0x60, 0xb0, mode, 0,
 		...(sustain ? [0x87, 0x40, 0xb0, 64, 0, 0x83, 0x60] : [0x8b, 0x20]), 0x80, 60, 0, 0, 0xff, 0x2f, 0];
 	return new File([Uint8Array.from([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0,
-		0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, track.length, ...track])], `mode-${String(mode)}.mid`);
+		0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, track.length, ...track])], `mode-${mode}.mid`);
 }
 
 function peak(samples: Float32Array, start: number, end: number): number {
@@ -20,7 +20,7 @@ function peak(samples: Float32Array, start: number, end: number): number {
 // already honors this; editing the authored note must preserve its PCM meaning.
 // https://midi.org/summary-of-midi-1-0-messages
 for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true]) {
-	test(`note edits retain mode ${String(mode)} key release with sustain=${String(sustain)}`, async context => {
+	test(`note edits retain mode ${mode} key release with sustain=${sustain}`, async context => {
 		const { controller, pcm } = await midiControllerPcmFixture();
 		context.after(async () => { await controller.dispose(); });
 		await controller.actions.project.importFiles([channelModeFile(mode, sustain)]);
@@ -39,7 +39,7 @@ for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true
 }
 
 for (const mode of [124, 125, 126, 127]) for (const namespace of ['channel', 'port'] as const) {
-	test(`mode ${String(mode)} cannot release another MIDI ${namespace}`, () => {
+	test(`mode ${mode} cannot release another MIDI ${namespace}`, () => {
 		const note: MidiNote = { id: 'note', pitch: 60, velocity: 100, startFrame: 0, durationFrames: 48_000,
 			channel: namespace === 'channel' ? 1 : 0, ...(namespace === 'port' && { midiPort: 1 }) };
 		const events = [...(namespace === 'port' ? [{ frame: 0, status: 255, metaType: 0x21, data: [2] }] : []),

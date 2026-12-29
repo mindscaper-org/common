@@ -128,7 +128,7 @@ test('packaged smoke control modules never serialize renderer runner bodies', as
 test('E2E build evidence admits exactly the closed dynamic recipe library', () => {
 	const markers = Object.values(DESKTOP_RENDERER_DYNAMIC_EXCLUSIONS)
 		.map(({ marker, pathPrefix }, index) => (
-			`const dynamicRecipe${String(index)} = ${JSON.stringify(`${marker}\n${pathPrefix}`)};`
+			`const dynamicRecipe${index} = ${JSON.stringify(`${marker}\n${pathPrefix}`)};`
 		)).join('\n');
 	const source = `${markers}\n${canonicalExecuteRecipeSource()}`;
 	assert.deepEqual(validateE2EDynamicScriptExclusions([{ source }], 'framescaper'),

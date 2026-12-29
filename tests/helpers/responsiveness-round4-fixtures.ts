@@ -9,8 +9,8 @@ export function freezeWorkFixture(count = 120, installed = false) {
 		automationDigestSha256: sha, freshnessDigestSha256: sha };
 	const freeze: AudioTrackFreezeV1 = { schemaVersion: 1, derivedSourceId: 'derived', ...digests,
 		renderStartFrame: 0, renderFrameCount: count * 10, capturePosition: 'post-insert-pre-strip' };
-	const clips = createFixtureArray(count, (index) => ({ id: `clip-${String(index)}`, kind: 'audio',
-		sourceId: `source-${String(index)}`, timelineStartFrame: index * 10, sourceStartFrame: 0,
+	const clips = createFixtureArray(count, (index) => ({ id: `clip-${index}`, kind: 'audio',
+		sourceId: `source-${index}`, timelineStartFrame: index * 10, sourceStartFrame: 0,
 		sourceDurationFrames: 10, durationFrames: 10 }));
 	const sources: Record<string, unknown>[] = clips.map(clip => ({ id: clip.sourceId, kind: 'audio',
 		storageKey: clip.sourceId, contentSha256: sha, channelCount: 1, sampleRate: 48_000, frameCount: 100 }));
@@ -18,7 +18,7 @@ export function freezeWorkFixture(count = 120, installed = false) {
 		frameCount: count * 10, channelCount: 1, sampleRate: 48_000 };
 	const tracks: Record<string, unknown>[] = [{ id: 'target', type: 'audio', clipIds: clips.map(clip => clip.id),
 		effects: [], gain: 1, pan: 0, mute: false, solo: false, effectsActive: true }];
-	for (let index = 1; index < count; index++) tracks.push({ id: `other-${String(index)}`, type: 'audio', clipIds: [], effects: [] });
+	for (let index = 1; index < count; index++) tracks.push({ id: `other-${index}`, type: 'audio', clipIds: [], effects: [] });
 	if (installed) { tracks[0]!.audioFreeze = { ...freeze }; sources.push({ ...derivedSource }); }
 	const project = { schemaVersion: 21, sampleRate: 48_000, masterChannels: 1, tracks, clips, sources,
 		automationLanes: [], mixer: { schemaVersion: 1, sentinel: 'retained' }, projectBin: { clips: [] } };

@@ -18,7 +18,7 @@ async function open(lanes: string, extraStructure = '') {
 	});
 	Object.defineProperty(archive, 'name', { value: 'Recording.dawproject' });
 	let id = 0;
-	const fixture = createFixture({ createStableId: (prefix) => `${prefix}-${String(++id)}` });
+	const fixture = createFixture({ createStableId: (prefix) => `${prefix}-${++id}` });
 	const result = await createNativeProjectService(fixture.runtime).openDawproject(archive as Blob & { name: string });
 	assert.ok(result);
 	return result.project as typeof result.project & {

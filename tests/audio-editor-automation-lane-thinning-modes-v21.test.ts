@@ -30,7 +30,7 @@ function capture(
 		id: 'gain-lane',
 		address: ADDRESS,
 		timebase: 'absolute-samples' as const,
-		points: values.map((value, index) => ({ id: `point-${String(index)}`, position: index, value })),
+		points: values.map((value, index) => ({ id: `point-${index}`, position: index, value })),
 		segments,
 	};
 }
@@ -93,7 +93,7 @@ test('the read/trim/touch/latch/write matrix has explicit pure playback ownershi
 	const actual = Object.fromEntries(modes.map((mode) => [mode, Object.fromEntries(phases.map((phase) => {
 		const decision = resolveAutomationWriteModeV21(mode, phase);
 		assert.ok(Object.isFrozen(decision));
-		return [phase, `${decision.owner}:${String(decision.capture)}`];
+		return [phase, `${decision.owner}:${decision.capture}`];
 	}))]));
 	assert.deepEqual(actual, {
 		read: { readback: 'lane:false', gesture: 'lane:false', 'after-gesture': 'lane:false' },

@@ -78,7 +78,7 @@ test('dual-origin coverage serves the authenticated reciprocal builds and closes
 		startPagesSiteServer: async ({ root, host, port }) => {
 			starts.push({ root, host, port });
 			return {
-				baseURL: `http://${host}:${String(port)}`,
+				baseURL: `http://${host}:${port}`,
 				close: async () => { closes.push(root); },
 			};
 		},
@@ -205,7 +205,7 @@ test('dual-origin coverage preserves a primary failure when server shutdown also
 		runRoot: join(temporaryRoot, 'run'), environment: {},
 	}, {
 		startPagesSiteServer: async ({ host, port }) => ({
-			baseURL: `http://${host}:${String(port)}`,
+			baseURL: `http://${host}:${port}`,
 			close: async () => {
 				closeCalls += 1;
 				if (closeCalls === 1) throw new Error('Pages server shutdown failed.');

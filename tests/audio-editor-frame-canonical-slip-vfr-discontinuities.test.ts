@@ -108,7 +108,7 @@ test('more than 64 successive discontinuity jumps refuse deterministically', () 
 	const blockers = Array.from({ length: 65 }, (_, index): BlockerSpec => {
 		const target = 300 - index * 2;
 		return {
-			id: `blocker-${String(index)}`,
+			id: `blocker-${index}`,
 			ticks: [0n, BigInt(2 * target - 2), BigInt(4 * target), BigInt(4 * target + 1)],
 			finalDuration: 1_000n,
 		};

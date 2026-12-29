@@ -8,7 +8,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 
-for (const deliberateFocus of [false, true]) test(`relocated label keyboard focus preserves deliberate focus=${String(deliberateFocus)}`, async context => {
+for (const deliberateFocus of [false, true]) test(`relocated label keyboard focus preserves deliberate focus=${deliberateFocus}`, async context => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

@@ -7,7 +7,7 @@ import { sameProjectSnapshot } from '../src/common/editor/storage/project-snapsh
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('large project arrays do not repeatedly search a linear list of keys', () => {
-	const clips = createFixtureArray(5_000, (index) => ({ id: `clip-${String(index)}`, frame: index }));
+	const clips = createFixtureArray(5_000, (index) => ({ id: `clip-${index}`, frame: index }));
 	const detached = structuredClone(clips);
 	const nativeIncludes = Array.prototype.includes;
 	let largeKeyListSearches = 0;

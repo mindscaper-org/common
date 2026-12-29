@@ -46,7 +46,7 @@ function revisionFor(counts: Counts): EditorProjectHistoryRevision<CountingComma
 function deepHistory(counts: Counts): EditorProjectHistoryState<CountingCommand> {
 	let history = createEditorProjectHistory(document(0), revisionFor(counts), 200);
 	for (let index = 0; index < DEPTH; index += 1) {
-		history = executeEditorProjectCommand(history, { type: `edit-${String(index)}` }, revisionFor(counts), {});
+		history = executeEditorProjectCommand(history, { type: `edit-${index}` }, revisionFor(counts), {});
 	}
 	for (let index = 0; index < DEPTH; index += 1) {
 		history = undoEditorProjectCommand(history, revisionFor(counts), {});

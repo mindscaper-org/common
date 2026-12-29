@@ -30,23 +30,23 @@ function fixtures(): Record<string, string> {
 	const output: Record<string, string> = {};
 	const channels = [audio(3089), audio(3089, 1), audio(3089, 2)];
 	for (const removeDc of [false, true]) for (const applyGain of [false, true]) for (const stereoIndependent of [false, true]) {
-		output[`normalize-${String(removeDc)}-${String(applyGain)}-${String(stereoIndependent)}`] = digest(basic.applyAudacityNormalize(channels, 48000, { removeDc, applyGain, stereoIndependent }));
+		output[`normalize-${removeDc}-${applyGain}-${stereoIndependent}`] = digest(basic.applyAudacityNormalize(channels, 48000, { removeDc, applyGain, stereoIndependent }));
 	}
 	for (const usePeak of [false, true]) for (const normalize of [false, true]) {
-		output[`legacy-${String(usePeak)}-${String(normalize)}`] = digest(basic.applyAudacityLegacyCompressor(channels, 48000, { usePeak, normalize }));
+		output[`legacy-${usePeak}-${normalize}`] = digest(basic.applyAudacityLegacyCompressor(channels, 48000, { usePeak, normalize }));
 	}
-	for (const count of [1, 2, 3, 7, 13, 127]) output[`repeat-${String(count)}`] = digest(basic.applyAudacityRepeat(channels, 48000, { count }));
+	for (const count of [1, 2, 3, 7, 13, 127]) output[`repeat-${count}`] = digest(basic.applyAudacityRepeat(channels, 48000, { count }));
 	for (const mode of realtime.AUDACITY_DISTORTION_MODES) for (const dcBlock of [false, true]) {
 		const params = { mode, dcBlock, parameter1: 57, parameter2: 43, repeats: 2, thresholdDb: -11 };
-		output[`distortion-${mode}-${String(dcBlock)}`] = digest(realtime.applyAudacityDistortion(channels, 48000, params));
+		output[`distortion-${mode}-${dcBlock}`] = digest(realtime.applyAudacityDistortion(channels, 48000, params));
 		const live = createAudacityLiveProcessor('audacity-distortion', 48000, params);
 		assert.ok(live);
 		const result = channels.map(channel => new Float32Array(channel.length));
 		live.process(channels, result);
-		output[`live-distortion-${mode}-${String(dcBlock)}`] = digest(result);
+		output[`live-distortion-${mode}-${dcBlock}`] = digest(result);
 		live.updateParams({ parameter2: 17, dcBlock: !dcBlock });
 		live.process(channels, result);
-		output[`live-distortion-update-${mode}-${String(dcBlock)}`] = digest(result);
+		output[`live-distortion-update-${mode}-${dcBlock}`] = digest(result);
 	}
 	for (const type of ['audacity-phaser', 'audacity-echo'] as const) {
 		const params = type === 'audacity-phaser' ? { stages: 8, feedbackPercent: 37 } : { delaySeconds: .001, decay: .51 };
@@ -69,7 +69,7 @@ function fixtures(): Record<string, string> {
 			reverb.process(input, result.map(channel => channel.subarray(start, start + count)));
 			if (start === 127) reverb.updateParams({ damping: 39 });
 		}
-		output[`reverb-${String(channelCount)}`] = digest(result);
+		output[`reverb-${channelCount}`] = digest(result);
 	}
 	for (const type of ['tone', 'chirp'] as const) for (const waveform of ['sine', 'square', 'sawtooth']) for (const interpolation of ['linear', 'logarithmic']) {
 		const renderer = createAudioEditorSignalRenderer(type, { sampleRate: 8000, channelCount: 2, durationSeconds: .813,
@@ -91,7 +91,7 @@ function fixtures(): Record<string, string> {
 		output[`generator-${type}-${color}`] = digest(result);
 	}
 	for (const size of [32, 256, 2048]) for (const average of [false, true]) {
-		output[`spectrum-${String(size)}-${String(average)}`] = createHash('sha256').update(JSON.stringify(calculateAudioSpectrum(channels, 48000, { size, average, offsetFrame: 17 }))).digest('hex');
+		output[`spectrum-${size}-${average}`] = createHash('sha256').update(JSON.stringify(calculateAudioSpectrum(channels, 48000, { size, average, offsetFrame: 17 }))).digest('hex');
 	}
 	for (const kind of ['linear', 'sinc']) for (const rate of [8000, 44100, 48000, 96000]) for (const blockSize of [1, 127, 1024, 8192]) {
 		// Preserve the original explicit kernel here; the adaptive default's independent
@@ -106,13 +106,13 @@ function fixtures(): Record<string, string> {
 		const result = channels.map(() => new Float32Array(frames));
 		let offset = 0;
 		for (const block of blocks) { result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length; }
-		output[`${kind}-${String(rate)}-${String(blockSize)}`] = digest(result);
+		output[`${kind}-${rate}-${blockSize}`] = digest(result);
 	}
 	for (const mix of [0, .37, 1]) for (const delayType of ['regular', 'bouncing-ball', 'reverse-bouncing-ball']) {
 		const delay = createStandardDelayProcessor({ sampleRate: 8000, channelCount: 3, params: { mix, delayType, echoes: 3, time: .001 } });
 		const result = channels.map(channel => new Float32Array(channel.length));
 		for (let start = 0; start < channels[0]!.length; start += 127) delay.processBlock(channels.map(channel => channel.subarray(start, start + 127)), result.map(channel => channel.subarray(start, start + 127)), Math.min(127, channels[0]!.length - start));
-		output[`delay-${String(mix)}-${delayType}`] = digest(result);
+		output[`delay-${mix}-${delayType}`] = digest(result);
 	}
 	const filter = createStandardFilterProcessor({ type: 'lowpass-filter', sampleRate: 48000, channelCount: 3, params: { frequency: 997, rolloff: 24 } });
 	const filtered = channels.map(channel => new Float32Array(channel.length));
@@ -125,14 +125,14 @@ function fixtures(): Record<string, string> {
 		const vocoder = createVocoderProcessor({ sampleRate: 48000, channelCount, params: { bands: 12, noiseLevel: 17 } });
 		const result = source.map(channel => new Float32Array(channel.length));
 		vocoder.processBlock(source, result, source[0]!.length);
-		output[`vocoder-${String(channelCount)}`] = digest(result);
+		output[`vocoder-${channelCount}`] = digest(result);
 	}
 	for (const ratio of [1, 6]) {
 		const compressor = new BandCompressor(48000);
 		compressor.configure(-24, ratio, .01, .1);
 		const result = Float64Array.from({ length: 3089 }, (_, frame) => compressor.gain(Math.sin(frame * .01) ** 2));
 		compressor.configure(-24, 6, .01, .1);
-		output[`band-${String(ratio)}`] = digest([result, Float64Array.of(compressor.gain(.5))]);
+		output[`band-${ratio}`] = digest([result, Float64Array.of(compressor.gain(.5))]);
 	}
 	return output;
 }

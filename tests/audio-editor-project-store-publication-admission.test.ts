@@ -238,5 +238,5 @@ test('a caller capacity admission receives exact canonical bytes without a secon
 });
 
 function uniqueDatabaseName(prefix: string): string {
-	return `${prefix}-${String(Date.now())}-${String(Math.random())}`;
+	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

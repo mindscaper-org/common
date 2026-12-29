@@ -59,10 +59,10 @@ test('a program change at a later tick remains admitted', () => roundtrip([...pc
 test('another channel does not change the onset patch', () => roundtrip([...pc(5), ...on, ...pc(10, 1), ...off]));
 test('another MIDI port does not change the onset patch', () => roundtrip([...pc(5), ...on, ...port(1), ...pc(10), ...port(0), ...off]));
 for (const controller of [0, 32]) {
-	test(`a repeated program under changed bank selector ${String(controller)} is a changed onset patch`, () => {
+	test(`a repeated program under changed bank selector ${controller} is a changed onset patch`, () => {
 		assert.throws(() => parseMidiFile(smf([0, 176, controller, 1, ...pc(5), ...on, 0, 176, controller, 2, ...pc(5), ...off])), programOrder);
 	});
-	test(`a repeated program under unchanged bank selector ${String(controller)} is harmless`, () => roundtrip(
+	test(`a repeated program under unchanged bank selector ${controller} is harmless`, () => roundtrip(
 		[0, 176, controller, 1, ...pc(5), ...on, 0, 176, controller, 1, ...pc(5), ...off],
 	));
 }
@@ -100,7 +100,7 @@ test('fixed export PPQ cannot hoist a distinct source frame program across its o
 	assert.throws(() => parseMidiFile(input, { sampleRate: 48000 }), programOrder);
 });
 
-for (const bpm of [120, 20]) test(`project tempo ${String(bpm)} keeps MIDI export faithful or refuses before Save`, async () => {
+for (const bpm of [120, 20]) test(`project tempo ${bpm} keeps MIDI export faithful or refuses before Save`, async () => {
 	const input = smf([...pc(5), ...on, 1, 192, 10, ...off]); input[12] = 18; input[13] = 192;
 	const fixture = midiServiceFixture({ sampleRate: 48000 });
 	const importer = createMidiImportFiles({ getProject: fixture.project, importFiles: () => assert.fail('MIDI import') }, async () => fixture.service);
@@ -133,8 +133,8 @@ test('same-program messages remain harmless after project tempo tick quantizatio
 });
 
 for (const mode of [120, 123]) {
-	test(`causal mode ${String(mode)} keeps a later program after its stopped onset`, () => roundtrip([...pc(5), ...on, 0, 176, mode, 0, ...pc(10), ...off]));
-	test(`causal mode ${String(mode)} cannot move an earlier late program before the onset`, () => {
+	test(`causal mode ${mode} keeps a later program after its stopped onset`, () => roundtrip([...pc(5), ...on, 0, 176, mode, 0, ...pc(10), ...off]));
+	test(`causal mode ${mode} cannot move an earlier late program before the onset`, () => {
 		assert.throws(() => parseMidiFile(smf([...pc(5), ...on, ...pc(10), 0, 176, mode, 0, ...off])), programOrder);
 	});
 }

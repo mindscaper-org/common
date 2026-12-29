@@ -12,7 +12,7 @@ function latch(): { ready: Promise<void>; release: () => void } {
 	let release = (): void => {}; const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
 }
 
-for (const rejectLate of [false, true]) test(`File Import Cancel retires the optional marker signature read (late failure=${String(rejectLate)})`, async () => {
+for (const rejectLate of [false, true]) test(`File Import Cancel retires the optional marker signature read (late failure=${rejectLate})`, async () => {
 	const entered = latch(), resume = latch(); let signatureReads = 0, decodes = 0;
 	class PendingFile extends File {
 		override slice(start?: number, end?: number, type?: string): Blob {

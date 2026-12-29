@@ -124,7 +124,7 @@ test('legacy capture observes omitted stereo metadata before reserving and stori
 });
 
 for (const width of [1, 2, 8]) {
-	test(`legacy explicit ${String(width)}-channel metadata retains its capped width without a native probe`, async () => {
+	test(`legacy explicit ${width}-channel metadata retains its capped width without a native probe`, async () => {
 		const input = nativeInput({ settingsWidth: width, observedWidth: 32 });
 		try {
 			const fixture = captureFixture(input);
@@ -138,7 +138,7 @@ for (const width of [1, 2, 8]) {
 }
 
 for (const width of [1, 8]) {
-	test(`legacy omitted metadata observes ${String(width)} native channels and preserves its two-channel cap`, async () => {
+	test(`legacy omitted metadata observes ${width} native channels and preserves its two-channel cap`, async () => {
 		const input = nativeInput({ observedWidth: width });
 		try {
 			const fixture = captureFixture(input);

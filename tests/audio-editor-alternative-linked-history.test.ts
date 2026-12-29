@@ -43,7 +43,7 @@ for (const alternative of ['snapshot', 'playlist'] as const) test(`Undo retains 
 		: { type: 'track/playlist-remove', trackId: 'voice', id: 'saved' });
 	// Use the production revision limit: ordinary edits must not reclaim an original still reachable by Undo.
 	for (let edit = 0; edit < 21; edit++) {
-		history = executeSoundscaperProjectCommand(history, { type: 'project/rename', title: `Edit ${String(edit)}` });
+		history = executeSoundscaperProjectCommand(history, { type: 'project/rename', title: `Edit ${edit}` });
 		session.updateProjectHistory(project.id, history, { returnHistory: false });
 		await store.saveProject(history.present, { protectedLinkedOriginalSourceReferences: session.getHistoryLinkedOriginalSourceReferences() });
 	}

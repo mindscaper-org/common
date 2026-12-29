@@ -86,7 +86,7 @@ test('reviewed Opus encoding preserves frame geometry through pre-skip and EOS g
 	assert.ok(snr(source, decoded.output) > 20);
 	for (const bitrate of [16, 256]) {
 		const boundary = await execute(runtime, encodeRequest(sinePcm(960, 1), 1, bitrate));
-		assert.equal(boundary.status, 'executed', `${String(bitrate)} kbit/s`);
+		assert.equal(boundary.status, 'executed', `${bitrate} kbit/s`);
 		if (boundary.status === 'executed') assert.equal(
 			parseBundledOpusStream(boundary.output).frameCount, 960,
 		);

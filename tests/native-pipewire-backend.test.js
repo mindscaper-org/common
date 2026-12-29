@@ -124,7 +124,7 @@ test('a malformed open request is refused before any device is touched', { skip:
 		['direction', 2],
 	]) {
 		const result = native.openAudioDevice({ ...BASE_REQUEST, [field]: value });
-		assert.equal(result.status, 'invalid-request', `${field}=${String(value)} must be refused`);
+		assert.equal(result.status, 'invalid-request', `${field}=${value} must be refused`);
 		assert.equal(result.session, undefined);
 	}
 	assert.throws(() => native.openAudioDevice({ ...BASE_REQUEST, candidates: [] }),

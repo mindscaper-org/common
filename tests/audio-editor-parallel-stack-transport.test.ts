@@ -159,7 +159,7 @@ test('clocked playback waits for capture acknowledgement before scheduling a sou
 	release();
 	const scheduled = await starting;
 	assert.equal(acknowledged, true);
-	assert.ok(scheduled >= 1.375, `source did not use the acknowledged origin: ${String(scheduled)}`);
+	assert.ok(scheduled >= 1.375, `source did not use the acknowledged origin: ${scheduled}`);
 	assert.equal(context.bufferSources.at(-1)?.started?.[0], scheduled);
 	engine.stop();
 	await engine.dispose();
@@ -368,7 +368,7 @@ for (const playbackMode of ['staffpad', 'audio-warp-exact'] as const) {
 		context.currentTime = 1;
 		release();
 		const scheduled = await starting;
-		assert.ok(scheduled >= 1.08, `source started too soon at ${String(scheduled)}`);
+		assert.ok(scheduled >= 1.08, `source started too soon at ${scheduled}`);
 		assert.equal(context.bufferSources.at(-1)?.started?.[0], scheduled);
 		assert.equal(runtime.playbackStartTime, scheduled);
 		engine.stop();

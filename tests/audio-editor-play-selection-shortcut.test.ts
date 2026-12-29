@@ -25,7 +25,7 @@ test('older preferences gain W when Play Selection and its key have no custom bi
 		const saved = createAudioEditorPreferencesV1();
 		delete saved.shortcuts[PLAY_SELECTION];
 		const loaded = loadAudioEditorPreferencesV1({ ...saved, shortcutDefaultsVersion }).preferences;
-		assert.deepEqual(loaded.shortcuts[PLAY_SELECTION], ['W'], `version ${String(shortcutDefaultsVersion)}`);
+		assert.deepEqual(loaded.shortcuts[PLAY_SELECTION], ['W'], `version ${shortcutDefaultsVersion}`);
 		assert.equal(loaded.shortcutDefaultsVersion, AUDIO_EDITOR_SHORTCUT_DEFAULTS_VERSION);
 	}
 });

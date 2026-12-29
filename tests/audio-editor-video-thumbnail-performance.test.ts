@@ -45,7 +45,7 @@ void test('filmstrip queries collapse duplicate timestamps while preserving auth
 	let comparisons = 0;
 	Math.abs = value => { comparisons++; return abs(value); };
 	try { assert.deepEqual(queries.map(lookup), expected); } finally { Math.abs = abs; }
-	assert.ok(comparisons < 300, `used ${String(comparisons)} timestamp comparisons`);
+	assert.ok(comparisons < 300, `used ${comparisons} timestamp comparisons`);
 	const nearest = createVideoThumbnailTimestampLookup(candidates, { nearest: true })!;
 	assert.equal(nearest(1.11), dense[0]);
 	assert.equal(nearest(1.08), dense[0]);

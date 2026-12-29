@@ -10,7 +10,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const note = { id: 'key', pitch: 67, channel: 0, velocity: 100, startFrame: 0, durationFrames: 4000 };
 
-for (const ownProgram of [undefined, 80]) test(`independent imported MIDI clips retain their own program ${String(ownProgram ?? 0)} after sharing a lane`, async () => {
+for (const ownProgram of [undefined, 80]) test(`independent imported MIDI clips retain their own program ${ownProgram ?? 0} after sharing a lane`, async () => {
 	const f = midiServiceFixture();
 	const first = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{
 		name: 'First', notes: [note], events: [{ frame: 0, status: 192, data: [40] }], durationFrames: 16000,
@@ -35,7 +35,7 @@ for (const ownProgram of [undefined, 80]) test(`independent imported MIDI clips 
 		// Separate synth instances have their own attack startup; compare the settled tone.
 		const error = exported.subarray(512).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - native[frame + 512]!)), 0);
 		assert.ok(native.some(sample => Math.abs(sample) > .001));
-		assert.ok(error < .000001, `MIDI export must retain the native second clip patch, PCM error ${String(error)}`);
+		assert.ok(error < .000001, `MIDI export must retain the native second clip patch, PCM error ${error}`);
 		assert.equal(patchAt(delivered.events ?? [], 32000).program, ownProgram ?? 0);
 	} finally { await render.close(); }
 });

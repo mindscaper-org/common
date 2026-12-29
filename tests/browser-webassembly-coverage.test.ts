@@ -29,7 +29,7 @@ test('the enabled collector admits the actual ordinary four-product browser plan
 test('exact inventoried built WebAssembly is admitted for all four browser products', async (context) => {
 	const workspace = temporaryWorkspace(context);
 	for (const [productId, port] of [['soundscaper', 4332], ['framescaper', 4333], ['lightscaper', 4334], ['motionscaper', 4335]] as const) {
-		const origin = `http://127.0.0.1:${String(port)}`;
+		const origin = `http://127.0.0.1:${port}`;
 		const outputDirectory = join(workspace, productId);
 		writeSite({ origin, outputDirectory, productId });
 		const authenticate = authenticator(workspace, [{ origin, outputDirectory, productId }]);

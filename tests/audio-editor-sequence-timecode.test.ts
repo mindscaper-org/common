@@ -100,7 +100,7 @@ test('labels round-trip through their frame counts at every qualified rate', () 
 			assert.equal(
 				sequenceTimecodeToFrameCount(timecode, rate, dropFrame),
 				count,
-				`${String(rate.num)}/${String(rate.den)} drop=${String(dropFrame)} count=${String(count)}`,
+				`${rate.num}/${rate.den} drop=${dropFrame} count=${count}`,
 			);
 			assert.deepEqual(
 				parseSequenceTimecode(formatSequenceTimecode(timecode, rate, dropFrame), rate, dropFrame),
@@ -114,7 +114,7 @@ test('every drop-frame count in the first ten minutes maps to a unique legal lab
 	const labels = new Set<string>();
 	for (let count = 0; count < 17_982; count += 1) {
 		const timecode = sequenceTimecodeFromFrameCount(count, NTSC, true);
-		assert.ok(isLegalSequenceTimecode(timecode, NTSC, true), `illegal label at ${String(count)}`);
+		assert.ok(isLegalSequenceTimecode(timecode, NTSC, true), `illegal label at ${count}`);
 		labels.add(formatSequenceTimecode(timecode, NTSC, true));
 		assert.equal(sequenceTimecodeToFrameCount(timecode, NTSC, true), count);
 	}

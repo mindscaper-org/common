@@ -128,7 +128,7 @@ async function fixture(context: test.TestContext, mode: 'success' | 'failure' | 
 				: 'export const prepareQualifiedNodeArtifacts = () => { throw new Error("A non-coverage run must not prepare qualified artifacts."); };',
 		].join('\n')),
 		writeFile(join(root, 'scripts/lib/node-test-bootstrap.mjs'),
-			`export const partitionNodeTestBootstrapBatches = (_root, files) => [{ files, useLoaders: ${String(useLoaders)} }];`),
+			`export const partitionNodeTestBootstrapBatches = (_root, files) => [{ files, useLoaders: ${useLoaders} }];`),
 		writeFile(join(root, 'scripts/lib/node-test-shards.mjs'), [
 			"import { join } from 'node:path';",
 			'export const NODE_TEST_SHARD_IDS = ["common-1", "common-2", "framescaper", "soundscaper"];',
@@ -189,7 +189,7 @@ async function fixture(context: test.TestContext, mode: 'success' | 'failure' | 
 			'\tassert.equal(readFileSync(join(openfx, "ready"), "utf8"), "openfx");',
 			'\tassert.equal(readFileSync(join(desktop, "ready"), "utf8"), "desktop");',
 			'\tassert.equal(readFileSync(join(native, "ready"), "utf8"), "native");',
-			`\tif (${String(privateCoverage)}) {`,
+			`\tif (${privateCoverage}) {`,
 			'\t\tassert.equal(process.umask(), 0o002, "the runner must not change the consumer umask");',
 			'\t\tassert.equal(statSync(process.env.NODE_V8_COVERAGE).mode & 0o777, 0o700);',
 			'\t\tassert.equal(existsSync(join(process.env.NODE_V8_COVERAGE, "stale-profile")), false);',

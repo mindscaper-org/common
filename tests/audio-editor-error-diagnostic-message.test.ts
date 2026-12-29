@@ -67,7 +67,7 @@ test('status diagnostics contain hostile aggregate array proxy traps', () => {
 
 test('status diagnostics bound adversarial aggregate breadth', () => {
 	const failure = new AggregateError(
-		createFixtureArray(100, (index) => new Error(`failure ${String(index)}`)),
+		createFixtureArray(100, (index) => new Error(`failure ${index}`)),
 		'outer',
 	);
 	const messages = errorDiagnosticMessage(failure, 'unknown').split(' → ');

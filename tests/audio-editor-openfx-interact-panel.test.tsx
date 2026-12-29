@@ -47,7 +47,7 @@ test('OpenFX Interact cumulatively replays one ordered lifecycle across UI event
 		[0], [0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5],
 	]);
 	assert.deepEqual(replay.map((event) => event.kind === 'focus'
-		? `focus:${String(event.focused)}` : `${event.kind}:${event.phase}`), [
+		? `focus:${event.focused}` : `${event.kind}:${event.phase}`), [
 		'focus:true', 'pointer:down', 'pointer:motion', 'pointer:up',
 		'keyboard:down', 'keyboard:up',
 	]);

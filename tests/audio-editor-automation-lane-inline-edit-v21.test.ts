@@ -148,7 +148,7 @@ test('inserting beyond the 4096-point cap fails without partially mutating the l
 		address: ADDRESS,
 		timebase: 'absolute-samples' as const,
 		points: createFixtureArray(AUTOMATION_LANE_MAXIMUM_POINTS_V21, (index) => ({
-			id: `point-${String(index)}`,
+			id: `point-${index}`,
 			position: index * 2,
 			value: index % 2 === 0 ? -1 : 1,
 		})),

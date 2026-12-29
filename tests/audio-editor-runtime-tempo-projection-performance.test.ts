@@ -27,8 +27,8 @@ test('one runtime project projection preserves exact point timing across unorder
 			{ num: 13, den: 2 },
 			{ num: 0, den: 1 },
 		] as const;
-		const clips = beats.slice(0, 3).map((beat, index) => musicalClip(`timeline-${String(index)}`, beat));
-		const projectBinClips = beats.slice(3).map((beat, index) => musicalClip(`bin-${String(index)}`, beat));
+		const clips = beats.slice(0, 3).map((beat, index) => musicalClip(`timeline-${index}`, beat));
+		const projectBinClips = beats.slice(3).map((beat, index) => musicalClip(`bin-${index}`, beat));
 		const project: RuntimeClipProject = {
 			schemaVersion: 10,
 			sampleRate: SAMPLE_RATE,
@@ -100,7 +100,7 @@ test('runtime projection preindexes one maximum-size tempo map for all project c
 		})),
 	};
 	const clips = createFixtureArray(clipCount, (index) => (
-		musicalClip(`clip-${String(index)}`, { num: clipCount - index - 1, den: 1 })
+		musicalClip(`clip-${index}`, { num: clipCount - index - 1, den: 1 })
 	));
 	const project: RuntimeClipProject = {
 		schemaVersion: 10,
@@ -116,7 +116,7 @@ test('runtime projection preindexes one maximum-size tempo map for all project c
 	const elapsed = performance.now() - startedAt;
 
 	assert.equal(projected.clips.length + projected.projectBin.clips.length, clipCount);
-	assert.ok(elapsed < 750, `runtime tempo projection took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `runtime tempo projection took ${Math.round(elapsed)} ms`);
 });
 
 function exactTempoMaps(): readonly HoldTempoMap[] {

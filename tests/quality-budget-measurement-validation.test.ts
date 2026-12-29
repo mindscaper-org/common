@@ -66,7 +66,7 @@ test('bounded strings and safe integers refuse the values that would flatter a h
 		assert.throws(
 			() => positiveInteger(value, 'frames'),
 			/frames must be a positive safe integer\./u,
-			`${String(value)} must be refused`,
+			`${value} must be refused`,
 		);
 	}
 
@@ -75,7 +75,7 @@ test('bounded strings and safe integers refuse the values that would flatter a h
 		assert.throws(
 			() => nonNegativeInteger(value, 'underruns'),
 			/underruns must be a non-negative safe integer\./u,
-			`${String(value)} must be refused`,
+			`${value} must be refused`,
 		);
 	}
 });

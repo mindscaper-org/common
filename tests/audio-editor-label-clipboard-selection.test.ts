@@ -8,7 +8,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('empty label selection never scans a large cue sheet during snapshots or ordinary media edits', () => {
 	let labelReads = 0, projectReads = 0;
-	const labels = createFixtureArray(100_000, (index) => ({ id: `cue-${String(index)}` }));
+	const labels = createFixtureArray(100_000, (index) => ({ id: `cue-${index}` }));
 	const project = { id: 'large-cues', sampleRate: 48_000, tracks: [{ id: 'cues', type: 'label',
 		get labels() { labelReads++; return labels; } }] };
 	const state = { selectedLabels: [], selectedLabelsProjectId: project.id,

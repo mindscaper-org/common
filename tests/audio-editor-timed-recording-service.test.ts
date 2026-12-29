@@ -186,7 +186,7 @@ for (const deadline of ['before activation', 'during activation']) {
 }
 
 for (const naturalStop of [false, true]) {
-	test(`active timed recording owns its wall deadline until finalization (natural stop=${String(naturalStop)})`, async () => {
+	test(`active timed recording owns its wall deadline until finalization (natural stop=${naturalStop})`, async () => {
 		let cleanups = 0, finalizations = 0;
 		const state = createState({ recordingCleanup: () => { cleanups += 1; } });
 		const recorder = createRecorder();

@@ -26,11 +26,11 @@ export interface CommandFixture extends Record<string, unknown> {
 
 export function commandFixture(count = 120, tracks = 1): CommandFixture {
 	const clips = createFixtureArray(count, (index) => createAudioClip({
-		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100,
+		id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 100,
 		sourceStartFrame: index * 20, sourceDurationFrames: 20, durationFrames: 20,
 	}));
 	const owners = Array.from({ length: tracks }, (_, index) => createAudioTrack({
-		id: `track-${String(index)}`, clipIds: clips.filter((_, ordinal) => ordinal % tracks === index).map(clip => clip.id),
+		id: `track-${index}`, clipIds: clips.filter((_, ordinal) => ordinal % tracks === index).map(clip => clip.id),
 	}));
 	const project = createCurrentAudioEditorProject({
 		id: 'round3-command-project', now: '2026-10-07T00:00:00.000Z',

@@ -11,7 +11,7 @@ import { changeFile, click, deferred, macroSnapshot, mountedMacroManagerFixture 
 function service() {
 	let id = 0;
 	return createMacroScriptLibraryService({ state: { macroScripts: createMacroScriptLibrary() },
-		createId: (prefix) => `${prefix}-${String(++id)}`, persistSetting: async () => undefined,
+		createId: (prefix) => `${prefix}-${++id}`, persistSetting: async () => undefined,
 		publishDocumentSnapshot() {}, handleError(error) { throw error; },
 	});
 }

@@ -8,7 +8,7 @@ import type { CapturePacket } from '../src/common/editor/framescaper-capture-dom
 
 for (const role of ['microphone', 'system-audio'] as const) {
 	for (const monitoring of [false, true]) {
-		test(`Monitor microphone=${String(monitoring)} records ${role} without monitoring other source roles`, async () => {
+		test(`Monitor microphone=${monitoring} records ${role} without monitoring other source roles`, async () => {
 			let options: FramescaperWorkletRecordingControllerOptions | null = null;
 			const packets: Readonly<CapturePacket>[] = [];
 			const track = { kind: 'audio', stop() {}, getSettings: () => ({ sampleRate: 48_000, channelCount: 1 }) };

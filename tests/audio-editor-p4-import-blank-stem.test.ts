@@ -28,7 +28,7 @@ for (const name of ['   .wav', '　.wav', '.wav', ' Voice .wav']) test(`File Imp
 	assert.equal(project.clips.length, 1, 'healthy PCM must not be discarded because its display-name stem is blank');
 	const clip = project.clips[0]; assert.ok(clip?.kind === 'audio');
 	const source = project.sources[0]; assert.ok(source?.kind === 'audio');
-	const expected = name === ' Voice .wav' ? ' Voice ' : `Track ${String(ordinal)}`;
+	const expected = name === ' Voice .wav' ? ' Voice ' : `Track ${ordinal}`;
 	assert.equal(project.tracks.find(track => track.type === 'audio' && track.clipIds.includes(clip.id))?.name, expected);
 	assert.equal(clip.title, expected); assert.equal(source.name, name);
 	const origin = normalizeSourceProvenance(source.provenance).contributions[0]?.origin; assert.ok(origin?.kind === 'local-file'); assert.equal(origin.originalFileName, name);

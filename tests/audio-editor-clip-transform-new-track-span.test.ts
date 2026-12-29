@@ -38,7 +38,7 @@ test('moving a group to new tracks reserves the whole span whichever clip is gra
 	for (const entry of transform.transforms) {
 		assert.ok(
 			addedTrackIds.includes(entry.trackId ?? ''),
-			`clip ${entry.clipId} must land on a new track, not ${String(entry.trackId)}`,
+			`clip ${entry.clipId} must land on a new track, not ${entry.trackId}`,
 		);
 	}
 	assert.equal(targetTrackId, addedTrackIds[1], 'the grabbed clip keeps its own new track');

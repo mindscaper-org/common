@@ -24,7 +24,7 @@ test('frequency band extrema scan PCM once instead of at every pyramid level', (
 	}
 	analyzer.finish();
 	assert.ok(minimumCalls < FRAME_COUNT * 3 * channels.length * 2,
-		`expected a single extrema scan plus bucket aggregation, received ${String(minimumCalls)} minimum operations`);
+		`expected a single extrema scan plus bucket aggregation, received ${minimumCalls} minimum operations`);
 });
 
 test('frequency pyramid extrema match direct band scans through partial chunks and buckets', () => {

@@ -407,7 +407,7 @@ function mediaHarness() {
 			if (currentFailure?.call === currentChecks) throw currentFailure.error;
 		},
 		present(request) {
-			events.push(`present:${String(request.drawableSourceFrame)}`);
+			events.push(`present:${request.drawableSourceFrame}`);
 			const gate = deferred<MediaResult>();
 			presentations.push(Object.freeze({ request, gate }));
 			return gate.promise;

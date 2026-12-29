@@ -58,7 +58,7 @@ test('highpass and lowpass cutoff stays at -3 dB for every Butterworth rolloff',
 	for (const type of ['highpass-filter', 'lowpass-filter'] as const) {
 		for (const rolloff of [6, 12, 24, 36, 48]) {
 			const amplitude = response(type, { frequency: 1000, rolloff }, 1000);
-			assert.ok(Math.abs(amplitude - Math.SQRT1_2) < 0.00001, `${type} ${String(rolloff)}: ${String(amplitude)}`);
+			assert.ok(Math.abs(amplitude - Math.SQRT1_2) < 0.00001, `${type} ${rolloff}: ${amplitude}`);
 		}
 	}
 });
@@ -222,7 +222,7 @@ test('filter parameter extremes stay finite in mono and stereo at common audio s
 					const input = createFixtureArray(channelCount, () => createFixtureSamples(8192, (i) => i === 0 ? 1 : 0));
 					const output = createFixtureArray(channelCount, () => new Float32Array(8192));
 					processor.processBlock(input, output, 8192);
-					assert.ok(output.every((channel) => channel.every(Number.isFinite)), `${type} ${String(sampleRate)}`);
+					assert.ok(output.every((channel) => channel.every(Number.isFinite)), `${type} ${sampleRate}`);
 				}
 			}
 		}

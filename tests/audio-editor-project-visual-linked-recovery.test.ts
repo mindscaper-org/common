@@ -255,7 +255,7 @@ function visualFixture(
 		projectDurationFrames: () => source.frameCount,
 		url: {
 			createObjectURL(blob) {
-				const url = `blob:visual-${String(++sequence)}`;
+				const url = `blob:visual-${++sequence}`;
 				blobs.set(url, blob);
 				return url;
 			},

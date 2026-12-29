@@ -388,7 +388,7 @@ function runtimeHarness(options: Readonly<{
 		},
 	} as unknown as Pick<Document, 'body' | 'createElement'>;
 	const url = {
-		createObjectURL() { return `blob:offline-${String(nextUrl++)}`; },
+		createObjectURL() { return `blob:offline-${nextUrl++}`; },
 		revokeObjectURL(value: string) {
 			revokeAttempts.push(value);
 			if (revokeAttempts.length <= (options.revokeFailures ?? 0)) throw new Error('revoke once');

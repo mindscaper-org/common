@@ -7,7 +7,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { fcpxmlAssetDurationDocument } from './helpers/fcpxml-contained-trim-fixture.ts';
 
-for (const explicit of [false, true]) test(`FCPXML File Import resolves asset-clip duration, explicit=${String(explicit)}`, async context => {
+for (const explicit of [false, true]) test(`FCPXML File Import resolves asset-clip duration, explicit=${explicit}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	try {

@@ -22,7 +22,7 @@ async function fixture(context: test.TestContext) {
 	const profile: { result: Entry[]; 'source-map-cache': Record<string, CachedMap> } = { result: [], 'source-map-cache': {} };
 	for (const [index, source] of SOURCES.entries()) {
 		const original = join(root, source); await mkdir(dirname(original), { recursive: true }); await writeFile(original, CODE);
-		const built = join(outputDirectory, `assets/gpu-${String(index)}.js`); await writeFile(built, CODE);
+		const built = join(outputDirectory, `assets/gpu-${index}.js`); await writeFile(built, CODE);
 		const url = pathToFileURL(built).href;
 		profile.result.push({ url, functions: [
 			{ functionName: '', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: CODE.length, count: 1 }] },
@@ -165,7 +165,7 @@ test('one actual relocated chunk proves both GPU owners independently while unre
 	for (const key of Object.keys(f.profile['source-map-cache'])) delete f.profile['source-map-cache'][key];
 	f.profile.result.splice(0, f.profile.result.length, { url, functions: [
 		{ functionName: '', isBlockCoverage: true, ranges: [{ startOffset: 0, endOffset: combined.length, count: 1 }] },
-		...[0, 1, 2].map(index => ({ functionName: `execute-${String(index)}`, isBlockCoverage: true,
+		...[0, 1, 2].map(index => ({ functionName: `execute-${index}`, isBlockCoverage: true,
 			ranges: [{ startOffset: index * CODE.length, endOffset: index * CODE.length + CODE.indexOf('\n'), count: 1 }] })),
 	] });
 	f.profile['source-map-cache'][url] = { lineLengths: createFixtureArray(3, () => [CODE.indexOf('\n'), 'execute();'.length]).flat(), data: {
@@ -219,7 +219,7 @@ for (const host of ['pixel-frame-webgl2-current-v1.ts', 'pixel-frame-webgl2-mask
 	});
 }
 
-for (const index of [0, 1]) void test(`mapped owner ${String(index)} must have its own called function, not just module statements`, async context => {
+for (const index of [0, 1]) void test(`mapped owner ${index} must have its own called function, not just module statements`, async context => {
 	const f = await fixture(context); relocateFixtureMaps(f);
 	f.profile.result[index]!.functions[1]!.ranges[0]!.count = 0;
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);

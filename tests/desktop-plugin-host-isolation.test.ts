@@ -89,7 +89,7 @@ function createHarness(options: Partial<{
 		},
 		mintId: () => {
 			minted += 1;
-			return `id-${String(minted)}`;
+			return `id-${minted}`;
 		},
 		isEnabled: options.enabled === false ? undefined : () => true,
 		isStateEligible: options.useStore ? (instanceId) => store.isEligible(instanceId) : undefined,

@@ -15,7 +15,7 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 // it can.
 
 function Surface({ revision, failing }: Readonly<{ revision: number; failing: boolean }>) {
-	if (failing) throw new RangeError(`project.tracks must contain every track in exact hierarchy preorder (${String(revision)})`);
+	if (failing) throw new RangeError(`project.tracks must contain every track in exact hierarchy preorder (${revision})`);
 	return <span data-surface-content>drawn {revision}</span>;
 }
 

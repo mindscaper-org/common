@@ -141,7 +141,7 @@ async function currentArchive(context: TestContext): Promise<Blob> {
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,
-		databaseName: `scape-archive-copy-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `scape-archive-copy-${Date.now()}-${Math.random()}`,
 	});
 	context.after(async () => { await store.close(); });
 	const writer = await store.beginSourceWrite(SOURCE_ID, {

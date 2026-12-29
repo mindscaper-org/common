@@ -8,7 +8,7 @@ import { StereoChannelDivider } from '../src/common/editor/ui/timeline/StereoCha
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'foreign', 'pen', 'touch'] as const) {
-	test(`stereo divider preserves ${phase} ownership with buttons ${String(buttons)}`, async () => {
+	test(`stereo divider preserves ${phase} ownership with buttons ${buttons}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;

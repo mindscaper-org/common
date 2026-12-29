@@ -6,7 +6,7 @@ import { BlobSource, Input, MP4 } from 'mediabunny';
 import { resolveDesktopOriginalExportSettings } from '../src/common/editor/desktop-original-export-settings.ts';
 import { ordinaryTailM4aFixture } from './helpers/ordinary-tail-m4a-fixture.ts';
 
-for (const fastStart of [false, 'in-memory'] as const) test(`ordinary AAC M4A overwrite reads movie metadata with fastStart=${String(fastStart)}`, async () => {
+for (const fastStart of [false, 'in-memory'] as const) test(`ordinary AAC M4A overwrite reads movie metadata with fastStart=${fastStart}`, async () => {
 	const file = await ordinaryTailM4aFixture(fastStart);
 	const input = new Input({ source: new BlobSource(file), formats: [MP4] });
 	try {

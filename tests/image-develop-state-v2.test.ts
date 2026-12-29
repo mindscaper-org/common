@@ -77,7 +77,7 @@ test('process2 keeps closed own-data and fixed effect limits without reading acc
 	const lut = Object.defineProperty({ ...reference() }, 'sha256', { enumerable: true, get() { calls++; return '4'.repeat(64); } });
 	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: [{ ...profile(), params: { lut } }] }));
 	assert.equal(calls, 0);
-	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: createFixtureArray(257, (index) => ({ ...profile(), id: `profile-${String(index)}` })) }));
+	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: createFixtureArray(257, (index) => ({ ...profile(), id: `profile-${index}` })) }));
 	const sparse = createFixtureArray(2, () => profile());
 	delete sparse[0];
 	assert.throws(() => normalizeImageDevelopStateV2({ ...empty(), effects: sparse }));

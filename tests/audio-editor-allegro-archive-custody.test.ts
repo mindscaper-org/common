@@ -74,7 +74,7 @@ test('raw MIDI channel-prefix and lyric identities survive controller and portab
 	assert.deepEqual(events.filter(event => event.metaType === 5).map(event => event.data), [[104, 101, 108, 108, 111]]);
 });
 
-for (const explicit of [false, true]) test(`absolute Allegro lane inventory survives portable reopening: explicit=${String(explicit)}`, async context => {
+for (const explicit of [false, true]) test(`absolute Allegro lane inventory survives portable reopening: explicit=${explicit}`, async context => {
 	const text = (explicit ? '#track 0\n#track 1\n' : '') + '#track 2 Lead\nT0 V0 P60 U0.125 L100\n';
 	const runtime = await midiImportArchiveCustody(context);
 	await runtime.controller.actions.project.importFiles([new File([text], 'Three tracks.gro')]);

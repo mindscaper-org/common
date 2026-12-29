@@ -82,7 +82,7 @@ test('rational-rate timing retains the measured WebM endpoint instead of truncat
 		const plan = { width: 2, height: 2, frameCount, frameRate, timescale: frameRate.num,
 			presentationTicks: createFixtureArray(frameCount, (index) => String(index * frameRate.den)) };
 		const probe = { streams: [{ codec_type: 'video', codec_name: 'vp9', width: 2, height: 2,
-			time_base: '1/1000', r_frame_rate: frameRate.num === 60000 ? '19001/317' : `${String(frameRate.num)}/${String(frameRate.den)}`, tags: { alpha_mode: '1' } }],
+			time_base: '1/1000', r_frame_rate: frameRate.num === 60000 ? '19001/317' : `${frameRate.num}/${frameRate.den}`, tags: { alpha_mode: '1' } }],
 			format: { duration: (end / 1000).toFixed(6) },
 			packets: createFixtureArray(frameCount, (index) => ({
 				pts: Math.round(index * frameRate.den * 1000 / frameRate.num),

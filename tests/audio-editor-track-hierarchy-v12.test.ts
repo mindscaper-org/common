@@ -319,7 +319,7 @@ test('V12 folder depth starts at zero, admits depth 32, and rejects depth 33', (
 		readonly folderIds: readonly string[];
 		readonly nodes: readonly DataRecord[];
 	} {
-		const folderIds = createFixtureArray(depth + 1, (index) => `folder-${String(index)}`);
+		const folderIds = createFixtureArray(depth + 1, (index) => `folder-${index}`);
 		return {
 			folderIds,
 			nodes: folderIds.map((id, index) => ({
@@ -342,7 +342,7 @@ test('V12 folder depth starts at zero, admits depth 32, and rejects depth 33', (
 });
 
 test('V12 hierarchy bounds total node and folder work before graph traversal', () => {
-	const maximumNodes = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumNodes, (index) => ({ kind: 'track' as const, id: `track-${String(index)}`, parentFolderId: null }),
+	const maximumNodes = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumNodes, (index) => ({ kind: 'track' as const, id: `track-${index}`, parentFolderId: null }),
 	);
 	assert.equal(createTrackNodesV12(maximumNodes).length, TRACK_HIERARCHY_V12_LIMITS.maximumNodes);
 	assert.equal(validateTrackHierarchyV12([
@@ -390,7 +390,7 @@ test('V12 hierarchy retains the foundation sequence-count boundary', () => {
 		assert.throws(() => createOrValidate([], context([], [])), /sequence|at least one|1/iu);
 	}
 
-	const maximum = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumSequences, (index) => ({ id: `sequence-${String(index)}`, trackNodes: [], trackIds: [] }),
+	const maximum = createFixtureArray(TRACK_HIERARCHY_V12_LIMITS.maximumSequences, (index) => ({ id: `sequence-${index}`, trackNodes: [], trackIds: [] }),
 	);
 	assert.equal(validateTrackHierarchyV12(maximum, context([], [])), true);
 	assert.throws(
@@ -485,7 +485,7 @@ test('deterministic randomized DFS trees preserve exact derived order and reject
 			const children = 1 + Math.floor(random() * 4);
 			for (let index = 0; index < children; index += 1) {
 				const useFolder = depth < 5 && random() < 0.42;
-				const id = `${useFolder ? 'folder' : 'track'}-${String(round)}-${String(serial)}`;
+				const id = `${useFolder ? 'folder' : 'track'}-${round}-${serial}`;
 				serial += 1;
 				nodes.push({ kind: useFolder ? 'folder' : 'track', id, parentFolderId });
 				if (useFolder) {
@@ -497,7 +497,7 @@ test('deterministic randomized DFS trees preserve exact derived order and reject
 			}
 		};
 		append(null, 0);
-		const hierarchy = [{ id: `sequence-${String(round)}`, trackNodes: nodes, trackIds }];
+		const hierarchy = [{ id: `sequence-${round}`, trackNodes: nodes, trackIds }];
 		const metadata = trackIds.map((id) => track(id));
 		assert.equal(validateTrackHierarchyV12(hierarchy, context(folders(folderIds), metadata)), true);
 		assert.deepEqual(deriveTrackHierarchyOrderV12(hierarchy).folderIds, folderIds);
@@ -506,8 +506,8 @@ test('deterministic randomized DFS trees preserve exact derived order and reject
 		const firstFolderIndex = nodes.findIndex(({ kind }) => kind === 'folder');
 		if (firstFolderIndex < 0) continue;
 		const firstFolderId = String(nodes[firstFolderIndex]?.id);
-		const rootCloserId = `root-closer-${String(round)}`;
-		const backrefId = `backref-${String(round)}`;
+		const rootCloserId = `root-closer-${round}`;
+		const backrefId = `backref-${round}`;
 		const closed = [
 			...nodes,
 			{ kind: 'track', id: rootCloserId, parentFolderId: null },
@@ -515,7 +515,7 @@ test('deterministic randomized DFS trees preserve exact derived order and reject
 		];
 		assert.throws(() => validateTrackHierarchyV12([
 			{
-				id: `sequence-${String(round)}`,
+				id: `sequence-${round}`,
 				trackNodes: closed,
 				trackIds: [...trackIds, rootCloserId, backrefId],
 			},

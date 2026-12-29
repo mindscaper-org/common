@@ -286,7 +286,7 @@ test('every loudness code the collector accepts is one the exporter actually wri
 		assert.equal(item?.code, expected);
 		assert.ok(
 			M6_LOUDNESS_ITEM_CODES.has(String(item?.code)),
-			`the collector ignores ${String(item?.code)}, so a run carrying it measures nothing`,
+			`the collector ignores ${item?.code}, so a run carrying it measures nothing`,
 		);
 	}
 });

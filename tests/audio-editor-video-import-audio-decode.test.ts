@@ -70,7 +70,7 @@ test('an explicitly enabled AAC programme prevents fallback to a different strea
 });
 
 for (const hasAudio of [true, undefined]) {
-	test(`audio inventory ${String(hasAudio)} retains native decoding`, async () => {
+	test(`audio inventory ${hasAudio} retains native decoding`, async () => {
 		const { options, calls, decoded } = fixture(hasAudio);
 		assert.equal((await decodeImportedVideoAudio(options)).decodedAudio, decoded);
 		assert.deepEqual(calls, ['inspect', 'native']);

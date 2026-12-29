@@ -22,9 +22,9 @@ interface MutableCommandFixture extends Record<string, unknown> {
 
 function commandFixture(count = 40): MutableCommandFixture {
 	const clips = createFixtureArray(count, (index) => createAudioClip({
-		id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20,
+		id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20,
 	}));
-	const tracks = clips.map((clip, index) => createAudioTrack({ id: `track-${String(index)}`, clipIds: [clip.id] }));
+	const tracks = clips.map((clip, index) => createAudioTrack({ id: `track-${index}`, clipIds: [clip.id] }));
 	const document = createCurrentAudioEditorProject({
 		sources: [createAudioSource({ id: 'source', storageKey: 'source', frameCount: 10_000, channelCount: 1, sampleRate: 48_000 })], clips, tracks,
 	});
@@ -67,12 +67,12 @@ void test('rendered replacement resolves independent components without repeated
 		const id = clip.id;
 		Object.defineProperty(clip, 'id', { get: () => { reads += 1; return id; }, configurable: true, enumerable: true });
 	}
-	const entries = createFixtureArray(25, (index) => ({ clipId: `clip-${String(index)}`, source: {
-		id: `rendered-${String(index)}`, storageKey: `rendered-${String(index)}`, frameCount: 20, channelCount: 1,
+	const entries = createFixtureArray(25, (index) => ({ clipId: `clip-${index}`, source: {
+		id: `rendered-${index}`, storageKey: `rendered-${index}`, frameCount: 20, channelCount: 1,
 	} }));
 	replaceRenderedClips(project, { entries });
-	context.diagnostic(`200 clips, 25 independent rendered targets: ${String(reads)} identity reads (baseline 20625)`);
-	assert.ok(reads <= project.clips.length * 12, `identity reads: ${String(reads)}`);
+	context.diagnostic(`200 clips, 25 independent rendered targets: ${reads} identity reads (baseline 20625)`);
+	assert.ok(reads <= project.clips.length * 12, `identity reads: ${reads}`);
 	assert.equal(project.sources.length, 26);
 	assert.equal(project.clips[24]?.sourceId, 'rendered-24');
 	assert.equal(project.clips[25]?.sourceId, 'source');
@@ -99,7 +99,7 @@ void test('rendered duration changes scale related clips and ripple only their o
 void test('valid unrelated authored membership order survives local commands while touched tracks sort', () => {
 	const base = createCurrentAudioEditorProject({
 		sources: [createAudioSource({ id: 'source', storageKey: 'source', frameCount: 1000, channelCount: 1 })],
-		clips: createFixtureArray(4, (index) => createAudioClip({ id: `clip-${String(index)}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20 })),
+		clips: createFixtureArray(4, (index) => createAudioClip({ id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20 })),
 		tracks: [createAudioTrack({ id: 'touched', clipIds: ['clip-0', 'clip-1'] }), createAudioTrack({ id: 'unrelated', clipIds: ['clip-3', 'clip-2'] })],
 	});
 	for (const command of [
@@ -116,14 +116,14 @@ void test('valid unrelated authored membership order survives local commands whi
 void test('relationship chains visit each relationship a bounded number of times and preserve project order', context => {
 	let reads = 0;
 	const clips = createFixtureArray(600, (index) => ({
-		id: `clip-${String(index)}`,
-		get groupId() { reads += 1; return `group-${String(Math.floor(index / 2))}`; },
-		get avLinkId() { reads += 1; return `link-${String(Math.floor((index + 1) / 2))}`; },
+		id: `clip-${index}`,
+		get groupId() { reads += 1; return `group-${Math.floor(index / 2)}`; },
+		get avLinkId() { reads += 1; return `link-${Math.floor((index + 1) / 2)}`; },
 	}));
 	const ids = collectRelatedClipIds({ clips, tracks: [] }, ['clip-0', 'missing']);
 	assert.deepEqual(ids, clips.map(clip => clip.id));
-	context.diagnostic(`600-clip alternating relationship chain: ${String(reads)} relationship reads (baseline 1439400)`);
-	assert.ok(reads <= clips.length * 6, `relationship reads: ${String(reads)}`);
+	context.diagnostic(`600-clip alternating relationship chain: ${reads} relationship reads (baseline 1439400)`);
+	assert.ok(reads <= clips.length * 6, `relationship reads: ${reads}`);
 });
 
 void test('empty related selection never reads unrelated project clips', () => {
@@ -135,15 +135,15 @@ void test('empty related selection never reads unrelated project clips', () => {
 
 void test('selection ownership traverses each track membership once per resolution', context => {
 	let reads = 0;
-	const clips = createFixtureArray(250, (index) => ({ id: `clip-${String(index)}`, timelineStartFrame: index * 20, durationFrames: 10 }));
+	const clips = createFixtureArray(250, (index) => ({ id: `clip-${index}`, timelineStartFrame: index * 20, durationFrames: 10 }));
 	const tracks = clips.map(clip => ({ id: `track-${clip.id}`, get clipIds() { reads += 1; return [clip.id]; } }));
 	const project = { clips, tracks, selection: { clipIds: clips.map(clip => clip.id) } };
 	assert.equal(resolveEditingSelectionAuthority({ project }).clipTrackIds.length, tracks.length);
-	context.diagnostic(`250 selected clips across 250 tracks: ${String(reads)} membership reads (baseline 31375)`);
-	assert.ok(reads <= tracks.length * 2, `membership reads: ${String(reads)}`);
+	context.diagnostic(`250 selected clips across 250 tracks: ${reads} membership reads (baseline 31375)`);
+	assert.ok(reads <= tracks.length * 2, `membership reads: ${reads}`);
 	reads = 0;
 	assert.equal(resolveEditingSelection(project)?.trackIds.length, tracks.length);
-	assert.ok(reads <= tracks.length * 3, `membership reads: ${String(reads)}`);
+	assert.ok(reads <= tracks.length * 3, `membership reads: ${reads}`);
 });
 
 void test('sorting decorates geometry once and keeps deterministic code-unit ties', context => {
@@ -152,9 +152,9 @@ void test('sorting decorates geometry once and keeps deterministic code-unit tie
 	const track = { clipIds: clips.map(clip => clip.id) };
 	reads = 0;
 	sortTrack({ clips }, track);
-	context.diagnostic(`1000-clip reversed track sort: ${String(reads)} identity reads (baseline 999999)`);
+	context.diagnostic(`1000-clip reversed track sort: ${reads} identity reads (baseline 999999)`);
 	assert.equal(track.clipIds[0], 'clip-0999');
-	assert.ok(reads <= clips.length * 5, `identity reads: ${String(reads)}`);
+	assert.ok(reads <= clips.length * 5, `identity reads: ${reads}`);
 	const tied = { clipIds: ['z', 'A', 'a'] };
 	sortTrack({ clips: tied.clipIds.map(id => ({ id, timelineStartFrame: 0 })) }, tied);
 	assert.deepEqual(tied.clipIds, ['A', 'a', 'z']);
@@ -162,11 +162,11 @@ void test('sorting decorates geometry once and keeps deterministic code-unit tie
 
 void test('sorting a small early track stops before scanning a large unrelated project tail', () => {
 	let reads = 0;
-	const clips = createFixtureArray(10_000, (index) => ({ get id() { reads += 1; return `clip-${String(index)}`; }, timelineStartFrame: index }));
+	const clips = createFixtureArray(10_000, (index) => ({ get id() { reads += 1; return `clip-${index}`; }, timelineStartFrame: index }));
 	const track = { clipIds: ['clip-1', 'clip-0'] };
 	sortTrack({ clips }, track);
 	assert.deepEqual(track.clipIds, ['clip-0', 'clip-1']);
-	assert.ok(reads <= 10, `early-track identity reads: ${String(reads)}`);
+	assert.ok(reads <= 10, `early-track identity reads: ${reads}`);
 });
 
 void test('related selection and ownership follow mutations on the same caller-owned objects', () => {

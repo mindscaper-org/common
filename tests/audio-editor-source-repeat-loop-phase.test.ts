@@ -29,7 +29,7 @@ for (const [reversed, extent, end] of [
 	[false, 11_600, 13_440],
 	[false, 9600, 11_040],
 ] as const) {
-	test(`source Repeat preserves the first and last audible boundaries, reversed=${String(reversed)} extent=${extent}`, async context => {
+	test(`source Repeat preserves the first and last audible boundaries, reversed=${reversed} extent=${extent}`, async context => {
 		const { controller, render, store } = await audioRenderCustody(context);
 		const scratch = await mkdtemp(join(tmpdir(), 'goal-repeat-source-loop.'));
 		context.after(async () => { await rm(scratch, { recursive: true }); });

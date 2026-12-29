@@ -514,5 +514,5 @@ function bytesMatch(bytes: Uint8Array, offset: number, expected: Uint8Array): bo
 }
 
 function uniqueDatabaseName(prefix: string): string {
-	return `${prefix}-${String(Date.now())}-${String(Math.random())}`;
+	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

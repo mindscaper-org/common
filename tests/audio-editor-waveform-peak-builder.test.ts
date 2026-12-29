@@ -48,7 +48,7 @@ test('hierarchical peaks match independent sample scans at every resolution acro
 		for (let offset = 0; offset < frameCount; offset += 37) {
 			builder.append(channels.map((channel) => channel.subarray(offset, offset + 37)));
 		}
-		assert.deepEqual(builder.finish(), referencePeaks(channels), `frame count ${String(frameCount)}`);
+		assert.deepEqual(builder.finish(), referencePeaks(channels), `frame count ${frameCount}`);
 	}
 });
 

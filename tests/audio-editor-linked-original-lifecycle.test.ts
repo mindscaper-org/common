@@ -321,7 +321,7 @@ test('cleanup validates durable references from their own data fields', async ()
 test('cleanup validates durable references without allocating copies it never uses', async (context) => {
 	const fixture = createFixture();
 	const durable = createFixtureArray(128, (index) => (
-		{ kind: 'audio' as const, sourceId: `validation-only-${String(index)}` }
+		{ kind: 'audio' as const, sourceId: `validation-only-${index}` }
 	));
 	const freeze = Object.freeze;
 	let copies = 0;
@@ -378,7 +378,7 @@ test('a sparse settlement cannot partially forget an earlier transient binding',
 });
 
 test('a synchronous release failure cannot starve the next locator cleanup', async () => {
-	const memory = getMemoryDatabase(`linked-release-isolation-${String(Date.now())}`);
+	const memory = getMemoryDatabase(`linked-release-isolation-${Date.now()}`);
 	const bindings = new LinkedOriginalRepository({ memory, database: async () => null });
 	const released: LinkedOriginalLocatorReference[] = [];
 	const errors: unknown[] = [];

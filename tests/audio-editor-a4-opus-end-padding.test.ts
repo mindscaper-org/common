@@ -64,7 +64,7 @@ test('a pending native padding read releases its owner on Cancel', async () => {
 	try { await assert.rejects(operation, error => error === reason); } finally { release?.(); }
 });
 
-for (const duration of [4, 9, 12]) test(`Opus padding preserves a picture window of${String(duration)} frames`, async () => {
+for (const duration of [4, 9, 12]) test(`Opus padding preserves a picture window of${duration} frames`, async () => {
 	let closed = 0, disposed = 0;
 	const packets = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 99, 99]];
 	const samples = async function* (): AsyncGenerator<BrowserContainerAudioSample> {

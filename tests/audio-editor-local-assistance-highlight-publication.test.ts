@@ -347,7 +347,7 @@ test('highlight publication refuses current F31 occurrences without exact linked
 
 function incrementalIds(): (prefix: string) => string {
 	let next = 0;
-	return (prefix) => `${prefix}-${String(next += 1)}`;
+	return (prefix) => `${prefix}-${next += 1}`;
 }
 
 function selection(value: FramescaperProjectAssistance) {

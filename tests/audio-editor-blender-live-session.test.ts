@@ -13,7 +13,7 @@ function fixture() {
 	let scheduled: (() => void) | null = null;
 	const calls: string[] = [];
 	const requests: BlenderPublishRequest[] = [];
-	const bridge: BlenderBridge = { select: async ({ live }) => { calls.push(`select:${String(live)}`); return { sessionId: 'session' }; },
+	const bridge: BlenderBridge = { select: async ({ live }) => { calls.push(`select:${live}`); return { sessionId: 'session' }; },
 		begin: async () => ({ publicationId: 'publication' }), write: async () => undefined,
 		commit: async () => ({ revision: 1 }), abort: async () => undefined,
 		stop: async () => { calls.push('stop'); } };

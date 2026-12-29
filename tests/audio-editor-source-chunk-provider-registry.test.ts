@@ -203,11 +203,11 @@ test('replacement commit preserves a detached provider that is staged again', as
 test('replacement commit checks new provider ownership without an inventory scan', async (context) => {
 	const disposed: number[] = [];
 	const prior = createFixtureArray(32, (index) => ({ dispose() { disposed.push(index); } }));
-	const registry = new SourceChunkProviderRegistry<string, object>(prior.map((provider, index) => [`old-${String(index)}`, provider]));
+	const registry = new SourceChunkProviderRegistry<string, object>(prior.map((provider, index) => [`old-${index}`, provider]));
 	const replacement = registry.beginReplacement();
 	const kept = prior.slice(0, 4);
-	for (const [index, provider] of kept.entries()) registry.set(`kept-${String(index)}`, provider);
-	for (let index = 0; index < 32; index += 1) registry.set(`new-${String(index)}`, {});
+	for (const [index, provider] of kept.entries()) registry.set(`kept-${index}`, provider);
+	for (let index = 0; index < 32; index += 1) registry.set(`new-${index}`, {});
 
 	let inventoryReads = 0;
 	const values: (this: Map<unknown, unknown>) => MapIterator<unknown> = Map.prototype.values;

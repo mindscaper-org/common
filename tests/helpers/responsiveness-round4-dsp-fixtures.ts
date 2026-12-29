@@ -69,25 +69,25 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 			meter.push(input.map(channel => channel.subarray(start, start + 997)), (snapshot: unknown) => snapshots.push(snapshot), start % 2 ? .7 : 1);
 			snapshots.push(meter.snapshot(), meter.snapshot());
 		}
-		result[`ebu-${String(rate)}-${String(count)}`] = round4Digest(snapshots);
+		result[`ebu-${rate}-${count}`] = round4Digest(snapshots);
 	}
 	for (const count of [1, 2, 6]) for (const frames of [0, 1, 257, 4097]) for (const block of [1, 127, 8192]) {
 		const input = createFixtureArray(count, (channel) => round4Audio(frames, channel));
 		if (frames > 257) { input[0]![129] = NaN; input[0]![257] = Infinity; }
 		const analyzer = new FrequencyWaveformAnalyzer({ sampleRate: 8000, frameCount: frames, channelCount: count }, fft);
 		for (let start = 0; start < frames; start += block) analyzer.push(input.map(channel => channel.subarray(start, start + block)));
-		result[`waveform-${String(count)}-${String(frames)}-${String(block)}`] = round4Digest(analyzer.finish());
+		result[`waveform-${count}-${frames}-${block}`] = round4Digest(analyzer.finish());
 	}
 	const input = [round4Audio(4097), round4Audio(4097, 1), round4Audio(4097, 2)];
-	for (const startFrame of [0, 17, 1023]) result[`waveform-window-${String(startFrame)}`] = round4Digest(
+	for (const startFrame of [0, 17, 1023]) result[`waveform-window-${startFrame}`] = round4Digest(
 		generateFrequencyWaveformWindowWithFft(input, 8000, { sourceStartFrame: startFrame, visibleStartOffset: 31, visibleFrameCount: 1701 }, fft));
 	for (const size of [32, 256, 2048]) for (const offsetFrame of [0, .5, 4077]) for (const average of [false, true]) {
-		result[`spectrum-${String(size)}-${String(offsetFrame)}-${String(average)}`] = round4Digest(calculateAudioSpectrum(input, 8000, { size, offsetFrame, average }));
+		result[`spectrum-${size}-${offsetFrame}-${average}`] = round4Digest(calculateAudioSpectrum(input, 8000, { size, offsetFrame, average }));
 	}
 	for (const channels of [1, 3]) for (const blockSize of [1, 127, 8192]) {
 		const source = input.slice(0, channels);
-		result[`deesser-live-${String(channels)}-${String(blockSize)}`] = round4Digest(render(createDeesserProcessor({ sampleRate: 8000, channelCount: channels }), source, blockSize));
-		result[`multiband-live-${String(channels)}-${String(blockSize)}`] = round4Digest(render(createMultibandCompressorProcessor({ sampleRate: 8000, channelCount: channels }), source, blockSize));
+		result[`deesser-live-${channels}-${blockSize}`] = round4Digest(render(createDeesserProcessor({ sampleRate: 8000, channelCount: channels }), source, blockSize));
+		result[`multiband-live-${channels}-${blockSize}`] = round4Digest(render(createMultibandCompressorProcessor({ sampleRate: 8000, channelCount: channels }), source, blockSize));
 	}
 	result['deesser-offline'] = round4Digest(applyDeesser(input, 8000));
 	result['multiband-offline'] = round4Digest(applyMultibandCompressor(input, 8000));
@@ -102,7 +102,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 			const renderer = createAudioEditorSignalRenderer('chirp', options);
 			const blocks: unknown[] = []; let chunk;
 			while ((chunk = renderer.next(block))) blocks.push(chunk);
-			result[`chirp-${waveform}-${interpolation}-${String(constant)}-${String(block)}`] = round4Digest(blocks);
+			result[`chirp-${waveform}-${interpolation}-${constant}-${block}`] = round4Digest(blocks);
 		}
 	}
 	for (const type of ['dtmf', 'morse']) for (const block of [1, 127, 8192]) for (const scaled of [false, true]) {
@@ -110,18 +110,18 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 			...(scaled ? { durationSeconds: 1.13 } : {}) };
 		const renderer = createAudioEditorSignalRenderer(type, options); const blocks: unknown[] = []; let chunk;
 		while ((chunk = renderer.next(block))) blocks.push(chunk);
-		result[`${type}-${String(block)}-${String(scaled)}`] = round4Digest(blocks);
+		result[`${type}-${block}-${scaled}`] = round4Digest(blocks);
 	}
 	for (const fftWindowSize of [64, 256]) for (const bands of [1, 13, 32]) {
 		const options = { fftWindowSize, frequencyBands: bands, pixelStart: 0, pixelEnd: 19, pixelSkip: 2 };
-		result[`spectrogram-array-${String(fftWindowSize)}-${String(bands)}`] = round4Digest(pffftSpectrogramBandEnergies(input[0], 23, options));
-		result[`spectrogram-accessor-${String(fftWindowSize)}-${String(bands)}`] = round4Digest(pffftSpectrogramBandEnergies({ length: 97, sampleAt: (frame: number) => Math.sin(frame * .073) }, 23, options));
+		result[`spectrogram-array-${fftWindowSize}-${bands}`] = round4Digest(pffftSpectrogramBandEnergies(input[0], 23, options));
+		result[`spectrogram-accessor-${fftWindowSize}-${bands}`] = round4Digest(pffftSpectrogramBandEnergies({ length: 97, sampleAt: (frame: number) => Math.sin(frame * .073) }, 23, options));
 	}
 	for (const scale of ['linear', 'logarithmic', 'mel', 'bark', 'erb', 'period']) for (const height of [17, 127.5]) {
 		const rectangles: unknown[] = [];
 		const context = { fillStyle: '', fillRect(x: number, y: number, width: number, rectangleHeight: number) { rectangles.push([x, y, width, rectangleHeight, this.fillStyle]); } };
 		paintSpectrogram(context, [[.1, .2, 0, .7], [.7, .2, .1, 0]], 3, 7, 2, height, { scale, minFreq: 11, maxFreq: 3777, sampleRate: 8000 });
-		result[`spectrogram-paint-${scale}-${String(height)}`] = round4Digest(rectangles);
+		result[`spectrogram-paint-${scale}-${height}`] = round4Digest(rectangles);
 	}
 	return result;
 }

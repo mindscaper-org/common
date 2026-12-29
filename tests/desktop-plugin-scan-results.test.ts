@@ -135,9 +135,9 @@ test('every admitted scan fits the control envelope that has to carry it', () =>
 	// that has already been torn down.
 	assert.throws(() => validateHelperPluginScanResult(scanWith({
 		entries: Array.from({ length: MAXIMUM_PLUGIN_SCAN_ENTRIES }, (_unused, index) => entryWith({
-			stableId: `com.example.plug${String(index)}`,
+			stableId: `com.example.plug${index}`,
 			binarySha256: String(index).padStart(64, '0'),
-			binaryPath: `/opt/plug-ins/${'directory/'.repeat(20)}Example ${String(index)}.vst3`,
+			binaryPath: `/opt/plug-ins/${'directory/'.repeat(20)}Example ${index}.vst3`,
 		})),
 	})), /root-oversized/u);
 });
@@ -161,7 +161,7 @@ test('a root holding more plug-ins than one answer carries is a fact, not a faul
 test('a scan is bounded in entries, channel layouts and detail length', () => {
 	assert.throws(() => validateHelperPluginScanResult(scanWith({
 		entries: Array.from({ length: MAXIMUM_PLUGIN_SCAN_ENTRIES + 1 }, (_unused, index) => smallestEntry(index)),
-	})), new RegExp(`at most ${String(MAXIMUM_PLUGIN_SCAN_ENTRIES)} plug-ins`, 'u'));
+	})), new RegExp(`at most ${MAXIMUM_PLUGIN_SCAN_ENTRIES} plug-ins`, 'u'));
 	assert.ok(MAXIMUM_PLUGIN_SCAN_RESULT_BYTES <= 64 * 1024);
 	assert.throws(() => validateHelperPluginScanResult(scanWith({
 		entries: [entryWith({
@@ -184,7 +184,7 @@ test('a scanned binary path must be absolute and traversal-free', () => {
 	]) {
 		assert.throws(() => validateHelperPluginScanResult(scanWith({ entries: [entryWith({ binaryPath })] })),
 			/absolute, traversal-free binary path/u,
-			`${String(binaryPath)} must not be admitted`);
+			`${binaryPath} must not be admitted`);
 	}
 	const windows = validateHelperPluginScanResult(scanWith({
 		entries: [entryWith({ binaryPath: 'C:\\Program Files\\Common Files\\VST3\\Example.vst3' })],

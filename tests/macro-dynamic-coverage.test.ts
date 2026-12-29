@@ -103,7 +103,7 @@ test('macro dynamic coverage maps fixed lines and leaves only the author span un
 		'every generated line occupied by the authored program is unmapped',
 	);
 	for (const line of [closeLine, closeLine + 1, closeLine + 2]) {
-		assert.notEqual(generatedMappings[line], '', `fixed generated line ${String(line + 1)} is mapped`);
+		assert.notEqual(generatedMappings[line], '', `fixed generated line ${line + 1} is mapped`);
 	}
 	assert.equal(generatedMappings[closeLine + 3], '', 'the sourceURL directive is not executable source');
 });
@@ -128,7 +128,7 @@ test('macro dynamic coverage maps fixed lines from a Windows CRLF checkout', () 
 			'the source map retains the checkout bytes it maps');
 		for (const line of [0, 1, 4, 5, 6]) {
 			assert.notEqual(resolved.sourceMap.mappings.split(';')[line], '',
-				`fixed generated line ${String(line + 1)} is mapped`);
+				`fixed generated line ${line + 1} is mapped`);
 		}
 	} finally {
 		rmSync(repositoryRoot, { recursive: true, force: true });

@@ -28,10 +28,10 @@ export function createProjectImportService(runtime: ProjectImportRuntime) {
 			if (property === 'createStableId') {
 				return (prefix: string) => {
 					if (prefix === 'attribution') {
-						return `${prefix}-fixture-${String(++attributionFixtureId)}`;
+						return `${prefix}-fixture-${++attributionFixtureId}`;
 					}
 					return suppliedCreateStableId?.(prefix)
-						?? `${prefix}-fixture-${String(++fixtureId)}`;
+						?? `${prefix}-fixture-${++fixtureId}`;
 				};
 			}
 			return Reflect.get(target, property, receiver) as unknown;

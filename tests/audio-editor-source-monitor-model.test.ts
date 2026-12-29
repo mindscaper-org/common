@@ -103,7 +103,7 @@ test('a media clock renders a frame and reads back as the same frame', () => {
 			assert.equal(
 				mediaSecondsToSourceFrame(seconds, rate, COUNT),
 				frame,
-				`${String(rate.num)}/${String(rate.den)} frame ${String(frame)}`,
+				`${rate.num}/${rate.den} frame ${frame}`,
 			);
 		}
 	}
@@ -209,13 +209,13 @@ test('match-frame and the source timecode readout name the same frame', () => {
 		for (let sample = 0; sample < SAMPLE_RATE * 3; sample += 811) {
 			const reading = resolveSourceTimecodeAtSample(document, sample);
 			const frame = resolveProgramFrame(document, { sample });
-			assert.equal(frame?.clipId ?? null, reading?.clipId ?? null, `clip at ${String(sample)}`);
-			assert.equal(frame?.sourceFrame ?? null, reading?.sourceFrame ?? null, `frame at ${String(sample)}`);
+			assert.equal(frame?.clipId ?? null, reading?.clipId ?? null, `clip at ${sample}`);
+			assert.equal(frame?.sourceFrame ?? null, reading?.sourceFrame ?? null, `frame at ${sample}`);
 			if (frame && reading) {
 				assert.equal(
 					sourceMonitorTimecodeLabel(videoSource({ frameRate: rate }), frame.sourceFrame),
 					reading.label,
-					`label at ${String(sample)}`,
+					`label at ${sample}`,
 				);
 			}
 		}

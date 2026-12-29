@@ -26,7 +26,7 @@ function fixture() {
 	const queue = new FramescaperNativeQueueRepository(database);
 	for (let index = 0; index < 8; index += 1) queue.enqueue(createNativeQueueRecordV3({ schemaFamily: 'framescaper', schemaVersion: 1,
 		jobId: index.toString(16).padStart(40, '0'), taskKind: 'encoded-export', plan, projectId: String(project.id), projectRevision: Number(project.revision),
-		inputFingerprints: [], rootGrantId: 'ab'.repeat(16), relativeDestination: `renders/${String(index)}.mov`, position: index, createdAtMs: 0,
+		inputFingerprints: [], rootGrantId: 'ab'.repeat(16), relativeDestination: `renders/${index}.mov`, position: index, createdAtMs: 0,
 		reservations: { cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 4096, minimumFreeBytes: 0, hardwareBackend: null } }), lease, 1);
 	const controller = new FramescaperNativeServicesControllerV3({ queue, roots, watch: new FramescaperNativeWatchRepository(database), lease: () => lease });
 	return { database, queue, controller };

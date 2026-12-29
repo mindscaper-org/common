@@ -524,7 +524,7 @@ function richActions(freezeStatus: 'none' | 'fresh'): Record<string, unknown> {
 
 
 function menuLabel(item: MenuItem): string {
-	assert.ok(item.label, `Menu ${String(item.id)} has no label.`);
+	assert.ok(item.label, `Menu ${item.id} has no label.`);
 	return item.label;
 }
 

@@ -42,7 +42,7 @@ export default { fetch(request) {
 			dev: { outboundService: { type: 'worker', worker: 'github' } } },
 			{ config: { name: 'github', compatibilityDate,
 				manifest: { mainModule: 'index.js', modules: { 'index.js': { type: 'esm', contents: `export default { fetch(request) {
-	if (${String(redirected)} && new URL(request.url).hostname === 'api.github.com') {
+	if (${redirected} && new URL(request.url).hostname === 'api.github.com') {
 		return new Response(null, { status: 302, headers: { Location: 'https://untrusted.example/releases' } });
 	}
 	if (new URL(request.url).hostname === 'raw.githubusercontent.com') return new Response("export const audacityReleases = { version: '4.9.1', win: [{ name: 'MSI', browser_download_url: 'https://github.com/audacity/audacity/releases/download/Audacity-4.9.1/audacity-win-4.9.1-arm64.msi' }] };\\n");

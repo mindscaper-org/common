@@ -133,7 +133,7 @@ async function mountPanel(extraNote = false) {
 		updates, previews,
 		left: () => String(Reflect.get(dom.one('[data-note-id="1"]').style, 'left')),
 		begin: async (x: number, noteId = 1, button = 0) => { await act(async () => {
-			const target = dom.one(`[data-note-id="${String(noteId)}"]`);
+			const target = dom.one(`[data-note-id="${noteId}"]`);
 			target.getBoundingClientRect = () => ({ left: Number.parseFloat(String(Reflect.get(target.style, 'left'))), width: 50 });
 			reactProps(dom.one('.kw-audio-editor__piano-roll-notes')).onMouseDownCapture?.({ target, button });
 			reactProps(target).onMouseDown?.({ target, currentTarget: target, button, clientX: x, clientY: 10, preventDefault() {}, stopPropagation() {} });

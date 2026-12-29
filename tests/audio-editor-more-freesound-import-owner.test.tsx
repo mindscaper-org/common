@@ -15,7 +15,7 @@ import { createProjectImportService } from './helpers/project-import-runtime-fix
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const pendingOriginal of [false, true]) {
-	test(`Freesound preview fallback stays with its original project when original response pending=${String(pendingOriginal)}`, async () => {
+	test(`Freesound preview fallback stays with its original project when original response pending=${pendingOriginal}`, async () => {
 		const fixture = createFixture();
 		const service = createProjectImportService(fixture.runtime);
 		const generation = new EditorProjectGeneration(); generation.activate('project-a');

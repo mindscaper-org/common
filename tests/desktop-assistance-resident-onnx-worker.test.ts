@@ -34,7 +34,7 @@ export const InferenceSession = { async create() {
 	const spawn = createAssistanceRuntimeFamilyThreadWorkerSpawner({ residentOnnx: true,
 		workerEntry: new URL('../desktop/assistance-runtime-family-inference-worker.ts', import.meta.url) });
 	for (let index = 0; index < 3; index += 1) {
-		const jobId = String(index + 1).repeat(40), output = join(root, `output${String(index)}.json`);
+		const jobId = String(index + 1).repeat(40), output = join(root, `output${index}.json`);
 		await writeFile(output, new Uint8Array());
 		const grant = await captureAssistanceRuntimeFamilyJobGrantV1({ jobId, familyId: 'onnxruntime-node', task: 'shot-detection',
 			settingsJson: JSON.stringify({ schemaVersion: 1, operation: 'shot-detection', inputRoles: ['frame-pack'], outputRoles: ['shot-boundaries'] }),

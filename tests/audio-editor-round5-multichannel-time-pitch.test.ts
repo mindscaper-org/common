@@ -11,7 +11,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 	from './helpers/audio-editor-controller-harness.js';
 
 for (const [channels, action] of [[6, 'speed'], [32, 'speed'], [6, 'pitch'], [6, 'stretch'], [6, 'unlink']] as const) {
-	test(`independent ${action} on ${String(channels)}-channel audio refuses before project/history mutation`, async context => {
+	test(`independent ${action} on ${channels}-channel audio refuses before project/history mutation`, async context => {
 		const { controller } = await fixture(context, channels, action === 'unlink');
 		const before = controller.getSnapshot();
 		assert.throws(() => {
@@ -32,7 +32,7 @@ test('a grouped stereo stretch refuses atomically when its companion needs unsup
 	assert.deepEqual(controller.getSnapshot().history, before.history);
 });
 
-for (const channels of [1, 2]) test(`independent speed and pitch remain available on ${String(channels)} channels`, async context => {
+for (const channels of [1, 2]) test(`independent speed and pitch remain available on ${channels} channels`, async context => {
 	const { controller, runtime } = await fixture(context, channels);
 	controller.actions.clip.setTimePitch('clip', { speedRatio: 2, pitchCents: 300 });
 	const clip = findControllerClip(runtime.projectForCommandConsumers(controller.getSnapshot().project!) as ControllerProject, 'clip');

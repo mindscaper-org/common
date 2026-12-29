@@ -37,7 +37,7 @@ function ids() {
 	return (prefix: string) => {
 		const next = (counts.get(prefix) ?? 0) + 1;
 		counts.set(prefix, next);
-		return `${prefix}-${String(next)}`;
+		return `${prefix}-${next}`;
 	};
 }
 

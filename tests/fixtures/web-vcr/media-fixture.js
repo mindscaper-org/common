@@ -15,7 +15,7 @@ video.addEventListener('ended', () => {
 	location.hash = 'ended';
 	endedCount += 1;
 	document.documentElement.dataset.endedCount = String(endedCount);
-	status.textContent = `ended:${String(endedCount)}`;
+	status.textContent = `ended:${endedCount}`;
 });
 video.addEventListener('playing', () => {
 	location.hash = 'playing';

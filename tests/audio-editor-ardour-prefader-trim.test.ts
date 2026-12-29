@@ -18,7 +18,7 @@ const profiles = [
 	{ trim: true, send: true, enabled: true, discrete: 'send' as const },
 ];
 for (const { trim, send, enabled, discrete } of profiles) {
-	test(`Ardour pre-fader cue retains trim: trim=${String(trim)}, send=${String(send)}, active=${String(enabled)}, discrete=${String(discrete)}`, async context => {
+	test(`Ardour pre-fader cue retains trim: trim=${trim}, send=${send}, active=${enabled}, discrete=${discrete}`, async context => {
 		let ordinal = 0;
 		const plan = buildTimelineInterchangeProject(parseArdourDocument(ardourPrefaderTrimSession(trim, send, enabled, discrete)), {
 			createStableId: prefix => `${prefix}-${++ordinal}`,
@@ -34,7 +34,7 @@ for (const { trim, send, enabled, discrete } of profiles) {
 		for (const frame of [12000, 23999, 24000, 36000]) {
 			const trimGain = enabled ? trim ? discrete === 'trim' ? frame < 24000 ? .5 : 1 : .5 + .5 * frame / 48000 : .5 : 1;
 			const sendGain = send ? discrete === 'send' ? frame < 24000 ? .5 : 1 : .5 + .5 * frame / 48000 : .5;
-			assert.ok(Math.abs(pcm[frame]! - .25 * trimGain * sendGain) < .00001, `sample ${String(frame)} must include upstream trim, got ${String(pcm[frame])}`);
+			assert.ok(Math.abs(pcm[frame]! - .25 * trimGain * sendGain) < .00001, `sample ${frame} must include upstream trim, got ${pcm[frame]}`);
 		}
 	});
 }
@@ -51,7 +51,7 @@ test('Ardour File Import retains pre-fader trim and send automation on decoded m
 		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0]!;
 		for (const frame of [12000, 24000, 36000]) {
 			const gain = .5 + .5 * frame / 48000;
-			assert.ok(Math.abs(pcm[frame]! - .25 * gain * gain) < .00001, `decoded mono cue sample ${String(frame)}: ${String(pcm[frame])}`);
+			assert.ok(Math.abs(pcm[frame]! - .25 * gain * gain) < .00001, `decoded mono cue sample ${frame}: ${pcm[frame]}`);
 		}
 	} finally { await controller.dispose(); await native.dispose(); }
 });

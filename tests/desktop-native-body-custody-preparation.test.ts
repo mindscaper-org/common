@@ -17,7 +17,7 @@ function fixture() {
 	const source = sources.find(candidate => candidate.kind === 'video')!; const clip = clips.find(candidate => candidate.kind === 'video')!;
 	const track = tracks.find(candidate => candidate.type === 'video')!;
 	for (let index = 1; index < 24; index += 1) {
-		const sourceId = `source-${String(index)}`; const clipId = `clip-${String(index)}`;
+		const sourceId = `source-${index}`; const clipId = `clip-${index}`;
 		sources.push({ ...source, id: sourceId, storageKey: sourceId, contentSha256: index.toString(16).padStart(64, '0') });
 		clips.push({ ...clip, id: clipId, sourceId, sequenceStartFrame: index * Number(clip.sequenceFrameCount) }); (track.clipIds as string[]).push(clipId);
 	}

@@ -112,7 +112,7 @@ export function runtimeBodyForFile(fileValue: VerifiedRuntimeFile): Uint8Array {
 
 export function sequence(...values: string[]): () => string {
 	let index = 0;
-	return () => values[index++] ?? `extra-${String(index)}`;
+	return () => values[index++] ?? `extra-${index}`;
 }
 
 export class MemoryCacheStorage {

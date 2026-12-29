@@ -38,7 +38,7 @@ test('Filter Curve EQ matches Audacity kernel taps at subsonic frequencies and N
 				+ 0.08 * Math.cos(4 * Math.PI * tap / (length - 1));
 			const expected = sum / 16_384 * blackman;
 			assert.ok(Math.abs(actual![tap]! - expected) < 2e-6,
-				`tap ${String(tap)}, linear=${String(linearFrequencyScale)}: ${String(actual![tap])} vs ${String(expected)}`);
+				`tap ${tap}, linear=${linearFrequencyScale}: ${String(actual![tap])} vs ${expected}`);
 		}
 	}
 });

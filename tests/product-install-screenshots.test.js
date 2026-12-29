@@ -43,9 +43,9 @@ test('every declared screenshot is committed as a PNG of exactly the declared si
 		assert.deepEqual(pngGeometry(bytes), { width: record.width, height: record.height }, record.src);
 		const declared = productInstallScreenshots(record.productId)
 			.find((entry) => entry.src === record.src);
-		assert.equal(declared.sizes, `${String(record.width)}x${String(record.height)}`, record.src);
+		assert.equal(declared.sizes, `${record.width}x${record.height}`, record.src);
 		assert.equal(declared.type, 'image/png', record.src);
-		assert.ok(bytes.byteLength <= MAXIMUM_SCREENSHOT_BYTES, `${record.src} is ${String(bytes.byteLength)} bytes`);
+		assert.ok(bytes.byteLength <= MAXIMUM_SCREENSHOT_BYTES, `${record.src} is ${bytes.byteLength} bytes`);
 	}
 });
 

@@ -13,7 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const unequal of [false, true]) for (const anchor of ['sample', 'musical'] as const) test(`Join preserves native ${anchor} playback geometry (${unequal ? 'unequal' : 'equal'} ratios)`, async context => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 });
-	const clips = [0, 1].map(index => createAudioClip({ id: `part-${String(index)}`, title: `Part ${String(index + 1)}`,
+	const clips = [0, 1].map(index => createAudioClip({ id: `part-${index}`, title: `Part ${index + 1}`,
 		sourceId: source.id, sourceStartFrame: index * 48_000, sourceDurationFrames: 48_000, anchor,
 		...(anchor === 'musical' ? { musicalStartBeat: index * 2, musicalDurationBeats: unequal && index === 1 ? 1 : 2, musicalExtent: 'beat' }
 			: { timelineStartFrame: index * 48_000, durationFrames: unequal && index === 1 ? 24_000 : 48_000 }) }));
@@ -44,7 +44,7 @@ for (const unequal of [false, true]) for (const anchor of ['sample', 'musical'] 
 	}
 });
 
-for (const sourceRate of [44_100, 96_000]) test(`Join retains a rounded ${String(sourceRate)}Hz source split`, () => {
+for (const sourceRate of [44_100, 96_000]) test(`Join retains a rounded ${sourceRate}Hz source split`, () => {
 	const source = createAudioSource({ id: 'source', sampleRate: sourceRate, frameCount: sourceRate, channelCount: 1 });
 	const project = createSoundscaperProject({ sources: [source], clips: [createAudioClip({ id: 'whole', sourceId: source.id,
 		durationFrames: 48_000, sourceDurationFrames: sourceRate })], tracks: [createAudioTrack({ id: 'voice', clipIds: ['whole'] })] });

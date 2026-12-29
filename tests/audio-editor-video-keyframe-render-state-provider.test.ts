@@ -225,7 +225,7 @@ test('invalid clip descriptors, positions, transition weights, and discrete targ
 });
 
 function assertClose(actual: number, expected: number): void {
-	assert.ok(Math.abs(actual - expected) < 1e-12, `${String(actual)} != ${String(expected)}`);
+	assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
 }
 
 test('the render-state canvas carries the delivery fit the preview and the export share', () => {

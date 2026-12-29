@@ -21,7 +21,7 @@ const CASES = [
 
 for (const { type, frequency, params } of CASES) {
 	for (const [sampleRate, channelCount] of [[48_000, 2], [96_000, 1]] as const) {
-		test(`${type} reserves and completes its audible shelf/filter release at ${String(sampleRate)} Hz`, () => {
+		test(`${type} reserves and completes its audible shelf/filter release at ${sampleRate} Hz`, () => {
 			const effect = createEffect(type, { params });
 			const processor = createAudacityLiveProcessor(type, sampleRate, params);
 			const recordingFrequency = type === 'audacity-wahwah' ? frequency * sampleRate / 48_000 : frequency;

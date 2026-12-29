@@ -210,7 +210,7 @@ test('custom clip move actions withhold locked destinations', () => {
 test('whole-track clip selection publishes one final grouped selection', async context => {
 	const { controller, open } = await createClipboardCustody(context);
 	const clips = createFixtureArray(64, (index) => ({
-		id: `clip-${String(index)}`, sourceId: 'audio', timelineStartFrame: 8 * index, sourceStartFrame: 0, durationFrames: 8,
+		id: `clip-${index}`, sourceId: 'audio', timelineStartFrame: 8 * index, sourceStartFrame: 0, durationFrames: 8,
 	}));
 	const ids = clips.map(({ id }) => id);
 	const project = createSoundscaperProject({ id: 'bulk-select', sampleRate: 48_000,

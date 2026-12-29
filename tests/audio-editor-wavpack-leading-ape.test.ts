@@ -15,7 +15,7 @@ import { createAudacityWavPackFixture } from './helpers/wavpack-import-fixture.t
 import { createDesktopAudioRangeBlob, retireDesktopAudioRangeBlob } from '../src/common/editor/desktop-audio-range-blob.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) };
-for (const footer of [true, false]) test(`File Open imports leading APEv2 WavPack (footer=${String(footer)})`, async () => {
+for (const footer of [true, false]) test(`File Open imports leading APEv2 WavPack (footer=${footer})`, async () => {
     const pcm = new Float32Array(4800).fill(0.25);
     const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer),
         frameCount: pcm.length, sampleRate: 48000, channelCount: 1, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 }, dependencies);

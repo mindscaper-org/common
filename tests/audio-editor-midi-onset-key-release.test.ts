@@ -17,7 +17,7 @@ const control = (number: number, value = 0): number[] => [0, 0xb0, number, value
 const peak = (samples: Float32Array): number => samples.subarray(100, 1000).reduce((value, sample) => Math.max(value, Math.abs(sample)), 0);
 
 for (const mode of [123, 124, 125, 126, 127]) for (const after of [false, true]) {
-	test(`public duration edit preserves mode ${String(mode)} ${after ? 'after' : 'before'} its same-tick onset`, async context => {
+	test(`public duration edit preserves mode ${mode} ${after ? 'after' : 'before'} its same-tick onset`, async context => {
 		const { controller, pcm } = await midiControllerPcmFixture();
 		context.after(async () => { await controller.dispose(); });
 		await controller.actions.project.importFiles([file(after ? [...on, ...control(mode)] : [...control(mode), ...on])]);
@@ -103,7 +103,7 @@ test('a mode on a separate controller-only track remains attached to its unique 
 	assert.ok(f.saves[0]!.bytes instanceof Uint8Array);
 });
 
-for (const held of [false, true]) test(`shared-channel causal release keeps file import and regenerated PCM (sustain ${String(held)})`, async context => {
+for (const held of [false, true]) test(`shared-channel causal release keeps file import and regenerated PCM (sustain ${held})`, async context => {
 	const { controller, pcm } = await midiControllerPcmFixture();
 	context.after(async () => { await controller.dispose(); });
 	const first = [...(held ? control(64, 127) : []), ...on, 0x87, 0x40, 255, 47, 0];
@@ -121,7 +121,7 @@ for (const held of [false, true]) test(`shared-channel causal release keeps file
 	else assert.equal(peak(samples), 0);
 });
 
-for (const release of [64, 121, 120]) test(`immediate key release follows later damper termination ${String(release)} across synchronous tracks`, async () => {
+for (const release of [64, 121, 120]) test(`immediate key release follows later damper termination ${release} across synchronous tracks`, async () => {
 	const first = [...control(64, 127), ...on, 0x87, 0x40, 255, 47, 0];
 	const second = [...control(123), 0x83, 0x60, 0xb0, release, 0, 0x83, 0x60, 255, 47, 0];
 	const bytes = Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 1, 0, 2, 1, 224,

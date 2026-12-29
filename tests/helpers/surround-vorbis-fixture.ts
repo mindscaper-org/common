@@ -454,7 +454,7 @@ const REFERENCE = [
 
 export function surroundVorbisFixture(channelCount: 2 | 6): File {
 	return new File([Uint8Array.from(Buffer.from(channelCount === 6 ? SURROUND : STEREO, 'base64'))],
-		`Vorbis-${String(channelCount)}ch.ogg`, { type: 'audio/ogg' });
+		`Vorbis-${channelCount}ch.ogg`, { type: 'audio/ogg' });
 }
 
 export function surroundVorbisReference(): readonly Float32Array[] {

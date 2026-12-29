@@ -8,7 +8,7 @@ import { clipLoopUpdateFields, readClipLoop } from '../src/common/editor/audio-c
 import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { prepareExactClipEffectResultCommands } from '../src/common/editor/controller/effects/internal/effect-result-clip-commands.ts';
 
-for (const factor of [1, 2]) test(`a rendered selection effect consumes baked repetitions at output ratio ${String(factor)}`, () => {
+for (const factor of [1, 2]) test(`a rendered selection effect consumes baked repetitions at output ratio ${factor}`, () => {
 	const original = { ...createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 100, sourceDurationFrames: 100 }),
 		kind: 'audio' as const, timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 100, durationFrames: 100,
 		opaqueExtensions: { retained: { value: 'authored' } } };

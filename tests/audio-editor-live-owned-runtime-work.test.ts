@@ -26,7 +26,7 @@ test('cross-rate live Noise Reduction reuses bounded private PCM planes with exa
 	} });
 	context.after(() => { globalThis.Float32Array = original; });
 	assert.equal(renderLiveWork('converted-noise'), 'b677194c18e9f1d592893a0189316c1b30eab8952d69b0afbd2bef139a6e7cbe');
-	assert.ok(arrays <= 12, `bounded PCM allocations: ${String(arrays)}`);
+	assert.ok(arrays <= 12, `bounded PCM allocations: ${arrays}`);
 });
 
 test('live compressor delay advances a PCM ring without copying the whole lookahead history', (context) => {

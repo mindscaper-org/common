@@ -60,7 +60,7 @@ test('all filter release estimates cover charged mono/stereo histories below min
 		processor.processBlock([], release, frames + 128);
 		for (const channel of release) {
 			const residual = channel.subarray(frames);
-			assert.ok(residual.every((sample) => Number.isFinite(sample) && Math.abs(sample) <= .0001), `${type} release at ${String(frames)} frames`);
+			assert.ok(residual.every((sample) => Number.isFinite(sample) && Math.abs(sample) <= .0001), `${type} release at ${frames} frames`);
 		}
 	}
 });

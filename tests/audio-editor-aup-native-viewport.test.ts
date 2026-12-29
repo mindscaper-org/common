@@ -64,7 +64,7 @@ for (const { generation, modernVerticalPosition } of [
 	{ generation: 'aup4', modernVerticalPosition: null },
 	{ generation: 'aup3', modernVerticalPosition: 507 },
 	{ generation: 'aup4', modernVerticalPosition: 0x7fff_ffff },
-] as const) test(`native vertical position ${String(modernVerticalPosition ?? 'legacy')} survives stock ${generation} export`, async context => {
+] as const) test(`native vertical position ${modernVerticalPosition ?? 'legacy'} survives stock ${generation} export`, async context => {
 	const sourceGeneration = modernVerticalPosition === null ? 'aup3' : 'aup4';
 	const expectedVerticalPosition = modernVerticalPosition ?? view.legacyVerticalPosition;
 	const saved = new SQL.Database();

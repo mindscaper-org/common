@@ -57,12 +57,12 @@ test('paste into a dense existing track indexes clip IDs once through planning a
 	const count = 2_000;
 	let idReads = 0;
 	const clips = Array.from({ length: count }, (_, index): ControllerClip => ({
-		...clip(`clip-${String(index)}`, index * 4),
-		get id() { idReads++; return `clip-${String(index)}`; },
+		...clip(`clip-${index}`, index * 4),
+		get id() { idReads++; return `clip-${index}`; },
 	}));
 	const value = fixture(clips);
 	idReads = 0;
 	assert.equal(await commitPasteIntoExistingClipCommand(value.request), 'committed');
 	assert.equal(value.writes(), 1);
-	assert.ok(idReads <= count * 5, `expected linear ID reads, received ${String(idReads)}`);
+	assert.ok(idReads <= count * 5, `expected linear ID reads, received ${idReads}`);
 });

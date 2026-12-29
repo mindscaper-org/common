@@ -306,7 +306,7 @@ function coordinatorFixture(options: Readonly<{ historyLimit?: number }> = {}) {
 		},
 		allocateDerivedSourceId({ trackId }) {
 			nextDerived += 1;
-			return `${trackId}-freeze-${String(nextDerived)}`;
+			return `${trackId}-freeze-${nextDerived}`;
 		},
 		async hashSourceContent({ source }) {
 			const sourceId = String((source as Readonly<Record<string, unknown>>).id);

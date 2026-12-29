@@ -20,7 +20,7 @@ test('spreadsheet gain edits preserve quiet values and can mute an already quiet
 	for (const [initial, entered, expected] of [[0, '-260', '-260'], [1e-13, '-Infinity', '-Infinity'], [1e-13, '-280', '-280']] as const) {
 		const project = fixture(initial);
 		const command = planClipSpreadsheetEdits(project, [{ clipId: 'clip', column: 'gain', value: entered }]);
-		assert.ok(command, `${String(initial)} -> ${entered} must create an edit`);
+		assert.ok(command, `${initial} -> ${entered} must create an edit`);
 		const changed = applyEditorCommand(project, command);
 		assert.equal(getClipSpreadsheetRows(changed)[0]?.cells.gain, expected);
 	}

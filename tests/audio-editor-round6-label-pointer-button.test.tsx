@@ -9,7 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const control of ['label-box', 'left-ear', 'right-ear']) for (const button of [0, 1, 2]) {
-	test(`timeline label ${control} publishes only primary drags: hardware ${String(button)}`, async () => {
+	test(`timeline label ${control} publishes only primary drags: hardware ${button}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorReact = globals.React;

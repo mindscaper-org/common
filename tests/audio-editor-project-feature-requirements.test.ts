@@ -502,8 +502,8 @@ test('feature requirement collection and strings enforce published non-raiseable
 	assert.ok(limits.maximumDisplayNameLength > 0 && limits.maximumDisplayNameLength <= 1_024);
 
 	const tooMany = createFixtureArray(limits.maximumRequirements + 1, (index) => requirement({
-		id: `requirement-${String(index)}`,
-		featureId: `org.soundscaper.native.feature-${String(index)}`,
+		id: `requirement-${index}`,
+		featureId: `org.soundscaper.native.feature-${index}`,
 	}));
 	assert.throws(
 		() => normalizeProjectFeatureRequirements(manifest(tooMany), { sources: SOURCES }),

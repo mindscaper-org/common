@@ -27,7 +27,7 @@ test('maps all N+1 local sequence boundaries and exact interior coordinates acro
 	];
 	assert.equal(expectedBoundaries.length, mapper.outerFrameCount + 1);
 	for (const [outerFrame, expected] of expectedBoundaries.entries()) {
-		assert.deepEqual(mapper.mapOuterFrame(outerFrame), expected, `outer boundary ${String(outerFrame)}`);
+		assert.deepEqual(mapper.mapOuterFrame(outerFrame), expected, `outer boundary ${outerFrame}`);
 	}
 	assert.deepEqual(mapper.mapOuterFrame({ num: 7, den: 2 }), fraction(105n, 8n));
 	assert.deepEqual(mapper.mapOuterFrame({ numerator: 7n, denominator: 2n }), fraction(105n, 8n));

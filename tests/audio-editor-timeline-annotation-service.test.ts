@@ -385,7 +385,7 @@ function serviceFixture(options: ServiceFixtureOptions = {}) {
 		state,
 		getProject: () => project,
 		editingBlocked: () => options.editingBlocked === true,
-		createId: () => ids.shift() ?? `annotation-${String(commands.length + 1)}`,
+		createId: () => ids.shift() ?? `annotation-${commands.length + 1}`,
 		getPositionFrames: () => options.positionFrame ?? 0,
 		commit: (command) => {
 			commits += 1;

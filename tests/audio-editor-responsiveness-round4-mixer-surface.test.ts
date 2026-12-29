@@ -40,7 +40,7 @@ void test('Soundscaper new sends skip the second edge filter when no old matchin
 	try { applySoundscaperMixerSurfaceCommand(project, { type: 'mixer/route-update', trackId: 'track',
 		changes: { sends: Object.fromEntries(project.mixer.sends.map(send => [send.id, 1])) } }); }
 	finally { Array.prototype.filter = original; }
-	context.diagnostic(`120 new sends: ${String(filters)} assignment/send edge filters`);
+	context.diagnostic(`120 new sends: ${filters} assignment/send edge filters`);
 	assert.equal(filters, 120);
 });
 

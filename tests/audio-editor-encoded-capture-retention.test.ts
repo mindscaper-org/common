@@ -24,7 +24,7 @@ for (const durable of [false, true]) {
 			let spool: Awaited<ReturnType<typeof appendCapture>> | undefined;
 			spools.retainedMediaChunkTokens = async () => {
 				const tokens = await snapshot();
-				spool = await appendCapture(spools, `case-${String(durable)}-${String(opfs)}`);
+				spool = await appendCapture(spools, `case-${durable}-${opfs}`);
 				assert.equal(tokens.has(spool.spoolToken), false);
 				return tokens;
 			};

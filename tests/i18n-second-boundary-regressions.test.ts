@@ -66,7 +66,7 @@ test('presentation messages refuse null and exotic nested parameter values befor
 test('presentation messages cap recursive nesting before formatter stack exhaustion', () => {
 	let message: Record<string, unknown> = { key: 'leaf' };
 	for (let index = 0; index < 33; index += 1) {
-		message = { key: `level-${String(index)}`, parameters: { next: message } };
+		message = { key: `level-${index}`, parameters: { next: message } };
 	}
 	assert.throws(
 		() => freezePresentationMessage(message as unknown as LocalizedPresentationMessage),

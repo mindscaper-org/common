@@ -8,7 +8,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function project(count: number) {
 	const tracks = createFixtureArray(count, (index) => ({
-		id: `track-${String(index)}`, type: 'audio', effects: [],
+		id: `track-${index}`, type: 'audio', effects: [],
 	}));
 	const groups: MixerStripV21[] = tracks.map(({ id }) => ({
 		id: `group-${id}`, name: id, color: '', gain: 1, pan: 0, mute: false,

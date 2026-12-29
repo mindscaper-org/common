@@ -11,7 +11,7 @@ import LocalAssistanceGuidedReview from '../src/common/editor/ui/dialogs/LocalAs
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-for (const initialGain of [1, 0]) test(`actual original and enhanced Guided auditions start at ${String(initialGain)} and preserve review through live and paused gain changes`, async () => {
+for (const initialGain of [1, 0]) test(`actual original and enhanced Guided auditions start at ${initialGain} and preserve review through live and paused gain changes`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

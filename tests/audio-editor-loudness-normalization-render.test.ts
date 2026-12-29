@@ -361,7 +361,7 @@ test('an authored 7.1 BWF capture gives rear surrounds unity loudness weight', a
 	assert.ok(bext.loudnessValue !== null);
 	assert.ok(
 		Math.abs(Number(bext.loudnessValue) - expectedLoudness) <= 0.01,
-		`rear-only BWF measured ${String(bext.loudnessValue)} instead of ${String(expectedLoudness)}`,
+		`rear-only BWF measured ${bext.loudnessValue} instead of ${expectedLoudness}`,
 	);
 });
 

@@ -39,7 +39,7 @@ test('composed Framescaper actions preserve ordinary trim and commit roll/ripple
 	const fixture = createPersistedVideoProject({ timeline: true });
 	const store = createProjectStore({
 		indexedDB: null,
-		databaseName: `framescaper-roll-ripple-controller-${String(Date.now())}`,
+		databaseName: `framescaper-roll-ripple-controller-${Date.now()}`,
 		memoryFallback: true,
 		preferOpfs: false,
 	});

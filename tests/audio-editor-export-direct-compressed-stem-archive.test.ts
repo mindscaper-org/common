@@ -322,9 +322,9 @@ function projectFixture(durationFrames: number, trackCount: number, masterChanne
 			sourceStartFrame: 0, durationFrames,
 		}],
 		tracks: createFixtureArray(trackCount, (index) => ({
-			id: `track-${String(index + 1)}`,
+			id: `track-${index + 1}`,
 			type: 'audio',
-			name: index === 0 ? 'Voice' : index === 1 ? 'Music' : `Track ${String(index + 1)}`,
+			name: index === 0 ? 'Voice' : index === 1 ? 'Music' : `Track ${index + 1}`,
 			clipIds: index === 0 ? ['clip'] : [],
 			effectsActive: true,
 			effects: [],

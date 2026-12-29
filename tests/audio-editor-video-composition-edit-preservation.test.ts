@@ -163,7 +163,7 @@ test('clipboard V6 copy and paste carry detached video composition and baseline 
 	let nextId = 0;
 	const command = preparePasteCommand(descriptor, {
 		atFrame: 48_000, mode: 'reject', project: commandProject,
-	}, (prefix = 'id') => `${prefix}-${String(nextId++)}`);
+	}, (prefix = 'id') => `${prefix}-${nextId++}`);
 	try {
 		applyFramescaperProjectCommandComposition(
 			FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE,

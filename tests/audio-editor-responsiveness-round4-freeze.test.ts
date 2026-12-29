@@ -13,7 +13,7 @@ void test('freeze install shares exact clip/source proofs instead of inspecting 
 	try { after = installAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: null, replacementFreeze: freeze,
 		derivedSource, sourceContentIdentities }); }
 	finally { work.restore(); }
-	context.diagnostic(`120 inputs / 120 sources: ${String(work.reads())} original record ID descriptor reads`);
+	context.diagnostic(`120 inputs / 120 sources: ${work.reads()} original record ID descriptor reads`);
 	assert.ok(work.reads() <= 600, String(work.reads()));
 	assert.equal((after!.sources as unknown[]).length, 121);
 	assert.equal(Object.hasOwn(project.tracks[0]!, 'audioFreeze'), false);
@@ -30,7 +30,7 @@ for (const operation of ['install', 'remove', 'commit'] as const) void test(`fre
 		else commitAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: freeze, operationDigests: digests,
 			derivedSourceContentSha256: 'a'.repeat(64), derivedClip });
 	} finally { work.restore(); }
-	context.diagnostic(`${operation}: ${String(work.reads())} original track-collection snapshots`);
+	context.diagnostic(`${operation}: ${work.reads()} original track-collection snapshots`);
 	assert.equal(work.reads(), 1);
 });
 
@@ -41,7 +41,7 @@ void test('freeze commit reuses the proven editable clip records and IDs when re
 	try { after = commitAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: freeze, operationDigests: digests,
 		derivedSourceContentSha256: 'a'.repeat(64), derivedClip }); }
 	finally { work.restore(); }
-	context.diagnostic(`120-clip commit: ${String(work.reads())} original clip record ID inspections`);
+	context.diagnostic(`120-clip commit: ${work.reads()} original clip record ID inspections`);
 	assert.ok(work.reads() <= 240, String(work.reads()));
 	assert.equal((after!.clips as unknown[]).length, 1);
 	assert.equal((after!.sources as unknown[]).length, 1);
@@ -55,7 +55,7 @@ void test('freeze refresh reuses the exact source snapshot and expected current 
 	try { installAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: freeze, replacementFreeze: freeze,
 		derivedSource, sourceContentIdentities }); }
 	finally { current.restore(); sources.restore(); }
-	context.diagnostic(`refresh: ${String(sources.reads())} source snapshots; ${String(current.reads())} current freeze field inspections`);
+	context.diagnostic(`refresh: ${sources.reads()} source snapshots; ${current.reads()} current freeze field inspections`);
 	assert.equal(sources.reads(), 1);
 	assert.equal(current.reads(), 2);
 });
@@ -65,6 +65,6 @@ for (const kind of ['clip', 'source'] as const) void test(`freeze install reuses
 	const work = selectedFreezeRecordCounter(`${kind}-`, kind === 'clip' ? 'sourceId' : 'contentSha256');
 	try { installAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: null, replacementFreeze: freeze, derivedSource, sourceContentIdentities }); }
 	finally { work.restore(); }
-	context.diagnostic(`${kind}: ${String(work.reads())} selected-only record admissions`);
+	context.diagnostic(`${kind}: ${work.reads()} selected-only record admissions`);
 	assert.equal(work.reads(), 0);
 });

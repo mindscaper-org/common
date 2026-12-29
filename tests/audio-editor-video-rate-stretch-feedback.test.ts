@@ -30,7 +30,7 @@ test('both edges report the derived rate and exact conformed program timecode', 
 			copy: COPY,
 			label: (sample: number, sequenceId?: string) => {
 				labels.push([sample, sequenceId]);
-				return `TC:${String(sample)}`;
+				return `TC:${sample}`;
 			},
 			setStatus: (message, state) => statuses.push([message, state]),
 		});

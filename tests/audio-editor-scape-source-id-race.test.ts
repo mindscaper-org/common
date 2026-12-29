@@ -26,7 +26,7 @@ test('concurrent Scape imports keep both PCM bodies when source IDs collide acro
 	const options = {
 		indexedDB,
 		preferOpfs: false,
-		databaseName: `scape-source-race-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `scape-source-race-${Date.now()}-${Math.random()}`,
 	};
 	const firstStore = createProjectStore(options);
 	const secondStore = createProjectStore(options);
@@ -72,7 +72,7 @@ async function audioArchive(context: TestContext, projectId: string, sample: num
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,
-		databaseName: `scape-source-race-export-${projectId}-${String(Math.random())}`,
+		databaseName: `scape-source-race-export-${projectId}-${Math.random()}`,
 	});
 	context.after(async () => { await store.close(); });
 	const writer = await store.beginSourceWrite(SOURCE_ID, {

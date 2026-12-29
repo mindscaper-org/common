@@ -168,7 +168,7 @@ test('current video paste uses one destination frame anchor and the owning seque
 		atFrame: 2_756,
 		trackMap: { 'source-track': 'target-track' },
 		project: runtime,
-	}, () => `pasted-${String(nextId++)}`);
+	}, () => `pasted-${nextId++}`);
 	const pasted = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 	const results = pasted.clips
 		.filter((candidate) => String(candidate.id).startsWith('pasted-'))
@@ -248,7 +248,7 @@ test('overlap paste conforms collision trimming with its linked audio target', (
 			'copy-audio-track': 'target-audio-track',
 		},
 		project: runtime,
-	}, (prefix) => `${prefix}-pasted-${String(nextId++)}`);
+	}, (prefix) => `${prefix}-pasted-${nextId++}`);
 	const pasted = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 	const targetAudio = pasted.clips.find(({ id }) => id === 'target-audio');
 
@@ -268,7 +268,7 @@ test('overlap paste conforms collision trimming with its linked audio target', (
 			'copy-audio-track': 'target-audio-track',
 		},
 		project: runtime,
-	}, (prefix) => `${prefix}-replacement-${String(replacementId++)}`) as AudioEditorCommand, { now: NOW });
+	}, (prefix) => `${prefix}-replacement-${replacementId++}`) as AudioEditorCommand, { now: NOW });
 	const survivingVideo = replacement.clips.find(({ id }) => id === 'target-video');
 	const survivingAudio = replacement.clips.find(({ id }) => id === 'target-audio');
 
@@ -382,7 +382,7 @@ function pasteCrossRateVideo(options: {
 		mode: options.mode,
 		trackMap: { 'copy-track': 'target-track' },
 		project: runtime,
-	}, (prefix) => `${prefix}-${String(nextId++)}`);
+	}, (prefix) => `${prefix}-${nextId++}`);
 	const result = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 
 	assert.equal(validateCurrentAudioEditorProject(result), true);

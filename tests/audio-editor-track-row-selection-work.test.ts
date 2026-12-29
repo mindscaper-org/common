@@ -34,7 +34,7 @@ test('unchanged large selections narrow by local row membership on repeated noti
 		assert.equal(reader.read({ ...props, selectedTrackId: `other-${notification}` }).selectedClipIdSet,
 			first.selectedClipIdSet);
 	}
-	assert.ok(probes < 2_000, `100 row notifications performed ${String(probes)} global membership probes`);
+	assert.ok(probes < 2_000, `100 row notifications performed ${probes} global membership probes`);
 });
 
 test('mutating a native global selection remains live and newly narrowed values retain source order', () => {

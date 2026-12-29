@@ -344,7 +344,7 @@ function serviceFixture(options: FixtureOptions = {}) {
 			return {
 				loadProject: () => undefined,
 				async renderMixRealtime(renderOptions: Readonly<Record<string, unknown>>) {
-					events.push(`render:${String(index)}`);
+					events.push(`render:${index}`);
 					renderTargets.push(renderOptions);
 					assert.equal(retained, 0, 'the preceding encoded stem must be cleaned before the next render');
 					if (options.failure === 'render' && index === 0) throw new Error('render failed');
@@ -353,11 +353,11 @@ function serviceFixture(options: FixtureOptions = {}) {
 					) => PromiseLike<unknown> | unknown;
 					await onChunk([Float32Array.of(index), Float32Array.of(index)], { sampleRate: 48_000 });
 				},
-				dispose: async () => { events.push(`render:dispose:${String(index)}`); },
+				dispose: async () => { events.push(`render:dispose:${index}`); },
 			};
 		},
 		createExportPlan: () => plan,
-		createStableId: () => `stage-${String(sinkIndex)}`,
+		createStableId: () => `stage-${sinkIndex}`,
 		createStreamingStemArchive: async () => {
 			events.push('legacy-archive:create');
 			return {
@@ -383,14 +383,14 @@ function serviceFixture(options: FixtureOptions = {}) {
 				persistent: true,
 				write: (chunk: Uint8Array) => { chunks.push(Uint8Array.from(chunk).buffer); },
 				close: async (mimeType: string) => {
-					events.push(`staging:close:${String(index)}`);
+					events.push(`staging:close:${index}`);
 					return new Blob(chunks.length ? chunks : [Uint8Array.of(82, 73, 70, 70).buffer], { type: mimeType });
 				},
 				remove: async () => {
-					events.push(`staging:remove:${String(index)}`);
+					events.push(`staging:remove:${index}`);
 					if (options.failure === 'staging-cleanup' && index === 0) throw new Error('staging cleanup failed');
 				},
-				abort: async () => { events.push(`staging:abort:${String(index)}`); },
+				abort: async () => { events.push(`staging:abort:${index}`); },
 			};
 		},
 		createWavStreamEncoder: (settings: Readonly<Record<string, unknown>>) => ({
@@ -410,7 +410,7 @@ function serviceFixture(options: FixtureOptions = {}) {
 			dispose: () => { events.push('ffmpeg:dispose'); },
 			encode: async (_bytes: Uint8Array, format: string, settings: Readonly<Record<string, unknown>>) => {
 				const index = encodeIndex++;
-				events.push(`encode:${String(index)}`);
+				events.push(`encode:${index}`);
 				ffmpegFormats.push(format);
 				ffmpegSettings.push(settings);
 				if (options.offlineEncodeFailureIndex === index) throw new Error('offline codec failed');
@@ -421,13 +421,13 @@ function serviceFixture(options: FixtureOptions = {}) {
 					bytes, byteLength: bytes.byteLength, mimeType: plan.mimeType,
 					cleanup: async () => {
 						retained -= 1;
-						events.push(`encoded:cleanup:${String(index)}`);
+						events.push(`encoded:cleanup:${index}`);
 					},
 				};
 			},
 			async encodeFile(file: Blob, format: string) {
 				const index = encodeIndex++;
-				events.push(`encode:${String(index)}`);
+				events.push(`encode:${index}`);
 				ffmpegFormats.push(format);
 				assert.equal(file.type, 'audio/wav');
 				assert.ok(file.size > 0);
@@ -441,7 +441,7 @@ function serviceFixture(options: FixtureOptions = {}) {
 					bytes, byteLength: bytes.byteLength, mimeType: plan.mimeType,
 					cleanup: async () => {
 						retained -= 1;
-						events.push(`encoded:cleanup:${String(index)}`);
+						events.push(`encoded:cleanup:${index}`);
 					},
 				};
 			},
@@ -476,7 +476,7 @@ function serviceFixture(options: FixtureOptions = {}) {
 		options: {
 			async renderSnapshot() {
 				const index = offlineRenderIndex++;
-				events.push(`render:offline:${String(index)}`);
+				events.push(`render:offline:${index}`);
 				if (options.offlineRenderFailureIndex === index) {
 					if (options.staleOnOfflineRenderFailure) stale = true;
 					throw new Error('offline renderer failed');

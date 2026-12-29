@@ -4,7 +4,7 @@ import test from 'node:test';
 import { AUDACITY_SHORTCUT_IMPORT_MAX_BYTES, parseAudacityShortcutImport } from '../src/common/editor/audacity-shortcut-import.ts';
 import { largeAudacityShortcutXml } from './helpers/audacity-large-shortcut-fixture.ts';
 
-for (const formatted of [false, true]) test(`a full Audacity keymap ignores unavailable commands with indentation=${String(formatted)}`, () => {
+for (const formatted of [false, true]) test(`a full Audacity keymap ignores unavailable commands with indentation=${formatted}`, () => {
 	const xml = largeAudacityShortcutXml(formatted);
 	assert.ok(Buffer.byteLength(xml) < AUDACITY_SHORTCUT_IMPORT_MAX_BYTES / 4);
 	const plan = parseAudacityShortcutImport(xml, { 'file-open': ['Ctrl+O'] }, { availableActionIds: ['new-mono-track'] });

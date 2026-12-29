@@ -44,11 +44,11 @@ function assertPlanes(actual: readonly Float32Array[], original: readonly Float3
 	for (const [channel, expected] of original.entries()) {
 		const plane = actual[channel];
 		assert.ok(plane && plane.length === expected.length);
-		assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[frame])), -1, `Channel ${String(channel + 1)}`);
+		assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[frame])), -1, `Channel ${channel + 1}`);
 	}
 }
 
-for (const width of [1, 3, 6, 32]) test(`Relink recovers an undeclared ${String(width)}-plane OTIO source and its original default assignment`, async context => {
+for (const width of [1, 3, 6, 32]) test(`Relink recovers an undeclared ${width}-plane OTIO source and its original default assignment`, async context => {
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
 	const saved: Blob[] = [];
@@ -160,7 +160,7 @@ for (const fixture of ['declared width', 'later declared width', 'authored bus',
 	assert.deepEqual(controller.project, before);
 });
 
-for (const width of [1, 6]) test(`OTIO ${String(width)}-plane Relink preserves another track’s authored map`, async context => {
+for (const width of [1, 6]) test(`OTIO ${width}-plane Relink preserves another track’s authored map`, async context => {
 	const { controller } = await controllerSession(context);
 	const input = new File([JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name: 'Dialogue edit', tracks: { OTIO_SCHEMA: 'Stack.1', children: [
 		{ OTIO_SCHEMA: 'Track.1', kind: 'Audio', children: [cut('Dialogue')] },

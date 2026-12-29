@@ -145,7 +145,7 @@ test('runtime-family failure diagnostics contain only closed categories and a sa
 	for (const code of [-1073741819, 3221225477]) {
 		assert.equal(assistanceRuntimeFamilyFailureDiagnostic(
 			new AssistanceRuntimeFamilyError('worker-error', 'llama-cpp',
-				`The authenticated llama.cpp CLI did not complete successfully (exit code ${String(code)}).`, JOB_ID),
+				`The authenticated llama.cpp CLI did not complete successfully (exit code ${code}).`, JOB_ID),
 			'editorial-generation').exitCode, code);
 	}
 	assert.equal(assistanceRuntimeFamilyFailureDiagnostic(

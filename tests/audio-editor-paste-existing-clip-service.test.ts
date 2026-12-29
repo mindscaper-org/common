@@ -144,7 +144,7 @@ function derivedFixture(overrides: Partial<ExistingClipPasteDerivedSourcesPort> 
 			return result.map((channel) => channel.slice());
 		},
 		async persistDerivedSource(template, output, name, prefix) {
-			events.push(`persist:${template.id}:${String(prefix)}`);
+			events.push(`persist:${template.id}:${prefix}`);
 			const id = persisted.length === 0 ? 'joined-source' : `joined-source-${persisted.length + 1}`;
 			const record: DerivedSourceRecord = {
 				source: { ...template, id, storageKey: id, name, frameCount: output[0]!.length },

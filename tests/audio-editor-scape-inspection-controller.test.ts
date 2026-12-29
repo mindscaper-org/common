@@ -107,7 +107,7 @@ test('controller disposal joins every Scape inspection generation through gated 
 		const inspect = controller.actions.project.inspectScape;
 		if (typeof inspect !== 'function') throw new TypeError('Scape inspection must be callable.');
 		const inspectGeneration = (index: number): Promise<unknown> => inspect(
-			new Blob([`synthetic archive ${String(index)}`]),
+			new Blob([`synthetic archive ${index}`]),
 			{
 				archiveReaderFactory: (_input: Blob, signal?: AbortSignal) => {
 					assert.ok(signal);
@@ -122,10 +122,10 @@ test('controller disposal joins every Scape inspection generation through gated 
 							return false;
 						},
 						async close() {
-							events.push(`reader-${String(index)}-close-start`);
+							events.push(`reader-${index}-close-start`);
 							closeStarted[index]?.resolve();
 							await closeGates[index]?.promise;
-							events.push(`reader-${String(index)}-close-end`);
+							events.push(`reader-${index}-close-end`);
 						},
 					};
 				},
@@ -329,7 +329,7 @@ function createObservedStore(events: string[], name: string) {
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,
-		databaseName: `${name}-${String(Date.now())}-${String(Math.random())}`,
+		databaseName: `${name}-${Date.now()}-${Math.random()}`,
 	});
 	const close = store.close.bind(store);
 	store.close = () => {
@@ -354,11 +354,11 @@ async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> 
 }
 
 async function closeEnded(events: readonly string[], index: number): Promise<void> {
-	const expected = `reader-${String(index)}-close-end`;
+	const expected = `reader-${index}-close-end`;
 	for (let turn = 0; turn < 20 && !events.includes(expected); turn += 1) {
 		await waitForImmediate();
 	}
-	assert.ok(events.includes(expected), `reader ${String(index)} did not finish closing`);
+	assert.ok(events.includes(expected), `reader ${index} did not finish closing`);
 }
 
 function nestedErrorContains(error: unknown, expected: unknown): boolean {

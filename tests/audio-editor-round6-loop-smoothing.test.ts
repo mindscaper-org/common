@@ -12,7 +12,7 @@ const clip: SampleEditClip = { id: 'middle', sourceId: source.id, timelineStartF
 	sourceStartFrame: 0, sourceDurationFrames: 96, durationFrames: 64,
 	opaqueExtensions: { 'org.soundscaper.clip-loop/v1': { periodFrames: 96, offsetFrames: 64 } } };
 
-for (const reversed of [false, true]) test(`wrapped loop smoothing maps both audible intervals: reversed=${String(reversed)}`, () => {
+for (const reversed of [false, true]) test(`wrapped loop smoothing maps both audible intervals: reversed=${reversed}`, () => {
 	assert.deepEqual(createSmoothSampleRange({ clip: { ...clip, reversed }, source, startFrame: 64, endFrame: 128 }), {
 		startFrame: 0, endFrame: 96, channel: null,
 		segments: [{ startFrame: 0, endFrame: 32 }, { startFrame: 64, endFrame: 96 }],

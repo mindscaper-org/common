@@ -13,7 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 for (const paused of [false, true]) test(`MP63: opening an OS-delivered native project retires a ${paused ? 'paused' : 'playing'} take audition`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const runtime = createSoundscaperProjectRuntimeSelection();
-	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `take-preview-lifetime-${String(paused)}` });
+	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `take-preview-lifetime-${paused}` });
 	const previews: { state: string; readonly loadedProjects: EngineProject[] }[] = [];
 	const createPreviewEngine = () => {
 		const loadedProjects: EngineProject[] = [];

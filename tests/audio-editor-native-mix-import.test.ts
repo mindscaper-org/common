@@ -75,7 +75,7 @@ for (const held of [false, true]) test(`Ardour combines active ${held ? 'held' :
 	for (const frame of [0, 12005, 23999, 24000, 36011, 48000]) {
 		const trim = held ? frame < 24000 ? .5 : 1 : .5 + frame / 96000;
 		const fader = .25 + frame / 96000;
-		assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 })! - .8 * trim * fader) < 1e-5, `frame ${String(frame)}`);
+		assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 })! - .8 * trim * fader) < 1e-5, `frame ${frame}`);
 	}
 	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
 });

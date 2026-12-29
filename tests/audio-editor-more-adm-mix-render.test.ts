@@ -14,10 +14,10 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 for (const withObject of [false, true]) for (const replaceOriginals of [true, false]) {
-	test(`MP41: combined Mix and Render refuses to lose authored ADM delivery (object=${String(withObject)}, replace=${String(replaceOriginals)})`, async (context) => {
+	test(`MP41: combined Mix and Render refuses to lose authored ADM delivery (object=${withObject}, replace=${replaceOriginals})`, async (context) => {
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const projectRuntime = createSoundscaperProjectRuntimeSelection();
-		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `more-adm-mix-${String(withObject)}-${String(replaceOriginals)}` });
+		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `more-adm-mix-${withObject}-${replaceOriginals}` });
 		const source = createAudioSource({ id: 'source', frameCount: 8, channelCount: 1, sampleRate: 48_000 });
 		const writer = await store.beginSourceWrite(source.id, source); await writer.write([new Float32Array(8).fill(0.25)]); await writer.commit();
 		const clips = ['first', 'second'].map((id) => createAudioClip({ id: `${id}-clip`, sourceId: source.id,

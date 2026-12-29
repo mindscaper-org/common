@@ -80,8 +80,8 @@ for (const container of LINKED_PCM_CONTAINERS) test(
 	`portable Scape export turns linked ${container.label} into durable recipient-owned canonical PCM`,
 	async (context) => {
 	const indexedDB = createInstrumentedIndexedDB();
-	const senderDatabaseName = `linked-scape-sender-${String(Date.now())}-${String(Math.random())}`;
-	const recipientDatabaseName = `linked-scape-recipient-${String(Date.now())}-${String(Math.random())}`;
+	const senderDatabaseName = `linked-scape-sender-${Date.now()}-${Math.random()}`;
+	const recipientDatabaseName = `linked-scape-recipient-${Date.now()}-${Math.random()}`;
 	const externalPcmBytes = container.encode(SAMPLES);
 	const externalPcm = new Blob([exactArrayBuffer(externalPcmBytes)], { type: container.mimeType });
 	const canonicalBytes = canonicalPcmChunk(SAMPLES);

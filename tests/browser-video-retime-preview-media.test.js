@@ -21,7 +21,7 @@ test('the VFR fixture uses a broadly supported 8-bit AVC profile', () => {
 	const videoSizeOption = arguments_.indexOf('-video_size');
 	assert.notEqual(videoSizeOption, -1);
 	assert.equal(arguments_[videoSizeOption + 1],
-		`${String(videoRetimePreviewMedia.width)}x${String(videoRetimePreviewMedia.height)}`);
+		`${videoRetimePreviewMedia.width}x${videoRetimePreviewMedia.height}`);
 	const profileOption = arguments_.indexOf('-profile:v');
 	assert.notEqual(profileOption, -1);
 	assert.equal(arguments_[profileOption + 1], 'baseline');

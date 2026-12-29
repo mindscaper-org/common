@@ -30,11 +30,11 @@ function fixture(frameCount = 4, files?: SubprojectRuntime['files']) {
 		listProjects: () => Promise.resolve([...documents.values(), project]),
 		getLibraryId: () => Promise.resolve(libraryId),
 		commit: command => { project = applySoundscaperProjectCommand(project, command); },
-		createId: prefix => `${prefix}-${String(++serial)}`,
+		createId: prefix => `${prefix}-${++serial}`,
 		openProject: id => Promise.resolve(id), prepare: () => Promise.resolve(),
 		plan: () => ({ sampleRate: 48000, channelCount: 2, frameCount }),
 		render: async (node, geometry) => {
-			renders++; await beforeRender(node.project.id); const id = `audio-${String(++serial)}`;
+			renders++; await beforeRender(node.project.id); const id = `audio-${++serial}`;
 			return { source: { id, kind: 'audio', name: 'Scene', storageKey: id, ...geometry }, discard: () => { discarded++; return Promise.resolve(); } };
 		},
 		reportError: error => { throw error; }, wait: () => Promise.resolve(),

@@ -20,7 +20,7 @@ async function unusedLoopbackOrigin() {
 	const address = server.address();
 	assert.ok(address && typeof address !== 'string');
 	await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
-	return `http://127.0.0.1:${String(address.port)}`;
+	return `http://127.0.0.1:${address.port}`;
 }
 
 async function stageProductSites(
@@ -97,7 +97,7 @@ test('the nightly launcher binds each staged root to its authenticated browser o
 			starts.push({ root, host, port });
 			const productId = root.split('/').at(-1) ?? '';
 			return {
-				baseURL: `http://${host}:${String(port)}`,
+				baseURL: `http://${host}:${port}`,
 				close: async () => { closed.push(productId); },
 			};
 		},

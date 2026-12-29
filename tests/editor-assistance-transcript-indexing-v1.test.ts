@@ -90,7 +90,7 @@ function segment(startFrame: number, endFrame: number, text: string) {
 }
 
 function words(prefix: string, count: number): string {
-	return createFixtureArray(count, (index) => `${prefix}-${String(index)}`).join(' ');
+	return createFixtureArray(count, (index) => `${prefix}-${index}`).join(' ');
 }
 
 function tokenId(value: string): number {

@@ -113,7 +113,7 @@ test('every admitted MPEG-1 sample-rate, bitrate, and channel tuple is exact', a
 				}
 				const encoded = await execute(runtime, request);
 				assert.equal(encoded.status, 'executed',
-					`${String(sampleRate)}/${String(channelCount)}/${String(bitrateKbps)}`);
+					`${sampleRate}/${channelCount}/${bitrateKbps}`);
 				if (encoded.status !== 'executed') continue;
 				const stream = parseBundledMpegAudioStream(encoded.output, 'mp3');
 				assert.equal(stream.bitrateKbps, bitrateKbps);

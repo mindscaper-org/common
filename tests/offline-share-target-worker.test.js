@@ -247,7 +247,7 @@ test('a share larger than a stash may hold is refused whole rather than truncate
 test('a share of more files than a stash may hold is refused whole', async () => {
 	const files = Array.from(
 		{ length: sharedFilesLimits().maximumFiles + 1 },
-		(_value, index) => mediaFile(`Take ${String(index)}.wav`, 'shared'),
+		(_value, index) => mediaFile(`Take ${index}.wav`, 'shared'),
 	);
 
 	const { cacheStorage, location } = await submit(files);
@@ -274,7 +274,7 @@ test('pending shares beyond the limit drop the oldest rather than accumulating',
 	const limits = sharedFilesLimits();
 	const tokens = [];
 	for (let index = 0; index < limits.maximumPending + 2; index += 1) {
-		const { location } = await submit([mediaFile(`Take ${String(index)}.wav`, 'shared')], {
+		const { location } = await submit([mediaFile(`Take ${index}.wav`, 'shared')], {
 			cacheStorage,
 			cryptoImpl,
 			now: () => 1_000 + index,

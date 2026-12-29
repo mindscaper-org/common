@@ -13,12 +13,12 @@ surface.addEventListener('mousedown', (event) => {
 	const bounds = surface.getBoundingClientRect();
 	const x = Math.round(event.clientX - bounds.left);
 	const y = Math.round(event.clientY - bounds.top);
-	output.textContent = `pointer:${String(x)},${String(y)}`;
-	document.documentElement.dataset.pointer = `${String(x)},${String(y)}`;
+	output.textContent = `pointer:${x},${y}`;
+	document.documentElement.dataset.pointer = `${x},${y}`;
 	if (input.value) {
 		const destination = new URL('/input/result', location.origin);
 		destination.searchParams.set('value', input.value);
-		destination.searchParams.set('pointer', `${String(x)},${String(y)}`);
+		destination.searchParams.set('pointer', `${x},${y}`);
 		location.assign(destination.href);
 	}
 });

@@ -18,7 +18,7 @@ import { createFramescaperBaselineImageFixture } from './helpers/framescaper-bas
 import { normalizeFramescaperImageClipV1 } from '../src/common/editor/timeline-image-model.ts';
 
 for (const [offset, short] of [[-10, false], [-5, false], [0, false], [5, false], [45, false], [50, false], [0, true]] as const) {
-	test(`public Bin Overwrite at Title offset ${String(offset)}${short ? ' (complete coverage)' : ''} retains only uncovered native picture and one Undo`, async context => {
+	test(`public Bin Overwrite at Title offset ${offset}${short ? ' (complete coverage)' : ''} retains only uncovered native picture and one Undo`, async context => {
 		const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 			indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 			storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
@@ -94,7 +94,7 @@ for (const [offset, short] of [[-10, false], [-5, false], [0, false], [5, false]
 	});
 }
 
-for (const start of [0, 5]) test(`public Bin Overwrite at ${String(start)} retains animated image phase`, async context => {
+for (const start of [0, 5]) test(`public Bin Overwrite at ${start} retains animated image phase`, async context => {
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),

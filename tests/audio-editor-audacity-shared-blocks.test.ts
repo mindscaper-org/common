@@ -40,7 +40,7 @@ test('ten clips sharing a two-GiB recording require two GiB of backing PCM', () 
 		start: index * 262_144, frameCount: 262_144 }));
 	const frameCount = 2_048 * 262_144;
 	const sources = Array.from({ length: 10 }, (_, index): Aup4ImportSourcePlan => ({
-		sourceId: `source-${String(index)}`, sampleRate: 48_000, frameCount, channelCount: 1,
+		sourceId: `source-${index}`, sampleRate: 48_000, frameCount, channelCount: 1,
 		channelPlans: [{ sampleRate: 48_000, frameCount, outputFrames: frameCount, blocks }],
 	}));
 	const plan = planAudacitySampleBlockStorage(sources, 'pool');
@@ -104,7 +104,7 @@ test('invalid shared block ranges never publish a source', async (context) => {
 
 test('IndexedDB reopening preserves stereo block sharing and pruning keeps its backing source', async (context) => {
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
-	const options = { indexedDB, preferOpfs: false, databaseName: `shared-stereo-${String(Date.now())}` };
+	const options = { indexedDB, preferOpfs: false, databaseName: `shared-stereo-${Date.now()}` };
 	let store = createProjectStore(options);
 	context.after(async () => { await store.close(); });
 	const writer = await store.beginSourceWrite('pool', { sampleRate: 48_000, channelCount: 1, chunkFrames: 3 });

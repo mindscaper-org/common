@@ -9,7 +9,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('overwrite resolves a large target track without repeated clip catalog scans', () => {
 	let idReads = 0;
 	const clips = createFixtureArray(1_000, (index) => ({
-		get id() { idReads += 1; return `clip-${String(index)}`; },
+		get id() { idReads += 1; return `clip-${index}`; },
 		timelineStartFrame: index * 10,
 		durationFrames: 5,
 	}));
@@ -18,17 +18,17 @@ test('overwrite resolves a large target track without repeated clip catalog scan
 	idReads = 0;
 	const ranges: unknown = overwriteClipRanges({ clips, tracks: [track] }, [{ clip: moving, track, updated: moving }]);
 	assert.deepEqual(ranges, new Map([['clip-0', [[2, 5]]]]));
-	assert.ok(idReads <= 3_000, `overwrite read ${String(idReads)} clip IDs`);
+	assert.ok(idReads <= 3_000, `overwrite read ${idReads} clip IDs`);
 });
 
 test('overwrite propagates cuts through a linked chain without rescanning unrelated material', () => {
 	const chainLength = 100;
 	let unlinkedReads = 0;
-	const tracks = createFixtureArray(chainLength, (index) => ({ id: `track-${String(index)}`, clipIds: [] as string[] }));
+	const tracks = createFixtureArray(chainLength, (index) => ({ id: `track-${index}`, clipIds: [] as string[] }));
 	const linkedClips = tracks.flatMap((track, index) => {
 		const clips = [index - 1, index].filter(link => link >= 0 && link < chainLength - 1).map(link => ({
-			id: `${track.id}-link-${String(link)}`,
-			avLinkId: `link-${String(link)}`,
+			id: `${track.id}-link-${link}`,
+			avLinkId: `link-${link}`,
 			timelineStartFrame: 0,
 			durationFrames: 10,
 		}));
@@ -36,7 +36,7 @@ test('overwrite propagates cuts through a linked chain without rescanning unrela
 		return clips;
 	});
 	const unlinked = createFixtureArray(100, (index) => ({
-		id: `unlinked-${String(index)}`,
+		id: `unlinked-${index}`,
 		get avLinkId() { unlinkedReads += 1; return null; },
 		timelineStartFrame: 30 + index * 10,
 		durationFrames: 10,
@@ -49,7 +49,7 @@ test('overwrite propagates cuts through a linked chain without rescanning unrela
 		{ clip: { ...moving, id: 'duplicate-cut' }, track: lastTrack, updated: moving },
 	]);
 	assert.deepEqual(ranges, new Map(linkedClips.map(clip => [clip.id, [[0, 2], [5, 10]]])));
-	assert.ok(unlinkedReads <= 2 * unlinked.length, `overwrite inspected unlinked clips ${String(unlinkedReads)} times`);
+	assert.ok(unlinkedReads <= 2 * unlinked.length, `overwrite inspected unlinked clips ${unlinkedReads} times`);
 });
 
 test('overwrite keeps exact gaps when many cuts arrive out of timeline order', () => {
@@ -58,7 +58,7 @@ test('overwrite keeps exact gaps when many cuts arrive out of timeline order', (
 	const clip = { id: 'long', timelineStartFrame: 0, durationFrames: count * 4 };
 	const late = { id: 'late', timelineStartFrame: count * 4, durationFrames: 10 };
 	const state = createFixtureArray(count, (index) => {
-		const moving = { id: `moving-${String(index)}`, timelineStartFrame: (count - index - 1) * 4, durationFrames: 2 };
+		const moving = { id: `moving-${index}`, timelineStartFrame: (count - index - 1) * 4, durationFrames: 2 };
 		return { clip: moving, track, updated: moving };
 	});
 	assert.deepEqual(overwriteClipRanges({ clips: [clip, late], tracks: [track] }, state), new Map([
@@ -76,7 +76,7 @@ test('an adjacent cut only propagates through the links that it individually ove
 	const track = { id: 'target', clipIds: ['left', 'right'] };
 	const tracks = [track, { id: 'left-track', clipIds: ['left-partner'] }, { id: 'right-track', clipIds: ['right-partner'] }];
 	const state = [3, 5].map(timelineStartFrame => {
-		const clip = { id: `moving-${String(timelineStartFrame)}`, timelineStartFrame, durationFrames: 2 };
+		const clip = { id: `moving-${timelineStartFrame}`, timelineStartFrame, durationFrames: 2 };
 		return { clip, track, updated: clip };
 	});
 	assert.deepEqual(overwriteClipRanges({ clips, tracks }, state), new Map([

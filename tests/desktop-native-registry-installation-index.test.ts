@@ -6,9 +6,9 @@ import { DesktopPluginRegistry, type PluginScanObservation } from '../desktop/pl
 import { DesktopVampAnalyzerRegistry, type VampAnalyzerLibraryObservation } from '../desktop/vamp-analyzer-registry.ts';
 
 function effect(index: number): PluginScanObservation {
-	const stableId = `org.example.effect${String(index)}`;
+	const stableId = `org.example.effect${index}`;
 	return { format: 'vst3', stableId, bundleStableIds: [stableId], name: 'Effect', vendor: 'Example', version: '1',
-		platform: 'linux', architecture: 'x64', binaryPath: `/plugins/${String(index)}.vst3`, binaryBytes: 4096,
+		platform: 'linux', architecture: 'x64', binaryPath: `/plugins/${index}.vst3`, binaryBytes: 4096,
 		binarySha256: index.toString(16).padStart(64, '0'), identity: { dev: 1, ino: index + 2 }, classification: 'effect',
 		topologies: [{ inputChannels: 2, outputChannels: 2 }], realtimeSupported: true, offlineSupported: true,
 		reportedLatencyFrames: 0, compatibility: 'compatible', descriptorVersion: 1 };
@@ -16,7 +16,7 @@ function effect(index: number): PluginScanObservation {
 function library(): VampAnalyzerLibraryObservation {
 	return { kind: 'analyzer-library', format: 'vamp', libraryPath: '/plugins/analyzers.so', libraryBytes: 4096,
 		librarySha256: 'ab'.repeat(32), identity: { dev: 1, ino: 2 }, platform: 'linux', architecture: 'x64', compatibility: 'compatible',
-		descriptors: Array.from({ length: 128 }, (_, index) => ({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${String(index)}`,
+		descriptors: Array.from({ length: 128 }, (_, index) => ({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${index}`,
 			name: 'Analyzer', description: '', maker: 'Example', copyright: '', pluginVersion: 1, vampApiVersion: 2, inputDomain: 'time',
 			minimumChannels: 1, maximumChannels: 2, preferredStepSize: 512, preferredBlockSize: 1024, parameters: [], programs: [],
 			outputs: [{ identifier: 'events', name: 'Events', description: '', unit: '', binCount: 1, binNames: [], extents: null,
@@ -39,7 +39,7 @@ for (const kind of ['effect', 'vamp'] as const) test(`${kind} allowance replay r
 		return get.call(this, key) as unknown;
 	});
 	for (const id of ids) registry.allow(id);
-	assert.ok(lookups <= ids.length * 2, `allowance replay performed ${String(lookups)} installation lookups`);
+	assert.ok(lookups <= ids.length * 2, `allowance replay performed ${lookups} installation lookups`);
 	context.mock.restoreAll();
 	assert.ok(registry.describe().entries.every(entry => entry.eligible));
 	assert.equal(registry.forget(ids[0]!), true); assert.equal(registry.forget(ids[0]!), false);

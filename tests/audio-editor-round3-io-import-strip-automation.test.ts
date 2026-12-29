@@ -44,7 +44,7 @@ for (const scope of ['track', 'master'] as const) {
 		const exported = createDawprojectExport({ project: source });
 		let serial = 0;
 		const plan = buildDawprojectProject(parseDawprojectDocument(exported.projectXml), {
-			media: new Map(), createStableId: prefix => `${prefix}-${String(++serial)}`,
+			media: new Map(), createStableId: prefix => `${prefix}-${++serial}`,
 		});
 		const imported = importSoundscaperAudacityProject(createAudioEditorProjectV17(plan.project as never));
 		assert.equal(imported.automationLanes.length, 1);

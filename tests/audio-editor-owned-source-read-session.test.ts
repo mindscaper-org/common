@@ -70,11 +70,11 @@ test('owned sessions read PCM-container and legacy OPFS chunks', async () => {
 	], [], {
 		opfs: {
 			async readPcmContainerChunk(source: StorageRecord, chunkIndex: number) {
-				calls.push(`${String(source.id)}:${String(chunkIndex)}:container`);
+				calls.push(`${source.id}:${chunkIndex}:container`);
 				return { index: chunkIndex, frames: 1, channels: [Float32Array.of(0.25)] };
 			},
 			async readLegacyChunk(source: StorageRecord, chunkIndex: number) {
-				calls.push(`${String(source.id)}:${String(chunkIndex)}:legacy`);
+				calls.push(`${source.id}:${chunkIndex}:legacy`);
 				return { index: chunkIndex, frames: 1, channels: [Float32Array.of(0.75)] };
 			},
 		} as never,

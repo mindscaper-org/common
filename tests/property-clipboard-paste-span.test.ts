@@ -96,7 +96,7 @@ test('a paste into a sequence lands on that sequence video grid', () => {
 				assert.equal(result.sampleDelta, result.startFrame - atFrame);
 
 				for (const value of [result.startFrame, result.endFrame, sequenceFrame, sequenceFrameCount]) {
-					assert.ok(Number.isSafeInteger(value) && value >= 0, `${String(value)} left the safe frame domain`);
+					assert.ok(Number.isSafeInteger(value) && value >= 0, `${value} left the safe frame domain`);
 				}
 
 				// Conforming drifts by at most half a video frame plus the rounding
@@ -104,7 +104,7 @@ test('a paste into a sequence lands on that sequence video grid', () => {
 				const samplesPerVideoFrame = rate.den * sampleRate / rate.num;
 				assert.ok(
 					Math.abs(result.sampleDelta) <= samplesPerVideoFrame / 2 + 1,
-					`the anchor drifted by ${String(result.sampleDelta)} samples`,
+					`the anchor drifted by ${result.sampleDelta} samples`,
 				);
 			},
 		),

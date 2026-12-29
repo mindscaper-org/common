@@ -12,9 +12,9 @@ function chain(depth: number, cyclic = false): ReadonlyMap<string, ReadonlySet<s
 	const adjacency = new Map<string, ReadonlySet<string>>();
 	for (let index = 0; index < depth; index += 1) {
 		const next = index + 1 < depth
-			? [`n${String(index + 1)}`]
+			? [`n${index + 1}`]
 			: cyclic ? ['n0'] : [];
-		adjacency.set(`n${String(index)}`, new Set(next));
+		adjacency.set(`n${index}`, new Set(next));
 	}
 	return adjacency;
 }

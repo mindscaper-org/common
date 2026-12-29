@@ -48,10 +48,10 @@ test('pinned WASM follows all256 shared scalar samples, every alpha and ordered 
 function execute(source: Uint8Array, effects: readonly unknown[]): number[] {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `wheel_${String(n)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;
+		const next = `wheel_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;
 	}
 	core.FS.writeFile('wheel.rgba', source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
-	try { core.reset(); assert.equal(core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${String(source.length / 4)}x1`, '-i', 'wheel.rgba',
+	try { core.reset(); assert.equal(core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${source.length / 4}x1`, '-i', 'wheel.rgba',
 		'-filter_complex', filters.join(';'), '-map', `[${label}]`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', 'wheel-out.rgba'), 0, logs.join('\n'));
 		const output = core.FS.readFile('wheel-out.rgba'); assert.equal(output.length, source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('wheel.rgba'); try { core.FS.unlink('wheel-out.rgba'); } catch { /* Refused output can be absent. */ } }

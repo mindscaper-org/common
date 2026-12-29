@@ -19,7 +19,7 @@ const audio = (planes: readonly Float32Array[] = [left, right, third], rate = sa
 	new File([Uint8Array.from(encodeWav(planes, { sampleRate: rate, float: true }))], 'Dialogue.wav', { type: 'audio/wav' });
 
 function timeline(selectors: readonly string[], extra = ''): File {
-	const clips = selectors.map((selector, index) => `<clip name="Dialog ${String(index + 1)}" offset="${String(index)}s" duration="1s">
+	const clips = selectors.map((selector, index) => `<clip name="Dialog ${index + 1}" offset="${index}s" duration="1s">
 		<audio ref="r2" srcID="1" srcCh="${selector}" ${extra} start="1/4s" duration="1/2s"/></clip>`).join('');
 	return new File([`<?xml version="1.0" encoding="UTF-8"?>
 		<fcpxml version="1.10"><resources><format id="r1" frameDuration="1/24s"/>

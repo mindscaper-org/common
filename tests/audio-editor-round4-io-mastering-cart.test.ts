@@ -51,7 +51,7 @@ test('ordinary contiguous radio deliveries retain their original range conversio
 });
 
 test('a repeated radio delivery refuses more timer occurrences than CART can represent', () => {
-	const project = radioProject(createFixtureArray(9, (index) => ({ id: `entry-${String(index)}`, annotationId: 'middle' })));
+	const project = radioProject(createFixtureArray(9, (index) => ({ id: `entry-${index}`, annotationId: 'middle' })));
 	assert.throws(() => createExportPlan(project, { format: 'bwf', masteringSequenceId: 'order' }), /at most eight post timers/u);
 });
 

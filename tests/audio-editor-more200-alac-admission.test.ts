@@ -8,9 +8,9 @@ import { nativeContainerAudioAdmission, assertNativeContainerAudioGeometry } fro
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 
-for (const generic of [false, true]) test(`File Import preserves native ALAC with generic name=${String(generic)}`, async () => {
+for (const generic of [false, true]) test(`File Import preserves native ALAC with generic name=${generic}`, async () => {
 	const original = alacM4a48_000Fixture(); const file = new File([original], generic ? 'Lossless.bin' : 'Lossless.m4a');
-	const { store } = await createTwoTrackFixture(`alac-${String(generic)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`alac-${generic}`, new Map<string, Float32Array>(), 48_000);
 	const input = new MockAudioBuffer(2, 4800, 48_000); let decodes = 0;
 	for (let channel = 0; channel < 2; channel++) input.getChannelData(channel).fill(channel ? -.125 : .25);
 	const engine = Object.assign(createMemoryEngine(), { async getAudioContext() { return { sampleRate: 44_100,

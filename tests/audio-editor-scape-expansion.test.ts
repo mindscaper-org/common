@@ -161,7 +161,7 @@ test('export rejects projects outside the importable entry envelope before asset
 		schemaVersion: PROJECT_SCHEMA_VERSION,
 		id: 'too-many-sources',
 		sources: createFixtureArray(4_095, (index) => ({
-			kind: 'video', id: `video-${String(index)}`, storageKey: `video-${String(index)}`,
+			kind: 'video', id: `video-${index}`, storageKey: `video-${index}`,
 		})),
 	};
 
@@ -425,7 +425,7 @@ function indexOfBytes(haystack: Uint8Array, needle: Uint8Array): number {
 }
 
 function memoryStore(prefix: string) {
-	return createProjectStore({ indexedDB: null, databaseName: `${prefix}-${String(Date.now())}-${String(Math.random())}` });
+	return createProjectStore({ indexedDB: null, databaseName: `${prefix}-${Date.now()}-${Math.random()}` });
 }
 
 async function inventory(store: ReturnType<typeof memoryStore>) {

@@ -24,7 +24,7 @@ test('every downloaded profile authenticates source revision, product, origin, f
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const outputRoot = relative(resolve('.'), root).split('\\').join('/');
 	const sites = NIGHTLY_BROWSER_SITES.map((site, index) => ({ ...site,
-		outputDirectory: `${outputRoot}/${String(index)}` as const,
+		outputDirectory: `${outputRoot}/${index}` as const,
 	}));
 	for (const site of sites) {
 		const output = resolve(site.outputDirectory);

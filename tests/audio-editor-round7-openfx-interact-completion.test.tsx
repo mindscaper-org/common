@@ -74,7 +74,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 		});
 		assert.equal(commits.length, 2, 'the next normal keyboard interaction remains usable');
 		assert.deepEqual(commits[1]!.events.map((event) => event.kind === 'focus'
-			? `focus:${String(event.focused)}` : `${event.kind}:${event.phase}`),
+			? `focus:${event.focused}` : `${event.kind}:${event.phase}`),
 		['focus:true', 'keyboard:down', 'keyboard:up', 'focus:false']);
 	} finally {
 		await act(async () => root.unmount());

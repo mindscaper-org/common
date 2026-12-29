@@ -12,14 +12,14 @@ const compound: TimelineRulerScale = {
 };
 
 for (const pixelsPerSecond of [6, 15, 30]) {
-	test(`compound-meter labels keep their readable spacing at ${String(pixelsPerSecond)} pixels per second`, () => {
+	test(`compound-meter labels keep their readable spacing at ${pixelsPerSecond} pixels per second`, () => {
 		const options = { scale: compound, sampleRate: 48_000, pixelsPerSecond, scrollX: 0, viewportWidth: 800 };
 		const ticks = createMappedTimelineTicks(options)!;
 		const labels = ticks.filter(tick => tick.major);
 		assert.ok(labels.length > 1);
 		for (let index = 1; index < labels.length; index += 1) {
 			const distance = (labels[index]!.frame - labels[index - 1]!.frame) / options.sampleRate * pixelsPerSecond;
-			assert.ok(distance >= 60, `bar labels are only ${String(distance)} pixels apart`);
+			assert.ok(distance >= 60, `bar labels are only ${distance} pixels apart`);
 		}
 		assert.ok(ticks.some(tick => !tick.major), 'retain unlabelled bar or pulse ticks');
 		const scrolled = createMappedTimelineTicks({ ...options, scrollX: 125 })!;

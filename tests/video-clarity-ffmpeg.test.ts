@@ -72,11 +72,11 @@ function reference(source: Uint8Array, width: number, amount: number): number[] 
 function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `clarity_${String(n)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;
+		const next = `clarity_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;
 	}
 	core.FS.writeFile('clarity.rgba', source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try { core.reset(); const graph = filters.length ? ['-filter_complex',filters.join(';'),'-map',`[${label}]`] : [];
-		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','clarity.rgba',
+		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','clarity.rgba',
 			...graph,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','clarity-out.rgba'),0,logs.join('\n'));
 		const output = core.FS.readFile('clarity-out.rgba'); assert.equal(output.length,source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('clarity.rgba'); try { core.FS.unlink('clarity-out.rgba'); } catch { /* Refused output can be absent. */ } }

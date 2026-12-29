@@ -6,7 +6,7 @@ import { bufferFromChannels, canonicalizeBuffer } from '../src/common/editor/con
 import { createFixture, videoFile } from './helpers/audio-editor-source-import-fixture.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-for (const mode of ['native', 'container']) for (const channelCount of [1, 2, 6, 8]) test(`${mode} video extraction retains all ${String(channelCount)} authored channels`, async () => {
+for (const mode of ['native', 'container']) for (const channelCount of [1, 2, 6, 8]) test(`${mode} video extraction retains all ${channelCount} authored channels`, async () => {
 	const fixture = createFixture();
 	const channels = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(8, (frame) => (channel + 1) / 64 + frame / 128));
 	const input = { sampleRate: 48_000, length: 8, numberOfChannels: channelCount, getChannelData: (channel: number) => channels[channel]! };

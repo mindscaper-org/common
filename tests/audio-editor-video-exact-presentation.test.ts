@@ -16,7 +16,7 @@ test('the HTML-media seek time stays inside the drawable half-open interval', ()
 	}, 5, 48_000);
 	assert.ok(
 		mapping.sourceTimeSeconds >= 9 && mapping.sourceTimeSeconds < 10,
-		`the seek target is inside [9, 10): ${String(mapping.sourceTimeSeconds)}`,
+		`the seek target is inside [9, 10): ${mapping.sourceTimeSeconds}`,
 	);
 	assert.equal(mapping.sourceFrame, 9);
 });

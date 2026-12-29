@@ -69,7 +69,7 @@ test('supported opaque binary authority still produces a truthful refusal ledger
 	].entries()) {
 		assertUnsupportedDestinationAuthority(
 			createSoundscaperProject({
-				id: `editable-copy-binary-${String(index)}`, title: 'Opaque binary', now: NOW,
+				id: `editable-copy-binary-${index}`, title: 'Opaque binary', now: NOW,
 				opaqueExtensions: { binary },
 			}),
 			'framescaper',
@@ -86,7 +86,7 @@ test('top-level supported binary opaque authority is never mistaken for an empty
 	].entries()) {
 		assertUnsupportedDestinationAuthority(
 			createSoundscaperProject({
-				id: `editable-copy-binary-root-${String(index)}`, title: 'Opaque binary root', now: NOW,
+				id: `editable-copy-binary-root-${index}`, title: 'Opaque binary root', now: NOW,
 				opaqueExtensions,
 			}),
 			'framescaper',
@@ -186,8 +186,8 @@ function assertUnsupportedDestinationAuthority(
 	const intent = createCrossProductHandoffLaunchIntent({
 		sourceProject: source,
 		destinationFamily,
-		invocationId: `${String(source.id)}-invocation`,
-		destinationProjectId: `${String(source.id)}-framescaper-copy`,
+		invocationId: `${source.id}-invocation`,
+		destinationProjectId: `${source.id}-framescaper-copy`,
 	});
 	assert.throws(
 		() => convertCrossProductEditableCopy({ intent, sourceProject: source }),

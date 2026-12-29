@@ -17,7 +17,7 @@ test('a lone AUP3 wavetrack gain remains volume rather than spectrogram gain', a
 	let nextId = 0;
 	const decoded = await decodeAudacityProjectTree(root, async () => null, {
 		sourceGeneration: 'aup3',
-		idFactory: (prefix) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix) => `${prefix}-${++nextId}`,
 	});
 	const track = decoded.project.tracks.find((candidate) => candidate.type === 'audio');
 	assert.equal(track.gain, 0.5);

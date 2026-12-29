@@ -11,7 +11,7 @@ import { sesxDesktopHardwareFixture } from './helpers/sesx-desktop-hardware-fixt
 import { ardourExternalOriginSession } from './helpers/ardour-external-origin-fixture.ts';
 import { parseArdourDocument } from '../src/common/editor/ardour-import.ts';
 
-for (const collision of [false, true]) test(`desktop File Open retains an Ardour external source origin, internal basename collision=${String(collision)}`, async context => {
+for (const collision of [false, true]) test(`desktop File Open retains an Ardour external source origin, internal basename collision=${collision}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const wave = (value: number) => Uint8Array.from(encodeWav([new Float32Array(4800).fill(value)], { sampleRate: 48000, float: true }));
 	const hardware = await sesxDesktopHardwareFixture(directory => ardourExternalOriginSession(join(directory, 'Stereo.wav')), wave(.125), { fileName: 'Linked.ardour',
@@ -25,7 +25,7 @@ for (const collision of [false, true]) test(`desktop File Open retains an Ardour
 			assert.ok(files[0]); const opened = await controller.actions.project.openInterchange(files[0]); assert.ok(opened);
 		});
 		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }))[0]!;
-		assert.ok(Math.abs(pcm[1200]! - .125 / Math.sqrt(2)) < .00001, `linked recording must win over unused same-name media (sample: ${String(pcm[1200])})`);
+		assert.ok(Math.abs(pcm[1200]! - .125 / Math.sqrt(2)) < .00001, `linked recording must win over unused same-name media (sample: ${pcm[1200]})`);
 		assert.equal(hardware.releasedSessions.length, 1);
 	} finally { await controller.dispose(); await native.dispose(); }
 });
@@ -35,6 +35,6 @@ for (const origin of ['/external/Stereo.wav', 'C:\\recordings\\Stereo.wav', '\\\
 		assert.equal(parseArdourDocument(ardourExternalOriginSession(origin)).media[0]?.path, origin);
 	});
 }
-for (const origin of [undefined, 'capture-original.wav']) test(`Ardour internal source keeps its session path for nonabsolute origin ${String(origin)}`, () => {
+for (const origin of [undefined, 'capture-original.wav']) test(`Ardour internal source keeps its session path for nonabsolute origin ${origin}`, () => {
 	assert.equal(parseArdourDocument(ardourExternalOriginSession(origin)).media[0]?.path, 'interchange/Linked session/audiofiles/Stereo.wav');
 });

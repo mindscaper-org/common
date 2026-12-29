@@ -21,7 +21,7 @@ test('global item keyboard movement reaches the existing canonical image move se
 			track: 'Track', timelineFramesFinite: 'Finite frames required' },
 		getProject: () => runtime.projectForCommandConsumers(history.present) as unknown as ClipTransformProject,
 		getSelectedClipId: () => clip.id, editingBlocked: () => false,
-		createId: prefix => `${prefix}-derived-${String(++nextId)}`, snapTimelineFrame: frame => Math.round(Number(frame)),
+		createId: prefix => `${prefix}-derived-${++nextId}`, snapTimelineFrame: frame => Math.round(Number(frame)),
 		activeSelection: () => null, commit: command => { history = runtime.executeCommand(history, command); },
 	});
 	const controller = {

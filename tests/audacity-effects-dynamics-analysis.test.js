@@ -109,7 +109,7 @@ test('the live worklet reports dynamics analysis on its port at the display rate
 		processor.process([[new Float32Array(BLOCK).fill(0.9)]], [[new Float32Array(BLOCK)]]);
 	}
 	const analyses = posted.filter((message) => message.type === 'analysis');
-	assert.equal(analyses.length, 2, `posted ${String(analyses.length)} analysis messages`);
+	assert.equal(analyses.length, 2, `posted ${analyses.length} analysis messages`);
 	// One report covers a whole display frame rather than a render quantum.
 	assert.ok(analyses[0].frames >= framesPerReport);
 	assert.ok(Math.abs(analyses[0].seconds - analyses[0].frames / SAMPLE_RATE) < 1e-9);

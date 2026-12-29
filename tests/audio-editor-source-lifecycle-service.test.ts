@@ -328,7 +328,7 @@ test('playback reapply source preparation enforces required fallback readiness',
 test('required buffer publication carries stored keys without searching the inventory again', async () => {
 	const fixture = createRequiredSourceFixture({ cacheByteLimit: 32 });
 	const records = createFixtureArray(64, (index) => ({ ...fixture.source,
-		id: `source-${String(index)}`, storageKey: `stored-${String(index)}`,
+		id: `source-${index}`, storageKey: `stored-${index}`,
 	}));
 	let inventorySearches = 0;
 	const sources = new Proxy(records, {

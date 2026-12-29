@@ -14,7 +14,7 @@ test('native device worklet closes on device loss and every short transfer', asy
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?loss=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?loss=${Date.now()}`
 	);
 	for (const fault of [
 		{ direction: 'input', status: 'device-unavailable', framesTransferred: 0, reason: 'device-loss' },
@@ -53,7 +53,7 @@ test('a peer port that closes underneath the worklet reports peer loss', async (
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?peer-loss=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?peer-loss=${Date.now()}`
 	);
 	const processor = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'input', channelCount: 2, periodFrames: 128, queueCapacity: 2,
@@ -77,7 +77,7 @@ test('a live generation rejects replacement without closing or corrupting its pa
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?replacement=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?replacement=${Date.now()}`
 	);
 	const processor = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'output', channelCount: 2, periodFrames: 128, queueCapacity: 2,
@@ -105,7 +105,7 @@ test('a revoked device generation resets capture credits before reattachment', a
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?reattach=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?reattach=${Date.now()}`
 	);
 	const processor = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'input', channelCount: 2, periodFrames: 128, queueCapacity: 2,
@@ -149,7 +149,7 @@ test('capture silence before attachment does not report phantom frame loss', asy
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?unbound-capture=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?unbound-capture=${Date.now()}`
 	);
 	const processor = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'input', channelCount: 2, periodFrames: 128, queueCapacity: 2,
@@ -261,7 +261,7 @@ test('duplex calibration injects one bounded impulse and reports only its frame 
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?calibration=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?calibration=${Date.now()}`
 	);
 	const processor = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'duplex', channelCount: 2, periodFrames: 128, queueCapacity: 2,
@@ -310,7 +310,7 @@ test('calibration is duplex-only, cancellable and bounded by captured frames', a
 	globalThis.AudioWorkletProcessor = ProcessorBase;
 	context.after(() => { globalThis.AudioWorkletProcessor = original; });
 	const { NativeDeviceIoProcessor } = await import(
-		`../src/common/editor/native-device-io-worklet.js?calibration-bounds=${String(Date.now())}`
+		`../src/common/editor/native-device-io-worklet.js?calibration-bounds=${Date.now()}`
 	);
 	const outputOnly = new NativeDeviceIoProcessor({ processorOptions: {
 		direction: 'output', channelCount: 2, periodFrames: 128, queueCapacity: 2,

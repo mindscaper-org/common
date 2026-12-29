@@ -319,7 +319,7 @@ export function createRendererScope({ admLayoutDelayMs = 0, aiffExportFailure = 
 		const importedName = String(fixture.importedFiles.at(-1)?.name || '').replace(/\.[^.]+$/u, '');
 		fixture.admRouteLabels = [
 			'Track 1 — channel 1', 'Track 1 — channel 2',
-			...Array.from({ length: 6 }, (_, index) => `${importedName} — channel ${String(index + 1)}`),
+			...Array.from({ length: 6 }, (_, index) => `${importedName} — channel ${index + 1}`),
 		];
 		fixture.admRoutes = layout === '5.1'
 			? ['L', 'R', ...(incompleteAdmRouteDefaults ? ['L', 'R', '', '', '', ''] : ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'])]

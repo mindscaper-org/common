@@ -93,7 +93,7 @@ test('selection replacement preserves surrounding audio and picture, and one und
 		const acceptance = createLocalAssistanceAudioPublicationAcceptance({
 			currentAuthority: () => resolveLocalAssistanceSelectedMediaAuthority(selection),
 			captureProject: selection.captureProject, assertProject: selection.assertProject,
-			createId: (prefix) => `${prefix}-${String(++nextId)}`,
+			createId: (prefix) => `${prefix}-${++nextId}`,
 			preflightStorage: async () => undefined, store: new AudioStore([]),
 			commit: (command, selected) => {
 				focus = selected;

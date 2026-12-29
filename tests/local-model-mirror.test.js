@@ -81,7 +81,7 @@ function publicArtifactFetch(body = PAYLOAD, observe = () => undefined) {
 		if (range === 'bytes=0-0') {
 			return new Response(bytes.subarray(0, 1), {
 				status: 206,
-				headers: { ...headers, 'Content-Range': `bytes 0-0/${String(bytes.byteLength)}` },
+				headers: { ...headers, 'Content-Range': `bytes 0-0/${bytes.byteLength}` },
 			});
 		}
 		return new Response(bytes, { status: 200, headers });

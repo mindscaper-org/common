@@ -73,7 +73,7 @@ test('an ordered claim keeps complete matching for overlapping and variable-leng
 });
 
 test('an ordered claim rejects a missing variable-length segment before whole-document matching', () => {
-	const phrases = Array.from({ length: 26 }, (_, index) => `phrase ${String(index)}`);
+	const phrases = Array.from({ length: 26 }, (_, index) => `phrase ${index}`);
 	const filler = 'the evidence repeats phrase 0 and phrase 1. '.repeat(200);
 	const document = `${filler}${phrases.join(filler)}${filler}`;
 	const pattern = [...phrases, 'phrase absent'].map(phrase => phrase.replace(' ', '\\s+')).join('.*');
@@ -85,7 +85,7 @@ test('an ordered claim resolves a long pattern over a large document in linear t
 	// 300 KB document make the engine explore every way to split the text between them.
 	// That hung tests/production-security-scape-byte-source.test.js, which stalled the Node
 	// runner and cost CI the whole `common` shard.
-	const phrases = Array.from({ length: 26 }, (_, index) => `phrase-${String(index)}`);
+	const phrases = Array.from({ length: 26 }, (_, index) => `phrase-${index}`);
 	const filler = 'lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(200);
 	const document = `${filler}${phrases.join(filler)}${filler}`;
 	assert.ok(document.length > 300_000);
@@ -93,7 +93,7 @@ test('an ordered claim resolves a long pattern over a large document in linear t
 	const started = process.hrtime.bigint();
 	assertOrderedClaim(document, claim);
 	const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6;
-	assert.ok(elapsedMs < 1_000, `Ordered claim scanning took ${String(elapsedMs)} ms`);
+	assert.ok(elapsedMs < 1_000, `Ordered claim scanning took ${elapsedMs} ms`);
 
 	// The unmatched case is the one that actually explodes, so it has to stay bounded too.
 	const missing = new RegExp([...phrases, 'phrase-absent'].join('.*'), 'isu');

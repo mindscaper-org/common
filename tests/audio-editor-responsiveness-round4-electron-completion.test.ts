@@ -12,7 +12,7 @@ interface PaintPlan { sourceId: string; waveformIdentity: string }
 let paintId = 0;
 function freshPaint(): PaintPlan {
 	paintId += 1;
-	return { sourceId: `source-${String(paintId)}`, waveformIdentity: `audio-${String(paintId)}` };
+	return { sourceId: `source-${paintId}`, waveformIdentity: `audio-${paintId}` };
 }
 
 class FakeElement {
@@ -88,7 +88,7 @@ test('Electron completion rechecks pending state at the first and second frame b
 		const p = probe([]); p.click(); p.canvases.push(new FakeCanvas()); p.ready();
 		if (boundary === 2) p.frame();
 		p.canvases[0]!.dataset.waveformPending = 'true'; p.frame(); p.frame();
-		assert.equal(p.metrics.finished, false, `pending appeared at boundary${String(boundary)}`);
+		assert.equal(p.metrics.finished, false, `pending appeared at boundary${boundary}`);
 		delete p.canvases[0]!.dataset.waveformPending; p.mutation(); p.frame(); p.frame();
 		assert.equal(p.metrics.finished, true);
 	}

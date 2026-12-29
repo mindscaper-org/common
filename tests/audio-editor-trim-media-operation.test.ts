@@ -32,7 +32,7 @@ test('every retained frame maps to exactly one place in the trimmed source', () 
 			continue;
 		}
 		assert.ok(target !== null && target >= 0 && target < source.retainedFrames);
-		assert.equal(mapped.has(target), false, `two source frames mapped to ${String(target)}`);
+		assert.equal(mapped.has(target), false, `two source frames mapped to ${target}`);
 		mapped.add(target);
 	}
 	assert.equal(mapped.size, source.retainedFrames);

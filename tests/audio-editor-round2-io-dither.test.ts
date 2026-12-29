@@ -22,7 +22,7 @@ test('high-pass triangular export dither retains TPDF power and linearizes quiet
 		if (Math.round(noise) !== 0) changedSilence += 1;
 		quarterLsbOutput += Math.round(0.25 + noise);
 	}
-	assert.ok(Math.abs(power / samples - 1 / 6) < 0.004, `power ${String(power / samples)} LSB²`);
+	assert.ok(Math.abs(power / samples - 1 / 6) < 0.004, `power ${power / samples} LSB²`);
 	assert.ok(Math.abs(correlation / power + 0.5) < 0.02, 'the same power is shifted away from DC');
 	assert.ok(Math.abs(changedSilence / samples - 0.25) < 0.015, 'the output has the triangular probability distribution');
 	assert.ok(Math.abs(quarterLsbOutput / samples - 0.25) < 0.01, 'sub-LSB signal level is retained on average');

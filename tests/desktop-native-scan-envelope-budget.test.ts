@@ -12,8 +12,8 @@ import { admitVampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.t
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function descriptor(index: number) {
-	return admitVampAnalyzerDescriptor({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${String(index)}`,
-		name: `Analyzer ${String(index)}`, description: '', maker: 'Example', copyright: '', pluginVersion: 1,
+	return admitVampAnalyzerDescriptor({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${index}`,
+		name: `Analyzer ${index}`, description: '', maker: 'Example', copyright: '', pluginVersion: 1,
 		vampApiVersion: 2, inputDomain: 'time', minimumChannels: 1, maximumChannels: 2,
 		preferredStepSize: 512, preferredBlockSize: 1024, parameters: [], programs: [], outputs: [{
 			identifier: 'events', name: 'Events', description: '', unit: '', binCount: 1, binNames: [], extents: null,
@@ -60,12 +60,12 @@ test('scan pages cover more than 512 candidates and resume within a multi-plugin
 
 for (const format of ['vst3', 'vamp'] as const) test(`${format} scanner publishes a complete bounded terminal envelope`, async () => {
 	const paths = format === 'vamp' ? ['/usr/lib/vamp/analysis-suite.so']
-		: createFixtureArray(200, (index) => `/usr/lib/vst3/Effect${String(index)}.vst3`);
+		: createFixtureArray(200, (index) => `/usr/lib/vst3/Effect${index}.vst3`);
 	const runJob = createNativePluginScanJobRunner({ platform: 'linux', architecture: 'x64', addonPath: '/unused', addonSha256: 'f'.repeat(64),
 		hashFile: async (path: string) => ({ byteLength: 4096, sha256: 'a'.repeat(64), identity: { dev: 1, ino: paths.indexOf(path) + 2 } }),
 		loadAddon: async () => ({ describe: () => ({ pluginFormats: [format] }), listPluginCandidates: () => paths,
 			scanExactLibrary: () => createFixtureArray(125, (index) => descriptor(index)),
-			inspectPluginCandidate: (path: string) => ({ status: 'ok', stableId: `org.example.effect${String(paths.indexOf(path))}`,
+			inspectPluginCandidate: (path: string) => ({ status: 'ok', stableId: `org.example.effect${paths.indexOf(path)}`,
 				name: 'Effect', vendor: 'Example', version: '1', classification: 'effect', inputChannels: 2, outputChannels: 2,
 				realtime: true, offline: true, reportedLatencyFrames: 0 }) }),
 	});

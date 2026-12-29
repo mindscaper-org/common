@@ -18,7 +18,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macro', 'profile'] as const) {
-	test(`timeline ${kind} processing retains every native channel of a ${String(width)}-channel recording`, async context => {
+	test(`timeline ${kind} processing retains every native channel of a ${width}-channel recording`, async context => {
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const frameCount = kind === 'profile' ? 4096 : 512;
 		const input = Array.from({ length: width }, (_, channel) => createFixtureSamples(frameCount, (frame) => .1 + channel / 100 + frame / 10_000));
@@ -26,7 +26,7 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 			frameCount, sampleRate: 48_000, originalSampleRate: 48_000 });
 		const clip = createAudioClip({ id: 'phrase', sourceId: source.id, sourceStartFrame: 0,
 			sourceDurationFrames: frameCount, durationFrames: frameCount, timelineStartFrame: 100 });
-		const project = createSoundscaperProject({ id: `wide-timeline-${String(width)}-${kind}`,
+		const project = createSoundscaperProject({ id: `wide-timeline-${width}-${kind}`,
 			sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'audio', name: 'Audio',
 				clipIds: [clip.id], gain: .8 })] });
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: project.id });

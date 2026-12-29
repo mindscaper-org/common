@@ -33,7 +33,7 @@ const SHA_B = '34'.repeat(32);
 test('checkpoint IPC admission refuses a control envelope over 64 KiB before copying it', () => {
 	const manifest = createFixtureArray(100, (frameIndex) => ({
 		frameIndex,
-		relativePath: `frames/${'a'.repeat(700)}-${String(frameIndex)}.png`,
+		relativePath: `frames/${'a'.repeat(700)}-${frameIndex}.png`,
 		byteLength: 1,
 		sha256: SHA_B,
 		planFingerprint: SHA_A,

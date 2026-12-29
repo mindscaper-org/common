@@ -14,10 +14,10 @@ import { createFixtureArray } from './generated-fixture-arrays.ts';
 function projectFixture(clipCount: number) {
 	const options = framescaperV20Options();
 	const base = (options.clips as Record<string, unknown>[]).find(clip => clip.kind === 'video')!;
-	const clips = createFixtureArray(clipCount, (index) => ({ ...base, id: index === 0 ? 'video-clip' : `video-clip-${String(index)}`, sequenceStartFrame: index * Number(base.sequenceFrameCount) }));
+	const clips = createFixtureArray(clipCount, (index) => ({ ...base, id: index === 0 ? 'video-clip' : `video-clip-${index}`, sequenceStartFrame: index * Number(base.sequenceFrameCount) }));
 	options.clips = [...clips, ...(options.clips as Record<string, unknown>[]).filter(clip => clip.kind !== 'video')];
 	(options.tracks as Record<string, unknown>[]).find(track => track.type === 'video')!.clipIds = clips.map(clip => clip.id);
-	options.ofxEffects = clips.map((clip, index) => ({ schemaVersion: 1, instanceId: index === 0 ? 'effect-filter' : `effect-filter-${String(index)}`, pluginId: 'net.example.Filter', binarySha256: 'a7'.repeat(32),
+	options.ofxEffects = clips.map((clip, index) => ({ schemaVersion: 1, instanceId: index === 0 ? 'effect-filter' : `effect-filter-${index}`, pluginId: 'net.example.Filter', binarySha256: 'a7'.repeat(32),
 		context: 'filter', attachment: { kind: 'filter', targetId: clip.id }, inputs: [{ name: 'Source', sourceRef: 'video-source' }],
 		parameters: [], customEncodings: {}, enabled: true, freshness: { authoredStateSha256: 'a7'.repeat(32), inputIdentitiesSha256: 'a7'.repeat(32),
 			renderPlanFingerprintSha256: 'a7'.repeat(32), nativeEffectFingerprintSha256: 'a7'.repeat(32) }, frozenFallback: null }));

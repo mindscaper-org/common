@@ -6,10 +6,10 @@ import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture,
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 
-for (const generic of [false, true]) test(`File Import preserves the MPEG programme when its file identity is generic=${String(generic)}`, async () => {
+for (const generic of [false, true]) test(`File Import preserves the MPEG programme when its file identity is generic=${generic}`, async () => {
 	const original = await crcOffsetMp3Fixture('unprotected');
 	const file = new File([original], generic ? 'Recording.bin' : original.name, { type: generic ? 'application/octet-stream' : original.type });
-	const { store } = await createTwoTrackFixture(`a4-generic-mpeg-${String(generic)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`a4-generic-mpeg-${generic}`, new Map<string, Float32Array>(), 48_000);
 	let nativeCalls = 0;
 	const engine = Object.assign(createMemoryEngine(), { decodeAudioData: () => { nativeCalls++; return Promise.resolve(new MockAudioBuffer(1, 6912, 48_000)); } });
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;

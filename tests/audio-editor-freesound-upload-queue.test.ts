@@ -19,7 +19,7 @@ test('the Freesound upload queue uploads one item at a time and keeps going afte
 	const queue = createFreesoundUploadQueue({
 		upload: (file) => new Promise((resolve, reject) => pending.push({ file, resolve, reject })),
 		describe: async () => ({ soundId: 1, status: 'pending_moderation' }),
-		createId: (() => { let id = 0; return () => `upload-${String(++id)}`; })(),
+		createId: (() => { let id = 0; return () => `upload-${++id}`; })(),
 	});
 
 	queue.enqueueFiles([
@@ -131,7 +131,7 @@ test('direct uploads get an extension-derived allowlisted MIME type', async () =
 			return { uploadFilename: file.name };
 		},
 		describe: async () => ({ status: 'submitted' }),
-		createId: (() => { let id = 0; return () => `mime-${String(++id)}`; })(),
+		createId: (() => { let id = 0; return () => `mime-${++id}`; })(),
 	});
 	queue.enqueueFiles([
 		new File(['aiff'], 'field.aiff'),

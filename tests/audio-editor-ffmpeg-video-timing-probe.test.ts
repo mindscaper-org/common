@@ -79,7 +79,7 @@ test('a first-generation timing probe resolves WORKERFS after its runtime loads'
 			return task({
 				async createDir() { events.push('mkdir'); },
 				async mount(type: unknown, options: unknown) {
-					events.push(`mount:${String(type)}:${String((options as { blobs: Blob[] }).blobs.length)}`);
+					events.push(`mount:${String(type)}:${(options as { blobs: Blob[] }).blobs.length}`);
 				},
 				async unmount() { events.push('unmount'); },
 				async deleteDir() { events.push('rmdir'); },

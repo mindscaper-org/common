@@ -335,7 +335,7 @@ test('portable AUP3 validation rejects autosaves, profile drift, and missing aud
 			() => prepareAup3PortableExport(database),
 			(error: unknown) => error instanceof Aup3Error && error.code === 'MISSING_SAMPLE_BLOCK',
 		);
-		database.run(`PRAGMA user_version = ${String(AUP3_USER_VERSION - 1)}`);
+		database.run(`PRAGMA user_version = ${AUP3_USER_VERSION - 1}`);
 		assert.throws(
 			() => prepareAup3PortableExport(database),
 			(error: unknown) => error instanceof Aup3Error && error.code === 'UNSUPPORTED_PROFILE',

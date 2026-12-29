@@ -73,7 +73,7 @@ test('descriptor collections, value ranges, and output semantics have closed bou
 	assert.throws(() => admitVampAnalyzerDescriptor(duplicatedParameters), /duplicate.*parameter/iu);
 	assert.throws(() => admitVampAnalyzerDescriptor(descriptor({
 		parameters: createFixtureArray(VAMP_ANALYZER_LIMITS.maximumParameters + 1, (index) => ({
-			identifier: `p${String(index)}`, name: 'P', description: '', unit: '', minimumValue: 0,
+			identifier: `p${index}`, name: 'P', description: '', unit: '', minimumValue: 0,
 			maximumValue: 1, defaultValue: 0, quantizeStep: null, valueNames: [],
 		})),
 	})), /parameters/iu);

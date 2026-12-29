@@ -16,7 +16,7 @@ function codePageChunk(codePage: number): Uint8Array<ArrayBuffer> {
 }
 
 for (const codePage of [866, 65001]) {
-	test(`unreadable RIFF INFO preserves independently encoded ID3 tags with a warning (${String(codePage)})`, async () => {
+	test(`unreadable RIFF INFO preserves independently encoded ID3 tags with a warning (${codePage})`, async () => {
 		const info = createRiffInfoChunk({ title: 'Rejected INFO title', artist: 'Rejected INFO artist' });
 		if (codePage === 65001) {
 			// A valid UTF-8 declaration with a corrupt first field must not hide a later valid one.

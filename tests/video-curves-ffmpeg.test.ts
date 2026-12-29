@@ -53,10 +53,10 @@ test('pinned WASM follows exact Float64 knots, fractional splits and both ordere
 function execute(source: Uint8Array, effects: readonly unknown[]): number[] {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `curve_${String(n)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;
+		const next = `curve_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;
 	}
 	core.FS.writeFile('curve.rgba', source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
-	try { core.reset(); assert.equal(core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${String(source.length / 4)}x1`, '-i', 'curve.rgba',
+	try { core.reset(); assert.equal(core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${source.length / 4}x1`, '-i', 'curve.rgba',
 		'-filter_complex', filters.join(';'), '-map', `[${label}]`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', 'curve-out.rgba'), 0, logs.join('\n'));
 		const output = core.FS.readFile('curve-out.rgba'); assert.equal(output.length, source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('curve.rgba'); try { core.FS.unlink('curve-out.rgba'); } catch { /* Refused output can be absent. */ } }

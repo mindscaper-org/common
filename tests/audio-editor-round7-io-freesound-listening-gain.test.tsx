@@ -21,7 +21,7 @@ const SOUND = {
 	waveform: { available: true, url: '/api/freesound/sounds/42/waveform?asset=789&source=cdn' },
 };
 
-for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as const) test(`Freesound listening gain starts at ${String(initialGain)}, loads at ${String(loadingGain)} and follows live and paused output changes`, async () => {
+for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as const) test(`Freesound listening gain starts at ${initialGain}, loads at ${loadingGain} and follows live and paused output changes`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

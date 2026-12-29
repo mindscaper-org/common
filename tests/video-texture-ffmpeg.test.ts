@@ -59,14 +59,14 @@ function execute(source:Uint8Array,width:number,stages:readonly Stage[]):number[
 	const filters:string[]=[],logs:string[]=[];let label='0:v',ordinal=0;
 	for(const stage of stages){
 		if('texture'in stage){const operation=serializeTextureEffectToFfmpegV1(effect(stage.texture));if(!operation)continue;
-			const next=`texture_${String(ordinal++)}`;appendTextureFfmpegOperationV1({filters,inputLabel:label,outputLabel:next,operation});label=next;
+			const next=`texture_${ordinal++}`;appendTextureFfmpegOperationV1({filters,inputLabel:label,outputLabel:next,operation});label=next;
 		}else for(const operation of serializeVideoEffectsToFfmpegOperations([stage.legacy])){
-			const next=`texture_${String(ordinal++)}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width,height:source.length/(4*width)});label=next;
+			const next=`texture_${ordinal++}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width,height:source.length/(4*width)});label=next;
 		}
 	}
 	core.FS.writeFile('texture.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
 	try{core.reset();const graph=filters.length?['-filter_complex',filters.join(';'),'-map',`[${label}]`]:[];
-		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','texture.rgba',
+		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','texture.rgba',
 			...graph,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','texture-out.rgba'),0,logs.join('\n'));
 		const output=core.FS.readFile('texture-out.rgba');assert.equal(output.length,source.length);return[...output];
 	}finally{core.reset();core.FS.unlink('texture.rgba');try{core.FS.unlink('texture-out.rgba');}catch{/* A refused output may not exist. */}}

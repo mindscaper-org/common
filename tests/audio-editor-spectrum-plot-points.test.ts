@@ -16,7 +16,7 @@ test('the logarithmic curve retains measured narrow-band peaks across the audio 
 		const spectrum = calculateAudioSpectrum([channel], 48_000, { average: true });
 		const measuredPeak = Math.max(...spectrum.bins.map(({ db }) => db));
 		const plottedPeak = -Math.min(...points(spectrum.bins).split(' ').map((point) => Number(point.split(',')[1]))) / 150 * 120;
-		assert.ok(Math.abs(plottedPeak - measuredPeak) < 0.5, `${String(frequency)} Hz: ${String(plottedPeak)} versus ${String(measuredPeak)} dB`);
+		assert.ok(Math.abs(plottedPeak - measuredPeak) < 0.5, `${frequency} Hz: ${plottedPeak} versus ${measuredPeak} dB`);
 	}
 });
 

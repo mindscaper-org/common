@@ -8,7 +8,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { ardourPlaylistIdentitySession } from './helpers/ardour-playlist-identity-fixture.ts';
 
 for (const legacy of [false, true]) for (const collision of [false, true]) {
-	test(`Ardour File Import distinguishes playlist IDs and names, legacy=${String(legacy)}, collision=${String(collision)}`, async context => {
+	test(`Ardour File Import distinguishes playlist IDs and names, legacy=${legacy}, collision=${collision}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		const channel = new Float32Array(4800); channel.fill(.125, 0, 2400); channel.fill(.375, 2400);

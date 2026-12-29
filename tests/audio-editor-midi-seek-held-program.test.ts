@@ -5,7 +5,7 @@ import { openMidiAudioRenderer } from '../src/common/editor/engine/midi-audio-re
 import { chaseMidiAudioEvents } from '../src/common/editor/engine/midi-audio-events.ts';
 import type { MidiClipData } from '../src/common/editor/midi-model.ts';
 
-for (const future of [false, true]) test(`cold MIDI seeks retain held programs and subsequent patch changes, future note=${String(future)}`, async () => {
+for (const future of [false, true]) test(`cold MIDI seeks retain held programs and subsequent patch changes, future note=${future}`, async () => {
 	const note = { id: 'held', channel: 0, pitch: 67, velocity: 100, startFrame: 0, durationFrames: 480000 };
 	const data: MidiClipData = { version: 1, notes: [note, ...(future ? [{ ...note, id: 'future', pitch: 72, startFrame: 66536 }] : [])], interchange: { tempos: [], signatures: [], events: [
 		{ frame: 0, status: 0xc0, data: [40] }, { frame: 12000, status: 0xc0, data: [80] },
@@ -18,7 +18,7 @@ for (const future of [false, true]) test(`cold MIDI seeks retain held programs a
 		const actual = (await chased.render(65536, 8192))[0]!, pcm = (await expected.render(0, 8192))[0]!;
 		const error = actual.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - pcm[frame]!)), 0);
 		assert.ok(pcm.some(sample => Math.abs(sample) > .01));
-		assert.ok(error < 1e-6, `the held voice must retain program 40, error ${String(error)}`);
+		assert.ok(error < 1e-6, `the held voice must retain program 40, error ${error}`);
 	} finally { await chased.close(); await expected.close(); }
 });
 

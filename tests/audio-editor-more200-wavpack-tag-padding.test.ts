@@ -16,7 +16,7 @@ const decoder = { async decode(group: Blob) {
 		createFixtureSamples(decoded.frameCount, (frame) => values.getFloat32((frame * decoded.channelCount + channel) * 4, true))) };
 } };
 
-for (const retainTag of [true, false]) for (const padding of [0, 16, 4096, 131_073]) test(`WavPack imports all PCM after a native tag edit leaves ${String(padding)} zero bytes (tag=${String(retainTag)})`, async () => {
+for (const retainTag of [true, false]) for (const padding of [0, 16, 4096, 131_073]) test(`WavPack imports all PCM after a native tag edit leaves ${padding} zero bytes (tag=${retainTag})`, async () => {
 	const file = await createPaddedMetadataWavPackFixture(padding, retainTag);
 	assert.equal((await readApeMetadataTags(file)).title, retainTag ? 'Shorter edited metadata' : undefined);
 	const prepared = await prepareStreamedAudioImport(file, { desktopCodec: decoder }); let position = 0;

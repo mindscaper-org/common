@@ -33,7 +33,7 @@ test('legacy envelope interpolation is a linear vocabulary subset with unity end
 	const curve = compileEnvelopeInterpolationCurve(points, 20);
 	assert.equal(evaluateInterpolationCurve(curve, -5), expected(0), 'the shared evaluator clamps before the clip');
 	for (const frame of [0, 2, 4, 7, 10, 13, 16, 18, 20, 25]) {
-		assert.equal(evaluateInterpolationCurve(curve, frame), expected(frame), `frame ${String(frame)}`);
+		assert.equal(evaluateInterpolationCurve(curve, frame), expected(frame), `frame ${frame}`);
 	}
 	const unity = compileEnvelopeInterpolationCurve([], 20);
 	assert.equal(evaluateInterpolationCurve(unity, 0), 1);
@@ -144,7 +144,7 @@ test('breakpoint piece adapter preserves signed and maximum-denominator maps', (
 			const actual = evaluateBreakpointInterpolationAdapter(adapter, query);
 			const expectedNumber = expected.num / expected.den;
 			assert.equal(actual, expectedNumber,
-				`${String(query.num)}/${String(query.den)} preserves the exact observable Number`);
+				`${query.num}/${query.den} preserves the exact observable Number`);
 		}
 	}
 });
@@ -211,7 +211,7 @@ test('V2 retime constants, freeze, reverse, and exact ramps map to vocabulary se
 		assert.ok(Math.abs(
 			evaluateInterpolationCurve(curve, query)
 				- Number(expected.numerator) / Number(expected.denominator),
-		) <= 1e-11, `outer ${String(numerator)}/2`);
+		) <= 1e-11, `outer ${numerator}/2`);
 	}
 	assert.deepEqual(input, before, 'the adapter must not rewrite the existing wire');
 });

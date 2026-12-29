@@ -207,7 +207,7 @@ export function createDirectPcmExportFixture(
 		return {
 			write() {
 				block += 1;
-				calls.push(`encoder:write:${String(block)}`);
+				calls.push(`encoder:write:${block}`);
 				for (const chunk of options.encoderWriteChunks?.(block) ?? [Uint8Array.of(block)]) emit(chunk);
 			},
 			finalize() {

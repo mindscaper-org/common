@@ -141,7 +141,7 @@ test('graph validation rejects cycles and every independent depth/node/path-poin
 		id: 'node-0', kind: 'vector-shape', shape: 'rectangle', x: 0, y: 0, width: 1, height: 1,
 	}];
 	for (let index = 1; index <= 32; index += 1) {
-		chainNodes.push({ id: `node-${String(index)}`, kind: 'invert', inputNodeId: `node-${String(index - 1)}` });
+		chainNodes.push({ id: `node-${index}`, kind: 'invert', inputNodeId: `node-${index - 1}` });
 	}
 	assert.throws(() => normalizeVideoMaskMatteGraphV1({
 		schemaVersion: 1, id: 'deep-graph', kind: 'mask', inputs: [], nodes: chainNodes,

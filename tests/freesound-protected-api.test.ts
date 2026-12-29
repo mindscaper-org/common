@@ -167,7 +167,7 @@ test('original proxy permits explicit client size warnings while retaining integ
 				status: 206,
 				headers: {
 					'Content-Type': 'audio/wav', 'Content-Length': '4',
-					'Content-Range': `bytes 0-3/${String(byteLength)}`,
+					'Content-Range': `bytes 0-3/${byteLength}`,
 				},
 			}),
 		});
@@ -207,7 +207,7 @@ test('partial original downloads enforce the total-file ceiling from strict Cont
 			headers: {
 				'Content-Type': 'audio/wav',
 				'Content-Length': '4',
-				'Content-Range': `bytes 0-3/${String(MAX_FREESOUND_ORIGINAL_BYTES + 1)}`,
+				'Content-Range': `bytes 0-3/${MAX_FREESOUND_ORIGINAL_BYTES + 1}`,
 			},
 		})),
 	});
@@ -247,7 +247,7 @@ test('partial original downloads enforce the total-file ceiling from strict Cont
 			headers: {
 				'Content-Type': 'audio/wav',
 				'Content-Length': '4',
-				'Content-Range': `bytes 0-3/${String(MAX_FREESOUND_ORIGINAL_BYTES)}`,
+				'Content-Range': `bytes 0-3/${MAX_FREESOUND_ORIGINAL_BYTES}`,
 			},
 		})),
 	});

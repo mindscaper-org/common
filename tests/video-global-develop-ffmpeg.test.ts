@@ -72,13 +72,13 @@ test('pinned WASM preserves every alpha byte through white balance, tone and bot
 function execute(source: Uint8Array, effects: readonly unknown[]): number[] {
 	const filters: string[] = []; let label = '0:v';
 	for (const [i, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `global_${String(i)}`;
+		const next = `global_${i}`;
 		appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;
 	}
 	const input = 'global-input.rgba', output = 'global-output.rgba', logs: string[] = [];
 	core.FS.writeFile(input, source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try {
-		core.reset(); const code = core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${String(source.length / 4)}x1`,
+		core.reset(); const code = core.exec('-hide_banner', '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${source.length / 4}x1`,
 			'-i', input, ...(filters.length ? ['-filter_complex', filters.join(';'), '-map', `[${label}]`] : ['-map', label]),
 			'-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', output);
 		assert.equal(code, 0, logs.join('\n')); const bytes = core.FS.readFile(output); assert.equal(bytes.length, source.length); return Array.from(bytes);

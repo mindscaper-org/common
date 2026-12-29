@@ -14,7 +14,7 @@ test('seeking beyond a same-key retrigger release cannot resurrect the overlappi
 		try {
 			const pcm = (await renderer.render(origin, 73728 - origin))[0]!;
 			assert.ok(pcm.subarray(65536 - origin).every(sample => Math.abs(sample) < .000001),
-				`origin ${String(origin)}: released repeated keys must remain silent`);
+				`origin ${origin}: released repeated keys must remain silent`);
 		} finally { await renderer.close(); }
 	}
 });

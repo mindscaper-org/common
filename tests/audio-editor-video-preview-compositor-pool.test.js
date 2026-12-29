@@ -99,7 +99,7 @@ test('program compositor seeks inside the drawable interval, not to its boundary
 	);
 	assert.ok(
 		video.currentTime >= 9 && video.currentTime < 10,
-		`the seek lands inside the drawable frame [9, 10): ${String(video.currentTime)}`,
+		`the seek lands inside the drawable frame [9, 10): ${video.currentTime}`,
 	);
 });
 

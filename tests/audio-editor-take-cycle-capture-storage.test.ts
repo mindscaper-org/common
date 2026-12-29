@@ -44,9 +44,9 @@ test('global spool admission accepts its exact boundary and remains bounded afte
 	await first.analysis.put('raw-pcm-spool-global-inventory-v1', {
 		version: 1,
 		entries: Array.from({ length: 4_095 }, (_, index) => ({
-			projectId: `project-${String(index)}`,
-			spoolId: `spool-${String(index)}`,
-			spoolToken: `spool-${String(index)}:capture:token-${String(index)}`,
+			projectId: `project-${index}`,
+			spoolId: `spool-${index}`,
+			spoolToken: `spool-${index}:capture:token-${index}`,
 		})),
 	});
 	await first.rawPcmSpools.create(rawSpoolRequest('boundary-spool'));

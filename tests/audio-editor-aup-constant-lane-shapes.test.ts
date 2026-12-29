@@ -31,7 +31,7 @@ async function openLane(context: TestContext, timebase: AutomationLaneTimebaseV2
 	const clip = createAudioClip({ id: 'cut', sourceId: source.id, durationFrames: frameCount, sourceDurationFrames: frameCount, gain: .5 });
 	const track = createAudioTrack({ id: 'voice', clipIds: [clip.id], gain: .75 });
 	const lane = normalizeAutomationLaneV21({ id: 'constant', address: { kind: 'strip', strip: { kind: 'track', id: track.id }, parameterId: 'gain' }, timebase,
-		points: positions.map((position, index) => ({ id: `point-${String(index)}`, position, value: gain })), segments });
+		points: positions.map((position, index) => ({ id: `point-${index}`, position, value: gain })), segments });
 	const original = createSoundscaperProject({ id: 'steady-gain', sampleRate, sources: [source], clips: [clip], tracks: [track], automationLanes: [lane] });
 	await fixture.open(original, new Map([[source.id, pcm]]));
 	const current: unknown = fixture.controller.project;

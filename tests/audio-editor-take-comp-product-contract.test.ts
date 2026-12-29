@@ -219,7 +219,7 @@ function flattenFixture(initial: TakeCompProject, options: {
 				queueMicrotask(() => { projectCurrent = false; });
 			}
 		},
-		createId: (prefix) => `${prefix}-${String(++nextId)}`,
+		createId: (prefix) => `${prefix}-${++nextId}`,
 		async renderSnapshot(project) {
 			options.onRender?.();
 			renderedSourceIds.push(...(project.sources ?? []).map(({ id }) => String(id)));

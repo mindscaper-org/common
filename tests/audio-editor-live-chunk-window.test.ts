@@ -175,7 +175,7 @@ test('a busy clip scheduler fails before a primed stream can start behind reside
 	const streamStarts: number[] = [];
 	let cancelled = 0;
 	const clips = createFixtureArray(5, (index) => ({
-		id: `resident-${String(index)}`, sourceId: 'resident', timelineStartFrame: 0,
+		id: `resident-${index}`, sourceId: 'resident', timelineStartFrame: 0,
 		durationFrames: 1_024, sourceStartFrame: 0, sourceDurationFrames: 1_024,
 	}));
 	clips.push({ id: 'stream', sourceId: 'stream', timelineStartFrame: 0,
@@ -302,7 +302,7 @@ test('a missed shared start rejects Play and halts already scheduled resident so
 		return source;
 	};
 	const clips = createFixtureArray(5, (index) => ({
-		id: `resident-${String(index)}`, sourceId: 'resident', timelineStartFrame: 0,
+		id: `resident-${index}`, sourceId: 'resident', timelineStartFrame: 0,
 		durationFrames: 1_024, sourceStartFrame: 0, sourceDurationFrames: 1_024,
 	}));
 	clips.push({ id: 'stream', sourceId: 'stream', timelineStartFrame: 0,

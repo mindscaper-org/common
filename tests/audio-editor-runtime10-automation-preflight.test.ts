@@ -48,7 +48,7 @@ test('project event reuse stays within its invocation budget and freshly compile
 	const expected = compileAutomationLaneEventsV21(lane('reference'), { ...options(), descriptor: descriptor('reference') });
 	const probes = absolute.mock.callCount();
 	const reusableLanes = Math.floor(16_384 / expected.length);
-	const ids = createFixtureArray(reusableLanes + 2, (index) => `budget-${String(index)}`);
+	const ids = createFixtureArray(reusableLanes + 2, (index) => `budget-${index}`);
 	const registry = new ScheduledParameterRegistry();
 	for (const id of ids) registry.registerMessageTarget(descriptor(id), () => {});
 	absolute.mock.resetCalls();

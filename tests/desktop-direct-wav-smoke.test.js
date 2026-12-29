@@ -265,7 +265,7 @@ test('direct-WAV staging observation is single-flight and stop bounds a stuck fi
 	await delay(40);
 	await observer.stop();
 	assert.equal(maximumActive, 1);
-	assert.ok(calls >= 2 && calls <= 4, `unexpected filesystem sample count: ${String(calls)}`);
+	assert.ok(calls >= 2 && calls <= 4, `unexpected filesystem sample count: ${calls}`);
 
 	const stuck = createDesktopDirectWavStagingObserver(paths, {
 		pollIntervalMs: 1,

@@ -196,7 +196,7 @@ test('offline source cache pins exact occurrences and bounds retained decoder wo
 	const signal = new AbortController().signal;
 	cache.beginFrame();
 	for (let index = 0; index < 4; index += 1) {
-		await cache.present(entry(`clip-${String(index)}`, `source-${String(index)}`), signal);
+		await cache.present(entry(`clip-${index}`, `source-${index}`), signal);
 	}
 	await assert.rejects(
 		cache.present(entry('clip-4', 'source-4'), signal),

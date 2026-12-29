@@ -40,8 +40,8 @@ function project() {
 }
 
 function generated(frameCount: number, sampleRate = 48_000) {
-	return { ...oldSource, id: `tts-new-${String(frameCount)}`,
-		storageKey: `tts-new-${String(frameCount)}`, frameCount,
+	return { ...oldSource, id: `tts-new-${frameCount}`,
+		storageKey: `tts-new-${frameCount}`, frameCount,
 		sampleRate, originalSampleRate: sampleRate };
 }
 

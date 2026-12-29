@@ -83,7 +83,7 @@ test('flatten renders the selected take samples and the published clip re-render
 		createId(prefix: string) {
 			const next = (ids.get(prefix) ?? 0) + 1;
 			ids.set(prefix, next);
-			return `${prefix}-${String(next)}`;
+			return `${prefix}-${next}`;
 		},
 		captureProject: () => ({ generation, projectId: current.id }),
 		assertProject: (token) => {
@@ -165,7 +165,7 @@ function assertSelectedRegions(channel: Float32Array): void {
 		for (let frame = start; frame < end; frame += 1) {
 			assert.ok(
 				Math.abs(channel[frame]! - expected * hostGain) < 1e-6,
-				`frame ${String(frame)} selects ${String(expected)}, received ${String(channel[frame])}`,
+				`frame ${frame} selects ${expected}, received ${channel[frame]}`,
 			);
 		}
 	}

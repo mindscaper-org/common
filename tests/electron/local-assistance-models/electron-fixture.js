@@ -129,7 +129,7 @@ export async function launchModelTestElectron({ testInfo, productId = 'framescap
 			editor ? '--soundscaper-nightly-editor-host' : '--soundscaper-nightly-assistance-host',
 			`--user-data-dir=${profile}`,
 			'--remote-debugging-address=127.0.0.1',
-			`--remote-debugging-port=${String(port)}`,
+			`--remote-debugging-port=${port}`,
 		], { env: environment, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 		child.stdout.on('data', append);
 		child.stderr.on('data', append);

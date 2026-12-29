@@ -166,7 +166,7 @@ test('actual FontFace and canvas adapters use the private pinned face and real t
 	await loaded.promise; assert.equal(await remainsPending(work), true); assert.deepEqual([...faces], [originalFace]); release.resolve(); await work;
 });
 
-for (const cleanupFails of [false, true]) test(`native font add refusal retires a partially-added private face and preserves cleanup failure=${String(cleanupFails)}`, async t => {
+for (const cleanupFails of [false, true]) test(`native font add refusal retires a partially-added private face and preserves cleanup failure=${cleanupFails}`, async t => {
 	const primary = Symbol('native add'), cleanup = Symbol('native delete'), original = {}, faces = new Set<object>([original]); let transport: Uint8Array | undefined;
 	class Face { constructor(readonly family: string, bytes: Uint8Array) { transport = bytes; } async load() { return this; } }
 	const fonts = { add(face: Face) { faces.add(face); throw primary; }, delete(face: Face) { faces.delete(face); if (cleanupFails) throw cleanup; return true; } };
@@ -177,7 +177,7 @@ for (const cleanupFails of [false, true]) test(`native font add refusal retires 
 	assert.deepEqual([...faces], [original]); assert.ok(transport!.every(byte => byte === 0)); assert.deepEqual(h.calls, []);
 });
 
-for (const [failure, cleanupFails] of [['context',false],['binding',false],['context',true]] as const) test(`native canvas ${failure} refusal retires both dimensions and preserves cleanup failure=${String(cleanupFails)}`, async t => {
+for (const [failure, cleanupFails] of [['context',false],['binding',false],['context',true]] as const) test(`native canvas ${failure} refusal retires both dimensions and preserves cleanup failure=${cleanupFails}`, async t => {
 	const primary = Symbol('native canvas acquisition'), cleanup = Symbol('native width cleanup'), cleared: string[] = [];
 	class Canvas {
 		constructor(_width: number, _height: number) {}

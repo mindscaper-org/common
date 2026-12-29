@@ -29,7 +29,7 @@ test('bin warp columns retain musical tempo authority and unavailable media draw
 });
 
 for (const cached of [false, true]) {
-	test(`bin drawing keeps the authored nonlinear pause, cached ${String(cached)}`, () => {
+	test(`bin drawing keeps the authored nonlinear pause, cached ${cached}`, () => {
 		let project = createSoundscaperProject({ id: 'pause', sampleRate: 48_000,
 			sources: [{ id: 'recording', kind: 'audio', name: 'Pause.wav', frameCount: 16,
 				channelCount: 1, sampleRate: 48_000, storageKey: 'recording' }],

@@ -124,7 +124,7 @@ test('repository composition delegates product-owned command and validation auth
 	});
 	await composition.finalize(request());
 	assert.equal(applyCount, 1);
-	assert.ok(validationCount >= 3, `expected repeated product validation, received ${String(validationCount)}`);
+	assert.ok(validationCount >= 3, `expected repeated product validation, received ${validationCount}`);
 });
 
 test('repository composition carries the take capture device label into source provenance', async () => {
@@ -232,7 +232,7 @@ test('routed capture publishes two tracks as separate groups in real V17 command
 			createTakeCycleLiveCaptureSpool(fixture.rawPcmSpools),
 		),
 		loadRecoveryEnvelope: (projectId) => fixture.recovery.load(projectId),
-		createId(prefix) { identity += 1; return `${prefix}-${String(identity)}`; },
+		createId(prefix) { identity += 1; return `${prefix}-${identity}`; },
 		activateCommittedSource() { /* real source metadata is already committed */ },
 		listRecoveredMedia: async () => [],
 	});

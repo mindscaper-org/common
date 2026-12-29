@@ -82,7 +82,7 @@ test('a linked split conforms once and commits aligned current A/V pairs', () =>
 	const runtime = projectForCommand(project);
 	let nextId = 0;
 	const command = prepareLinkedSplitCommand(runtime, 'video-clip', 48_000, (prefix) => (
-		`${prefix}-${String(nextId++)}`
+		`${prefix}-${nextId++}`
 	));
 	const edited = applyEditorCommand(project, command, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);

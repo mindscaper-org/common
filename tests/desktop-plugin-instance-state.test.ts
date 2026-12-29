@@ -242,7 +242,7 @@ test('an oversize report that does not describe an oversize state is malformed, 
 	// instance its eligibility with a size nothing ever measured.
 	for (const declaredByteLength of [64, PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES, -1, 1.5, Number.NaN]) {
 		const bogus = rejected(store.declareOversizeState({ instanceId: INSTANCE, generation: 2, declaredByteLength }));
-		assert.equal(bogus.code, 'malformed', `${String(declaredByteLength)} is not an oversize state`);
+		assert.equal(bogus.code, 'malformed', `${declaredByteLength} is not an oversize state`);
 		assert.equal(bogus.eligible, true);
 		assert.equal(store.isEligible(INSTANCE), true);
 	}
@@ -262,7 +262,7 @@ test('retention is bounded, and at the ceiling the store refuses rather than evi
 	// Instance ids arrive from a helper and every retained state may be 16 MiB,
 	// so an unbounded retention map is an unbounded memory grant.
 	for (let index = 0; index < 4_096 && refused === null; index += 1) {
-		const outcome = store.persist({ instanceId: `instance-${String(index)}`, generation: 1, bytes: statePattern(8, index) });
+		const outcome = store.persist({ instanceId: `instance-${index}`, generation: 1, bytes: statePattern(8, index) });
 		if (outcome.status === 'rejected') refused = rejected(outcome);
 		else retainedCount += 1;
 	}
@@ -293,7 +293,7 @@ test('an oversize verdict is never lost to capacity pressure', () => {
 	]) {
 		const store = new PluginInstanceStateStore();
 		for (let index = 0; index < PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES; index += 1) {
-			persisted(store.persist({ instanceId: `instance-${String(index)}`, generation: 1, bytes: statePattern(8, index) }));
+			persisted(store.persist({ instanceId: `instance-${index}`, generation: 1, bytes: statePattern(8, index) }));
 		}
 		const verdict = rejected(declare(store, 'instance-overflow'));
 		assert.equal(verdict.code, 'oversize', 'a full store must not relabel an oversize state as capacity');
@@ -312,7 +312,7 @@ test('the verdict map is bounded, so no churn of fresh instance ids can grow it'
 	const churn = PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES * 2 + 50;
 	for (let index = 0; index < churn; index += 1) {
 		const outcome = rejected(store.persist({
-			instanceId: `churn-${String(index)}`,
+			instanceId: `churn-${index}`,
 			generation: 1,
 			bytes: new Uint8Array(PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES + 1),
 		}));
@@ -320,14 +320,14 @@ test('the verdict map is bounded, so no churn of fresh instance ids can grow it'
 	}
 	let tracked = 0;
 	for (let index = 0; index < churn; index += 1) {
-		if (!store.isEligible(`churn-${String(index)}`)) tracked += 1;
+		if (!store.isEligible(`churn-${index}`)) tracked += 1;
 	}
 	assert.equal(tracked, PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES,
 		'the verdict map holds its ceiling and no more');
-	assert.equal(store.isEligible(`churn-${String(churn - 1)}`), false, 'the newest verdict is the one kept');
+	assert.equal(store.isEligible(`churn-${churn - 1}`), false, 'the newest verdict is the one kept');
 	assert.deepEqual(rejected(store.persist({
 		instanceId: 'churn-0', generation: 1, bytes: new Uint8Array(PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES + 1),
-	})).released, `churn-${String(PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES + 50)}`,
+	})).released, `churn-${PLUGIN_OPAQUE_STATE_MAXIMUM_RETAINED_INSTANCES + 50}`,
 		'the verdict the ceiling released is named rather than dropped in silence');
 });
 

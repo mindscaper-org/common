@@ -43,7 +43,7 @@ function fixture(targetSpeed: number, pastedSpeed: number, linked: boolean) {
 }
 
 for (const [target, pasted] of [[1, 2], [2, 1], [1, 0.5], [0.5, 1]] as const) {
-	test(`independent speed target=${String(target)} copied=${String(pasted)} retains the original paste command`, async () => {
+	test(`independent speed target=${target} copied=${pasted} retains the original paste command`, async () => {
 		const value = fixture(target, pasted, false);
 		await commitPasteIntoExistingClipCommand(value.request);
 		assert.deepEqual(value.commits, [value.command]);

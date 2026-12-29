@@ -13,7 +13,7 @@ test('spectrogram band geometry is prepared once rather than per column or sampl
 	const original = Math.floor; let count = 0;
 	Math.floor = (value: number): number => { count++; return original(value); };
 	try { pffftSpectrogramBandEnergies(input, 64, options); } finally { Math.floor = original; }
-	assert.ok(count <= 135, `64 column offsets, 62 band bounds and fixed geometry; got ${String(count)}`);
+	assert.ok(count <= 135, `64 column offsets, 62 band bounds and fixed geometry; got ${count}`);
 });
 
 test('spectrogram projected accessors retain negative and trailing context reads', async () => {

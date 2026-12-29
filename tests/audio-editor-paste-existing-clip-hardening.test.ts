@@ -138,7 +138,7 @@ test('selected silence keeps the complete overlap and insert span', async () => 
 		let sequence = 0;
 		const command = preparePasteCommand(selected, {
 			atFrame: 12, mode, pasteAsNewClip: false, project: projected, trackMap: { copied: 'track' },
-		}, (prefix) => `${prefix}-${mode}-${String(++sequence)}`) as AudioEditorCommand;
+		}, (prefix) => `${prefix}-${mode}-${++sequence}`) as AudioEditorCommand;
 		const fixture = request(command, projected);
 		assert.equal(await commitPasteIntoExistingClipCommand(fixture.input), 'committed');
 		assert.equal(fixture.commits[0], command);
@@ -226,7 +226,7 @@ test('current-schema sequence maps retain only remaining track and annotation ow
 		const command = preparePasteCommand(descriptor, {
 			atFrame: 12, mode: 'overlap', pasteAsNewClip: false,
 			project: projected, trackMap: { copied: 'track' },
-		}, (prefix) => `${prefix}-${String(++sequence)}`) as AudioEditorCommand;
+		}, (prefix) => `${prefix}-${++sequence}`) as AudioEditorCommand;
 		const fixture = request(command, projected);
 		await commitPasteIntoExistingClipCommand(fixture.input);
 		const rewritten = onlyPaste(fixture.commits[0]!);

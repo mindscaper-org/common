@@ -366,7 +366,7 @@ test('scheduled exact warp starts snap into the active loop instead of rejecting
 
 	const scheduled = await engine.playAt(0, 3);
 	assert.equal(engine.getState().positionFrame, 0);
-	assert.deepEqual(events.filter((event) => event.startsWith('start:')), [`start:${String(scheduled)}:0`]);
+	assert.deepEqual(events.filter((event) => event.startsWith('start:')), [`start:${scheduled}:0`]);
 	await engine.dispose();
 });
 
@@ -491,7 +491,7 @@ function assertSignalWithinBudget(actual: ArrayLike<number>, expected: Float32Ar
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
 		assert.ok(Math.abs(actual[frame]! - expected[frame]!) <= AUDIO_WARP_PCM_AMPLITUDE_ERROR_BUDGET,
-			`signal error at frame ${String(frame)}`);
+			`signal error at frame ${frame}`);
 	}
 }
 
@@ -551,7 +551,7 @@ function audioContext(
 			disconnect() { source.active = false; },
 			start(this: { buffer: { getChannelData(channel: number): Float32Array } | null }, when: number, offset: number) {
 				source.active = true;
-				events.push(`start:${String(when)}:${String(offset)}`);
+				events.push(`start:${when}:${offset}`);
 				if (this.buffer) played.push([...this.buffer.getChannelData(0)]);
 			},
 			stop() { source.active = false; },

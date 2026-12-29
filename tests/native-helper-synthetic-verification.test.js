@@ -33,7 +33,7 @@ test('the JavaScript reference reproduces the addon\'s expected sample exactly',
 				assert.equal(
 					expectedSyntheticSample(configuration, channel, frame),
 					native.expectedSyntheticSample(configuration, channel, frame),
-					`generation ${String(generation)}, channel ${String(channel)}, frame ${String(frame)}`,
+					`generation ${generation}, channel ${channel}, frame ${frame}`,
 				);
 			}
 		}
@@ -72,7 +72,7 @@ test('every rendered tone sample matches the independent recomputation', { skip:
 		for (const [channel, samples] of channels.entries()) {
 			for (const [index, sample] of samples.entries()) {
 				assert.equal(sample, deterministicSample(generation, channel, startFrame + index),
-					`channel ${String(channel)} frame ${String(startFrame + index)}`);
+					`channel ${channel} frame ${startFrame + index}`);
 			}
 		}
 	}

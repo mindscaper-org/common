@@ -49,7 +49,7 @@ test('V6 renders the canonical crop, affine, authored opacity, and normal blend 
 		'rotate=a=0.5235987755982987:ow=rotw(0.5235987755982987):oh=roth(0.5235987755982987):c=black@0',
 		'colorchannelmixer=aa=0.4',
 		'premultiply=inplace=1',
-		`overlay=x=${String(outputCenterX)}-overlay_w/2:y=${String(outputCenterY)}-overlay_h/2`,
+		`overlay=x=${outputCenterX}-overlay_w/2:y=${outputCenterY}-overlay_h/2`,
 		'format=pix_fmts=rgba,split=2',
 		'alphaextract,format=pix_fmts=gbrp',
 		"blend=all_expr='B'",
@@ -234,7 +234,7 @@ test('a clip authored at the exact scale bounds still exports once rotation comp
 		const plan = v6Plan([{ trackId: 'video', clips: [singleClip(0, description)] }]);
 		assert.doesNotThrow(
 			() => normalizeVideoFfmpegCompositionIntervals(plan, plan.inputs, 1, CANVAS),
-			`scale ${String(scale)} at ${String(rotationDegrees)} degrees`,
+			`scale ${scale} at ${rotationDegrees} degrees`,
 		);
 	}
 	// The authoring model refuses an out-of-range scale before a description exists, so
@@ -254,7 +254,7 @@ test('a clip authored at the exact scale bounds still exports once rotation comp
 		assert.throws(
 			() => normalizeVideoFfmpegCompositionIntervals(plan, plan.inputs, 1, CANVAS),
 			/unsupported scale/iu,
-			`affine scaled by ${String(factor)}`,
+			`affine scaled by ${factor}`,
 		);
 	}
 });
@@ -307,7 +307,7 @@ function transitionClip(
 	return {
 		role,
 		inputIndex,
-		sourceId: `source-${String(inputIndex)}`,
+		sourceId: `source-${inputIndex}`,
 		sourceStartTimeSeconds: 0,
 		sourceEndTimeSeconds: 1,
 		playbackRate: 1,
@@ -336,7 +336,7 @@ function v6Plan(layers: PlanLayer[], canvas = CANVAS) {
 			video: 'h264', videoEncoder: 'libx264', audio: null, audioEncoder: null, pixelFormat: 'yuv420p',
 		},
 		inputs: inputIndexes.map((inputIndex) => ({
-			kind: 'video-source', inputIndex, sourceId: `source-${String(inputIndex)}`, mimeType: 'video/mp4',
+			kind: 'video-source', inputIndex, sourceId: `source-${inputIndex}`, mimeType: 'video/mp4',
 		})),
 		intervals: [{
 			kind: 'composition',

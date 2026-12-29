@@ -15,7 +15,7 @@ export async function importedDawprojectArchiveCustody(blob: Blob) {
 	try {
 		let ordinal = 0;
 		const fixture = createFixture({ store, adaptAudacityProject: importSoundscaperAudacityProject,
-			createStableId: prefix => `${prefix}-${String(++ordinal)}` });
+			createStableId: prefix => `${prefix}-${++ordinal}` });
 		const opened = await createNativeProjectService(fixture.runtime).openDawproject(new File([blob], 'Foreign.dawproject'));
 		assert.ok(opened && validateSoundscaperProject(opened.project));
 		const importReport = readDawprojectImportReport(opened.report);

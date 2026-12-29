@@ -69,7 +69,7 @@ test('an import mode is explicit and an extension list is bounded and unique', (
 	assert.throws(() => rule({ extensions: ['mp4', 'MP4'] }), /same extension twice/u);
 	assert.throws(() => rule({ extensions: ['mp 4'] }), /short alphanumeric suffix/u);
 	assert.throws(
-		() => rule({ extensions: createFixtureArray(33, (index) => `e${String(index)}`) }),
+		() => rule({ extensions: createFixtureArray(33, (index) => `e${index}`) }),
 		/extension ceiling/u,
 	);
 });
@@ -171,7 +171,7 @@ test('tracked candidates stay under the ceiling and overflow is refused, not sil
 	assert.equal(tracked.size, 1);
 
 	while (tracked.size < NATIVE_WATCH_MAXIMUM_TRACKED_CANDIDATES) {
-		tracked.set(`ino-${String(tracked.size)}`, settled(`ino-${String(tracked.size)}`));
+		tracked.set(`ino-${tracked.size}`, settled(`ino-${tracked.size}`));
 	}
 	const overflow = trackWatchCandidate(tracked, 'ino-new', { atMs: 4_000, sizeBytes: 100, modifiedAtMs: 0 });
 

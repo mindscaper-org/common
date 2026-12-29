@@ -11,7 +11,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 const copy = { multicamera: 'Multicamera', createMulticamera: 'Create from video sources', switchMulticamera: 'Switch camera',
 	nudgeMulticameraEarlier: 'Earlier', nudgeMulticameraLater: 'Later', removeMulticamera: 'Remove group' };
 
-for (const mismatch of [false, true]) test(`multicamera menu admits only the existing one-to-one output: mismatch=${String(mismatch)}`, () => {
+for (const mismatch of [false, true]) test(`multicamera menu admits only the existing one-to-one output: mismatch=${mismatch}`, () => {
 	const options = framescaperV20Options();
 	const sources = options.sources as readonly Readonly<Record<string, unknown>>[];
 	const video = sources.find(source => source.kind === 'video'); assert.ok(video);

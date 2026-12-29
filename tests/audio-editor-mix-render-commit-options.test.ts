@@ -23,7 +23,7 @@ test('all six Mix and Render combinations produce one atomic command', () => {
 				let sequence = 0;
 				const outputs = mixDown
 					? [output(targets, source('combined'))]
-					: targets.map((track, index) => output([track], source(`individual-${String(index)}`)));
+					: targets.map((track, index) => output([track], source(`individual-${index}`)));
 				const prepared = prepareMixRenderOperationCommit(project, outputs, normalizeMixRenderOptions({
 					mixDown, renderEffects, replaceOriginals,
 				}), { createId: (prefix) => `${prefix}-${++sequence}` });
@@ -51,7 +51,7 @@ test('individual replacement bakes controls and effects while preserving track i
 	const prepared = prepareMixRenderOperationCommit(
 		project,
 		(project.tracks as readonly ControllerTrack[]).map((track, index) => (
-			output([track], source(`render-${String(index)}`))
+			output([track], source(`render-${index}`))
 		)),
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals: true }),
 		{ createId: (prefix) => `${prefix}-${++sequence}` },
@@ -71,7 +71,7 @@ test('individual sibling outputs retain legacy destinations but no live processi
 	const prepared = prepareMixRenderOperationCommit(
 		project,
 		(project.tracks as readonly ControllerTrack[]).map((track, index) => (
-			output([track], source(`render-${String(index)}`))
+			output([track], source(`render-${index}`))
 		)),
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals: false }),
 		{ createId: (prefix) => `${prefix}-${++sequence}` },

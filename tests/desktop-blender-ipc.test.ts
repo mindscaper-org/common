@@ -45,7 +45,7 @@ test('desktop Blender loopback IPC requires its bearer token and rejects browser
 		const live = JSON.parse(await readFile(join(directory, 'live.json'), 'utf8')) as { host: string; port: number; token: string };
 		assert.equal(live.host, '127.0.0.1');
 		if (process.platform !== 'win32') assert.equal((await stat(join(directory, 'live.json'))).mode & 0o777, 0o600);
-		const address = `http://${live.host}:${String(live.port)}`;
+		const address = `http://${live.host}:${live.port}`;
 		const headers = { Authorization: `Bearer ${live.token}` };
 		assert.equal((await fetch(`${address}/snapshot?after=0`)).status, 403);
 		assert.equal((await fetch(`${address}/snapshot?after=0`, { headers: { ...headers, Origin: 'https://example.test' } })).status, 403);

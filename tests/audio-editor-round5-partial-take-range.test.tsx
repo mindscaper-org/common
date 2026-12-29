@@ -11,7 +11,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 
 for (const partialFirst of [true, false]) {
-	test(`promotion admits the selected take's actual extent with partial first=${String(partialFirst)}`, async () => {
+	test(`promotion admits the selected take's actual extent with partial first=${partialFirst}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

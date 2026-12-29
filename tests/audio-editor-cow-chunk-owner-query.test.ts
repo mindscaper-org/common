@@ -13,7 +13,7 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	t.after(() => database?.close());
 	const memory = getMemoryDatabase(name);
 	const records = new SourceRecordRepository({ memory, database: async () => database });
-	const tokens = createFixtureArray(100, (index) => `generation-${String(index)}`);
+	const tokens = createFixtureArray(100, (index) => `generation-${index}`);
 	await records.writeChunk({ key: `${tokens[88]}:0000000003`, sourceToken: tokens[88]!, index: 3, payload: Uint8Array.of(1, 2, 3).buffer });
 	await records.writeChunk({ key: `${tokens[99]}:0000000003`, sourceToken: tokens[99]!, index: 3, payload: Uint8Array.of(4).buffer });
 	const transactions = database ? t.mock.method(database, 'transaction') : null;
@@ -50,7 +50,7 @@ test('a newest IndexedDB owner reads directly and older candidates remain key-pr
 	assert.equal(owner?.ownerIndex, 0);
 	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(await records.firstChunk(['overlay'], 4), null);
-	const newest = await records.firstChunk(['overlay', ...createFixtureArray(63, (index) => `older-${String(index)}`)], 3);
+	const newest = await records.firstChunk(['overlay', ...createFixtureArray(63, (index) => `older-${index}`)], 3);
 	assert.equal(newest?.ownerIndex, 0);
 	assert.deepEqual(new Uint8Array(newest?.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
@@ -81,7 +81,7 @@ test('memory owner lookup stops building candidate keys when the newest row is p
 	const memory = getMemoryDatabase(`memory-owner-candidates-${crypto.randomUUID()}`);
 	const records = new SourceRecordRepository({ memory, database: async () => null });
 	await records.writeChunk({ key: 'generation-0:0000000000', sourceToken: 'generation-0', index: 0, payload: Uint8Array.of(11).buffer });
-	const tokens = createFixtureArray(64, (index) => `generation-${String(index)}`);
+	const tokens = createFixtureArray(64, (index) => `generation-${index}`);
 	let lastTokenReads = 0;
 	const observed = new Proxy(tokens, {
 		get(target, property, receiver) {
@@ -135,8 +135,8 @@ test('owned COW sessions use fresh bounded owner lookup while preserving all gen
 	const memory = getMemoryDatabase(`owned-owner-${crypto.randomUUID()}`);
 	const records = new SourceRecordRepository({ memory, database: async () => null });
 	for (let index = 0; index < 100; index += 1) await records.putMetadata({
-		id: `source-${String(index)}`, sourceToken: `token-${String(index)}`, storage: index === 99 ? 'indexeddb-chunks' : 'copy-on-write',
-		baseSourceId: index === 99 ? null : `source-${String(index + 1)}`, frameCount: 1, frameLength: 1,
+		id: `source-${index}`, sourceToken: `token-${index}`, storage: index === 99 ? 'indexeddb-chunks' : 'copy-on-write',
+		baseSourceId: index === 99 ? null : `source-${index + 1}`, frameCount: 1, frameLength: 1,
 		channelCount: 1, chunkFrames: 1, chunkCount: 1, sampleRate: 48_000, pcmEncodingVersion: 1,
 	});
 	await records.writeChunk({ key: 'token-99:0000000000', sourceToken: 'token-99', index: 0, frames: 1, channels: [Float32Array.of(0.25)] });

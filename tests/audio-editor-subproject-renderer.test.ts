@@ -41,7 +41,7 @@ async function fixture(context: TestContext, hooks: {
 			return store.sourceRepository.discardIfCurrent(source);
 		} },
 	};
-	const renderer = createSubprojectRenderer({ store: renderStore, createId: prefix => `${prefix}-${String(++serial)}`,
+	const renderer = createSubprojectRenderer({ store: renderStore, createId: prefix => `${prefix}-${++serial}`,
 		preflight: () => Promise.resolve(), projectForRuntimeConsumers: project => { validateSoundscaperProject(project); return projectForRuntimeConsumers(project); },
 		createEngine: () => {
 			let inputs: EngineLoadProjectOptions | undefined;
@@ -107,7 +107,7 @@ test('an unavailable new child recording leaves the saved parent mix usable unti
 		loadProject: id => Promise.resolve(id === child.id ? child : null),
 		listProjects: () => Promise.resolve([parent, child]), getLibraryId: () => Promise.resolve('library'),
 		commit: command => { parent = applySoundscaperProjectCommand(parent, command) as SubprojectDocument; },
-		createId: prefix => `${prefix}-${String(++serial)}`, openProject: id => Promise.resolve(id),
+		createId: prefix => `${prefix}-${++serial}`, openProject: id => Promise.resolve(id),
 		prepare: () => Promise.resolve(), reportError: error => { throw error; }, wait: () => Promise.resolve(),
 	});
 	await actions.add(child.id);
@@ -151,7 +151,7 @@ test('an unavailable grandchild recording keeps its own proxy without delaying a
 		loadProject: id => Promise.resolve(documents.get(id) ?? null),
 		listProjects: () => Promise.resolve([...documents.values(), parent]), getLibraryId: () => Promise.resolve('library'),
 		commit: command => { parent = applySoundscaperProjectCommand(parent, command) as SubprojectDocument; },
-		createId: prefix => `${prefix}-${String(++serial)}`, openProject: id => Promise.resolve(id),
+		createId: prefix => `${prefix}-${++serial}`, openProject: id => Promise.resolve(id),
 		prepare: () => Promise.resolve(), reportError: error => { throw error; }, wait: () => Promise.resolve(),
 	});
 	function changeRecording(document: SubprojectDocument, id: string) {
@@ -198,7 +198,7 @@ test('a parent plays a new immutable proxy for the second consecutive child upda
 		loadProject: id => Promise.resolve(id === child.id ? child : null),
 		listProjects: () => Promise.resolve([parent, child]), getLibraryId: () => Promise.resolve('library'),
 		commit: command => { parent = applySoundscaperProjectCommand(parent, command) as SubprojectDocument; },
-		createId: prefix => `${prefix}-${String(++serial)}`, openProject: id => Promise.resolve(id),
+		createId: prefix => `${prefix}-${++serial}`, openProject: id => Promise.resolve(id),
 		prepare: () => Promise.resolve(), reportError: error => { throw error; }, wait: () => Promise.resolve(),
 	});
 	await actions.add(child.id);

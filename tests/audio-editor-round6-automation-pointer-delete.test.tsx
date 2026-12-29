@@ -9,7 +9,7 @@ import { TrackAutomationOverlay } from '../src/common/editor/ui/timeline/TrackAu
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-for (const button of [0, 1, 2]) test(`automation Alt deletion admits hardware button ${String(button)} only when primary`, async () => {
+for (const button of [0, 1, 2]) test(`automation Alt deletion admits hardware button ${button} only when primary`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

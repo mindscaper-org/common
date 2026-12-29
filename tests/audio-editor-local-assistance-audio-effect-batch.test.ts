@@ -202,7 +202,7 @@ function batchFixture(selection = { startFrame: 2, endFrame: 16, trackIds: ['tra
 		getSelectedClipId: () => null,
 		captureProject: () => history.present,
 		assertProject: token => assert.strictEqual(token, history.present),
-		createId: prefix => `${prefix}-${String(++nextId)}`,
+		createId: prefix => `${prefix}-${++nextId}`,
 		preflightStorage: async () => undefined,
 		renderDryTrackRange: async (...args) => {
 			renders.push(args);

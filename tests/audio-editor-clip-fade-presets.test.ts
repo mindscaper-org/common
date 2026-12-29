@@ -13,7 +13,7 @@ import { evaluateClipCrossfadeAt, evaluateClipFadeAt } from '../src/common/edito
 
 const close = (actual: number, expected: number): void => {
 	assert.ok(Math.abs(actual - expected) < 1e-12,
-		`${String(actual)} differs from ${String(expected)}`);
+		`${actual} differs from ${expected}`);
 };
 
 test('crossfade presets preserve their advertised power and volume throughout an overlap', () => {

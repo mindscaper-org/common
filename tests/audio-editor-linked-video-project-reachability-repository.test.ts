@@ -44,7 +44,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const stale = videoSource('stale-video');
 		await fixture.projects.save(rootedProject(1, { timeline, bin, fallback }));
 		for (const [index, source] of [timeline, bin, fallback, stale].entries()) {
-			await seedBinding(fixture, PROJECT_ID, source, `locator_000000000000000${String(index + 1)}`);
+			await seedBinding(fixture, PROJECT_ID, source, `locator_000000000000000${index + 1}`);
 		}
 
 		const result = await fixture.reachability.pruneProjectBindings(PROJECT_ID, []);
@@ -219,7 +219,7 @@ test('noncanonical, duplicate, and over-bound caller roots suppress cleanup befo
 	assert.equal(await fixture.reachability.pruneProjectBindings(PROJECT_ID, ['duplicate', 'duplicate']), null);
 	assert.equal(await fixture.reachability.pruneProjectBindings(
 		PROJECT_ID,
-		createFixtureArray(MAX_LINKED_VIDEO_ORIGINAL_PROJECT_REACHABILITY_ROOTS + 1, (index) => `protected-${String(index)}`,
+		createFixtureArray(MAX_LINKED_VIDEO_ORIGINAL_PROJECT_REACHABILITY_ROOTS + 1, (index) => `protected-${index}`,
 		),
 	), null);
 	assert.equal(bindingCursorCount(), 0);

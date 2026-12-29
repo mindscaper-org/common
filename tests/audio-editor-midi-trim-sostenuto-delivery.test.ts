@@ -18,7 +18,7 @@ test('MIDI delivery refuses to silently lose a trimmed sostenuto-held voice', as
 	assert.equal(f.saves.length, 0);
 });
 
-for (const trimmed of [false, true]) test(`ordinary sostenuto delivery remains available, trimmed after release=${String(trimmed)}`, async () => {
+for (const trimmed of [false, true]) test(`ordinary sostenuto delivery remains available, trimmed after release=${trimmed}`, async () => {
 	const bytes = writeMidiFile({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{ name: 'Released pedal', durationFrames: 16000,
 		notes: [{ id: 'held', pitch: 67, channel: 0, velocity: 100, startFrame: 0, durationFrames: 2000 }],
 		events: [{ frame: 1000, status: 0xb0, data: [66, 127] }, { frame: 3000, status: 0xb0, data: [66, 0] }],

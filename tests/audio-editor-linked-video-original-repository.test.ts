@@ -88,7 +88,7 @@ test('copied projects and source aliases bind the same storage key independently
 		await Promise.all(inputs.map(({ projectId, sourceId }) => repository.get(projectId, sourceId))),
 		inputs.map((input, index) => ({
 			...input,
-			bindingToken: `binding_token_0000000${String(index + 1)}`,
+			bindingToken: `binding_token_0000000${index + 1}`,
 			boundAt: NOW,
 		})),
 	);
@@ -101,7 +101,7 @@ test('malformed and key-spoofed stored bindings fail closed', async () => {
 		{ mutate: (record: Record<string, unknown>) => { record.path = '/private/movie.mp4'; } },
 	] as const;
 	for (const [index, { mutate }] of cases.entries()) {
-		const { repository, memory } = memoryRepository(`malformed-${String(index)}`);
+		const { repository, memory } = memoryRepository(`malformed-${index}`);
 		const input = bindingInput();
 		const valid = {
 			key: linkedVideoOriginalBindingKey(input.projectId, input.sourceId),
@@ -301,7 +301,7 @@ test('canonical project reconciliation preserves exact authored identities and i
 	const exactProjectLimit = [
 		'project-linked-video',
 		...authoredProjectIds,
-		...createFixtureArray(9_999 - authoredProjectIds.length, (index) => `project-${String(index)}`),
+		...createFixtureArray(9_999 - authoredProjectIds.length, (index) => `project-${index}`),
 	];
 	assert.equal((await repository.reconcileDurableLocatorReferences(exactProjectLimit))?.length, 1);
 	await assert.rejects(

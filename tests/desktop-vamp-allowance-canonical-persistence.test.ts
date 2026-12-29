@@ -11,7 +11,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 } });
 const { createVampAnalyzerAllowanceStore } = await import('../desktop/vamp-analyzer-allowance-store.mjs');
 const descriptors = Array.from({ length: 100 }, (_, index) => admitVampAnalyzerDescriptor({
-	kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${String(index)}`, name: `Analyzer ${String(index)}`,
+	kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${index}`, name: `Analyzer ${index}`,
 	description: '', maker: 'Example', copyright: '', pluginVersion: 1, vampApiVersion: 2, inputDomain: 'time',
 	minimumChannels: 1, maximumChannels: 2, preferredStepSize: 512, preferredBlockSize: 1024, parameters: [], programs: [],
 	outputs: [{ identifier: 'events', name: 'Events', description: '', unit: '', binCount: 1, binNames: [], extents: null,
@@ -29,7 +29,7 @@ test('Vamp allowance persistence stores each complete authenticated catalog once
 	const registry = new DesktopVampAnalyzerRegistry({ isQuarantined: () => false });
 	let selected = '';
 	for (let index = 0; index < 10; index += 1) {
-		const observation = { kind: 'analyzer-library', format: 'vamp', libraryPath: `/vamp/v${String(index)}.so`, libraryBytes: 4096,
+		const observation = { kind: 'analyzer-library', format: 'vamp', libraryPath: `/vamp/v${index}.so`, libraryBytes: 4096,
 			librarySha256: index.toString(16).repeat(64), identity: { dev: 1, ino: index + 2 }, platform: 'linux', architecture: 'x64',
 			compatibility: 'compatible', descriptors };
 		const admission = registry.recordLibrary(observation); assert.equal(admission.status, 'recorded');

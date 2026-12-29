@@ -131,7 +131,7 @@ async function appFixture() {
 		createId(prefix) {
 			const next = (ids.get(prefix) ?? 0) + 1;
 			ids.set(prefix, next);
-			return `${prefix}-${String(next)}`;
+			return `${prefix}-${next}`;
 		},
 		createRecordingName: (trackName) => `Cycle ${trackName}`,
 		preflightRecording: async () => {},

@@ -9,7 +9,7 @@ interface Session { readonly id: number; dispose(): void; close?(): Promise<void
 
 test('replacement joins the held previous frame cleanup before admitting a new factory', async () => {
 	const held = deferred<void>(), events: string[] = [];
-	const owner = createVideoPreviewSessionOwner<Session>(value => { events.push(`publish:${String(value?.id)}`); });
+	const owner = createVideoPreviewSessionOwner<Session>(value => { events.push(`publish:${value?.id}`); });
 	await owner.replace(async () => ({ id: 1, dispose() {}, close() { events.push('close:1'); return held.promise; } }));
 	const next = owner.replace(async () => { events.push('create:2'); return { id: 2, dispose() {} }; });
 	assert.equal(await remainsPending(next), true); assert.ok(events.includes('close:1')); assert.ok(!events.includes('create:2'));

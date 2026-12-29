@@ -9,7 +9,7 @@ import { createSoundscaperProjectHistory as createEditorHistory, executeSoundsca
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 
 for (const [secondStart, contractedFrames] of [[0, 24_000], [12_000, 36_000], [72_000, 48_000]] as const) {
-	test(`Contract gaps removes overlapping replaced tails once at second start ${String(secondStart)}`, () => {
+	test(`Contract gaps removes overlapping replaced tails once at second start ${secondStart}`, () => {
 		const template = { kind: 'audio', sourceId: 'old', title: 'Programme', timelineStartFrame: 0,
 			sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000 };
 		let project = createSoundscaperProject({ id: 'bin-gaps', sampleRate: 48_000 });
@@ -18,7 +18,7 @@ for (const [secondStart, contractedFrames] of [[0, 24_000], [12_000, 36_000], [7
 			{ type: 'project-bin/add', clip: { ...template, id: 'bin' } },
 			{ type: 'track/add', track: { id: 'track', name: 'Programme' } },
 			...[0, secondStart, 144_000].map((start, index): AudioEditorCommand => ({ type: 'project-bin/place', binClipId: 'bin',
-				timelineStartFrame: start, placements: [{ binClipId: 'bin', trackId: 'track', clipId: `clip-${String(index)}` }] })),
+				timelineStartFrame: start, placements: [{ binClipId: 'bin', trackId: 'track', clipId: `clip-${index}` }] })),
 		] });
 		const history = executeEditorCommand(createEditorHistory(project), { type: 'batch', commands: [
 			{ type: 'source/add', source: { id: 'new', storageKey: 'new', name: 'Short.wav', sampleRate: 48_000, frameCount: 24_000, channelCount: 1 } },

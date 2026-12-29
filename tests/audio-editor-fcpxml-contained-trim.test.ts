@@ -10,7 +10,7 @@ import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-f
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 for (const container of ['clip', 'sync-clip'] as const) for (const trimHead of [false, true]) {
-	test(`FCPXML File Import keeps contained audio inside its ${container} trim, head=${String(trimHead)}`, async context => {
+	test(`FCPXML File Import keeps contained audio inside its ${container} trim, head=${trimHead}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		const channel = createFixtureSamples(6 * 48000, (frame) => .1 + .01 * Math.floor(frame / 48000));

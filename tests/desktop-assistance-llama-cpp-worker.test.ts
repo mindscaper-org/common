@@ -236,7 +236,7 @@ test('a nonzero llama.cpp exit reports signed or unsigned status without stderr 
 		});
 		await assert.rejects(worker.completion, (error: unknown) => {
 			assert.ok(error instanceof Error);
-			assert.match(error.message, new RegExp(`exit code ${String(code)}`, 'u'));
+			assert.match(error.message, new RegExp(`exit code ${code}`, 'u'));
 			assert.doesNotMatch(error.message, /private|model\.gguf/u);
 			return true;
 		});

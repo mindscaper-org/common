@@ -38,7 +38,7 @@ function programmeTrack(project: SoundscaperProject) {
 	return track;
 }
 
-for (const generation of ['aup3', 'aup4'] as const) for (const clipGain of [1, .5]) test(`${generation} portable Save preserves a constant track gain lane with clip gain ${String(clipGain)}`, async context => {
+for (const generation of ['aup3', 'aup4'] as const) for (const clipGain of [1, .5]) test(`${generation} portable Save preserves a constant track gain lane with clip gain ${clipGain}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
 	const validate = generation === 'aup3' ? prepareAup3PortableExport : prepareAup4PortableExport;

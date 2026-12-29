@@ -9,10 +9,10 @@ import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/de
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-for (const generic of [true, false]) test(`File Import preserves native AAC programme-configuration PCM with generic name=${String(generic)}`, async () => {
+for (const generic of [true, false]) test(`File Import preserves native AAC programme-configuration PCM with generic name=${generic}`, async () => {
 	const original = aacLcAdtsPceFixture();
 	const file = new File([original], generic ? 'Recording.bin' : 'Recording.aac', { type: generic ? 'application/octet-stream' : 'audio/aac' });
-	const { store } = await createTwoTrackFixture(`adts-pce-${String(generic)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`adts-pce-${generic}`, new Map<string, Float32Array>(), 48_000);
 	const input = new MockAudioBuffer(2, 6144, 48_000); let decodes = 0;
 	for (let channel = 0; channel < 2; channel++) input.getChannelData(channel).fill(channel ? -.125 : .25);
 	const engine = Object.assign(createMemoryEngine(), { async getAudioContext() { return { sampleRate: 48_000,

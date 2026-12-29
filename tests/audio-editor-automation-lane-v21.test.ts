@@ -162,7 +162,7 @@ test('musical lanes resolve through the authoritative hold tempo map without nor
 
 test('the exact 4096-point ceiling is accepted and one more point is rejected', () => {
 	const points = createFixtureArray(AUTOMATION_LANE_MAXIMUM_POINTS_V21, (index) => ({
-		id: `point-${String(index)}`,
+		id: `point-${index}`,
 		position: index,
 		value: index % 2,
 	}));
@@ -212,7 +212,7 @@ test('the uniqueness sweep still enforces the persisted point cap on cached lane
 		address: { kind: 'strip', strip: { kind: 'track', id: 't' }, parameterId: 'gain' },
 		timebase: 'absolute-samples',
 		points: createFixtureArray(count, (index) => ({
-			id: `p${String(index)}`, position: index, value: 0,
+			id: `p${index}`, position: index, value: 0,
 		})),
 		segments: createFixtureArray(count - 1, () => ({ kind: 'hold' as const })),
 	});

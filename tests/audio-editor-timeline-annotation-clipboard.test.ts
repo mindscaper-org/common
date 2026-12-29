@@ -556,7 +556,7 @@ function commandProject(project: AnnotationProject) {
 
 function sequentialIds() {
 	let next = 0;
-	return (prefix = 'id') => `${prefix}-${String(next++)}`;
+	return (prefix = 'id') => `${prefix}-${next++}`;
 }
 
 function annotationCoordinates(annotations: readonly TimelineAnnotationV11[]) {

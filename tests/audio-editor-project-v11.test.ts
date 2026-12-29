@@ -181,7 +181,7 @@ test('legacy AUP and AUP4 imports author exact current documents with empty edit
 	]);
 	let nextId = 0;
 	const aup4 = await decodeAudacityProjectTree(root, async () => null, {
-		idFactory: (prefix: string) => `${prefix}-${String(++nextId)}`,
+		idFactory: (prefix: string) => `${prefix}-${++nextId}`,
 	});
 	assert.equal(aup4.project.schemaVersion, 17);
 	assert.deepEqual(aup4.project.timelineAnnotations, []);

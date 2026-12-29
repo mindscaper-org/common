@@ -153,7 +153,7 @@ function createRuntime(options: {
 			}
 			const start = args[args.indexOf('-ss') + 1];
 			const frames = args[args.indexOf('-frames:v') + 1];
-			commands.push(`cut:${startFrameOf(String(start))}:${String(frames)}`);
+			commands.push(`cut:${startFrameOf(String(start))}:${frames}`);
 			paths.add(String(args.at(-1)));
 			if (options.cutThrows) throw new Error('cut execution failed');
 			return { exitCode: options.cutExit ?? 0, logs: [] };

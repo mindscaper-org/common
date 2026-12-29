@@ -9,7 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const endFrame of [9_600, 19_200]) {
-	test(`selecting an authored label ${String(9_600)}..${String(endFrame)} bypasses pointer grid quantization`, async () => {
+	test(`selecting an authored label ${9_600}..${endFrame} bypasses pointer grid quantization`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorReact = globals.React;

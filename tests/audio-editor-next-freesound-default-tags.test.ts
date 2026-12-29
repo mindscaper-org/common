@@ -16,17 +16,17 @@ for (const kind of ['combined-budget', 'Unicode-tag'] as const) {
 		const file = new File([Uint8Array.from(bytes).buffer], 'joined.wav', { type: 'audio/wav' });
 		const contributions: SourceProvenanceV1[] = [];
 		const tagsFor = (id: number) => kind === 'combined-budget'
-			? createFixtureArray(8, (index) => `${String(id)}-${String(index)}-${'ambience'.repeat(4)}`)
+			? createFixtureArray(8, (index) => `${id}-${index}-${'ambience'.repeat(4)}`)
 			: ['𐐀'.repeat(40), 'outdoors', 'recording'];
 		const importer = createFreesoundImportService({ enabled: true, authenticated: true,
-			apiBaseUrl: 'https://soundscaper.org', createContributionId: () => `sound-${String(contributions.length)}`,
+			apiBaseUrl: 'https://soundscaper.org', createContributionId: () => `sound-${contributions.length}`,
 			importFile: async (_file, options) => { contributions.push(normalizeSourceProvenance(options.sourceProvenance)); },
 			fetch: async input => {
 				const url = new URL(String(input));
 				if (url.pathname.endsWith('/original')) return new Response(Uint8Array.from(bytes).buffer, { headers: { 'Content-Type': 'audio/wav' } });
 				const id = Number(url.pathname.split('/').at(-1));
 				return Response.json({ data: {
-					id, name: `Recording ${String(id)}.wav`, pageUrl: `https://freesound.org/s/${String(id)}/`,
+					id, name: `Recording ${id}.wav`, pageUrl: `https://freesound.org/s/${id}/`,
 					creator: { username: 'recorder', pageUrl: 'https://freesound.org/people/recorder/' },
 					description: 'Outdoor recording.', tags: tagsFor(id), category: 'Soundscapes', subcategory: 'Nature',
 					createdAt: '2026-04-16T20:07:11.145', generativeAiPreference: null, explicit: false, durationSeconds: 3 / 48_000,

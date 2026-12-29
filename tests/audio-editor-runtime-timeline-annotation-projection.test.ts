@@ -190,7 +190,7 @@ test('projection is history-independent and rejects annotation collections beyon
 		resolveRuntimeTimelineAnnotationsProjection(annotationProject(second)),
 	);
 	const overflow = createFixtureArray(4_097, (index) => (
-		sampleMarker(`annotation-${String(index)}`, 'sequence', index)
+		sampleMarker(`annotation-${index}`, 'sequence', index)
 	));
 	assert.throws(
 		() => resolveRuntimeTimelineAnnotationsProjection(annotationProject(overflow)),
@@ -274,7 +274,7 @@ test('maximum annotation and tempo maps project through one indexed timing pass'
 	const elapsed = performance.now() - startedAt;
 
 	assert.equal(projected.length, count);
-	assert.ok(elapsed < 750, `annotation projection took ${String(Math.round(elapsed))} ms`);
+	assert.ok(elapsed < 750, `annotation projection took ${Math.round(elapsed)} ms`);
 });
 
 function annotationProject(

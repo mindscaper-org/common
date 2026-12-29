@@ -13,7 +13,7 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 
 for (const [endingSeconds, tempoChange, expected] of [[6, true, 2], [6, false, 4], [4, true, 4]] as const) {
-	test(`fade-out musical duration counts backward from ${endingSeconds}s with changing=${String(tempoChange)}`, async context => {
+	test(`fade-out musical duration counts backward from ${endingSeconds}s with changing=${tempoChange}`, async context => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

@@ -271,7 +271,7 @@ test('the sender refuses a protocol version it does not implement', async () => 
 
 	const failure = await failureFrom(sender);
 	assert.equal(failure.code, 'PROTOCOL_VERSION');
-	assert.match(failure.message, new RegExp(`version ${String(unsupported)}`, 'u'));
+	assert.match(failure.message, new RegExp(`version ${unsupported}`, 'u'));
 	const told = await peer.next();
 	assert.equal(told.kind, 'abort');
 	assert.match(String(told.reason), /PROTOCOL_VERSION/u);

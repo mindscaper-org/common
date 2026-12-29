@@ -84,7 +84,7 @@ void test('label height avoids rebuilding the reusable row heap for unique IDs',
 	try {
 		assert.equal(timelineLabelTrackContentHeight(labels, 100, 100), 402);
 	} finally { Math.floor = floor; }
-	assert.ok(heapSteps <= labels.length, `used ${String(heapSteps)} heap steps`);
+	assert.ok(heapSteps <= labels.length, `used ${heapSteps} heap steps`);
 	labels.at(-1)!.id = labels.at(-2)!.id;
 	const metrics = getLabelMetrics();
 	const lastRow = Math.max(...[...layoutTimelineLabels(labels, 100, 100, metrics).values()].map(({ row }) => row));

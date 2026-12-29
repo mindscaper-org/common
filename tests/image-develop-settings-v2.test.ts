@@ -91,13 +91,13 @@ test('closed settings refuse external mask media, accessors, raw bodies and merg
 	let reads = 0; const accessor = Object.defineProperty({ schemaVersion: 2, selection: all }, 'develop', { enumerable: true, get() { reads++; return state(); } });
 	assert.throws(() => copyImageDevelopSettingsV2(accessor)); assert.equal(reads, 0);
 	assert.throws(() => copy({ ...state(), effects: [{ ...lut('lut'), params: { lut: ref(), body: 'raw cube' } }] }));
-	const target = state(...createFixtureArray(256, (index) => tone(`tone-${String(index)}`)));
+	const target = state(...createFixtureArray(256, (index) => tone(`tone-${index}`)));
 	assert.throws(() => mergeImageDevelopSettingsV2({ schemaVersion: 2, target, settings: copy(state(lut('new')), lutOnly) }));
 });
 
 test('legal per-mask geometry cannot overflow the unchanged two-MiB complete settings body', () => {
 	const points = createFixtureArray(16_384, () => ({ position: { x: 0.5, y: 0.5 }, inHandle: null, outHandle: null }));
-	const masks = createFixtureArray(3, (index) => ({ schemaVersion: 1, id: `mask-${String(index)}`, kind: 'mask', inputs: [],
+	const masks = createFixtureArray(3, (index) => ({ schemaVersion: 1, id: `mask-${index}`, kind: 'mask', inputs: [],
 		outputNodeId: 'path', nodes: [{ id: 'path', kind: 'vector-path', fillRule: 'nonzero', paths: [{ id: 'outline', closed: true, points }] }] }));
 	const source = { ...state(lut('lut')), masks };
 	assert.ok(Buffer.byteLength(JSON.stringify(source)) > 2_097_152);

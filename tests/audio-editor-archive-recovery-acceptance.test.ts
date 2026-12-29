@@ -155,7 +155,7 @@ function createWorld() {
 	const step = (failAt: number | undefined): void => {
 		const index = calls;
 		calls += 1;
-		if (failAt === index) throw new Error(`port failed at step ${String(index)}`);
+		if (failAt === index) throw new Error(`port failed at step ${index}`);
 	};
 
 	return {

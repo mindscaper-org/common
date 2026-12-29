@@ -7,7 +7,7 @@ import { clipSourceSpectrogramOptions } from '../src/common/editor/ui/inspector/
 import { clipFixture, sourceFixture } from './helpers/clip-time-pitch-cache-fixture.js';
 
 for (const reversed of [false, true]) for (const speedRatio of [1, .5]) {
-	test(`higher project clock preserves pitch headroom without changing the source authority (reverse=${String(reversed)}, speed=${String(speedRatio)})`, async () => {
+	test(`higher project clock preserves pitch headroom without changing the source authority (reverse=${reversed}, speed=${speedRatio})`, async () => {
 		const source = sourceFixture({ sampleRate: 12_000, frameCount: 120 });
 		const clip = clipFixture({ sourceStartFrame: 15, sourceDurationFrames: 90, durationFrames: 360 / speedRatio, pitchCents: 1200, speedRatio, reversed });
 		const previous = await deriveClipTimePitchCachePlan(clip, source);
@@ -21,7 +21,7 @@ for (const reversed of [false, true]) for (const speedRatio of [1, .5]) {
 		assert.ok(admission.phases[0]!.sourceInputBytes >= (120 + 360) * 4);
 	});
 }
-for (const pitchCents of [0, -1200]) test(`higher clock leaves existing non-positive pitch PCM plans unchanged (${String(pitchCents)}c)`, async () => {
+for (const pitchCents of [0, -1200]) test(`higher clock leaves existing non-positive pitch PCM plans unchanged (${pitchCents}c)`, async () => {
 	const source = sourceFixture({ sampleRate: 12_000 }); const clip = clipFixture({ pitchCents });
 	assert.equal((await deriveClipTimePitchCachePlan(clip, source, { projectSampleRate: 48_000 })).finalKey,
 		(await deriveClipTimePitchCachePlan(clip, source)).finalKey);
@@ -38,7 +38,7 @@ interface RenderRequest {
 	readonly selection: Readonly<{ startFrame: number; frameCount: number }>;
 	readonly outputFrames: number;
 }
-for (const reversed of [false, true]) test(`working-clock cache publishes scaled PCM and retains exact raw source (reverse=${String(reversed)})`, async () => {
+for (const reversed of [false, true]) test(`working-clock cache publishes scaled PCM and retains exact raw source (reverse=${reversed})`, async () => {
 	const { createProjectStore } = await import('../src/common/editor/storage.js');
 	const { ClipTimePitchRenderCacheCoordinator } = await import('../src/common/editor/clip-time-pitch-cache.js');
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });

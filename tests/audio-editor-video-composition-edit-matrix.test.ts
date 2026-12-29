@@ -457,7 +457,7 @@ function commandProject(project: BaselineCompositionProject): Record<string, unk
 
 function stableIds(): (prefix?: string) => string {
 	let next = 0;
-	return (prefix = 'id') => `${prefix}-${String(next++)}`;
+	return (prefix = 'id') => `${prefix}-${next++}`;
 }
 
 function timelineClip(project: BaselineCompositionProject, id: string): Readonly<Record<string, unknown>> {

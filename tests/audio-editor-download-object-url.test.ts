@@ -50,7 +50,7 @@ function installBrowserDownloadStub(): BrowserDownloadStub {
 	};
 	const urlStub = {
 		createObjectURL: (blob: Blob) => {
-			const url = `blob:label-${String(created.length)}-${String(blob.size)}`;
+			const url = `blob:label-${created.length}-${blob.size}`;
 			created.push(url);
 			return url;
 		},

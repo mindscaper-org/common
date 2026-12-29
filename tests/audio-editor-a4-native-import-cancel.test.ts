@@ -13,7 +13,7 @@ function latch(): { ready: Promise<void>; release: () => void } {
 	let release = (): void => {}; const ready = new Promise<void>(resolve => { release = resolve; }); return { ready, release };
 }
 
-for (const rejectLate of [false, true]) test(`File Import Cancel retires a pending native decode before fresh import (late failure=${String(rejectLate)})`, async () => {
+for (const rejectLate of [false, true]) test(`File Import Cancel retires a pending native decode before fresh import (late failure=${rejectLate})`, async () => {
 	const entered = latch(), resume = latch(); let fallbacks = 0;
 	const fixture = await createTwoTrackFixture('a4-native-import-cancel', new Map<string, Float32Array>(), 48_000);
 	const decoded = new MockAudioBuffer(2, 4800, 48_000); decoded.getChannelData(0).fill(.25); decoded.getChannelData(1).fill(-.125);

@@ -60,7 +60,7 @@ function assertEnvelope(
 	for (const [index, point] of expected.entries()) {
 		assert.ok(
 			Math.abs((actual[index]?.value ?? Number.NaN) - point.value) < 1e-12,
-			`point ${index}: ${String(actual[index]?.value)} is not ${point.value}`,
+			`point ${index}: ${actual[index]?.value} is not ${point.value}`,
 		);
 	}
 }

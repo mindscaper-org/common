@@ -81,7 +81,7 @@ test('MP30 ancillary: Make Stereo admits matching automatic folder feed maps', a
 });
 
 for (const outside of [false, true]) test(`MP30 ancillary: Make Stereo ${outside ? 'refuses an unpreserved outside' : 'bakes its own'} Gate detector route`, async context => {
-	const controller = await openedMonoPair(context, `more-stereo-detector-${String(outside)}`);
+	const controller = await openedMonoPair(context, `more-stereo-detector-${outside}`);
 	const target = outside ? controller.actions.track.add({ name: 'Outside programme' }) : 'left';
 	assert.equal(typeof target, 'string'); if (typeof target !== 'string') throw new Error('Missing track.');
 	const gate = controller.actions.effects.add({ scope: 'track', trackId: target, type: 'gate' });

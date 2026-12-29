@@ -374,7 +374,7 @@ function reopened(project: object): unknown {
 
 function stableIds(): (prefix?: string) => string {
 	let index = 0;
-	return (prefix = 'id') => `${prefix}-${String(index += 1)}`;
+	return (prefix = 'id') => `${prefix}-${index += 1}`;
 }
 
 function transformFixture(initial: AudioEditorProjectCurrent): {

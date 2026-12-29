@@ -10,11 +10,11 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 	from './helpers/audio-editor-controller-harness.js';
 
 for (const [destinationWidth, copiedWidth] of [[2, 1], [2, 2], [1, 1]] as const) {
-	test(`joined paste ${String(copiedWidth)}→${String(destinationWidth)} preserves actual channel levels and history`, async context => {
+	test(`joined paste ${copiedWidth}→${destinationWidth} preserves actual channel levels and history`, async context => {
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const runtime = createSoundscaperProjectRuntimeSelection();
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false,
-			databaseName: `r5-joined-level-${String(destinationWidth)}-${String(copiedWidth)}` });
+			databaseName: `r5-joined-level-${destinationWidth}-${copiedWidth}` });
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,
 			projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 			engine: createMemoryEngine() as unknown as Options['engine'],

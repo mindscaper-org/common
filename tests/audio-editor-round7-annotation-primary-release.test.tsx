@@ -11,7 +11,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const kind of ['marker', 'region', 'start', 'end'] as const) for (const buttons of [4, 2])
 for (const phase of ['release', 'auxiliary', 'foreign', 'touch', 'pen'] as const) {
-	test(`${kind} annotation preserves ${phase} ownership with buttons ${String(buttons)}`, async () => {
+	test(`${kind} annotation preserves ${phase} ownership with buttons ${buttons}`, async () => {
 		const dom = installReactTestDom();
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

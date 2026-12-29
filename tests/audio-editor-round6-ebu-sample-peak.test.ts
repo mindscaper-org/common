@@ -16,7 +16,7 @@ function peak(channel: Float32Array): number {
 }
 
 for (const running of [false, true]) for (const frames of [rate, rate + 31]) {
-	test(`EBU retains ordinary sample peak with running=${String(running)} and ${frames} frames`, () => {
+	test(`EBU retains ordinary sample peak with running=${running} and ${frames} frames`, () => {
 		const meter = createEbuR128Meter({ sampleRate: rate, channelCount: 1, running });
 		meter.push([shifted]);
 		if (frames > rate) meter.push([shifted.subarray(0, frames - rate)]);

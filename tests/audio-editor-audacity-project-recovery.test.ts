@@ -154,7 +154,7 @@ test('recovery rejects future profiles instead of downgrading to a readable olde
 		const before = database.export();
 		assert.throws(() => recoverAudacityProjectDatabase(database), { code: 'NEWER_XML' });
 		assert.deepEqual(database.export(), before);
-		database.run(`PRAGMA user_version = ${String(AUP4_USER_VERSION + 1)}`);
+		database.run(`PRAGMA user_version = ${AUP4_USER_VERSION + 1}`);
 		assert.throws(() => recoverAudacityProjectDatabase(database), { code: 'NEWER_DATABASE' });
 	} finally { database.close(); }
 });

@@ -7,7 +7,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { omfCompositionClockBytes } from './helpers/omf-composition-clock-fixture.ts';
 
 for (const [compositionRate, sourceRate] of [[48000, 44100], [48000, 48000], [44100, 48000]] as const) {
-	test(`OMF File Import retains its ${String(compositionRate)}Hz edit clock with ${String(sourceRate)}Hz media`, async context => {
+	test(`OMF File Import retains its ${compositionRate}Hz edit clock with ${sourceRate}Hz media`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {

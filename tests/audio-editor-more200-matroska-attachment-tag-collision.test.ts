@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { attachmentCollisionWebmOpusFixture } from './helpers/ordinary-ogg-opus-fixture.ts';
 
-for (const tagsFirst of [false, true]) for (const collision of [false, true]) test(`Matroska preserves numeric custom credit and attachment evidence (collision=${String(collision)}, tagsFirst=${String(tagsFirst)})`, async () => {
+for (const tagsFirst of [false, true]) for (const collision of [false, true]) test(`Matroska preserves numeric custom credit and attachment evidence (collision=${collision}, tagsFirst=${tagsFirst})`, async () => {
 	const file = await attachmentCollisionWebmOpusFixture(collision, tagsFirst);
 	const bytes = Buffer.from(await file.arrayBuffer());
 	for (const value of ['Reviewed archive credit', 'Reviewed licence attachment']) assert.ok(bytes.includes(Buffer.from(value)));

@@ -35,7 +35,7 @@ export function createSesFixture(options: SesFixtureOptions = {}): Uint8Array {
 		view.setFloat64(offset, track.gain ?? 1, true);
 		view.setFloat64(offset + 8, track.rightGain ?? track.gain ?? 1, true);
 		view.setUint32(offset + 16, (track.mute ? 1 : 0) | (track.solo ? 2 : 0), true);
-		trackBody.set(latin1(track.name ?? `Track ${String(index + 1)}`).subarray(0, 35), offset + 20);
+		trackBody.set(latin1(track.name ?? `Track ${index + 1}`).subarray(0, 35), offset + 20);
 	}
 	const clipBytes = options.clipRecordBytes ?? 88;
 	const clipBody = new Uint8Array(4 + clips.length * clipBytes);

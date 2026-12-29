@@ -11,7 +11,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 for (const selected of [['remove-a'], ['remove-a', 'remove-b']]) {
-	test(`RemoveTracks removes ${String(selected.length)} selected native tracks as one Undo`, async context => {
+	test(`RemoveTracks removes ${selected.length} selected native tracks as one Undo`, async context => {
 		const controller = await fixture(context);
 		controller.actions.timeline.selectTrack('keep');
 		controller.actions.timeline.setSelection(0, 0, { trackIds: selected });

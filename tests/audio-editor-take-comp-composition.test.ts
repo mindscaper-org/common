@@ -429,7 +429,7 @@ function compositionFixture(options: Readonly<{
 		createId(prefix) {
 			const count = (ids.get(prefix) ?? 0) + 1;
 			ids.set(prefix, count);
-			return `${prefix}-${String(count)}`;
+			return `${prefix}-${count}`;
 		},
 		captureProject: () => ({ generation: 1, projectId: current.id }),
 		assertProject: (token) => {

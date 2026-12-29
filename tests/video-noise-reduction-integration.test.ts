@@ -27,7 +27,7 @@ test('shared recipe serialization and graph dispatch execute pinned noise GEQ wi
 	const first={luminance:37.125,luminanceDetail:1.5,luminanceContrast:50,color:72.25,colorDetail:3.125,colorSmoothness:50};
 	const second={luminance:100,luminanceDetail:0,luminanceContrast:0,color:100,colorDetail:0,colorSmoothness:100};
 	for(const controls of [[first],[second],[first,second],[second,first]]){
-		const effects=controls.map((params,n)=>createVideoEffect('noise-reduction-v1',{id:`noise_${String(n)}`,params}));
+		const effects=controls.map((params,n)=>createVideoEffect('noise-reduction-v1',{id:`noise_${n}`,params}));
 		let independent=[...source];for(const params of controls)independent=noiseReductionReferenceV1(independent,16,{...defaults,...params});
 		const browser=await applyVideoExactBrowserEffectsFinishing({width:16,height:16,pixels:source},effects,new AbortController().signal);
 		try{assert.deepEqual([...browser.pixels],independent);assert.deepEqual(execute(source,effects),independent);}
@@ -50,7 +50,7 @@ test('shared noise creation closes every scalar and option even when disabled or
 function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
 	const filters:string[]=[],logs:string[]=[];let label='0:v';
 	for(const[n,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
-		const next=`noise_${String(n)}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:16,height:16});label=next;
+		const next=`noise_${n}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:16,height:16});label=next;
 	}
 	core.FS.writeFile('noise.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
 	try{core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size','16x16','-i','noise.rgba',

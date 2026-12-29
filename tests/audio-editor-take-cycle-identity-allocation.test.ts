@@ -15,7 +15,7 @@ test('take-cycle pass identity allocation reuses only the registered first lane'
 	const allocate = createTakeCyclePassIdentityAllocator((kind) => {
 		const next = (counters.get(kind) ?? 0) + 1;
 		counters.set(kind, next);
-		return `${kind}-${String(next)}`;
+		return `${kind}-${next}`;
 	}, identities);
 
 	assert.deepEqual(allocate(0, 'lane-first'), {

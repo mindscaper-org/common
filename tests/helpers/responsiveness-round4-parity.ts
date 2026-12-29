@@ -38,7 +38,7 @@ export function editingParityCases(): ParityCase[] {
 		const source = video ? createVideoSource({ id: 'source', storageKey: 'original', frameCount: 48_000, sampleRate: 48_000, width: 640, height: 360,
 			frameRate: { num: 30, den: 1 }, sourceFrameCount: 30, hasAudio: false, videoCodec: 'vp9', audioCodec: null })
 			: createAudioSource({ id: 'source', storageKey: 'original', frameCount: 100, channelCount: 1, sampleRate: 48_000 });
-		const clips = Array.from({ length: count }, (_, index) => ({ id: `clip-${String(index)}`, sourceId: 'source', kind: video ? 'video' : 'audio', sourceStartFrame: 0, sourceDurationFrames: 5, durationFrames: 5 }));
+		const clips = Array.from({ length: count }, (_, index) => ({ id: `clip-${index}`, sourceId: 'source', kind: video ? 'video' : 'audio', sourceStartFrame: 0, sourceDurationFrames: 5, durationFrames: 5 }));
 		const project = { sampleRate: 48_000, sources: [{ ...source, id: 'other' }, { ...source }], clips: variant === 'bin-only' ? [] : clips.slice(0, 1), projectBin: { clips: variant === 'bin-only' ? clips : clips.slice(1) } };
 		if (variant === 'duplicate-source') project.sources.push({ ...source });
 		const moves = clips.map(clip => video ? { clipId: clip.id, sourceInFrame: 0, sourceFrameCount: variant === 'bounds' ? 31 : 5 } : { clipId: clip.id, sourceStartFrame: variant === 'bounds' ? 51 : 0 });
@@ -46,7 +46,7 @@ export function editingParityCases(): ParityCase[] {
 		if (variant === 'custom-map') Object.defineProperty(moves, 'map', { value: () => [] });
 		if (variant === 'missing-move') moves.pop();
 		if (variant === 'duplicate-move') moves.push(video ? { clipId: 'clip-0', sourceInFrame: 1, sourceFrameCount: 4 } : { clipId: 'clip-0', sourceStartFrame: 1 });
-		capture(`source-${video ? 'reprobe' : 'rewrite'}-${String(count)}-${variant}`, project, () => video
+		capture(`source-${video ? 'reprobe' : 'rewrite'}-${count}-${variant}`, project, () => video
 			? reprobeSource(project, { sourceId: variant === 'missing' ? 'absent' : 'source', changes: {}, clips: moves })
 			: rewriteSourceMedia(project, { sourceId: variant === 'missing' ? 'absent' : 'source', changes: { storageKey: 'rewritten', frameCount: 50 }, clips: moves }));
 	}
@@ -71,13 +71,13 @@ export function editingParityCases(): ParityCase[] {
 	}
 	for (const count of [2, 4, 8]) for (let index = 0; index < count; index++) for (const duplicate of [false, true]) {
 		const project = commandFixture(count, count);
-		project.tracks.forEach((track, ordinal) => { track.laneGroupId = `group-${String(Math.floor(ordinal / 2))}`; });
+		project.tracks.forEach((track, ordinal) => { track.laneGroupId = `group-${Math.floor(ordinal / 2)}`; });
 		if (duplicate) project.tracks.at(-1)!.id = 'track-0';
-		capture(`lane-${String(count)}-${String(index)}-${String(duplicate)}`, project, () => mixer['track/reorder'](project, { trackId: 'track-0', index }));
+		capture(`lane-${count}-${index}-${duplicate}`, project, () => mixer['track/reorder'](project, { trackId: 'track-0', index }));
 	}
 	for (const variant of ['ordered', 'reverse', 'unknown', 'invalid-duck', 'aliased-rack', 'missing-effects', 'sparse-membership']) {
 		const project = commandFixture(6, 6);
-		for (let index = 2; index < 6; index++) project.tracks[index]!.effects = [createEffect('audacity-auto-duck', { id: `duck-${String(index)}`, context: { controlTrackId: index % 2 ? 'track-1' : 'track-0' } })];
+		for (let index = 2; index < 6; index++) project.tracks[index]!.effects = [createEffect('audacity-auto-duck', { id: `duck-${index}`, context: { controlTrackId: index % 2 ? 'track-1' : 'track-0' } })];
 		if (variant === 'invalid-duck') (project.tracks[3]!.effects as Data[])[0]!.params = { duckAmountDb: Infinity };
 		if (variant === 'aliased-rack') (project.master as { effects: unknown }).effects = project.tracks[2]!.effects;
 		if (variant === 'missing-effects') project.mixer = { groups: [{ id: 'bad' }], sends: [], routes: { 'track-0': {}, 'track-1': {} } };
@@ -112,7 +112,7 @@ export function editingParityCases(): ParityCase[] {
 		if (variant === 'missing-input') project.tracks[0]!.clipIds = ['absent'];
 		const expected = variant === 'stale' ? { ...freeze, derivedSourceId: 'other' } : freeze;
 		const trackId = variant === 'missing-target' ? 'absent' : 'target';
-		capture(`freeze-${operation}-${String(count)}-${variant}`, project, () => operation === 'install'
+		capture(`freeze-${operation}-${count}-${variant}`, project, () => operation === 'install'
 			? installAudioTrackFreezeCandidateV21(project, { trackId, expectedFreeze: null, replacementFreeze: freeze, derivedSource, sourceContentIdentities })
 			: operation === 'remove' ? removeAudioTrackFreezeCandidateV21(project, { trackId, expectedFreeze: expected })
 				: commitAudioTrackFreezeCandidateV21(project, { trackId, expectedFreeze: expected, operationDigests: digests, derivedSourceContentSha256: 'a'.repeat(64), derivedClip }));
@@ -128,7 +128,7 @@ export function editingParityCases(): ParityCase[] {
 	}
 	for (const changes of [{ gain: 0.5 }, { unsupported: 1 }, { gain: Infinity }, { gain: -1 }, {}]) {
 		const project = commandFixture(1);
-		capture(`master-update-${String(output.length)}`, project, () => mixer['master/update'](project, { changes }));
+		capture(`master-update-${output.length}`, project, () => mixer['master/update'](project, { changes }));
 	}
 	for (const variant of ['sparse-removed', 'appended-removed', 'custom-flat-map']) {
 		const project = commandFixture(2, 2), tracks = project.tracks;
@@ -146,9 +146,9 @@ export function editingParityCases(): ParityCase[] {
 		const command = variant.startsWith('bus') ? { type: 'mixer/bus-add' as const, busType: 'group' as const,
 			bus: { id: variant === 'bus-duplicate-group' ? 'group-0' : variant === 'bus-duplicate-send' ? 'send-0' : 'added' } }
 			: { type: 'mixer/route-update' as const, trackId: 'track', changes: variant.startsWith('group')
-				? { groupId: variant === 'group-clear' ? null : variant === 'group-missing' ? 'absent' : `group-${String(count - 1)}` }
+				? { groupId: variant === 'group-clear' ? null : variant === 'group-missing' ? 'absent' : `group-${count - 1}` }
 				: { sends: Object.fromEntries(project.mixer.sends.map(send => [variant === 'sends-missing' ? 'absent' : send.id, variant === 'sends-delete' ? null : variant === 'sends-invalid' ? '1' : 1])) } };
-		capture(`soundscaper-surface-${String(count)}-${variant}`, project, () => applySoundscaperMixerSurfaceCommand(project, command));
+		capture(`soundscaper-surface-${count}-${variant}`, project, () => applySoundscaperMixerSurfaceCommand(project, command));
 	}
 	for (const variant of ['new-send', 'existing-send', 'delete-send', 'advanced-send', 'duplicate-send']) {
 		const initial = mixerSurfaceFixture(2);
@@ -182,7 +182,7 @@ export function editingParityCases(): ParityCase[] {
 		const source = createVideoSource({ id: 'target', storageKey: 'target', frameCount: 480_000, sampleRate: 48_000, width: 640, height: 360,
 			frameRate: { num: 30, den: 1 }, sourceFrameCount: 300, hasAudio: false, videoCodec: 'vp9', audioCodec: null });
 		const project = { sampleRate: 48_000, sources: [{ ...source, id: 'other', sourceFrameCount: 1 }, { ...source }],
-			clips: Array.from({ length: 20 }, (_, index) => ({ id: `clip-${String(index)}`, sourceId: 'target', sourceStartFrame: 0, sourceDurationFrames: 10, durationFrames: 10 })), projectBin: { clips: [] } };
+			clips: Array.from({ length: 20 }, (_, index) => ({ id: `clip-${index}`, sourceId: 'target', sourceStartFrame: 0, sourceDurationFrames: 10, durationFrames: 10 })), projectBin: { clips: [] } };
 		let payload: unknown[] = [];
 		if (variant === 'inherited-clip-bound') { delete (project.clips[0]! as { sourceStartFrame?: unknown }).sourceStartFrame; Object.setPrototypeOf(project.clips[0]!, { get sourceStartFrame() { project.sources[0]!.id = 'target'; return 0; } }); }
 		if (variant === 'coercing-clip-bound') Object.assign(project.clips[0]!, { sourceStartFrame: { valueOf() { project.sources[0]!.id = 'target'; return 0; } } });
@@ -191,7 +191,7 @@ export function editingParityCases(): ParityCase[] {
 		if (variant === 'mapped-species') { payload = project.clips.map(clip => ({ clipId: clip.id, sourceInFrame: 1, sourceFrameCount: 9 })); Object.defineProperty(payload, 'constructor', { value: { [Symbol.species]: class extends Array<unknown> { [Symbol.iterator]() { return ([] as unknown[]).values(); } } } }); }
 		capture(`source-reprobe-${variant}`, project, () => reprobeSource(project, { sourceId: 'target', changes: {}, clips: payload }));
 	}
-	{ const project = commandFixture(4, 4); project.tracks.forEach((track, index) => { track.laneGroupId = `lane-${String(Math.floor(index / 2))}`; });
+	{ const project = commandFixture(4, 4); project.tracks.forEach((track, index) => { track.laneGroupId = `lane-${Math.floor(index / 2)}`; });
 		Object.defineProperty(project.tracks, 'filter', { value: function (predicate: (value: unknown, index: number, array: unknown[]) => unknown) { return (Array.prototype.filter.call(this, predicate) as unknown[]).reverse(); } });
 		capture('lane-custom-filter', project, () => mixer['track/reorder'](project, { trackId: 'track-0', index: 3 }));
 	}

@@ -71,7 +71,7 @@ test('owned TIGER-DnR STFT/ISTFT round-trips the pinned centered Hann geometry',
 	for (let channel = 0; channel < channels.length; channel += 1) {
 		for (let frame = 0; frame < channels[channel]!.length; frame += 1) {
 			assert.ok(Math.abs(restored[channel]![frame]! - channels[channel]![frame]!) < 2e-4,
-				`channel ${String(channel)} frame ${String(frame)}`);
+				`channel ${channel} frame ${frame}`);
 		}
 	}
 });

@@ -37,7 +37,7 @@ test('Auto Duck reconciliation keeps destination-scoped detector preferences for
 
 test('materializing detector routes inspects each existing mixer destination once', () => {
 	const tracks = createFixtureArray(64, (index) => {
-		const id = `programme-${String(index)}`;
+		const id = `programme-${index}`;
 		return { id, type: 'audio', effects: [createEffect('audacity-auto-duck', { id: `${id}-duck`, context: { controlTrackId: 'guide' } })] };
 	});
 	const project = createSoundscaperProject({ tracks: [...tracks, { id: 'guide', type: 'audio' }] });
@@ -50,7 +50,7 @@ test('materializing detector routes inspects each existing mixer destination onc
 	})) };
 	const result = reconcileAutoDuckControlRoutes(project, project, graph,
 		resolveTerminalChannelWidths(project, project.masterChannels).tracks, new Set(project.tracks.map(({ id }) => id)));
-	assert.ok(destinationReads <= graph.edges.length, `${String(destinationReads)} destination reads for ${String(graph.edges.length)} existing edges`);
+	assert.ok(destinationReads <= graph.edges.length, `${destinationReads} destination reads for ${graph.edges.length} existing edges`);
 	assert.equal(result.edges.length, graph.edges.length + tracks.length);
 	assert.deepEqual(result.edges.slice(graph.edges.length).map(edge => edge.source), tracks.map(() => ({ kind: 'track', id: 'guide' })));
 });

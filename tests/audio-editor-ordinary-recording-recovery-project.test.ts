@@ -31,9 +31,9 @@ test('ordinary recovery uses the product schema and restores missing and locked 
 	const track = createAudioTrack({ id: 'locked-track', locked: true });
 	const base = createSoundscaperProject({ id: 'product-project', tracks: [track] });
 	const journal = normalizeRecordingRecoveryJournal({ version: 1, projectId: base.id, id: 'capture', base, decision: null, target: null, targetBase: null,
-		lanes: ['locked-track', 'missing-track'].map((trackId, index) => ({ id: `lane-${String(index)}`,
+		lanes: ['locked-track', 'missing-track'].map((trackId, index) => ({ id: `lane-${index}`,
 			destination: { trackId, startFrame: 120_000, sourceOffsetFrames: 2, sampleRate: 48_000, selection: null },
-			segments: [{ sourceId: `checkpoint-${String(index)}`, frameStart: 0, frameCount: 480_000, metadata: { name: 'Microphone', channelCount: 1 } }] })) });
+			segments: [{ sourceId: `checkpoint-${index}`, frameStart: 0, frameCount: 480_000, metadata: { name: 'Microphone', channelCount: 1 } }] })) });
 	const target = prepareOrdinaryRecordingRecoveryTarget(base, journal, applySoundscaperProjectCommand, '2026-10-08T12:00:00.000Z', 'Recovered recording');
 	assert.equal(target.schemaVersion, 1);
 	assert.equal(target.revision, base.revision + 1);

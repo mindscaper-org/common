@@ -46,7 +46,7 @@ test('snapshot-only media survives compaction, bounded revision pruning and sour
 	assert.deepEqual([...collectProjectSourceIds(project)], ['source']);
 	assert.equal(compactProjectSourceMetadata(project).sources.length, 1);
 	for (let index = 0; index < 4; index++) {
-		project = applySoundscaperProjectCommand(project, { type: 'project/rename', title: `Edit ${String(index)}` });
+		project = applySoundscaperProjectCommand(project, { type: 'project/rename', title: `Edit ${index}` });
 		await store.saveProject(project);
 	}
 	await store.pruneUnreferencedSources({ minimumAgeMs: 0 });
@@ -57,7 +57,7 @@ test('snapshot-only media survives compaction, bounded revision pruning and sour
 	assert.equal(restored.revision, project.revision + 1);
 	project = applySoundscaperProjectCommand(project, { type: 'project/snapshot-remove', id: create.id });
 	for (let index = 0; index < 3; index++) {
-		project = applySoundscaperProjectCommand(project, { type: 'project/rename', title: `Without snapshot ${String(index)}` });
+		project = applySoundscaperProjectCommand(project, { type: 'project/rename', title: `Without snapshot ${index}` });
 		await store.saveProject(project);
 	}
 	await store.pruneUnreferencedSources({ minimumAgeMs: 0 });

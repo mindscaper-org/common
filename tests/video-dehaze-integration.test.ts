@@ -26,7 +26,7 @@ const dehaze = (amount: number,id: string) => createVideoEffect('dehaze-v1',{ id
 test('registered shared Dehaze serializes actual pinned GEQ with alpha-exact ordered stages and CPU agreement', async () => {
 	const source = new Uint8Array(createFixtureArray(256, (n) => [64 + n % 128,80 + (n * 17) % 160,96 + (n * 31) % 160,n]).flat()),before = [...source];
 	for (const amounts of [[100],[-100],[37.125],[37.125,-50],[-50,37.125]]) {
-		const effects = amounts.map((amount,n) => dehaze(amount,`dehaze_${String(n)}`)); let expected = [...source];
+		const effects = amounts.map((amount,n) => dehaze(amount,`dehaze_${n}`)); let expected = [...source];
 		for (const amount of amounts) expected = dehazeReferenceV1(expected,16,amount);
 		const output = await applyVideoExactBrowserEffectsFinishing({ width: 16,height: 16,pixels: source },effects,new AbortController().signal);
 		try { assert.deepEqual([...output.pixels],expected); assert.deepEqual(execute(source,effects),expected); } finally { output.pixels.fill(0); }
@@ -47,7 +47,7 @@ test('two registered Dehaze operations separated by point curves use their curre
 function execute(source: Uint8Array,effects: readonly unknown[]): number[] {
 	const filters: string[] = [],logs: string[] = []; let label = '0:v';
 	for (const [n,operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `dehaze_${String(n)}`; appendVideoEffectOperation({ filters,inputLabel: label,outputLabel: next,operation,width: 16,height: 16 }); label = next;
+		const next = `dehaze_${n}`; appendVideoEffectOperation({ filters,inputLabel: label,outputLabel: next,operation,width: 16,height: 16 }); label = next;
 	}
 	core.FS.writeFile('dehaze.rgba',source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try { core.reset(); assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size','16x16','-i','dehaze.rgba',

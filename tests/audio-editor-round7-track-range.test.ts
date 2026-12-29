@@ -13,7 +13,7 @@ for (const selectedClip of [false, true]) {
 		const engine = createMemoryEngine();
 		const controller = createAudioEditorController(null, {
 			headless: true, locale: 'en', copy: COPY,
-			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-track-range-${String(selectedClip)}` }),
+			store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `round7-track-range-${selectedClip}` }),
 			engine: engine as unknown as Options['engine'],
 			ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		});

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { samplePointerAmplitude } from '../src/common/editor/ui/timeline/sample-pointer-amplitude.ts';
 
 for (const format of ['linear-amp', 'linear-db', undefined]) {
-	test(`Half-wave Pencil follows the positive ruler in ${String(format)}`, () => {
+	test(`Half-wave Pencil follows the positive ruler in ${format}`, () => {
 		for (const zoom of [0, 1, 3]) {
 			for (const [height, value] of [[2, 1], [27, 0.75], [52, 0.5], [77, 0.25], [102, 0]] as const) {
 				assert.equal(samplePointerAmplitude(height, 104, format, zoom, true), value / 2 ** zoom);

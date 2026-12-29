@@ -5,7 +5,7 @@ import test from 'node:test';
 import { StreamingRecorderProcessor } from '../src/common/editor/recording-worklet.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-for (const width of [1, 2, 6]) test(`input inspection reports ${String(width)} native channels without recording or monitoring`, () => {
+for (const width of [1, 2, 6]) test(`input inspection reports ${width} native channels without recording or monitoring`, () => {
 	const processor = new StreamingRecorderProcessor();
 	const messages: unknown[] = [];
 	processor.port.postMessage = (message: unknown) => { messages.push(message); };

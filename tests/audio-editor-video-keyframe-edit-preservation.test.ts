@@ -595,5 +595,5 @@ function domainValue(authoredDuration: number, viewStart: number, viewDuration: 
 
 function stableIds(): (prefix?: string) => string {
 	let next = 0;
-	return (prefix = 'id') => `${prefix}-${String(next++)}`;
+	return (prefix = 'id') => `${prefix}-${next++}`;
 }

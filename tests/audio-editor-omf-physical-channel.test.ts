@@ -7,7 +7,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { omfPhysicalChannelBytes, omfPhysicalChannelWave } from './helpers/omf-physical-channel-fixture.ts';
 
 for (const channels of [[1], [2], [1, 2]]) for (const embedded of [false, true]) {
-	test(`OMF File Import retains physical channels ${channels.join(',')}, embedded=${String(embedded)}`, async context => {
+	test(`OMF File Import retains physical channels ${channels.join(',')}, embedded=${embedded}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {
@@ -16,14 +16,14 @@ for (const channels of [[1], [2], [1, 2]]) for (const embedded of [false, true])
 			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 			const expected = channels.reduce((value, channel) => value + (channel === 1 ? .125 : .375), 0) * Math.SQRT1_2;
 			for (const channel of pcm) assert.ok(Math.abs(channel[1200]! - expected) < .00001,
-				`selected mono source must render ${String(expected)}, received ${String(channel[1200])}`);
+				`selected mono source must render ${expected}, received ${channel[1200]}`);
 			assert.equal(controller.project?.sources.length, channels.length);
 			assert.ok(controller.project?.sources.every(source => source.channelCount === 1));
 		} finally { await controller.dispose(); await native.dispose(); }
 	});
 }
 
-for (const embedded of [false, true]) test(`OMF stereo Sound slots retain both channels, embedded=${String(embedded)}`, async context => {
+for (const embedded of [false, true]) test(`OMF stereo Sound slots retain both channels, embedded=${embedded}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	try {

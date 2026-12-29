@@ -35,7 +35,7 @@ function fixture(options: Readonly<{
 	const directory = {
 		async getFileHandle(name: string, requested?: FileSystemGetFileOptions) {
 			assert.equal(name, 'original.blob');
-			calls.push(`file-create:${String(requested?.create)}`);
+			calls.push(`file-create:${requested?.create}`);
 			await enter('handle'); return handle;
 		},
 		removeEntry() { throw new Error('Inspection must not remove files.'); },
@@ -43,7 +43,7 @@ function fixture(options: Readonly<{
 	const root = {
 		async getDirectoryHandle(name: string, requested?: FileSystemGetDirectoryOptions) {
 			assert.equal(name, 'retained-originals');
-			calls.push(`directory-create:${String(requested?.create)}`);
+			calls.push(`directory-create:${requested?.create}`);
 			await enter('directory'); return directory;
 		},
 	} as unknown as FileSystemDirectoryHandle;

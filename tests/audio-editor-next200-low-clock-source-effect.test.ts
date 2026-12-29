@@ -12,7 +12,7 @@ import { SOURCE_CHUNK_FRAMES } from '../src/common/editor/source-pcm-contract.ts
 import { MockAudioBuffer } from './helpers/mock-audio-context.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const rate of [1000, 48000] as const) for (const partial of [false, true]) test(`Source monitor Invert preserves native ${rate} Hz PCM, partial=${String(partial)}`, async context => {
+for (const rate of [1000, 48000] as const) for (const partial of [false, true]) test(`Source monitor Invert preserves native ${rate} Hz PCM, partial=${partial}`, async context => {
 	const engine = { ...createMemoryEngine(), async getAudioContext() { return { sampleRate: 48_000,
 		createBuffer(channels: number, frames: number, sampleRate: number) {
 			if (sampleRate < 3000) throw new DOMException('Native buffer rate unsupported.', 'NotSupportedError');
@@ -37,7 +37,7 @@ for (const rate of [1000, 48000] as const) for (const partial of [false, true]) 
 	controller.actions.edit.redo(); assert.equal(controller.project?.clips[0]?.sourceId, result.id);
 });
 
-for (const lateFailure of [false, true]) test(`source merge cancellation fences late window failure=${String(lateFailure)}`, async () => {
+for (const lateFailure of [false, true]) test(`source merge cancellation fences late window failure=${lateFailure}`, async () => {
 	const source = { id: 'source', kind: 'audio', frameCount: SOURCE_CHUNK_FRAMES + 10, channelCount: 1, sampleRate: 1000 };
 	const abort = new AbortController(); let reads = 0, bufferReads = 0;
 	type Window = { sourceId: string; startFrame: number; endFrame: number; channels: Float32Array[] };

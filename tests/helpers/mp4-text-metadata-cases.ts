@@ -13,7 +13,7 @@ export interface Mp4TextMetadataCase {
 export async function mp4LocalizedCreditCases(): Promise<readonly Mp4TextMetadataCase[]> {
 	const cases: Mp4TextMetadataCase[] = [];
 	for (const style of ['mdta', 'ilst'] as const) for (const multiple of [false, true]) cases.push({
-		id: `${style}-${String(multiple)}`, file: await localizedM4aMetadataFixture(multiple, style),
+		id: `${style}-${multiple}`, file: await localizedM4aMetadataFixture(multiple, style),
 		normalized: { artist: 'Original performer', title: style === 'mdta' ? 'Localized credit control' : 'Two retained covers',
 			...(style === 'ilst' && { comment: 'After covers' }) },
 		raw: { [style === 'mdta' ? 'artist' : '©ART']: multiple ? LOCALIZED_M4A_ARTIST : 'Original performer',

@@ -19,7 +19,7 @@ function cube(lut: unknown = reference(), enabled = true) {
 test('explicit V2 registry appends only a resource-dependent cube profile while old registry and creation bytes remain unchanged', () => {
 	assert.deepEqual(VIDEO_EFFECT_TYPES_V2, [...VIDEO_EFFECT_TYPES, CUBE_LUT_PROFILE_EFFECT_TYPE_V1]);
 	for (const [index, type] of VIDEO_EFFECT_TYPES.entries()) {
-		const options = { id: `old-${String(index)}` };
+		const options = { id: `old-${index}` };
 		assert.deepEqual(createVideoEffectV2(type, options), createVideoEffect(type, options));
 		assert.deepEqual(normalizeVideoEffectV2(createVideoEffect(type, options)), normalizeVideoEffect(createVideoEffect(type, options)));
 	}

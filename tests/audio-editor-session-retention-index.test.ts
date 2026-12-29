@@ -18,7 +18,7 @@ function history(present: Project, past: readonly Project[] = [], future: readon
 }
 
 test('a full undo history collects only the newly admitted project on each edit', () => {
-	const documents = createFixtureArray(200, (index) => ({ ids: createFixtureArray(1_000, (source) => `source-${String(source)}-${String(index % 2)}`) }));
+	const documents = createFixtureArray(200, (index) => ({ ids: createFixtureArray(1_000, (source) => `source-${source}-${index % 2}`) }));
 	let collections = 0;
 	let visitedIds = 0;
 	const initial = documents[199]!;

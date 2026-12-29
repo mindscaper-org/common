@@ -15,7 +15,7 @@ function reloadScope() {
 }
 
 for (const fail of [false, true]) {
-	test(`a completed visual reload publishes its actual resource replacement, storage failure=${String(fail)}`, async () => {
+	test(`a completed visual reload publishes its actual resource replacement, storage failure=${fail}`, async () => {
 		const source = { id: 'camera', kind: 'video', storageKey: 'camera-media' };
 		const project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: [source], clips: [], tracks: [] };
 		const publications: Array<string | null | undefined> = [];

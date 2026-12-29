@@ -38,7 +38,7 @@ for (const firstKind of ['group', 'send'] as const) for (const routed of [false,
 	const exported = createDawprojectExport({ project: delivered });
 	const document = parseDawprojectDocument(exported.projectXml, exported.metadataXml);
 	let id = 0;
-	const plan = buildDawprojectProject(document, { createStableId: prefix => `${prefix}:${String(++id)}`,
+	const plan = buildDawprojectProject(document, { createStableId: prefix => `${prefix}:${++id}`,
 		media: new Map(exported.media.map(media => [media.path, { frameCount: 48_000, channelCount: 2, sampleRate: 48_000 }])) });
 	const decoded = createCurrentAudioEditorProject(plan.project);
 	const imported = importSoundscaperAudacityProject(decoded, plan.routingContext);

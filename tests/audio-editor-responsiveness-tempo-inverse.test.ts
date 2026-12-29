@@ -76,7 +76,7 @@ test('curved musical automation prepares the tempo map a bounded number of times
 	});
 	const schedule = compileAutomationLaneEventsV21(lane, { fromFrame: 0, toFrame: 240_000, sampleRate: 48_000, tempoMap });
 	assert.ok(schedule.length > 50, 'fixture exercises recursive curve subdivision');
-	assert.ok(reads < 20 * raw.length, `${String(reads)} tempo reads must stay bounded by preparation`);
+	assert.ok(reads < 20 * raw.length, `${reads} tempo reads must stay bounded by preparation`);
 	for (const event of schedule) assert.equal(event.value, evaluateAutomationLaneAtFrameV21(lane, event.frame, {
 		sampleRate: 48_000, tempoMap,
 	}));

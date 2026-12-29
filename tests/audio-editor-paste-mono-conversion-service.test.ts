@@ -73,7 +73,7 @@ function clipboard(
 			sourceTrackName: id,
 			sourceTrackType: 'audio',
 			clips: sourceIds.map((sourceId, index) => ({
-				key: `${id}:${String(index)}`,
+				key: `${id}:${index}`,
 				kind: 'audio',
 				sourceId,
 				offsetFrame: index * 4,
@@ -233,8 +233,8 @@ test('accepted nested cross-project paste persists each mono root once and rewri
 			return { accepted: true, dontShowAgain: true };
 		},
 		derivedSources: derived.port,
-		preflightStorage: async (bytes, category) => { calls.push(`preflight:${String(bytes)}:${category}`); },
-		updateAlwaysConvertToMono: async (value) => { calls.push(`preference:${String(value)}`); },
+		preflightStorage: async (bytes, category) => { calls.push(`preflight:${bytes}:${category}`); },
+		updateAlwaysConvertToMono: async (value) => { calls.push(`preference:${value}`); },
 	});
 
 	assert.ok(result);

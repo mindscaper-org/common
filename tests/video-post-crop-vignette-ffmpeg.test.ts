@@ -59,10 +59,10 @@ test('owning registry dispatch composes repeated natural vignette and inverted c
 function execute(source:Uint8Array,width:number,params:unknown,effects?:readonly unknown[]):number[] {
 	const operation=serializePostCropVignetteEffectToFfmpegV1(effect(params));if(!effects)assert.ok(operation);const filters:string[]=[],logs:string[]=[];
 	let label='post_crop';
-	if(effects){label='0:v';for(const[n,op]of serializeVideoEffectsToFfmpegOperations(effects).entries()){const next=`vignette_${String(n)}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation:op,width,height:source.length/(4*width)});label=next;}}
+	if(effects){label='0:v';for(const[n,op]of serializeVideoEffectsToFfmpegOperations(effects).entries()){const next=`vignette_${n}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation:op,width,height:source.length/(4*width)});label=next;}}
 	else appendPostCropVignetteFfmpegOperationV1({filters,inputLabel:'0:v',outputLabel:label,operation});
 	core.FS.writeFile('vignette.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
-	try {core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','vignette.rgba',
+	try {core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','vignette.rgba',
 		'-filter_complex',filters.join(';'),'-map',`[${label}]`,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','vignette-out.rgba'),0,logs.join('\n'));
 		const output=core.FS.readFile('vignette-out.rgba');assert.equal(output.length,source.length);return [...output];
 	}finally{core.reset();core.FS.unlink('vignette.rgba');try{core.FS.unlink('vignette-out.rgba');}catch{/* Refused output may not exist. */}}

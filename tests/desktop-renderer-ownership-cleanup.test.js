@@ -15,7 +15,7 @@ test('renderer ownership is revoked synchronously and repeated drains share one 
 		linkedVideoLocators: () => ({ revokeOwner: async () => { events.push('linked'); await barrier; } }),
 		ownership: {
 			revoke(value) {
-				events.push(`revoke:${String(value === webContents)}`);
+				events.push(`revoke:${value === webContents}`);
 				return owner;
 			},
 		},

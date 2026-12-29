@@ -4,7 +4,7 @@ import test from 'node:test';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { createReferenceWavPackFixture } from './helpers/wavpack-import-fixture.ts';
 
-for (const type of [0, 1, 2] as const) test(`APE item type ${String(type)} retains its text or opaque representation`, async () => {
+for (const type of [0, 1, 2] as const) test(`APE item type ${type} retains its text or opaque representation`, async () => {
 	const inspection = await inspectImportedMediaMetadata(await createReferenceWavPackFixture(type));
 	assert.deepEqual(inspection.warnings, []);
 	assert.equal(inspection.metadata.normalized?.title, 'Referenced performance');

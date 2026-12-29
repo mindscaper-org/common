@@ -14,7 +14,7 @@ import { scheduleClipGain } from '../src/common/editor/engine/clip-gain.ts';
 
 const EPSILON = 1e-3;
 const near = (actual: number, expected: number): void => assert.ok(
-	Math.abs(actual - expected) < EPSILON, `${String(actual)} differs from ${String(expected)}`,
+	Math.abs(actual - expected) < EPSILON, `${actual} differs from ${expected}`,
 );
 
 test('fade shape gain uses equal-power trigonometric curves on both edges', () => {

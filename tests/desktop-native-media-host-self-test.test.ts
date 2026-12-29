@@ -99,12 +99,12 @@ test('selected V28 activation requires its separate exact V14 carrier operation 
 
 function operationScript(json: string, status: number): string {
 	return `#!/bin/sh\n[ "$1" = "--self-test-operation" ] || exit 64\n`
-		+ `[ "$2" = "selected-v20-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${String(status)}\n`;
+		+ `[ "$2" = "selected-v20-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${status}\n`;
 }
 
 function v14OperationScript(json: string, status: number): string {
 	return `#!/bin/sh\n[ "$1" = "--self-test-operation" ] || exit 64\n`
-		+ `[ "$2" = "selected-v28-v14-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${String(status)}\n`;
+		+ `[ "$2" = "selected-v28-v14-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${status}\n`;
 }
 
 async function executableDescriptor(
@@ -139,7 +139,7 @@ function directControl(
 		const stderr: Buffer[] = [];
 		const timeout = setTimeout(() => {
 			child.kill('SIGKILL');
-			reject(new Error(`The media-host self-test timed out after ${String(maximumDurationMs)} ms.`));
+			reject(new Error(`The media-host self-test timed out after ${maximumDurationMs} ms.`));
 		}, maximumDurationMs);
 		child.stdout.on('data', (bytes: Buffer) => stdout.push(bytes));
 		child.stderr.on('data', (bytes: Buffer) => stderr.push(bytes));

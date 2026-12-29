@@ -83,7 +83,7 @@ test('hostile descriptor input is rejected before it reaches the host', () => {
 			],
 		}, /same parameter twice/u],
 		[{ parameters: createFixtureArray(4_097, (index) => ({
-			name: `p${String(index)}`, type: 'double', animates: false,
+			name: `p${index}`, type: 'double', animates: false,
 		})) }, /parameter ceiling/u],
 	] as const) {
 		assert.throws(

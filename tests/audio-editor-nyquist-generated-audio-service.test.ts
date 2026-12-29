@@ -37,13 +37,13 @@ function createHarness(options: Readonly<{
 		track: { id: 'track-b', name: 'Stereo microphone', type: 'audio' as const, clipIds: ['clip-b'] },
 		channelCount: 2,
 	}].map((item, index) => ({ ...item,
-		...(options.clipSelection ? { clipId: `clip-${String(index)}`, clipIds: [`clip-${String(index)}`] } : {}),
+		...(options.clipSelection ? { clipId: `clip-${index}`, clipIds: [`clip-${index}`] } : {}),
 	}));
 	if (options.multiTrack) project = { ...project,
 		tracks: targets.map((item) => ({ ...item.track, type: 'audio' as const,
 			clipIds: item.clipIds ? [...item.clipIds] : [] })),
 		clips: targets.map((item, index) => ({
-			id: `clip-${String(index)}`, kind: 'audio', sourceId: `source-${String(index)}`,
+			id: `clip-${index}`, kind: 'audio', sourceId: `source-${index}`,
 			timelineStartFrame: 100, sourceStartFrame: 0, sourceDurationFrames: 100, durationFrames: 100,
 		})),
 		selection: { startFrame: options.clipSelection ? 0 : 100, endFrame: options.clipSelection ? 0 : 200,
@@ -256,7 +256,7 @@ test('an already-aborted generator signal fails before allocating storage', asyn
 });
 
 for (const [atFrame, needsTrack] of [[1_100, true], [2_000, false]] as const) {
-	void test(`generator output checks musical clip overlap at frame ${String(atFrame)}`, async () => {
+	void test(`generator output checks musical clip overlap at frame ${atFrame}`, async () => {
 		const harness = createHarness();
 		harness.updateProject({
 			schemaVersion: 17,

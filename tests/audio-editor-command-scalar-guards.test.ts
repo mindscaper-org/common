@@ -34,12 +34,12 @@ test('command scalar guards accept their range and reject everything outside it'
 	assert.equal(safeInteger(-5, 'delta'), -5);
 
 	for (const value of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '3', null, undefined, 2 ** 53]) {
-		assert.throws(() => nonNegativeSafeInteger(value, 'startFrame'), RangeError, `nonNegative ${String(value)}`);
+		assert.throws(() => nonNegativeSafeInteger(value, 'startFrame'), RangeError, `nonNegative ${value}`);
 	}
 	for (const value of [0, -1, 1.5, Number.NaN, '3', null, undefined]) {
-		assert.throws(() => positiveSafeInteger(value, 'durationFrames'), RangeError, `positive ${String(value)}`);
+		assert.throws(() => positiveSafeInteger(value, 'durationFrames'), RangeError, `positive ${value}`);
 	}
 	for (const value of [1.5, Number.NaN, Number.POSITIVE_INFINITY, '3', null, undefined]) {
-		assert.throws(() => safeInteger(value, 'delta'), RangeError, `safe ${String(value)}`);
+		assert.throws(() => safeInteger(value, 'delta'), RangeError, `safe ${value}`);
 	}
 });

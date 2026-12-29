@@ -47,5 +47,5 @@ export async function localizedM4aMetadataFixture(multiple = true, style: 'mdta'
 		return ['moov', 'udta'].includes(type) ? box(type, rewrite(child.subarray(8))) : child;
 	}));
 	const result = rewrite(Buffer.from(await input.arrayBuffer())); assert.equal(changed, 1);
-	return new File([Uint8Array.from(result)], `Localized-${style}-${String(multiple)}.m4a`, { type: input.type });
+	return new File([Uint8Array.from(result)], `Localized-${style}-${multiple}.m4a`, { type: input.type });
 }

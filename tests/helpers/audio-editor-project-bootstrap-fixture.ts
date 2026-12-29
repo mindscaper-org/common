@@ -151,7 +151,7 @@ export function createFixture(options: Readonly<{
 				outputDeviceId: String(record?.outputDeviceId ?? ''),
 			};
 		},
-		refreshAudioDevices: async (options) => { events.push(`refresh-devices:${String(options.publish)}`); },
+		refreshAudioDevices: async (options) => { events.push(`refresh-devices:${options.publish}`); },
 		setRemoveDeviceChangeListener: (remove) => { removeDeviceListener = remove; },
 		loadRecentProjectState: async () => lastProjectId,
 		...(options.startupProjectId ? { startupProjectId: options.startupProjectId } : {}),

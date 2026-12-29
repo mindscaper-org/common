@@ -408,7 +408,7 @@ async function receivePlan(
 	directory: string, binding: HelperDataPlaneBinding, port: Port,
 	ordinal: number, signal?: AbortSignal,
 ): Promise<Record<string, unknown>> {
-	const path = join(directory, `helper-plan-${String(ordinal)}.json`);
+	const path = join(directory, `helper-plan-${ordinal}.json`);
 	await receiveHelperDataPlaneFile({
 		binding, port, path,
 		...(signal ? { signal } : {}),
@@ -420,7 +420,7 @@ async function sendDecoded(
 	directory: string, bytes: Uint8Array, reservation: HelperDataPlaneOutputReservation,
 	port: Port, ordinal: number,
 ): Promise<unknown> {
-	const path = join(directory, `helper-output-${String(ordinal)}.rgba-pack`);
+	const path = join(directory, `helper-output-${ordinal}.rgba-pack`);
 	await writeFile(path, bytes);
 	const output = completion(reservation, bytes);
 	await sendHelperDataPlaneReservedFile({ reservation, port, path, completion: output });

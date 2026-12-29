@@ -26,12 +26,12 @@ test('publishing unrelated proxy receipts performs bounded queue reads and retai
 	for (let index = 0; index < 64; index += 1) {
 		const record = { ...createNativeQueueRecordV3({ schemaFamily: 'framescaper', schemaVersion: 1, jobId: index.toString(16).padStart(40, '0'),
 			taskKind: 'proxy-generation', plan, projectId: String(project.id), projectRevision: Number(project.revision), inputFingerprints: [],
-			rootGrantId: root.grantId, relativeDestination: `${String(index)}.mov`, position: index, createdAtMs: 0,
+			rootGrantId: root.grantId, relativeDestination: `${index}.mov`, position: index, createdAtMs: 0,
 			reservations: { cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 4096, minimumFreeBytes: 0, hardwareBackend: null } }), state: 'running' as const };
 		records.set(record.jobId, record); broker.recordPublished(record, root, { planFingerprint: record.planFingerprint, byteLength: bytes.byteLength, sha256 });
 		records.set(record.jobId, { ...record, state: 'completed', progress: 1 });
 	}
-	assert.ok(reads <= 64 * 8, `publication reread ${String(reads)} unrelated queue rows`);
+	assert.ok(reads <= 64 * 8, `publication reread ${reads} unrelated queue rows`);
 	const owner = {}; const claim = await broker.claim(owner, { jobId: '0'.repeat(40) });
 	assert.deepEqual(await broker.read(owner, { claimId: claim.claimId, offset: 0, length: 3 }), bytes);
 	await broker.release(owner, { claimId: claim.claimId });

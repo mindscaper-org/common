@@ -8,10 +8,10 @@ import { encodeWav } from '../src/common/editor/wav.js';
 
 function aliasProject(reference = 'C:\\Recordings\\Take.wav', channel = 1, start = 4095, length = 2) {
 	return new File([`<project rate="48000"><wavetrack name="Alias" rate="48000"><waveclip offset="2">
-		<sequence numsamples="${String(length + 1)}">
+		<sequence numsamples="${length + 1}">
 		<waveblock start="0"><silentblockfile len="1"/></waveblock>
-		<waveblock start="1"><pcmaliasblockfile aliasfile="${reference}" aliasstart="${String(start)}"
-			aliaslen="${String(length)}" aliaschannel="${String(channel)}"/></waveblock>
+		<waveblock start="1"><pcmaliasblockfile aliasfile="${reference}" aliasstart="${start}"
+			aliaslen="${length}" aliaschannel="${channel}"/></waveblock>
 		</sequence></waveclip></wavetrack></project>`], 'edit.aup');
 }
 

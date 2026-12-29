@@ -72,7 +72,7 @@ class FakeContext {
 	#make(kind: string, fields: Record<string, unknown>): FakeNode {
 		this.#counter += 1;
 		const node: FakeNode = {
-			kind, id: `${kind}#${String(this.#counter)}`, ...fields,
+			kind, id: `${kind}#${this.#counter}`, ...fields,
 			connect(target: unknown) { return target; },
 			disconnect() { /* nothing to release in the fake graph */ },
 		};
@@ -92,8 +92,8 @@ test('a retunable compensation delay is built for the live range the latency led
 	const built = context.delays.at(-1)!;
 	assert.ok(
 		built.maxDelayTime >= NATIVE_EFFECT_LATENCY_MAX_SECONDS,
-		`a delay built for ${String(built.maxDelayTime)} s cannot carry the `
-		+ `${String(NATIVE_EFFECT_LATENCY_MAX_SECONDS)} s a hosted plug-in may claim`,
+		`a delay built for ${built.maxDelayTime} s cannot carry the `
+		+ `${NATIVE_EFFECT_LATENCY_MAX_SECONDS} s a hosted plug-in may claim`,
 	);
 });
 
@@ -107,7 +107,7 @@ test('a retunable delay that already compensates keeps room for a fresh plug-in 
 	assert.equal(built.delayTime.value, 1, 'the built-time compensation is one second');
 	assert.ok(
 		built.maxDelayTime >= 1 + NATIVE_EFFECT_LATENCY_MAX_SECONDS,
-		`a delay already carrying 1 s and built for ${String(built.maxDelayTime)} s cannot absorb `
+		`a delay already carrying 1 s and built for ${built.maxDelayTime} s cannot absorb `
 		+ 'a plug-in claim on top of it',
 	);
 });

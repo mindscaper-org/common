@@ -33,7 +33,7 @@ const SECONDARY = Buffer.from([
 
 export function createV12WireFixture(build, context) {
 	wireSequence += 1;
-	const suffix = `${context}-${String(wireSequence)}`;
+	const suffix = `${context}-${wireSequence}`;
 	const raw = structuredClone(unifiedExactPlanFixture(12));
 	raw.output.canvas.width = 2;
 	raw.output.canvas.height = 2;
@@ -110,7 +110,7 @@ export function createV12WireFixture(build, context) {
 
 export function createV12VfrRetimerWireFixture(build) {
 	wireSequence += 1;
-	const suffix = `retimer-vfr-${String(wireSequence)}`;
+	const suffix = `retimer-vfr-${wireSequence}`;
 	const fixture = unifiedExactVfrPlanFixture(12);
 	const raw = structuredClone(fixture.plan);
 	raw.output.canvas.width = 2;

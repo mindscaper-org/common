@@ -357,7 +357,7 @@ function compositionFixture(options: Readonly<{
 				return SOURCE_SHA256;
 			},
 			async readSourceRange(_source, range) {
-				pcmEvents.push(`range:${String(range.startFrame)}-${String(range.endFrame)}`);
+				pcmEvents.push(`range:${range.startFrame}-${range.endFrame}`);
 				resolveRangeStarted();
 				const pcm = new Float32Array(range.endFrame - range.startFrame);
 				pcm[50] = 1;

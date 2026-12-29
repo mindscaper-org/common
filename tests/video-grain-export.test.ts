@@ -25,7 +25,7 @@ test('registered Grain export dispatcher matches BigInt CPU goldens through all 
 	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,255-n,n%2?250:8,n]).flat());
 	const first={amount:100,size:1,roughness:100,seed:65520},second={amount:37.125,size:2.25,roughness:49.8,seed:7};
 	for(const controls of [[first],[second],[first,second],[second,first]]){
-		const effects=controls.map((params,n)=>createVideoEffect('grain-v1',{id:`grain_${String(n)}`,params}));
+		const effects=controls.map((params,n)=>createVideoEffect('grain-v1',{id:`grain_${n}`,params}));
 		let independent=[...source];for(const params of controls)independent=grainReferenceV1(independent,16,params);
 		const rendered=await applyVideoExactBrowserEffectsFinishing({width:16,height:16,pixels:source},effects,new AbortController().signal);
 		try{assert.deepEqual([...rendered.pixels],independent);assert.deepEqual(execute(source,effects),independent);}finally{rendered.pixels.fill(0);}
@@ -42,7 +42,7 @@ test('registered Grain export dispatcher matches BigInt CPU goldens through all 
 function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
 	const filters:string[]=[],logs:string[]=[];let label='0:v';
 	for(const[n,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
-		const next=`grain_${String(n)}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:16,height:16});label=next;
+		const next=`grain_${n}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:16,height:16});label=next;
 	}
 	core.FS.writeFile('registered-grain.rgba',source);core.setLogger(({message})=>{if(logs.length<64)logs.push(message);});
 	try{core.reset();assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size','16x16','-i','registered-grain.rgba',

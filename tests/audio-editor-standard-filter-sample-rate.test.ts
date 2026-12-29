@@ -12,7 +12,7 @@ test('standard filter cutoff editors follow the project sample rate up to its Ny
 	for (const type of TYPES) {
 		for (const sampleRate of [8000, 44100, 48000, 96000, 192000, 384000]) {
 			assert.deepEqual(nativeEffectParamRange(type, 'frequency', audioEffectParamRange(type, 'frequency'), sampleRate, .1),
-				[.1, sampleRate / 2 - .1], `${type} at ${String(sampleRate)} Hz`);
+				[.1, sampleRate / 2 - .1], `${type} at ${sampleRate} Hz`);
 		}
 	}
 });

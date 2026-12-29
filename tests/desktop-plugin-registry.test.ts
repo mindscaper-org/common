@@ -166,7 +166,7 @@ test('a stable-id collision is ineligible until the user selects, whatever the s
 		const ids = order.map((index) => recorded(registry.record(observation({
 			binarySha256: digests[index],
 			binaryPath: paths[index],
-			version: `1.${String(index)}.0`,
+			version: `1.${index}.0`,
 		}))));
 		const entryId = ids[0].entryId;
 		assert.equal(entry(registry, entryId).eligible, false);
@@ -368,7 +368,7 @@ test('an identity may not hold unbounded installations', () => {
 	for (let index = 0; index < MAXIMUM_PLUGIN_INSTALLATIONS; index += 1) {
 		recorded(registry.record(observation({
 			binarySha256: index.toString(16).padStart(64, '0'),
-			binaryPath: `/opt/vendor/copy-${String(index)}.vst3`,
+			binaryPath: `/opt/vendor/copy-${index}.vst3`,
 		})));
 	}
 	assert.equal(rejection(registry.record(observation({
@@ -478,7 +478,7 @@ test('one plug-in path admission serves every gate, bounded in what a filesystem
 		assert.equal(isAdmissiblePluginPath(admissible), true, `${admissible} must be admitted`);
 	}
 	for (const refused of ['relative/A.vst3', '/usr/../etc/shadow', '/usr/lib/A\0.vst3', '', 42]) {
-		assert.equal(isAdmissiblePluginPath(refused), false, `${String(refused)} must be refused`);
+		assert.equal(isAdmissiblePluginPath(refused), false, `${refused} must be refused`);
 	}
 });
 

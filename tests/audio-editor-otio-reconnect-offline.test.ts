@@ -78,7 +78,7 @@ test('reconnecting an imported offline OTIO original preserves its timeline uses
 	assert.ok(audio instanceof AudioBuffer);
 	for (let channel = 0; channel < audio.numberOfChannels; channel++) {
 		const mismatch = audio.getChannelData(channel).findIndex((sample, frame) => Math.abs(sample - pcm[12_000 + frame]!) > 1e-7);
-		assert.equal(mismatch, -1, `Channel ${String(channel)} first differs at ${String(mismatch)}`);
+		assert.equal(mismatch, -1, `Channel ${channel} first differs at ${mismatch}`);
 	}
 	controller.actions.edit.undo();
 	assert.deepEqual(controller.project?.clips, project.clips);
@@ -218,7 +218,7 @@ test('Relink recovers an undeclared OTIO source clock when its current native bo
 		const expected: Float32Array = control.getChannelData(channel);
 		const actual = rendered.getChannelData(channel);
 		const mismatch = actual.findIndex((value, frame) => !Object.is(value, expected[frame]));
-		assert.equal(mismatch, -1, `First mismatch at frame ${String(mismatch)}: ${String(actual[mismatch])} versus ${String(expected[mismatch])}`);
+		assert.equal(mismatch, -1, `First mismatch at frame ${mismatch}: ${actual[mismatch]} versus ${expected[mismatch]}`);
 	}
 });
 

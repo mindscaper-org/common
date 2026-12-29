@@ -78,7 +78,7 @@ function harness(desktop: boolean) {
 	const prepared = {
 		mode: 'stream' as const,
 		async createWritable(byteLength: number, sizeMode: 'exact') {
-			events.push(`createWritable:${String(byteLength)}:${sizeMode}`);
+			events.push(`createWritable:${byteLength}:${sizeMode}`);
 			return new WritableStream<Uint8Array>({ write(chunk) { written += chunk.byteLength; } });
 		},
 		bytesWritten: () => written,

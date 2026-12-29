@@ -11,10 +11,10 @@ import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js'
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 
-for (const generic of [false, true]) test(`File Import retains native LayerI PCM with opaque identity=${String(generic)}`, async () => {
+for (const generic of [false, true]) test(`File Import retains native LayerI PCM with opaque identity=${generic}`, async () => {
 	const { file: original, channels } = nativeMpegLayerOneFixture();
 	const file = generic ? new File([original], 'Reference.bin', { type: 'application/octet-stream' }) : original;
-	const { store } = await createTwoTrackFixture(`native-layer-one-${String(generic)}`, new Map<string, Float32Array>(), 48_000);
+	const { store } = await createTwoTrackFixture(`native-layer-one-${generic}`, new Map<string, Float32Array>(), 48_000);
 	const input = new MockAudioBuffer(2, 18_816, 32_000); let decodes = 0;
 	for (let channel = 0; channel < 2; channel++) input.getChannelData(channel).set(channels[channel]!);
 	const engine = Object.assign(createMemoryEngine(), { async getAudioContext() { return { sampleRate: 44_100,

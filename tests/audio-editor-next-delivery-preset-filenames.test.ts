@@ -14,7 +14,7 @@ test('exporting different non-Latin delivery preset names does not collapse them
 	const names: string[] = [];
 	let id = 0;
 	const service = createDeliveryPresetService({
-		state: {}, persistSetting: () => undefined, createId: () => `preset-${String(++id)}`,
+		state: {}, persistSetting: () => undefined, createId: () => `preset-${++id}`,
 		fileService: { saveFile: async request => {
 			assert.equal(request.purpose, 'preset');
 			assert.equal(request.mimeType, 'application/json');

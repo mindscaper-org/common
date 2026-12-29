@@ -11,7 +11,7 @@ interface ChannelReading { readonly peak: number; readonly rms: number }
 interface Reading { readonly channels?: readonly ChannelReading[]; readonly peak?: number; readonly rms?: number }
 
 for (const optionalLoudness of [true, false]) {
-	test(`the actual stereo microphone analyser bank preserves silence (loudness=${String(optionalLoudness)})`, async () => {
+	test(`the actual stereo microphone analyser bank preserves silence (loudness=${optionalLoudness})`, async () => {
 		const harness = createHarness([.5, 0], optionalLoudness);
 		assert.equal(await harness.service.setMicrophoneMetering(true), true);
 		assert.equal(harness.state.inputMeterDb, 20 * Math.log10(.5));

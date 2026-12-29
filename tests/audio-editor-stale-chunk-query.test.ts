@@ -74,13 +74,13 @@ for (const store of ['sourceChunks', MEDIA_ASSET_CHUNK_STORE_NAME] as const) {
 
 test('cleanup consults an encoded spool root once for all of its chunks in each deletion page', async (context) => {
 	const fixture = await storageFixture(context, MEDIA_ASSET_CHUNK_STORE_NAME);
-	for (let index = 0; index < 6; index++) fixture.seed(`capture:${String(index)}`, 'capturing', 1);
+	for (let index = 0; index < 6; index++) fixture.seed(`capture:${index}`, 'capturing', 1);
 	fixture.seed('orphan', 'orphan', 1);
 	fixture.indexedDB.seedRecord(fixture.name, 'analysis', {
 		key: 'framescaper-encoded-capture-spool-v1:project:late-spool', value: { spoolToken: 'capturing' },
 	});
 	await fixture.sweep(new Set());
-	assert.deepEqual(fixture.keys(), createFixtureArray(6, (index) => `capture:${String(index)}`));
+	assert.deepEqual(fixture.keys(), createFixtureArray(6, (index) => `capture:${index}`));
 	assert.equal(fixture.indexedDB.stats.keyCursorRequests.filter(({ store, index }) => store === 'analysis' && index === 'value.spoolToken').length, 2);
 	assert.deepEqual(fixture.payloadReads(), ['orphan']);
 });

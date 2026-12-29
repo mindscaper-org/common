@@ -54,7 +54,7 @@ function harness(options: Readonly<{
 			return { outputs: observation().descriptors[0]!.outputs };
 		},
 		process: async (chunk) => {
-			calls.push(`pcm:${String(chunk.startFrame)}:${String(chunk.frameCount)}`);
+			calls.push(`pcm:${chunk.startFrame}:${chunk.frameCount}`);
 			if (options.deferredProcess) await processGate;
 			return options.malformedProcess ? [{
 				outputId: 'markers', timestamp: null, duration: null, values: [1, 2], label: '',

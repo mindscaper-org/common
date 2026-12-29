@@ -211,7 +211,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 async function extendAncestry(fixture: Awaited<ReturnType<typeof storageFixture>>, sample: number): Promise<string> {
 	let parent = 'top';
 	for (let layer = 0; layer < 13; layer += 1) {
-		const source = `extra-${String(layer)}`;
+		const source = `extra-${layer}`;
 		await fixture.records.putMetadata(sourceRecord(source, source, {
 			storage: 'copy-on-write', baseSourceId: parent,
 			chunkCount: CHUNK_COUNT, frameCount: CHUNK_COUNT, frameLength: CHUNK_COUNT, overrideChunkCount: 1,

@@ -331,9 +331,9 @@ function createFixture(options: FixtureOptions) {
 				return Object.freeze({
 					mode: 'stream' as const,
 					async createWritable(exactByteLength: number, sizeMode: string) {
-						events.push(`open:${String(exactByteLength)}:${sizeMode}`);
+						events.push(`open:${exactByteLength}:${sizeMode}`);
 						return new WritableStream<Uint8Array>({
-							write(chunk) { written += chunk.byteLength; events.push(`write:${String(chunk.byteLength)}`); },
+							write(chunk) { written += chunk.byteLength; events.push(`write:${chunk.byteLength}`); },
 							close() { events.push('seal'); },
 						});
 					},

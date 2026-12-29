@@ -333,21 +333,21 @@ function attemptResources(
 			'ofx-plugin', '/fixtures/framescaper-conformance.ofx', effectNode(plan).state.binarySha256,
 		),
 		plan: bound(binding(
-			'host-to-helper', `${String(prefix)}0`.repeat(20),
+			'host-to-helper', `${prefix}0`.repeat(20),
 			envelope.canonicalByteLength, envelope.fingerprint,
 		)),
 		inputs: [{
 			name: 'Source', sourceRef: 'source-1',
 			pixelFormat: 'rgba8', width: 2, height: 2, rowBytes: 8,
-			...bound(binding('host-to-helper', `${String(prefix)}1`.repeat(20), 16, INPUT_SHA)),
+			...bound(binding('host-to-helper', `${prefix}1`.repeat(20), 16, INPUT_SHA)),
 		}],
 		output: {
 			pixelFormat: 'rgba8', width: 2, height: 2, rowBytes: 8,
-			...boundOutput(outputReservation(`${String(prefix)}2`.repeat(20), 16)),
+			...boundOutput(outputReservation(`${prefix}2`.repeat(20), 16)),
 		},
 		scratch: {
 			rootPath: '/scratch/framescaper', rootIdentity: { dev: 4, ino: 21 },
-			reservationId: `${String(prefix)}3`.repeat(20), maximumBytes: 8_192,
+			reservationId: `${prefix}3`.repeat(20), maximumBytes: 8_192,
 		},
 		retimerSourceTime: createUnifiedExactRenderOfxRetimerSourceTime(
 			plan, 'ofx-1', 3, unifiedExactTimingFixture(),

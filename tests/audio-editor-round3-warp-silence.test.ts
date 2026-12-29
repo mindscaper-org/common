@@ -62,7 +62,7 @@ test('the production edit service detaches mapped material atomically and preser
 		copy: { noSilencesFound: 'No silences', track: 'Track' },
 		getProject: () => runtime.projectForCommandConsumers(history.present) as ClipboardEditProject,
 		editingBlocked: () => false, getPositionFrames: () => 0, normalizeFrame: Number, snapFrame: Number,
-		createId: prefix => `${prefix}-${String(++nextId)}`, setStatus() {},
+		createId: prefix => `${prefix}-${++nextId}`, setStatus() {},
 		commit: command => { history = runtime.executeCommand(history, command); },
 		sourceBuffers: new Map([['recording', recording(12_000, 24_001)]]),
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },

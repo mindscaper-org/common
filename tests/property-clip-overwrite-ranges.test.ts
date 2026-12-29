@@ -130,7 +130,7 @@ test('a track queues each distinct cut once and prepares the union of its cut sp
 				const catalog = createOverwriteCutCatalog();
 				const seen = new Map<string, Set<string>>();
 				for (const [trackId, span] of appends) {
-					const key = `${String(span.timelineStartFrame)}:${String(endFrameOf(span))}`;
+					const key = `${span.timelineStartFrame}:${endFrameOf(span)}`;
 					const known = seen.get(trackId) ?? new Set<string>();
 					const before = catalog.pending.length;
 					catalog.append(trackId, [span.timelineStartFrame, endFrameOf(span)]);
@@ -140,7 +140,7 @@ test('a track queues each distinct cut once and prepares the union of its cut sp
 				}
 				for (const [trackId, expected] of seen) {
 					const keys = catalog.pending.filter(entry => entry.trackId === trackId)
-						.map(({ cut }) => `${String(cut[0])}:${String(cut[1])}`);
+						.map(({ cut }) => `${cut[0]}:${cut[1]}`);
 					assert.deepEqual(new Set(keys), expected);
 					assert.equal(keys.length, expected.size);
 					const cuts = catalog.prepare(trackId);
@@ -159,7 +159,7 @@ test('a track queues each distinct cut once and prepares the union of its cut sp
 test('a track is refused exactly when two of its clips overlap', () => {
 	fc.assert(
 		fc.property(spansArbitrary, fc.integer({ min: 0, max: 512 }), (spans, rotation) => {
-			const clips = spans.map((span, index) => ({ ...span, id: `clip-${String(index)}` }));
+			const clips = spans.map((span, index) => ({ ...span, id: `clip-${index}` }));
 			const expected = clips.some((left, index) => clips.slice(index + 1).some((right) => overlaps(left, right)));
 			const check = (ordered: typeof clips): boolean => {
 				try {

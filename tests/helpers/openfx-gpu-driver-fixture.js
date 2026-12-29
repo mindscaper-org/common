@@ -343,7 +343,7 @@ export function buildOpenFxGpuDriverFixture(context) {
 					},
 				});
 				if (result.status !== 0) {
-					throw new Error(`The GPU driver harness failed (${String(result.status)}):\n${result.stderr || result.stdout}`);
+					throw new Error(`The GPU driver harness failed (${result.status}):\n${result.stderr || result.stdout}`);
 				}
 				return JSON.parse(result.stdout);
 			},

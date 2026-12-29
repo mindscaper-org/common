@@ -451,7 +451,7 @@ test('the largest inventory the schema admits is one the helper wire can carry',
 		status: 'available',
 		detail: 'd'.repeat(MAXIMUM_NATIVE_AUDIO_INVENTORY_DETAIL_BYTES - 2),
 		devices: createFixtureArray(MAXIMUM_NATIVE_AUDIO_DEVICES, (index) => ({
-			handle: maximalText(`hw:${String(index)},0`),
+			handle: maximalText(`hw:${index},0`),
 			label: maximalText('ALSA PCM hint'),
 			direction: 'duplex',
 			channelCount: MAXIMUM_NATIVE_AUDIO_DEVICE_CHANNELS,
@@ -481,7 +481,7 @@ test('an inventory larger than one answer is trimmed deliberately rather than fa
 				devices: [
 					{ handle: 'z'.repeat(300), label: 'Unnameable', direction: 'input' },
 					...createFixtureArray(400, (index) => ({
-						handle: `hw:${String(index)},0`.padEnd(190, 'h'),
+						handle: `hw:${index},0`.padEnd(190, 'h'),
 						label: 'An ALSA PCM hint with a description far longer than one answer can carry'.repeat(8),
 						direction: 'input',
 					})),

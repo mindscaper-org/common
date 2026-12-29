@@ -241,7 +241,7 @@ function linkedProject(secondPair = false) {
 
 test('foundation validation resolves each linked timeline and Bin member once', context => {
 	const project = linkedProject();
-	const binClips = project.clips.filter(clip => clip.avLinkId).map(clip => ({ ...clip, id: `bin-${String(clip.id)}`, binItemId: 'bin-pair', avLinkId: null }));
+	const binClips = project.clips.filter(clip => clip.avLinkId).map(clip => ({ ...clip, id: `bin-${clip.id}`, binItemId: 'bin-pair', avLinkId: null }));
 	const media = { sources: project.sources, tracks: project.tracks, clips: project.clips, binClips };
 	const freeze = Object.freeze;
 	const projections: Record<string, number> = {};

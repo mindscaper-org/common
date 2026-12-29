@@ -55,7 +55,7 @@ function publicDelivery(requests) {
 				'Access-Control-Allow-Origin': 'https://soundscaper.org',
 				'Access-Control-Expose-Headers': 'Content-Range',
 				'Content-Length': String(ranged ? 1 : bytes.length),
-				...(ranged ? { 'Content-Range': `bytes 0-0/${String(bytes.length)}` } : {}),
+				...(ranged ? { 'Content-Range': `bytes 0-0/${bytes.length}` } : {}),
 			},
 		});
 	};

@@ -12,7 +12,7 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, redo
 	undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 
 for (const warped of [false, true]) for (const speed of [1, 2]) {
-	test(`Render chooses authored ${warped ? 'warp' : 'scalar'} playback with independent speed ${String(speed)}`, async () => {
+	test(`Render chooses authored ${warped ? 'warp' : 'scalar'} playback with independent speed ${speed}`, async () => {
 		const sampleRate = speed === 1 ? 48_000 : 24_000;
 		const sourceStartFrame = speed === 1 ? 0 : 120;
 		const sourceDurationFrames = sampleRate / 2;

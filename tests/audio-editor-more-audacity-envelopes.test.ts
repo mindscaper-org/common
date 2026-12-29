@@ -14,7 +14,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 interface GainPoint { readonly frame: number; readonly value: number }
 const RATE = 48_000;
 const POINTS = [{ frame: 0, value: 1 }, { frame: RATE, value: 0.25 }];
-const makeIds = () => { let index = 0; return (prefix: string) => `${prefix}-${String(++index)}`; };
+const makeIds = () => { let index = 0; return (prefix: string) => `${prefix}-${++index}`; };
 
 function gainAt(points: readonly GainPoint[], frame: number, logarithmic = false): number {
 	const rightIndex = points.findIndex((point) => point.frame >= frame);
@@ -53,7 +53,7 @@ for (const format of ['aup3', 'aup4', 'legacy'] as const) {
 		}
 		for (const frame of [RATE / 4, RATE / 2, RATE * 3 / 4]) {
 			assert.ok(Math.abs(gainAt(points, frame) - 0.25 ** (frame / RATE)) < 0.0002,
-				`native exponential amplitude at ${String(frame)} must survive import`);
+				`native exponential amplitude at ${frame} must survive import`);
 		}
 	});
 }
@@ -73,7 +73,7 @@ test('MP33: AUP3 Audacity export preserves a linear editor envelope under the na
 	}));
 	for (const frame of [RATE / 4, RATE / 2, RATE * 3 / 4]) {
 		assert.ok(Math.abs(gainAt(points, frame, true) - gainAt(POINTS, frame)) < 0.0002,
-			`linear authored amplitude at ${String(frame)} must survive export`);
+			`linear authored amplitude at ${frame} must survive export`);
 	}
 });
 

@@ -7,7 +7,7 @@ import test from 'node:test';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { riffInfoLengthFixture } from './helpers/riff-info-length-fixtures.ts';
 
-for (const long of [false, true]) test(`external WAV INFO retains small credits beside a long comment (${String(long)})`, async () => {
+for (const long of [false, true]) test(`external WAV INFO retains small credits beside a long comment (${long})`, async () => {
 	const bytes = riffInfoLengthFixture(long);
 	const inspected = await inspectImportedMediaMetadata(new Blob([bytes]));
 	assert.equal(inspected.metadata.normalized?.artist, 'Small independent credit');

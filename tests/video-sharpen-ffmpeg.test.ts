@@ -88,11 +88,11 @@ function reference(source: Uint8Array, width: number, amount: number, threshold:
 function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
-		const next = `detail_${String(n)}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;
+		const next = `detail_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;
 	}
 	core.FS.writeFile('detail.rgba', source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try { core.reset(); const graph = filters.length ? ['-filter_complex',filters.join(';'),'-map',`[${label}]`] : [];
-		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','detail.rgba',
+		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','detail.rgba',
 			...graph,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','detail-out.rgba'),0,logs.join('\n'));
 		const output = core.FS.readFile('detail-out.rgba'); assert.equal(output.length,source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('detail.rgba'); try { core.FS.unlink('detail-out.rgba'); } catch { /* Refused output can be absent. */ } }

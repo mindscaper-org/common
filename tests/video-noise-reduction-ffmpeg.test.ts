@@ -68,11 +68,11 @@ function execute(source: Uint8Array, width: number, stages: readonly unknown[]):
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, params] of stages.entries()) {
 		const operation = serializeNoiseReductionEffectToFfmpegV1(effect(params)); if (!operation) continue;
-		const next = `noise_${String(n)}`; appendNoiseReductionFfmpegOperationV1({ filters, inputLabel: label, outputLabel: next, operation }); label = next;
+		const next = `noise_${n}`; appendNoiseReductionFfmpegOperationV1({ filters, inputLabel: label, outputLabel: next, operation }); label = next;
 	}
 	core.FS.writeFile('noise.rgba', source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 	try { core.reset(); const graph = filters.length ? ['-filter_complex',filters.join(';'),'-map',`[${label}]`] : [];
-		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${String(width)}x${String(source.length/(4*width))}`,'-i','noise.rgba',
+		assert.equal(core.exec('-hide_banner','-f','rawvideo','-pixel_format','rgba','-video_size',`${width}x${source.length/(4*width)}`,'-i','noise.rgba',
 			...graph,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','noise-out.rgba'),0,logs.join('\n'));
 		const output = core.FS.readFile('noise-out.rgba'); assert.equal(output.length,source.length); return [...output];
 	} finally { core.reset(); core.FS.unlink('noise.rgba'); try { core.FS.unlink('noise-out.rgba'); } catch { /* Refused output can be absent. */ } }

@@ -13,7 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRend
 
 for (const operation of ['split', 'merge'] as const) for (const objects of [false, true]) {
 	test(`${operation} relocates authored ADM ${objects ? 'bed and positioned object' : 'bed'} channels in one history entry`, async context => {
-		const controller = makeController(`${operation}-${String(objects)}`);
+		const controller = makeController(`${operation}-${objects}`);
 		context.after(async () => { await controller.dispose(); });
 		await controller.ready;
 		await controller.actions.generators.generate('tone', { amplitude: .25, channelCount: operation === 'split' ? 2 : 1,

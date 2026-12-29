@@ -322,7 +322,7 @@ function harness(initial: FramescaperProjectAssistance) {
 
 function incrementalIds(): (prefix: string) => string {
 	let next = 0;
-	return (prefix) => `${prefix}-${String(next += 1)}`;
+	return (prefix) => `${prefix}-${next += 1}`;
 }
 
 function records(value: unknown): Record<string, unknown>[] {

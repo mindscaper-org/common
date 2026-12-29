@@ -20,7 +20,7 @@ test('graph edge geometry avoids repeat track, mixer, output and group scans and
 	let groupReads = 0;
 	let groupWidth = 6;
 	const tracks = createFixtureArray(100, (index) => ({
-		get id() { trackReads += 1; return `track-${String(index)}`; },
+		get id() { trackReads += 1; return `track-${index}`; },
 		effects: [{ id: 'effect', type: 'limiter' }],
 	}));
 	const graph = createDefaultMixerGraphV21([{ id: 'track-99' }]);

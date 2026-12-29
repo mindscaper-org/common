@@ -48,36 +48,36 @@ export async function collectRound3DspFixtures(): Promise<Record<string, string>
 	const result: Record<string, string> = {};
 	const small = [round3Audio(3089), round3Audio(3089, 1), round3Audio(3089, 2)];
 	for (const usePeak of [false, true]) for (const normalize of [false, true]) for (const ratio of [1.1, 6]) {
-		result[`legacy-${String(usePeak)}-${String(normalize)}-${String(ratio)}`] = round3Digest(basic.applyAudacityLegacyCompressor(small, 8000, { usePeak, normalize, ratio }));
+		result[`legacy-${usePeak}-${normalize}-${ratio}`] = round3Digest(basic.applyAudacityLegacyCompressor(small, 8000, { usePeak, normalize, ratio }));
 	}
 	for (const stereoIndependent of [false, true]) for (const mode of ['lufs', 'rms']) {
-		result[`loudness-${mode}-${String(stereoIndependent)}`] = round3Digest(basic.applyAudacityLoudnessNormalization(small, 8000, { stereoIndependent, mode }));
+		result[`loudness-${mode}-${stereoIndependent}`] = round3Digest(basic.applyAudacityLoudnessNormalization(small, 8000, { stereoIndependent, mode }));
 	}
 	for (const frames of [4097, 8192, 12289, 20113]) for (const maximumWidth of [1, 4, 20, 40]) {
 		const input = [round3Audio(frames), round3Audio(frames, 1)];
 		input[0]![2048] = .99; input[1]![3077] = -.99;
-		result[`click-${String(frames)}-${String(maximumWidth)}`] = round3Digest(spectral.applyAudacityClickRemoval(input, 8000, { maximumWidth }));
+		result[`click-${frames}-${maximumWidth}`] = round3Digest(spectral.applyAudacityClickRemoval(input, 8000, { maximumWidth }));
 	}
 	for (const frames of [1025, 5099]) {
 		const input = [round3Audio(frames), round3Audio(frames, 1)];
 		const profile = spectral.captureAudacityNoiseProfile([round3Audio(4097)], 8000);
-		result[`noise-profile-${String(frames)}`] = round3Digest([profile.meanPowers]);
+		result[`noise-profile-${frames}`] = round3Digest([profile.meanPowers]);
 		for (const frequencySmoothingBands of [0, 6, 12]) for (const output of ['reduce', 'residue']) {
-			result[`noise-${String(frames)}-${String(frequencySmoothingBands)}-${output}`] = round3Digest(spectral.applyAudacityNoiseReduction(input, 8000, { output, frequencySmoothingBands }, profile));
+			result[`noise-${frames}-${frequencySmoothingBands}-${output}`] = round3Digest(spectral.applyAudacityNoiseReduction(input, 8000, { output, frequencySmoothingBands }, profile));
 		}
 	}
 	for (const channelCount of [1, 2, 3]) for (const stretchFactor of [1, 2.3]) {
-		result[`paulstretch-${String(channelCount)}-${String(stretchFactor)}`] = round3Digest(spectral.applyAudacityPaulstretch(small.slice(0, channelCount), 8000, { stretchFactor, timeResolution: .032 }, { seed: 71 }));
+		result[`paulstretch-${channelCount}-${stretchFactor}`] = round3Digest(spectral.applyAudacityPaulstretch(small.slice(0, channelCount), 8000, { stretchFactor, timeResolution: .032 }, { seed: 71 }));
 	}
 	for (const windowSize of [32, 256, 2048]) for (const hopSize of [windowSize / 4, windowSize]) for (const gainDb of [-Infinity, -7, 11]) {
 		const options = { sampleRate: 8000, startFrame: 17, endFrame: 3088, minimumFrequency: 71, maximumFrequency: 2301, windowSize, hopSize, gainDb };
-		result[`spectral-gain-${String(windowSize)}-${String(hopSize)}-${String(gainDb)}`] = round3Digest(edits.applySpectralGain(small, options));
-		result[`spectral-replacement-${String(windowSize)}-${String(hopSize)}`] = round3Digest(edits.applySpectralReplacement(small, small.map(channel => Float32Array.from(channel, sample => sample * .37)), options));
+		result[`spectral-gain-${windowSize}-${hopSize}-${gainDb}`] = round3Digest(edits.applySpectralGain(small, options));
+		result[`spectral-replacement-${windowSize}-${hopSize}`] = round3Digest(edits.applySpectralReplacement(small, small.map(channel => Float32Array.from(channel, sample => sample * .37)), options));
 	}
 	for (const filterLength of [21, 127, 513]) {
 		const params = { filterLength, points: [{ frequency: 20, gain: -7 }, { frequency: 997, gain: 4 }, { frequency: 4000, gain: -11 }] };
 		for (const linearFrequencyScale of [false, true]) {
-			result[`filter-eq-${String(filterLength)}-${String(linearFrequencyScale)}`] = round3Digest(spectral.applyAudacityFilterCurveEq(small, 8000, { ...params, linearFrequencyScale }));
+			result[`filter-eq-${filterLength}-${linearFrequencyScale}`] = round3Digest(spectral.applyAudacityFilterCurveEq(small, 8000, { ...params, linearFrequencyScale }));
 		}
 		const live = createAudacityLiveProcessor('audacity-filter-curve-eq', 8000, params);
 		if (!(live instanceof LiveProcessor)) throw new TypeError('Expected Audacity live processor.');
@@ -86,19 +86,19 @@ export async function collectRound3DspFixtures(): Promise<Record<string, string>
 		for (let start = 0; start < input[0]!.length; start += 127) {
 			live.process(input.map(channel => channel.subarray(start, start + 127)), output.map(channel => channel.subarray(start, start + 127)));
 		}
-		result[`live-eq-${String(filterLength)}`] = round3Digest(output);
+		result[`live-eq-${filterLength}`] = round3Digest(output);
 	}
 	for (const waveform of ['sine', 'triangle', 'sawtooth', 'inverse-sawtooth', 'square']) for (const blockSize of [1, 127, 3089]) {
 		const processor = createTremoloProcessor({ sampleRate: 8000, channelCount: 3, params: { waveform, frequency: 100, phase: 179, depth: 71 } });
-		result[`tremolo-${waveform}-${String(blockSize)}`] = round3Digest(render(processor, small, blockSize));
+		result[`tremolo-${waveform}-${blockSize}`] = round3Digest(render(processor, small, blockSize));
 	}
 	for (const frequency of [0, 997]) for (const stereoLink of ['linked', 'independent']) {
 		const processor = createNoiseGateProcessor({ sampleRate: 8000, channelCount: 3, params: { gateFrequency: frequency, stereoLink, lookahead: .013, attack: .019 } });
-		result[`gate-${String(frequency)}-${stereoLink}`] = round3Digest(render(processor, small, 127, [{}, { threshold: '-24' }, { gateFrequency: 997 }, { release: .073 }]));
+		result[`gate-${frequency}-${stereoLink}`] = round3Digest(render(processor, small, 127, [{}, { threshold: '-24' }, { gateFrequency: 997 }, { release: .073 }]));
 	}
 	for (const channelCount of [1, 2, 3]) {
 		const processor = createVocoderProcessor({ sampleRate: 8000, channelCount, params: { bands: 12, noiseLevel: 17 } });
-		result[`vocoder-${String(channelCount)}`] = round3Digest(render(processor, small.slice(0, channelCount), 127, [{}, { distance: 32 }, { outputMode: 'right-only' }, { bands: 18 }]));
+		result[`vocoder-${channelCount}`] = round3Digest(render(processor, small.slice(0, channelCount), 127, [{}, { distance: 32 }, { outputMode: 'right-only' }, { bands: 18 }]));
 	}
 	for (const dither of ['none', 'rectangular', 'triangular', 'triangular-highpass', 'shaped']) for (const interpolation of ['sample-hold', 'linear', 'smooth', 'cubic']) {
 		const processor = createBitcrusherProcessor({ sampleRate: 8000, channelCount: 3, seed: 37, params: { dither, interpolation, downsampling: 3.7, bitDepth: 7 } });

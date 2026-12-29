@@ -38,7 +38,7 @@ test('slow video splits retain one positive in-bounds source frame at every inte
 			runtime,
 			'video',
 			videoBoundary(boundary),
-			(prefix) => `${prefix}-${String(boundary)}-${String(nextId++)}`,
+			(prefix) => `${prefix}-${boundary}-${nextId++}`,
 		);
 		const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 
@@ -59,7 +59,7 @@ test('slow video lift-delete retains positive in-bounds source authority for bot
 		endFrame: videoBoundary(2),
 		trackIds: ['video-track'],
 		rippleMode: 'none',
-	}, (prefix) => `${prefix}-${String(nextId++)}`);
+	}, (prefix) => `${prefix}-${nextId++}`);
 	const edited = applyEditorCommand(project, command, { now: NOW });
 
 	assert.deepEqual(videoAuthority(edited), [
@@ -89,7 +89,7 @@ test('slow video later-half clipboard segments stay valid through duplicate-styl
 		atFrame: videoBoundary(4),
 		mode: 'reject',
 		project: runtime,
-	}, (prefix) => `${prefix}-${String(nextId++)}`);
+	}, (prefix) => `${prefix}-${nextId++}`);
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 
 	assert.deepEqual(videoAuthority(edited), [
@@ -107,7 +107,7 @@ test('ordinary video segmentation keeps exact contiguous source-frame authority'
 		splitRuntime,
 		'video',
 		videoBoundary(2),
-		(prefix) => `${prefix}-split-${String(splitId++)}`,
+		(prefix) => `${prefix}-split-${splitId++}`,
 	) as AudioEditorCommand, { now: NOW });
 
 	assert.deepEqual(videoAuthority(split), [
@@ -124,7 +124,7 @@ test('ordinary video segmentation keeps exact contiguous source-frame authority'
 		endFrame: videoBoundary(2),
 		trackIds: ['video-track'],
 		rippleMode: 'none',
-	}, (prefix) => `${prefix}-lift-${String(liftId++)}`), { now: NOW });
+	}, (prefix) => `${prefix}-lift-${liftId++}`), { now: NOW });
 
 	assert.deepEqual(videoAuthority(lift), [
 		[0, 1, 5, 1],

@@ -39,7 +39,7 @@ test('composed Framescaper trim actions preview and commit one canonical V15 his
 	const fixture = createPersistedVideoProject({ timeline: true });
 	const store = createProjectStore({
 		indexedDB: null,
-		databaseName: `framescaper-edge-trim-controller-${String(Date.now())}`,
+		databaseName: `framescaper-edge-trim-controller-${Date.now()}`,
 		memoryFallback: true,
 		preferOpfs: false,
 	});

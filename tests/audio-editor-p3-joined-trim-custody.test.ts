@@ -10,11 +10,11 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-for (const reversed of [true, false]) test(`Join preserves valid hidden source custody for independently trimmed clips; reversed=${String(reversed)}`, async context => {
+for (const reversed of [true, false]) test(`Join preserves valid hidden source custody for independently trimmed clips; reversed=${reversed}`, async context => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 100_000, channelCount: 1 });
 	const clips = [0, 1].map(index => {
 		const start = reversed ? 50_000 - index * 10_000 : 40_000 + index * 10_000;
-		return createAudioClip({ id: `clip-${String(index)}`, title: `Part ${String(index + 1)}`, sourceId: source.id,
+		return createAudioClip({ id: `clip-${index}`, title: `Part ${index + 1}`, sourceId: source.id,
 			timelineStartFrame: index * 10_000, durationFrames: 10_000, sourceStartFrame: start, sourceDurationFrames: 10_000,
 			trimStartFrames: start, trimEndFrames: source.frameCount - start - 10_000, reversed });
 	});
@@ -45,7 +45,7 @@ for (const reversed of [true, false]) test(`Join preserves valid hidden source c
 	assert.deepEqual(persisted.clips, current.clips);
 });
 
-for (const reversed of [true, false]) for (const loop of [true, false]) test(`split and Join retain an existing nonzero hidden window; reversed=${String(reversed)}, loop=${String(loop)}`, () => {
+for (const reversed of [true, false]) for (const loop of [true, false]) test(`split and Join retain an existing nonzero hidden window; reversed=${reversed}, loop=${loop}`, () => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 100_000, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: 0, durationFrames: 20_000,
 		sourceStartFrame: 40_000, sourceDurationFrames: 20_000, trimStartFrames: 40_000, trimEndFrames: 40_000, reversed });

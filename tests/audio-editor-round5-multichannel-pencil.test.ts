@@ -9,7 +9,7 @@ import { createImmutablePcmChunks, editImmutablePcmSamples, readImmutablePcmRang
 	from '../src/common/editor/pcm-chunks.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-for (const count of [3, 6, 8]) test(`Pencil on the displayed right lane edits only native channel 1 of ${String(count)}`, () => {
+for (const count of [3, 6, 8]) test(`Pencil on the displayed right lane edits only native channel 1 of ${count}`, () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
 		frameCount: 96, channelCount: count, sampleRate: 48_000, originalSampleRate: 48_000 });
 	const clip = { id: 'clip', sourceId: source.id, timelineStartFrame: 0,

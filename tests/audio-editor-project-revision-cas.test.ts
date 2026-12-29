@@ -10,7 +10,7 @@ import {
 
 test('a project revision is exactly a non-negative safe integer', () => {
 	for (const value of [0, 1, 4_096, Number.MAX_SAFE_INTEGER]) {
-		assert.equal(isProjectRevision(value), true, `${String(value)} is a revision`);
+		assert.equal(isProjectRevision(value), true, `${value} is a revision`);
 	}
 	for (const value of [
 		-1, -0.5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY,

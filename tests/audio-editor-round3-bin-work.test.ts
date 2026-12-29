@@ -12,11 +12,11 @@ void test('moving timeline material to the bin indexes requested IDs and linked 
 	for (const unrelatedMidiOwner of [false, true]) for (const property of ['id', 'avLinkId']) {
 		const project = commandFixture();
 		if (unrelatedMidiOwner) project.tracks.push({ ...createMidiTrack({ id: 'unmoved-midi' }), clipIds: [] });
-		for (let index = 0; index < project.clips.length; index += 1) project.clips[index]!.avLinkId = `pair-${String(Math.floor(index / 2))}`;
+		for (let index = 0; index < project.clips.length; index += 1) project.clips[index]!.avLinkId = `pair-${Math.floor(index / 2)}`;
 		const ids = project.clips.map(clip => clip.id);
 		const reads = countPropertyReads(project.clips, property);
 		handlers['project-bin/move-from-timeline'](project, { clipIds: ids });
-		context.diagnostic(`120-clip bin move ${property}, unrelated MIDI=${String(unrelatedMidiOwner)}: ${String(reads())} reads`);
+		context.diagnostic(`120-clip bin move ${property}, unrelated MIDI=${unrelatedMidiOwner}: ${reads()} reads`);
 		assert.ok(reads() <= 120 * 12, String(reads()));
 		assert.equal(project.clips.length, 0);
 		assert.equal(project.projectBin.clips.length, 120);
@@ -35,7 +35,7 @@ void test('bin move retains its selected material instead of filtering it again 
 	};
 	try { handlers['project-bin/move-from-timeline'](project, { clipIds: ['clip-0'] }); }
 	finally { Array.prototype.filter = originalFilter; }
-	context.diagnostic(`one bin move in 120 clips: ${String(visits)} top-level filter visits`);
+	context.diagnostic(`one bin move in 120 clips: ${visits} top-level filter visits`);
 	assert.equal(visits, 240);
 	assert.equal(project.clips.length, 119);
 	assert.equal(project.projectBin.clips[0]!.id, 'clip-0');
@@ -79,7 +79,7 @@ void test('replacing media without dropping a clip leaves timeline track assignm
 	assert.equal(project.clips[0]?.sourceId, replacement.id);
 	assert.equal(project.projectBin.clips[0]?.sourceId, replacement.id);
 	const visits = trackMembership.reduce((total, membership) => total + membership.reads(), 0);
-	context.diagnostic(`${String(visits)} track membership reads for ${String(clipCount)} retained clips`);
+	context.diagnostic(`${visits} track membership reads for ${clipCount} retained clips`);
 	assert.equal(visits, 0);
 	for (const [index, track] of project.tracks.entries()) assert.equal(track.clipIds, trackMembership[index]?.array);
 });

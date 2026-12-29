@@ -43,7 +43,7 @@ function fixture() {
 }
 const options = { referenceClipId: 'reference', replacementClipId: 'replacement', strength: 1 };
 
-for (const active of [false, true]) test(`aligned copies retain the replacement clip rack and owner bypass, active=${String(active)}`, async () => {
+for (const active of [false, true]) test(`aligned copies retain the replacement clip rack and owner bypass, active=${active}`, async () => {
 	const f = fixture(), effect = createEffect('delay', { params: { time: .1, mix: 1, feedback: 0 } });
 	Object.assign(f.project.clips[1]!, { effects: [effect], effectsActive: active });
 	const service = createDialogueAlignmentService(f.deps), review = await service.prepare(options);

@@ -81,7 +81,7 @@ test('control preparation retains exact authored VCA multiplication and strip sc
 	const index = createParallelStackControlIndex({ ...graph, vcas });
 	const preparedReads = memberReads;
 	for (let repeat = 0; repeat < 50; repeat += 1) for (let member = 0; member < 30; member += 1) {
-		assert.equal(index.vcaGain(`track:${String(member)}`), .1 * .3);
+		assert.equal(index.vcaGain(`track:${member}`), .1 * .3);
 	}
 	assert.equal(memberReads, preparedReads);
 	assert.equal(index.vcaGain('master'), 1);

@@ -151,7 +151,7 @@ async function separationFixture(context: TestContext) {
 	const modelBytes = Buffer.from('converted-tiger-network');
 	const input = join(root, 'audio.wav');
 	const model = join(root, 'tiger-dnr.onnx');
-	const outputs = OUTPUT_IDS.map((_, index) => join(root, `stem-${String(index)}.wav`));
+	const outputs = OUTPUT_IDS.map((_, index) => join(root, `stem-${index}.wav`));
 	await Promise.all([writeFile(input, inputBytes), writeFile(model, modelBytes),
 		...outputs.map((path) => writeFile(path, new Uint8Array()))]);
 	const grant = await captureAssistanceRuntimeFamilyJobGrantV1({
@@ -207,7 +207,7 @@ test('DeepFilterNet3 preserves exact 48 kHz multichannel geometry through its CP
 		for (let channel = 0; channel < input.channels.length; channel += 1) {
 			const maximumError = input.channels[channel]!.reduce((maximum, sample, frame) =>
 				Math.max(maximum, Math.abs(sample - output.channels[channel]![frame]!)), 0);
-			assert.ok(maximumError < 2e-4, `identity graph error ${String(maximumError)}`);
+			assert.ok(maximumError < 2e-4, `identity graph error ${maximumError}`);
 		}
 		assert.equal(result.outputs[0]!.sha256, digest(outputBytes));
 	});
@@ -326,7 +326,7 @@ test('TIGER preserves exact 44.1 kHz multichannel geometry through owned D/M/E o
 				const error = inputWave.channels[channel]!.reduce((maximum, sample, frame) =>
 					Math.max(maximum, Math.abs(sample * factor
 						- stems[stem]!.channels[channel]![frame]!)), 0);
-				assert.ok(error < 3e-4, `stem ${String(stem)} identity error ${String(error)}`);
+				assert.ok(error < 3e-4, `stem ${stem} identity error ${error}`);
 			}
 			assert.equal(result.outputs[stem]!.sha256, digest(stemBytes[stem]!));
 		}
@@ -385,7 +385,7 @@ test('DeepFilterNet3 streams a long four-channel source through bounded context 
 		assert.ok(tensors.length > storage.geometry.channelCount);
 		assert.ok(tensors.every((dims) => dims[0] === 1 && dims[2]! <= 6));
 		assert.ok(storage.sinks[0]!.maximumSampleError < 2e-4,
-			`streaming identity error ${String(storage.sinks[0]!.maximumSampleError)}`);
+			`streaming identity error ${storage.sinks[0]!.maximumSampleError}`);
 		assert.deepEqual(storage.sinks.map(({ writtenFrames, published, rolledBack }) =>
 			({ writtenFrames, published, rolledBack })), [
 			{ writtenFrames: frameCount, published: true, rolledBack: false },

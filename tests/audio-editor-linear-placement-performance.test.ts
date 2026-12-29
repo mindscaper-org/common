@@ -15,7 +15,7 @@ test('axis-aligned exact placement prepares interpolation addresses per row and 
 		placeUnifiedExactLinearRgbaFrameV13(fixture(0));
 	} finally { Math.floor = floor; }
 	assert.ok(addressCalculations <= 19 + 13 + 4,
-		`expected row/column address preparation, received ${String(addressCalculations)} floors`);
+		`expected row/column address preparation, received ${addressCalculations} floors`);
 });
 
 test('exact placement retains every Float64 bit across scaled, mirrored, cropped and rotated pictures', () => {

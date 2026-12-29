@@ -213,6 +213,6 @@ function expectedId(implementation: string, operation: ReturnType<typeof deriveD
 	return [
 		implementation, operation.direction, operation.container, operation.codec,
 		operation.profile ?? 'default', operation.sampleFormat,
-		`${String(operation.sampleRate)}hz`, `${String(operation.channelCount)}ch`,
+		`${operation.sampleRate}hz`, `${operation.channelCount}ch`,
 	].join('-');
 }

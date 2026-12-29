@@ -50,7 +50,7 @@ async function fixture(context: TestContext, inputValue: Uint8Array | readonly U
 	outputMediaType = 'application/vnd.soundscaper.shot-boundaries+json') {
 	const root = await createTestTempDirectory(context, 'soundscaper-transnet-ort-');
 	const inputBytes = inputValue instanceof Uint8Array ? [inputValue] : inputValue;
-	const inputs = inputBytes.map((_, index) => join(root, `frames-${String(index)}.pack`));
+	const inputs = inputBytes.map((_, index) => join(root, `frames-${index}.pack`));
 	const model = join(root, 'transnetv2.onnx');
 	const output = join(root, 'shots.json');
 	const modelBytes = Buffer.from('onnx-network');

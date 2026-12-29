@@ -40,6 +40,6 @@ test('Repair retains exact autoregression, reversal and fallback bytes', () => {
 	] as const) {
 		const output = repair(length, firstBad, count);
 		const actual = createHash('sha256').update(new Uint8Array(output.buffer)).digest('hex');
-		assert.equal(actual, expected, `${String(length)}/${String(firstBad)}/${String(count)}`);
+		assert.equal(actual, expected, `${length}/${firstBad}/${count}`);
 	}
 });

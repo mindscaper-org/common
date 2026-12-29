@@ -23,7 +23,7 @@ const SOUND = {
 
 for (const [initialOutput, delayed, replaceRejectedOutput] of [
 	['', false, false], ['speakers-a', false, false], ['speakers-a', true, false], ['retired-device', true, true],
-] as const) test(`Freesound preview follows ${initialOutput || 'default'} output, delayed=${String(delayed)}, replaced=${String(replaceRejectedOutput)}`, async () => {
+] as const) test(`Freesound preview follows ${initialOutput || 'default'} output, delayed=${delayed}, replaced=${replaceRejectedOutput}`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

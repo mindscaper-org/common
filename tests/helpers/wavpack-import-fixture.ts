@@ -75,7 +75,7 @@ export async function createReferenceWavPackFixture(type: 0 | 1 | 2, key = 'Rela
 export async function createMetadataBudgetWavPackFixture(mode: 'control' | 'fields' | 'bytes'): Promise<File> {
 	const { createApeFileMetadata } = await import('../../src/common/editor/ape-file-metadata.ts');
 	const entries = mode === 'bytes' ? { Archive: 'x'.repeat(17 * 1024 ** 2) }
-		: Object.fromEntries(createFixtureArray(mode === 'fields' ? 257 : 256, (index) => [`Field${String(index)}`, `Credit ${String(index)}`]));
+		: Object.fromEntries(createFixtureArray(mode === 'fields' ? 257 : 256, (index) => [`Field${index}`, `Credit ${index}`]));
 	return new File([await createAudacityWavPackFixture(4800), createApeFileMetadata(entries)], `Metadata ${mode}.wv`, { type: 'audio/wavpack' });
 }
 
@@ -83,5 +83,5 @@ export async function createMetadataBudgetWavPackFixture(mode: 'control' | 'fiel
 export async function createPaddedMetadataWavPackFixture(padding: number, retainTag = true): Promise<File> {
 	const { createApeFileMetadata } = await import('../../src/common/editor/ape-file-metadata.ts');
 	return new File([await createAudacityWavPackFixture(4800), new Uint8Array(padding),
-		...(retainTag ? [createApeFileMetadata({ title: 'Shorter edited metadata' })] : [])], `Padded${String(padding)}.wv`, { type: 'audio/wavpack' });
+		...(retainTag ? [createApeFileMetadata({ title: 'Shorter edited metadata' })] : [])], `Padded${padding}.wv`, { type: 'audio/wavpack' });
 }

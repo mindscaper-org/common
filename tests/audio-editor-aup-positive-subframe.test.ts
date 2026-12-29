@@ -111,7 +111,7 @@ function assertProjectLayout(value: unknown) {
 }
 
 for (const generation of ['aup3', 'aup4'] as const) for (const streamed of [false, true]) {
-	test(`File Open retains positive sub-frame audio for native Save and reopen (${generation}, streamed ${String(streamed)})`, async context => {
+	test(`File Open retains positive sub-frame audio for native Save and reopen (${generation}, streamed ${streamed})`, async context => {
 		const selected = await fixture(generation);
 		const target = generation === 'aup3' ? 'aup4' : 'aup3';
 		const portable = new SQL.Database();

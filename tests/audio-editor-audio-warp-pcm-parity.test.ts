@@ -72,7 +72,7 @@ function assertPcmParity(exact: readonly Float32Array[], realtime: readonly Floa
 		assert.equal(realtime[channel]!.length, exact[channel]!.length);
 		for (let frame = 0; frame < exact[channel]!.length; frame += 1) {
 			assert.ok(Math.abs(exact[channel]![frame]! - realtime[channel]![frame]!) <= 0.000_001,
-				`channel ${String(channel)} frame ${String(frame)}`);
+				`channel ${channel} frame ${frame}`);
 		}
 	}
 }

@@ -13,8 +13,8 @@ void test('clipboard descriptors share track, clip, owner and sequence lookups',
 			: property === 'track-id' ? countPropertyReads(project.tracks, 'id') : countPropertyReads(project.tracks, 'clipIds');
 		const clipboard = createClipboardDescriptor(project, { startFrame: 0, endFrame: 20_000 });
 		assert.equal(clipboard.tracks.length, 120);
-		context.diagnostic(`120-track clipboard ${property}: ${String(reads())} reads`);
-		assert.ok(reads() <= 120 * 20, `${property}: ${String(reads())}`);
+		context.diagnostic(`120-track clipboard ${property}: ${reads()} reads`);
+		assert.ok(reads() <= 120 * 20, `${property}: ${reads()}`);
 	}
 });
 
@@ -23,7 +23,7 @@ void test('clipboard feature detection reads video kinds once without two concat
 	const reads = countPropertyReads(project.clips, 'kind');
 	const clipboard = createClipboardDescriptor(project, { startFrame: 20_000, endFrame: 20_100, trackIds: [] });
 	assert.equal(clipboard.schemaVersion, 4);
-	context.diagnostic(`120 unused audio clips: ${String(reads())} feature-kind reads`);
+	context.diagnostic(`120 unused audio clips: ${reads()} feature-kind reads`);
 	assert.equal(reads(), 120);
 });
 
@@ -32,15 +32,15 @@ void test('reject paste reuses clip admission, source bounds and existing materi
 		const project = commandFixture();
 		const clipboard = createClipboardDescriptor(project, { startFrame: 0, endFrame: 6000 });
 		let nextId = 0;
-		const command = preparePasteCommand(clipboard, { atFrame: 20_000 }, () => `pasted-${String(nextId++)}`);
+		const command = preparePasteCommand(clipboard, { atFrame: 20_000 }, () => `pasted-${nextId++}`);
 		// A large unrelated source prefix makes source-bound lookups observable.
-		project.sources.unshift(...createFixtureArray(80, (index) => ({ id: `unused-${String(index)}` })));
+		project.sources.unshift(...createFixtureArray(80, (index) => ({ id: `unused-${index}` })));
 		const reads = property === 'clip-id' ? countPropertyReads(project.clips, 'id')
 			: property === 'source-id' ? countPropertyReads(project.sources, 'id') : countPropertyReads(project.tracks, 'clipIds');
 		pasteClipboard(project, command);
 		assert.equal(project.clips.length, 180);
-		context.diagnostic(`60-clip reject paste ${property}: ${String(reads())} reads`);
-		assert.ok(reads() <= 180 * 8, `${property}: ${String(reads())}`);
+		context.diagnostic(`60-clip reject paste ${property}: ${reads()} reads`);
+		assert.ok(reads() <= 180 * 8, `${property}: ${reads()}`);
 	}
 });
 
@@ -48,7 +48,7 @@ void test('paste groups pending material per target without scanning additions f
 	const project = commandFixture();
 	const clipboard = createClipboardDescriptor(project, { startFrame: 0, endFrame: 6000 });
 	let nextId = 0;
-	const command = preparePasteCommand(clipboard, { atFrame: 20_000 }, () => `pasted-${String(nextId++)}`);
+	const command = preparePasteCommand(clipboard, { atFrame: 20_000 }, () => `pasted-${nextId++}`);
 	// Only additions.filter used an object whose track property identifies a pending item.
 	const originalFilter = Array.prototype.filter;
 	let pendingVisits = 0;
@@ -57,7 +57,7 @@ void test('paste groups pending material per target without scanning additions f
 		return originalFilter.call(this, predicate, thisArg);
 	};
 	try { pasteClipboard(project, command); } finally { Array.prototype.filter = originalFilter; }
-	context.diagnostic(`60-clip paste: ${String(pendingVisits)} pending-filter visits`);
+	context.diagnostic(`60-clip paste: ${pendingVisits} pending-filter visits`);
 	assert.equal(pendingVisits, 0);
 });
 
@@ -67,7 +67,7 @@ void test('insert paste resolves existing dense material once per edited track',
 	const command = preparePasteCommand(clipboard, { atFrame: 20_000, mode: 'insert-track', project }, () => 'pasted');
 	const reads = countPropertyReads(project.clips, 'id');
 	pasteClipboard(project, command);
-	context.diagnostic(`insert paste with 120 existing clips: ${String(reads())} identity reads`);
+	context.diagnostic(`insert paste with 120 existing clips: ${reads()} identity reads`);
 	assert.ok(reads() <= 120 * 8, String(reads()));
 	assert.equal(project.clips.length, 121);
 });
@@ -76,7 +76,7 @@ void test('paste rejects overlapping pending material and colliding command IDs 
 	const project = commandFixture(2);
 	const clipboard = createClipboardDescriptor(project, { startFrame: 0, endFrame: 120 });
 	(clipboard.tracks[0]!.clips[1]! as Record<string, unknown>).offsetFrame = 0;
-	const command = preparePasteCommand(clipboard, { atFrame: 1000 }, (() => { let id = 0; return () => `new-${String(id++)}`; })());
+	const command = preparePasteCommand(clipboard, { atFrame: 1000 }, (() => { let id = 0; return () => `new-${id++}`; })());
 	const before = structuredClone(project);
 	assert.throws(() => pasteClipboard(project, command), { name: 'RangeError', message: 'Clip overlaps existing material on track track-0.' });
 	assert.deepEqual(project, before);

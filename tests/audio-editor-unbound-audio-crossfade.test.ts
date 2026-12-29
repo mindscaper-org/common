@@ -59,7 +59,7 @@ test('an unbound audio edit leaves the overlapping neighbor intact until its ori
 	assert.deepEqual(offline.subarray(0, 12_000), new Float32Array(12_000).fill(.25));
 	assert.deepEqual(offline.subarray(12_000, 18_000), new Float32Array(6_000));
 	assert.ok(offline.subarray(18_000).every(sample => sample === .5),
-		`neighbor must be unchanged throughout the overlap; first sample was ${String(offline[18_000])}`);
+		`neighbor must be unchanged throughout the overlap; first sample was ${offline[18_000]}`);
 	assert.deepEqual(projectCrossfades(controller.project), { overlays: [], controls: [] });
 
 	const audioContext = await engine.getAudioContext();
@@ -78,7 +78,7 @@ test('an unbound audio edit leaves the overlapping neighbor intact until its ori
 		for (let check = 0; check < 100 && neighborFrames < 11_488; check++) {
 			await new Promise<void>(resolve => { setTimeout(resolve, 10); });
 		}
-		assert.ok(neighborFrames >= 11_488, `expected playback of the full neighbor, got ${String(neighborFrames)} frames`);
+		assert.ok(neighborFrames >= 11_488, `expected playback of the full neighbor, got ${neighborFrames} frames`);
 	} finally {
 		tap.onaudioprocess = null;
 		output.disconnect(tap);

@@ -263,7 +263,7 @@ test('two dialogs open at once cannot push past the custom-root ceiling', async 
 			calls: [],
 			pick: async () => {
 				picks += 1;
-				const answer = `/opt/vendor/plugins-${String(picks)}`;
+				const answer = `/opt/vendor/plugins-${picks}`;
 				if (picks > MAXIMUM_CUSTOM_PLUGIN_ROOTS - 1) await gate.opened;
 				return answer;
 			},
@@ -285,10 +285,10 @@ test('two dialogs open at once cannot push past the custom-root ceiling', async 
 
 test('a persisted state may not carry more custom roots than the ceiling allows', () => {
 	const roots = createFixtureArray(MAXIMUM_CUSTOM_PLUGIN_ROOTS + 1, (index) => ({
-		rootId: `r${String(index)}`,
+		rootId: `r${index}`,
 		origin: 'custom' as const,
-		name: `plugins-${String(index)}`,
-		path: `/opt/vendor/plugins-${String(index)}`,
+		name: `plugins-${index}`,
+		path: `/opt/vendor/plugins-${index}`,
 	}));
 	assert.equal(consentErrorCode(() => createConsent({
 		state: { schemaVersion: 1, formats: [{ format: 'vst3', granted: true, roots }] },

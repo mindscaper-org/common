@@ -346,15 +346,15 @@ function existingClaim(index: number) {
 	const digestValue = index.toString(16).padStart(64, '0');
 	const bodyKey = `video-proxy-sha256:${digestValue}`;
 	return {
-		key: `video-proxy-claim:existing-operation-${String(index)}:proxy:${bodyKey}`,
+		key: `video-proxy-claim:existing-operation-${index}:proxy:${bodyKey}`,
 		kind: 'video-proxy-claim', schemaVersion: 1, status: 'verified',
-		operationId: `existing-operation-${String(index)}`, projectId: PROJECT_ID,
+		operationId: `existing-operation-${index}`, projectId: PROJECT_ID,
 		sourceId: SOURCE_ID, baseFingerprint: BASE_FINGERPRINT, bodyKind: 'proxy', bodyKey,
-		generation: `existing-generation-${String(index)}`, createdAt: NOW - 10,
+		generation: `existing-generation-${index}`, createdAt: NOW - 10,
 		updatedAt: NOW - 5, expiresAt: NOW + 10_000,
 		rowIdentity: {
 			sourceId: bodyKey, kind: 'video-proxy', encoding: 'video-proxy-v1',
-			storage: 'opfs', path: `proxy-${String(index)}.bin`, mediaChunkToken: null,
+			storage: 'opfs', path: `proxy-${index}.bin`, mediaChunkToken: null,
 			mediaChunkBytes: null, mediaChunkCount: null,
 			mediaContentDigestVersion: 1,
 			mediaContentToken: `media-content-existing-${String(index).padStart(16, '0')}`,

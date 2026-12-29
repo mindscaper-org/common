@@ -170,7 +170,7 @@ test('dereverb-room preserves exact 44.1 kHz stereo geometry through an identity
 		for (let channel = 0; channel < input.channels.length; channel += 1) {
 			const maximumError = input.channels[channel]!.reduce((maximum, sample, frame) =>
 				Math.max(maximum, Math.abs(sample - output.channels[channel]![frame]!)), 0);
-			assert.ok(maximumError < 2e-4, `identity mask error ${String(maximumError)}`);
+			assert.ok(maximumError < 2e-4, `identity mask error ${maximumError}`);
 		}
 		assert.equal(result.outputs[0]!.sha256, digest(outputBytes));
 		assert.equal(result.outputs[0]!.role, 'enhanced-audio');

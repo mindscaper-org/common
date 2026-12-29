@@ -15,7 +15,7 @@ function fixture(supported = true, expectedSource: AraSource = source) {
 		araCapabilities: (value: unknown) => { assert.equal(value, instance); calls.push('capabilities'); return { supported }; },
 		configureAra: (value: unknown, clip: unknown) => { assert.equal(value, instance); assert.deepEqual(clip, expectedSource); calls.push('configure'); return true; },
 		writeAraPcm: (_value: unknown, chunk: Readonly<{ startFrame: number; channels: readonly Float32Array[] }>) => {
-			calls.push(`write:${String(chunk.startFrame)}`); return true;
+			calls.push(`write:${chunk.startFrame}`); return true;
 		},
 		bindAra: () => { calls.push('bind'); return true; },
 		renderAra: (_value: unknown, request: Readonly<{ startFrame: number; frameCount: number; channelCount: number }>) => {
@@ -26,7 +26,7 @@ function fixture(supported = true, expectedSource: AraSource = source) {
 	}, instance);
 	let sequence = 0;
 	const send = (kind: string, payload: Record<string, unknown> = {}): Promise<Record<string, unknown>> => rpc({ protocolVersion: 1,
-		kind, requestId: `request-${String(++sequence)}`, ...payload });
+		kind, requestId: `request-${++sequence}`, ...payload });
 	return { send, calls, analyzing(value: boolean) { analyzing = value; } };
 }
 

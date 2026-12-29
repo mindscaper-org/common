@@ -38,5 +38,5 @@ test('normalizing a moved Auto Duck clip retains its guide PCM and clock', async
 	assert.equal(measured.length, expected.length);
 	const error = measured.getChannelData(0).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame]!)), 0);
 	const different = expected.findIndex((sample, frame) => Math.abs(sample - measured.getChannelData(0)[frame]!) > 1e-6);
-	assert.ok(error < 1e-6, `normalization must measure detector processing, error ${String(error)}, first ${String(different)}: ${String(expected[different])} / ${String(measured.getChannelData(0)[different])}`);
+	assert.ok(error < 1e-6, `normalization must measure detector processing, error ${error}, first ${different}: ${expected[different]} / ${measured.getChannelData(0)[different]}`);
 });

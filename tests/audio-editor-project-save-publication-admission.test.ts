@@ -37,14 +37,14 @@ test('project saves serialize admission immediately before each queued write', a
 		isReadOnly: () => false,
 		cloneProject: (value) => ({ ...value }),
 		admitProjectPublication: (bytes) => {
-			events.push(`admit:${String(project.revision)}`);
+			events.push(`admit:${project.revision}`);
 			const gate = deferred<void>();
 			admissions.push({ bytes, gate });
 			return gate.promise;
 		},
 		saveProject: async (snapshot, options) => {
 			await options.admitProjectPublication(projectPublicationBytes(snapshot));
-			events.push(`save:${String(snapshot.revision)}`);
+			events.push(`save:${snapshot.revision}`);
 		},
 		persistActiveProjectId: async () => undefined,
 		isCurrentProject: (projectId) => project.id === projectId,

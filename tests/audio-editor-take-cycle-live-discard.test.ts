@@ -147,7 +147,7 @@ test('live lane discard is session-owned, restart-invisible, and refuses a seale
 		projectId: 'project-cycle', loopStartSample: 100, loopEndSample: 108,
 	}, {
 		spool,
-		createId: (prefix) => `${prefix}-${String(++identity)}`,
+		createId: (prefix) => `${prefix}-${++identity}`,
 		onDraft() {},
 		finalizeDrafts: async () => { throw new Error('not reached'); },
 	});
@@ -180,7 +180,7 @@ test('a live seal that fails leaves its lane discardable so the surviving lane s
 			projectId: 'project-cycle', loopStartSample: 100, loopEndSample: 104,
 		}, {
 			spool: { allocateGeneration: live.allocateGeneration, beginLive: live.begin },
-			createId: (prefix) => `${prefix}-${String(++identity)}`,
+			createId: (prefix) => `${prefix}-${++identity}`,
 			onDraft() {},
 			finalizeDrafts: async (drafts) => {
 				finalized.push(...drafts.map(({ draftId }) => draftId));
@@ -254,10 +254,10 @@ function lane(groupId: string, trackId: string) {
 
 function passIdentities(passIndex: number, firstLaneId: string) {
 	return {
-		laneId: passIndex ? `lane-${String(passIndex)}` : firstLaneId,
-		takeId: `take-${String(passIndex)}`,
-		mediaId: `media-${String(passIndex)}`,
-		journalId: `journal-${String(passIndex)}`,
+		laneId: passIndex ? `lane-${passIndex}` : firstLaneId,
+		takeId: `take-${passIndex}`,
+		mediaId: `media-${passIndex}`,
+		journalId: `journal-${passIndex}`,
 	};
 }
 

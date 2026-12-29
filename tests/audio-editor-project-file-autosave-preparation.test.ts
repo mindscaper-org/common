@@ -4,7 +4,7 @@ import test from 'node:test';
 import { createProjectFileSaving } from '../src/common/editor/controller/document/internal/project-file-saving.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
-for (const lostWriteAuthority of [false, true]) test(`automatic project file saving uses the prepared document, read-only=${String(lostWriteAuthority)}`, async () => {
+for (const lostWriteAuthority of [false, true]) test(`automatic project file saving uses the prepared document, read-only=${lostWriteAuthority}`, async () => {
 	let project = { id: 'project', title: 'Mix', revision: 1, tracks: [{ id: 'voice', gain: 1 }] };
 	let readOnly = false, scheduled: (() => void) | undefined;
 	const saved: typeof project[] = [], target = { createWritable() {} };

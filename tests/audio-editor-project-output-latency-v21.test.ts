@@ -52,7 +52,7 @@ class FakeContext {
 
 	#make(kind: string, fields: Record<string, unknown>) {
 		this.#counter += 1;
-		const node = Object.assign(new FakeNode(`${kind}-${String(this.#counter)}`), fields);
+		const node = Object.assign(new FakeNode(`${kind}-${this.#counter}`), fields);
 		this.created.push(node);
 		return node;
 	}

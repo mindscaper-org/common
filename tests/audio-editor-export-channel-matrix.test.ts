@@ -19,7 +19,7 @@ test('an absent or unreadable mapping opens on the routing the delivery would ha
 		assert.deepEqual(
 			parseExportChannelMatrix(value, 3).map((row) => [...row]),
 			[[true, false, false], [false, true, false], [false, false, true]],
-			`${String(value)} must fall back to the identity routing`,
+			`${value} must fall back to the identity routing`,
 		);
 	}
 	assert.deepEqual(identityExportChannelMatrix(1).map((row) => [...row]), [[true]]);

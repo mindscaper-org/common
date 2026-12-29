@@ -29,7 +29,7 @@ test('desktop materialization resumes after a transient fetch failure without ch
 });
 
 for (const ranged of [false, true]) {
-	test(`cancelling a stalled linked audio admission releases its eventual descriptor (range=${String(ranged)})`, async () => {
+	test(`cancelling a stalled linked audio admission releases its eventual descriptor (range=${ranged})`, async () => {
 		const request = deferred<unknown>();
 		const releases: string[] = [];
 		const access = createDesktopLinkedOriginalAccess({

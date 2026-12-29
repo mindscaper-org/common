@@ -200,9 +200,9 @@ export function harness(currentValue = authority()) {
 		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: (token) => assert.strictEqual(token, current.project),
-		createId: (prefix) => `${prefix}-${String(++id)}`,
+		createId: (prefix) => `${prefix}-${++id}`,
 		preflightStorage: (bytes, category) => {
-			events.push(`preflight:${String(bytes)}:${category}`);
+			events.push(`preflight:${bytes}:${category}`);
 			preflightHook?.();
 			return preflightFailure ? Promise.reject(preflightFailure) : Promise.resolve();
 		},

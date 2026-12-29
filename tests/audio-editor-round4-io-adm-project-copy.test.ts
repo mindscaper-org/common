@@ -52,7 +52,7 @@ for (const edited of [false, true]) {
 		const original = await importedProject();
 		const authored = edited ? { ...original, revision: 2, title: 'Edited title' } : original;
 		const project = { ...authored, ...asBaselineSoundscaperProject(authored) };
-		const store = createProjectStore({ indexedDB: null, databaseName: `adm-archive-${String(edited)}` });
+		const store = createProjectStore({ indexedDB: null, databaseName: `adm-archive-${edited}` });
 		const writer = await store.beginSourceWrite('source', {
 			name: 'pristine-programme.wav', mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 		});

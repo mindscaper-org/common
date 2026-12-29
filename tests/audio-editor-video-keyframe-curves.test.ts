@@ -168,7 +168,7 @@ test('empty is canonical and curve and anchor collections have exact local ceili
 	}], timeDomain(MAXIMUM_VIDEO_KEYFRAME_ANCHORS, 0, MAXIMUM_VIDEO_KEYFRAME_ANCHORS)), options({ duration: rational(MAXIMUM_VIDEO_KEYFRAME_ANCHORS) })), /4096|entries|anchor/iu);
 
 	const effects = Array.from({ length: MAXIMUM_VIDEO_KEYFRAME_CURVES + 1 }, (_, index) => (
-		createVideoEffect('color-adjust', { id: `effect-${String(index)}` })
+		createVideoEffect('color-adjust', { id: `effect-${index}` })
 	));
 	const curves = effects.map((effect) => ({
 		target: { kind: 'video-effect', effectId: effect.id, parameterId: 'brightness' },

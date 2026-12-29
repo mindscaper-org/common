@@ -14,7 +14,7 @@ test('gate selection preview preserves the first transient at its original times
 		input[1][256] = -.125;
 		const params = { threshold: -40, attack: .01, lookahead: .01, rangeDb: -100, hold: .05, release: .1 };
 		const processed = applyStandardEffect('noise-gate', input, sampleRate, params);
-		assert.deepEqual(processed, input, `${String(sampleRate)} Hz: preserve both ends without moving the audio`);
+		assert.deepEqual(processed, input, `${sampleRate} Hz: preserve both ends without moving the audio`);
 		const causal = applyStandardEffect('noise-gate', input, sampleRate, { ...params, lookahead: 0 });
 		assert.ok(causal[0][0] < .1, 'the preview gives the gate time to open for a transient');
 	}
