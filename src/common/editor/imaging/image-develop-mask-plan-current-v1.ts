@@ -55,7 +55,7 @@ export function prepareImageDevelopBrushMasksCurrentV1(value: unknown, width: nu
 	}
 	const bindings = base.plan.bindings.map(binding => {
 		const current = Object.freeze({ ...binding });
-		TRANSFORMS.set(current, Object.freeze(transforms.slice(starts.get(binding.effectId)!))); return current;
+		TRANSFORMS.set(current, Object.freeze(transforms.slice(starts.get(binding.effectId)))); return current;
 	});
 	const plan = Object.freeze({ ...base.plan, bindings: Object.freeze(bindings) });
 	const selection = selectionValue === undefined ? undefined : prepareImageDevelopMaskOverlaySelectionV1(selectionValue);

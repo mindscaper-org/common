@@ -239,7 +239,7 @@ export function publishOwnedTranscriptIndexV1(
 	if (!(inputs.embeddings instanceof ArrayBuffer) && !ArrayBuffer.isView(inputs.embeddings)) {
 		throw new TypeError('Transcript-index embeddings require the strict binary matrix body.');
 	}
-	const matrixValue = inputs.embeddings as ArrayBuffer | ArrayBufferView;
+	const matrixValue = inputs.embeddings;
 	const matrix = reviewAssistanceEmbeddingMatrixV1(matrixValue);
 	if (matrix.rowCount !== chunks.chunks.length) {
 		throw new RangeError('Transcript index chunk and embedding row inventories disagree.');

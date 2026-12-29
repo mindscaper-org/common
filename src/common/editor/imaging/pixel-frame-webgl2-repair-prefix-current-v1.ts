@@ -34,7 +34,7 @@ export async function executePixelFrameWebGl2RepairPrefixCurrentV1(gl: WebGL2Ren
 	check(); if (!plan.supported) unavailable('numeric-range');
 	for (const image of captured) if (!gl.isTexture(image.texture)) throw new TypeError('Repair image bank is not live in this native context.');
 	const draws: PixelFrameWebGl2RepairDrawsCurrentV1 = { clone: 0, donor: 0, membership: 0, boundary: 0, reduction: 0, delta: 0, initial: 0, rhs: 0, jacobi: 0, healBlend: 0 };
-	if (!plan.hasActive) return Object.freeze({ index: 0 as 0 | 1 | 2, draws: Object.freeze(draws) });
+	if (!plan.hasActive) return Object.freeze({ index: 0, draws: Object.freeze(draws) });
 	return withMaskNativeCurrentV1(gl, check, unavailable, async native => {
 		const original = captured[0]!, banks = [captured[1]!, captured[2]!] as const, clone = native.program(CLONE), blend = native.program(BLEND);
 		let current = original, index: 0 | 1 | 2 = 0;

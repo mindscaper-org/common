@@ -42,7 +42,7 @@ export async function withPixelFrameBodyV1<T>(requestValue: PixelFrameBodyReques
 	let buffer: unknown;
 	const digest = sha256.create();
 	try {
-		try { buffer = await Reflect.apply(BLOB_READ, body, []) as unknown; }
+		try { buffer = await Reflect.apply(BLOB_READ, body, []); }
 		catch (error) { check(); throw error; }
 		check();
 		if (!(buffer instanceof ArrayBuffer)) throw new TypeError('Pixel frame native read requires an ArrayBuffer.');

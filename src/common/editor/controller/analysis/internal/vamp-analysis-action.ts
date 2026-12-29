@@ -387,7 +387,7 @@ function exactRecord<const Keys extends readonly string[]>(
 	if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
 		throw new TypeError(`${label} has invalid keys.`);
 	}
-	return candidate as Record<Keys[number], unknown>;
+	return candidate;
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

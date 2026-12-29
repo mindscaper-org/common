@@ -49,7 +49,7 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 			const target = prepareOrdinaryRecordingRecoveryTarget(base as RecordingCompositionProject, validated.journal,
 				dependencies.projectRuntime.applyCommand, new Date(dependencies.currentTimeMs()).toISOString(),
 				dependencies.copy.ordinaryRecoveryTrack ?? dependencies.copy.recording);
-			const punches = ordinaryRecordingRecoveryPunches(target as RecordingCompositionProject, {
+			const punches = ordinaryRecordingRecoveryPunches(target, {
 				...validated.journal, lanes: validated.journal.lanes.map((lane) => ({ ...lane, destination: { ...lane.destination,
 					trackId: target.tracks.some((track) => track.id === lane.destination.trackId && track.locked !== true && track.type === 'audio')
 						? lane.destination.trackId : `${journal.id}-${lane.id}-recovered-track` } })),

@@ -37,7 +37,7 @@ export function ownedExactRecord<const Field extends string>(
 			throw new TypeError(`The ${label}.${field} must be inert own data.`);
 		}
 	}
-	return row as Record<Field, unknown>;
+	return row;
 }
 
 export function ownedArray(

@@ -107,7 +107,7 @@ export function resolveSupportedEffectType(
 	candidate: unknown,
 	locale: string | undefined,
 	copy: Copy,
-	types: readonly string[] = audioEffectTypes() as readonly string[],
+	types: readonly string[] = audioEffectTypes(),
 ): string | null {
 	const normalizedLocale = normalizeBcp47Locale(locale);
 	const normalized = String(candidate || '').trim().toLocaleLowerCase(normalizedLocale);

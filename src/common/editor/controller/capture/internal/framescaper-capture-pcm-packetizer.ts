@@ -98,7 +98,7 @@ export function createFramescaperCapturePcmPacketizer(
 		const nextSequence = exactSum(sequence, 1, 'Capture PCM packet sequence');
 		const nextCapturedFrames = exactSum(capturedFrames, frames, 'Capture PCM captured frame count');
 		const samples = new Float32Array(frames * channelCount);
-		if (channelCount === 1) samples.set(chunk.channels[0]!);
+		if (channelCount === 1) samples.set(chunk.channels[0]);
 		else {
 			for (let frame = 0; frame < frames; frame += 1) {
 				for (let channel = 0; channel < channelCount; channel += 1) {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readMidiClip, readMidiTrack, type MidiNote } from '../../midi-model.ts';
-import type { EditorAudioClip, EditorAudioTrack, EditorProject } from '../../types.ts';
+import type { EditorAudioClip, EditorProject } from '../../types.ts';
 import type { AudioClipLeaf } from '../../project-media-types.ts';
 import { resolveRuntimeClipProjection } from '../../runtime-clip-projection.ts';
 import { midiProjectTiming } from '../../midi-project-timing.ts';
@@ -56,10 +56,10 @@ export function midiPanelSelection(project: Pick<MidiPanelProject, 'tracks' | 'c
 		? entry.type === 'audio' && entry.clipIds.includes(selected.clip.id)
 		: entry.id === trackId)) ?? (!trackId && !clipId ? project.tracks.find((entry) => readMidiTrack(entry)) : null);
 	if (track?.type !== 'audio') return null;
-	if (selected) return { track: track as EditorAudioTrack, ...selected };
+	if (selected) return { track: track, ...selected };
 	const clipIds = track.clipIds.length > 32 ? new Set(track.clipIds) : null;
 	const fallback = firstMidiPanelClip(project.clips, clip => clipIds ? clipIds.has(clip.id) : track.clipIds.includes(clip.id));
-	return fallback ? { track: track as EditorAudioTrack, ...fallback } : null;
+	return fallback ? { track: track, ...fallback } : null;
 }
 
 function firstMidiPanelClip(clips: MidiPanelProject['clips'], matches: (clip: MidiPanelProject['clips'][number]) => boolean) {

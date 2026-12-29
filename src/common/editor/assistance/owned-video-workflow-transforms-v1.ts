@@ -144,7 +144,7 @@ export function publishOwnedVideoIndexV1(
 	if (!(source.matrix instanceof ArrayBuffer) && !ArrayBuffer.isView(source.matrix)) {
 		throw new TypeError('The visual embedding source requires a strict binary matrix body.');
 	}
-	const matrixValue = source.matrix as ArrayBuffer | ArrayBufferView;
+	const matrixValue = source.matrix;
 	const matrix = reviewAssistanceEmbeddingMatrixV1(matrixValue);
 	if (matrix.rowCount !== framePack.frames.length) {
 		throw new RangeError('Visual embedding rows disagree with the exact sampled-frame inventory.');

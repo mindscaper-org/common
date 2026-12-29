@@ -213,12 +213,12 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 				signal,
 			})
 			: await client.encode({
-				format: format as BrowserDedicatedAudioFormat,
+				format: format,
 				input: staged.input,
 				frameCount: staged.frameCount,
 				channelCount: staged.media.channelCount,
 				sampleRate: staged.media.sampleRate,
-				settings: codecSettings(format as BrowserDedicatedAudioFormat, staged.media),
+				settings: codecSettings(format, staged.media),
 				maximumOutputBytes: outputBound,
 			}, { signal });
 		throwIfAborted(signal);

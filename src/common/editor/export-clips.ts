@@ -78,5 +78,5 @@ export function createExportClipPlan<Plan extends DataRecord>(plan: Plan, output
 	return Object.freeze({
 		...createExportChapterPlan(plan, output),
 		outputBytesPerRender,
-	}) as Plan;
+	});
 }

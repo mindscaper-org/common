@@ -121,24 +121,24 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 			timestamp: Math.round(offset / request.sampleRate * 1_000_000), data: bytes });
 		try {
 			inputFrames += NATIVE_AAC_ACCESS_UNIT_FRAMES;
-			encoder!.encode(audio);
+			encoder.encode(audio);
 		} catch (error) { fail(error); } finally { audio.close(); }
 		assertCurrent();
-		while (encoder!.encodeQueueSize >= NATIVE_AAC_MAXIMUM_QUEUE_DEPTH) {
+		while (encoder.encodeQueueSize >= NATIVE_AAC_MAXIMUM_QUEUE_DEPTH) {
 			let resume!: () => void;
 			const dequeued = new Promise<void>((resolve) => { resume = resolve; });
-			encoder!.addEventListener('dequeue', resume, { once: true });
+			encoder.addEventListener('dequeue', resume, { once: true });
 			try {
-				if (encoder!.encodeQueueSize < NATIVE_AAC_MAXIMUM_QUEUE_DEPTH) resume();
+				if (encoder.encodeQueueSize < NATIVE_AAC_MAXIMUM_QUEUE_DEPTH) resume();
 				await wait(dequeued);
-			} finally { encoder!.removeEventListener('dequeue', resume); }
+			} finally { encoder.removeEventListener('dequeue', resume); }
 		}
 		await wait(pending);
 	};
 	const flush = async (): Promise<number> => {
 		assertCurrent();
 		try {
-			await wait(encoder!.flush());
+			await wait(encoder.flush());
 			await wait(pending);
 			return encodedFrames;
 		} finally { closeEncoder(); }

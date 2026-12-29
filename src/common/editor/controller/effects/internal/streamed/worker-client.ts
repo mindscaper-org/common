@@ -55,7 +55,7 @@ export async function runStreamedEffectWorker(request: StreamedProcessingRequest
 				worker.postMessage({ type: 'reply', id: data.id });
 			} else throw new RangeError('Unknown streamed effect worker message.');
 			broker.touch('stream');
-		} finally { busy.delete(data.type!); }
+		} finally { busy.delete(data.type); }
 	}
 	try {
 		await broker.request<void>({ id: 'stream', signal, post: () => worker.postMessage({ type: 'render', request }) });

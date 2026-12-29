@@ -96,7 +96,7 @@ function withDockExtent<Panel extends WorkspacePanelPreference>(
 	// Compact meter docks cannot dictate an ordinary panel's remembered width.
 	if (field === 'width' && Number(anchor.width) < minimum) return panel;
 	return field !== null && Object.hasOwn(anchor, field)
-		? { ...panel, [field]: Math.max(minimum, Number(anchor[field])) } as Panel
+		? { ...panel, [field]: Math.max(minimum, Number(anchor[field])) }
 		: panel;
 }
 
@@ -500,7 +500,7 @@ export function setWorkspacePanelFrameSize<Panel extends WorkspacePanelPreferenc
 		if (candidateId === panelId || (groupId !== null
 			&& candidate.dock === panel.dock
 			&& groupIdOf(candidate) === groupId)) {
-			next[candidateId] = { ...candidate, size: nextSize, ...(candidate.autoSize === undefined ? {} : { autoSize: false }) } as Panel;
+			next[candidateId] = { ...candidate, size: nextSize, ...(candidate.autoSize === undefined ? {} : { autoSize: false }) };
 		}
 	}
 	return canonicalizeWorkspacePanelGroups(next);
@@ -526,7 +526,7 @@ export function setWorkspacePanelDockExtent<Panel extends WorkspacePanelPreferen
 	for (const [panelId, panel] of Object.entries(canonical)) {
 		if (panel.dock !== dock || (!isMeterWorkspacePanel(panelId) && Object.values(patch).some((extent) => extent < 80))) continue;
 		const width = widths?.get(workspacePanelColumn(panel));
-		next[panelId] = { ...panel, ...patch, ...(patch.size === undefined || panel.autoSize === undefined ? {} : { autoSize: false }), ...(widths ? { width: width ?? panel.width } : {}) } as Panel;
+		next[panelId] = { ...panel, ...patch, ...(patch.size === undefined || panel.autoSize === undefined ? {} : { autoSize: false }), ...(widths ? { width: width ?? panel.width } : {}) };
 	}
 	return canonicalizeWorkspacePanelGroups(next);
 }

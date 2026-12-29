@@ -51,7 +51,7 @@ export function readDynamicsAnalysisTelemetry(
 	node: AudioNode | null | undefined,
 ): DynamicsAnalysisWindow | null {
 	if (!node) return null;
-	return registrations.get(node as AudioWorkletNode)?.latest ?? null;
+	return registrations.get(node)?.latest ?? null;
 }
 
 export function releaseDynamicsAnalysisTelemetry(node: AudioNode): void {

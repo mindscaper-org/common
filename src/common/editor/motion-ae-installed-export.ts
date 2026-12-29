@@ -218,7 +218,7 @@ export function runMotionAeInstalledExport(sampled = false, rendered = false, re
 					const sequence = item.mainSource?.isStill !== true && extension !== null && /^(png|jpe?g|tiff?|bmp|dpx|exr|psd|tga)$/i.test(extension[1]!);
 					const exists = item.file.exists && extension !== null && !sequence;
 					if (exists) sourceFiles[id] = item.file; else report.push({ scopeId: id, propertyPath: '', status: 'unsupported', code: 'missing-media', message: sequence ? 'Original image-sequence footage requires collection of every source frame. This bridge cannot preserve it by copying only its first image. Retain and explicitly convert the original sequence before transferring.' : 'Relink this source or give it a portable file extension, then export again.' });
-					result.push({ id, name: item.name, path: exists ? 'media/' + id + '.' + extension![1]!.toLowerCase() : null, byteLength: exists ? item.file.length : null, sha256: null,
+					result.push({ id, name: item.name, path: exists ? 'media/' + id + '.' + extension[1]!.toLowerCase() : null, byteLength: exists ? item.file.length : null, sha256: null,
 						width: item.width, height: item.height, pixelAspect: item.pixelAspect, frameRate: item.frameRate, duration: item.duration, hasVideo: item.hasVideo, hasAudio: item.hasAudio, still: item.mainSource?.isStill === true });
 				} return result;
 			},

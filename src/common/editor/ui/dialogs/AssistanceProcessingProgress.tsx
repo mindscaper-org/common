@@ -8,7 +8,7 @@ export default function AssistanceProcessingProgress({ label, progress }: {
 	const measured = progress?.completed !== null && progress?.completed !== undefined
 		&& progress.total !== null && progress.total > 0;
 	return <div className="kw-assistance-loading">
-		<progress aria-label={label} value={measured ? progress.completed! : undefined}
-			max={measured ? progress.total! : undefined} />
+		<progress aria-label={label} value={measured ? progress.completed : undefined}
+			max={measured ? progress.total : undefined} />
 	</div>;
 }

@@ -208,7 +208,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			const completed = await createTimelineProjectWithinEnvelopeBudget(projectOptions, plan.report, { assertCurrent, load: value => runtime.loadProject(value),
 				create: (options) => {
 					if (runtime.createImportedProject) return runtime.createImportedProject({ ...options, mixer: plan.production.mixer });
-					const created = createCurrentAudioEditorProject(options as never);
+					const created = createCurrentAudioEditorProject(options);
 					return runtime.adaptAudacityProject ? runtime.adaptAudacityProject(created, { sendTaps: [], automationLanes: plan.production.automationLanes, mixerGraph: plan.production.mixer }) : runtime.loadProject(created).project;
 				},
 			});

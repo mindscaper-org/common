@@ -270,7 +270,7 @@ function assertOrderedUniquePoints(
 		const previous = points[index - 1]!;
 		const ordered = timebase === 'absolute-samples'
 			? Number(previous.position) < Number(point.position)
-			: compareRationals(previous.position as Rational, point.position as Rational) < 0;
+			: compareRationals(previous.position, point.position) < 0;
 		if (!ordered) throw new RangeError(`${name} point positions must be strictly increasing.`);
 	}
 }

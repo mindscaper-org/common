@@ -27,7 +27,7 @@ export function aepScalar(entries: readonly AepNamedNode[], name: string, fallba
 		let curve = null;
 		try { curve = aepNumericCurve(source, axis, units, { start: layer.start, stretch: layer.stretch, rate: comp.storedRate }); }
 		catch (error) { context.note(scope, name, 'animation', error instanceof Error ? error.message : 'This AEP animation needs a separate mapping.'); }
-		return { kind: 'scalar', value: source.value[axis]! * units, curve, expression: null };
+		return { kind: 'scalar', value: source.value[axis] * units, curve, expression: null };
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
 		context.note(scope, name, 'property', error instanceof Error ? error.message : 'This AEP property is unsupported.'); return motionScalar(fallback);

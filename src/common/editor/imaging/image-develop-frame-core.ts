@@ -137,7 +137,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 		metadata(() => { (policy.currentMaskProjection ? assertImageDevelopMaskOverlayBudgetCurrentV1 : assertImageDevelopMaskOverlayBudgetV1)(selectedBinding, retainedBytes); });
 	}
 	raw ??= metadata(() => record(rawValue, 'photo proxy source', ['descriptor', 'pixels']));
-	const source = metadata(() => readPixelFrameV1({ descriptor: admitted.descriptor, pixels: field(raw!, 'pixels', 'photo proxy source') }, capturedProfile.source));
+	const source = metadata(() => readPixelFrameV1({ descriptor: admitted.descriptor, pixels: field(raw, 'pixels', 'photo proxy source') }, capturedProfile.source));
 	const originalSource = originalStage ? metadata(() => {
 		const pixels = source.pixels;
 		if (!(pixels instanceof Uint8Array || pixels instanceof Uint8ClampedArray)) throw new TypeError('Repair prepass requires native UNORM8 pixels.');
@@ -150,7 +150,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 		// Its awaited retirement precedes adoption; there is no ordinary recopy or
 		// selected brush scope overlapping the original/scratch/kernel output.
 		let current: ImageDevelopFramePixels = originalStage && owner && originalSource
-			? await owner.stage(accept => originalStage(originalSource, signal as AbortSignal | undefined, accept))
+			? await owner.stage(accept => originalStage(originalSource, signal, accept))
 			: Object.freeze({ descriptor: source.descriptor, pixels: owner ? owner.copy(new Uint8Array(source.pixels.buffer, source.pixels.byteOffset, source.pixels.byteLength)) : new Uint8Array(source.pixels) });
 		let owned = owner ? owner.buffer(current.pixels) : current.pixels.buffer;
 		let maskOverlay: Readonly<ImageDevelopMaskOverlayViewV1> | undefined;
@@ -161,7 +161,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 		const runStage = (run: (accept: (frame: ImageDevelopFrameStageInput) => void) => Promise<void>) => owner ? owner.stage(run) : stage(run);
 		const renderGeometry = (value: Readonly<ImageGeometryV1>) => owner
 			? owner.stage(accept => withGeometryPixelFrameV1({ frame: current, geometry: value, signal }, accept, { limits: capturedProfile.render }))
-			: geometry(current, value, signal as AbortSignal | undefined, capturedProfile.render);
+			: geometry(current, value, signal, capturedProfile.render);
 		const replace = (next: ImageDevelopFramePixels) => { retire(owned); current = next; owned = owner ? owner.buffer(next.pixels) : next.pixels.buffer; };
 		const evaluate = <Output>(binding: Readonly<ImageDevelopMaskBindingPlanV1>, accept: (coverage: Uint8Array<ArrayBuffer>) => Output | Promise<Output>) => {
 			const request = { graph: binding.graph, width: binding.width, height: binding.height, currentFrame: current, signal };
@@ -172,7 +172,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 			await (policy.currentMaskProjection ? withProjectedImageDevelopMaskCoverageCurrentV1 : withProjectedImageDevelopMaskCoverageV1)(binding, coverage, view => {
 				const retained = owner ? owner.copy(view.coverage, 'overlay coverage') : new Uint8Array(view.coverage); maskOverlayBacking = owner ? owner.buffer(retained) : retained.buffer;
 				maskOverlay = Object.freeze({ ...view, coverage: retained });
-			}, capturedProfile, signal as AbortSignal | undefined);
+			}, capturedProfile, signal);
 		};
 		const observeUnchanged = async (effectId: string) => {
 			if (selectedBinding?.effectId !== effectId) return;
@@ -183,7 +183,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 			try {
 				const binding = masks.bindings.find(candidate => candidate.effectId === effectId);
 				if (binding) await evaluate(binding, async coverage => {
-					await blendImageDevelopMaskedAdjustmentV1(current, next, coverage, capturedProfile.render, signal as AbortSignal | undefined);
+					await blendImageDevelopMaskedAdjustmentV1(current, next, coverage, capturedProfile.render, signal);
 					await observe(binding, coverage);
 				});
 				replace(next);
@@ -202,7 +202,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 				check();
 				if (step.kind === 'resource') {
 					const render = step.render;
-					if (step.enabled && render) await adjust(step.id, () => runStage(accept => render(current, signal as AbortSignal | undefined, capturedProfile.render, accept)));
+					if (step.enabled && render) await adjust(step.id, () => runStage(accept => render(current, signal, capturedProfile.render, accept)));
 					else await observeUnchanged(step.id);
 					continue;
 				}
@@ -235,7 +235,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 		try {
 			// Snapshot the host pixels before any selected resource source can yield.
 			return brushPlan && maskSource ? await withMaskRasterSourceScopeV1(brushPlan.references, brushPlan.retainedStorageKeys,
-				maskSource, render, signal as AbortSignal | undefined) : await render();
+				maskSource, render, signal) : await render();
 		} finally { if (!owner) { wipe(owned); if (maskOverlayBacking) wipe(maskOverlayBacking); } }
 	};
 	return owner ? owner.run(execute, () => retirementOrder()) : execute();

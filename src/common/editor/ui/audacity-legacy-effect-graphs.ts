@@ -76,7 +76,7 @@ function filterSections(parameters: Readonly<Record<string, unknown>>, sampleRat
 		cutoffHz: parameter(parameters.cutoffHz, 1000, 1, 23_999),
 		passbandRippleDb: parameter(parameters.passbandRippleDb, 1, 0, 100),
 		stopbandAttenuationDb: parameter(parameters.stopbandAttenuationDb, 30, 0, 100),
-	}, sampleRate / 2) as readonly BiquadSection[];
+	}, sampleRate / 2);
 }
 
 function filterGainDb(sections: readonly BiquadSection[], frequency: number, sampleRate: number): number {

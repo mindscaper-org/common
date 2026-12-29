@@ -45,7 +45,7 @@ export function bindSoundscaperPersistentDeliverySave(
 ): Readonly<{ bridge: object; target: Readonly<{ id: string; name: string }> }> | null {
 	if (!isPersistentTarget(targetValue)) return null;
 	const target = validateTarget(targetValue);
-	const writer = PRIVATE_WRITERS.get(targetValue as object);
+	const writer = PRIVATE_WRITERS.get(targetValue);
 	if (!writer) throw new Error('The Soundscaper persistent delivery claim capability is unavailable.');
 	const fileName = leaf(fileNameValue);
 	const stream = Object.freeze({

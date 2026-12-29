@@ -333,5 +333,5 @@ function exactRecord<const Field extends string>(
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key as Field))) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return row as Record<Field, unknown>;
+	return row;
 }

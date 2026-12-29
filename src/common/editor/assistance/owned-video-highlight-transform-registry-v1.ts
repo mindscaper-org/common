@@ -73,7 +73,7 @@ export function createAssistanceOwnedVideoHighlightTransformRegistryV1():
 		);
 	};
 	return Object.freeze({ transformIds: ASSISTANCE_OWNED_VIDEO_HIGHLIGHT_TRANSFORM_IDS_V1,
-		run: run as AssistanceOwnedVideoHighlightTransformRegistryV1['run'] });
+		run: run });
 }
 
 function dispatch(

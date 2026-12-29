@@ -89,7 +89,7 @@ function prepareBrushRequest(value: unknown, consume: unknown) {
 	const input = record(value, 'scoped brush mask request', ['graph', 'width', 'height', 'signal', 'currentFrame'], ['graph', 'width', 'height']);
 	const rawSignal = Object.hasOwn(input, 'signal') ? field(input, 'signal', 'scoped brush mask request') : undefined;
 	if (rawSignal !== undefined) assertSignal(rawSignal);
-	const signal = rawSignal as AbortSignal | undefined;
+	const signal = rawSignal;
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check(); if (typeof consume !== 'function') throw new TypeError('Scoped brush masks require a consumer.');
 	const width = dimension(field(input, 'width', 'scoped brush mask request'), 'mask width');

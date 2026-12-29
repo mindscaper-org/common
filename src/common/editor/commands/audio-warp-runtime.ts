@@ -78,7 +78,7 @@ function writableAuthorizedClip(
 	expectedClipAuthority: unknown,
 ): DataRecord {
 	const context = assertAudioWarpClipAuthority(project, clipId, expectedClipAuthority);
-	return context.clip as DataRecord;
+	return context.clip;
 }
 
 function replaceWarpMap(clip: DataRecord, map: Readonly<AudioWarpMap>): void {

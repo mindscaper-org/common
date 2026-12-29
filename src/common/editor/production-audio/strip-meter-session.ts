@@ -85,7 +85,7 @@ export function createSessionStripMeterStore(optionsValue: unknown = {}): Sessio
 			states.set(key, snapshot);
 			published = null;
 			while (states.size > maximumStrips) {
-				const oldest = states.keys().next().value as string | undefined;
+				const oldest = states.keys().next().value;
 				if (oldest === undefined) break;
 				states.delete(oldest);
 			}

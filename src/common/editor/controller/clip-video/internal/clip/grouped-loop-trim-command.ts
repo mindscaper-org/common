@@ -40,7 +40,7 @@ export function prepareGroupedLoopTrimCommand(
 		upperBound = Math.min(upperBound, edge === 'left' ? removableFrames : extensionFrames);
 	}
 	const delta = resolveAudioWarpGroupTrimDelta(project as unknown as Parameters<typeof resolveAudioWarpGroupTrimDelta>[0],
-		clips as Parameters<typeof resolveAudioWarpGroupTrimDelta>[1], edge === 'left',
+		clips, edge === 'left',
 		{ deltaFrames: Math.max(lowerBound, Math.min(upperBound, requestedDelta)), lowerBound, upperBound });
 	if (!delta) return null;
 	const commands = clips.map((clip): AudioEditorCommand => {

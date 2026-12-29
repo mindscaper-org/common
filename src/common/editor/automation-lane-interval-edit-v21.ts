@@ -496,7 +496,7 @@ function bezierShapeValue(
 	value: InterpolationShape,
 ): Extract<InterpolationShape, Readonly<{ readonly kind: 'bezier' }>> {
 	if (value.kind !== 'bezier') throw new RangeError('A Bézier automation segment is required.');
-	return value as Extract<InterpolationShape, Readonly<{ readonly kind: 'bezier' }>>;
+	return value;
 }
 
 function publicPoint(point: EditablePoint, timebase: AutomationLaneV21['timebase']): AutomationLanePointV21 {

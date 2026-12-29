@@ -445,7 +445,7 @@ function firstLockedClipOwner(
 function createSnapshotContext(
 	project: DataRecord, owners: ReadonlySet<string> | ReadonlyMap<string, TrackLockBaseline>, newlyLocked = 0,
 ): TrackSnapshotContext {
-	const timing = createRuntimeProjectionContext(project as RuntimeClipProject);
+	const timing = createRuntimeProjectionContext(project);
 	const tracks = records(project.tracks, 'project.tracks');
 	const ownsClips = tracks.some(track => (owners.has(track.id as string) || newlyLocked > 0 && track.locked === true)
 		&& Array.isArray(track.clipIds) && track.clipIds.length > 0);

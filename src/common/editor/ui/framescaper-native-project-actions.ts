@@ -154,7 +154,7 @@ export function framescaperNativeProjectActionRuntimeFor(
 	owner: unknown,
 ): FramescaperNativeProjectActionRuntime | null {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_RUNTIMES.get(owner as object) ?? null
+		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;
 }
 
@@ -192,7 +192,7 @@ function exactActions(
 	}
 	return Object.freeze(Object.fromEntries(
 		surfaces.map((surface) => [surface, record[surface]]),
-	)) as Partial<FramescaperNativeProjectActions>;
+	));
 }
 
 function exactSurfaces(

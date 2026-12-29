@@ -88,7 +88,7 @@ function hasCarrier(value: DataRecord): boolean {
 
 function record(value: unknown, name: string): DataRecord {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an object.`);
-	return value as DataRecord;
+	return value;
 }
 
 function isRecord(value: unknown): value is DataRecord {

@@ -3,7 +3,6 @@
 import {
 	normalizeBextMetadata,
 	type BextMetadata,
-	type BextMetadataInput,
 } from '../../../../broadcast-wave.ts';
 
 const BEXT_FIELDS = Object.freeze([
@@ -29,7 +28,7 @@ export function isCanonicalBextV2(value: unknown): value is BextMetadata {
 	if (Object.keys(candidate).length !== BEXT_FIELDS.length) return false;
 	let normalized: BextMetadata;
 	try {
-		normalized = normalizeBextMetadata(candidate as BextMetadataInput, { version: 2 });
+		normalized = normalizeBextMetadata(candidate, { version: 2 });
 	} catch {
 		return false;
 	}

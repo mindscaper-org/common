@@ -494,6 +494,6 @@ export function disposeEffectNodeBindings(node: AudioNode): void {
 	disposeAiDenoiseNode(node);
 	disposeAutoTuneNode(node);
 	disposeStandardEffectNode(node);
-	releaseDynamicsAnalysisTelemetry(node as AudioWorkletNode);
+	releaseDynamicsAnalysisTelemetry(node);
 	releaseEffectProcessorErrorPort(node);
 }

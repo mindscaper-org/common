@@ -50,7 +50,7 @@ export function normalizeExternalMedia(value: unknown): Readonly<ExternalMedia> 
 	}
 	return Object.freeze({ version: 1, reference: value.reference, byteLength: Number(value.byteLength),
 		sha256: value.sha256, role: value.role as ExternalMedia['role'],
-		contentSha256: value.contentSha256 as string | null, frameCount: Number(value.frameCount),
+		contentSha256: value.contentSha256, frameCount: Number(value.frameCount),
 		sampleRate: value.sampleRate as number | null, channelCount: value.channelCount as number | null,
 		chunkFrames: value.chunkFrames as number | null,
 		...(value.decodeSampleRate === undefined ? {} : { decodeSampleRate: Number(value.decodeSampleRate) }) });

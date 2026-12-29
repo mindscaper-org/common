@@ -75,8 +75,8 @@ class SpeexInventory {
 		if (view.getUint32(14, true) !== this.#profile.serial || view.getUint32(18, true) !== this.#sequence
 			|| Boolean(flags & 1) !== this.#continued || Boolean(flags & 2) !== (this.#sequence === 0)
 			|| view.getUint32(22, true) !== oggPageCrc(page)) return false;
-		this.#headers += 27 + page[26]!; if (this.#headers > 2 * 1024 ** 2) return false;
-		const laces = page.subarray(27, 27 + page[26]!), completed = laces.filter(byte => byte < 255).length;
+		this.#headers += 27 + page[26]; if (this.#headers > 2 * 1024 ** 2) return false;
+		const laces = page.subarray(27, 27 + page[26]), completed = laces.filter(byte => byte < 255).length;
 		this.#continued = laces.at(-1) === 255;
 		const granule = Number(view.getBigInt64(6, true));
 		if (!Number.isSafeInteger(granule)) return false;

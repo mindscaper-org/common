@@ -27,7 +27,7 @@ export function replaceSessionSnapshotAssistanceInventory(
 		});
 	}
 	replace(project, null);
-	for (const snapshot of readSessionSnapshots(project)) replace(snapshot.state as Record<string, unknown>, snapshot.id);
+	for (const snapshot of readSessionSnapshots(project)) replace(snapshot.state, snapshot.id);
 }
 
 function scopedAssetId(snapshotId: string | null, assetId: string): string {

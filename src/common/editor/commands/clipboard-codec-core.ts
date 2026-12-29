@@ -129,14 +129,14 @@ export function normalizeAudioEditorClipboardDescriptorCore(descriptor: unknown,
 	validateTracks(candidate.tracks, schemaVersion, owner);
 	const normalized = (schemaVersion >= 3
 		? candidate
-		: clone(candidate)) as DataRecord;
+		: clone(candidate));
 	if (schemaVersion >= 3) {
 		normalized.annotations = normalizeAnnotations(candidate.annotations as unknown[]);
 	}
 	if (schemaVersion >= 4) {
 		const takeGroups = normalizeTakeCompClipboardGroups(candidate.takeGroups);
 		assertTakeCompClipboardTrackOwnership(takeGroups, candidate.tracks);
-		normalized.takeGroups = takeGroups as unknown as AudioEditorClipboard['takeGroups'];
+		normalized.takeGroups = takeGroups as unknown;
 	}
 	return normalized as unknown as AudioEditorClipboard | AudioEditorClipboardV7;
 }

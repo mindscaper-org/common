@@ -40,5 +40,5 @@ export function normalizeDesktopAudioEncoding(format: DesktopAudioCodecFormat, s
 ): NormalizedMediaSettings {
 	// Desktop queries the broker for the normalized tuple before encoding.
 	return normalizeMediaExportSettings(format, { ...settings, capabilities: undefined,
-		inputChannelCount: input.channelCount, sampleRate: settings.sampleRate ?? input.sampleRate }) as NormalizedMediaSettings;
+		inputChannelCount: input.channelCount, sampleRate: settings.sampleRate ?? input.sampleRate });
 }

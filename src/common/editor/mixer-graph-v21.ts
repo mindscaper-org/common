@@ -252,7 +252,7 @@ function normalizeEndpoint(value: unknown, name: string, source: boolean): Mixer
 	return Object.freeze({
 		kind,
 		id: normalizeIdentifier(readClosedDomainField(record, 'id', name), `${name}.id`),
-	}) as MixerEndpointV21
+	})
 }
 
 function normalizeEdge(value: unknown, name: string): MixerEdgeV21 {

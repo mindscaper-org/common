@@ -19,7 +19,6 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../../../../project-media-factory.ts';
-import type { SourceProvenanceCarrier } from '../../../../source-provenance-derivation.ts';
 import { loadSourceProvenanceDerivation } from '../../../../source-provenance-derivation-loader.ts';
 import { publishLocalAssistanceAudioSource } from './local-assistance-audio-source-publication.ts';
 import {
@@ -171,7 +170,7 @@ function createPublicationPlans(
 	canonicalRate: boolean,
 ): readonly PublicationPlan[] {
 	const provenance = deriveSourceProvenance([
-		authority.source as SourceProvenanceCarrier,
+		authority.source,
 	]);
 	const occupied = new Set([
 		...recordArray(authority.project.sources, 'project sources').map(({ id }) => String(id)),
@@ -276,7 +275,7 @@ function publicationCommand(
 				durationFrames: authority.timelineEndFrame - authority.timelineStartFrame,
 				avLinkId: null,
 			}),
-		} as AudioEditorCommand);
+		});
 	}
 	if (result.operation === 'source-separation' && choice === 'project-bin-and-muted-tracks') {
 		for (const plan of plans) {

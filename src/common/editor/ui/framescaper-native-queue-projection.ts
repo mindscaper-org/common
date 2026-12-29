@@ -76,7 +76,7 @@ export function normalizeQueueProjection(value: unknown): FramescaperNativeQueue
 		jobId, taskKind, projectId,
 		...(hasRoot && { rootGrantId: exactOpaqueId(row.rootGrantId, 'destination grant id') }),
 		relativeDestination: row.relativeDestination as string,
-		state, position, progress: row.progress as number | null,
+		state, position, progress: row.progress,
 		attempt, lastFailureCode: failure,
 	});
 }

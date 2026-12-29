@@ -162,7 +162,7 @@ export function bindVideoSourceTimingView(
 	if (!sourceValue || typeof sourceValue !== 'object' || Array.isArray(sourceValue)) {
 		throw new TypeError('A canonical video source is required to bind source timing.');
 	}
-	const sourceObject = sourceValue as object;
+	const sourceObject = sourceValue;
 	const cached = BOUND_VIDEO_SOURCE_TIMING_CACHE.get(timingViews)?.get(sourceObject);
 	if (cached) return cached;
 	const source = snapshotVideoSource(sourceValue);

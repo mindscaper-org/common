@@ -144,19 +144,19 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 	let spineTrackId: string | null = null;
 	let videoLane = 0;
 	let audioLane = 0;
-	const visibility = createInterchangeVisibility(asRecords(project.tracks) as never, project);
+	const visibility = createInterchangeVisibility(asRecords(project.tracks), project);
 	reportInterchangeAnnotationOmission(draft, project, 'fcpxml');
 	reportInterchangeCaptionTrackOmission(draft, project, 'fcpxml', request.sequenceId);
 	for (const track of interchangePainterOrder(asRecords(project.tracks))) {
 		const type = String(track.type ?? '');
 		if (type !== 'video' && type !== 'audio') continue;
-		if (!visibility.contributes(track as never)) {
+		if (!visibility.contributes(track)) {
 			addDeliveryReportItem(draft, {
 				code: 'fcpxml.track-silent-omitted',
 				disposition: 'omitted',
 				severity: 'info',
 				scope: { kind: 'track', id: String(track.id) },
-				data: { type, reason: visibility.reason(track as never) },
+				data: { type, reason: visibility.reason(track) },
 				message: 'A track that does not contribute to the render is not in the sequence either.',
 			});
 			continue;

@@ -274,7 +274,7 @@ function oneOf<const T extends readonly string[]>(
 	value: unknown, choices: T, label: string,
 ): T[number] {
 	if (typeof value !== 'string' || !choices.includes(value)) throw new TypeError(`The ${label} is invalid.`);
-	return value as T[number];
+	return value;
 }
 
 function boolean(value: unknown, label: string): boolean {

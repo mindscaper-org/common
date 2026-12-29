@@ -64,7 +64,7 @@ interface OwnedFeatureRequirement {
 
 const AUDIO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(PROJECT_FEATURE_AUDIO_EFFECT_TYPES);
 const SHIPPED_ADM_BED_LAYOUTS: ReadonlySet<string> = new Set(['mono', 'stereo', '5.1']);
-const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES as readonly string[]);
+const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES);
 const OWNED_AUDIO_EFFECT_REQUIREMENT: ProjectFeatureRequirement = Object.freeze({
 	id: PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.audioEffects,
 	featureId: PROJECT_FEATURE_CAPABILITY_IDS.audioEffects,
@@ -389,7 +389,7 @@ function projectHasVideoTimingAsset(project: Readonly<Record<string, unknown>>):
 function projectHasAuthoredMixerGraphV21(project: Readonly<Record<string, unknown>>): boolean {
 	if (!isSoundscaperProductionProject(project)) return false;
 	const masterChannels = Number(dataProperty(project, 'masterChannels'));
-	const trackWidths = resolveTerminalChannelWidths(project as never, masterChannels).tracks;
+	const trackWidths = resolveTerminalChannelWidths(project, masterChannels).tracks;
 	const audioTracks = dataArray(project, 'tracks')
 		.filter((track) => isRecord(track) && dataProperty(track, 'type') === 'audio')
 		.map((track) => {

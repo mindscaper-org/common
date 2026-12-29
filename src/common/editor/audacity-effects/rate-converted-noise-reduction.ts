@@ -67,7 +67,7 @@ export class RateConvertedNoiseReductionProcessor {
 		this.inner.process(incoming, processed);
 		const converted = this.outputResampler!.push(processed);
 		for (let channel = 0; channel < output.length; channel++) {
-			this.queues[channel]!.pushOwned(converted[channel]!);
+			this.queues[channel]!.pushOwned(converted[channel]);
 			if (this.queues[channel]!.length < frames) throw new Error('Noise Reduction clock conversion exhausted its bounded reserve.');
 		}
 		// Convert the removed noise, not the complete recording. Device samples

@@ -70,7 +70,7 @@ export function framescaperCandidateAuthoringActionRuntimeFor(
 	owner: unknown,
 ): FramescaperCandidateAuthoringActionRuntime | null {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_RUNTIMES.get(owner as object) ?? null
+		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;
 }
 
@@ -116,5 +116,5 @@ function exactActions(
 	}
 	return Object.freeze(Object.fromEntries(surfaces.map((surface) => [
 		surface, (value as Readonly<Record<string, AuthoringAction>>)[surface],
-	]))) as Partial<FramescaperCandidateAuthoringActions>;
+	])));
 }

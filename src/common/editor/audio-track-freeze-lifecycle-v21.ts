@@ -338,7 +338,7 @@ function normalizeDerivedSource(
 	// narrower render silently re-widths the track on commit and leaves every channel
 	// map already aimed at it reading channels the source no longer has.
 	const trackWidth = resolveTerminalChannelWidths(
-		project as never,
+		project,
 		Number(project.masterChannels),
 	).tracks.get(trackId);
 	if (trackWidth !== undefined && source.channelCount !== trackWidth) {

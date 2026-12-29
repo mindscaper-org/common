@@ -386,5 +386,5 @@ export function withWaveformRendering<
 	Result extends Omit<PreparedWaveformWindow, 'rendering'>,
 >(result: Result, rendering: WaveformRendering | null): Result & { readonly rendering?: WaveformRendering } {
 	if (rendering) Object.defineProperty(result, 'rendering', { value: rendering });
-	return result as Result & { readonly rendering?: WaveformRendering };
+	return result;
 }

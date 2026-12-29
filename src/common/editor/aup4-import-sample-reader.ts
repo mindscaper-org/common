@@ -21,5 +21,5 @@ export function readAup4ImportSamples(
 	const format = Number(row[0]);
 	if (Number(row[1]) !== block.frameCount * (format >>> 16)) throw new Error('An Audacity sample block has changed length.');
 	if (!(row[2] instanceof Uint8Array)) throw new Error('An Audacity sample block has no PCM payload.');
-	return decodeAudacitySampleBlock(row[2], format, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES }) as Float32Array;
+	return decodeAudacitySampleBlock(row[2], format, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES });
 }

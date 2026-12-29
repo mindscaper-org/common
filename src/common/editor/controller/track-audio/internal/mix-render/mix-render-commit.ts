@@ -331,7 +331,7 @@ function siblingPlacement(
 		const nodeIndex = nodes.findIndex(({ id }) => id === trackId);
 		if (nodeIndex < 0) continue;
 		const parentFolderId = typeof nodes[nodeIndex]!.parentFolderId === 'string'
-			? nodes[nodeIndex]!.parentFolderId as string : null;
+			? nodes[nodeIndex]!.parentFolderId : null;
 		const childIndex = nodes.slice(0, nodeIndex)
 			.filter((node) => (node.parentFolderId ?? null) === parentFolderId).length;
 		const removedBefore = nodes.slice(0, nodeIndex + 1).filter((node) => (

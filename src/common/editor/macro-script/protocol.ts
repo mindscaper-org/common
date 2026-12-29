@@ -193,7 +193,7 @@ export function readMacroWorkerMessage(
 	previousCallId: number,
 ): MacroWorkerMessage {
 	if (!isPlainObject(value)) throw new TypeError('A macro message must be an object.');
-	const message = value as Record<string, unknown>;
+	const message = value;
 	if (message.protocolVersion !== MACRO_PROTOCOL_VERSION) {
 		throw new RangeError(`Unsupported macro protocol version: ${String(message.protocolVersion)}.`);
 	}
@@ -263,7 +263,7 @@ export function authorLine(value: unknown): number | null {
 }
 
 function readLogEntry(value: unknown): MacroLogEntry {
-	const entry = isPlainObject(value) ? value as Record<string, unknown> : {};
+	const entry = isPlainObject(value) ? value : {};
 	const level = entry.level === 'warn' || entry.level === 'error' ? entry.level : 'info';
 	return Object.freeze({
 		level,

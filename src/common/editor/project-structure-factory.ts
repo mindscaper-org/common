@@ -214,7 +214,7 @@ function createAnnotationSelection(
 		seen.add(candidate);
 		annotationIds.push(candidate);
 	}
-	return { ...foundation, annotationIds } as ProjectStructureSelection;
+	return { ...foundation, annotationIds };
 }
 
 function snapshotSequenceInputs(

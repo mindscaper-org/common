@@ -78,7 +78,7 @@ export async function prepareDirectWavDestination(
 	});
 	return openDirectPcmDestination(
 		prepared,
-		plan.outputFileBytesPerRender as number,
+		plan.outputFileBytesPerRender,
 		WAV_CONTAINER_LABEL, 'exact', {}, { signal, confirmFileSizeWarning: settings.confirmFileSizeWarning },
 	);
 }

@@ -10,7 +10,6 @@ import {
 	normalizeSourceMetadata,
 	normalizeSourceProvenance,
 	type SourceAttributionContributionV1,
-	type SourceMetadataRecord,
 	type SourceMetadataV1,
 	type SourceMetadataValue,
 	type SourceProvenanceClassification,
@@ -394,7 +393,7 @@ function sourceExtensionMetadata(
 		metadata: Object.freeze({
 			normalized: Object.freeze({}),
 			raw: Object.freeze({}),
-			namespaces: Object.freeze(namespaces) as SourceMetadataRecord,
+			namespaces: Object.freeze(namespaces),
 		}),
 		warnings: Object.freeze(warnings),
 	};

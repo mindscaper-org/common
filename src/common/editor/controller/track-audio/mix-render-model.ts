@@ -216,7 +216,7 @@ export function mixRenderTailFrames(
 		if (tail !== null) return tail;
 	}
 	const clipTails = new Map(snapshot.clips.map(clip => [clip.id, clip.effectsActive === false ? 0
-		: rackTailFrames((clip.effects ?? []) as readonly ControllerEffect[], sampleRate, 10, lanes)]));
+		: rackTailFrames((clip.effects ?? []), sampleRate, 10, lanes)]));
 	const trackTail = Math.max(0, ...targetTracks.map(track => {
 		const clipTail = Math.max(0, ...(track.clipIds ?? []).map(id => clipTails.get(id) ?? 0));
 		return clipTail + (track.effectsActive === false ? 0 : rackTailFrames(track.effects || [], sampleRate, 10, lanes));

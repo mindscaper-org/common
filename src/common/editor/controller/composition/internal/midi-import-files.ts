@@ -91,7 +91,7 @@ export function createMidiImportFiles(scope: MidiImportRuntime,
 						&& typeof result.importedFileCount === 'number' && Number.isSafeInteger(result.importedFileCount) && result.importedFileCount > 0) placedFiles += result.importedFileCount;
 					context.project = scope.getProject(); continue;
 				}
-				const file = entry.files[0]!;
+				const file = entry.files[0];
 				try {
 					const { MIDI_FILE_MAX_BYTES } = await import('../../../midi-file-types.ts');
 					if (file.size !== undefined && file.size > MIDI_FILE_MAX_BYTES) throw new RangeError('MIDI files cannot exceed 16 MiB.');

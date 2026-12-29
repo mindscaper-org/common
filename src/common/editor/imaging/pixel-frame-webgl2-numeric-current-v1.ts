@@ -116,9 +116,9 @@ export async function validatePixelFrameWebGl2ColorReadbackCurrentV1(source: Flo
 				red = Math.fround(target.red); green = Math.fround(target.green); blue = Math.fround(target.blue);
 				if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Native GPU recipe exceeds finite Float32 range.');
 			}
-			if (!Object.is(source[at + 3], result[at + 3]) || !equivalent(red, result[at]!, source[at]!)
-				|| !equivalent(green, result[at + 1]!, source[at + 1]!)
-				|| !equivalent(blue, result[at + 2]!, source[at + 2]!)) return false;
+			if (!Object.is(source[at + 3], result[at + 3]) || !equivalent(red, result[at]!, source[at])
+				|| !equivalent(green, result[at + 1]!, source[at + 1])
+				|| !equivalent(blue, result[at + 2]!, source[at + 2])) return false;
 		}
 		check(); return true;
 	} finally { target.red = 0; target.green = 0; target.blue = 0; }

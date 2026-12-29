@@ -48,7 +48,7 @@ function readFootage(item: AepChunk, id: number): AepFootage {
 	const opt = aepView(options.data, solid ? 26 : 58);
 	let fileName: string | null = null, sequence = false;
 	if (!solid) {
-		const alias = aepChild(pin!, 'Als2'), raw = alias && aepChild(alias, 'alas');
+		const alias = aepChild(pin, 'Als2'), raw = alias && aepChild(alias, 'alas');
 		if (raw) {
 			const value: unknown = JSON.parse(aepText(raw.data));
 			if (value !== null && typeof value === 'object') {
@@ -76,7 +76,7 @@ function readLayer(chunk: AepChunk): AepLayer {
 		threeD: Boolean(typeFlags & 4), nullLayer: Boolean(typeFlags & 128), adjustment: Boolean(typeFlags & 2), solo: Boolean(typeFlags & 8),
 		enabled: Boolean(flags & 1), audioEnabled: Boolean(flags & 2), effectsEnabled: Boolean(flags & 4), collapse: Boolean(flags & 128),
 		start, inPoint: Math.min(a, b), outPoint: Math.max(a, b), stretch, blend: header.data[99]!,
-		matte: header.data[107] ? { id: aepView(header.data, 164).getUint32(160), mode: header.data[107]! } : null,
+		matte: header.data[107] ? { id: aepView(header.data, 164).getUint32(160), mode: header.data[107] } : null,
 		properties: aepNamedNodes(aepChild(chunk, 'tdgp')) };
 }
 function readComposition(item: AepChunk, id: number): AepComposition {

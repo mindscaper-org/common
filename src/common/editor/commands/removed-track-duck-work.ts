@@ -75,7 +75,7 @@ export function prepareRemovedTrackDuckWork(
 		if (values) values.push(edge);
 		else detectors.set(id, [edge]);
 	}
-	const first = removed.values().next().value as string | undefined;
+	const first = removed.values().next().value;
 	const work = new Map<string, RemovedTrackDuckSlot[]>();
 	if (first === undefined) return work;
 	for (const values of racks) {

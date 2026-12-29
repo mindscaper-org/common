@@ -162,7 +162,7 @@ function dispatchMutationCommand(handlers: Readonly<EditorCommandHandlerRegistry
 	}
 	// The named descriptor7 branch above owns the only added clipboard shape.
 	// Every remaining leaf goes through the unchanged exhaustive legacy registry.
-	dispatchEditorCommand(handlers, project, command as AudioEditorCommand);
+	dispatchEditorCommand(handlers, project, command);
 }
 
 function commandTimingSignature(clip: DataRecord): string {

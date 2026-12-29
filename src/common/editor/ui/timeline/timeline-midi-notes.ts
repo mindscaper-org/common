@@ -75,7 +75,7 @@ export function projectTimelineMidiNotes(clip: TimelineMidiClip, project?: Audio
 	} else {
 		const sourceEnd = sourceStart + sourceDuration;
 		const toLocalFrame = warped
-			? warpedNoteProjector(warped, { ...clip, sourceDurationFrames: sourceDuration } as AudioWarpRuntimeClip)
+			? warpedNoteProjector(warped, { ...clip, sourceDurationFrames: sourceDuration })
 			: (frame: number) => (reversed ? sourceEnd - frame : frame - sourceStart) * duration / sourceDuration;
 		geometry = projectNoteGeometry(notes, sourceStart, sourceEnd, reversed, toLocalFrame, !warped);
 		// Keep one reusable geometry per weakly owned decoded score. The

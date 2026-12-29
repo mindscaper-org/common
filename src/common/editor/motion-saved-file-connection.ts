@@ -61,7 +61,7 @@ export function createMotionSavedFileConnection(options: MotionSavedFileConnecti
 		selecting = (async () => {
 			try {
 				const selected = await options.files.select(); if (selected === null) { if (!stopping) update('disconnected'); return; }
-				watch = normalizeMotionSavedFileWatch(selected); if (abort!.signal.aborted) return;
+				watch = normalizeMotionSavedFileWatch(selected); if (abort.signal.aborted) return;
 				update('connected'); await refresh();
 			} catch (error) { update('error', error); throw error; }
 		})();

@@ -279,7 +279,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 
 	async deleteIfCurrent(project: ProjectDocument): Promise<boolean> {
 		const { snapshot, revisionRecord } = projectPublication(project);
-		const creationFence = this.#creationFences.get(project as object);
+		const creationFence = this.#creationFences.get(project);
 		if (!creationFence) return false;
 		const database = await this.#port.database();
 		if (!database) {
@@ -296,7 +296,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 				}
 			}
 			applyMemoryMutations(mutations);
-			this.#creationFences.delete(project as object);
+			this.#creationFences.delete(project);
 			return true;
 		}
 		await this.#sessionGuard?.reclaimStoppedSessions(database);
@@ -318,7 +318,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			]);
 			return true;
 		});
-		if (deleted) this.#creationFences.delete(project as object);
+		if (deleted) this.#creationFences.delete(project);
 		return deleted;
 	}
 

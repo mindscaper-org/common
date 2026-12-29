@@ -56,7 +56,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 			throw new RangeError('PCM container geometry changed during a write.');
 		}
 		container ??= new PcmContainerWriter(options.writable, geometry);
-		return container.write(chunk as Parameters<PcmContainerWriter['write']>[0]);
+		return container.write(chunk);
 	}
 
 	function close(): Promise<Record<string, unknown>> {

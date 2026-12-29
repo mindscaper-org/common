@@ -224,7 +224,7 @@ function catalogRevisions(
 		}
 		const id = dataField(candidate, 'id', 'catalog summary');
 		const revision = dataField(candidate, 'revision', 'catalog summary');
-		linkedOriginalBindingKey(id as string, 'startup-catalog-validation');
+		linkedOriginalBindingKey(id, 'startup-catalog-validation');
 		if (revision !== null && (!Number.isSafeInteger(revision) || Number(revision) < 0)) {
 			throw new TypeError('A linked-original startup catalog revision must be a non-negative safe integer.');
 		}

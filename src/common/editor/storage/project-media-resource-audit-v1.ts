@@ -10,7 +10,6 @@ import { sameProjectSnapshot } from './project-snapshot-equality.ts';
 import type { ProjectDocument } from './project-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { StorageRepositories } from './repositories.ts';
-import type { StorageRecord } from './media-records.ts';
 
 export interface ProjectMediaResourceAuditV1 { readonly kind: 'project-media-resource-audit-v1'; }
 interface State {
@@ -74,7 +73,7 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 	async function pin(key: string, size: number, digest: string): Promise<Readonly<Record<string, unknown>>> {
 		const row = asRecord(database ? await transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets!.get(key))) : native.memory.mediaAssets.get(key));
 		if (!row) throw new Error('Frame resource body is missing before native publication.');
-		if (row.sourceId !== key || row.size !== size || trustedMediaContentSha256(row as StorageRecord) !== digest) throw new Error('Frame resource body conflicts with immutable size or SHA authority.');
+		if (row.sourceId !== key || row.size !== size || trustedMediaContentSha256(row) !== digest) throw new Error('Frame resource body conflicts with immutable size or SHA authority.');
 		const identity = rowIdentity(row), previous = pins.get(key);
 		if (previous && !sameProjectSnapshot(previous, identity)) throw new Error('Frame resource body changed between declared owners.');
 		pins.set(key, identity); return identity;

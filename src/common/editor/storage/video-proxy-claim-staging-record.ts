@@ -4,7 +4,6 @@ import { request } from '../../media/indexeddb.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE } from './media-asset-chunk-schema.ts';
 import { MEDIA_CONTENT_DIGEST_CHUNK_BYTES } from '../../media/content-digest.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
-import type { StorageRecord } from './media-records.ts';
 import {
 	MAX_VIDEO_PROXY_CLAIMS,
 	createVideoProxyClaimGeneration,
@@ -148,7 +147,7 @@ export function normalizeVideoProxyClaimedRow(
 		throw new Error('The claimed media row has the wrong body role or encoding.');
 	}
 	if (row.blob !== undefined) throw new Error('A durable claimed media row cannot retain an inline Blob.');
-	const sha256 = trustedMediaContentSha256(row as StorageRecord);
+	const sha256 = trustedMediaContentSha256(row);
 	if (!sha256 || !input.bodyKey.endsWith(sha256)) {
 		throw new Error('The claimed media row lacks exact verified content provenance.');
 	}
@@ -283,7 +282,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	if (Object.keys(record).length !== fields.length || fields.some((field) => !Object.hasOwn(record, field))) {
 		throw new TypeError(`${label} has an unsupported or missing field.`);
 	}
-	return record as Record<Fields[number], unknown>;
+	return record;
 }
 
 function digestValue(value: unknown, label: string): string {

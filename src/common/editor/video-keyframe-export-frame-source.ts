@@ -461,6 +461,6 @@ function immutableProjectSnapshot(project: ExportProject): ExportProject {
 		cloneFrozenVideoExportProject(project, 'keyframe'),
 	);
 	return isRuntimeProjectProjection(project)
-		? brandRuntimeProjectProjection(inherited as never) as ExportProject
+		? brandRuntimeProjectProjection(inherited as never)
 		: inherited;
 }

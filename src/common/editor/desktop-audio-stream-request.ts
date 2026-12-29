@@ -68,7 +68,7 @@ export async function stagedDesktopWavPcm(file: Blob, format: DesktopAudioCodecF
 		descriptor,
 		signal,
 		onChunk(packet: readonly Float32Array[], details: Readonly<{ frameOffset: number }>) {
-			const channels = applyMediaChannelMapping(packet, media.channelMapping as string) as readonly Float32Array[];
+			const channels = applyMediaChannelMapping(packet, media.channelMapping) as readonly Float32Array[];
 			if (channels.length !== media.channelCount) {
 				throw new Error('The staged WAV channel mapping returned unexpected geometry.');
 			}

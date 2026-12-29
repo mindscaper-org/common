@@ -57,7 +57,7 @@ function setVideoKeyframes(
 		context,
 		`video clip ${command.clipId}.nextVideoKeyframes`,
 	);
-	if (isRuntimeProjectProjection(projectValue as never)) {
+	if (isRuntimeProjectProjection(projectValue)) {
 		(clip as Record<PropertyKey, unknown>)[VIDEO_KEYFRAME_CARRIER_EDITED] = true;
 	}
 }

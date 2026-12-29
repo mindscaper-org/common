@@ -182,7 +182,7 @@ export function enumValue<const Values extends readonly string[]>(value: unknown
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
-	return value as Values[number];
+	return value;
 }
 
 export function bytes(value: unknown): number {

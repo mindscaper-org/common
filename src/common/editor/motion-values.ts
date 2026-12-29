@@ -38,7 +38,7 @@ export function motionBoolean(value: unknown, name: string): boolean {
 }
 export function motionEnum<const Options extends readonly string[]>(value: unknown, options: Options, name: string): Options[number] {
 	if (typeof value !== 'string' || !options.includes(value)) throw new RangeError(`${name} is unsupported.`);
-	return value as Options[number];
+	return value;
 }
 export function motionRational(value: unknown, name: string, positive = false): Rational {
 	const record = motionRecord(value, ['num', 'den'], name);

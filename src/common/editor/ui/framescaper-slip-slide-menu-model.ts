@@ -79,7 +79,7 @@ export function createFramescaperSlipSlideMenuModel(
 	const inert = input.editingBlocked
 		|| typeof input.selectedClipId !== 'string'
 		|| input.selectedClipId.length === 0;
-	const activeClipId = inert ? '' : input.selectedClipId as string;
+	const activeClipId = inert ? '' : input.selectedClipId;
 	return Object.freeze({
 		slipEarlier: lazyItem(
 			'slip-source-earlier-one-frame', input.copy.slipSourceEarlierOneFrame,

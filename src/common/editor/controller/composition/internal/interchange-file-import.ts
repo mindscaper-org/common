@@ -3,7 +3,6 @@
 import { isTimelineInterchangeFile } from '../../../timeline-interchange-file.ts';
 import type { createMidiActionGroup } from '../midi-action-group.ts';
 import type { EditorActionFunctions } from '../editor-action-functions.ts';
-import type { NativeProjectFile } from '../../document/native-project-types.ts';
 
 type ImportFiles = ReturnType<typeof createMidiActionGroup>['importFiles'];
 
@@ -17,7 +16,7 @@ export function createInterchangeFileImport(importMedia: ImportFiles, openInterc
 		for (const file of documents) {
 			options.signal?.throwIfAborted();
 			if (!(file instanceof Blob) || typeof file.name !== 'string') throw new TypeError('An interchange document must be a named file.');
-			result = await openInterchange(file as NativeProjectFile, { mediaFiles: companions });
+			result = await openInterchange(file, { mediaFiles: companions });
 		}
 		return result;
 	};

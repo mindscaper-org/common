@@ -133,7 +133,7 @@ export async function createSequentialZip32Archive<Output>(
 			} catch (cleanupError) {
 				failure = combineErrors(primary, normalizeError(cleanupError));
 			}
-			return failure!;
+			return failure;
 		})();
 		return failurePromise;
 	}

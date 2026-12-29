@@ -51,7 +51,7 @@ export function processReviewedEffectOffline(
 		parameter.id,
 		admitted.parameterValues[parameter.index]!,
 	]));
-	const transfer = channels.map((channel) => channel.buffer as ArrayBuffer);
+	const transfer = channels.map((channel) => channel.buffer);
 	const requestId = `reviewed-effect-${(++requestSequence).toString(36)}`;
 	const packageKey = reviewedEffectPackageKey(descriptor.manifest);
 	let worker: ReviewedEffectWorkerPort;

@@ -146,5 +146,5 @@ function requestIdFrom(value: unknown): string | null {
 	if (!id?.enumerable || !Object.hasOwn(id, 'value') || typeof id.value !== 'string'
 		|| !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u.test(id.value)) return null;
 	if (!reason?.enumerable || !Object.hasOwn(reason, 'value') || reason.value !== 'quit' && reason.value !== 'window-close') return null;
-	return id.value as string;
+	return id.value;
 }

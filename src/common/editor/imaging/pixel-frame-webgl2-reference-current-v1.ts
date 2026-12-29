@@ -136,7 +136,7 @@ async function validate(sourceValue: Readonly<LinearWorkingPixelFrameV1>,
 	const plan = metadata(sourceValue, resultValue, values, resources);
 	if (repairCheckpoint && (!same(repairCheckpoint.sourceDescriptor, plan.source)
 		|| plan.passes.length !== repairCheckpoint.passes.length || plan.passes.some((pass, at) => pass !== repairCheckpoint.passes[at])
-		|| (masks ? repairPhase!.checkpointPlan !== masks.plan : repairCheckpoint.executedCheckpoints.length !== 0))) throw new TypeError('Repair reference lost its exact source/authored/checkpoint phase.');
+		|| (masks ? repairPhase.checkpointPlan !== masks.plan : repairCheckpoint.executedCheckpoints.length !== 0))) throw new TypeError('Repair reference lost its exact source/authored/checkpoint phase.');
 	const maskPlan = masks && readPixelFrameWebGl2MaskCheckpointPlanCurrentV1(masks.plan);
 	if (maskPlan && (!same(maskPlan.sourceDescriptor, plan.source) || !same(maskPlan.finalDescriptor, plan.result))) {
 		throw new RangeError('Mask reference differs from its captured native descriptor chain.');

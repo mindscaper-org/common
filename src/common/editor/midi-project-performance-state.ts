@@ -140,7 +140,7 @@ function quietChanges(event: MidiFileEvent): readonly MidiFileEvent[] {
 
 function quietDefault(event: MidiFileEvent, volume: number): MidiFileEvent {
 	return (event.status & 240) === 176 && (event.data[0] === 1 || event.data[0] === 7)
-		? { ...event, frame: 0, data: [event.data[0]!, event.data[0] === 1 ? 0 : volume] } : defaultState(event);
+		? { ...event, frame: 0, data: [event.data[0], event.data[0] === 1 ? 0 : volume] } : defaultState(event);
 }
 
 function equivalentPerformanceState(a: MidiFileEvent, b: MidiFileEvent): boolean {

@@ -17,8 +17,8 @@ export function assertMatchingExportDataGraph(
 			|| !rightValue || typeof rightValue !== 'object') {
 			throw new Error(`${name} diverges from its exact ${canonicalProject}.`);
 		}
-		const leftObject = leftValue as object;
-		const rightObject = rightValue as object;
+		const leftObject = leftValue;
+		const rightObject = rightValue;
 		const prior = paired.get(leftObject);
 		if (prior) {
 			if (prior !== rightObject) throw new Error(`${name} has divergent object aliases.`);

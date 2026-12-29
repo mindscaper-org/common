@@ -57,7 +57,7 @@ export class ProjectRecoveryRepository {
 				current: await request(projects!.get(projectId)) as unknown,
 				revisions: await request(revisions!.index('projectId').getAll(projectId)) as unknown[],
 			}))
-			: { current: this.#port.memory.projects!.get(projectId), revisions: [...this.#port.memory.revisions.values()]
+			: { current: this.#port.memory.projects.get(projectId), revisions: [...this.#port.memory.revisions.values()]
 				.filter((row) => record(row)?.projectId === projectId) };
 		const candidates: ProjectRecoveryCandidate[] = [];
 		if (snapshot.current !== undefined) candidates.push({

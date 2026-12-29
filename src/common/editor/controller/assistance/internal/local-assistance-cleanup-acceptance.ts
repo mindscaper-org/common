@@ -480,7 +480,7 @@ function exactRecord<const Field extends string>(
 			|| fields.some((field) => !Object.hasOwn(record, field))))) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return record as Record<Field, unknown>;
+	return record;
 }
 
 function optionalFrame(value: unknown, label: string): number | undefined {

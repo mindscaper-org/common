@@ -320,7 +320,7 @@ async renderMixRealtime(this: EngineRuntimeHost, {
 				}
 			},
 			onError: failRender,
-		}) as SinkQueue;
+		});
 		const queue = sinkQueue;
 		const sinkBackpressureHighWaterChunks = sinkAdmission.backpressureHighWaterChunks;
 		let flowControl: Promise<void> | null = null;

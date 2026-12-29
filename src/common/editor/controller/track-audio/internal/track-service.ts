@@ -13,7 +13,7 @@ import {
 	createAddLabelTrackCommand,
 	createAddTrackCommand,
 } from '../../../commands/factories.ts';
-import type { AudioEditorCommand, CommandObject } from '../../../commands/protocol.ts';
+import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { EditorControllerLifetime } from '../../shared/lifecycle.ts';
 import { spectrogramSettingsForNewTrack } from '../../../spectrogram-track-defaults.ts';
 import { resolveSelectionRange } from '../../../selection-range.ts';
@@ -359,7 +359,7 @@ export function createEditorTrackService(
 			id: labelId,
 			startFrame: Math.min(startFrame, endFrame),
 			endFrame: Math.max(startFrame, endFrame),
-		} as CommandObject);
+		});
 		dependencies.commit(addTrack ? { type: 'batch', commands: [{ ...addTrack, ...trackPlacement }, command] } : command,
 			{ selectTrackId: targetId });
 		return labelId;

@@ -5,8 +5,8 @@ import {
 	validateAdmProjectMetadata,
 	type AdmProjectMetadata,
 } from './adm-project-metadata.ts';
-import { normalizeCartMetadata, type CartMetadata, type CartMetadataInput } from './cart-metadata.ts';
-import { normalizeIxmlMetadata, type IxmlMetadata, type IxmlMetadataInput } from './ixml.ts';
+import { normalizeCartMetadata, type CartMetadata } from './cart-metadata.ts';
+import { normalizeIxmlMetadata, type IxmlMetadata } from './ixml.ts';
 import {
 	validateProjectBextMetadata,
 	type ProjectBextMetadata,
@@ -136,8 +136,8 @@ function validateHierarchy(project: unknown, expectedSchemaVersion: number, opti
 	}
 	const { metadata, media } = (resourceV2 ? validateProjectDocumentForFrameV2 : validateProjectDocument)(candidate, audioAuthority);
 	validateProjectBextMetadata(metadata);
-	if (metadata.ixml != null) normalizeIxmlMetadata(metadata.ixml as IxmlMetadataInput);
-	if (metadata.cart != null) normalizeCartMetadata(metadata.cart as CartMetadataInput);
+	if (metadata.ixml != null) normalizeIxmlMetadata(metadata.ixml);
+	if (metadata.cart != null) normalizeCartMetadata(metadata.cart);
 	validateAdmProjectMetadata(metadata);
 	validateAdmProjectChannelCount(candidate);
 	const sequences = recordArray(candidate.sequences, 'project.sequences');

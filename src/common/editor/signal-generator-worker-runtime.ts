@@ -31,7 +31,7 @@ export function executeSignalGeneratorRequest(value: unknown): SignalGeneratorRe
 		if (!request.options || typeof request.options !== 'object' || Array.isArray(request.options)) {
 			throw new TypeError('Generator options must be an object.');
 		}
-		return { type: 'result', requestId, result: generateAudioEditorSignal(request.generator, request.options) as GeneratedWorkerSignal };
+		return { type: 'result', requestId, result: generateAudioEditorSignal(request.generator, request.options) };
 	} catch (error) {
 		return { type: 'error', requestId, error: {
 			name: error instanceof Error ? error.name : 'Error',

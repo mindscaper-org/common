@@ -277,7 +277,7 @@ async function publishVideoBody(
 		expectedBytes: input.material.byteLength,
 		expectedSha256: input.material.sha256,
 		...(input.signal ? { signal: input.signal } : {}),
-	}) as OwnedMediaAssetWriter;
+	});
 	let publication: OwnedMediaAssetPublication | null = null;
 	try {
 		const maximumChunkBytes = positiveInteger(writer.maximumChunkBytes, 'capture media writer chunk bound');

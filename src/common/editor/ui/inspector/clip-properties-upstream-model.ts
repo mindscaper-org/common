@@ -91,8 +91,8 @@ export function clipPropertiesPresentation(project: PropertyProject | null, ids:
 	const selection: ClipPropertiesSelection | null = views.length < 2 ? null : {
 		count: views.length, trackNames: tracks.map(track => track.name), trackId: merge('trackId'),
 		start: Math.min(...views.map(clip => clip.start)), end: Math.max(...views.map(clip => clip.start + clip.duration)),
-		color: merge('color'), stretchFactor: merge('stretchFactor')!, speedPercent: merge('speedPercent'), pitchSemitones: merge('pitchSemitones')!,
-		fadeIn: merge('fadeIn')!, fadeOut: merge('fadeOut')!, fadeInShapeId: merge('fadeInShapeId'), fadeOutShapeId: merge('fadeOutShapeId'),
+		color: merge('color'), stretchFactor: merge('stretchFactor'), speedPercent: merge('speedPercent'), pitchSemitones: merge('pitchSemitones'),
+		fadeIn: merge('fadeIn'), fadeOut: merge('fadeOut'), fadeInShapeId: merge('fadeInShapeId'), fadeOutShapeId: merge('fadeOutShapeId'),
 		reversed: merge('reversed'),
 	};
 	return { clip: views[0] ?? null, selection, clips, tracks, locked: tracks.some(track => track.locked) };

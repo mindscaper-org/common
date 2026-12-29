@@ -21,7 +21,7 @@ export function trimCommand(
 	clipId: string,
 	changes: CommandObject,
 ): Extract<AudioEditorCommand, { readonly type: 'clip/trim' }> {
-	return { type: 'clip/trim', clipId, ...changes } as Extract<AudioEditorCommand, { readonly type: 'clip/trim' }>;
+	return { type: 'clip/trim', clipId, ...changes };
 }
 
 export function collectClipTransformIds(

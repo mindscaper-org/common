@@ -21,11 +21,11 @@ export function createControllerProjectRuntimeMetrics(
 ): Readonly<ControllerProjectRuntimeMetrics> {
 	return Object.freeze({
 		projectDurationFrames: (project: unknown) => currentProjectDurationFrames(
-			runtime.projectForRuntimeConsumers(project) as unknown as ProjectMetricInput,
+			runtime.projectForRuntimeConsumers(project) as ProjectMetricInput,
 		),
 		editorTimelineDurationFrames: (project: unknown, sampleRate?: number) => (
 			currentEditorTimelineDurationFrames(
-				runtime.projectForRuntimeConsumers(project) as unknown as ProjectMetricInput,
+				runtime.projectForRuntimeConsumers(project) as ProjectMetricInput,
 				sampleRate,
 			)
 		),

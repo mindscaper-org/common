@@ -153,7 +153,7 @@ interface PcmGeometry {
 function pcmRecord(value: unknown, key: string): StorageRecord | null {
 	if (!isRecord(value) || value.id !== key || typeof value.sourceToken !== 'string' || value.baseSourceId != null
 		|| (value.storage !== 'indexeddb-chunks' && !isOpfsPcmStorage(value.storage))) return null;
-	return value as StorageRecord;
+	return value;
 }
 
 function sameGeometry(record: StorageRecord, geometry: PcmGeometry): boolean {

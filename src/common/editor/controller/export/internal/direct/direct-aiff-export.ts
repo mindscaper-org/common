@@ -70,7 +70,7 @@ export async function prepareDirectAiffDestination(
 	});
 	return openDirectPcmDestination(
 		prepared,
-		plan.outputFileBytesPerRender as number,
+		plan.outputFileBytesPerRender,
 		AIFF_CONTAINER_LABEL,
 	);
 }

@@ -169,7 +169,7 @@ function metadataValuesEqual(left: SourceMetadataValue, right: SourceMetadataVal
 	if (Array.isArray(left) || Array.isArray(right)) {
 		return Array.isArray(left) && Array.isArray(right)
 			&& left.length === right.length
-			&& left.every((value, index) => metadataValuesEqual(value, right[index]!));
+			&& left.every((value, index) => metadataValuesEqual(value, right[index]));
 	}
 	if (!isMetadataRecord(left) || !isMetadataRecord(right)) return false;
 	const leftKeys = Object.keys(left).sort(compareText);

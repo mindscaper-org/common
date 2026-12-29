@@ -51,7 +51,7 @@ export function createAudioPreviewProject(
 		master: createAudioMaster(options.master),
 		loop: { enabled: false, startFrame: 0, endFrame: 0 },
 	};
-	const trackWidths = resolveTerminalChannelWidths(media as never, fallbackChannels).tracks;
+	const trackWidths = resolveTerminalChannelWidths(media, fallbackChannels).tracks;
 	// An audition has no authored downmix: retain occupied source channels until
 	// the playback graph applies its native-device or surround monitoring route.
 	const masterChannels = options.masterChannels === undefined

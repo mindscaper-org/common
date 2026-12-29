@@ -328,7 +328,7 @@ function exact<const Value extends string | number>(value: unknown, expected: Va
 
 function oneOf<const Values extends readonly string[]>(value: unknown, values: Values, name: string): Values[number] {
 	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`);
-	return value as Values[number];
+	return value;
 }
 
 function stableId(value: unknown, name: string): string {

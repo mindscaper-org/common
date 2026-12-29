@@ -48,7 +48,7 @@ export function applyVideoEffectGesturePreviews<Project extends VideoGestureProj
 		changed = true;
 		return { ...clip, videoEffects };
 	});
-	return changed ? { ...project, clips } as Project : project;
+	return changed ? { ...project, clips } : project;
 }
 
 export interface EditorTelemetryState {

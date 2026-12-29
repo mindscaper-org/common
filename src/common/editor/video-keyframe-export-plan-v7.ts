@@ -234,7 +234,7 @@ export function createVideoKeyframeExportPlanV7(
 	}
 	if (format === 'cineform') assertCineFormExportGeometry(canvas);
 	const plan = deepFreeze({
-		version: VIDEO_KEYFRAME_EXPORT_PLAN_VERSION as 7,
+		version: VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 		strategy: 'framescaper-keyframed-rgba-v1' as const,
 		format,
 		container: descriptor.container,

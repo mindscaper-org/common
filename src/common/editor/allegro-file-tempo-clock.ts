@@ -16,7 +16,7 @@ export function resolveAllegroTempoClock(tempos: readonly AllegroTempoDeclaratio
 		const beatFrame = nextBeat ? frame + (nextBeat.beat! - beat) / bpm * 60 * sampleRate : Infinity;
 		const useSeconds = nextSecond !== undefined && (!nextBeat || nextSecond.frame < beatFrame
 			|| nextSecond.frame === beatFrame && nextSecond.order < nextBeat.order);
-		const next = useSeconds ? nextSecond! : nextBeat!;
+		const next = useSeconds ? nextSecond : nextBeat!;
 		const nextFrame = useSeconds ? next.frame : beatFrame;
 		beat = useSeconds ? beat + (nextFrame - frame) / sampleRate * bpm / 60 : next.beat!;
 		frame = nextFrame; bpm = next.bpm;

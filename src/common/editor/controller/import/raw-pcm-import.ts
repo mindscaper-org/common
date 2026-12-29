@@ -59,7 +59,7 @@ export async function prepareRawPcmWaveFile(file: File, options: RawPcmImportOpt
 	settings.signal?.throwIfAborted(); settings.assertCurrent?.();
 	if (options.byteOrder === 'big' && bytesPerSample > 1) swapSamples(source, bytesPerSample);
 	const header = wavHeader(dataBytes, options.sampleFormat, sampleRate, channelCount, blockAlign);
-	return new File([header.buffer as ArrayBuffer, source.buffer as ArrayBuffer, new Uint8Array(dataBytes % 2)], name, { type: 'audio/wav', lastModified: file.lastModified });
+	return new File([header.buffer as ArrayBuffer, source.buffer, new Uint8Array(dataBytes % 2)], name, { type: 'audio/wav', lastModified: file.lastModified });
 }
 
 function rf64Header(dataBytes: number, format: RawPcmSampleFormat, sampleRate: number,

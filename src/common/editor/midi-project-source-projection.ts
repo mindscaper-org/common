@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClipLoop } from './audio-clip-loop.ts';
-import { normalizeAudioWarpRuntimeInputs, isMusicalAudioWarpClip, type AudioWarpAuthorityRuntimeClip } from './audio-warp-runtime-authority.ts';
+import { normalizeAudioWarpRuntimeInputs, isMusicalAudioWarpClip } from './audio-warp-runtime-authority.ts';
 import { MIDI_FILE_MAX_EVENTS } from './midi-file-types.ts';
 import { resolveRuntimeClipProjection, type RuntimePersistedClip, type RuntimeClipProjection } from './runtime-clip-projection.ts';
 import { addRationals, beatToSampleFrame, compareRationals, createBreakpointMapEvaluator, roundRational, type HoldTempoMap } from './timeline-time.ts';
@@ -72,7 +72,7 @@ function sourcePosition(offset: number, frames: number, period: number): number 
 
 function sourceProjector(project: ProjectionProject, clip: RuntimeClipProjection, origin: number, period: number): (frame: number) => number {
 	if (clip.warpMap != null) {
-		const { clip: authority, map } = normalizeAudioWarpRuntimeInputs(project, clip as AudioWarpAuthorityRuntimeClip);
+		const { clip: authority, map } = normalizeAudioWarpRuntimeInputs(project, clip);
 		const points = map.points.map(point => ({ ...point, outer: point.source, source: point.outer }));
 		const segments = points.slice(1).map((point, index) => createBreakpointMapEvaluator({ ...map, points: [points[index]!, point] }));
 		const musical = isMusicalAudioWarpClip(authority);

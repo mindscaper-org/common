@@ -2,7 +2,6 @@
 import type { AudioEditorSessionClipboard } from '../../../../session-clipboard-codec.ts';
 import type { SourcePcmReadSession, SourceReadOptions } from '../../../../storage/source-read-repository.ts';
 import type { AudioSourceWriter } from '../../../../storage/source-write-repository.ts';
-import type { StorageRecord } from '../../../../storage/media-records.ts';
 
 /** Optional only for administration fixtures without a media clipboard. */
 export interface DeletedProjectClipboardStore {
@@ -33,7 +32,7 @@ export async function preserveDeletedProjectClipboardMedia(
 			throw new Error('Linked clipboard audio geometry changed.');
 		}
 		// Capture the linked provider before publishing owned PCM under the same key.
-		const input = await store.openSourceReadSession(key, { expectedSource: metadata as StorageRecord });
+		const input = await store.openSourceReadSession(key, { expectedSource: metadata });
 		if (!input) throw new Error('The linked clipboard audio could not be read.');
 		try {
 			assertCurrent();

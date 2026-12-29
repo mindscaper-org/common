@@ -68,7 +68,7 @@ export interface ProjectFeatureAffectedObjectOptions {
 type RecordValue = Readonly<Record<string, unknown>>;
 
 const AUDIO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(PROJECT_FEATURE_AUDIO_EFFECT_TYPES);
-const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES as readonly string[]);
+const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES);
 const AUDIO_RACK_SCOPES: readonly (readonly ['groups' | 'sends', 'group' | 'send'])[] = Object.freeze([
 	Object.freeze(['groups', 'group'] as const),
 	Object.freeze(['sends', 'send'] as const),

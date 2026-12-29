@@ -147,7 +147,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		if (!runtime.state.audacityEffectParams[type]) {
 			runtime.state.audacityEffectParams[type] = audioSelectionEffectDefaults(type) as EffectControlParameters;
 		}
-		return runtime.state.audacityEffectParams[type]!;
+		return runtime.state.audacityEffectParams[type];
 	}
 
 	function setAudacityEffectParams(
@@ -310,7 +310,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 	}
 
 	function exportEffectPreset(presetId: string): string {
-		return exportAudioEditorEffectPreset(runtime.state.effectPresets, presetId) as string;
+		return exportAudioEditorEffectPreset(runtime.state.effectPresets, presetId);
 	}
 
 	function cancelAudacityEffectPreview(options: Readonly<{ publish?: boolean }> = {}): boolean {

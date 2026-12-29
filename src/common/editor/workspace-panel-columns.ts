@@ -57,7 +57,7 @@ export function insertWorkspacePanelColumn<Panel extends WorkspacePanelPreferenc
 			: panel.dock === target.dock && workspacePanelColumn(panel) >= column
 				? { ...panel, column: workspacePanelColumn(panel) + 1 }
 				: panel,
-	])) as Record<string, Panel>;
+	]));
 }
 
 /** A side dock's width is the sum of its visible columns, each with its own extent. */

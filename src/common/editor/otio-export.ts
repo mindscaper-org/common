@@ -124,7 +124,7 @@ export function createOtioExport(request: OtioExportRequest): OtioExportResult {
 	);
 	const tracks = interchangePainterOrder(asRecords(project.tracks));
 
-	const visibility = createInterchangeVisibility(tracks as never, project);
+	const visibility = createInterchangeVisibility(tracks, project);
 	reportInterchangeAnnotationOmission(draft, project, 'otio');
 	reportInterchangeCaptionTrackOmission(draft, project, 'otio', request.sequenceId);
 	const walks: TrackWalk[] = [];
@@ -143,13 +143,13 @@ export function createOtioExport(request: OtioExportRequest): OtioExportResult {
 			}
 			continue;
 		}
-		if (!visibility.contributes(track as never)) {
+		if (!visibility.contributes(track)) {
 			addDeliveryReportItem(draft, {
 				code: 'otio.track-silent-omitted',
 				disposition: 'omitted',
 				severity: 'info',
 				scope: { kind: 'track', id: String(track.id) },
-				data: { type, reason: visibility.reason(track as never) },
+				data: { type, reason: visibility.reason(track) },
 				message: 'A track that does not contribute to the render is not in the timeline either.',
 			});
 			continue;

@@ -59,7 +59,7 @@ export function transcriptCaretWord(root: HTMLElement, words: readonly Transcrip
 	if (span && index >= 0) {
 		const before = root.ownerDocument.createRange();
 		before.selectNodeContents(span);
-		before.setEnd(anchor, selection!.anchorOffset);
+		before.setEnd(anchor, selection.anchorOffset);
 		const precedingLength = before.toString().length;
 		if (direction === 'backward' && !precedingLength) return words[index - 1] ?? null;
 		if (direction === 'forward' && precedingLength === span.textContent?.length) return words[index + 1] ?? null;
@@ -73,7 +73,7 @@ export function transcriptCaretWord(root: HTMLElement, words: readonly Transcrip
 	for (let offset = 0; offset < spans.length; offset += 1) {
 		const candidate = spans[backward ? spans.length - 1 - offset : offset]!;
 		content.selectNodeContents(candidate);
-		const position = content.comparePoint(anchor, selection!.anchorOffset);
+		const position = content.comparePoint(anchor, selection.anchorOffset);
 		if (position === (backward ? 1 : -1)) return words[wordPosition(words, candidate, positions)] ?? null;
 	}
 	return null;

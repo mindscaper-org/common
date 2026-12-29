@@ -73,7 +73,7 @@ export function normalizeAudioWarpMap(value: unknown): Readonly<AudioWarpMap> {
 	);
 	const points = Object.freeze(values.map((point, index) => normalizePoint(point, index)));
 	const map = Object.freeze({ feature: 'audio-warp' as const, points });
-	validateBreakpointMap(map as BreakpointMap);
+	validateBreakpointMap(map);
 	return map;
 }
 
@@ -85,7 +85,7 @@ export function validateAudioWarpMap(value: unknown): true {
 /** Evaluate outer clip-anchor units to absolute source samples through the shared wire evaluator. */
 export function evaluateAudioWarpMap(mapValue: unknown, outer: RationalInput): Rational {
 	const map = normalizeAudioWarpMap(mapValue);
-	return evaluateBreakpointMap(map as BreakpointMap, normalizeAudioWarpCoordinate(outer, 'audio warp outer position'));
+	return evaluateBreakpointMap(map, normalizeAudioWarpCoordinate(outer, 'audio warp outer position'));
 }
 
 /** Invert a valid audio map; strict monotonicity makes the inverse unique. */
@@ -113,7 +113,7 @@ export function trimAudioWarpMap(mapValue: unknown, rangeValue: AudioWarpTrimRan
 	}
 	const points: AudioWarpPoint[] = [{
 		outer: normalizeAudioWarpRational(0, 'audio warp trim origin'),
-		source: evaluateBreakpointMap(map as BreakpointMap, start),
+		source: evaluateBreakpointMap(map, start),
 		mode: 'forward',
 	}];
 	for (const point of map.points) {
@@ -276,7 +276,7 @@ function evaluateNormalizedAtSource(map: Readonly<AudioWarpMap>, source: Rationa
 			outer: point.source, source: point.outer, mode: 'forward' as const,
 		}))),
 	});
-	return evaluateBreakpointMap(inverse as BreakpointMap, source);
+	return evaluateBreakpointMap(inverse, source);
 }
 
 function stablePoint(point: WorkingPoint): Readonly<AudioWarpPoint> {

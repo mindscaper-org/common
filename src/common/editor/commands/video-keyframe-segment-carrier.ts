@@ -73,7 +73,7 @@ function assertCanonicalPlacementWithoutTrim(
 
 /** Mark child-ordered carrier ownership only on a transient command projection. */
 export function markVideoKeyframeCarrierEdited(project: unknown, clip: DataRecord): void {
-	if (isRuntimeProjectProjection(project as never)) {
+	if (isRuntimeProjectProjection(project)) {
 		(clip as Record<PropertyKey, unknown>)[VIDEO_KEYFRAME_CARRIER_EDITED] = true;
 	}
 }

@@ -47,7 +47,7 @@ export function createEffectSpectrumBank(
 		analyser.maxDecibels = 0;
 		if (splitter) connect(splitter, analyser, channel, 0);
 		else connect(source, analyser);
-		channels.push(analyser as SpectrumAnalyserNode);
+		channels.push(analyser);
 	}
 	return Object.freeze(channels);
 }

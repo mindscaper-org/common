@@ -102,8 +102,8 @@ export function renderVideoNoiseRgba(options: Readonly<{
 			const random = rowColors[Math.floor(x / grainSize)]!;
 			const offset = (y * width + x) * 4;
 			pixels[offset] = random & 255;
-			pixels[offset + 1] = options.mode === 'color' ? (random >>> 8) & 255 : pixels[offset]!;
-			pixels[offset + 2] = options.mode === 'color' ? (random >>> 16) & 255 : pixels[offset]!;
+			pixels[offset + 1] = options.mode === 'color' ? (random >>> 8) & 255 : pixels[offset];
+			pixels[offset + 2] = options.mode === 'color' ? (random >>> 16) & 255 : pixels[offset];
 			pixels[offset + 3] = 255;
 		}
 	}

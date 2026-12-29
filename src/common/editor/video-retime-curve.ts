@@ -162,7 +162,7 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 			mode, startOuterFrame: start.outerFrame, endOuterFrame: end.outerFrame,
 			startSourceFrame: start.sourceFrame, endSourceFrame: end.sourceFrame,
 			startVelocity, endVelocity, direction,
-		}) as InternalSegment;
+		});
 	});
 
 	for (let index = 1; index < segments.length; index += 1) {

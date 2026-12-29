@@ -60,7 +60,7 @@ export function useDesktopExportAvailability(
 			if (format === 'custom-ffmpeg') return { available: false, reasonCode: 'custom-unsupported' };
 			if (format.startsWith('video-')) {
 				const { resolveDesktopRendererVideoExportCapabilities } = await import('../platform-video-delivery-encoder.ts');
-				const capabilities = await resolveDesktopRendererVideoExportCapabilities(fileService!);
+				const capabilities = await resolveDesktopRendererVideoExportCapabilities(fileService);
 				if (bundledVideoAudio && capabilities.pictureOnlyMp4) {
 					if (!query || !fileService?.getDesktopAudioCodecCapabilities) throw new Error('The desktop audio codec capability service is unavailable.');
 					const raw = await fileService.getDesktopAudioCodecCapabilities(query);

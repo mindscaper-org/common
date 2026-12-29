@@ -310,7 +310,7 @@ function exactRecord<const Key extends string>(
 		|| Reflect.ownKeys(row).some((key) => typeof key !== 'string' || !fields.includes(key as Key))) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return row as Record<Key, unknown>;
+	return row;
 }
 
 function boundedArray(value: unknown, minimum: number, maximum: number, label: string): unknown[] {

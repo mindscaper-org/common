@@ -18,7 +18,7 @@ export async function saveCurrentDeliveryReport(runtime: {
 }): Promise<unknown> {
 	const report = runtime?.state?.deliveryReport;
 	if (!report) return null;
-	const origin = deliveryReportOrigin(report as DeliveryReport);
+	const origin = deliveryReportOrigin(report);
 	return saveDeliveryReport(report as DeliveryReport, {
 		generatedAt: new Date().toISOString(),
 		productName: runtime.productName ?? null,

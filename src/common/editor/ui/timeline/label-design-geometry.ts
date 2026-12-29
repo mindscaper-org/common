@@ -59,7 +59,7 @@ export function layoutTimelineLabels(
 			layout.get(previous.id)!.rightNeighbor = label;
 		}
 		rows[row] = { endX: startX + width + (point ? metrics.earWidth + metrics.pointFlagGap : 0), label };
-		heapPush(busy, { key: rows[row]!.endX, row });
+		heapPush(busy, { key: rows[row].endX, row });
 		layout.set(label.id, item);
 	}
 	return layout;

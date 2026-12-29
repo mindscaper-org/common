@@ -56,7 +56,7 @@ function deliveredByteSource(encoded: EncodedDelivery): DeliveredByteSource | nu
 		return Object.freeze({
 			size: bytes.byteLength,
 			slice: (start: number, end: number) => Object.freeze({
-				arrayBuffer: async () => bytes.slice(start, end).buffer as ArrayBuffer,
+				arrayBuffer: async () => bytes.slice(start, end).buffer,
 			}),
 		});
 	}
@@ -74,7 +74,7 @@ function emptySource(): DeliveredByteSource {
 }
 
 function inspectDelivered(source: DeliveredByteSource): Promise<Readonly<Record<string, unknown>>> {
-	return inspectWavBlobPcm(source) as Promise<Readonly<Record<string, unknown>>>;
+	return inspectWavBlobPcm(source);
 }
 
 /**
@@ -95,7 +95,7 @@ export function conformedDeliveryReport(options: Readonly<{
 }>): DeliveryReport | null {
 	if (!options.loudness && options.conformance.length === 0) return null;
 	return createDeliveryReportForPlan(
-		options.plan as never,
+		options.plan,
 		{ sampleRate: options.sampleRate },
 		options.loudness
 			? withDeliveredLoudness(options.loudness as never, options.deliveredLoudness as never)

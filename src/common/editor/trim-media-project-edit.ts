@@ -84,7 +84,7 @@ export function createTrimMediaProjectEdit(
 			sourceId: result.sourceId,
 			changes: rewriteChanges(source, result, request.contentSha256?.[result.sourceId]),
 			clips: moves,
-		}) as AudioEditorCommand);
+		}));
 		remappedClips += moves.length;
 		addDeliveryReportItem(draft, {
 			code: 'trim.source-rewritten',

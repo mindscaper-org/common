@@ -484,10 +484,10 @@ function normalizeDependencies(value: unknown): VideoKeyframeOfflineVideoExportD
 		) as VideoKeyframeOfflineSourceSession,
 		createRenderer: ((options: Parameters<typeof createVideoKeyframeOfflineRgbaRenderer>[0]) => Reflect.apply(
 			createRenderer, value, [options],
-		) as VideoKeyframeOfflineRgbaRenderer) as typeof createVideoKeyframeOfflineRgbaRenderer,
+		) as VideoKeyframeOfflineRgbaRenderer),
 		encodeVideo: ((...arguments_: Parameters<typeof encodeVideoKeyframeVideo>) => Reflect.apply(
 			encodeVideo, value, arguments_,
-		) as ReturnType<typeof encodeVideoKeyframeVideo>) as typeof encodeVideoKeyframeVideo,
+		) as ReturnType<typeof encodeVideoKeyframeVideo>),
 		...(encodeVideoToSink ? {
 			encodeVideoToSink: ((...arguments_: Parameters<typeof encodeVideoKeyframeVideoToSink<unknown>>) => Reflect.apply(
 				encodeVideoToSink, value, arguments_,

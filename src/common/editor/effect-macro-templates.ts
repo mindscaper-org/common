@@ -34,7 +34,7 @@ export function createEffectMacroTemplateDraft(
 ): EffectMacroTemplateDraft {
 	const template = TEMPLATES[templateId as string];
 	if (!template) throw new RangeError(`Unknown effect macro template: ${String(templateId)}.`);
-	return createEffectMacroDraft({ ...template(), ...options }) as EffectMacroTemplateDraft;
+	return createEffectMacroDraft({ ...template(), ...options });
 }
 
 /**

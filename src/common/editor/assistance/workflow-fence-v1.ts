@@ -190,7 +190,7 @@ function enumValue<const Values extends readonly string[]>(
 	if (typeof value !== 'string' || !values.includes(value)) {
 		throw new TypeError(`The assistance workflow ${label} is invalid.`);
 	}
-	return value as Values[number];
+	return value;
 }
 
 function domainId(value: unknown, label: string): string {

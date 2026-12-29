@@ -257,7 +257,7 @@ export function assertNativeMediaCapabilitySnapshotV1(
 	if (typeof snapshot.masterEnabled !== 'boolean') {
 		throw new NativeMediaCapabilityError('A native media capability snapshot must state its master switch.');
 	}
-	optionalFingerprint(snapshot.buildFingerprint as string | null);
+	optionalFingerprint(snapshot.buildFingerprint);
 	if (!Array.isArray(snapshot.entries) || snapshot.entries.length > MAXIMUM_ENTRIES) {
 		throw new NativeMediaCapabilityError('A native media capability snapshot carries an unbounded entry list.');
 	}
@@ -281,8 +281,8 @@ export function assertNativeMediaCapabilitySnapshotV1(
 			&& entry.reason === 'master-switch-off') {
 			throw new NativeMediaCapabilityError('A native media capability entry contradicts its own master switch.');
 		}
-		optionalFingerprint(entry.buildFingerprint as string | null);
-		optionalDetail(entry.detail as string | null);
+		optionalFingerprint(entry.buildFingerprint);
+		optionalDetail(entry.detail);
 	}
 }
 

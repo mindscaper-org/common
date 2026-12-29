@@ -126,7 +126,7 @@ export function createVideoSourceReprobeService(
 					sourceId: plan.sourceId,
 					changes: plan.changes,
 					clips: plan.clips,
-				} as AudioEditorCommand);
+				});
 			}
 		} catch (error) {
 			// An asset nothing references is reclaimable, and leaving it behind

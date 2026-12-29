@@ -11,7 +11,6 @@ import { createVideoSource } from '../../../../project-media-factory.ts';
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
 import { loadSourceProvenanceDerivation } from '../../../../source-provenance-derivation-loader.ts';
-import type { SourceProvenanceCarrier } from '../../../../source-provenance-derivation.ts';
 import { canonicalMediaContentBlob, digestMediaContent } from '../../../../../media/content-digest.ts';
 import type { OwnedMediaAssetPublication } from '../../../../storage/media-asset-write-contract.ts';
 import { decodeVideoTimingAsset, encodeVideoTimingAsset,
@@ -192,7 +191,7 @@ export function createLocalAssistanceVideoKeyingPublication(
 			const timingPublication = await publishVideoTimingAsset(dependencies.store, sha256, timing, options);
 			if (timingPublication.publication) publications.push(timingPublication.publication);
 			assertCurrent(dependencies, state, options.signal);
-			const provenance = deriveSourceProvenance([state.selection.source as SourceProvenanceCarrier]);
+			const provenance = deriveSourceProvenance([state.selection.source]);
 			const source = createVideoSource({
 				id: sourceId, storageKey: sourceId, name, mimeType: body.type, contentSha256: sha256,
 				sampleFrameCount: integer(state.selection.source.sampleFrameCount, 1, 'source sample extent'),

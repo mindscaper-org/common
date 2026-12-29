@@ -470,7 +470,7 @@ function settingsRecord(value: unknown, permitted: ReadonlySet<string>, operatio
 	if (result.confirmFileSizeWarning !== undefined && typeof result.confirmFileSizeWarning !== 'function') {
 		throw new TypeError('Desktop audio encode confirmFileSizeWarning must be a function.');
 	}
-	return Object.freeze(result) as DesktopAudioCodecRuntimeSettings;
+	return Object.freeze(result);
 }
 
 function rendererBridge(value: unknown): DesktopAudioCodecRendererBridge {

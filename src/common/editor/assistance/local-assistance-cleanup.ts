@@ -131,7 +131,7 @@ export function localAssistanceCleanupVoiceActivity(
 	return Object.freeze({
 		selectionFence: value.selectionFence,
 		models: value.models,
-		review: output.review as LocalAssistanceVoiceActivityReview,
+		review: output.review,
 	});
 }
 
@@ -198,7 +198,7 @@ function exactRecord<const Field extends string>(
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(key as Field))) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return record as Record<Field, unknown>;
+	return record;
 }
 
 function boundedText(value: unknown, maximum: number, label: string, empty = false): string {

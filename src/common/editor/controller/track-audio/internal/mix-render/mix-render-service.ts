@@ -385,7 +385,7 @@ export function createMixRenderService(
 function assertMixRenderEffectChannelSafety(project: ControllerProject): void {
 	if (!isSoundscaperProductionProject(project)) return;
 	const issues = findStereoLimitedMultichannelRenderEffects(
-		project as never,
+		project,
 		Number(project.masterChannels),
 		{ includeMaster: false },
 	);

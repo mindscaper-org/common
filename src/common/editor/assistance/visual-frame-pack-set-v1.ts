@@ -67,7 +67,7 @@ export function createAssistanceVisualFramePackSetV1(
 	const chunks: Uint8Array[] = [header];
 	for (const [index, body] of packChunks.entries()) {
 		const memberHeader = new Uint8Array(PACK_HEADER_BYTES);
-		new DataView(memberHeader.buffer).setUint32(0, bodyLengths[index]!, true);
+		new DataView(memberHeader.buffer).setUint32(0, bodyLengths[index], true);
 		// Member chunks already belong to the completed strict pack. Reusing them avoids a second
 		// aggregate-sized body while custody streams the bounded (512 MiB maximum) outer set.
 		chunks.push(memberHeader, ...body);

@@ -137,7 +137,7 @@ export function createMacroSandboxClient(runtime: MacroSandboxRuntime) {
 						String(event?.message || 'The macro could not be compiled.'),
 						{ line: authorLine(event?.lineno), code: 'MACRO_COMPILE_FAILED' },
 					));
-				}) as (event: never) => void);
+				}));
 
 				worker.addEventListener('message', ((event: { data?: unknown }) => {
 					let message;
@@ -169,7 +169,7 @@ export function createMacroSandboxClient(runtime: MacroSandboxRuntime) {
 						default:
 							fail(new MacroSandboxError(message.message, { line: message.line }));
 					}
-				}) as (event: never) => void);
+				}));
 
 				worker.postMessage({
 					protocolVersion: MACRO_PROTOCOL_VERSION,

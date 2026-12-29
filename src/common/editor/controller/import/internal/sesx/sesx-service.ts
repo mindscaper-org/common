@@ -111,7 +111,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 					fileName: String(file.name), media, resolutionIssues, stagedChannelSources, sourceProvenance, createStableId: runtime.createStableId,
 				};
 				const plan = ses ? buildSesProject(ses, importOptions) : buildSesxProject(document, importOptions);
-				const created = createCurrentAudioEditorProject(plan.project as never);
+				const created = createCurrentAudioEditorProject(plan.project);
 				importedProject = runtime.adaptAudacityProject
 					? await runtime.adaptAudacityProject(created)
 					: runtime.createImportedProject ? await runtime.createImportedProject(plan.project) : runtime.loadProject(created).project;

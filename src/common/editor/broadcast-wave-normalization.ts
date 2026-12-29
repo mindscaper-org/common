@@ -13,7 +13,7 @@ const FIELD_NAMES: Readonly<Record<string, readonly [string, string]>> = {
 };
 function fieldMessage(field: string): LocalizedPresentationMessage {
 	const [key, fallback] = Object.hasOwn(FIELD_NAMES, field) ? FIELD_NAMES[field]! : ['bextCodingHistory', 'Coding history'];
-	return { key: key!, fallback: fallback! };
+	return { key: key, fallback: fallback };
 }
 
 export function normalizeVersion(value: BextVersion): BextVersion {

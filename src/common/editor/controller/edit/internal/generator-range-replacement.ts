@@ -23,7 +23,7 @@ export function prepareGeneratorRangeReplacement(
 		// Range replacement owns a new source descriptor per lane. Its storage
 		// key continues to address the one successfully published generator body.
 		source: index ? { ...source, id: createId('generator') } : source,
-	}, createId) as Extract<AudioEditorCommand, { readonly type: 'range/replace' }>);
+	}, createId));
 	const primary = commands.find(command => command.trackId === focused.id) ?? commands[0]!;
 	return {
 		command: commands.length === 1 ? commands[0]! : { type: 'batch', commands },

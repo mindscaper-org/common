@@ -200,7 +200,7 @@ function bextFinding(
 ): DeliveryConformanceFinding {
 	// Compared through the same equality the passthrough contract uses, so
 	// "the same BEXT" means one thing product-wide.
-	const conformed = Boolean(actual) && sameBextMetadata(planned as never, actual as never);
+	const conformed = Boolean(actual) && sameBextMetadata(planned, actual as never);
 	return Object.freeze({
 		code: 'delivery.conformance-bext',
 		disposition: conformed ? 'preserved' : 'missing',

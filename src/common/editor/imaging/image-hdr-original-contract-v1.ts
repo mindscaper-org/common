@@ -96,7 +96,7 @@ function integer(value: unknown, minimum: number, maximum: number, name: string)
 	const number = finite(value, minimum, maximum, name); if (!Number.isSafeInteger(number)) throw new RangeError(`${name} requires an exact safe integer.`); return number;
 }
 function choice<const Values extends readonly string[]>(value: unknown, values: Values, name: string): Values[number] {
-	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`); return value as Values[number];
+	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`); return value;
 }
 function canonical(value: unknown): string {
 	if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;

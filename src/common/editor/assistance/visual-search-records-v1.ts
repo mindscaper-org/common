@@ -331,7 +331,7 @@ function enumValue<const Value extends readonly string[]>(
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
-	return value as Value[number];
+	return value;
 }
 
 function byteView(value: ArrayBuffer | ArrayBufferView): Uint8Array {

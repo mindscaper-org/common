@@ -131,6 +131,6 @@ function improvesCandidate(
 async function inspectPcmWav(blob: Blob, signal: AbortSignal): Promise<WavPcmDescriptor | null> {
 	const signature = String.fromCharCode(...new Uint8Array(await blob.slice(0, 4).arrayBuffer()));
 	if (!['RIFF', 'RF64', 'BW64'].includes(signature)) return null;
-	try { return await inspectWavBlobPcm(blob, { signal }) as WavPcmDescriptor; }
+	try { return await inspectWavBlobPcm(blob, { signal }); }
 	catch (error) { if (signal.aborted) throw error; return null; }
 }

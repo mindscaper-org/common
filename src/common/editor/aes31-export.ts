@@ -86,7 +86,7 @@ export function createAdlExport(request: Readonly<{ project: Data; sequenceId?: 
 			const lane = allocate(start, start + duration);
 			if (laneStarts[lane] === undefined) { laneStarts[lane] = destination; destination += channelCount; }
 			if (destination > 257) throw new RangeError('ADL destination channel count exceeds 256.');
-			const first = laneStarts[lane]!, dest = channels === 1 ? String(first) : `${first}~${first + 1}`;
+			const first = laneStarts[lane], dest = channels === 1 ? String(first) : `${first}~${first + 1}`;
 			const lines = [`(Entry) ${events.length + 1}`, `(Cut) I ${indices.get(sourceId)} ${channels === 1 ? '1' : '1~2'} ${dest} ${formatAdlTime(sourceStart, sourceClock)} ${formatAdlTime(origin + start, clock)} ${formatAdlTime(origin + start + duration, clock)} R`, `(Rem) NAME ${quote(clip.title ?? source.name)}`];
 			const gain = Number(clip.gain ?? 1);
 			if (!Number.isFinite(gain) || gain <= 0 || gain > 16) throw new RangeError('Invalid ADL clip gain.');

@@ -96,7 +96,7 @@ export async function generateStoredFrequencyWaveformAnalysis(
 			validateChunk(chunk, source.channelCount);
 			const channels = chunk.channels.slice(0, visualChannelCount)
 				.map((channel) => channel.slice());
-			const buffers = channels.map((channel) => channel.buffer as ArrayBuffer);
+			const buffers = channels.map((channel) => channel.buffer);
 			await requestFrequencyWorker(worker, { type: 'chunk', channels: buffers }, 'ack', options.signal, buffers);
 			framesProcessed += chunk.frames;
 			progress(options, framesProcessed, source.frameCount);
@@ -195,7 +195,7 @@ export async function generateFrequencyWaveformWindowInWorker(
 		try {
 			worker = createFrequencyWorker();
 			const copies = channels.slice(0, visualChannelCount).map((channel) => channel.slice());
-			const buffers = copies.map((channel) => channel.buffer as ArrayBuffer);
+			const buffers = copies.map((channel) => channel.buffer);
 			const response = await requestFrequencyWorker(worker, {
 				type: 'window', channels: buffers, sampleRate, options: windowOptions,
 			}, 'window-result', signal, buffers);

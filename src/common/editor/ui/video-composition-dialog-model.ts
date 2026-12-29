@@ -263,7 +263,7 @@ function emptyModel(
 function selectionClipIds(selection: DataRecord | null): readonly string[] | null {
 	if (!Array.isArray(selection?.clipIds) || selection.clipIds.length === 0) return Object.freeze([]);
 	return selection.clipIds.every((id) => typeof id === 'string')
-		? selection.clipIds as readonly string[]
+		? selection.clipIds
 		: null;
 }
 

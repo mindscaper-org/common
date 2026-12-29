@@ -85,7 +85,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 			if (event.metaType === 81) continue;
 			if (event.metaType === 88) {
 				if (event.data.length !== 4 || event.data[1]! > 30 || !event.data[0]) throw new RangeError('Invalid MIDI time signature.');
-				signatures.push({ frame: tickToFrame(event.tick), numerator: event.data[0]!, denominator: 2 ** event.data[1]!,
+				signatures.push({ frame: tickToFrame(event.tick), numerator: event.data[0], denominator: 2 ** event.data[1]!,
 					...(event.data[2] === 24 ? {} : { clocksPerMetronomeClick: event.data[2]! }),
 					...(event.data[3] === 8 ? {} : { notated32ndNotesPerQuarter: event.data[3]! }) });
 			} else if (type === 128 || type === 144) {

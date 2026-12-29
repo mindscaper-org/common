@@ -478,7 +478,7 @@ function color(value: string, name: string): string {
 
 function choice<const Values extends readonly string[]>(value: string, values: Values, name: string): Values[number] {
 	if (!values.includes(value)) throw interchangeError(`${name} is unsupported.`, 'UNSUPPORTED_STYLE');
-	return value as Values[number];
+	return value;
 }
 
 function positiveInteger(value: string | null, name: string, maximum: number): number {

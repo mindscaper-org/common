@@ -388,7 +388,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function snapshotScapeExportProject(value: Record<string, unknown>): ScapeExportProject {
-	return snapshotScapeExportRecord(value, 'Project') as ScapeExportProject;
+	return snapshotScapeExportRecord(value, 'Project');
 }
 
 function snapshotScapeExportSource(

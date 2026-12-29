@@ -216,7 +216,7 @@ function exactRecord<const Field extends string>(
 		|| (!allowMissing && keys.length !== fields.length)) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return record as Record<Field, unknown>;
+	return record;
 }
 
 function stableId(value: unknown): string {

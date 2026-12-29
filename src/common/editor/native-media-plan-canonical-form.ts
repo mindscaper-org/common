@@ -132,7 +132,7 @@ function writeCanonicalValue(
 	if (typeof value !== 'object') {
 		nativeMediaPlanViolation('malformed', 'A native media plan must carry only canonical JSON values.');
 	}
-	const container = value as object;
+	const container = value;
 	if (ancestors.has(container)) {
 		nativeMediaPlanViolation('malformed', 'A native media plan must not contain circular references.');
 	}

@@ -93,7 +93,7 @@ export async function encodeDesktopAudioStreamFile(requestValue: DesktopAudioStr
 				chunkFrames: DESKTOP_AUDIO_STREAM_MAXIMUM_PACKET_FRAMES,
 				async onChunk(packet: readonly Float32Array[]) {
 					assertFfmpegOutputReady(request.settings);
-					const channels = applyMediaChannelMapping(packet, request.channelMapping as string) as readonly Float32Array[];
+					const channels = applyMediaChannelMapping(packet, request.channelMapping) as readonly Float32Array[];
 					if (channels.length !== request.plan.tuple.channelCount) throw new Error('Desktop audio streaming channel mapping drifted.');
 					const frames = channels[0]?.length ?? 0; const bytes = new Uint8Array(frames * channels.length * 4);
 					writeInterleavedFloat32Pcm(bytes, channels, { frameCount: frames, nonFinite: 'preserve' });

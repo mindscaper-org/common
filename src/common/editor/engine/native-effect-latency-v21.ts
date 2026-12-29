@@ -7,7 +7,6 @@ import {
 	compileProjectPathPdcPlanV21,
 	type ProjectPathPdcPlanV21,
 } from './project-path-pdc-plan-v21.ts'
-import type { EngineEffect } from './types.ts'
 
 /**
  * Milestone 5A latency admission: what a hosted native effect claims about its
@@ -503,7 +502,7 @@ function projectedEffectRecord(id: string, frames: number, sampleRate: number): 
 		params: Object.freeze({ lookahead: exactLookaheadSeconds(frames, sampleRate) }),
 		[NATIVE_EFFECT_LATENCY_PROJECTION_MARKER]: true,
 	})
-	const realized = effectLatencyFrames(record as EngineEffect, sampleRate)
+	const realized = effectLatencyFrames(record, sampleRate)
 	if (realized !== frames) {
 		throw new RangeError(`A native latency of ${frames} frames declares as ${realized} at ${sampleRate} Hz`)
 	}
@@ -571,7 +570,7 @@ function pathShapedId(value: string): boolean {
 function reportableInstanceId(value: unknown): string {
 	const admissible = typeof value === 'string'
 		&& value.length > 0 && value.length <= MAX_INSTANCE_ID_LENGTH && !pathShapedId(value)
-	return admissible ? value as string : REDACTED_INSTANCE_ID
+	return admissible ? value : REDACTED_INSTANCE_ID
 }
 
 function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {

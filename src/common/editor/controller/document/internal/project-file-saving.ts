@@ -183,7 +183,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			const result = await d.write(project, target ?? undefined, assertWritable);
 			if (result.cancelled === true) return false;
 			if (ownsDestination() && d.getOpenProjectIds().includes(project.id)) {
-				const remembered = await saved(project, result as ProjectFileTarget, nextBaseline);
+				const remembered = await saved(project, result, nextBaseline);
 				if (!remembered && d.getProject() === project) d.publishAssociationWarning?.();
 			} else await releaseCopyTarget(result);
 			return true;

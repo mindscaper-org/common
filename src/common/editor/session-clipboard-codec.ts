@@ -94,7 +94,7 @@ export function normalizeAudioEditorSessionClipboard(value: unknown): AudioEdito
 			throw new TypeError('Session clipboard source metadata is required.');
 		}
 		const source = sourceValue as DataRecord;
-		const sourceId = nonEmptyString(source.id, 'session clipboard source ID') as string;
+		const sourceId = nonEmptyString(source.id, 'session clipboard source ID');
 		if (sourceById.has(sourceId)) throw new RangeError(`Duplicate session clipboard source ID: ${sourceId}.`);
 		sourceById.set(sourceId, clone(source) as AudioEditorSessionClipboardSource);
 	}

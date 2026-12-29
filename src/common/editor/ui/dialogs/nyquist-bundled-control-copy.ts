@@ -19,5 +19,5 @@ export function localizeBundledNyquistControl<Value extends Control>(pluginId: s
 	const key = controlKey(pluginId, control, index);
 	const text = (suffix: string, fallback: string) => bundled.has(pluginId) ? copy[`${key}.${suffix}`] ?? fallback : fallback;
 	return { ...control, sourceUnit: control.unit, label: text('label', control.label), unit: text('unit', control.unit),
-		options: control.options.map(option => ({ ...option, label: text(`option.${option.value}`, option.label) })) } as Value & { readonly sourceUnit: string };
+		options: control.options.map(option => ({ ...option, label: text(`option.${option.value}`, option.label) })) };
 }

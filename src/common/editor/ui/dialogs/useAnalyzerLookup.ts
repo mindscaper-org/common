@@ -13,7 +13,7 @@ export function useAnalyzerLookup(analyzers: readonly Readonly<VampAnalyzerDescr
 			for (const output of analyzer.outputs) if (!byOutput.has(output.id)) byOutput.set(output.id, output);
 			outputs.set(analyzer, byOutput);
 		}
-		return { analyzers: byId as ReadonlyMap<string, Readonly<VampAnalyzerDescriptor>>, outputs: outputs as ReadonlyMap<Readonly<VampAnalyzerDescriptor>, ReadonlyMap<string, Readonly<VampOutputDescriptor>>> };
+		return { analyzers: byId, outputs: outputs };
 	}, [analyzers]);
 }
 

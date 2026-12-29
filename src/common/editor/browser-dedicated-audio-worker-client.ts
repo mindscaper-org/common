@@ -199,12 +199,12 @@ export function createBrowserDedicatedAudioCodecClient(
 			}
 			if (data.status === 'ok' && data.bytes instanceof ArrayBuffer
 				&& (data.operation === 'encode' || data.operation === 'decode')) {
-				settle(item, data as Extract<WorkerResponse, { readonly status: 'ok' }>);
+				settle(item, data);
 				return;
 			}
 			if (data.status === 'error' && typeof data.name === 'string' && typeof data.message === 'string'
 				&& (data.code === undefined || typeof data.code === 'string')) {
-				settle(item, workerError(data as Extract<WorkerResponse, { readonly status: 'error' }>));
+				settle(item, workerError(data));
 				return;
 			}
 			failPort(new Error('The dedicated audio worker returned an invalid result.'), port);

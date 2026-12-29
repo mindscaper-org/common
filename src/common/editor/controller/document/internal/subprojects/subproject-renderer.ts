@@ -165,11 +165,11 @@ export function createSubprojectRenderer(runtime: SubprojectRendererRuntime) {
 					await output.write([...publishedChannels]); frames += length;
 				},
 			};
-			pitch = await prepareSubprojectTimePitchSources(projected as EngineProject, runtime.store, signal);
+			pitch = await prepareSubprojectTimePitchSources(projected, runtime.store, signal);
 			engine = runtime.createEngine();
 			if (pitch.resolve && !engine.setSourceResolver) throw new TypeError('The subproject engine cannot resolve processed clips.');
 			engine.setSourceResolver?.(pitch.resolve);
-			engine.loadProject(projected as EngineProject, new Map(), { chunkSources: providers });
+			engine.loadProject(projected, new Map(), { chunkSources: providers });
 			const nativeFrames = options.endFrame!;
 			const maximumOfflineBytes = 64 * 1024 * 1024;
 			let result;

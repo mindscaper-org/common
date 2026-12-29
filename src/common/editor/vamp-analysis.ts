@@ -263,7 +263,7 @@ export function vampFeatureFrameRange(
 		point ? 'point' : 'enclosingStart',
 	);
 	const endOffset = point ? startOffset : roundRational(
-		(timestampNanoseconds(feature.timestamp) + timestampNanoseconds(feature.duration!))
+		(timestampNanoseconds(feature.timestamp) + timestampNanoseconds(feature.duration))
 			* BigInt(request.sampleRate),
 		NANOSECONDS_PER_SECOND,
 		'enclosingEnd',

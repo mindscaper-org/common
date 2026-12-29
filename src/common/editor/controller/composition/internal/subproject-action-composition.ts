@@ -27,7 +27,7 @@ export function createSubprojectActionComposition(runtime: EditorActionRuntime, 
 		service ??= import('../../document/subproject-actions.ts').then(({ createStoredSubprojectActions }) => {
 			let library: Promise<string> | null = null;
 			return createStoredSubprojectActions({
-				getProject: () => runtime.getProject() as SubprojectDocument | null,
+				getProject: () => runtime.getProject(),
 				captureGeneration: runtime.captureProjectGeneration,
 				assertGeneration: runtime.assertProjectGeneration,
 				assertWritable: () => {
@@ -72,7 +72,7 @@ export function createSubprojectActionComposition(runtime: EditorActionRuntime, 
 		const owner = await load();
 		assertOrigin?.();
 		const operation = owner[key] as (...values: Parameters<SubprojectActions[Key]>) => ReturnType<SubprojectActions[Key]>;
-		return await operation(...args) as Awaited<ReturnType<SubprojectActions[Key]>>;
+		return await operation(...args);
 	};
 	const subprojects = Object.freeze({ insertFile: invoke('insertFile'), relinkFile: invoke('relinkFile'), fileAvailable: invoke('fileAvailable'), libraryId: invoke('libraryId'), candidates: invoke('candidates'), add: invoke('add'), refresh: invoke('refresh'), relink: invoke('relink'),
 		follow: invoke('follow'), detach: invoke('detach'), open: invoke('open'), watch: invoke('watch') });

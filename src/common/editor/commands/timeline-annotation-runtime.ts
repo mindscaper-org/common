@@ -234,7 +234,7 @@ function updateMany(
 		if (!ids.has(annotation.id)) return annotation;
 		const opaqueExtensions = Object.hasOwn(changes, 'color')
 			? withoutDawprojectMarkerColor(annotation.opaqueExtensions) : annotation.opaqueExtensions;
-		return { ...annotation, ...changes, opaqueExtensions } as TimelineAnnotationV11;
+		return { ...annotation, ...changes, opaqueExtensions };
 	}), context);
 }
 

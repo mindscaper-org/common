@@ -4,7 +4,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 import { canProjectStereoPreFaderMap } from '../../../derived-track-routing.ts';
 import { rackSignalChannelCount } from '../../../effect-signal-width.ts';
 import { NOISE_GATE_EFFECT_DEFINITION } from '../../../first-party-effects/standard/noise-gate-definition.ts';
-import { defaultMixerChannelMapV21, normalizeMixerGraphV21, type MixerGraphV21 }
+import { defaultMixerChannelMapV21, normalizeMixerGraphV21 }
 	from '../../../mixer-graph-v21.ts';
 import { isSoundscaperProductionProject } from '../../../project-schema-version.ts';
 import { resolveTerminalChannelWidths } from '../../../terminal-channel-widths.ts';
@@ -22,7 +22,7 @@ export function assertStereoSplitRepresentable(
 		throw createLocalizedError(RangeError, copy, 'stereoSplitEffectsRequireRender');
 	}
 	if (!isSoundscaperProductionProject(project)) return;
-	const graph = normalizeMixerGraphV21(project.mixer as unknown as MixerGraphV21);
+	const graph = normalizeMixerGraphV21(project.mixer as unknown);
 	const sourceWidth = resolveTerminalChannelWidths(project, Number(project.masterChannels)).tracks.get(track.id) ?? 2;
 	for (const edge of graph.edges) {
 		if (edge.source.kind !== 'track' || edge.source.id !== track.id

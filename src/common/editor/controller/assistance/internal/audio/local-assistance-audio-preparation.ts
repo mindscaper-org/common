@@ -162,7 +162,7 @@ function memorySpool(expectedByteLength: number): LocalAssistanceAudioWaveSpoolV
 	return Object.freeze({
 		async write(chunk: Uint8Array) {
 			assertSpoolChunk(chunk, written, expectedByteLength, settled);
-			parts.push(chunk.slice().buffer as ArrayBuffer);
+			parts.push(chunk.slice().buffer);
 			written += chunk.byteLength;
 		},
 		async close(mediaType: typeof AUDIO_WAVE_MEDIA_TYPE) {
@@ -181,9 +181,7 @@ async function openOpfsSpool(
 	expectedByteLength: number,
 	_mediaType: typeof AUDIO_WAVE_MEDIA_TYPE,
 ): Promise<LocalAssistanceAudioWaveSpoolV1> {
-	const storage = (globalThis.navigator as Navigator | undefined)?.storage as
-		| (StorageManager & Readonly<{ getDirectory?: () => Promise<FileSystemDirectoryHandle> }>)
-		| undefined;
+	const storage = (globalThis.navigator as Navigator | undefined)?.storage;
 	if (!storage || typeof storage.getDirectory !== 'function') {
 		throw new RangeError('Long assistance audio requires available desktop spool storage.');
 	}
@@ -209,7 +207,7 @@ async function openOpfsSpool(
 	return Object.freeze({
 		async write(chunk: Uint8Array) {
 			assertSpoolChunk(chunk, written, expectedByteLength, settled);
-			await writable.write(chunk.slice().buffer as ArrayBuffer);
+			await writable.write(chunk.slice().buffer);
 			written += chunk.byteLength;
 		},
 		async close(mediaType: typeof AUDIO_WAVE_MEDIA_TYPE) {

@@ -115,7 +115,7 @@ function SelectedVisualAuthoringDialog(props: Props) {
 		model.surface, model.selectedClipId, model.selectedPairId,
 		model.adjustmentBrightness, model.adjustmentLayerId, model.selectedMaskId,
 	]);
-	const runtime = framescaperSelectedVisualAuthoringRuntimeFor(props.controller as object);
+	const runtime = framescaperSelectedVisualAuthoringRuntimeFor(props.controller);
 	const clipEditingBlocked = (props.surface === 'video-adjustment-layer' || props.surface === 'video-mask-matte')
 		&& !model.selectedClipEditable;
 	const blocked = pending || props.editingBlocked || props.readOnly || runtime === null || clipEditingBlocked;

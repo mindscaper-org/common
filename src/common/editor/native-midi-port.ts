@@ -65,7 +65,7 @@ export function createNativeMidiRpc(id: string, port: MessagePort) {
 		const timer = setTimeout(() => { pending.delete(requestId); reject(new Error('Native instrument request timed out.')); }, 10_000);
 		pending.set(requestId, { resolve, reject, timer });
 		try { port.postMessage({ ...fields, protocolVersion: 1, kind, requestId }); }
-		catch (error) { pending.delete(requestId); clearTimeout(timer); reject(error as Error); }
+		catch (error) { pending.delete(requestId); clearTimeout(timer); reject(error); }
 	});
 	controls.set(id, request);
 	return { request, close() {

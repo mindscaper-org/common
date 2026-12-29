@@ -138,7 +138,7 @@ export function setAdmEditorLayout(
 		// None is an explicit routing choice, not a request for the new layout's
 		// default assignment. Only channels already in the bed are remapped.
 		if (!current) return [];
-		const bedChannel = bedChannels.includes(current.bedChannel as never)
+		const bedChannel = bedChannels.includes(current.bedChannel)
 			? current.bedChannel
 			: defaultBedChannel(bedChannels, source.sourceChannel);
 		return bedChannel === null ? [] : [{

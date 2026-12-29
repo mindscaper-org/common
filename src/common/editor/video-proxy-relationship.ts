@@ -546,7 +546,7 @@ function captureRequest(value: unknown): Readonly<VideoProxyRelationshipRequest>
 	}
 	return Object.freeze({
 		sourceId: nonEmptyString(raw.sourceId, 'video proxy relationship sourceId'),
-		...(raw.signal ? { signal: raw.signal as AbortSignal } : {}),
+		...(raw.signal ? { signal: raw.signal } : {}),
 	});
 }
 function authorityState(value: unknown): AuthorityState {

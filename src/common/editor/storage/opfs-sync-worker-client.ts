@@ -493,7 +493,7 @@ function defaultWorkerFactory(workerName: string): OpfsWorkerLike {
 function exactBytes(value: unknown): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (ArrayBuffer.isView(value)) {
-		const view = value as ArrayBufferView;
+		const view = value;
 		return new Uint8Array(view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength));
 	}
 	throw new Error('OPFS worker returned invalid bytes.');

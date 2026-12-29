@@ -39,7 +39,7 @@ export function createBw64RenderProject<Project extends object>(
 		masterChannels: channelCount,
 		metadata: { ...metadata, adm: options.metadata },
 		...(mixer === undefined ? {} : { mixer }),
-	} as Project;
+	};
 }
 
 function createAuthoredBw64MixerProjection(value: unknown, channelCount: number): MixerGraphV21 {

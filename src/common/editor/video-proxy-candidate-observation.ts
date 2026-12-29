@@ -312,7 +312,7 @@ function captureObservationRequest(value: unknown): Readonly<VideoProxyCandidate
 		original: raw.original as Blob,
 		identity: captureOriginalIdentity(raw.identity),
 		originalSourceId: nonEmptyString(raw.originalSourceId, 'video proxy candidate originalSourceId'),
-		...(raw.signal ? { signal: raw.signal as AbortSignal } : {}),
+		...(raw.signal ? { signal: raw.signal } : {}),
 		assertCurrent: raw.assertCurrent as () => void,
 	});
 }

@@ -83,17 +83,17 @@ export function framescaperOpenFxPluginProjectionV1(
 				throw new TypeError('A pathless OpenFX parameter projection is invalid.');
 			}
 			return Object.freeze({
-				name: parameter.name as string,
+				name: parameter.name,
 				type: parameter.type as OfxParameterDescriptorV1['type'],
 				animates: parameter.animates,
 			});
 		});
 	return Object.freeze({
-		pluginHandle: record.pluginHandle as string,
-		pluginId: record.pluginId as string,
-		vendor: record.vendor as string | null,
+		pluginHandle: record.pluginHandle,
+		pluginId: record.pluginId,
+		vendor: record.vendor,
 		version: Object.freeze({ major: Number(version.major), minor: Number(version.minor) }),
-		binarySha256: record.binarySha256 as string,
+		binarySha256: record.binarySha256,
 		supportedContexts: enumArray(record.supportedContexts, OFX_CONTEXTS, 'OpenFX contexts'),
 		parameters: Object.freeze(parameters),
 		components: enumArray(record.components, OFX_COMPONENTS, 'OpenFX components'),

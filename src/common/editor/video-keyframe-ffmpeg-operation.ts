@@ -275,7 +275,7 @@ function normalizeRuntime(value: RawVideoKeyframeFfmpegRuntime): RawVideoKeyfram
 		) as RawVideoKeyframeFfmpegRuntime['readFileRange'],
 		deleteFile: inheritedDataFunction(
 			value, 'deleteFile', 'Video keyframe FFmpeg runtime',
-		) as RawVideoKeyframeFfmpegRuntime['deleteFile'],
+		),
 	});
 }
 

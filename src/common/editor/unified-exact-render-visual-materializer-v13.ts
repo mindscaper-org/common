@@ -87,7 +87,7 @@ export async function materializeUnifiedExactRenderVisualEntryV13(
 					}) : generatorFrame(source.generator, width, height, options.signal);
 	}
 	if (entry.masks.length === 0) return frame;
-	const pixels = frame.pixels.slice() as Uint8Array<ArrayBuffer>;
+	const pixels = frame.pixels.slice();
 	for (const graph of entry.masks) {
 		throwIfAborted(options.signal);
 		const mask = evaluateVideoMaskMatteRgbaV13(
@@ -263,7 +263,7 @@ function scaleFrame(
 		throw new RangeError('Decoded still RGBA length does not match its dimensions.');
 	}
 	if (sourceWidth === width && sourceHeight === height) {
-		return Object.freeze({ width, height, pixels: frame.pixels.slice() as Uint8Array<ArrayBuffer> });
+		return Object.freeze({ width, height, pixels: frame.pixels.slice() });
 	}
 	const pixels = resizeVideoRgbaNearest({ pixels: frame.pixels, width: sourceWidth, height: sourceHeight },
 		width, height, 0.5, () => { throwIfAborted(signal); });

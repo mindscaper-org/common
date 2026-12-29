@@ -47,7 +47,7 @@ export async function exportEmbeddedAudioInterchange(runtime: ExportActionGroupR
 			offset += length;
 		}
 		if (offset !== frames) throw new Error(`${format.toUpperCase()} source audio ended before its declared duration.`);
-		media.set(String(source.id), encodeWav(channels, { sampleRate: rate, bitDepth: 24 }) as Uint8Array);
+		media.set(String(source.id), encodeWav(channels, { sampleRate: rate, bitDepth: 24 }));
 		if (runtime.getProject?.() !== original) throw new Error(`The project changed during ${format.toUpperCase()} export.`);
 	}
 	const createExport = format === 'aaf' ? (await import('../../../aaf-export.ts')).createAafExport

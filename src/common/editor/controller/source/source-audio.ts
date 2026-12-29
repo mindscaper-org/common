@@ -456,8 +456,8 @@ export function resampleChannelsWindowedSinc(
 		push(value: Float32Array[]): Float32Array[];
 		finish(requestedOutputFrames?: number | null): Float32Array[];
 	};
-	const head = resampler.push(channels) as Float32Array[];
-	const tail = resampler.finish(outputFrames) as Float32Array[];
+	const head = resampler.push(channels);
+	const tail = resampler.finish(outputFrames);
 	return head.map((values, channel) => {
 		const output = new Float32Array(values.length + tail[channel]!.length);
 		output.set(values);

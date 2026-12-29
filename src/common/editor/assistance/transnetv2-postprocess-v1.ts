@@ -158,7 +158,7 @@ function exactRecord<const Field extends string>(
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(key as Field))) {
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
-	return row as Record<Field, unknown>;
+	return row;
 }
 
 function integer(value: unknown, minimum: number, maximum: number, label: string): number {

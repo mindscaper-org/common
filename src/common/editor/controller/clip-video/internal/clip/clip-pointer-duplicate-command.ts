@@ -19,7 +19,7 @@ export function prepareClipPointerDuplicateCommand(runtime: ClipPointerDuplicate
 	const selected = new Set(clips.map(clip => clip.id));
 	const trackIds = project.tracks.filter(track => track.clipIds?.some(id => selected.has(id))).map(track => track.id);
 	const options = { startFrame, endFrame, trackIds, clipIds: [...selected] };
-	const descriptor = runtime.createDuplicateClipboard?.(project, options) ?? createClipboardDescriptor(project, options) as AudioEditorClipboard;
+	const descriptor = runtime.createDuplicateClipboard?.(project, options) ?? createClipboardDescriptor(project, options);
 	const readers = createClipTransformReaders(project);
 	const trackMap: Record<string, string> = {};
 	for (const transform of transforms) {
@@ -33,5 +33,5 @@ export function prepareClipPointerDuplicateCommand(runtime: ClipPointerDuplicate
 	const paste = preparePasteCommand(descriptor, { atFrame: startFrame + delta, trackMap, mode: 'overlap' }, (prefix = 'clip') => runtime.createId(prefix));
 	const command: AudioEditorCommand = { type: 'batch', commands: [...before, paste] };
 	const prepared = runtime.prepareDuplicateCommand?.(descriptor, command) ?? command;
-	return { command: prepared, activeClipId: paste.clipIds?.[`${activeClip.id}:${activeClip.timelineStartFrame}:${activeClip.timelineStartFrame + activeClip.durationFrames}`] as string | undefined };
+	return { command: prepared, activeClipId: paste.clipIds?.[`${activeClip.id}:${activeClip.timelineStartFrame}:${activeClip.timelineStartFrame + activeClip.durationFrames}`] };
 }

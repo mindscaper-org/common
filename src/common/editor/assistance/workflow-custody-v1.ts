@@ -177,7 +177,7 @@ export function validateAssistanceWorkflowCustodyClaimV1(
 			workflowId, producer.stageId, 'output', producer.slotId,
 		);
 	}
-	const role = enumText(row.role, expected.role, 'custody role') as AssistanceWorkflowCustodyRole;
+	const role = enumText(row.role, expected.role, 'custody role');
 	const mediaType = admittedMediaType(row.mediaType, expected.mediaTypes);
 	const maximumByteLength = row.maximumByteLength === null
 		? null : positiveBytes(row.maximumByteLength, 'maximum byte length');
@@ -202,8 +202,7 @@ export function workflowClaimFromCustodyV1(
 ): AssistanceWorkflowInputClaimV1 | AssistanceWorkflowOutputClaimV1 {
 	const claim = validateAssistanceWorkflowCustodyClaimV1(value);
 	return Object.freeze({ claimVersion: 1, direction: claim.direction, claimId: claim.claimId,
-		jobId: claim.jobId, stageId: claim.stageId, slotId: claim.slotId }) as
-		AssistanceWorkflowInputClaimV1 | AssistanceWorkflowOutputClaimV1;
+		jobId: claim.jobId, stageId: claim.stageId, slotId: claim.slotId });
 }
 
 export function assistanceWorkflowCustodySlotSpec(
@@ -313,5 +312,5 @@ function enumText(value: unknown, expected: string, label: string): string {
 
 function enumValue<const T extends readonly string[]>(value: unknown, values: T, label: string): T[number] {
 	if (typeof value !== 'string' || !values.includes(value)) throw new TypeError(`The workflow ${label} is invalid.`);
-	return value as T[number];
+	return value;
 }

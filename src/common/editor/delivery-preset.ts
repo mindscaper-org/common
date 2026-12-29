@@ -237,7 +237,7 @@ function findLicensingRow(matrix: unknown, rowId: string): Record<string, unknow
 
 function knownFormat(kind: DeliveryPresetKind, format: string): boolean {
 	const table = kind === 'audio' ? MEDIA_EXPORT_FORMATS : VIDEO_EXPORT_FORMATS;
-	return Object.hasOwn(table as Record<string, unknown>, format);
+	return Object.hasOwn(table, format);
 }
 
 function requireNonEmptyString(value: unknown, field: string): string {

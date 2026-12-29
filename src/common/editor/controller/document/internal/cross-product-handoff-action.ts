@@ -7,7 +7,6 @@ import { withProjectFileExtension } from '../../../../project-file-extensions.ts
 import { SCAPE_MIME_TYPE } from '../../../scape-project-format.ts';
 import {
 	admitCrossProductHandoffLaunchIntent,
-	type CrossProductHandoffLaunchIntentV1,
 } from '../../../../cross-product-handoff-intent.ts';
 import type { TransferRuntime } from '../../../../transfer/transfer-session.ts';
 import { saveHandoffArtifact, type HandoffSavePort } from './cross-product-handoff-save-target.ts';
@@ -82,7 +81,7 @@ export async function saveCrossProductEditableCopy(
 		throw new TypeError('The desktop runtime cannot export editable cross-product copies.');
 	}
 	const exported = await runtime.exportEditableCopy(project as never, scope.store, {
-		intent: intent as CrossProductHandoffLaunchIntentV1,
+		intent: intent,
 		signal,
 		maximumBlobBytes: MAXIMUM_EDITABLE_COPY_BYTES,
 	});

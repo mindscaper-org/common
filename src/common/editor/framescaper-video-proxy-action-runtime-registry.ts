@@ -106,6 +106,6 @@ export function framescaperVideoProxyActionRuntimeFor(
 	owner: unknown,
 ): FramescaperVideoProxyActionRuntime | null {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_RUNTIMES.get(owner as object) ?? null
+		? OWNER_RUNTIMES.get(owner) ?? null
 		: null;
 }

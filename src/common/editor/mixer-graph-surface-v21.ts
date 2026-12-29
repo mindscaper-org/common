@@ -227,7 +227,7 @@ function removeBus(
 	if (!collection.some(({ id }) => id === command.busId)) {
 		throw new ReferenceError(`Unknown ${kind} mixer node: ${command.busId}.`);
 	}
-	const widths = resolveTerminalChannelWidths(project as never, project.masterChannels).tracks;
+	const widths = resolveTerminalChannelWidths(project, project.masterChannels).tracks;
 	const reroutedSources = new Map<string, Readonly<{
 		readonly source:
 			| Readonly<{ readonly kind: 'track'; readonly id: string }>
@@ -284,7 +284,7 @@ function updateRoute(
 	for (const key of Object.keys(changes)) {
 		if (key !== 'groupId' && key !== 'sends') throw new RangeError(`Mixer route field cannot be updated: ${key}.`);
 	}
-	const widths = resolveTerminalChannelWidths(project as never, project.masterChannels).tracks;
+	const widths = resolveTerminalChannelWidths(project, project.masterChannels).tracks;
 	const sourceChannels = widths.get(command.trackId) ?? project.masterChannels;
 	const surfaceWidths = { sourceChannels, masterChannels: project.masterChannels };
 	let edges = [...graph.edges];

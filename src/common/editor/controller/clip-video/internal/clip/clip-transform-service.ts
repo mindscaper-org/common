@@ -364,7 +364,7 @@ export function createClipTransformService(
 		if (!Number.isSafeInteger(requestedDelta)) throw createLocalizedError(TypeError, dependencies.copy, 'timelineFramesFinite');
 		const deltaFrames = resolveAudioWarpGroupTrimDelta(
 			project as unknown as Parameters<typeof resolveAudioWarpGroupTrimDelta>[0],
-			clips as Parameters<typeof resolveAudioWarpGroupTrimDelta>[1], trimsLeft, {
+			clips, trimsLeft, {
 				deltaFrames: Math.max(lowerBound, Math.min(upperBound, requestedDelta)),
 				lowerBound,
 				upperBound,

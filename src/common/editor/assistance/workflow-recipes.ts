@@ -39,7 +39,7 @@ const ADVANCED_OPERATIONS = Object.freeze(ASSISTANCE_OPERATIONS.filter(
 ));
 
 export const ADVANCED_ASSISTANCE_WORKFLOW_IDS = Object.freeze(
-	ADVANCED_OPERATIONS.map((operation) => `advanced:${operation}` as AssistanceAdvancedWorkflowId),
+	ADVANCED_OPERATIONS.map((operation) => `advanced:${operation}`),
 );
 
 export const ASSISTANCE_WORKFLOW_IDS = Object.freeze([
@@ -226,7 +226,7 @@ const ADVANCED_DECLARATIONS = Object.freeze({
 
 const ADVANCED_GRAPHS = new Map<AssistanceAdvancedWorkflowId, readonly AssistanceWorkflowStageSpec[]>(
 	ADVANCED_OPERATIONS.map((operation) => [
-		`advanced:${operation}` as AssistanceAdvancedWorkflowId,
+		`advanced:${operation}`,
 		graph([stage({
 			stageId: `run-${operation}`,
 			operation,

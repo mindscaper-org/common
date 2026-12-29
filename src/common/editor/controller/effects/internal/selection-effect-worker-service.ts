@@ -439,7 +439,7 @@ function selectionWorkerMessage(data: unknown): SelectionEffectWorkerResult | Er
 	if (!isRecord(data)) return null;
 	if (data.type === 'error') return workerReportedError(data);
 	if (data.type !== 'result' && data.type !== 'noise-profile') return null;
-	return data as SelectionEffectWorkerResult;
+	return data;
 }
 
 function spectralWorkerMessage(

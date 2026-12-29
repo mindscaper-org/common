@@ -112,7 +112,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 	const moveBlocked = blocked || !project || !clip || clipGestureBlocked(project, collectClipTransformIds(project, clip.id));
 	const trimSourceFrame = (edge: 'start' | 'end', sourceFrame: number) => run(() => {
 		if (!clip || !source || !project) return;
-		const changes = clipSourceTrim(clip as Parameters<typeof clipSourceTrim>[0], source as Parameters<typeof clipSourceTrim>[1], project.sampleRate, edge, sourceFrame, project as unknown as ClipSourceTimingProject);
+		const changes = clipSourceTrim(clip, source as Parameters<typeof clipSourceTrim>[1], project.sampleRate, edge, sourceFrame, project as unknown as ClipSourceTimingProject);
 		return editor.actions.clipSourcePreview ? editor.actions.clipSourcePreview.trim(clip.id, changes) : editor.actions.clip.trim(clip.id, changes);
 	});
 	const trim = (edge: 'start' | 'end', seconds: number) => {
@@ -123,7 +123,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 		if (!clip || !source || !project) return;
 		const loop = readClipLoop(clip);
 		if (loop) return editor.actions.clip.update(clip.id, { loop: { ...loop, durationFrames } });
-		const changes = clipPropertiesMediaRange(clip as Parameters<typeof clipPropertiesMediaRange>[0], source.frameCount ?? 0, 'durationFrame', durationFrames,
+		const changes = clipPropertiesMediaRange(clip, source.frameCount ?? 0, 'durationFrame', durationFrames,
 			{ project: project as unknown as ClipSourceTimingProject, source: source as ClipSourceTimingSource });
 		return editor.actions.clipSourcePreview ? editor.actions.clipSourcePreview.trim(clip.id, changes) : editor.actions.clip.trim(clip.id, changes);
 	});

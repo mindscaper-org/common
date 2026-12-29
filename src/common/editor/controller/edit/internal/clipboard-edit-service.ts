@@ -427,7 +427,7 @@ export function createClipboardEditService(
 			clipboard,
 			{ project, atFrame, trackMap, mode, pasteAsNewClip, sequenceMap, rippleTrackIds },
 			dependencies.createId,
-		) as Extract<AudioEditorCommand, { readonly type: 'clipboard/paste' }>;
+		);
 	}
 }
 

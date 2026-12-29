@@ -393,7 +393,7 @@ function canonicalStoredChunk(
 	});
 	const header = new Uint8Array(4);
 	new DataView(header.buffer).setUint32(0, expectedFrameCount, true);
-	const payload = new Uint8Array(packPlanarFloat32(channels) as ArrayBuffer);
+	const payload = new Uint8Array(packPlanarFloat32(channels));
 	return Object.freeze({
 		channels: Object.freeze(channels),
 		frameCount: expectedFrameCount,

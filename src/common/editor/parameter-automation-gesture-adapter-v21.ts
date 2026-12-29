@@ -105,7 +105,7 @@ function matchingLaneId(context: ParameterAutomationGestureContextV21): string |
 	for (const candidate of lanes) {
 		if (!record(candidate) || candidate.id !== runtimeLaneId || !record(candidate.address)) continue;
 		try {
-			if (canonicalParameterAddressKey(candidate.address as unknown as ParameterAddress) === requestedKey) {
+			if (canonicalParameterAddressKey(candidate.address as unknown) === requestedKey) {
 				return runtimeLaneId;
 			}
 		} catch {

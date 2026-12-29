@@ -14,7 +14,6 @@ import { createVideoVisualDerivativePublisher, retainVideoVisualDerivatives } fr
 import { createVideoPicturePlaybackUrls } from './internal/video-picture-playback-urls.ts';
 import {
 	resolveRuntimeTimelineClips,
-	type RuntimeClipProject,
 } from '../../runtime-clip-projection.ts';
 import { acquireVideoTimingIndex } from '../../video-source-time.ts';
 export type * from './project-visual-types.ts';
@@ -398,7 +397,7 @@ export function createProjectVisualService(
 		if (!project) return Object.freeze([]);
 		const lookup = projectLookup(project);
 		const generation = retainedLookup?.project === project ? retainedLookup : null;
-		const visibleClips = generation?.visibleClips ?? createVisibleClipQuery(resolveRuntimeTimelineClips(project as RuntimeClipProject));
+		const visibleClips = generation?.visibleClips ?? createVisibleClipQuery(resolveRuntimeTimelineClips(project));
 		if (generation) generation.visibleClips = visibleClips;
 		const startFrame = Math.max(0, Number.isSafeInteger(options.startFrame) ? options.startFrame || 0 : 0);
 		const endFrame = Math.max(

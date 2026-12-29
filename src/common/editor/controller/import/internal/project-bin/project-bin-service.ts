@@ -36,7 +36,6 @@ import {
 	type ProjectBinTrack,
 	type ProjectBinVisualData,
 } from '../../project-bin-types.ts';
-import type { EngineChunkSourceInput, EngineSourceBufferInput } from '../../../../engine/public-api.ts';
 import type { EngineSourceResolver } from '../../../../engine/types.ts';
 import { admitChangedContentAudioCandidate } from '../linked-media/audio-relink-probe.ts';
 import {
@@ -490,8 +489,8 @@ function previewDependencies(
 		lifetime: dependencies.lifetime,
 		copy: dependencies.copy,
 		retireTimelinePlayback: dependencies.retireTimelinePlayback,
-		sourceBuffers: dependencies.sourceBuffers as EngineSourceBufferInput,
-		sourceChunkProviders: dependencies.sourceChunkProviders as EngineChunkSourceInput,
+		sourceBuffers: dependencies.sourceBuffers,
+		sourceChunkProviders: dependencies.sourceChunkProviders,
 		sourceResolver: dependencies.sourceResolver,
 		prepareTimePitchCaches: dependencies.prepareTimePitchCaches,
 		previewBlocked: dependencies.previewBlocked,

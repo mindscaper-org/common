@@ -18,7 +18,7 @@ export function prepareClipboardPasteTrackPlan(project: ClipboardEditProject, se
 	const commands: AudioEditorCommand[] = missingClipboardSourcesForPaste(
 		project.sources.filter(source => !productImageIds.has(source.id)), sources)
 		.map((source) => hasCarrier && source.kind !== undefined && source.kind !== 'audio' && source.kind !== 'video'
-			? { type: 'source/add', source: structuredClone(source) } as AudioEditorCommand
+			? { type: 'source/add', source: structuredClone(source) }
 			: createAddSourceCommand(source));
 	let addedTrackCount = 0;
 	const tracks = rippleTrackIds ? project.tracks.filter(track => rippleTrackIds.includes(track.id)) : project.tracks;

@@ -206,7 +206,7 @@ export function captureCanonicalCompressedPlanSnapshot(plan: DirectCompressedPla
 			configurable: false,
 		});
 	}
-	return Object.freeze(snapshot) as DirectCompressedPlan;
+	return Object.freeze(snapshot);
 }
 
 function exactDirectCompressedPlan(
@@ -242,7 +242,7 @@ function exactCanonicalCompressedPlanCore(
 		&& plan.outputBytesPerRender === multiplySafe(outputFrames as number, channelCount as number, 4)
 		&& isRecord(range) && canonicalRange(range)
 		&& safeIntegerInRange(plan.tailFrames, 0, Number.MAX_SAFE_INTEGER)
-		&& isRecord(render) && canonicalRenderGeometry(render, plan.outputBytesPerRender as number)
+		&& isRecord(render) && canonicalRenderGeometry(render, plan.outputBytesPerRender)
 		&& isRecord(plan.metadata) && isRecord(plan.channelMapping)
 		&& isRecord(encoding) && canonicalEncoding(encoding, plan, descriptor)
 		&& coreFingerprint(plan).length > 0;

@@ -45,7 +45,7 @@ export default function MicrophoneBleedDialog({ controller, snapshot, copy, onCl
 			currentParams={{ maximumReductionDb: Number(reduction), minimumSimilarity: Number(similarity) / 100, fadeMs: Number(fade) }}
 			defaultParams={normalizeMicrophoneBleedOptions()}
 			read={() => normalizeMicrophoneBleedOptions({ maximumReductionDb: Number(reduction), minimumSimilarity: Number(similarity) / 100, fadeMs: Number(fade) })}
-			apply={params => { const value = normalizeMicrophoneBleedOptions(params as MicrophoneBleedOptions);
+			apply={params => { const value = normalizeMicrophoneBleedOptions(params);
 				setReduction(String(value.maximumReductionDb)); setSimilarity(String(value.minimumSimilarity * 100)); setFade(String(value.fadeMs)); }} />}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<>
 			<Button variant="secondary" onClick={close}>{copy.cancel}</Button>

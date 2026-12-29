@@ -261,7 +261,7 @@ function desktopAuthorizationBridge(scope: unknown): DesktopAuthorizationBridge 
 	]) {
 		const bridge = recordOrNull(candidate);
 		if (bridge && typeof bridge.openFreesoundAuthorization === 'function') {
-			return bridge as DesktopAuthorizationBridge;
+			return bridge;
 		}
 	}
 	return null;

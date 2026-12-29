@@ -457,8 +457,8 @@ function sameSnapshotValue(left: unknown, right: unknown): boolean {
 		} else if (!first || !second || typeof first !== 'object' || typeof second !== 'object') {
 			return false;
 		}
-		const firstObject = first as object;
-		const secondObject = second as object;
+		const firstObject = first;
+		const secondObject = second;
 		let matches = compared.get(firstObject);
 		if (matches?.has(secondObject)) continue;
 		if (!matches) {

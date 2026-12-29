@@ -52,7 +52,7 @@ interface ClipProjection {
 	readonly changed: boolean;
 }
 
-const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES as readonly string[]);
+const VIDEO_EFFECT_TYPE_SET: ReadonlySet<string> = new Set(VIDEO_EFFECT_TYPES);
 const EMPTY_RESULT = Object.freeze({ metadata: null });
 
 /**

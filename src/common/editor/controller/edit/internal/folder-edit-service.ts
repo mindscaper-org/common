@@ -63,7 +63,7 @@ export function createFolderEditService(dependencies: FolderEditDependencies) {
 		}
 		if (!range) throw createLocalizedError(Error, dependencies.copy, 'timeSelectionRequired');
 		const command = prepareRangeDeleteCommand(project, { ...range, trackIds: target.trackIds,
-			rippleMode: action === 'delete' ? 'none' : 'track' }) as AudioEditorCommand;
+			rippleMode: action === 'delete' ? 'none' : 'track' });
 		const publishClipboard = action === 'ripple-cut' ? dependencies.clipboard.prepareSessionClipboard(dependencies.createClipboard({
 			startFrame: range.startFrame, endFrame: range.endFrame, trackIds: target.trackIds,
 			includeTimelineAnnotations: command.type === 'range/ripple-delete' && Boolean(command.annotationRippleOperations?.length),

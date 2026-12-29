@@ -95,7 +95,7 @@ export function readHistory<Command, Options extends EditorHistoryCommandOptions
 		throw new TypeError(`A ${revision.label} history is required.`);
 	}
 	if (revision.shape === 'exact') assertExactFields(history, fields, `${revision.label} history`);
-	return history as Partial<State<Command>>;
+	return history;
 }
 
 export function validateStack<Command, Options extends EditorHistoryCommandOptions>(

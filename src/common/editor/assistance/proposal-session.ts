@@ -301,7 +301,7 @@ function exactRecord<const Field extends string>(
 	if (keys.length !== expected.length || keys.some((key, index) => key !== expected[index])) {
 		throw new TypeError(`The ${name} are invalid.`);
 	}
-	return record as Record<Field, unknown>;
+	return record;
 }
 
 function id(value: unknown, name: string): string {

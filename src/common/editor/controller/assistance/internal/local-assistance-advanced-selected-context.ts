@@ -195,8 +195,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 		return Object.freeze({ sourceId: fence.sourceId, fence, transcript, alignment, editorial });
 	}
 
-	return Object.freeze({ ...dependencies.selected, listSelectedMedia, prepareSelectedMedia }) as
-		Readonly<Selected>;
+	return Object.freeze({ ...dependencies.selected, listSelectedMedia, prepareSelectedMedia });
 }
 
 function assertDependencies(

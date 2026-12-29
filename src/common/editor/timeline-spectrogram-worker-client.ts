@@ -51,7 +51,7 @@ export function analyzeTimelineSpectrogramTileInWorker(
 	return runOneShotWorkerTask<TimelineSpectrogramTileColumns>({ ...request, channels, type: 'timeline-spectrogram/v1' },
 		client.workerFactory ?? acquireWorker, {
 			signal: client.signal,
-			transfer: channels.map(channel => channel.buffer as ArrayBuffer),
+			transfer: channels.map(channel => channel.buffer),
 			releaseWorker: client.workerFactory ? undefined : releaseWorker,
 		});
 }

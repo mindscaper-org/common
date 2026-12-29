@@ -305,7 +305,7 @@ export function createFramescaperCaptureAppComposition(
 	let disposePromise: Promise<void> | null = null;
 	const initialize = () => initializePromise ??= Promise.resolve().then(async () => {
 		if (!disposePromise) await service.initialize();
-		if (!disposePromise) await webVcr!.initialize();
+		if (!disposePromise) await webVcr.initialize();
 	}).catch(async (error: unknown) => {
 		initializationFailure = error;
 		try { options.onWarning?.(error); } catch { /* Warning sinks cannot own editor readiness. */ }
@@ -322,7 +322,7 @@ export function createFramescaperCaptureAppComposition(
 	const dispose = () => disposePromise ??= disposeComposition(service, desktop, webVcr);
 	const actions: Readonly<FramescaperCaptureSessionActions> = Object.freeze({
 		...service.actions,
-		sealForShutdown: () => webVcr!.sealForShutdown(),
+		sealForShutdown: () => webVcr.sealForShutdown(),
 	});
 	const appService: FramescaperCaptureSessionService = Object.freeze({
 		get snapshot() { return captureSnapshot(); }, actions, initialize,
@@ -333,8 +333,8 @@ export function createFramescaperCaptureAppComposition(
 		service: appService,
 		get snapshot() { return captureSnapshot(); },
 		get actions() { return appService.actions; },
-		get webVcrSnapshot() { return webVcr!.snapshot; },
-		get webVcrActions() { return webVcr!.actions; },
+		get webVcrSnapshot() { return webVcr.snapshot; },
+		get webVcrActions() { return webVcr.actions; },
 		initialize,
 		dispose,
 		originSnapshot: (projectId = null) => originGuard.snapshot(projectId),

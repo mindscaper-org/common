@@ -17,7 +17,7 @@ export async function openAdlMidi(sampleRate: number): Promise<MidiLibrarySynth>
 		for (let percussive = 0; percussive < 2; percussive++) for (let program = 0; program < 128; program++) {
 			const patch = defaultInstrument(), family = Math.floor(program / 8);
 			patch.isBlank = false; patch.percussionKey = percussive ? program : 0; patch.feedback1 = family % 5;
-			for (let operator = 0; operator < 2; operator++) Object.assign(patch.operators![operator]!, {
+			for (let operator = 0; operator < 2; operator++) Object.assign(patch.operators[operator]!, {
 				attack: 15, decay: 4 + family % 4, sustain: percussive ? 15 : 4, release: 7,
 				freqMult: operator ? 1 : 1 + family % 4, totalLevel: operator ? 8 : 24 + family % 16,
 				sustaining: !percussive, waveform: 0,

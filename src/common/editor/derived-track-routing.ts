@@ -46,8 +46,8 @@ export function preserveProductionTrackRouting<Project extends RoutingProject>(
 	if ((!routingCopies.length && !directRoutingTrackIds.length)
 		|| !isSoundscaperProductionProject(project) || !previewCommand) return command;
 	const staged = previewCommand(project, command);
-	const originalGraph = normalizeMixerGraphV21(project.mixer as never);
-	const stagedGraph = normalizeMixerGraphV21(staged.mixer as never);
+	const originalGraph = normalizeMixerGraphV21(project.mixer);
+	const stagedGraph = normalizeMixerGraphV21(staged.mixer);
 	const folders = preserveDerivedFolderMixer(project, staged, originalGraph, stagedGraph);
 	const { graph: desired, edgeCopies } = restateRoutes(
 		project,
@@ -82,9 +82,9 @@ function restateRoutes(
 		...copies.map(({ targetTrackId }) => targetTrackId),
 		...directTrackIds,
 	]);
-	const widths = resolveTerminalChannelWidths(project as never, Number(project.masterChannels));
+	const widths = resolveTerminalChannelWidths(project, Number(project.masterChannels));
 	const originalWidths = resolveTerminalChannelWidths(
-		originalProject as never,
+		originalProject,
 		Number(originalProject.masterChannels),
 	);
 	const destinationWidth = edgeDestinationWidthReader(staged, widths.tracks);

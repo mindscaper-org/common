@@ -122,7 +122,7 @@ export function midiDocumentFromProject(project: MidiExportProject,
 		// Establish source defaults before its own bank/program setup at the same onset.
 		const setup = additions.filter(isMidiProgramStateEvent);
 		if (tracks[index]!.program !== undefined && !events.some(event => (event.status & 240) === 192) && setup.some(event => (event.status & 240) === 192)) {
-			reserveEvents(1); setup.unshift({ frame: 0, status: 192 | (tracks[index]!.channel ?? 0), data: [tracks[index]!.program!] });
+			reserveEvents(1); setup.unshift({ frame: 0, status: 192 | (tracks[index]!.channel ?? 0), data: [tracks[index]!.program] });
 		}
 		tracks[index]!.events = [...setup, ...events, ...additions.filter(event => !isMidiProgramStateEvent(event))].sort(byFrame);
 	}

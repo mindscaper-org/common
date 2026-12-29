@@ -95,7 +95,7 @@ export function createEffectMacroLibraryService(runtime: EffectMacroLibraryServi
 
 	function deleteMacro(macroId: string): true {
 		assertWritable();
-		commit(deleteEffectMacro(runtime.state.effectMacros, macroId) as EffectMacroLibraryState);
+		commit(deleteEffectMacro(runtime.state.effectMacros, macroId));
 		return true;
 	}
 

@@ -72,7 +72,7 @@ export default function FramescaperVisualInspectorDialog({
 	const updateGenerator = (changes: Readonly<Record<string, unknown>>): void => {
 		setDraft((current) => current.generator === null ? current : {
 			...current, presetId: null,
-			generator: { ...current.generator, ...changes } as VideoGeneratorDocumentV1,
+			generator: { ...current.generator, ...changes },
 		});
 		setError('');
 	};

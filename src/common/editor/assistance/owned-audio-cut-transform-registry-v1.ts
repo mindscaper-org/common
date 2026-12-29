@@ -87,7 +87,7 @@ export function createAssistanceOwnedAudioCutTransformRegistryV1(
 	};
 	return Object.freeze({
 		transformIds: ASSISTANCE_OWNED_AUDIO_CUT_TRANSFORM_IDS_V1,
-		run: run as AssistanceOwnedAudioCutTransformRegistryV1['run'],
+		run: run,
 	});
 }
 

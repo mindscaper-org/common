@@ -10,7 +10,6 @@ import {
 } from './wav-opaque-chunks.ts';
 import {
 	resolveTerminalChannelWidths,
-	type TerminalWidthProject,
 } from './terminal-channel-widths.ts';
 import {
 	admObjectFormatIds,
@@ -492,7 +491,7 @@ function normalizeNamedElement(value: Record<string, unknown>, name: string): Re
 
 function collectTerminalStrips(project: RoutingProject): Map<string, { kind: AdmTerminalStripKind; id: string; channelCount: number }> {
 	const terminals = new Map<string, { kind: AdmTerminalStripKind; id: string; channelCount: number }>();
-	const widths = resolveTerminalChannelWidths(project as TerminalWidthProject);
+	const widths = resolveTerminalChannelWidths(project);
 	const masterFed = masterFedStrips(project);
 	for (const track of project.tracks ?? []) {
 		if (track.type !== 'audio' || typeof track.id !== 'string') continue;

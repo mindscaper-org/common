@@ -67,7 +67,7 @@ export function createTigerDnrStreamingOverlapV1(
 				|| stems.length !== STEM_COUNT || !Array.isArray(stems[0])) {
 				throw new TypeError('A streaming TIGER channel batch is invalid or out of order.');
 			}
-			const batchChannels = stems[0]!.length;
+			const batchChannels = stems[0].length;
 			if (batchChannels < 1 || channelStart + batchChannels > channelCount
 				|| stems.some((stem) => !Array.isArray(stem) || stem.length !== batchChannels
 					|| stem.some((channel) => !(channel instanceof Float32Array)

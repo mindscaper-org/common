@@ -146,7 +146,7 @@ function transform(
 					else if (highWord !== 0n) {
 						fields.push({ start: low.end, end: low.end, text: `<SYNC_POINT_HIGH>${highWord}</SYNC_POINT_HIGH>` });
 					}
-				} else replaceField(legacy!, String(value.position), fields);
+				} else replaceField(legacy, String(value.position), fields);
 				if (durationField && value.duration !== null) replaceField(durationField, String(value.duration), fields);
 				return applyReplacements(xml.slice(point.start, point.end), fields.map(field => ({ ...field, start: field.start - point.start, end: field.end - point.start })));
 			}).join('');

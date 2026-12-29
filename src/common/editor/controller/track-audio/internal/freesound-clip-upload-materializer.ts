@@ -180,7 +180,7 @@ export function createIsolatedFreesoundClipRenderProject<Project extends Freesou
 	const folderProjection = projectTrackFolderMediaStateV12(project);
 	const clone = structuredClone(folderProjection) as unknown as MutableProject;
 	if (!clone.tracks.some(({ id }) => id === owner.id)) {
-		clone.tracks.push(structuredClone(owner) as Record<string, unknown> & { id: string });
+		clone.tracks.push(structuredClone(owner));
 	}
 	clone.clips = located.store === 'timeline'
 		? clone.clips.filter(({ id }) => id === clip.id)

@@ -108,7 +108,7 @@ export function exportDialogOutputOptions(
 	copy: DataRecord,
 	context: ExportDialogOutputContext,
 ): readonly ExportDialogOutputOption[] {
-	const text = (key: string, fallback: string) => (typeof copy[key] === 'string' ? copy[key] as string : fallback);
+	const text = (key: string, fallback: string) => (typeof copy[key] === 'string' ? copy[key] : fallback);
 	return Object.freeze([
 		{ value: 'project', label: text('entireProject', 'Entire project') },
 		{

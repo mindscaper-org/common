@@ -35,11 +35,11 @@ export async function runVideoKeyframeOfflineVideoResources<Result>(
 	}
 	const cleanupFailures: unknown[] = [];
 	if (renderer !== null) {
-		const failure = await retryCleanup(() => renderer!.dispose(), 'offline RGBA renderer');
+		const failure = await retryCleanup(() => renderer.dispose(), 'offline RGBA renderer');
 		if (failure !== null) cleanupFailures.push(failure);
 	}
 	if (resolver !== null) {
-		const failure = await retryCleanup(() => resolver!.dispose(), 'offline video source resolver');
+		const failure = await retryCleanup(() => resolver.dispose(), 'offline video source resolver');
 		if (failure !== null) cleanupFailures.push(failure);
 	}
 	if (!hasPrimary && cleanupFailures.length === 0 && assertCurrent) {

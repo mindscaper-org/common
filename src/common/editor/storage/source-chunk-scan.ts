@@ -183,7 +183,7 @@ async function readOwnerPage(
 	const end = Math.min(tokens.length, offset + OWNER_PAGE_SIZE);
 	const checkMiss = async (ownerIndex: number): Promise<void> => {
 		const expected = checkSourceOverridePosition(overlays?.[ownerIndex], index, false);
-		if (expected !== undefined) assertOverrideCount(expected, await request(store.index('sourceToken').count(tokens[ownerIndex]!)));
+		if (expected !== undefined) assertOverrideCount(expected, await request(store.index('sourceToken').count(tokens[ownerIndex])));
 	};
 	const readExact = async (ownerIndex: number): Promise<LocatedSourceChunk | null> => {
 		const token = tokens[ownerIndex]!;

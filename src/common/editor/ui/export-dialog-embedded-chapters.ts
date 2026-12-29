@@ -70,7 +70,7 @@ export function exportDialogEmbeddedChapterModel(projectValue: unknown, settings
 	const availability = new Map<EmbeddedChapterTrack, ChapterAvailability>();
 	if (track !== undefined) {
 		try {
-			const delivery = resolveDialogChapterDelivery(selectedProject as RuntimeClipProject, settings);
+			const delivery = resolveDialogChapterDelivery(selectedProject, settings);
 			for (const { value } of tracks) {
 				availability.set(value, chapterTrackAvailability(delivery, settings.format, value, carriesCues));
 			}

@@ -247,7 +247,7 @@ async [ENGINE_ENSURE_MASTER_LOUDNESS_METER](context) {
 					onMeter: (reading: unknown) => {
 						if (!requestIsCurrent()) return;
 						this.latestMasterLoudnessMeter = reading && typeof reading === 'object'
-							? reading as Readonly<{ loudness?: unknown }>
+							? reading
 							: null;
 					},
 				});

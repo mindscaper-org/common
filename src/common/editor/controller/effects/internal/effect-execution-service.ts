@@ -185,7 +185,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 				preparedAudio.clear();
 				if (type === 'audacity-amplify' && runtime.measureSelectionPeak && !state.audacityEffectTouchedParams.get(type)?.has('gainDb')) params = resolveInteractiveAudacityParams(type, params,
 					[Float32Array.of(await runtime.measureSelectionPeak(targets, () => selectionOperation.assertCurrent(ownership)))]);
-				await runtime.runStreamedEffects!(targets.map((target: EffectTarget) => ({ target, effects: [{ type, params, context: { ...(definition.requiresNoiseProfile ? { noiseProfile: state.audacityNoiseProfile } : {}), ...(definition.requiresControlTrack ? { controlTrackId: state.audacityControlTrackId } : {}) } }],
+				await runtime.runStreamedEffects(targets.map((target: EffectTarget) => ({ target, effects: [{ type, params, context: { ...(definition.requiresNoiseProfile ? { noiseProfile: state.audacityNoiseProfile } : {}), ...(definition.requiresControlTrack ? { controlTrackId: state.audacityControlTrackId } : {}) } }],
 					preRollFrames: definition.preRollSeconds ? Math.ceil(definition.preRollSeconds * sampleRate) : 0 })), {
 					sampleRate, effectName: runtime.audioSelectionEffectLabel(type, copy), signal: ownership.task.signal,
 					assertCurrent: () => selectionOperation.assertCurrent(ownership), selectionDetails: audacityEffectSelectionDetails(selection, targets),

@@ -56,7 +56,7 @@ async function createNativeDecoder(bridge: LocalAssistanceBridge, body: Blob, ru
 		}, dispose });
 	} catch (error) {
 		const [cleanup] = await Promise.allSettled([dispose()]);
-		if (cleanup!.status === 'rejected') throw new AggregateError([error, cleanup.reason], 'Native keying decode and cleanup failed.', { cause: error });
+		if (cleanup.status === 'rejected') throw new AggregateError([error, cleanup.reason], 'Native keying decode and cleanup failed.', { cause: error });
 		throw error;
 	}
 }

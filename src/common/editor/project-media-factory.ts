@@ -87,7 +87,7 @@ export function createAudioSource<const Options extends MediaFactoryInput = Medi
 		...clone(options),
 		...createFoundationAudioSource(options),
 		kind: 'audio',
-	} as MediaFactoryResult<Options, AudioSourceLeaf>;
+	};
 }
 
 /** Normalize one video source into rational source-frame authority. */
@@ -312,7 +312,7 @@ export function createAudioTrack<const Options extends MediaFactoryInput = Media
 		...createFoundationAudioTrack(options, projectSampleRate),
 		type: 'audio',
 		laneGroupId: optionalId(options.laneGroupId, 'track.laneGroupId'),
-	} as MediaFactoryResult<Options, AudioTrackLeaf>;
+	};
 }
 
 export function createVideoTrack<const Options extends MediaFactoryInput = MediaFactoryInput>(
@@ -346,7 +346,7 @@ export function createLabel<const Options extends MediaFactoryInput = MediaFacto
 ): MediaFactoryResult<Options, LabelLeaf> {
 	return normalizeLabel(options.anchor === 'musical'
 		? options
-		: createFoundationLabel(options) as Record<string, unknown>) as MediaFactoryResult<Options, LabelLeaf>;
+		: createFoundationLabel(options)) as MediaFactoryResult<Options, LabelLeaf>;
 }
 
 export function createMediaTrack<const Options extends MediaFactoryInput = MediaFactoryInput>(

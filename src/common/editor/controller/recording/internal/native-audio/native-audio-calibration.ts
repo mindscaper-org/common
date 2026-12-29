@@ -184,7 +184,7 @@ export function createNativeAudioCalibrationStore(
 		const entry = Object.freeze({
 			identity,
 			key: nativeAudioCalibrationKey(identity),
-			offsetMilliseconds: normalizeRecordingSourceOffset(offsetValue) as number,
+			offsetMilliseconds: normalizeRecordingSourceOffset(offsetValue),
 			measuredAtEpochMs: measuredAt(clock()),
 		});
 		entries.set(entry.key, entry);
@@ -286,7 +286,7 @@ export function nativeAudioCalibrationSourceKey(identity: unknown): string {
 	if (!normalized.inputDeviceId) {
 		throw new TypeError('A native audio calibration source key requires an input endpoint.');
 	}
-	return recordingRouteSourceKey({ kind: 'device', deviceId: normalized.inputDeviceId }) as string;
+	return recordingRouteSourceKey({ kind: 'device', deviceId: normalized.inputDeviceId });
 }
 
 function admitEntry(value: unknown): NativeAudioCalibrationEntry {
@@ -301,7 +301,7 @@ function admitEntry(value: unknown): NativeAudioCalibrationEntry {
 	return Object.freeze({
 		identity,
 		key: nativeAudioCalibrationKey(identity),
-		offsetMilliseconds: normalizeRecordingSourceOffset(record.offsetMilliseconds) as number,
+		offsetMilliseconds: normalizeRecordingSourceOffset(record.offsetMilliseconds),
 		measuredAtEpochMs: measuredAt(record.measuredAtEpochMs),
 	});
 }

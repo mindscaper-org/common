@@ -19,7 +19,6 @@ import {
 	compareRationals,
 	evaluateBreakpointMap,
 	subtractRationals,
-	type BreakpointMap,
 	type Rational,
 } from './timeline-time.ts';
 
@@ -63,10 +62,10 @@ export function trimAudioWarpClipToTimelineRange(
 	// reported a bare rational-domain error in place of the boundary the user can
 	// actually cut on.
 	const sourceStartFrame = wholeSourceFrame(
-		context, evaluateBreakpointMap(context.map as BreakpointMap, startOuter), startFrame,
+		context, evaluateBreakpointMap(context.map, startOuter), startFrame,
 	);
 	const sourceEndFrame = wholeSourceFrame(
-		context, evaluateBreakpointMap(context.map as BreakpointMap, endOuter), endFrame,
+		context, evaluateBreakpointMap(context.map, endOuter), endFrame,
 	);
 	if (sourceEndFrame <= sourceStartFrame) {
 		throw new RangeError('Audio warp trim must retain a positive source extent.');
@@ -113,7 +112,7 @@ export function resolveAudioWarpGroupTrimDelta(
 			const editable = contexts.every(context => {
 				const frame = (trimsLeft ? context.runtime.timelineStartFrame : context.runtime.timelineEndFrame) + delta;
 				if (frame < context.runtime.timelineStartFrame || frame > context.runtime.timelineEndFrame) return false;
-				const source = evaluateBreakpointMap(context.map as BreakpointMap, outerAtTimelineFrame(context, frame));
+				const source = evaluateBreakpointMap(context.map, outerAtTimelineFrame(context, frame));
 				return source.num % source.den === 0;
 			});
 			if (editable) return delta;
@@ -140,7 +139,7 @@ function nearestWholeSourceFrame(context: AudioWarpEditContext, requestedFrame: 
 		const candidates = offset === 0 ? [requestedFrame] : [requestedFrame - offset, requestedFrame + offset];
 		for (const frame of candidates) {
 			if (frame < context.runtime.timelineStartFrame || frame > context.runtime.timelineEndFrame) continue;
-			const source = evaluateBreakpointMap(context.map as BreakpointMap, outerAtTimelineFrame(context, frame));
+			const source = evaluateBreakpointMap(context.map, outerAtTimelineFrame(context, frame));
 			if (source.num % source.den === 0) return frame;
 		}
 	}

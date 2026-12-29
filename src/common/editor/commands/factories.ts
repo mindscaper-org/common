@@ -79,7 +79,7 @@ export function createAddVideoEffectCommand(
 	return {
 		type: 'video-effect/add',
 		clipId: requireStableCommandId(clipId, 'video clip'),
-		effect: createVideoEffect(effectType, options) as CommandObject,
+		effect: createVideoEffect(effectType, options),
 		...(options.index == null ? {} : { index: options.index }),
 	};
 }
@@ -147,14 +147,14 @@ export function createSetVideoKeyframesCommand(
 }
 
 export function createAddLabelTrackCommand(options: CommandFactoryValue = {}): CommandFor<'track/add'> {
-	return { type: 'track/add', track: createLabelTrack(options) as CommandObject };
+	return { type: 'track/add', track: createLabelTrack(options) };
 }
 
 export function createAddLabelCommand(
 	trackId: string,
 	options: CommandFactoryValue = {},
 ): CommandFor<'label/add'> {
-	return { type: 'label/add', trackId, label: createLabel(options) as CommandObject };
+	return { type: 'label/add', trackId, label: createLabel(options) };
 }
 
 export interface TrackFolderPlacementOptions {
@@ -343,7 +343,7 @@ export function createBatchSetTimelineAnnotationsCommand(
 }
 
 function normalizeSourceValue(value: CommandFactoryValue): CommandObject {
-	return createMediaSource(value) as CommandObject;
+	return createMediaSource(value);
 }
 
 function normalizeTrackValue(value: CommandFactoryValue, projectSampleRate?: number): MediaTrackLeaf {
@@ -353,9 +353,9 @@ function normalizeTrackValue(value: CommandFactoryValue, projectSampleRate?: num
 
 function normalizeClipValue(value: CommandFactoryValue): CommandObject {
 	if (value.anchor != null || value.sequenceStartFrame != null || value.kind === 'video') {
-		return structuredClone(value) as CommandObject;
+		return structuredClone(value);
 	}
-	return createAudioClip(value) as CommandObject;
+	return createAudioClip(value);
 }
 
 function requireStableCommandId(value: string, name: string): string {

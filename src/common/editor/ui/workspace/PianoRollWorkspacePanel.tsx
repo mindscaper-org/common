@@ -262,7 +262,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 			event.preventDefault(); event.stopPropagation();
 			setOctave(previous => Math.max(-1, Math.min(8, previous + (key === 'x' ? 1 : -1))));
 		} else if (keyboardEnabled && KEY_PITCHES[key] !== undefined) {
-			event.preventDefault(); event.stopPropagation(); preview(Math.min(127, (octave + 1) * 12 + KEY_PITCHES[key]!));
+			event.preventDefault(); event.stopPropagation(); preview(Math.min(127, (octave + 1) * 12 + KEY_PITCHES[key]));
 		}
 	};
 	const sampleAlignedSeconds = (seconds: number, minimumFrames: number) => Math.max(minimumFrames, Math.round(seconds * sampleRate)) / sampleRate;

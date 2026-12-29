@@ -4,9 +4,9 @@ import { interpolateDistortionSample } from './distortion-table.js';
 
 /** Select the immutable shaping and output-mixing paths before visiting PCM. */
 export function prepareDistortionShaper(table: Float64Array, mode: number, parameter1: number): (input: number) => number {
-	if (mode !== 0) return (input) => interpolateDistortionSample(input, table) as number;
+	if (mode !== 0) return (input) => interpolateDistortionSample(input, table);
 	const gain = 1 + parameter1 / 100;
-	return (input) => interpolateDistortionSample(Math.fround(input * gain), table) as number;
+	return (input) => interpolateDistortionSample(Math.fround(input * gain), table);
 }
 
 export function prepareDistortionMixer(mode: number, parameter1: number, parameter2: number,

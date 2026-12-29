@@ -183,9 +183,9 @@ export function manageProducer(
 	let disposePromise: Promise<void> | null = null;
 	let disposed = false;
 	const managed: VideoKeyframeRgbaFrameProducer = Object.freeze({
-		width: width as number,
-		height: height as number,
-		byteLength: byteLength as number,
+		width: width,
+		height: height,
+		byteLength: byteLength,
 		produce(
 			frame: VideoKeyframeExportFrame,
 			target: Uint8Array<ArrayBuffer>,
@@ -280,7 +280,7 @@ export function operationOptions(
 				plan: Object.freeze({
 					schemaVersion: 1 as const,
 					format: workload.format,
-					quality: request.quality!,
+					quality: request.quality,
 					width: workload.width,
 					height: workload.height,
 					frameRate: workload.frameRate,

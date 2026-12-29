@@ -293,7 +293,7 @@ function normalizeEbuLoudness(value: unknown): EbuLoudnessValue | null {
 		maximumShortTermLufs: maximumShortTermLufs as number | null,
 		loudnessRangeLu: loudnessRangeLu as number | null,
 		loudnessRangeStable: value.loudnessRangeStable,
-		truePeakDbtp: truePeakDbtp as number,
+		truePeakDbtp: truePeakDbtp,
 		maximumTruePeakDbtp: maximumTruePeakDbtp as number | null,
 		measuredSeconds,
 		state: value.state,

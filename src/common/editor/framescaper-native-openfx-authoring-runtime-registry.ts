@@ -11,7 +11,7 @@ export function bindFramescaperNativeOpenFxAuthoringRuntimeNativeMedia(owner: ob
 
 export function framescaperNativeOpenFxAuthoringRuntimeForNativeMedia(owner: unknown): object | null {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? AUTHORING_RUNTIMES.get(owner as object) ?? null : null;
+		? AUTHORING_RUNTIMES.get(owner) ?? null : null;
 }
 
 export function adoptFramescaperNativeOpenFxAuthoringRuntimeNativeMedia(from: object, to: object): void {

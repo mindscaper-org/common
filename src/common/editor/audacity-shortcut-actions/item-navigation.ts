@@ -10,7 +10,7 @@ import { clipTrimSourceFrameCount } from '../controller/clip-video/clip-trim-sou
 import { itemNavigationMoveFrame } from './item-navigation-geometry.ts';
 import { visibleNavigationTracks } from '../audacity-visible-navigation-tracks.ts';
 import { prepareLabelTrackMoveFocus } from './label-track-move-focus.ts';
-import type { AudioEditorCommand, CommandObject } from '../commands/protocol.ts';
+import type { AudioEditorCommand } from '../commands/protocol.ts';
 import type {
 	ControllerClip,
 	ControllerProject,
@@ -292,7 +292,7 @@ function moveLabelTrack(
 		type: 'batch',
 		commands: [
 			{ type: 'label/remove', trackId: focus.trackId, labelId: focus.labelId },
-			{ type: 'label/add', trackId: target.id, label: focus.label as CommandObject },
+			{ type: 'label/add', trackId: target.id, label: focus.label },
 		],
 	}, { selectTrackId: target.id });
 	restoreFocus?.();

@@ -15,5 +15,5 @@ export function effectParameterLabel(value: string, copy: Copy): string {
 export function nativeEffectParameterLabel(type: string, name: string, copy: CopyOrLocale): string {
 	const key = effectParameterCopyKey(type, name);
 	const canonical = canonicalCopyValue(key, copy);
-	return canonical !== key ? canonical : effectParameterLabel(name, (typeof copy === 'object' ? copy : {}) as Copy);
+	return canonical !== key ? canonical : effectParameterLabel(name, (typeof copy === 'object' ? copy : {}));
 }

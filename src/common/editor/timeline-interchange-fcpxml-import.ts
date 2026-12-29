@@ -2,8 +2,15 @@
 
 import { parseXmlDocument, childElement, childElements, type XmlElement } from './dawproject-xml.ts';
 import { addRationals, subtractRationals, divideRationals, compareRationals, multiplyRationals, normalizeRational, roundRational, type Rational } from './timeline-time.ts';
-import { timelineImportIssue, timelineInterchangeMediaName, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
-	type TimelineInterchangeDocument, type TimelineInterchangeMedia, type TimelineInterchangeTrack, type TimelineInterchangeClip } from './timeline-interchange-types.ts';
+import {
+	timelineImportIssue,
+	timelineInterchangeMediaName,
+	TIMELINE_INTERCHANGE_MAXIMUM_DEPTH,
+	TIMELINE_INTERCHANGE_MAXIMUM_ITEMS,
+	type TimelineInterchangeDocument,
+	type TimelineInterchangeMedia,
+	type TimelineInterchangeClip,
+} from './timeline-interchange-types.ts';
 import { fcpxmlChildWindows, fcpxmlVisibleMediaRange, type FcpxmlImportRanges, type FcpxmlImportWindows } from './fcpxml-import-ranges.ts';
 import { createFcpxmlMarkerCollector, fcpxmlItemHasMarkerClock } from './fcpxml-import-markers.ts';
 import { parseFcpxmlTime as xmlTime } from './fcpxml-rational-time.ts';
@@ -160,7 +167,7 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 	}
 	return { format: 'fcpxml', title: project?.attributes.name ?? 'FCPXML timeline', sampleRate, masterChannels, rate,
 		dropFrame: sequence.attributes.tcFormat === 'DF', startFrameCount,
-		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])) as TimelineInterchangeTrack[], media: [...media.values()],
+		tracks: nativeInterchangePictureOrder([...tracks.values()], (a, b) => Number(b.id.split(':')[1]) - Number(a.id.split(':')[1])), media: [...media.values()],
 		...(markerCollector.markers.length ? { markers: markerCollector.markers } : {}), issues };
 }
 

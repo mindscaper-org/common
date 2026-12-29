@@ -71,13 +71,13 @@ export default function AudiocomPublishDialog({ copy, item, onClose, onPublish }
 			</label>
 			<label><EditorControlLabel>{copy.category}</EditorControlLabel>
 				<select name="category" value={category} disabled={pending}
-					onChange={(event) => setCategory(event.currentTarget.value as AudiocomUploadDraft['category'])}>
+					onChange={(event) => setCategory(event.currentTarget.value)}>
 					{CATEGORIES.map(([value, key]) => <option key={value} value={value}>{copy[key]}</option>)}
 				</select>
 			</label>
 			<label><EditorControlLabel>{copy.license}</EditorControlLabel>
 				<select name="license" value={license} disabled={pending}
-					onChange={(event) => setLicense(event.currentTarget.value as AudiocomUploadDraft['license'])}>
+					onChange={(event) => setLicense(event.currentTarget.value)}>
 					{LICENSES.map(([value, key]) => <option key={value} value={value}>{copy[key]}</option>)}
 				</select>
 			</label>

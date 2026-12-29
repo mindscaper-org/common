@@ -63,7 +63,7 @@ export function parseMotionExpression(source: string, options: MotionExpressionP
 		if (args.length < minimum || args.length > maximum) fail(`${name} requires ${minimum === maximum ? String(minimum) : `${minimum} through ${maximum}`} arguments.`, token);
 		if (name === 'reference' || name === 'audioAmplitude' || (name === 'valueAtTime' && args.length === 2)) {
 			const first = args[0]!; if (first.kind !== 'literal' || typeof first.value !== 'string' || first.value.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(first.value)) return fail(`${name} requires a literal stable identity as its first argument.`, token, 'name');
-			(name === 'audioAmplitude' ? audioAssets : references).add(first.value as string);
+			(name === 'audioAmplitude' ? audioAssets : references).add(first.value);
 		}
 		return node({ kind: 'call', name: intrinsic, arguments: args, start: token.start, end: end.end });
 	};

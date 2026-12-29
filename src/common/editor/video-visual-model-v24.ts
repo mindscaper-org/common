@@ -455,7 +455,7 @@ function boundedFinite(value: unknown, minimum: number, maximum: number, name: s
 
 function oneOf<const Values extends readonly string[]>(value: unknown, values: Values, name: string): Values[number] {
 	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`);
-	return value as Values[number];
+	return value;
 }
 
 function greatestCommonDivisor(left: number, right: number): number {

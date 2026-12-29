@@ -85,7 +85,7 @@ export async function createTemporaryFileSink(
 			const position = scheduledByteLength;
 			scheduledByteLength = addSafeByteLengths(scheduledByteLength, bytes.byteLength);
 			if (writable) {
-				queue = queue.then(() => writable!.write({ type: 'write', position, data: bytes }));
+				queue = queue.then(() => writable.write({ type: 'write', position, data: bytes }));
 			}
 			else queue = queue.then(() => { chunks.push(bytes); });
 			return queue;
@@ -95,7 +95,7 @@ export async function createTemporaryFileSink(
 			const bytes = Uint8Array.from(toUint8Array(chunk));
 			validateWriteRange(position, bytes.byteLength, scheduledByteLength);
 			if (writable) {
-				queue = queue.then(() => writable!.write({ type: 'write', position, data: bytes }));
+				queue = queue.then(() => writable.write({ type: 'write', position, data: bytes }));
 			} else {
 				queue = queue.then(() => { patchChunks(chunks, position, bytes); });
 			}

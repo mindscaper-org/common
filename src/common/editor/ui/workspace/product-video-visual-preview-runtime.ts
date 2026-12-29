@@ -175,12 +175,12 @@ export function bindProductVideoVisualPreviewRuntime(
 
 export function productVideoVisualPreviewDocumentFor(owner: unknown): Document | undefined {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_DOCUMENTS.get(owner as object) : undefined;
+		? OWNER_DOCUMENTS.get(owner) : undefined;
 }
 
 export function productVideoVisualPreviewRuntimeFor(
 	owner: unknown,
 ): ProductVideoVisualPreviewRuntime | null {
 	return owner && (typeof owner === 'object' || typeof owner === 'function')
-		? OWNER_RUNTIMES.get(owner as object) ?? null : null;
+		? OWNER_RUNTIMES.get(owner) ?? null : null;
 }

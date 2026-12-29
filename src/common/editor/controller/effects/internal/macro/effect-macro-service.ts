@@ -253,7 +253,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 			assertOwnership(runtime, ownership);
 			const effectName = String(request.name || publishedCopyFor(runtime.copy).untitledMacro || publishedCopyFor(runtime.copy).macrosPalette).trim()
 				|| publishedCopyFor(runtime.copy).untitledMacro || publishedCopyFor(runtime.copy).macrosPalette;
-			if (streamed) await runtime.runStreamedEffects!(plans, { effectName, sampleRate, selectionDetails,
+			if (streamed) await runtime.runStreamedEffects(plans, { effectName, sampleRate, selectionDetails,
 				signal: ownership.task.signal, assertCurrent: () => assertOwnership(runtime, ownership) });
 			else {
 				const results = await runMacroTargetPlans(plans, {

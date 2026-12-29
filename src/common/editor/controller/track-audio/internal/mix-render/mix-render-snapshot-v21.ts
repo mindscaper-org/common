@@ -180,7 +180,7 @@ function isolateIndividualGraph(
 	detectors: MixRenderDetectorClosure,
 	renderEffects: boolean,
 ): void {
-	const widths = resolveTerminalChannelWidths(snapshot as never, snapshot.masterChannels).tracks;
+	const widths = resolveTerminalChannelWidths(snapshot, snapshot.masterChannels).tracks;
 	const direct = createDefaultMixerGraphV21(snapshot.tracks.map((track) => ({
 		id: track.id,
 		channelCount: widths.get(track.id) ?? snapshot.masterChannels,
@@ -215,7 +215,7 @@ function silentControlAssignments(
 	project: MutableMixRenderProjectV21,
 	controlTrackIds: ReadonlySet<string>,
 ): MixerGraphV21['edges'][number][] {
-	const widths = resolveTerminalChannelWidths(project as never, project.masterChannels).tracks;
+	const widths = resolveTerminalChannelWidths(project, project.masterChannels).tracks;
 	const occupiedIds = new Set(project.mixer.edges.map(edge => edge.id));
 	return [...controlTrackIds].map((trackId) => ({
 		id: controlAssignmentId(trackId, occupiedIds),

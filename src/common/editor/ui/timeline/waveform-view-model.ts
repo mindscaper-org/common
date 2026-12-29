@@ -471,7 +471,7 @@ export function createTimelineClipViewModel({
 					},
 				)
 				: preparePeakPyramidWaveformWindow(
-					waveformPeakSource as Parameters<typeof preparePeakPyramidWaveformWindow>[0],
+					waveformPeakSource,
 					clip,
 					{
 						startFrame: clip.waveformStartFrame,
@@ -495,12 +495,12 @@ export function createTimelineClipViewModel({
 			...(provideAudacitySpectrogram && spectralPcmChannels?.length
 				? { spectrogramWaveform: createSpectrogramSampleViews(
 					Array.from(spectralPcmChannels),
-					clip as Parameters<typeof createSpectrogramSampleViews>[1],
+					clip,
 					{
 						sourceFrameOffset: !waveformBuffer
 							? waveformPcmWindow?.startFrame ?? 0
 							: 0,
-						project: project as Parameters<typeof createSpectrogramSampleViews>[2]['project'],
+						project: project,
 					},
 				) }
 				: {}),

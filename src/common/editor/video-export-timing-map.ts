@@ -30,7 +30,7 @@ export function isVideoExportTimingMap(
 export function videoExportTimingMapEntries(
 	value: ReadonlyMap<string, BoundVideoSourceTimingView>,
 ): readonly TimingEntry[] {
-	const values = TIMING_MAPS.get(value as object);
+	const values = TIMING_MAPS.get(value);
 	if (!values) throw new TypeError('An authenticated video export timing map is required.');
 	return Object.freeze([...values].map(([sourceId, timing]): TimingEntry => (
 		Object.freeze([sourceId, timing])

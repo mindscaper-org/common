@@ -129,7 +129,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		}
 		const effect = (type === 'native-plugin' ? createNativePluginEffect(effectOptions) : createEffect(type, effectOptions)) as ControllerRackEffect;
 		assertStandardRackEffectConfiguration(project, scope, trackId, effect, engine.sampleRate, copy.effectUnsupported);
-		commit(rackCommand('effect/add', scope, trackId, { effect: effect as unknown as CommandObject }));
+		commit(rackCommand('effect/add', scope, trackId, { effect: effect as unknown }));
 		if (type === 'audacity-noise-reduction' && !effectOptions.context?.noiseProfile) {
 			setLocalizedStatus(setStatus, copy, "noiseReductionAddedDisabled");
 		}
@@ -378,7 +378,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		if (index < 0) throw createLocalizedError(Error, copy, 'rackEffectNotFound');
 		const effect = materializeRackEffect(effects[index]!, scope, trackId);
 		commit(rackCommand('effect/add', rackScope(scope), trackId, {
-			effect: effect as unknown as CommandObject,
+			effect: effect as unknown,
 			index: index + 1,
 		}));
 		return effect.id;
@@ -397,7 +397,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 				effectId: effect.id,
 			})),
 			...effects.map((effect) => rackCommand('effect/add', rackScope(scope), trackId, {
-				effect: effect as unknown as CommandObject,
+				effect: effect as unknown,
 			})),
 		];
 		if (commands.length) commit({ type: 'batch', commands });

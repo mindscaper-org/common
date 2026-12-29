@@ -75,7 +75,7 @@ export function claimSoundscaperNativeAudioCapture(value: Readonly<{
 		sessionId: value.sessionId,
 		context: value.context,
 		node: value.node,
-		stream: destination.stream as CaptureStream,
+		stream: destination.stream,
 		channelCount: boundedChannelCount(value.channelCount),
 		sampleRate: boundedSampleRate(value.sampleRate),
 		deviceId: value.deviceId ?? 'default',

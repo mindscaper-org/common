@@ -85,7 +85,7 @@ export function createIsolatedTrackRenderProjectV21(
 		effects: request.effects.map((effect) => ({ ...effect })),
 	};
 	if (!request.preserveTrackProcessing) delete track.envelope;
-	const isolatedWidths = resolveTerminalChannelWidths({ ...project, tracks: [track as IsolatedTrackRenderTrackV21] }, project.masterChannels).tracks;
+	const isolatedWidths = resolveTerminalChannelWidths({ ...project, tracks: [track] }, project.masterChannels).tracks;
 	const isolated = {
 		...project,
 		metadata: preMasterMetadata(project),

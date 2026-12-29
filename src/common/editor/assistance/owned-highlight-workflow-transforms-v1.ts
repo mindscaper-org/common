@@ -429,7 +429,7 @@ function reviewDuplication(value: unknown, count: number): readonly number[] {
 	if (!(value instanceof ArrayBuffer) && !ArrayBuffer.isView(value)) {
 		throw new TypeError('Highlight duplication requires a strict embedding matrix body.');
 	}
-	const matrix = reviewAssistanceEmbeddingMatrixV1(value as ArrayBuffer | ArrayBufferView);
+	const matrix = reviewAssistanceEmbeddingMatrixV1(value);
 	if (matrix.rowCount !== count) throw new RangeError('Highlight embeddings disagree with window order.');
 	const work = count * count * matrix.dimensions;
 	if (!Number.isSafeInteger(work) || work > MAXIMUM_DUPLICATION_MULTIPLY_ADDS) {

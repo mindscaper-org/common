@@ -51,7 +51,7 @@ export function createFramescaperCaptureSourceAdapterRouter<Stream = unknown, Tr
 		async openPreview(request: Parameters<CaptureSourcePortV1<Stream, Track>['openPreview']>[0]) {
 			const owner = active;
 			const lease = await owner.sourcePort.openPreview(request);
-			for (const source of lease.sources) sourceOwners.set(source as object, owner);
+			for (const source of lease.sources) sourceOwners.set(source, owner);
 			return Object.freeze({
 				sources: lease.sources,
 				dispose: () => lease.dispose(),
@@ -82,12 +82,12 @@ export function createFramescaperCaptureSourceAdapterRouter<Stream = unknown, Tr
 			active = selected;
 		},
 		createRecorder(request: FramescaperCaptureRecorderRequest<Stream, Track>) {
-			const owner = sourceOwners.get(request.source as object);
+			const owner = sourceOwners.get(request.source);
 			if (!owner) throw new Error('Capture recorder source has no adapter owner.');
 			return owner.createRecorder(request);
 		},
 		sourceIdentity(source: Readonly<CapturePreviewSource<Stream, Track>>, createId: (prefix: string) => string) {
-			const owner = sourceOwners.get(source as object);
+			const owner = sourceOwners.get(source);
 			if (!owner) throw new Error('Capture source identity has no adapter owner.');
 			const generated = createId(`${source.role}-capture-source`);
 			return owner.id === 'web-vcr' ? webVcrRecoveryOwnerId(generated) : generated;

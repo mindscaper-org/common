@@ -10,7 +10,7 @@ export function createDawprojectAudioWidthReader(
 	const canonical = [project.clips, project.sources].every(value => !value || Array.isArray(value)
 		&& value.every((item: unknown) => item && typeof item === 'object' && 'id' in item && typeof item.id === 'string'));
 	return (track, fallback) => {
-		if (!canonical) return audioTrackChannelCount(project, track, fallback) as number;
+		if (!canonical) return audioTrackChannelCount(project, track, fallback);
 		if (track.type === 'label') return fallback;
 		let width = 0;
 		for (const id of (track.clipIds || []) as Iterable<string>) {

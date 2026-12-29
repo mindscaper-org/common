@@ -41,5 +41,5 @@ export function resolveProjectExtensionCopy(
 			? formatLocalizedTemplate(template, { projectExtension })
 			: String(template ?? '');
 	}
-	return Object.freeze(resolved) as ProjectExtensionCopy;
+	return Object.freeze(resolved);
 }

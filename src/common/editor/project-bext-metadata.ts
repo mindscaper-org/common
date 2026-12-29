@@ -41,7 +41,7 @@ export function normalizeProjectBextMetadata(input: BextMetadataInput): ProjectB
 function validateCanonicalProjectBextMetadata(value: unknown): void {
 	const candidate = objectValue(value, 'project.metadata.bext');
 	if (candidate.version !== 2) throw new RangeError('project.metadata.bext.version must be 2.');
-	const normalized = normalizeProjectBextMetadata(candidate as BextMetadataInput);
+	const normalized = normalizeProjectBextMetadata(candidate);
 	const keys = Object.keys(candidate).sort();
 	const expectedKeys = [...BEXT_FIELDS].sort();
 	if (

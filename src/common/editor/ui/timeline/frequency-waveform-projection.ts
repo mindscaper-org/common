@@ -142,7 +142,7 @@ export function prepareFrequencyWaveformClipProjection(
 		&& windowRange.frameCount > 0 && sourceWindowCoversProjectedClip({
 			startFrame: windowRange.startFrame,
 			endFrame: windowRange.startFrame + windowRange.frameCount,
-		}, clip, options.project as (AudioWarpRuntimeProject & Readonly<Record<string, unknown>>) | null)
+		}, clip, options.project)
 		? window : null;
 	const source = currentWindow || analysis;
 	if (!source) return { source: null };

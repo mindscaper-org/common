@@ -49,7 +49,7 @@ type FetchLike = (input: string) => Promise<{ ok: boolean; status: number; blob(
  */
 export async function loadVideoBurnInFonts(
 	subsetIds: Iterable<unknown>,
-	fetchImpl: FetchLike | undefined = globalThis.fetch as FetchLike | undefined,
+	fetchImpl: FetchLike | undefined = globalThis.fetch,
 ): Promise<ReadonlyMap<string, Blob>> {
 	if (typeof fetchImpl !== 'function') throw new Error('Loading the caption font needs fetch.');
 	const wanted = new Set<string>();

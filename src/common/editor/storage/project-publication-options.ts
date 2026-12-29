@@ -77,7 +77,7 @@ export function projectPublicationWarningOptions(options: unknown): FileSizeWarn
 	}
 	if (record.signal != null && !(record.signal instanceof AbortSignal)) throw new TypeError('Project publication signal must be an AbortSignal.');
 	return { confirmFileSizeWarning: record.confirmFileSizeWarning as FileSizeWarningOptions['confirmFileSizeWarning'],
-		assertCurrent: record.assertCurrent as FileSizeWarningOptions['assertCurrent'], signal: record.signal as FileSizeWarningOptions['signal'] };
+		assertCurrent: record.assertCurrent as FileSizeWarningOptions['assertCurrent'], signal: record.signal };
 }
 
 /** Validate the closed optional admission hook accepted by project saves. */

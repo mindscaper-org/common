@@ -23,11 +23,11 @@ export function clipSourceSegments<T extends Clip>(clip: T, source: Source, samp
 			gain: 1, inverted: false, fadeInFrames: 0, fadeOutFrames: 0, envelope: [],
 			opaqueExtensions: withoutClipLoop(clip.opaqueExtensions) };
 		if (hasBefore) result.push({ ...plain, id: `${clip.id}:before`, active: false, timelineStartFrame: 0,
-			durationFrames: range.startFrame, sourceStartFrame: 0, sourceDurationFrames: clip.sourceStartFrame } as T & { active: boolean });
+			durationFrames: range.startFrame, sourceStartFrame: 0, sourceDurationFrames: clip.sourceStartFrame });
 		if (clip.durationFrames > 0 && clip.sourceDurationFrames > 0) result.push({ ...clip, id: `${clip.id}:source`, active: true, timelineStartFrame: range.startFrame });
 		if (hasAfter) result.push({ ...plain, id: `${clip.id}:after`, active: false, timelineStartFrame: range.endFrame,
 			durationFrames: range.totalFrames - range.endFrame, sourceStartFrame: clip.sourceStartFrame + clip.sourceDurationFrames,
-			sourceDurationFrames: source.frameCount - clip.sourceStartFrame - clip.sourceDurationFrames } as T & { active: boolean });
+			sourceDurationFrames: source.frameCount - clip.sourceStartFrame - clip.sourceDurationFrames });
 	} else if (clip.durationFrames > 0 && clip.sourceDurationFrames > 0) {
 		result.push({ ...clip, id: `${clip.id}:source`, active: true, timelineStartFrame: range.startFrame });
 	}

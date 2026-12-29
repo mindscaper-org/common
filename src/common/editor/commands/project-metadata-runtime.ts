@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { authoredAdmChannelCount, normalizeAdmProjectMetadata, type AdmProjectMetadataInput } from '../adm-project-metadata.ts';
-import { normalizeCartMetadata, type CartMetadataInput } from '../cart-metadata.ts';
-import { normalizeIxmlMetadata, type IxmlMetadataInput } from '../ixml.ts';
+import { normalizeCartMetadata } from '../cart-metadata.ts';
+import { normalizeIxmlMetadata } from '../ixml.ts';
 import { normalizeProjectBextMetadata } from '../project-bext-metadata.ts';
 import {
 	hasAdmMetadataProjectAuthority, hasBextMetadataProjectAuthority, hasCoreEditingProjectAuthority,
@@ -28,9 +28,9 @@ export function updateProjectMetadata(project: unknown, changes: unknown = {}): 
 		if (key === 'bext') {
 			next.bext = changes.bext == null ? null : normalizeProjectBextMetadata(changes.bext);
 		} else if (key === 'cart') {
-			next.cart = changes.cart == null ? null : normalizeCartMetadata(changes.cart as CartMetadataInput);
+			next.cart = changes.cart == null ? null : normalizeCartMetadata(changes.cart);
 		} else if (key === 'ixml') {
-			next.ixml = changes.ixml == null ? null : normalizeIxmlMetadata(changes.ixml as IxmlMetadataInput);
+			next.ixml = changes.ixml == null ? null : normalizeIxmlMetadata(changes.ixml);
 		} else if (key === 'adm') {
 			const adm = changes.adm == null ? null : normalizeAdmProjectMetadata(changes.adm as AdmProjectMetadataInput);
 			next.adm = adm;

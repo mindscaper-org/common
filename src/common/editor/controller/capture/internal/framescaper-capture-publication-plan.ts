@@ -163,7 +163,7 @@ export function planFramescaperCapturePublication(
 				...trackCommand,
 				index: trackIndex,
 				sequenceId: sequence.id,
-			} as AudioEditorCommand);
+			});
 			// Add both members without a link first. Current Framescaper command
 			// models validate fresh video boundaries independently; clip/link-av
 			// then assigns both IDs in one invariant-preserving child command.
@@ -348,7 +348,7 @@ function captureSource(
 			...existing as Readonly<Record<string, unknown>>,
 			framescaperCaptureV1: captureSummary,
 		},
-	}) as CommandObject;
+	});
 }
 
 function planExactLinks(
@@ -416,7 +416,7 @@ function createClip(
 		sourceStartFrame: 0,
 		sourceDurationFrames: positiveInteger(stream.source.frameCount, `${stream.role} audio frame count`),
 		warpMap: null,
-	} as CommandObject;
+	};
 	const sequenceStartFrame = options.forProjectBin ? 0 : requireInteger(stream.sequenceStartFrame);
 	return {
 		...common,
@@ -428,7 +428,7 @@ function createClip(
 		retimeMap: null,
 		speedRatio: 1,
 		videoEffects: [],
-	} as CommandObject;
+	};
 }
 
 function projectBinAddCommand(clip: CommandObject): AudioEditorCommand {

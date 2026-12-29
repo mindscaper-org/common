@@ -4,7 +4,7 @@ import { createLocalizedError, formatPresentationMessage } from '../../../../i18
 import { dialogueAlignmentTargets, type DialogueTargetProject } from '../../../dialogue-alignment-targets.ts';
 import { alignDialogueInWorker, type RenderedDialogueAlignment } from '../../../dialogue-alignment-worker-client.ts';
 import { createAudioClip, createAudioTrack } from '../../../project-media-factory.ts';
-import type { AudioEditorCommand, CommandObject } from '../../../commands/protocol.ts';
+import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import { EDITOR_PROJECT_TASK_SCOPE, EditorProjectChangedError, type EditorControllerLifetime, type EditorProjectToken } from '../../shared/lifecycle.ts';
 import type { DerivedSourceService } from './derived-audio/derived-source-service.ts';
 import { findControllerSource, type ControllerProject, type DerivedSourceRecord } from '../track-domain-types.ts';
@@ -121,9 +121,9 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 				timelineStartFrame: value.reference.startFrame, durationFrames: value.reference.frameCount, sourceStartFrame: 0, sourceDurationFrames: value.reference.frameCount,
 				effects: Array.isArray(replacementClip.effects) ? replacementClip.effects : [], effectsActive: replacementClip.effectsActive !== false });
 			deps.commit({ type: 'batch', commands: [
-				{ type: 'source/add', source: record.source as CommandObject },
-				{ type: 'track/add', track: track as CommandObject },
-				{ type: 'clip/add', trackId, clip: clip as CommandObject },
+				{ type: 'source/add', source: record.source },
+				{ type: 'track/add', track: track },
+				{ type: 'clip/add', trackId, clip: clip },
 			] }, { selectTrackId: trackId, selectClipId: clipId });
 			record = null; prepared = null; return clipId;
 		} catch (cause) { if (record) await deps.derivedSources.rollbackDerivedSources([record]); throw cause; }

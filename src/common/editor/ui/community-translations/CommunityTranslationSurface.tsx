@@ -2,7 +2,7 @@
 
 import { formatLocalizedTemplate } from '../localization-template.ts';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ROUTE_LOCALES, getLocaleDescriptor } from '../../../i18n/locales.js';
 import { COMMUNITY_TRANSLATIONS_COPY_BY_LOCALE } from '../../../i18n/community-translations-copy.ts';
@@ -161,7 +161,7 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 			: assessment?.invalid.some(({ key }) => key === selectedKey) ? copy.invalid : '';
 	return <section ref={panelRef} role="dialog" aria-label={copy.title} tabIndex={-1}
 		data-community-translation-surface data-side={side} dir={getLocaleDescriptor(locale)?.direction ?? 'ltr'}
-		className="community-translations" style={themeVariables as CSSProperties} onKeyDown={(event) => {
+		className="community-translations" style={themeVariables} onKeyDown={(event) => {
 			if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
 			if (event.key === 'Tab') event.stopPropagation();
 			if (event.key === 'Escape' && !picking) { event.preventDefault(); event.stopPropagation(); close(); }

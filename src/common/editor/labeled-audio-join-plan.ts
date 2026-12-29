@@ -69,7 +69,7 @@ export function planLabeledAudioJoinRuns(
 
 	function root(index: number): number {
 		if (parents[index] !== index) parents[index] = root(parents[index]!);
-		return parents[index]!;
+		return parents[index];
 	}
 }
 

@@ -44,7 +44,7 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 		const owner = new Author({ withOriginalFrame, develop, signal: stop.signal,
 			isCurrent: () => live.current && activeToken.current === token && latest.current.withOriginalFrame === withOriginalFrame
 				&& latest.current.develop === develop && latest.current.nativeCurrent === nativeCurrent && latest.current.isCurrent() });
-		return { token, owner, stop, retirement: { begun: false }, opening: { work: Promise.resolve() }, painting: { work: Promise.resolve() as Promise<unknown> } };
+		return { token, owner, stop, retirement: { begun: false }, opening: { work: Promise.resolve() }, painting: { work: Promise.resolve() } };
 	}, [withOriginalFrame, develop, nativeCurrent, lifecycle]);
 	activeToken.current = generation.token;
 	const { owner } = generation;

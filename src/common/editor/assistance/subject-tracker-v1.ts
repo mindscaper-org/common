@@ -451,7 +451,7 @@ function exactRecord<const Field extends string>(
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key as Field))) {
 		throw new TypeError(`The ${label} has unsupported fields.`);
 	}
-	return record as Record<Field, unknown>;
+	return record;
 }
 
 function integer(value: unknown, minimum: number, maximum: number, label: string): number {

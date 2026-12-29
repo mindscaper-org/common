@@ -83,7 +83,7 @@ export async function prepareDirectBwfDestination(
 	});
 	return openDirectPcmDestination(
 		prepared,
-		plan.outputFileBytesPerRender as number,
+		plan.outputFileBytesPerRender,
 		BWF_CONTAINER_LABEL, 'exact', {}, { signal, confirmFileSizeWarning: settings.confirmFileSizeWarning },
 	);
 }

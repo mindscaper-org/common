@@ -95,7 +95,7 @@ export function preparePhotoDevelopPresentationViewForProfileV1(profile: PhotoDe
 	if ((rawSelection === undefined) !== (overlay === undefined)) throw new TypeError('Mask overlay requires both a selection and a canvas target.');
 	if (overlay !== undefined && (!overlay || typeof overlay !== 'object' || overlay === before || overlay === after)) throw new TypeError('Mask overlay requires a distinct canvas target.');
 	const maskOverlay = rawSelection === undefined ? undefined : prepareImageDevelopMaskOverlaySelectionV1(rawSelection);
-	const result = Object.freeze({ photoId: id, develop, resolution, revision: revision as number | undefined, before: before as HTMLCanvasElement, after: after as HTMLCanvasElement,
+	const result = Object.freeze({ photoId: id, develop, resolution, revision: revision, before: before as HTMLCanvasElement, after: after as HTMLCanvasElement,
 		...(maskOverlay ? { maskOverlay, maskOverlayMode, overlay: overlay as HTMLCanvasElement } : {}), ...(softProof ? { softProof } : {}), ...(renderer ? { previewRenderer: renderer } : {}), ...(inputQuality ? { inputQuality } : {}) });
 	PREPARED.set(result, profile); return result;
 }

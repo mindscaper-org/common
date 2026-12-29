@@ -195,8 +195,8 @@ export function masteringSequenceDeliveryConversions(
 	if (!isDeliveryPlan(plan) || plan.segments.length === 0) return Object.freeze([]);
 	const conversions: MasteringSequenceDeliveryConversion[] = plan.segments.map((segment) => Object.freeze({
 		code: 'delivery.mastering-sequence-entry',
-		disposition: 'preserved' as DeliveryDisposition,
-		severity: 'info' as DeliverySeverity,
+		disposition: 'preserved',
+		severity: 'info',
 		scope: Object.freeze({ kind: 'mastering-sequence-entry', id: segment.entryId }),
 		data: Object.freeze({
 			title: segment.title,

@@ -103,7 +103,7 @@ export function migrateNativeQueueRecordV2ToV3(value: NativeQueueRecordV2): Nati
 	const migrated = Object.freeze({
 		...value,
 		recordVersion: NATIVE_QUEUE_RECORD_V3_VERSION,
-		planVersion: value.planVersion as NativeQueuePlanVersionV3,
+		planVersion: value.planVersion,
 		state: settled ? value.state : 'blocked',
 		progress: settled ? value.progress : null,
 		lastFailureCode: value.state === 'completed' ? value.lastFailureCode : 'unsupported-plan-version',
