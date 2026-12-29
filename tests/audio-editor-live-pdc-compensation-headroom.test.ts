@@ -116,10 +116,10 @@ test('a live PDC revision inside the admitted range reaches the graph unclamped'
 	const context = new FakeContext();
 	const graph = buildProjectGraphV21(
 		context as never, context.createGain() as never, projectAtZeroLatency() as never,
-		{ metering: false, includeTrackPan: false, monitoring: false } as never,
+		{ metering: false, includeTrackPan: false, monitoring: false },
 	);
 	const plan = compileProjectPathPdcPlanV21(
-		projectWithNativeLatency(CLAIMED_FRAMES) as never, { sampleRate: SAMPLE_RATE },
+		projectWithNativeLatency(CLAIMED_FRAMES), { sampleRate: SAMPLE_RATE },
 	);
 	const compensated = [...plan.edgeCompensationFrames].filter(([, frames]) => frames > 0);
 	assert.deepEqual(
@@ -144,11 +144,11 @@ test('a live PDC revision beyond the built delay is refused rather than truncate
 	const context = new FakeContext();
 	const graph = buildProjectGraphV21(
 		context as never, context.createGain() as never, projectAtZeroLatency() as never,
-		{ metering: false, includeTrackPan: false, monitoring: false } as never,
+		{ metering: false, includeTrackPan: false, monitoring: false },
 	);
 	const beyond = Math.ceil((NATIVE_EFFECT_LATENCY_MAX_SECONDS + 10) * SAMPLE_RATE);
 	const plan = compileProjectPathPdcPlanV21(
-		projectWithNativeLatency(beyond) as never, { sampleRate: SAMPLE_RATE },
+		projectWithNativeLatency(beyond), { sampleRate: SAMPLE_RATE },
 	);
 	assert.throws(
 		() => commitRevision(graph, context, { atFrame: 128, blockFrames: 128, pdcErrorSamples: 0, plan }),

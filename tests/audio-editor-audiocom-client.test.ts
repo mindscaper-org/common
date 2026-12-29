@@ -54,8 +54,8 @@ test('keeps file bytes as a Blob and preserves opt-in visibility and download me
 	const headers = new Headers(captured?.init?.headers);
 	assert.equal(headers.get('X-Audiocom-Filename'), 'forest%20take.wav');
 	assert.equal(headers.get('X-Audiocom-Content-Length'), '4');
-	assert.equal(new URL(captured!.url).searchParams.get('listed'), '0');
-	assert.equal(new URL(captured!.url).searchParams.get('downloadable'), '0');
+	assert.equal(new URL(captured.url).searchParams.get('listed'), '0');
+	assert.equal(new URL(captured.url).searchParams.get('downloadable'), '0');
 });
 
 test('resolves previews through the desktop protocol and rejects foreign preview links', async () => {

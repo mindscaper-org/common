@@ -93,7 +93,7 @@ test('the trim becomes one batch that moves the media and the edits together', a
 	assert.equal(result.remappedClips, 2);
 	assert.equal(result.command?.type, 'batch');
 
-	const after = applyEditorCommand(before, result.command!, { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(before, result.command, { now: NOW }) as ProjectRecord;
 	const source = after.sources[0] as Record<string, unknown>;
 	assert.equal(source.storageKey, 'src.trimmed');
 	assert.equal(source.contentSha256, 'cd'.repeat(32));
@@ -218,7 +218,7 @@ test('a video source is rewritten in pictures and told both of its lengths', asy
 		projectBin: { clips: [] },
 	});
 
-	const result = await edit(before as never);
+	const result = await edit(before);
 	const after = applyEditorCommand(before, result.command!, { now: NOW }) as typeof before;
 	const rewritten = after.sources[0] as Record<string, unknown>;
 	assert.equal(rewritten.storageKey, 'vid.trimmed');

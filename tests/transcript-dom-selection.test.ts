@@ -14,7 +14,7 @@ test('transcript deletion resolves both sides of spaces and paragraph boundaries
 	context.after(restoreNode);
 	const root = dom.window.document.querySelector('div')!;
 	const spans = root.querySelectorAll<HTMLElement>('[data-transcript-word]');
-	const words: readonly TranscriptEditingWord[] = ['one', 'two'].map((id, index) => ({ id, text: spans[index]!.textContent!,
+	const words: readonly TranscriptEditingWord[] = ['one', 'two'].map((id, index) => ({ id, text: spans[index]!.textContent,
 		speaker: null, trackId: 'track', trackName: 'Track', clipId: 'clip', startFrame: index * 100,
 		endFrame: (index + 1) * 100, granularity: 'word', locked: false }));
 	const caret = (node: Node, offset: number) => {

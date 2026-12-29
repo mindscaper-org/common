@@ -45,7 +45,7 @@ class Worker implements OfxIsolatedWorkerPort {
 	async runJob<Kind extends 'ofx-scan' | 'ofx-host'>(
 		request: HelperJobRequest<Kind>,
 	): Promise<unknown> {
-		this.requests.push(request as HelperJobRequest<'ofx-scan' | 'ofx-host'>);
+		this.requests.push(request);
 		const failure = this.failures.shift();
 		if (failure) throw failure;
 		if (request.kind === 'ofx-scan') throw new Error('scan is not used by this fixture');
@@ -275,7 +275,7 @@ test('crash and quarantine preserve fresh frozen playback; cancellation remains 
 	cancelling.runJob = async function runJob<Kind extends 'ofx-scan' | 'ofx-host'>(
 		request: HelperJobRequest<Kind>,
 	): Promise<unknown> {
-		this.requests.push(request as HelperJobRequest<'ofx-scan' | 'ofx-host'>);
+		this.requests.push(request);
 		controller.abort();
 		throw new DOMException('cancelled', 'AbortError');
 	};

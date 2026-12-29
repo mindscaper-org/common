@@ -42,7 +42,7 @@ test('encoded capture passes verified bytes to the preferred IndexedDB fallback'
 	assert.equal(await preferred.backend(spool.spoolToken), 'chunk-fallback');
 	const parts = await collect(spools.read(appended));
 	assert.equal(parts[0]?.payload.size, size);
-	assert.deepEqual(new Uint8Array(await read.call(parts[0]!.payload)), new Uint8Array(size).fill(41));
+	assert.deepEqual(new Uint8Array(await read.call(parts[0].payload)), new Uint8Array(size).fill(41));
 	assert.deepEqual(new Uint8Array(await read.call(parts[1]!.payload)), Uint8Array.of(17, 200));
 });
 

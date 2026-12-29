@@ -185,7 +185,7 @@ test('Save uses a new destination after a read-only Scape reopen or an external 
 	let closeResponse = 2, pickCount = 0;
 	const exportStore = createSoundscaperEphemeralProjectStore(), scapeProjectRuntime = createSoundscaperScapeNativeRuntime();
 	const indexedDB = createInstrumentedIndexedDB();
-	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets } as never);
+	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 10 });
 	t.after(async () => {
 		originals.dispose();
@@ -323,7 +323,7 @@ test('native File Save As publishes the owned revision when the reusable origina
 	const originalPath = join(root, 'Original.sscape'), destination = join(root, 'Copy.sscape');
 	const followupPath = join(root, 'Follow-up.sscape'), cancelledPath = join(root, 'Superseded.sscape');
 	const owner = Object.freeze({});
-	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets } as never);
+	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 1 });
 	const registry = new ProjectFileAssociations(join(root, 'associations.json'), originals);
 	const store = createSoundscaperProjectStore({ indexedDB: createInstrumentedIndexedDB(), preferOpfs: false });

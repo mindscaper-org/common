@@ -52,8 +52,8 @@ test('stored streaming peaks agree with the in-memory pyramid', async () => {
 		},
 	};
 	const stored = levelAt(await generateStoredWaveformPeaksFallback(
-		store as never,
-		{ id: 'hot-source', storageKey: 'hot-source', channelCount: 1, frameCount: data.length } as never,
+		store,
+		{ id: 'hot-source', storageKey: 'hot-source', channelCount: 1, frameCount: data.length },
 	));
 	const memory = levelAt(generateWaveformPeaksFallback([data]));
 

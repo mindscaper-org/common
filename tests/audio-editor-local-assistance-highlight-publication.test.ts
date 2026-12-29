@@ -12,7 +12,6 @@ import {
 import {
 	reviewFramescaperAssistanceHighlightsV1,
 } from '../src/framescaper/editor-local-assistance-highlight-review.ts';
-import type { FramescaperProjectCommandAssistance } from '../src/framescaper/editor-project-assistance-commands.ts';
 import {
 	createFramescaperProjectHistoryAssistance,
 	executeFramescaperProjectCommandAssistance,
@@ -51,7 +50,7 @@ function project(linked = true): FramescaperProjectAssistance {
 	options.tracks = records(options.tracks).map((track) => ({
 		...track, laneGroupId: 'original-lane-group',
 	}));
-	return createFramescaperProjectAssistance(PROFILE, options as never);
+	return createFramescaperProjectAssistance(PROFILE, options);
 }
 
 function fence(value: FramescaperProjectAssistance): AssistanceWorkflowFenceV1 {
@@ -154,7 +153,7 @@ function harness(initial = project(), createId: (prefix: string) => string = inc
 		commit: (command) => {
 			commits += 1;
 			history = executeFramescaperProjectCommandAssistance(
-				PROFILE, history, command as FramescaperProjectCommandAssistance, { now: NOW },
+				PROFILE, history, command, { now: NOW },
 			);
 		},
 	});

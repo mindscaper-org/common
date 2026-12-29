@@ -14,7 +14,7 @@ test('existing spectral band cancellation restores its draft and cannot publish 
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	globals.React = React;
-	const owner = dom.container.ownerDocument.defaultView as unknown as Window;
+	const owner = dom.container.ownerDocument.defaultView as Window;
 	const callbacks = new Set<EventListenerOrEventListenerObject>();
 	owner.addEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.add(callback); };
 	owner.removeEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.delete(callback); };

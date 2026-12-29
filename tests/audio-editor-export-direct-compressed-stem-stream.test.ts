@@ -16,7 +16,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 
 test('streams variable compressed entries through one retained stem and commits their actual ZIP size', async (context) => {
 	const plan = actualPlan();
-	const contract = captureDirectCompressedStemArchiveContract(plan as never);
+	const contract = captureDirectCompressedStemArchiveContract(plan);
 	assert.ok(contract);
 	const entries = [
 		new Uint8Array(contract.entryMaximumByteLength).fill(1),
@@ -97,7 +97,7 @@ test('streams variable compressed entries through one retained stem and commits 
 
 test('streams centrally admitted offline compressed entries under the same bounded contract', async () => {
 	const plan = actualPlan(0);
-	const contract = captureDirectCompressedStemArchiveContract(plan as never);
+	const contract = captureDirectCompressedStemArchiveContract(plan);
 	assert.ok(contract);
 	assert.equal(contract.renderStrategy, 'offline');
 	const target = preparedStream();
@@ -157,7 +157,7 @@ test('offline admission fingerprint drift aborts before rendering an entry', asy
 
 test('compressed entry admission accepts its exact ceiling and refuses zero, ceiling plus one, and false reports', async () => {
 	const plan = actualPlan();
-	const contract = captureDirectCompressedStemArchiveContract(plan as never);
+	const contract = captureDirectCompressedStemArchiveContract(plan);
 	assert.ok(contract);
 	const cases = [
 		{ label: 'zero', bytes: new Uint8Array(0), report: 0 },

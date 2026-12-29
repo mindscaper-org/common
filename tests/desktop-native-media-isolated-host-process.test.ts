@@ -40,8 +40,8 @@ test('the media invoker uses its machine-authenticated loader closure, fd3, and 
 		'evaluated-rgba-frame-pack', 'staged-audio-mix',
 	]);
 	await Promise.all([
-		writeInput(handle.inputs![0]!.sink, Buffer.from('video-body')),
-		writeInput(handle.inputs![1]!.sink, Buffer.from('audio-body')),
+		writeInput(handle.inputs[0]!.sink, Buffer.from('video-body')),
+		writeInput(handle.inputs[1]!.sink, Buffer.from('audio-body')),
 	]);
 	const result = await handle.completion;
 	assert.equal(result.exitCode, 0, result.stderr);

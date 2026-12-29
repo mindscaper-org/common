@@ -284,7 +284,7 @@ test('Close hands the owning document to the close callback', async () => {
 		await mounted.openMenu();
 		const close = mounted.menuItems().at(-1);
 		assert.equal(close?.querySelector('.context-menu-item-label')?.textContent, 'Close');
-		await act(async () => reactProps(close!).onClick({}));
+		await act(async () => reactProps(close).onClick({}));
 		assert.equal(closes.length, 1);
 		assert.equal(closes[0], mounted.dom.container.ownerDocument);
 		assert.deepEqual(docks, []);

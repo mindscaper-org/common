@@ -167,16 +167,16 @@ test('the capability gate refuses the commands, directly and inside a batch', ()
 		type: 'mastering-sequence/rename', sequenceId: 'album', name: 'x',
 	} as never;
 	assert.throws(
-		() => assertEditorCommandCapabilities(command, CAPABILITIES as never, 'Framescaper'),
+		() => assertEditorCommandCapabilities(command, CAPABILITIES, 'Framescaper'),
 		/masteringSequences/u,
 	);
 	assert.throws(
 		() => assertEditorCommandCapabilities(
-			{ type: 'batch', commands: [command] } as never, CAPABILITIES as never, 'Framescaper',
+			{ type: 'batch', commands: [command] }, CAPABILITIES, 'Framescaper',
 		),
 		/masteringSequences/u,
 	);
 	assert.doesNotThrow(() => assertEditorCommandCapabilities(
-		command, { ...CAPABILITIES, masteringSequences: true } as never, 'Soundscaper',
+		command, { ...CAPABILITIES, masteringSequences: true }, 'Soundscaper',
 	));
 });

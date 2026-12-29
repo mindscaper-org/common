@@ -218,7 +218,7 @@ test('Freesound import snapshots attribution and sends a local OGG through norma
 	assert.equal(imports.length, 1);
 	assert.equal(imports[0]?.file.name, 'Rain close.ogg');
 	assert.equal(imports[0]?.file.type, 'audio/ogg');
-	assert.deepEqual(new Uint8Array(await imports[0]!.file.arrayBuffer()), Uint8Array.of(0x4f, 0x67, 0x67, 0x53));
+	assert.deepEqual(new Uint8Array(await imports[0].file.arrayBuffer()), Uint8Array.of(0x4f, 0x67, 0x67, 0x53));
 	assert.equal(imports[0]?.options.destination, 'timeline');
 	assert.equal(imports[0]?.options.trackId, 'track-a');
 	assert.equal(imports[0]?.options.timelineStartFrame, 24_000);

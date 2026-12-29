@@ -231,7 +231,7 @@ test('native PCM stems remain on their existing exact direct route', async () =>
 test('offline-memory refusal must remain exact', () => {
 	const plan = actualPlan('mp3', { bitRate: 320, livePcmBytes: 0 }, 33_685_504);
 	assert.equal(record(plan.render).reason, 'offline-render-output-memory');
-	assert.ok(captureDirectCompressedStemArchiveContract(plan as never));
+	assert.ok(captureDirectCompressedStemArchiveContract(plan));
 
 	const drifted = structuredClone(plan);
 	const refusal = record(record(drifted.render).offlineRenderAdmission);

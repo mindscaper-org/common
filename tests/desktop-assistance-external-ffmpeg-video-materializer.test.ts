@@ -64,8 +64,8 @@ test('the admitted FFmpeg materializer decodes exact ordinals into bounded visua
 	});
 	const packs = await materializer.materializeFramePack!(frameRequest());
 	assert.ok(packs);
-	assert.equal(packs!.length, 1);
-	const reviewed = reviewAssistanceVisualFramePackV2(packs![0]!);
+	assert.equal(packs.length, 1);
+	const reviewed = reviewAssistanceVisualFramePackV2(packs[0]!);
 	assert.deepEqual({ sourceWidth: reviewed.sourceWidth, sourceHeight: reviewed.sourceHeight,
 		rasterWidth: reviewed.rasterWidth, rasterHeight: reviewed.rasterHeight,
 		frameCount: reviewed.frameCount }, {
@@ -79,8 +79,8 @@ test('the admitted FFmpeg materializer decodes exact ordinals into bounded visua
 	const tagged = await materializer.resolveVisualTags!({ request: {} as AssistanceWorkflowV1,
 		plan: PLAN, matrix: visualTagMatrix(), signal: new AbortController().signal });
 	assert.ok(tagged);
-	assert.equal(reviewAssistanceEmbeddingMatrixV1(tagged!.matrix).rowCount, 2);
-	assert.deepEqual(tagged!.tags.map(({ resultId, tags }) => ({ resultId,
+	assert.equal(reviewAssistanceEmbeddingMatrixV1(tagged.matrix).rowCount, 2);
+	assert.deepEqual(tagged.tags.map(({ resultId, tags }) => ({ resultId,
 		tags: tags.map(({ tag }) => tag) })), [
 		{ resultId: 'visual-sample:0', tags: ['person'] },
 		{ resultId: 'visual-sample:1', tags: ['outdoor'] },
@@ -109,10 +109,10 @@ test('the admitted FFmpeg materializer emits ordered strict packs beyond 341 lon
 	const packs = await materializer.materializeFramePack!({ ...frameRequest(),
 		plan: { ...PLAN, width: 1, height: 1, frames } });
 	assert.ok(packs);
-	assert.deepEqual(packs!.map((pack) => reviewAssistanceVisualFramePackV2(pack).frameCount),
+	assert.deepEqual(packs.map((pack) => reviewAssistanceVisualFramePackV2(pack).frameCount),
 		[1_024, 2]);
 	assert.deepEqual(calls.map(({ sourceFrames }) => sourceFrames.length), [1_024, 2]);
-	assert.equal(reviewAssistanceVisualFramePackV2(packs![1]!).frame(0).sourceFrame, 10_240);
+	assert.equal(reviewAssistanceVisualFramePackV2(packs[1]!).frame(0).sourceFrame, 10_240);
 });
 
 function visualTagMatrix(): Uint8Array {

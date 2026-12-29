@@ -27,7 +27,7 @@ test('Audacity storage plans keep shared, reordered and silent blocks without mu
 	assert.equal(plan.backingSources[0]?.frameCount, 6);
 	assert.equal(plan.sequences.length, 2);
 	const reads: number[] = [];
-	const backing = plan.backingSources[0]!;
+	const backing = plan.backingSources[0];
 	for await (const _chunk of streamAup4SourceAudio(backing, (block) => {
 		reads.push(block.blockId);
 		return Float32Array.of(block.blockId, 0, -block.blockId);

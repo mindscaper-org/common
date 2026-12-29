@@ -65,7 +65,7 @@ function fixture() {
 			sourceChannelsForEdit: async () => [new Float32Array(4).fill(0.25), new Float32Array(4).fill(-0.25)],
 			async persistDerivedSource(template, channels, name) {
 				const id = createId('source');
-				return { source: { ...template, id, storageKey: id, name, channelCount: channels.length } as ControllerSource,
+				return { source: { ...template, id, storageKey: id, name, channelCount: channels.length },
 					channels, buffer: null };
 			}, rollbackDerivedSources: async () => {},
 			persistRenderedMixSource: async () => { throw new Error('Unexpected mix render.'); },
@@ -112,7 +112,7 @@ test('the public controller previews stereo routing from the authored document, 
 	const before = controller.getSnapshot().project!.mixer;
 	const split = await controller.actions.track.splitStereoLR(trackId);
 	assert.ok(split);
-	const graph = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	for (const id of [split.leftTrackId, split.rightTrackId]) {
 		const outgoing = graph.edges.filter(edge => edge.source.kind === 'track' && edge.source.id === id);
 		assert.equal(outgoing.length, 2);

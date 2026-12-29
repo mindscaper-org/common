@@ -62,7 +62,7 @@ function frozenProject() {
 	const track = createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id],
 		effects: [{ id: 'voice-delay', type: 'delay', enabled: true, params: {} }] });
 	const project = createSoundscaperProject({ id: 'freeze-edit', tracks: [track], clips: [clip], sources: [live] });
-	const sourceContentIdentities = [{ sourceId: live.id, contentSha256: live.contentSha256! }];
+	const sourceContentIdentities = [{ sourceId: live.id, contentSha256: live.contentSha256 }];
 	const freeze = { schemaVersion: 1 as const, derivedSourceId: 'voice-freeze', renderStartFrame: 0,
 		renderFrameCount: 1024, capturePosition: 'post-insert-pre-strip' as const,
 		...computeAudioTrackFreezeDigestsV1({ sampleRate: project.sampleRate,

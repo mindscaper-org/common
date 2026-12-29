@@ -34,7 +34,7 @@ test('reviewed music is rescaled into the project clock and imported beside the 
 	assert.equal(published[0]!.document.tracks[0]!.durationFrames, 48_000);
 	const provenance = published[0]!.document.tracks[0]!.events?.[0];
 	assert.equal(provenance?.metaType, 1);
-	assert.match(new TextDecoder().decode(new Uint8Array(provenance!.data)), /"resultSha256":"1212/iu);
+	assert.match(new TextDecoder().decode(new Uint8Array(provenance.data)), /"resultSha256":"1212/iu);
 	assert.deepEqual(published[0]!.document.tracks[0]!.notes.map(({ pitch, startFrame, durationFrames, velocity }) => ({ pitch, startFrame, durationFrames, velocity })),
 		[{ pitch: 69, startFrame: 4800, durationFrames: 24000, velocity: 96 }]);
 });

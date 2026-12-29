@@ -281,7 +281,7 @@ test('every loudness code the collector accepts is one the exporter actually wri
 		[deliveredLoudness({ outcome: 'ceiling-limited', targetShortfallLu: 2 }), 'delivery.loudness-target-missed'],
 		[deliveredLoudness({ measuredLoudnessLufs: null }), 'delivery.loudness-unmeasurable'],
 	] as const) {
-		const report = audioReport({ loudness: loudness as Record<string, unknown> });
+		const report = audioReport({ loudness: loudness });
 		const item = report.items.find(({ code }) => code.startsWith('delivery.loudness'));
 		assert.equal(item?.code, expected);
 		assert.ok(
@@ -358,7 +358,7 @@ test('a run that hides a trial, an artifact, or a field is rejected rather than 
 		[{ workloadId: 'something-else' }, /must name workload/u],
 		[{ schemaVersion: 2 }, /schemaVersion must be 1/u],
 	] as const) {
-		assert.throws(() => metrics(measurement(override as never)), pattern, JSON.stringify(override));
+		assert.throws(() => metrics(measurement(override)), pattern, JSON.stringify(override));
 	}
 });
 

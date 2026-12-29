@@ -114,7 +114,7 @@ function audacityStereoPlayback(project: ReturnType<typeof programme>, samples: 
 			const channels = samples.get(clip.sourceId);
 			assert.equal(channels?.length, 2);
 			for (const [channel, destination] of output.entries()) {
-				const source = channels![channel]!;
+				const source = channels[channel]!;
 				for (let frame = 0; frame < clip.sourceDurationFrames; frame++) {
 					destination[start + frame] = destination[start + frame]! + Math.fround(gain * source[clip.sourceStartFrame + frame]!);
 				}

@@ -248,7 +248,7 @@ test('Framescaper v1 schedules shared V21 automation against active graph parame
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		mixer: {},
 		automationLanes: [lane()],
-	} as EngineProject, registry, {
+	}, registry, {
 		fromFrame: 0,
 		toFrame: 20,
 		contextStartTime: 1,

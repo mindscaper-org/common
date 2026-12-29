@@ -118,7 +118,7 @@ test('the delivery queue is menu-reached and opens its own surface', () => {
 		actionRuntime: null,
 		actions: createMenuActionFixture({
 			openDeliveryQueue: () => { opened.push('delivery-queue'); },
-		} as Record<string, unknown>),
+		}),
 	} as never);
 
 	const file = menus.find(({ id }: { id: string }) => id === 'file');

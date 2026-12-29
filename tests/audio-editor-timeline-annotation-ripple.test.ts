@@ -256,7 +256,7 @@ test('malformed or forged annotation operations reject the complete edit without
 	const legacyCommand = prepareRangeDeleteCommand({
 		...structuredClone(project),
 		schemaVersion: 10,
-	} as never, {
+	}, {
 		startFrame: 10, endFrame: 20, rippleMode: 'track',
 	});
 	assert.equal(Object.hasOwn(legacyCommand, 'annotationRippleOperations'), false);
@@ -271,12 +271,12 @@ test('history undo and redo restore the exact pre- and post-ripple annotation st
 	const before = annotationState(project);
 	let history = createEditorHistory(project);
 	history = executeEditorCommand(history, preparedRipple(project, 10, 20, ['main-track']), { now: NOW });
-	const after = annotationState(history.present as ReturnType<typeof createCurrentAudioEditorProject>);
+	const after = annotationState(history.present);
 	assert.notDeepEqual(after, before);
 	history = undoEditorCommand(history, { now: NOW });
-	assert.deepEqual(annotationState(history.present as ReturnType<typeof createCurrentAudioEditorProject>), before);
+	assert.deepEqual(annotationState(history.present), before);
 	history = redoEditorCommand(history, { now: NOW });
-	assert.deepEqual(annotationState(history.present as ReturnType<typeof createCurrentAudioEditorProject>), after);
+	assert.deepEqual(annotationState(history.present), after);
 });
 
 function preparedRipple(

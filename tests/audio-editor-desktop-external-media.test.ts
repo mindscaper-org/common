@@ -222,7 +222,7 @@ test('external video reopens and a consolidated copy opens without its original'
 		const imported = await importBaselineScapeProject(exported.blob, store, { resolveExternalMedia: async () => video });
 		const commands = await prepareExternalMediaConsolidation(imported.project, store, () => {});
 		assert.equal(commands.length, 1);
-		Object.assign(imported.project.sources[0]!, commands[0]!.changes);
+		Object.assign(imported.project.sources[0], commands[0]!.changes);
 		const consolidated = await exportScapeProject(imported.project, store, { externalMedia: true });
 		assert.equal(consolidated.manifest.assets[0]?.encoding, 'original');
 		const restored = await importBaselineScapeProject(consolidated.blob, fresh);

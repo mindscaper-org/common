@@ -253,7 +253,7 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 }> = {}) {
 	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-desktop-readback-'));
 	const owner = {};
-	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets } as never);
+	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: name => name, maximumCount: 8 });
 	const associations = new ProjectFileAssociations(join(directory, 'project-associations.json'), originals);
 	context.after(async () => { originals.dispose(); await Promise.all([reads.dispose(), saves.dispose()]); await rm(directory, { recursive: true, force: true }); });

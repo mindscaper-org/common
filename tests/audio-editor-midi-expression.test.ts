@@ -80,7 +80,7 @@ test('sustain and expressive MIDI events produce identical PCM for independently
 	const whole = renderMidiFrames([note], 'triangle', RATE, 0, 3_000, events);
 	const chunks = new Float32Array(3_000);
 	for (const [start, count] of [[0, 617], [617, 791], [1_408, 1_592]]) {
-		chunks.set(renderMidiFrames([note], 'triangle', RATE, start!, count!, events), start!);
+		chunks.set(renderMidiFrames([note], 'triangle', RATE, start!, count!, events), start);
 	}
 	assert.deepEqual(chunks, whole);
 	assert.ok(energy(whole.slice(1_100, 2_000)) > 0);

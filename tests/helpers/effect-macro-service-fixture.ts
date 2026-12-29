@@ -123,7 +123,7 @@ export function createHarness(options: Readonly<{
 		renderSnapshot: async (snapshot) => {
 			const captured = structuredClone(snapshot) as unknown as Readonly<Record<string, unknown>>;
 			snapshots.push(captured);
-			options.validateRenderSnapshot?.(snapshot as unknown as Readonly<Record<string, unknown>>);
+			options.validateRenderSnapshot?.(snapshot as Readonly<Record<string, unknown>>);
 			return render.promise;
 		},
 		renderStagedSnapshot: async (snapshot, range, sourceBuffers) => {
@@ -155,7 +155,7 @@ export function createHarness(options: Readonly<{
 			bufferSampleRates.push(sampleRate);
 			return { channels: channels.map((channel) => channel.slice()) };
 		},
-		audioBufferChannels: (buffer) => [...buffer.channels as readonly Float32Array[]],
+		audioBufferChannels: (buffer) => [...buffer.channels],
 		matchAudacitySelectionChannels: (channels) => [...channels],
 		persistAudacityEffectResult: async (...args) => {
 			persisted.push(args);

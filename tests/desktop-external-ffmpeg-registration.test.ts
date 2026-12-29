@@ -68,10 +68,10 @@ test('registration composes Browse, probe, confirmation, install, and exact IPC 
 	assert.deepEqual(probes, [], 'an unconfigured startup must not discover or execute FFmpeg');
 	assert.deepEqual([...handlers.keys()], ['status', 'choose', 'clear', 'rescan', 'install']);
 	assert.deepEqual(directories, [['/user-data/external-ffmpeg', { recursive: true, mode: 0o700 }]]);
-	assert.equal((await handlers.get('status')?.({} as never) as { state: string }).state, 'unconfigured');
-	assert.equal((await handlers.get('choose')?.({} as never) as { state: string }).state, 'ready');
+	assert.equal((await handlers.get('status')?.({}) as { state: string }).state, 'unconfigured');
+	assert.equal((await handlers.get('choose')?.({}) as { state: string }).state, 'ready');
 	assert.equal(settings.snapshot().externalFfmpegSelection?.executablePath, PATH);
-	assert.equal((await handlers.get('install')?.({} as never) as { state: string }).state, 'ready');
+	assert.equal((await handlers.get('install')?.({}) as { state: string }).state, 'ready');
 	assert.equal(installs.length, 1);
 	assert.match(JSON.stringify(dialogs), /brew install ffmpeg/u);
 	assert.equal(registration.service.admission()?.executablePath, PATH);

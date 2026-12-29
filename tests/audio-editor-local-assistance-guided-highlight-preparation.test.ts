@@ -76,7 +76,7 @@ test('guided highlight preparation authenticates linked A/V and emits bounded JS
 		candidateId: `highlight:${VIDEO_SHA256.slice(0, 12)}:0:15`,
 		energyDynamics: 0.888889,
 	}]);
-	const transcript = await jsonBody(result.transcript!.bytes);
+	const transcript = await jsonBody(result.transcript.bytes);
 	assert.equal(transcript.kind, 'highlight-transcript-signals');
 	assert.deepEqual((transcript.signals as readonly Record<string, unknown>[])
 		.map(({ candidateId }) => candidateId),

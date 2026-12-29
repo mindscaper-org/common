@@ -285,7 +285,7 @@ test('sample-locked tempo CRUD derives exact beats from authoritative sample pos
 	assert.throws(() => apply(project, {
 		type: 'tempo-event/add',
 		event: { id: 'tempo-missing-sample', bpm: { num: 90, den: 1 } },
-	} as AudioEditorCommand), /samplePosition/u);
+	}), /samplePosition/u);
 
 	project = apply(project, createSetTempoMapModeCommand('musical'));
 	assert.equal(project.tempoMap.mode, 'musical');
@@ -374,7 +374,7 @@ test('tempo commands reflow musical material, preserve sample anchors, and undo 
 	history = executeEditorCommand(history, createUpdateTempoEventCommand('tempo-root', {
 		bpm: { num: 60, den: 1 },
 	}), { now: EDITED_AT });
-	const edited = history.present as AudioEditorProjectCurrent;
+	const edited = history.present;
 	assert.deepEqual(tempoEvents(edited)[0]?.bpm, { num: 60, den: 1 });
 	assert.deepEqual(runtimeStarts(resolveRuntimeProjectProjection(edited)), {
 		musical: 192_000, sample: 12_000, label: 192_000,
@@ -382,7 +382,7 @@ test('tempo commands reflow musical material, preserve sample anchors, and undo 
 	assert.deepEqual(recordById(edited.clips, 'musical-clip').musicalStartBeat, { num: 4, den: 1 });
 
 	history = undoEditorCommand(history, { now: UNDONE_AT });
-	const restored = history.present as AudioEditorProjectCurrent;
+	const restored = history.present;
 	assert.deepEqual(tempoEvents(restored)[0]?.bpm, { num: 120, den: 1 });
 	assert.deepEqual(runtimeStarts(resolveRuntimeProjectProjection(restored)), {
 		musical: 96_000, sample: 12_000, label: 96_000,
@@ -432,7 +432,7 @@ function signatureEvents(project: AudioEditorProjectCurrent): readonly Readonly<
 }
 
 function legacyTempo(project: AudioEditorProjectCurrent): Readonly<Record<string, unknown>> {
-	return project.tempo as Readonly<Record<string, unknown>>;
+	return project.tempo;
 }
 
 function runtimeStarts(project: Readonly<Record<string, unknown>>): Readonly<Record<string, number>> {

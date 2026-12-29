@@ -29,7 +29,7 @@ test('sealed live cycle finalization prepares one immutable manifest while fresh
 	} as typeof JSON.stringify;
 	try {
 		for (const source of draft.sources) for await (const channels of spool.readPass(draft, source.mediaId)) {
-			assert.equal(channels.length, 1); assert.deepEqual(channels[0], pcm); readFrames += channels[0]!.length;
+			assert.equal(channels.length, 1); assert.deepEqual(channels[0], pcm); readFrames += channels[0].length;
 		}
 		assert.equal(readFrames, count * frames);
 		assert.ok(copies <= 40, `${copies} complete sealed-manifest copies`);

@@ -18,16 +18,16 @@ test('stereo split preserves VCA memberships and adds the right channel in one U
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.25, channelCount: 2, durationSeconds: 0.1, frequency: 440 });
 	const trackId = controller.getSnapshot().selectedTrackId!;
-	const graph = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	controller.actions.edit.commit({ type: 'mixer-graph/set', expected: graph, mixer: { ...graph, vcas: [
 		{ id: 'fader', name: 'Shared VCA', gain: 0.5, mute: false, members: [{ kind: 'track', id: trackId }, { kind: 'master' }] },
 		{ id: 'master-only', name: 'Other VCA', gain: 0.75, mute: true, members: [{ kind: 'master' }] },
 	] } });
-	const before = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const before = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
 	const split = await controller.actions.track.splitStereoLR(trackId);
 	assert.ok(split);
-	const after = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const after = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	assert.equal(split.leftTrackId, trackId);
 	assert.deepEqual(after.vcas[0], { ...before.vcas[0], members: [
 		...before.vcas[0]!.members, { kind: 'track', id: split.rightTrackId }] });

@@ -351,8 +351,8 @@ test('timeout and malformed or duplicate messages kill and drain the child', asy
 	const duplicate = duplicateRunner.preflight('flac', request, operation);
 	const duplicateChild = await duplicateSpawned;
 	await waitForImmediate();
-	assert.equal(duplicateChild!.killed, true);
-	duplicateChild!.emitExit(null);
+	assert.equal(duplicateChild.killed, true);
+	duplicateChild.emitExit(null);
 	assert.deepEqual(await duplicate, {
 		disposition: 'rejected', reason: 'The isolated bundled codec helper violated its closed protocol.',
 	});

@@ -48,7 +48,7 @@ test('instrument assignment and note edits atomically publish native audio', asy
 		await fixture.service.setInstrument(trackId, instrument);
 		await fixture.service.addNote(clipId, { id: 'n', startFrame: 0, durationFrames: 100, pitch: 60, velocity: 100, channel: 0 });
 		const clip = fixture.project().clips.find(clip => clip.id === clipId)!;
-		assert.equal(fixture.pcm.get(clip.sourceId!)![0]![20], 0.625);
+		assert.equal(fixture.pcm.get(clip.sourceId)![0]![20], 0.625);
 	} finally { unregister(); }
 	const before = fixture.project();
 	await assert.rejects(fixture.service.updateNote(clipId, 'n', { pitch: 61 }), /native instrument/i);

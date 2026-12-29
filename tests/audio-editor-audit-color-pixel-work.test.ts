@@ -83,7 +83,7 @@ test('LUT lattice interpolation preserves all pixels without per-axis frozen rec
 	Object.freeze = ((value: unknown) => {
 		if (value && typeof value === 'object' && Object.hasOwn(value, 'low')) records++;
 		return freeze(value);
-	}) as typeof Object.freeze;
+	});
 	const output: number[] = [];
 	try {
 		for (let index = 0; index < 256; index++) output.push(...sampleCubeLut(lut, [index / 255, (255 - index) / 255, (index % 37) / 36]));

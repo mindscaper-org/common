@@ -72,7 +72,7 @@ for (const decision of ['collision', 'recovery'] as const) {
 		registerDesktopOriginalFile(file, original);
 		let overwrites = 0, newDestinations = 0;
 		const targets = new SaveTargetStore(), owner = {};
-		const saves = new AtomicSaveManager({ targets } as never);
+		const saves = new AtomicSaveManager({ targets });
 		context.after(async () => { await saves.dispose(); });
 		const targetFor = (filePath: string) => targets.registerPath(filePath, { owner, purpose: 'project' });
 		const fileService = createAudioEditorFileService({ bridge: {
@@ -228,7 +228,7 @@ test('Open Scape recovery retires extension assets owned only by a discarded sna
 		getNativePluginStateBodyMetadata: (id: string) => id === bodyId ? { byteLength: bytes.byteLength, sha256 } : null,
 		loadNativePluginStateBody: (id: string) => id === bodyId ? bytes : null,
 	};
-	const sender = new Proxy(store as typeof store & SoundscaperScapeNativeStore, { get(target, key) {
+	const sender = new Proxy(store, { get(target, key) {
 		const owner = Object.hasOwn(native, key) ? native : target;
 		const value: unknown = Reflect.get(owner, key, owner);
 		return typeof value === 'function' ? value.bind(owner) : value;

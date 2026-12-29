@@ -31,7 +31,7 @@ for (const cancel of [false, true]) test(`public mixed WAV/MIDI import retains t
 	await entered.promise;
 	if (cancel) assert.equal(controller.actions.project.cancelTask(), true);
 	release.resolve();
-	const result = (await outcome)[0]!;
+	const result = (await outcome)[0];
 	assert.equal(result.status, 'fulfilled');
 	assert.equal(controller.project?.clips.length, cancel ? 0 : 2);
 	if (cancel && result.status === 'fulfilled') assert.deepEqual(result.value, { cancelled: true });

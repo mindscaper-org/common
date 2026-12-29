@@ -46,7 +46,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 		if (scenario === 'later-focus') assert.equal(active?.hasAttribute('data-outside'), true);
 		else if (scenario === 'final') {
 			assert.equal(active?.tagName, 'INPUT');
-			assert.equal(Reflect.get(active!, 'type'), 'file');
+			assert.equal(Reflect.get(active, 'type'), 'file');
 		}
 		else {
 			assert.ok(active);

@@ -243,7 +243,7 @@ test('publication failure before memory insertion rejects and removes its staged
 	const planned = new Error('fail before insert');
 	const assets = store.memory.mediaAssets;
 	const originalSet = assets.set;
-	assets.set = (() => { throw planned; }) as typeof assets.set;
+	assets.set = (() => { throw planned; });
 	try {
 		await assert.rejects(writer.commit(), (error) => error === planned);
 	} finally {
@@ -266,7 +266,7 @@ test('publication reconciles an after-insert exception as committed before abort
 	assets.set = ((key: string, value: unknown) => {
 		originalSet.call(assets, key, value);
 		throw new Error('throw after insert');
-	}) as typeof assets.set;
+	});
 	let metadata: Readonly<Record<string, unknown>>;
 	try {
 		metadata = await writer.commit();
@@ -298,8 +298,8 @@ test('indeterminate reconciliation preserves staged payload and surfaces both fa
 	assets.set = ((key: string, value: unknown) => {
 		originalSet.call(assets, key, value);
 		throw publicationError;
-	}) as typeof assets.set;
-	assets.get = (() => { throw reconciliationError; }) as typeof assets.get;
+	});
+	assets.get = (() => { throw reconciliationError; });
 	try {
 		await assert.rejects(writer.commit(), (error: unknown) => (
 			error instanceof AggregateError
@@ -335,7 +335,7 @@ test('a concurrent publication winner is preserved while the losing staged paylo
 			mimeType: 'video/mp4',
 		});
 		throw planned;
-	}) as typeof assets.set;
+	});
 	try {
 		await assert.rejects(writer.commit(), (error) => error === planned);
 	} finally {
@@ -363,7 +363,7 @@ test('publication cancellation stops immediately before mutation but resolves af
 		const result = originalHas.call(beforeAssets, key);
 		beforeController.abort(beforeReason);
 		return result;
-	}) as typeof beforeAssets.has;
+	});
 	try {
 		await assert.rejects(beforeWriter.commit(), (error) => error === beforeReason);
 	} finally {
@@ -386,7 +386,7 @@ test('publication cancellation stops immediately before mutation but resolves af
 		const result = originalSet.call(afterAssets, key, value);
 		afterController.abort(new DOMException('late cancellation', 'AbortError'));
 		return result;
-	}) as typeof afterAssets.set;
+	});
 	try {
 		assert.equal((await afterWriter.commit()).sha256, digest(Uint8Array.of(2)));
 	} finally {

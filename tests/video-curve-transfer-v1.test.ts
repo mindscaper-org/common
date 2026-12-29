@@ -21,7 +21,7 @@ test('all256 point samples agree with independent adaptive rational interpolatio
 	];
 	for (const params of cases) {
 		const transfer = createCurvesTransferV1(prepareCurvesEffectV1({ id: 'p', type: 'point-curves-v1', enabled: true, params }));
-		const curves = CHANNELS.map(channel => (params[channel as keyof typeof params] ?? identity) as VideoCurvePointsV1);
+		const curves = CHANNELS.map(channel => (params[channel] ?? identity) as VideoCurvePointsV1);
 		for (let byte = 0; byte < 256; byte++) {
 			const master = pointSample(byte, curves[0]!);
 			assert.deepEqual([...transfer.subarray(byte * 4, byte * 4 + 4)], [pointSample(master, curves[1]!),

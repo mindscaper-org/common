@@ -46,7 +46,7 @@ for (const [type, options, rate] of [
 		bufferFromChannels: (channels: Float32Array[]) => { played = channels; return Promise.resolve({}); },
 		cancelAudacityEffectPreview() {}, copy: {}, currentAudacityEffectParams: () => params,
 		engine: { pause() {}, getPlaybackDestination: () => ({}), getAudioContext: () => Promise.resolve({
-			createBufferSource: () => ({ buffer: null as unknown, onended: null as unknown, connect() {}, start() {} }) }) },
+			createBufferSource: () => ({ buffer: null, onended: null, connect() {}, start() {} }) }) },
 		estimateAudioSelectionEffectPeakBytes: (_type: string, count: number) => { admittedFrames = count; return 0; },
 		getProject: () => ({}), mixNyquistPreviewChannels, normalizeAudioSelectionEffectParams,
 		projectDurationFrames: () => frames, projectSampleRate: () => sampleRate, publishDocumentSnapshot() {},

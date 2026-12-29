@@ -75,7 +75,7 @@ for (const mode of ['track', 'bus', 'master', 'disabled'] as const) {
 		const gain = capture.automationLanes.find(lane => (lane as { id: string }).id === 'programme-gain');
 		assert.ok(gain);
 		assert.deepEqual(normalizeAutomationLaneV21(gain), {
-			...project.automationLanes[0], address: { kind: 'edge', edgeId: audible[0]!.id, parameterId: 'level' },
+			...project.automationLanes[0], address: { kind: 'edge', edgeId: audible[0].id, parameterId: 'level' },
 		});
 		assert.deepEqual(project, before);
 		const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null });

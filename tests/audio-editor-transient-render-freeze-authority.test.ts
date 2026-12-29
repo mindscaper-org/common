@@ -117,7 +117,7 @@ function frozenTrack(id: string, automationLanes: readonly unknown[]) {
 	const freezeDigests = computeAudioTrackFreezeDigestsV1({
 		sampleRate: 48_000, renderStartFrame: 0, renderFrameCount: 8,
 		track: editableTrack, clips: [clip],
-		sourceContentIdentities: [{ sourceId: liveSource.id, contentSha256: liveSource.contentSha256! }],
+		sourceContentIdentities: [{ sourceId: liveSource.id, contentSha256: liveSource.contentSha256 }],
 		automationLanes, tempoMap: null,
 	});
 	const track = createAudioTrack({

@@ -58,7 +58,7 @@ async function withEditor(options: Options, run: (f: Readonly<{
 		automationStrip={{ kind: 'track', id: 'voice' }} onChange={(changes: Readonly<Record<string, unknown>>) => {
 			if (options.reject) throw new Error('Ordinary write refused');
 			history = executeSoundscaperProjectCommand(history, { type: 'effect/update', scope: 'track', trackId: 'voice',
-				effectId: effect.id, changes }) as typeof history;
+				effectId: effect.id, changes });
 			render();
 		}} />);
 	try {

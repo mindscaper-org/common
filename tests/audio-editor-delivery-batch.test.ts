@@ -34,7 +34,7 @@ function albumProject() {
 	const base = createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
 		tracks: [{ type: 'audio', id: 'a1', name: 'A1' }],
-	} as never);
+	});
 	const sequenceId = base.primarySequenceId;
 	return createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
@@ -54,7 +54,7 @@ function albumProject() {
 			id: 'album-order', sequenceId, name: 'Album order',
 			entries: [{ id: 'e1', annotationId: 'r-one' }],
 		}],
-	} as never);
+	});
 }
 
 const TARGETS: readonly DeliveryBatchTarget[] = [
@@ -207,7 +207,7 @@ test('a selection target is frozen to the frames it named when the batch was bui
 	// to every member under one label, and two alternates of the same material
 	// contained different audio.
 	const project = { ...albumProject(), selection: { startFrame: 1_000, endFrame: 5_000 } };
-	const batch = createDeliveryBatch(project as never, {
+	const batch = createDeliveryBatch(project, {
 		batchId: 'batch-1', presets: [preset('wav', 'wav')], targets: [{ kind: 'selection' }],
 	});
 

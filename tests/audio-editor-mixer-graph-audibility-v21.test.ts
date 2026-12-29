@@ -34,7 +34,7 @@ test('a track that reaches the mix only through a muted bus is not in the file',
 	// The track that feeds master directly is unaffected.
 	assert.equal(audibility.audibleTrack('music'), true);
 
-	const visibility = createInterchangeVisibility(project.tracks as never, project);
+	const visibility = createInterchangeVisibility(project.tracks, project);
 	assert.equal(visibility.contributes(track(project, 'voice') as never), false);
 	assert.equal(visibility.contributes(track(project, 'music') as never), true);
 });
@@ -66,7 +66,7 @@ test('an explicit channel map with no routed channels is silent in the file', ()
 	assert.equal(audibility.audibleTrack('voice'), false);
 	assert.equal(audibility.reason('voice'), 'routed-to-silence');
 
-	const visibility = createInterchangeVisibility(project.tracks as never, project);
+	const visibility = createInterchangeVisibility(project.tracks, project);
 	assert.equal(visibility.contributes(track(project, 'voice') as never), false);
 	assert.equal(visibility.contributes(track(project, 'music') as never), true);
 });
@@ -105,7 +105,7 @@ test('a track reaching only a cue-role output is not in the file', () => {
 	assert.equal(audibility.reason('voice'), 'routed-to-silence');
 	assert.equal(audibility.audibleTrack('music'), true);
 
-	const visibility = createInterchangeVisibility(project.tracks as never, project);
+	const visibility = createInterchangeVisibility(project.tracks, project);
 	assert.equal(visibility.contributes(track(project, 'voice') as never), false);
 	assert.equal(visibility.contributes(track(project, 'music') as never), true);
 });
@@ -120,7 +120,7 @@ test('a document with no routing graph keeps the track-flag rule', () => {
 		mixer: { groups: [], sends: [], routes: {} },
 	};
 	assert.equal(createMixerGraphAudibilityV21(legacy), null);
-	const visibility = createInterchangeVisibility(legacy.tracks as never, legacy);
+	const visibility = createInterchangeVisibility(legacy.tracks, legacy);
 	assert.equal(visibility.contributes(legacy.tracks[0] as never), true);
 	assert.equal(visibility.contributes(legacy.tracks[1] as never), false);
 });

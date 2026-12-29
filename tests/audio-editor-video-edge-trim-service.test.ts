@@ -154,7 +154,7 @@ test('one service commit persists canonical linked V15 geometry in one undoable 
 	assert.equal(commands.length, 1);
 	assert.equal(commands[0]?.type, 'clip/transform-many');
 	assert.equal(history.undoStack.length, 1);
-	const edited = history.present as PersistedVideoProject;
+	const edited = history.present;
 	const video = edited.clips.find(({ id }) => id === 'persisted-timeline-video');
 	assert.ok(video?.kind === 'video');
 	assert.deepEqual([
@@ -173,12 +173,12 @@ test('one service commit persists canonical linked V15 geometry in one undoable 
 	const editedCoordinates = coordinateState(edited);
 	history = undoEditorCommand(history, { now: '2026-08-11T14:01:00.000Z' });
 	assert.deepEqual(
-		coordinateState(history.present as PersistedVideoProject),
+		coordinateState(history.present),
 		coordinateState(project),
 	);
 	history = redoEditorCommand(history, { now: '2026-08-11T14:02:00.000Z' });
-	assert.deepEqual(coordinateState(history.present as PersistedVideoProject), editedCoordinates);
-	assert.equal(validateCurrentAudioEditorProject(history.present as PersistedVideoProject), true);
+	assert.deepEqual(coordinateState(history.present), editedCoordinates);
+	assert.equal(validateCurrentAudioEditorProject(history.present), true);
 });
 
 test('a focused linked-audio step builds and commits one fresh adjacent-frame plan', () => {

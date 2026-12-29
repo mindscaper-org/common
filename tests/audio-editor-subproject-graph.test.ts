@@ -6,14 +6,14 @@ import type { SubprojectDocument } from '../src/common/editor/controller/documen
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 
-function fixture(id: string): SubprojectDocument { return createSoundscaperProject({ id }) as SubprojectDocument; }
+function fixture(id: string): SubprojectDocument { return createSoundscaperProject({ id }); }
 function nest(parent: SubprojectDocument, child: string, libraryId = 'library', placement = child): SubprojectDocument {
 	const id = `proxy-${placement}`;
 	return applySoundscaperProjectCommand(parent, { type: 'subproject/install', expected: null,
 		source: { id, kind: 'audio', name: child, sampleRate: 48000, channelCount: 1, frameCount: 4, storageKey: id },
 		link: { id: `link-${placement}`, projectId: child, libraryId, title: child, sourceId: id, followLatest: true,
 			revision: 0, contentDigest: 'a'.repeat(64), sampleRate: 48000, channelCount: 1, frameCount: 4 },
-	}) as SubprojectDocument;
+	});
 }
 
 test('dependency resolution detects indirect cycles and bounds depth before rendering', async () => {

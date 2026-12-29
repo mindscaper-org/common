@@ -60,7 +60,7 @@ void test('one private readback proof is cached by owner and backend settings an
 	assert.ok(value.surfaces.every(surface => surface.width === 0 && surface.height === 0));
 	assert.equal(value.context.canvas.width, 123);
 	assert.equal(value.context.canvas.height, 45);
-	assert.equal(canBatchRoundCapStems({ ...value.native } as CanvasRenderingContext2D), true);
+	assert.equal(canBatchRoundCapStems({ ...value.native }), true);
 	assert.equal(value.surfaces.length, 2, 'another context in the same native realm reuses the proof');
 	value.context.getContextAttributes = () => ({ alpha: false });
 	assert.equal(canBatchRoundCapStems(value.native), true);

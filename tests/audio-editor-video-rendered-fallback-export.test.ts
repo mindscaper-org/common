@@ -204,7 +204,7 @@ function createFixture(options: ExportFixtureOptions = {}) {
 			events.push('plan');
 			plannedProjects.push(project);
 			assert.equal(project.clips[0]?.sourceId, fallback ? FALLBACK_VIDEO_SOURCE_ID : ORIGINAL_VIDEO_SOURCE_ID);
-			const sourceId = project.clips[0]!.sourceId;
+			const sourceId = project.clips[0].sourceId;
 			const source = project.sources.find((candidate) => candidate.id === sourceId)!;
 			return Object.freeze({
 				inputs: Object.freeze([Object.freeze({

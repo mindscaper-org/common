@@ -24,7 +24,7 @@ const FAMILIES = ['whisper-cpp', 'llama-cpp'] as const;
 function workerSpawner(family: NativeFamily, spawn: AssistanceLlamaCppSpawn | AssistanceWhisperCppSpawn) {
 	return family === 'whisper-cpp'
 		? createAssistanceWhisperCppWorkerSpawnerV1({ spawn: spawn as AssistanceWhisperCppSpawn, terminationGraceMs: 5 })
-		: createAssistanceLlamaCppWorkerSpawnerV1({ spawn: spawn as AssistanceLlamaCppSpawn });
+		: createAssistanceLlamaCppWorkerSpawnerV1({ spawn: spawn });
 }
 
 for (const family of FAMILIES) {

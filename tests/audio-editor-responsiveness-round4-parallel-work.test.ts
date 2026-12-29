@@ -49,7 +49,7 @@ test('indexed task readiness preserves the original pass order and worker assign
 		}
 		const positions = new Map(permutation.map((value, index) => [value, index]));
 		const tasks = createFixtureArray(size, (index) => task(index,
-			permutation.slice(0, positions.get(index)!).filter(() => next() % 5 === 0)));
+			permutation.slice(0, positions.get(index)).filter(() => next() % 5 === 0)));
 		for (const workers of [1, 2, 8]) assert.deepEqual(orderParallelStackTasks(tasks, workers), legacyOrder(tasks, workers));
 	}
 });

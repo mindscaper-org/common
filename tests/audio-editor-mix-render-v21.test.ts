@@ -80,7 +80,7 @@ test('V21 mix retains an unselected Auto Duck control track and sidechain', asyn
 		.some(({ id }) => id === 'music-voice-duck'), true);
 	const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null });
 	try {
-		assert.doesNotThrow(() => { engine.loadProject(snapshot as never, new Map()); });
+		assert.doesNotThrow(() => { engine.loadProject(snapshot, new Map()); });
 	} finally {
 		await engine.dispose();
 	}
@@ -127,7 +127,7 @@ test('a V21 mix snapshot of a foldered project is one the engine will load', asy
 
 	const engine = createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null });
 	try {
-		assert.doesNotThrow(() => { engine.loadProject(snapshot as never, new Map()); });
+		assert.doesNotThrow(() => { engine.loadProject(snapshot, new Map()); });
 	} finally {
 		await engine.dispose();
 	}
@@ -251,7 +251,7 @@ function autoDuckFixture() {
 			routingEdge('music-voice-duck', 'sidechain', { kind: 'track', id: 'music' }, {
 				kind: 'effect-sidechain', strip: { kind: 'track', id: 'voice' }, effectId: 'voice-duck',
 			})] },
-	} as never);
+	});
 }
 
 function hostedAutoDuckFixture(host: 'master' | 'group' | 'send' | 'cue') {
@@ -301,7 +301,7 @@ function hostedAutoDuckFixture(host: 'master' | 'group' | 'send' | 'cue') {
 				routingEdge('master-main', 'assignment', { kind: 'master' }, { kind: 'output', id: 'main' }),
 			],
 		},
-	} as never);
+	});
 }
 
 function routingEdge(id: string, kind: string, source: unknown, destination: unknown) {

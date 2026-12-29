@@ -501,7 +501,7 @@ test('the delivery canvas an open export dialog states rides the snapshot to the
 
 	assert.equal(snapshot(stateFixture()).videoDeliveryPreviewCanvas, null);
 	assert.deepEqual(
-		snapshot(stateFixture({ videoDeliveryPreviewCanvas: canvas } as Partial<EditorDocumentSnapshotState>))
+		snapshot(stateFixture({ videoDeliveryPreviewCanvas: canvas }))
 			.videoDeliveryPreviewCanvas,
 		canvas,
 	);

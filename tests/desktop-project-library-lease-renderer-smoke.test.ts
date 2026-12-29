@@ -252,7 +252,7 @@ function conflictReason(result: unknown): string {
 }
 
 function document(revision: number, title: string): string {
-	return createDesktopProjectLibraryLeaseMatrixDocument(PROJECT_ID, revision, title) as string;
+	return createDesktopProjectLibraryLeaseMatrixDocument(PROJECT_ID, revision, title);
 }
 
 type MainSession = ReturnType<SoundscaperDesktopProjectLibraryMain['openSession']>;

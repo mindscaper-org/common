@@ -35,7 +35,7 @@ test('AAF preserves cut placement, source trims, track names, linked media and e
 });
 
 test('AAF embeds playable whole-source PCM without exposing storage keys', async () => {
-	const wav = encodeWav([new Float32Array(48_000).fill(.25), new Float32Array(48_000).fill(-.25)], { sampleRate: 48_000, bitDepth: 24 }) as Uint8Array;
+	const wav = encodeWav([new Float32Array(48_000).fill(.25), new Float32Array(48_000).fill(-.25)], { sampleRate: 48_000, bitDepth: 24 });
 	const result = createAafExport({ project: project(), media: new Map([['a', wav]]) });
 	const imported = parseAafDocument(result.bytes);
 	assert.deepEqual(new Uint8Array(await imported.media[0]!.blob!.arrayBuffer()), wav);
@@ -57,7 +57,7 @@ test('AAF refuses invalid timing, truncated containers and mismatched embedded P
 	assert.throws(() => parseAafDocument(new Uint8Array(512)), /compound|AAF/iu);
 	const result = createAafExport({ project: project() });
 	assert.throws(() => parseAafDocument(result.bytes.subarray(0, 512)), /compound|sector|AAF/iu);
-	const mono = encodeWav([new Float32Array(48_000)], { sampleRate: 48_000 }) as Uint8Array;
+	const mono = encodeWav([new Float32Array(48_000)], { sampleRate: 48_000 });
 	assert.throws(() => createAafExport({ project: project(), media: new Map([['a', mono]]) }), /geometry/iu);
 });
 

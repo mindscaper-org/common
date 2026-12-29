@@ -107,7 +107,7 @@ test('a corrupted published artifact is refused rather than trusted or repaired'
 			store,
 			artifact: ARTIFACT,
 			url: URL_UNDER_TEST,
-			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }) as typeof fetch,
+			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }),
 		}),
 		/published artifact failed its integrity check/iu,
 	);
@@ -124,7 +124,7 @@ test('a non-file published entry is refused without fetching or replacement', { 
 			store,
 			artifact: ARTIFACT,
 			url: URL_UNDER_TEST,
-			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }) as typeof fetch,
+			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }),
 		}),
 		/published artifact failed its integrity check/iu,
 	);
@@ -161,7 +161,7 @@ test('a non-file partial is refused before fetching or writing', { timeout: 20_0
 			store,
 			artifact: ARTIFACT,
 			url: URL_UNDER_TEST,
-			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }) as typeof fetch,
+			fetchImpl: (() => { fetches += 1; return stubFetch({ body: PAYLOAD })('', {}); }),
 		}),
 		/partial must be a regular non-symbolic file/iu,
 	);

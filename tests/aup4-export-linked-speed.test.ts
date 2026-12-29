@@ -26,7 +26,7 @@ for (const generation of ['aup3', 'aup4'] as const) {
 			assert.equal(exported.trimStartFrames, reversed ? 600 : 1200);
 			assert.equal(exported.trimEndFrames, reversed ? 1200 : 600);
 			assert.equal(snapshot.sources[0]!.channels[0]!.length, 13800);
-			assertFrequency(snapshot.sources[0]!.channels[0]!, 24000, 600);
+			assertFrequency(snapshot.sources[0]!.channels[0], 24000, 600);
 			assert.ok(snapshot.compatibilityReport.items.some((item: { code: string; disposition: string; data?: { playbackRate?: number } }) =>
 				item.code === 'LINKED_PITCH_TEMPO_RENDERED' && item.disposition === 'converted' && item.data?.playbackRate === 2));
 			assert.deepEqual(project, before, 'native export leaves the authored clip and hidden independent pitch alone');
@@ -58,7 +58,7 @@ for (const generation of ['aup3', 'aup4'] as const) {
 			assert.equal(clip.speedRatio, 1);
 			const reopenedAudio = reopened.sources[0]!;
 			assert.ok(reopenedAudio.channels, 'native sample blocks decode to PCM channels');
-			assertFrequency(reopenedAudio.channels[0]!, Number(reopenedAudio.sampleRate), 600);
+			assertFrequency(reopenedAudio.channels[0], Number(reopenedAudio.sampleRate), 600);
 		});
 	}
 }
@@ -82,8 +82,8 @@ test('linked and independent clips sharing media receive separate native PCM var
 	assert.equal(snapshot.sources.length, 2);
 	assert.notEqual(snapshot.project.clips[0]!.sourceId, snapshot.project.clips[1]!.sourceId);
 	assert.equal(snapshot.project.clips[1]!.pitchCents, 700);
-	assertFrequency(snapshot.sources[0]!.channels[0]!, 24000, 600);
-	assertFrequency(snapshot.sources[1]!.channels[0]!, 24000, 300);
+	assertFrequency(snapshot.sources[0]!.channels[0], 24000, 600);
+	assertFrequency(snapshot.sources[1]!.channels[0], 24000, 300);
 });
 
 test('linked variants keep fractional effective input rates and mixed-rate trim boundaries', () => {
@@ -104,7 +104,7 @@ test('linked variants keep fractional effective input rates and mixed-rate trim 
 	assert.equal(exported.trimEndFrames, scaled(27003) - scaled(26402));
 	assert.equal(snapshot.sources[0]!.channels[0]!.length, scaled(27003) - scaled(1200));
 	assert.equal(snapshot.sources[0]!.sampleRate, 48000);
-	assertFrequency(snapshot.sources[0]!.channels[0]!, 48000, 300 * (24001 / 24000) / (32001 / 48000));
+	assertFrequency(snapshot.sources[0]!.channels[0], 48000, 300 * (24001 / 24000) / (32001 / 48000));
 });
 
 function fixture(overrides: Record<string, unknown> = {}) {

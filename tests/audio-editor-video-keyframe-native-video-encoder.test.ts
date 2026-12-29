@@ -33,7 +33,7 @@ test('WebCodecs byte delivery bypasses the FFmpeg owner and retains normal conta
 		['webm', WEBM, 'vp09.00.10.08'],
 	] as const) {
 		const fixture = nativeFixture(format, bytes, codec);
-		const result = await encodeVideoKeyframeVideo(null as never, fixture.request, fixture.dependencies);
+		const result = await encodeVideoKeyframeVideo(null, fixture.request, fixture.dependencies);
 
 		assert.deepEqual([...result.bytes], [...bytes]);
 		assert.equal(result.videoEncoder, 'webcodecs');
@@ -52,7 +52,7 @@ test('WebCodecs sink delivery opens with the exact generated size and streams bo
 	const written: number[] = [];
 	let opened = 0;
 	let aborts = 0;
-	const result = await encodeVideoKeyframeVideoToSink(null as never, fixture.request, {
+	const result = await encodeVideoKeyframeVideoToSink(null, fixture.request, {
 		async open(size) { opened = size; },
 		async write(chunk) { written.push(...chunk); },
 		async close() { return 'native-destination' as const; },
@@ -80,7 +80,7 @@ test('Motion owned Main709 chunks retain finite default lazy Mediabunny containe
 			canvas: { width: 4, height: 2, frameRate: 1 },
 		});
 		const encoder = fakeEncoder(format);
-		const result = await encodeVideoKeyframeVideo(null as never, {
+		const result = await encodeVideoKeyframeVideo(null, {
 			frameSource,
 			producer: {
 				width: 4, height: 2, byteLength: 32,

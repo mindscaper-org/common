@@ -72,7 +72,7 @@ test('changed feedback identifies a clamped right edge without formatting the re
 	assert.deepEqual(localization, { key: 'trimRightEdgeApplied', parameters: { timecode: '01:00:00:24' },
 		append: [' ', { key: 'trimBoundaryClamped' }] });
 	assert.equal(formatPresentationMessage({ ...COPY, trimRightEdgeApplied: 'Rechte Kante {timecode}',
-		trimBoundaryClamped: '[begrenzt]' }, localization!), 'Rechte Kante 01:00:00:24 [begrenzt]');
+		trimBoundaryClamped: '[begrenzt]' }, localization), 'Rechte Kante 01:00:00:24 [begrenzt]');
 });
 
 test('no-op feedback reports localized information without claiming success or reading timecode', () => {

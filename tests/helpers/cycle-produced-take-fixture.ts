@@ -2,7 +2,6 @@
 
 import type { TakeCycleProjectDocument } from '../../src/common/editor/controller/recording/internal/take-cycle/take-cycle-project-document.ts';
 import type { AudioEditorProjectCurrent } from '../../src/common/editor/project-current.ts';
-import type { AudioEditorCommand } from '../../src/common/editor/commands/protocol.ts';
 import {
 	createTakeCycleRecordingRepositoryComposition,
 	type TakeCyclePublishedProject,
@@ -66,9 +65,9 @@ export async function createCycleProducedTakeFixture(
 		databaseName: uniqueName(`cycle-produced-${productionPath}`),
 	});
 	try {
-		const projects = store.projectRepository as ProjectRepositoryPort;
-		const sources = store.sourceRepository as SourceRepository;
-		const recovery = store.takeCycleRecoveryEnvelopeRepository as TakeCycleRecoveryEnvelopeRepository;
+		const projects = store.projectRepository;
+		const sources = store.sourceRepository;
+		const recovery = store.takeCycleRecoveryEnvelopeRepository;
 		const base = createAudioEditorProjectV17({
 			id: PROJECT_ID,
 			title: 'Cycle-produced cross-product project',
@@ -92,7 +91,7 @@ export async function createCycleProducedTakeFixture(
 			if (serializeScapeProjectDocument(history.present) !== serializeScapeProjectDocument(value.base)) {
 				throw new Error('Cycle fixture history lost its exact publication base.');
 			}
-			history = executeEditorCommand(history, value.command as AudioEditorCommand, { now: NOW });
+			history = executeEditorCommand(history, value.command, { now: NOW });
 		};
 		const composition = createComposition({
 			lifetime, generation, projects, sources, recovery, publishCurrentProject: publication,

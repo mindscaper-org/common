@@ -57,7 +57,7 @@ for (const [key, inherited] of [['id3Artwork', false], ['id3Artwork', true], ['I
 				assert.equal(tags.images?.length, 1, 'the written audio must contain the explicitly requested picture');
 				assert.ok(tags.images?.[0]);
 				assert.equal(tags.images[0]?.description, 'Explicit custom cover');
-				assert.deepEqual(Buffer.from(tags.images[0]!.data), Buffer.from(png, 'base64'));
+				assert.deepEqual(Buffer.from(tags.images[0].data), Buffer.from(png, 'base64'));
 			} finally { input.dispose(); }
 		} finally {
 			await act(async () => { root.unmount(); }); await controller.dispose();

@@ -58,7 +58,7 @@ const durationArbitrary = fc.integer({ min: 1, max: 10_000_000 });
 
 function span(sampleRate: number, rate: RationalRate | null, atFrame: number, duration: number): PasteSpan {
 	const sequence = rate === null ? null : { id: 'sequence-a', rate, sampleRate };
-	return pasteSpanForSequence({ sampleRate }, sequence, atFrame, duration) as PasteSpan;
+	return pasteSpanForSequence({ sampleRate }, sequence, atFrame, duration);
 }
 
 test('a paste outside any video grid lands exactly where it was asked to', () => {
@@ -103,7 +103,7 @@ test('a paste into a sequence lands on that sequence video grid', () => {
 				// back into samples, or a paste would visibly slide off its anchor.
 				const samplesPerVideoFrame = rate.den * sampleRate / rate.num;
 				assert.ok(
-					Math.abs(result.sampleDelta as number) <= samplesPerVideoFrame / 2 + 1,
+					Math.abs(result.sampleDelta) <= samplesPerVideoFrame / 2 + 1,
 					`the anchor drifted by ${String(result.sampleDelta)} samples`,
 				);
 			},

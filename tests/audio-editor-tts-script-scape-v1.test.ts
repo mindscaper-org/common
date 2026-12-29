@@ -68,15 +68,15 @@ test('Soundscaper .scape round-trips source-bound TTS script and generation sett
 	const sender = memoryStore(context, 'soundscaper-tts-sender');
 	const recipient = memoryStore(context, 'soundscaper-tts-recipient');
 	const project = createSoundscaperProject({ id: 's30-tts', title: 'Speech', now: NOW,
-		sources: [source()], assistanceAssets: [result.reference] } as never);
+		sources: [source()], assistanceAssets: [result.reference] });
 	await seed(sender, result);
 	const runtime = createSoundscaperScapeNativeRuntime();
-	const exported = await runtime.exportScapeProject(project, sender as never);
+	const exported = await runtime.exportScapeProject(project, sender);
 	const descriptor = exported.manifest.assets.find(
 		({ kind }) => kind === ASSISTANCE_TTS_SCRIPT_SCAPE_KIND_V1)!;
 	assert.equal(descriptor.sourceId, result.reference.body.storageKey);
 	assert.equal(descriptor.encoding, ASSISTANCE_TTS_SCRIPT_SCAPE_ENCODING_V1);
-	const imported = await runtime.importScapeProject(exported.blob!, recipient as never);
+	const imported = await runtime.importScapeProject(exported.blob!, recipient);
 	assert.deepEqual((imported.project as typeof project).assistanceAssets, project.assistanceAssets);
 	const stored = await recipient.loadMediaAsset(result.reference.body.storageKey);
 	assert.ok(stored);
@@ -86,7 +86,7 @@ test('Soundscaper .scape round-trips source-bound TTS script and generation sett
 test('a TTS script retains its generated source and immutable body without a timeline clip', () => {
 	const result = publication();
 	const project = createSoundscaperProject({ id: 's30-tts-retention', title: 'Speech', now: NOW,
-		sources: [source()], assistanceAssets: [result.reference] } as never);
+		sources: [source()], assistanceAssets: [result.reference] });
 	assert.equal(collectProjectSourceIds(project).has(SOURCE_ID), true);
 	assert.equal(collectProjectStorageKeys(project).has(result.reference.body.storageKey), true);
 });
@@ -96,10 +96,10 @@ test('cancellation during TTS script writer acquisition retires the unpublished 
 	const sender = memoryStore(context, 'cancelled-tts-source');
 	const recipient = memoryStore(context, 'cancelled-tts-recipient');
 	const project = createSoundscaperProject({ id: 'cancelled-tts-project', title: 'Speech', now: NOW,
-		sources: [source()], assistanceAssets: [result.reference] } as never);
+		sources: [source()], assistanceAssets: [result.reference] });
 	await seed(sender, result);
 	const runtime = createSoundscaperScapeNativeRuntime();
-	const exported = await runtime.exportScapeProject(project, sender as never);
+	const exported = await runtime.exportScapeProject(project, sender);
 	const abort = new AbortController();
 	const reason = new DOMException('Cancel the new asset writer', 'AbortError');
 	let aborts = 0;
@@ -113,7 +113,7 @@ test('cancellation during TTS script writer acquisition retires the unpublished 
 		}
 		return writer;
 	});
-	await assert.rejects(runtime.importScapeProject(exported.blob!, recipient as never, { signal: abort.signal }), error => error === reason);
+	await assert.rejects(runtime.importScapeProject(exported.blob!, recipient, { signal: abort.signal }), error => error === reason);
 	assert.equal(aborts, 1);
 	assert.equal(await recipient.getMediaAssetMetadata(result.reference.body.storageKey), null);
 });
@@ -125,7 +125,7 @@ test('Framescaper .scape collision rebinds TTS script body and source together',
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'f31-tts', title: 'Speech', now: NOW,
 		sources: [source()], assistanceAssets: [result.reference],
-	} as never);
+	});
 	await seed(sender, result);
 	const conflict = await recipient.beginSourceWrite(SOURCE_ID, {
 		name: 'existing.wav', mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
@@ -160,7 +160,7 @@ test('Framescaper desktop handoff prepares the authenticated TTS script body', a
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'f31-tts-handoff', title: 'Speech', now: NOW,
 		sources: [source()], assistanceAssets: [result.reference],
-	} as never);
+	});
 	await seed(store, result);
 	const prepared = await prepareFramescaperDesktopPublicationBodies(
 		project, 'ef'.repeat(32), store);

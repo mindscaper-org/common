@@ -41,7 +41,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	const recorder = fixture.recorderOptionsList[0];
 	assert.ok(recorder);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame!,
+		frameStart: fixture.recorderStartOptions[0]!.startFrame,
 		frames: 4,
 		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
@@ -59,7 +59,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 
 	assert.equal(fixture.state.recorder?.pause?.(), true);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame! + 4,
+		frameStart: fixture.recorderStartOptions[0]!.startFrame + 4,
 		frames: 1,
 		channels: [Float32Array.of(1)],
 	});
@@ -67,7 +67,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	assert.equal(fixture.writerRecords[0]?.writer.framesWritten, 2);
 	assert.equal(fixture.state.recorder?.resume?.(), true);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame! + 5,
+		frameStart: fixture.recorderStartOptions[0]!.startFrame + 5,
 		frames: 2,
 		channels: [Float32Array.of(0, 0.5)],
 	});

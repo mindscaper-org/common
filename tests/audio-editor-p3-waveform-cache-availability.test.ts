@@ -64,6 +64,6 @@ for (const route of ['open', 'import'] as const) for (const failure of route ===
 	await controller.actions.project.flush();
 	await assertAudioProjectArchivePcm(context, store, controller.project, (_name, channels) => {
 		assert.equal(channels.length, 1); assert.equal(channels[0]?.length, 24_000);
-		for (const sample of channels[0]!) assert.equal(sample, .25, 'every original source sample survives cache faults and fresh Scape reopening');
+		for (const sample of channels[0]) assert.equal(sample, .25, 'every original source sample survives cache faults and fresh Scape reopening');
 	});
 });

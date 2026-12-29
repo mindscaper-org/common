@@ -71,7 +71,7 @@ test('the exhaustive registry dispatches every declared type', () => {
 	const domains = domainHandlers(handlers);
 	const registry = defineEditorCommandHandlerRegistry(domains);
 	for (const type of AUDIO_EDITOR_COMMAND_TYPES) {
-		dispatchEditorCommand(registry, {}, { type } as AudioEditorCommand);
+		dispatchEditorCommand(registry, {}, { type });
 	}
 	assert.deepEqual(calls, AUDIO_EDITOR_COMMAND_TYPES);
 });

@@ -20,7 +20,6 @@ import {
 	createVideoTimingAssetPublication,
 	validateVideoTimingAssetBytes,
 	VIDEO_TIMING_ASSET_MAXIMUM_FRAMES,
-	type VideoTimingAssetReference,
 } from '../src/common/editor/video-timing-asset.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
@@ -316,7 +315,7 @@ function vfrTiming(options: Readonly<{
 		presentationTicks: options.presentationTicks,
 		finalFrameDurationTicks: options.finalFrameDurationTicks,
 	});
-	const reference = publication.reference as Readonly<VideoTimingAssetReference>;
+	const reference = publication.reference;
 	const index = validateVideoTimingAssetBytes(reference, publication.bytes);
 	const rate = options.nominalRate ?? NTSC;
 	const source = {

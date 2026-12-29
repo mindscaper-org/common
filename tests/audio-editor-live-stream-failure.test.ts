@@ -203,7 +203,7 @@ function createFixture(starts: readonly number[], {
 	}));
 	const engine = createAudioEditorEngine({
 		audioContextFactory: () => context as never,
-		chunkStreamClient: streams as never,
+		chunkStreamClient: streams,
 		chunkAudioNodeFactory: async () => context.make('chunk-stream', {
 			port: { postMessage() {}, addEventListener() {}, removeEventListener() {}, start() {} },
 		}) as unknown as AudioWorkletNode,

@@ -69,11 +69,11 @@ test('main grants exact digest-bound audio and model artifacts to the speech hel
 	assert.equal(admitted.grant.modelId, 'parakeet-tdt-0.6b-v2');
 	assert.equal(admitted.grant.voiceActivity?.role, 'voice-activity');
 	assert.deepEqual(
-		[admitted.grant.audio, admitted.grant.voiceActivity!, ...Object.values(admitted.grant.model)]
+		[admitted.grant.audio, admitted.grant.voiceActivity, ...Object.values(admitted.grant.model)]
 			.map(({ role }) => role),
 		['audio', 'voice-activity', 'encoder', 'decoder', 'joiner', 'tokens'],
 	);
-	for (const file of [admitted.grant.audio, admitted.grant.voiceActivity!,
+	for (const file of [admitted.grant.audio, admitted.grant.voiceActivity,
 		...Object.values(admitted.grant.model)]) {
 		const bytes = await readFile(file.path);
 		assert.equal(file.bytes, bytes.byteLength);

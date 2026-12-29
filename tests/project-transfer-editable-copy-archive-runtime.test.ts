@@ -57,7 +57,7 @@ test('the real archive runtime carries Soundscaper PCM into a writable Framescap
 
 	const imported = await runtime.importProject(exported.blob, destinationStore, {
 		collision: 'cancel',
-	}) as unknown as { readonly project: unknown; readonly readOnly: boolean };
+	}) as { readonly project: unknown; readonly readOnly: boolean };
 	assert.equal(imported.readOnly, false);
 	assert.equal(validateFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, imported.project), true);
 	assert.deepEqual(projectIdentity(imported.project), {
@@ -117,7 +117,7 @@ test('the real archive runtime retains mixed Framescaper PCM while dropping visu
 	const runtime = await loadTransferRuntime();
 	const exportEditableCopy = runtime.exportEditableCopy;
 	assert.ok(exportEditableCopy);
-	const exported = await exportEditableCopy(source as never, sourceStore, {
+	const exported = await exportEditableCopy(source, sourceStore, {
 		intent,
 		maximumBlobBytes: 8 * 1024 * 1024,
 	});
@@ -127,7 +127,7 @@ test('the real archive runtime retains mixed Framescaper PCM while dropping visu
 
 	const imported = await runtime.importProject(exported.blob, destinationStore, {
 		collision: 'cancel',
-	}) as unknown as {
+	}) as {
 		readonly project: Readonly<Record<string, unknown>>;
 		readonly readOnly: boolean;
 	};

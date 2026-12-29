@@ -89,7 +89,7 @@ async function mountLayoutHook(media: ReturnType<typeof fakeMatchMedia>) {
 		render,
 		current: () => {
 			assert.ok(latest, 'the hook rendered');
-			return latest as ReturnType<typeof useWorkspaceCompactLayout>;
+			return latest;
 		},
 		cleanup: async () => {
 			await act(async () => root.unmount());

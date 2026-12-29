@@ -26,7 +26,7 @@ function albumProject(entries: readonly unknown[] = [{ id: 'e1', annotationId: '
 	const base = createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
 		tracks: [{ type: 'audio', id: 'a1', name: 'A1' }],
-	} as never);
+	});
 	const sequenceId = base.primarySequenceId;
 	return createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
@@ -38,7 +38,7 @@ function albumProject(entries: readonly unknown[] = [{ id: 'e1', annotationId: '
 			startFrame: 0, endFrame: 480_000, color: 'auto', batchId: null, opaqueExtensions: {},
 		}],
 		masteringSequences: [{ id: 'album-order', sequenceId, name: 'Album order', entries }],
-	} as never);
+	});
 }
 
 test('the editor renders the sequence, its entries, and the regions it can add', () => {
@@ -212,7 +212,7 @@ test('the New sequence button states the sequence the new one orders', () => {
 	const operation = masteringSequenceAddOperation(
 		snapshot.primarySequenceId, 'generated', SOUNDSCAPER_MASTERING_SEQUENCE_COPY.newMasteringSequence,
 	);
-	const created = applySoundscaperProjectCommand(project, operation as never, { now: NOW });
+	const created = applySoundscaperProjectCommand(project, operation, { now: NOW });
 	assert.equal(created.masteringSequences.length, 2);
 	assert.equal(
 		created.masteringSequences.find(({ id }) => id === 'generated')?.sequenceId,
@@ -250,7 +250,7 @@ test('a newly created mastering sequence becomes the selected sequence', async (
 			primarySequenceId={snapshot.primarySequenceId}
 			createId={() => 'generated'}
 			onOperation={(operation) => {
-				project = applySoundscaperProjectCommand(project, operation as never, { now: NOW });
+				project = applySoundscaperProjectCommand(project, operation, { now: NOW });
 			}}
 		/>));
 	};
@@ -337,7 +337,7 @@ test('applying one entry submits title, timing, and metadata as one atomic comma
 	controller.actions.edit.commit(operation);
 	assert.deepEqual(committed, [operation], 'the dialog operation lock sees one commit, not three competing calls');
 
-	const updated = applySoundscaperProjectCommand(albumProject(), operation as never, { now: NOW });
+	const updated = applySoundscaperProjectCommand(albumProject(), operation, { now: NOW });
 	const entry = updated.masteringSequences[0]!.entries[0]!;
 	assert.equal(entry.title, 'Overture');
 	assert.equal(entry.gapBeforeFrames, 48_000);

@@ -55,7 +55,7 @@ test('desktop archive streams embedded media to a temporary disk-backed File and
 		async getFileHandle(name: string) {
 			files.set(name, []);
 			return { createWritable: async () => new WritableStream<Uint8Array>({
-				write(chunk) { files.get(name)!.push(chunk.slice().buffer as ArrayBuffer); },
+				write(chunk) { files.get(name)!.push(chunk.slice().buffer); },
 			}), getFile: async () => new File(files.get(name)!, name) };
 		},
 		async removeEntry(name: string) {

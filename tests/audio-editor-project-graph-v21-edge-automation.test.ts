@@ -85,7 +85,7 @@ test('the edge level node sits after the edge compensation delay', () => {
 		context as never,
 		makeNode('destination') as never,
 		project as never,
-		{ metering: false, includeTrackPan: false, monitoring: false } as never,
+		{ metering: false, includeTrackPan: false, monitoring: false },
 	);
 	const plan = (graph as unknown as { pathPdcPlanV21: {
 		edgeCompensationFrames: ReadonlyMap<string, number>;
@@ -111,7 +111,7 @@ test('the edge level node sits after the edge compensation delay', () => {
 		'the edge level node is fed by the compensation delay, not the raw strip tap',
 	);
 	assert.equal(
-		(compensationDelay!.delayTime as { value: number }).value,
+		(compensationDelay.delayTime as { value: number }).value,
 		compensation / SAMPLE_RATE,
 		'the delay feeding the level node carries the edge compensation',
 	);

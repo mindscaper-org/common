@@ -141,7 +141,7 @@ test('linked AIFF admission binds the canonical identity for a platform-typed fi
 			sourcePeaks: new Map<string, unknown>(),
 			store: {
 				async bindLinkedAudioOriginal(_projectId, source) {
-					bound.push(source as Record<string, unknown>);
+					bound.push(source);
 					return { bindingToken: 'binding_token_00000001' };
 				},
 				async getSourceMetadata(storageKey) { return { sourceId: storageKey, chunkCount: 1 }; },

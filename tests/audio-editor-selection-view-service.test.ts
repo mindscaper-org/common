@@ -96,7 +96,7 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 		commit: (command) => {
 			commits += 1;
 			if (command.type === 'selection/set') {
-				project = { ...project, selection: { ...project.selection, ...command } } as TestProject;
+				project = { ...project, selection: { ...project.selection, ...command } };
 			}
 			return project;
 		},
@@ -144,7 +144,7 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 		synchronizeMicrophoneMeterTarget: () => { meterSynchronizations += 1; },
 		updatePlayhead: (frame) => { playheads.push(frame); },
 		updateSelection: (command) => {
-			project = { ...project, selection: { ...project.selection, ...command } } as TestProject;
+			project = { ...project, selection: { ...project.selection, ...command } };
 			return project;
 		},
 	};
@@ -301,7 +301,7 @@ test('track, clip, and time selection clear V17 annotation focus and selection',
 	assert.deepEqual(fixture.project().selection?.annotationIds, []);
 
 	fixture.updateProject({
-		selection: { ...fixture.project().selection!, annotationIds: ['annotation-a'] },
+		selection: { ...fixture.project().selection, annotationIds: ['annotation-a'] },
 	});
 	fixture.state.selectedAnnotationId = 'annotation-a';
 	fixture.service.selectClip('clip-a');
@@ -309,7 +309,7 @@ test('track, clip, and time selection clear V17 annotation focus and selection',
 	assert.deepEqual(fixture.project().selection?.annotationIds, []);
 
 	fixture.updateProject({
-		selection: { ...fixture.project().selection!, annotationIds: ['annotation-a'] },
+		selection: { ...fixture.project().selection, annotationIds: ['annotation-a'] },
 	});
 	fixture.state.selectedAnnotationId = 'annotation-a';
 	fixture.service.setSelection(12, 24, { trackIds: ['track-a'] });

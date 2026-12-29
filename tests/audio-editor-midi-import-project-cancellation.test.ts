@@ -27,7 +27,7 @@ for (const replacement of ['new project', 'authored edit'] as const) test(`MIDI 
 	else await controller.actions.project.rename('Authored while reading');
 	const current = controller.project;
 	file.release.resolve();
-	const result = (await outcome)[0]!;
+	const result = (await outcome)[0];
 	assert.equal(result.status, 'rejected');
 	if (result.status === 'rejected') assert.equal(isExpectedWorkspaceCancellation(result.reason), true);
 	assert.strictEqual(controller.project, current);
@@ -43,7 +43,7 @@ test('a timeline selection while reading a MIDI file retains the import and its 
 	await file.entered.promise;
 	controller.actions.timeline.setSelection(100, 200);
 	file.release.resolve();
-	const result = (await outcome)[0]!;
+	const result = (await outcome)[0];
 	assert.equal(result.status, 'fulfilled');
 	const clip = controller.project!.clips[0];
 	assert.equal(clip?.timelineStartFrame, 4000);

@@ -291,7 +291,7 @@ test('the production mixer graph routes its authored ADM bed too', () => {
 	buildProjectGraph(
 		context as unknown as BaseAudioContext,
 		context.destination as unknown as AudioNode,
-		project as never,
+		project,
 		{ metering: false, monitoring: true },
 	);
 

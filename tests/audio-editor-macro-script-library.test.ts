@@ -87,7 +87,7 @@ test('imported programs stay runnable after edits without changing their legacy 
 		persistSetting: async (key: string, value: unknown) => { written.push([key, value]); },
 		publishDocumentSnapshot: () => {},
 		handleError: (error: unknown) => { throw error; },
-	} as never);
+	});
 
 	const file = serializeMacroScriptEnvelope({ name: 'Sweep', source: 'await sound.select.all();' });
 	const imported = service.import(file, 'sweep.soundscapemacro');
@@ -128,7 +128,7 @@ test('a program the user wrote here exports as a file that will not run itself',
 		persistSetting: async () => {},
 		publishDocumentSnapshot: () => {},
 		handleError: (error: unknown) => { throw error; },
-	} as never);
+	});
 	const saved = service.save({ name: 'Level all', source: 'await sound.select.all();' });
 	assert.equal(macroScriptIsRunnable(saved), true, 'a program written here is the user\'s own');
 	assert.equal(service.blocked('await sound.select.all();'), false);
@@ -148,7 +148,7 @@ test('a newer macro script library cannot be overwritten', async () => {
 		persistSetting: async () => { writes += 1; },
 		publishDocumentSnapshot: () => {},
 		handleError: (error: unknown) => { throw error; },
-	} as never);
+	});
 
 	assert.equal(service.readOnly(), true);
 	assert.throws(() => service.save({ name: 'New', source: 'sound.project.save();' }),

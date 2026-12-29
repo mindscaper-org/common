@@ -116,7 +116,7 @@ test('a strip that only feeds objects counts as routed', () => {
 	};
 	assert.deepEqual(validateAdmAuthoredRouting(authored({ objects: [OBJECT] }), project as never), []);
 
-	const unrouted = validateAdmAuthoredRouting(authored(), project as never);
+	const unrouted = validateAdmAuthoredRouting(authored(), project);
 	assert.deepEqual(
 		unrouted.map(({ code, stripId }) => ({ code, stripId })),
 		[{ code: 'missing-terminal-strip', stripId: 'narration' }],
@@ -132,7 +132,7 @@ test('an object naming a strip that is not there is reported as the object it is
 		tracks: [{ type: 'audio', id: 'music', clipIds: ['music-clip'] }],
 		mixer: {},
 	};
-	const issues = validateAdmAuthoredRouting(authored({ objects: [OBJECT] }), project as never);
+	const issues = validateAdmAuthoredRouting(authored({ objects: [OBJECT] }), project);
 	assert.deepEqual(issues.map(({ code, message }) => ({ code, message })), [{
 		code: 'unknown-strip',
 		message: 'ADM object voice references unknown track narration.',
@@ -140,7 +140,7 @@ test('an object naming a strip that is not there is reported as the object it is
 
 	const outOfRange = validateAdmAuthoredRouting(
 		authored({ objects: [{ ...OBJECT, stripId: 'music', sourceChannel: 4 }] }),
-		project as never,
+		project,
 	);
 	assert.deepEqual(outOfRange.map(({ code }) => code), ['source-channel-out-of-range']);
 });

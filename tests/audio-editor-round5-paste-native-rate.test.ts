@@ -64,7 +64,7 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 		preflightStorage: () => Promise.resolve(), assertCurrent: () => undefined,
 		commit(prepared) {
 			// This fixture supplies only the legacy audio clipboard command above.
-			const audioCommand = prepared as AudioEditorCommand;
+			const audioCommand = prepared;
 			commits.push(audioCommand); return applyEditorCommand(document, audioCommand);
 		} });
 	assert.equal(commits.length, 1);

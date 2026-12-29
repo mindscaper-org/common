@@ -26,7 +26,7 @@ test('normal source-over uses independent linear-light and straight-alpha litera
 		await withGraphicWatermarkPixelFrameV1(input, result => {
 			assert.deepEqual(result.descriptor, descriptor(1, 1)); assert.deepEqual([...result.pixels], expected);
 			assert.notEqual(result.pixels.buffer, input.frame.pixels.buffer); assert.notEqual(result.pixels.buffer, input.graphic.pixels.buffer);
-			output = result.pixels as Uint8Array;
+			output = result.pixels;
 		}, options);
 		assert.deepEqual(input.frame.pixels, before); assert.deepEqual(input.graphic.pixels, mark); assert.ok(output!.every(byte => byte === 0));
 	}
@@ -72,7 +72,7 @@ test('offset views and zero opacity preserve hidden RGB and both complete backin
 	const before = backing.slice(), markBefore = mark.slice(); let output: Uint8Array | undefined;
 	await withGraphicWatermarkPixelFrameV1({ frame: frame(2, 1, new Uint8ClampedArray(backing.buffer, 2, 8)),
 		graphic: frame(1, 1, mark.subarray(1, 5)), placement: { ...placement, opacity: 0 } }, result => {
-		assert.deepEqual([...result.pixels], [3, 71, 255, 0, 11, 29, 83, 127]); output = result.pixels as Uint8Array;
+		assert.deepEqual([...result.pixels], [3, 71, 255, 0, 11, 29, 83, 127]); output = result.pixels;
 	}, options);
 	assert.deepEqual(backing, before); assert.deepEqual(mark, markBefore); assert.ok(output!.every(byte => byte === 0));
 	await withGraphicWatermarkPixelFrameV1({ frame: frame(2, 1, new Uint8ClampedArray(backing.buffer, 2, 8)),
@@ -132,7 +132,7 @@ test('cancellation joins held consumer settlement before wiping its independent 
 	const entered = deferred<void>(), release = deferred<void>(), stop = new AbortController(), reason = Symbol('held watermark consumer');
 	let output: Uint8Array | undefined, settled = false;
 	const pending = withGraphicWatermarkPixelFrameV1({ ...request(), signal: stop.signal }, async result => {
-		output = result.pixels as Uint8Array; entered.resolve(); await release.promise;
+		output = result.pixels; entered.resolve(); await release.promise;
 	}, options).finally(() => { settled = true; });
 	await entered.promise; stop.abort(reason); await Promise.resolve(); assert.equal(settled, false); assert.ok(output!.some(byte => byte !== 0));
 	release.resolve(); await assert.rejects(pending, error => Object.is(error, reason)); assert.ok(output!.every(byte => byte === 0));
@@ -141,7 +141,7 @@ test('cancellation joins held consumer settlement before wiping its independent 
 test('opaque consumer failure preserves identity and wipes only owned output', async () => {
 	const input = request(), before = input.frame.pixels.slice(), graphic = input.graphic.pixels.slice(), reason = Symbol('codec refusal');
 	let output: Uint8Array | undefined;
-	await assert.rejects(withGraphicWatermarkPixelFrameV1(input, result => { output = result.pixels as Uint8Array; throw reason; }, options), error => Object.is(error, reason));
+	await assert.rejects(withGraphicWatermarkPixelFrameV1(input, result => { output = result.pixels; throw reason; }, options), error => Object.is(error, reason));
 	assert.ok(output!.every(byte => byte === 0)); assert.deepEqual(input.frame.pixels, before); assert.deepEqual(input.graphic.pixels, graphic);
 });
 

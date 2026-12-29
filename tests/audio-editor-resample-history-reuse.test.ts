@@ -106,13 +106,13 @@ test('finished and refused samplers release private PCM while their counters rem
 		return channel;
 	};
 	context.mock.property(globalThis, 'Float32Array', new Proxy(Native, {
-		construct(target, args: ConstructorParameters<Float32ArrayConstructor>) { return track(Reflect.construct(target, args) as Float32Array); },
+		construct(target, args: ConstructorParameters<Float32ArrayConstructor>) { return track(Reflect.construct(target, args)); },
 	}));
 	const slice = Native.prototype.slice;
 	const sliceDescriptor = Object.getOwnPropertyDescriptor(Native.prototype, 'slice');
 	Object.defineProperty(Native.prototype, 'slice', { configurable: true, writable: true, ...sliceDescriptor,
 		value(this: Float32Array, start?: number, end?: number) {
-			return track(Reflect.apply(slice, this, [start, end]) as Float32Array);
+			return track(Reflect.apply(slice, this, [start, end]));
 		},
 	});
 	function completed(refuse: boolean) {

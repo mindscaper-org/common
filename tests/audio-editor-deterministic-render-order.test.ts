@@ -146,7 +146,7 @@ test('retime playback and finishing export source closure use code-unit order', 
 		['Z-source', 'alpha-source'],
 	);
 	const facadeProject = createFramescaperProject(
-		FRAMESCAPER_PROJECT_RUNTIME_PROFILE, structuredClone(retimeOptions) as never,
+		FRAMESCAPER_PROJECT_RUNTIME_PROFILE, structuredClone(retimeOptions),
 	);
 	assert.deepEqual(
 		createFramescaperPlaybackProjectService(FRAMESCAPER_PROJECT_RUNTIME_PROFILE)

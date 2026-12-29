@@ -393,15 +393,15 @@ function insertJob(database: DatabaseSync, overrides: Record<string, unknown>): 
 			last_failure_code, created_at_ms, updated_at_ms
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`).run(
-		row.jobId as string, row.recordVersion as number,
-		row.schemaFamily as string, row.schemaVersion as number,
-		row.taskKind as string, row.planVersion as number,
-		row.planFingerprint as string, row.planPayload as string, row.projectId as string,
-		row.projectRevision as number, row.inputFingerprints as string, row.rootGrantId as string,
-		row.relativeDestination as string, row.reservations as string, row.recoveryClass as string,
-		row.state as string, row.position as number, row.progress as number | null,
-		row.attempt as number, row.lastFailureCode as string | null,
-		row.createdAtMs as number, row.updatedAtMs as number,
+		row.jobId, row.recordVersion,
+		row.schemaFamily, row.schemaVersion,
+		row.taskKind, row.planVersion,
+		row.planFingerprint, row.planPayload, row.projectId,
+		row.projectRevision, row.inputFingerprints, row.rootGrantId,
+		row.relativeDestination, row.reservations, row.recoveryClass,
+		row.state, row.position, row.progress as number | null,
+		row.attempt, row.lastFailureCode as string | null,
+		row.createdAtMs, row.updatedAtMs,
 	);
 }
 

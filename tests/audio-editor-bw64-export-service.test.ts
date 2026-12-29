@@ -145,7 +145,7 @@ function harness(strategy: 'offline' | 'realtime-stream') {
 		encodeWav: (value: Float32Array[], options: Record<string, unknown>) => {
 			wavChannelCounts.push(value.length);
 			wavOptions.push(options);
-			return encodeWav(value, options as never);
+			return encodeWav(value, options);
 		},
 		fileService: {
 			createDownload: async ({ suggestedName }: { suggestedName: string }) => ({

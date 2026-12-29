@@ -120,7 +120,7 @@ test('a clip-local video-effects render replaces only its target in a transient 
 	const { project, report } = fixture();
 	const before = structuredClone(project);
 	const result = projectFeatureVideoRenderedFallbackPlayback(project, report);
-	const projected = result.project as typeof project;
+	const projected = result.project;
 
 	assert.notStrictEqual(projected, project);
 	assert.deepEqual(project, before, 'the canonical project must remain unchanged');

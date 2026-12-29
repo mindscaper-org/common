@@ -140,7 +140,7 @@ function currentProject(): Record<string, unknown> {
 			schemaVersion: 2,
 			requirements: [publisherRequirement('audio', 'project-audio-mix-v1')],
 		},
-	} as never) as unknown as Record<string, unknown>;
+	}) as unknown as Record<string, unknown>;
 }
 
 function takeGroup(): Record<string, unknown> {
@@ -200,7 +200,7 @@ function framescaperProject(): Record<string, unknown> {
 			schemaVersion: 2,
 			requirements: [publisherRequirement('video', 'project-video-render-v1')],
 		},
-	} as never) as unknown as Record<string, unknown>;
+	}) as unknown as Record<string, unknown>;
 }
 
 function videoSource(id: string, contentSha256: string): Record<string, unknown> {

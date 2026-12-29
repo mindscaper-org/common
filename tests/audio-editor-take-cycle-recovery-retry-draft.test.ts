@@ -12,8 +12,6 @@ import type {
 	TakeCycleRecoveryRequest,
 } from '../src/common/editor/controller/recording/take-cycle-recording-service.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
-import type { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
-import type { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const PROJECT_ID = 'recovery-retry-project';
@@ -45,7 +43,7 @@ test('a failed recovery resume retains its draft and PCM through another Indexed
 	const attempt = await failed.recoverOnOpen({ pending, decision: 'recover' });
 	assert.deepEqual(attempt.resumedLanes.map(({ status }) => status), ['failed']);
 	assert.equal(failed.pendingCaptureCount, 1);
-	assert.deepEqual((await failedStore.rawPcmSpoolRepository!.list(PROJECT_ID)).map(({ spoolId }) => spoolId), ['envelope-1']);
+	assert.deepEqual((await failedStore.rawPcmSpoolRepository.list(PROJECT_ID)).map(({ spoolId }) => spoolId), ['envelope-1']);
 	await failedStore.close();
 
 	const retryStore = open();
@@ -57,7 +55,7 @@ test('a failed recovery resume retains its draft and PCM through another Indexed
 	const recovered = await retry.recoverOnOpen({ pending: retryPending, decision: 'recover' });
 	assert.deepEqual(recovered.resumedLanes.map(({ status }) => status), ['committed']);
 	assert.deepEqual(read, [[...PCM]]);
-	assert.deepEqual(await retryStore.rawPcmSpoolRepository!.list(PROJECT_ID), []);
+	assert.deepEqual(await retryStore.rawPcmSpoolRepository.list(PROJECT_ID), []);
 	await retryStore.close();
 });
 
@@ -106,8 +104,8 @@ function recoveryFixture(
 	const orchestrator = createTakeCycleCaptureOrchestrator({
 		service,
 		spool: createTakeCycleCaptureSourceSpool(
-			store.sourceRepository as SourceRepository,
-			createTakeCycleLiveCaptureSpool(store.rawPcmSpoolRepository as RawPcmSpoolRepository),
+			store.sourceRepository,
+			createTakeCycleLiveCaptureSpool(store.rawPcmSpoolRepository),
 		),
 		loadRecoveryEnvelope: () => null,
 		createId(prefix) { nextId += 1; return `${prefix}-${String(nextId)}`; },

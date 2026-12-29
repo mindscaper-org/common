@@ -50,7 +50,7 @@ test('track viewport shares one observer and measures initial rows before mounti
 		listeners.get('dragstart')?.({ target, type: 'dragstart' } as unknown as Event);
 		assert.deepEqual(interactions, [[false, true], [], []]);
 		assert.equal(listeners.size, 2, 'interaction capture is shared across rows');
-		const observer = observers[0]!;
+		const observer = observers[0];
 		observer.notify([
 			{ target: rows[0], isIntersecting: false },
 			{ target: rows[2], isIntersecting: true },

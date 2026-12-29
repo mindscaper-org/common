@@ -26,9 +26,9 @@ for (const kind of ['ordinary', 'routed'] as const) test(`${kind} sound-activate
 	const channels = [new Float32Array(480)]; channels[0]![0] = .5;
 	// The capture queue handles old messages after a preceding storage ACK.
 	nowMs = 3000; audioContext.currentTime = 6;
-	await recorder.onChunk({ frameStart: startFrame!, frames: 480, channels });
+	await recorder.onChunk({ frameStart: startFrame, frames: 480, channels });
 	nowMs = 6000; audioContext.currentTime = 9;
-	await recorder.onChunk({ frameStart: startFrame! + 480, frames: 480, channels });
+	await recorder.onChunk({ frameStart: startFrame + 480, frames: 480, channels });
 	const preview = kind === 'ordinary' ? fixture.state.recordingPreview : fixture.state.recordingPreviews[0];
 	assert.ok(preview);
 	assert.deepEqual(preview.activationTimestamps, [
@@ -37,7 +37,7 @@ for (const kind of ['ordinary', 'routed'] as const) test(`${kind} sound-activate
 	let ids = 0;
 	const commands = createSoundActivationTimestampCommands({ project: fixture.project, projectSampleRate: 48_000,
 		labelTrackName: 'Labels', createId: prefix => `${prefix}-${++ids}`,
-		timestamps: preview.activationTimestamps!.map(timestamp => ({ ...timestamp, startFrame: preview.startFrame, sampleRate: 48_000 })),
+		timestamps: preview.activationTimestamps.map(timestamp => ({ ...timestamp, startFrame: preview.startFrame, sampleRate: 48_000 })),
 	});
 	assert.deepEqual(commands.flatMap(command => command.type === 'label/add' ? [Date.parse(String(command.label.title))] : []), [1250, 1260]);
 });

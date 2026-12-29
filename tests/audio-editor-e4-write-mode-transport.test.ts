@@ -8,7 +8,6 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, redo
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { evaluateAutomationLaneAtFrameV21 as evaluate, type AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createSoundscaperEphemeralProjectStore } from '../src/soundscaper/editor-project-store.ts';
 
 for (const transportState of ['playing', 'recording']) test(`choosing Write during ${transportState} immediately owns and records the control`, () => {
@@ -207,7 +206,7 @@ function fixture(project = createSoundscaperProject({ id: 'running-write', track
 		resolveTarget: id => ({ lane: lane(id), descriptor: stripParameterDescriptor(lane(id).address), controlValue: 1, locked }),
 		preview: value => { previews.push(value); }, restoreReadback: onRestore,
 		commit: command => {
-			history = executeSoundscaperProjectCommand(history, command as AudioEditorCommand);
+			history = executeSoundscaperProjectCommand(history, command);
 			authority.projectRevision = history.present.revision;
 			onCommit?.();
 			return history.present;

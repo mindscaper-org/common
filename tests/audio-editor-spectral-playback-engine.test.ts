@@ -67,7 +67,7 @@ function listeningResponseDb(host: EngineRuntimeHost, frequency: number): number
 				: [(1 - cosine) / 2, 1 - cosine, (1 - cosine) / 2];
 		const real = (c0: number, c1: number, c2: number) => c0 + c1 * Math.cos(omega) + c2 * Math.cos(2 * omega);
 		const imaginary = (c1: number, c2: number) => -c1 * Math.sin(omega) - c2 * Math.sin(2 * omega);
-		magnitude *= Math.hypot(real(b0!, b1!, b2!), imaginary(b1!, b2!))
+		magnitude *= Math.hypot(real(b0, b1, b2), imaginary(b1, b2))
 			/ Math.hypot(real(1 + alpha, -2 * cosine, 1 - alpha), imaginary(-2 * cosine, 1 - alpha));
 	}
 	return 20 * Math.log10(magnitude);

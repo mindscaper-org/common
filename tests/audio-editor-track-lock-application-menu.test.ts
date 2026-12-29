@@ -209,7 +209,7 @@ function scapeSaveItem(value: unknown): MenuItem {
 	const materialized = materializeApplicationMenu(file);
 	const item = materialized.items?.find(({ id }) => id === 'file-save-as');
 	assert.ok(item);
-	return item as MenuItem;
+	return item;
 }
 
 function menuInput({

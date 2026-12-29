@@ -113,7 +113,7 @@ test('real controller accepts one reviewed transcript into storage and one undo 
 	const controller = createController([], store, projectRuntime);
 	try {
 		await controller.ready;
-		const trackId = currentProject(controller).tracks[0].id as string;
+		const trackId = currentProject(controller).tracks[0].id;
 		controller.actions.edit.commit({
 			type: 'batch',
 			commands: [{
@@ -139,7 +139,7 @@ test('real controller accepts one reviewed transcript into storage and one undo 
 		const prepared = await controller.selectedMediaPreparation.prepareSelectedMedia({
 			sourceId: 'assistance-source', operation: 'speech-recognition',
 		});
-		const revisionBeforeAcceptance = currentProject(controller).revision as number;
+		const revisionBeforeAcceptance = currentProject(controller).revision;
 		await controller.selectedMediaPreparation.acceptValidatedResult?.({
 			sourceId: 'assistance-source', operation: 'speech-recognition',
 			selectionFence: prepared.selectionFence,
@@ -195,7 +195,7 @@ test('real controller exposes reviewed Parakeet cleanup as one explicit undoable
 	const controller = createController([], store, projectRuntime);
 	try {
 		await controller.ready;
-		const trackId = currentProject(controller).tracks[0].id as string;
+		const trackId = currentProject(controller).tracks[0].id;
 		controller.actions.edit.commit({
 			type: 'batch',
 			commands: [{
@@ -241,9 +241,9 @@ test('real controller exposes reviewed Parakeet cleanup as one explicit undoable
 		assert.deepEqual(cleanup?.proposals.map(({ kind, text }: { kind: string; text: string }) => (
 			{ kind, text }
 		)), [{ kind: 'filler', text: 'um' }]);
-		const revisionBeforeCleanup = currentProject(controller).revision as number;
+		const revisionBeforeCleanup = currentProject(controller).revision;
 		await controller.selectedMediaPreparation.acceptTranscriptCleanup?.([
-			cleanup!.proposals[0]!.id,
+			cleanup.proposals[0]!.id,
 		]);
 
 		assert.equal(currentProject(controller).revision, revisionBeforeCleanup + 1);

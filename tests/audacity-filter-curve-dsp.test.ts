@@ -62,7 +62,7 @@ test('the displayed response agrees with the applied impulse and reveals short-f
 		}
 		const expected = 20 * Math.log10(Math.hypot(real, imaginary));
 		assert.ok(Math.abs(response[index]!.gain - expected) < 1e-4);
-		assert.ok(Math.abs(filterCurveKernelGain(kernel!, frequency, sampleRate) - expected) < 1e-4);
+		assert.ok(Math.abs(filterCurveKernelGain(kernel, frequency, sampleRate) - expected) < 1e-4);
 	}
 	assert.ok(response[3]!.gain < 10, 'a 101-tap filter cannot realize a narrow 20 dB peak');
 });

@@ -69,7 +69,7 @@ test('selection clear settles through the production current-project cycle path 
 			sequences: [{ id: 'main-sequence', trackIds: [TRACK_ID] }],
 			primarySequenceId: 'main-sequence',
 		}) as SettlementProject;
-		await store.projectRepository!.save(base);
+		await store.projectRepository.save(base);
 		const writeFence = await store.claimProjectWriteFence(PROJECT_ID);
 		const session = createAudioEditorSessionController();
 		session.openProject(base, { history: createEditorHistory(base), dirty: false });
@@ -196,7 +196,7 @@ test('selection clear settles through the production current-project cycle path 
 		});
 		assert.equal(session.getSnapshot().tabs[0]!.dirty, false);
 		assert.equal(session.getProjectHistory(PROJECT_ID).present.selection.endFrame, 0);
-		const durableBeforeCycle = await store.projectRepository!.load(PROJECT_ID) as SettlementProject;
+		const durableBeforeCycle = await store.projectRepository.load(PROJECT_ID) as SettlementProject;
 		assert.equal((durableBeforeCycle.selection as unknown as RecordingSelection).endFrame, 108,
 			'the selection-only edit is not durable until cycle preflight');
 
@@ -252,7 +252,7 @@ test('selection clear settles through the production current-project cycle path 
 		await assertSettled(2);
 
 		async function assertSettled(expectedTakes: number): Promise<void> {
-			const persisted = await store.projectRepository!.load(PROJECT_ID) as SettlementProject;
+			const persisted = await store.projectRepository.load(PROJECT_ID) as SettlementProject;
 			assert.equal(persisted.selection.endFrame, 0);
 			assert.equal(persisted.takeGroups[0]?.takes.length, expectedTakes);
 			assert.equal(state.history?.undoStack.length, expectedTakes);
@@ -262,8 +262,8 @@ test('selection clear settles through the production current-project cycle path 
 				serializeScapeProjectDocument(session.getProjectHistory(PROJECT_ID).present),
 				serializeScapeProjectDocument(persisted),
 			);
-			assert.equal(await store.takeCycleRecoveryEnvelopeRepository!.load(PROJECT_ID), null);
-			assert.deepEqual(await store.rawPcmSpoolRepository!.list(PROJECT_ID), []);
+			assert.equal(await store.takeCycleRecoveryEnvelopeRepository.load(PROJECT_ID), null);
+			assert.deepEqual(await store.rawPcmSpoolRepository.list(PROJECT_ID), []);
 		}
 	} finally {
 		await store.close();

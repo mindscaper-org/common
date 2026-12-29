@@ -36,7 +36,7 @@ function projectFixture(overrides: Partial<ControllerProject> = {}): ControllerP
 		mixer: { groups: [], sends: [], routes: {} },
 		automationLanes: [],
 		...overrides,
-	} as ControllerProject;
+	};
 }
 
 function trackFixture(overrides: Partial<ControllerTrack> = {}): ControllerTrack {

@@ -178,7 +178,7 @@ function deriveProjection(
 	return brandRuntimeProjectProjection({
 		...project,
 		...changes,
-	} as RuntimeClipProject) as CommandProject;
+	}) as CommandProject;
 }
 
 function boundary(frame: number, rate: RationalRate, sampleRate: number): number {

@@ -120,7 +120,7 @@ test('command capability admission rejects inherited and accessor-backed roots w
 		cyclic,
 	]) {
 		assert.throws(
-			() => assertEditorCommandCapabilities(command as AudioEditorCommand, enabled, 'Soundscaper'),
+			() => assertEditorCommandCapabilities(command, enabled, 'Soundscaper'),
 			/plain|own enumerable data property|cycle/iu,
 		);
 	}
@@ -387,7 +387,7 @@ test('capability policy refuses disguised warp maps without invoking accessors',
 	});
 	assert.throws(
 		() => assertEditorCommandCapabilities(
-			{ type: 'clip/add', trackId: 'track', clip } as AudioEditorCommand,
+			{ type: 'clip/add', trackId: 'track', clip },
 			{ ...enabled, audioWarp: false },
 			'Framescaper',
 		),

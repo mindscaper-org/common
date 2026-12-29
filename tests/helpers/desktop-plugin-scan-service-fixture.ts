@@ -64,10 +64,10 @@ export function createService({
 	quarantined = false,
 	consented = ['vst3', 'clap'] as readonly string[],
 	digests = [] as readonly string[],
-	root = ROOT as PluginScanRootLocation | null,
+	root = ROOT,
 	payload = AVAILABLE_PAYLOAD,
 	describePayload,
-	run = async (request: HelperJobRequest<'plugin-scan'>) => ({ ...SCAN, format: request.grant.format }) as unknown,
+	run = async (request: HelperJobRequest<'plugin-scan'>) => ({ ...SCAN, format: request.grant.format }),
 }: Partial<{
 	enabled: boolean;
 	quarantined: boolean;

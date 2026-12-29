@@ -57,7 +57,7 @@ test('preview and export share exact dissolve weights and a zero-omission visual
 			...preset,
 			authoredStateSha256: fingerprintNativeMediaPlan(adjustmentLayers[0]).sha256,
 		} : preset);
-	const importedVisualProject = createFramescaperProjectFinishing(PROFILE, importedOptions as never);
+	const importedVisualProject = createFramescaperProjectFinishing(PROFILE, importedOptions);
 	const visualProject = applyFramescaperProjectCommandFinishing(PROFILE, importedVisualProject, {
 		type: 'video-visual-presentation/set', presentationId: 'still-presentation',
 		expectedPresentation: null,
@@ -107,7 +107,7 @@ test('visual execution honors exact track visibility and fresh video freeze auth
 	const frozenOptions = visualProjectOptions(createVideoFreezeFallbackV1({
 		renderedSourceId: 'video-source', renderedAssetSha256: '12'.repeat(32), ...bound,
 	}));
-	const frozenProject = createFramescaperProjectFinishing(PROFILE, frozenOptions as never);
+	const frozenProject = createFramescaperProjectFinishing(PROFILE, frozenOptions);
 	const frozenPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, frozenProject, {
 		...renderAuthority(frozenProject as unknown as Readonly<Record<string, unknown>>, 30),
 		visualFreshnessByModelId: visualFreshness(

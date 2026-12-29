@@ -36,12 +36,12 @@ for (const selectionKind of ['headers', 'range'] as const) {
 		if (selectionKind === 'headers') controller.actions.timeline.selectClip(selected.selectedClipId);
 		else controller.actions.timeline.setSelection(480, 3840, { trackIds: [trackId] });
 		const original = controller.getSnapshot().project!;
-		const before = original.mixer as unknown as MixerGraphV21;
+		const before = original.mixer as MixerGraphV21;
 		controller.actions.edit.duplicate();
 		const duplicated = controller.getSnapshot();
 		assert.ok(duplicated.selectedTrackId);
 		assert.notEqual(duplicated.selectedTrackId, trackId);
-		const after = duplicated.project!.mixer as unknown as MixerGraphV21;
+		const after = duplicated.project!.mixer as MixerGraphV21;
 		const describeRoutes = (graph: MixerGraphV21, id: string) => graph.edges
 			.filter(edge => edge.source.kind === 'track' && edge.source.id === id)
 			.map(({ kind, destination, position, level, enabled, channelMap }) => (

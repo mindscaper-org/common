@@ -230,7 +230,7 @@ test('the report says what was measured, because the number means nothing withou
 	const partRange = part.items.find(({ code }) => code === 'loudness.measured-range');
 	assert.equal(partRange?.data.scope, 'selection');
 	assert.equal(partRange?.data.durationFrames, 72_000);
-	assert.match(partRange!.message!, /rest of the project was not/u);
+	assert.match(partRange.message!, /rest of the project was not/u);
 
 	for (const report of [whole, part]) {
 		for (const disposition of ['preserved', 'converted', 'missing', 'omitted'] as const) {

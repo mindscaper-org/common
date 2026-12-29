@@ -28,12 +28,12 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assert.deepEqual(loaded, staged);
 		assert.notEqual(loaded, staged);
 
-		const published = transitionTakeCycleRecoveryEnvelopeMedia(loaded!, {
+		const published = transitionTakeCycleRecoveryEnvelopeMedia(loaded, {
 			entryIndex: 0,
 			currentGeneration: 7,
-			evidence: loaded!.entries[0]!.journal.binding,
+			evidence: loaded.entries[0]!.journal.binding,
 		});
-		await restarted.replace(loaded!, published);
+		await restarted.replace(loaded, published);
 		assert.deepEqual(await repository.load('project-cycle'), published);
 		await restarted.remove(published);
 		assert.equal(await repository.load('project-cycle'), null);

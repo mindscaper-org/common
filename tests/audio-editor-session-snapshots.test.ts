@@ -214,7 +214,7 @@ test('trimmed and original snapshots reopen from one archive with exactly two sh
 		const restored = applySoundscaperProjectCommand(imported.project, { type: 'project/snapshot-restore', id });
 		const source = restored.sources.find(candidate => candidate.id === restored.clips[0]!.sourceId)!;
 		const chunk = await recipient.readSourceChunk(String(source.storageKey), 0);
-		assert.deepEqual(chunk!.channels[0], expected);
+		assert.deepEqual(chunk.channels[0], expected);
 	}
 });
 

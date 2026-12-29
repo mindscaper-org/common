@@ -27,7 +27,6 @@ import {
 } from '../src/framescaper/editor-project-runtime-selection.ts';
 import {
 	applyFramescaperProjectCommand,
-	type FramescaperProjectCommand,
 } from '../src/framescaper/editor-project-commands.ts';
 import {
 	createFramescaperProjectComposition,
@@ -74,7 +73,7 @@ test('join refuses adjacent video clips whose canonical compositions differ', ()
 			clipId: 'right-clip',
 			expectedComposition: authoredComposition(),
 			composition: DEFAULT_VIDEO_CLIP_COMPOSITION,
-		} as FramescaperProjectCommand,
+		},
 		{ now: EDITED },
 	) as BaselineCompositionProject;
 	assert.throws(
@@ -169,9 +168,9 @@ test('clipboard V6 copy and paste carry detached video composition and baseline 
 		applyFramescaperProjectCommandComposition(
 			FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE,
 			createFramescaperProjectComposition(
-				FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE, projectOptions() as never,
+				FRAMESCAPER_COMPOSITION_PROJECT_RUNTIME_PROFILE, projectOptions(),
 			),
-			command as never,
+			command,
 			{ now: EDITED },
 		);
 	} catch (error) {
@@ -256,7 +255,7 @@ test('clipboard V5 and V6 require composition only on video while V1 through V4 
 
 function projectFixture(): BaselineCompositionProject {
 	return createFramescaperProject(
-		FRAMESCAPER_PROJECT_RUNTIME_PROFILE, projectOptions() as never,
+		FRAMESCAPER_PROJECT_RUNTIME_PROFILE, projectOptions(),
 	) as BaselineCompositionProject;
 }
 
@@ -301,7 +300,7 @@ function apply(project: BaselineCompositionProject, command: unknown): BaselineC
 	return applyFramescaperProjectCommand(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		project,
-		command as FramescaperProjectCommand,
+		command,
 		{ now: EDITED },
 	) as BaselineCompositionProject;
 }

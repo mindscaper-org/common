@@ -30,24 +30,24 @@ test('absolute video move destinations reject negative sample coordinates', () =
 
 	assert.throws(() => applyEditorCommand(project, {
 		type: 'clip/move', clipId: 'clip', trackId: 'track-24', timelineStartFrame: -1,
-	} as AudioEditorCommand, { now: NOW }), /non-negative/u);
+	}, { now: NOW }), /non-negative/u);
 	assert.throws(() => prepareTransformClipsCommand(runtime, [{
 		clipId: 'clip', trackId: 'track-24', changes: { timelineStartFrame: -1 },
 	}]), /non-negative/u);
 	assert.throws(() => applyEditorCommand(project, {
 		type: 'clip/transform-many', overwrite: false,
 		transforms: [{ clipId: 'clip', trackId: 'track-24', changes: { timelineStartFrame: -1 } }],
-	} as AudioEditorCommand, { now: NOW }), /non-negative/u);
+	}, { now: NOW }), /non-negative/u);
 	assert.throws(() => prepareOverwriteClipCommand(runtime, 'clip', {
 		trackId: 'track-24', changes: { timelineStartFrame: -1 },
 	}), /non-negative/u);
 	assert.throws(() => applyEditorCommand(project, {
 		type: 'clip/overwrite', clipId: 'clip', trackId: 'track-24',
 		changes: { timelineStartFrame: -1 }, splitClipIds: {}, videoEffectIds: {},
-	} as AudioEditorCommand, { now: NOW }), /non-negative/u);
+	}, { now: NOW }), /non-negative/u);
 	assert.throws(() => applyEditorCommand(project, {
 		type: 'clip/trim', clipId: 'clip', timelineStartFrame: -1,
-	} as AudioEditorCommand, { now: NOW }), /non-negative/u);
+	}, { now: NOW }), /non-negative/u);
 	assert.deepEqual(project, before);
 });
 

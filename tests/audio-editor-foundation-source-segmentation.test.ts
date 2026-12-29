@@ -60,7 +60,7 @@ test('slow video lift-delete retains positive in-bounds source authority for bot
 		trackIds: ['video-track'],
 		rippleMode: 'none',
 	}, (prefix) => `${prefix}-${String(nextId++)}`);
-	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command, { now: NOW });
 
 	assert.deepEqual(videoAuthority(edited), [
 		[0, 1, 5, 1],
@@ -124,7 +124,7 @@ test('ordinary video segmentation keeps exact contiguous source-frame authority'
 		endFrame: videoBoundary(2),
 		trackIds: ['video-track'],
 		rippleMode: 'none',
-	}, (prefix) => `${prefix}-lift-${String(liftId++)}`) as AudioEditorCommand, { now: NOW });
+	}, (prefix) => `${prefix}-lift-${String(liftId++)}`), { now: NOW });
 
 	assert.deepEqual(videoAuthority(lift), [
 		[0, 1, 5, 1],

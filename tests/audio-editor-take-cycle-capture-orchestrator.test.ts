@@ -16,8 +16,6 @@ import type {
 } from '../src/common/editor/controller/recording/take-cycle-recording-service.ts';
 import type { TakeCycleRecoveryEnvelope } from '../src/common/editor/take-cycle-recovery-envelope.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
-import type { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
-import { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const CHUNK_A = Float32Array.of(0, 0.25, 0.5, 0.75);
@@ -559,8 +557,8 @@ function storageFixture(
 		databaseName,
 	});
 	return {
-		sources: store.sourceRepository as SourceRepository,
-		rawPcmSpools: store.rawPcmSpoolRepository as RawPcmSpoolRepository,
+		sources: store.sourceRepository,
+		rawPcmSpools: store.rawPcmSpoolRepository,
 		close: () => store.close(),
 	};
 }

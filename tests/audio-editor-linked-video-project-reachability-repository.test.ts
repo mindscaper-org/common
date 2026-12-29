@@ -477,5 +477,5 @@ function videoSource(id: string): TestVideoSource {
 		videoCodec: 'h264',
 		audioCodec: 'aac',
 		hasAudio: true,
-	}) as TestVideoSource;
+	});
 }

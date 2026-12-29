@@ -41,7 +41,7 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		const audio = new MockAudioContext();
 		const engine = createAudioEditorEngine({ audioContextFactory: () => audio as unknown as EngineAudioContext });
 		context.after(async () => { await engine.dispose(); });
-		engine.loadProject(controller.project!, new Map([[source.id, new MockAudioBuffer(2, 4096, 48_000) as unknown as AudioBuffer]]));
+		engine.loadProject(controller.project, new Map([[source.id, new MockAudioBuffer(2, 4096, 48_000) as unknown as AudioBuffer]]));
 		await engine.play();
 		assert.equal(engine.getState().state, 'playing');
 		const routes = () => normalizeMixerGraphV21(controller.project!.mixer).edges.filter(edge => edge.destination.kind === 'effect-sidechain');
@@ -77,7 +77,7 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		controller.actions.effects.copyStack(scope, targetId);
 		controller.actions.effects.pasteStack(scope, targetId);
 		assert.equal(routes().length, 2, 'paste replaces old routes and creates exactly the new rack routes');
-		engine.stop(); engine.loadProject(controller.project!, new Map([[source.id, new MockAudioBuffer(2, 4096, 48_000) as unknown as AudioBuffer]]));
+		engine.stop(); engine.loadProject(controller.project, new Map([[source.id, new MockAudioBuffer(2, 4096, 48_000) as unknown as AudioBuffer]]));
 		await engine.play();
 		assert.equal(engine.getState().state, 'playing');
 	});

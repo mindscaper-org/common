@@ -7,7 +7,6 @@ import { raceAbortableRead } from '../src/common/foundation/abort-race.ts';
 import { encodeAiff } from '../src/common/editor/aiff.js';
 import {
 	createProjectImportService,
-	type ProjectImportRuntime,
 } from './helpers/project-import-runtime-fixture.ts';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { encodeWav } from '../src/common/editor/wav.js';
@@ -321,7 +320,7 @@ test('project import admits and activates a canonical linked .bw64 without brows
 		stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
 		warnEnvelope: () => undefined,
 	};
-	const result = await createProjectImportService(runtime as ProjectImportRuntime).importFile(file, {
+	const result = await createProjectImportService(runtime).importFile(file, {
 		destination: 'project-bin',
 		linkedAudioLocatorId: LOCATOR_ID,
 		linkedAudioLocatorRevision: LOCATOR_REVISION,
@@ -389,7 +388,7 @@ test('project import admits and activates first-party linked AIFF-C without brow
 		stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
 		warnEnvelope: () => undefined,
 	};
-	const result = await createProjectImportService(runtime as ProjectImportRuntime).importFile(file, {
+	const result = await createProjectImportService(runtime).importFile(file, {
 		destination: 'project-bin',
 		linkedAudioLocatorId: LOCATOR_ID,
 		linkedAudioLocatorRevision: LOCATOR_REVISION,

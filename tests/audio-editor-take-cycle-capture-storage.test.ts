@@ -178,8 +178,8 @@ function storageFixture(
 		databaseName,
 	});
 	return {
-		analysis: store.analysisRepository as KeyValueRepository,
-		rawPcmSpools: store.rawPcmSpoolRepository as RawPcmSpoolRepository,
+		analysis: store.analysisRepository,
+		rawPcmSpools: store.rawPcmSpoolRepository,
 		memory: store.memory,
 		cleanupTemporaryAssets: (options: { readonly maximumAgeMs?: number }) => store.cleanupTemporaryAssets(options),
 		close: () => store.close(),

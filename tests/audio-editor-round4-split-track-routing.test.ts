@@ -26,12 +26,12 @@ for (const mode of ['clip', 'range'] as const) test(`public Split into new track
 	if (mode === 'range') controller.actions.timeline.setSelection(10_000, 30_000, { trackIds: [sourceTrackId] });
 	else controller.actions.transport.seek(20_000);
 	const before = controller.getSnapshot();
-	const originalGraph = before.project!.mixer as unknown as MixerGraphV21;
+	const originalGraph = before.project!.mixer as MixerGraphV21;
 	controller.actions.edit.splitIntoNewTrack();
 	const after = controller.getSnapshot();
 	const targetId = after.selectedTrackId!;
 	assert.notEqual(targetId, sourceTrackId);
-	const graph = after.project!.mixer as unknown as MixerGraphV21;
+	const graph = after.project!.mixer as MixerGraphV21;
 	assert.deepEqual(routes(graph, targetId), routes(originalGraph, sourceTrackId));
 	assert.deepEqual(routes(graph, sourceTrackId), routes(originalGraph, sourceTrackId));
 	assert.equal(new Set(graph.edges.map(edge => edge.id)).size, graph.edges.length);

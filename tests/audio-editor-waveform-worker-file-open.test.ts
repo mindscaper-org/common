@@ -62,6 +62,6 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 	await controller.actions.project.flush();
 	await assertAudioProjectArchivePcm(context, store, controller.project, (_name, channels) => {
 		assert.equal(channels.length, 1); assert.equal(channels[0]?.length, 24_000);
-		for (const sample of channels[0]!) assert.equal(sample, .25, 'every original sample survives waveform recovery and fresh Scape reopening');
+		for (const sample of channels[0]) assert.equal(sample, .25, 'every original sample survives waveform recovery and fresh Scape reopening');
 	});
 });

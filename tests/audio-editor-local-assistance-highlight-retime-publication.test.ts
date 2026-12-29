@@ -27,8 +27,6 @@ import {
 	executeFramescaperProjectCommandAssistance,
 	undoFramescaperProjectCommandAssistance,
 } from '../src/framescaper/editor-project-assistance-history.ts';
-import type { FramescaperProjectCommandAssistance } from
-	'../src/framescaper/editor-project-assistance-commands.ts';
 import {
 	createFramescaperProjectAssistance,
 	type FramescaperProjectAssistance,
@@ -185,7 +183,7 @@ function retimedProject(middleSourceFrame = 2): FramescaperProjectAssistance {
 	options.tracks = records(options.tracks).map((track) => ({
 		...track, laneGroupId: 'source-lane-group',
 	}));
-	return createFramescaperProjectAssistance(PROFILE, options as never);
+	return createFramescaperProjectAssistance(PROFILE, options);
 }
 
 function rampRetimedProject(): FramescaperProjectAssistance {
@@ -216,7 +214,7 @@ function rampRetimedProject(): FramescaperProjectAssistance {
 	options.tracks = records(options.tracks).map((track) => ({
 		...track, laneGroupId: 'source-lane-group',
 	}));
-	return createFramescaperProjectAssistance(PROFILE, options as never);
+	return createFramescaperProjectAssistance(PROFILE, options);
 }
 
 function rampProposals() {
@@ -311,7 +309,7 @@ function harness(initial: FramescaperProjectAssistance) {
 		commit: (command) => {
 			commits += 1;
 			history = executeFramescaperProjectCommandAssistance(
-				PROFILE, history, command as FramescaperProjectCommandAssistance, { now: NOW },
+				PROFILE, history, command, { now: NOW },
 			);
 		},
 	});

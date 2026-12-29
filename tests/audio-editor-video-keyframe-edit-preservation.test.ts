@@ -35,7 +35,7 @@ const FRAME_SAMPLES = 4_800;
 test('split partitions exact views, detaches complete paths, remaps effect targets, and rejoins', () => {
 	const base = projectFixture();
 	const command = prepareLinkedSplitCommand(
-		base as never,
+		base,
 		'video-clip',
 		5 * FRAME_SAMPLES,
 		stableIds(),
@@ -192,7 +192,7 @@ test('planner trim survives unchanged rounded source bounds', () => {
 		activeClipId: 'video-clip', edge: 'left', requestedBoundarySample: FRAME_SAMPLES,
 	});
 	assert.equal(plan.kind, 'transform');
-	const command = prepareTransformClipsCommand(commandProject as never, plan.transforms as never);
+	const command = prepareTransformClipsCommand(commandProject, plan.transforms);
 	const trimmed = apply(base, command);
 	assert.deepEqual(domain(timelineClip(trimmed, 'video-clip')), domainValue(10, 1, 9));
 });
@@ -203,7 +203,7 @@ test('left ripple carries its old-local trim range', () => {
 	const plan = planFrameCanonicalRollRippleTrim(commandProject, { mode: 'ripple',
 		activeClipId: 'video-clip', edge: 'left', requestedBoundarySample: 2 * FRAME_SAMPLES });
 	assert.equal(plan.kind, 'transform');
-	const command = prepareTransformClipsCommand(commandProject as never, plan.transforms as never);
+	const command = prepareTransformClipsCommand(commandProject, plan.transforms);
 	const trimmed = apply(base, command);
 	assert.deepEqual(domain(timelineClip(trimmed, 'video-clip')), domainValue(10, 2, 8));
 });
@@ -344,7 +344,7 @@ test('clipboard V6 carries bounded keyframes, trims copied views, and remaps pas
 
 test('join refuses unequal complete paths without mutating either input', () => {
 	const command = prepareLinkedSplitCommand(
-		projectFixture() as never,
+		projectFixture(),
 		'video-clip',
 		5 * FRAME_SAMPLES,
 		stableIds(),
@@ -545,13 +545,13 @@ function apply(project: AudioEditorProjectV17, command: unknown): AudioEditorPro
 function timelineClip(project: AudioEditorProjectV17, id: string): Record<string, unknown> {
 	const result = project.clips.find((clip) => clip.id === id);
 	assert.ok(result);
-	return result as Record<string, unknown>;
+	return result;
 }
 
 function binClip(project: AudioEditorProjectV17, id: string): Record<string, unknown> {
 	const result = project.projectBin.clips.find((clip) => clip.id === id);
 	assert.ok(result);
-	return result as Record<string, unknown>;
+	return result;
 }
 
 function keyframes(clip: Record<string, unknown>): Record<string, unknown> {

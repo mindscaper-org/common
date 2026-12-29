@@ -24,7 +24,7 @@ function createRuntime(): ProjectImportRuntime {
 			if (name === 'getProject') return () => ({ tracks: [], sources: [] });
 			return callable;
 		},
-	}) as ProjectImportRuntime;
+	});
 }
 
 for (const legacy of [false, true]) test(`a retired ${legacy ? 'legacy project' : 'media'} batch leaves the new project status and remaining files alone`, async () => {
@@ -235,7 +235,7 @@ test('batch import surfaces a browser storage limit after preserving the failure
 	runtime.setStatus = (message: unknown) => { statuses.push(message); };
 	runtime.taskProgress = { begin: () => null };
 	runtime.copy = { importing: 'Importing', importSummary: '{successes} succeeded, {failures} failed', timelineFramesFinite: 'Frames must be finite.' };
-	const service = createProjectImportService(runtime as ProjectImportRuntime);
+	const service = createProjectImportService(runtime);
 
 	await assert.rejects(service.importFiles([new File([], 'movie.mp4', { type: 'video/mp4' })]),
 		(error: unknown) => error instanceof WebFileLoadLimitError
@@ -253,7 +253,7 @@ test('a linked video locator is refused and released for non-video imports', asy
 	runtime.store = {
 		async releaseLinkedVideoOriginalLocator(reference: unknown) { released.push(reference); return true; },
 	};
-	const service = createProjectImportService(runtime as ProjectImportRuntime);
+	const service = createProjectImportService(runtime);
 	await assert.rejects(
 		service.importFile({ name: 'audio.wav', size: 1 }, {
 			linkedVideoLocatorId: 'locator_0000000000000001',
@@ -272,7 +272,7 @@ test('already-normalized default placement remains implicit when routed to video
 	runtime.isLegacyAupFile = () => false;
 	runtime.isAudioEditorVideoFile = () => true;
 	runtime.importVideoFile = async (_file: unknown, options: unknown) => options;
-	const service = createProjectImportService(runtime as ProjectImportRuntime);
+	const service = createProjectImportService(runtime);
 	const options = service.normalizeImportOptions({ destination: 'project-bin' });
 	assert.equal(options.timelineStartExplicit, false);
 	assert.equal(Object.keys(options).includes('timelineStartExplicit'), false);
@@ -294,7 +294,7 @@ test('normalization cleanup requires an exact valid locator reference', async ()
 	runtime.store = {
 		async releaseLinkedVideoOriginalLocator(reference: unknown) { released.push(reference); return true; },
 	};
-	const service = createProjectImportService(runtime as ProjectImportRuntime);
+	const service = createProjectImportService(runtime);
 	await assert.rejects(
 		service.importFile({ name: 'movie.mp4' }, {
 			destination: 'invalid',
@@ -335,7 +335,7 @@ test('normalization cleanup routes linked audio through the kind-aware locator p
 	runtime.store = {
 		async releaseLinkedOriginalLocator(reference: unknown) { released.push(reference); return true; },
 	};
-	const service = createProjectImportService(runtime as ProjectImportRuntime);
+	const service = createProjectImportService(runtime);
 	await assert.rejects(service.importFile({ name: 'recording.wav' }, {
 		destination: 'invalid',
 		linkedAudioLocatorId: 'locator_0000000000000001',
@@ -362,7 +362,7 @@ test('empty, blocked, and multi-file linked imports release their unused locator
 		runtime.store = {
 			async releaseLinkedVideoOriginalLocator(reference: unknown) { released.push(reference); return true; },
 		};
-		const service = createProjectImportService(runtime as ProjectImportRuntime);
+		const service = createProjectImportService(runtime);
 		await service.importFiles(files, {
 			linkedVideoLocatorId: 'locator_0000000000000001',
 			linkedVideoLocatorRevision: 'revision_0000000000000001',

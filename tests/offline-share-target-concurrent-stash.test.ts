@@ -88,7 +88,7 @@ async function overlappingShares(handler: ShareHandler, failFirstBody = false): 
 	}
 	const responses = await Promise.all([first, second]);
 	if (failFirstBody) {
-		assert.equal(new URL(responses[0]!.headers.get('location')!).searchParams.get('share-error'), 'storage');
+		assert.equal(new URL(responses[0].headers.get('location')!).searchParams.get('share-error'), 'storage');
 	}
 	for (const [index, response] of responses.entries()) {
 		if (index === 0 && failFirstBody) continue;

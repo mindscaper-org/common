@@ -341,7 +341,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 		await waitFor(() => requests.length > 0);
 		assert.equal(requests[0]?.startFrame, 0,
 			'first tile includes FFT context before the painted 1,000-frame start');
-		assert.ok(requests[0]!.endFrame <= 262_140);
+		assert.ok(requests[0].endFrame <= 262_140);
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(requests[0]?.signal?.aborted, true);

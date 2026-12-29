@@ -99,7 +99,7 @@ test('the Audacity confirmation exposes Cancel, Yes, and the prompt-level opt-ou
 		assert.match(dom.container.textContent || '', /Don’t show again/u);
 		const checkbox = dom.one('input');
 		await act(async () => {
-			reactProps(checkbox as ReactTestElement).onChange({ currentTarget: { checked: true } });
+			reactProps(checkbox).onChange({ currentTarget: { checked: true } });
 		});
 		await act(async () => {
 			reactProps(buttonWithText(dom.container, 'Yes')).onClick({});

@@ -15,7 +15,7 @@ async function selectedClip(context: TestContext) {
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });
-	controller.actions.timeline.selectClip(controller.getSnapshot().selectedClipId!);
+	controller.actions.timeline.selectClip(controller.getSnapshot().selectedClipId);
 	controller.actions.transport.seek(12_000);
 	return { controller, engine };
 }

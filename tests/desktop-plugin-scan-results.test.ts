@@ -283,5 +283,5 @@ test('projecting a scan does not mutate or share the admitted result', () => {
 	const projected = projectPluginScanForRenderer(scan);
 	assert.equal(scan.entries[0].binaryPath, '/opt/plug-ins/Example Reverb.vst3');
 	assert.equal(projected.entries.length, scan.entries.length);
-	assert.notEqual(projected.entries[0] as unknown, scan.entries[0] as unknown);
+	assert.notEqual(projected.entries[0], scan.entries[0]);
 });

@@ -116,7 +116,7 @@ test('pausing playback retains the limiter history while realtime telemetry is u
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const runFrame = async (time: number) => {
-		const entry = frames.entries().next().value as [number, FrameRequestCallback] | undefined;
+		const entry = frames.entries().next().value;
 		assert.ok(entry, 'the activity panel schedules a display frame');
 		frames.delete(entry[0]);
 		await act(async () => entry[1](time));

@@ -60,7 +60,7 @@ void test('temporary cleanup reads source paths and tokens without materializing
 		indexedDB.seedRecord(databaseName, 'sourceChunks', { key: `${sourceToken}:0`, sourceToken, createdAt: 0 });
 	}
 	const captured: ReadonlySet<string>[] = [];
-	t.mock.method(store.opfsRepository!, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { captured.push(paths); });
+	t.mock.method(store.opfsRepository, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { captured.push(paths); });
 	indexedDB.stats.getAllRequests.length = 0;
 	indexedDB.stats.cursorRequests.length = 0;
 	indexedDB.stats.keyCursorRequests.length = 0;
@@ -92,7 +92,7 @@ void test('temporary cleanup does not clone any unrelated source metadata in the
 	memory.sourceChunks.set('keep:0', { key: 'keep:0', sourceToken: 'keep', createdAt: 0 });
 	memory.sourceChunks.set('orphan:0', { key: 'orphan:0', sourceToken: 'orphan', createdAt: 0 });
 	const observed: ReadonlySet<string>[] = [];
-	t.mock.method(store.opfsRepository!, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { observed.push(paths); });
+	t.mock.method(store.opfsRepository, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { observed.push(paths); });
 	const clone = globalThis.structuredClone;
 	let clonedBytes = 0;
 	t.mock.method(globalThis, 'structuredClone', function<Value>(value: Value, options?: StructuredSerializeOptions): Value {

@@ -177,8 +177,8 @@ test('the llama.cpp worker runs one offline CPU-only greedy grammar invocation',
 	assert.equal(seen[0]?.shell, false);
 	assert.equal(seen[0]?.prompt, plan.prompt);
 	assert.equal(seen[0]?.grammar, plan.runtime.grammar);
-	const promptPath = seen[0]!.args[seen[0]!.args.indexOf('--file') + 1] as string;
-	const grammarPath = seen[0]!.args[seen[0]!.args.indexOf('--grammar-file') + 1] as string;
+	const promptPath = seen[0].args[seen[0].args.indexOf('--file') + 1] as string;
+	const grammarPath = seen[0].args[seen[0].args.indexOf('--grammar-file') + 1] as string;
 	assert.deepEqual(seen[0]?.args, [
 		'--model', paths.model, '--file', promptPath, '--grammar-file', grammarPath,
 		'--offline', '--device', 'none', '--gpu-layers', '0', '--no-kv-offload',

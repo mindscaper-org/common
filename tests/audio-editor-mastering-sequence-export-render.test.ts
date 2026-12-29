@@ -137,7 +137,7 @@ test('a delivery in another rate resamples each entry to its own delivered exten
 	};
 	const delivered = await renderMasteringSequenceExport(
 		renderRuntime(calls, 24_000),
-		request(scaled as never, { outputSampleRate: 48_000, renderSampleRate: 24_000 }),
+		request(scaled, { outputSampleRate: 48_000, renderSampleRate: 24_000 }),
 	);
 
 	assert.equal(delivered.length, 24);
@@ -212,9 +212,9 @@ test('the export orchestration renders a sequence and refuses the realtime fallb
 			realtimeAttempts += 1;
 			return { mimeType: 'audio/wav' };
 		},
-		renderSnapshot: base.renderSnapshot as never,
+		renderSnapshot: base.renderSnapshot,
 	}, {
-		plan: plan as never,
+		plan: plan,
 		renderSources: { chunkSources: null, prepareTimePitchCaches: false, sourceMap: new Map() },
 		settings: {},
 		signal: new AbortController().signal,

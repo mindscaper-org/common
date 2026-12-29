@@ -48,7 +48,7 @@ void test('R13 memory derivative record queries materialize only selected clones
 	const { memory, derivatives } = repositories();
 	for (let i = 0; i < 500; i++) memory.videoDerivatives.set(`d${i}`, { key: `d${i}`, sourceId: i === 499 ? 'target' : 'other', type: 'poster', custom: { value: i } });
 	const { result, visits } = await countInventoryMaps(() => derivatives.derivativeRecords('target', 'poster'));
-	assert.equal(result.length, 1); assert.equal(result[0]?.key, 'd499'); (result[0]!.custom as { value: number }).value = -1; assert.equal((memory.videoDerivatives.get('d499') as { custom: { value: number } }).custom.value, 499);
+	assert.equal(result.length, 1); assert.equal(result[0]?.key, 'd499'); (result[0].custom as { value: number }).value = -1; assert.equal((memory.videoDerivatives.get('d499') as { custom: { value: number } }).custom.value, 499);
 	t.diagnostic(`full inventory map visits ${visits}`); assert.equal(visits, 0);
 });
 void test('R14 memory derivative deletion materializes only selected disposal records', async t => {

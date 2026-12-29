@@ -27,7 +27,7 @@ test('a WebCodecs delivery stream-copies into the same container the FFmpeg tier
 	const result = await encodeVideoKeyframeFrames({
 		frameSource,
 		producer: producerFor(frameSource),
-		ffmpeg: ffmpeg as never,
+		ffmpeg: ffmpeg,
 		format: 'mp4',
 		quality: 'high',
 		inputPath: '/frames.h264',
@@ -60,7 +60,7 @@ test('a WebM WebCodecs delivery frames its chunks as IVF and copies them', async
 	const result = await encodeVideoKeyframeFrames({
 		frameSource,
 		producer: producerFor(frameSource),
-		ffmpeg: ffmpeg as never,
+		ffmpeg: ffmpeg,
 		format: 'webm',
 		inputPath: '/frames.ivf',
 		outputPath: '/encoded.webm',
@@ -123,7 +123,7 @@ test('a refused encoder configuration fails the delivery instead of truncating i
 	await assert.rejects(encodeVideoKeyframeFrames({
 		frameSource,
 		producer: producerFor(frameSource),
-		ffmpeg: ffmpeg as never,
+		ffmpeg: ffmpeg,
 		format: 'mp4',
 		inputPath: '/frames.h264',
 		outputPath: '/encoded.mp4',
@@ -291,7 +291,7 @@ test('an encoded frame larger than the ring is handed over in pieces, not refuse
 	const result = await encodeVideoKeyframeFrames({
 		frameSource,
 		producer: producerFor(frameSource),
-		ffmpeg: ffmpeg as never,
+		ffmpeg: ffmpeg,
 		format: 'mp4',
 		inputPath: '/frames.h264',
 		outputPath: '/encoded.mp4',

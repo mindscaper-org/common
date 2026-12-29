@@ -15,7 +15,7 @@ test('label Escape restores the draft, suppresses continued mouse motion and per
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
-	const owner = dom.container.ownerDocument.defaultView as unknown as Window;
+	const owner = dom.container.ownerDocument.defaultView as Window;
 	const document = dom.container.ownerDocument as unknown as Document;
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();

@@ -41,11 +41,11 @@ test('label export resets project tracks and ignores an earlier project success'
 		});
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), true, 'project B starts busy');
 
-		await settle(fixture.calls[0]!.completion, { cancelled: false });
+		await settle(fixture.calls[0].completion, { cancelled: false });
 		assert.equal(fixture.closes.count, 0, 'project A must not close project B');
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), true, 'project B must remain busy');
 
-		await settle(fixture.calls[1]!.completion, { cancelled: false });
+		await settle(fixture.calls[1].completion, { cancelled: false });
 		assert.equal(fixture.closes.count, 1, 'the current project completion may close the dialog');
 	} finally {
 		await fixture.cleanup();
@@ -68,7 +68,7 @@ test('label export ignores an earlier project rejection while the new project ex
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), true, 'project B must remain busy');
 		assert.equal(fixture.closes.count, 0);
 
-		await reject(fixture.calls[1]!.completion, new Error('Project B failed'));
+		await reject(fixture.calls[1].completion, new Error('Project B failed'));
 		assert.equal(fixture.alert()?.textContent, 'Project B failed');
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), false);
 	} finally {

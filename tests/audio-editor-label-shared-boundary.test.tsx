@@ -11,7 +11,6 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand } fro
 import { createLabelTrack } from '../src/common/editor/project-media-factory.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 
 for (const selected of [false, true]) test(`shared stalk moves both adjacent edges in one undo step (selected ${String(selected)})`, async () => {
 	const dom = installReactTestDom();
@@ -43,7 +42,7 @@ for (const selected of [false, true]) test(`shared stalk moves both adjacent edg
 		getLabelService: () => { throw new Error('not needed'); },
 		commit(command) {
 			commits.push(command);
-			history = executeSoundscaperProjectCommand(history, command as AudioEditorCommand);
+			history = executeSoundscaperProjectCommand(history, command);
 		},
 	});
 	const controller = { getSnapshot: () => ({ project: history.present }), actions: { labels: actions,

@@ -153,8 +153,8 @@ function createStore(options: {
 
 	const value: ConsolidateMediaStore = {
 		async getLinkedOriginalBinding() { return binding; },
-		resolveLinkedAudioOriginal: resolve('resolve-audio') as never,
-		resolveLinkedVideoOriginal: resolve('resolve-video') as never,
+		resolveLinkedAudioOriginal: resolve('resolve-audio'),
+		resolveLinkedVideoOriginal: resolve('resolve-video'),
 		async beginMediaAssetWrite(sourceId, _metadata, writeOptionsValue) {
 			events.push(`begin-write:${sourceId}`);
 			writeOptions.push({
@@ -179,7 +179,7 @@ function createStore(options: {
 		async loadMediaAsset(sourceId) {
 			events.push(`load:${sourceId}`);
 			const bytes = written.get(sourceId);
-			return bytes ? new Blob([bytes.slice().buffer]) as never : null;
+			return bytes ? new Blob([bytes.slice().buffer]) : null;
 		},
 		async unlinkLinkedAudioOriginal(_projectId, sourceId, token) {
 			events.push(`unlink-audio:${sourceId}`);

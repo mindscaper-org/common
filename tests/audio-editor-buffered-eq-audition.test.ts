@@ -107,7 +107,7 @@ test('selection EQ audibly enters and leaves native buffered Audition while pres
 
 		assert.equal(await controller.actions.effects.auditionSelectionParametricEq(null), true);
 		assert.equal(played[2]?.source.buffer, full);
-		assert.ok(played[2]!.offset >= played[1]!.offset);
+		assert.ok(played[2].offset >= played[1]!.offset);
 		assert.equal(controller.getSnapshot().effects.bufferedParametricEqAuditionBandId, null);
 		assert.deepEqual(controller.getSnapshot().effects.selectionParams, params);
 		assert.equal(controller.project?.clips[0]?.sourceId, original.id);
@@ -175,7 +175,7 @@ test('only the latest rendered band changes buffered EQ playback and reuses the 
 	const oldEnded = nodes[0]?.onended;
 	requests[1]!.buffer.resolve(isolated);
 	assert.equal(await second, true);
-	requests[0]!.buffer.resolve({ duration: 6 } as AudioBuffer);
+	requests[0].buffer.resolve({ duration: 6 } as AudioBuffer);
 	assert.equal(await first, false);
 	oldEnded?.();
 	assert.equal(preview.bufferedAuditionBandId, 'second');

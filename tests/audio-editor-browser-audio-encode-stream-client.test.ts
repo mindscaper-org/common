@@ -97,7 +97,7 @@ test('a stalled stream request times out and terminates its worker', async () =>
 		deadlines.push(callback);
 		return deadlines.length as unknown as ReturnType<typeof setTimeout>;
 	}) as typeof setTimeout;
-	globalThis.clearTimeout = (() => undefined) as typeof clearTimeout;
+	globalThis.clearTimeout = (() => undefined);
 	const worker = workerFixture();
 	try {
 		const opening = openBrowserAudioEncodeStreamSession(request, { createWorker: () => worker });

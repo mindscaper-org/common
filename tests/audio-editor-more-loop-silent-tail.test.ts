@@ -129,7 +129,7 @@ test('Loop to selection then Play retains a menu-authored blank ending through c
 	const start = device.bufferSources[0]?.started?.[0]; assert.ok(typeof start === 'number');
 	device.currentTime = start + 1.25;
 	await controller.actions.transport.playStopSelect();
-	assert.equal(controller.project!.selection!.startFrame, 60_000, 'the engine obeys the region published by the actual loop command');
+	assert.equal(controller.project!.selection.startFrame, 60_000, 'the engine obeys the region published by the actual loop command');
 });
 
 test('drawing a loop past the last clip preserves its selected blank ending', async context => {

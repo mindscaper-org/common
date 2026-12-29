@@ -254,7 +254,7 @@ function rendererRequest(
 			claimId: opaqueId(64 + routeIndex * 8 + index),
 			jobId: JOB_ID,
 			role,
-			mediaType: LOCAL_ASSISTANCE_INPUT_MEDIA_TYPES[role][0]!,
+			mediaType: LOCAL_ASSISTANCE_INPUT_MEDIA_TYPES[role][0],
 			byteLength: 1,
 			sha256: '5'.repeat(64),
 		})),
@@ -263,7 +263,7 @@ function rendererRequest(
 			claimId: opaqueId(128 + routeIndex * 8 + index),
 			jobId: JOB_ID,
 			role,
-			mediaType: LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES[role][0]!,
+			mediaType: LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES[role][0],
 			maximumByteLength: entry.operation === 'video-keying' ? 1 : 1_024,
 		})),
 	};

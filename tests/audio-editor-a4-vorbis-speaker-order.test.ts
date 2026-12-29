@@ -20,7 +20,7 @@ async function backend<Value>(userAgent: string, operation: () => Promise<Value>
 function nativeBuffer(channelCount = 6): AudioBuffer {
 	const channels = createFixtureArray(channelCount, (channel) => Float32Array.of(channel + .125, channel + .5));
 	return { length: 2, duration: 2 / 48_000, sampleRate: 48_000, numberOfChannels: channelCount,
-		getChannelData: channel => { assert.ok(channels[channel]); return channels[channel]!; },
+		getChannelData: channel => { assert.ok(channels[channel]); return channels[channel]; },
 		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel]!.subarray(start, start + destination.length)); },
 		copyToChannel(source, channel, start = 0) { channels[channel]!.set(source, start); },
 	};

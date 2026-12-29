@@ -24,7 +24,7 @@ test('a failed second PCM source aborts one streamed destination without publish
 			{ id: 'c2', sourceId: 's2', title: 'Second', timelineStartFrame: FRAMES, durationFrames: FRAMES, sourceDurationFrames: FRAMES },
 		],
 		tracks: [{ type: 'audio', id: 't1', name: 'Audio', clipIds: ['c1', 'c2'] }],
-	} as never) as unknown as NativeProjectDocument;
+	}) as unknown as NativeProjectDocument;
 	const pcm = new Float32Array(FRAMES).fill(0.25);
 	const failure = new Error('second PCM source failed');
 	const attempts: Array<{
@@ -68,7 +68,7 @@ test('a failed second PCM source aborts one streamed destination without publish
 					mode: 'stream' as const,
 					createWritable: async () => new WritableStream<Uint8Array>({
 						write(value) {
-							attempt.chunks.push(value.slice() as Uint8Array<ArrayBuffer>);
+							attempt.chunks.push(value.slice());
 							attempt.bytesWritten += value.byteLength;
 						},
 					}),

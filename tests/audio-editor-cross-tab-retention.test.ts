@@ -259,11 +259,11 @@ test('session release waits for marker registration before removing its marker',
 	const locks = {
 		request(name: string, _options: unknown, callback: (lock: Lock) => PromiseLike<void>): Promise<void> {
 			if (!name.startsWith('audio-editor-retention-session-v1:')) {
-				return Promise.resolve(callback({ name, mode: 'exclusive' } as Lock));
+				return Promise.resolve(callback({ name, mode: 'exclusive' }));
 			}
 			return new Promise<void>((resolve, reject) => {
 				grant = () => {
-					void Promise.resolve(callback({ name, mode: 'exclusive' } as Lock)).then(resolve, reject);
+					void Promise.resolve(callback({ name, mode: 'exclusive' })).then(resolve, reject);
 				};
 			});
 		},
@@ -303,7 +303,7 @@ class FakeBrowserLocks {
 		if (options.ifAvailable && this.#held.has(name)) return callback(null);
 		if (this.#held.has(name)) throw new Error('A browser lock was requested twice.');
 		this.#held.add(name);
-		try { return await callback({ name, mode: 'exclusive' } as Lock); }
+		try { return await callback({ name, mode: 'exclusive' }); }
 		finally { this.#held.delete(name); }
 	}
 }

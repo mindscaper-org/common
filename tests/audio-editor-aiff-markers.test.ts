@@ -158,7 +158,7 @@ function byteSource(bytes: Uint8Array) {
 	return {
 		size: bytes.byteLength,
 		slice: (start: number, end: number) => ({
-			arrayBuffer: async () => bytes.slice(start, end).buffer as ArrayBuffer,
+			arrayBuffer: async () => bytes.slice(start, end).buffer,
 		}),
 	};
 }

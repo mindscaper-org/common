@@ -203,7 +203,7 @@ test('the delivery report carries both value pairs, normalized or not', async ()
 	const plan = { format: 'wav', sampleRate: 48_000, encoding: { channelCount: 2, bitDepth: 24 } };
 	const source = { sampleRate: 48_000 };
 
-	const normalized = createDeliveryReportForPlan(plan as never, source as never,
+	const normalized = createDeliveryReportForPlan(plan, source,
 		computeLoudnessNormalization({ loudnessValue: -30, maxTruePeakLevel: -12 }, R128));
 	const item = normalized.items.find((entry) => entry.code === 'delivery.loudness-normalized');
 	assert.equal(item?.data.measuredLoudnessLufs, -30);
@@ -212,7 +212,7 @@ test('the delivery report carries both value pairs, normalized or not', async ()
 	assert.equal(item?.data.projectedTruePeakDb, -5);
 	assert.equal(item?.data.targetLufs, -23);
 
-	const measuredOnly = createDeliveryReportForPlan(plan as never, source as never,
+	const measuredOnly = createDeliveryReportForPlan(plan, source,
 		computeLoudnessNormalization({ loudnessValue: -18, maxTruePeakLevel: -2 }, null));
 	const measured = measuredOnly.items.find((entry) => entry.code === 'delivery.loudness-measured');
 	assert.equal(measured?.disposition, 'preserved');
@@ -231,7 +231,7 @@ test('no loudness decision leaves the report exactly as it was', async () => {
 		'../src/common/editor/delivery-conversion-inventory.ts'
 	);
 	const plan = { format: 'wav', sampleRate: 48_000, encoding: { channelCount: 2, bitDepth: 24 } };
-	const report = createDeliveryReportForPlan(plan as never, { sampleRate: 48_000 } as never);
+	const report = createDeliveryReportForPlan(plan, { sampleRate: 48_000 });
 	assert.equal(report.items.some((entry) => entry.code.startsWith('delivery.loudness')), false);
 });
 
@@ -269,13 +269,13 @@ test('the report states the delivered values, and says so when they disagree', a
 	const source = { sampleRate: 48_000 };
 	const decision = computeLoudnessNormalization({ loudnessValue: -30, maxTruePeakLevel: -12 }, R128);
 
-	const agreeing = createDeliveryReportForPlan(plan as never, source as never,
+	const agreeing = createDeliveryReportForPlan(plan, source,
 		withDeliveredLoudness(decision, { loudnessValue: -23.1, maxTruePeakLevel: -5 }));
 	const item = agreeing.items.find((entry) => entry.code === 'delivery.loudness-normalized');
 	assert.equal(item?.data.deliveredLoudnessLufs, -23.1);
 	assert.equal(item?.severity, 'info');
 
-	const disagreeing = createDeliveryReportForPlan(plan as never, source as never,
+	const disagreeing = createDeliveryReportForPlan(plan, source,
 		withDeliveredLoudness(decision, { loudnessValue: -17, maxTruePeakLevel: -5 }));
 	const mismatch = disagreeing.items.find((entry) => entry.code === 'delivery.loudness-delivered-mismatch');
 	assert.equal(mismatch?.severity, 'warning');
@@ -291,8 +291,8 @@ test('a delivery nothing measured back reports projections only, with no deliver
 		'../src/common/editor/delivery-conversion-inventory.ts'
 	);
 	const report = createDeliveryReportForPlan(
-		{ format: 'wav', sampleRate: 48_000, encoding: { channelCount: 2, bitDepth: 24 } } as never,
-		{ sampleRate: 48_000 } as never,
+		{ format: 'wav', sampleRate: 48_000, encoding: { channelCount: 2, bitDepth: 24 } },
+		{ sampleRate: 48_000 },
 		computeLoudnessNormalization({ loudnessValue: -30, maxTruePeakLevel: -12 }, R128),
 	);
 	const item = report.items.find((entry) => entry.code === 'delivery.loudness-normalized');

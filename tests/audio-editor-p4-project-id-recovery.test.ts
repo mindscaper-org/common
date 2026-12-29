@@ -14,7 +14,6 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { decodeProjectIdKey, encodeProjectIdKey } from '../src/common/editor/project-validation-primitives.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import type { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const id of ['padded', ' padded ', 'e\u0301', '\ud800']) {
@@ -89,7 +88,7 @@ test('project key encoding preserves legacy URI bytes and separates literal esca
 for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} raw capture ownership preserves exact logical IDs and refuses stale writes`, async context => {
 	const store = createProjectStore({ indexedDB: backend === 'memory' ? null : createInstrumentedIndexedDB(), preferOpfs: false, databaseName: context.name });
 	context.after(async () => { await store.close(); }); await store.ready();
-	const spools = store.rawPcmSpoolRepository as RawPcmSpoolRepository;
+	const spools = store.rawPcmSpoolRepository;
 	for (const id of ['padded', ' padded ', 'e\u0301', 'é', '\ud800', '%ud800']) {
 		assert.equal(await spools.allocateGeneration(id), 1);
 		const before = await spools.create({ projectId: id, spoolId: 'capture', sampleRate: 48_000, channelCount: 1, chunkFrames: 128, data: {} });

@@ -207,7 +207,7 @@ test('a binaural delivery is refused wherever it would have to invent something'
 	// that are no longer there.
 	assert.equal(refusal(authored, { format: 'bw64' }), 'container-declares-a-different-programme');
 
-	const resolved = resolveBinauralDelivery(authored as never, { binaural: true, mode: 'mix', format: 'wav' });
+	const resolved = resolveBinauralDelivery(authored, { binaural: true, mode: 'mix', format: 'wav' });
 	assert.equal(resolved.refusal, null);
 	assert.equal(resolved.plan?.sourceChannelCount, 2);
 });

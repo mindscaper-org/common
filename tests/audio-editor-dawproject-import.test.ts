@@ -250,7 +250,7 @@ test('volume automation becomes the track envelope and markers become timeline m
 
 test('the plan creates a valid current project document', () => {
 	const plan = importBitwig();
-	const project = createCurrentAudioEditorProject(plan.project as never) as Record<string, unknown>;
+	const project = createCurrentAudioEditorProject(plan.project) as Record<string, unknown>;
 	assert.equal(project.title, 'Night drive');
 	assert.equal((project.tracks as unknown[]).length, 2);
 	assert.equal((project.clips as unknown[]).length, 2);
@@ -336,7 +336,7 @@ test('folders own their submix bus, tracks route to it, and sends carry their le
 	assert.deepEqual(routing?.scope, { kind: 'track', id: ext.id });
 	const nodes = (plan.project.sequences as { trackNodes: { kind: string; id: string; parentFolderId: string | null }[] }[])[0]?.trackNodes;
 	assert.deepEqual(nodes?.map((node) => [node.kind, node.parentFolderId]), [['track', null], ['folder', null], ['track', folders[0]?.id], ['track', folders[0]?.id]]);
-	const project = createCurrentAudioEditorProject(plan.project as never) as unknown as { mixer: { routes: Record<string, { groupId: string | null }> } };
+	const project = createCurrentAudioEditorProject(plan.project) as unknown as { mixer: { routes: Record<string, { groupId: string | null }> } };
 	assert.equal(project.mixer.routes[guitar.id]?.groupId, folders[0]?.id, 'the folder bus survives document creation');
 });
 
@@ -353,7 +353,7 @@ test('a project with nothing but a transport still imports as an empty project',
 	const plan = buildDawprojectProject(document, { media: new Map(), createStableId: ids() });
 	assert.equal(plan.sampleRate, 48_000);
 	assert.equal(plan.title, 'DAWproject');
-	const project = createCurrentAudioEditorProject(plan.project as never) as Record<string, unknown>;
+	const project = createCurrentAudioEditorProject(plan.project) as Record<string, unknown>;
 	assert.deepEqual(project.tracks, []);
 	assert.equal((project.tempo as { bpm: number }).bpm, 120);
 });

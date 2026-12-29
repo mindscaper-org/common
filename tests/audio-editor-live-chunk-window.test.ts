@@ -58,7 +58,7 @@ test('live playback opens distant streamed clips only as they enter the preparat
 		activeSources: new Set(),
 		allNodes: [] as AudioNode[],
 		mode: 'live',
-		chunkStreamClient: streams as never,
+		chunkStreamClient: streams,
 		chunkAudioNodeFactory: async () => new MockChunkNode() as unknown as AudioWorkletNode,
 		signal: abort.signal,
 	});
@@ -192,7 +192,7 @@ test('a busy clip scheduler fails before a primed stream can start behind reside
 		activeSources: new Set(), allNodes: [] as AudioNode[], mode: 'live', deferStartUntilPrimed: true,
 		chunkStreamClient: { open: () => ({ ready: Promise.resolve(), primed: Promise.resolve(),
 			done: new Promise(() => {}), play: ({ contextStartFrame }: { contextStartFrame: number }) => streamStarts.push(contextStartFrame),
-			cancel: () => { cancelled += 1; } }) } as never,
+			cancel: () => { cancelled += 1; } }) },
 		chunkAudioNodeFactory: async () => new MockChunkNode() as unknown as AudioWorkletNode,
 	}), /shared playback start/iu);
 	assert.ok(residentStarts.length >= 1, 'an earlier resident source was scheduled');
@@ -276,7 +276,7 @@ test('a later stream whose preparation misses its playback frame fails the compl
 		activeSources: new Set(), allNodes: [] as AudioNode[], mode: 'live', deferStartUntilPrimed: true,
 		chunkStreamClient: { open: () => ({ ready: Promise.resolve(), primed: Promise.resolve(),
 			done: new Promise<void>(() => {}), play: () => { played = true; },
-			cancel: () => { cancelled += 1; } }) } as never,
+			cancel: () => { cancelled += 1; } }) },
 		chunkAudioNodeFactory: async () => new MockChunkNode() as unknown as AudioWorkletNode,
 	});
 	assert.equal(scheduled.contextStartTime, .02);
@@ -313,7 +313,7 @@ test('a missed shared start rejects Play and halts already scheduled resident so
 		audioContextFactory: () => context as never,
 		chunkStreamClient: { open: () => ({ ready: Promise.resolve(), primed: Promise.resolve(),
 			done: new Promise<void>(() => {}), play: () => { played = true; },
-			cancel: () => { cancelled += 1; } }) } as never,
+			cancel: () => { cancelled += 1; } }) },
 		chunkAudioNodeFactory: async () => new MockChunkNode() as unknown as AudioWorkletNode,
 	});
 	try {
@@ -357,7 +357,7 @@ test('a failed stream play posts its error through the completion barrier', asyn
 		activeSources: new Set(), allNodes: [] as AudioNode[], mode: 'live', deferStartUntilPrimed: true,
 		chunkStreamClient: { open: () => ({ ready: Promise.resolve(), primed: Promise.resolve(), done,
 			play: () => { rejectDone(failure); return Promise.reject(failure); },
-			cancel: () => undefined }) } as never,
+			cancel: () => undefined }) },
 		chunkAudioNodeFactory: async () => new MockChunkNode() as unknown as AudioWorkletNode,
 	});
 	await assert.rejects(scheduled.waitForStreamedClips(), failure);

@@ -37,7 +37,7 @@ function albumProject() {
 	const base = createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
 		tracks: [{ type: 'audio', id: 'a1', name: 'A1' }],
-	} as never);
+	});
 	const sequenceId = base.primarySequenceId;
 	return createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
@@ -64,7 +64,7 @@ function albumProject() {
 				{ id: 'e2', annotationId: 'r-one', gapBeforeFrames: 2_400 },
 			],
 		}],
-	} as never);
+	});
 }
 
 /** Every frame carries the project position it came from, so a misplacement is audible in the file. */
@@ -106,10 +106,10 @@ test('a fixture sequence delivers sample-exact boundaries and cues that reopen w
 	assert.equal(plan.outputFrames, 9_600);
 	assert.equal(plan.masteringSequence?.totalFrames, 9_600);
 
-	const delivered = await renderMasteringSequenceExport(RENDER_RUNTIME as never, {
+	const delivered = await renderMasteringSequenceExport(RENDER_RUNTIME, {
 		channelCount: 1,
 		chunkSources: null,
-		deliveryPlan: plan.masteringSequence!,
+		deliveryPlan: plan.masteringSequence,
 		outputSampleRate: plan.sampleRate,
 		prepareTimePitchCaches: false,
 		progressRange: { start: 0, end: 1 },

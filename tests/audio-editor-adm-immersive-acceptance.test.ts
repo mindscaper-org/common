@@ -232,7 +232,7 @@ test('an ADM passthrough delivery still reproduces its pristine bytes exactly', 
 		clips: [{ id: 'clip', sourceId: source.id, durationFrames: source.frameCount }],
 		tracks: [{ type: 'audio', id: 'bed', name: 'Bed', clipIds: ['clip'] }],
 		metadata: { adm: metadata },
-	} as never);
+	});
 	const plan = createExportPlan(project, { format: 'bw64', bitDepth: 24, dither: 'none' });
 	assert.equal(plan.adm?.mode, 'passthrough');
 	assert.equal(digest(plan.preDataChunks), digest(riffChunk('chna', chna)));

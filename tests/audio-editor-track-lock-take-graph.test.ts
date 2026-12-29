@@ -42,7 +42,7 @@ test('a locked track refuses a persisted result whose take graph moved', () => {
 	const projected = structuredClone(projectForCommandConsumers(project)) as unknown as ProjectionRecord;
 	const admission = createTrackLockAdmission(project, projected);
 
-	const drifted = structuredClone(project) as unknown as unknown as ProjectionRecord;
+	const drifted = structuredClone(project) as unknown as ProjectionRecord;
 	shiftFirstGroup(drifted, 64);
 	assert.throws(() => admission.assertPersistedResult(drifted), /Track vocals is locked\./u);
 });
@@ -58,7 +58,7 @@ test('a take graph on another track is none of the locked track\'s business', ()
 	group.startSample = Number(group.startSample) + 64;
 	group.endSample = Number(group.endSample) + 64;
 	admission.afterCommand(drifted);
-	admission.assertPersistedResult(structuredClone(project) as unknown as unknown as ProjectionRecord);
+	admission.assertPersistedResult(structuredClone(project) as unknown);
 });
 
 interface GroupRecord extends Record<string, unknown> {

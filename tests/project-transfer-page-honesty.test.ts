@@ -332,7 +332,7 @@ test('the manual import status does not claim archives were imported while it is
 	await mountTransferPage({
 		scope: receiver as never,
 		role: 'receive',
-		configuration: RECEIVING as never,
+		configuration: RECEIVING,
 		dependencies: {
 			loadRuntime: async () => runtimeFor(archive),
 			openStore: async () => ({
@@ -414,7 +414,7 @@ function linkedPages(): { opener: FakeWindow; receiver: FakeWindow } {
 
 function portFrom(listener: FakeWindow, peer: FakeWindow) {
 	return createWindowTransferPort({
-		peer: peer as never, listener: listener as never, allowedOrigins: [...ALLOWED], expectedSource: peer as never,
+		peer: peer, listener: listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
 	});
 }
 
@@ -422,7 +422,7 @@ function mountReceivingPage(receiver: FakeWindow, store: FakeStore, runtime: Tra
 	return mountTransferPage({
 		scope: receiver as never,
 		role: 'receive',
-		configuration: RECEIVING as never,
+		configuration: RECEIVING,
 		dependencies: {
 			loadRuntime: async () => runtime,
 			openStore: async () => ({

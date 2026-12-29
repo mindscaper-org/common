@@ -22,7 +22,7 @@ for (const [name, channelMap, centered, enabled] of [
 		assert.equal(typeof sendId, 'string');
 		if (typeof sendId !== 'string') throw new Error('Missing send.');
 		controller.actions.mixer.setRoute(trackId, { sends: { [sendId]: 0.5 } });
-		const graph = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+		const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 		const mapped: MixerGraphV21 = { ...graph, edges: graph.edges.map(edge => (
 			edge.source.kind === 'track' && edge.source.id === trackId && edge.kind === 'send'
 				? { ...edge, channelMap, enabled } : edge
@@ -57,14 +57,14 @@ for (const [name, channelMap, centered, enabled] of [
 for (const channelMap of [[0, 1], [-1, -1]] as const) {
 	test(`stereo splitting retains the supported ${channelMap.join(',')} route`, async context => {
 		const { controller, trackId } = await fixture(context);
-		const graph = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+		const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 		controller.actions.edit.commit({ type: 'mixer-graph/set', expected: graph, mixer: {
 			...graph, edges: graph.edges.map(edge => edge.source.kind === 'track'
 				&& edge.source.id === trackId ? { ...edge, channelMap } : edge),
 		} });
 		const split = await controller.actions.track.splitStereoLR(trackId);
 		assert.ok(split);
-		const routes = (controller.getSnapshot().project!.mixer as unknown as MixerGraphV21).edges
+		const routes = (controller.getSnapshot().project!.mixer as MixerGraphV21).edges
 			.filter(edge => edge.source.kind === 'track' && [split.leftTrackId, split.rightTrackId].includes(edge.source.id));
 		assert.equal(routes.length, 2);
 		assert.deepEqual(routes.map(edge => edge.channelMap), channelMap[0] === -1

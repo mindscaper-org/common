@@ -381,7 +381,7 @@ function audioSource(id: string): TestSource {
 		id, storageKey: `${id}-storage`, mimeType: 'audio/wav', frameCount: 120,
 		channelCount: 2, sampleRate: 48_000, originalSampleRate: 48_000,
 		sampleFormat: 'float32', chunkFrames: 65_536,
-	}) as TestSource;
+	});
 }
 
 function videoSource(id: string): TestSource {
@@ -389,5 +389,5 @@ function videoSource(id: string): TestSource {
 		id, storageKey: `${id}-storage`, mimeType: 'video/mp4', sampleFrameCount: 120,
 		sampleRate: 48_000, width: 1_920, height: 1_080, frameRate: 30,
 		videoCodec: 'h264', audioCodec: 'aac', hasAudio: true,
-	}) as TestSource;
+	});
 }

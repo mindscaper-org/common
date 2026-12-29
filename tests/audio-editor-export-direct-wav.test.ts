@@ -58,7 +58,7 @@ function exactDirectWavPlan(overrides: Readonly<Record<string, unknown>> = {}): 
 function stagedWavBytes(plan: WavPlan): Uint8Array {
 	return encodeWav(createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)), {
 		sampleRate: plan.sampleRate, bitDepth: plan.encoding.bitDepth, dither: 'none',
-		float: plan.encoding.floatingPoint, metadata: plan.metadata, markers: plan.markers as RiffMarkerInput[],
+		float: plan.encoding.floatingPoint, metadata: plan.metadata, markers: plan.markers,
 	});
 }
 
@@ -260,7 +260,7 @@ test('direct WAV admission rejects malformed or stale classic layout geometry be
 				prepareCalls += 1;
 				return Object.freeze({ mode: 'blob' });
 			},
-		}, candidate as Parameters<typeof prepareDirectWavDestination>[1], {}, new AbortController().signal);
+		}, candidate, {}, new AbortController().signal);
 		if (prepareCalls !== 0) incorrectlyAdmitted.push(label);
 		assert.deepEqual(preparation, { cancelled: null, destination: null });
 	}

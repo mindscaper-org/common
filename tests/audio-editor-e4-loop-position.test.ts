@@ -75,6 +75,6 @@ test('the shipping controller loop toggle preserves the playhead after a complet
 	device.currentTime = start + 1.25;
 	assert.equal(engine.getPositionFrames(), 12_000);
 	await controller.actions.transport.toggleLoop();
-	assert.equal(controller.project!.loop!.enabled, false);
+	assert.equal(controller.project!.loop.enabled, false);
 	assert.equal(engine.getPositionFrames(), 12_000);
 });

@@ -117,7 +117,7 @@ test('VFR sidecar admission rejects missing, unused, mismatched, and lookalike t
 		() => createUnifiedExactRenderPlanWithTimingSidecars(raw, new Map([['vfr-source', wrongSource]])),
 		/source identity|sourceId|disagrees/iu,
 	);
-	const lookalike = { ...timing } as BoundVideoSourceTimingView;
+	const lookalike = { ...timing };
 	assert.throws(
 		() => createUnifiedExactRenderPlanWithTimingSidecars(raw, new Map([['vfr-source', lookalike]])),
 		/authenticated|timing token|bound timing/iu,

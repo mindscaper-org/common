@@ -26,10 +26,10 @@ test('public Make stereo preserves common mono output and sends in one Undo', as
 	const groupId = controller.actions.mixer.addBus('group');
 	const sendId = controller.actions.mixer.addBus('send');
 	for (const id of [left, right]) controller.actions.mixer.setRoute(id, { groupId, sends: { [String(sendId)]: 0.5 } });
-	const before = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const before = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
 	await controller.actions.track.makeStereo(left, right);
-	const after = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const after = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	const routes = after.edges.filter(edge => edge.source.kind === 'track' && edge.source.id === left);
 	assert.deepEqual(routes.map(({ kind, destination, level, position, channelMap }) => ({ kind, destination, level, position, channelMap })), [
 		{ kind: 'assignment', destination: { kind: 'mixer-node', id: groupId }, level: 1, position: 'post-fader', channelMap: [0, 1] },

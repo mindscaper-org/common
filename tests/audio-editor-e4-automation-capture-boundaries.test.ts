@@ -8,7 +8,6 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, redo
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { evaluateAutomationLaneAtFrameV21 as evaluate, normalizeAutomationLaneV21, type AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { commitAutomationWriteModeV21, type AutomationWriteModeV21 } from '../src/common/editor/automation-write-mode-v21.ts';
 import type { InterpolationShape } from '../src/common/editor/interpolation-curve.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
@@ -94,7 +93,7 @@ function createFixture(musical: boolean, kind: InterpolationShape['kind'], arbit
 		resolveTarget: () => ({ lane: history.present.automationLanes[0]!,
 			descriptor: stripParameterDescriptor(history.present.automationLanes[0]!.address), controlValue: 1, locked: false }),
 		commit: command => {
-			history = executeSoundscaperProjectCommand(history, command as AudioEditorCommand);
+			history = executeSoundscaperProjectCommand(history, command);
 			authority.projectRevision = history.present.revision; return history.present;
 		} });
 	return {

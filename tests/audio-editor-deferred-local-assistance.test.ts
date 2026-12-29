@@ -55,7 +55,7 @@ test('selected-media assistance loads on first dialog operation and caches its r
 		{ outcome: 'accepted' });
 	assert.equal(typeof preparation.assertCurrentWorkflowFence, 'function');
 	const signal = new AbortController().signal;
-	await preparation.assertCurrentWorkflowFence!({ workflow: true } as never, signal);
+	await preparation.assertCurrentWorkflowFence({ workflow: true } as never, signal);
 	await preparation.acceptValidatedResult?.({ operation: 'speech-recognition' });
 	assert.deepEqual(await preparation.prepareTranscriptCleanup?.({ transcript: true }), ['proposal']);
 	await preparation.acceptTranscriptCleanup?.(['proposal-1']);

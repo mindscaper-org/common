@@ -30,9 +30,9 @@ test('selection effect apply completion belongs only to its submitted project', 
 			type: 'audacity-amplify', params: { gainDb: 9, allowClipping: false }, controlTrackId: null,
 		});
 
-		await settle(fixture.applyCalls[0]!.completion, undefined);
+		await settle(fixture.applyCalls[0].completion, undefined);
 		assert.equal(fixture.closes.count, 0, 'project A completion must not close project B');
-		await settle(fixture.applyCalls[1]!.completion, undefined);
+		await settle(fixture.applyCalls[1].completion, undefined);
 		assert.equal(fixture.closes.count, 1, 'project B completion may close its own surface');
 	} finally {
 		await fixture.cleanup();

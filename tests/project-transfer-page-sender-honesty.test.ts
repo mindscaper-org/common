@@ -159,7 +159,7 @@ test('a project unticked while the confirmation is open is never read', async ()
 		await mountTransferPage({
 			scope: sender as never,
 			role: 'send',
-			configuration: SENDING as never,
+			configuration: SENDING,
 			dependencies: {
 				loadRuntime: async () => runtime,
 				openStore: async () => ({
@@ -372,7 +372,7 @@ async function withCutShortSend(
 		await mountTransferPage({
 			scope: sender as never,
 			role: 'send',
-			configuration: SENDING as never,
+			configuration: SENDING,
 			dependencies: {
 				loadRuntime: async () => runtime,
 				openStore: async () => ({
@@ -420,7 +420,7 @@ function rowFor(rows: readonly string[], name: string): string {
 
 function portFrom(listener: FakeWindow, peer: FakeWindow) {
 	return createWindowTransferPort({
-		peer: peer as never, listener: listener as never, allowedOrigins: [...ALLOWED], expectedSource: peer as never,
+		peer: peer, listener: listener, allowedOrigins: [...ALLOWED], expectedSource: peer,
 	});
 }
 

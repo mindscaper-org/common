@@ -66,7 +66,7 @@ test('a ready that lands while the sender is still loading is not dropped', asyn
 		await mountTransferPage({
 			scope: sender as never,
 			role: 'send',
-			configuration: CONFIGURATION as never,
+			configuration: CONFIGURATION,
 			dependencies: {
 				loadRuntime: () => arrival.promise,
 				openStore: async () => ({
@@ -142,7 +142,7 @@ test('re-listing projects cannot replace the selection named by a pending confir
 		await mountTransferPage({
 			scope: sender as never,
 			role: 'send',
-			configuration: CONFIGURATION as never,
+			configuration: CONFIGURATION,
 			dependencies: {
 				loadRuntime: async () => runtime,
 				openStore: async () => ({
@@ -190,7 +190,7 @@ test('one sender confirmation owns the popup until its run settles and always re
 	await mountTransferPage({
 		scope: sender as never,
 		role: 'send',
-		configuration: CONFIGURATION as never,
+		configuration: CONFIGURATION,
 		dependencies: {
 			loadRuntime: () => arrival,
 			openStore: async () => ({
@@ -310,7 +310,7 @@ test('the receiving page reports a finished handshake as finished', async () => 
 	const mounted = mountTransferPage({
 		scope: receiver as never,
 		role: 'receive',
-		configuration: { ...CONFIGURATION, selfOrigin: FRAMESCAPER, peerOrigin: SOUNDSCAPER } as never,
+		configuration: { ...CONFIGURATION, selfOrigin: FRAMESCAPER, peerOrigin: SOUNDSCAPER },
 		dependencies: {
 			loadRuntime: async () => runtime,
 			openStore: async () => ({
@@ -344,7 +344,7 @@ test('receiver setup failure detaches the opener listener before reporting the s
 	await mountTransferPage({
 		scope: receiver as never,
 		role: 'receive',
-		configuration: { ...CONFIGURATION, selfOrigin: FRAMESCAPER, peerOrigin: SOUNDSCAPER } as never,
+		configuration: { ...CONFIGURATION, selfOrigin: FRAMESCAPER, peerOrigin: SOUNDSCAPER },
 		dependencies: {
 			loadRuntime: async () => { throw new Error('receiver runtime unavailable'); },
 			openStore: async () => assert.fail('a failed runtime load must not open destination storage'),
@@ -370,7 +370,7 @@ test('the download path holds exactly one archive at a time', async () => {
 	await mountTransferPage({
 		scope: scope as never,
 		role: 'send',
-		configuration: CONFIGURATION as never,
+		configuration: CONFIGURATION,
 		dependencies: {
 			loadRuntime: async () => runtimeFor(createFakeArchive()),
 			openStore: async () => ({

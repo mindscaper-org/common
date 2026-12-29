@@ -18,10 +18,10 @@ test('changing encoder quality leaves a portrait delivery preview in place', asy
 		assert.deepEqual(Reflect.get(portrait, 'size'), { width: 1080, height: 1920 });
 		const before = fixture.previewCanvases.length;
 
-		await fixture.chooseField('videoQuality', ENGLISH_COPY.videoQualityHigh!);
+		await fixture.chooseField('videoQuality', ENGLISH_COPY.videoQualityHigh);
 		assert.equal(fixture.previewCanvases.length, before, 'encoder quality does not invalidate the picture');
 
-		await fixture.chooseField('canvasFit', ENGLISH_COPY.videoCanvasFitContain!);
+		await fixture.chooseField('canvasFit', ENGLISH_COPY.videoCanvasFitContain);
 		assert.deepEqual(fixture.previewCanvases.slice(before), [{ ...portrait, fit: 'contain' }]);
 		await fixture.startExport();
 		assert.equal(fixture.requests.at(-1)?.quality, 'high');

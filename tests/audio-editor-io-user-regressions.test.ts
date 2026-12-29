@@ -124,7 +124,7 @@ test('label exports preserve periods in a project title and replace label file s
 	const result = await recipient.controller.actions.labels.export();
 	assert.equal(result.labelCount, 2); assert.equal(result.fileName, 'Episode 1.2.txt');
 	assert.equal(fixture.saved.length, 1); assert.equal(fixture.saved[0]?.name, 'Episode 1.2.txt');
-	assert.equal(await fixture.saved[0]!.text(), '0.25\t1.5\tIntro caption\n2\t3.25\tOutro caption\n');
+	assert.equal(await fixture.saved[0].text(), '0.25\t1.5\tIntro caption\n2\t3.25\tOutro caption\n');
 	assert.deepEqual(recipient.controller.project, before); assert.deepEqual(recipient.controller.getSnapshot().history, history);
 });
 
@@ -147,7 +147,7 @@ test('a label containing an ordinary arrow can be exported and reopened as SRT',
 	const result = await recipient.controller.actions.labels.export({ format: 'srt' });
 	assert.equal(result.format, 'srt'); assert.equal(result.labelCount, 1); assert.equal(fixture.saved.length, 1);
 	assert.equal(fixture.saved[0]?.type, 'application/x-subrip;charset=utf-8');
-	assert.equal(await fixture.saved[0]!.text(), '1\n00:00:00,000 --> 00:00:00,001\nIntro --> Verse\n');
+	assert.equal(await fixture.saved[0].text(), '1\n00:00:00,000 --> 00:00:00,001\nIntro --> Verse\n');
 	assert.deepEqual(recipient.controller.project, current); assert.deepEqual(recipient.controller.getSnapshot().history, history);
 });
 

@@ -28,7 +28,7 @@ test('all canonical realtime compressed stem formats publish their final ZIP dir
 			plan: actualPlan(entry.format, entry.options),
 			requestedSettings: { mode: 'stems', format: entry.format, ...entry.options },
 		});
-		const contract = captureDirectCompressedStemArchiveContract(fixture.plan as never);
+		const contract = captureDirectCompressedStemArchiveContract(fixture.plan);
 		assert.ok(contract, entry.format);
 		const result = await fixture.service.handleExportAction('export', fixture.requestedSettings);
 		assert.deepEqual(fixture.errors, [], entry.format);
@@ -71,7 +71,7 @@ test('all centrally admitted offline compressed stem formats publish their final
 			plan,
 			requestedSettings: { mode: 'stems', format: entry.format, ...entry.options },
 		});
-		const contract = captureDirectCompressedStemArchiveContract(plan as never);
+		const contract = captureDirectCompressedStemArchiveContract(plan);
 		assert.ok(contract, entry.format);
 		assert.equal(contract.renderStrategy, 'offline', entry.format);
 		const result = await fixture.service.handleExportAction('export', fixture.requestedSettings);
@@ -105,7 +105,7 @@ test('all centrally admitted offline compressed stem formats publish their final
 test('service retains one encoded stem, streams an actual variable ZIP, then commits its exact size', async () => {
 	const bodies = [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5, 6, 7, 8)];
 	const fixture = serviceFixture({ encodedBodies: bodies });
-	const contract = captureDirectCompressedStemArchiveContract(fixture.plan as never);
+	const contract = captureDirectCompressedStemArchiveContract(fixture.plan);
 	assert.ok(contract);
 	const NativeBlob = globalThis.Blob;
 	const blobTypes: string[] = [];

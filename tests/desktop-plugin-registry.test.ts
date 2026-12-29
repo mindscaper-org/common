@@ -519,8 +519,8 @@ test('every scanner compatibility verdict lands on a registry verdict, and the g
 	for (const broken of [
 		() => pluginObservationFromScanEntry({ ...SCAN_ENTRY, compatibility: 'maybe' as never }, context),
 		() => pluginObservationFromScanEntry({ ...SCAN_ENTRY, channelSupport: [] }, context),
-		() => pluginObservationFromScanEntry(SCAN_ENTRY, { ...context, platform: 'plan9' as never }),
-		() => pluginObservationFromScanEntry(SCAN_ENTRY, { ...context, architecture: 'sparc' as never }),
+		() => pluginObservationFromScanEntry(SCAN_ENTRY, { ...context, platform: 'plan9' }),
+		() => pluginObservationFromScanEntry(SCAN_ENTRY, { ...context, architecture: 'sparc' }),
 	]) {
 		assert.equal(registryErrorCode(broken), 'untranslatable-scan-entry');
 	}

@@ -79,7 +79,7 @@ test('AUP3 export creates a fresh legacy-target database and publishes an .aup3 
 		if ('cancelled' in result) assert.fail('The AUP3 save was unexpectedly cancelled.');
 		assert.equal(savedFiles.length, 1);
 		assert.equal(savedFiles[0]?.suggestedName, 'legacy-copy.aup3');
-		assert.deepEqual(new Uint8Array(await savedFiles[0]!.blob.arrayBuffer()), Uint8Array.of(0x41, 0x55, 0x50, 0x33));
+		assert.deepEqual(new Uint8Array(await savedFiles[0].blob.arrayBuffer()), Uint8Array.of(0x41, 0x55, 0x50, 0x33));
 		assert.equal(result.validation.generation, 'aup3');
 		assert.equal(result.compatibilityReport.targetGeneration, 'aup3');
 		const createCall = calls.find(([name]) => name === 'create');

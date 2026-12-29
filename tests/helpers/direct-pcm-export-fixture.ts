@@ -288,10 +288,10 @@ export function createDirectPcmExportFixture(
 		// Real containers on the Blob fallback path, because that delivery is
 		// conformed by reopening the file it wrote.
 		encodeAiff: (channels: readonly Float32Array[], encodeOptions: Record<string, unknown>) => (
-			encodeAiff(channels as Float32Array[], encodeOptions as never)
+			encodeAiff(channels, encodeOptions)
 		),
 		encodeWav: (channels: readonly Float32Array[], encodeOptions: Record<string, unknown>) => (
-			encodeWav(channels as Float32Array[], encodeOptions as never)
+			encodeWav(channels, encodeOptions)
 		),
 		ffmpeg: { dispose() {} },
 		fileService: {

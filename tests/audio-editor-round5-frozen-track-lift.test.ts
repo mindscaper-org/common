@@ -49,11 +49,11 @@ for (const extent of ['complete', 'partial'] as const) test(`${extent} frozen ra
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
 	controller.actions.edit.splitIntoNewTrack();
 	const after = controller.project! as unknown as SoundscaperProject;
-	assert.equal(after.tracks!.length, before.tracks!.length + 1, JSON.stringify(controller.getSnapshot().status));
-	const original = after.tracks!.find(track => track.id === trackId);
+	assert.equal(after.tracks.length, before.tracks.length + 1, JSON.stringify(controller.getSnapshot().status));
+	const original = after.tracks.find(track => track.id === trackId);
 	assert.ok(original);
 	assert.equal(Object.hasOwn(original, 'audioFreeze'), extent === 'partial');
-	const old = before.tracks!.find(track => track.id === trackId);
+	const old = before.tracks.find(track => track.id === trackId);
 	assert.ok(old);
 	if (extent === 'partial') assert.deepEqual(original.audioFreeze, old.audioFreeze);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, historyCount + 1);

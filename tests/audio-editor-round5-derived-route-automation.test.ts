@@ -29,7 +29,7 @@ for (const operation of ['track Duplicate', 'Edit Duplicate', 'Split into new tr
 			const sendId = controller.actions.mixer.addBus('send');
 			controller.actions.mixer.setSend(sourceTrackId, String(sendId), 1);
 		}
-		const graph = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+		const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 		const edge = graph.edges.find(candidate => candidate.kind === kind
 			&& candidate.source.kind === 'track' && candidate.source.id === sourceTrackId);
 		assert.ok(edge);
@@ -51,7 +51,7 @@ for (const operation of ['track Duplicate', 'Edit Duplicate', 'Split into new tr
 			controller.actions.edit.splitIntoNewTrack();
 		}
 		const after = controller.getSnapshot().project!;
-		const afterGraph = after.mixer as unknown as MixerGraphV21;
+		const afterGraph = after.mixer as MixerGraphV21;
 		const lanes = (after.automationLanes as readonly unknown[]).map(value => normalizeAutomationLaneV21(value));
 		const derivedRoutes = afterGraph.edges.filter(candidate => candidate.kind === kind
 			&& candidate.source.kind === 'track' && candidate.source.id !== sourceTrackId);

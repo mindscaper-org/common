@@ -20,7 +20,7 @@ for (const container of ['clip', 'sync-clip'] as const) for (const trimHead of [
 				new File([Uint8Array.from(encodeWav([channel], { sampleRate: 48000, float: true }))], 'dialogue.wav', { type: 'audio/wav' }),
 			]);
 			assert.equal(controller.project?.clips.length, 1, 'the trimmed container must import successfully');
-			const clip = controller.project!.clips[0]!;
+			const clip = controller.project.clips[0]!;
 			const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 3 * 48000, includeTail: false }))[0]!;
 			assert.ok(Math.abs(output[24000]! - (trimHead ? .12 : .1) / Math.sqrt(2)) < .00001, 'contained source trim must reach the mixer');
 			assert.ok(Math.abs(output[120000]!) < .00001, 'audio after the container out point must remain silent');

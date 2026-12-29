@@ -90,7 +90,7 @@ for (const platform of ['browser', 'desktop'] as const) for (const [label, pcm, 
 	assert.ok(rendered instanceof AudioBuffer);
 	for (const [index, map] of maps.entries()) {
 		const frame = 1_000 * index + 240;
-		const expected = map.length === 1 ? [pcm[map[0]!]![0]! * Math.SQRT1_2, pcm[map[0]!]![0]! * Math.SQRT1_2]
+		const expected = map.length === 1 ? [pcm[map[0]]![0]! * Math.SQRT1_2, pcm[map[0]]![0]! * Math.SQRT1_2]
 			: map.map(channel => pcm[channel]![0]!);
 		for (const [channel, value] of expected.entries()) assert.ok(Math.abs(rendered.getChannelData(channel)[frame]! - value) < 1e-6);
 	}

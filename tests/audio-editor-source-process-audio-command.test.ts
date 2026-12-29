@@ -59,8 +59,8 @@ test('length-changing effects remap source spans without moving timeline anchors
 
 test('source processing refuses channel changes and invalid replacement bounds atomically', () => {
 	const project = fixture();
-	assert.throws(() => applyEditorCommand(project, { ...command(), source: { ...command().source, channelCount: 2 } } as AudioEditorCommand), /channel/i);
-	assert.throws(() => applyEditorCommand(project, { ...command(), endFrame: 1_001 } as AudioEditorCommand), /range/i);
+	assert.throws(() => applyEditorCommand(project, { ...command(), source: { ...command().source, channelCount: 2 } }), /channel/i);
+	assert.throws(() => applyEditorCommand(project, { ...command(), endFrame: 1_001 }), /range/i);
 	assert.equal(project.sources.length, 1);
 });
 

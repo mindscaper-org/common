@@ -104,7 +104,7 @@ async function stashShare(
 			getRandomValues: (array: Uint8Array): Uint8Array => array.fill(fill),
 		} as unknown as Crypto,
 		now: () => 1_000,
-	}) as Response;
+	});
 	const token = new URL(String(response.headers.get('location'))).searchParams.get('share');
 	assert.ok(token, 'the worker answered a stashed share without a token');
 	return token;

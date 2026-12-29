@@ -14,7 +14,7 @@ test('Escape discards a spectral brush draft and pointer release cannot commit i
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	actGlobal.React = React;
-	const document = dom.container.ownerDocument.defaultView as unknown as Window;
+	const document = dom.container.ownerDocument.defaultView as Window;
 	const callbacks = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.add(callback); };
 	document.removeEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.delete(callback); };

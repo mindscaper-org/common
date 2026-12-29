@@ -395,7 +395,7 @@ function exportableProject() {
 		sources: [{ id: 's1', name: 'take.wav', frameCount: FRAMES, channelCount: 2, sampleRate: SAMPLE_RATE }],
 		clips: [{ id: 'c1', sourceId: 's1', title: 'Take', timelineStartFrame: 480, durationFrames: FRAMES, sourceDurationFrames: FRAMES }],
 		tracks: [{ type: 'audio', id: 't1', name: 'Guitar', clipIds: ['c1'], gain: 0.5 }],
-	} as never) as unknown as NativeProjectDocument;
+	}) as unknown as NativeProjectDocument;
 }
 
 test('exporting writes an archive with the project, its metadata and float32 WAV, through the interchange purpose', async () => {
@@ -494,7 +494,7 @@ test('DAWproject export writes a direct save stream without assembling a Blob', 
 				createWritable: async (maximumBytes) => {
 					assert.ok(maximumBytes > 44 + FRAMES * 2 * 4);
 					return new WritableStream<Uint8Array>({
-						write: (value) => { chunks.push(value.slice() as Uint8Array<ArrayBuffer>); byteLength += value.byteLength; },
+						write: (value) => { chunks.push(value.slice()); byteLength += value.byteLength; },
 					});
 				},
 				bytesWritten: () => byteLength,

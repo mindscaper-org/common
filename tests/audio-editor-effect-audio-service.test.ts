@@ -60,7 +60,7 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 	const harness = createHarness({
 		project: project as unknown as EffectAudioProject,
 		validateRenderSnapshot: (snapshot) => {
-			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot as never, { includeMaster: false }));
+			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 		},
 	});
 	const state = {
@@ -269,7 +269,7 @@ test('Framescaper baseline linked-audio dry rendering preserves shared productio
 	const harness = createHarness({
 		project: project as unknown as EffectAudioProject,
 		validateRenderSnapshot: (snapshot) => {
-			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot as never, {
+			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, {
 				includeMaster: false,
 			}));
 		},
@@ -309,10 +309,10 @@ test('V21 rack-prefix rendering reaches the exact graph compiler without legacy 
 	const harness = createHarness({ project: project as unknown as EffectAudioProject });
 	await harness.service.renderRackPrefixRange(effect, 'track', 100, 4_100, 1, 'track-a');
 	const snapshot = harness.snapshots[0]!;
-	assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot as never, { includeMaster: false }));
+	assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
 	assert.deepEqual(snapshot.tracks[0]?.effects?.map(({ id }) => id), ['before']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0]!, 'envelope'), false);
+	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
 	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
 	assert.deepEqual(project, canonical);
 });

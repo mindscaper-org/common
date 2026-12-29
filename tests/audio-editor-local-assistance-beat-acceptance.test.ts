@@ -136,7 +136,7 @@ test('beat points and tempo are initially unchecked and accept as one atomic ord
 	await session.accept([
 		review.proposals[0]!.id,
 		review.proposals[1]!.id,
-		review.tempoMapChoice!.id,
+		review.tempoMapChoice.id,
 	]);
 
 	assert.equal(commits.length, 1);
@@ -168,7 +168,7 @@ test('beat points and tempo are initially unchecked and accept as one atomic ord
 	assert.ok(batch.commands.every(({ type }) => !String(type).includes('signature')
 		&& !String(type).toLowerCase().includes('midi')));
 	assert.deepEqual(session.snapshot().selectedProposalIds, [
-		review.proposals[0]!.id, review.proposals[1]!.id, review.tempoMapChoice!.id,
+		review.proposals[0]!.id, review.proposals[1]!.id, review.tempoMapChoice.id,
 	]);
 });
 

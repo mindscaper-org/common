@@ -170,7 +170,7 @@ test('only dispatched dedicated requests arm deadlines, and a timeout advances t
 		deadlines.push(callback);
 		return deadlines.length as unknown as ReturnType<typeof setTimeout>;
 	}) as typeof setTimeout;
-	globalThis.clearTimeout = (() => undefined) as typeof clearTimeout;
+	globalThis.clearTimeout = (() => undefined);
 	const harness = workerHarness();
 	const client = createBrowserDedicatedAudioCodecClient({ createWorker: harness.createWorker });
 	try {
@@ -219,7 +219,7 @@ test('decode maps the worker PCM geometry and advances a queued decode after an 
 	const queued = client.decode(decodeRequest(2));
 	assert.equal(worker.requests[0]?.operation, 'decode');
 	worker.respond({
-		id: worker.requests[0]!.id,
+		id: worker.requests[0].id,
 		status: 'ok',
 		operation: 'encode',
 		bytes: Uint8Array.of(99).buffer,
@@ -228,7 +228,7 @@ test('decode maps the worker PCM geometry and advances a queued decode after an 
 	assert.equal(worker.requests[1]?.operation, 'decode');
 	const pcm = Uint8Array.of(0, 0, 0, 0x3f, 0, 0, 0, 0xbf);
 	worker.respond({
-		id: worker.requests[1]!.id,
+		id: worker.requests[1].id,
 		status: 'ok',
 		operation: 'decode',
 		bytes: pcm.buffer,

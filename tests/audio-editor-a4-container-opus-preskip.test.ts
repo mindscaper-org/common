@@ -65,12 +65,12 @@ test('ISO Opus extraction keeps the authored programme and excludes the final pa
 		assert.equal(programme.frameCount, 5760);
 		assert.equal(programme.programmeFrameCount, 5760);
 		assert.deepEqual(programme.channels[0], picture.channels[0]!.subarray(0, 5760));
-		assert.ok(programme.channels[0]!.subarray(3840).some(sample => Math.abs(sample) > .05));
+		assert.ok(programme.channels[0].subarray(3840).some(sample => Math.abs(sample) > .05));
 		const bounded = await decodeBrowserContainerAudio(short, {
 			durationSeconds: .08, programmeSampleRate: 96_000, maximumOutputBytes: 30_720,
 		});
 		assert.equal(bounded.programmeFrameCount, undefined);
-		assert.deepEqual(bounded.channels[0], programme.channels[0]!.subarray(0, 3840));
+		assert.deepEqual(bounded.channels[0], programme.channels[0].subarray(0, 3840));
 	} finally { globalThis.fetch = originalFetch; }
 });
 

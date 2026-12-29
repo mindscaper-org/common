@@ -33,7 +33,7 @@ test('EAR is opt-in, resolves output width, and refuses ambiguous deliveries', (
 		{ mode: 'stems' }, { format: 'bw64' }, { binaural: true }, { earLayout: 'unknown' },
 	]) assert.throws(() => resolveEarDelivery(metadata, { mode: 'mix', format: 'wav', earLayout: '5.1', ...options }));
 	assert.throws(() => resolveEarDelivery(null, { mode: 'mix', format: 'wav', earLayout: 'stereo' }), /authored/u);
-	assert.throws(() => resolveEarDelivery({ mode: 'passthrough' } as never,
+	assert.throws(() => resolveEarDelivery({ mode: 'passthrough' },
 		{ mode: 'mix', format: 'wav', earLayout: 'stereo' }), /authored/u);
 });
 

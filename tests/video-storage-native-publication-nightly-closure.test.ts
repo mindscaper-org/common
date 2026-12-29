@@ -60,7 +60,7 @@ async function readClosure(): Promise<string[]> {
 	function visit(node: Node): void {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0]!)
-			&& node.arguments[1]!.getText() === 'import.meta.url') entries.push(node.arguments[0]!.text);
+			&& node.arguments[1]!.getText() === 'import.meta.url') entries.push(node.arguments[0].text);
 		forEachChild(node, visit);
 	}
 	visit(spec); assert.deepEqual(entries, ['../helpers/video-storage-native-publication-fixture.ts']);

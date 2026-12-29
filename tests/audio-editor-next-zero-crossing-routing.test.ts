@@ -42,7 +42,7 @@ for (const mode of ['assignment', 'adm', 'detector'] as const) test(`NP038: zero
 	const captured = captures[0]!, graph = normalizeMixerGraphV21(captured.mixer);
 	const output = graph.edges.filter(edge => edge.kind === 'assignment' && edge.source.kind === 'track' && edge.source.id === 'voice');
 	assert.ok(output.length && output.every(edge => edge.enabled && edge.level > 0), 'the capture bypasses a zero programme output level');
-	const metadata = captured.metadata as Readonly<{ adm?: unknown }> | undefined;
+	const metadata = captured.metadata;
 	assert.equal(metadata?.adm ?? null, null, 'programme ADM assignments cannot hide the selected recording');
 	assert.ok(captured.tracks); const track = captured.tracks.find(track => track.id === 'voice'); assert.ok(track);
 	assert.equal(track.gain, .6); assert.equal(track.mute, true, 'mute is retained for the renderer respectMuteSolo:false policy');

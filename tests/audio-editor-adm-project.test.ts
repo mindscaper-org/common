@@ -123,7 +123,7 @@ test('authored ADM routing reports missing, non-terminal, and out-of-range assig
 		metadata: { adm: authoredAdm() },
 	});
 	const issues = validateAdmAuthoredRouting(
-		project.metadata.adm as ReturnType<typeof normalizeAdmProjectMetadata>,
+		project.metadata.adm,
 		project,
 	);
 	assert.ok(issues.some((issue) => issue.code === 'non-terminal-strip' && issue.stripId === 'dialogue'));
@@ -193,7 +193,7 @@ test('a production mixer graph decides its own ADM terminals and bus widths', ()
 		'the bus that feeds the master is the only terminal, and it is six wide',
 	);
 
-	const widths = resolveTerminalChannelWidths(project as never);
+	const widths = resolveTerminalChannelWidths(project);
 	assert.equal(widths.groups.get('music'), 6, 'a declared bus width beats an inferred one');
 });
 

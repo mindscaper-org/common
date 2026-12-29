@@ -422,7 +422,7 @@ test('header and body identity disagreement fails before either family is writte
 		await (store as FakeFamilyStore).createScapeProjectIfAbsent(loaded.project);
 		return { project: loaded.project, readOnly: false, collision: null };
 	};
-	const importArchive = importIntoHomeStore(importProject as never, header as never);
+	const importArchive = importIntoHomeStore(importProject, header);
 	await assert.rejects(
 		() => Promise.resolve(importArchive(new Uint8Array(), source.store, { collision: 'cancel' })),
 		(error: unknown) => error instanceof TransferArchiveHomeError

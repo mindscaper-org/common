@@ -32,7 +32,7 @@ test('DAWproject preserves held gain, pan and mute as editable absolute automati
 test('DAWproject dB curves retain their declared-unit interpolation and resolve duplicate sample anchors', () => {
 	const { project } = imported('<Points unit="decibel"><Target parameter="v"/><RealPoint time="0" value="-40" interpolation="linear"/><RealPoint time="1" value="0"/><RealPoint time="1" value="-6"/></Points>');
 	const lane = project.automationLanes[0]!;
-	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 4000, { sampleRate: 8000 })! - 10 ** (-23 / 20)) < 1e-5);
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 4000, { sampleRate: 8000 }) - 10 ** (-23 / 20)) < 1e-5);
 	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 8000, { sampleRate: 8000 }), 10 ** (-6 / 20));
 });
 
@@ -48,7 +48,7 @@ test('DAWproject imports generic realtime EQ/dynamics and resolves their paramet
 	assert.deepEqual((project.tracks[0] as unknown as AudioTrackLeaf).effects.map(effect => effect.type), ['eq', 'compressor', 'gate', 'limiter']);
 	assert.equal(project.automationLanes.length, 1);
 	assert.equal(project.automationLanes[0]?.address.kind, 'effect');
-	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 4000, { sampleRate: 8000 }), -25);
+	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 4000, { sampleRate: 8000 }), -25);
 	assert.ok(plan.report.items.some(item => item.code === 'dawproject.device-converted'));
 });
 
@@ -69,7 +69,7 @@ test('DAWproject send automation retains the individual pre-fader connection add
 	const edge = project.mixer.edges.find(edge => edge.kind === 'send'); assert.ok(edge);
 	assert.equal(edge.position, 'pre-fader');
 	assert.deepEqual(project.automationLanes[0]?.address, { kind: 'edge', edgeId: edge.id, parameterId: 'level' });
-	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 4000, { sampleRate: 8000 }), .1);
+	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 4000, { sampleRate: 8000 }), .1);
 });
 
 for (const inactive of [false, true]) test(`DAWproject folder mute automation respects inactive=${inactive} without a duplicate gate`, () => {

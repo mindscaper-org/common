@@ -64,7 +64,7 @@ test('a recursive rule is bounded and refuses an out-of-range depth', () => {
 
 test('an import mode is explicit and an extension list is bounded and unique', () => {
 	assert.equal(rule({ importMode: 'copy' }).importMode, 'copy');
-	assert.throws(() => rule({ importMode: 'move' as never }), /explicitly link or copy/u);
+	assert.throws(() => rule({ importMode: 'move' }), /explicitly link or copy/u);
 	assert.throws(() => rule({ extensions: [] }), /at least one extension/u);
 	assert.throws(() => rule({ extensions: ['mp4', 'MP4'] }), /same extension twice/u);
 	assert.throws(() => rule({ extensions: ['mp 4'] }), /short alphanumeric suffix/u);
@@ -274,7 +274,7 @@ function rule(overrides: Record<string, unknown> = {}): WatchRuleV1 {
 		extensions: ['mp4', 'mov'],
 		createdAtMs: 0,
 		...overrides,
-	} as Parameters<typeof createWatchRuleV1>[0]);
+	});
 }
 
 function settled(fileIdentity = IDENTITY): WatchCandidateStateV1 {

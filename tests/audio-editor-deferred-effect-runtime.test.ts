@@ -82,7 +82,7 @@ test('effect loader failures preserve the original rejection', async () => {
 	const failure = new Error('effect loader failed');
 	const runtime = createDeferredEffectRuntime({
 		selection: async () => { throw failure; },
-	} as Partial<DeferredEffectModuleLoaders>);
+	});
 	await assert.rejects(
 		runtime.applyAudioSelectionEffectAsync('fade', [], 48_000),
 		(error) => error === failure,

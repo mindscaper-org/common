@@ -46,7 +46,7 @@ test('`.scape` re-imports non-adjacent transcript assets that share one content-
 		id: 'f31-shared-transcript-body', title: 'Shared transcript body', now: NOW,
 		sources: [source()],
 		assistanceAssets: [silentA.reference, speech.reference, silentC.reference],
-	} as never);
+	});
 	await persistPcm(sender, SOURCE_ID, PCM);
 	await persistTranscriptBody(sender, silentA.reference.body, silentA.bytes);
 	await persistTranscriptBody(sender, speech.reference.body, speech.bytes);

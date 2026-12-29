@@ -85,7 +85,7 @@ function rewrite(overrides: Record<string, unknown> = {}): AudioEditorCommand {
 			{ clipId: 'bin-clip', sourceStartFrame: 100 },
 		],
 		...overrides,
-	} as AudioEditorCommand;
+	};
 }
 
 const ranges = (document: ProjectRecord) => [...document.clips, ...document.projectBin.clips].map((clip) => [
@@ -249,7 +249,7 @@ test('a video rewrite states both of the lengths a video source has', () => {
 			sourceId: 'vid',
 			changes,
 			clips: [{ clipId: 'video-clip', sourceStartFrame: 0 }],
-		} as AudioEditorCommand, { now: NOW }),
+		}, { now: NOW }),
 		pattern,
 	);
 	refused({ storageKey: 'vid-trimmed', sampleFrameCount: SAMPLE_RATE * 2 },
@@ -266,7 +266,7 @@ test('a video rewrite states both of the lengths a video source has', () => {
 		sourceId: 'vid',
 		changes: { storageKey: 'vid-trimmed', sampleFrameCount: SAMPLE_RATE * 2, sourceFrameCount: 60 },
 		clips: [{ clipId: 'video-clip', sourceStartFrame: 0 }],
-	} as AudioEditorCommand, { now: NOW }) as ProjectRecord;
+	}, { now: NOW }) as ProjectRecord;
 	const source = after.sources[0] as Record<string, unknown>;
 	assert.equal(source.storageKey, 'vid-trimmed');
 	assert.equal(source.sampleFrameCount, SAMPLE_RATE * 2);
@@ -293,5 +293,5 @@ test('a video rewrite states both of the lengths a video source has', () => {
 		sourceId: 'vid',
 		changes: { storageKey: 'vid-trimmed', sampleFrameCount: SAMPLE_RATE * 2, sourceFrameCount: 60 },
 		clips: [{ clipId: 'video-clip', sourceStartFrame: 400 }],
-	} as AudioEditorCommand, { now: NOW }), /source bounds/);
+	}, { now: NOW }), /source bounds/);
 });

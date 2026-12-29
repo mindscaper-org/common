@@ -37,7 +37,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assert.ok(audio);
 		assert.ok(video);
 		assertRootMatches(fixture, audio);
-		assertRootMatches(fixture, { ...video, schemaVersion: 2, kind: 'video' } as LinkedOriginalBinding);
+		assertRootMatches(fixture, { ...video, schemaVersion: 2, kind: 'video' });
 		const rawVideo = fixture.bindingRecord(video.projectId, video.sourceId)?.binding as Record<string, unknown>;
 		assert.equal(rawVideo.schemaVersion, 1);
 		assert.equal(Object.hasOwn(rawVideo, 'kind'), false);
@@ -414,7 +414,7 @@ async function writerFixture(
 		}),
 		seedRoot: async (root) => {
 			if (!database) {
-				memory.linkedOriginalProvisionalRoots.set(root.key as string, root);
+				memory.linkedOriginalProvisionalRoots.set(root.key, root);
 				return;
 			}
 			await transact(database, LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME, 'readwrite', (stores) => (

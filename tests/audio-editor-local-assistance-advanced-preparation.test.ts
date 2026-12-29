@@ -135,7 +135,7 @@ function preparationFixture(operation: 'speech-enhancement' | 'source-separation
 	const waveBytes = encodeWav([Float32Array.of(0.1, 0.2, 0.3)], {
 		sampleRate, bitDepth: 32, float: true, dither: false,
 	});
-	const wave = new Blob([waveBytes.slice().buffer as ArrayBuffer], { type: 'audio/wav' });
+	const wave = new Blob([waveBytes.slice().buffer], { type: 'audio/wav' });
 	const outputs = operation === 'source-separation'
 		? ['dialogue', 'music', 'effects'].map((slotId) => ({ slotId,
 			role: 'separated-audio', mediaType: 'audio/wav', maximumByteLength: 68 }))

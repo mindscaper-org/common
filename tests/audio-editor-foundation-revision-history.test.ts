@@ -126,12 +126,12 @@ test('current foundation authorities survive command normalization, undo history
 	};
 	let history = createEditorHistory(project);
 	history = executeEditorCommand(history, command, { now: EDITED_AT });
-	const edited = history.present as AudioEditorProjectCurrent;
+	const edited = history.present;
 	assert.equal(byId(edited.clips, 'audio-clip').title, 'Edited musical audio');
 	assertFoundationSemantics(edited);
 
 	history = undoEditorCommand(history, { now: UNDONE_AT });
-	const restored = history.present as AudioEditorProjectCurrent;
+	const restored = history.present;
 	assert.equal(byId(restored.clips, 'audio-clip').title, 'Musical audio');
 	assert.equal(restored.revision, edited.revision + 1);
 	assert.equal(restored.updatedAt, UNDONE_AT);

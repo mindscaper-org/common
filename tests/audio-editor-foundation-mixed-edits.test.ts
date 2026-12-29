@@ -39,7 +39,7 @@ test('mixed ripple conforms one range for unlinked audio and video lanes', () =>
 		trackIds: ['video-track', 'audio-track'],
 		rippleMode: 'track',
 	});
-	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);
 
 	assert.deepEqual(
@@ -59,7 +59,7 @@ test('sub-frame mixed ripple is one no-op even when the range intersects clips',
 		trackIds: ['video-track', 'audio-track'],
 		rippleMode: 'track',
 	});
-	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command, { now: NOW });
 
 	assert.deepEqual(edited.clips, before.clips);
 	assert.equal(validateCurrentAudioEditorProject(edited), true);
@@ -419,7 +419,7 @@ function assertConformedOverwrite(
 	project: ReturnType<typeof overwriteProject>,
 	command: AudioEditorCommand,
 ) {
-	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);
 
 	assert.deepEqual(

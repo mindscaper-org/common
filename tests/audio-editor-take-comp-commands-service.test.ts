@@ -423,7 +423,7 @@ test('flatten publication is exact, stale-safe, one-step undoable, and survives 
 	const commands: AudioEditorCommand[] = [];
 	const service = createTakeCompService({
 		lifetime: { assertActive: () => undefined },
-		getProject: () => history.present as AudioEditorProjectV17,
+		getProject: () => history.present,
 		editingBlocked: () => false,
 		commit(command) {
 			commands.push(command);
@@ -436,7 +436,7 @@ test('flatten publication is exact, stale-safe, one-step undoable, and survives 
 	assert.equal(preparation.documentSnapshot.takes[1]?.sourceId, 'source-b');
 	service.publishFlatten(preparation, flattenPublication());
 
-	let present = history.present as AudioEditorProjectV17;
+	let present = history.present;
 	assert.deepEqual(present.takeGroups, []);
 	assert.equal(present.sources.some(({ id }) => id === 'flat-source'), true);
 	assert.equal(present.clips.some(({ id }) => id === 'flat-clip'), true);
@@ -445,16 +445,16 @@ test('flatten publication is exact, stale-safe, one-step undoable, and survives 
 	assert.equal(commands[0]?.type, 'take-comp/flatten');
 
 	history = undoEditorCommand(history, { now: NOW });
-	present = history.present as AudioEditorProjectV17;
+	present = history.present;
 	assert.deepEqual(present.takeGroups.map(({ id }) => id), ['group-a']);
 	assert.equal(present.sources.some(({ id }) => id === 'flat-source'), false);
 	assert.deepEqual(present.tracks[0]?.clipIds, []);
 	history = redoEditorCommand(history, { now: NOW });
-	present = history.present as AudioEditorProjectV17;
+	present = history.present;
 	assert.deepEqual(present.takeGroups, []);
 	assert.deepEqual(present.tracks[0]?.clipIds, ['flat-clip']);
 
-	const clone = cloneCurrentAudioEditorProject(history.present as AudioEditorProjectV17);
+	const clone = cloneCurrentAudioEditorProject(history.present);
 	const reopened = loadCurrentAudioEditorProject(JSON.parse(JSON.stringify(clone)) as unknown);
 	assert.deepEqual(reopened, { project: clone, readOnly: false, reason: null });
 	assert.notStrictEqual(reopened.project, clone);

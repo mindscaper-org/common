@@ -58,12 +58,12 @@ function scheduleOptions(f: ReturnType<typeof fixture>): ScheduleProjectClipsOpt
 	return { context: f.context as unknown as BaseAudioContext, project: f.project, sources: f.sources, chunkSources: f.chunkSources,
 		trackInputs: new Map([['track', f.context.createGain() as unknown as AudioNode]]), fromFrame: 0, toFrame: 24_000, contextStartTime: 0,
 		sampleRate: 48_000, reversedBuffers: new WeakMap(), sourceResolver: null, activeSources: new Set(), allNodes: [],
-		chunkStreamClient: f.client as never, chunkAudioNodeFactory: f.chunkAudioNodeFactory, deferStartUntilPrimed: true, allowUnstartedStartRebase: true };
+		chunkStreamClient: f.client, chunkAudioNodeFactory: f.chunkAudioNodeFactory, deferStartUntilPrimed: true, allowUnstartedStartRebase: true };
 }
 
 for (const mixed of [false, true]) test(`ordinary Play rebases an unstarted ${mixed ? 'mixed' : 'streamed'} graph after one native clock step`, async t => {
 	const f = fixture({ mixed });
-	const engine = createAudioEditorEngine({ audioContextFactory: () => f.context as never, chunkStreamClient: f.client as never, chunkAudioNodeFactory: f.chunkAudioNodeFactory });
+	const engine = createAudioEditorEngine({ audioContextFactory: () => f.context as never, chunkStreamClient: f.client, chunkAudioNodeFactory: f.chunkAudioNodeFactory });
 	t.after(() => engine.dispose());
 	engine.loadProject(f.project, f.sources, { chunkSources: f.chunkSources });
 	await engine.play();
@@ -146,7 +146,7 @@ for (const owner of ['source', 'message'] as const) test(`a preexisting ${owner}
 
 test('persistent setup overruns fail before any resident or stream is committed', async t => {
 	const f = fixture({ mixed: true, alwaysSlow: true });
-	const engine = createAudioEditorEngine({ audioContextFactory: () => f.context as never, chunkStreamClient: f.client as never, chunkAudioNodeFactory: f.chunkAudioNodeFactory });
+	const engine = createAudioEditorEngine({ audioContextFactory: () => f.context as never, chunkStreamClient: f.client, chunkAudioNodeFactory: f.chunkAudioNodeFactory });
 	t.after(() => engine.dispose());
 	engine.loadProject(f.project, f.sources, { chunkSources: f.chunkSources });
 	await assert.rejects(engine.play(), /shared playback start/iu);

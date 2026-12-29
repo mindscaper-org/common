@@ -176,7 +176,7 @@ for (const { generation, width, gain, pan, rack } of [
 		const reference = await render(control.project, control.sources[0]!.sourceId);
 		const expected = reference.map(channel => channel.map(value => value * Math.fround(gain / 4)));
 		if (editedLevel) {
-			const edited = await render(editedLevel, imported.sources[0]!.sourceId);
+			const edited = await render(editedLevel, imported.sources[0].sourceId);
 			if (editedRoundTrip) {
 				const reopenedEdited = await render(importSoundscaperAudacityProject(editedRoundTrip.project), editedRoundTrip.sources[0]!.sourceId);
 				for (const [channelIndex, channel] of edited.entries()) for (const [frame, sample] of channel.entries()) {
@@ -191,12 +191,12 @@ for (const { generation, width, gain, pan, rack } of [
 				assert.ok(misplaced.some((channel, index) => channel.some((sample, frame) => Math.abs(sample - expected[index]![frame]!) > .05)));
 			}
 			const muted = { ...product, tracks: product.tracks.map(track => ({ ...track, mute: true })) };
-			assert.ok((await render(muted, imported.sources[0]!.sourceId)).every(channel => channel.every(value => value === 0)));
+			assert.ok((await render(muted, imported.sources[0].sourceId)).every(channel => channel.every(value => value === 0)));
 		}
-		assert.deepEqual(await render(imported.project, imported.sources[0]!.sourceId), expected);
-		assert.deepEqual(await render(product, imported.sources[0]!.sourceId), expected);
-		assert.deepEqual(await render(product, imported.sources[0]!.sourceId, product.tracks[0]!.id), expected);
-		assert.deepEqual(await render(importSoundscaperAudacityProject(reopened.project), reopened.sources[0]!.sourceId), expected);
+		assert.deepEqual(await render(imported.project, imported.sources[0].sourceId), expected);
+		assert.deepEqual(await render(product, imported.sources[0].sourceId), expected);
+		assert.deepEqual(await render(product, imported.sources[0].sourceId, product.tracks[0]!.id), expected);
+		assert.deepEqual(await render(importSoundscaperAudacityProject(reopened.project), reopened.sources[0].sourceId), expected);
 	} finally { await native.dispose(); }
 });
 

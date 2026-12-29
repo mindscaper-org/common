@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import React, { act, type MouseEvent as ReactMouseEvent } from 'react';
+import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
@@ -63,7 +63,7 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 				reactProps(header).onMouseDown!({ button: 0, target: header, currentTarget: header,
 					clientX: bounds.left! + bounds.width! / 2, clientY: bounds.top! + bounds.height! / 2,
 					preventDefault() {},
-				} as unknown as ReactMouseEvent<Element>);
+				} as unknown);
 			},
 			move(x, y) { windowEvents.dispatchEvent(Object.assign(new Event('mousemove'), { clientX: x, clientY: y })); },
 			viewportHeight(height) {

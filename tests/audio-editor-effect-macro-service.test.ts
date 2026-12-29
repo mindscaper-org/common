@@ -79,7 +79,7 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 	const harness = createHarness({
 		project,
 		validateRenderSnapshot: (snapshot) => {
-			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot as never, { includeMaster: false }));
+			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 		},
 	});
 	const restoration = createEffectMacroTemplateDraft('restoration', {

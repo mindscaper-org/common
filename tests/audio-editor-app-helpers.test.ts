@@ -522,7 +522,7 @@ test('project-bin view models deduplicate items and create bounded waveform path
 test('project-bin peak ranges only read blocks covered by the clip window', () => {
 	const length = 1_000_000;
 	const reads: number[] = [];
-	const channel = (sign: number): ArrayLike<number> => new Proxy({ length } as ArrayLike<number>, {
+	const channel = (sign: number): ArrayLike<number> => new Proxy({ length }, {
 		get(target, property, receiver) {
 			if (property === 'length') return length;
 			if (typeof property === 'string' && /^\d+$/u.test(property)) {

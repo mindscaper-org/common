@@ -78,7 +78,7 @@ test('every unsupported clip transformation or non-neutral layout falls back to 
 	]) assert.equal(await renderSimpleDryTrackPcm(changed, sources, 'track', 101, 1_602, 2), null);
 	assert.equal(await renderSimpleDryTrackPcm(project, new Map(), 'track', 101, 1_602, 2), null);
 	assert.equal(await renderSimpleDryTrackPcm(project, sources, 'track', 101, 1_602, 1), null);
-	assert.equal(await renderSimpleDryTrackPcm(project, new Map([['source', { ...sources.get('source')!, sampleRate: 48_000 } as AudioBuffer]]), 'track', 101, 1_602, 2), null);
+	assert.equal(await renderSimpleDryTrackPcm(project, new Map([['source', { ...sources.get('source')!, sampleRate: 48_000 }]]), 'track', 101, 1_602, 2), null);
 });
 
 test('clip scope excludes unrelated overlaps and an aborted direct job publishes no PCM', async () => {

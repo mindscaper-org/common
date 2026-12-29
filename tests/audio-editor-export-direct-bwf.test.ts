@@ -62,7 +62,7 @@ function directBwfPlan(overrides: Readonly<Record<string, unknown>> = {}): BwfPl
 		...plan,
 		outputFileBytesPerRender: wavLayout(plan).byteLength,
 		...overrides,
-	} as BwfPlan;
+	};
 }
 
 function exactDirectBwfPlan(overrides: Readonly<Record<string, unknown>> = {}): BwfPlan {

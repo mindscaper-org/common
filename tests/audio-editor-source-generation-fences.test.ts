@@ -23,7 +23,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assert.equal(fences[1], null);
 		assert.notEqual(fences[0], fences[2]);
 		assert.ok(sameStoredSourceIdentity(fences[0], source));
-		Reflect.set(fences[0]!, 'sourceToken', 'caller-change');
+		Reflect.set(fences[0], 'sourceToken', 'caller-change');
 		assert.equal((await records.getGenerationFences(['source']))[0]!.sourceToken, 'one');
 		for (const [field, value] of Object.entries({ id: 'replacement', storage: 'opfs', sourceToken: 'two', path: 'other', baseSourceId: 'other-base', pcmEncodingVersion: 2 })) {
 			// The repository is queried again; no open-time metadata substitutes for current storage.

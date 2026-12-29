@@ -20,7 +20,7 @@ for (const kind of ['marker', 'region'] as const) for (const displayed of [true,
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
-	const owner = dom.container.ownerDocument.defaultView as unknown as Window;
+	const owner = dom.container.ownerDocument.defaultView as Window;
 	const callbacks = new Set<EventListenerOrEventListenerObject>();
 	owner.addEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.add(callback); };
 	owner.removeEventListener = (type: string, callback: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && callback) callbacks.delete(callback); };

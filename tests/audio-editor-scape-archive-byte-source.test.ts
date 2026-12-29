@@ -72,7 +72,7 @@ test('overlap-only checks do not prefetch from the start of a large leading entr
 	});
 	await writer.add('large.bin', new Uint8ArrayReader(firstBody), { level: 0 });
 	await writer.add(trailingName, new Uint8ArrayReader(Uint8Array.of(1)), { level: 0 });
-	const archive = await writer.close() as Blob;
+	const archive = await writer.close();
 	const archiveBytes = new Uint8Array(await archive.arrayBuffer());
 	const local = new DataView(archiveBytes.buffer, archiveBytes.byteOffset, archiveBytes.byteLength);
 	assert.equal(local.getUint32(0, true), 0x0403_4b50);
@@ -386,7 +386,7 @@ async function writeArchive(
 	});
 	await writer.add(firstName, new Uint8ArrayReader(firstBody), { level: 0 });
 	await writer.add('second.bin', new Uint8ArrayReader(Uint8Array.of(4, 5)), { level: 0 });
-	return await writer.close() as Blob;
+	return await writer.close();
 }
 
 async function writeCommentedArchive(firstComment: string): Promise<Blob> {
@@ -404,7 +404,7 @@ async function writeCommentedArchive(firstComment: string): Promise<Blob> {
 		comment: 'c'.repeat(40_000),
 		level: 0,
 	});
-	return await writer.close() as Blob;
+	return await writer.close();
 }
 
 async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> {

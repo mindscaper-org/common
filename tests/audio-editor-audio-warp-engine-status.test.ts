@@ -148,7 +148,7 @@ test('exact sink windows preserve late-range dry gain/pan continuity and stable 
 	const whole = await collectExactSink(engine, null, { startFrame: 50_000, endFrame: 100_000, preRollFrames: 80_000 });
 	assert.equal(whole.length, 2);
 	assert.equal(whole[0]?.length, 50_000);
-	assertSignalWithinBudget(whole[0]!, fixtureSignal(50_000, 0, 50_000));
+	assertSignalWithinBudget(whole[0], fixtureSignal(50_000, 0, 50_000));
 	assertSignalWithinBudget(whole[1]!, fixtureSignal(50_000, 1, 50_000));
 	assert.ok(renderCalls.length > 0);
 	for (let index = 0; index < renderCalls.length; index += 1) {

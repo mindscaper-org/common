@@ -47,7 +47,7 @@ test('playback spectrum taps are lazy, isolated per track and retain channel pow
 	assert.equal(target[512], -18);
 	f.levels[2] = -Infinity;
 	session.read('lead', target);
-	assert.ok(Math.abs(target[512]! - (-18 - 10 * Math.log10(2))) < 0.001);
+	assert.ok(Math.abs(target[512] - (-18 - 10 * Math.log10(2))) < 0.001);
 	const taps = [...f.owner.graph!.nodes.transientNodes!];
 	session.release(); session.release();
 	assert.equal(f.owner.graph!.nodes.transientNodes!.size, 0);

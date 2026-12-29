@@ -61,7 +61,7 @@ test('a second split and an audio-led linked split preserve exact effect members
 });
 
 async function adjustedProject(): Promise<Project> {
-	return author(createFramescaperProjectFinishing(PROFILE, framescaperV20Options() as never), 'video-clip', 'apply', 0.5);
+	return author(createFramescaperProjectFinishing(PROFILE, framescaperV20Options()), 'video-clip', 'apply', 0.5);
 }
 
 function splitProject(project: Project): Project {
@@ -85,7 +85,7 @@ async function author(project: Project, selectedClipId: string, operation: strin
 }
 
 function clip(project: Project, id: string): Clip {
-	const value = (project.clips as unknown as Clip[]).find((candidate) => candidate.id === id);
+	const value = (project.clips as Clip[]).find((candidate) => candidate.id === id);
 	assert.ok(value);
 	return value;
 }

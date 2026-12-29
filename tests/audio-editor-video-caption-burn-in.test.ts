@@ -217,7 +217,7 @@ test('native admission ties the stage to the decision that asked for it', () => 
 
 test('the report says the picture was changed, and says when cues collide', () => {
 	const burned = inventoryVideoDeliveryConversions(
-		exportPlan({ captions: { trackId: 'labels-1', mux: false, burnIn: true } }) as never,
+		exportPlan({ captions: { trackId: 'labels-1', mux: false, burnIn: true } }),
 	);
 	const item = burned.find(({ code }) => code === 'delivery.captions-burned');
 	assert.equal(item?.severity, 'warning', 'burning in cannot be undone in the delivered picture');
@@ -227,7 +227,7 @@ test('the report says the picture was changed, and says when cues collide', () =
 	const overlapping = inventoryVideoDeliveryConversions(
 		exportPlan({
 			captions: { trackId: 'overlapping', mux: false, burnIn: true },
-		}) as never,
+		}),
 	);
 	assert.ok(overlapping.some(({ code }) => code === 'delivery.captions-overlapping'));
 });
@@ -248,7 +248,7 @@ function args(plan: unknown) {
 		audioInputPath: '/mix.wav',
 		burnInFontPaths: new Map([['latin', '/font.woff']]),
 		burnInCueTextPaths: new Map([[0, '/cue-0.txt'], [1, '/cue-1.txt']]),
-	}, '/out.mp4') as string[];
+	}, '/out.mp4');
 }
 
 function graph(plan: unknown) {

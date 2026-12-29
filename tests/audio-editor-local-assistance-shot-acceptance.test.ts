@@ -112,7 +112,7 @@ test('reviewed cuts inside the exact occurrence become one stable F31 marker bat
 	const commits: Readonly<Record<string, unknown>>[] = [];
 	const acceptance = createLocalAssistanceResultAcceptance({
 		currentAuthority: () => current as never,
-		currentVideoAuthority: () => current as never,
+		currentVideoAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: (token) => assert.strictEqual(token, current.project),
 		commit: (command) => { commits.push(command); },
@@ -153,7 +153,7 @@ test('reviewed TransNetV2 cuts emit the same canonical markers and never timelin
 	const current = authority();
 	const commits: Readonly<Record<string, unknown>>[] = [];
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: (token) => assert.strictEqual(token, current.project),
 		commit: (command) => commits.push(command),
@@ -183,7 +183,7 @@ test('rerunning shot detection in another mode replaces the prior stable marker 
 	let current = authority();
 	const commits: Readonly<Record<string, unknown>>[] = [];
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: (token) => assert.strictEqual(token, current.project),
 		commit: (command) => commits.push(command),
@@ -241,7 +241,7 @@ test('shot acceptance maps source boundaries through authenticated forward-retim
 
 	const detached = Object.freeze({ ...current });
 	const refused = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => detached as never,
+		currentAuthority: () => detached,
 		captureProject: () => current.project,
 		assertProject: () => undefined,
 		commit: () => undefined,
@@ -255,7 +255,7 @@ test('shot acceptance maps source boundaries through authenticated forward-retim
 test('shot acceptance binds each detector to its exact model identity and role', async () => {
 	const current = authority();
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: () => undefined,
 		commit: () => undefined,
@@ -283,7 +283,7 @@ test('accurate shot acceptance rechecks finite ordering and the exact fence befo
 	const current = authority();
 	let commits = 0;
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: () => undefined,
 		commit: () => { commits += 1; },
@@ -305,7 +305,7 @@ test('accurate shot acceptance rechecks finite ordering and the exact fence befo
 test('shot acceptance refuses source mismatch, model authority, stale selection, and annotation overflow', async () => {
 	let current = authority();
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: () => undefined,
 		commit: () => undefined,
@@ -336,7 +336,7 @@ test('a valid no-cut result makes no mutation when no owned markers exist', asyn
 	let commits = 0;
 	const current = authority();
 	const acceptance = createLocalAssistanceShotAcceptance({
-		currentAuthority: () => current as never,
+		currentAuthority: () => current,
 		captureProject: () => current.project,
 		assertProject: () => undefined,
 		commit: () => { commits += 1; },

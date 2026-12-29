@@ -37,7 +37,7 @@ test('an unseekable WavPack recording with an unknown first total imports exact 
 		let offset = 0;
 		await prepared.stream({ chunkFrames: 4096, onChunk(channels) {
 			assert.deepEqual(channels[0], pcm.subarray(offset, offset + channels[0]!.length));
-			offset += channels[0]!.length;
+			offset += channels[0].length;
 		} });
 		assert.equal(offset, pcm.length);
 	} finally { prepared.dispose(); }
@@ -80,7 +80,7 @@ for (const placement of ['leading', 'trailing'] as const) test(`a WavPack file w
 		let frames = 0;
 		await prepared.stream({ chunkFrames: 4096, onChunk(channels) {
 			assert.deepEqual(channels[0], pcm.subarray(frames, frames + channels[0]!.length));
-			frames += channels[0]!.length;
+			frames += channels[0].length;
 		} });
 		assert.equal(frames, pcm.length);
 	} finally { prepared.dispose(); }

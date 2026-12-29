@@ -273,13 +273,13 @@ function transformPlan(mode: 'slip' | 'slide'): FrameCanonicalSlipSlidePlan {
 			clipId, trackId, changes: Object.freeze({ sourceStartFrame: 2 }),
 		}))),
 		previews,
-	}) as FrameCanonicalSlipSlidePlan;
+	});
 }
 
 function noopPlan(mode: 'slip' | 'slide'): FrameCanonicalSlipSlidePlan {
 	return Object.freeze({
 		...diagnostics(mode), kind: 'noop' as const, transforms: [] as const, previews: [] as const,
-	}) as FrameCanonicalSlipSlidePlan;
+	});
 }
 
 function diagnostics(mode: 'slip' | 'slide') {

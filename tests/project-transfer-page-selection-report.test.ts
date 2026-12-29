@@ -115,7 +115,7 @@ test('a run made entirely of rows that cannot be exported never reads as a finis
 test('a project deleted after finding projects still gets an individual download result', async () => {
 	const sender = new FakeWindow(SOUNDSCAPER);
 	const projects = [{ id: 'deleted-edit', title: 'Deleted edit', schemaFamily: 'soundscaper', schemaVersion: 1 }];
-	await mountTransferPage({ scope: sender as never, role: 'send', configuration: SENDING as never,
+	await mountTransferPage({ scope: sender as never, role: 'send', configuration: SENDING,
 		dependencies: { loadRuntime: async () => runtimeFor(createFakeArchive()), openStore: async () => ({
 			id: 'soundscaper-v1', label: 'Soundscaper', store: listingStore(projects),
 			sources: [], unreadable: [], close: async () => undefined,
@@ -243,7 +243,7 @@ async function withSendingPage(check: (page: SendingPage) => Promise<void>): Pro
 		await mountTransferPage({
 			scope: sender as never,
 			role: 'send',
-			configuration: SENDING as never,
+			configuration: SENDING,
 			dependencies: {
 				loadRuntime: async () => runtimeFor(createFakeArchive()),
 				openStore: async () => ({
@@ -268,7 +268,7 @@ async function withSendingPage(check: (page: SendingPage) => Promise<void>): Pro
 				for (const box of boxes) box.checked = true;
 			},
 			tick: (labels) => {
-				for (const box of boxes) box.checked = labels.includes(labelOf(box as never));
+				for (const box of boxes) box.checked = labels.includes(labelOf(box));
 			},
 		});
 	});

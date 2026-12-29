@@ -204,7 +204,7 @@ test('production route restatement removes combined sidechains and widens indivi
 		prepared = preserveProductionMixRenderRouting(
 			project as unknown as ControllerProject,
 			prepared,
-			(candidate, command) => applySoundscaperProjectCommand(candidate, command, { now: NOW }) as never,
+			(candidate, command) => applySoundscaperProjectCommand(candidate, command, { now: NOW }),
 			(prefix) => `${prefix}-${++sequence}`,
 		);
 		return { prepared, applied: applySoundscaperProjectCommand(project, prepared.command, { now: NOW }) };
@@ -361,7 +361,7 @@ function routedCommit(
 	return preserveProductionMixRenderRouting(
 		project as unknown as ControllerProject,
 		prepared,
-		(candidate, command) => applySoundscaperProjectCommand(candidate, command, { now: NOW }) as never,
+		(candidate, command) => applySoundscaperProjectCommand(candidate, command, { now: NOW }),
 		(prefix) => `${prefix}-${String(next())}`,
 	);
 }

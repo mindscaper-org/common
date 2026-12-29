@@ -54,7 +54,7 @@ test('long assistance preparation writes bounded chunks to a disposable spool an
 		async close(mediaType: 'audio/wav') {
 			closed += 1;
 			return Object.freeze({ body: new Blob(writes.map(
-				(chunk) => chunk.slice().buffer as ArrayBuffer,
+				(chunk) => chunk.slice().buffer,
 			), { type: mediaType }),
 				async release() { released += 1; } });
 		},

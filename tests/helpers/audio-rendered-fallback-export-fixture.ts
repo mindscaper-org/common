@@ -200,10 +200,10 @@ export function createFixture(options: FixtureOptions = {}) {
 		// wrote: a writer stub that returns three bytes is the writer fault
 		// conformance exists to catch, not an ordinary delivery.
 		encodeAiff: (channels: readonly Float32Array[], encodeOptions: Record<string, unknown>) => (
-			encodeAiff(channels as Float32Array[], encodeOptions as never)
+			encodeAiff(channels, encodeOptions)
 		),
 		encodeWav: (channels: readonly Float32Array[], encodeOptions: Record<string, unknown>) => (
-			encodeWav(channels as Float32Array[], encodeOptions as never)
+			encodeWav(channels, encodeOptions)
 		),
 		ffmpeg: {
 			dispose() {},

@@ -33,7 +33,7 @@ test('Audacity material repeats the source window without stretching one source 
 	assert.equal(delivered.project.clips[0]!.sourceStartFrame, 0);
 	assert.equal(delivered.project.clips[0]!.sourceDurationFrames, 8);
 	assert.equal(delivered.project.clips[0]!.durationFrames, 8);
-	assert.equal(readClipLoop(delivered.project.clips[0]!), null);
+	assert.equal(readClipLoop(delivered.project.clips[0]), null);
 	assert.ok(delivered.compatibilityReport.items.some((item: { code: string }) => item.code === 'CLIP_LOOP_RENDERED'));
 });
 
@@ -59,7 +59,7 @@ test('Audacity stretches the repeated PCM once for an independent stretched loop
 
 test('a linked loop bakes the per-repeat speed and keeps native stretching neutral', () => {
 	const delivered = deliver({ period: 8, linked: true });
-	const samples: Float32Array = delivered.sources[0]!.channels[0]!;
+	const samples: Float32Array = delivered.sources[0]!.channels[0];
 	assert.equal(samples.length, 16);
 	assert.deepEqual(samples.slice(0, 8), samples.slice(8));
 	assert.equal(nativeStretch(delivered), 1);

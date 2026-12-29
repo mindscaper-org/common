@@ -446,7 +446,7 @@ test('highlight gathering skips a window whose edges collapse onto one sparse sh
 test('highlight transcript excerpts honor the UTF-16 limit without splitting a surrogate pair', () => {
 	const registry = createAssistanceOwnedVideoHighlightTransformRegistryV1();
 	const inputs = highlightInputs();
-	const transcript = inputs.transcript!;
+	const transcript = inputs.transcript;
 	const longText = '😀'.repeat(4_100);
 	const gathered = registry.run({ schemaVersion: 1, transformId: 'gather-signals',
 		settings: HIGHLIGHT_SETTINGS, inputs: { ...inputs, transcript: { ...transcript,

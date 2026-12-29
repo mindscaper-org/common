@@ -33,10 +33,10 @@ for (const subject of ['audio', 'video', 'linked pair'] as const) {
 		if (mode === 'range') controller.actions.timeline.setSelection(0, 48_000, {
 			trackIds: subject === 'linked pair' ? ['video-track', 'audio-track'] : [`${subject}-track`],
 		});
-		const before = controller.project!;
+		const before = controller.project;
 		const undoCount = controller.getSnapshot().history.undoEntries.length;
 		controller.actions.edit.duplicate();
-		const after = controller.project!;
+		const after = controller.project;
 		const originalIds = new Set(before.tracks.map(track => track.id));
 		const copies = after.tracks.filter(track => !originalIds.has(track.id));
 		assert.equal(copies.length, subject === 'linked pair' ? 2 : 1);
@@ -51,10 +51,10 @@ for (const subject of ['audio', 'video', 'linked pair'] as const) {
 		assert.deepEqual(after.sources, before.sources);
 		assert.equal(controller.getSnapshot().history.undoEntries.length, undoCount + 1);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.project!.tracks, before.tracks);
-		assert.deepEqual(controller.project!.clips, before.clips);
+		assert.deepEqual(controller.project.tracks, before.tracks);
+		assert.deepEqual(controller.project.clips, before.clips);
 		controller.actions.edit.redo();
-		assert.deepEqual(controller.project!.tracks, after.tracks);
-		assert.deepEqual(controller.project!.clips, after.clips);
+		assert.deepEqual(controller.project.tracks, after.tracks);
+		assert.deepEqual(controller.project.clips, after.clips);
 	});
 }

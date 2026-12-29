@@ -186,7 +186,7 @@ test('a file that cannot be reopened at all is the most severe outcome there is'
 
 test('a format with no reader is reported unverified rather than assumed good', async () => {
 	const findings = await conformDeliveredAudio(
-		{ format: 'mp3', outputFrames: 1, sampleRate: 48_000, channelCount: 2 } as never,
+		{ format: 'mp3', outputFrames: 1, sampleRate: 48_000, channelCount: 2 },
 		bytesSource(new Uint8Array(8)),
 		{ inspect: inspect as never },
 	);

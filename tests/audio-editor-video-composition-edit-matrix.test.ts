@@ -40,7 +40,6 @@ import {
 } from '../src/framescaper/editor-project-runtime-selection.ts';
 import {
 	applyFramescaperProjectCommand,
-	type FramescaperProjectCommand,
 } from '../src/framescaper/editor-project-commands.ts';
 import type { FramescaperProjectComposition } from '../src/framescaper/editor-project-composition.ts';
 import { createFramescaperProject, type FramescaperProject } from '../src/framescaper/editor-project.ts';
@@ -446,14 +445,14 @@ function apply(project: BaselineCompositionProject, command: unknown): BaselineC
 	return applyFramescaperProjectCommand(
 		PROFILE,
 		project,
-		command as FramescaperProjectCommand,
+		command,
 		{ now: EDITED },
 	) as BaselineCompositionProject;
 }
 
 function commandProject(project: BaselineCompositionProject): Record<string, unknown> {
 	return createEditorProjectRuntimeSelection(PROFILE)
-		.projectForCommandConsumers(project) as Record<string, unknown>;
+		.projectForCommandConsumers(project);
 }
 
 function stableIds(): (prefix?: string) => string {

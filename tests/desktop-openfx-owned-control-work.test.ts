@@ -16,7 +16,7 @@ test('broker-owned OpenFX control authenticates one canonical plan while public 
 	const service = createFramescaperOpenFxFrameExecutionService({ inventory: () => [], currentProject: () => { currentChecks += 1; return true; },
 		timingAssets: async () => [], supportedGpuBackends: () => [], execute: async () => { throw new Error('missing plugin must bypass'); } });
 	const broker = createFramescaperOpenFxFramePortBroker({ service,
-		createMessageChannel: () => { const channel = new MessageChannel(); return { hostPort: channel.port1 as never, helperPort: channel.port2 as never }; },
+		createMessageChannel: () => { const channel = new MessageChannel(); return { hostPort: channel.port1, helperPort: channel.port2 }; },
 		mintOpaqueId: () => 'ab'.repeat(20) });
 	context.after(() => { broker.dispose(); });
 	const client = createFramescaperOpenFxFramePortClient({

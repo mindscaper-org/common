@@ -45,14 +45,14 @@ test('a stretch delivery fills the canvas outright and still pads nothing away',
 });
 
 test('a plan version that cannot state a fit is refused for stating one', () => {
-	const plan = canonicalPlan('cover') as Record<string, unknown>;
+	const plan = canonicalPlan('cover');
 	plan.version = 6;
 
 	assert.throws(() => filterGraphFor(plan), /version 6 cannot state a canvas fit/u);
 });
 
 test('a canonical plan that states no fit at all is refused rather than assumed', () => {
-	const plan = canonicalPlan('contain') as Record<string, unknown>;
+	const plan = canonicalPlan('contain');
 	delete (plan.canvas as Record<string, unknown>).fit;
 
 	assert.throws(
@@ -62,7 +62,7 @@ test('a canonical plan that states no fit at all is refused rather than assumed'
 });
 
 test('a fit outside the closed set is refused rather than falling back to contain', () => {
-	const plan = canonicalPlan('contain') as Record<string, unknown>;
+	const plan = canonicalPlan('contain');
 	(plan.canvas as Record<string, unknown>).fit = 'fill';
 
 	assert.throws(() => filterGraphFor(plan), /Unsupported plan\.canvas\.fit: fill/u);

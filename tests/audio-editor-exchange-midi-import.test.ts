@@ -15,7 +15,7 @@ test('AAF imports an embedded standard MIDI auxiliary attachment with tempo, tra
 	const document = parseAafDocument(midiAttachmentAaf());
 	assert.equal(document.media[0]?.midi, true);
 	const blob = document.media[0]?.blob; assert.ok(blob);
-	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, new Uint8Array(await blob.arrayBuffer())]]) });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0].id, new Uint8Array(await blob.arrayBuffer())]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
 	assert.deepEqual(project.tracks.map(track => track.name), ['Melody', 'Bass']);
 	assert.ok(project.tracks.every(track => readMidiTrack(track)?.instrument === 'triangle'));

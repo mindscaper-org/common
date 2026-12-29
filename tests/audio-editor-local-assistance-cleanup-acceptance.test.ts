@@ -126,9 +126,7 @@ class CleanupFixture {
 
 	constructor(linked = false, durationFrames = DURATION_FRAMES) {
 		this.durationFrames = durationFrames;
-		this.history = createEditorHistory(cleanupProject(linked, durationFrames)) as ReturnType<
-			typeof createEditorHistory
-		> & { present: AudioEditorProjectCurrent };
+		this.history = createEditorHistory(cleanupProject(linked, durationFrames));
 	}
 
 	currentAuthority() {
@@ -156,7 +154,7 @@ class CleanupFixture {
 			assertProject: (token) => { assert.equal(token, this.history.present); },
 			commit: (command) => {
 				this.commitCount += 1;
-				this.committed.push(command as AudioEditorCommand);
+				this.committed.push(command);
 				this.history = executeEditorCommand(this.history, command, { now: NOW }) as typeof this.history;
 			},
 		}, {

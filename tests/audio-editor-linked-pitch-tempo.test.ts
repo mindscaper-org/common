@@ -8,7 +8,6 @@ import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } fr
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createClipPropertyService } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
-import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { clipNeedsTimePitchRender } from '../src/common/editor/clip-time-pitch-cache-plan.js';
 import { buildClipSchedulePlans } from '../src/common/editor/engine/clip-schedule-plan.ts';
@@ -130,7 +129,7 @@ function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, temp
 	generation.activate(project.id);
 	const service = createClipPropertyService({
 		lifetime, copy: { audioClipNotFound: 'Missing clip', clipPitchRange: 'Pitch out of range', clipSpeedPositive: 'Speed out of range', timelineFramesFinite: 'Invalid timeline' },
-		getProject: () => projectForRuntimeConsumers(project) as ClipTransformProject,
+		getProject: () => projectForRuntimeConsumers(project),
 		getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(project.id), assertProject: (token) => generation.assertCurrent(token),
 		analyzeChannels: async () => ({ peakAmplitude: 1, integratedLufs: -14 }), sourceBuffers: new Map(), createId: (prefix) => `${prefix}-id`,

@@ -36,7 +36,7 @@ function fixtures(): Record<string, string> {
 		output[`legacy-${String(usePeak)}-${String(normalize)}`] = digest(basic.applyAudacityLegacyCompressor(channels, 48000, { usePeak, normalize }));
 	}
 	for (const count of [1, 2, 3, 7, 13, 127]) output[`repeat-${String(count)}`] = digest(basic.applyAudacityRepeat(channels, 48000, { count }));
-	for (const mode of realtime.AUDACITY_DISTORTION_MODES as readonly string[]) for (const dcBlock of [false, true]) {
+	for (const mode of realtime.AUDACITY_DISTORTION_MODES) for (const dcBlock of [false, true]) {
 		const params = { mode, dcBlock, parameter1: 57, parameter2: 43, repeats: 2, thresholdDb: -11 };
 		output[`distortion-${mode}-${String(dcBlock)}`] = digest(realtime.applyAudacityDistortion(channels, 48000, params));
 		const live = createAudacityLiveProcessor('audacity-distortion', 48000, params);

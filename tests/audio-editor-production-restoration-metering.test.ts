@@ -246,11 +246,11 @@ test('desktop metering computes on a worker without blocking the renderer tick o
 
 		suspendParallelProductionMeterSessionV21(owner);
 		assert.equal(workers[0]?.terminated, false);
-		workers[0]!.reply();
+		workers[0].reply();
 		const restarted = sampleProductionMeterSessionV21(owner, project, banks, null);
 		assert.deepEqual(restarted.productionMeters, [], 'the old graph cannot publish after playback stops');
 		assert.equal(workers.length, 1);
-		workers[0]!.reply();
+		workers[0].reply();
 		assert.equal(sampleProductionMeterSessionV21(owner, project, banks, null).productionMeters[0]?.sequence, 1);
 	} finally {
 		disposeParallelProductionMeterSessionV21(owner);

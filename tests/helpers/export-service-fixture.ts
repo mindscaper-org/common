@@ -153,7 +153,7 @@ export function createFixture() {
 		// realtime delivery can also be conformed against bytes that are not the
 		// file the plan described.
 		return corruptOutput
-			? staged.subarray(0, Math.max(0, staged.byteLength - 6)) as Uint8Array<ArrayBuffer>
+			? staged.subarray(0, Math.max(0, staged.byteLength - 6))
 			: staged;
 	}
 	function stagedWavBytes(): Uint8Array<ArrayBuffer> {
@@ -286,13 +286,13 @@ export function createFixture() {
 		// wrote: a fixture that claims to write WAV and returns three bytes is
 		// exactly the writer fault conformance exists to catch.
 		encodeAiff: (channels: Float32Array[], options: Record<string, unknown>) => (
-			encodeAiff(channels, options as never)
+			encodeAiff(channels, options)
 		),
 		encodeWav: (channels: Float32Array[], options: Record<string, unknown>) => {
 			encodedFrameCounts.push(channels[0]?.length ?? 0);
 			encodedChannelCounts.push(channels.length);
 			wavOptions.push(options);
-			const bytes = encodeWav(channels, options as never);
+			const bytes = encodeWav(channels, options);
 			// The corruption a delivery has to survive being told about: bytes that
 			// left the encoder and are not the file the plan described.
 			return corruptOutput ? bytes.subarray(0, Math.max(0, bytes.byteLength - 6)) : bytes;

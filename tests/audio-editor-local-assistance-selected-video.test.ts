@@ -67,7 +67,7 @@ test('selected CFR video inventory and preparation retain exact occurrence and o
 	assert.equal(prepared.inputs.length, 1);
 	assert.equal(prepared.inputs[0]?.role, 'video');
 	assert.equal(prepared.inputs[0]?.mediaType, 'video/mp4');
-	assert.deepEqual(new Uint8Array(await prepared.inputs[0]!.bytes.arrayBuffer()), VIDEO_BYTES);
+	assert.deepEqual(new Uint8Array(await prepared.inputs[0].bytes.arrayBuffer()), VIDEO_BYTES);
 	assert.deepEqual(prepared.outputs, [{
 		role: 'shot-boundaries', mediaType: 'application/vnd.soundscaper.shot-boundaries+json',
 		maximumByteLength: 64 * 1024 * 1024,
@@ -517,13 +517,13 @@ function withClip(
 	change: Readonly<Record<string, unknown>>,
 ): ReturnType<typeof videoProject> {
 	const clip = { ...project.clips[0]!, ...change };
-	return { ...project, clips: [{ ...clip, videoKeyframes: createDefaultVideoKeyframeCurves({ num: Number(clip.sequenceFrameCount), den: 1 }) }] } as ReturnType<typeof videoProject>;
+	return { ...project, clips: [{ ...clip, videoKeyframes: createDefaultVideoKeyframeCurves({ num: Number(clip.sequenceFrameCount), den: 1 }) }] };
 }
 function withSource(
 	project: ReturnType<typeof videoProject>,
 	change: Readonly<Record<string, unknown>>,
 ): ReturnType<typeof videoProject> {
-	return { ...project, sources: [{ ...project.sources[0]!, ...change }] } as ReturnType<typeof videoProject>;
+	return { ...project, sources: [{ ...project.sources[0]!, ...change }] };
 }
 
 function exactVfrProject(): ReturnType<typeof videoProject> {

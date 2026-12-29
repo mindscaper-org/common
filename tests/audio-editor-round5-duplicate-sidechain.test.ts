@@ -44,7 +44,7 @@ for (const operation of ['selection', 'track', 'connected pair', 'stereo split',
 			controller.actions.mixer.setRoute(controlTrack, { groupId: bus });
 		}
 		const snapshot = controller.getSnapshot().project!;
-		const graph = snapshot.mixer as unknown as MixerGraphV21;
+		const graph = snapshot.mixer as MixerGraphV21;
 		const detector: MixerEdgeV21 = { id: 'external-detector', kind: 'sidechain',
 			source: typeof bus === 'string' ? { kind: 'mixer-node', id: bus } : { kind: 'track', id: controlTrack },
 			destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: programmeTrack }, effectId: String(gateId) },
@@ -56,7 +56,7 @@ for (const operation of ['selection', 'track', 'connected pair', 'stereo split',
 		controller.actions.timeline.selectClip(programmeClip);
 		if (operation === 'connected pair') controller.actions.timeline.selectClip(controlClip, { additive: true });
 		const original = controller.getSnapshot().project!;
-		const before = original.mixer as unknown as MixerGraphV21;
+		const before = original.mixer as MixerGraphV21;
 		const beforeTracks = (projectRuntime.projectForCommandConsumers(original) as ControllerProject).tracks;
 		const history = controller.getSnapshot().history.undoEntries.length;
 		if (operation === 'stereo split') await controller.actions.track.splitStereoLR(programmeTrack);
@@ -65,7 +65,7 @@ for (const operation of ['selection', 'track', 'connected pair', 'stereo split',
 		}
 		else controller.actions.edit.duplicate();
 		const afterSnapshot = controller.getSnapshot();
-		const after = afterSnapshot.project!.mixer as unknown as MixerGraphV21;
+		const after = afterSnapshot.project!.mixer as MixerGraphV21;
 		const afterTracks = (projectRuntime.projectForCommandConsumers(afterSnapshot.project!) as ControllerProject).tracks;
 		const copies = afterTracks.filter(track => !beforeTracks.some(originalTrack => originalTrack.id === track.id));
 		const derivedTracks = operation === 'stereo split'

@@ -71,7 +71,7 @@ test('implicit HE-AAC and PS use the expanded FFmpeg PCM geometry before import 
 		await prepared.stream({ chunkFrames: 127, onChunk(chunk) {
 			assert.equal(chunk.length, 2);
 			assert.deepEqual(chunk[1], channels[1]!.slice(frames, frames + chunk[1]!.length));
-			frames += chunk[1]!.length;
+			frames += chunk[1].length;
 		} });
 		assert.equal(frames, frameCount);
 	}

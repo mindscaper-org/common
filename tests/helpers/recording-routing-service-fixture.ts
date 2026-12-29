@@ -62,11 +62,11 @@ export function createFixture(options: FixtureOptions = {}) {
 	let poolSources: readonly RecordingPoolSource[] = [];
 	const state: FixtureState = {
 		recordingRouting: {
-			routes: {} as Record<string, RecordingInputRoute>,
-			offsets: {} as Record<string, number>,
+			routes: {},
+			offsets: {},
 		},
 		recordingDevices: [] as readonly RecordingRoutingDeviceRow[],
-		recordingRouteHealth: {} as Record<string, string>,
+		recordingRouteHealth: {},
 		recordingEnumeratedDeviceIds: new Set<string>(),
 		recordingPoolSources: [] as readonly RecordingPoolSource[],
 		audioInputDevices: [],

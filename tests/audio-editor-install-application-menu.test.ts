@@ -63,7 +63,7 @@ function menus(options: MenuOptions = {}): MenuItem[] {
 		actions: createMenuActionFixture({
 			installAvailable: options.available ?? (() => false),
 			installApplication: options.install ?? (() => undefined),
-		} as Record<string, unknown>),
+		}),
 	}) as MenuItem[];
 }
 

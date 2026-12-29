@@ -376,7 +376,7 @@ async function writeNamedArchive(
 		level: 0,
 		zip64: options.zip64,
 	});
-	return await writer.close(undefined, { zip64: options.zip64 }) as Blob;
+	return await writer.close(undefined, { zip64: options.zip64 });
 }
 
 async function writePayloadArchive(payload: Uint8Array, options: ArchiveOptions): Promise<Blob> {
@@ -387,7 +387,7 @@ async function writePayloadArchive(payload: Uint8Array, options: ArchiveOptions)
 		useWebWorkers: false,
 	});
 	await writer.add('entry.bin', new Uint8ArrayReader(payload), { level: 0, zip64: options.zip64 });
-	return await writer.close(undefined, { zip64: options.zip64 }) as Blob;
+	return await writer.close(undefined, { zip64: options.zip64 });
 }
 
 async function writeEntriesArchive(filenames: readonly string[]): Promise<Blob> {
@@ -401,7 +401,7 @@ async function writeEntriesArchive(filenames: readonly string[]): Promise<Blob> 
 	for (const filename of filenames) {
 		await writer.add(filename, new Uint8ArrayReader(Uint8Array.of(1, 2, 3)), { level: 0, zip64: false });
 	}
-	return await writer.close(undefined, { zip64: false }) as Blob;
+	return await writer.close(undefined, { zip64: false });
 }
 
 async function writeStreamArchive(): Promise<Blob> {
@@ -416,7 +416,7 @@ async function writeStreamArchive(): Promise<Blob> {
 		level: 0,
 		zip64: true,
 	});
-	return await writer.close(undefined, { zip64: true }) as Blob;
+	return await writer.close(undefined, { zip64: true });
 }
 
 async function archiveBytes(blob: Blob): Promise<Uint8Array> {

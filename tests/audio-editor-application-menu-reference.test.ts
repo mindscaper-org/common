@@ -417,7 +417,7 @@ function richSoundscaperVideoProject(linked = false) {
 		selection: { startFrame: 0, endFrame: 4_800, trackIds: ['video-track'], clipIds: ['video-clip'] },
 		loop: { enabled: true, startFrame: 0, endFrame: 4_800 },
 		snap: { enabled: true, unit: '1/4', division: '1/4', mode: 'nearest', triplets: false },
-	} as never);
+	});
 }
 
 function richFramescaperProject(grouped: boolean, selection: 'video' | 'audio') {

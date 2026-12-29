@@ -47,7 +47,7 @@ for (const action of ['paste', 'import', 'generate'] as const) test(`${action} p
 			assert.equal(channels.length, 1); assert.equal(channels[0]?.length, 720_000);
 			let maximumError = 0;
 			for (let frame = 0; frame < 720_000; frame++) maximumError = Math.max(maximumError,
-				Math.abs(channels[0]![frame]! - .8 * Math.sin(2 * Math.PI * 440 * frame / 24_000)));
+				Math.abs(channels[0][frame]! - .8 * Math.sin(2 * Math.PI * 440 * frame / 24_000)));
 			assert.ok(maximumError < 1e-6, `independent default Tone PCM error ${maximumError}`);
 		}
 	});

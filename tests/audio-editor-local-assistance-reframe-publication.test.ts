@@ -24,7 +24,6 @@ import {
 } from '../src/common/editor/video-timing-asset.ts';
 import {
 	applyFramescaperProjectCommandAssistance,
-	type FramescaperProjectCommandAssistance,
 } from '../src/framescaper/editor-project-assistance-commands.ts';
 import {
 	createFramescaperProjectHistoryAssistance,
@@ -58,7 +57,7 @@ function project(videoSourceOverrides: Readonly<Record<string, unknown>> = {}): 
 	};
 	options.sources = records(options.sources).map(source => source.id === 'video-source'
 		? { ...source, ...videoSourceOverrides } : source);
-	const created = createFramescaperProjectAssistance(PROFILE, options as never);
+	const created = createFramescaperProjectAssistance(PROFILE, options);
 	const clip = records(created.clips).find(({ id }) => id === 'video-clip')!;
 	return applyFramescaperProjectCommandAssistance(PROFILE, created, createSetVideoKeyframesCommand(
 		'video-clip', clip.videoKeyframes, opacityKeyframes(),
@@ -155,7 +154,7 @@ function harness(initial = project()) {
 		commit: (command) => {
 			commits += 1;
 			history = executeFramescaperProjectCommandAssistance(
-				PROFILE, history, command as FramescaperProjectCommandAssistance, { now: NOW },
+				PROFILE, history, command, { now: NOW },
 			);
 		},
 	});
@@ -244,7 +243,7 @@ test('Reframe refuses a foreign-family authority before publication', async () =
 			selection: {
 				...currentAuthority(initial),
 				project: { ...initial, schemaFamily: 'soundscaper', schemaVersion: 1 } as never,
-			} as never,
+			},
 			fence: heldFence,
 		}),
 		captureProject: () => initial,
@@ -272,7 +271,7 @@ test('Reframe revalidates VFR ticks and preserves exact source-frame mapping', a
 		...source, timingAsset: timing.reference,
 		timingDecision: { mode: 'exact', rate: { num: 10, den: 1 }, backend: 'fixture' },
 	} : source);
-	const created = createFramescaperProjectAssistance(PROFILE, options as never);
+	const created = createFramescaperProjectAssistance(PROFILE, options);
 	const source = records(created.sources).find(({ id }) => id === 'video-source')!;
 	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(timing.reference, timing.bytes));
 	try {
@@ -313,7 +312,7 @@ test('Reframe maps exact monotonic forward retime boundaries into visible keyfra
 			segments: [{ mode: 'constant-forward' }],
 		},
 	} : clip);
-	const created = createFramescaperProjectAssistance(PROFILE, options as never);
+	const created = createFramescaperProjectAssistance(PROFILE, options);
 	const clip = records(created.clips).find(({ id }) => id === 'video-clip')!;
 	const initial = applyFramescaperProjectCommandAssistance(PROFILE, created,
 		createSetVideoKeyframesCommand('video-clip', clip.videoKeyframes, opacityKeyframes(5)),

@@ -127,7 +127,7 @@ function byteSource(bytes: Uint8Array) {
 	return {
 		size: bytes.byteLength,
 		slice: (start: number, end: number) => ({
-			arrayBuffer: async () => bytes.slice(start, end).buffer as ArrayBuffer,
+			arrayBuffer: async () => bytes.slice(start, end).buffer,
 		}),
 	};
 }
@@ -137,7 +137,7 @@ function byteFile(name: string, bytes: Uint8Array): TestFile {
 		name,
 		type: 'audio/wav',
 		size: view.byteLength,
-		arrayBuffer: async () => view.slice().buffer as ArrayBuffer,
+		arrayBuffer: async () => view.slice().buffer,
 		slice: (start = 0, end = view.byteLength) => fileOf(view.subarray(start, end)),
 	});
 	return fileOf(bytes);

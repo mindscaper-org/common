@@ -75,7 +75,7 @@ function commandFor(name: keyof typeof DELIVERIES) {
 		plan,
 		{ videoInputPaths: new Map([['source-1', '/in.mp4']]), audioInputPath: '/mix.wav' },
 		`/out.${plan.extension}`,
-	) as string[];
+	);
 	const graph = args[args.indexOf('-filter_complex') + 1]!;
 	return {
 		argumentCount: args.length,
@@ -99,7 +99,7 @@ function keyedArguments(
 	});
 	const workload = admitVideoKeyframeEncoderWorkload({
 		frameSource, format, inputPath: '/frames.rgba', outputPath: `/encoded.${format}`,
-	} as never);
+	});
 	return [...workload.ffmpegArguments];
 }
 

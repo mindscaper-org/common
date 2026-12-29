@@ -180,7 +180,7 @@ test('invalid, accessor and pre-aborted requests are refused before picker invoc
 	const f = fixture(); let getters = 0;
 	for (const request of [ { ...f.input, maximumStreamingBytes: 0 }, { ...f.input, catalogName: 'x'.repeat(257) },
 		{ ...f.input, signal: AbortSignal.abort() }, Object.defineProperty({ ...f.input }, 'catalogName', { enumerable: true, get: () => { getters++; return 'Summer'; } }),
-		{ ...f.input, futureVersion: 2 } ]) await assert.rejects(f.controller.start(request as PhotoLibraryBackupSaveRequestV1));
+		{ ...f.input, futureVersion: 2 } ]) await assert.rejects(f.controller.start(request));
 	assert.deepEqual(f.events, []); assert.equal(getters, 0); assert.equal(f.controller.isPending(), false);
 });
 

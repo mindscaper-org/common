@@ -8,7 +8,7 @@ import { createProjectSaveService } from '../src/common/editor/controller/docume
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { ProjectCommittedMaintenanceError } from '../src/common/editor/storage/project-committed-maintenance-error.ts';
-import type { ProjectDocument, ProjectRepositoryPort } from '../src/common/editor/storage/project-repository.ts';
+import type { ProjectDocument } from '../src/common/editor/storage/project-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const NOW = '2026-08-12T12:00:00.000Z';
@@ -41,7 +41,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			preferOpfs: false,
 			databaseName: uniqueName(`project-cas-${backend}`),
 		});
-		const projects = store.projectRepository as ProjectRepositoryPort;
+		const projects = store.projectRepository;
 		assert.equal(typeof projects.saveIfCurrent, 'function');
 		const base = createAudioEditorProjectV17({ id: 'project-cas', title: 'Base', now: NOW });
 		await projects.save(base);
@@ -68,7 +68,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			databaseName: uniqueName(`project-cas-pruning-${backend}`),
 			revisionLimit: 2,
 		});
-		const projects = store.projectRepository as ProjectRepositoryPort;
+		const projects = store.projectRepository;
 		const base = createAudioEditorProjectV17({ id: 'project-cas-pruning', title: 'Base', now: NOW });
 		await projects.save(base);
 		const first = applyEditorCommand(base, { type: 'project/rename', title: 'First' }, { now: NOW });
@@ -85,7 +85,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			databaseName: uniqueName(`project-backup-revision-${backend}`),
 			revisionLimit: 2,
 		});
-		const projects = store.projectRepository as ProjectRepositoryPort;
+		const projects = store.projectRepository;
 		const base = createAudioEditorProjectV17({ id: 'project-backup-revision', title: 'Base', now: NOW });
 		await projects.save(base);
 		const first = applyEditorCommand(base, { type: 'project/rename', title: 'First' }, { now: NOW });
@@ -106,7 +106,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			preferOpfs: false,
 			databaseName: uniqueName(`project-cas-maintenance-${backend}`),
 		});
-		const projects = store.projectRepository as ProjectRepositoryPort;
+		const projects = store.projectRepository;
 		const base = createAudioEditorProjectV17({ id: 'project-cas-maintenance', title: 'Base', now: NOW });
 		await projects.save(base);
 		const target = applyEditorCommand(base, { type: 'project/rename', title: 'Target' }, { now: NOW });
@@ -135,7 +135,7 @@ test('a revision-pruning failure does not stale the autosave baseline after an I
 		databaseName: uniqueName('project-cas-pruning-failure'),
 		revisionLimit: 2,
 	});
-	const projects = store.projectRepository as ProjectRepositoryPort;
+	const projects = store.projectRepository;
 	const base = createAudioEditorProjectV17({ id: 'project-cas-pruning-failure', title: 'Base', now: NOW });
 	await projects.save(base);
 	const first = applyEditorCommand(base, { type: 'project/rename', title: 'First' }, { now: NOW });
@@ -196,7 +196,7 @@ test('exact project deletion refuses memory storage before mutation', async () =
 		preferOpfs: false,
 		databaseName: uniqueName('project-exact-delete-memory'),
 	});
-	const projects = store.projectRepository as ProjectRepositoryPort;
+	const projects = store.projectRepository;
 	const project = createAudioEditorProjectV17({ id: 'project-exact-delete', title: 'Exact', now: NOW });
 	await projects.save(project);
 	assert.equal(typeof projects.deleteExact, 'function');

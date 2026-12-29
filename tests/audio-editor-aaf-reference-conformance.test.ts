@@ -13,7 +13,7 @@ import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-i
 import { createReferenceAaf, withAafReference } from './helpers/aaf-reference.ts';
 
 test('pyaaf2 validates exported AAF objects, native source-rate trims, embedded bytes and timecode', () => {
-	const wav = encodeWav([new Float32Array(44_100).fill(.25)], { sampleRate: 44_100, bitDepth: 24 }) as Uint8Array;
+	const wav = encodeWav([new Float32Array(44_100).fill(.25)], { sampleRate: 44_100, bitDepth: 24 });
 	const result = createAafExport({ project: { title: 'Independent', sampleRate: 48_000,
 		sources: [{ id: 's', name: 'Voice.wav', sampleRate: 44_100, channelCount: 1, frameCount: 44_100 }],
 		clips: [{ id: 'c', kind: 'audio', sourceId: 's', title: 'Phrase', timelineStartFrame: 24_000, durationFrames: 24_000, sourceStartFrame: 11_025 }],

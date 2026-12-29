@@ -76,7 +76,7 @@ test('prepared desktop PCM streaming admits the bundled provider and falls back 
 		const prepared = await runtime.preparePcmStream({ frameCount: frames, channelCount: 2, sampleRate: 48000 }, 'mp2', settings);
 		assert.equal(Boolean(prepared), provider === 'bundled');
 		if (prepared) {
-			const result = await prepared.encode(async (write) => { await write(samples()); }); await result.cleanup!();
+			const result = await prepared.encode(async (write) => { await write(samples()); }); await result.cleanup();
 		}
 	}
 });

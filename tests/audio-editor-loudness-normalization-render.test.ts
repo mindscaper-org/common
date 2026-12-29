@@ -271,7 +271,7 @@ test('a downmixed compressed delivery lands on the target the report claims', as
 	assert.ok(decision, 'the delivery must report its decision');
 	// What the encoder will actually write: the staged channels, mapped down.
 	const deliveredLoudness = measureBextLoudness(
-		applyMediaChannelMapping(channels as never, 'mono') as never,
+		applyMediaChannelMapping(channels, 'mono'),
 		SAMPLE_RATE,
 	);
 	assert.ok(

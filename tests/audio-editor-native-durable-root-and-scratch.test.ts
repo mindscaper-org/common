@@ -224,7 +224,7 @@ test('successful and cancelled scratch goes immediately, failed scratch waits a 
 		removeImmediately: false, retainUntilMs: 1_000 + NATIVE_SCRATCH_FAILED_RETENTION_MS,
 	});
 	assert.equal(nativeScratchRetentionHasElapsed(failed, 1_000), false);
-	assert.equal(nativeScratchRetentionHasElapsed(failed, failed.retainUntilMs!), true);
+	assert.equal(nativeScratchRetentionHasElapsed(failed, failed.retainUntilMs), true);
 	assert.throws(() => nativeScratchRetention('exploded' as never, 0), NativeScratchPolicyError);
 });
 

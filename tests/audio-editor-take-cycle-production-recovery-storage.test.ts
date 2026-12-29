@@ -137,7 +137,7 @@ async function createMixedCrash(label: string): Promise<MixedCrash> {
 	const databaseName = uniqueName(`cycle-mixed-${label}`);
 	const fixture = await openProcess(indexedDB, databaseName);
 	const faulting = new CrashAfterMediaPrefixRepository(
-		fixture.store.analysisRepository as TakeCycleRecoveryEnvelopeKeyValuePort,
+		fixture.store.analysisRepository,
 		fixture.lifetime,
 	);
 	const recorder: { current?: RecordingControllerFactoryOptions } = {};
@@ -182,10 +182,10 @@ async function openProcess(
 ): Promise<ProcessFixture> {
 	const store = createProjectStore({ indexedDB, preferOpfs: false, databaseName });
 	await store.ready();
-	const projects = store.projectRepository as ProjectRepositoryPort;
-	const sources = store.sourceRepository as SourceRepository;
-	const rawPcmSpools = store.rawPcmSpoolRepository as RawPcmSpoolRepository;
-	const recovery = store.takeCycleRecoveryEnvelopeRepository as TakeCycleRecoveryEnvelopeRepository;
+	const projects = store.projectRepository;
+	const sources = store.sourceRepository;
+	const rawPcmSpools = store.rawPcmSpoolRepository;
+	const recovery = store.takeCycleRecoveryEnvelopeRepository;
 	const base = baseValue ?? createAudioEditorProjectV17({
 		id: PROJECT_ID, title: 'Mixed recovery', now: NOW,
 		tracks: [createAudioTrack({ id: 'track-a', name: 'Vocal', clipIds: [], armed: true })],

@@ -67,7 +67,7 @@ test('Soundscaper v1 `.scape` round-trips authenticated transcript and native pl
 			},
 			enabled: true, bypassed: false, continuity: 'live', latencySamples: 32,
 		}],
-	} as never);
+	});
 	await seedProjectBodies(sender, transcript);
 
 	const runtime = createSoundscaperScapeNativeRuntime();
@@ -136,7 +136,7 @@ test('Framescaper v1 `.scape` collision import rebinds transcript JSON and its i
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'f31-transcript-scape', title: 'Portable transcript', now: NOW,
 		sources: [source()], assistanceAssets: [transcript.reference],
-	} as never);
+	});
 	await seedProjectBodies(sender, transcript);
 	await persistPcm(recipient, SOURCE_ID, [1]);
 
@@ -169,7 +169,7 @@ test('cancellation during transcript writer acquisition retires the unpublished 
 	const sender = memoryStore(context, 'cancelled-transcript-source');
 	const recipient = memoryStore(context, 'cancelled-transcript-recipient');
 	const project = createSoundscaperProject({ id: 'cancelled-transcript-project', title: 'Speech', now: NOW,
-		sources: [source()], assistanceAssets: [transcript.reference] } as never);
+		sources: [source()], assistanceAssets: [transcript.reference] });
 	await seedProjectBodies(sender, transcript);
 	const runtime = createSoundscaperScapeNativeRuntime();
 	const exported = await runtime.exportScapeProject(project, sender);
@@ -198,9 +198,9 @@ test('both v1 families refuse missing and semantically corrupt transcript bodies
 	const soundscaper = createSoundscaperProject({
 		id: 's30-missing-transcript', title: 'Missing transcript', now: NOW,
 		sources: [source()], assistanceAssets: [transcript.reference],
-	} as never);
+	});
 	await assert.rejects(
-		createSoundscaperScapeNativeRuntime().exportScapeProject(soundscaper, missing as never),
+		createSoundscaperScapeNativeRuntime().exportScapeProject(soundscaper, missing),
 		/unavailable|metadata|missing/iu,
 	);
 
@@ -228,7 +228,7 @@ test('both v1 families refuse missing and semantically corrupt transcript bodies
 	const framescaper = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'f31-corrupt-transcript', title: 'Corrupt transcript', now: NOW,
 		sources: [source()], assistanceAssets: [wrongReference],
-	} as never);
+	});
 	await assert.rejects(
 		createFramescaperScapeNativeRuntime(FRAMESCAPER_PROJECT_RUNTIME_PROFILE)
 			.exportScapeProject(framescaper, corrupt),
@@ -243,7 +243,7 @@ test('a later corrupt archive entry rolls back an owned transcript-body import',
 	const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, {
 		id: 'f31-transcript-rollback', title: 'Rollback transcript', now: NOW,
 		sources: [source()], assistanceAssets: [transcript.reference],
-	} as never);
+	});
 	await seedProjectBodies(sender, transcript);
 	const runtime = createFramescaperScapeNativeRuntime(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
@@ -356,7 +356,7 @@ function soundscaperStore(
 		},
 		...overrides,
 	};
-	return new Proxy(base as AudioEditorProjectStore & SoundscaperScapeNativeStore, {
+	return new Proxy(base, {
 		get(target, property) {
 			if (Object.hasOwn(extensions, property)) {
 				const value = Reflect.get(extensions, property);

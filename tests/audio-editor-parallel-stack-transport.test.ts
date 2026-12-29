@@ -18,7 +18,7 @@ import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.
 function delayedPlayback(graphLatencyFrames: number | null = null) {
 	const context = new MockAudioContext({ sampleRate: 48_000 });
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
-	engine.loadProject(createProject() as EngineProject, new Map([
+	engine.loadProject(createProject(), new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]));
 	const runtime = engine as unknown as EngineRuntimeHost;
@@ -193,7 +193,7 @@ test('clocked playback reserves normal source startup time with no clips after m
 	project.clips = [];
 	project.tracks[0]!.clipIds = [];
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
-	engine.loadProject(project as EngineProject, new Map());
+	engine.loadProject(project, new Map());
 	const runtime = engine as unknown as EngineRuntimeHost;
 	const unsubscribe = engine.subscribeMeters(() => {});
 	let release: () => void = () => { throw new Error('Meter preparation has not begun'); };
@@ -217,7 +217,7 @@ test('clocked playback reserves normal source startup time with no clips after m
 test('a worker startup fault rejects clocked playAt without reporting the fault twice', async () => {
 	const context = new MockAudioContext({ sampleRate: 48_000 });
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
-	engine.loadProject(createProject() as EngineProject, new Map([
+	engine.loadProject(createProject(), new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]));
 	const runtime = engine as unknown as EngineRuntimeHost;
@@ -302,7 +302,7 @@ for (const playbackMode of ['staffpad', 'audio-warp-exact'] as const) {
 	test(`stop during ${playbackMode} meter setup cannot start a retired transport`, async () => {
 		const context = new MockAudioContext({ sampleRate: 48_000 });
 		const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
-		engine.loadProject(createProject() as EngineProject, new Map([
+		engine.loadProject(createProject(), new Map([
 			['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 		]));
 		await engine.getAudioContext();
@@ -342,7 +342,7 @@ for (const playbackMode of ['staffpad', 'audio-warp-exact'] as const) {
 	test(`${playbackMode} keeps the clocked source start ahead after meter setup`, async () => {
 		const context = new MockAudioContext({ sampleRate: 48_000 });
 		const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
-		engine.loadProject(createProject() as EngineProject, new Map([
+		engine.loadProject(createProject(), new Map([
 			['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 		]));
 		await engine.getAudioContext();

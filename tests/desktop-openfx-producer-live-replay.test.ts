@@ -145,8 +145,8 @@ async function setup(context: TestContext, current = true) {
 	const client = createFramescaperOpenFxFramePortClient({
 		openSession: async (request) => broker.open(OWNER, { postMessage(_channel: string, offer: unknown, ports: readonly unknown[]) {
 			listener?.(offer as never, ports[0] as never);
-		} }, request as never),
-		subscribeOffers(value) { listener = value as never; return () => { listener = null; }; },
+		} }, request),
+		subscribeOffers(value) { listener = value; return () => { listener = null; }; },
 		mintRequestNonce: () => '78'.repeat(20),
 	});
 	context.after(() => client.dispose());

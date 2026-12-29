@@ -58,9 +58,9 @@ test('copied processors retain nested state and remap their existing effect auto
 	let next = 0;
 	const copied = copyDerivedTrackProcessors({ automationLanes: [lane] }, sourceTrack, 'copy', prefix => `${prefix}-${++next}`);
 	assert.deepEqual(copied.effects[0], { ...sourceTrack.effects[0], id: 'effect-1' });
-	assert.notEqual(copied.effects[0]!.params, sourceTrack.effects[0]!.params);
-	assert.notEqual(copied.effects[0]!.context.control, sourceTrack.effects[0]!.context.control);
-	assert.notEqual(copied.effects[0]!.state.values, sourceTrack.effects[0]!.state.values);
+	assert.notEqual(copied.effects[0].params, sourceTrack.effects[0]!.params);
+	assert.notEqual(copied.effects[0].context.control, sourceTrack.effects[0]!.context.control);
+	assert.notEqual(copied.effects[0].state.values, sourceTrack.effects[0]!.state.values);
 	const command = copied.commands[0];
 	if (command?.type !== 'automation-lane/set') assert.fail('Expected copied processor curve.');
 	const copiedLane = normalizeAutomationLaneV21(command.lane);

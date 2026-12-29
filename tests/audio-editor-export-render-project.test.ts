@@ -45,7 +45,7 @@ test('the export document keeps a folder projection the canonical clone refuses'
 	const delivered = projectTrackFolderMediaStateV12(folderedProject());
 	// The reason this helper exists rather than the product's clone: the marker is
 	// a field the canonical record does not know.
-	assert.throws(() => cloneSoundscaperProject(delivered as never), /unsupported field/iu);
+	assert.throws(() => cloneSoundscaperProject(delivered), /unsupported field/iu);
 
 	const exportProject = createExportRenderProject(delivered);
 	assert.notEqual(exportProject, delivered, 'the export document must be detached');
@@ -66,7 +66,7 @@ test('the export document keeps a frozen track the canonical clone refuses', () 
 		sourceContentIdentities: [{ sourceId: 'voice-source', contentSha256: CONTENT_SHA256 }],
 	});
 	const delivered = playback.projectForAudioRenderedFallbackDelivery(project).project;
-	assert.throws(() => cloneSoundscaperProject(delivered as never));
+	assert.throws(() => cloneSoundscaperProject(delivered));
 
 	const exportProject = createExportRenderProject(delivered);
 	const clips = (exportProject as unknown as {

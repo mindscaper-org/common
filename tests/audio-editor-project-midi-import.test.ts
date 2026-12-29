@@ -96,7 +96,7 @@ for (const [label, bytes] of [['single-track', ardourMidiBytes], ['multi-track',
 
 test('SoundCraft malformed MIDI values fail admission before source staging', () => {
 	const session = soundcraftMidiSession();
-	const note = session.tracks[1]!.playlists[0]!.clips[0]!.content.Midi.sequence.notes[0]!;
+	const note = session.tracks[1].playlists[0].clips[0].content.Midi.sequence.notes[0];
 	for (const pitch of [-1, 128, 1.5]) {
 		const text = JSON.stringify(session).replace(`"pitch":${note.pitch}`, `"pitch":${pitch}`);
 		assert.throws(() => parseTimelineInterchange('notes.scraft', text), /pitch/iu);

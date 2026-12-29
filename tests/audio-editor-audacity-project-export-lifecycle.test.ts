@@ -41,7 +41,7 @@ test('Audacity project export keeps the authoritative project dirty and threads 
 			delete: async () => undefined,
 		}),
 		saveAup3Result: async (_result, options) => {
-			signals.push(options.signal as AbortSignal);
+			signals.push(options.signal);
 			return { fileName: 'project.aup3', size: 1 };
 		},
 	});

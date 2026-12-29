@@ -47,7 +47,7 @@ test('the supervised persistent analyzer path configures, streams, finishes and 
 	};
 	const backend = createNativeVampAnalyzerBackendFactory({
 		supervisorFor: () => supervisor as never,
-		createChannel: () => { const link = channel(); links.push(link); return link as never; },
+		createChannel: () => { const link = channel(); links.push(link); return link; },
 		mintStreamId: () => 'a'.repeat(40),
 	});
 	const instance = await backend.open(GRANT);
@@ -181,7 +181,7 @@ test('the main analyzer backend cancels out of band while process is awaiting it
 				settleCompletion({ reason: 'disposed' });
 			},
 		}),
-		createChannel: () => link as never,
+		createChannel: () => link,
 		mintStreamId: () => 'b'.repeat(40),
 		mintRequestId: (() => {
 			let next = 0;

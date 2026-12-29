@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 
-import type { AudioEditorCommand } from '../../src/common/editor/commands/protocol.ts';
 import {
 	createTakeCycleRecordingRepositoryComposition,
 	type TakeCyclePublishedProject,
@@ -45,9 +44,9 @@ export async function compositionFixture(
 		indexedDB: null, preferOpfs: false, databaseName: uniqueName('cycle-composition'),
 	}),
 ): Promise<Fixture> {
-	const projects = store.projectRepository as ProjectRepositoryPort;
-	const sources = store.sourceRepository as SourceRepository;
-	const rawPcmSpools = store.rawPcmSpoolRepository as RawPcmSpoolRepository;
+	const projects = store.projectRepository;
+	const sources = store.sourceRepository;
+	const rawPcmSpools = store.rawPcmSpoolRepository;
 	const recovery = new TakeCycleRecoveryEnvelopeRepository(store.analysisRepository);
 	const base = createAudioEditorProjectV17({
 		id: 'project-cycle', title: 'Cycle project', now: NOW,
@@ -102,7 +101,7 @@ export function createComposition(
 			);
 			fixture.history = executeEditorCommand(
 				fixture.history,
-				publication.command as AudioEditorCommand,
+				publication.command,
 				{ now: NOW },
 			);
 		},

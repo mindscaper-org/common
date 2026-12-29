@@ -428,7 +428,7 @@ test('feature composition applies audio fallback, product projection, then audio
 			hookCalls += 1;
 			assert.equal(context.audioRenderedFallback?.sourceId, 'fallback-source');
 			assert.equal(project.tracks[0]?.id, PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.track);
-			const track = project.tracks[0]!;
+			const track = project.tracks[0];
 			return Object.freeze({
 				...project,
 				tracks: Object.freeze([Object.freeze({
@@ -466,7 +466,7 @@ test('full and audio-only composition keep video projection explicitly separate'
 		productProjection(project, context) {
 			assert.equal(context.videoRenderedFallback?.sourceId, 'fallback-video');
 			assert.equal(project.clips[0]?.id, PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.clip);
-			const clip = project.clips[0]!;
+			const clip = project.clips[0];
 			return Object.freeze({
 				...project,
 				clips: Object.freeze([Object.freeze({

@@ -133,7 +133,7 @@ test('a timed-out current revision leaves independent retained PCM recoverable',
 	await store.writeAudioBuffer('current-recording', {
 		sampleRate: 48_000, numberOfChannels: 1, length: 4,
 		getChannelData: () => Float32Array.of(0.5, 0.375, 0.25, 0.125),
-	}, current.sources[0]!);
+	}, current.sources[0]);
 	await store.saveProject({ ...current, revision: 1 });
 	const readSource = store.getSourceMetadata.bind(store);
 	let refusal = new DOMException('Source permission expired.', 'NotAllowedError');

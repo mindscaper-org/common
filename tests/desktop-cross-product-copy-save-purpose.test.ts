@@ -32,7 +32,7 @@ interface NativeSaveRequest {
 }
 
 function nativeSaveChoice(request: NativeSaveRequest): NativeSaveChoice {
-	return validateSaveChoice(request) as NativeSaveChoice;
+	return validateSaveChoice(request);
 }
 
 function offeredExtensions(choice: NativeSaveChoice): ReadonlySet<string> {
@@ -131,7 +131,7 @@ test('the native save panel titles a project and its cross-product copy as saves
 		saves: {},
 		saveTargets: { registerPath: () => null },
 		windowFor: () => null,
-	} as never);
+	});
 	const chooseSaveTarget = handlers.get('choose-save-target');
 	assert.ok(chooseSaveTarget, 'the save-target handler registered');
 	for (const purpose of ['project', 'project-copy', 'audio']) {

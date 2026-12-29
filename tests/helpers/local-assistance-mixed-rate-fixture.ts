@@ -30,7 +30,7 @@ export class MixedRateAssistanceFixture {
 			sequences: [{ id: 'main', trackIds: [track.id] }], primarySequenceId: 'main',
 			selection: { startFrame: projectRate * 1.5, endFrame: projectRate * 3.5,
 				clipIds: [clip.id], trackIds: [track.id] },
-		})) as typeof this.history;
+		}));
 	}
 	currentAuthority = () => {
 		const authority = resolveLocalAssistanceSelectedMediaAuthority({
@@ -42,14 +42,14 @@ export class MixedRateAssistanceFixture {
 	};
 	assertProject = (token: unknown): void => { assert.strictEqual(token, this.history.present); };
 	commit = (command: Readonly<Record<string, unknown>> | AudioEditorCommand): void => {
-		this.history = executeSoundscaperProjectCommand(this.history, command as AudioEditorCommand, { now: NOW }) as typeof this.history;
+		this.history = executeSoundscaperProjectCommand(this.history, command, { now: NOW });
 		this.commits += 1;
 	};
 	dependencies() {
 		return { currentAuthority: this.currentAuthority, captureProject: () => this.history.present,
 			assertProject: this.assertProject, commit: this.commit };
 	}
-	undo(): void { this.history = undoSoundscaperProjectCommand(this.history, { now: NOW }) as typeof this.history; }
+	undo(): void { this.history = undoSoundscaperProjectCommand(this.history, { now: NOW }); }
 	labels(name: string) {
 		const track = this.history.present.tracks.find(track => track.name === name);
 		return track?.type === 'label' ? track.labels.map(({ title, startFrame, endFrame }) => ({ title, startFrame, endFrame })) : [];

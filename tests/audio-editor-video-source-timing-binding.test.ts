@@ -26,7 +26,7 @@ test('binds one immutable CFR authority and evaluates exact NTSC-shaped position
 	};
 	const source = trackedRecord(sourceTarget);
 	const view = trackedRecord(viewTarget);
-	const timingViews = new CountingTimingMap([['cfr-source', view.proxy as VideoSourceTimingView]]);
+	const timingViews = new CountingTimingMap([['cfr-source', view.proxy]]);
 
 	const timing = bindVideoSourceTimingView(timingViews, source.proxy);
 	const readsAfterBind = source.reads() + view.reads();
@@ -63,7 +63,7 @@ test('interpolates verified VFR positions exactly through the unequal final fram
 	};
 	const source = trackedRecord(sourceTarget);
 	const view = trackedRecord(viewTarget);
-	const timingViews = new CountingTimingMap([['vfr-source', view.proxy as VideoSourceTimingView]]);
+	const timingViews = new CountingTimingMap([['vfr-source', view.proxy]]);
 
 	const timing = bindVideoSourceTimingView(timingViews, source.proxy);
 	const readsAfterBind = source.reads() + view.reads();
@@ -94,7 +94,7 @@ test('authenticates timing tokens before reading public fields and refuses malfo
 		kind: { enumerable: true, get: () => { forgedReads += 1; return 'cfr'; } },
 	}));
 
-	assert.throws(() => videoSourceFrameTime(clone as BoundVideoSourceTimingView, position(1n)), /bound|timing|token|authentic/iu);
+	assert.throws(() => videoSourceFrameTime(clone, position(1n)), /bound|timing|token|authentic/iu);
 	assert.throws(() => videoSourceFrameTime(forged as BoundVideoSourceTimingView, position(1n)), /bound|timing|token|authentic/iu);
 	assert.equal(forgedReads, 0);
 	for (const candidate of [
@@ -105,7 +105,7 @@ test('authenticates timing tokens before reading public fields and refuses malfo
 		{ numerator: 1n, denominator: 1n << 4_096n },
 	]) {
 		assert.throws(
-			() => videoSourceFrameTime(timing, candidate as ExactSourcePosition),
+			() => videoSourceFrameTime(timing, candidate),
 			/bound|canonical|denominator|reduced|4096|complexity|bit/iu,
 		);
 	}

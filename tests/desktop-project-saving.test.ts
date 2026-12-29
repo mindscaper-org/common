@@ -139,7 +139,7 @@ test('a picked project destination becomes repeatable only after commit and surv
 	const root = await createTestTempDirectory(t, 'scape-file-associations-');
 	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore();
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 10 });
-	const saves = new AtomicSaveManager({ targets } as never);
+	const saves = new AtomicSaveManager({ targets });
 	t.after(async () => { originals.dispose(); await reads.dispose(); await saves.dispose(); });
 	const path = join(root, 'project.sscape');
 	const target = await originals.registerProjectSave(path, { owner });
@@ -177,7 +177,7 @@ for (const existing of [false, true]) test(`Save As preserves a destination that
 	const path = join(root, 'project.sscape'), external = join(root, 'external.sscape');
 	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore();
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 10 });
-	const saves = new AtomicSaveManager({ targets } as never);
+	const saves = new AtomicSaveManager({ targets });
 	t.after(async () => {
 		originals.dispose();
 		await Promise.all([reads.dispose(), saves.dispose()]);

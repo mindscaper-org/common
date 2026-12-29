@@ -221,8 +221,8 @@ async function mountedViewDefaultsFixture(initial: Readonly<{
 		runs: 0,
 		playbackCalls: 0,
 		recordingCalls: 0,
-		playback: { ...DEFAULT_PLAYBACK_METER_SETTINGS, ...initial.playback } as MeterSettings,
-		recording: { ...DEFAULT_RECORDING_METER_SETTINGS, ...initial.recording } as MeterSettings,
+		playback: { ...DEFAULT_PLAYBACK_METER_SETTINGS, ...initial.playback },
+		recording: { ...DEFAULT_RECORDING_METER_SETTINGS, ...initial.recording },
 	};
 	const controller: WorkspaceViewControllerPort = {
 		getSnapshot: () => ({ timeline: { showVerticalRulers: state.showVerticalRulers } }),

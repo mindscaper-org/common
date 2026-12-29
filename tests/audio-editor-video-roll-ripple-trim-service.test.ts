@@ -133,7 +133,7 @@ test('one service commit persists V16 canonical geometry in one exact undo and r
 	const commands: AudioEditorCommand[] = [];
 	const service = createVideoRollRippleTrimService({
 		lifetime: { assertActive: () => undefined },
-		getProject: () => commandProjection(history.present as PersistedProject),
+		getProject: () => commandProjection(history.present),
 		editingBlocked: () => false,
 		commit: (command) => {
 			commands.push(command);
@@ -151,18 +151,18 @@ test('one service commit persists V16 canonical geometry in one exact undo and r
 		['active-video', boundary(10), boundary(22)],
 		['suffix-video', boundary(22), boundary(27)],
 	]);
-	const editedCoordinates = canonicalCoordinates(history.present as PersistedProject);
+	const editedCoordinates = canonicalCoordinates(history.present);
 
 	history = undoEditorCommand(history, { now: '2026-08-11T17:01:00.000Z' });
 	assert.deepEqual(
-		canonicalCoordinates(history.present as PersistedProject),
+		canonicalCoordinates(history.present),
 		canonicalCoordinates(original),
 	);
 	assert.equal(history.undoStack.length, 0);
 	assert.equal(history.redoStack.length, 1);
 
 	history = redoEditorCommand(history, { now: '2026-08-11T17:02:00.000Z' });
-	assert.deepEqual(canonicalCoordinates(history.present as PersistedProject), editedCoordinates);
+	assert.deepEqual(canonicalCoordinates(history.present), editedCoordinates);
 	assert.equal(validateCurrentAudioEditorProject(history.present), true);
 });
 
@@ -171,7 +171,7 @@ test('one roll command persists one shared cut and restores both neighbors with 
 	let history = createEditorHistory(original);
 	const service = createVideoRollRippleTrimService({
 		lifetime: { assertActive: () => undefined },
-		getProject: () => commandProjection(history.present as PersistedProject),
+		getProject: () => commandProjection(history.present),
 		editingBlocked: () => false,
 		commit: (command) => {
 			history = executeEditorCommand(history, command, { now: NOW });
@@ -185,7 +185,7 @@ test('one roll command persists one shared cut and restores both neighbors with 
 	});
 	assert.equal(plan.kind, 'transform');
 	assert.equal(history.undoStack.length, 1);
-	assert.deepEqual(canonicalCoordinates(history.present as PersistedProject), [
+	assert.deepEqual(canonicalCoordinates(history.present), [
 		{
 			id: 'active-video', sequenceStartFrame: 10, sequenceFrameCount: 11,
 			sourceInFrame: 100, sourceFrameCount: 11,
@@ -201,7 +201,7 @@ test('one roll command persists one shared cut and restores both neighbors with 
 	]);
 
 	history = undoEditorCommand(history, { now: '2026-08-11T17:03:00.000Z' });
-	assert.deepEqual(canonicalCoordinates(history.present as PersistedProject), canonicalCoordinates(original));
+	assert.deepEqual(canonicalCoordinates(history.present), canonicalCoordinates(original));
 });
 
 function createHarness(options: Readonly<{ blocked?: boolean }> = {}) {

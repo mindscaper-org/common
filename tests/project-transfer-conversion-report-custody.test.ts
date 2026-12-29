@@ -525,7 +525,7 @@ function receiveRuntime(
 			failed: outcome === 'failed' ? 1 : 0,
 			completed: true,
 			stopped: null,
-		})) as TransferRuntime['importBundle'],
+		})),
 		receiveTransfer: (async (options) => {
 			try {
 				await options.acceptEntry({
@@ -544,7 +544,7 @@ function receiveRuntime(
 				storedCount: outcome === 'failed' ? 0 : 1,
 				failedCount: outcome === 'failed' ? 1 : 0,
 			};
-		}) as TransferRuntime['receiveTransfer'],
+		}),
 	};
 }
 

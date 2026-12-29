@@ -44,7 +44,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 			['voice-source', voice as unknown as AudioBuffer],
 			['music-source', music as unknown as AudioBuffer],
 		]);
-		engine.loadProject(project as never, sources);
+		engine.loadProject(project, sources);
 		const unisolated = await engine.renderMix({
 			startFrame: 0,
 			endFrame: FRAME_COUNT,
@@ -71,7 +71,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 			new Array<number>(FRAME_COUNT).fill(0),
 		);
 
-		engine.loadProject(snapshot as never, sources);
+		engine.loadProject(snapshot, sources);
 		const projected = await engine.renderMix({
 			startFrame: 0,
 			endFrame: FRAME_COUNT,

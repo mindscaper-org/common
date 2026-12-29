@@ -65,7 +65,7 @@ test('cumulative actual bytes stop a lying asset stream before media or project 
 					},
 					async commitOwned(...commitArgs: Parameters<NonNullable<typeof writer.commitOwned>>) {
 						mediaWrites += 1;
-						return writer.commitOwned!(...commitArgs);
+						return writer.commitOwned(...commitArgs);
 					},
 					abort: writer.abort.bind(writer),
 				};
@@ -372,7 +372,7 @@ async function writeZip(entries: readonly (readonly [string, Uint8Array])[]): Pr
 	for (const [filename, bytes] of entries) {
 		await writer.add(filename, new Uint8ArrayReader(bytes), { level: 0 });
 	}
-	return await writer.close() as Blob;
+	return await writer.close();
 }
 
 async function rewriteArchive(input: Blob, level: number): Promise<Blob> {
@@ -391,7 +391,7 @@ async function rewriteArchive(input: Blob, level: number): Promise<Blob> {
 		await writer.add(entry.filename, new Uint8ArrayReader(bytes), { level, zip64: true });
 	}
 	await reader.close();
-	return await writer.close(undefined, { zip64: true }) as Blob;
+	return await writer.close(undefined, { zip64: true });
 }
 
 function findCentralRecord(bytes: Uint8Array, filename: string): number {

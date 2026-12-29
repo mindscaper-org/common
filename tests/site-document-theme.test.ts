@@ -65,7 +65,7 @@ test('a refused write still paints the theme the system asks for', () => {
 	const element = root();
 	const { scope: refusing } = scope({ prefersDark: true, refuseWrites: true });
 
-	const theme = applyDocumentTheme(element as unknown as HTMLElement, 'soundscaper', refusing as never);
+	const theme = applyDocumentTheme(element as unknown, 'soundscaper', refusing as never);
 
 	assert.equal(theme, 'dark');
 	assert.equal(element.dataset.theme, 'dark', 'the dark palette is reached only through data-theme');
@@ -76,7 +76,7 @@ test('a storage accessor that throws outright falls back to the system preferenc
 	for (const prefersDark of [true, false]) {
 		const element = root();
 		const { scope: refusing } = scope({ prefersDark, refuseStorage: true });
-		applyDocumentTheme(element as unknown as HTMLElement, 'framescaper', refusing as never);
+		applyDocumentTheme(element as unknown, 'framescaper', refusing as never);
 		assert.equal(element.dataset.theme, prefersDark ? 'dark' : 'light');
 	}
 });
@@ -84,7 +84,7 @@ test('a storage accessor that throws outright falls back to the system preferenc
 test('a stored preference wins over the system, per product then shared', () => {
 	const perProduct = root();
 	applyDocumentTheme(
-		perProduct as unknown as HTMLElement,
+		perProduct as unknown,
 		'framescaper',
 		scope({ prefersDark: true, stored: { framescaper_theme: 'light' } }).scope as never,
 	);
@@ -92,7 +92,7 @@ test('a stored preference wins over the system, per product then shared', () => 
 
 	const shared = root();
 	applyDocumentTheme(
-		shared as unknown as HTMLElement,
+		shared as unknown,
 		'framescaper',
 		scope({ stored: { soundscaper_theme: 'dark' } }).scope as never,
 	);
@@ -100,7 +100,7 @@ test('a stored preference wins over the system, per product then shared', () => 
 
 	const nonsense = root();
 	applyDocumentTheme(
-		nonsense as unknown as HTMLElement,
+		nonsense as unknown,
 		'soundscaper',
 		scope({ prefersDark: true, stored: { soundscaper_theme: 'aubergine' } }).scope as never,
 	);
@@ -109,7 +109,7 @@ test('a stored preference wins over the system, per product then shared', () => 
 
 test('the visited product is remembered when storage accepts it', () => {
 	const accepting = scope({ prefersDark: false });
-	applyDocumentTheme(root() as unknown as HTMLElement, 'framescaper', accepting.scope as never);
+	applyDocumentTheme(root() as unknown, 'framescaper', accepting.scope as never);
 	assert.equal(accepting.written.scape_last_active_product, 'framescaper');
 
 	assert.equal(storeDocumentTheme('framescaper', 'dark', accepting.scope as never), true);
@@ -130,7 +130,7 @@ test('storing a chosen theme reports unavailable storage as a refusal', () => {
 test('an invalid product preference does not mask a valid shared preference', () => {
 	const element = root();
 	applyDocumentTheme(
-		element as unknown as HTMLElement,
+		element as unknown,
 		'framescaper',
 		scope({
 			prefersDark: false,
@@ -147,7 +147,7 @@ test('a browser that refuses the media query at all is painted light rather than
 	const element = root();
 	const { scope: refusing } = scope({ prefersDark: true, refuseMedia: true });
 
-	const theme = applyDocumentTheme(element as unknown as HTMLElement, 'soundscaper', refusing as never);
+	const theme = applyDocumentTheme(element as unknown, 'soundscaper', refusing as never);
 
 	assert.equal(theme, 'light');
 	assert.equal(element.dataset.theme, 'light');

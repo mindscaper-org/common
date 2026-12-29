@@ -24,7 +24,7 @@ for (const selectionMode of ['headers', 'range', 'range-updated-during-resample'
 	const projectRuntime = createSoundscaperProjectRuntimeSelection();
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `resample-selection-${selectionMode}` });
 	await store.ready();
-	const audioSource = findControllerSource(projectRuntime.projectForCommandConsumers(project) as ControllerProject, 'persisted-audio-source');
+	const audioSource = findControllerSource(projectRuntime.projectForCommandConsumers(project), 'persisted-audio-source');
 	assert.ok(audioSource);
 	const writer = await store.beginSourceWrite(audioSource.storageKey, {
 		name: audioSource.name, mimeType: audioSource.mimeType, sampleRate: audioSource.sampleRate,

@@ -79,7 +79,7 @@ export async function mountedExportDialog(options: ExportDialogFixtureOptions = 
 		: dom.find(`[data-export-field="${field}"]`) ?? dom.one(`[data-effect-field="${field}"]`), 'button');
 	const dropdownOptions = async (field: string) => {
 		await click(dropdownTrigger(field));
-		const body = document.body as unknown as ReactTestElement;
+		const body = document.body as ReactTestElement;
 		return descendants(body).filter((candidate) => candidate.getAttribute('role') === 'option');
 	};
 	const outputDropdownOptions = () => dropdownOptions('output');

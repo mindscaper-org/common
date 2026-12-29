@@ -13,8 +13,8 @@ import { createFileSubprojectReader } from '../src/common/editor/controller/docu
 import { SubprojectRenderUnavailableError } from '../src/common/editor/controller/document/internal/subprojects/subproject-renderer.ts';
 
 function fixture(frameCount = 4, files?: SubprojectRuntime['files']) {
-	let project: SubprojectDocument = createSoundscaperProject({ id: 'parent' }) as SubprojectDocument;
-	const documents = new Map<string, SubprojectDocument>([['child', createSoundscaperProject({ id: 'child', title: 'Scene' }) as SubprojectDocument]]);
+	let project: SubprojectDocument = createSoundscaperProject({ id: 'parent' });
+	const documents = new Map<string, SubprojectDocument>([['child', createSoundscaperProject({ id: 'child', title: 'Scene' })]]);
 	const reads = new Map<string, number>();
 	let serial = 0, discarded = 0, renders = 0, blocked = false, libraryId = 'library';
 	const generation = new EditorProjectGeneration();
@@ -29,7 +29,7 @@ function fixture(frameCount = 4, files?: SubprojectRuntime['files']) {
 		loadProject: id => { reads.set(id, (reads.get(id) ?? 0) + 1); return Promise.resolve(documents.get(id) ?? null); },
 		listProjects: () => Promise.resolve([...documents.values(), project]),
 		getLibraryId: () => Promise.resolve(libraryId),
-		commit: command => { project = applySoundscaperProjectCommand(project, command) as SubprojectDocument; },
+		commit: command => { project = applySoundscaperProjectCommand(project, command); },
 		createId: prefix => `${prefix}-${String(++serial)}`,
 		openProject: id => Promise.resolve(id), prepare: () => Promise.resolve(),
 		plan: () => ({ sampleRate: 48000, channelCount: 2, frameCount }),
@@ -73,10 +73,10 @@ test('desktop follows the saved child file across temporary library replacement'
 	const [next] = readSubprojectLinks(state.project);
 	assert.equal(next?.title, 'Saved revision');
 	assert.equal(next?.revision, 2);
-	assert.equal(subprojectFileReference(next!), fileId);
+	assert.equal(subprojectFileReference(next), fileId);
 	assert.notEqual(next?.sourceId, first?.sourceId);
 	assert.equal(state.reads.size, 0);
-	assert.equal(await state.actions.open(next!.id, id => Promise.resolve(id)), fileId);
+	assert.equal(await state.actions.open(next.id, id => Promise.resolve(id)), fileId);
 
 	child = null;
 	await state.actions.refresh();
@@ -86,7 +86,7 @@ test('desktop follows the saved child file across temporary library replacement'
 
 test('an unsupported saved child keeps its installed mix and lets another followed child refresh', async () => {
 	const state = fixture();
-	state.documents.set('sibling', createSoundscaperProject({ id: 'sibling', title: 'Other scene' }) as SubprojectDocument);
+	state.documents.set('sibling', createSoundscaperProject({ id: 'sibling', title: 'Other scene' }));
 	await state.actions.add('child');
 	await state.actions.add('sibling');
 	const [first, second] = readSubprojectLinks(state.project);
@@ -212,7 +212,7 @@ test('switching projects or losing write authority before completion cannot publ
 	for (const loseAuthority of [false, true]) {
 		const state = fixture();
 		state.beforeRender(() => {
-			if (loseAuthority) state.block(); else state.setProject(createSoundscaperProject({ id: 'different' }) as SubprojectDocument);
+			if (loseAuthority) state.block(); else state.setProject(createSoundscaperProject({ id: 'different' }));
 			return Promise.resolve();
 		});
 		await assert.rejects(state.actions.add('child'));
@@ -231,7 +231,7 @@ test('pinned audio and missing children remain playable, with explicit relinking
 	assert.equal(state.renders, 1);
 	await assert.rejects(state.actions.refresh({ force: true }), /missing/iu);
 	assert.equal(state.project.clips.length, 1);
-	state.documents.set('replacement', createSoundscaperProject({ id: 'replacement', title: 'Replacement' }) as SubprojectDocument);
+	state.documents.set('replacement', createSoundscaperProject({ id: 'replacement', title: 'Replacement' }));
 	await state.actions.relink(link.id, 'replacement');
 	assert.equal(readSubprojectLinks(state.project)[0]!.projectId, 'replacement');
 	assert.equal(state.project.clips[0]!.durationFrames, 4);
@@ -325,7 +325,7 @@ for (const returnToOrigin of [false, true]) test(`queued inserts keep their orig
 	await started;
 	const queued = state.actions.add('child');
 	const both = Promise.allSettled([first, queued]);
-	state.selectProject(createSoundscaperProject({ id: 'different-parent' }) as SubprojectDocument);
+	state.selectProject(createSoundscaperProject({ id: 'different-parent' }));
 	if (returnToOrigin) state.selectProject(origin);
 	unblock();
 
@@ -355,7 +355,7 @@ test('one child revision and geometry share one refresh body with distinct sourc
 	await state.actions.add('child');
 	const originals = readSubprojectLinks(state.project);
 	state.documents.set('child', applySoundscaperProjectCommand(state.documents.get('child')!,
-		{ type: 'master/update', changes: { gain: .5 } }) as SubprojectDocument);
+		{ type: 'master/update', changes: { gain: .5 } }));
 	await state.actions.refresh();
 	const current = readSubprojectLinks(state.project);
 	assert.equal(state.renders, 3);
@@ -371,7 +371,7 @@ test('a following link without a current placement waits for explicit refresh', 
 	const [clip] = state.project.clips;
 	state.edit({ type: 'clip/remove', clipId: String(clip?.id) });
 	state.documents.set('child', applySoundscaperProjectCommand(state.documents.get('child')!,
-		{ type: 'master/update', changes: { gain: .5 } }) as SubprojectDocument);
+		{ type: 'master/update', changes: { gain: .5 } }));
 	await state.actions.refresh();
 	assert.equal(state.renders, 1);
 	assert.equal(readSubprojectLinks(state.project)[0]?.sourceId, installed?.sourceId);
@@ -388,7 +388,7 @@ test('desktop inspections reuse unchanged manifests across 36 links', async () =
 		choose: async () => null, version: async () => 'unchanged',
 		read: async fileId => {
 			reads++;
-			return { version: 'unchanged', project: references.find(reference => reference.file === fileId)!.project as SubprojectDocument };
+			return { version: 'unchanged', project: references.find(reference => reference.file === fileId)!.project };
 		},
 	});
 	for (let poll = 0; poll < 2; poll++) for (const { file, project } of references) assert.equal((await files.load(file, project.id))?.id, project.id);

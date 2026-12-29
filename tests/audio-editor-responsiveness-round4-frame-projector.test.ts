@@ -40,5 +40,5 @@ test('uncounted message targets retain per-event standalone conversion and compl
 	assert.deepEqual(packet.events[0], { kind: 'set', frameOffset: 32, value: 0 });
 	assert.deepEqual(packet.events.at(-1), { kind: 'set', frameOffset: 938, value: 0 });
 	events[0]!.value = .5;
-	assert.equal(packet.events[0]!.value, 0);
+	assert.equal(packet.events[0].value, 0);
 });

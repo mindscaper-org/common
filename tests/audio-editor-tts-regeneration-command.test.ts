@@ -126,7 +126,7 @@ test('regenerating looped speech retires the old source period and restores it w
 	const looped = executeEditorCommand(createEditorHistory(initial), { type: 'clip/update', clipId: 'tts-clip', changes: {
 		loop: { periodFrames: 100, offsetFrames: 25, durationFrames: 200 },
 	} }, { now: NOW });
-	assert.deepEqual(readClipLoop(looped.present.clips.find((clip: { id: string }) => clip.id === 'tts-clip')!), { periodFrames: 100, offsetFrames: 25 });
+	assert.deepEqual(readClipLoop(looped.present.clips.find((clip: { id: string }) => clip.id === 'tts-clip')), { periodFrames: 100, offsetFrames: 25 });
 	const source = generated(150);
 	const replaced = executeEditorCommand(looped, { type: 'batch', commands: [
 		createAddSourceCommand(source), createRegenerateTtsClipCommand('tts-clip', source.id),

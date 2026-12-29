@@ -104,7 +104,7 @@ test('a track-local audio render replaces only its target lane in a transient pr
 	const { project, report } = fixture();
 	const before = structuredClone(project);
 	const result = projectFeatureAudioRenderedFallbackPlayback(project, report);
-	const projected = result.project as typeof project;
+	const projected = result.project;
 
 	assert.notStrictEqual(projected, project);
 	assert.deepEqual(project, before, 'the canonical project must remain unchanged');
@@ -278,7 +278,7 @@ test('the umbrella refuses ambiguity and manifest drift, and gates on availabili
 			() => projectFeatureAudioRenderedFallbackPlayback(project, {
 				...report,
 				items: [{ ...item, fallback }],
-			} as ProjectFeatureRequirementsReport),
+			}),
 			/does not match the project manifest/iu,
 		);
 	}

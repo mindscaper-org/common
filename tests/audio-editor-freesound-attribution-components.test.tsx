@@ -155,7 +155,7 @@ test('Freesound search results expose filters, one active preview and keyboard a
 	assert.match(markup, /href="https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/"/u);
 	const metadataRows = markup.match(/<div class="kw-audio-editor__freesound-result-meta">[\s\S]*?<\/div>/gu);
 	assert.equal(metadataRows?.length, 2);
-	assert.match(metadataRows[0]!, /Rain in pines\.wav[\s\S]*field-recorder[\s\S]*0:18/u);
+	assert.match(metadataRows[0], /Rain in pines\.wav[\s\S]*field-recorder[\s\S]*0:18/u);
 	assert.match(metadataRows[1]!, /Distant storm\.flac[\s\S]*sound-author[\s\S]*1:04/u);
 	const cc0License = markup.match(/<a\b(?=[^>]*href="https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/")(?=[^>]*aria-label="Creative Commons 0")[^>]*>[\s\S]*?<\/a>/u)?.[0];
 	const byLicense = markup.match(/<a\b(?=[^>]*href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/")(?=[^>]*aria-label="Attribution 4\.0")[^>]*>[\s\S]*?<\/a>/u)?.[0];

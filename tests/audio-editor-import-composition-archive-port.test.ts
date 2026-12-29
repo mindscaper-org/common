@@ -46,7 +46,7 @@ test('a Project Bin replacement rejects a legacy project without loading its arc
 	const composition = createImportComposition({
 		...dependencies,
 		getProject: () => project as ReturnType<ImportCompositionDependencies['getProject']>,
-		captureActiveDocument: () => ({ project, history: {} }) as ReturnType<ImportCompositionDependencies['captureActiveDocument']>,
+		captureActiveDocument: () => ({ project, history: {} }),
 		restoreActiveDocument() {},
 		replacementSaves: { suspendProject() {}, resumeProject() {}, drain: async () => undefined },
 	});
@@ -67,7 +67,7 @@ for (const outcome of ['cancel', 'cancel-with-held-receipt', 'apply']) test(`ori
 	const composition = createImportComposition({
 		...dependencies,
 		getProject: () => project as ReturnType<ImportCompositionDependencies['getProject']>,
-		captureActiveDocument: () => ({ project, history }) as ReturnType<ImportCompositionDependencies['captureActiveDocument']>,
+		captureActiveDocument: () => ({ project, history }),
 		restoreActiveDocument: (snapshot) => {
 			history = snapshot.history as typeof history;
 			project = history.present;
@@ -148,7 +148,7 @@ test('disposing Project Bin aborts a replacement held at original admission', as
 	const composition = createImportComposition({
 		...dependencies,
 		getProject: () => project as ReturnType<ImportCompositionDependencies['getProject']>,
-		captureActiveDocument: () => ({ project, history: {} }) as ReturnType<ImportCompositionDependencies['captureActiveDocument']>,
+		captureActiveDocument: () => ({ project, history: {} }),
 		replacementSaves: { suspendProject() {}, resumeProject() {}, drain: async () => undefined },
 		captureExternalMediaFile: () => { entered.resolve(); return held.promise; },
 	});

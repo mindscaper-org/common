@@ -32,7 +32,7 @@ function albumProject(entries: readonly unknown[], options: Record<string, unkno
 	const base = createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
 		tracks: [{ type: 'audio', id: 'a1', name: 'A1' }],
-	} as never);
+	});
 	const sequenceId = base.primarySequenceId;
 	return createSoundscaperProject({
 		id: 'album', title: 'Album', now: NOW, revision: 0,
@@ -53,7 +53,7 @@ function albumProject(entries: readonly unknown[], options: Record<string, unkno
 		],
 		masteringSequences: [{ id: 'album-order', sequenceId, name: 'Album order', entries }],
 		...options,
-	} as never);
+	});
 }
 
 const ORDER = [

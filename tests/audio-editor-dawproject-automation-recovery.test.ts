@@ -39,7 +39,7 @@ test('DAWproject exact dB silence preserves the unit of other ramps in the edita
 	assert.ok(lane);
 	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 0, { sampleRate }), 0);
 	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 24_000, { sampleRate }), 0.5 * 10 ** (-24 / 20));
-	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 72_000, { sampleRate })! - 10 ** (-12 / 20)) < 1e-5);
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 72_000, { sampleRate }) - 10 ** (-12 / 20)) < 1e-5);
 	assert.equal(legacy.envelope[0]?.value, 0);
 	assert.ok(Math.abs(legacy.envelope.find(point => point.frame === 72_000)!.value - 10 ** (-12 / 20)) < 1e-5);
 	assert.ok(report.items.some(item => item.code === 'dawproject.automation-infinity-converted'));

@@ -24,9 +24,9 @@ test('Blender export and connection are localized opt-in menu entries', () => {
 	menu.file[0]?.onClick();
 	menu.tools[0]?.onClick();
 	assert.deepEqual(calls, ['export', 'sync']);
-	assert.equal(materializeApplicationMenu(menu.tools[0]!).disabled, true);
+	assert.equal(materializeApplicationMenu(menu.tools[0]).disabled, true);
 	assert.equal(materializeApplicationMenu(menu.tools[1]!).disabled, false);
-	assert.equal(materializeApplicationMenu(menu.file[0]!).disabled, true);
+	assert.equal(materializeApplicationMenu(menu.file[0]).disabled, true);
 	const german = createBlenderApplicationMenuItems(port, { ...context, copy: EDITOR_GERMAN_COPY });
 	assert.equal(german.file[0]?.label, 'Spurliste für Blender exportieren');
 	assert.equal(german.tools[1]?.label, 'Live-Synchronisierung mit Blender beenden');

@@ -98,7 +98,7 @@ function labelExport() {
 test('a label download keeps its blob URL alive past the click that started it', async () => {
 	const stub = installBrowserDownloadStub();
 	try {
-		await saveLabelExport(labelExport() as never, null, null);
+		await saveLabelExport(labelExport(), null, null);
 
 		assert.deepEqual(stub.clicks, stub.created, 'the anchor must be handed the URL it downloads');
 		assert.deepEqual(stub.revoked, [], 'revoking inside the click turn can cancel the save');
@@ -115,9 +115,9 @@ test('a custom saver or file service is used instead of an anchor download', asy
 	const stub = installBrowserDownloadStub();
 	try {
 		const saved: unknown[] = [];
-		await saveLabelExport(labelExport() as never, (value) => saved.push(value), null);
+		await saveLabelExport(labelExport(), (value) => saved.push(value), null);
 		const fileService = { saveFile: (request: unknown) => { saved.push(request); return 'saved'; } };
-		await saveLabelExport(labelExport() as never, null, fileService as never);
+		await saveLabelExport(labelExport(), null, fileService);
 
 		assert.equal(saved.length, 2);
 		assert.deepEqual(stub.created, [], 'neither path may reach for a blob URL');

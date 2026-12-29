@@ -69,11 +69,11 @@ test('a foldered, annotated, automated document survives every path that reads i
 			project as unknown as ControllerProject,
 			[trackOf(project, 'voice') as unknown as ControllerTrack],
 		);
-		assert.doesNotThrow(() => { engine.loadProject(mix as never, new Map()); });
+		assert.doesNotThrow(() => { engine.loadProject(mix, new Map()); });
 		const isolated = createIsolatedTrackRenderProjectV21(project as never, {
 			trackId: 'voice', effects: [], clipIds: null,
 		});
-		assert.doesNotThrow(() => { engine.loadProject(isolated as never, new Map()); });
+		assert.doesNotThrow(() => { engine.loadProject(isolated, new Map()); });
 	} finally {
 		await engine.dispose();
 	}

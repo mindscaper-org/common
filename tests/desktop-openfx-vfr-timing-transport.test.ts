@@ -154,14 +154,14 @@ test('ofx-host grants close, account, and canonically order timing bindings', ()
 
 	for (const videoTimingAssets of [
 		[],
-		[{ ...timings[0]!, role: 'original' }],
-		[{ ...timings[0]!, extra: true }],
+		[{ ...timings[0], role: 'original' }],
+		[{ ...timings[0], extra: true }],
 		[timings[0], timings[0]],
-		[timings[0], { ...timings[1]!, binding: {
-			...timings[1]!.binding, sha256: timings[0]!.binding.sha256,
+		[timings[0], { ...timings[1], binding: {
+			...timings[1].binding, sha256: timings[0].binding.sha256,
 		} }],
-		[timings[0], { ...timings[1]!, binding: {
-			...timings[1]!.binding, streamId: timings[0]!.binding.streamId,
+		[timings[0], { ...timings[1], binding: {
+			...timings[1].binding, streamId: timings[0].binding.streamId,
 		} }],
 	] as readonly unknown[][]) {
 		assert.throws(

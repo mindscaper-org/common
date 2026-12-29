@@ -33,7 +33,7 @@ async function fixture(context: TestContext, count = 1) {
 
 test('overlapping slices of one desktop audio selection wait for the active response', async (context) => {
 	const { handler, descriptors } = await fixture(context);
-	const blob = createDesktopSelectedRangeBlob(descriptors[0]!, {
+	const blob = createDesktopSelectedRangeBlob(descriptors[0], {
 		fetch: (url, init) => handler(new Request(url, init)),
 	});
 	const results = await Promise.allSettled([

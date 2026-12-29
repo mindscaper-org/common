@@ -104,7 +104,7 @@ test('archive loader failures preserve the original rejection', async () => {
 	const failure = new Error('archive loader failed');
 	const runtime = createDeferredArchiveRuntime({
 		scape: async () => { throw failure; },
-	} as Partial<DeferredArchiveModuleLoaders>);
+	});
 
 	await assert.rejects(runtime.importScapeProject(new Blob(), {}, {}), (error) => error === failure);
 });

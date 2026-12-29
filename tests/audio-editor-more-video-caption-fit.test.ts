@@ -31,7 +31,7 @@ test('MI16: a portrait movie wraps wide caption glyphs within its frame using th
 	assert.equal(stage.fontSizePx, 55);
 	assert.equal(stage.cues[0]?.text.replaceAll('\n', ''), title);
 	const glyphWidth = Math.ceil(woffAdvance('W') * stage.fontSizePx);
-	for (const line of stage.cues[0]!.text.split('\n')) {
+	for (const line of stage.cues[0].text.split('\n')) {
 		assert.ok(line.length * glyphWidth <= 1_080 * 0.9,
 			`${line.length} W glyphs need ${line.length * glyphWidth}px, outside the delivered title-safe width`);
 	}
@@ -50,7 +50,7 @@ test('MI17: multiline burned subtitles fit vertically inside the delivered movie
 	const plan = captionPlan(title, 1_280, 720);
 	const stage = plan.filterPlan.burnIn as VideoBurnInStage;
 	assert.equal(stage.cues[0]?.text, title);
-	const lines = stage.cues[0]!.text.split('\n').length;
+	const lines = stage.cues[0].text.split('\n').length;
 	const head = woffTables().get('head')!;
 	const lineHeight = Math.ceil((head.readInt16BE(42) - head.readInt16BE(38)) / head.readUInt16BE(18) * stage.fontSizePx);
 	const textHeight = lines * lineHeight + (lines - 1) * stage.lineSpacingPx;

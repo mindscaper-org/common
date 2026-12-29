@@ -119,7 +119,7 @@ test('PCM width and rate reinterpretation rounds a half-sample duration exactly 
 		tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] }, 8000)] });
 	const replacement = { ...original, id: 'replacement', frameCount: 400, sampleRate: 8000, sampleFormat: 'int24' as const };
 	project = apply(project, createAddSourceCommand(replacement));
-	for (const command of reinterpretedClipCommands('track', clip as unknown as ControllerClip, original as ControllerSource, replacement)) project = apply(project, command);
+	for (const command of reinterpretedClipCommands('track', clip as unknown as ControllerClip, original, replacement)) project = apply(project, command);
 	const result = project.clips.find(value => value.id === clip.id)!;
 	assert.equal(result.durationFrames, 368, '367.5 must not drift below the point-rounding boundary through floating multiplication');
 	assert.equal(result.sourceDurationFrames, 368, 'the PCM byte window remains complete');

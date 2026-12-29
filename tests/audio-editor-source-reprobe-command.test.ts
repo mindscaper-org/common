@@ -124,7 +124,7 @@ function reprobeCommand(project: ProjectRecord, frameCount: number): AudioEditor
 		sourceId: plan.sourceId,
 		changes: plan.changes,
 		clips: plan.clips,
-	} as AudioEditorCommand;
+	};
 }
 
 function videoAuthority(project: ProjectRecord): unknown[] {
@@ -187,13 +187,13 @@ test('the command refuses to change anything a re-read cannot conclude', () => {
 			type: 'source/reprobe',
 			sourceId: 'video-source',
 			changes,
-		} as AudioEditorCommand, { now: NOW }), /cannot change/);
+		}, { now: NOW }), /cannot change/);
 	}
 	assert.throws(() => applyEditorCommand(project, {
 		type: 'source/reprobe',
 		sourceId: 'audio-source',
 		changes: {},
-	} as AudioEditorCommand, { now: NOW }), /Unknown source/);
+	}, { now: NOW }), /Unknown source/);
 });
 
 test('a range the command is handed that the new media cannot hold is rejected', () => {
@@ -236,7 +236,7 @@ test('linked audio does not move, because the video clip it mirrors did not', ()
 			createVideoTrack({ id: 'video-track', clipIds: ['timeline-clip'], laneGroupId: 'media-lane' }),
 			createAudioTrack({ id: 'audio-track', clipIds: ['audio-clip'], laneGroupId: 'media-lane' }, SAMPLE_RATE),
 		],
-	}) as ProjectRecord;
+	});
 	const before = linked.clips.find((clip) => clip.id === 'audio-clip');
 
 	const upgraded = applyEditorCommand(

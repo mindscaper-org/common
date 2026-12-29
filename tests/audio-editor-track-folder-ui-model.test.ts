@@ -58,7 +58,7 @@ function project() {
 function plan(document = project()) {
 	return planTrackListRows(
 		createDocumentTrackFolderSnapshot(document),
-		document.tracks as readonly { id: string }[],
+		document.tracks,
 		document.trackFolders,
 	);
 }
@@ -130,7 +130,7 @@ test('tree keys walk visible rows, expand, collapse, and exit to the parent', ()
 			folder.id === 'band' ? { ...folder, collapsed: false } : folder
 		)),
 	};
-	const openRows = plan(opened as ReturnType<typeof project>);
+	const openRows = plan(opened);
 	assert.deepEqual(resolveTrackFolderTreeKey('ArrowRight', 'band', openRows), { kind: 'focus', folderId: 'drums' });
 	// drums is expanded here, so Left collapses it first; once collapsed, Left exits to the parent.
 	assert.deepEqual(resolveTrackFolderTreeKey('ArrowLeft', 'drums', openRows), { kind: 'collapse', folderId: 'drums' });
@@ -140,7 +140,7 @@ test('tree keys walk visible rows, expand, collapse, and exit to the parent', ()
 			folder.id === 'drums' ? { ...folder, collapsed: true } : folder
 		)),
 	};
-	const closedRows = plan(closedChild as ReturnType<typeof project>);
+	const closedRows = plan(closedChild);
 	assert.deepEqual(resolveTrackFolderTreeKey('ArrowLeft', 'drums', closedRows), { kind: 'focus', folderId: 'band' });
 });
 
@@ -163,7 +163,7 @@ test('alt-modified keys resolve structural moves identical to a pointer drop', (
 			folder.id === 'band' ? { ...folder, collapsed: false } : folder
 		)),
 	};
-	const rows = plan(opened as ReturnType<typeof project>);
+	const rows = plan(opened);
 
 	// voices is the second root child (band first): up moves before band.
 	assert.deepEqual(resolveTrackFolderMoveKey('ArrowUp', 'voices', rows), {

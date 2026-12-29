@@ -29,12 +29,12 @@ test('public Duplicate track copies authored output and sends in one history ent
 	const groupId = controller.actions.mixer.addBus('group');
 	const sendId = controller.actions.mixer.addBus('send');
 	controller.actions.mixer.setRoute(trackId, { groupId, sends: { [String(sendId)]: 0.5 } });
-	const before = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const before = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	controller.actions.track.duplicate(trackId);
 	const targetId = controller.getSnapshot().selectedTrackId;
 	assert.ok(targetId);
 	assert.notEqual(targetId, trackId);
-	const after = controller.getSnapshot().project!.mixer as unknown as MixerGraphV21;
+	const after = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	const describeRoutes = (graph: MixerGraphV21, id: string) => graph.edges
 		.filter(edge => edge.source.kind === 'track' && edge.source.id === id)
 		.map(({ kind, destination, position, level, enabled, channelMap }) => (

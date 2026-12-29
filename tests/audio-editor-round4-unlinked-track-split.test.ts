@@ -30,10 +30,10 @@ for (const mode of ['clip', 'range'] as const) test(`unlinked camera audio lifts
 	controller.actions.timeline.selectClip('audio-clip');
 	if (mode === 'range') controller.actions.timeline.setSelection(10_000, 30_000, { trackIds: ['audio-track'] });
 	else controller.actions.transport.seek(20_000);
-	const before = controller.project!;
+	const before = controller.project;
 	const undoCount = controller.getSnapshot().history.undoEntries.length;
 	controller.actions.edit.splitIntoNewTrack();
-	const after = controller.project!;
+	const after = controller.project;
 	const derived = after.tracks.find(track => track.id === controller.getSnapshot().selectedTrackId);
 	assert.ok(derived);
 	assert.notEqual(derived.id, 'audio-track');
@@ -45,9 +45,9 @@ for (const mode of ['clip', 'range'] as const) test(`unlinked camera audio lifts
 	assert.deepEqual(after.sources, before.sources);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, undoCount + 1);
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.project!.tracks, before.tracks);
-	assert.deepEqual(controller.project!.clips, before.clips);
+	assert.deepEqual(controller.project.tracks, before.tracks);
+	assert.deepEqual(controller.project.clips, before.clips);
 	controller.actions.edit.redo();
-	assert.deepEqual(controller.project!.tracks, after.tracks);
-	assert.deepEqual(controller.project!.clips, after.clips);
+	assert.deepEqual(controller.project.tracks, after.tracks);
+	assert.deepEqual(controller.project.clips, after.clips);
 });

@@ -159,7 +159,7 @@ test('joining clips takes the outgoing shape from the last clip even when it use
 	});
 	const joined = applyEditorCommand(project, { type: 'clip/join', clipIds: ['left', 'right'] });
 	assert.equal(joined.clips[0]?.fadeInShape, 2);
-	assert.equal(Object.hasOwn(joined.clips[0]!, 'fadeOutShape'), false);
+	assert.equal(Object.hasOwn(joined.clips[0], 'fadeOutShape'), false);
 });
 
 test('waveform samples and native Audacity export follow the authored shape', () => {

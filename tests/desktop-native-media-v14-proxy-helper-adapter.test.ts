@@ -353,7 +353,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 		});
 		const sourceBodies = fixture.envelope.plan.sources.map((source, index) => ({
 			grantId: String(index + 1).repeat(40), sourceId: source.sourceId,
-			contentSha256: source.contentSha256!, mimeType: source.mimeType, byteLength: 4,
+			contentSha256: source.contentSha256, mimeType: source.mimeType, byteLength: 4,
 			materialize: async () => { throw new Error('A carrier render must not copy originals.'); },
 		}));
 		const executing = executeNativeMediaPlanV14({

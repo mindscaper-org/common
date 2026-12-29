@@ -22,7 +22,7 @@ function deferred() {
 	let resolve: (value?: unknown) => void = () => undefined;
 	let reject: (error: unknown) => void = () => undefined;
 	const promise = new Promise((resolveFn, rejectFn) => {
-		resolve = resolveFn as typeof resolve;
+		resolve = resolveFn;
 		reject = rejectFn;
 	});
 	return { promise, resolve, reject };
