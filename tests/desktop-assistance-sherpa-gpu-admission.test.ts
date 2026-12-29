@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import base from '../config/assistance-native-runtime-manifest.json' with { type: 'json' };
 import recipe from '../config/assistance-sherpa-gpu-build.json' with { type: 'json' };
 import {
@@ -189,8 +189,7 @@ test('distributed Windows GPU probes retain executable archive mode without POSI
 });
 
 async function sourceFixture(context: TestContext, targetId: typeof TARGETS[number]) {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-gpu-admission-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-gpu-admission-');
 	const { entry, manifest } = fixture(targetId);
 	const modules = join(root, 'source');
 	await mkdir(modules);

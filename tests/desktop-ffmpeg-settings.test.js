@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { externalFfmpegExecutablePairClosureSha256 } from '../desktop/external-ffmpeg-node-runtime.ts';
 
@@ -151,8 +151,7 @@ function probeMetadata(executablePath, identityOverride = {}) {
 }
 
 async function settingsFixture(context, persisted = null) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-settings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-settings-');
 	const filePath = join(root, 'settings.json');
 	if (persisted) await writeFile(filePath, `${JSON.stringify(persisted)}\n`, 'utf8');
 	return { root, filePath, settings: new DesktopSettingsStore(filePath) };

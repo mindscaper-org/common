@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { downloadLocalModelArtifact } from '../desktop/local-model-download.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
 
@@ -18,8 +18,7 @@ const URL = 'https://models.invalid/model.onnx';
 const recovery = { maxAttempts: 3, timeoutMs: 15, retryDelayMs: 0, log: () => undefined };
 
 async function fixture(context: { after(callback: () => Promise<void>): void }): Promise<FileLocalModelStore> {
-	const root = await mkdtemp(join(tmpdir(), 'scape-model-recovery-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-model-recovery-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 	return store;

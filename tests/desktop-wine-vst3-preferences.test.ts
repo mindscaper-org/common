@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { WineVst3Preferences } from '../desktop/wine-vst3-preferences.ts';
 
 test('Wine is detected automatically without enabling Windows plugins or persisting an automatic selection', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-preferences-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-preferences-');
 	const probes: (string | null)[] = [];
 	const service = new WineVst3Preferences({ target: 'linux-x64', userDataPath: root, applicationRoot: root, packaged: false,
 		persist: async (path, contents) => writeFile(path, contents), chooseExecutable: async () => '/manual/wine',
@@ -31,8 +30,7 @@ test('Wine is detected automatically without enabling Windows plugins or persist
 });
 
 test('unsupported targets never probe, cancelled selections preserve settings, and failed writes grant no consent', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-preferences-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-preferences-');
 	let probes = 0;
 	const options = { target: 'mac-arm64', userDataPath: root, applicationRoot: root, packaged: false,
 		persist: async () => { throw new Error('disk full'); }, chooseExecutable: async () => null,

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { createPackage } from '@electron/asar';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import assistance from './fixtures/assistance-native-runtime-1.13.5.json' with { type: 'json' };
 import familyCandidates from '../config/assistance-runtime-family-supply-candidates.json' with { type: 'json' };
 import { assistanceNativeRuntimeStageSummary } from '../desktop/assistance-native-runtime-payload.mjs';
@@ -26,8 +26,7 @@ test('mac signing refreshes Kokoro G2P closure bytes after Mach-O signing', () =
 });
 
 async function fixture(t) {
-	const root = await mkdtemp(join(tmpdir(), 'signing-test-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'signing-test-');
 	const saved = { ...process.env };
 	Object.assign(process.env, { SCAPE_MAC_SIGNING: 'true', CSC_NAME: 'Developer ID Application: Test (ABCDEFGHIJ)',
 		CSC_KEYCHAIN: '/temporary/keychain', APPLE_TEAM_ID: 'ABCDEFGHIJ' });
@@ -82,8 +81,7 @@ test('native signing preserves source authority and packages exactly the repinne
 });
 
 test('mac signing retains the archived Sherpa receipt while release requires current native authority', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-release-signing-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-release-signing-');
 	const saved = { ...process.env };
 	Object.assign(process.env, { SCAPE_MAC_SIGNING: 'true', CSC_NAME: 'Developer ID Application: Test (ABCDEFGHIJ)',
 		CSC_KEYCHAIN: '/temporary/keychain', APPLE_TEAM_ID: 'ABCDEFGHIJ' });
@@ -194,8 +192,7 @@ test('signed package verification refuses an unauthenticated stage and added ASA
 });
 
 test('distribution pins propagate through nested manifest digests', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'signing-pins-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'signing-pins-');
 	const inner = canonicalSigningJson({ sha256: 'native-before', byteLength: 1 });
 	const outer = canonicalSigningJson({ payloadManifest: { sha256: signingDigest(inner), byteLength: inner.length } });
 	const replacements = new Map([['native-before', { sha256: 'native-after', byteLength: 2 }]]);

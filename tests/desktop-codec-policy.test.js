@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_CODEC_POLICY,
 	assertDesktopCodecPolicy,
@@ -111,8 +111,7 @@ test('desktop FFmpeg payload matcher is narrow but covers core and native libav 
 });
 
 test('desktop resource audit permits the authenticated media host but rejects general FFmpeg', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-codec-absence-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-codec-absence-');
 	await mkdir(join(root, 'runtime/native/linux-x64'), { recursive: true });
 	await writeFile(join(root, 'runtime/native/linux-x64/libaom.so'), 'reviewed AV1 encoder');
 	await mkdir(join(root, 'runtime/native/framescaper-media-host/linux-x64'), { recursive: true });

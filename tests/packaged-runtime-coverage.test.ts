@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	coverageEntry,
 	FakeContext,
@@ -25,8 +26,7 @@ import {
 } from './browser/helpers/packaged-runtime-process.js';
 
 test('packaged coverage records renderer, preload, and a final worker delta banked before detach', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-coverage-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-packaged-coverage-');
 	const { appAsar, executablePath, executableResources } = await packagedAppFixture(context);
 	const productUrl = 'soundscaper-app://bundle/';
 	const preloadUrl = 'file:///opt/Soundscaper/resources/app.asar/preload.mjs';
@@ -140,8 +140,7 @@ test('packaged coverage records renderer, preload, and a final worker delta bank
 });
 
 test('packaged coverage retains checkpointed worklets after their owning page closes without child detach events', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-closed-worklet-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-closed-worklet-');
 	const identity = await packagedAppFixture(context);
 	let closed = false;
 	class ClosingPage extends FakePage {
@@ -168,8 +167,7 @@ test('packaged coverage retains checkpointed worklets after their owning page cl
 });
 
 test('packaged page and worker capture exclude protocol-authenticated binary WebAssembly', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-wasm-coverage-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-packaged-wasm-coverage-');
 	const { appAsar, executablePath, executableResources } = await packagedAppFixture(context);
 	const [productUrl, workerUrl] = ['soundscaper-app://bundle/', 'soundscaper-app://bundle/assets/peaks-worker.js'];
 	const page = new FakePage(productUrl, [
@@ -201,8 +199,7 @@ test('packaged page and worker capture exclude protocol-authenticated binary Web
 });
 
 test('packaged coverage refuses to write a profile after app.asar changes', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-mutation-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-packaged-mutation-');
 	const { appAsar, executablePath, executableResources } = await packagedAppFixture(context);
 	const productUrl = 'soundscaper-app://bundle/';
 	const collector = createPackagedRuntimeCoverageCollector({
@@ -227,8 +224,7 @@ test('packaged coverage refuses to write a profile after app.asar changes', asyn
 });
 
 test('packaged coverage checkpoints an audio worklet at its first render quantum', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-worklet-coverage-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-packaged-worklet-coverage-');
 	const { appAsar, executablePath, executableResources } = await packagedAppFixture(context);
 	const productUrl = 'soundscaper-app://bundle/';
 	const workletUrl = 'soundscaper-app://bundle/assets/audio-worklet.js';

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assistanceRuntimeFamilyFailureDiagnostic,
 	createAssistanceRuntimeFamilyOperationAdapter,
@@ -23,8 +23,7 @@ const INPUT_ID = '34'.repeat(20);
 const OUTPUT_ID = '56'.repeat(20);
 
 async function files(t: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-family-operation-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-family-operation-');
 	const inputPath = join(root, 'input.bin');
 	const modelPath = join(root, 'model.onnx');
 	const outputPath = join(root, 'output.json');

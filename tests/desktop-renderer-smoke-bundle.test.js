@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	buildDesktopRendererSmokeBundle,
 	DESKTOP_RENDERER_SMOKE_BUNDLE,
@@ -19,8 +19,7 @@ const ROOT = resolve(import.meta.dirname, '..');
 
 for (const productId of ['soundscaper', 'framescaper']) {
 	test(`${productId} renderer smoke is a stable inventoried module with an authenticated hidden map`, async (context) => {
-		const temporary = await mkdtemp(join(tmpdir(), `desktop-${productId}-renderer-smoke-`));
-		context.after(() => rm(temporary, { recursive: true, force: true }));
+		const temporary = await createTestTempDirectory(context, `desktop-${productId}-renderer-smoke-`);
 		const rendererRoot = join(temporary, 'renderer');
 		const result = await buildDesktopRendererSmokeBundle({
 			repositoryRoot: ROOT,

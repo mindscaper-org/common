@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createBundledAudioCodecHelperWorker,
 	runBundledAudioCodecHelperJob,
@@ -21,8 +21,7 @@ import type { DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-
 const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
 
 async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac') {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bundled-helper-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bundled-helper-');
 	const runtimeRoot = join(root, 'runtime');
 	const scratchRoot = join(root, 'scratch');
 	const spec = bundledAudioCodecSpec(codec);

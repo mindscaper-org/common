@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { Resvg } from '@resvg/resvg-js';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { desktopWindowOptions } from '../desktop/window-chrome.mjs';
 import { buildRenderer } from '../scripts/desktop-prepare.mjs';
 import {
@@ -18,8 +18,7 @@ import {
 const repositoryRoot = resolve(import.meta.dirname, '..');
 
 test('desktop window icons contain the canonical selected product raster', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-desktop-window-icons-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-desktop-window-icons-');
 	const icons = [];
 	for (const productId of ['soundscaper', 'framescaper']) {
 		const rendererRoot = join(root, productId, 'resources', 'renderer');
@@ -43,8 +42,7 @@ test('desktop window icons contain the canonical selected product raster', async
 });
 
 test('desktop preparation regenerates its window icon after Vite clears the renderer', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-desktop-renderer-icon-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-desktop-renderer-icon-');
 	for (const productId of ['soundscaper', 'framescaper']) {
 		const rendererRoot = join(root, productId, 'renderer');
 		const icon = desktopWindowOptions({ rendererRoot, productId }).icon;
@@ -86,8 +84,7 @@ test('desktop preparation regenerates its window icon after Vite clears the rend
 });
 
 test('Motionscaper stages a renderer without timeline codec source and rejects an unexpected payload', async (context) => {
-	const rendererRoot = await mkdtemp(join(tmpdir(), 'scape-motion-renderer-'));
-	context.after(() => rm(rendererRoot, { recursive: true, force: true }));
+	const rendererRoot = await createTestTempDirectory(context, 'scape-motion-renderer-');
 	await mkdir(join(rendererRoot, 'assets'));
 	await writeFile(join(rendererRoot, 'index.html'), '<!doctype html>');
 	const prepare = () => buildRenderer({

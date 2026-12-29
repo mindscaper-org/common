@@ -1,19 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { Arch } from 'builder-util';
 import type { Configuration } from 'electron-builder';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { prepareDesktopAppxAssets } from '../scripts/desktop-appx-assets.mjs';
 
 test('AppX preparation uses the product artwork and preserves builder manifest substitutions', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-appx-assets-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-appx-assets-');
 	await prepareDesktopAppxAssets({ repositoryRoot: resolve(import.meta.dirname, '..'), outputRoot: root,
 		productId: 'soundscaper', version: '1.0.27.0' });
 	const manifest = await readFile(join(root, 'appxmanifest.xml'), 'utf8');
@@ -37,8 +36,7 @@ test('AppX preparation uses the product artwork and preserves builder manifest s
 });
 
 test('the actual AppX manifest generator emits both architectures, Store version, capabilities and associations', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-appx-manifest-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-appx-manifest-');
 	await prepareDesktopAppxAssets({ repositoryRoot: resolve(import.meta.dirname, '..'), outputRoot: root,
 		productId: 'soundscaper', version: '1.0.27.0' });
 	const require = createRequire(import.meta.url);

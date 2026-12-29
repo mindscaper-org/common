@@ -6,10 +6,10 @@
 // so every consumer has to load them through the same resolved seam.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createTestTempDirectory } from './test-temp-directory.ts';
 import { IPC } from '../../desktop/constants.js';
 import { ARA_CHANNELS } from '../../src/common/editor/ara-contract.ts';
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -186,8 +186,7 @@ function createSettings(overrides = {}) {
 }
 
 async function temporaryUserData(context) {
-	const path = await mkdtemp(join(tmpdir(), 'scape-native-tier-'));
-	context.after(() => rm(path, { recursive: true, force: true }));
+	const path = await createTestTempDirectory(context, 'scape-native-tier-');
 	return path;
 }
 

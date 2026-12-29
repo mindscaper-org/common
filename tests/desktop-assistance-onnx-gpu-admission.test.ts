@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import candidates from '../config/assistance-runtime-family-supply-candidates.json' with { type: 'json' };
 import { describeAssistanceRuntimeFamilyAvailability, validateAssistanceRuntimeFamilyManifestV1 } from '../desktop/assistance-runtime-family-manifest.ts';
 import { validateAssistanceRuntimeFamilyDescriptorV1 } from '../desktop/assistance-runtime-family-process-protocol.ts';
@@ -43,8 +43,7 @@ test('every committed baseline ONNX snapshot remains admissible with its origina
 });
 
 test('GPU executable probe bytes are authenticated before a usable descriptor is granted', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'onnx-gpu-admission-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'onnx-gpu-admission-');
 	const bytes = Buffer.from('authenticated GPU runtime');
 	const target = onnxGpuTargetFixture('linux-x64', bytes);
 	const value = manifest(target);

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { lstat, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { FramescaperMediaHostDescriptor } from '../desktop/framescaper-media-host-payload.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
@@ -28,8 +28,7 @@ const JOB_ID = 'ab'.repeat(20);
 const ROOT_GRANT_ID = 'cd'.repeat(16);
 
 test('the helper seals a native sequence result and returns only its authenticated tree lease', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-helper-sequence-job-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'framescaper-helper-sequence-job-');
 	const outputRoot = join(directory, 'output');
 	const scratchRoot = join(directory, 'scratch');
 	await Promise.all([mkdir(outputRoot), mkdir(scratchRoot)]);

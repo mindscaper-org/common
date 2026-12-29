@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { validateAssistanceOperationRequest } from '../desktop/assistance-operation-contract.ts';
 import { createAssistanceOperationService } from '../desktop/assistance-operation-service.ts';
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
@@ -20,8 +20,7 @@ const FENCE = Object.freeze({
 });
 
 test('main-owned aggregate custody can execute a staged primitive without claiming its job', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'assistance-staged-execution-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'assistance-staged-execution-');
 	const registry = new AssistanceStagingRegistry({ root: join(temporary, 'staging') });
 	const jobId = await registry.createJob();
 	const input = await registry.stageInput({ jobId, role: 'audio', mediaType: 'audio/wav',
@@ -73,8 +72,7 @@ test('main-owned aggregate custody can execute a staged primitive without claimi
 });
 
 test('staged primitive execution obeys the aggregate cancellation authority', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'assistance-staged-cancel-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'assistance-staged-cancel-');
 	const registry = new AssistanceStagingRegistry({ root: join(temporary, 'staging') });
 	const jobId = await registry.createJob();
 	const input = await registry.stageInput({ jobId, role: 'audio', mediaType: 'audio/wav',

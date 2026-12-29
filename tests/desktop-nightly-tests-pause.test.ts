@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createNightlyTestsControl } from '../desktop/nightly-tests-control.ts';
 
 test('pause cancels active tests; resume preserves completed verdicts and reruns unfinished tests', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-pause-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-pause-');
 	const playwrightURL = new URL('../node_modules/@playwright/test/index.mjs', import.meta.url).href;
 	const reporter = fileURLToPath(new URL('../scripts/lib/desktop-nightly-tests-progress-reporter.mjs', import.meta.url));
 	const cli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
@@ -201,8 +200,7 @@ test('completed retries, expected failures, and skips keep their verdicts after 
 });
 
 async function scenario(context: test.TestContext, source: string, options = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-pause-lifecycle-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-pause-lifecycle-');
 	const cli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
 	const playwright = new URL('../node_modules/@playwright/test/index.mjs', import.meta.url).href;
 	const config = join(root, 'playwright.config.mjs');

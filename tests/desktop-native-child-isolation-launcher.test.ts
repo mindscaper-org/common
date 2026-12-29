@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { execFile, spawn as nodeSpawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { chmod, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createNativeChildIsolationLauncher,
 	isEnforcedNativeChildLaunch,
@@ -394,8 +394,7 @@ test('machine-authenticated containment is available from verified machine state
 });
 
 async function buildFixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'm5-native-isolation-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-native-isolation-');
 	const source = join(root, 'sandbox-probe.c');
 	const executable = join(root, 'sandbox-probe');
 	const allowedPath = join(root, 'allowed.bin');

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'; import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises'; import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -91,8 +91,7 @@ test('the sandbox preload exposes soak diagnostics only under the startup flag',
 });
 
 test('the soak dialog is dormant without the flag and contains automated outputs', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-soak-dialog-test-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-soak-dialog-test-');
 	const calls = [];
 	const delegate = {
 		async showSaveDialog(...args) { calls.push(['save', ...args]); return { canceled: true }; },
@@ -136,8 +135,7 @@ test('the soak dialog rejects ambiguous or relative output roots', () => {
 });
 
 test('desktop soak output names remain unique after the Electron process restarts', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-soak-dialog-restart-test-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-soak-dialog-restart-test-');
 	const delegate = { showSaveDialog() {}, showOpenDialog() {} };
 	const argumentsValue = [
 		'Soundscaper', SOAK_DEBUG_FLAG,

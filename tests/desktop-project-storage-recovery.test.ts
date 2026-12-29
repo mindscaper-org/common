@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { watch } from 'node:fs';
-import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readdir, readFile, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { OriginalFileOverwriteStore } from '../desktop/original-file-overwrite.ts';
 import { exactOriginalFileIdentity } from '../desktop/original-file-identity.ts';
 import { ProjectFileAssociations } from '../desktop/project-file-associations.ts';
@@ -15,8 +15,7 @@ import { TemporaryProjectStorage } from '../desktop/temporary-project-storage.ts
 import { deferred } from './helpers/async-test-control.ts';
 
 test('failed association persistence does not poison restoration of committed entries', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-association-recovery-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-association-recovery-');
 	const originalPath = join(root, 'project.sscape');
 	await writeFile(originalPath, 'project');
 	const identity = exactOriginalFileIdentity(await lstat(originalPath, { bigint: true }));
@@ -42,8 +41,7 @@ test('failed association persistence does not poison restoration of committed en
 });
 
 test('a saved-file association survives a stage collision and restores after restart', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-association-stage-collision-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-association-stage-collision-');
 	const { files, originals, owner, originalId } = await associationFixture(root);
 	context.after(() => originals.dispose());
 	const occupied = `${files.filePath}.occupied.tmp`;
@@ -67,8 +65,7 @@ test('a saved-file association survives a stage collision and restores after res
 test('startup can defer unreadable associations without overwriting them or granting access', {
 	skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-association-startup-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-association-startup-');
 	const { files, originals, owner, originalId } = await associationFixture(root);
 	context.after(() => originals.dispose());
 	const savedBaseline = 'a'.repeat(64);
@@ -96,8 +93,7 @@ test('startup can defer unreadable associations without overwriting them or gran
 });
 
 test('a saved project keeps its association and rejoins Open Recent after the registry recovers', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-recents-recovery-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-recents-recovery-');
 	const { files, originals, owner, originalId } = await associationFixture(root);
 	context.after(() => originals.dispose());
 	const earlier = join(root, 'earlier.sscape');
@@ -125,8 +121,7 @@ test('a saved project keeps its association and rejoins Open Recent after the re
 });
 
 test('clearing deferred recents on a new profile survives desktop restart', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-recents-clear-before-write-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-recents-clear-before-write-');
 	const { files, originals, owner, originalId } = await associationFixture(root);
 	context.after(() => originals.dispose());
 	await mkdir(files.references.filePath);
@@ -144,8 +139,7 @@ for (const existing of ['absent', 'cleared'] as const) {
 	test(`startup serves migrated recents when the registry is read-only and respects a subsequently ${existing} registry`, {
 		skip: process.platform === 'win32' || process.getuid?.() === 0,
 	}, async context => {
-		const root = await mkdtemp(join(tmpdir(), 'scape-recents-readonly-migration-'));
-		context.after(() => rm(root, { recursive: true, force: true }));
+		const root = await createTestTempDirectory(context, 'scape-recents-readonly-migration-');
 		const { files, originals, owner, originalId } = await associationFixture(root);
 		context.after(() => originals.dispose());
 		const baseline = 'a'.repeat(64);
@@ -182,16 +176,14 @@ for (const existing of ['absent', 'cleared'] as const) {
 }
 
 test('restoring an unassociated project returns no record even when its ID names an inherited property', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-association-project-id-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-association-project-id-');
 	const { files, owner, originalId } = await associationFixture(root);
 	await files.remember('project', originalId, 'a'.repeat(64), owner);
 	assert.equal(await files.restore('toString', owner), null);
 });
 
 test('a project association survives restart with a pre-epoch modification timestamp', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-association-timestamp-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-association-timestamp-');
 	const originalPath = join(root, 'project.sscape');
 	await writeFile(originalPath, 'project');
 	await utimes(originalPath, new Date(0), new Date(-1000));
@@ -225,8 +217,7 @@ async function associationFixture(root: string, path?: string) {
 }
 
 test('temporary storage rejects nested relocation before persisting an unusable launch choice', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-relocation-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-relocation-');
 	const active = join(root, 'active');
 	const library = join(active, 'Soundscaper', 'project-library', 'v1');
 	await mkdir(library, { recursive: true });
@@ -240,8 +231,7 @@ test('temporary storage rejects nested relocation before persisting an unusable 
 });
 
 test('temporary storage refuses a directory alias that resolves inside its active library', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-alias-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-alias-');
 	const active = join(root, 'active');
 	const nested = join(active, 'Soundscaper', 'project-library', 'v1', 'nested');
 	const alias = join(root, 'alias');
@@ -254,8 +244,7 @@ test('temporary storage refuses a directory alias that resolves inside its activ
 });
 
 test('startup cancels a fresh destination alias without switching the active library', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-pending-alias-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-pending-alias-');
 	const active = join(root, 'active');
 	const alias = join(root, 'alias');
 	const library = join(active, 'Soundscaper', 'project-library', 'v1');
@@ -273,8 +262,7 @@ test('startup cancels a fresh destination alias without switching the active lib
 });
 
 for (const moveStarted of [false, true]) test(`startup preserves both libraries when a pending destination becomes occupied (${moveStarted ? 'started' : 'fresh'})`, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-late-conflict-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-late-conflict-');
 	const configuration = join(root, 'settings.json');
 	const active = join(root, 'active'), selected = join(root, 'selected');
 	const library = join('Soundscaper', 'project-library', 'v1');
@@ -306,8 +294,7 @@ for (const moveStarted of [false, true]) test(`startup preserves both libraries 
 });
 
 for (const selectedFirst of [false, true]) test(`startup defers an unstarted move while the selected folder is in use (selected sorted ${selectedFirst ? 'first' : 'last'})`, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-busy-destination-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-busy-destination-');
 	const configuration = join(root, 'settings.json');
 	const active = join(root, selectedFirst ? 'z-active' : 'a-active');
 	const selected = join(root, selectedFirst ? 'a-selected' : 'z-selected');
@@ -334,8 +321,7 @@ for (const selectedFirst of [false, true]) test(`startup defers an unstarted mov
 });
 
 test('a recorded library move cannot defer startup while the selected folder is in use', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-busy-move-recovery-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-busy-move-recovery-');
 	const configuration = join(root, 'settings.json'), active = join(root, 'active'), selected = join(root, 'selected');
 	await new TemporaryProjectStorage(configuration, active, 'Soundscaper').select(selected);
 	const pending = JSON.parse(await readFile(configuration, 'utf8')) as object;
@@ -349,8 +335,7 @@ test('a recorded library move cannot defer startup while the selected folder is 
 });
 
 test('overlapping folder choices persist the last selection through a single writer', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-select-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-select-');
 	const active = join(root, 'active');
 	const first = join(root, 'first');
 	const second = join(root, 'second');
@@ -365,8 +350,7 @@ test('overlapping folder choices persist the last selection through a single wri
 test('startup registers a private stage before copying a temporary library into an existing folder', {
 	skip: process.platform !== 'linux' && process.platform !== 'win32',
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-copy-stage-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-copy-stage-');
 	const active = join(root, 'active'), selected = join(root, 'selected');
 	const catalogDirectory = join('Soundscaper', 'project-library', 'v1');
 	const source = join(active, catalogDirectory, 'library.sqlite3');
@@ -396,8 +380,7 @@ test('startup registers a private stage before copying a temporary library into 
 test('Windows startup reopens the current library when a pending selection becomes unwritable', {
 	skip: process.platform !== 'win32',
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-acl-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-acl-');
 	const active = join(root, 'active'), selected = join(root, 'selected');
 	const catalogDirectory = join('Soundscaper', 'project-library', 'v1');
 	const configuration = join(root, 'settings.json');
@@ -442,8 +425,7 @@ Set-Acl -LiteralPath $path -AclObject $acl
 }
 
 test('restart clears a registered copy stage after the library source was retired', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-relocation-receipt-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-relocation-receipt-');
 	const active = join(root, 'active');
 	const selected = join(root, 'selected');
 	const configuration = join(root, 'settings.json');

@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createNativeChildIsolationLauncher,
 	type NativeChildIsolationArtifactDescriptor,
@@ -128,8 +128,7 @@ test('ELF closure resolution rejects an interpreter that changed after its first
 test('an authenticated host loader resolves only its exact runtime closure and denies a sibling file', {
 	skip: process.platform !== 'linux' || process.arch !== 'x64',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-loader-closure-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-loader-closure-');
 	const source = join(root, 'source');
 	await mkdir(source);
 	const peer = join(source, 'soundscaper_professional_peer');
@@ -176,8 +175,7 @@ test('an authenticated host loader resolves only its exact runtime closure and d
 test('bundled effect and instrument dependencies enter the exact system closure without becoming library search roots', {
 	skip: process.platform !== 'linux' || process.arch !== 'x64',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-juce-loader-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-juce-loader-');
 	const effects = join(root, 'runtime/effects');
 	await mkdir(effects, { recursive: true });
 	const peer = join(root, 'soundscaper_professional_peer');

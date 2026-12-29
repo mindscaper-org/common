@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	stageDesktopApplicationSources,
 } from '../scripts/lib/desktop-project-library-runtime.mjs';
@@ -36,8 +36,7 @@ test('desktop runtime inventory closes over the supervised OS audio codec tier',
 });
 
 test('desktop staging ships importable OS codec runtime plus its exact helper process', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-os-codec-stage-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-os-codec-stage-');
 	const runtimeRoot = join(temporaryRoot, 'runtime');
 	const applicationDesktopRoot = join(temporaryRoot, 'application', 'desktop');
 	await compileDesktopRuntimeTestFixture({ repositoryRoot: ROOT, outputRoot: runtimeRoot });

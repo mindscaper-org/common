@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 
 import { createPackageFromStreams, extractFile, statFile } from '@electron/asar';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ASAR_BLOCK_SIZE = 4 * 1024 * 1024;
 
@@ -15,8 +16,7 @@ function sha256(bytes) {
 }
 
 test('streamed ASAR entries record integrity for the archived bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-asar-integrity-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-asar-integrity-');
 	const archivePath = join(root, 'app.asar');
 	const archivedBytes = Buffer.from('{"name":"streamed-package"}\n');
 	const repositoryBytes = await readFile(join(process.cwd(), 'package.json'));

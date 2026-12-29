@@ -4,6 +4,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_SURGE_DATA_PATH } from '../desktop/bundled-native-plugins.ts';
 import { createBundledMidiInstrumentBuildPlan, prepareBundledMidiInstrumentSources, stageBundledMidiInstrument } from '../scripts/lib/bundled-midi-instrument-build.ts';
 
@@ -49,8 +50,7 @@ test('unqualified targets and nonabsolute source paths cannot form a build recip
 });
 
 test('Windows VST3 staging omits JUCE shell decoration and preserves payload files for validation', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-instrument-stage-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-instrument-stage-');
 	const { engines, installRoot } = createBundledMidiInstrumentBuildPlan({ target: 'win-x64',
 		sourceRoots: { 'surge-xt': join(root, 'surge'), dexed: join(root, 'dexed') },
 		buildRoot: join(root, 'build'), installRoot: join(root, 'install') });
@@ -68,8 +68,7 @@ test('Windows VST3 staging omits JUCE shell decoration and preserves payload fil
 });
 
 test('Windows Surge XT factory data stages an installer-safe preset name without changing the source', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-surge-stage-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-surge-stage-');
 	const sourceRoot = join(root, 'surge');
 	const directory = 'patches_3rdparty/A.Liv/Keys';
 	const original = ' Grant Me....fxp';
@@ -119,8 +118,7 @@ test('Windows Surge XT patches LuaJIT enum operands and UTF-8 paths in the priva
 });
 
 test('macOS Dexed working copies retain the selected architecture and use AppKit snapshots', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-instrument-macos-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-instrument-macos-');
 	const dexed = join(root, 'dexed');
 	const cmake = 'if (CMAKE_BUILD_TYPE STREQUAL "Release")\n    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE INTERNAL "")\nendif()\n';
 	await writeFixture(dexed, 'CMakeLists.txt', cmake);
@@ -139,8 +137,7 @@ test('macOS Dexed working copies retain the selected architecture and use AppKit
 });
 
 test('macOS Surge XT orders the native LuaJIT archive before VST3 linking and guards its standalone CLI', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-surge-macos-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-surge-macos-');
 	const sourceRoot = join(root, 'surge');
 	await writeSurgeFixture(sourceRoot);
 	await writeFixture(sourceRoot, WINDOWING, SNAPSHOT);
@@ -164,8 +161,7 @@ test('macOS Surge XT orders the native LuaJIT archive before VST3 linking and gu
 });
 
 test('Windows ARM64 Surge XT links the pinned SIMDe headers and preserves floating-point state', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-surge-win-arm64-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-surge-win-arm64-');
 	const sourceRoot = join(root, 'surge');
 	await writeSurgeFixture(sourceRoot);
 	const cmakePath = 'src/common/CMakeLists.txt';

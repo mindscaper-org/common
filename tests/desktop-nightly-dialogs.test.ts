@@ -1,18 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { ReleaseChecker } from '../desktop/update-check.ts';
 import { seedDesktopNightlyPackagedLocale } from '../scripts/lib/desktop-nightly-tests-packaged-runtime.mjs';
 
 test('disposable nightly profiles avoid update dialogs and host plug-in discovery', async context => {
-	const profile = await mkdtemp(join(tmpdir(), 'nightly-dialogs-'));
-	context.after(() => rm(profile, { recursive: true, force: true }));
+	const profile = await createTestTempDirectory(context, 'nightly-dialogs-');
 	await seedDesktopNightlyPackagedLocale(profile);
 	const settings = new DesktopSettingsStore(join(profile, 'desktop-settings.json'));
 	const nightly = await settings.load(['de-DE']);

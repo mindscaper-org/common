@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { PUBLISHABLE_NATIVE_AUDIO_BACKENDS } from '../desktop/native-helper-service.ts';
 import {
 	M5_NATIVE_HELPER_AUDIO_BACKENDS,
@@ -234,8 +234,7 @@ test('schema V2 binds helper metrics to the observed host without a configured h
 });
 
 test('schema V2 output retains the raw record under its observed platform filename', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5-quality-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-m5-quality-');
 	const measurement = makeV2Measurement();
 	const result = createM5NativeHelperResult(measurement, config);
 	const written = await writeM5NativeHelperResult(directory, result, measurement);

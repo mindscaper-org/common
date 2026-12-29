@@ -2,13 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import {
-	chmod, mkdir, mkdtemp, rm, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { verifyPackagedOsAudioCodecNativeResources } from '../scripts/desktop-after-pack.mjs';
 import { verifyStagedOsAudioCodecNativeBeforePack } from '../scripts/desktop-before-pack.mjs';
 import {
@@ -175,8 +173,7 @@ async function packagedTree(context, options = {}) {
 }
 
 async function absentTree(context, productId, target) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-os-codec-absent-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-os-codec-absent-');
 	const resourcesRoot = join(root, 'resources');
 	const runtimeRoot = join(resourcesRoot, 'runtime');
 	await mkdir(runtimeRoot, { recursive: true });
@@ -188,8 +185,7 @@ async function absentTree(context, productId, target) {
 async function releaseFixture(context, target, {
 	forgedSource = false, forgedPlan = false,
 } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-os-codec-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-os-codec-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const bytes = Buffer.from('authenticated packaged OS audio codec');
 	await mkdir(dirname(artifactPath), { recursive: true });

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { validateAssistanceOutputClaim } from '../desktop/assistance-data-claims.ts';
 import {
 	createAssistanceOperationService,
@@ -98,8 +98,7 @@ const CASES: readonly VisualStageCase[] = Object.freeze([
 ]);
 
 test('prepared Guided visual stages reach the main runtime-family operation port', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-visual-workflow-route-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-visual-workflow-route-');
 	const modelService = await createModelService(root);
 	const seen: AssistanceRuntimeFamilyOperationRequest[] = [];
 	const additionalRuntime = writingRuntime(seen);

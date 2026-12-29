@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { uploadImmutableR2File } from '../scripts/lib/local-model-mirror.mjs';
 
 test('an expired multipart checkpoint is replaced and uploaded from the verified file',
 	{ timeout: 20_000 }, async (t) => {
-		const stagingRoot = await mkdtemp(join(tmpdir(), 'scape-model-mirror-expiry-'));
-		t.after(() => rm(stagingRoot, { recursive: true, force: true }));
+		const stagingRoot = await createTestTempDirectory(t, 'scape-model-mirror-expiry-');
 		const partSize = 5 * 1024 ** 2;
 		const bytes = Buffer.alloc(partSize + 23, 0x43);
 		const file = join(stagingRoot, 'expired.onnx');

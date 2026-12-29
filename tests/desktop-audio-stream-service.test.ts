@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm, writeFile } from 'node:fs/promises';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createDesktopAudioStreamService } from '../desktop/desktop-audio-stream-service.ts';
 import type { DesktopAudioStreamPlan } from '../desktop/desktop-audio-stream-contract.ts';
 
@@ -12,8 +11,7 @@ const plan: DesktopAudioStreamPlan = { schemaVersion: 1, frameCount: 12,
 		settings: { bitrateKbps: 192 } }, maximumOutputBytes: 1000 };
 
 test('desktop stream service stages bounded PCM and returns bounded file ranges with owner fencing', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-test-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-test-');
 	const owner = {}; const other = {};
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -32,8 +30,7 @@ test('desktop stream service stages bounded PCM and returns bounded file ranges 
 });
 
 test('desktop stream service rejects oversized work and unsupported provider selection before staging', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-bounds-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-bounds-');
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
 			...tuple, available: true, provider: 'operating-system', reason: null })) }),
@@ -44,8 +41,7 @@ test('desktop stream service rejects oversized work and unsupported provider sel
 });
 
 test('native scratch admission reserves exact PCM plus encoded maximum before creating a session', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-quota-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-quota-');
 	let capabilities = 0;
 	const service = createDesktopAudioStreamService({ scratchRoot: root, availableScratchBytes: async () => 1095n,
 		capabilities: async (query) => { capabilities++; return { schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -62,8 +58,7 @@ function deferred<Value>(): { promise: Promise<Value>; resolve: (value: Value) =
 const nextTurn = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
 
 test('owner revocation during free-space admission prevents late session publication', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-begin-race-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-begin-race-');
 	const admission = deferred<bigint>(); const owner = {};
 	const service = createDesktopAudioStreamService({ scratchRoot: root, availableScratchBytes: () => admission.promise,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -75,8 +70,7 @@ test('owner revocation during free-space admission prevents late session publica
 });
 
 test('pending beginnings reserve capacity and deleted sessions release their scratch reservation', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-capacity-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-capacity-');
 	const admission = deferred<bigint>(); const owners = [{}, {}, {}];
 	const service = createDesktopAudioStreamService({ scratchRoot: root, availableScratchBytes: () => admission.promise,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -90,8 +84,7 @@ test('pending beginnings reserve capacity and deleted sessions release their scr
 });
 
 test('status reports monotonic utility frames while owner cleanup waits in-flight execution', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-progress-cleanup-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-progress-cleanup-');
 	const entered = deferred<void>(); const exited = deferred<void>(); const owner = {};
 	let aborted = false;
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
@@ -113,8 +106,7 @@ test('status reports monotonic utility frames while owner cleanup waits in-fligh
 });
 
 test('delete fences new commands immediately while the executing child still owns scratch', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-delete-fence-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-delete-fence-');
 	const entered = deferred<void>(); const exited = deferred<void>(); const owner = {}; let removals = 0;
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -133,8 +125,7 @@ test('delete fences new commands immediately while the executing child still own
 });
 
 test('failed scratch deletion retains capacity and quota until cleanup succeeds on retry', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-delete-retry-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-delete-retry-');
 	const owner = {}; const cleanupError = new Error('scratch removal failed'); let failRemoval = true;
 	const service = createDesktopAudioStreamService({ scratchRoot: root, availableScratchBytes: async () => 1096n,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
@@ -150,8 +141,7 @@ test('failed scratch deletion retains capacity and quota until cleanup succeeds 
 });
 
 test('service disposal waits every cleanup after one failure and can retry retained scratch', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'audio-stream-dispose-all-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'audio-stream-dispose-all-');
 	const secondCleanup = deferred<void>(); const entered = deferred<void>(); const cleanupError = new Error('first scratch removal failed'); let attempts = 0; let settled = false;
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({

@@ -2,10 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const fixtures = join(root, 'tests/fixtures');
@@ -16,8 +17,7 @@ test('the shared Win32 path kernel keeps C allocation and C++ length policies di
 		context.skip('C and C++ compilers are needed for the target-native path fixture.');
 		return;
 	}
-	const scratch = await mkdtemp(join(tmpdir(), 'soundscaper-winpath-'));
-	context.after(() => rm(scratch, { recursive: true, force: true }));
+	const scratch = await createTestTempDirectory(context, 'soundscaper-winpath-');
 	const fake = join(fixtures, 'windows-utf8-path-fake');
 	const object = join(scratch, 'windows_api.o');
 	const compiled = spawnSync('cc', ['-std=c11', '-Wall', '-Wextra', '-Werror',

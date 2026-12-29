@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { convertIcon } from 'app-builder-lib/out/util/iconConverter.js';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { generateDesktopIcon } from '../scripts/desktop-icons.mjs';
 
 test('Windows packaging uses a prepared ICO containing each product raster without invoking the converter', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-windows-icons-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-windows-icons-');
 	const sizes = [16, 24, 32, 48, 64, 96, 128, 256];
 	for (const product of ['soundscaper', 'framescaper', 'lightscaper']) {
 		await generateDesktopIcon({

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { patchSherpaGpuSources } from '../scripts/lib/desktop-assistance-sherpa-gpu-sources.mjs';
 
 const run = promisify(execFile);
@@ -15,8 +15,7 @@ const run = promisify(execFile);
 test('Sherpa disposes native handles exactly once before unregistering, including partial failures and reuse', {
 	skip: process.platform === 'win32' ? 'The portable C++ fixture uses a POSIX compiler driver.' : false,
 }, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-sherpa-context-lifecycle-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-sherpa-context-lifecycle-');
 	for (const name of ['onnxruntime_cxx_api.h', 'webgpu_probe.h', 'sherpa-handles.cc']) {
 		await copyFile(new URL(`./fixtures/assistance-gpu-lifecycle/${name}`, import.meta.url), join(directory, name));
 	}
@@ -31,8 +30,7 @@ test('Sherpa disposes native handles exactly once before unregistering, includin
 });
 
 test('the pinned Sherpa source patch binds every speech owner and installs explicit disposal', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-sherpa-disposal-patch-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-sherpa-disposal-patch-');
 	await mkdir(join(directory, 'cpp'));
 	const owners = {
 		'vad.cc': ['SherpaOnnxVoiceActivityDetector'],

@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { validateDesktopPackageInstalledLayout } from '../scripts/lib/desktop-package-format-layout.mjs';
 
 test('AppX audit admits only its app directory and preserves EXE/ZIP layout boundaries', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-appx-layout-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-appx-layout-');
 	for (const directory of ['', 'app', 'Soundscaper', 'other']) {
 		const applicationRoot = join(root, directory);
 		const resourcesRoot = join(applicationRoot, 'resources');

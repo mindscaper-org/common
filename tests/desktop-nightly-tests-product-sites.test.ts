@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	startDesktopNightlyTestsProductSites,
 } from '../scripts/lib/desktop-nightly-tests-product-sites.mjs';
@@ -54,8 +54,7 @@ async function stageProductSites(
 }
 
 test('the real nightly servers expose each staged document and root asset only on its product origin', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-product-sites-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-product-sites-');
 	const origins = {
 		soundscaper: await unusedLoopbackOrigin(),
 		framescaper: await unusedLoopbackOrigin(),
@@ -83,8 +82,7 @@ test('the real nightly servers expose each staged document and root asset only o
 });
 
 test('the nightly launcher binds each staged root to its authenticated browser origin', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-product-bind-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-product-bind-');
 	const origins = {
 		soundscaper: 'http://127.0.0.1:47777',
 		framescaper: 'http://127.0.0.1:47778', motionscaper: 'http://127.0.0.1:47779',
@@ -136,8 +134,7 @@ test('the nightly launcher binds each staged root to its authenticated browser o
 });
 
 test('the nightly launcher closes an already-started product site when its peer cannot start', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-product-peer-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-product-peer-');
 	await stageProductSites(payloadRoot, {
 		soundscaper: 'http://127.0.0.1:47777', framescaper: 'http://127.0.0.1:47778', motionscaper: 'http://127.0.0.1:47779',
 	});
@@ -159,8 +156,7 @@ test('the nightly launcher closes an already-started product site when its peer 
 });
 
 test('the nightly launcher rejects aliased build origins before opening a server', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-product-alias-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-product-alias-');
 	await stageProductSites(payloadRoot, {
 		soundscaper: 'http://127.0.0.1:47777', framescaper: 'http://127.0.0.1:47777', motionscaper: 'http://127.0.0.1:47779',
 	});
@@ -177,8 +173,7 @@ test('the nightly launcher rejects aliased build origins before opening a server
 });
 
 test('the nightly launcher rejects a server that misses the authenticated origin', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-product-misbind-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-product-misbind-');
 	await stageProductSites(payloadRoot, {
 		soundscaper: 'http://127.0.0.1:47777', framescaper: 'http://127.0.0.1:47778', motionscaper: 'http://127.0.0.1:47779',
 	});

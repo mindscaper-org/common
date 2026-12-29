@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceSemanticQueryExecutorV1,
 } from '../desktop/assistance-semantic-query-executor.ts';
@@ -100,8 +100,7 @@ async function queryFixture(
 	runtime: AssistanceRuntimeFamilyOperationAdapter,
 	options: Readonly<{ installed?: boolean }> = {},
 ) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-semantic-query-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-semantic-query-');
 	const modelPath = join(root, 'model_quantized.onnx');
 	await writeFile(modelPath, 'model');
 	const digest = sha256('model');

@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { normalizeDesktopReleaseArtifacts } from '../scripts/lib/desktop-release-artifact-names.mjs';
 
 test('packaging normalizes Linux download architecture names without changing package bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'release-artifact-names-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'release-artifact-names-');
 	const names = ['Soundscaper-1.0.0-linux-x86_64.AppImage', 'Soundscaper-1.0.0-linux-amd64.deb',
 		'Framescaper-1.0.0-linux-aarch64.AppImage', 'Framescaper-1.0.0-linux-arm64.deb',
 		'Soundscaper-1.0.0-win-x64.exe', 'Soundscaper-1.0.0-mac-arm64.dmg'];
@@ -22,8 +21,7 @@ test('packaging normalizes Linux download architecture names without changing pa
 });
 
 test('artifact normalization refuses to overwrite an existing canonical download', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'release-artifact-collision-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'release-artifact-collision-');
 	await mkdir(join(root, 'packages'));
 	const original = join(root, 'packages', 'Soundscaper-1.0.0-linux-amd64.deb');
 	const canonical = original.replace('amd64', 'x64');

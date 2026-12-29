@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+
 const ELECTRON = 'stub-electron:plugin-registration';
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -176,11 +178,9 @@ test('repeated host crashes quarantine the digest durably, and the explicit clea
 test('plug-in quarantine writes use the state directory', (t) => verifyQuarantineStorage(t, true));
 
 async function verifyQuarantineStorage(t, separateStateDirectory) {
-	const { mkdtemp, readFile, rm } = await import('node:fs/promises');
-	const { tmpdir } = await import('node:os');
+	const { readFile } = await import('node:fs/promises');
 	const { join } = await import('node:path');
-	const userDataPath = await mkdtemp(join(tmpdir(), 'plugin-quarantine-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'plugin-quarantine-');
 	const stateDataPath = separateStateDirectory ? join(userDataPath, 'state') : undefined;
 	const digest = 'ab'.repeat(32);
 	const owner = {};
@@ -260,11 +260,7 @@ async function verifyQuarantineStorage(t, separateStateDirectory) {
 }
 
 test('active revocation kills the matching host and only an explicit re-allow rehosts it', async (t) => {
-	const { mkdtemp, rm } = await import('node:fs/promises');
-	const { tmpdir } = await import('node:os');
-	const { join } = await import('node:path');
-	const userDataPath = await mkdtemp(join(tmpdir(), 'plugin-revocation-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'plugin-revocation-');
 	const owner = {};
 	const handlers = new Map();
 	const disposals = [];

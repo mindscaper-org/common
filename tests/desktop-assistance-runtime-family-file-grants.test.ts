@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	authenticateAssistanceRuntimeFamilyJobGrantFilesV1,
 	authenticateAssistanceRuntimeFamilyJobResultFilesV1,
@@ -22,8 +22,7 @@ const MODEL = Buffer.from('authenticated model bytes');
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 async function fixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-family-grant-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-family-grant-');
 	const privateRoot = join(root, 'private');
 	await mkdir(privateRoot, { mode: 0o700 });
 	const paths = {

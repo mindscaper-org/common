@@ -1,19 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, mkdir, symlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { resolveNightlyTestRuntimePackages } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
 
 const REPOSITORY_ROOT = join(import.meta.dirname, '..');
 const HARNESS = 'tests/browser/helpers/waveform-selection-harness.js';
 
 test('the packaged waveform selection fixture bundles without application UI packages', async (context) => {
-	const staged = await mkdtemp(join(tmpdir(), 'soundscaper-waveform-selection-fixture-'));
-	context.after(() => rm(staged, { recursive: true, force: true }));
+	const staged = await createTestTempDirectory(context, 'soundscaper-waveform-selection-fixture-');
 	// The nightly payload has the source tree and vendored painter inputs; its Node
 	// dependency set deliberately excludes React and the application design system.
 	for (const input of ['src', 'vendor/audacity-design-system/tokens',

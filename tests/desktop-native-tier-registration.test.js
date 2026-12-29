@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { IPC } from '../desktop/constants.js';
 import {
 	nativeTierPluginObservation as pluginObservation,
@@ -416,8 +416,7 @@ test('the probe helper resolves its engine on use, not while the application reg
 	// neither config/ffmpeg-runtime-manifest.json nor the engine beside it.
 	// Reading them while registering made every packaged start emit an unhandled
 	// rejection nobody could catch, long before any probe asked for a helper.
-	const applicationRoot = await mkdtemp(join(tmpdir(), 'scape-helper-registration-'));
-	context.after(() => rm(applicationRoot, { recursive: true, force: true }));
+	const applicationRoot = await createTestTempDirectory(context, 'scape-helper-registration-');
 	const desktopRoot = join(applicationRoot, 'desktop');
 	await mkdir(desktopRoot);
 	const rejections = [];

@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { UPDATE_PREFERENCES_CHANNEL } from '../desktop/update-preferences.ts';
 
@@ -14,8 +14,7 @@ for (const [currentVersion, version, tag, name] of [
 	['1.0.0-rc.Nov.9.a', '1.0.0-rc.Nov.11.a', 'soundscaper-v1.0.0-rc.Nov.11.a', 'Soundscaper-1.0.0-rc.Nov.11.a-win-x64.exe'],
 	['Soundscaper.2026.Nov.10.a', 'Soundscaper-alpha.2026.Nov.11.a', 'Soundscaper-alpha.2026.Nov.11.a', 'Soundscaper-alpha.2026.Nov.11.a-win-x64.exe'],
 ]) test(`desktop registration prompts and stages ${version} for next launch`, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-update-registration-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-update-registration-');
 	const output = join(root, 'registration.mjs');
 	await build({ entryPoints: ['desktop/update-registration.mjs'], outfile: output, platform: 'node', format: 'esm', bundle: true,
 		plugins: [{ name: 'update-runtime-source', setup(builder) {

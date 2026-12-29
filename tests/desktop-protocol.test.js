@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	ProtocolError,
 	createProtocolHandler,
@@ -62,8 +63,7 @@ test('static protocol resolution rejects traversal and escaping symlinks', async
 });
 
 test('protocol handler serves HTML with hashed inline scripts and blocks other methods', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-handler-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-handler-');
 	await writeFile(join(root, 'index.html'), '<script>globalThis.ready = true;</script><main>Soundscaper</main>');
 	const handler = createProtocolHandler({ rendererRoot: root, runtimeRoot: root, readCapabilities: { get: () => null } });
 	const response = await handler(new Request('soundscaper-app://bundle/', { method: 'GET' }));

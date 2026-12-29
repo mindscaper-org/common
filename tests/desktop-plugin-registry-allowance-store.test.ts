@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticatePluginBinary } from '../desktop/plugin-binary-authentication.mjs';
 import { createPluginRegistryAllowanceStore } from '../desktop/plugin-registry-allowance-store.mjs';
 import {
@@ -16,8 +16,7 @@ import {
 } from '../desktop/plugin-registry.ts';
 
 test('restart lazily rehashes one allowed candidate without scanning at startup', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-allowance-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-allowance-');
 	const binaryPath = join(root, 'effect.clap');
 	const allowancePath = join(root, 'native-plugin-allowance-v1.json');
 	const bytes = Buffer.from('exact native plug-in body');
@@ -70,8 +69,7 @@ test('restart lazily rehashes one allowed candidate without scanning at startup'
 });
 
 test('restart preserves independent allowances for every descriptor in one bundle', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-allowance-multi-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-allowance-multi-');
 	const binaryPath = join(root, 'multi.clap');
 	const allowancePath = join(root, 'native-plugin-allowance-v1.json');
 	const bytes = Buffer.from('one bundle with two descriptors');
@@ -113,8 +111,7 @@ test('restart preserves independent allowances for every descriptor in one bundl
 });
 
 test('a v2 singleton allowance migrates to the descriptor-specific installation identity', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-review-v2-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-review-v2-');
 	const binaryPath = join(root, 'legacy.clap');
 	const reviewPath = join(root, 'native-plugin-review-v1.json');
 	const allowancePath = join(root, 'native-plugin-allowance-v1.json');
@@ -155,8 +152,7 @@ test('a v2 singleton allowance migrates to the descriptor-specific installation 
 });
 
 test('a v3 allowance keeps its descriptor identity while discarding legacy signature data', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-allowance-v3-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-allowance-v3-');
 	const binaryPath = join(root, 'legacy.clap');
 	const legacyFilePath = join(root, 'native-plugin-review-v1.json');
 	const filePath = join(root, 'native-plugin-allowance-v1.json');
@@ -194,8 +190,7 @@ test('a v3 allowance keeps its descriptor identity while discarding legacy signa
 });
 
 test('an existing allowance file never falls back to the legacy store', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-allowance-precedence-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-allowance-precedence-');
 	context.mock.method(console, 'error', () => undefined);
 	const filePath = join(root, 'native-plugin-allowance-v1.json');
 	const legacyFilePath = join(root, 'native-plugin-review-v1.json');

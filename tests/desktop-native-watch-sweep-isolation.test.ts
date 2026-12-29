@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	acquireFramescaperNativeServicesWriterLease,
 	initializeFramescaperNativeServicesDatabase,
@@ -25,8 +25,7 @@ const DIGEST = 'd'.repeat(64);
 
 test('an unplugged watch folder leaves a healthy folder importing on the same sweeps', async (context) => {
 	const scope = setup(context);
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-watch-sweep-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-watch-sweep-');
 	const disconnected = join(directory, 'removable');
 	const available = join(directory, 'available');
 	await mkdir(disconnected);

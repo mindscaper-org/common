@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
 import {
 	authenticateMilestone5SourceArchiveExtraction,
@@ -16,8 +17,7 @@ import {
 import { claimPathExclusively } from '../scripts/lib/exclusive-rename.mjs';
 
 test('ZIP source authentication safely extracts UTF-8 vendor paths into the pinned tree', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-source-zip-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-source-zip-');
 	const sourceRoot = join(root, 'source');
 	const files = {
 		'common/api.h': Buffer.from('authenticated api\n'),
@@ -64,8 +64,7 @@ test('materialization leaves an authenticated tree and never a partial destinati
 	// Provisioning a source cache needs the extracted bytes the auditor later
 	// re-reads, and the auditor accepts nothing it did not verify itself, so the
 	// tree must arrive whole and pinned or not at all.
-	const root = await mkdtemp(join(tmpdir(), 'm5-source-materialize-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-source-materialize-');
 	const files = { 'include/api.h': Buffer.from('authenticated api\n') };
 	const staged = join(root, 'staged');
 	for (const [path, bytes] of Object.entries(files)) {
@@ -120,8 +119,7 @@ test('source authentication works where the temporary directory is reached throu
 	// rule the extracted tree is authenticated by, so the macOS codec host build
 	// stopped before it configured anything. Point TMPDIR through a link to
 	// reproduce that shape from any platform.
-	const root = await mkdtemp(join(tmpdir(), 'm5-source-linked-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-source-linked-');
 	const real = join(root, 'real-temporary');
 	const linked = join(root, 'linked-temporary');
 	await mkdir(real);
@@ -149,8 +147,7 @@ test('source authentication works where the temporary directory is reached throu
 });
 
 test('ZIP source authentication rejects traversal before writing archive entries', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-source-zip-traversal-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-source-zip-traversal-');
 	const sourceRoot = join(root, 'source');
 	await mkdir(sourceRoot);
 	await writeFile(join(sourceRoot, 'safe.txt'), 'safe\n');

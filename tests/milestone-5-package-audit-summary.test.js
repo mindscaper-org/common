@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	MILESTONE_5_PACKAGE_AUDIT_IDENTITIES,
 	milestone5PackageAuditDirectoryNames,
@@ -86,8 +86,7 @@ test('package re-auditing accepts the exact local or downloaded artifact directo
 });
 
 test('serialized package audits must be canonical, complete, and direct', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5-package-audits-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-m5-package-audits-');
 	for (const identity of MILESTONE_5_PACKAGE_AUDIT_IDENTITIES) {
 		await writeFile(
 			join(directory, `milestone-5-package-audit-${identity.productId}-${identity.targetId}.json`),
@@ -106,8 +105,7 @@ test('serialized package audits must be canonical, complete, and direct', async 
 });
 
 test('installer transfer requires exact bytes and release mode rejects nightly receipts', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5-package-transfer-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-m5-package-transfer-');
 	const receipts = join(directory, 'receipts');
 	const packages = join(directory, 'packages');
 	await mkdir(receipts);

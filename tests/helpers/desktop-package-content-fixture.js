@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { createTestTempDirectory } from './test-temp-directory.ts';
 import { DESKTOP_CODEC_POLICY } from '../../scripts/lib/desktop-codec-policy.mjs';
 import {
 	typedUnavailableSoundscaperProfessionalNativeNotices,
@@ -22,8 +22,7 @@ const TRANSLATIONS = Object.freeze({
 });
 
 export async function packageTree(context, { professionalBuilt = false } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-package-content-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-package-content-');
 	const extractedRoot = join(root, 'extracted');
 	const applicationRoot = join(extractedRoot, 'usr/lib/soundscaper');
 	const resourcesRoot = join(applicationRoot, 'resources');

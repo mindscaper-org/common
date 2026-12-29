@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertBundledAudioCodecRuntimeClosure } from '../scripts/lib/desktop-bundled-audio-codec-runtime-closure.mjs';
 import { compileDesktopRuntimeTestFixture } from '../scripts/lib/node-test-desktop-runtime-fixture.ts';
 import { stageDesktopBundledFlacRuntime } from '../scripts/lib/desktop-bundled-flac-runtime.mjs';
@@ -229,8 +229,7 @@ test('desktop codec runtime inventory contains only exact reviewed audio payload
 });
 
 test('compiled desktop audio main entry points are importable from the staged runtime graph', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-audio-codec-runtime-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-audio-codec-runtime-');
 	const outputRoot = join(temporaryRoot, 'project-library-runtime');
 	const result = await compileDesktopRuntimeTestFixture({ repositoryRoot: ROOT, outputRoot });
 	for (const file of AUDIO_CODEC_RUNTIME_FILES) assert.equal(result.files.includes(file), true, file);
@@ -287,8 +286,7 @@ test('compiled desktop audio main entry points are importable from the staged ru
 });
 
 test('FLAC staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-flac-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-flac-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_FLAC_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -303,8 +301,7 @@ test('FLAC staging refuses a pre-existing destination symlink', async (context) 
 });
 
 test('WavPack staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-wavpack-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-wavpack-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_WAVPACK_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -319,8 +316,7 @@ test('WavPack staging refuses a pre-existing destination symlink', async (contex
 });
 
 test('Ogg Opus staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-opus-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-opus-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_OPUS_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -335,8 +331,7 @@ test('Ogg Opus staging refuses a pre-existing destination symlink', async (conte
 });
 
 test('Ogg Vorbis staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-vorbis-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-vorbis-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_VORBIS_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -351,8 +346,7 @@ test('Ogg Vorbis staging refuses a pre-existing destination symlink', async (con
 });
 
 test('mpg123 staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-mpg123-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-mpg123-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_MPG123_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -367,8 +361,7 @@ test('mpg123 staging refuses a pre-existing destination symlink', async (context
 });
 
 test('LAME staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-lame-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-lame-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_LAME_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');
@@ -383,8 +376,7 @@ test('LAME staging refuses a pre-existing destination symlink', async (context) 
 });
 
 test('TwoLAME staging refuses a pre-existing destination symlink', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-twolame-link-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-twolame-link-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const destination = join(outputRoot, DESKTOP_BUNDLED_TWOLAME_WASM.file);
 	const victim = join(temporaryRoot, 'victim.wasm');

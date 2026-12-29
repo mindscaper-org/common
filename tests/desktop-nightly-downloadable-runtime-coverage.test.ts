@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { preserveDesktopNightlyProductCoverageEvidence } from '../scripts/lib/desktop-nightly-product-coverage-evidence.mjs';
 import { createCoverageFixture, REVISION } from './helpers/desktop-nightly-product-coverage-fixture.ts';
 
@@ -21,8 +21,7 @@ async function preserve(buildRoot: string, productOutput: string) {
 }
 
 test('nightly coverage binds downloadable runtime authority without packaging AI files', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-downloadable-runtime-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-downloadable-runtime-');
 	const { buildRoot, productOutput } = await createCoverageFixture(workspace);
 	const manifest = await preserve(buildRoot, productOutput);
 	assert.deepEqual(manifest.excludedRuntimeScripts, []);
@@ -34,8 +33,7 @@ test('nightly coverage binds downloadable runtime authority without packaging AI
 });
 
 test('nightly coverage rejects AI files staged beside a downloadable runtime manifest', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-embedded-ai-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-embedded-ai-');
 	const { buildRoot, productOutput } = await createCoverageFixture(workspace);
 	await write(join(buildRoot, 'runtime/assistance/sherpa-onnx/1.13.5/forbidden.js'), 'void 0;\n');
 	await assert.rejects(preserve(buildRoot, productOutput), /preinstalled assistance runtime/iu);

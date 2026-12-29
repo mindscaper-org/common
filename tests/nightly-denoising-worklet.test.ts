@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { packagedDenoisingWorklet } from './electron/local-assistance-models/denoise-port-driver.ts';
 
 test('the denoising regression loads the shipped processor and refuses missing or ambiguous payloads', async context => {
-	const resources = await mkdtemp(join(tmpdir(), 'nightly-denoising-worklet-'));
-	context.after(() => rm(resources, { recursive: true, force: true }));
+	const resources = await createTestTempDirectory(context, 'nightly-denoising-worklet-');
 	const assets = join(resources, 'renderer/assets');
 	await mkdir(assets, { recursive: true });
 	await writeFile(join(assets, 'editor.js'), 'const type = "kw-ai-denoise";');

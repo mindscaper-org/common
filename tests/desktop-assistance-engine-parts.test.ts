@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import candidates from '../config/assistance-runtime-family-supply-candidates.json' with { type: 'json' };
 import { validateAssistanceRuntimeFamilyManifestV1,
 	type AssistanceRuntimeFamilyFileV1 } from '../desktop/assistance-runtime-family-manifest.ts';
@@ -22,8 +22,7 @@ const targetId = 'win-arm64';
 const buildKey = '1'.repeat(64);
 
 async function fixture(context: { after: (cleanup: () => Promise<void>) => void }) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-engine-parts-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-engine-parts-');
 	const partsRoot = join(root, 'parts');
 	const runtimeRoot = join(root, 'runtime');
 	async function payload(familyId: DesktopAssistanceEngineFamily | 'onnxruntime-node', outputRoot: string) {

@@ -3,16 +3,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { statSync, watch } from 'node:fs';
-import { lstat, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { materializeNativeRenderInputFiles } from '../desktop/native-services-render-input-materialization.ts';
 
 test('durable render-input materialization aborts between chunks and removes its partial copy', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-materialize-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-render-materialize-');
 	const sourceDirectory = join(root, 'source');
 	const targetDirectory = join(root, 'target');
 	await mkdir(sourceDirectory);

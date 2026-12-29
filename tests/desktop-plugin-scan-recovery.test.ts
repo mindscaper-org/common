@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -28,8 +29,7 @@ registerHooks({
 const { registerDesktopPluginDiscovery } = await import('../desktop/plugin-registration.mjs');
 
 test('clearing a scanner quarantine also releases its supervisor hold so scanning can resume', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scan-recovery-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scan-recovery-');
 	let held = true;
 	const handlers = new Map<string, (event?: unknown, value?: unknown) => Promise<unknown>>();
 	const channels = new Proxy({}, { get: (_target, key) => key });
@@ -57,8 +57,7 @@ test('clearing a scanner quarantine also releases its supervisor hold so scannin
 
 
 test('bridge preference IPC defaults on for Windows x64 and persists opt-outs across restarts', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'bridge-preference-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'bridge-preference-');
 	const handlers = new Map<string, (event?: unknown, value?: unknown) => Promise<unknown>>();
 	const register = (target: string) => registerDesktopPluginDiscovery({
 		channels: new Proxy({}, { get: (_target, key) => key }),
@@ -98,8 +97,7 @@ test('bridge preference IPC defaults on for Windows x64 and persists opt-outs ac
 });
 
 test('Linux Wine preferences are detected at startup and enabling Windows VST3 is a persisted main-owned action', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'wine-registration-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'wine-registration-');
 	const handlers = new Map<string, (event?: unknown, value?: unknown) => Promise<unknown>>();
 	const registration = registerDesktopPluginDiscovery({
 		channels: new Proxy({}, { get: (_target, key) => key }),

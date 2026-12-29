@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { physicalEsbuildInputPaths } from './helpers/esbuild-metafile-inputs.ts';
 import { nightlyKeyingGeneratedEntry } from './helpers/nightly-keying-generated-entry.ts';
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, matchesGlob, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -299,8 +299,7 @@ test('the nightly payload runs the Framescaper baseline lifecycle against the sh
 });
 
 test('the staged photo diagnostic loads through the packaged Playwright TypeScript loader', async (context) => {
-	const payload = await mkdtemp(join(tmpdir(), 'scape-nightly-photo-diagnostic-'));
-	context.after(() => rm(payload, { recursive: true, force: true }));
+	const payload = await createTestTempDirectory(context, 'scape-nightly-photo-diagnostic-');
 	const graph = await build({ entryPoints: [join(REPOSITORY_ROOT, PHOTO_DIAGNOSTIC)],
 		bundle: true, write: false, metafile: true, platform: 'node', format: 'esm' });
 	const filter = await readPackagedPayloadFilter();

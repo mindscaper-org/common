@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readlink, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { configureDesktopStorage } from '../desktop/desktop-storage-bootstrap.ts';
 
 async function fixture(t: test.TestContext, platform: NodeJS.Platform = 'linux', isolated = false,
 	seed?: (userData: string) => Promise<void>) {
-	const home = await mkdtemp(join(tmpdir(), 'scape-xdg-bootstrap-'));
-	t.after(() => rm(home, { recursive: true, force: true }));
+	const home = await createTestTempDirectory(t, 'scape-xdg-bootstrap-');
 	const appData = join(home, '.config');
 	const userData = join(appData, 'Soundscaper');
 	const paths = new Map<string, string>([

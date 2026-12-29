@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceRuntimeFamilyDesktopStartup,
 } from '../desktop/assistance-runtime-family-startup.ts';
@@ -122,8 +122,7 @@ test('startup refuses foreign manifest keys before exposing operation routing', 
 });
 
 test('startup uses the supplied power port when admitting an operation', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-startup-power-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-startup-power-');
 	const inputPath = join(root, 'frames.pack');
 	const modelPath = join(root, 'network.onnx');
 	const outputPath = join(root, 'shots.json');

@@ -2,11 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	startFramescaperNativeServicesRuntimeV3,
 } from '../desktop/native-services-runtime-v3.ts';
@@ -115,8 +114,7 @@ test('an unqualified startup recovery is fail-closed and never dispatches', asyn
 });
 
 test('qualified recovery reaches an explicitly mounted dispatcher during startup', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-runtime-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-runtime-');
 	const databasePath = join(temporary, 'services.sqlite');
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-native-first', instanceId: 'instance-native-first',
@@ -162,8 +160,7 @@ test('qualified recovery reaches an explicitly mounted dispatcher during startup
 });
 
 test('enabling Native Media wakes qualified recovered work once per preference transition', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-enable-recovery-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-enable-recovery-');
 	const databasePath = join(temporary, 'services.sqlite');
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-enable-first', instanceId: 'instance-enable-first',
@@ -284,8 +281,7 @@ test('enabling Native Media wakes qualified recovered work once per preference t
 });
 
 test('startup leaves terminal rows visible without invoking project exact-plan revalidation', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-terminal-runtime-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-terminal-runtime-');
 	const databasePath = join(temporary, 'services.sqlite');
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-terminal-first', instanceId: 'instance-terminal-first',
@@ -410,8 +406,7 @@ test('turning native media off closes watch handles and skips background scans u
 });
 
 test('startup recovery dispatch uses frame counts reverified by project authority', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-checkpoint-runtime-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-checkpoint-runtime-');
 	const databasePath = join(temporary, 'services.sqlite');
 	const first = startFramescaperNativeServicesRuntimeV3({
 		databasePath, leaseId: 'lease-checkpoint-first', instanceId: 'instance-checkpoint-first',

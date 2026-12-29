@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticateProfessionalNativeBuildOverlay }
 	from '../scripts/lib/milestone-5-native-build-overlay.mjs';
 import { assembleMilestone5ProductPackageAudit } from '../scripts/lib/milestone-5-package-audit.mjs';
@@ -22,8 +22,7 @@ import { BUNDLED_ORBITAMP_FACTORY_PATH, bundledNativePlugins } from '../desktop/
 const MANIFEST = 'config/soundscaper-professional-native-payload-manifest.json';
 
 test('CI native overlays bind exact HEAD receipts and allow only generated manifest and authenticated staged files', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-native-overlay-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-native-overlay-');
 	const repositoryRoot = join(root, 'repository');
 	await mkdir(join(repositoryRoot, 'config'), { recursive: true });
 	await writeFile(join(repositoryRoot, MANIFEST), await readFile(MANIFEST));

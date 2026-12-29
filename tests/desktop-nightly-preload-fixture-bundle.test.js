@@ -1,19 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, symlink } from 'node:fs/promises';
 import { dirname, join, matchesGlob, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import nightlyConfig from '../config/electron/electron-builder.nightly-tests.config.cjs';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { desktopPreloadSourceSpecifier } from './helpers/desktop-preload-source.mjs';
 
 test('the declared nightly preload fixture builds from packaged sources without a generated desktop runtime', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-preload-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-nightly-preload-');
 	const repository = resolve(import.meta.dirname, '..');
 	const preloadSource = await readFile(join(repository, 'desktop/preload.mjs'), 'utf8');
 	const runtimeSources = Array.from(preloadSource.matchAll(/['"](\.\/project-library-runtime\/[^'"]+)['"]/gu),

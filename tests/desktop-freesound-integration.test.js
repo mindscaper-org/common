@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DesktopFreesoundSessionStore,
 	assertFreesoundAuthorizationUrl,
@@ -100,8 +100,7 @@ test('desktop Freesound proxy enforces its exact route and upload header allowli
 });
 
 test('desktop Freesound session persistence uses safeStorage and falls back to memory on basic_text', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-freesound-session-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-freesound-session-');
 	const sessionPath = join(root, 'freesound-session.json');
 	const safeStorage = fakeSafeStorage('keychain');
 	const first = new DesktopFreesoundSessionStore({ filePath: sessionPath, platform: 'darwin', safeStorage });

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import * as rendererExecution from '../desktop/renderer-smoke-execution.js';
 import {
 	DESKTOP_RENDERER_DYNAMIC_EXCLUSIONS,
@@ -267,8 +267,7 @@ test('actual product control sources retain exactly the attested renderer recipe
 		artifactPath: 'app/desktop/renderer-smoke-execution.js', source: framescaper,
 	}], 'framescaper'));
 
-	const temporary = await mkdtemp(join(tmpdir(), 'soundscaper-dynamic-code-audit-'));
-	context.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(context, 'soundscaper-dynamic-code-audit-');
 	const applicationRoot = join(temporary, 'desktop');
 	await mkdir(applicationRoot, { recursive: true });
 	await stageSoundscaperDesktopEntrySources(resolve(ROOT, 'desktop'), applicationRoot);

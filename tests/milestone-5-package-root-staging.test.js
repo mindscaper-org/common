@@ -12,12 +12,12 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	MILESTONE_5_PACKAGE_ROOT,
 	stageMilestone5PackageRoot,
@@ -74,8 +74,7 @@ test('staging refuses an output root that would swallow the packaging output', a
 });
 
 test('staging selects package names from the independent product release line', async (context) => {
-	const repositoryRoot = await mkdtemp(join(tmpdir(), 'm5-divergent-release-lines-'));
-	context.after(() => rm(repositoryRoot, { recursive: true, force: true }));
+	const repositoryRoot = await createTestTempDirectory(context, 'm5-divergent-release-lines-');
 	const releaseLines = JSON.parse(await readFile(join(ROOT, 'config/product-release-lines.json'), 'utf8'));
 	releaseLines.products.framescaper.candidate.version = 'Framescaper-rc.2026.Nov.11.g';
 	await mkdir(join(repositoryRoot, 'config'), { recursive: true });
@@ -111,8 +110,7 @@ test('the staged package root is invisible to git', () => {
 });
 
 async function packagingOutput(context) {
-	const root = await mkdtemp(join(tmpdir(), 'm5-package-root-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-package-root-');
 	const packageRoot = join(root, 'desktop');
 	const lines = JSON.parse(await readFile(join(ROOT, 'config/product-release-lines.json'), 'utf8'));
 	const version = lines.products.soundscaper.candidate.version;

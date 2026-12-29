@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceOperationService,
 	type AssistanceOperationServiceOptions,
@@ -44,8 +44,7 @@ async function fixture(t: TestContext, value: Readonly<{
 	fileName: string;
 	additionalRuntime: AssistanceRuntimeFamilyOperationAdapter;
 }>) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-family-service-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-family-service-');
 	const modelPath = join(root, value.fileName);
 	await writeFile(modelPath, 'model');
 	const digest = sha256('model');
@@ -79,8 +78,7 @@ async function subjectFixture(
 	additionalRuntime: AssistanceRuntimeFamilyOperationAdapter,
 	objectTask = 'object-detection',
 ) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-subject-family-service-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'assistance-subject-family-service-');
 	const artifacts = Object.freeze([
 		Object.freeze({ modelId: 'yunet-face-detection-2026may', version: '2026.5.0',
 			task: 'face-detection', fileName: 'face_detection_yunet_2026may.onnx', body: 'yunet',

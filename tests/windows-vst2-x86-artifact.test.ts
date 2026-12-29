@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { inspectSoundscaperProfessionalNativeDependencies,
 	validateSoundscaperProfessionalNativeDependencyClosure } from '../scripts/lib/soundscaper-professional-native-dependency-inspection.mjs';
 import { WINDOWS_VST2_X86_ARTIFACT, validateProfessionalArtifactArchitecture } from '../scripts/lib/windows-vst2-x86-artifact.mjs';
 
 test('PE32 dependency inspection is admitted only for the exact Windows x64 bridge role', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'vst2-x86-artifact-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'vst2-x86-artifact-');
 	const bytes = Buffer.alloc(1024); bytes.write('MZ'); bytes.writeUInt32LE(128, 0x3c);
 	bytes.write('PE\0\0', 128, 'binary'); bytes.writeUInt16LE(0x14c, 132);
 	bytes.writeUInt16LE(1, 134); bytes.writeUInt16LE(224, 148); bytes.writeUInt16LE(0x10b, 152);

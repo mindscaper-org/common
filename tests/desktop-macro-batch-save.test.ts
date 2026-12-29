@@ -5,13 +5,13 @@ import filesystem, { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SaveTargetStore, AtomicSaveManager } from '../desktop/save-targets.js';
 import { createMacroBatchSaveRequestHandler, createMacroBatchSaveService } from '../desktop/macro-batch-save.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
 test('a batch folder grant mints targets as needed and never replaces an existing output', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'macro-batch-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'macro-batch-');
 	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	t.after(async () => { await saves.dispose(); targets.dispose(); });
 	const service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
@@ -46,8 +46,7 @@ test('batch output grants reject traversal, foreign owners and revoked destinati
 });
 
 test('a chosen output folder displays its path and plans repeat runs without another picker', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'macro-plan-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'macro-plan-');
 	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	t.after(async () => { await saves.dispose(); targets.dispose(); });
 	let picks = 0;
@@ -71,8 +70,7 @@ test('a chosen output folder displays its path and plans repeat runs without ano
 });
 
 test('replanning a selected folder revokes its earlier output targets', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'macro-replan-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'macro-replan-');
 	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	t.after(async () => { await saves.dispose(); targets.dispose(); });
 	const service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
@@ -87,8 +85,7 @@ test('replanning a selected folder revokes its earlier output targets', async t 
 });
 
 for (const change of ['replan', 'release']) test(`a macro save observes ${change} while checking its output folder`, { timeout: 5_000 }, async t => {
-	const scratch = await mkdtemp(join(tmpdir(), 'macro-folder-race-'));
-	t.after(() => rm(scratch, { recursive: true, force: true }));
+	const scratch = await createTestTempDirectory(t, 'macro-folder-race-');
 	const directory = await realpath(scratch);
 	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	t.after(async () => { await saves.dispose(); targets.dispose(); });
@@ -138,8 +135,7 @@ for (const change of ['replan', 'release']) test(`a macro save observes ${change
 });
 
 test('the batch IPC plans files only through a selected folder capability', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'macro-folder-ipc-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'macro-folder-ipc-');
 	const owner = {}, targets = new SaveTargetStore(); t.after(() => targets.dispose());
 	const request = createMacroBatchSaveRequestHandler({ targets, chooseDirectory: async () => directory });
 	const folder = await request(owner, { kind: 'macro-file-folder' }) as { readonly id: string; readonly displayPath: string };

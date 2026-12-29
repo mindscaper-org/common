@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import auditDesktopAppxArtifacts from '../scripts/desktop-appx-after-artifact.mjs';
 
 test('AppX artifacts retain exact stage evidence and fail if the installed closure fails auditing', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-appx-artifact-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-appx-artifact-');
 	const outDir = join(root, 'release/appx');
 	await mkdir(join(root, '.desktop-build/app'), { recursive: true });
 	await mkdir(outDir, { recursive: true });

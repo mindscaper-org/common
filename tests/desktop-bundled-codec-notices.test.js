@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_BUNDLED_CODEC_NOTICE_FILES,
 	stageDesktopBundledCodecNotices,
@@ -74,8 +74,7 @@ test('desktop codec notice inventory is exact, immutable, and excludes executabl
 });
 
 test('desktop codec notices stage only exact regular source bytes', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-codec-notices-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-codec-notices-');
 	const outputRoot = join(temporaryRoot, 'licenses');
 	const result = await stageDesktopBundledCodecNotices({ repositoryRoot: ROOT, outputRoot });
 	assert.deepEqual(result, {
@@ -95,8 +94,7 @@ test('desktop codec notices stage only exact regular source bytes', async (conte
 });
 
 test('desktop codec notice staging refuses source and destination symlinks', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-codec-notice-links-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-codec-notice-links-');
 	const victim = join(temporaryRoot, 'victim.txt');
 	await writeFile(victim, 'preserve-me');
 

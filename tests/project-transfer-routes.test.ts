@@ -32,6 +32,7 @@ import { join, relative } from 'node:path';
 import test, { after } from 'node:test';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { staticRouteGeneratorArguments } from './helpers/static-route-generator-subprocess.ts';
 
 import {
@@ -173,8 +174,7 @@ test('rendered text is escaped rather than injected', () => {
 });
 
 test('the route generator writes both transfer pages against the built chunk', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'scape-transfer-routes-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'scape-transfer-routes-');
 	await writeIndexFixture(outputRoot);
 	await writeFile(join(outputRoot, '.offline-build-manifest.json'), JSON.stringify({
 		'src/main.jsx': { file: 'assets/main-1.js', isEntry: true },
@@ -205,8 +205,7 @@ test('the route generator writes both transfer pages against the built chunk', a
 });
 
 test('the route generator falls back to the dev module URL with no build manifest', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'scape-transfer-routes-dev-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'scape-transfer-routes-dev-');
 	await writeIndexFixture(outputRoot);
 	await execFileAsync(process.execPath, staticRouteGeneratorArguments(outputRoot), {
 		cwd: process.cwd(),
@@ -216,8 +215,7 @@ test('the route generator falls back to the dev module URL with no build manifes
 });
 
 test('the route generator refuses a build whose transfer chunk went missing', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'scape-transfer-routes-missing-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'scape-transfer-routes-missing-');
 	await writeIndexFixture(outputRoot);
 	await writeFile(join(outputRoot, '.offline-build-manifest.json'), JSON.stringify({
 		'src/main.jsx': { file: 'assets/main-1.js', isEntry: true },

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, symlink, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, symlink, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	OS_AUDIO_CODEC_NATIVE_MANIFEST_NAME,
 	OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME,
@@ -249,8 +249,7 @@ test('only a branded release can be summarized or staged', async (context) => {
 });
 
 async function buildFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-os-codec-payload-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-os-codec-payload-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const bytes = Buffer.from('fixture target-native OS audio codec addon');
 	await mkdir(dirname(artifactPath), { recursive: true });

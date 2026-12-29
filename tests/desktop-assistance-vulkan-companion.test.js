@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { buildDesktopVulkanCompanion, patchGgmlVulkanShaderGenerator } from '../scripts/lib/desktop-assistance-vulkan-companion.mjs';
 
 test('Vulkan shader generation selects the Windows host architecture and rejects upstream drift', () => {
@@ -18,8 +18,7 @@ test('Vulkan shader generation selects the Windows host architecture and rejects
 });
 
 test('Vulkan companion builds use their own directory and preserve engine reproducibility controls', async (context) => {
-	const work = await mkdtemp(join(tmpdir(), 'vulkan-companion-'));
-	context.after(() => rm(work, { recursive: true, force: true }));
+	const work = await createTestTempDirectory(context, 'vulkan-companion-');
 	const calls = [];
 	const notices = [{ path: 'VULKAN-NOTICES.txt', bytes: Buffer.from('notice'), sources: ['pinned/LICENSE'] }];
 	const plan = { targetId: 'linux-x64', executable: 'whisper-cli',

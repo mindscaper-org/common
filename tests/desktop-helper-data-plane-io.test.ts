@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { HELPER_DATA_CHUNK_MAXIMUM_BYTES, type HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	HelperDataPlaneInputSender,
@@ -239,8 +240,7 @@ test('peer closure preserves an authenticated trailer while the native sink comp
 });
 
 test('a data-plane receiver preserves a completion sent immediately before peer close', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-close-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-plane-close-');
 	const { port1, port2 } = new MessageChannel();
 	const destination = join(directory, 'empty.bin');
 	const transfer = binding('host-to-helper', Buffer.alloc(0));
@@ -316,8 +316,7 @@ test('local cancellation joins one native sink abort and preserves the cancellat
 
 for (const mode of ['exact', 'reserved'] as const) {
 	test(`a cancelled ${mode} file receive removes its spool after sync`, async (context) => {
-		const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-sync-cancel-'));
-		context.after(() => rm(directory, { recursive: true, force: true }));
+		const directory = await createTestTempDirectory(context, 'framescaper-plane-sync-cancel-');
 		const source = join(directory, 'source.bin');
 		const destination = join(directory, 'destination.bin');
 		const bytes = Buffer.of(7);
@@ -359,8 +358,7 @@ for (const mode of ['exact', 'reserved'] as const) {
 }
 
 test('sending a short exact file sizes its scratch buffer to the file', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-send-buffer-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-plane-send-buffer-');
 	const source = join(directory, 'source.bin');
 	const bytes = Buffer.of(7);
 	await writeFile(source, bytes);
@@ -378,8 +376,7 @@ test('sending a short exact file sizes its scratch buffer to the file', async (c
 });
 
 test('a file sender posts only cancellation when a held read returns after abort', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-send-abort-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-plane-send-abort-');
 	const source = join(directory, 'source.bin');
 	await writeFile(source, BYTES);
 	const prototype = await fileHandlePrototype(source);
@@ -403,8 +400,7 @@ test('a file sender posts only cancellation when a held read returns after abort
 });
 
 test('a file sender fills its chunk across short reads and rejects genuine truncation', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-short-read-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-plane-short-read-');
 	const source = join(directory, 'source.bin');
 	const bytes = Buffer.of(1, 2, 3, 4);
 	await writeFile(source, bytes);

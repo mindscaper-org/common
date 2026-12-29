@@ -1,19 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenPackagedElectron from '../scripts/desktop-after-pack.mjs';
 import verifyDesktopRuntimeBeforePack from '../scripts/desktop-before-pack.mjs';
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const X64 = 1;
 
 test('afterPack starts payload verification without waiting for the codec absence audit', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-overlap-after-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-overlap-after-');
 	const resources = join(root, 'resources');
 	const started = [];
 	let releaseAudit;

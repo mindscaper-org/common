@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createQaRun } from '../scripts/create-qa-run.mjs';
 
 const REPOSITORY_ROOT = new URL('../', import.meta.url);
@@ -67,8 +67,7 @@ test('the QA generator rejects unknown products and refuses to overwrite a run',
 
 test('the QA generator refuses a symlinked output directory', async (context) => {
 	const root = await fixtureRepository(context);
-	const outside = await mkdtemp(join(tmpdir(), 'soundscaper-qa-outside-'));
-	context.after(() => rm(outside, { recursive: true, force: true }));
+	const outside = await createTestTempDirectory(context, 'soundscaper-qa-outside-');
 	await symlink(outside, join(root, 'qa-runs'), 'dir');
 	await assert.rejects(
 		createQaRun({
@@ -81,8 +80,7 @@ test('the QA generator refuses a symlinked output directory', async (context) =>
 });
 
 async function fixtureRepository(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-qa-run-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-qa-run-');
 	await mkdir(join(root, 'docs', 'operations', 'qa'), { recursive: true });
 	for (const product of PRODUCTS) {
 		await writeFile(

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, lstat, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 
 const OWNER = Object.freeze({ name: 'published-file-mode-owner' });
@@ -93,7 +93,6 @@ async function publish(destination: string, bytes: Uint8Array): Promise<void> {
 }
 
 async function temporaryRoot(context: TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-published-mode-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-published-mode-');
 	return root;
 }

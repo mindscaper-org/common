@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { generateDesktopNightlyTestsSplash } from '../scripts/desktop-icons.mjs';
 
 test('the Windows portable launcher gets an opaque 24-bit extraction splash', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-splash-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-splash-');
 	const outputPath = join(root, 'nightly-tests-splash.bmp');
 	await generateDesktopNightlyTestsSplash({ outputPath });
 	const bmp = await readFile(outputPath);

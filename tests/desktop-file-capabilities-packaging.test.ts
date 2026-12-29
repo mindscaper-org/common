@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { bundleDesktopFileCapabilities } from '../scripts/lib/desktop-product-runtime-staging.mjs';
 import { assertStagedDesktopImportsResolve } from '../scripts/lib/desktop-staged-import-hygiene.mjs';
 
 test('packaged read capabilities retain exact original identities without a TypeScript loader', async context => {
-	const applicationRoot = await mkdtemp(join(tmpdir(), 'desktop-file-capabilities-'));
-	context.after(() => rm(applicationRoot, { recursive: true, force: true }));
+	const applicationRoot = await createTestTempDirectory(context, 'desktop-file-capabilities-');
 	const sourceRoot = resolve(import.meta.dirname, '../desktop');
 	for (const name of ['constants.js', 'product.json', 'read-capability-admission.js',
 		'read-capability-range-stream.js', 'read-capability-request-lease.js',

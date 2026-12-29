@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertPcmSamplesEqual } from './helpers/assert-pcm-samples.ts';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
@@ -26,8 +26,7 @@ for (const [reference, location] of [
 	['Room:wet.wav', 'relativePath'], ['Audio:Dry/take.wav', 'relativePath'],
 	['/old/Room:wet.wav', 'absolutePath'], ['Audio/take.wav', 'relativePath'],
 ] as const) test(`desktop SESX File Open resolves exact confined media ${reference}`, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'p4-sesx-colon-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'p4-sesx-colon-');
 	const actual = location === 'absolutePath' ? 'Room:wet.wav' : reference;
 	const mediaPath = join(directory, actual); await mkdir(dirname(mediaPath), { recursive: true });
 	const samples = Float32Array.from({ length: 480 }, (_value, index) => index % 2 ? -.125 : .25);

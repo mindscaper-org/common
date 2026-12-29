@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { canonicalJson, localModelEvidenceSha256 } from '../desktop/local-model-catalog-integrity.ts';
 import {
 	verifyLocalModelCatalogInclusion,
@@ -152,8 +152,7 @@ test('the task digest and repository-derived fields both bind the exact catalog 
 });
 
 test('recipe revisions are real commits with the exact tracked conversion inventory and inputs', async (context) => {
-	const repositoryRoot = await mkdtemp(join(tmpdir(), 'release-revision-'));
-	context.after(() => rm(repositoryRoot, { recursive: true, force: true }));
+	const repositoryRoot = await createTestTempDirectory(context, 'release-revision-');
 	const files = new Map([
 		['scripts/models/milestone-7-conversion-tool/uv.lock', 'locked\n'],
 		['scripts/models/milestone-7-conversion-tool/converter.py', 'print("convert")\n'],
@@ -179,8 +178,7 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 	const verified = await verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision });
 	assert.ok(verified.files.includes('scripts/models/milestone-7-conversion-tool/uv.lock'));
 	assert.ok(verified.files.includes('scripts/models/milestone-7-conversion-execution.mjs'));
-	const splitRoot = await mkdtemp(join(tmpdir(), 'split-release-revision-'));
-	context.after(() => rm(splitRoot, { recursive: true, force: true }));
+	const splitRoot = await createTestTempDirectory(context, 'split-release-revision-');
 	for (const [path, bytes] of files) {
 		await mkdir(dirname(join(splitRoot, path)), { recursive: true });
 		await writeFile(join(splitRoot, path), bytes);

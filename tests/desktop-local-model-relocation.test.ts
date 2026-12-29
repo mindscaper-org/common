@@ -3,20 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
-import {
-	copyFile,
-	lstat,
-	mkdir,
-	mkdtemp,
-	readFile,
-	readdir,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { LocalModelCapacity } from '../desktop/local-model-capacity.ts';
 import { relocateLocalModelStore } from '../desktop/local-model-relocation.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
@@ -28,8 +19,7 @@ const ARTIFACT: LocalModelArtifact = Object.freeze({
 });
 
 async function fixture(t: { after: (fn: () => unknown) => void }) {
-	const parent = await mkdtemp(join(tmpdir(), 'scape-model-relocate-'));
-	t.after(() => rm(parent, { recursive: true, force: true }));
+	const parent = await createTestTempDirectory(t, 'scape-model-relocate-');
 	const sourceRoot = join(parent, 'source');
 	const targetRoot = join(parent, 'destination', 'models');
 	const store = new FileLocalModelStore(sourceRoot);

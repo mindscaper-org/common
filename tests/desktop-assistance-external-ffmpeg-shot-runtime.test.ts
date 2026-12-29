@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	ASSISTANCE_EXTERNAL_FFMPEG_SHOT_REQUIRED_CAPABILITIES,
 	ASSISTANCE_EXTERNAL_FFMPEG_SHOT_RUNTIME_MODULE_ID,
@@ -65,8 +65,7 @@ test('reports only an authenticated admission with every fixed-graph capability 
 });
 
 test('projects one exact admission, hashes both executables, verifies first, then detects in staged private storage', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-shot-runtime-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-shot-runtime-');
 	const ffmpegPath = join(root, 'ffmpeg');
 	const ffprobePath = join(root, 'ffprobe');
 	const videoPath = join(root, 'source.media');

@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { patchAssistanceGgmlGpuReceipt } from '../scripts/lib/desktop-assistance-ggml-gpu-receipts.mjs';
 
 const WHISPER = `static bool ggml_graph_compute_helper(
@@ -43,8 +43,7 @@ test('GPU receipts attach only after successful graph submission', () => {
 });
 
 test('native receipts require completed GPU compute and never report CPU-only or duplicate work', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-ggml-receipt-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-ggml-receipt-');
 	const source = join(directory, 'receipt.cpp');
 	const executable = join(directory, process.platform === 'win32' ? 'receipt.exe' : 'receipt');
 	await writeFile(source, `

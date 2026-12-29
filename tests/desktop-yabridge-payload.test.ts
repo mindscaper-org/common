@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticateYabridgePayload, YABRIDGE_RUNTIME_FILES, YABRIDGE_RUNTIME_PREFIX } from '../desktop/yabridge-payload.ts';
 import { yabridgeRequired, stageYabridgePayload } from '../scripts/lib/yabridge-staging.mjs';
 import { auditExtractedDesktopPackageContent, writeDesktopPackageContentManifest } from '../scripts/lib/desktop-package-content-manifest.mjs';
@@ -48,8 +48,7 @@ test('installed-package audits bind bundled yabridge bytes and require their cor
 });
 
 test('runtime admission and packaging reject changed, missing, extra or symbolic bridge files', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'yabridge-payload-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'yabridge-payload-');
 	const directory = join(root, 'input', YABRIDGE_RUNTIME_PREFIX);
 	await mkdir(directory, { recursive: true });
 	const files = [];

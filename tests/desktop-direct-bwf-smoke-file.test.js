@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { appendFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createWavHeader } from '../src/common/editor/wav.js';
 import {
 	DESKTOP_DIRECT_BWF_SMOKE_FIXTURE,
@@ -98,8 +98,7 @@ test('direct-BWF completed geometry and authored BEXT form one exact fixture con
 });
 
 test('completed BWF verification streams exact RIFF, BEXT, extensible fmt, and signal evidence', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-bwf-file-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-bwf-file-');
 	const samples = [-100, -1, 0, 1, 100];
 	const bwf = pcmBwf(SMALL_GEOMETRY, samples);
 	assert.equal(bwf.subarray(368, 432).toString('hex'), PACKAGED_BWF_UMID);
@@ -145,8 +144,7 @@ test('completed BWF verification streams exact RIFF, BEXT, extensible fmt, and s
 });
 
 test('completed BWF verification rejects chunk, geometry, and BEXT metadata corruption', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-bwf-corruption-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-bwf-corruption-');
 	const valid = pcmBwf(SMALL_GEOMETRY, [-100, -1, 0, 1, 100]);
 	const mutations = [
 		['RIFF id', (bytes) => bytes.write('RIFX', 0)],

@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { startFramescaperNativeServicesRuntimeV3 } from '../desktop/native-services-runtime-v3.ts';
 import { createNativeQueueRecordV3 } from '../src/common/editor/native-queue-record-v3.ts';
 import {
@@ -22,8 +21,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { waitFor } from './helpers/async-test-control.ts';
 
 test('graceful V3 shutdown leaves active atomic work recoverable instead of cancelling it', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-shutdown-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-shutdown-');
 	const databasePath = join(root, 'services.sqlite');
 	let now = 1_000;
 	let started!: () => void;
@@ -118,8 +116,7 @@ test('graceful V3 shutdown leaves active atomic work recoverable instead of canc
 });
 
 test('a queued carrier row restarts into carrier regeneration, not a false fingerprint block', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-queued-carrier-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-queued-carrier-');
 	const databasePath = join(root, 'services.sqlite');
 	let now = 20_000;
 	const first = startFramescaperNativeServicesRuntimeV3({
@@ -161,8 +158,7 @@ test('a queued carrier row restarts into carrier regeneration, not a false finge
 });
 
 test('a rich-plan proxy restarts without waiting for renderer carrier regeneration', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-ready-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-ready-');
 	const databasePath = join(root, 'services.sqlite');
 	let now = 20_000;
 	let firstStarted!: () => void;
@@ -255,8 +251,7 @@ test('a rich-plan proxy restarts without waiting for renderer carrier regenerati
 });
 
 test('inactive carrier pause and cancel remove capacity-deferred replay custody before returning', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-inactive-carrier-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-inactive-carrier-');
 	let now = 30_000;
 	const removed: string[] = [];
 	const runtime = startFramescaperNativeServicesRuntimeV3({
@@ -286,8 +281,7 @@ test('inactive carrier pause and cancel remove capacity-deferred replay custody 
 });
 
 test('active early-prepare carrier controls clean custody, while root reauthorization retains it', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-early-carrier-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-early-carrier-');
 	for (const action of ['pause', 'cancel'] as const) {
 		let now = action === 'pause' ? 32_000 : 34_000;
 		let entered!: () => void; let release!: () => void;
@@ -343,8 +337,7 @@ test('active early-prepare carrier controls clean custody, while root reauthoriz
 });
 
 test('explicit pathless root reauthorization replaces only an identical revoked grant after full revalidation', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v3-reauthorize-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'framescaper-v3-reauthorize-');
 	let now = 40_000;
 	const oldGrantId = '34'.repeat(16);
 	const newGrantId = '56'.repeat(16);

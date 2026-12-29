@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import baseManifest from '../config/assistance-native-runtime-manifest.json' with { type: 'json' };
 import recipe from '../config/assistance-sherpa-win-arm64-build.json' with { type: 'json' };
 import { assistanceNativeRuntimeStageSummary } from '../desktop/assistance-native-runtime-payload.mjs';
@@ -25,8 +25,7 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const runFile = promisify(execFile);
 
 test('a Windows-style checkout preserves the authenticated Sherpa CMake recipe bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-windows-checkout-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-windows-checkout-');
 	const path = 'native/assistance-sherpa-node-api/CMakeLists.txt';
 	await mkdir(dirname(join(root, path)), { recursive: true });
 	await copyFile(new URL(`../${path}`, import.meta.url), join(root, path));

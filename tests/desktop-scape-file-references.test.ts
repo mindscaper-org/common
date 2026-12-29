@@ -4,13 +4,13 @@ import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { registerRememberedScapeRead } from '../desktop/read-selection-service.js';
 import { ScapeFileReferences } from '../desktop/scape-file-references.ts';
 
 test('recent Scape files survive restart, replacement saves and clearing recents preserves links', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-file-references-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-file-references-');
 	const registryPath = join(root, 'refs.json');
 	const path = join(root, 'Child.sscape');
 	await writeFile(path, 'first edition');
@@ -36,8 +36,7 @@ test('recent Scape files survive restart, replacement saves and clearing recents
 });
 
 test('Open Recent keeps the occupied stage and records the save using a fresh stage', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-reference-stage-collision-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-reference-stage-collision-');
 	const registryPath = join(root, 'refs.json');
 	const projectPath = join(root, 'Session.sscape');
 	const occupied = `${registryPath}.occupied.tmp`;
@@ -58,8 +57,7 @@ test('Open Recent keeps the occupied stage and records the save using a fresh st
 });
 
 test('a transient registry read failure keeps existing recent files usable on retry', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-reference-retry-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-reference-retry-');
 	const path = join(root, 'Session.sscape');
 	const next = join(root, 'New session.sscape');
 	await writeFile(path, 'saved project');

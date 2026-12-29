@@ -4,6 +4,7 @@ import test from 'node:test';
 import { chmod, mkdtemp, mkdir, readFile, readdir, writeFile, rm, rename, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { TemporaryProjectStorage } from '../desktop/temporary-project-storage.ts';
 import { ProjectFileAssociations } from '../desktop/project-file-associations.ts';
 import { OriginalFileOverwriteStore } from '../desktop/original-file-overwrite.ts';
@@ -16,8 +17,7 @@ import { exactOriginalFileIdentity } from '../desktop/original-file-identity.ts'
 
 const owner = {};
 test('temporary folder changes move the closed library on restart and preserve conflicts', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-temporary-data-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-temporary-data-');
 	const config = join(root, 'settings.json'), original = join(root, 'default'), selected = join(root, 'chosen');
 	const source = join(original, 'Soundscaper', 'project-library', 'v1');
 	await mkdir(source, { recursive: true }); await writeFile(join(source, 'library.sqlite'), 'project data');
@@ -41,8 +41,7 @@ test('temporary folder changes move the closed library on restart and preserve c
 });
 
 test('a missing pending temporary folder leaves the active library in place until it returns', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-temporary-folder-missing-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-temporary-folder-missing-');
 	const config = join(root, 'settings.json'), original = join(root, 'default'), selected = join(root, 'chosen');
 	const libraryPath = join('Soundscaper', 'project-library', 'v1');
 	await mkdir(join(original, libraryPath), { recursive: true });
@@ -68,8 +67,7 @@ test('a missing pending temporary folder leaves the active library in place unti
 });
 
 test('a fresh temporary folder selection can be deferred before any library exists', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-temporary-folder-fresh-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-temporary-folder-fresh-');
 	const config = join(root, 'settings.json'), original = join(root, 'default'), selected = join(root, 'chosen');
 	const unavailable = join(root, 'disconnected');
 	await new TemporaryProjectStorage(config, original, 'Soundscaper').select(selected);
@@ -84,8 +82,7 @@ test('a fresh temporary folder selection can be deferred before any library exis
 });
 
 for (const moveStarted of [true, undefined]) test(`a disconnected destination cannot reopen a split project library (${moveStarted ?? 'legacy'})`, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-temporary-folder-split-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-temporary-folder-split-');
 	const config = join(root, 'settings.json'), original = join(root, 'default'), selected = join(root, 'chosen');
 	const libraryPath = join('Soundscaper', 'project-library', 'v1');
 	const source = join(original, libraryPath), destination = join(selected, libraryPath);
@@ -112,8 +109,7 @@ for (const moveStarted of [true, undefined]) test(`a disconnected destination ca
 test('starting a move records it before an existing destination subtree can refuse filesystem writes', {
 	skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-temporary-folder-write-refusal-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-temporary-folder-write-refusal-');
 	const config = join(root, 'settings.json'), original = join(root, 'default'), selected = join(root, 'chosen');
 	const libraryPath = join('Soundscaper', 'project-library', 'v1');
 	const source = join(original, libraryPath), destination = join(selected, libraryPath);
@@ -140,8 +136,7 @@ test('starting a move records it before an existing destination subtree can refu
 });
 
 test('a picked project destination becomes repeatable only after commit and survives restart', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-file-associations-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-file-associations-');
 	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore();
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 10 });
 	const saves = new AtomicSaveManager({ targets } as never);
@@ -234,8 +229,7 @@ test('native close prompts map Save, Discard and Cancel and default unknown resu
 });
 
 test('the open-project bridge can defer a recent entry without returning a file reference', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-open-recent-recovery-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-open-recent-recovery-');
 	const file = join(root, 'opened.sscape');
 	const later = join(root, 'later.sscape');
 	await writeFile(file, 'opened project');

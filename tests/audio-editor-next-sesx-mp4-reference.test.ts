@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { createDawprojectAudioPreparer } from '../src/common/editor/controller/import/dawproject-audio-decode.ts';
@@ -18,8 +18,7 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 
 for (const [extension, relocated] of [['m4a', false], ['mp4', false], ['mp4', true]] as const) {
 	test(`desktop SESX File Open resolves its ${relocated ? 'relocated' : 'adjacent'} AAC .${extension} recording`, async context => {
-		const directory = await mkdtemp(join(tmpdir(), 'next-sesx-mp4-'));
-		context.after(() => rm(directory, { recursive: true, force: true }));
+		const directory = await createTestTempDirectory(context, 'next-sesx-mp4-');
 		const sessionFolder = join(directory, 'session'), mediaFolder = join(directory, 'media');
 		await mkdir(sessionFolder); await mkdir(mediaFolder);
 		const name = `Recording.${extension}`, referencePath = `Audio/${name}`;

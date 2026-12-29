@@ -14,11 +14,10 @@
  */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createSherpaRecognizerFactory } from '../desktop/assistance-sherpa-recognizer.ts';
 import { createSpeechRuntimeAdapter } from '../desktop/assistance-speech-runtime.ts';
 import { downloadLocalModelArtifact } from '../desktop/local-model-download.ts';
@@ -53,8 +52,7 @@ test('the assistance path runs from the product mirror to cleanup proposals', {
 	const entry = catalog.entries.find((candidate) => candidate.modelId === MODEL_ID);
 	assert.ok(entry?.artifacts, `${MODEL_ID} must be recorded as mirrored`);
 
-	const root = await mkdtemp(join(tmpdir(), 'scape-assistance-reference-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-assistance-reference-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 

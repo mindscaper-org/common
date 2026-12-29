@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_RUNTIME_TEST_FIXTURE_ENV,
 	compileDesktopRuntimeTestFixture,
@@ -24,8 +24,7 @@ const COMPILATION_TESTS = [
 ];
 
 async function temporaryRoot(context: TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'scape-test-runtime-fixture-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-test-runtime-fixture-');
 	return root;
 }
 

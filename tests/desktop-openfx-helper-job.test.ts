@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { FramescaperOpenFxHostDescriptor } from '../desktop/framescaper-openfx-host-payload.ts';
 import type { HelperOfxHostJobGrant } from '../desktop/helper-contract.ts';
 import {
@@ -435,8 +435,7 @@ test('utility self-tests return a verified result only after direct isolation ch
 });
 
 async function createFixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-openfx-runner-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-openfx-runner-');
 	const scannerPath = join(root, 'framescaper-ofx-scanner');
 	const runtimePath = join(root, 'framescaper-ofx-runtime-host');
 	const pluginPath = join(root, 'example.ofx');

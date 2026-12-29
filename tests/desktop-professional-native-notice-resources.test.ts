@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { Script } from 'node:vm';
@@ -12,6 +11,7 @@ import { Script } from 'node:vm';
 import { getFileMatchers, type FileMatcher } from 'app-builder-lib/out/fileMatcher.js';
 import type { Configuration } from 'electron-builder';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import sourceRegister from '../config/milestone-5-native-source-acquisitions.json' with { type: 'json' };
 import noticeRegister from '../config/soundscaper-professional-native-notices.json' with { type: 'json' };
 import releaseLines from '../config/product-release-lines.json' with { type: 'json' };
@@ -73,8 +73,7 @@ test('typed-unavailable desktop stages copy codec notices without inventing prof
 
 async function copyFixture(context: TestContext, productId: Product,
 	channel: 'candidate' | 'stable', target: string, built: boolean) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-professional-notice-resources-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-professional-notice-resources-');
 	const resources = join(root, 'installed-resources');
 	const sourceAuthentication = {
 		schemaVersion: 1, status: 'authenticated',

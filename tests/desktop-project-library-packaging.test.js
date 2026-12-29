@@ -3,12 +3,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_EXPECTED_RUNTIME_FILES,
 	DESKTOP_RUNTIME_PACKAGE_IMPORTS,
@@ -18,8 +18,7 @@ import { compileDesktopRuntimeTestFixture } from '../scripts/lib/node-test-deskt
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('desktop runtime compilation emits importable JavaScript with rewritten extensions', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-desktop-runtime-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-desktop-runtime-');
 	const outputRoot = join(temporaryRoot, 'runtime');
 	const result = await compileDesktopRuntimeTestFixture({ repositoryRoot: ROOT, outputRoot });
 	// The compile fails closed on its own manifest, so a second hand-maintained

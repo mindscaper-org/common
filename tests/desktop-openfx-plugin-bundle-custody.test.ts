@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	isAuthenticatedFramescaperOpenFxPluginSnapshot,
 	reauthenticateFramescaperOpenFxPluginSnapshot,
@@ -125,7 +125,6 @@ function elf(value: string): Buffer {
 }
 
 async function fixture(context: TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-openfx-custody-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-openfx-custody-');
 	return root;
 }

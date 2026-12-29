@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import childProcess, { spawn, type SpawnOptions } from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, writeFile } from 'node:fs/promises';
 import net, { createServer, type AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface PreviewIdentity {
 	readonly productId: string;
@@ -17,8 +18,7 @@ interface PreviewIdentity {
 
 test('check-all preview children use their own product identity and retain inherited environment', { timeout: 15_000 }, async context => {
 	const root = resolve(import.meta.dirname, '..');
-	const fixture = await mkdtemp(join(tmpdir(), 'scape-check-all-preview-'));
-	context.after(() => rm(fixture, { recursive: true, force: true }));
+	const fixture = await createTestTempDirectory(context, 'scape-check-all-preview-');
 	await mkdir(join(fixture, 'scripts/lib'), { recursive: true });
 	await mkdir(join(fixture, 'src/common'), { recursive: true });
 	await cp(join(root, 'src/common/product-identities.js'), join(fixture, 'src/common/product-identities.js'));

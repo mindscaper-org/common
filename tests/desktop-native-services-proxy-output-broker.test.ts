@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { framescaperNativeMediaV14ProxyOutputCeiling } from '../desktop/native-media-v14-helper-adapter.ts';
 import { acquireFramescaperNativeServicesWriterLease } from '../desktop/native-services-database.ts';
 import {
@@ -71,8 +72,7 @@ test('completed native proxy output is reopened, authenticated, range-read, and 
 });
 
 test('completed proxy receipts survive database reopen without adopting legacy files or replacements', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-restart-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-proxy-restart-');
 	const databasePath = join(directory, 'native.sqlite');
 	const ports = createFramescaperNativeServicesNodePorts({
 		scratchRoot: directory, selectDirectory: async () => directory, now: () => 1,
@@ -223,8 +223,7 @@ test('a long variable-rate original reserves proxy bytes for its exact full pres
 });
 
 test('a completed proxy with a dot-prefixed filename can be claimed from its root', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-dot-proxy-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-dot-proxy-');
 	const bytes = Uint8Array.of(1, 2, 3);
 	const root = rootGrant(directory);
 	const running = record(root, '..preview.mov');
@@ -242,8 +241,7 @@ test('a completed proxy with a dot-prefixed filename can be claimed from its roo
 });
 
 test('closing a proxy owner stops the file digest once its current read returns', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-cancel-digest-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-proxy-cancel-digest-');
 	const bytes = new Uint8Array(2 * 1024 * 1024 + 1);
 	const root = rootGrant(directory);
 	const running = record(root, 'preview.mov');

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 import { runAssistanceRuntimeFamilyWorkerJobV1 } from '../desktop/assistance-runtime-family-worker-entry.ts';
 import { currentAssistanceGpuValidationJob } from '../desktop/assistance-gpu-validation.ts';
@@ -18,8 +18,7 @@ const SHA = '4'.repeat(64);
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 async function fixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-family-worker-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-family-worker-');
 	const input = join(root, 'input.mp4');
 	const model = join(root, 'model.onnx');
 	const output = join(root, 'output.json');

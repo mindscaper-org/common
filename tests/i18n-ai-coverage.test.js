@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { EDITOR_COPY_AUDIT_INVENTORY as EDITOR_ENGLISH_COPY } from '../scripts/lib/editor-copy-audit-inventory.mjs';
 import { writeTranslationCatalog } from '../scripts/i18n-ai/catalog.mjs';
@@ -18,8 +18,7 @@ const LEGACY_ENTRIES = Object.fromEntries(Object.entries(ENGLISH_COPY)
 const ADDITIONAL_KEYS = Object.keys(EDITOR_ENGLISH_COPY).filter(key => !Object.hasOwn(ENGLISH_COPY, key));
 
 async function fixture(t) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-i18n-coverage-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'soundscaper-i18n-coverage-');
 	await writeTranslationCatalog({ locale: 'fr', entries: LEGACY_ENTRIES }, directory);
 	return directory;
 }

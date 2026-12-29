@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import NightlyTestsProgressReporter, {
 	DESKTOP_NIGHTLY_TESTS_ITEM_PROGRESS_MARKER,
 	createDesktopNightlyTestsItemProgressReader,
@@ -95,8 +95,7 @@ test('structured item updates survive chunk boundaries, UTF-8, malformed records
 });
 
 test('the spawned nightly child streams item progress while preserving its complete console log', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-item-progress-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-item-progress-');
 	const updates: DesktopNightlyTestsItemProgress[] = [];
 	const fixture = join(root, 'child.mjs');
 	const values = [
@@ -118,8 +117,7 @@ process.stderr.write('child diagnostic\\n');\n`);
 });
 
 test('a progress observer error rejects the child operation without an uncaught stream exception', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-item-progress-error-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-item-progress-error-');
 	const fixture = join(root, 'child.mjs');
 	await writeFile(fixture, `process.stdout.write(${JSON.stringify(encoded({ completed: 0, total: 1, label: 'Test' }))});
 setInterval(() => undefined, 1000);\n`);
@@ -129,8 +127,7 @@ setInterval(() => undefined, 1000);\n`);
 });
 
 test('the actual Playwright runner streams logical progress for passes, skips, retries and final failures', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-real-playwright-progress-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-real-playwright-progress-');
 	const playwrightURL = new URL('../node_modules/@playwright/test/index.mjs', import.meta.url).href;
 	const reporterPath = fileURLToPath(new URL('../scripts/lib/desktop-nightly-tests-progress-reporter.mjs', import.meta.url));
 	const cliPath = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
@@ -174,8 +171,7 @@ test('final failure', () => { expect(1).toBe(2); });\n`);
 });
 
 test('a serial group retry does not complete its provisionally skipped later test', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-serial-playwright-progress-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-serial-playwright-progress-');
 	const playwrightURL = new URL('../node_modules/@playwright/test/index.mjs', import.meta.url).href;
 	const reporterPath = fileURLToPath(new URL('../scripts/lib/desktop-nightly-tests-progress-reporter.mjs', import.meta.url));
 	const cliPath = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
@@ -212,8 +208,7 @@ test.describe.serial('serial group', () => {
 });
 
 test('the runtime attributes streamed item progress to each of its five phases', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'nightly-phase-item-progress-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'nightly-phase-item-progress-');
 	const updates: DesktopNightlyTestsProgress[] = [];
 	let invocation = 0;
 	const result = await runDesktopNightlyTests({

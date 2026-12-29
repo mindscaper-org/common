@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SoundscaperDesktopProjectLibraryMain } from '../desktop/soundscaper-project-library-main.ts';
 import { FramescaperDesktopProjectLibraryMain } from '../desktop/framescaper-project-library-main.ts';
 import { createSoundscaperDesktopProjectLibraryHandshake, createSoundscaperDesktopProjectLibraryPaths } from '../desktop/soundscaper-project-library-contract.ts';
@@ -20,8 +20,7 @@ import { openLocalDesktopDatabase } from '../desktop/desktop-database.ts';
 test('opening in an existing directory admits its volume once and creating a directory also checks before mkdir', {
 	skip: process.platform !== 'linux',
 }, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-database-volume-probes-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-database-volume-probes-');
 	const probe = t.mock.method(fs, 'statfsSync');
 	syncBuiltinESMExports();
 	t.after(() => { probe.mock.restore(); syncBuiltinESMExports(); });
@@ -48,8 +47,7 @@ test('an unsupported network path is refused before inspecting its database dire
 
 for (const name of ['soundscaper', 'framescaper', 'delivery', 'native-services'] as const) {
 	test(`${name} startup refuses WAL evidence before database initialization or recovery`, async t => {
-		const root = await mkdtemp(join(tmpdir(), 'scape-open-guard-'));
-		t.after(() => rm(root, { recursive: true, force: true }));
+		const root = await createTestTempDirectory(t, 'scape-open-guard-');
 		const path = name === 'soundscaper' ? createSoundscaperDesktopProjectLibraryPaths(root).databasePath
 			: name === 'framescaper' ? createFramescaperDesktopProjectLibraryPaths(root).databasePath
 				: join(root, 'services.sqlite');

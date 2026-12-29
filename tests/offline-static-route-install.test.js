@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { staticRouteGeneratorArguments } from './helpers/static-route-generator-subprocess.ts';
 import test from 'node:test';
 
@@ -238,8 +238,7 @@ test('stable install metadata and icon URLs require revalidation', async (contex
 });
 
 async function generateRoutes(context, environment) {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-install-routes-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-install-routes-');
 	await mkdir(outputRoot, { recursive: true });
 	await writeFile(join(outputRoot, 'index.html'), `<!doctype html>
 <html lang="en" dir="ltr" data-product="soundscaper">

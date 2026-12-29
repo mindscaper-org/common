@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	desktopSherpaGpuBuildPlan, desktopSherpaGpuRecipeSourceBuild,
 	validateSherpaGpuSourceEntry, verifySherpaGpuSource,
@@ -171,8 +171,7 @@ test('Sherpa packaging rejects an executable compiled for another target archite
 
 test('Sherpa staging rejects corrupt cached sources before invoking a compiler or downloader', async (context) => {
 	const { prepareDesktopAssistanceSherpaGpu } = await import('../scripts/lib/desktop-assistance-sherpa-gpu-runtime.mjs');
-	const fixture = await mkdtemp(join(tmpdir(), 'sherpa-gpu-cache-'));
-	context.after(() => rm(fixture, { recursive: true, force: true }));
+	const fixture = await createTestTempDirectory(context, 'sherpa-gpu-cache-');
 	const recipe = JSON.parse(await readFile(new URL('../config/assistance-sherpa-gpu-build.json', import.meta.url), 'utf8')) as {
 		sources: { sha256: string }[];
 	};

@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { resolveReadCapabilityHelperGrant, resolveReadCapabilityOriginalFileGrant } from '../desktop/read-capability-helper-grant.ts';
 
 const NTFS_INODE = 915356624263228680n;
 
 async function fixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'read-helper-grant-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'read-helper-grant-');
 	const path = join(root, 'original.wav');
 	await writeFile(path, 'original');
 	const handle = await open(path, 'r');

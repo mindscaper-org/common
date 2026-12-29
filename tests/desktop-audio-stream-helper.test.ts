@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { closeDesktopAudioStreamHelperResources, runDesktopAudioStreamHelperJob } from '../desktop/audio-codec-stream-helper.ts';
 import { bundledAudioCodecSpec, type BundledAudioCodecHelperConfiguration } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
@@ -34,8 +34,7 @@ test('utility cleanup attempts every resource and preserves the encoding failure
 });
 
 test('desktop utility authenticates PCM, streams native FLAC scratch, and patches exact final geometry', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-real-audio-stream-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-real-audio-stream-');
 	const runtimeRoot = resolve('.'); const spec = bundledAudioCodecSpec('flac');
 	const payload = await readFile(join(runtimeRoot, spec.wasmFile));
 	const configuration: BundledAudioCodecHelperConfiguration = { contractVersion: 1, target: 'linux-x64', codec: 'flac', runtimeRoot,
@@ -56,8 +55,7 @@ test('desktop utility authenticates PCM, streams native FLAC scratch, and patche
 });
 
 test('reviewed utility FLAC reaches renderer as a validated ranged native file through bounded main commands', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-reviewed-stream-adapter-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-reviewed-stream-adapter-');
 	const runtimeRoot = resolve('.'); const spec = bundledAudioCodecSpec('flac');
 	const payload = await readFile(join(runtimeRoot, spec.wasmFile));
 	const configuration: BundledAudioCodecHelperConfiguration = { contractVersion: 1, target: 'linux-x64', codec: 'flac', runtimeRoot,
@@ -80,8 +78,7 @@ test('reviewed utility FLAC reaches renderer as a validated ranged native file t
 });
 
 test('WMA desktop exports and reimports through authenticated scratch and bounded PCM reads', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-wma-stream-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-wma-stream-');
 	const runtimeRoot = resolve('.');
 	const spec = bundledAudioCodecSpec('wma');
 	const payload = await readFile(join(runtimeRoot, spec.wasmFile));

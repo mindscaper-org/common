@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import manifest from '../config/assistance-native-runtime-manifest.json' with { type: 'json' };
 import {
 	assistanceNativeRuntimeStageSummary,
@@ -61,7 +61,6 @@ test('legacy Sherpa payloads cannot claim unbuilt GPU providers', () => {
 });
 
 async function temporaryRoot(context) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-native-runtime-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-native-runtime-');
 	return root;
 }

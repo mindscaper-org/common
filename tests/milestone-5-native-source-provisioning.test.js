@@ -3,11 +3,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { MILESTONE_5_NATIVE_SOURCE_IDS } from '../scripts/lib/milestone-5-native-source-acquisitions.mjs';
 import {
 	SOUNDSCAPER_PROFESSIONAL_NATIVE_TARGETS,
@@ -37,8 +36,7 @@ function provision(args, nodeOptions = []) {
 }
 
 test('an absent cache is reported as absent for every registered source and fails closed', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-absent-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-absent-');
 	const { status, output } = provision(['--check', '--root', join(root, 'cache')]);
 	assert.equal(status, 1, 'an unprovisioned cache is never a success');
 	for (const id of MILESTONE_5_NATIVE_SOURCE_IDS) assert.match(output, new RegExp(`absent\\s+${id}\\b`, 'u'));
@@ -49,8 +47,7 @@ test('an absent cache is reported as absent for every registered source and fail
 });
 
 test('the Soundscaper professional cache covers exactly the inputs to all native build targets', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-professional-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-professional-');
 	const { status, output } = provision(['--check', '--soundscaper-professional', '--root', join(root, 'cache')]);
 	assert.equal(status, 1, 'an unprovisioned cache is never a success');
 	const expectedIds = new Set(SOUNDSCAPER_PROFESSIONAL_NATIVE_TARGETS
@@ -60,8 +57,7 @@ test('the Soundscaper professional cache covers exactly the inputs to all native
 });
 
 test('retained OrbitAmp source archives provision and authenticate without their upstream URLs', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-retained-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-retained-');
 	const sources = ['orbit-amp', 'orbit-core', 'orbit-guitar', 'orbit-appkit', 'orbit-eigen', 'orbit-cab-ir'];
 	const args = [...sources.flatMap(id => ['--source', id]), '--root', root];
 	const provisioned = provision(args, ['--permission', '--allow-fs-read=*', '--allow-fs-write=*']);
@@ -73,8 +69,7 @@ test('retained OrbitAmp source archives provision and authenticate without their
 });
 
 test('an archive that does not match its pin provisions nothing', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-forged-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-forged-');
 	const archives = join(root, 'archives');
 	mkdirSync(archives);
 	// Named exactly as the pinned LV2 archive, so only the digest can refuse it.
@@ -90,8 +85,7 @@ test('an archive that does not match its pin provisions nothing', async (context
 });
 
 test('CI restores transferred source archives offline and refuses missing or damaged inputs', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-transfer-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-transfer-');
 	const entry = join(root, 'orbit-eigen');
 	const name = 'orbit-eigen-bc3b39870ecb.tar.gz';
 	mkdirSync(entry);
@@ -110,8 +104,7 @@ test('a cache entry holding anything but its exact pair is reported as drifted',
 	// The auditor throws outright on such an entry, so the provisioner has to
 	// recognise it as drift rather than hand it on as authenticated — which is
 	// how a download artefact left beside the archive first went unnoticed.
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-stray-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-stray-');
 	const entry = join(root, 'cache', 'lv2');
 	mkdirSync(join(entry, 'source'), { recursive: true });
 	writeFileSync(join(entry, 'lv2-1.18.10.tar.gz'), Buffer.from('archive\n'));
@@ -122,8 +115,7 @@ test('a cache entry holding anything but its exact pair is reported as drifted',
 });
 
 test('an unknown source or a flag without its value is refused before anything is written', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'm5-provision-arguments-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'm5-provision-arguments-');
 	for (const [args, expected] of [
 		[['--source', 'not-a-source'], /Unknown Milestone 5 source not-a-source/u],
 		[['--source'], /--source requires a value/u],

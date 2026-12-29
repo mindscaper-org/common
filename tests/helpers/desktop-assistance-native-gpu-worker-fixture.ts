@@ -2,12 +2,12 @@
 
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import type { TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../../desktop/assistance-runtime-family-file-grants.ts';
 import type { AssistanceRuntimeFamilyAdmittedJob } from '../../desktop/assistance-runtime-family-job-contract.ts';
 import { createAssistanceEditorialGenerationPlanV1 } from '../../src/common/editor/assistance/editorial-generation-v1.ts';
@@ -41,8 +41,7 @@ export async function nativeGpuWorkerFixture(
 	body: string;
 	companion: string;
 }>> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-gpu-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-native-gpu-');
 	const speech = family === 'whisper-cpp';
 	const input = join(root, 'input');
 	const model = join(root, 'model');

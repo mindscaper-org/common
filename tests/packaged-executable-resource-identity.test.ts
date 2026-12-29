@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	capturePackagedExecutableResourcesAfterCollection,
 	capturePackagedExecutableResourcesBeforeLaunch,
@@ -30,8 +30,7 @@ test('packaged executable resources resolve every Electron platform layout', () 
 });
 
 test('packaged executable resource identity binds every external script before and after launch', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-executable-resources-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-executable-resources-');
 	const executablePath = join(root, 'soundscaper');
 	const resources = join(root, 'resources');
 	await mkdir(join(resources, 'runtime/vendor'), { recursive: true });
@@ -71,8 +70,7 @@ test('packaged executable resource identity binds every external script before a
 });
 
 test('only Electron\'s root Chromium notice is excluded from executable resources', async (context) => {
-	const resources = await mkdtemp(join(tmpdir(), 'soundscaper-framework-resources-'));
-	context.after(() => rm(resources, { recursive: true, force: true }));
+	const resources = await createTestTempDirectory(context, 'soundscaper-framework-resources-');
 	await mkdir(join(resources, 'renderer'), { recursive: true });
 	await writeFile(join(resources, 'LICENSES.chromium.html'), '<title>Chromium licenses</title>\n');
 	await writeFile(join(resources, 'renderer/LICENSES.chromium.html'), '<main>Application document</main>\n');

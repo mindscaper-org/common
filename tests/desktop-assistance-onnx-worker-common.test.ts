@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceOnnxSessionV1,
 	publishAssistanceOnnxOutputV1,
@@ -152,8 +152,7 @@ async function publicationFixture(
 	outputPath: string;
 	progress: number[];
 }>> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-onnx-worker-common-'));
-	testContext.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(testContext, 'soundscaper-onnx-worker-common-');
 	const outputPath = join(root, 'output.bin');
 	const progress: number[] = [];
 	const output = Object.freeze({

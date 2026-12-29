@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { constants } from 'node:buffer';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { TextReader, TextWriter, Uint8ArrayReader, Uint8ArrayWriter, ZipReader, ZipWriter } from '@zip.js/zip.js';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { retainNightlyTestsBlob } from '../desktop/nightly-tests-pause-reports.ts';
 
 const payloadRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -97,8 +97,7 @@ test('invalid report records reject without leaving either ZIP stream running', 
 });
 
 async function fixtureRoot(context: test.TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-pause-reports-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-pause-reports-');
 	return root;
 }
 

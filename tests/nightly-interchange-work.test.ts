@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { relocateNightlyPython, withNightlyInterchangeWork } from '../scripts/lib/nightly-interchange-work.ts';
 
 test('Python relocation waits out transient Windows file locks', async () => {
@@ -56,8 +56,7 @@ test('nightly Python work cleanup retains the provisioning failure when removal 
 });
 
 test('nightly Python relocation and cleanup preserve the ready interpreter', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-python-work-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-python-work-');
 	const work = join(root, 'work');
 	const source = join(work, 'python');
 	const destination = join(root, 'ready-python');

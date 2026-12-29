@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceLlamaCppWorkerSpawnerV1,
 	type AssistanceLlamaCppChild,
@@ -75,8 +75,7 @@ async function fixture(
 		executionProviders?: readonly ('cpu' | 'metal')[];
 	}> = {},
 ) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-llama-worker-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-llama-worker-');
 	const input = join(root, 'editorial-context.json');
 	const model = join(root, 'Qwen3-4B-Q4_K_M.gguf');
 	const output = join(root, 'editorial-proposal.json');

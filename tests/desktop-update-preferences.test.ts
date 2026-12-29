@@ -1,15 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { createUpdatePreferencesPreload, updatePreferences, UPDATE_PREFERENCES_CHANNEL } from '../desktop/update-preferences.ts';
 
 test('automatic update checks default on and a preference change persists across restart', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-update-preferences-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-update-preferences-');
 	const path = join(root, 'desktop-settings.json');
 	const settings = new DesktopSettingsStore(path);
 	assert.equal((await settings.load(['en'])).updatesEnabled, true);

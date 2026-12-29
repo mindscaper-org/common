@@ -3,21 +3,21 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { zipSync } from 'fflate';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+
 test('the provisioner reinstalls verified cached readers with all network calls disabled', async context => {
 	if (spawnSync('python3', ['-c', 'import sys'], { stdio: 'ignore' }).status !== 0) {
 		context.skip('Python is unavailable.');
 		return;
 	}
-	const root = await mkdtemp(join(tmpdir(), 'interchange-provision-cache-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'interchange-provision-cache-');
 	await mkdir(join(root, 'scripts/lib'), { recursive: true });
 	await mkdir(join(root, 'config'));
 	await Promise.all([

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assertAssistanceWav2Vec2EnglishAlignmentModelBindingV1,
 } from '../desktop/assistance-operation-family-execution.ts';
@@ -57,8 +57,7 @@ async function fixture(
 		samples?: Float32Array;
 	}> = {},
 ) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-wav2vec2-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-wav2vec2-');
 	const audioBytes = encodeWav([options.samples ?? samples()], {
 		sampleRate: 16_000, bitDepth: 32, float: true, dither: false,
 	});

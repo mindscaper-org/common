@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	desktopVulkanToolchainPlan, prepareDesktopVulkanBuild, validateVulkanSourceArchiveEntry, verifyVulkanSourceArchive,
 	normalizeDesktopVulkanConfigureArguments, readDesktopVulkanCompilerIdentity,
@@ -98,8 +99,7 @@ test('Vulkan preparation authenticates cached source bytes before extraction or 
 });
 
 test('Vulkan compiler provenance reads the actual host or target CMake identity', async (context) => {
-	const work = await mkdtemp(join(tmpdir(), 'desktop-vulkan-compilers-'));
-	context.after(() => rm(work, { recursive: true, force: true }));
+	const work = await createTestTempDirectory(context, 'desktop-vulkan-compilers-');
 	for (const [build, language, id, version] of [
 		['shaderc', 'CXX', 'MSVC', '19.44.35211.0'], ['vulkan-loader', 'C', 'Clang', '22.1.0'],
 	]) {
@@ -113,8 +113,7 @@ test('Vulkan compiler provenance reads the actual host or target CMake identity'
 });
 
 test('Vulkan compiler provenance rejects absent, malformed, and ambiguous CMake identities', async (context) => {
-	const work = await mkdtemp(join(tmpdir(), 'desktop-vulkan-invalid-compilers-'));
-	context.after(() => rm(work, { recursive: true, force: true }));
+	const work = await createTestTempDirectory(context, 'desktop-vulkan-invalid-compilers-');
 	const cmakeFiles = join(work, 'CMakeFiles');
 	await mkdir(cmakeFiles);
 	await assert.rejects(readDesktopVulkanCompilerIdentity(work), /compiler provenance/iu);

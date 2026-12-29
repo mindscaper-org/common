@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { parseHeadlessMacroArguments, readHeadlessMacroSource } from '../desktop/headless-macro-arguments.ts';
 
 const cwd = resolve('cli-fixture');
@@ -38,8 +38,7 @@ test('run rejects missing values, ambiguous options and unsupported outputs', ()
 });
 
 test('run reads UTF-8 macro source without evaluating it and rejects excess bytes', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-cli-test-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-cli-test-');
 	const script = join(directory, 'mix.js');
 	const source = 'sound.log.info("Übernahme");\n';
 	await writeFile(script, source);

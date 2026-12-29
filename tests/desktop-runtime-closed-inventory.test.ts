@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_EXPECTED_RUNTIME_FILES,
 	stageDesktopApplicationSources,
@@ -16,8 +16,7 @@ test('desktop compiler inventory declares each runtime member exactly once', () 
 });
 
 async function runtimeInventory(context: TestContext, files: readonly string[]) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-closed-inventory-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-closed-inventory-');
 	const desktopSourceRoot = join(root, 'source');
 	const applicationDesktopRoot = join(root, 'application');
 	const runtimeRoot = join(root, 'runtime');

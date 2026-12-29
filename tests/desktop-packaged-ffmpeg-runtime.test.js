@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenPackagedElectron from '../scripts/desktop-after-pack.mjs';
 import { auditStagedDesktopCodecPolicy } from '../scripts/desktop-before-pack.mjs';
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
@@ -84,8 +84,7 @@ test('beforePack rejects forbidden content anywhere in the staged desktop tree',
 });
 
 async function packagedFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-codec-policy-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-codec-policy-');
 	const resources = join(root, 'resources');
 	const stageManifestPath = join(root, '.desktop-build/stage-manifest.json');
 	await mkdir(resources, { recursive: true });

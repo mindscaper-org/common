@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { appendFile, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_DIRECT_PCM_SIGNAL_LIMITS,
 	DESKTOP_DIRECT_WAV_SIGNAL_LIMITS,
@@ -82,8 +82,7 @@ test('generic PCM signal aliases preserve little endian and opt into big endian 
 });
 
 test('completed AIFF verification is stable across one-byte and odd streaming reads', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-aiff-file-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-aiff-file-');
 	const samples = [-100, -1, 0, 1, 100];
 	const aiff = pcmAiff(SMALL_GEOMETRY, interleavedPcm(samples, SMALL_GEOMETRY.channelCount, false));
 	const path = join(root, 'completed.aiff');
@@ -148,8 +147,7 @@ test('completed AIFF verification is stable across one-byte and odd streaming re
 });
 
 test('completed AIFF verification rejects geometry corruption, trailing bytes, and wrong-endian PCM', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-aiff-corruption-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-aiff-corruption-');
 	const pcm = interleavedPcm([-100, -1, 0, 1, 100], SMALL_GEOMETRY.channelCount, false);
 	const valid = pcmAiff(SMALL_GEOMETRY, pcm);
 	const mutations = [

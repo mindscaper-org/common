@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import {
 	MAX_AUDIO_PCM_SAVE_CHUNK_BYTES,
@@ -16,8 +16,7 @@ const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 const REPLACEMENT_TEST_OWNER = Object.freeze({ name: 'replacement-renderer-test-owner' });
 
 test('read capabilities expose opaque same-origin descriptors and expire cleanly', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-read-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-read-');
 	const input = join(root, 'private project.aup4');
 	await writeFile(input, 'project data');
 	let now = 100;
@@ -56,8 +55,7 @@ test('read capabilities expose opaque same-origin descriptors and expire cleanly
 });
 
 test('chunked saves use sequential backpressure and atomically replace the destination', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-save-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-save-');
 	const destination = join(root, 'copy.aup4');
 	await writeFile(destination, 'original');
 	const targets = new SaveTargetStore();
@@ -75,8 +73,7 @@ test('chunked saves use sequential backpressure and atomically replace the desti
 });
 
 test('bounded streaming saves publish their actual length below the admitted maximum', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bounded-save-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bounded-save-');
 	const destination = join(root, 'project.scape');
 	await writeFile(destination, 'original');
 	const targets = new SaveTargetStore();
@@ -92,8 +89,7 @@ test('bounded streaming saves publish their actual length below the admitted max
 });
 
 test('aborting and failed completion preserve an existing destination', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-abort-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-abort-');
 	const destination = join(root, 'copy.aup4');
 	await writeFile(destination, 'original');
 	const targets = new SaveTargetStore();
@@ -116,8 +112,7 @@ test('aborting and failed completion preserve an existing destination', async (c
 });
 
 test('an abandoned staged write never advertises its orphan and a fresh session republishes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-restart-staged-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-restart-staged-');
 	const destination = join(root, 'mix.wav');
 	await writeFile(destination, 'previous commit');
 	const abandonedHandles = [];
@@ -156,8 +151,7 @@ test('an abandoned staged write never advertises its orphan and a fresh session 
 });
 
 test('a committed video save survives into a fresh session with no staging residue', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-restart-commit-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-restart-commit-');
 	const destination = join(root, 'timeline.mp4');
 	const producerTargets = new SaveTargetStore();
 	const producer = new AtomicSaveManager({ targets: producerTargets });
@@ -183,8 +177,7 @@ test('a committed video save survives into a fresh session with no staging resid
 });
 
 test('save chunks enforce the one MiB boundary', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-limit-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-limit-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());
@@ -197,8 +190,7 @@ test('save chunks enforce the one MiB boundary', async (context) => {
 });
 
 test('exact audio PCM saves negotiate a four MiB sequential chunk boundary', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-audio-chunk-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-audio-chunk-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());
@@ -233,8 +225,7 @@ test('exact audio PCM saves negotiate a four MiB sequential chunk boundary', asy
 });
 
 test('save chunks cannot exceed their declared byte length', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-declared-limit-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-declared-limit-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());
@@ -247,8 +238,7 @@ test('save chunks cannot exceed their declared byte length', async (context) => 
 });
 
 test('bounded streaming saves cannot exceed their admitted maximum', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bounded-limit-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bounded-limit-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());
@@ -262,8 +252,7 @@ test('bounded streaming saves cannot exceed their admitted maximum', async (cont
 });
 
 test('bounded streaming mode rejects non-project save capabilities', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bounded-purpose-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bounded-purpose-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());

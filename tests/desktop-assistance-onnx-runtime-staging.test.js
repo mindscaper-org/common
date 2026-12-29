@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { create } from 'tar';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import payloads from '../config/assistance-onnx-runtime-payloads.json' with { type: 'json' };
 import {
 	createDesktopAssistanceOnnxManifest,
@@ -51,8 +51,7 @@ async function fixtureBuildWebGpu({ outputRoot, targetId }) {
 }
 
 async function fixture(t, targetId = 'linux-x64') {
-	const root = await mkdtemp(join(tmpdir(), 'onnx-runtime-staging-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'onnx-runtime-staging-');
 	const [targetOs, architecture] = targetId.split('-');
 	const platform = { mac: 'darwin', linux: 'linux', win: 'win32' }[targetOs];
 	const nativePrefix = `bin/napi-v6/${platform}/${architecture}`;

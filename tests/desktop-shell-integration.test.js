@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -26,8 +26,7 @@ test('file association arguments accept only unique Scape and Audacity project p
 });
 
 test('desktop launch opens a relative project whose name starts with a dash after the option terminator', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-launch-option-terminator-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'scape-launch-option-terminator-');
 	const filename = '-first-pass.sscape';
 	const project = join(directory, filename);
 	await writeFile(project, 'project bytes');
@@ -37,8 +36,7 @@ test('desktop launch opens a relative project whose name starts with a dash afte
 });
 
 test('a project filename after the option terminator does not activate nightly startup options', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-launch-option-filename-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'scape-launch-option-filename-');
 	const filename = '--soundscaper-nightly-tests-base-url=project.sscape';
 	const project = join(directory, filename);
 	const library = join(directory, 'library');
@@ -56,8 +54,7 @@ test('a project filename after the option terminator does not activate nightly s
 test('desktop launch follows symlink traversal when a relative project path contains a parent segment', {
 	skip: process.platform === 'win32',
 }, async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-launch-symlink-parent-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'scape-launch-symlink-parent-');
 	const working = join(directory, 'working');
 	const media = join(directory, 'media');
 	await mkdir(working);

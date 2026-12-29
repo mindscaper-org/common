@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { ParallelDesktopSmokeResult } from './fixtures/parallel-stack-desktop-renderer.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -18,8 +18,7 @@ test('desktop protocol isolates real stack workers and the AudioWorklet while th
 }, async (context) => {
 	const executable = join(root, 'node_modules/electron/dist/electron');
 	await access(executable);
-	const temporary = await mkdtemp(join(tmpdir(), 'parallel-stack-desktop-'));
-	context.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(context, 'parallel-stack-desktop-');
 	await build({
 		absWorkingDir: root, entryPoints: {
 			renderer: 'tests/fixtures/parallel-stack-desktop-renderer.ts',

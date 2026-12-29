@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from
 	'../desktop/assistance-runtime-family-file-grants.ts';
 import type { AssistanceRuntimeFamilyTask } from
@@ -277,8 +277,7 @@ test('PP-OCRv4 executes detection, orientation, and CTC recognition with one mod
 	});
 
 async function fixture(context: TestContext, options: WorkerFixtureOptions) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-visual-onnx-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-visual-onnx-');
 	const input = join(root, options.inputRole === 'text' ? 'query.txt' : 'frames.pack');
 	const output = join(root, 'result.bin');
 	await Promise.all([writeFile(input, options.inputBody), writeFile(output, new Uint8Array())]);

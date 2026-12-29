@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 const execute = promisify(execFile);
 
 test('Windows CRT startup descriptors use the child ABI independently of the launcher ABI', {
 	skip: process.platform !== 'linux',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'child-crt-abi-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'child-crt-abi-');
 	const source = join(root, 'probe.cpp'), binary = join(root, 'probe');
 	await writeFile(source, `#include "${resolve('native/milestone-5-native-isolation-launcher/src/windows_child_crt_descriptors.h')}"
 #include <cassert>

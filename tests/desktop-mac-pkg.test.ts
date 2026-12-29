@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { buildMacInstaller, macInstallerDistribution } from '../scripts/desktop-mac-pkg.mjs';
 import afterAllArtifactBuild from '../scripts/desktop-after-all-artifact-build.mjs';
 
@@ -29,8 +29,7 @@ for (const [version, artifactName, numeric] of [
 	['1.0.0-rc.Oct.30.a', 'Framescaper-1.0.0-rc.Oct.30.a', '1.0.0'],
 	['Framescaper-rc.2026.Nov.11.a', 'Framescaper-rc.2026.Nov.11.a', '2026.1111.2'],
 ]) test(`PKG assembles and signs exact application and optional FFmpeg components for ${version}`, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-pkg-test-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-pkg-test-');
 	const appPath = join(root, 'mac-arm64', 'Framescaper.app');
 	await mkdir(appPath, { recursive: true });
 	const calls: [string, readonly string[]][] = [];
@@ -79,8 +78,7 @@ for (const [version, artifactName, numeric] of [
 });
 
 test('PKG generation fails on a failed component and never publishes a partial installer', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-pkg-failure-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-pkg-failure-');
 	const appPath = join(root, 'Soundscaper.app');
 	await mkdir(appPath);
 	const calls: string[] = [];
@@ -158,8 +156,7 @@ install_ffmpeg
 });
 
 test('a Homebrew download with a wrong hash is never executed', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-brew-hash-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-brew-hash-');
 	const prefix = join(root, 'homebrew');
 	await mkdir(prefix);
 	const workingDirectory = join(root, 'download');
@@ -184,8 +181,7 @@ ensure_homebrew
 });
 
 test('a missing Homebrew gets a user-owned prefix and verified user bootstrap, while an existing brew is reused', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-brew-bootstrap-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-brew-bootstrap-');
 	const workingDirectory = join(root, 'download');
 	await mkdir(workingDirectory);
 	const result = spawnSync('/bin/bash', ['-c', `

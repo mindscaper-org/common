@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
-import { copyFile, mkdtemp, open, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { terminatePackagedRuntime } from './browser/helpers/packaged-runtime-process.js';
 import { terminateWindowsPackagedRuntimeTree } from './browser/helpers/packaged-runtime-windows-containment.ts';
 
@@ -96,8 +96,7 @@ test('Windows tree containment bounds a stuck taskkill without reporting success
 test('Windows runtime teardown releases the executable held by a real child process tree', {
 	skip: process.platform !== 'win32', timeout: 30_000,
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-containment-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-runtime-containment-');
 	const executable = join(root, 'model-host.exe');
 	const fixture = join(root, 'host.cjs');
 	await copyFile(process.execPath, executable);

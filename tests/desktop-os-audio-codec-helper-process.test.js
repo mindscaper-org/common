@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createOperatingSystemAudioCodecHelperWorker,
 	runOperatingSystemAudioCodecJob,
@@ -17,8 +17,7 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const job = (value) => ({ configuration: value.configuration, request: value.request });
 
 async function fixture(context, format = 'mp3', operation = 'audio-decode') {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-os-codec-helper-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-os-codec-helper-');
 	const addonPath = join(root, 'soundscaper_professional.node');
 	const inputPath = join(root, operation === 'audio-encode'
 		? 'input.f32le' : format === 'mp3' ? 'input.mp3' : 'input.m4a');

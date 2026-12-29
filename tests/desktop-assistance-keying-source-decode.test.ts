@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
 import { createAssistanceKeyingSourceDecodeService } from '../desktop/assistance-keyed-video-decode.ts';
 import { validateKeyingSourceDecodeRequest } from '../desktop/assistance-keyed-video-decode-contract.ts';
@@ -31,8 +31,7 @@ test('source decode admits only bounded exact job-owned original-video authority
 test('native extraction decodes opaque SDR ProRes into exact bounded RGBA reads and releases custody', async context => {
 	const binaryDirectory = process.env.SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY;
 	if (!binaryDirectory) { context.skip('Set SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY for the real native source decode.'); return; }
-	const root = await mkdtemp(join(tmpdir(), 'keying-source-decode-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'keying-source-decode-');
 	const registry = new AssistanceStagingRegistry({ root });
 	const jobId = await registry.createJob();
 	const bytes = await readFile(new URL('./browser/fixtures/corridorkey/prores-green.mov', import.meta.url));
@@ -64,8 +63,7 @@ test('native extraction decodes opaque SDR ProRes into exact bounded RGBA reads 
 test('native decode cancellation quiesces before releasing the staged original', async context => {
 	const directory = process.env.SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY;
 	if (!directory) { context.skip('Set SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY for native cancellation.'); return; }
-	const root = await mkdtemp(join(tmpdir(), 'keying-decode-cancel-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'keying-decode-cancel-');
 	const registry = new AssistanceStagingRegistry({ root }); const jobId = await registry.createJob();
 	const bytes = await readFile(new URL('./browser/fixtures/corridorkey/prores-green.mov', import.meta.url));
 	const source = await registry.stageInput({ jobId, role: 'video', mediaType: 'video/quicktime', byteLength: bytes.length,
@@ -84,8 +82,7 @@ for (const [name, inputMetadata, outputMetadata] of [
 ] as const) test(`native extraction rejects ProRes ${name} before changing display geometry`, async context => {
 	const binaryDirectory = process.env.SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY;
 	if (!binaryDirectory) { context.skip('Set SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY for source display metadata checks.'); return; }
-	const root = await mkdtemp(join(tmpdir(), 'keying-source-display-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'keying-source-display-');
 	const original = new URL('./browser/fixtures/corridorkey/prores-green.mov', import.meta.url);
 	const transformed = join(root, 'transformed.mov');
 	const remux = spawnSync(join(binaryDirectory, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'),

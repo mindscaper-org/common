@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	HelperContractViolationError,
 	helperJobGrantResourceUsage,
@@ -225,8 +226,7 @@ test('main attempt staging refuses missing, extra, duplicate, swapped, and tampe
 });
 
 test('the OpenFX helper receives SCTI ports and emits only staged native timing grants', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-ofx-vfr-helper-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-ofx-vfr-helper-');
 	const scannerPath = join(root, 'scanner');
 	const hostPath = join(root, 'host');
 	const pluginPath = join(root, 'plugin.ofx');

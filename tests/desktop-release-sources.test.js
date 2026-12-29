@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
 import { unzipSync, zipSync } from 'fflate';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { stageDesktopReleaseSources } from '../scripts/lib/desktop-release-sources.mjs';
 
 const execute = promisify(execFile);
@@ -58,8 +58,7 @@ test('source bundling refuses altered, symbolic, conflicting, or unsafe input ar
 });
 
 async function sourceFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-release-sources-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-release-sources-');
 	await execute('git', ['init', '--quiet'], { cwd: root });
 	await writeFile(join(root, 'source.txt'), 'committed application source');
 	await execute('git', ['add', 'source.txt'], { cwd: root });

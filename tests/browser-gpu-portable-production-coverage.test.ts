@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import type { EncodedSourceMap } from '@jridgewell/trace-mapping';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertBuiltLightscaperGpuCoverage } from '../scripts/lib/browser-gpu-production-coverage.mjs';
 
 // Tooling remapper control only; existing genuine UI tests qualify real GPU execution.
 test('portable raw profiles remap executed built functions without reading synthetic artifact paths', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'gpu-portable-coverage-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'gpu-portable-coverage-');
 	const outputDirectory = join(root, '.wrangler/browser-products/lightscaper');
 	await mkdir(join(outputDirectory, 'assets'), { recursive: true });
 	const source = 'function execute(){return 7;}\nexecute();\n';

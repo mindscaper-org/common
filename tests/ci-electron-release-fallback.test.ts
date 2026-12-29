@@ -2,19 +2,19 @@
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+
 const execute = promisify(execFile);
 const root = resolve(import.meta.dirname, '..');
 
 test('the Electron preload recovers a persistent release failure without bypassing package checksum validation', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-electron-api-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-electron-api-');
 	const bytes = 'authenticated Electron fixture';
 	const sha256 = createHash('sha256').update(bytes).digest('hex');
 	const source = 'https://github.com/electron/electron/releases/download/v43.8.3/electron-v43.8.3-linux-x64.zip';

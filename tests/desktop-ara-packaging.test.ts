@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { build } from 'esbuild';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { AraBridge } from '../src/common/editor/ara-contract.ts';
 
 import { validateMilestone5PackagePayloadBinding }
@@ -116,8 +116,7 @@ test('Framescaper package binding authenticates the peer, receipt and isolation 
 });
 
 test('both product sandbox preloads bundle ARA validation without an ESM runtime loader', async (context) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'scape-ara-preload-'));
-	context.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(context, 'scape-ara-preload-');
 	for (const product of ['soundscaper', 'framescaper']) {
 		assert.deepEqual(desktopProductRuntimeFiles(product, DESKTOP_ARA_RUNTIME_FILES), DESKTOP_ARA_RUNTIME_FILES);
 		const root = join(temporary, product);

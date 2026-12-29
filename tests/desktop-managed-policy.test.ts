@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { resolveManagedPolicy } from '../desktop/managed-policy.ts';
 import { enforceManagedIpc, managedFetch, managedRequestAllowed } from '../desktop/managed-network-policy.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
@@ -63,8 +62,7 @@ test('external-link restrictions preserve local semantic authorization but block
 });
 
 test('desktop presets reset selected saved values on relaunch and retain unrelated user preferences', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-managed-settings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-managed-settings-');
 	const path = join(root, 'settings.json');
 	const saved = new DesktopSettingsStore(path);
 	await saved.load(['en']);

@@ -2,11 +2,9 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsProgressBar,
 } from '../scripts/lib/desktop-nightly-tests-presentation.mjs';
@@ -64,8 +62,7 @@ test('the nightly CLI progress bar redraws one line on a terminal and refuses in
 });
 
 test('the nightly runtime reports which serial test phase is active', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-progress-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-progress-');
 	const updates: Array<{ completed: number; total: number; label: string }> = [];
 	const completed = await runDesktopNightlyTests({
 		executablePath: '/opt/soundscaper-tests',

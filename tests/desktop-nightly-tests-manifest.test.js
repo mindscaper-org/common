@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { readDesktopNightlyTestsSourceRevision } from '../desktop/nightly-tests-manifest.mjs';
 
 test('nightly test launcher reads the source revision from its staged manifest', async (context) => {
@@ -55,8 +55,7 @@ test('nightly test launcher rejects malformed or mismatched staged manifests', a
 });
 
 async function createPayloadRoot(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-manifest-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-nightly-manifest-');
 	return root;
 }
 

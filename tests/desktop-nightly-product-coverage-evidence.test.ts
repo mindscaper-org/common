@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	asarNativeEntryPath,
 	preserveDesktopNightlyProductCoverageEvidence,
@@ -17,8 +17,7 @@ import {
 } from './helpers/desktop-nightly-product-coverage-fixture.ts';
 
 test('nightly product coverage evidence preserves every executable and renderer map', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-evidence-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-evidence-');
 	const { buildRoot, files, productOutput } = await createCoverageFixture(workspace, {
 		rendererDocument: STARTUP_JSON_DOCUMENT,
 	});
@@ -123,8 +122,7 @@ test('nightly product coverage evidence preserves every executable and renderer 
 });
 
 test('nightly product coverage evidence finds a macOS Contents/Resources archive', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-mac-resources-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-mac-resources-');
 	const fixture = await createCoverageFixture(workspace, {
 		packagedResourcesPath: 'mac-arm64/Soundscaper.app/Contents/Resources',
 	});
@@ -144,8 +142,7 @@ test('nightly product coverage evidence uses native ASAR entry separators', () =
 });
 
 test('nightly product coverage evidence refuses an uninventoried app.asar script', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-extra-asar-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-extra-asar-');
 	const fixture = await createCoverageFixture(workspace, {
 		packagedApplicationExtras: new Map([['desktop/hidden.js', 'globalThis.hidden = true;\n']]),
 	});
@@ -162,8 +159,7 @@ test('nightly product coverage evidence refuses an uninventoried app.asar script
 });
 
 test('nightly product coverage evidence refuses an uninventoried app.asar document', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-extra-asar-html-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-extra-asar-html-');
 	const fixture = await createCoverageFixture(workspace, {
 		packagedApplicationExtras: new Map([['desktop/hidden.html', '<main>hidden</main>\n']]),
 	});
@@ -197,8 +193,7 @@ test('nightly product coverage evidence refuses uninventoried executable resourc
 		],
 	] as const) {
 		await context.test(label, async (childContext) => {
-			const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-extra-resource-'));
-			childContext.after(() => rm(workspace, { recursive: true, force: true }));
+			const workspace = await createTestTempDirectory(childContext, 'soundscaper-nightly-coverage-extra-resource-');
 			const fixture = await createCoverageFixture(workspace, options);
 			await assert.rejects(
 				preserveDesktopNightlyProductCoverageEvidence({
@@ -214,8 +209,7 @@ test('nightly product coverage evidence refuses uninventoried executable resourc
 });
 
 test('nightly product coverage evidence rejects packaged WebAssembly byte substitution', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-wasm-mismatch-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-wasm-mismatch-');
 	const fixture = await createCoverageFixture(workspace);
 	await writeFile(join(
 		fixture.productOutput, 'linux-unpacked/resources', RENDERER_WASM,
@@ -229,8 +223,7 @@ test('nightly product coverage evidence rejects packaged WebAssembly byte substi
 });
 
 test('nightly product coverage evidence refuses inline executable HTML', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-inline-html-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-inline-html-');
 	const fixture = await createCoverageFixture(workspace, {
 		rendererDocument: '<button onclick="globalThis.hidden = true">Run</button>\n',
 	});
@@ -246,8 +239,7 @@ test('nightly product coverage evidence refuses inline executable HTML', async (
 });
 
 test('nightly product coverage evidence refuses a renderer build without maps', async (context) => {
-	const workspace = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-maps-'));
-	context.after(() => rm(workspace, { recursive: true, force: true }));
+	const workspace = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-maps-');
 	const buildRoot = join(workspace, '.desktop-build');
 	await mkdir(join(buildRoot, 'app/desktop'), { recursive: true });
 	await mkdir(join(buildRoot, 'renderer/assets'), { recursive: true });

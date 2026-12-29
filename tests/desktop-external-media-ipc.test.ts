@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { registerExternalMediaIpc } from '../desktop/external-media-ipc.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { acceptsFile } from '../desktop/validation.js';
@@ -15,8 +15,7 @@ import { digestBytes as digestScapeBytes } from '../src/common/media/bytes.ts';
 import { createBaselineAudioEditorProject } from './helpers/baseline-scape-runtime.ts';
 
 test('external originals reopen through a freshly selected project after a native restart', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-external-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-external-');
 	const originalPath = join(root, 'original.wav');
 	const bytes = new TextEncoder().encode('external original');
 	await writeFile(originalPath, bytes);

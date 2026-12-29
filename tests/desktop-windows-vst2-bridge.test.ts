@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, writeFile, stat, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	readAuthenticatedWindowsPluginArchitecture, windowsPluginArchitecture,
 } from '../desktop/windows-plugin-architecture.ts';
@@ -31,8 +31,7 @@ test('Windows plugin architecture requires a matching PE machine and optional-he
 });
 
 test('architecture selection authenticates the exact granted plugin, including large file identities', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'vst2-bridge-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'vst2-bridge-');
 	const path = join(root, 'legacy.dll'); const bytes = pe(0x14c, 0x10b);
 	await writeFile(path, bytes);
 	const metadata = await stat(path, { bigint: true });

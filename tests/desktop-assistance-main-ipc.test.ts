@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assistanceServiceFrom,
 	registerAssistanceIpc,
@@ -298,8 +297,7 @@ test('main validates model ids even though the preload already did', async () =>
 });
 
 test('the licensing binding comes from the shipped register', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scape-assistance-main-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scape-assistance-main-');
 	const runtime = {
 		status: async () => ({ available: false, reason: 'not installed', moduleId: 'sherpa-onnx-node' }),
 		recognize: async () => ({ language: null, segments: [] }),
@@ -321,8 +319,7 @@ test('the licensing binding comes from the shipped register', async (t) => {
 });
 
 test('the service factory injects verified directory persistence', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scape-assistance-main-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scape-assistance-main-');
 	const persisted: string[] = [];
 	const service = assistanceServiceFrom({
 		userDataPath,
@@ -342,8 +339,7 @@ test('the service factory injects verified directory persistence', async (t) => 
 });
 
 test('a register with no model evidence is refused rather than assumed empty', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scape-assistance-main-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scape-assistance-main-');
 	const runtime = {
 		status: async () => ({ available: false, reason: null, moduleId: 'sherpa-onnx-node' }),
 		recognize: async () => ({ language: null, segments: [] }),

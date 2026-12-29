@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import {
 	DEFAULT_LOCAL_MODEL_DIRECTORY_NAME,
@@ -284,8 +285,7 @@ test('an unset models directory follows the product data directory', () => {
 });
 
 test('the models directory setting persists and can return to the default', { timeout: 20_000 }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-settings-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-settings-');
 	const settings = new DesktopSettingsStore(join(root, 'desktop-settings.json'));
 	await settings.load(['en']);
 
@@ -302,8 +302,7 @@ test('the models directory setting persists and can return to the default', { ti
 });
 
 test('an unreadable models directory value falls back instead of failing startup', { timeout: 20_000 }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-settings-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-settings-');
 	const path = join(root, 'desktop-settings.json');
 	for (const modelsDirectory of ['relative/models', '/models\0/scape', 42]) {
 		await writeFile(path, JSON.stringify({ schemaVersion: 1, locale: 'en', modelsDirectory }));

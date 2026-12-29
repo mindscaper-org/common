@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { create } from 'tar';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { fetchWbplusrust } from '../scripts/fetch-wbplusrust.mjs';
 import { sha256 } from '../scripts/lib/verified-manifest-helpers.mjs';
 
 async function fixture(context) {
-	const repositoryRoot = await mkdtemp(join(tmpdir(), 'scape-wbplus-release-'));
-	context.after(() => rm(repositoryRoot, { recursive: true, force: true }));
+	const repositoryRoot = await createTestTempDirectory(context, 'scape-wbplus-release-');
 	const binary = Buffer.from('wbplusrust executable fixture');
 	const archivePath = join(repositoryRoot, 'fixture.tar.gz');
 	await writeFile(join(repositoryRoot, 'wbplusrust'), binary);

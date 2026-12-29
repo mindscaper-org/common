@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 
 const OWNER = Object.freeze({ name: 'final-prefix-owner' });
@@ -11,8 +11,7 @@ const OTHER_OWNER = Object.freeze({ name: 'other-final-prefix-owner' });
 const PREFIX_BYTES = 32;
 
 test('declared final prefixes patch completed exact saves without changing their length', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-final-prefix-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-final-prefix-');
 	const destination = join(root, 'mix.wav');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
@@ -37,8 +36,7 @@ test('declared final prefixes patch completed exact saves without changing their
 });
 
 test('final-prefix declarations require an exact save of at least 32 bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-final-prefix-declaration-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-final-prefix-declaration-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());
@@ -69,8 +67,7 @@ test('final-prefix declarations require an exact save of at least 32 bytes', asy
 });
 
 test('a declared prefix is required after sequential bytes and can be patched only once', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-final-prefix-order-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-final-prefix-order-');
 	const targets = new SaveTargetStore();
 	const manager = new AtomicSaveManager({ targets });
 	context.after(() => manager.dispose());

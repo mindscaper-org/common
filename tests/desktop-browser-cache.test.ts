@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	configureDesktopBrowserCachesSync,
 	migrateDesktopBrowserCaches,
@@ -14,8 +14,7 @@ import {
 const CACHE_NAMES = ['Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'];
 
 async function fixture(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-browser-cache-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-browser-cache-');
 	return { root, sessionDataRoot: join(root, 'data', 'browser'), cacheRoot: join(root, 'cache') };
 }
 

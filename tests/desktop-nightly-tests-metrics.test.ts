@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsMetricsReport,
 	createDesktopNightlyTestsMetricsPlan,
@@ -162,8 +162,7 @@ test('metric diagnostics record partial observations and fail closed', () => {
 });
 
 test('metric diagnostic writer retains raw observations and a digest-bound summary', async (context) => {
-	const runRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-metrics-'));
-	context.after(() => rm(runRoot, { recursive: true, force: true }));
+	const runRoot = await createTestTempDirectory(context, 'soundscaper-nightly-metrics-');
 	const payloadRoot = join(runRoot, 'payload');
 	await mkdir(join(payloadRoot, 'config'), { recursive: true });
 	await writeFile(join(runRoot, 'console.log'), 'diagnostic marker', 'utf8');

@@ -1,17 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { runDesktopNightlyTests } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
 
 test('partial packaged-runtime metadata does not abort diagnostics', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-late-error-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-late-error-');
 	let childCalls = 0;
 	const completed = await runDesktopNightlyTests({
 		executablePath: '/opt/soundscaper-tests',

@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { ReleaseChecker, selectUpdate } from '../desktop/update-check.ts';
 import { compareVersions } from '../src/common/release/release-version.ts';
 
 test('desktop settings choose an OS locale and persist atomically', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	assert.equal((await settings.load(['fr-CA'])).locale, 'fr');
@@ -43,8 +43,7 @@ test('desktop startup uses the inferred locale when the settings directory is re
 });
 
 test('invalid settings fall back without trusting unknown locale values', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-invalid-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-invalid-');
 	const filePath = join(root, 'settings.json');
 	await writeFile(filePath, '{ broken json');
 	const settings = new DesktopSettingsStore(filePath);
@@ -52,8 +51,7 @@ test('invalid settings fall back without trusting unknown locale values', async 
 });
 
 test('a newer desktop settings file remains intact at startup and after a requested write', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-newer-schema-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-newer-schema-');
 	const filePath = join(root, 'settings.json');
 	const future = JSON.stringify({ schemaVersion: 2, futureSetting: ['keep this exact value'] });
 	await writeFile(filePath, future);
@@ -79,8 +77,7 @@ test('a manual update check can use the network even when its check timestamp ca
 });
 
 test('failed native-audio persistence rolls in-memory authority back', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-rollback-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-rollback-');
 	const filePath = join(root, 'state', 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	await settings.load(['en-US']);
@@ -94,8 +91,7 @@ test('failed native-audio persistence rolls in-memory authority back', async (co
 });
 
 test('failed native probe and effect-discovery persistence leave in-memory authority unchanged', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-controls-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-controls-');
 	const filePath = join(root, 'state', 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	await settings.load(['en-US']);
@@ -110,8 +106,7 @@ test('failed native probe and effect-discovery persistence leave in-memory autho
 });
 
 test('plugin discovery defaults on for new installations and preserves a saved opt-out', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-plugin-startup-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-plugin-startup-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	assert.equal((await settings.load(['en'])).nativePluginDiscoveryEnabled, true);
@@ -121,8 +116,7 @@ test('plugin discovery defaults on for new installations and preserves a saved o
 });
 
 test('Framescaper native media, hardware, and OFX authorities default off and persist independently', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-settings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-native-settings-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	const initial = await settings.load(['en-US']);
@@ -145,8 +139,7 @@ test('Framescaper native media, hardware, and OFX authorities default off and pe
 });
 
 test('concurrent whole-record setting changes serialize without losing durable fields', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-concurrent-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-concurrent-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	await settings.load(['en-US']);
@@ -168,8 +161,7 @@ test('concurrent whole-record setting changes serialize without losing durable f
 });
 
 test('the settings mutation queue remains live after a rolled-back write', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-liveness-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-settings-liveness-');
 	const directory = join(root, 'state');
 	const filePath = join(directory, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
@@ -191,8 +183,7 @@ test('the settings mutation queue remains live after a rolled-back write', async
 });
 
 test('native audio calibration and route preferences persist only for their exact opaque tuple', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-audio-settings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-native-audio-settings-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	await settings.load(['en']);
@@ -261,8 +252,7 @@ test('native audio calibration and route preferences persist only for their exac
 });
 
 test('native audio calibration refuses values the durable loader cannot restore', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-audio-calibration-bound-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-native-audio-calibration-bound-');
 	const filePath = join(root, 'settings.json');
 	const identity = {
 		inputDeviceId: 'native:wasapi:in:device-1',

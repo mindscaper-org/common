@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SUPPORTED_LOCALES } from '../desktop/constants.js';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { resolveLocale, validateLocale } from '../desktop/validation.js';
@@ -25,8 +24,7 @@ for (const { locale } of menuLocales) {
 		assert.equal(validateLocale(locale.toUpperCase()), locale);
 		assert.equal(resolveLocale([locale, 'en']), locale);
 
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-locale-'));
-		context.after(() => rm(root, { recursive: true, force: true }));
+		const root = await createTestTempDirectory(context, 'soundscaper-locale-');
 		const filePath = join(root, 'settings.json');
 		const settings = new DesktopSettingsStore(filePath);
 		await settings.load(['en']);
@@ -47,8 +45,7 @@ test('desktop OS locale selection resolves newly supported regional preferences'
 });
 
 test('desktop rejects languages without a committed editor route', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-locale-invalid-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-locale-invalid-');
 	const filePath = join(root, 'settings.json');
 	const settings = new DesktopSettingsStore(filePath);
 	await settings.load(['de']);

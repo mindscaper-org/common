@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	materializeProjectLibraryNativeBody,
 	ProjectLibraryVerifiedBodyReader,
@@ -52,8 +53,7 @@ test('native body materialization rejects links, digest changes, and cancelled c
 });
 
 test('a materialization refused at its destination preserves the existing file', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-existing-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-native-body-existing-');
 	const source = join(root, 'source.media');
 	const destination = join(root, 'scratch.media');
 	const bytes = Uint8Array.of(1, 2, 3, 4);
@@ -66,8 +66,7 @@ test('a materialization refused at its destination preserves the existing file',
 });
 
 test('a materialization cancelled while flushing discards its unfinished output', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-late-cancel-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-native-body-late-cancel-');
 	const source = join(root, 'source.media');
 	const destination = join(root, 'scratch.media');
 	const bytes = Uint8Array.of(1, 2, 3, 4);

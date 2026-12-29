@@ -2,16 +2,15 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { finalizeDesktopReleaseAssets } from '../scripts/lib/desktop-release-evidence.mjs';
 
 test('runtime manifests stay in CI and one SHA256SUMS covers all public downloads including Flatpak', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-release-evidence-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-release-evidence-');
 	const assetRoot = join(root, 'desktop');
 	const evidenceRoot = join(root, 'desktop-ci');
 	await mkdir(assetRoot);

@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { desktopRuntimeFixtureSourceIdentity, prepareDesktopRuntimeTestArtifact, validateDesktopRuntimeTestArtifact } from '../scripts/lib/node-test-desktop-runtime-artifact.ts';
 import { compileDesktopRuntimeTestFixture, DESKTOP_RUNTIME_TEST_FIXTURE_ENV, prepareDesktopRuntimeTestFixture } from '../scripts/lib/node-test-desktop-runtime-fixture.ts';
 
 test('fresh workflow artifacts authenticate source identity and output bytes before private runtime reuse', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-runtime-artifact-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'desktop-runtime-artifact-');
 	const fixtureRoot = join(root, 'shared');
 	let identity = 'source-a';
 	let compilations = 0;
@@ -36,8 +35,7 @@ test('fresh workflow artifacts authenticate source identity and output bytes bef
 });
 
 test('source changes during preparation discard the compiled artifact', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-artifact-dirty-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'desktop-artifact-dirty-');
 	let identity = 'before';
 	await assert.rejects(prepareDesktopRuntimeTestArtifact({ repositoryRoot: root, fixtureRoot: join(root, 'shared') }, async ({ outputRoot }) => {
 		await mkdir(outputRoot, { recursive: true });
@@ -108,8 +106,7 @@ test('different runner images decline unchanged artifacts while one fresh compil
 });
 
 async function sourceFixture(t: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-artifact-identity-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'desktop-artifact-identity-');
 	for (const directory of ['src/common/editor', 'src/common/i18n', 'desktop', 'scripts/lib', 'config/typescript', 'node_modules/typescript/lib', 'node_modules/esbuild/bin', 'node_modules/@esbuild/linux-x64/bin']) await mkdir(join(root, directory), { recursive: true });
 	const inputs = ['src/common/i18n/editor-copy-origin.ts', 'src/common/editor/source.ts', 'desktop/host.ts', 'scripts/lib/recipe.mjs',
 		'scripts/lib/desktop-project-library-expected-runtime-files.mjs',

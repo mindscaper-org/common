@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	prepareDesktopOsAudioCodecNativeRelease,
 	resolveDesktopOsAudioCodecNativeRequirement,
@@ -140,8 +140,7 @@ test('desktop preparation verifies before replacement, stages after it, and reco
 });
 
 async function buildFixture(context, target) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-desktop-os-codec-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-desktop-os-codec-');
 	const artifactPath = join(root, 'build', OS_AUDIO_CODEC_NATIVE_PAYLOAD_NAME);
 	const artifact = Buffer.from(`native-${target}`);
 	await mkdir(dirname(artifactPath), { recursive: true });

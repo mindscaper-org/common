@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createPackage } from '@electron/asar';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 
 import { packageDesktopNightlyTestProducts } from '../scripts/desktop-nightly-tests-products.mjs';
@@ -221,8 +221,7 @@ test('packaged-runtime Chromium arguments admit WebGL on hosted Linux renderers'
 });
 
 test('packaged runtime uses English accessible names on a German host', async (context) => {
-	const profile = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-locale-'));
-	context.after(() => rm(profile, { recursive: true, force: true }));
+	const profile = await createTestTempDirectory(context, 'soundscaper-packaged-locale-');
 	await seedDesktopNightlyPackagedLocale(profile);
 	const settings = new DesktopSettingsStore(join(profile, 'desktop-settings.json'));
 	assert.equal((await settings.load(['de-DE', 'de'])).locale, 'en');
@@ -326,8 +325,7 @@ test('packaged video benchmark seeds exact effects and drives localized controls
 });
 
 test('nightly product staging builds isolated Soundscaper, Framescaper and Motionscaper trees', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-products-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-nightly-products-');
 	const outputRoot = join(root, 'release/desktop-nightly-products');
 	const sourceRevision = '0123456789abcdef0123456789abcdef01234567';
 	const calls: Array<{

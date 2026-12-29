@@ -2,11 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { planLocalModelTransfers } from '../desktop/local-model-install-plan.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
 
@@ -18,8 +17,7 @@ const ARTIFACT: LocalModelArtifact = Object.freeze({
 });
 
 async function fixture(t: { after: (fn: () => unknown) => void }): Promise<FileLocalModelStore> {
-	const root = await mkdtemp(join(tmpdir(), 'scape-model-plan-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-model-plan-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 	return store;

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { desktopInstallerSigningIdentity } from '../scripts/lib/desktop-signing-config.cjs';
 import { setupDesktopSigningKeychain } from '../scripts/desktop-signing-keychain.mjs';
 
@@ -21,8 +21,7 @@ test('signed PKG builds require an Installer identity belonging to the app team'
 });
 
 test('the temporary keychain imports both app and installer certificates and removes the P12 files', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'installer-signing-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'installer-signing-');
 	const calls: Array<{ command: string; args: readonly string[] }> = [];
 	await setupDesktopSigningKeychain({
 		env: {
@@ -43,8 +42,7 @@ test('the temporary keychain imports both app and installer certificates and rem
 });
 
 test('missing installer credentials and failed imports never expose certificate passwords', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'installer-signing-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'installer-signing-');
 	const env = {
 		RUNNER_TEMP: root, GITHUB_ENV: join(root, 'github-env'),
 		MAC_CERTIFICATE_P12: Buffer.from('app').toString('base64'), MAC_CERTIFICATE_PASSWORD: 'app-secret',

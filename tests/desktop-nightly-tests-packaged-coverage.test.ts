@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsPackagedCoveragePlan,
 	preserveDesktopNightlyTestsCoverageEvidence,
@@ -72,8 +72,7 @@ test('packaged recovery uses the bundled product rather than an unrelated execut
 });
 
 test('coverage evidence preservation makes browser and Electron builds portable', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-evidence-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-evidence-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	const runRoot = join(temporaryRoot, 'run');
 	for (const [path, contents] of [
@@ -114,8 +113,7 @@ test('coverage evidence preservation makes browser and Electron builds portable'
 });
 
 test('packaged coverage phase preserves evidence before running Playwright', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-coverage-phase-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-nightly-coverage-phase-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	const runRoot = join(temporaryRoot, 'run');
 	for (const path of [

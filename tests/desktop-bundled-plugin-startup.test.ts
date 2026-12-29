@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_ORBITAMP_FACTORY_PATH, bundledNativePlugins } from '../desktop/bundled-native-plugins.ts';
 import { createBundledPluginStartup } from '../desktop/bundled-plugin-startup.ts';
 import { verifyBundledPluginCandidates } from '../desktop/bundled-plugin-verification.ts';
@@ -13,8 +13,7 @@ import { DesktopPluginRegistry, type PluginScanObservation } from '../desktop/pl
 import type { NativeAddonAvailability } from '../desktop/native-addon-payload.ts';
 
 async function fixture(context: { after(fn: () => Promise<void>): void }) {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-plugin-startup-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'bundled-plugin-startup-');
 	const artifacts = [];
 	for (const plugin of bundledNativePlugins('linux-x64')) {
 		const path = join(root, 'runtime', plugin.binaryPath), bytes = Buffer.from(plugin.name);

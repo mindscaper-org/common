@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createNativeMediaOutputTreeIdentity,
 	NATIVE_MEDIA_OUTPUT_TREE_MANIFEST,
@@ -194,8 +194,7 @@ interface TreeFixture {
 
 async function treeFixture(t: TestContext,
 	name = 'success'): Promise<TreeFixture> {
-	const directory = await mkdtemp(join(tmpdir(), `framescaper-output-tree-publication-${name}-`));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, `framescaper-output-tree-publication-${name}-`);
 	const rootPath = join(directory, 'exports');
 	await mkdir(rootPath);
 	const rootDetails = await lstat(rootPath, { bigint: true });

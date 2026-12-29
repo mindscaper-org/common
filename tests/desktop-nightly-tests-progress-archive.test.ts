@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync, readFileSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createPackage } from '@electron/asar';
 import { getCurrentFuseWire } from '@electron/fuses';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenDesktopNightlyTests from '../scripts/desktop-nightly-tests-after-pack.mjs';
 import { generateDesktopIcon } from '../scripts/desktop-icons.mjs';
 
@@ -51,8 +51,7 @@ test('the hardened nightly launcher renders and updates its archived progress pa
 		? 'The packaged Electron regression requires Linux with a display (use xvfb-run).'
 		: false,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly progress ü '));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly progress ü ');
 	const dist = await ensureElectronDist();
 	const executable = join(root, 'electron');
 	await copyFile(join(dist, 'electron'), executable);

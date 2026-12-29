@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, win32 } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { msiPackageVersion, prepareMsiProject, stageLongMsiSources } from '../scripts/lib/desktop-msi-project.ts';
 
 test('MSI versions preserve date/build/channel order within all three native field limits', () => {
@@ -56,8 +56,7 @@ test('MSI replacement runs the EXE migration after elevation and before installi
 });
 
 test('WiX binds long source paths from short aliases while retaining installed names', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-msi-source-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-msi-source-');
 	const applicationRoot = join(root, 'win-arm64-unpacked');
 	const projectDirectory = join(root, '__msi-arm64');
 	const first = 'a'.repeat(115), second = 'b'.repeat(115);

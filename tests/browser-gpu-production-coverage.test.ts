@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { absoluteSourceMapSources } from '../scripts/lib/build-source-map-relocation.mjs';
 import { assertBuiltLightscaperGpuCoverage } from '../scripts/lib/browser-gpu-production-coverage.mjs';
 
@@ -15,8 +15,7 @@ interface FunctionCoverage { functionName: string; isBlockCoverage: boolean; ran
 interface Entry { url: string; functions: FunctionCoverage[] }
 interface CachedMap { lineLengths: number[]; data: { version: 3; names: string[]; sources: string[]; sourcesContent?: Array<string | null>; x_soundscaper_source_sha256?: Array<string | null>; mappings: string } }
 async function fixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'browser-built-gpu-profile-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'browser-built-gpu-profile-');
 	const outputDirectory = join(root, '.wrangler/browser-products/lightscaper');
 	await mkdir(join(outputDirectory, 'assets'), { recursive: true });
 	const profile: { result: Entry[]; 'source-map-cache': Record<string, CachedMap> } = { result: [], 'source-map-cache': {} };

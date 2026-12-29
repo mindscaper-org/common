@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	AssistanceInstallCancelledError,
 	createAssistanceService,
@@ -92,8 +92,7 @@ function runtimeStub(available: boolean, reason: string | null = null) {
 }
 
 async function serviceIn(t: { after: (fn: () => unknown) => void }, overrides = {}) {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scape-assistance-service-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scape-assistance-service-');
 	return createAssistanceService({
 		userDataPath,
 		catalog: CATALOG,
@@ -128,8 +127,7 @@ test('status is pathless while the service keeps its models directory internally
 });
 
 test('a chosen models directory overrides the default', { timeout: 20_000 }, async (t) => {
-	const chosen = await mkdtemp(join(tmpdir(), 'scape-chosen-models-'));
-	t.after(() => rm(chosen, { recursive: true, force: true }));
+	const chosen = await createTestTempDirectory(t, 'scape-chosen-models-');
 	const service = await serviceIn(t, { settingsDirectory: chosen });
 
 	assert.equal(service.modelsDirectory, chosen);
@@ -238,8 +236,7 @@ test('install cancellation is typed and acknowledges only after transfer quiesce
 });
 
 test('an explicit seed-directory install has no network fallback', { timeout: 20_000 }, async (t) => {
-	const source = await mkdtemp(join(tmpdir(), 'scape-assistance-seed-'));
-	t.after(() => rm(source, { recursive: true, force: true }));
+	const source = await createTestTempDirectory(t, 'scape-assistance-seed-');
 	await writeFile(join(source, 'encoder.onnx'), ENCODER);
 	await writeFile(join(source, 'tokens.txt'), TOKENS);
 	let fetches = 0;
@@ -254,8 +251,7 @@ test('an explicit seed-directory install has no network fallback', { timeout: 20
 });
 
 test('offline install cancellation also waits for the active filesystem operation', { timeout: 20_000 }, async (t) => {
-	const source = await mkdtemp(join(tmpdir(), 'scape-assistance-seed-cancel-'));
-	t.after(() => rm(source, { recursive: true, force: true }));
+	const source = await createTestTempDirectory(t, 'scape-assistance-seed-cancel-');
 	await writeFile(join(source, 'encoder.onnx'), ENCODER);
 	await writeFile(join(source, 'tokens.txt'), TOKENS);
 	const capacityEntered = deferred<void>();
@@ -374,8 +370,7 @@ test('garbage collection and installed notices are explicit authenticated servic
 });
 
 test('service relocation changes authority only after verified settings persistence', { timeout: 20_000 }, async (t) => {
-	const targetParent = await mkdtemp(join(tmpdir(), 'scape-assistance-relocate-'));
-	t.after(() => rm(targetParent, { recursive: true, force: true }));
+	const targetParent = await createTestTempDirectory(t, 'scape-assistance-relocate-');
 	const target = join(targetParent, 'models');
 	let persisted: string | null = null;
 	const service = await serviceIn(t, {
@@ -404,8 +399,7 @@ test('an unavailable runtime is reported rather than hidden', { timeout: 20_000 
 });
 
 test('a catalog that disagrees with the licensing register fails at construction', { timeout: 20_000 }, async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'scape-assistance-service-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'scape-assistance-service-');
 
 	assert.throws(
 		() => createAssistanceService({
@@ -420,8 +414,7 @@ test('a catalog that disagrees with the licensing register fails at construction
 });
 
 test('platform and memory constraints gate every installation ingress', { timeout: 20_000 }, async (t) => {
-	const source = await mkdtemp(join(tmpdir(), 'scape-assistance-incompatible-seed-'));
-	t.after(() => rm(source, { recursive: true, force: true }));
+	const source = await createTestTempDirectory(t, 'scape-assistance-incompatible-seed-');
 	await writeFile(join(source, 'encoder.onnx'), ENCODER);
 	await writeFile(join(source, 'tokens.txt'), TOKENS);
 	let fetches = 0;

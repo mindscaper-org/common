@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assertAssistanceOnnxAudioModelBindingV1,
 } from '../desktop/assistance-operation-family-execution.ts';
@@ -49,8 +49,7 @@ async function fixture(
 	overrides: Readonly<Record<string, string>> = {},
 ) {
 	const spec = { ...taskSpec(task), ...overrides };
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-onnx-audio-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-onnx-audio-');
 	const wave = encodeWav([samples], {
 		sampleRate: spec.sampleRate, bitDepth: 32, float: true, dither: false,
 	});

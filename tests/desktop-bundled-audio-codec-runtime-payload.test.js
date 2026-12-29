@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	BUNDLED_AUDIO_CODEC_RUNTIME_MANIFEST_NAME,
 	DESKTOP_BUNDLED_AUDIO_CODEC_CONTROL_FILES,
@@ -26,8 +26,7 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function stagedFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bundled-payload-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bundled-payload-');
 	const desktopRoot = join(root, 'desktop');
 	for (const file of DESKTOP_BUNDLED_AUDIO_CODEC_ISOLATION_FILES) {
 		const output = join(desktopRoot, file.path);

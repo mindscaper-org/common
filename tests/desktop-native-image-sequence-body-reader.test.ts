@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	NativeImageSequenceVerifiedBodyReader,
 } from '../desktop/native-image-sequence-body-reader.ts';
@@ -14,8 +14,7 @@ import { digestImageSequencePath, readImageSequenceRange } from '../desktop/nati
 import { NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
 
 test('verified body reader authenticates an unchanged asset only once across range reads', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'image-sequence-body-reader-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'image-sequence-body-reader-');
 	const path = join(directory, 'body.pack');
 	const bytes = Uint8Array.of(1, 2, 3, 4, 5, 6);
 	await writeFile(path, bytes);
@@ -36,8 +35,7 @@ test('verified body reader authenticates an unchanged asset only once across ran
 });
 
 test('concurrent cold reads share the same source-pack authentication', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'image-sequence-concurrent-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'image-sequence-concurrent-');
 	const path = join(directory, 'body.pack');
 	const bytes = Uint8Array.of(1, 2, 3, 4, 5, 6);
 	await writeFile(path, bytes);
@@ -57,8 +55,7 @@ test('concurrent cold reads share the same source-pack authentication', async (t
 });
 
 test('a range outside the source pack is refused before hashing its body', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'image-sequence-invalid-range-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'image-sequence-invalid-range-');
 	const path = join(directory, 'body.pack');
 	await writeFile(path, Uint8Array.of(1, 2, 3));
 	const reader = new NativeImageSequenceVerifiedBodyReader(() => {
@@ -69,8 +66,7 @@ test('a range outside the source pack is refused before hashing its body', async
 });
 
 test('a range keeps reading after partial filesystem reads and rejects early EOF', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'image-sequence-partial-read-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'image-sequence-partial-read-');
 	const path = join(directory, 'body.pack');
 	await writeFile(path, Uint8Array.of(1, 2, 3, 4, 5, 6));
 	const handle = await open(path, 'r');
@@ -87,8 +83,7 @@ test('a range keeps reading after partial filesystem reads and rejects early EOF
 });
 
 test('a source-pack digest includes the exact final partial chunk', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'image-sequence-partial-digest-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'image-sequence-partial-digest-');
 	const path = join(directory, 'body.pack');
 	const bytes = Buffer.alloc(NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_MAXIMUM_CHUNK_BYTES + 3, 5);
 	bytes.set([2, 3, 4], bytes.byteLength - 3);

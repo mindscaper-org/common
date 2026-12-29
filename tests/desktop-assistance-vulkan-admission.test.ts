@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import candidates from '../config/assistance-runtime-family-supply-candidates.json' with { type: 'json' };
 import {
 	describeAssistanceRuntimeFamilyAvailability,
@@ -64,8 +64,7 @@ test('Vulkan requires a separate executable companion and cannot grant another b
 });
 
 test('availability authenticates both binaries and passes the bound GPU path across the process wire', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-vulkan-admission-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-vulkan-admission-');
 	const { target, manifest } = fixture('llama-cpp', 'linux-x64');
 	const targetRoot = join(root, manifest.runtimePrefix, target.id);
 	await mkdir(join(targetRoot, 'gpu'), { recursive: true });

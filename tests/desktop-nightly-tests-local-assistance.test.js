@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsLocalAssistancePlan,
 	runDesktopNightlyTestsLocalAssistancePhase,
@@ -47,8 +47,7 @@ test('the model plan explicitly enables real downloads and session-scoped covera
 });
 
 test('an interrupted diagnostic phase does not start model downloads afterwards', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'nightly-model-interrupted-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'nightly-model-interrupted-');
 	let childCalls = 0;
 	const result = await runDesktopNightlyTests({
 		...OPTIONS, outputRoot, product: { id: 'soundscaper-nightly-tests', name: 'Nightly tests', version: '1.0.0' },
@@ -63,8 +62,7 @@ test('an interrupted diagnostic phase does not start model downloads afterwards'
 });
 
 test('the real-model phase preserves a failing child result for the nightly verdict', async (context) => {
-	const runRoot = await mkdtemp(join(tmpdir(), 'nightly-model-phase-'));
-	context.after(() => rm(runRoot, { recursive: true, force: true }));
+	const runRoot = await createTestTempDirectory(context, 'nightly-model-phase-');
 	let calls = 0;
 	const result = await runDesktopNightlyTestsLocalAssistancePhase({ ...OPTIONS, runRoot }, {
 		runPlaywright: async (plan) => {
@@ -79,8 +77,7 @@ test('the real-model phase preserves a failing child result for the nightly verd
 });
 
 test('nightly model failures fail the overall run after the four earlier phases finish', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'nightly-model-run-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'nightly-model-run-');
 	const phases = [];
 	let active = 0;
 	const result = await runDesktopNightlyTests({

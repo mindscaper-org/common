@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { _electron, expect } from '@playwright/test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const OPEN_FIXTURE_WINDOW = 'cpu-profiling-test:open-window';
@@ -15,8 +16,7 @@ test('Help opens the desktop CPU panel and real effect CPU is sampled independen
 	skip: process.platform !== 'linux' || !process.env.DISPLAY ? 'Requires Electron and a display (use xvfb-run).' : false,
 	timeout: 60000,
 }, async context => {
-	const temporary = await mkdtemp(join(tmpdir(), 'cpu-profiling-'));
-	context.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(context, 'cpu-profiling-');
 	await build({ absWorkingDir: root, entryPoints: {
 		renderer: 'tests/fixtures/cpu-profiling-desktop-renderer.tsx',
 		'cpu-profile-worklet': 'src/common/editor/engine/cpu-profile-worklet.ts',

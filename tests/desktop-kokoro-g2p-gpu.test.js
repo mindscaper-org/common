@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import recipe from '../config/assistance-kokoro-g2p-gpu-build.json' with { type: 'json' };
 import {
 	desktopKokoroG2pGpuBuildPlan, validateKokoroG2pGpuRecipe, verifyFrozenKokoroG2pGpu,
@@ -41,11 +42,9 @@ test('Kokoro GPU build refuses foreign target runners and source recipe drift', 
 });
 
 test('freezing preserves exactly the authenticated GPU native closure', async (t) => {
-	const { mkdtemp, rm, writeFile } = await import('node:fs/promises');
-	const { tmpdir } = await import('node:os');
+	const { rm, writeFile } = await import('node:fs/promises');
 	const { join } = await import('node:path');
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-frozen-g2p-gpu-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-frozen-g2p-gpu-');
 	const bytes = Buffer.from('authenticated native bytes');
 	const files = [{ path: 'native.dll', byteLength: bytes.byteLength,
 		sha256: createHash('sha256').update(bytes).digest('hex') }];
@@ -71,11 +70,9 @@ test('the Python GPU and phonemizer boundaries run with only the Python standard
 test('a Windows CRLF checkout preserves every pinned GPU recipe source', async (t) => {
 	const { execFile } = await import('node:child_process');
 	const { promisify } = await import('node:util');
-	const { copyFile, mkdir, mkdtemp, rm } = await import('node:fs/promises');
-	const { tmpdir } = await import('node:os');
+	const { copyFile, mkdir, rm } = await import('node:fs/promises');
 	const { dirname, join } = await import('node:path');
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-g2p-gpu-source-checkout-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-g2p-gpu-source-checkout-');
 	await copyFile(new URL('../.gitattributes', import.meta.url), join(root, '.gitattributes'));
 	for (const path of Object.keys(recipe.recipeFiles)) {
 		await mkdir(dirname(join(root, path)), { recursive: true });

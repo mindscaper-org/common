@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DESKTOP_EXPECTED_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-runtime.mjs';
 import { desktopProductRuntimeFiles } from '../scripts/lib/desktop-product-package-files.mjs';
 import { assertStagedDesktopImportsResolve } from '../scripts/lib/desktop-staged-import-hygiene.mjs';
@@ -22,8 +22,7 @@ test('Framescaper retains every audio.com module statically imported by the shar
 		...ts.sys, onUnRecoverableConfigFileDiagnostic: diagnostic => { throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')); },
 	});
 	assert.ok(configuration);
-	const compiledRoot = await mkdtemp(join(tmpdir(), 'scape-audiocom-runtime-'));
-	context.after(() => rm(compiledRoot, { recursive: true, force: true }));
+	const compiledRoot = await createTestTempDirectory(context, 'scape-audiocom-runtime-');
 	await mkdir(join(compiledRoot, 'desktop'));
 	for (const member of MEMBERS) {
 		assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(member), `Global runtime must contain ${member}`);

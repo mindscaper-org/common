@@ -2,19 +2,18 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { link, lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { migrateDesktopProjectLibraries } from '../desktop/desktop-project-library-migration.ts';
 import { openProjectLibraryDirectoryLock, projectLibraryLocationDirectory } from '../desktop/project-library-directory-lock.ts';
 
 const legacyCopyTests = { skip: process.platform !== 'linux' && process.platform !== 'win32' };
 
 async function fixture(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-library-migration-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-library-migration-');
 	const legacyAppDataPath = join(root, 'config');
 	const projectLibraryAppDataPath = join(root, 'data');
 	return { root, legacyAppDataPath, projectLibraryAppDataPath };

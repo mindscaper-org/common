@@ -2,18 +2,17 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdir, mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
+import { mkdir, truncate, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { MAX_JAVASCRIPT_CHUNK_BYTES, checkBuildChunks } from '../scripts/check-build-chunks.mjs';
 import { auditBrowserBundleCodecComposition } from '../scripts/lib/browser-bundle-codec-audit.mjs';
 
 test('browser bundle audit rejects every application-supplied FFmpeg seam', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-browser-codecs-');
 	await mkdir(join(root, 'assets'));
 	await writeFile(join(root, 'index.html'), '<script src="/assets/editor.js"></script>');
 	await writeFile(join(root, 'assets/editor.js'), 'const provider = "dedicated-browser-codecs";');
@@ -42,8 +41,7 @@ test('browser bundle audit rejects every application-supplied FFmpeg seam', asyn
 });
 
 test('browser bundle audit inspects asset names without rejecting desktop FFmpeg terminology', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-browser-codecs-');
 	await mkdir(join(root, 'assets'));
 	await writeFile(join(root, 'index.html'), '<script src="/assets/editor.js"></script>');
 	await writeFile(
@@ -59,8 +57,7 @@ test('browser bundle audit inspects asset names without rejecting desktop FFmpeg
 });
 
 test('browser bundle audit admits only the dynamic trim-media FFmpeg closure', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-browser-codecs-');
 	await mkdir(join(root, 'assets'));
 	await writeFile(join(root, 'index.html'), '<script src="/assets/editor.js"></script>');
 	await writeFile(
@@ -101,8 +98,7 @@ test('browser bundle audit admits only the dynamic trim-media FFmpeg closure', a
 });
 
 test('the production build gate runs the browser codec audit', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-browser-codecs-');
 	context.mock.method(console, 'log', () => {});
 	await mkdir(join(root, 'assets'));
 	await writeFile(join(root, 'assets/editor.js'), 'const provider = "dedicated-browser-codecs";');
@@ -116,8 +112,7 @@ test('the production build gate runs the browser codec audit', async (context) =
 });
 
 test('the production gate uses one filesystem inventory for the codec and byte limits', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-browser-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-browser-codecs-');
 	const assets = join(root, 'assets');
 	const entry = join(assets, 'editor.js');
 	const font = join(assets, 'caption.woff2');

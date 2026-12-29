@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	BUNDLED_AUDIO_CODEC_IDS,
 	normalizeBundledAudioCodecHelperConfiguration,
@@ -21,8 +21,7 @@ import { createBundledAudioCodecElectronSpawn } from '../desktop/bundled-audio-c
 // Exercise the build manifest, runtime verifier, helper admission and Electron
 // transport together; independent unit fixtures previously hid inventory drift.
 test('every authenticated packaged codec closure is admitted unchanged by its helper and transport', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'codec-closure-admission-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'codec-closure-admission-');
 	for (const file of DESKTOP_BUNDLED_AUDIO_CODEC_ISOLATION_FILES) {
 		const output = join(root, file.path);
 		await mkdir(dirname(output), { recursive: true });

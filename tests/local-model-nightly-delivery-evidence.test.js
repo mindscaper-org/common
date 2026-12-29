@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -12,6 +11,7 @@ import { promisify } from 'node:util';
 
 import { createPackage } from '@electron/asar';
 import electronPath from 'electron';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import catalog from '../config/local-model-catalog.json' with { type: 'json' };
 import { assistanceRuntimeFamiliesForModel } from '../desktop/assistance-runtime-model-supply.ts';
 
@@ -179,8 +179,7 @@ test('nightly evidence requires complete artifact progress and authenticated ins
 });
 
 test('package identity binds the exact staged application, manifest, target, and source revision', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'nightly-package-identity-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'nightly-package-identity-');
 	const productRoot = join(payloadRoot, 'products');
 	await mkdir(join(productRoot, 'framescaper'), { recursive: true });
 	const nightlyManifest = Buffer.from(`${JSON.stringify({
@@ -213,8 +212,7 @@ test('package identity binds the exact staged application, manifest, target, and
 });
 
 test('package identity hashes raw ASAR bytes when the nightly tests run through Electron', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'nightly-package-electron-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'nightly-package-electron-');
 	const productRoot = join(payloadRoot, 'products');
 	const applicationSource = join(payloadRoot, 'application');
 	await mkdir(join(productRoot, 'framescaper'), { recursive: true });

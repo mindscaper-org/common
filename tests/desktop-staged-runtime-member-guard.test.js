@@ -15,12 +15,12 @@
  */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DESKTOP_EXPECTED_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-runtime.mjs';
 import { assertStagedDesktopImportsResolve } from '../scripts/lib/desktop-staged-import-hygiene.mjs';
 
@@ -46,8 +46,7 @@ test('every runtime member a raw desktop source imports is one the compile emits
 });
 
 test('staging refuses a desktop tree that imports a runtime member staging never produced', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-runtime-member-guard-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-runtime-member-guard-');
 	const applicationRoot = join(temporaryRoot, 'desktop');
 	await mkdir(join(applicationRoot, 'project-library-runtime', 'desktop'), { recursive: true });
 	await writeFile(join(applicationRoot, 'project-library-runtime', 'desktop', 'shipped.js'),
@@ -66,8 +65,7 @@ test('staging refuses a desktop tree that imports a runtime member staging never
 });
 
 test('staging refuses bare package imports excluded from the desktop asar', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-asar-package-import-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-asar-package-import-');
 	const applicationRoot = join(temporaryRoot, 'desktop');
 	await mkdir(join(applicationRoot, 'project-library-runtime', 'desktop'), { recursive: true });
 	await writeFile(join(applicationRoot, 'project-library-runtime', 'desktop', 'helper-contract.js'),

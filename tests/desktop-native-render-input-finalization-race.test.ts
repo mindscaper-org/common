@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import { sendHelperDataPlaneFile } from '../desktop/helper-data-plane-io.ts';
 import { FramescaperNativeRenderInputStaging } from
@@ -38,8 +38,7 @@ test('render-input finalization serializes with claims and remains abandonable u
 });
 
 async function receivedStage(context: test.TestContext, suffix: string) {
-	const root = await mkdtemp(join(tmpdir(), `framescaper-finalize-${suffix}-`));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, `framescaper-finalize-${suffix}-`);
 	const envelope = createNativeMediaPlanEnvelopeV1(nativeQueueSmallStaticAudioPlanV8());
 	const audio = float32Wav(1_000, 1_000, 2);
 	const source = join(root, 'source.wav');

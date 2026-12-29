@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface FulfilledRoute {
 	readonly body: Uint8Array;
@@ -69,8 +70,7 @@ test('a supplied overwrite renderer uses its own response policy and survives cl
 });
 
 async function createFixture(context: TestContext): Promise<{ root: string; module: RendererModule }> {
-	const root = await mkdtemp(join(tmpdir(), 'overwrite-renderer-payload-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'overwrite-renderer-payload-');
 	for (const file of [
 		'tests/browser/helpers/original-overwrite-desktop-video.js',
 		'scripts/lib/static-response-headers.mjs',

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	sha256ExternalFfmpegRegularFile,
 	spawnExternalFfmpegProcess,
@@ -15,8 +15,7 @@ import {
 } from '../desktop/external-ffmpeg-process-security.ts';
 
 test('one external FFmpeg process authority launches without a shell in the private cwd and environment', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-process-security-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-ffmpeg-process-security-');
 	const script = [
 		'process.stdout.write(JSON.stringify({',
 		'cwd: process.cwd(), token: process.env.SECURITY_TEST_TOKEN, argument: process.argv[1]',
@@ -44,8 +43,7 @@ test('one external FFmpeg process authority launches without a shell in the priv
 });
 
 test('one external FFmpeg digest authority hashes regular files and preserves caller-owned refusal errors', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-digest-security-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-ffmpeg-digest-security-');
 	const executable = join(directory, 'ffmpeg');
 	const bytes = Buffer.from('reviewed external ffmpeg executable');
 	await writeFile(executable, bytes);

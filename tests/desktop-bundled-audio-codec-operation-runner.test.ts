@@ -2,10 +2,9 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 import {
@@ -52,8 +51,7 @@ class FakeChild implements BundledAudioCodecChild {
 }
 
 async function scratch(context: TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-bundled-runner-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-bundled-runner-');
 	return root;
 }
 

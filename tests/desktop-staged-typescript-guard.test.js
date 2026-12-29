@@ -10,12 +10,12 @@
  */
 
 import assert from 'node:assert/strict';
-import { access, cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createBundledAudioCodecRuntimeManifest } from '../desktop/bundled-audio-codec-runtime-payload.mjs';
 import {
 	DESKTOP_RUNTIME_PACKAGE_IMPORTS,
@@ -35,8 +35,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TYPESCRIPT_SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"][^'"]*\.[cm]?tsx?['"]/u;
 
 test('the staged desktop tree carries no TypeScript specifier and resolves every runtime alias', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-staged-guard-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-staged-guard-');
 	const runtimeRoot = join(temporaryRoot, 'runtime');
 	const applicationDesktopRoot = join(temporaryRoot, 'application', 'desktop');
 	await compileDesktopRuntimeTestFixture({ repositoryRoot: ROOT, outputRoot: runtimeRoot });

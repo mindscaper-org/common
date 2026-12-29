@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceBasicPitchWorkerAdapterV1 } from '../desktop/assistance-onnx-basic-pitch-worker.ts';
 import { createAssistanceOnnxRuntimeWorkerAdapterV1 } from '../desktop/assistance-onnx-runtime-worker.ts';
 import type { AssistanceOnnxRuntimeModuleV1, AssistanceOnnxTensorV1 } from '../desktop/assistance-onnx-runtime-worker.ts';
@@ -36,8 +36,7 @@ function predictions() {
 		[outputNames[2]!]: tensor(new Float32Array(172 * 264), [1, 172, 264]) };
 }
 async function fixture(context: TestContext, sampleCount = 22_050, mediaType = 'application/vnd.soundscaper.midi-notes+json') {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-basic-pitch-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-basic-pitch-');
 	const input = join(root, 'audio.wav'), output = join(root, 'notes.json'), model = join(root, 'nmp.onnx');
 	const pcm = new Float32Array(sampleCount); pcm[0] = 0.25;
 	const wave = encodeWav([pcm], { sampleRate: 22_050, bitDepth: 32, float: true, dither: false });

@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createDeliveryPresetService } from '../src/common/editor/controller/export/delivery-preset-service.ts';
 import { importDeliveryPresets } from '../src/common/editor/delivery-preset-store.ts';
 
 test('exporting different non-Latin delivery preset names does not collapse them onto one filename', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-next-preset-files-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-next-preset-files-');
 	const names: string[] = [];
 	let id = 0;
 	const service = createDeliveryPresetService({

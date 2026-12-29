@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { nativeTierScanEntry } from './helpers/desktop-native-tier-fixtures.js';
 
 const ELECTRON = 'stub-electron:vamp-analyzer-registration';
@@ -81,8 +81,7 @@ function runtimeFixture() {
 }
 
 async function deferredDiscoveryFixture(t) {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'vamp-scan-revocation-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'vamp-scan-revocation-');
 	const rootPath = join(userDataPath, 'plug-ins');
 	const binaryPath = join(rootPath, 'reverb.so');
 	await mkdir(rootPath);
@@ -180,8 +179,7 @@ test('Vamp registration routes analyzer discovery and decisions without changing
 
 test('the generic plug-in registration routes Vamp scans, inventory and decisions to the analyzer runtime', async (t) => {
 	const fixture = runtimeFixture();
-	const userDataPath = await mkdtemp(join(tmpdir(), 'vamp-main-registration-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'vamp-main-registration-');
 	const handlers = new Map();
 	const channels = new Proxy({}, { get: (_target, name) => String(name) });
 	const scanner = {
@@ -274,8 +272,7 @@ test('format consent revocation cancels only that deferred scan and publishes no
 });
 
 test('production composition shares discovery authority and streams through the injected analyzer backend', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'vamp-production-registration-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'vamp-production-registration-');
 	const rootPath = join(userDataPath, 'vamp');
 	await mkdir(rootPath);
 	const calls = [];
@@ -344,8 +341,7 @@ test('production composition shares discovery authority and streams through the 
 });
 
 test('two analyzer helper faults accrue in the shared durable host quarantine and refuse a restart', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'vamp-quarantine-registration-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'vamp-quarantine-registration-');
 	const rootPath = join(userDataPath, 'vamp');
 	await mkdir(rootPath);
 	const failure = Object.assign(new Error('analyzer helper exited'), { cause_: 'helper-exit' });
@@ -426,8 +422,7 @@ test('two analyzer helper faults accrue in the shared durable host quarantine an
 });
 
 test('repeated analyzer configuration refusals do not charge the plug-in host quarantine', async (t) => {
-	const userDataPath = await mkdtemp(join(tmpdir(), 'vamp-refusal-registration-'));
-	t.after(() => rm(userDataPath, { recursive: true, force: true }));
+	const userDataPath = await createTestTempDirectory(t, 'vamp-refusal-registration-');
 	const rootPath = join(userDataPath, 'vamp');
 	await mkdir(rootPath);
 	const failure = Object.assign(new Error('configuration refused'), { code: 'configuration-refused' });

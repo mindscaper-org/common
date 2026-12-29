@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { HELPER_JOB_RESOURCE_HARD_LIMITS, normalizeHelperResourcePolicy } from '../desktop/helper-resource-policy.ts';
 import { PLUGIN_SCAN_RESOURCE_POLICY } from '../desktop/plugin-scan-service.ts';
 import { createSoundscaperProfessionalPluginPeer, type ProfessionalPluginPeerLauncher } from '../desktop/soundscaper-professional-plugin-peer.ts';
@@ -24,8 +24,7 @@ test('plugin scans admit the measured Ozone initialization peak within the exist
 
 for (const format of ['vst2', 'vst3', 'clap'] as const) {
 	test(`trusted ${format} requests allocation compatibility only for legacy VST2`, async (context) => {
-		const temporary = await mkdtemp(join(tmpdir(), 'plugin-allocation-policy-'));
-		context.after(() => rm(temporary, { recursive: true, force: true }));
+		const temporary = await createTestTempDirectory(context, 'plugin-allocation-policy-');
 		const path = join(await realpath(temporary), `effect.${format === 'vst2' ? 'dll' : format}`);
 		await writeFile(path, 'candidate');
 		const [bytes, metadata] = await Promise.all([readFile(path), stat(path)]);

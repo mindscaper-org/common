@@ -1,11 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import {
-	lstat, mkdir, mkdtemp, readFile,
-	readdir, rm, symlink, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createTestTempDirectory } from './test-temp-directory.ts';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { NIGHTLY_MOTION_FIXTURE_INPUTS } from '../../scripts/lib/desktop-nightly-tests-motion-fixture-inputs.mjs';
 import { NIGHTLY_BROWSER_MEDIA_INPUTS } from '../../scripts/lib/desktop-nightly-tests-browser-media-inputs.mjs';
@@ -35,8 +32,7 @@ const OCR_FIXTURE_FONT_FILE = 'inter-latin-700-normal.woff2';
  */
 
 export async function createFixture(context) {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-stage-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-nightly-stage-');
 	const repositoryRoot = join(temporaryRoot, 'repository');
 	const outputRoot = join(repositoryRoot, '.desktop-build/nightly-tests');
 	await writeFixtureFile(repositoryRoot, 'package.json', `${JSON.stringify({

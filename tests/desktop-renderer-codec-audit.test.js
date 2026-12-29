@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { auditDesktopRendererCodecComposition } from '../scripts/lib/desktop-renderer-codec-audit.mjs';
 import { productStandInAliasesFor } from '../scripts/lib/product-aliases.mjs';
 
 test('desktop renderer audit rejects every browser FFmpeg runtime seam', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-desktop-renderer-codecs-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-desktop-renderer-codecs-');
 	await mkdir(join(root, 'assets'));
 	await writeFile(join(root, 'index.html'), '<script src="/assets/editor.js"></script>');
 	await writeFile(join(root, 'assets/editor.js'), 'const provider = "desktop-main-process";');

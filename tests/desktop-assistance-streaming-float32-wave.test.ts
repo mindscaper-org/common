@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createNodeAssistanceFloat32WaveStorageV1 } from
 	'../desktop/assistance-streaming-float32-wave.ts';
 import type { AssistanceRuntimeFamilyInputGrantV1, AssistanceRuntimeFamilyOutputGrantV1 } from
@@ -17,8 +17,7 @@ import { createWavHeader } from '../src/common/editor/wav.js';
 const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
 test('rollback preserves an assistance WAV after its publication was committed', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-wave-commit-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-wave-commit-');
 	const outputPath = join(await realpath(root), 'output.wav');
 	await writeFile(outputPath, new Uint8Array());
 	const metadata = await stat(outputPath, { bigint: true });
@@ -48,8 +47,7 @@ test('rollback preserves an assistance WAV after its publication was committed',
 });
 
 test('assistance WAV publication rejects cancellation at its final write', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-wave-cancel-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-wave-cancel-');
 	const outputPath = join(await realpath(root), 'output.wav');
 	await writeFile(outputPath, new Uint8Array());
 	const metadata = await stat(outputPath, { bigint: true });
@@ -79,8 +77,7 @@ test('assistance WAV publication rejects cancellation at its final write', async
 });
 
 test('assistance WAV reads reject cancellation at their final range read', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-wave-read-cancel-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-wave-read-cancel-');
 	const inputPath = join(await realpath(root), 'input.wav');
 	const bytes = new Uint8Array(52);
 	bytes.set(createWavHeader({ sampleRate: 48_000, channelCount: 1, totalFrames: 2,

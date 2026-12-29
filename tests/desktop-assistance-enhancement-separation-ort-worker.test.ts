@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAssistanceOnnxRuntimeWorkerAdapterV1,
 	type AssistanceOnnxRuntimeModuleV1,
@@ -108,8 +108,7 @@ async function enhancementFixture(
 	context: TestContext,
 	overrides: Readonly<{ audio?: Uint8Array; modelId?: string; artifactRole?: string }> = {},
 ) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-deepfilter-ort-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-deepfilter-ort-');
 	const inputBytes = overrides.audio ?? audio();
 	const modelBytes = Buffer.from('deepfilter-network');
 	const auxiliaryBytes = auxiliary();
@@ -147,8 +146,7 @@ async function enhancementFixture(
 }
 
 async function separationFixture(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-tiger-ort-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-tiger-ort-');
 	const inputBytes = audio(2_048, 44_100);
 	const modelBytes = Buffer.from('converted-tiger-network');
 	const input = join(root, 'audio.wav');

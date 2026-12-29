@@ -3,14 +3,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-	access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, symlink, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, chmod, copyFile, mkdir, readFile, realpath, readdir, stat, symlink, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type {
 	FramescaperMediaHostDescriptor,
 	FramescaperMediaHostExecutableDescriptor,
@@ -206,8 +204,7 @@ test('native legacy ingest publishes one temporary range and releases the privat
 });
 
 async function isolatedMediaFixture(context: test.TestContext, hostBinary?: string) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-isolated-media-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-isolated-media-');
 	const runtime = join(root, 'runtime');
 	const outputRoot = join(root, 'output');
 	const scratchPath = join(root, 'scratch');

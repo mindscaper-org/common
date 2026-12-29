@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createDeliveryReportForPlan } from '../src/common/editor/delivery-conversion-inventory.ts';
 import {
 	M6_LOUDNESS_ITEM_CODES,
@@ -432,8 +432,7 @@ test('the collector re-checks that the workload still owns its fixtures and metr
 });
 
 test('the collected diagnostic lands as a passed file and never overwrites one', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m6-quality-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-m6-quality-');
 	const collected = await collectM6ReferenceMasterQuality(
 		{ measurementPath: 'record.json', outputDirectory: directory },
 		{ processEnvironment: {}, config: CONFIG, readMeasurement: () => measurement() },

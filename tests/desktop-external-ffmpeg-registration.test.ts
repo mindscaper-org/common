@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { registerExternalFfmpegPreferences } from '../desktop/external-ffmpeg-registration.mjs';
 import { createExternalFfmpegInstallerBroker, planExternalFfmpegInstall } from '../desktop/external-ffmpeg-installer.ts';
 import { registerExternalFfmpegPreferenceMainIpc } from '../desktop/external-ffmpeg-preference-main-ipc.ts';
@@ -311,8 +311,7 @@ test('registration hides Install when the existing package manager is unavailabl
 
 for (const platform of ['darwin', 'win32']) {
 	test(`${platform} installer opt-in discovers FFmpeg once and respects later Clear`, async (context) => {
-		const userDataPath = await mkdtemp(join(tmpdir(), 'installer-registration-'));
-		context.after(() => rm(userDataPath, { recursive: true, force: true }));
+		const userDataPath = await createTestTempDirectory(context, 'installer-registration-');
 		await writeFile(join(userDataPath, 'ffmpeg-installer-consent'), '1\n');
 		const settings = settingsFixture();
 		let probes = 0;

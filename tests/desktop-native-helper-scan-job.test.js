@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	MAXIMUM_SCAN_ENTRIES,
 	SCANNABLE_PLUGIN_FORMATS,
@@ -273,8 +273,7 @@ test('a real scan of the fixture root classifies every benign candidate', { skip
 	// The crash and hang fixtures really abort and really hang — that is what
 	// they are for — so this scans a root built from the benign ones only. A
 	// supervised helper is the only place the hostile ones may be inspected.
-	const benignRoot = await mkdtemp(join(tmpdir(), 'soundscaper-benign-fixtures-'));
-	context.after(() => rm(benignRoot, { recursive: true, force: true }));
+	const benignRoot = await createTestTempDirectory(context, 'soundscaper-benign-fixtures-');
 	const source = fixturePluginDirectory(ROOT, hostTarget.id);
 	for (const name of await readdir(source)) {
 		if (name.startsWith('crash') || name.startsWith('hang')) continue;

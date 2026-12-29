@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { runDesktopNightlyTestsPlaywrightChild } from '../scripts/lib/desktop-nightly-tests-playwright-child.mjs';
 
 test('a timed-out model operation still closes its host and attaches Electron diagnostics', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-model-timeout-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-model-timeout-');
 	const playwrightURL = new URL('../node_modules/@playwright/test/index.mjs', import.meta.url).href;
 	const fixtureURL = new URL('./electron/local-assistance-models/model-test-fixture.ts', import.meta.url).href;
 	const cliPath = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));

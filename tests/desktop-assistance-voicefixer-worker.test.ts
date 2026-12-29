@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 import { runAssistanceRuntimeFamilyWorkerJobV1 } from '../desktop/assistance-runtime-family-worker-entry.ts';
 import { createAssistanceOnnxRuntimeWorkerAdapterV1,
@@ -18,8 +18,7 @@ const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('h
 const JOB = 'a'.repeat(40);
 
 async function fixture(t: TestContext, frames: number, gpu = false, version = '1.0.0') {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-reuse-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-reuse-');
 	const channels = [new Float32Array(frames).fill(0.5), new Float32Array(frames).fill(-0.25)];
 	const bytes = encodeWav(channels, { sampleRate: 48_000, bitDepth: 32, float: true, dither: false });
 	const model = Buffer.from('authenticated-fixture');

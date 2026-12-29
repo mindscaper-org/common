@@ -2,11 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { parseFragment } from 'parse5';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 
 import {
@@ -396,8 +395,7 @@ test('every build reports the observed graph sizes rather than only breaking on 
 test('a build logs its observed graphs and writes them next to the bundle', async (context) => {
 	const logged = [];
 	context.mock.method(console, 'log', (line) => logged.push(String(line)));
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-startup-graph-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-startup-graph-');
 
 	const plugin = enforceStartupGraphBudgets('framescaper');
 	const bundle = fixtureBundle();

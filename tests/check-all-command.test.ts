@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { NODE_TEST_SHARD_IDS } from '../scripts/lib/node-test-shards.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -21,8 +21,7 @@ if (supported) {
 }
 
 for (const runtime of ['fixture', 'systemd'] as const) test(`check-all command schedules fixture jobs, reports failures, waits for fresh coverage and cleans up (${runtime})`, { skip: runtime === 'fixture' ? !setupSupported : !supported, timeout: 30_000 }, async context => {
-	const fixture = await mkdtemp(join(tmpdir(), 'scape-check-all-command-'));
-	context.after(() => rm(fixture, { recursive: true, force: true }));
+	const fixture = await createTestTempDirectory(context, 'scape-check-all-command-');
 	await mkdir(join(fixture, 'scripts/lib'), { recursive: true });
 	await mkdir(join(fixture, 'node_modules/@playwright/test'), { recursive: true });
 	await mkdir(join(fixture, 'node_modules/electron'));

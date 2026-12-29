@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	MAXIMUM_SCREENSHOT_BYTES,
 	checkInstallScreenshots,
@@ -50,8 +50,7 @@ test('every declared screenshot is committed as a PNG of exactly the declared si
 });
 
 test('a screenshot the repository does not have fails the check rather than a browser', async (context) => {
-	const emptyRoot = await mkdtemp(join(tmpdir(), 'soundscaper-install-screenshot-test-'));
-	context.after(() => rm(emptyRoot, { recursive: true, force: true }));
+	const emptyRoot = await createTestTempDirectory(context, 'soundscaper-install-screenshot-test-');
 	await assert.rejects(
 		checkInstallScreenshots({ repositoryRoot: emptyRoot }),
 		/soundscaper-wide\.png is declared but the repository has no such file/u,
@@ -59,8 +58,7 @@ test('a screenshot the repository does not have fails the check rather than a br
 
 	// A file that exists at the wrong size is the failure a bare existence check
 	// would wave through: the manifest would keep promising 1280x800.
-	const wrongSize = await mkdtemp(join(tmpdir(), 'soundscaper-install-screenshot-test-'));
-	context.after(() => rm(wrongSize, { recursive: true, force: true }));
+	const wrongSize = await createTestTempDirectory(context, 'soundscaper-install-screenshot-test-');
 	for (const declaration of installScreenshotDeclarations(wrongSize)) {
 		await mkdir(dirname(declaration.path), { recursive: true });
 		await copyFile(installScreenshotDeclarations()[0].path, declaration.path);
@@ -157,8 +155,7 @@ test('the shared headers revalidate the screenshot directory exactly as they do 
 
 /** One generated shell for one product, carrying the committed screenshots. */
 async function productShell(context, productId) {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-install-screenshot-shell-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-install-screenshot-shell-');
 	for (const [path, contents] of Object.entries({
 		'index.html': '<!doctype html><title>Root</title>',
 		'en/index.html': '<!doctype html><title>Editor</title>',

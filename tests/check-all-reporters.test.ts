@@ -2,20 +2,19 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import type { TestCase, TestResult } from '@playwright/test/reporter';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import CheckAllBrowserReporter from '../scripts/check-all-browser-reporter.ts';
 import { createCheckOutputReader, type CheckProgress } from '../scripts/lib/check-all-output.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
 test('Node reporter reports a fast failure before an earlier slow file completes and omits passing result lines', { timeout: 10_000 }, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-check-reporter-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-check-reporter-');
 	await writeFile(join(directory, 'a.test.mjs'), `import test from 'node:test'; import {setTimeout} from 'node:timers/promises'; test('slow first file', async () => { await setTimeout(600); });`);
 	await writeFile(join(directory, 'b.test.mjs'), `import test from 'node:test'; import assert from 'node:assert/strict'; test('fast failure', () => assert.equal(1, 2)); test('quiet success', () => {});`);
 	const events: CheckProgress[] = [];

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsDualOriginPlan,
 	runDesktopNightlyTestsDualOriginPhase,
@@ -55,8 +55,7 @@ test('dual-origin coverage plan shares the browser profile directory and isolate
 });
 
 test('dual-origin coverage serves the authenticated reciprocal builds and closes them', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'nightly-dual-origin-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'nightly-dual-origin-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	const runRoot = join(temporaryRoot, 'run');
 	for (const [productId, origin] of [
@@ -102,8 +101,7 @@ test('dual-origin coverage serves the authenticated reciprocal builds and closes
 });
 
 test('dual-origin coverage reuses an already bound authenticated product pair', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'nightly-dual-origin-reuse-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'nightly-dual-origin-reuse-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	for (const [productId, origin] of [
 		['soundscaper', SOUNDSCAPER_ORIGIN],
@@ -140,8 +138,7 @@ test('dual-origin coverage reuses an already bound authenticated product pair', 
 });
 
 test('dual-origin coverage refuses an active origin that disagrees with build evidence', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'nightly-dual-origin-active-stale-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'nightly-dual-origin-active-stale-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	for (const [productId, origin] of [
 		['soundscaper', SOUNDSCAPER_ORIGIN],
@@ -165,8 +162,7 @@ test('dual-origin coverage refuses an active origin that disagrees with build ev
 });
 
 test('dual-origin coverage refuses stale product identity before opening a server', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'nightly-dual-origin-stale-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'nightly-dual-origin-stale-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	for (const productId of ['soundscaper', 'framescaper']) {
 		const manifest = join(payloadRoot, 'sites', productId, '.browser-product-build.json');
@@ -192,8 +188,7 @@ test('dual-origin coverage refuses stale product identity before opening a serve
 });
 
 test('dual-origin coverage preserves a primary failure when server shutdown also fails', async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'nightly-dual-origin-close-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'nightly-dual-origin-close-');
 	const payloadRoot = join(temporaryRoot, 'payload');
 	for (const [productId, origin] of [
 		['soundscaper', SOUNDSCAPER_ORIGIN],
@@ -228,8 +223,7 @@ test('dual-origin coverage preserves a primary failure when server shutdown also
 });
 
 test('the nightly runtime runs only GPU, performance, packaged desktop, and real-model phases', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-runner-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-runner-');
 	const plans: DesktopNightlyTestsPlaywrightPlan[] = [];
 	let closeCalls = 0;
 	const completed = await runDesktopNightlyTests({

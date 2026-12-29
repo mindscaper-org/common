@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	generateOfflineApplicationShell,
 	MAXIMUM_INSTALL_ASSET_BYTES,
@@ -56,8 +56,7 @@ test('one byte beyond the approved install maximum is refused by both worker ent
 });
 
 test('a generated Framescaper install above eight MiB passes its actual worker admission', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'offline-install-parity-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'offline-install-parity-');
 	const fixtureFile = async (path: string, bytes: string | Uint8Array): Promise<void> => {
 		const target = join(outputRoot, path);
 		await mkdir(dirname(target), { recursive: true });

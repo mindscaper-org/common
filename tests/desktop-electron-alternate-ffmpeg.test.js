@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	ELECTRON_ALTERNATE_FFMPEG_MANIFEST,
 	normalizeElectronAlternateFfmpegManifest,
@@ -36,8 +36,7 @@ test('alternate Electron FFmpeg evidence covers exactly five targets and exclude
 });
 
 test('post-package verification binds the exact alternate library during package finalization', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-electron-ffmpeg-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-electron-ffmpeg-');
 	const bytes = Buffer.from('fixture Electron alternate media library');
 	const manifest = fixtureManifest('linux-x64', bytes);
 	const path = join(root, 'libffmpeg.so');

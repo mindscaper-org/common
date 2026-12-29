@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createLlamaBuildWorkDirectory, desktopLlamaCppBuildPlan, llamaCompilerProvenance,
 	patchLlamaCppCompletion, stageDesktopLlamaCppRuntime } from '../scripts/lib/desktop-assistance-llama-runtime.mjs';
 
@@ -107,8 +107,7 @@ test('llama builds a separate Vulkan executable on every Windows and Linux targe
 });
 
 test('llama staging rejects changed source archives before compilation', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'llama-stage-test-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'llama-stage-test-');
 	const cacheRoot = join(root, 'cache');
 	const source = join(cacheRoot, 'llama-cpp', 'fe8156f789011f6ea0baf6917ea09f88b89d9554');
 	await mkdir(source, { recursive: true });

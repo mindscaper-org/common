@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	privacyPolicyContent,
 	privacyPolicyLocale,
@@ -162,8 +162,7 @@ test('the public legal policy includes the SignPath application notices in both 
 test('the static route generator emits dialog-only policy application routes, including /privacy/', async (t) => {
 	for (const productId of ['soundscaper', 'framescaper']) {
 		await t.test(productId, async () => {
-			const outputRoot = await mkdtemp(join(tmpdir(), `scape-privacy-${productId}-`));
-			t.after(() => rm(outputRoot, { recursive: true, force: true }));
+			const outputRoot = await createTestTempDirectory(t, `scape-privacy-${productId}-`);
 			await writeBuildFixture(outputRoot);
 			await execFileAsync(process.execPath, staticRouteGeneratorArguments(outputRoot), {
 				cwd: process.cwd(),

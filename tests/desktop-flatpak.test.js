@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
-import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
@@ -11,6 +10,7 @@ import { promisify } from 'node:util';
 
 import { createPackageFromStreams } from '@electron/asar';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { buildDesktopFlatpak, parseDesktopFlatpakArguments } from '../scripts/desktop-flatpak.mjs';
 import { readProductReleaseLines, resolveProductApplicationVersion, resolveProductDesktopMetadata } from '../scripts/lib/product-release-lines.mjs';
 
@@ -132,8 +132,7 @@ test('Flatpak refuses a builder that changes authenticated application bytes', r
 });
 
 async function createFixture(context, { product = 'soundscaper', arch = 'x64', metadata = {}, archiveProduct = product } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-flatpak-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-flatpak-');
 	const productName = product === 'framescaper' ? 'Framescaper' : 'Soundscaper';
 	const releaseLines = await readProductReleaseLines();
 	const version = resolveProductApplicationVersion(product, releaseLines);

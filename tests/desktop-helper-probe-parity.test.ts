@@ -11,12 +11,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { probeVideoSourceWithFfmpegCore } from '../desktop/helper-probe-engine.js';
 import {
 	buildFfmpegVideoTimingProbeArgs,
@@ -87,8 +87,7 @@ function rendererEquivalentProbe(core: LoadedCore, inputName: string, bytes: Uin
 }
 
 test('native helper probe results agree exactly with the wasm parser path on shared fixtures', { timeout: 600_000 }, async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-helper-parity-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-helper-parity-');
 	const core = await loadPinnedCore();
 	core.setLogger(() => {});
 	const fixtures = [
@@ -139,8 +138,7 @@ test('native helper probe results agree exactly with the wasm parser path on sha
 });
 
 test('native helper probe fails closed on tampered engine payloads and swapped media identity', { timeout: 600_000 }, async (context) => {
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'scape-helper-mismatch-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'scape-helper-mismatch-');
 	const mediaPath = join(temporaryRoot, 'granted.bin');
 	await writeFile(mediaPath, new Uint8Array(64));
 	const config = await engineConfig();

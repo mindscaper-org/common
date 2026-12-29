@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { planMsiPayload } from '../scripts/lib/desktop-msi-payload.ts';
 import { extractMsiApplication } from '../scripts/lib/desktop-msi-extraction.mjs';
 import { msiNsisMigrationAction } from '../scripts/lib/desktop-msi-project.ts';
@@ -36,8 +36,7 @@ test('MSI table reconstruction resolves long names and refuses paths outside the
 });
 
 test('MSI extraction reconstructs authenticated file paths without running an installation', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-msi-extract-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-msi-extract-');
 	const extractedRoot = join(root, 'application');
 	const commands: string[][] = [];
 	const execute = async (command: string, args: readonly string[]) => {
@@ -61,8 +60,7 @@ test('MSI extraction reconstructs authenticated file paths without running an in
 });
 
 test('Linux reads MSI tables and embedded cabinets for the same installed-file audit', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-msi-linux-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-msi-linux-');
 	const extractedRoot = join(root, 'application');
 	const input = { artifact: join(root, 'installer.msi'), extractedRoot, sevenZip: '/tools/7z', productId: 'soundscaper' };
 	const table = (name: string, columns: string, ...rows: string[]) =>

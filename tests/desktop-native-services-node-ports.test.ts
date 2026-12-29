@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
-import { link, lstat, mkdtemp, mkdir, readFile, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, lstat, mkdir, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createFramescaperNativeServicesNodePorts } from '../desktop/native-services-node-ports.ts';
 import { createFramescaperNativePublicationNodePort } from '../desktop/native-services-publication-node-port.ts';
 import { publishVerifiedNativeMediaOutput } from '../desktop/native-services-publication.ts';
@@ -17,8 +17,7 @@ const JOB_ID = 'ab'.repeat(20);
 const PLAN = 'cd'.repeat(32);
 
 test('node ports bind roots, non-recursive scans, scratch cleanup, and publication to exact filesystem identities', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-ports-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-ports-');
 	const durableRoot = join(temporary, 'exports');
 	const scratchRoot = join(temporary, 'scratch');
 	await mkdir(durableRoot);
@@ -97,8 +96,7 @@ test('node ports bind roots, non-recursive scans, scratch cleanup, and publicati
 });
 
 test('node ports reject a selected symlink and never follow a symlink publication component', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-ports-symlink-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-ports-symlink-');
 	const durableRoot = join(temporary, 'exports');
 	const rootLink = join(temporary, 'exports-link');
 	await mkdir(durableRoot);
@@ -119,8 +117,7 @@ test('node ports reject a selected symlink and never follow a symlink publicatio
 });
 
 test('file publication falls back to same-filesystem rename when hard links are unsupported', async (t) => {
-	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-no-links-'));
-	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const rootPath = await createTestTempDirectory(t, 'framescaper-native-no-links-');
 	const rootStat = await lstat(rootPath, { bigint: true });
 	const grant = Object.freeze({
 		grantId: 'ef'.repeat(16), rootPath,
@@ -142,8 +139,7 @@ test('file publication falls back to same-filesystem rename when hard links are 
 });
 
 test('native publication accepts a dot-prefixed name within the selected root', async (t) => {
-	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-dot-output-'));
-	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const rootPath = await createTestTempDirectory(t, 'framescaper-native-dot-output-');
 	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
 	const selection = await ports.selectRoot();
 	assert.ok(selection);
@@ -156,8 +152,7 @@ test('native publication accepts a dot-prefixed name within the selected root', 
 });
 
 test('a failed temporary-file cleanup rolls back only the native output link', async (t) => {
-	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-link-cleanup-'));
-	t.after(() => rm(rootPath, { recursive: true, force: true }));
+	const rootPath = await createTestTempDirectory(t, 'framescaper-native-link-cleanup-');
 	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
 	const selection = await ports.selectRoot();
 	assert.ok(selection);
@@ -177,8 +172,7 @@ test('a failed temporary-file cleanup rolls back only the native output link', a
 });
 
 test('a failed file readback rolls back the authenticated output and preserves a replacement', async (context) => {
-	const rootPath = await mkdtemp(join(tmpdir(), 'framescaper-native-readback-'));
-	context.after(() => rm(rootPath, { recursive: true, force: true }));
+	const rootPath = await createTestTempDirectory(context, 'framescaper-native-readback-');
 	const ports = createFramescaperNativeServicesNodePorts({ scratchRoot: rootPath, selectDirectory: async () => rootPath });
 	const selection = await ports.selectRoot();
 	assert.ok(selection);
@@ -214,8 +208,7 @@ test('a failed file readback rolls back the authenticated output and preserves a
 });
 
 test('watch locator registration keeps the path main-private and rejects post-registration tamper', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-native-watch-locator-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-native-watch-locator-');
 	const durableRoot = join(temporary, 'watched');
 	await mkdir(durableRoot);
 	const videoPath = join(durableRoot, 'clip.mp4');
@@ -273,8 +266,7 @@ test('watch locator registration keeps the path main-private and rejects post-re
 });
 
 test('watched hard links keep each entry name bound to its own path', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-watch-hard-links-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-watch-hard-links-');
 	const camera = join(directory, 'camera.mov');
 	const alternate = join(directory, 'alternate.mov');
 	await writeFile(camera, 'camera');
@@ -310,8 +302,7 @@ test('watched hard links keep each entry name bound to its own path', async (con
 });
 
 test('a mixed watch folder only reads metadata for matching regular files', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-watch-mixed-files-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-watch-mixed-files-');
 	await writeFile(join(directory, 'CAMERA.MOV'), 'camera');
 	await writeFile(join(directory, '.unpublished.mov'), 'scratch');
 	for (let index = 0; index < 64; index += 1) {

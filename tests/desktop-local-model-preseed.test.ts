@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { LocalModelCapacity } from '../desktop/local-model-capacity.ts';
 import {
 	installPreseededLocalModel,
@@ -36,8 +36,7 @@ const ENTRY: PreseededLocalModelEntry = Object.freeze({
 });
 
 async function fixture(t: { after: (fn: () => unknown) => void }) {
-	const parent = await mkdtemp(join(tmpdir(), 'scape-model-preseed-'));
-	t.after(() => rm(parent, { recursive: true, force: true }));
+	const parent = await createTestTempDirectory(t, 'scape-model-preseed-');
 	const root = join(parent, 'store');
 	const source = join(parent, 'seed');
 	await mkdir(source);

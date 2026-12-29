@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createFramescaperNativeQueueCapacityProviderV3,
 } from '../desktop/native-queue-capacity-provider-v3.ts';
@@ -101,8 +100,7 @@ test('multiple pre-materialized scratch promises cannot overcommit raw volume fr
 });
 
 test('the production sampler uses real bounded host and scratch-volume observations', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'framescaper-capacity-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'framescaper-capacity-');
 	const provider = createFramescaperNativeQueueCapacityProviderV3({
 		scratchRoot: join(temporary, 'managed-scratch'),
 	});

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assertAssistanceOnnxTextEmbeddingModelBindingV1,
 } from '../desktop/assistance-operation-family-execution.ts';
@@ -40,8 +40,7 @@ async function fixture(
 	inputText: string,
 	overrides: Readonly<{ modelId?: string; version?: string; tokenizer?: Uint8Array }> = {},
 ) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-nomic-onnx-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-nomic-onnx-');
 	const artifacts = { ...nomicTokenizerArtifactFixture(),
 		...(overrides.tokenizer ? { tokenizer: overrides.tokenizer } : {}) };
 	const values = Object.freeze({

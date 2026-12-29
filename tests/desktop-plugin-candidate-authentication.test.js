@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, cp, mkdir, mkdtemp, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, cp, mkdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticatePluginCandidate } from '../desktop/plugin-candidate-authentication.mjs';
 import { snapshotAuthenticatedPluginCandidate } from '../desktop/plugin-candidate-snapshot.mjs';
 import { authenticatePluginBinary } from '../desktop/plugin-binary-authentication.mjs';
@@ -143,7 +143,6 @@ test('default snapshot custody canonicalizes the platform temporary-directory al
 });
 
 async function fixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-plugin-candidate-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-plugin-candidate-');
 	return root;
 }

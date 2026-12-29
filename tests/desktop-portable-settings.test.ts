@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { configureDesktopStorage } from '../desktop/desktop-storage-bootstrap.ts';
 import { createSoundscaperDesktopProjectLibraryPaths } from '../desktop/soundscaper-project-library-contract.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
@@ -20,8 +20,7 @@ interface FixtureOptions {
 }
 
 async function fixture(t: test.TestContext, options: FixtureOptions = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-portable-settings-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-portable-settings-');
 	const home = join(root, 'home');
 	const executableDirectory = join(root, 'application');
 	const portableRoot = join(executableDirectory, 'Portable Settings');

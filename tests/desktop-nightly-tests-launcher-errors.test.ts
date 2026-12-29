@@ -2,10 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface Observation {
 	exitCode: number;
@@ -15,8 +16,7 @@ interface Observation {
 }
 
 async function launch(context: TestContext, scenario: string) {
-	const root = await mkdtemp(join(tmpdir(), 'nightly-launcher-errors-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'nightly-launcher-errors-');
 	const entry = new URL('../desktop/nightly-tests-main.mjs', import.meta.url).href;
 	const modules = {
 			'electron/main': `

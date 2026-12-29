@@ -2,9 +2,9 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
@@ -26,8 +26,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const format of ['sowt', 'twos', 'wav'] as const) test(`desktop SESX File Open retains its genuine adjacent ${format} recording`, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'p4-sesx-quicktime-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'p4-sesx-quicktime-');
 	const codec = { ...createMemoryFfmpeg(), decode: () => Promise.reject(new Error('QuickTime PCM must use its existing packet decoder.')) };
 	const original = format === 'wav' ? new File([Uint8Array.from(encodeWav([new Float32Array(4800).fill(.25)], { sampleRate: 48_000, float: true }))], 'Control.wav', { type: 'audio/wav' })
 		: nativeQuickTimePcmFixture(format);
@@ -93,8 +92,7 @@ test('native QuickTime admission keeps chooser, MIME and confined SESX read auth
 		assert.equal(acceptsFile(purpose, '/selected/Recording.mov.exe'), false);
 	}
 	assert.equal(mimeTypeForPath('/selected/Recording.MOV'), 'video/quicktime');
-	const directory = await mkdtemp(join(tmpdir(), 'p4-mov-authority-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'p4-mov-authority-');
 	const folder = join(directory, 'selected'); await mkdir(folder);
 	const sessionPath = join(folder, 'Session.sesx'); await writeFile(sessionPath, '<sesx/>');
 	const bytes = new Uint8Array(await nativeQuickTimePcmFixture('sowt').arrayBuffer());

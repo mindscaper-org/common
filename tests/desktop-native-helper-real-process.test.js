@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { describeNativeAddonAvailability } from '../desktop/native-addon-payload.ts';
 import {
 	SYNTHETIC_ENGINE_MODES,
@@ -49,8 +49,7 @@ test('the native helper runs the verified addon across a real Electron utility p
 		return;
 	}
 
-	const temporaryRoot = await mkdtemp(join(tmpdir(), 'soundscaper-native-helper-'));
-	context.after(() => rm(temporaryRoot, { recursive: true, force: true }));
+	const temporaryRoot = await createTestTempDirectory(context, 'soundscaper-native-helper-');
 	const applicationRoot = join(temporaryRoot, 'application');
 	await compileDesktopRuntimeTestFixture({ repositoryRoot: ROOT, outputRoot: join(temporaryRoot, 'runtime') });
 	await stageDesktopApplicationSources({

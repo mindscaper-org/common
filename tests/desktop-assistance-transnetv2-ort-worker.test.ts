@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 import {
 	createAssistanceOnnxRuntimeWorkerAdapterV1,
@@ -47,8 +47,7 @@ function framePack(frameCount = 51, width = 48, sourceStart = 0): Uint8Array {
 
 async function fixture(context: TestContext, inputValue: Uint8Array | readonly Uint8Array[] = framePack(),
 	outputMediaType = 'application/vnd.soundscaper.shot-boundaries+json') {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-transnet-ort-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-transnet-ort-');
 	const inputBytes = inputValue instanceof Uint8Array ? [inputValue] : inputValue;
 	const inputs = inputBytes.map((_, index) => join(root, `frames-${String(index)}.pack`));
 	const model = join(root, 'transnetv2.onnx');
@@ -189,8 +188,7 @@ test('the TransNetV2 worker rejects unscaled frames and foreign graph signatures
 });
 
 test('subject detection fails closed when its composite authenticated artifact set is incomplete', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-subject-ort-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-subject-ort-');
 	const input = join(root, 'frames.pack');
 	const faceModel = join(root, 'yunet.onnx');
 	const objectModel = join(root, 'dfine.onnx');

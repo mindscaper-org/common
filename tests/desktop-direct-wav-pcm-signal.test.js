@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { appendFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DIRECT_AIFF_SMOKE_FILE_BYTES, DIRECT_WAV_SMOKE_FILE_BYTES } from '../desktop/direct-wav-smoke.js';
 import { DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE } from '../scripts/lib/desktop-direct-aiff-smoke-file.mjs';
 import {
@@ -163,8 +163,7 @@ test('renderer and verifier share one derived completed-file byte contract', () 
 });
 
 test('completed-file verification produces identical signal evidence across one-byte and odd reads', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-wav-signal-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-wav-signal-');
 	const samples = [-100, -1, 0, 1, 100];
 	const wav = pcmWav(SMALL_GEOMETRY, interleavedPcm(samples, SMALL_GEOMETRY.channelCount));
 	const path = join(root, 'signal.wav');

@@ -1,20 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { runSessionSystemctl } from '../scripts/lib/check-all-session.ts';
 import { startLimitedProcess } from '../scripts/lib/check-all-process.ts';
 
 const skipShellFixtures = process.platform === 'win32';
 
 async function fixture(context: TestContext) {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-systemctl-fixture-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-systemctl-fixture-');
 	await writeFile(join(directory, 'systemctl'), `#!${process.execPath}
 import { appendFileSync, writeFileSync } from 'node:fs';
 const entry = { args: process.argv.slice(2), runtime: process.env.XDG_RUNTIME_DIR, address: process.env.DBUS_SESSION_BUS_ADDRESS };

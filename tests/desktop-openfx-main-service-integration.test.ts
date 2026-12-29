@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	HelperSupervisionError,
 	type HelperJobRequest,
@@ -413,8 +413,7 @@ interface FixtureOptions {
 }
 
 async function createFixture(context: TestContext, options: FixtureOptions = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-ofx-main-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-ofx-main-');
 	const pluginPath = join(root, 'conformance.ofx');
 	const scannerPath = join(root, 'scanner');
 	const runtimePath = join(root, 'runtime');

@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createPackagedWebAssemblyAuthenticator } from '../scripts/lib/packaged-webassembly-coverage.mjs';
 
 const WASM = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
@@ -110,8 +110,7 @@ test('packaged authentication stays bound to unique immutable prelaunch records'
 });
 
 async function workspace(context: { after(callback: () => Promise<void>): void }) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-wasm-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-wasm-');
 	return root;
 }
 

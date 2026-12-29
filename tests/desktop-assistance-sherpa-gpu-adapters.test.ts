@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createSherpaRecognizerFactory } from '../desktop/assistance-sherpa-recognizer.ts';
 import { createSherpaVadFactory } from '../desktop/assistance-sherpa-vad.ts';
 import { createSherpaDiarizerFactory } from '../desktop/assistance-sherpa-diarizer.ts';
@@ -179,8 +179,7 @@ test('Sherpa VAD restarts a failed GPU attempt with fresh output and monotone pr
 });
 
 test('Sherpa recognition replays reviewed VAD ranges after GPU failure without duplicate results or decreasing progress', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-gpu-range-retry-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'sherpa-gpu-range-retry-');
 	const activityPath = join(root, 'activity.json');
 	const { audioPath } = await writeSherpaVadWave(t, new Float32Array(48_000));
 	await writeFile(activityPath, JSON.stringify({ sampleRate: 16_000,

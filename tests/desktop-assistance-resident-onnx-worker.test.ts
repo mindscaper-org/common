@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 import { createAssistanceRuntimeFamilyThreadWorkerSpawner } from '../desktop/assistance-runtime-family-thread-worker.ts';
 import { createAssistanceFramePackV1 } from '../src/common/editor/assistance/binary-formats-v1.ts';
@@ -13,8 +13,7 @@ import { createAssistanceFramePackV1 } from '../src/common/editor/assistance/bin
 const hash = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 
 test('the real resident worker authenticates fresh jobs, reuses model math and retires after tampering', { timeout: 15_000 }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-resident-worker-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-resident-worker-');
 	const input = join(root, 'input.pack'), model = join(root, 'model.onnx'), trace = join(root, 'trace.txt'), entrypoint = join(root, 'runtime.mjs');
 	const inputBytes = Buffer.concat(createAssistanceFramePackV1({ width: 48, height: 27, timescale: 1_000,
 		frames: [{ sourceFrame: 0, presentationTick: '0', rgba: new Uint8Array(48 * 27 * 4) }] }));

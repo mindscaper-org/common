@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { eagerImportsOfLazyOwners, sourceModules } from './helpers/eager-chunk-group-crossings.ts';
 
 test('source inventories normalize directory separators before matching chunk owners', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'chunk-source-modules-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'chunk-source-modules-');
 	await mkdir(join(root, 'nested'));
 	await writeFile(join(root, 'entry.js'), '');
 	await writeFile(join(root, 'nested', 'leaf.ts'), '');
@@ -23,8 +22,7 @@ test('source inventories normalize directory separators before matching chunk ow
 });
 
 test('the eager crossing scan reads each module once and excludes worker roots', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'eager-chunk-crossings-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'eager-chunk-crossings-');
 	const editor = join(root, 'src', 'common', 'editor');
 	const lazy = join(editor, 'controller', 'export', 'internal');
 	const main = join(editor, 'video-retime-runtime-mapping.ts');

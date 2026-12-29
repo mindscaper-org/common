@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_AUDIO_CODEC_FILES } from '../desktop/bundled-audio-codec-inventory.js';
 
 import {
@@ -94,7 +94,6 @@ export const worker = new URL(${expression}, import.meta.url);
 });
 
 async function fixtureRoot(context) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-reachability-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-runtime-reachability-');
 	return root;
 }

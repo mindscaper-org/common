@@ -3,14 +3,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import {
-	lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	receiveHelperDataPlaneFile,
@@ -288,8 +286,7 @@ async function authorityFixture(t: TestContext,
 		readonly runJob?: (request: NativeMediaHelperPoolJobRequest, ordinal: number) => Promise<unknown>;
 	}> = {},
 ): Promise<Fixture> {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-sequence-decode-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'framescaper-sequence-decode-');
 	const root = join(directory, 'authority');
 	const scratchRoot = join(directory, 'scratch');
 	const objects = join(root, 'objects');

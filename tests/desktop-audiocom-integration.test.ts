@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DesktopAudiocomSessionStore, createDesktopAudiocomProxy, createDesktopAudiocomIntegration,
 } from '../desktop/audiocom-integration.ts';
@@ -75,8 +75,7 @@ test('desktop audio.com proxy restricts routes and uploads and drops renderer-co
 });
 
 test('desktop audio.com stores sessions with safeStorage and uses memory when secure storage is unavailable', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-audiocom-session-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-audiocom-session-');
 	const safeStorage = {
 		isEncryptionAvailable: () => true, getSelectedStorageBackend: () => 'keychain',
 		encryptString: (value: string) => Buffer.from(Buffer.from(value).toString('base64')),

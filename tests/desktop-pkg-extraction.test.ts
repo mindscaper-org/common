@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { extractPkgApplication } from '../scripts/lib/desktop-pkg-extraction.mjs';
 import { writeDesktopPkgFixture } from './helpers/desktop-pkg-fixture.ts';
 import { pkgCodeSignatureSidecar } from './helpers/desktop-pkg-appledouble-fixture.ts';
@@ -17,8 +17,7 @@ const portableInspectorSkip = portableInspectorAvailable ? false
 	: 'The portable package-audit fixture requires Linux and the CI 7-Zip inspector.';
 
 test('PKG content auditing expands without executing installer scripts and authenticates /Applications layout', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-extraction-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-extraction-');
 	const extractedRoot = join(root, 'content');
 	const artifact = join(root, 'Soundscaper-1.0.0-mac-arm64.pkg');
 	const calls: [string, readonly string[]][] = [];
@@ -36,8 +35,7 @@ test('PKG content auditing expands without executing installer scripts and authe
 });
 
 test('PKG content auditing rejects relocated, symlinked, foreign or extra payloads', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-invalid-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-invalid-');
 	const mutations = ['location', 'identity', 'extra-file', 'extra-component', 'symlink', 'optional-payload'] as const;
 	for (const mutation of mutations) {
 		const extractedRoot = join(root, mutation);
@@ -70,8 +68,7 @@ test('PKG content auditing rejects relocated, symlinked, foreign or extra payloa
 test('portable PKG auditing extracts a real XAR, gzip and CPIO without running installer scripts', {
 	skip: portableInspectorSkip,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-portable-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-portable-');
 	const artifact = join(root, 'Soundscaper-1.0.0-mac-arm64.pkg');
 	await writeDesktopPkgFixture(artifact);
 	const payload = await extractPkgApplication({ artifact, extractedRoot: join(root, 'content'),
@@ -85,8 +82,7 @@ test('portable PKG auditing extracts a real XAR, gzip and CPIO without running i
 test('portable PKG auditing refuses extra payloads, components, relocation and escaping paths or links', {
 	skip: portableInspectorSkip,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-portable-invalid-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-portable-invalid-');
 	const scenarios = [{ optionalPayload: true }, { extraComponent: true }, { installLocation: '/tmp' },
 		{ symlinkTarget: '/tmp' }, { symlinkTarget: '../../outside' }, { payloadEscape: true }];
 	for (const [index, options] of scenarios.entries()) {
@@ -101,8 +97,7 @@ test('portable PKG auditing refuses extra payloads, components, relocation and e
 test('portable PKG auditing accepts productbuild metadata without Unix modes', {
 	skip: portableInspectorSkip,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-productbuild-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-productbuild-');
 	const artifact = join(root, 'Soundscaper-1.0.0-mac-arm64.pkg');
 	await writeDesktopPkgFixture(artifact, { xarMetadata: {
 		Distribution: { mode: null },
@@ -117,8 +112,7 @@ test('portable PKG auditing accepts productbuild metadata without Unix modes', {
 test('portable PKG auditing still rejects nonregular metadata and payloads without modes', {
 	skip: portableInspectorSkip,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-metadata-invalid-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-metadata-invalid-');
 	const foreignMetadata = join(root, 'foreign-metadata');
 	await writeFile(foreignMetadata, 'foreign metadata');
 	const scenarios: NonNullable<Parameters<typeof writeDesktopPkgFixture>[1]>[] = [];
@@ -146,8 +140,7 @@ test('portable PKG auditing still rejects nonregular metadata and payloads witho
 test('portable PKG auditing restores the installed file inventory from AppleDouble signing metadata', {
 	skip: portableInspectorSkip,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-pkg-appledouble-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-pkg-appledouble-');
 	const artifact = join(root, 'Soundscaper-1.0.0-mac-arm64.pkg');
 	await writeDesktopPkgFixture(artifact, { codeSignatureSidecar: pkgCodeSignatureSidecar() });
 	const payload = await extractPkgApplication({ artifact, extractedRoot: join(root, 'content'),

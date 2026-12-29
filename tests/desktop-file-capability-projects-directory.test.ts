@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { registerFileCapabilityIpc } from '../desktop/main-file-capability-ipc.mjs';
 
 interface SaveDialogOptions { readonly defaultPath?: unknown }
@@ -17,8 +17,7 @@ async function fixture(t: test.TestContext, options: {
 	readonly retireOnLookup?: boolean;
 	readonly retireOnSelection?: boolean;
 } = {}) {
-	const home = await mkdtemp(join(tmpdir(), 'scape-projects-chooser-'));
-	t.after(() => rm(home, { recursive: true, force: true }));
+	const home = await createTestTempDirectory(t, 'scape-projects-chooser-');
 	const directory = join(home, 'My Projects');
 	const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
 	const dialogs: SaveDialogOptions[] = [];

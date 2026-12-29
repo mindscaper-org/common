@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { CODEQL_TOOLS, prepareCodeqlTools } from '../scripts/ci-codeql-tools.mjs';
 
 const bytes = Buffer.from('authenticated CodeQL archive fixture');
@@ -15,8 +15,7 @@ const pin = { ...CODEQL_TOOLS, byteLength: bytes.length, sha256: createHash('sha
 const filename = 'codeql-bundle-linux64.tar.zst';
 
 test('CodeQL provisioning recovers the observed 504 through the asset API and reuses verified bytes offline', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-codeql-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-codeql-');
 	const requests: string[] = [];
 	const fetchImpl: typeof fetch = async input => {
 		const address = String(input);
@@ -38,8 +37,7 @@ test('CodeQL provisioning recovers the observed 504 through the asset API and re
 });
 
 test('CodeQL provisioning replaces a corrupted cached bundle before handing it to init', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-codeql-damaged-'));
-	context.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'scape-codeql-damaged-');
 	await writeFile(join(directory, filename), Buffer.alloc(bytes.length));
 	let downloads = 0;
 	const archive = await prepareCodeqlTools({ directory, pin, fetchImpl: async () => {
@@ -52,8 +50,7 @@ test('CodeQL provisioning replaces a corrupted cached bundle before handing it t
 
 test('CodeQL provisioning never publishes a bundle with a mismatched digest or length', async context => {
 	for (const body of [Buffer.alloc(bytes.length), bytes.subarray(1)]) {
-		const directory = await mkdtemp(join(tmpdir(), 'scape-codeql-refused-'));
-		context.after(() => rm(directory, { recursive: true, force: true }));
+		const directory = await createTestTempDirectory(context, 'scape-codeql-refused-');
 		await assert.rejects(prepareCodeqlTools({ directory, pin, fetchImpl: async () => new Response(body) }), /integrity/u);
 		assert.deepEqual(await readdir(directory), []);
 	}

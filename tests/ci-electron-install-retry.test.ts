@@ -2,11 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (text: string) => {
@@ -18,8 +19,7 @@ for (const workflow of ['quality-suites', 'desktop-preview']) {
 		const source = await readFile(new URL(`../.github/workflows/${workflow}.yml`, import.meta.url), 'utf8');
 		const run = load(source).jobs.tests.steps.find(step => step.name === 'Restore Electron binary for the desktop protocol test')?.run;
 		assert.ok(run);
-		const directory = await mkdtemp(join(tmpdir(), 'scape-electron-retry-'));
-		context.after(() => rm(directory, { recursive: true, force: true }));
+		const directory = await createTestTempDirectory(context, 'scape-electron-retry-');
 		const bin = join(directory, 'bin');
 		await mkdir(bin);
 		await writeFile(join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });

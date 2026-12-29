@@ -3,20 +3,19 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createCheckOutputReader, type CheckProgress } from '../scripts/lib/check-all-output.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
 test('all four check-all browser shards use the shared previews across the ordinary engine matrix', { timeout: 30_000 }, async context => {
-	const fixture = await mkdtemp(join(tmpdir(), 'scape-check-all-playwright-'));
-	context.after(() => rm(fixture, { recursive: true, force: true }));
+	const fixture = await createTestTempDirectory(context, 'scape-check-all-playwright-');
 	const ports: number[] = [];
 	for (const product of ['soundscaper', 'framescaper']) {
 		const server = createServer((_request, response) => { response.end(product); });

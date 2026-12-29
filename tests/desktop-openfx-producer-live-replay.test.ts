@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DESKTOP_5B_TRANSITIVE_RUNTIME_FILES } from '../scripts/lib/desktop-5b-transitive-runtime-files.mjs';
 
 import * as execution from '../desktop/framescaper-openfx-frame-execution.ts';
@@ -113,8 +112,7 @@ for (const fault of ['sequence', 'trailer'] as const) {
 }
 
 async function setup(context: TestContext, current = true) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-openfx-current-replay-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-openfx-current-replay-');
 	const fixture = liveFixture(true);
 	const abort = new AbortController();
 	let executed = 0;

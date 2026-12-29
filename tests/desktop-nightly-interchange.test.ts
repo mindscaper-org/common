@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { interchangePythonExecutable } from '../scripts/lib/interchange-python.mjs';
 import { verifiedNightlyPythonArchive } from '../scripts/provision-nightly-interchange.mjs';
 import { createFixture } from './helpers/nightly-tests-staging-fixture.js';
@@ -30,8 +30,7 @@ test('every maintained nightly target pins a reference interpreter and matching 
 });
 
 test('packaged interchange readers select their relocated interpreter without host Python', async (context) => {
-	const referenceRoot = await mkdtemp(join(tmpdir(), 'soundscaper-reference-python-'));
-	context.after(() => rm(referenceRoot, { recursive: true, force: true }));
+	const referenceRoot = await createTestTempDirectory(context, 'soundscaper-reference-python-');
 	for (const [platform, executable] of [['win32', 'python.exe'], ['linux', 'bin/python3.12'], ['darwin', 'bin/python3.12']] as const) {
 		const bundled = join(referenceRoot, 'python/install', executable);
 		await mkdir(join(bundled, '..'), { recursive: true });

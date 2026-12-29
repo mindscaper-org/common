@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { access, copyFile, lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, copyFile, lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { executeSherpaEnhancement } from '../desktop/assistance-sherpa-enhancement-worker.ts';
 import { validateSherpaEnhancementGrant, validateSherpaEnhancementResult,
 	SHERPA_ENHANCEMENT_ARTIFACTS } from '../desktop/assistance-sherpa-enhancement-contract.ts';
@@ -16,8 +16,7 @@ import type { SherpaEnhancementModelId } from '../src/common/editor/assistance/s
 
 const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 async function fixture(context: TestContext, modelId: SherpaEnhancementModelId = 'dpdfnet2-48khz', frames = 15_361) {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-effect-test-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-effect-test-');
 	const pcm = Float32Array.from({ length: frames * 2 }, (_, index) => index % 2 === 0 ? 0.125 : -0.25);
 	const header = createWavHeader({ sampleRate: 48_000, channelCount: 2, totalFrames: frames, bitDepth: 32, float: true });
 	const input = Buffer.concat([Buffer.from(header), Buffer.from(pcm.buffer)]);

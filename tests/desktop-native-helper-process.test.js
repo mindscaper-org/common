@@ -9,11 +9,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { validateHelperProcessMessage } from '../desktop/helper-contract.ts';
 import {
 	NATIVE_AUDIO_INVENTORY_BOUNDS,
@@ -508,8 +508,7 @@ test('the helper and the main-process schema agree on the inventory wire vocabul
 });
 
 test('a payload whose digest does not match is never handed to the module loader', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-load-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-native-load-');
 	const path = join(root, 'not-really-an-addon.node');
 	await writeFile(path, 'these bytes are not the pinned bytes');
 	await assert.rejects(

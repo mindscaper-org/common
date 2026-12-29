@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	resolveSoundscaperBrowserAssetsDirectory,
 	resolveSoundscaperProductionAssetsDirectory,
@@ -26,8 +26,7 @@ test('browser assets resolve against the ordinary product fixture outside the ni
 });
 
 test('isolated browser fixtures read their own manifest chunks without changing production or nightly roots', async (context) => {
-	const isolatedRoot = await mkdtemp(join(tmpdir(), 'soundscaper-isolated-fixtures-'));
-	context.after(() => rm(isolatedRoot, { recursive: true, force: true }));
+	const isolatedRoot = await createTestTempDirectory(context, 'soundscaper-isolated-fixtures-');
 	const assets = join(isolatedRoot, 'soundscaper/assets');
 	await mkdir(assets, { recursive: true });
 	await writeFile(join(assets, 'WorkspacePreferencesDialog-isolated.js'), 'export const fixture = true;');

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createSherpaGpuBuildWorkDirectory } from '../scripts/lib/desktop-assistance-sherpa-gpu-runtime.mjs';
 import { prepareSherpaGpuSources } from '../scripts/lib/desktop-assistance-sherpa-gpu-sources.mjs';
 import { stageFrozenKokoroG2pGpu } from '../scripts/lib/desktop-kokoro-g2p-gpu.mjs';
@@ -15,8 +15,7 @@ const pin = (path: string, bytes: Buffer) => ({ path, byteLength: bytes.byteLeng
 	sha256: createHash('sha256').update(bytes).digest('hex') });
 
 test('Windows Sherpa builds keep MSBuild tracking logs below MAX_PATH with a deep cache', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-path-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-path-');
 	const cacheRoot = join(root, 'repository-cache'.repeat(8));
 	await mkdir(cacheRoot);
 	const first = await createSherpaGpuBuildWorkDirectory({ cacheRoot, platform: 'win32' });
@@ -32,8 +31,7 @@ test('Windows Sherpa builds keep MSBuild tracking logs below MAX_PATH with a dee
 });
 
 for (const status of [406, 429, 503]) test(`Sherpa retries HTTP ${status} and authenticates before caching`, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-download-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-download-');
 	const bytes = Buffer.from('pinned Eigen source archive');
 	const source = { ...pin('eigen', bytes), id: 'eigen', url: 'https://gitlab.com/fixture.tar.gz' };
 	let requests = 0;
@@ -51,8 +49,7 @@ for (const status of [406, 429, 503]) test(`Sherpa retries HTTP ${status} and au
 });
 
 test('Sherpa download retries stay bounded and never retry corrupt bytes or HTTP 403', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-download-refusal-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sherpa-download-refusal-');
 	const source = { ...pin('eigen', Buffer.from('abc')), id: 'eigen', url: 'https://gitlab.com/fixture.tar.gz' };
 	for (const [status, body, expected, attempts] of [
 		[406, 'unavailable', /406/u, 3], [403, 'forbidden', /403/u, 1], [200, 'abd', /digest/u, 1],
@@ -69,8 +66,7 @@ test('Sherpa download retries stay bounded and never retry corrupt bytes or HTTP
 });
 
 test('Kokoro stages its authenticated native closure after freezing without rewriting bytes or modes', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'g2p-freeze-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'g2p-freeze-');
 	const sourceRoot = join(root, 'gpu');
 	const frozenRoot = join(root, 'scape-gpu');
 	await mkdir(sourceRoot);

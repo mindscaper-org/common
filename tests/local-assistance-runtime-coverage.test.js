@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	awaitLocalAssistanceProcessExit,
 	completeLocalAssistanceCoverage,
@@ -336,8 +336,7 @@ test('real-model fixture wires private coverage before spawn and graceful close 
 });
 
 async function coverageFixture(context, name = 'baseline') {
-	const root = await mkdtemp(join(tmpdir(), `local-assistance-coverage-${name}-`));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, `local-assistance-coverage-${name}-`);
 	const runRoot = join(root, 'run');
 	const productRoot = join(root, 'payload/products');
 	const productDirectory = join(productRoot, 'soundscaper');

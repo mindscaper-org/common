@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, readFile, readdir, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, readFile, readdir, rename, rm, symlink, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { IPC, MAX_READ_CAPABILITIES_PER_OWNER } from '../desktop/constants.js';
 import { registerFileCapabilityIpc } from '../desktop/main-file-capability-ipc.mjs';
@@ -22,8 +22,7 @@ async function fixture(context: TestContext, extension = 'wav', saveOptions: {
 	renameImpl?: (from: string, to: string) => Promise<void>;
 	maximumOriginalCount?: number;
 } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-original-overwrite-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-original-overwrite-');
 	const path = join(root, `original.${extension}`);
 	await writeFile(path, 'original bytes');
 	const reads = new ReadCapabilityStore();

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { resolveDesktopSmokeInvocation } from '../scripts/desktop-smoke.mjs';
 import { SOUNDSCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE } from '../scripts/lib/desktop-smoke.mjs';
 
@@ -72,8 +72,7 @@ test('installed Flatpak smoke rejects empty, foreign, and mismatched IDs and non
 test('installed Flatpak smoke CLI cleans its profile and enforces the full payload contract', {
 	skip: process.platform !== 'linux',
 }, async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-flatpak-smoke-test-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'soundscaper-flatpak-smoke-test-');
 	const invocationPath = join(directory, 'invocation.json');
 	await writeFile(join(directory, 'flatpak'), `#!/usr/bin/env node
 import { writeFileSync } from 'node:fs';

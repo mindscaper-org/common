@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { convertIcon } from 'app-builder-lib/out/util/iconConverter.js';
 import type { Configuration } from 'electron-builder';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { generateDesktopIcon } from '../scripts/desktop-icons.mjs';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
@@ -18,8 +18,7 @@ const require = createRequire(import.meta.url);
 const expectedSizes = [16, 24, 32, 48, 64, 96, 128, 256, 512, 1024];
 
 test('Linux packages receive every icon size with the selected product artwork', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-linux-icons-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-linux-icons-');
 	const outputPath = join(root, 'icons/icon.png');
 	const linuxDirectory = join(root, 'icons/linux');
 	const productIcons: Buffer[] = [];

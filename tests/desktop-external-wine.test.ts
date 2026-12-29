@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { chmod, copyFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, symlink, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { discoverExternalWine, wineDiscoveryCandidates, parseWineVersion } from '../desktop/external-wine.ts';
 import { resolveWineServer, resolveWineSharedServices } from '../desktop/wine-server.ts';
 
@@ -26,8 +26,7 @@ test('Wine versions admit numeric releases and staging builds, but reject arbitr
 });
 
 test('automatic Wine selection chooses the newest working candidate and deduplicates canonical paths', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-discovery-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-discovery-');
 	for (const name of ['old', 'new', 'broken']) {
 		await writeFile(join(root, name), `#!/bin/sh\nprintf '%s\\n' '${name === 'old' ? 'wine-9.21' : name === 'new' ? 'wine-11.22 (Staging)' : 'invalid'}'\n`);
 		await chmod(join(root, name), 0o700);
@@ -56,8 +55,7 @@ test('unsupported targets never probe Wine and missing installations remain unav
 });
 
 test('Wine supervision resolves matching ELF servers and authenticates shared builtin service images', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-closure-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-closure-');
 	const bin = join(root, 'bin'), builtins = join(root, 'lib/wine/x86_64-windows');
 	await mkdir(bin); await mkdir(builtins, { recursive: true });
 	await writeFile(join(root, 'version.c'), '#include <stdio.h>\n#include <string.h>\nint main(int argc,char **argv){(void)argc;fprintf(strstr(argv[0],"wineserver")?stderr:stdout,"%s\\n",strstr(argv[0],"wineserver64")?"Wine 8.0":strstr(argv[0],"wineserver")?"Wine 11.22":"wine-11.22");}\n');

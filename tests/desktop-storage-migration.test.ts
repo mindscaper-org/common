@@ -2,20 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { constants as fsConstants } from 'node:fs';
-import {
-	chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink,
-	unlink, writeFile,
-} from 'node:fs/promises';
+import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { migrateDesktopStorageEntries } from '../desktop/desktop-storage-migration.ts';
 
 async function fixture(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-storage-migration-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-storage-migration-');
 	return { root, source: join(root, 'source'), destination: join(root, 'xdg', 'data') };
 }
 

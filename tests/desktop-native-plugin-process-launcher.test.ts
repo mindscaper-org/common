@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import type { ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createNativePluginProcessLauncher, isSupervisedNativePluginLaunch } from '../desktop/native-plugin-process-launcher.ts';
 import { prepareProfessionalPluginCandidate } from '../desktop/professional-plugin-custody.ts';
 import { waitForNativeChildEnforcement } from '../desktop/native-child-enforcement-handshake.ts';
@@ -17,8 +17,7 @@ import { createProfessionalNativeHelperRoleSeams } from '../desktop/native-helpe
 import type { NativeChildIsolationLaunchRequest, NativeChildIsolationSpawn } from '../desktop/native-child-isolation-contract.ts';
 
 test('trusted plugin custody preserves its installed location and authenticates the selected bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'installed-plugin-custody-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'installed-plugin-custody-');
 	const path = await realpath(root).then((directory) => join(directory, 'effect.vst3'));
 	await writeFile(path, 'installed effect');
 	const expected = await descriptor(path);
@@ -31,8 +30,7 @@ test('trusted plugin custody preserves its installed location and authenticates 
 });
 
 test('sandboxed plugin custody still uses and removes an immutable snapshot', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'sandboxed-plugin-custody-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'sandboxed-plugin-custody-');
 	const path = join(await realpath(root), 'effect.clap');
 	await writeFile(path, 'sandboxed effect');
 	const candidate = await prepareProfessionalPluginCandidate(path, await descriptor(path), false);
@@ -157,8 +155,7 @@ test('legacy VST2 allocation compatibility changes only its explicitly selected 
 async function processFixture(context: { after: (action: () => Promise<void>) => void }, options: {
 	trustedProfile?: boolean; handshake?: string; peerBytes?: Uint8Array; peerArchitecture?: 'ia32';
 } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'trusted-plugin-process-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'trusted-plugin-process-');
 	const artifacts = [];
 	for (const [name, bytes] of Object.entries({ launcher: 'launcher', profile: JSON.stringify({
 		trustedPluginProcesses: options.trustedProfile === false ? undefined : 'user-access-job-v2',

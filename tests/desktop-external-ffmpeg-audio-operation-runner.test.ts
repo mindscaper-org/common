@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createExternalFfmpegAudioOperationRunner,
 	type ExternalFfmpegAudioChildProcess,
@@ -387,8 +387,7 @@ async function complete(child: FakeChild, outputPath: string | undefined, bytes:
 }
 
 async function temporaryRoot(context: TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-audio-operation-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-audio-operation-');
 	return root;
 }
 

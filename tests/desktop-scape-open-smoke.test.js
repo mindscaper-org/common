@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 	ZipReader,
 } from '@zip.js/zip.js';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	PROJECT_SCHEMA_VERSION,
 	validateSoundscaperProject,
@@ -39,8 +39,7 @@ const ARCHIVE_BYTES = 70_000;
 const EXPORTED_FIXTURE_BYTES = 70_526;
 
 test('Scape-open fixture is a production-exported Soundscaper v1 mono project with bounded range geometry', async (t) => {
-	const profile = await mkdtemp(join(tmpdir(), 'scape-open-fixture-test-'));
-	t.after(() => rm(profile, { recursive: true, force: true }));
+	const profile = await createTestTempDirectory(t, 'scape-open-fixture-test-');
 	const fixture = await createDesktopScapeOpenFixture(profile);
 	assert.equal(fixture.path, join(profile, DESKTOP_SCAPE_OPEN_FIXTURE.archiveName));
 	assert.equal(fixture.assetBytes, 65_540);

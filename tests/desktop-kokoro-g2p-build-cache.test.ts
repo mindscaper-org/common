@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { buildKokoroG2pBundle, describeKokoroG2pBuildInputs, kokoroG2pCacheIdentity } from '../scripts/kokoro-g2p/build.mjs';
 import { describeDesktopKokoroG2pBundle } from '../scripts/lib/desktop-kokoro-g2p-runtime.mjs';
 
@@ -21,8 +21,7 @@ test('Kokoro cache keys bind every recipe input, target, host and builder versio
 		{ scope: 'windows-11-arm/image-2' }, { nodeVersion: 'v26.6.0' }, { uvVersion: 'uv 0.12.6' }]) {
 		assert.notEqual(kokoroG2pCacheIdentity({ ...options, ...change }), original);
 	}
-	const fixture = await mkdtemp(join(tmpdir(), 'kokoro-cache-inputs-'));
-	context.after(() => rm(fixture, { recursive: true, force: true }));
+	const fixture = await createTestTempDirectory(context, 'kokoro-cache-inputs-');
 	for (const path of inputs.files) {
 		await mkdir(dirname(join(fixture, path)), { recursive: true });
 		await copyFile(join(repositoryRoot, path), join(fixture, path));
@@ -41,8 +40,7 @@ test('Kokoro cache keys bind every recipe input, target, host and builder versio
 });
 
 test('a restored Kokoro bundle is verified offline and changed GPU bytes or recipe inputs trigger rebuilding', async context => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'kokoro-verified-cache-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'kokoro-verified-cache-');
 	const targetId = 'win-arm64', bundleRoot = join(outputRoot, targetId);
 	const inputs = await describeKokoroG2pBuildInputs();
 	await mkdir(join(bundleRoot, '_internal/scape-gpu'), { recursive: true });

@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceOnnxKokoroWorkerAdapterV1 } from '../desktop/assistance-onnx-kokoro-worker.ts';
 import { createAssistanceOnnxRuntimeWorkerAdapterV1 } from '../desktop/assistance-onnx-runtime-worker.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
@@ -31,8 +31,7 @@ async function fixture(t: { after(callback: () => Promise<void>): void }, option
 	text?: string;
 	maximumByteLength?: number;
 } = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-kokoro-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-kokoro-');
 	const language = options.language ?? 'a';
 	const voice = options.voice ?? 'af_heart';
 	const text = new TextEncoder().encode(options.text ?? 'Hello!');

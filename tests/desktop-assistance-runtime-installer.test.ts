@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceRuntimeInstaller } from '../desktop/assistance-runtime-installer.ts';
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
@@ -53,8 +53,7 @@ function distribution(archive: Buffer, fileSha256 = sha256(PAYLOAD)) {
 }
 
 test('version lookup admits a different signed build and reuses the installed copy offline', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-version-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-version-');
 	const runtimeRoot = join(root, 'runtime');
 	const family = 'onnxruntime-node';
 	const original = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
@@ -90,8 +89,7 @@ test('version lookup admits a different signed build and reuses the installed co
 });
 
 test('version lookup rejects a changed signature before downloading an archive', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-signature-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-signature-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	const original = distribution(archive);
 	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -108,8 +106,7 @@ test('version lookup rejects a changed signature before downloading an archive',
 });
 
 test('runtime installer downloads once, verifies, and installs only on explicit ensure', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-install-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-install-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	let fetches = 0;
 	const installer = createAssistanceRuntimeInstaller({
@@ -132,8 +129,7 @@ test('runtime installer downloads once, verifies, and installs only on explicit 
 });
 
 test('runtime installer keeps archives in its explicit cache and reuses them after reinstall', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-separate-cache-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-separate-cache-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	const pinned = distribution(archive);
 	const runtimeRoot = join(root, 'data', 'runtime');
@@ -167,8 +163,7 @@ test('runtime installer keeps archives in its explicit cache and reuses them aft
 });
 
 test('runtime installer accepts the pinned Kokoro directory depth on Windows', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-kokoro-depth-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-kokoro-depth-');
 	const path = `${Array.from({ length: 17 }, (_, index) => String.fromCharCode(97 + index)).join('/')}/runtime`;
 	const archive = tar([{ path, bytes: PAYLOAD }]);
 	const pinned = distribution(archive);
@@ -194,8 +189,7 @@ test('runtime installer accepts the pinned Kokoro directory depth on Windows', a
 });
 
 test('runtime installer refuses an archive whose extracted file differs from its pin', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-invalid-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-invalid-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	const installer = createAssistanceRuntimeInstaller({
 		distribution: distribution(archive, sha256(Buffer.from('foreign'))),
@@ -209,8 +203,7 @@ test('runtime installer refuses an archive whose extracted file differs from its
 });
 
 test('runtime installer refuses archive path traversal and leaves the runtime absent', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-traversal-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-traversal-');
 	const archive = tar([{ path: '../escape', bytes: PAYLOAD }]);
 	const installer = createAssistanceRuntimeInstaller({
 		distribution: distribution(archive), runtimeRoot: join(root, 'runtime'),
@@ -223,8 +216,7 @@ test('runtime installer refuses archive path traversal and leaves the runtime ab
 });
 
 test('one caller may cancel a shared runtime transfer without cancelling another', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-shared-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-shared-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	let release: () => void = () => undefined;
 	const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -251,8 +243,7 @@ test('one caller may cancel a shared runtime transfer without cancelling another
 });
 
 test('download estimate and repair reauthenticate both installed files and cached archive', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-runtime-repair-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-runtime-repair-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	let fetches = 0;
 	const installer = createAssistanceRuntimeInstaller({

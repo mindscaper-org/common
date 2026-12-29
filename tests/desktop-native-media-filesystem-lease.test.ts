@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	acquireNativeMediaDirectoryLease,
 	acquireNativeMediaFileLease,
@@ -14,8 +15,7 @@ import {
 } from '../desktop/native-media-filesystem-lease.ts';
 
 test('one small native file is hashed with a size-matched buffer and no EOF read', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-small-native-file-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-small-native-file-');
 	const path = join(root, 'output');
 	await writeFile(path, 'small');
 	const probe = await open(path, 'r');

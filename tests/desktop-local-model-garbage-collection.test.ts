@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { collectLocalModelGarbage } from '../desktop/local-model-garbage-collection.ts';
 import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-model-store.ts';
 
@@ -25,8 +25,7 @@ async function publish(store: FileLocalModelStore, expected: LocalModelArtifact,
 }
 
 async function fixture(t: { after: (fn: () => unknown) => void }) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-model-gc-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-model-gc-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 	return { root, store };

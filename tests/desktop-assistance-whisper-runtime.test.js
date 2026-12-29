@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createWhisperBuildWorkDirectory, desktopWhisperCppBuildPlan, patchWhisperCppPipedStdout,
 	stageDesktopWhisperCppRuntime, whisperBuildEnvironment,
 	whisperCompilerProvenance } from '../scripts/lib/desktop-assistance-whisper-runtime.mjs';
@@ -141,8 +141,7 @@ test('Whisper JSON output uses its inherited stdout pipe on every platform and r
 });
 
 test('Whisper staging rejects altered cached source before extraction or compilation', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'whisper-stage-test-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'whisper-stage-test-');
 	const cacheRoot = join(root, 'cache');
 	const source = join(cacheRoot, 'whisper-cpp', '371b5a7561823ab2bb32142d2751e35e7534727b');
 	await mkdir(source, { recursive: true });

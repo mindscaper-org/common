@@ -19,13 +19,13 @@
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { copyFile, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { HelperSupervisor } from '../desktop/helper-supervisor.ts';
 import { describeNativeAddonAvailability } from '../desktop/native-addon-payload.ts';
 import {
@@ -107,8 +107,7 @@ function harnessSource() {
  * binary and not a local approximation of it.
  */
 async function stagedRoot(context, names) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-fixture-fault-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-fixture-fault-');
 	const source = fixturePluginDirectory(ROOT, hostTarget.id);
 	for (const name of names) {
 		await copyFile(
@@ -126,8 +125,7 @@ async function stagedRoot(context, names) {
  */
 async function supervisedScanRig(context, options) {
 	const { rootPath, availability } = options;
-	const harnessRoot = await mkdtemp(join(tmpdir(), 'soundscaper-fixture-helper-'));
-	context.after(() => rm(harnessRoot, { recursive: true, force: true }));
+	const harnessRoot = await createTestTempDirectory(context, 'soundscaper-fixture-helper-');
 	const harnessPath = join(harnessRoot, 'scan-helper.mjs');
 	await writeFile(harnessPath, harnessSource());
 	const config = JSON.stringify({

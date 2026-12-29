@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import assistanceNativeRuntimeManifest from '../config/assistance-native-runtime-manifest.json' with { type: 'json' };
 import { stageAssistanceNativeRuntimePayload } from '../desktop/assistance-native-runtime-payload.mjs';
 import hardenPackagedElectron, { verifyPackagedNativeAddonResources } from '../scripts/desktop-after-pack.mjs';
@@ -24,8 +24,7 @@ const BUILT_TARGET = 'linux-x64';
 const PENDING_TARGET = 'mac-arm64';
 
 async function packagedResources(context, target = BUILT_TARGET) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-native-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-native-');
 	const resources = join(root, 'resources');
 	const stageManifestPath = join(root, 'stage-manifest.json');
 	await writeFile(stageManifestPath, `${JSON.stringify({ desktopCodecPolicy: DESKTOP_CODEC_POLICY })}\n`);

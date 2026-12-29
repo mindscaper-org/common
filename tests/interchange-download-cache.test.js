@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { cachedInterchangeWheel, interchangeCacheIdentity } from '../scripts/lib/interchange-download-cache.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -15,8 +15,7 @@ const entry = { name: 'example', version: '1.0', wheel: 'example-1.0-py3-none-an
 const identity = interchangeCacheIdentity({ packages: [entry] }, 'cpython-3.12-linux', ['py3-none-any']);
 
 async function fixture(context) {
-	const cacheRoot = await mkdtemp(join(tmpdir(), 'interchange-wheel-cache-'));
-	context.after(() => rm(cacheRoot, { recursive: true, force: true }));
+	const cacheRoot = await createTestTempDirectory(context, 'interchange-wheel-cache-');
 	const calls = [];
 	const options = {
 		cacheRoot, cacheIdentity: identity,

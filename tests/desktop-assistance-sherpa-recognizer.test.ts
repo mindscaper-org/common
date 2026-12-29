@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assembleWordsFromTokens,
 	createSherpaRecognizerFactory,
@@ -198,8 +198,7 @@ test('the factory drives the runtime and returns a conformable result', async ()
 });
 
 test('the factory decodes only reviewed VAD ranges and restores absolute word timing', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-vad-recognition-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'sherpa-vad-recognition-');
 	const vadPath = join(root, 'voice-activity.json');
 	const pcm = Float32Array.from({ length: 160_000 }, (_, index) => (index % 49 - 24) / 32);
 	const { audioPath } = await writeSherpaVadWave(t, pcm);
@@ -248,8 +247,7 @@ test('the factory decodes only reviewed VAD ranges and restores absolute word ti
 });
 
 test('zero, malformed, and out-of-range VAD never fall back to whole-audio recognition', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-vad-refusal-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'sherpa-vad-refusal-');
 	const vadPath = join(root, 'voice-activity.json');
 	const { audioPath } = await writeSherpaVadWave(t, new Float32Array(32_000));
 	let decodes = 0;

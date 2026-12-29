@@ -2,21 +2,20 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { packageDesktopNightlyTestProducts } from '../scripts/desktop-nightly-tests-products.mjs';
 
 const execute = promisify(execFile);
 
 for (const arch of ['x64', 'arm64']) {
 	test(`Windows ${arch} packaging passes a preload URL that Node can load from a path with spaces, # and %`, async context => {
-		const root = await mkdtemp(join(tmpdir(), 'scape preload # %-'));
-		context.after(() => rm(root, { recursive: true, force: true }));
+		const root = await createTestTempDirectory(context, 'scape preload # %-');
 		await mkdir(join(root, 'scripts'));
 		const preload = join(root, 'scripts/ci-github-release-fetch.mjs');
 		await writeFile(preload, 'globalThis.__nightlyPreloadUrl = import.meta.url;\n');

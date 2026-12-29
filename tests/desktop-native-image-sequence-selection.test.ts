@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, symlink, unlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS,
 	FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS_PER_OWNER,
@@ -125,8 +126,7 @@ test('the image-sequence broker bounds retained selections per owner and globall
 });
 
 test('an in-flight image-sequence read cannot outlive its owner or selection', async (t) => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-revocation-'));
-	t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'framescaper-image-sequence-revocation-');
 	const frame = join(directory, 'shot.0001.png');
 	await writeFile(frame, Uint8Array.of(1, 2, 3));
 	let opaque = 0;

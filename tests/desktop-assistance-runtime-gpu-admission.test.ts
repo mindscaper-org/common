@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import candidates from '../config/assistance-runtime-family-supply-candidates.json' with { type: 'json' };
 import {
 	describeAssistanceRuntimeFamilyAvailability,
@@ -67,8 +67,7 @@ test('GPU capabilities remain bound to the reviewed family and target with a CPU
 });
 
 test('legacy CPU archives cannot acquire GPU capabilities when their manifest omits them', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-gpu-manifest-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-gpu-manifest-');
 	for (const executionProviders of [undefined, ['metal', 'cpu']]) {
 		const value = manifest('whisper-cpp', 'mac-arm64', executionProviders);
 		const targetRoot = join(root, value.runtimePrefix, 'mac-arm64');

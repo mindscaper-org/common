@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readlink, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { authenticatePluginCandidate } from '../desktop/plugin-candidate-authentication.mjs';
 import { wineVst3Module, prepareWineVst3Bundle, createWineVst3Router } from '../desktop/wine-vst3-candidate.ts';
 import { validateHelperJobGrant } from '../desktop/helper-job-grant.ts';
@@ -28,8 +28,7 @@ test('Wine bridge authority is explicit, VST3-only, and cannot be combined with 
 });
 
 test('merged bridge bundles retain the installed Windows module and authenticate its original identity', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-vst3-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-vst3-');
 	const plugin = join(root, 'Example.vst3'); await writeFile(plugin, pe());
 	assert.equal(await wineVst3Module(plugin), plugin);
 	const original = await authenticatePluginCandidate(plugin);
@@ -56,8 +55,7 @@ test('merged bridge bundles retain the installed Windows module and authenticate
 });
 
 test('only Linux x64 requests with explicit main-owned consent may execute a Windows VST3', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-router-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-router-');
 	const plugin = join(root, 'Example.vst3'); await writeFile(plugin, pe());
 	const calls: string[] = [];
 	const native = { inspectPluginCandidate: async () => { calls.push('native'); return []; },
@@ -78,8 +76,7 @@ test('only Linux x64 requests with explicit main-owned consent may execute a Win
 });
 
 test('an existing scanner rereads Wine configuration after enablement and revocation without restarting', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-configuration-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-configuration-');
 	const plugin = join(root, 'Example.vst3'), configurationPath = join(root, 'runtime.json');
 	await writeFile(plugin, pe()); await writeFile(configurationPath, 'null');
 	const executable = { path: join(root, 'peer'), byteLength: 64, sha256: 'a'.repeat(64), identity: { dev: 1, ino: 2 } };

@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 import { runAssistanceRuntimeFamilyInferenceWorkerV1 } from '../desktop/assistance-runtime-family-inference-worker.ts';
 import { createAssistanceOnnxSessionLeaseCacheV1, publishAssistanceOnnxOutputV1 } from '../desktop/assistance-onnx-worker-common.ts';
@@ -16,8 +16,7 @@ const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const CPU = { executionProviders: ['cpu'] as const, graphOptimizationLevel: 'all' as const, interOpNumThreads: 1 as const, intraOpNumThreads: 4 as const };
 
 for (const tamper of ['none', 'model', 'runtime', 'output-result'] as const) test(`resident ONNX reauthenticates ${tamper} bytes on every job and retires after any failed authentication`, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-resident-auth-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'soundscaper-resident-auth-');
 	const paths = { input: join(root, 'input.mp4'), model: join(root, 'model.onnx'), output: join(root, 'output.json'), runtime: join(root, 'runtime.js') };
 	const bytes = { input: Buffer.from('video'), model: Buffer.from('model'), runtime: Buffer.from('runtime') };
 	await Promise.all([writeFile(paths.input, bytes.input), writeFile(paths.model, bytes.model), writeFile(paths.runtime, bytes.runtime), writeFile(paths.output, new Uint8Array())]);

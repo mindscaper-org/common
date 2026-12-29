@@ -1,18 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import {
-	mkdtemp,
-	mkdir,
-	readFile,
-	rename,
-	rm,
-	writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopNightlyTestsPlaywrightPlan,
 	createDesktopNightlyTestsResultEnvelope,
@@ -93,8 +86,7 @@ test('nightly test output roots reject ambiguous or relative launcher paths', ()
 });
 
 test('nightly test run directories are timestamped, sibling-contained, and collision safe', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-output-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-output-');
 	const now = new Date('2026-08-08T12:34:56.789Z');
 
 	const first = await createDesktopNightlyTestsRunDirectory({ outputRoot, productId: 'soundscaper', now });
@@ -152,8 +144,7 @@ test('the Playwright plan is closed over the packaged payload and sibling run ro
 });
 
 test('the Playwright plan names the staged esbuild binary for the browser specs that bundle', async (context) => {
-	const payloadRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-esbuild-'));
-	context.after(() => rm(payloadRoot, { recursive: true, force: true }));
+	const payloadRoot = await createTestTempDirectory(context, 'soundscaper-nightly-esbuild-');
 	const scopeRoot = join(payloadRoot, 'node_modules/@esbuild');
 
 	assert.equal(await resolveDesktopNightlyTestsEsbuildBinary({ payloadRoot }), null);
@@ -274,8 +265,7 @@ test('Playwright exit mapping and result envelopes distinguish failures from inf
 });
 
 test('the injected nightly runtime turns server and child errors into an error envelope', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-error-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-error-');
 	let closeCalls = 0;
 	const completed = await runDesktopNightlyTests({
 		executablePath: '/opt/soundscaper-tests',
@@ -300,8 +290,7 @@ test('the injected nightly runtime turns server and child errors into an error e
 	);
 });
 test('terminal result replacement falls back safely when Windows refuses rename-over-existing', async (context) => {
-	const runRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-result-'));
-	context.after(() => rm(runRoot, { recursive: true, force: true }));
+	const runRoot = await createTestTempDirectory(context, 'soundscaper-nightly-result-');
 	const running = createDesktopNightlyTestsResultEnvelope({
 		product: PRODUCT,
 		platform: 'win32',
@@ -336,8 +325,7 @@ test('terminal result replacement falls back safely when Windows refuses rename-
 });
 
 test('the default Playwright child runner captures output and reaches a terminal envelope', async (context) => {
-	const fixtureRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-child-'));
-	context.after(() => rm(fixtureRoot, { recursive: true, force: true }));
+	const fixtureRoot = await createTestTempDirectory(context, 'soundscaper-nightly-child-');
 	const outputRoot = join(fixtureRoot, 'output');
 	const payloadRoot = join(fixtureRoot, 'payload');
 	await mkdir(join(payloadRoot, 'node_modules/@playwright/test'), { recursive: true });
@@ -369,8 +357,7 @@ test('the default Playwright child runner captures output and reaches a terminal
 });
 
 test('a Playwright child spawn error closes its log and records infrastructure failure', async (context) => {
-	const fixtureRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-spawn-error-'));
-	context.after(() => rm(fixtureRoot, { recursive: true, force: true }));
+	const fixtureRoot = await createTestTempDirectory(context, 'soundscaper-nightly-spawn-error-');
 	const outputRoot = join(fixtureRoot, 'output');
 	const payloadRoot = join(fixtureRoot, 'payload');
 	await Promise.all([mkdir(outputRoot), mkdir(payloadRoot)]);
@@ -395,8 +382,7 @@ test('a Playwright child spawn error closes its log and records infrastructure f
 });
 
 test('GPU and diagnostic failures name every failed phase in the terminal result', async (context) => {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-nightly-metric-gate-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-nightly-metric-gate-');
 	let childCalls = 0;
 	const completed = await runDesktopNightlyTests({
 		executablePath: '/opt/soundscaper-tests',

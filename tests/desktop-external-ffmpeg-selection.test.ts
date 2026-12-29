@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import type { ExternalFfmpegPreferenceSettings } from '../desktop/external-ffmpeg-preference-service.ts';
 
 test('automatic selection provenance survives evidence updates, invalidation, and disk reload', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-selection-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-selection-');
 	const filePath = join(root, 'settings.json');
 	const executablePath = join(root, 'ffmpeg');
 	const settings = new DesktopSettingsStore(filePath);
@@ -32,8 +31,7 @@ test('automatic selection provenance survives evidence updates, invalidation, an
 });
 
 test('legacy selections retain their manual priority when provenance was not recorded', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-legacy-selection-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-legacy-selection-');
 	const filePath = join(root, 'settings.json');
 	const executablePath = join(root, 'ffmpeg');
 	await writeFile(filePath, JSON.stringify({

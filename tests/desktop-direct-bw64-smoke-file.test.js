@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { appendFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createAdmChna,
 	createRiffAxmlChunk,
@@ -140,8 +140,7 @@ test('authored-BW64 completed geometry and metadata form one exact packaged fixt
 });
 
 test('completed authored-BW64 verification streams exact structure, metadata, and signal', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-bw64-file-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-bw64-file-');
 	const samples = [-100, -1, 0, 1, 100];
 	const bw64 = pcmBw64(SMALL_GEOMETRY, samples);
 	const path = join(root, 'completed-bw64.wav');
@@ -185,8 +184,7 @@ test('completed authored-BW64 verification streams exact structure, metadata, an
 });
 
 test('completed authored-BW64 verification rejects structural and metadata corruption', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-bw64-corruption-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'direct-bw64-corruption-');
 	const valid = pcmBw64(SMALL_GEOMETRY, [-100, -1, 0, 1, 100]);
 	const mutations = [
 		['BW64 id', (bytes) => bytes.write('BW6X', 0)],

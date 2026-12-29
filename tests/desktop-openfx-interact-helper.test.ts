@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type { FramescaperOpenFxHostDescriptor } from '../desktop/framescaper-openfx-host-payload.ts';
 import { createOpenFxHelperJobRunner } from '../desktop/openfx-helper-job.ts';
 import type { OpenFxHostProcessInvocation } from '../desktop/openfx-host-process-contract.ts';
@@ -98,8 +98,7 @@ test('the isolated Interact helper authenticates one zero-port offscreen request
 });
 
 async function createFixture(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-ofx-interact-helper-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-ofx-interact-helper-');
 	const scannerPath = join(root, 'scanner');
 	const runtimePath = join(root, 'runtime');
 	const pluginPath = join(root, 'plugin.ofx');

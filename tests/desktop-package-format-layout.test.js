@@ -3,10 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-	chmod, lstat, mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, mkdir, readFile, readdir, readlink, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +11,7 @@ import appImageUtil from 'app-builder-lib/out/targets/appimage/appImageUtil.js';
 import appLauncher from 'app-builder-lib/out/targets/appimage/appLauncher.js';
 import iconConverter from 'app-builder-lib/out/util/iconConverter.js';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	normalizeDesktopPackageInstalledClosure,
 	validateDesktopPackageSpecificResources,
@@ -46,8 +44,7 @@ test('AppImage arm64 normalization requires the exact empty compatibility-librar
 
 test('AppImage normalization authenticates the Linux icon set through the real builder pipeline', async (context) => {
 	const fixture = await appImageFixture(context, 'linux-arm64');
-	const sourceRoot = await mkdtemp(join(tmpdir(), 'desktop-package-canonical-icon-'));
-	context.after(() => rm(sourceRoot, { recursive: true, force: true }));
+	const sourceRoot = await createTestTempDirectory(context, 'desktop-package-canonical-icon-');
 	const generated = spawnSync(process.execPath, [
 		'--input-type=module', '--eval', [
 			'process.umask(0o002);',
@@ -206,8 +203,7 @@ test('Windows package closure keeps the read-only attribute with host-independen
 });
 
 test('Debian AppArmor metadata binds exact product bytes and mode before exclusion', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-package-apparmor-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-package-apparmor-');
 	const resourcesRoot = join(root, 'resources');
 	const path = join(resourcesRoot, 'apparmor-profile');
 	await writeFixtureFile(path, appArmorProfile());
@@ -225,8 +221,7 @@ test('Debian AppArmor metadata binds exact product bytes and mode before exclusi
 });
 
 test('NSIS elevate helper is authenticated as a package-only resource before exclusion', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-package-nsis-helper-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-package-nsis-helper-');
 	const resourcesRoot = join(root, 'resources');
 	const path = join(resourcesRoot, 'elevate.exe');
 	const helper = pe32Executable(0x014c);
@@ -263,8 +258,7 @@ test('NSIS elevate helper is authenticated as a package-only resource before exc
 });
 
 async function appImageFixture(context, targetId) {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-package-format-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'desktop-package-format-');
 	await writeFixtureFile(join(root, 'resources/app.asar'), Buffer.from('application'));
 	await writeFixtureFile(
 		join(root, 'AppRun'),

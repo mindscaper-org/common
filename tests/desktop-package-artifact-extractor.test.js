@@ -1,14 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import {
-	mkdir, mkdtemp, rm, symlink, writeFile,
-} from 'node:fs/promises';
+import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	appImageSquashfsOffset,
 	extractDmgWithSevenZip,
@@ -39,8 +37,7 @@ test('calendar DMG volume titles match the foreign-platform extractor for both p
 				}, Arch.arm64, config.dmg.title);
 				assert.equal(volumeName, `${releaseName}-arm64`);
 
-				const root = await mkdtemp(join(tmpdir(), 'scape-calendar-dmg-'));
-				subtest.after(() => rm(root, { recursive: true, force: true }));
+				const root = await createTestTempDirectory(subtest, 'scape-calendar-dmg-');
 				const extractedRoot = join(root, 'content');
 				const execute = async (_command, args) => {
 					if (args[0] === 'l' || args[0] === 'e') {
@@ -91,8 +88,7 @@ test('DMG cleanup retains both the package-audit and detach failures', async () 
 });
 
 test('foreign-platform DMG extraction authenticates the installer alias and volume root', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-dmg-extraction-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-dmg-extraction-');
 	const artifact = join(root, 'Soundscaper-1.0.0-rc.1-mac-arm64.dmg');
 	const extractedRoot = join(root, 'content');
 	await writeFile(artifact, 'fixture');
@@ -122,8 +118,7 @@ test('foreign-platform DMG extraction authenticates the installer alias and volu
 });
 
 test('foreign-platform DMG extraction fails closed on alias and volume deviations', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-dmg-rejections-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-dmg-rejections-');
 	const artifact = join(root, 'Soundscaper-1.0.0-rc.1-mac-arm64.dmg');
 	await writeFile(artifact, 'fixture');
 	for (const scenario of [
@@ -179,8 +174,7 @@ test('foreign-platform DMG extraction fails closed on alias and volume deviation
 });
 
 test('AppImage extraction derives the payload from ELF structure and ignores decoy magic', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-appimage-offset-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-appimage-offset-');
 	const path = join(root, 'fixture.AppImage');
 	const bytes = appImageBytes();
 	bytes.set(Buffer.from('hsqs'), 128);
@@ -198,8 +192,7 @@ test('AppImage extraction derives the payload from ELF structure and ignores dec
 });
 
 test('AppImage extraction rejects an ELF section table that leaves the artifact', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-appimage-bounds-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-appimage-bounds-');
 	const path = join(root, 'fixture.AppImage');
 	const bytes = appImageBytes();
 	bytes.writeBigUInt64LE(8_192n, 40);

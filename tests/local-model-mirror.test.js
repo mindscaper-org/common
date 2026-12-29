@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	assertPublishable,
 	catalogWithMirroredArtifacts,
@@ -89,8 +89,7 @@ function publicArtifactFetch(body = PAYLOAD, observe = () => undefined) {
 }
 
 async function staging(t) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-model-mirror-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-model-mirror-');
 	return root;
 }
 

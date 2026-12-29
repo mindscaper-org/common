@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	createDesktopProjectLibraryLeaseSmokeSession,
 	DESKTOP_PROJECT_LIBRARY_LEASE_SMOKE_MODE,
@@ -16,8 +16,7 @@ import { attachDesktopMainWindowRecovery } from '../desktop/main-window-recovery
 import { waitFor } from './helpers/async-test-control.ts';
 
 test('lease smoke keeps fault paths in main and records catalog descriptor evidence', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-lease-smoke-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-lease-smoke-');
 	const control = Object.freeze({
 		ready: join(root, 'ready.json'),
 		release: join(root, 'release'),
@@ -98,8 +97,7 @@ test('renderer-loss termination bypasses the renderer crash handler with a main-
 });
 
 test('renderer execution retains the product identity that selects the packaged bridge', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-lease-smoke-product-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-lease-smoke-product-');
 	const control = Object.freeze({
 		ready: join(root, 'ready.json'), release: join(root, 'release'),
 		result: join(root, 'result.json'), start: join(root, 'start'),
@@ -119,8 +117,7 @@ test('renderer execution retains the product identity that selects the packaged 
 });
 
 test('the crash checkpoint ignores publications the plan never drove', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-lease-smoke-checkpoint-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-lease-smoke-checkpoint-');
 	const control = Object.freeze({
 		ready: join(root, 'ready.json'),
 		release: join(root, 'release'),
@@ -169,8 +166,7 @@ test('the crash checkpoint ignores publications the plan never drove', async (co
 });
 
 test('the staged renderer crash leaves reload ownership to application recovery', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-lease-smoke-reload-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-lease-smoke-reload-');
 	const control = Object.freeze({
 		ready: join(root, 'ready.json'),
 		release: join(root, 'release'),
@@ -213,8 +209,7 @@ test('the staged renderer crash leaves reload ownership to application recovery'
 });
 
 test('the staged crash composes with one cleanup-gated application reload', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-lease-smoke-recovery-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'scape-lease-smoke-recovery-');
 	const control = Object.freeze({
 		ready: join(root, 'ready.json'),
 		release: join(root, 'release'),

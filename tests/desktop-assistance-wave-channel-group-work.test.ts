@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { prepareAssistanceWaveChannelGroup } from '../desktop/assistance-wave-channel-group-reader.ts';
 import { createNodeAssistanceFloat32WaveStorageV1 } from '../desktop/assistance-streaming-float32-wave.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 
 test('one owned chunk reads each interleaved range once across dereverb channels and TIGER batches', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-channel-group-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'assistance-channel-group-');
 	const path = join(await realpath(root), 'input.wav');
 	const channels = Array.from({ length: 6 }, (_, channel) =>
 		Float32Array.from({ length: 384_000 }, (_, frame) => Math.sin(frame / 19 + channel)));

@@ -3,14 +3,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-	access, chmod, copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, chmod, copyFile, mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import type {
 	FramescaperOpenFxExecutableDescriptor,
 	FramescaperOpenFxHostDescriptor,
@@ -26,8 +24,7 @@ const execFileAsync = promisify(execFile);
 test('the actual OpenFX scanner child executes only the machine-authenticated and granted plug-in', {
 	skip: process.platform !== 'linux' || process.arch !== 'x64',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'openfx-isolated-child-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'openfx-isolated-child-');
 	const launcherPath = join(root, 'm5-native-isolation-launcher');
 	const scannerPath = join(root, 'scanner');
 	const runtimePath = join(root, 'runtime');
@@ -103,8 +100,7 @@ test('the actual OpenFX scanner child executes only the machine-authenticated an
 test('the isolated runtime admits the Interact invocation form without write authority', {
 	skip: process.platform !== 'linux' || process.arch !== 'x64',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'openfx-interact-authority-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'openfx-interact-authority-');
 	const launcherPath = join(root, 'm5-native-isolation-launcher');
 	const scannerPath = join(root, 'scanner');
 	const runtimePath = join(root, 'runtime');

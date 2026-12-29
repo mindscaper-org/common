@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { browserFfmpegCoverageContract } from '../scripts/lib/browser-ffmpeg-coverage.mjs';
 import { repositoryRevision } from '../scripts/lib/e2e-coverage-integrity.mjs';
 import { capturePackagedExecutableResourcesBeforeLaunch } from '../scripts/lib/packaged-executable-resource-identity.mjs';
@@ -165,8 +165,7 @@ test('packaged targets exclude parser-owned internals but retain sourceURL looka
 });
 
 async function coverageFixture(context: { after(callback: () => Promise<void>): void }) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-composite-wasm-'));
-	context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-composite-wasm-');
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const resources = join(root, 'Soundscaper', 'resources');
 	await mkdir(join(resources, 'renderer/assets'), { recursive: true });

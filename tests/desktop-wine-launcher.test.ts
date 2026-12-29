@@ -1,18 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, open, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { createHash, randomBytes } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createWinePluginLauncher, isWinePluginSupervised } from '../desktop/wine-plugin-launcher.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
 
 test('the Linux Wine supervisor compiles with strict warnings and refuses invalid resource bounds', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-launcher-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-launcher-');
 	const launcher = join(root, 'launcher');
 	const build = spawnSync('cc', ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-Werror',
 		resolve('native/soundscaper-wine-launcher/launcher.c'), '-o', launcher], { encoding: 'utf8' });
@@ -23,8 +22,7 @@ test('the Linux Wine supervisor compiles with strict warnings and refuses invali
 });
 
 test('Wine process supervision delivers its distinct handshake and closes cleanly', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-supervision-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-supervision-');
 	const launcher = join(root, 'launcher');
 	assert.equal(spawnSync('cc', ['-std=c17', resolve('native/soundscaper-wine-launcher/launcher.c'), '-o', launcher]).status, 0);
 	const executable = await open('/bin/true', 'r');
@@ -44,8 +42,7 @@ test('Wine process supervision delivers its distinct handshake and closes cleanl
 });
 
 test('the Wine launcher admits exact artifacts and refuses a Wine executable changed since detection', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-launch-admission-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-launch-admission-');
 	const launcherPath = join(root, 'soundscaper-wine-launcher');
 	assert.equal(spawnSync('cc', ['-std=c17', resolve('native/soundscaper-wine-launcher/launcher.c'), '-o', launcherPath]).status, 0);
 	const descriptor = async (path: string) => {
@@ -72,8 +69,7 @@ test('the Wine launcher admits exact artifacts and refuses a Wine executable cha
 });
 
 test('the Wine supervisor kills daemonized descendants on duration expiry and supervisor death', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-descendants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-descendants-');
 	const launcher = join(root, 'launcher'), fixture = join(root, 'fixture');
 	await writeFile(`${fixture}.c`, '#include <unistd.h>\n#include <sys/prctl.h>\n#include <stdio.h>\nint main(int argc,char **argv){if(argc!=2)return 1;int p[2];if(pipe(p))return 2;int c=fork();if(c<0)return 3;if(!c){close(p[0]);if(setsid()<0)return 4;prctl(PR_SET_NAME,argv[1]);write(p[1],"x",1);for(;;)pause();}close(p[1]);char v;if(read(p[0],&v,1)!=1)return 5;puts("ready");fflush(stdout);for(;;)pause();}\n');
 	assert.equal(spawnSync('cc', [resolve('native/soundscaper-wine-launcher/launcher.c'), '-o', launcher]).status, 0);
@@ -101,8 +97,7 @@ test('the Wine supervisor kills daemonized descendants on duration expiry and su
 });
 
 test('shared Wine service images survive peer cleanup while other descendants stop', { skip: process.platform !== 'linux' || process.arch !== 'x64' }, async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'wine-shared-services-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'wine-shared-services-');
 	const launcher = join(root, 'launcher'), fixture = join(root, 'fixture'), image = join(root, 'service.exe');
 	await writeFile(image, Buffer.alloc(4096));
 	await writeFile(`${fixture}.c`, '#include <unistd.h>\n#include <sys/mman.h>\n#include <fcntl.h>\n#include <stdio.h>\nint main(int argc,char **argv){if(argc!=2)return 1;int p[2];if(pipe(p))return 2;int c=fork();if(c<0)return 3;if(!c){close(p[0]);if(setsid()<0)return 4;int f=open(argv[1],O_RDONLY);if(f<0||mmap(0,4096,PROT_READ,MAP_PRIVATE,f,0)==MAP_FAILED)return 5;write(p[1],"x",1);for(;;)pause();}close(p[1]);char v;if(read(p[0],&v,1)!=1)return 6;printf("%d\\n",c);fflush(stdout);for(;;)pause();}\n');

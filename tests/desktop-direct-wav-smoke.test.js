@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE,
 	DESKTOP_DIRECT_BW64_SMOKE_FIXTURE,
@@ -194,8 +195,7 @@ test('direct-WAV child output parser requires one exact plan-bound result', () =
 });
 
 test('direct-WAV staging observer requires bounded valid geometry and nonzero payload evidence', async (t) => {
-	const appData = await mkdtemp(join(tmpdir(), 'direct-wav-observer-'));
-	t.after(() => rm(appData, { recursive: true, force: true }));
+	const appData = await createTestTempDirectory(t, 'direct-wav-observer-');
 	const paths = deriveDesktopDirectWavSmokePaths(appData, TOKEN);
 	await mkdir(paths.root, { mode: 0o700 });
 	const stage = join(paths.root, '.cancelled.wav.0123456789abcdef0123456789abcdef.soundscaper-part');

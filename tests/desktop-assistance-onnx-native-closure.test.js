@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { zipSync } from 'fflate';
 import { create } from 'tar';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import payloads from '../config/assistance-onnx-runtime-payloads.json' with { type: 'json' };
 import pluginRecipe from '../config/assistance-onnx-webgpu-plugin.json' with { type: 'json' };
 import {
@@ -20,8 +20,7 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const pin = (path, bytes) => ({ path, byteLength: bytes.length, sha256: hash(bytes) });
 
 async function fixture(t) {
-	const root = await mkdtemp(join(tmpdir(), 'onnx-native-closure-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'onnx-native-closure-');
 	const libPath = 'bin/napi-v6/linux/arm64/libonnxruntime.so.1';
 	const core = Buffer.from('authenticated ORT C API'), plugin = Buffer.from('authenticated WebGPU plugin');
 	const header = Buffer.from('/* authenticated C API header */'), notice = Buffer.from('MIT notice');

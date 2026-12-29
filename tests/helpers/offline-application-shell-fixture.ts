@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { TestContext } from 'node:test';
 
+import { createTestTempDirectory } from './test-temp-directory.ts';
 import { STARTUP_GRAPH_REPORT_FILE } from '../../scripts/lib/startup-graph-budget.mjs';
 
 export async function shellFixture(context: TestContext, routes: readonly string[] = ['en', 'embed/en']) {
-	const outputRoot = await mkdtemp(join(tmpdir(), 'soundscaper-offline-shell-test-'));
-	context.after(() => rm(outputRoot, { recursive: true, force: true }));
+	const outputRoot = await createTestTempDirectory(context, 'soundscaper-offline-shell-test-');
 	await Promise.all([
 		fixtureFile(outputRoot, 'index.html', '<!doctype html><title>Root</title>'),
 		...routes.map((route) => fixtureFile(outputRoot, `${route}/index.html`, `<!doctype html><title>${route}</title>`)),

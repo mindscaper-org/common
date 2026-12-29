@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopUpdateInstallation, replaceUpdateAppImage, selectUpdateInstaller } from '../desktop/update-installation.ts';
 
 const body = Buffer.from('verified installer fixture');
@@ -46,8 +46,7 @@ test('update installers match the exact product, release, platform and architect
 });
 
 async function fixture(t: test.TestContext, fetchImpl: typeof fetch = async () => new Response(body)) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-update-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-update-');
 	const opened: string[] = [];
 	const create = (currentVersion = '1.0.0-rc.Nov.9.a') => new DesktopUpdateInstallation({
 		root, currentVersion, isNewer: (candidate, current) => candidate === version && current !== version,

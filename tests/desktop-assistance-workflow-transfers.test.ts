@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { EventEmitter, once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
 import { AssistanceWorkflowCustody } from '../desktop/assistance-workflow-custody.ts';
 import { AssistanceWorkflowTransfers } from '../desktop/assistance-workflow-transfers.ts';
@@ -33,8 +33,7 @@ function portPair(): readonly [Port, Port] {
 }
 
 test('workflow input bytes stream into its main-owned namespace and return only exact slotted custody', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'workflow-transfer-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'workflow-transfer-');
 	let ordinal = 1;
 	const custody = new AssistanceWorkflowCustody({ staging: new AssistanceStagingRegistry({
 		root, mintId: () => ordinal++ === 1 ? JOB_ID : ordinal.toString(16).padStart(40, '0'),
@@ -72,8 +71,7 @@ test('workflow input bytes stream into its main-owned namespace and return only 
 });
 
 test('workflow transfers derive roles from closed slots and reject renderer paths or incompatible media', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'workflow-transfer-refusal-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'workflow-transfer-refusal-');
 	let ordinal = 1;
 	const custody = new AssistanceWorkflowCustody({ staging: new AssistanceStagingRegistry({
 		root, mintId: () => ordinal++ === 1 ? JOB_ID : ordinal.toString(16).padStart(40, '0'),
@@ -92,8 +90,7 @@ test('workflow transfers derive roles from closed slots and reject renderer path
 });
 
 test('completed authenticated workflow output streams through one exact slotted MessagePort', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'workflow-review-transfer-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'workflow-review-transfer-');
 	const path = join(root, 'review.json');
 	const body = Buffer.from('{"cues":[]}');
 	const sha256 = createHash('sha256').update(body).digest('hex');

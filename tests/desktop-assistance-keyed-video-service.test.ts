@@ -2,10 +2,10 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceKeyedVideoService } from '../desktop/assistance-keyed-video-service.ts';
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
 import { externalFfmpegExecutablePairClosureSha256 } from '../desktop/external-ffmpeg-node-runtime.ts';
@@ -49,8 +49,7 @@ test('preflight requires every encoder, decoder, container and alpha-filter capa
 });
 
 test('actual registry capacity rejects an over-budget video before any process can launch', async (t) => {
-	const temporary = await mkdtemp(join(tmpdir(), 'keyed-video-budget-'));
-	t.after(() => rm(temporary, { recursive: true, force: true }));
+	const temporary = await createTestTempDirectory(t, 'keyed-video-budget-');
 	const registry = new AssistanceStagingRegistry({ root: join(temporary, 'private'), maximumAggregateBytesPerJob: 8 * 1024 ** 3 });
 	const jobId = await registry.createJob();
 	const executablePath = join(temporary, 'ffmpeg'); const ffprobePath = join(temporary, 'ffprobe');
@@ -79,8 +78,7 @@ test('actual registry capacity rejects an over-budget video before any process c
 const executableDirectory = process.env.SCAPE_TEST_ALPHA_FFMPEG_DIRECTORY;
 test('real lossless VP9 alpha survives claim custody, all-frame decode verification and the actual renderer bridge',
 	{ skip: !executableDirectory, timeout: 120_000 }, async (t) => {
-		const temporary = await mkdtemp(join(tmpdir(), 'keyed-video-service-'));
-		t.after(() => rm(temporary, { recursive: true, force: true }));
+		const temporary = await createTestTempDirectory(t, 'keyed-video-service-');
 		const registry = new AssistanceStagingRegistry({ root: join(temporary, 'private') });
 		const jobId = await registry.createJob();
 		const executablePath = join(executableDirectory!, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');

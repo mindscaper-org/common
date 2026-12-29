@@ -2,11 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceHelperRuntimeAdapter } from '../desktop/assistance-helper-runtime.ts';
 import { validateAssistanceJobRequest } from '../desktop/assistance-job-protocol.ts';
 import { SPEECH_RUNTIME_MODULE_ID } from '../desktop/assistance-speech-runtime.ts';
@@ -28,8 +28,7 @@ test('runtime shutdown awaits the host graceful-exit path', async () => {
 });
 
 test('main grants exact digest-bound audio and model artifacts to the speech helper', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-grants-');
 	const paths = Object.fromEntries(await Promise.all(
 		['audio', 'voice-activity', 'encoder', 'decoder', 'joiner', 'tokens'].map(async (role) => {
 			const path = join(root, `${role}.bin`);
@@ -85,8 +84,7 @@ test('main grants exact digest-bound audio and model artifacts to the speech hel
 });
 
 test('speech grant admission preserves unsigned 64-bit file identities without numeric rounding', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-identity-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-identity-');
 	const audioPath = join(root, 'selected.wav');
 	const modelPath = join(root, 'silero_vad.onnx');
 	await Promise.all([writeFile(audioPath, 'wave'), writeFile(modelPath, 'model')]);
@@ -116,8 +114,7 @@ test('speech grant admission preserves unsigned 64-bit file identities without n
 });
 
 test('main grants exact digest-bound selected audio and Silero model to the VAD helper', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-vad-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-vad-grants-');
 	const audioPath = join(root, 'selected.wav');
 	const modelPath = join(root, 'silero_vad.onnx');
 	await Promise.all([writeFile(audioPath, 'wave'), writeFile(modelPath, 'model')]);
@@ -154,8 +151,7 @@ test('main grants exact digest-bound selected audio and Silero model to the VAD 
 });
 
 test('main grants exact audio, segmentation, and embedding files to the diarization helper', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-diarization-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-diarization-grants-');
 	const audioPath = join(root, 'selected.wav');
 	const segmentationPath = join(root, 'pyannote.onnx');
 	const embeddingPath = join(root, 'eres2net.onnx');
@@ -262,8 +258,7 @@ test('runtime inspection failures remain pathless without starting a helper', as
 });
 
 test('a missing or non-file grant is refused before any helper job starts', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-grants-');
 	let starts = 0;
 	const runtime = createAssistanceHelperRuntimeAdapter({
 		host: {
@@ -279,8 +274,7 @@ test('a missing or non-file grant is refused before any helper job starts', asyn
 });
 
 test('recognition carries progress and AbortSignal to the supervised helper run', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-grants-');
 	const paths = Object.fromEntries(await Promise.all(
 		['audio', 'encoder', 'decoder', 'joiner', 'tokens'].map(async (role) => {
 			const path = join(root, `${role}.bin`);
@@ -320,8 +314,7 @@ test('recognition carries progress and AbortSignal to the supervised helper run'
 });
 
 test('a signal aborted before grant capture refuses without reading into helper admission', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-grants-');
 	const paths = Object.fromEntries(await Promise.all(
 		['audio', 'encoder', 'decoder', 'joiner', 'tokens'].map(async (role) => {
 			const path = join(root, `${role}.bin`);
@@ -353,8 +346,7 @@ test('a signal aborted before grant capture refuses without reading into helper 
 });
 
 test('abort during grant hashing destroys every open stream before helper admission', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-speech-grants-'));
-	t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(t, 'scape-speech-grants-');
 	const paths = Object.fromEntries(await Promise.all(
 		['audio', 'encoder', 'decoder', 'joiner', 'tokens'].map(async (role) => {
 			const path = join(root, `${role}.bin`);
