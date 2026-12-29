@@ -63,5 +63,5 @@ export function convertMotionAeNumericProperty(input: Extract<MotionAeProperty, 
 	if (property.kind !== 'scalar' && property.kind !== 'vector3') throw new TypeError('Unexpected numeric destination.');
 	return { status: samples ? 'sampled' : 'editable', property, quantizedClock,
 		message: samples ? 'AE frame values became linear Motion keys; authored source data is retained separately. Subframe motion and motion blur require rendered fallback.'
-			: 'Numeric values and hold/linear keys remain editable; AE percentage units are converted explicitly where required.' + expressionMessage };
+			: `Numeric values and hold/linear keys remain editable; AE percentage units are converted explicitly where required.${expressionMessage}` };
 }

@@ -15,7 +15,7 @@ import { createFramescaperScapeNativeRuntime } from '../src/framescaper/editor-s
 import { validateFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
-for (const title of ['Ordinary programme', 'Ordinary programme '.repeat(9) + 'Mixdown', '東京での録音'.repeat(20)]) {
+for (const title of ['Ordinary programme', `${'Ordinary programme '.repeat(9)}Mixdown`, '東京での録音'.repeat(20)]) {
 	test(`the native suggested name preserves the project suffix for a ${title.length} character title`, async (context) => {
 		const store = createProjectStore({ indexedDB: null, databaseName: `save-suffix-${crypto.randomUUID()}` });
 		context.after(async () => { await store.close(); });

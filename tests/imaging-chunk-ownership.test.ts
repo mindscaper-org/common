@@ -36,6 +36,6 @@ test('extracted byte and scalar modules retain their existing nonrecursive chunk
 		const path = `src/common/${module}`;
 		assert.equal(chunkGroupForModulePath(path), owner, path);
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), owner, path);
-		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), owner, path);
+		assert.notEqual(chunkGroupForModulePath(`${path}.foreign`), owner, path);
 	}
 });

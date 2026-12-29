@@ -24,16 +24,16 @@ test('source policy refuses built path, extra direct executable, missing native 
 	for (const source of [
 		SOURCE.replace('/__lightscaper_develop_gpu_colors_current.js', '/assets/editor.js'),
 		SOURCE + "\nawait page.route('**/*', () => undefined);",
-		SOURCE + "\nconst handler = { contentType: 'text/javascript' };",
+		`${SOURCE}\nconst handler = { contentType: 'text/javascript' };`,
 		SOURCE.replace('expect(sha).toBe(manifest.runtime.sha256);', ''),
-		SOURCE + '\ntest.use({ browserCoverage: false });',
-		SOURCE + '\nconst html = "<script>program()</script>";',
+		`${SOURCE}\ntest.use({ browserCoverage: false });`,
+		`${SOURCE}\nconst html = "<script>program()</script>";`,
 	]) assert.throws(() => assertBrowserCoverageObserverSpec(SPEC, source));
 });
 
 test('source policy refuses missing or late observer installation and replacement UI navigation', () => {
 	for (const source of [SOURCE.replace(INSTALL, ''),
-		SOURCE.replace(INSTALL, '').replace(NAVIGATE, NAVIGATE + '\n' + INSTALL),
+		SOURCE.replace(INSTALL, '').replace(NAVIGATE, `${NAVIGATE}\n${INSTALL}`),
 		SOURCE.replace(NAVIGATE, "await page.goto('/__replacement_ui.html');")]) {
 		assert.throws(() => assertBrowserCoverageObserverSpec(SPEC, source));
 	}

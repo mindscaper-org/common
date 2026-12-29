@@ -10,7 +10,7 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function score(count: number, anchor: boolean): string {
-	return '#track 0 Tempo preparation\n' + (anchor ? 'T0 -beatr:0\n' : '')
+	return `#track 0 Tempo preparation\n${(anchor ? 'T0 -beatr:0\n' : '')}`
 		+ createFixtureArray(count, (index) => `TQ${index / 100} -tempor:${120 + index % 2 * 10}\n`).join('')
 		+ 'T0 V0 P60 U0.125 L100\n';
 }
@@ -55,8 +55,8 @@ test('non-origin anchors and nonzero offsets retain their existing authored cloc
 		assert.equal(parsed.tracks[0]?.notes[0]?.startFrame, offset * 8000);
 		assert.equal(parsed.tracks[0]?.notes[0]?.durationFrames, 4000);
 	}
-	assert.deepEqual(parseAllegroFile('#offset 0.125\n' + score(128, true), { sampleRate: 8000 }),
-		parseAllegroFile('#offset 0.125\n' + score(128, false), { sampleRate: 8000 }));
+	assert.deepEqual(parseAllegroFile(`#offset 0.125\n${score(128, true)}`, { sampleRate: 8000 }),
+		parseAllegroFile(`#offset 0.125\n${score(128, false)}`, { sampleRate: 8000 }));
 });
 
 test('numeric-positive and implicit tempo positions keep their exact current interpretation', () => {

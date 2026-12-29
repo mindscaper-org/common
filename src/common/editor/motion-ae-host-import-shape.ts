@@ -12,7 +12,7 @@ function record(value: unknown): Record<string, unknown> { if (!value || typeof 
 function array(value: unknown, maximum: number): readonly unknown[] { if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE shape array budget exceeded.'); return value as unknown[]; }
 function group(value: unknown, matchName: string, budget: Budget, active = false): Record<string, unknown> {
 	const item = record(value); if (++budget.properties > 65_536) throw new Error('AE import property budget exceeded.');
-	if (item.kind !== 'group' || item.matchName !== matchName || (active && item.enabled !== true)) throw new Error('AE shape requires captured active ' + matchName); return item;
+	if (item.kind !== 'group' || item.matchName !== matchName || (active && item.enabled !== true)) throw new Error(`AE shape requires captured active ${matchName}`); return item;
 }
 function fields(value: Record<string, unknown>, allowed: readonly string[], budget: Budget): Record<string, Record<string, unknown>> {
 	const children = array(value.children, allowed.length), result: Record<string, Record<string, unknown>> = {};
@@ -47,13 +47,13 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 		if (style(pathGroup, false).pathDirection !== 'forward') throw new Error('AE shape needs explicit forward path direction.'); rawPopup(pathFields, 'ADBE Vector Shape Direction');
 		const path = readMotionAeImportPath(pathFields['ADBE Vector Shape'], budget);
 		const rawPaint = record(children[1]), stroke = rawPaint.matchName === 'ADBE Vector Graphic - Stroke', label = stroke ? 'Stroke' : 'Fill';
-		const paint = group(rawPaint, 'ADBE Vector Graphic - ' + label, budget, true), paintStyle = style(paint);
-		const paintFields = fields(paint, ['ADBE Vector Blend Mode', 'ADBE Vector Composite Order', 'ADBE Vector ' + label + ' Color', 'ADBE Vector ' + label + ' Opacity', ...(stroke ? ['ADBE Vector Stroke Width', 'ADBE Vector Stroke Miter Limit', 'ADBE Vector Stroke Line Cap', 'ADBE Vector Stroke Line Join', 'ADBE Vector Stroke Dashes', 'ADBE Vector Stroke Taper', 'ADBE Vector Stroke Wave'] : ['ADBE Vector Fill Rule'])], budget);
+		const paint = group(rawPaint, `ADBE Vector Graphic - ${label}`, budget, true), paintStyle = style(paint);
+		const paintFields = fields(paint, ['ADBE Vector Blend Mode', 'ADBE Vector Composite Order', `ADBE Vector ${label} Color`, `ADBE Vector ${label} Opacity`, ...(stroke ? ['ADBE Vector Stroke Width', 'ADBE Vector Stroke Miter Limit', 'ADBE Vector Stroke Line Cap', 'ADBE Vector Stroke Line Join', 'ADBE Vector Stroke Dashes', 'ADBE Vector Stroke Taper', 'ADBE Vector Stroke Wave'] : ['ADBE Vector Fill Rule'])], budget);
 		rawPopup(paintFields, 'ADBE Vector Blend Mode'); rawPopup(paintFields, 'ADBE Vector Composite Order');
-		const rawColor = paintFields['ADBE Vector ' + label + ' Color'], colorLength = array(rawColor?.value, 4).length;
+		const rawColor = paintFields[`ADBE Vector ${label} Color`], colorLength = array(rawColor?.value, 4).length;
 		if (colorLength !== 3 && colorLength !== 4) throw new Error('AE shape requires solid RGB color.'); const color = numeric(rawColor, colorLength, false, 0, 1).value;
 		if (colorLength === 4 && color[3] !== 1) throw new Error('AE shape color alpha must use its separate opacity control.');
-		const opacity = numeric(paintFields['ADBE Vector ' + label + ' Opacity'], 1, true, 0, 100);
+		const opacity = numeric(paintFields[`ADBE Vector ${label} Opacity`], 1, true, 0, 100);
 		let width: MotionAeImportNumeric | null = null, lineCap: MotionAeImportShapeGroup['paint']['lineCap'] = null, lineJoin: MotionAeImportShapeGroup['paint']['lineJoin'] = null;
 		if (stroke) {
 			width = numeric(paintFields['ADBE Vector Stroke Width'], 1, true, 0, 32768);

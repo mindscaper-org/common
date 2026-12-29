@@ -72,7 +72,7 @@ test('rendered routing connection handles leave normal intermediate bus cards re
 
 test('routing handle placement remains with its optional graph consumer', () => {
 	const modulePath = 'src/common/editor/ui/workspace/routing-edge-handle-position.ts';
-	for (const path of [modulePath, modulePath.replaceAll('/', '\\'), '/checkout/' + modulePath]) {
+	for (const path of [modulePath, modulePath.replaceAll('/', '\\'), `/checkout/${modulePath}`]) {
 		assert.equal(chunkGroupForModulePath(path), 'editor-optional-surfaces');
 	}
 });

@@ -28,19 +28,19 @@ test('only the genuine per-test owner can attest exact observed source bytes', (
 	const value = owner(), captured = captureBrowserCoverageObserverRoutes(value);
 	assert.ok(captured); const url = value.register(PATH, SOURCE);
 	assert.equal(url, ORIGIN + PATH); assert.equal(captured.captures(url), true);
-	assert.equal(captured.captures(ORIGIN + '/assets/editor.js'), false);
-	assert.throws(() => captured.attest(url, SOURCE + 'changed'), /source|bytes/iu);
+	assert.equal(captured.captures(`${ORIGIN}/assets/editor.js`), false);
+	assert.throws(() => captured.attest(url, `${SOURCE}changed`), /source|bytes/iu);
 	assert.throws(() => captured.attest(url, undefined), /source|bytes/iu);
 	assert.throws(() => captured.complete(), /observed|attest/iu);
 	assert.equal(captured.attest(url, SOURCE), true);
-	assert.equal(captured.attest(ORIGIN + '/assets/editor.js', SOURCE), false);
+	assert.equal(captured.attest(`${ORIGIN}/assets/editor.js`, SOURCE), false);
 	assert.deepEqual(captured.complete(), [{ url, byteLength: Buffer.byteLength(SOURCE),
 		sha256: fixtureSha256(SOURCE), observed: true }]);
 });
 
 test('built, global, foreign, query, fragment and escaped route names never acquire exclusions', () => {
 	for (const path of ['/assets/editor.js', '**/*', '*', '/__unknown.js', ORIGIN + PATH,
-			'https://foreign.invalid' + PATH, PATH + '?v=1', PATH + '#part', '/%5f%5flightscaper_develop_gpu_preview_current.js', PATH + '/..']) {
+			'https://foreign.invalid' + PATH, `${PATH}?v=1`, `${PATH}#part`, '/%5f%5flightscaper_develop_gpu_preview_current.js', `${PATH}/..`]) {
 		assert.throws(() => owner().register(path, SOURCE), /route|path|observer/iu);
 	}
 	assert.throws(() => owner().register(PATH, ''), /source/iu);

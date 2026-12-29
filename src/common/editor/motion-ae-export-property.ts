@@ -61,5 +61,5 @@ export function exportMotionAeNumeric(source: MotionScalarProperty | MotionVecto
 			inSpatialTangent: options.spatial ? base.map(() => 0) : null, outSpatialTangent: options.spatial ? base.map(() => 0) : null, roving: false,
 		}));
 		return finish({ ...property, keys }, null);
-	} catch (error) { if (error instanceof RangeError) return unsupported(error.message + ' Original curves remain in original.mscape.'); throw error; }
+	} catch (error) { if (error instanceof RangeError) return unsupported(`${error.message} Original curves remain in original.mscape.`); throw error; }
 }

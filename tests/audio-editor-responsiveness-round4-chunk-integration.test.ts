@@ -31,7 +31,7 @@ test('round-four preparation helpers retain the semantic owners their production
 	for (const [path, owner] of expectedHelpers) {
 		assert.equal(chunkGroupForModulePath(path), owner, path);
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), owner, path);
-		assert.equal(chunkGroupForModulePath('/checkout/' + path), owner, path);
+		assert.equal(chunkGroupForModulePath(`/checkout/${path}`), owner, path);
 	}
 });
 

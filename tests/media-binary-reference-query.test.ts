@@ -23,9 +23,9 @@ void test('OPFS reachability checks indexed keys without fetching retained recor
 		[MEDIA_ASSET_STAGING_STORE_NAME, { key: 'staged' }],
 	] as const;
 	for (const [store, row] of rows) {
-		indexedDB.seedRecord(name, store, { ...row, path: store + '.blob', payload: new Uint8Array(64_000) });
+		indexedDB.seedRecord(name, store, { ...row, path: `${store}.blob`, payload: new Uint8Array(64_000) });
 	}
-	for (const [store] of rows) assert.equal(await hasStoredBinaryPathReference(port, store + '.blob'), true);
+	for (const [store] of rows) assert.equal(await hasStoredBinaryPathReference(port, `${store}.blob`), true);
 	assert.equal(await hasStoredBinaryPathReference(port, 'unreferenced.blob'), false);
 	t.diagnostic(`value cursors ${indexedDB.stats.cursorRequests.length}, key cursors ${indexedDB.stats.keyCursorRequests.length}`);
 	assert.equal(indexedDB.stats.cursorRequests.length, 0);

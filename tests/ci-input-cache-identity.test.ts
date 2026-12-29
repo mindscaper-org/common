@@ -45,7 +45,7 @@ test('installed dependency identities bind manifests, patches, toolchain, host a
 	const original = ciInputCacheIdentity(options);
 	assert.equal(ciInputCacheIdentity(options), original);
 	for (const file of ['package-lock.json', 'handbook/package.json', 'patches/npm/tool.patch', '.nvmrc', '.npmrc', 'scripts/lib/verified-ci-input-tree.ts']) {
-		writeFileSync(join(root, file), inputs[file] + 'changed');
+		writeFileSync(join(root, file), `${inputs[file]}changed`);
 		assert.notEqual(ciInputCacheIdentity(options), original, file);
 		writeFileSync(join(root, file), inputs[file]);
 	}

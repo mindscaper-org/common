@@ -96,7 +96,7 @@ async function fixture(context: test.TestContext, mode: 'success' | 'failure' | 
 	let completion: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | undefined = undefined;
 	context.after(async () => {
 		if (runnerChild) {
-			await Promise.all(['openfx', 'desktop', 'native'].map(label => writeFile(join(root, label + '.release'), 'cleanup release')));
+			await Promise.all(['openfx', 'desktop', 'native'].map(label => writeFile(join(root, `${label}.release`), 'cleanup release')));
 			if (running(runnerChild)) runnerChild.kill();
 			await completion?.catch(() => undefined);
 		}
@@ -265,7 +265,7 @@ test('a failed preparation waits for its sibling to close before removing both f
 		assert.equal(running(run.child), true, 'the runner must still wait for the surviving compiler');
 		assert.equal(await exists(join(run.root, 'consumer')), false);
 	} finally {
-		await Promise.all(['desktop', 'native'].map(label => writeFile(join(run.root, label + '.release'), 'finish sibling')));
+		await Promise.all(['desktop', 'native'].map(label => writeFile(join(run.root, `${label}.release`), 'finish sibling')));
 	}
 	const result = await run.completed;
 	assert.deepEqual(result, { code: 1, signal: null }, run.output.join(''));
@@ -306,7 +306,7 @@ test('a failed fallback compile waits for siblings and leaves the borrowed artif
 		assert.equal(running(run.child), true);
 		assert.equal(await exists(join(run.root, 'consumer')), false);
 	} finally {
-		await Promise.all(['openfx', 'native'].map(label => writeFile(join(run.root, label + '.release'), 'finish sibling')));
+		await Promise.all(['openfx', 'native'].map(label => writeFile(join(run.root, `${label}.release`), 'finish sibling')));
 	}
 	assert.deepEqual(await run.completed, { code: 1, signal: null }, run.output.join(''));
 	assert.equal(await readFile(join(run.externalRoot, 'ready'), 'utf8'), 'desktop');
@@ -317,7 +317,7 @@ test('a failed fallback compile waits for siblings and leaves the borrowed artif
 test('corrupt bytes remain fatal despite a different image and never start fallback preparation', { timeout: 15_000 }, async context => {
 	const run = await fixture(context, 'success', 'corrupt');
 	assert.deepEqual(await run.completed, { code: 1, signal: null }, run.output.join(''));
-	for (const label of ['openfx', 'desktop', 'native']) assert.equal(await exists(join(run.root, label + '.started')), false);
+	for (const label of ['openfx', 'desktop', 'native']) assert.equal(await exists(join(run.root, `${label}.started`)), false);
 	assert.equal(await exists(join(run.root, 'consumer')), false);
 	assert.equal(await readFile(join(run.externalRoot, 'ready'), 'utf8'), 'corrupt');
 });

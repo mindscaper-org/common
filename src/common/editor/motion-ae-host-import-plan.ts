@@ -100,7 +100,7 @@ function properties(input: unknown, warnings: string[], budget: { properties: nu
 			if (++budget.properties > 65_536) throw new Error('AE import property budget exceeded.');
 			const property = record(children[index]), name = text(property.matchName, 256); let supported = false;
 			for (let candidate = 0; candidate < allowed.length; candidate++) if (allowed[candidate] === name) supported = true;
-			if (!supported || property.kind !== 'numeric') { warnings.push('An unmapped transform property is omitted: ' + name); continue; }
+			if (!supported || property.kind !== 'numeric') { warnings.push(`An unmapped transform property is omitted: ${name}`); continue; }
 			if (seen[name]) throw new Error('AE import has duplicate transform properties.'); seen[name] = true;
 			result.push(numericProperty(property, warnings, budget));
 		}

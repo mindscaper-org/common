@@ -23,12 +23,12 @@ export async function prepareAudacityWalSnapshot(original: string, { recover = f
 	try {
 		const originalIndex = await readIndexHeader(paths[2]!, shmStamp);
 		await copy(paths[0]!, path, stamps[0]);
-		await copy(paths[1]!, path + '-wal', stamps[1]!);
-		const wal = await scanAudacityWal(path + '-wal');
+		await copy(paths[1]!, `${path}-wal`, stamps[1]!);
+		const wal = await scanAudacityWal(`${path}-wal`);
 		const latestIndex = wal.failure && originalIndex ? await readIndexHeader(paths[2]!, shmStamp) : null;
 		const index = latestIndex && originalIndex?.equals(latestIndex) ? latestIndex : null;
 		const prefix = wal.failure ? resolveAudacityWalPrefix(wal, index, recover) : null;
-		if (prefix) await truncate(path + '-wal', prefix.bytes);
+		if (prefix) await truncate(`${path}-wal`, prefix.bytes);
 		const main = await open(path, 'r');
 		try {
 			const header = Buffer.alloc(100);

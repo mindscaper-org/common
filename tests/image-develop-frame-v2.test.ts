@@ -48,7 +48,7 @@ test('the neutral wrapper remains a separate optional recipe owner with fixed se
 		'src/common/editor/imaging/image-develop-frame-v3.ts', 'src/common/editor/imaging/image-develop-frame-current-v1.ts']) {
 		assert.equal(chunkGroupForModulePath(path), 'editor-image-develop-recipe');
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', '\\')), 'editor-image-develop-recipe');
-		assert.notEqual(chunkGroupForModulePath(path + '.foreign'), 'editor-image-develop-recipe');
+		assert.notEqual(chunkGroupForModulePath(`${path}.foreign`), 'editor-image-develop-recipe');
 	}
 	assert.notEqual(chunkGroupForModulePath('src/common/editor/imaging/image-develop-frame-v4.ts'), 'editor-image-develop-recipe');
 	const group = chunkGroups.find(value => value.name === 'editor-image-develop-recipe'); assert.ok(group);

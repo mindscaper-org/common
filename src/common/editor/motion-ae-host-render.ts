@@ -51,18 +51,18 @@ export function renderMotionAeHostComposition(composition: MotionAeRenderComposi
 			if (frame.width !== composition.width || frame.height !== composition.height || frame.bitDepth !== 8 || !frame.alphaChannels) throw new Error('Choose a full-size 8-bit PNG template with alpha channels. Actual AE alpha/color reference qualification remains required.');
 			total += frame.byteLength;
 			if (!isFinite(frame.byteLength) || Math.floor(frame.byteLength) !== frame.byteLength || frame.byteLength < 33 || frame.byteLength > 64 * 1024 * 1024 || total > 8 * 1024 * 1024 * 1024) throw new Error('AE fallback media byte budget exceeded.');
-			const id = 'render-' + composition.id + '-frame-' + String(index), retained = transaction.retain(frame, id);
-			if (retained.path !== 'media/' + id + '.png' || retained.byteLength !== frame.byteLength) throw new Error('AE fallback retained frame identity changed.');
-			footage.push({ id, name: composition.name.slice(0, 980) + ' — rendered frame ' + String(index), path: retained.path, byteLength: retained.byteLength, sha256: null,
+			const id = `render-${composition.id}-frame-${String(index)}`, retained = transaction.retain(frame, id);
+			if (retained.path !== `media/${id}.png` || retained.byteLength !== frame.byteLength) throw new Error('AE fallback retained frame identity changed.');
+			footage.push({ id, name: `${composition.name.slice(0, 980)} — rendered frame ${String(index)}`, path: retained.path, byteLength: retained.byteLength, sha256: null,
 				width: frame.width, height: frame.height, pixelAspect: 1, frameRate: composition.frameRate, duration: 0, hasVideo: true, hasAudio: false, still: true });
-			report.push({ scopeId: composition.id, propertyPath: 'frame/' + String(index), status: 'rendered', code: 'composition-render-frame', mediaId: id,
+			report.push({ scopeId: composition.id, propertyPath: `frame/${String(index)}`, status: 'rendered', code: 'composition-render-frame', mediaId: id,
 				message: 'Whole-composition 8-bit PNG frame from a user-selected AE template. Alpha/color/reference fidelity is unqualified; this image sequence carries no audio.' });
 		}
 		result = { footage, report };
 	} catch (error) { failed = true; primary = error; }
 	try { transaction.removeQueueItem(); } catch (cleanup) {
 		if (!failed) throw cleanup;
-		const cause = { primary, cleanup }, error = new Error('AE fallback failed: ' + String(primary) + '; queue cleanup failed: ' + String(cleanup), { cause }); error.cause = cause; throw error;
+		const cause = { primary, cleanup }, error = new Error(`AE fallback failed: ${String(primary)}; queue cleanup failed: ${String(cleanup)}`, { cause }); error.cause = cause; throw error;
 	}
 	if (failed) throw primary; return result!;
 }

@@ -110,7 +110,7 @@ test('container decode and metadata preparation retain their exact deferred owne
 		const path = `src/common/editor/${leaf}`;
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), owner, path);
-			for (const foreign of [path + '.foreign', path.replace(/\.ts$/u, '-future.ts'), path.replace('editor/', 'editor/internal/')]) {
+			for (const foreign of [`${path}.foreign`, path.replace(/\.ts$/u, '-future.ts'), path.replace('editor/', 'editor/internal/')]) {
 				assert.notEqual(chunkGroupForModulePath(foreign.replaceAll('/', separator)), owner, foreign);
 			}
 		}
@@ -122,7 +122,7 @@ test('action runtime registries belong to controller state without acquiring vie
 		const path = `src/common/editor/ui/${leaf}.ts`;
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-controller-core', path);
-			for (const foreign of [path + '.foreign', `${path}x`, path.replace(/\.ts$/u, '-future.ts'), path.replace('ui/', 'ui/internal/')]) {
+			for (const foreign of [`${path}.foreign`, `${path}x`, path.replace(/\.ts$/u, '-future.ts'), path.replace('ui/', 'ui/internal/')]) {
 				assert.notEqual(chunkGroupForModulePath(foreign.replaceAll('/', separator)), 'editor-controller-core', foreign);
 			}
 		}

@@ -9,7 +9,7 @@ const clock = (seconds: number) => `${String(Math.floor(seconds / 3600)).padStar
 
 test('real imported voiced WebVTT exports share immutable speaker and style inventories', () => {
 	const cues = 1000, speakers = 128;
-	const text = 'WEBVTT\n\n' + createFixtureArray(cues, (index) => `cue-${index}\n${clock(index * 2)} --> ${clock(index * 2 + 1)}\n<v Speaker ${Math.min(index, speakers - 1)}><b>Caption ${index}</b></v>`).join('\n\n') + '\n';
+	const text = `WEBVTT\n\n${createFixtureArray(cues, (index) => `cue-${index}\n${clock(index * 2)} --> ${clock(index * 2 + 1)}\n<v Speaker ${Math.min(index, speakers - 1)}><b>Caption ${index}</b></v>`).join('\n\n')}\n`;
 	const { track } = importVideoCaptionTrackV1(text, { format: 'webvtt', sampleRate: 48_000,
 		trackId: 'captions', sequenceId: 'sequence', trackName: 'Captions', language: 'en' });
 	assert.equal(track.speakers.length, speakers);

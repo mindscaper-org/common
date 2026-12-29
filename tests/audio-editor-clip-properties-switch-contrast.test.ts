@@ -37,8 +37,8 @@ test('the actual Reverse switch stylesheet keeps its thumb and track distinguish
 			for (const state of ['off', 'on']) {
 				const track = resolve((state === 'on' ? declaration(checked + selector, 'background') : undefined)
 					?? declaration(selector, 'background'));
-				const thumb = resolve((state === 'on' ? declaration(checked + selector + '::after', 'background') : undefined)
-					?? declaration(selector + '::after', 'background'));
+				const thumb = resolve((state === 'on' ? declaration(`${checked}${selector}::after`, 'background') : undefined)
+					?? declaration(`${selector}::after`, 'background'));
 				const contrast = wcagContrastRatio(thumb, track);
 				assert.ok(contrast >= 3, `${skin}/${mode}/${state}: thumb ${thumb} against track ${track} is ${contrast.toFixed(2)}:1`);
 			}

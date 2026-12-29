@@ -43,7 +43,7 @@ export function createMotionAeHostSha256(): { update(binary: string): void; fini
 			for (let shift = 24; shift >= 0; shift -= 8) tail += String.fromCharCode((high >>> shift) & 255);
 			for (let shift = 24; shift >= 0; shift -= 8) tail += String.fromCharCode((low >>> shift) & 255);
 			for (let offset = 0; offset < tail.length; offset += 64) block(tail, offset);
-			result = ''; for (let index = 0; index < 8; index++) result += ('00000000' + (state[index]! >>> 0).toString(16)).slice(-8); pending = ''; return result;
+			result = ''; for (let index = 0; index < 8; index++) result += (`00000000${(state[index]! >>> 0).toString(16)}`).slice(-8); pending = ''; return result;
 		},
 	};
 }

@@ -29,7 +29,7 @@ export function importMotionAeHostPlan(plan: MotionAeImportPlan, host: MotionAeI
 		host.checkCancelled(); transaction.finish();
 	} catch (error) {
 		try { transaction.rollback(); } catch (cleanup) {
-			const cause = { primary: error, cleanup }, failure = new Error('AE import failed: ' + String(error) + '; removal of created objects failed: ' + String(cleanup), { cause });
+			const cause = { primary: error, cleanup }, failure = new Error(`AE import failed: ${String(error)}; removal of created objects failed: ${String(cleanup)}`, { cause });
 			failure.cause = cause; throw failure;
 		}
 		throw error;

@@ -28,7 +28,7 @@ test('approved XML byte bounds can reach SESX and DAWproject parsers while DTD p
 	const sesx = '<sesx><session sampleRate="48000" audioChannelType="stereo"><tracks/></session></sesx>';
 	assert.equal(parseSesxDocument(sesx, { maximumBytes: sesx.length }).sampleRate, 48_000);
 	assert.throws(() => parseSesxDocument(sesx, { maximumBytes: 1 }), /exceeds/);
-	assert.throws(() => parseSesxDocument('<!DOCTYPE sesx [<!ENTITY x "bad">]>' + sesx,
+	assert.throws(() => parseSesxDocument(`<!DOCTYPE sesx [<!ENTITY x "bad">]>${sesx}`,
 		{ maximumBytes: 1000 }), /doctype|entity/);
 	assert.equal(parseDawprojectDocument('<Project/>', null, { maximumBytes: 1000 }).root.name, 'Project');
 	assert.throws(() => parseDawprojectDocument('<Project/>', null, { maximumBytes: 1 }), /exceeds/);

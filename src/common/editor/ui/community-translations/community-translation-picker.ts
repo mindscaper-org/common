@@ -72,10 +72,10 @@ function matchTemplate(template: string, text: string): Readonly<Record<string, 
 	let pattern = '^';
 	let offset = 0;
 	for (const token of tokens) {
-		pattern += escapeRegExp(template.slice(offset, token.index)) + '(.+?)';
+		pattern += `${escapeRegExp(template.slice(offset, token.index))}(.+?)`;
 		offset = token.index + token[0].length;
 	}
-	pattern += escapeRegExp(template.slice(offset)) + '$';
+	pattern += `${escapeRegExp(template.slice(offset))}$`;
 	const match = new RegExp(pattern, 'u').exec(text);
 	if (!match) return null;
 	const parameters: Record<string, string> = {};

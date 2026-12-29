@@ -40,7 +40,7 @@ test('the factory staging copies the listed amp and cabinet files into the bundl
 	assert.throws(() => readFileSync(join(staged, 'Unused.orbitrig.zip')), { code: 'ENOENT' });
 
 	for (const invalid of ['../escaped.orbitrig.zip', 'IRs/Factory/native.so', cabinet]) {
-		writeFileSync(join(factory, manifestPath), manifest + invalid + '\n');
+		writeFileSync(join(factory, manifestPath), `${manifest}${invalid}\n`);
 		assert.throws(() => stageOrbitAmpFactory(factory, staged), /factory inventory is invalid/u);
 	}
 });

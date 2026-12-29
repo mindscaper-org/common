@@ -66,15 +66,15 @@ export function basicPitchCatalogPromotion({ source, catalog, matrix, receipt })
 
 /** Preserve the surrounding reviewed register's formatting when changing one owned row. */
 function replaceEvidenceRow(text, before, after) {
-	const serialize = row => JSON.stringify(row, null, '\t').split('\n').map(line => '\t\t' + line).join('\n');
+	const serialize = row => JSON.stringify(row, null, '\t').split('\n').map(line => `\t\t${line}`).join('\n');
 	assert.ok(text.includes(serialize(before)), 'The Basic Pitch evidence row must retain its canonical formatting.');
 	return text.replace(serialize(before), serialize(after));
 }
 function appendRecord(text, key, entry) {
 	const marker = `\t"${key}": [\n`;
 	assert.ok(text.includes(marker));
-	const serialized = JSON.stringify(entry, null, '\t').split('\n').map(line => '\t\t' + line).join('\n');
-	return text.replace(marker, marker + serialized + ',\n');
+	const serialized = JSON.stringify(entry, null, '\t').split('\n').map(line => `\t\t${line}`).join('\n');
+	return text.replace(marker, `${marker}${serialized},\n`);
 }
 
 async function main() {
@@ -103,7 +103,7 @@ async function main() {
 		checks, artifacts: result.artifacts };
 	const promoted = basicPitchCatalogPromotion({ source, catalog, matrix, receipt });
 	await mkdir(resolve(root, 'evidence/local-model-publication'), { recursive: true });
-	await writeFile(resolve(root, receiptPath), JSON.stringify(receipt, null, '\t') + '\n');
+	await writeFile(resolve(root, receiptPath), `${JSON.stringify(receipt, null, '\t')}\n`);
 	if (writeCatalog) {
 		const catalogPath = resolve(root, 'config/local-model-catalog.json');
 		const existing = catalog.entries.find(row => row.modelId === source.modelId);

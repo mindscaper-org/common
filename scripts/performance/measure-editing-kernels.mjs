@@ -80,4 +80,4 @@ const result = {
 		bench('destructive-linked-compressor-current-10s-eight-channels', () => applyLinkedDynamics(dynamicsChannels, 48_000, settings), baselineRevisions.linkedDynamics),
 	],
 };
-process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);

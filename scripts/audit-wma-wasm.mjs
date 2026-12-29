@@ -7,7 +7,7 @@ import { WMA_PAYLOAD_BYTES, WMA_PAYLOAD_SHA256 } from '../src/common/editor/wma/
 import { validateDesktopBundledCodecSourceCheckout } from './lib/desktop-bundled-codec-corresponding-source.mjs';
 
 const root = new URL('../', import.meta.url);
-const source = await validateDesktopBundledCodecSourceCheckout({ repositoryRoot: import.meta.dirname + '/..' });
+const source = await validateDesktopBundledCodecSourceCheckout({ repositoryRoot: `${import.meta.dirname}/..` });
 const admitted = source.codecs.find(({ id }) => id === 'wma').wasm;
 const bytes = await readFile(new URL(admitted.path, root));
 assert.equal(bytes.byteLength, WMA_PAYLOAD_BYTES);

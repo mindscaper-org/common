@@ -35,7 +35,7 @@ void test('motion byte owner rejects corrupt bytes and stale source or settings 
 void test('motion byte owner rejects self-consistently hashed foreign fields and noncanonical JSON', () => {
 	const foreign = new TextEncoder().encode(JSON.stringify({ ...body, foreign: true }));
 	assert.throws(() => readBody(reference(foreign), foreign, expected), /unsupported fields/u);
-	const spaced = new TextEncoder().encode(' ' + JSON.stringify(body));
+	const spaced = new TextEncoder().encode(` ${JSON.stringify(body)}`);
 	assert.throws(() => readBody(reference(spaced), spaced, expected), /canonical JSON/u);
 });
 void test('narrow archive entry encoding remains one legacy-compatible function with exact escaped bytes', () => {

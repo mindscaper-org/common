@@ -86,7 +86,7 @@ export function formatXmlNumber(value: number): string {
 	const point = integer.length + Number(exponential[4]);
 	if (point <= 0) return `${sign}0.${'0'.repeat(-point)}${digits}`;
 	if (point >= digits.length) return sign + digits + '0'.repeat(point - digits.length);
-	return sign + digits.slice(0, point) + '.' + digits.slice(point);
+	return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
 }
 
 export function serializeXmlDocument(root: XmlElement): string {

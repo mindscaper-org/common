@@ -36,7 +36,7 @@ export function readMotionAeHostProperty(
 		const children: MotionAeProperty[] = [];
 		for (let index = 1; index <= count; index++) {
 			const child = property.property(index);
-			children.push(readMotionAeHostProperty(child, host, layerId, path + '/' + String(index - 1) + ':' + child.matchName, report, budget, depth + 1));
+			children.push(readMotionAeHostProperty(child, host, layerId, `${path}/${String(index - 1)}:${child.matchName}`, report, budget, depth + 1));
 		}
 		if (matchName === 'ADBE Mask Atom' && host.mask) return { kind, name, matchName, children, mask: host.mask(property) };
 		if (matchName.indexOf('ADBE Vector ') === 0 || matchName === 'ADBE Gaussian Blur 2') {
@@ -78,7 +78,7 @@ export function readMotionAeHostProperty(
 			catch (error) {
 				if (String(error).indexOf('budget') >= 0) throw error;
 				host.checkCancelled();
-				report.push({ scopeId: layerId, propertyPath: path, status: 'unsupported', code: 'sampling-failed', message: 'AE sampling failed; original authored data is retained: ' + String(error) });
+				report.push({ scopeId: layerId, propertyPath: path, status: 'unsupported', code: 'sampling-failed', message: `AE sampling failed; original authored data is retained: ${String(error)}` });
 			}
 		}
 		return authored;

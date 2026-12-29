@@ -5,8 +5,8 @@ import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const ANALYZER_ID = 'va' + '1'.repeat(30);
-const INSTALLATION_ID = 'vi' + '2'.repeat(30);
+const ANALYZER_ID = `va${'1'.repeat(30)}`;
+const INSTALLATION_ID = `vi${'2'.repeat(30)}`;
 const DIGEST = 'a'.repeat(64);
 const SESSION_ID = 'vamp_session_1';
 

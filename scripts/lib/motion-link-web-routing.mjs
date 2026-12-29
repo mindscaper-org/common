@@ -24,7 +24,7 @@ export async function emitMotionLinkBridgeRoute(outputRoot, routing) {
 		while (pending.length) { const key = pending.pop(); if (seen.has(key)) continue; seen.add(key); const item = manifest[key]; for (const css of item?.css ?? []) styles.add(`/${css}`); pending.push(...item?.imports ?? []); }
 	} catch (error) { if (error.code !== 'ENOENT') throw error; }
 	if (![moduleUrl, ...styles].every((path) => /^\/[A-Za-z0-9/_\-.]+$/u.test(path))) throw new Error('Motion bridge module URL is invalid.');
-	const html = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Composition Link</title>' + [...styles].map((path) => `<link rel="stylesheet" href="${path}">`).join('') + '</head><body><main id="composition-link-bridge"></main>'
+	const html = `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Composition Link</title>${[...styles].map((path) => `<link rel="stylesheet" href="${path}">`).join('')}</head><body><main id="composition-link-bridge"></main>`
 		+ `<script type="module" src="${moduleUrl}"></script></body></html>\n`;
 	const path = resolve(outputRoot, `.${route.path}index.html`); await mkdir(dirname(path), { recursive: true }); await writeFile(path, html);
 }

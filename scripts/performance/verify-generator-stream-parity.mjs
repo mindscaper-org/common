@@ -82,4 +82,4 @@ const proof = {
 };
 await mkdir(resolve(output, '..'), { recursive: true });
 await writeFile(output, `${JSON.stringify(proof, null, 2)}\n`);
-process.stdout.write(JSON.stringify({ output, baseline: baselineRevision, jobs, samples, exactFloat32Comparison: 'passed', transferredPriorBlocks: true }) + '\n');
+process.stdout.write(`${JSON.stringify({ output, baseline: baselineRevision, jobs, samples, exactFloat32Comparison: 'passed', transferredPriorBlocks: true })}\n`);

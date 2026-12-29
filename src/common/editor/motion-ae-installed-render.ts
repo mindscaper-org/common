@@ -36,26 +36,26 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 	const queue = app.project.renderQueue;
 	return renderMotionAeHostComposition(composition, { queueLength: queue.numItems, rendering: queue.rendering, checkCancelled: () => {},
 		begin: () => {
-			const directory = new Folder(mediaDirectory + '/render-stage');
+			const directory = new Folder(`${mediaDirectory}/render-stage`);
 			if (directory.exists || !directory.create()) throw new Error('Could not create a fresh AE render staging folder.'); register(directory);
 			const item = queue.items.add(nativeComposition), files: RenderFile[] = [];
 			function collect(): void {
 				const entries = directory.getFiles(); if (entries.length > 256) throw new Error('AE output file count exceeded its frame budget.');
 				for (let index = 0; index < entries.length; index++) {
 					const entry = entries[index]!;
-					if (!(entry instanceof File) || entry.alias === true || entry.fsName !== new File(directory.fsName + '/' + entry.name).fsName || !/^frame-?\d+\.png$/i.test(entry.name)) throw new Error('AE template produced an unexpected output. Inspect the new transfer folder.');
+					if (!(entry instanceof File) || entry.alias === true || entry.fsName !== new File(`${directory.fsName}/${entry.name}`).fsName || !/^frame-?\d+\.png$/i.test(entry.name)) throw new Error('AE template produced an unexpected output. Inspect the new transfer folder.');
 					let retained = false; for (let offset = 0; offset < files.length; offset++) if (files[offset]!.fsName === entry.fsName) retained = true;
 					if (!retained) { files.push(entry); register(entry); }
 				}
 			}
 			let output: OutputModule; let templates: readonly string[];
 			try { output = item.outputModule(1); templates = output.templates; }
-			catch (error) { try { item.remove(); } catch (cleanup) { const cause = { primary: error, cleanup }, failure = new Error('AE output initialization failed: ' + String(error) + '; queue cleanup failed: ' + String(cleanup), { cause }); failure.cause = cause; throw failure; } throw error; }
+			catch (error) { try { item.remove(); } catch (cleanup) { const cause = { primary: error, cleanup }, failure = new Error(`AE output initialization failed: ${String(error)}; queue cleanup failed: ${String(cleanup)}`, { cause }); failure.cause = cause; throw failure; } throw error; }
 			return { templates,
-				chooseTemplate: () => prompt('Enter the exact name of an installed full-size 8-bit PNG sequence template with RGB+Alpha. No template is qualified yet.\n\n' + templates.join('\n'), ''),
+				chooseTemplate: () => prompt(`Enter the exact name of an installed full-size 8-bit PNG sequence template with RGB+Alpha. No template is qualified yet.\n\n${templates.join('\n')}`, ''),
 				configure: (template, duration) => {
 					output.applyTemplate(template); output = item.outputModule(1); if (item.numOutputModules !== 1) throw new Error('AE fallback requires exactly one output module.');
-					output.postRenderAction = PostRenderAction.NONE; output.file = new File(directory.fsName + '/frame[#####].png');
+					output.postRenderAction = PostRenderAction.NONE; output.file = new File(`${directory.fsName}/frame[#####].png`);
 					item.timeSpanStart = 0; item.timeSpanDuration = duration; item.skipFrames = 0; item.render = true;
 					// AE exposes English setting keys. Installed-version qualification must verify these actual values.
 					item.setSetting('Frame Rate', String(composition.frameRate)); item.setSetting('Resolution', 'Full');
@@ -65,7 +65,7 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 				render: () => {
 					let failed = false, primary: unknown;
 					try { if (queue.numItems !== 1 || queue.item(1) !== item) throw new Error('AE render queue changed; existing work must remain untouched.'); queue.render(); } catch (error) { failed = true; primary = error; }
-					try { collect(); } catch (cleanup) { if (failed) { const cause = { primary, cleanup }, failure = new Error('AE rendering failed: ' + String(primary) + '; partial output discovery failed: ' + String(cleanup), { cause }); failure.cause = cause; throw failure; } throw cleanup; }
+					try { collect(); } catch (cleanup) { if (failed) { const cause = { primary, cleanup }, failure = new Error(`AE rendering failed: ${String(primary)}; partial output discovery failed: ${String(cleanup)}`, { cause }); failure.cause = cause; throw failure; } throw cleanup; }
 					if (failed) throw primary;
 				},
 				frames: () => {
@@ -74,17 +74,17 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 						const file = files[offset]!, match = /^frame(-?\d+)\.png$/i.exec(file.name)!; file.encoding = 'BINARY';
 						if (!file.open('r')) throw new Error('Could not read rendered PNG header.'); let header = '', primary: unknown, failed = false;
 						try { header = file.read(33); } catch (error) { failed = true; primary = error; }
-						if (!file.close()) throw new Error('Rendered PNG header read/close failed: ' + String(primary)); if (failed) throw primary;
+						if (!file.close()) throw new Error(`Rendered PNG header read/close failed: ${String(primary)}`); if (failed) throw primary;
 						frames.push(readMotionAePngHeader(header, file.length, Number(match[1])));
 					} return frames;
 				},
 				retain: (frame, id) => {
 					let source: RenderFile | undefined;
 					for (let index = 0; index < files.length; index++) if (Number(/^frame(-?\d+)\.png$/i.exec(files[index]!.name)![1]) === frame.index) source = files[index];
-					const destination = new File(mediaDirectory + '/' + id + '.png');
+					const destination = new File(`${mediaDirectory}/${id}.png`);
 					if (!source || destination.exists || source.length !== frame.byteLength) throw new Error('AE rendered frame changed before retention.'); register(destination);
 					if (!source.copy(destination.fsName) || destination.length !== frame.byteLength || !source.remove()) throw new Error('Could not retain the complete AE rendered frame.');
-					return { path: 'media/' + id + '.png', byteLength: destination.length };
+					return { path: `media/${id}.png`, byteLength: destination.length };
 				},
 				removeQueueItem: () => { item.remove(); if (directory.exists && directory.getFiles().length === 0 && !directory.remove()) throw new Error('Could not remove the empty render staging folder.'); },
 			};

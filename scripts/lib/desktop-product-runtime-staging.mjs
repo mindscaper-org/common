@@ -69,7 +69,7 @@ export async function collectDesktopProductRuntimeClosure({
 				resolve(compiledRoot, dirname(name), path)).split(sep).join('/');
 			if (!complete.has(target) || selected.has(target)) continue;
 			if (desktopProductRuntimeFiles(productId, [target]).length === 0) {
-				throw new Error('Desktop ' + productId + ' runtime ' + name
+				throw new Error(`${'Desktop ' + productId} runtime ${name}`
 					+ ' imports deferred product member ' + target + '.');
 			}
 			selected.add(target);

@@ -165,7 +165,7 @@ test('the grade owns exposure, contrast/pivot, lift/gamma/gain, saturation, and 
 		gain: [1, 1, 1],
 		saturation: 0,
 		lut: {
-			storageKey: 'lut-sha256:' + 'a1'.repeat(32),
+			storageKey: `lut-sha256:${'a1'.repeat(32)}`,
 			sha256: 'a1'.repeat(32),
 			byteLength: 128,
 			size: 2,

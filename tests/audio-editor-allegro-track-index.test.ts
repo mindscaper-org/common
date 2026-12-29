@@ -9,7 +9,7 @@ import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
 for (const explicit of [false, true]) test(`FileImport preserves absolute track slots with explicit headers=${explicit}`, async () => {
-	const text = (explicit ? '#track 0\n#track 1\n' : '') + '#track 2 Lead\nT0 V0 P60 U0.125 L100\n';
+	const text = `${(explicit ? '#track 0\n#track 1\n' : '')}#track 2 Lead\nT0 V0 P60 U0.125 L100\n`;
 	const fixture = midiServiceFixture();
 	await createMidiImportFiles({ getProject: fixture.project, importFiles: () => assert.fail('GRO must use MIDI import') }, async () => fixture.service).importFiles([new File([text], 'Three tracks.gro')]);
 	assert.ok(validateAudioEditorProjectV17(JSON.parse(JSON.stringify(fixture.project()))));

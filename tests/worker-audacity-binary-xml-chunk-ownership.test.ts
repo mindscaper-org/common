@@ -33,7 +33,7 @@ test('the typed Audacity XML codec has its own exact worker owner on native path
 
 test('the XML codec owner refuses database, protocol, text parser and filename neighbors', () => {
 	for (const path of [
-		CODEC + '.extra', CODEC.replace('audacity-binary-xml', 'foreign-audacity-binary-xml'),
+		`${CODEC}.extra`, CODEC.replace('audacity-binary-xml', 'foreign-audacity-binary-xml'),
 		'src/framescaper/audacity-binary-xml.js', 'src/common/editor/audacity-binary-xml.ts',
 		'src/common/editor/aup4-worker.js', 'src/common/editor/aup4-database.js',
 		'src/common/editor/aup3-database.ts', 'src/common/editor/aup4-worker-snapshot.js',
@@ -66,7 +66,7 @@ test('the codec has no runtime imports that could initialize an importing worker
 
 test('both database generations and import/save consumers use the actual typed XML codec', () => {
 	for (const name of ['aup3-database.ts', 'aup4-database.js', 'aup4-conversion.js', 'aup4-worker-snapshot.js']) {
-		const path = 'src/common/editor/' + name;
+		const path = `src/common/editor/${name}`;
 		const imports = sourceTree(path).statements.filter(ts.isImportDeclaration)
 			.filter(statement => ts.isStringLiteral(statement.moduleSpecifier)
 				&& statement.moduleSpecifier.text === './audacity-binary-xml.js');
@@ -75,7 +75,7 @@ test('both database generations and import/save consumers use the actual typed X
 	const entryImports = sourceTree('src/common/editor/aup4-worker.js').statements.filter(ts.isImportDeclaration)
 		.map(statement => ts.isStringLiteral(statement.moduleSpecifier) ? statement.moduleSpecifier.text : '');
 	for (const name of ['aup4-database.js', 'aup4-conversion.js', 'aup4-worker-snapshot.js']) {
-		assert.ok(entryImports.includes('./' + name), `${name} must remain an actual AUP4 worker consumer`);
+		assert.ok(entryImports.includes(`./${name}`), `${name} must remain an actual AUP4 worker consumer`);
 	}
 });
 

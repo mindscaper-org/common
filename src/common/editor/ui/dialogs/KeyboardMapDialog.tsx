@@ -84,7 +84,7 @@ export default function KeyboardMapDialog({ commands, shortcuts, copy: editorCop
 						modifier ? 'keyboard-map__key--mod' : '', modifier && state.split('+').includes(key) ? 'keyboard-map__key--active' : '',
 						selected === key ? 'keyboard-map__key--selected' : '',
 					].join(' ')} style={{ '--u': unit } as CSSProperties} disabled={!anywhere}
-						aria-label={`${keyCap(key)}${here.length ? ': ' + here.map(binding => binding.action).join('; ') : ''}`}
+						aria-label={`${keyCap(key)}${here.length ? `: ${here.map(binding => binding.action).join('; ')}` : ''}`}
 						onClick={() => setSelected(key)}>
 						<span className="keyboard-map__cap">{keyCap(key)}</span>
 						{here.length > 0 && <span className="keyboard-map__what">{here.map(binding => binding.action).join(' · ')}</span>}

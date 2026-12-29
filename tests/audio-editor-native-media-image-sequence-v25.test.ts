@@ -88,7 +88,7 @@ test('closed source validation rejects reference substitution and embedded frame
 	const source = fixtureSource();
 	assert.throws(() => normalizeNativeMediaImageSequenceSourceV25({
 		...source,
-		inventory: { ...source.inventory, storageKey: 'image-sequence-inventory-sha256:' + 'ef'.repeat(32) },
+		inventory: { ...source.inventory, storageKey: `image-sequence-inventory-sha256:${'ef'.repeat(32)}` },
 	}), /storage key does not match its digest/u);
 	assert.throws(() => normalizeNativeMediaImageSequenceSourceV25({
 		...source,

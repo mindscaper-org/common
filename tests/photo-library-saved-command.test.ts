@@ -42,7 +42,7 @@ test('recipe bytes and canonical bounded context are admitted before any borrowe
 	const exact = 'é'.repeat(262_144);
 	const admitted = detachPhotoLibrarySavedCommandV1({ ...command(), queryJson: exact });
 	assert.equal(admitted.type, 'update'); if (admitted.type === 'update') assert.equal(admitted.queryJson, exact);
-	for (const value of [exact + 'a', new String('{}'), null]) assert.throws(() => detachPhotoLibrarySavedCommandV1({ ...command(), queryJson: value }));
+	for (const value of [`${exact}a`, new String('{}'), null]) assert.throws(() => detachPhotoLibrarySavedCommandV1({ ...command(), queryJson: value }));
 	for (const value of [-0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, '1']) {
 		assert.throws(() => detachPhotoLibrarySavedCommandV1({ ...command(), context: { ...context(), indexRevision: value } }));
 		assert.throws(() => detachPhotoLibrarySavedCommandV1({ ...command(), expectedDefinitionRevision: value }));

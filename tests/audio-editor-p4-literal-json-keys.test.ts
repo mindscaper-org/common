@@ -45,14 +45,14 @@ test('literal-key documents declare incompatibility for readers without key deco
 
 test('literal escaping rejects noncanonical aliases and decoded-key collisions', () => {
 	const featureRequirements = { schemaVersion: 2, requirements: [{ id: 'literal', featureId: FEATURE, displayName: 'Literal keys', disposition: 'bypass', fallback: null }] };
-	for (const opaqueExtensions of [{ [ESCAPE + 'ordinary']: 1 }, { [BINARY]: 'forged descriptor' },
+	for (const opaqueExtensions of [{ [`${ESCAPE}ordinary`]: 1 }, { [BINARY]: 'forged descriptor' },
 		{ [ESCAPE + BINARY]: 1, [BINARY]: { schemaVersion: 1, id: 1, type: 'Uint8Array', byteLength: 1, base64: 'AQ==' } }]) {
 		assert.throws(() => parse(JSON.stringify({ schemaFamily: 'soundscaper', schemaVersion: 1, featureRequirements, opaqueExtensions })));
 	}
 });
 
 test('older documents retain prefix-shaped keys without opting into literal key decoding', () => {
-	const project = createSoundscaperProject({ id: 'old-prefix', metadata: { tags: { [ESCAPE + 'ordinary']: 'Credit', [ESCAPE + BINARY]: 'Other credit' } } });
+	const project = createSoundscaperProject({ id: 'old-prefix', metadata: { tags: { [`${ESCAPE}ordinary`]: 'Credit', [ESCAPE + BINARY]: 'Other credit' } } });
 	assert.equal(project.featureRequirements.requirements.some(row => row.featureId === FEATURE), false);
 	const oldText = JSON.stringify(project);
 	assert.deepEqual(parse(oldText), project);

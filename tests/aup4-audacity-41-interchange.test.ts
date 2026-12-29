@@ -15,7 +15,7 @@ import { timelineMarkerGroupId } from '../src/common/editor/timeline-marker-grou
 
 const sampleRate = 48_000;
 const frames = 480;
-const references = (sourceId: string) => new Map([[sourceId + ':0', [{ blockId: 1, start: 0, sampleCount: frames }]]]);
+const references = (sourceId: string) => new Map([[`${sourceId}:0`, [{ blockId: 1, start: 0, sampleCount: frames }]]]);
 const children = audacityXmlChildren;
 const waveClip = (root: ReturnType<typeof createAup4ProjectTree>) => children(children(root, 'wavetrack')[0], 'waveclip')[0];
 const label = (root: ReturnType<typeof createAup4ProjectTree>) => children(children(root, 'labeltrack')[0], 'label')[0];
@@ -39,7 +39,7 @@ async function importedProject() {
 	let nextId = 0;
 	return (await decodeAup4ProjectTree(decodeAudacityBinaryXml(dictionary, document).root,
 		async () => createAup4SampleBlock(new Float32Array(frames).fill(0.5)), {
-			idFactory: (prefix: string) => prefix + '-' + String(++nextId),
+			idFactory: (prefix: string) => `${prefix}-${String(++nextId)}`,
 		})).project;
 }
 

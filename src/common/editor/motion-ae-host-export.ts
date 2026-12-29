@@ -52,7 +52,7 @@ export function exportMotionAeHostProject(host: MotionAeExportHost, transferId: 
 		host.checkCancelled(); const serialized = stringifyMotionAeHostJson(exchange); host.checkCancelled(); transaction.publish(serialized); return exchange;
 	} catch (error) {
 		try { transaction.rollback(); } catch (cleanup) {
-			const cause = { primary: error, cleanup }, failure = new Error('AE transfer failed: ' + String(error) + '; package cleanup failed: ' + String(cleanup), { cause });
+			const cause = { primary: error, cleanup }, failure = new Error(`AE transfer failed: ${String(error)}; package cleanup failed: ${String(cleanup)}`, { cause });
 			failure.cause = cause; // Older ExtendScript Error constructors ignore the optional options argument.
 			throw failure;
 		}

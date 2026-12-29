@@ -23,14 +23,14 @@ function tar(files: readonly { path: string; bytes: Buffer }[]): Buffer {
 		header.write('0000644\0', 100, 'ascii');
 		header.write('0000000\0', 108, 'ascii');
 		header.write('0000000\0', 116, 'ascii');
-		header.write(file.bytes.byteLength.toString(8).padStart(11, '0') + '\0', 124, 'ascii');
+		header.write(`${file.bytes.byteLength.toString(8).padStart(11, '0')}\u0000`, 124, 'ascii');
 		header.write('00000000000\0', 136, 'ascii');
 		header.fill(32, 148, 156);
 		header.write('0', 156, 'ascii');
 		header.write('ustar\0', 257, 'ascii');
 		header.write('00', 263, 'ascii');
 		const checksum = header.reduce((sum, byte) => sum + byte, 0);
-		header.write(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 'ascii');
+		header.write(`${checksum.toString(8).padStart(6, '0')}\u0000 `, 148, 'ascii');
 		blocks.push(header, file.bytes, Buffer.alloc((512 - file.bytes.byteLength % 512) % 512));
 	}
 	return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]));

@@ -11,7 +11,7 @@ test('public delivery queue runner retains the controller owner of its compatibi
 		for (const path of [implementation, facade]) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-controller-core');
 		}
-		for (const impostor of [implementation + '.foreign', implementation.replace('.ts', '-extra.ts'),
+		for (const impostor of [`${implementation}.foreign`, implementation.replace('.ts', '-extra.ts'),
 			implementation.replace('editor/', 'editor/nested/')]) {
 			assert.notEqual(chunkGroupForModulePath(impostor.replaceAll('/', separator)), 'editor-controller-core');
 		}

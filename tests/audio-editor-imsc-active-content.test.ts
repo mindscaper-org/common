@@ -10,7 +10,7 @@ const XML = '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/
 const OPTIONS = { format: 'imsc1.1', sampleRate: 48_000, trackId: 't1', sequenceId: 's1', trackName: 'Test', language: 'en' } as const;
 
 test('IMSC parses the original XML and permits harmless comments and the XML declaration', () => {
-	const result = importVideoCaptionTrackV1('<?xml version="1.0"?><!-- harmless -->' + XML, OPTIONS);
+	const result = importVideoCaptionTrackV1(`<?xml version="1.0"?><!-- harmless -->${XML}`, OPTIONS);
 	assert.equal(result.track.cues[0]?.text, 'safe');
 });
 
@@ -21,6 +21,6 @@ test('IMSC rejects active XML and malformed nested comments without rewriting th
 		'<?xml-stylesheet href="https://example.invalid/style.css"?>' + XML,
 		XML.replace('safe', '<![CDATA[x]]>'),
 		XML.replace('safe', '<script>x</script>'),
-		'<!--a<!--b-->-->' + XML,
+		`<!--a<!--b-->-->${XML}`,
 	]) assert.throws(() => importVideoCaptionTrackV1(input, OPTIONS));
 });

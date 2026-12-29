@@ -11,7 +11,7 @@ test('Nyquist range replacement retains the clip boundaries inside changed-lengt
 	let nextId = 0;
 	const command = prepareRangeReplacementCommand(project, {
 		startFrame: 0, endFrame: 212, trackId: 'track-0', source, preserveClipBoundaries: true,
-	}, (prefix = 'clip') => prefix + '-result-' + String(++nextId));
+	}, (prefix = 'clip') => `${prefix}-result-${String(++nextId)}`);
 	replaceRange(project, command);
 	assert.deepEqual(project.clips.filter(clip => clip.sourceId === source.id).map(clip => [
 		clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames,

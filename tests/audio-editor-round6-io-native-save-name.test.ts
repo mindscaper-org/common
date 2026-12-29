@@ -15,7 +15,7 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixture.ts';
 
 for (const title of ['東京での録音', '東京での録音'.repeat(12)]) {
-	test(`native Save preserves a valid ${Buffer.byteLength(title + '.fscape')} byte project filename`, async (context) => {
+	test(`native Save preserves a valid ${Buffer.byteLength(`${title}.fscape`)} byte project filename`, async (context) => {
 		const store = createProjectStore({ indexedDB: null, databaseName: `save-name-${crypto.randomUUID()}` });
 		context.after(async () => { await store.close(); });
 		const project = createFramescaperProject(undefined, { title });

@@ -9,7 +9,7 @@ function array(value: unknown): readonly unknown[] {
 }
 function lookup(properties: readonly MotionAeImportNumeric[], name: string): MotionAeImportNumeric {
 	for (let index = 0; index < properties.length; index++) if (properties[index]!.matchName === name) return properties[index]!;
-	throw new Error('AE scene requires captured ' + name);
+	throw new Error(`AE scene requires captured ${name}`);
 }
 function fixed(property: MotionAeImportNumeric, values: readonly number[]): void {
 	if (property.keys.length || property.expression !== null || property.value.length !== values.length) throw new Error('AE scene requires static neutral geometry.');

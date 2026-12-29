@@ -132,7 +132,7 @@ export function serializeAudacity41Macro(name: string, effects: readonly unknown
 		if (!codec) throw new RangeError(`Audacity 4.1 cannot retain the ${id} step.`);
 		return { command: codec.native, params: exportFields(codec, fields) };
 	});
-	const result = JSON.stringify({ metadata: { fileVersion: FILE_VERSION }, name: macroName(name), steps }, null, 2) + '\n';
+	const result = `${JSON.stringify({ metadata: { fileVersion: FILE_VERSION }, name: macroName(name), steps }, null, 2)}\n`;
 	admitText(result);
 	return result;
 }

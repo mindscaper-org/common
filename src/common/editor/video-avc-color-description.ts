@@ -58,7 +58,7 @@ function hrd(bits: Bits): void {
 }
 
 function serializeSps(header: number, syntax: string): Uint8Array {
-	const result = syntax + '1';
+	const result = `${syntax}1`;
 	const aligned = result.padEnd(Math.ceil(result.length / 8) * 8, '0');
 	const bytes = [header]; let zeros = 0;
 	for (let i = 0; i < aligned.length; i += 8) {
@@ -96,7 +96,7 @@ function completeSps(nal: Uint8Array, geometry?: Readonly<{ width: number; heigh
 	if (!bits.read(1)) {
 		bits.finish();
 		// No other VUI information is invented: every unrelated optional flag remains absent.
-		return serializeSps(nal[0]!, bits.bits.slice(0, vuiStart) + '100110101' + '00000001'.repeat(3) + '000000');
+		return serializeSps(nal[0]!, `${bits.bits.slice(0, vuiStart)}100110101${'00000001'.repeat(3)}000000`);
 	}
 	if (bits.read(1)) {
 		const aspect = bits.read(8); requireAvc(aspect <= 16 || aspect === 255);
@@ -104,11 +104,11 @@ function completeSps(nal: Uint8Array, geometry?: Readonly<{ width: number; heigh
 	}
 	if (bits.read(1)) bits.read(1);
 	let start = bits.position; let replacement: string | null = null;
-	if (!bits.read(1)) replacement = '110101' + '00000001'.repeat(3);
+	if (!bits.read(1)) replacement = `110101${'00000001'.repeat(3)}`;
 	else {
 		requireAvc(bits.read(3) <= 5 && bits.read(1) === 0);
 		start = bits.position;
-		if (!bits.read(1)) replacement = '1' + '00000001'.repeat(3);
+		if (!bits.read(1)) replacement = `1${'00000001'.repeat(3)}`;
 		else requireAvc(bits.read(8) === 1 && bits.read(8) === 1 && bits.read(8) === 1);
 	}
 	const end = bits.position;

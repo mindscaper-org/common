@@ -12,7 +12,7 @@ export function createDialogueAlignmentComposition(deps: TrackAudioCompositionDe
 	const load = () => service ??= import('./internal/dialogue-alignment-service.ts').then(({ createDialogueAlignmentService }) => createDialogueAlignmentService({
 		lifetime: deps.lifetime, copy: deps.copy, derivedSources, getProject: deps.getCommandProject, editingBlocked: deps.editingBlocked,
 		captureProject: () => deps.projectGeneration.capture(deps.getProject()?.id), assertProject: token => deps.projectGeneration.assertCurrent(token),
-		createId: prefix => crypto.randomUUID() + '-' + prefix,
+		createId: prefix => `${crypto.randomUUID()}-${prefix}`,
 		render: deps.renderDryTrackRange, preflightStorage: deps.preflightStorage, commit: deps.commit,
 		setProcessing: deps.setEffectProcessing, publish: deps.publishDocumentSnapshot,
 	}));

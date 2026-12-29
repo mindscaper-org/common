@@ -163,14 +163,14 @@ test('overlapping cuts disclose additive playback and keep both edit boundaries'
 });
 
 test('RPP refuses malformed structure, duplicate controls, broken clocks and unbounded paths', () => {
-	for (const text of ['<OTHER\n>', reaperSession().slice(0, -1), reaperSession() + '\n>',
-		reaperSession() + '\n<REAPER_PROJECT\n>', reaperSession().replace('"Phrase"', '"unterminated'),
+	for (const text of ['<OTHER\n>', reaperSession().slice(0, -1), `${reaperSession()}\n>`,
+		`${reaperSession()}\n<REAPER_PROJECT\n>`, reaperSession().replace('"Phrase"', '"unterminated'),
 		reaperSession().replace('POSITION 0.5', 'POSITION NaN'), reaperSession().replace('LENGTH 0.5', 'LENGTH 0'),
 		reaperSession().replace('SOFFS 0.25', 'SOFFS -1'), reaperSession().replace('VOLPAN 0.5 -0.5', 'VOLPAN Infinity -0.5'),
 		reaperSession().replace('POSITION 0.5', 'POSITION 0.5\nPOSITION 1'),
 		reaperSession().replace('Audio Files/voice.wav', 'x'.repeat(4097)),
 		reaperSession().replace('PLAYRATE 1 0', 'PLAYRATE 2 0'),
 	]) assert.throws(() => parseReaperDocument(text), text.slice(0, 70));
-	assert.throws(() => parseReaperDocument('<REAPER_PROJECT\n' + '<NESTED\n'.repeat(65) + '>\n'.repeat(66)), /depth/iu);
-	assert.throws(() => parseReaperDocument('<REAPER_PROJECT\n' + 'DATA 0\n'.repeat(100001) + '>'), /limit/iu);
+	assert.throws(() => parseReaperDocument(`<REAPER_PROJECT\n${'<NESTED\n'.repeat(65)}${'>\n'.repeat(66)}`), /depth/iu);
+	assert.throws(() => parseReaperDocument(`<REAPER_PROJECT\n${'DATA 0\n'.repeat(100001)}>`), /limit/iu);
 });

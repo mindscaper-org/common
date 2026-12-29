@@ -53,7 +53,7 @@ test('Morse duration totals equal actual keying including character and word gap
 test('generator leaves unselected audio between separately selected clips untouched', async () => {
 	const base = project();
 	const clips = [0, 100, 200].map((timelineStartFrame, index) => ({
-		...base.clips[0]!, id: 'clip-' + index, timelineStartFrame,
+		...base.clips[0]!, id: `clip-${index}`, timelineStartFrame,
 	}));
 	const selected = { ...base, clips, tracks: [{ ...base.tracks[0]!, clipIds: clips.map(clip => clip.id) }],
 		selection: { startFrame: 0, endFrame: 0, trackIds: ['track-a'], clipIds: ['clip-0', 'clip-2'] } };

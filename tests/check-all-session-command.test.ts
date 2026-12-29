@@ -64,7 +64,7 @@ test('check-all setup uses sudo only for privileged operations and avoids passwo
 		const result = await runSessionSystemctl(['start', 'user@1000.service'], { env: f.env, uid: 1000, privileged: true, interactive });
 		assert.equal(result.code, 0);
 		const firstLine = result.output.split('\n')[0];
-		assert.equal(firstLine, 'sudo fixture ' + JSON.stringify([...(interactive ? [] : ['--non-interactive']), '--', 'systemctl', 'start', 'user@1000.service']));
+		assert.equal(firstLine, `sudo fixture ${JSON.stringify([...(interactive ? [] : ['--non-interactive']), '--', 'systemctl', 'start', 'user@1000.service'])}`);
 	}
 	const result = await runSessionSystemctl(['start', 'user@0.service'], { env: f.env, uid: 0, privileged: true });
 	assert.equal(result.code, 0);

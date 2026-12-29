@@ -27,7 +27,7 @@ export function chooseMotionAeGaussianProfile(): MotionAeGaussianProfile | null 
 	file.encoding = 'UTF-8'; if (!file.open('r')) throw new Error('Cannot read Gaussian profile.'); let text: string;
 	try { text = file.read(); } catch (error) {
 		let cleanup = ''; try { if (!file.close()) cleanup = 'close failed'; } catch (failure) { cleanup = String(failure); }
-		if (cleanup) { const failure = new Error('Gaussian profile read failed: ' + String(error) + '; cleanup: ' + cleanup, { cause: error }); failure.cause = error; throw failure; } throw error;
+		if (cleanup) { const failure = new Error(`Gaussian profile read failed: ${String(error)}; cleanup: ${cleanup}`, { cause: error }); failure.cause = error; throw failure; } throw error;
 	}
 	if (!file.close()) throw new Error('Cannot close Gaussian profile.'); return parseMotionAeGaussianProfile(text, identity());
 }
@@ -50,9 +50,9 @@ export function runMotionAeGaussianCalibration(): void {
 		if (action === null) return; if (action !== 'prepare' && action !== 'capture') throw new Error('Choose prepare or capture.');
 		const host: MotionAeGaussianCalibrationHost = { identity: identity(), begin: () => app.beginUndoGroup('Motionscaper Gaussian review'), end: () => app.endUndoGroup(),
 			create: () => project.items.addComp('Motionscaper Gaussian Review', 512, 512, 1, 1, 24), kind: motionAeInstalledGaussianKind, selection: selectedPaths };
-		if (action === 'prepare') { if (!confirm(MOTION_AE_GAUSSIAN_REVIEW + '\n\nCreate the new owned sample?')) return; prepareMotionAeGaussianCalibration(host); alert(MOTION_AE_GAUSSIAN_REVIEW); return; }
+		if (action === 'prepare') { if (!confirm(`${MOTION_AE_GAUSSIAN_REVIEW}\n\nCreate the new owned sample?`)) return; prepareMotionAeGaussianCalibration(host); alert(MOTION_AE_GAUSSIAN_REVIEW); return; }
 		const sample = project.activeItem; if (!(sample instanceof CompItem)) throw new Error('Select the newly owned Gaussian review composition.');
-		if (!confirm(MOTION_AE_GAUSSIAN_REVIEW + '\n\nHave you personally reviewed every named UI label?')) return;
+		if (!confirm(`${MOTION_AE_GAUSSIAN_REVIEW}\n\nHave you personally reviewed every named UI label?`)) return;
 		const scale = prompt('Enter your own finite positive blurriness-per-Motion-sigma scale. No default or kernel equivalence is inferred. Installed AE parity remains unqualified.', ''); if (scale === null) return;
 		if (!/^\s*(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\s*$/.test(scale)) throw new Error('A positive numeric declared scale is required.');
 		const profile = captureMotionAeGaussianCalibration(sample, host, true, Number(scale)), text = stringifyMotionAeHostJson(profile);
@@ -63,8 +63,8 @@ export function runMotionAeGaussianCalibration(): void {
 			const failures: string[] = [];
 			if (!closed) try { if (!file.close()) failures.push('close failed'); } catch (cleanup) { failures.push(String(cleanup)); }
 			try { if (!file.remove()) failures.push('new file removal failed'); } catch (cleanup) { failures.push(String(cleanup)); }
-			const failure = new Error('Gaussian profile write failed: ' + String(error) + (failures.length ? '; cleanup: ' + failures.join('; ') : ''), { cause: error }); failure.cause = error; throw failure;
+			const failure = new Error(`Gaussian profile write failed: ${String(error)}${(failures.length ? '; cleanup: ' + failures.join('; ') : '')}`, { cause: error }); failure.cause = error; throw failure;
 		}
 		alert('Reviewed Gaussian profile saved for this exact host. Installed AE kernel, bounds, color and alpha parity remain unqualified. Complete rendered fallback is available. No project was saved.');
-	} catch (error) { alert('Motionscaper Gaussian review did not complete: ' + String(error)); }
+	} catch (error) { alert(`Motionscaper Gaussian review did not complete: ${String(error)}`); }
 }

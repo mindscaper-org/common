@@ -165,7 +165,7 @@ test('completed decode work uses the same bounded idle lifetime', async () => {
 		'-i', 'editor-input-' + MockFfmpegRuntime.instances[0].lastStamp,
 		'-vn', '-map', '0:a:0',
 		'-c:a', 'pcm_f32le', '-f', 'wav', '-y',
-		'editor-decoded-' + MockFfmpegRuntime.instances[0].lastStamp + '.wav',
+		`${'editor-decoded-' + MockFfmpegRuntime.instances[0].lastStamp}.wav`,
 	]);
 	assert.deepEqual(timers.active().map(({ delay }) => delay), [2_500]);
 

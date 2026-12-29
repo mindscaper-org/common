@@ -38,6 +38,6 @@ test('byte signatures recognize legacy core DIB geometry without a decoder or fi
 
 test('cube LUT resources refuse empty bodies and zero-width component domains', () => {
 	assert.throws(() => parseCubeLutV1(''), /byte bound/u);
-	const body = 'LUT_3D_SIZE 2\nDOMAIN_MIN 1 0 0\nDOMAIN_MAX 1 1 1\n' + '0 0 0\n'.repeat(8);
+	const body = `LUT_3D_SIZE 2\nDOMAIN_MIN 1 0 0\nDOMAIN_MAX 1 1 1\n${'0 0 0\n'.repeat(8)}`;
 	assert.throws(() => parseCubeLutV1(body), /minimum must precede/u);
 });

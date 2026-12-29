@@ -19,7 +19,7 @@ for (const filename of (await readdir(resolve(source, 'src/data/audacity-downloa
 	await writeFile(resolve(catalogs, filename), content);
 }
 await writeTranslationCatalogIndex(catalogs, { jsonImportAttributes: true });
-await writeFile(resolve(output, 'languages.json'), JSON.stringify(languages, null, '\t') + '\n');
+await writeFile(resolve(output, 'languages.json'), `${JSON.stringify(languages, null, '\t')}\n`);
 await copyFile(resolve(source, 'src/data/audacity-downloads.json'), resolve(output, 'releases.json'));
 const omitted = new Set(['Export each label as its own file', 'Export tracks as separate stems', 'Trim audio outside the selection',
 	'Jedes Label als separate Datei exportieren', 'Spuren als separate Stems exportieren', 'Audio außerhalb der Auswahl kürzen']);
@@ -31,7 +31,7 @@ for (const [locale, filename] of [
 	const rows = post.split('\n').filter(line => line.startsWith('|')).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
 		.filter(cells => cells.length === 4 && !/^[- :]+$/u.test(cells[0]) && !omitted.has(cells[0]))
 		.map(([feature, audacity3, audacity4, soundscaper]) => [feature, soundscaper, audacity4, audacity3]);
-	await writeFile(resolve(output, `comparison-${locale}.json`), JSON.stringify(rows, null, '\t') + '\n');
+	await writeFile(resolve(output, `comparison-${locale}.json`), `${JSON.stringify(rows, null, '\t')}\n`);
 }
 await writeFile(resolve(output, 'provenance.json'), JSON.stringify({
 	repository: 'kw.media', revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8' }).trim(),

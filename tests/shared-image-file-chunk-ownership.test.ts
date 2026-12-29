@@ -36,7 +36,7 @@ for (const [name, leaves] of [['editor-image-file-admission', FILE_READERS], ['e
 	test(`${name} owns only its exact current leaves and preserves independent dependency placement`, () => {
 		for (const leaf of leaves) for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(leaf.replaceAll('/', separator)), name, leaf);
-			for (const foreign of [leaf + '.foreign', leaf.replace('-v1.', '-v2.'), leaf.replace('imaging/', 'imaging/nested/')]) {
+			for (const foreign of [`${leaf}.foreign`, leaf.replace('-v1.', '-v2.'), leaf.replace('imaging/', 'imaging/nested/')]) {
 				assert.notEqual(chunkGroupForModulePath(foreign.replaceAll('/', separator)), name, foreign);
 			}
 		}

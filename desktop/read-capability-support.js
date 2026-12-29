@@ -38,7 +38,7 @@ export async function inspectSelectedWaveMimeType(handle, details) {
 		throw new TypeError('The selected file type is not allowed');
 	}
 	assertReadCapabilityFileIdentity(await handle.stat(), details, 'The selected file changed before it could be opened.');
-	return signature === 'RIFF' || signature === 'RIFX' ? 'audio/wav' : 'audio/' + signature.toLowerCase();
+	return signature === 'RIFF' || signature === 'RIFX' ? 'audio/wav' : `audio/${signature.toLowerCase()}`;
 }
 
 export async function throwAfterReadCapabilityRollback(store, descriptors, owner, cause) {

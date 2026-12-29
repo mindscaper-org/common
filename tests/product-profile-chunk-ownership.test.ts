@@ -27,7 +27,7 @@ test('common product profiles have an exact owner apart from editor and initial-
 		for (const separator of ['/', '\\']) {
 			assert.equal(group.test.test(path.replaceAll('/', separator)), true, path);
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), group.name, path);
-			for (const foreign of [path + '.foreign', path.replace('common/', 'common/internal/'), path.replace(/\.(?:js|ts)$/u, '-future.ts')]) {
+			for (const foreign of [`${path}.foreign`, path.replace('common/', 'common/internal/'), path.replace(/\.(?:js|ts)$/u, '-future.ts')]) {
 				assert.equal(group.test.test(foreign.replaceAll('/', separator)), false, foreign);
 			}
 		}

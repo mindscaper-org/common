@@ -59,7 +59,7 @@ test('bad or missing receipts fall back without admitting a stale tree; receipts
 	assert.equal(verifyInputTree(options), false);
 	assert.throws(() => recordVerifiedInputTree({ ...options, receipt: join(root, 'receipt.json') }), /outside/u);
 	writeFileSync(join(root, 'input'), 'fresh');
-	const receipt = join(root, '../receipt-' + process.pid + '.json');
+	const receipt = join(root, `../receipt-${process.pid}.json`);
 	t.after(() => rmSync(receipt, { force: true }));
 	recordVerifiedInputTree({ ...options, receipt });
 	writeFileSync(receipt, '{broken');

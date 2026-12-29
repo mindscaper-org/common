@@ -114,7 +114,7 @@ export function buildNyquistArchiveMetadata(upstreamRoot) {
 		schemaVersion: 1,
 		archiveId: MANIFEST.archiveId,
 		upstream: { repository: MANIFEST.upstream.repository, revision: REVISION },
-		catalogUrl: CATALOG_ORIGIN + 'nyquist-plugins',
+		catalogUrl: `${CATALOG_ORIGIN}nyquist-plugins`,
 		entries,
 	};
 }

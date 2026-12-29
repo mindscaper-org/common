@@ -32,7 +32,7 @@ test('an open Clip properties menu raises its workspace above the sibling Source
 	const { zIndex } = await styles();
 	const workspace = '.kw-audio-editor__workspace';
 	const videoWorkspace = '.kw-audio-editor__video-workspace';
-	const active = workspace + ':has([data-upstream-clip-properties] .context-menu)';
+	const active = `${workspace}:has([data-upstream-clip-properties] .context-menu)`;
 	assert.ok(zIndex(workspace) < zIndex(videoWorkspace), 'the closed workspace keeps its existing video monitor ordering');
 	assert.ok(zIndex(active) > zIndex(videoWorkspace),
 		'a menu child cannot escape z-index 0 while the Source ruler is in its sibling at z-index 1');

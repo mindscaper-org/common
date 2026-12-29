@@ -18,7 +18,7 @@ test('beat-positioned Allegro tempo declarations use the final earlier tempo', a
 
 test('many reverse-ordered beat tempo declarations settle without repeated whole-map sorting', () => {
 	const count = 256;
-	const text = createFixtureArray(count, (index) => `TQ${count - index - 1} -tempor:120`).join('\n') + '\nTQ256 P60 Q\n';
+	const text = `${createFixtureArray(count, (index) => `TQ${count - index - 1} -tempor:120`).join('\n')}\nTQ256 P60 Q\n`;
 	const original = Array.prototype.sort;
 	let work = 0;
 	Array.prototype.sort = function (compare) {

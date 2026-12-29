@@ -16,13 +16,13 @@ test('shared geometry contracts have exact imaging ownership on both native path
 	for (const module of MODULES) {
 		const path = DIRECTORY + module;
 		for (const candidate of [path, path.replaceAll('/', '\\')]) assert.equal(chunkGroupForModulePath(candidate), 'editor-imaging', candidate);
-		if (!module.startsWith('imaging/')) assert.notEqual(chunkGroupForModulePath(path + '.foreign'), 'editor-imaging');
+		if (!module.startsWith('imaging/')) assert.notEqual(chunkGroupForModulePath(`${path}.foreign`), 'editor-imaging');
 	}
-	assert.notEqual(chunkGroupForModulePath(DIRECTORY + 'video-image-geometry-v2.ts'), 'editor-imaging');
+	assert.notEqual(chunkGroupForModulePath(`${DIRECTORY}video-image-geometry-v2.ts`), 'editor-imaging');
 });
 
 test('actual Lightscaper effect admission reaches geometry through only imaging and inert foundation modules', () => {
-	const pending = [DIRECTORY + 'video-effects.js'], seen = new Set<string>();
+	const pending = [`${DIRECTORY}video-effects.js`], seen = new Set<string>();
 	while (pending.length) {
 		const path = pending.pop()!;
 		if (seen.has(path)) continue; seen.add(path);
@@ -32,8 +32,8 @@ test('actual Lightscaper effect admission reaches geometry through only imaging 
 			const target = resolveRelativeModule(path, dependency); assert.ok(target, dependency); pending.push(target);
 		}
 	}
-	assert.ok(seen.has(DIRECTORY + 'video-image-geometry-v1.ts'));
-	assert.ok(seen.has(DIRECTORY + 'imaging/image-geometry-plan-v1.ts'));
-	assert.equal(seen.has(DIRECTORY + 'ui/video-preview-image-geometry-v1.ts'), false);
-	assert.equal(seen.has(DIRECTORY + 'video-image-geometry-ffmpeg-v1.ts'), false);
+	assert.ok(seen.has(`${DIRECTORY}video-image-geometry-v1.ts`));
+	assert.ok(seen.has(`${DIRECTORY}imaging/image-geometry-plan-v1.ts`));
+	assert.equal(seen.has(`${DIRECTORY}ui/video-preview-image-geometry-v1.ts`), false);
+	assert.equal(seen.has(`${DIRECTORY}video-image-geometry-ffmpeg-v1.ts`), false);
 });

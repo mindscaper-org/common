@@ -25,7 +25,7 @@ test('video graphic and encode request helpers belong to their existing optional
 		const path = `src/common/editor/controller/export/internal/video/${name}.ts`;
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-optional-export');
-			assert.notEqual(chunkGroupForModulePath((path + '.foreign').replaceAll('/', separator)), 'editor-optional-export');
+			assert.notEqual(chunkGroupForModulePath((`${path}.foreign`).replaceAll('/', separator)), 'editor-optional-export');
 		}
 	}
 });
@@ -33,7 +33,7 @@ test('video graphic and encode request helpers belong to their existing optional
 test('graphic decode and transform have exact optional ownership without co-owning existing image readers or linear math', () => {
 	for (const path of GRAPHIC) for (const separator of ['/', '\\']) {
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-export-graphic');
-		for (const impostor of [path + '.foreign', path.replace('-v1.', '-v2.'), path.replace('imaging/', 'imaging/nested/')]) {
+		for (const impostor of [`${path}.foreign`, path.replace('-v1.', '-v2.'), path.replace('imaging/', 'imaging/nested/')]) {
 			assert.notEqual(chunkGroupForModulePath(impostor.replaceAll('/', separator)), 'editor-export-graphic');
 		}
 	}
@@ -52,7 +52,7 @@ test('graphic decode and transform have exact optional ownership without co-owni
 test('shared full graphic fields and copy remain optional while the gesture scalar has a neutral owner', () => {
 	for (const path of [COPY, FIELDS]) for (const separator of ['/', '\\']) {
 		assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), 'editor-export-graphic-dialog');
-		assert.notEqual(chunkGroupForModulePath((path + '.foreign').replaceAll('/', separator)), 'editor-export-graphic-dialog');
+		assert.notEqual(chunkGroupForModulePath((`${path}.foreign`).replaceAll('/', separator)), 'editor-export-graphic-dialog');
 	}
 	const owner = chunkGroups.find(group => group.name === 'editor-export-graphic-dialog'); assert.ok(owner);
 	assert.ok(typeof owner.name === 'string');

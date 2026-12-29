@@ -72,7 +72,7 @@ async function readClosure(): Promise<string[]> {
 function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS): void {
 	for (const path of paths.filter(value => !value.startsWith('node_modules/'))) {
 		assert.ok(inputs.some(input => input.kind === 'file' ? input.source === path && input.destination === path
-			: path.startsWith(input.source + '/') && input.source === input.destination
-				&& !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]!))), 'nightly graph omits ' + path);
+			: path.startsWith(`${input.source}/`) && input.source === input.destination
+				&& !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]!))), `nightly graph omits ${path}`);
 	}
 }

@@ -58,7 +58,7 @@ test('source beat validation keeps chronological numeric clocks bounded before a
 
 test('unchanged source anchor points do not rebuild the same clock for each numeric note', () => {
 	const count = 256;
-	const text = 'T0 -tempor:120\n' + createFixtureArray(count, (index) => `T${index} -beatr:${index * 2}\nT${index} V0 P60 U0.1`).join('\n');
+	const text = `T0 -tempor:120\n${createFixtureArray(count, (index) => `T${index} -beatr:${index * 2}\nT${index} V0 P60 U0.1`).join('\n')}`;
 	const original = Array.prototype.sort;
 	let work = 0;
 	Array.prototype.sort = function (compare) { work += this.length; return original.call(this, compare); };

@@ -36,7 +36,7 @@ test('the actual Vamp dialog and lookup hook cold-import without an owner-entry 
 						return { id: pathToFileURL(require.resolve(source)).href, external: true };
 					}
 					const code = externalModules[source];
-					if (code !== undefined) return { id: 'data:text/javascript;base64,' + Buffer.from(code).toString('base64'), external: true };
+					if (code !== undefined) return { id: `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`, external: true };
 					return null;
 				},
 			}],

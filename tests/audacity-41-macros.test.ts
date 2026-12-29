@@ -8,7 +8,7 @@ import { nativeEffectId } from '../src/common/editor/aup4-effect-profiles.js';
 
 const echoCommand = 'command://effects/apply/Effect_Audacity_Audacity_Echo_Built-in%20Effect%3A%20Echo';
 const selectTime = 'command://trackedit/select-time';
-const idFactory = (prefix: string, index = 0) => prefix + '-' + String(index);
+const idFactory = (prefix: string, index = 0) => `${prefix}-${String(index)}`;
 
 test('Audacity JSON macros resolve known factory choices and retain unresolved preset steps', () => {
 	const reverb = `command://effects/apply/${encodeURIComponent(String(nativeEffectId('Reverb')))}`;

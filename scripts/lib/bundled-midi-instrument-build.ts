@@ -113,7 +113,7 @@ function patchWorkingSource(engine: EngineBuild): void {
 		if (engine.target === 'mac-arm64') {
 			const standalone = '\n  add_dependencies(${PROJECT_NAME}_Standalone ${PROJECT_NAME}-cli)';
 			patch('src/surge-xt/CMakeLists.txt', `if(APPLE)${standalone}`,
-				'if(APPLE AND TARGET ${PROJECT_NAME}_Standalone)' + standalone);
+				`if(APPLE AND TARGET \${PROJECT_NAME}_Standalone)${standalone}`);
 			// Build the native archive with the selected SDK and let CMake own its link dependency.
 			patch('libs/LuaJitLib/CMakeLists.txt', 'if(APPLE AND NOT CMAKE_CROSSCOMPILING)', [
 				'if(APPLE AND NOT CMAKE_CROSSCOMPILING AND CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")',

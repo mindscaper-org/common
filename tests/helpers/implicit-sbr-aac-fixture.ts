@@ -328,5 +328,5 @@ export function implicitAacFixture(profile: 'he' | 'ps' | 'lc'): Readonly<{ file
 	assert.equal(fixtureSha256(bytes), hash);
 	const pcm = inflateSync(Buffer.from(reference, 'base64')), frameCount = pcm.length / 8;
 	const channels = [0, 1].map(channel => createFixtureSamples(frameCount, (frame) => pcm.readFloatLE((frame * 2 + channel) * 4)));
-	return { file: new File([bytes], profile + '.aac', { type: 'audio/aac' }), channels, frameCount };
+	return { file: new File([bytes], `${profile}.aac`, { type: 'audio/aac' }), channels, frameCount };
 }

@@ -24,9 +24,9 @@ const names = [
 ];
 const layerName = 'Review each named group; all Blend Modes must be Normal';
 export const MOTION_AE_SHAPE_REVIEW = 'In the new Motionscaper Shape Style Review composition, expand the five named groups. Set each group and its fill/stroke Blend Mode to Normal. Set Fill 1 to Non-Zero Winding and Fill 2 to Even-Odd. Leave Path 1 direction unchanged; click Reverse Path Direction once for Path 2. Set the three stroke Cap/Join choices exactly as their group names specify (Projecting Cap means square). Do not add, rename or delete groups. Then keep this composition active and run Motionscaper-Capture-Shape-Profile.jsx. Review against the labels in your installed AE UI; cancel if any control is unavailable. This calibrates dropdown meanings only, not rendering equivalence.';
-function marker(identity: MotionAeShapeProfileHost): string { return 'org.motionscaper.ae-shape-calibration/1\n' + stringifyMotionAeHostJson(identity); }
+function marker(identity: MotionAeShapeProfileHost): string { return `org.motionscaper.ae-shape-calibration/1\n${stringifyMotionAeHostJson(identity)}`; }
 function property(parent: { property(name: string | number): MotionAeCalibrationProperty | null }, name: string | number): MotionAeCalibrationProperty {
-	const value = parent.property(name); if (!value) throw new Error('Shape calibration control is unavailable: ' + String(name)); return value;
+	const value = parent.property(name); if (!value) throw new Error(`Shape calibration control is unavailable: ${String(name)}`); return value;
 }
 function enabled(group: MotionAeCalibrationProperty): void { if (!group.canSetEnabled) throw new Error('Shape calibration requires visible enable switches.'); group.enabled = true; }
 /** Called only by the separate preparation entry. Mutates one newly owned composition; never existing project items. */
@@ -48,12 +48,12 @@ export function prepareMotionAeShapeCalibration(host: MotionAeCalibrationHost): 
 		const failures: string[] = [];
 		if (comp) try { comp.remove(); } catch (cleanup) { failures.push(String(cleanup)); }
 		if (!ended) try { host.end(); } catch (cleanup) { failures.push(String(cleanup)); }
-		if (failures.length) { const failure = new Error('Shape calibration failed: ' + String(error) + '; owned cleanup failed: ' + failures.join('; '), { cause: error }); failure.cause = error; throw failure; } throw error;
+		if (failures.length) { const failure = new Error(`Shape calibration failed: ${String(error)}; owned cleanup failed: ${failures.join('; ')}`, { cause: error }); failure.cause = error; throw failure; } throw error;
 	}
 }
 function popup(group: MotionAeCalibrationProperty, name: string): number {
 	const item = property(group, name), value = item.value;
-	if (item.numKeys !== 0 || item.expressionEnabled || typeof value !== 'number' || !isFinite(value) || value < 0 || value > 1_000_000_000 || value !== Math.floor(value)) throw new Error('Shape calibration popup is animated, unavailable or invalid: ' + name);
+	if (item.numKeys !== 0 || item.expressionEnabled || typeof value !== 'number' || !isFinite(value) || value < 0 || value > 1_000_000_000 || value !== Math.floor(value)) throw new Error(`Shape calibration popup is animated, unavailable or invalid: ${name}`);
 	return value;
 }
 /** Reads only the generated sample groups after the caller obtains explicit label-review confirmation. */

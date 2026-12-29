@@ -50,7 +50,7 @@ test('check-all cancellation kills descendants and settles the running shard', {
 		console.log('ready:' + require('node:fs').readFileSync('/proc/self/cgroup', 'utf8').trim().slice(3)); setInterval(() => {}, 1000);
 	`], { onOutput: chunk => {
 		const path = /ready:(.+)/u.exec(chunk.toString())?.[1];
-		if (path) { cgroup = resolve('/sys/fs/cgroup', '.' + path); started(); }
+		if (path) { cgroup = resolve('/sys/fs/cgroup', `.${path}`); started(); }
 	} });
 	try {
 		await Promise.race([ready, setTimeout(5_000, undefined, { ref: false }).then(() => { throw new Error('fixture did not start'); })]);

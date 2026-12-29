@@ -12,7 +12,7 @@ const KEY = `v1:${encodeBase64Url(new Uint8Array(32).fill(13))}`;
 const SNAPSHOT = '87654321-1234-4234-8234-123456789abc';
 const OLD = 'aaaaaaaa-1234-4234-8234-123456789abc';
 const UPLOAD = '12345678-1234-4234-8234-123456789abc';
-const HASH = '00000001' + 'A'.repeat(56);
+const HASH = `00000001${'A'.repeat(56)}`;
 
 for (const origin of ['https://api.audio.com', 'http://127.0.0.1:8088']) {
 	const project = { id: 123, name: 'Session', size: 32, head: { id: SNAPSHOT }, latest_synced_snapshot_id: OLD };

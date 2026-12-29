@@ -12,7 +12,7 @@ interface Host {
 	shape(value: MotionAeShape): unknown;
 	readonly hold: unknown; readonly linear: unknown;
 }
-function property(parent: MotionAeShapeTarget, name: string | number): MotionAeShapeTarget { const value = parent.property(name); if (!value) throw new Error('AE shape target control is unavailable: ' + String(name)); return value; }
+function property(parent: MotionAeShapeTarget, name: string | number): MotionAeShapeTarget { const value = parent.property(name); if (!value) throw new Error(`AE shape target control is unavailable: ${String(name)}`); return value; }
 function enable(target: MotionAeShapeTarget): void { if (!target.canSetEnabled) throw new Error('AE shape target enable switch is unavailable.'); target.enabled = true; }
 function popup(parent: MotionAeShapeTarget, name: string, value: number): void {
 	const target = property(parent, name); if (target.numKeys !== 0) throw new Error('New AE shape popup unexpectedly has keys.'); target.setValue(value);
@@ -39,9 +39,9 @@ export function applyMotionAeHostShapes(root: MotionAeShapeTarget, groups: reado
 		for (let key = 0; key < source.path.keys.length; key++) { const value = source.path.keys[key]!; path.setValueAtTime(value.time, host.shape(value.value)); }
 		for (let key = 0; key < source.path.keys.length; key++) { const value = source.path.keys[key]!; path.setInterpolationTypeAtKey(key + 1, value.inInterpolation === 'hold' ? host.hold : host.linear, value.outInterpolation === 'hold' ? host.hold : host.linear); }
 		const stroke = source.paint.kind === 'stroke', label = stroke ? 'Stroke' : 'Fill';
-		contents.addProperty('ADBE Vector Graphic - ' + label); const paint = property(contents, 2); enable(paint); popup(paint, 'ADBE Vector Blend Mode', stroke ? m.strokeNormal : m.fillNormal);
-		property(paint, 'ADBE Vector ' + label + ' Color').setValue([source.paint.color[0], source.paint.color[1], source.paint.color[2], 1]);
-		numeric(property(paint, 'ADBE Vector ' + label + ' Opacity'), source.paint.opacity, host);
+		contents.addProperty(`ADBE Vector Graphic - ${label}`); const paint = property(contents, 2); enable(paint); popup(paint, 'ADBE Vector Blend Mode', stroke ? m.strokeNormal : m.fillNormal);
+		property(paint, `ADBE Vector ${label} Color`).setValue([source.paint.color[0], source.paint.color[1], source.paint.color[2], 1]);
+		numeric(property(paint, `ADBE Vector ${label} Opacity`), source.paint.opacity, host);
 		if (stroke) {
 			popup(paint, 'ADBE Vector Stroke Line Cap', source.paint.lineCap === 'butt' ? m.capButt : source.paint.lineCap === 'round' ? m.capRound : m.capSquare);
 			popup(paint, 'ADBE Vector Stroke Line Join', source.paint.lineJoin === 'miter' ? m.joinMiter : source.paint.lineJoin === 'round' ? m.joinRound : m.joinBevel);

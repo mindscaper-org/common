@@ -43,7 +43,7 @@ test('WAV container codecs have exact foundational ownership independent of path
 		const path = `src/common/editor/${leaf}`;
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), OWNER, path);
-			for (const foreign of [path + '.foreign', path.replace(/\.(?:js|ts)$/u, '-future.ts'), path.replace('editor/', 'editor/internal/')]) {
+			for (const foreign of [`${path}.foreign`, path.replace(/\.(?:js|ts)$/u, '-future.ts'), path.replace('editor/', 'editor/internal/')]) {
 				assert.notEqual(chunkGroupForModulePath(foreign.replaceAll('/', separator)), OWNER, foreign);
 			}
 		}
@@ -56,7 +56,7 @@ test('WAV container codecs have exact foundational ownership independent of path
 		const path = relative(ROOT, resolve(EDITOR_DIRECTORY, leaf)).split(sep).join('/');
 		for (const separator of ['/', '\\']) {
 			assert.equal(chunkGroupForModulePath(path.replaceAll('/', separator)), owner, path);
-			for (const foreign of [path + '.foreign', path.replace(/\.ts$/u, '-future.ts'), path.replace('common/', 'common/internal/')]) {
+			for (const foreign of [`${path}.foreign`, path.replace(/\.ts$/u, '-future.ts'), path.replace('common/', 'common/internal/')]) {
 				assert.notEqual(chunkGroupForModulePath(foreign.replaceAll('/', separator)), owner, foreign);
 			}
 		}

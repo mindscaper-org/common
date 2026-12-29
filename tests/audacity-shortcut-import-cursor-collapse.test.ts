@@ -18,7 +18,7 @@ for (const command of ['CursorLeft', 'CursorRight', 'CursorShortJumpLeft', 'Curs
 }
 
 test('modern and local timed cursor actions retain their independent behavior and default bindings', () => {
-	const plan = parseAudacityShortcutImport('<Shortcuts>' + targets.map((target, index) => `<SC><key>${target}</key><seq>Ctrl+F${index + 7}</seq></SC>`).join('') + '</Shortcuts>', {},
+	const plan = parseAudacityShortcutImport(`<Shortcuts>${targets.map((target, index) => `<SC><key>${target}</key><seq>Ctrl+F${index + 7}</seq></SC>`).join('')}</Shortcuts>`, {},
 		{ availableActionIds: targets });
 	assert.equal(plan.importedCount, targets.length);
 	assert.deepEqual(plan.skipped, []);

@@ -25,9 +25,9 @@ test('local explicit AutoDuck control cannot silently become a different native 
 test('native AutoDuck materializes the lower voice instead of an unrelated preceding lane', async () => {
 	const ids=['silent','music','voice'];
 	const project=createSoundscaperProject({sampleRate:48000,
-		sources:ids.map(id=>({id:'s-'+id,name:id,sampleRate:48000,frameCount:48000,channelCount:1,sampleFormat:'float32',storageKey:'s-'+id})),
-		clips:ids.map(id=>({id:'c-'+id,sourceId:'s-'+id,durationFrames:48000})),
-		tracks:ids.map(id=>({id,type:'audio',name:id,clipIds:['c-'+id]})),
+		sources:ids.map(id=>({id:`s-${id}`,name:id,sampleRate:48000,frameCount:48000,channelCount:1,sampleFormat:'float32',storageKey:`s-${id}`})),
+		clips:ids.map(id=>({id:`c-${id}`,sourceId:`s-${id}`,durationFrames:48000})),
+		tracks:ids.map(id=>({id,type:'audio',name:id,clipIds:[`c-${id}`]})),
 		selection:{startFrame:100,endFrame:300,trackIds:['music'],clipIds:[]}});
 	const stop=new Error('Captured before rendering');const effects:Readonly<Record<string,unknown>>[]=[];
 	const h=createHarness({project:{...project},targetTrackId:'music',projectSampleRate:48000,onMaterialize(effect){effects.push(effect);throw stop;}});
@@ -44,9 +44,9 @@ const effect = parseAudacityEffectMacro(native).effects[0]; assert.ok(effect);
 function projectWithTracks(rows: readonly string[], selected: readonly string[]) {
 	const audio=rows.filter(id=>!id.startsWith('label-')&&!id.startsWith('empty-'));
 	const created=createSoundscaperProject({sampleRate:48000,
-		sources:audio.map(id=>({id:'s-'+id,name:id,sampleRate:48000,frameCount:48000,channelCount:1,sampleFormat:'float32',storageKey:'s-'+id})),
-		clips:audio.map(id=>({id:'c-'+id,sourceId:'s-'+id,durationFrames:48000})),
-		tracks:rows.map(id=>id.startsWith('label-')?{id,type:'label',name:id,labels:[]}:{id,type:'audio',name:id,clipIds:audio.includes(id)?['c-'+id]:[]}),
+		sources:audio.map(id=>({id:`s-${id}`,name:id,sampleRate:48000,frameCount:48000,channelCount:1,sampleFormat:'float32',storageKey:`s-${id}`})),
+		clips:audio.map(id=>({id:`c-${id}`,sourceId:`s-${id}`,durationFrames:48000})),
+		tracks:rows.map(id=>id.startsWith('label-')?{id,type:'label',name:id,labels:[]}:{id,type:'audio',name:id,clipIds:audio.includes(id)?[`c-${id}`]:[]}),
 		selection:{startFrame:100,endFrame:300,trackIds:selected,clipIds:[]}});
 	return {...created,tracks:created.tracks.map(track=>({...track}))};
 }

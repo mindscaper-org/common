@@ -54,7 +54,7 @@ export function captureMotionAeTextStyle(value: Readonly<Record<string, unknown>
  */
 export function verifyMotionAeHostFont(name: string, find: (name: string) => readonly MotionAeHostFont[]): MotionAeHostFont {
 	const fonts = find(name);
-	if (!fonts || fonts.length !== 1 || fonts[0]!.postScriptName !== name || fonts[0]!.isSubstitute !== false || fonts[0]!.hasDesignAxes !== false) throw new Error('Install one unambiguous real non-variable font face with PostScript name ' + name + ' before importing editable text.');
+	if (!fonts || fonts.length !== 1 || fonts[0]!.postScriptName !== name || fonts[0]!.isSubstitute !== false || fonts[0]!.hasDesignAxes !== false) throw new Error(`Install one unambiguous real non-variable font face with PostScript name ${name} before importing editable text.`);
 	return fonts[0]!;
 }
 export function applyMotionAeHostText(target: Record<string, unknown>, value: MotionAeImportText, enums: MotionAeTextEnums, font: MotionAeHostFont): void {

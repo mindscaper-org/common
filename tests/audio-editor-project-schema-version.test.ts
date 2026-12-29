@@ -51,7 +51,7 @@ test('shared feature predicates require a tuple or the complete internal foundat
 		assert.equal(predicate(soundscaper), true);
 		assert.equal(predicate(framescaper), true);
 		for (const numeric of [1, 17, 19, 20, 21, 31, 32]) {
-			assert.equal(predicate(numeric), false, predicate.name + ' accepted bare ' + String(numeric));
+			assert.equal(predicate(numeric), false, `${predicate.name} accepted bare ${String(numeric)}`);
 		}
 		assert.equal(predicate({ schemaVersion: 17 }), false);
 	}

@@ -162,7 +162,7 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 		['config/milestone-7-model-conversion-execution.json', '{}\n'],
 		['config/milestone-7-model-parity-fixtures.json', '{}\n'],
 		['config/milestone-7-model-supply-candidates.json',
-			JSON.stringify({ candidates: [{ id: 'converted' }], directPins: [{ id: 'old-direct' }] }) + '\n'],
+			`${JSON.stringify({ candidates: [{ id: 'converted' }], directPins: [{ id: 'old-direct' }] })}\n`],
 		['evidence/milestone-7-model-conversion/converted/conversion-evidence.json', '{}\n'],
 	]);
 	for (const [path, bytes] of files) {
@@ -217,10 +217,10 @@ test('recipe revisions are real commits with the exact tracked conversion invent
 	await rm(join(repositoryRoot, 'scripts/models/milestone-7-conversion-tool/new.py'));
 	const supplyPath = join(repositoryRoot, 'config/milestone-7-model-supply-candidates.json');
 	await writeFile(supplyPath,
-		JSON.stringify({ candidates: [{ id: 'changed' }], directPins: [{ id: 'old-direct' }] }) + '\n');
+		`${JSON.stringify({ candidates: [{ id: 'changed' }], directPins: [{ id: 'old-direct' }] })}\n`);
 	await assert.rejects(verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision }), /candidate inputs/u);
 	await writeFile(supplyPath,
-		JSON.stringify({ candidates: [{ id: 'converted' }], directPins: [{ id: 'new-direct' }] }) + '\n');
+		`${JSON.stringify({ candidates: [{ id: 'converted' }], directPins: [{ id: 'new-direct' }] })}\n`);
 	assert.equal((await verifyLocalModelRecipeRevision({ repositoryRoot, recipeRevision })).recipeRevision,
 		recipeRevision, 'Unrelated direct mirrors must not invalidate converted recipe provenance.');
 });

@@ -160,6 +160,6 @@ test('unsafe media paths, DTD entities, excessive nesting and item counts are re
 	assert.throws(() => parseHindenburgDocument(hindenburgSession().replace('Name="voice.wav"', 'Name="../voice.wav"')), /path/iu);
 	assert.throws(() => parseHindenburgDocument('<!DOCTYPE Session SYSTEM "file:///etc/passwd"><Session/>'), /doctype|declaration/iu);
 	assert.throws(() => parseHindenburgDocument('<!DOCTYPE Session [<!ENTITY x "boom">]><Session/>'), /doctype|declaration/iu);
-	assert.throws(() => parseHindenburgDocument('<Session>' + '<a>'.repeat(65) + '</a>'.repeat(65) + '</Session>'), /nest|depth/iu);
-	assert.throws(() => parseHindenburgDocument('<Session>' + '<a/>'.repeat(100001) + '</Session>'), /elements|limit/iu);
+	assert.throws(() => parseHindenburgDocument(`<Session>${'<a>'.repeat(65)}${'</a>'.repeat(65)}</Session>`), /nest|depth/iu);
+	assert.throws(() => parseHindenburgDocument(`<Session>${'<a/>'.repeat(100001)}</Session>`), /elements|limit/iu);
 });

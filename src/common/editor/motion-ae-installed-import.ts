@@ -54,31 +54,31 @@ declare function alert(message: string): void;
 declare function confirm(message: string): boolean;
 
 function closeOnError(file: AeFile, error: unknown): never {
-	if (!file.close()) { const failure = new Error('AE read failed and its file could not close: ' + String(error), { cause: error }); failure.cause = error; throw failure; } throw error;
+	if (!file.close()) { const failure = new Error(`AE read failed and its file could not close: ${String(error)}`, { cause: error }); failure.cause = error; throw failure; } throw error;
 }
 function mediaFile(root: AeFolder, item: MotionAeImportFootage): AeFile {
-	const file = new File(root.fsName + '/' + item.path), media = new Folder(root.fsName + '/media');
-	if (root.alias || media.alias || file.alias || !file.exists || file.length !== item.byteLength) throw new Error('Media is missing, aliased, or its byte length changed: ' + item.name);
+	const file = new File(`${root.fsName}/${item.path}`), media = new Folder(`${root.fsName}/media`);
+	if (root.alias || media.alias || file.alias || !file.exists || file.length !== item.byteLength) throw new Error(`Media is missing, aliased, or its byte length changed: ${item.name}`);
 	return file;
 }
 function verifyMedia(root: AeFolder, items: readonly MotionAeImportFootage[]): void {
 	for (let index = 0; index < items.length; index++) {
 		const item = items[index]!, file = mediaFile(root, item); if (item.sha256 === null) continue;
-		file.encoding = 'BINARY'; if (!file.open('r')) throw new Error('Cannot read retained media: ' + item.name);
+		file.encoding = 'BINARY'; if (!file.open('r')) throw new Error(`Cannot read retained media: ${item.name}`);
 		const digest = createMotionAeHostSha256(); let read = 0;
 		try {
 			while (read < item.byteLength) { const bytes = file.read(Math.min(1_048_576, item.byteLength - read)); if (!bytes.length) throw new Error('Media ended before its declared length.'); digest.update(bytes); read += bytes.length; }
-			if (read !== item.byteLength || file.length !== item.byteLength || digest.finish() !== item.sha256) throw new Error('Media SHA-256 changed: ' + item.name);
+			if (read !== item.byteLength || file.length !== item.byteLength || digest.finish() !== item.sha256) throw new Error(`Media SHA-256 changed: ${item.name}`);
 		} catch (error) { closeOnError(file, error); }
-		if (!file.close()) throw new Error('Cannot close retained media: ' + item.name);
+		if (!file.close()) throw new Error(`Cannot close retained media: ${item.name}`);
 	}
 }
 function applyExpression(target: AeProperty, source: string | null, probeTime: number): void {
 	if (source === null) return; if (!target.canSetExpression) throw new Error('This AE target cannot accept the reviewed scalar expression.');
 	target.expression = source; target.expressionEnabled = true;
-	if (!target.expressionEnabled || target.expressionError) throw new Error('AE rejected the reviewed scalar expression: ' + target.expressionError);
+	if (!target.expressionEnabled || target.expressionError) throw new Error(`AE rejected the reviewed scalar expression: ${target.expressionError}`);
 	const value = target.valueAtTime(probeTime, false);
-	if (target.expressionError || typeof value !== 'number' || !isFinite(value)) throw new Error('AE scalar expression probe failed or returned a nonfinite value: ' + target.expressionError);
+	if (target.expressionError || typeof value !== 'number' || !isFinite(value)) throw new Error(`AE scalar expression probe failed or returned a nonfinite value: ${target.expressionError}`);
 }
 function applyProperty(target: AeProperty, property: MotionAeImportNumeric, probeTime: number): void {
 	if (target.numKeys !== 0) throw new Error('New AE layer unexpectedly contains authored keys.');
@@ -115,7 +115,7 @@ function verifySceneValue(target: AeProperty, property: MotionAeImportNumeric): 
 }
 function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPlan, shapeProfile: MotionAeShapeProfile | null): MotionAeImportTransaction {
 	app.beginUndoGroup('Import Motionscaper exchange'); let folder: AeItem;
-	try { folder = project.items.addFolder('Motionscaper ' + plan.transferId); } catch (error) { app.endUndoGroup(); throw error; }
+	try { folder = project.items.addFolder(`Motionscaper ${plan.transferId}`); } catch (error) { app.endUndoGroup(); throw error; }
 	const created: AeItem[] = [folder], items: Record<string, AeItem> = {}, comps: Record<string, AeComposition> = {}, layers: Record<string, AeLayer> = {}; let ended = false;
 	return {
 		footage: (item) => {
@@ -194,7 +194,7 @@ function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPla
 			const failures: string[] = [];
 			for (let index = created.length - 1; index >= 0; index--) try { created[index]!.remove(); } catch (error) { failures.push(String(error)); }
 			if (!ended) { try { app.endUndoGroup(); } catch (error) { failures.push(String(error)); } ended = true; }
-			if (failures.length) throw new Error('Created-object cleanup failed: ' + failures.join('; '));
+			if (failures.length) throw new Error(`Created-object cleanup failed: ${failures.join('; ')}`);
 		},
 	};
 }
@@ -221,10 +221,10 @@ export function runMotionAeInstalledImport(): void {
 		if (project.workingSpace !== plan.color.workingSpace || project.linearBlending !== plan.color.linearBlending || project.bitsPerChannel !== plan.color.bitsPerChannel) throw new Error('Open a separate AE project with matching working space, linear blending and bit depth. This script does not change existing project color settings.');
 		let warning = 'This development bridge has no installed-AE qualification. It creates new items and never saves the original project. Compare the result before using it.';
 		if (hasExpressions) warning += '\n\nThis package activates validated scalar Math/time/value expressions. Each target receives one evaluation probe at its layer in-point. This is not proof for every frame or subframe; compare the animation and retain the original.';
-		for (let index = 0; index < Math.min(plan.warnings.length, 8); index++) warning += '\n\n' + plan.warnings[index];
-		if (plan.warnings.length > 8) warning += '\n\nAdditional warnings: ' + String(plan.warnings.length - 8);
-		if (!confirm(warning + '\n\nCreate this separate imported folder?')) return;
+		for (let index = 0; index < Math.min(plan.warnings.length, 8); index++) warning += `\n\n${plan.warnings[index]}`;
+		if (plan.warnings.length > 8) warning += `\n\nAdditional warnings: ${String(plan.warnings.length - 8)}`;
+		if (!confirm(`${warning}\n\nCreate this separate imported folder?`)) return;
 		const host: MotionAeImportHost = { checkCancelled: () => {}, verifyMedia: (items) => verifyMedia(file.parent, items), begin: (input) => beginImport(project, file.parent, input, shapeProfile) };
 		importMotionAeHostPlan(plan, host); alert('Exchange imported into a new Motionscaper folder. Original files were not saved. Review unsupported content and compare reference frames; actual AE qualification remains pending.');
-	} catch (error) { alert('Motionscaper import did not complete: ' + String(error)); }
+	} catch (error) { alert(`Motionscaper import did not complete: ${String(error)}`); }
 }

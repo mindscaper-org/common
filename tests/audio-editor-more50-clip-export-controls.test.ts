@@ -16,8 +16,8 @@ for (const type of ['audacity-auto-duck', 'auto-tune']) test(`clip export keeps 
 		: { context: { controlTrackId: 'voice' } }) });
 	const project = createSoundscaperProject({ id: 'clip-controls', sampleRate: 48_000,
 		sources: [{ id: 'source', frameCount: 48_000, sampleRate: 48_000, channelCount: 1 }],
-		tracks: ['music', 'voice', 'nested', 'unrelated'].map(id => ({ id, type: 'audio', clipIds: [id + '-clip'] })),
-		clips: ['music', 'voice', 'nested', 'unrelated'].map(id => ({ id: id + '-clip', kind: 'audio', sourceId: 'source', durationFrames: 48_000,
+		tracks: ['music', 'voice', 'nested', 'unrelated'].map(id => ({ id, type: 'audio', clipIds: [`${id}-clip`] })),
+		clips: ['music', 'voice', 'nested', 'unrelated'].map(id => ({ id: `${id}-clip`, kind: 'audio', sourceId: 'source', durationFrames: 48_000,
 			effects: id === 'music' ? [effect] : id === 'voice' ? [createEffect('audacity-auto-duck', { id: 'nested-control', context: { controlTrackId: 'nested' } })] : [] })),
 	});
 	const before = structuredClone(project);

@@ -52,7 +52,7 @@ test('check-all keeps error diagnostics distinct from failed test results', () =
 test('check-all keeps large assertion diffs readable within its bounded progress protocol', () => {
 	const messages: CheckProgress[] = [];
 	const reader = createCheckOutputReader(message => messages.push(message));
-	const encoded = progressRecord({ type: 'end', id: 'assertion', failure: 'failure\n' + '\u0000'.repeat(100_000) });
+	const encoded = progressRecord({ type: 'end', id: 'assertion', failure: `failure\n${'\u0000'.repeat(100_000)}` });
 	assert.ok(encoded.length < 65_536);
 	reader.write(encoded);
 	reader.finish();

@@ -47,7 +47,7 @@ test('closed-family extraction and owning serializers keep exact static worker o
 
 test('worker video ownership refuses neighboring processing, UI and filename suffixes', () => {
 	for (const name of [...CONTRACTS, 'video-effect-closed-families-v1.ts']) {
-		assert.notEqual(owner(contractPath(name) + '.extra'), 'editor-video-contracts-worker', name);
+		assert.notEqual(owner(`${contractPath(name)}.extra`), 'editor-video-contracts-worker', name);
 		assert.notEqual(owner(contractPath(name).replace(/\/([^/]+)$/u, '/foreign-$1')), 'editor-video-contracts-worker', name);
 	}
 	for (const path of ['src/common/editor/imaging/pixel-frame-global-develop-v1.ts',

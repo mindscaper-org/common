@@ -504,8 +504,8 @@ test('UTF-8 path validation can accept short names and refuse oversized input wi
 	assert.equal(normalizeOpfsWorkerPath(short), short);
 	assert.throws(() => normalizeOpfsWorkerPath('x'.repeat(10_000)), /safe OPFS path/u);
 	assert.equal(calls, 0);
-	const maximum = '🙂'.repeat(63) + 'abc';
+	const maximum = `${'🙂'.repeat(63)}abc`;
 	assert.equal(normalizeOpfsWorkerPath(maximum), maximum);
-	assert.throws(() => normalizeOpfsWorkerPath(maximum + 'd'), /safe OPFS path/u);
+	assert.throws(() => normalizeOpfsWorkerPath(`${maximum}d`), /safe OPFS path/u);
 	assert.equal(calls, 2);
 });

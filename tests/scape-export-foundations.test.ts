@@ -91,7 +91,7 @@ test('existing desktop archive modules emit references to staged neutral leaf fi
 		assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(output), output);
 	}
 	for (const leaf of ['scape-export-estimate', 'scape-blob-budget']) {
-		const output = EDITOR + leaf + '.js';
+		const output = `${EDITOR}${leaf}.js`;
 		assert.ok(DESKTOP_PROJECT_LIBRARY_BASELINE_RUNTIME_FILES.includes(output), output);
 		assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(output), output);
 	}

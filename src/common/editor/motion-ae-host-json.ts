@@ -68,8 +68,8 @@ export function stringifyMotionAeHostJson(input: unknown): string {
 		append('"');
 		for (let i = 0; i < text.length; i++) {
 			const character = text.charAt(i), code = text.charCodeAt(i);
-			if (character === '"' || character === '\\') append('\\' + character);
-			else if (code < 32 || code > 126) append('\\u' + ('0000' + code.toString(16)).slice(-4)); else append(character);
+			if (character === '"' || character === '\\') append(`\\${character}`);
+			else if (code < 32 || code > 126) append(`\\u${('0000' + code.toString(16)).slice(-4)}`); else append(character);
 		}
 		append('"');
 	}

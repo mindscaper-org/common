@@ -17,7 +17,7 @@ export function enforceProductBundleBoundaries(
 	approvals: readonly string[],
 	target: 'renderer' | 'worker',
 ) {
-	const root = repositoryRoot.replaceAll('\\', '/').replace(/\/$/u, '') + '/';
+	const root = `${repositoryRoot.replaceAll('\\', '/').replace(/\/$/u, '')}/`;
 	const approved = new Set(approvals);
 	return {
 		name: 'kw-enforce-product-bundle-boundaries',

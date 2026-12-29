@@ -41,7 +41,7 @@ for (const { hidden, start, scenario } of [
 	{ hidden: true, start: 2, scenario: 'on a hidden child track' },
 	{ hidden: false, start: 1000, scenario: 'beyond the initial timeline extent' },
 ]) {
-	test('programme shuttle uses nested playback geometry ' + scenario, async (context) => {
+	test(`programme shuttle uses nested playback geometry ${scenario}`, async (context) => {
 		const environment = await createFramescaperEditorProjectEnvironment({
 			storeOptions: { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false },
 		});

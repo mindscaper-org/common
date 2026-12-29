@@ -84,7 +84,7 @@ test('an unsaved program cannot edit the library and a stale source cannot claim
 	const source = 'await sound.self.replaceSource("sound.log.info(99);");';
 	const script = controller.actions.macros.scripts.save({ name: 'Saved', source });
 	await assert.rejects(controller.actions.macros.runScript({ name: script.name, source }), /saved program/u);
-	await assert.rejects(controller.actions.macros.runScript({ scriptId: script.id, name: script.name, source: source + '\n' }), /changed/u);
+	await assert.rejects(controller.actions.macros.runScript({ scriptId: script.id, name: script.name, source: `${source}\n` }), /changed/u);
 	assert.equal(controller.actions.macros.scripts.list()[0]?.source, source);
 });
 

@@ -96,7 +96,7 @@ test('renewing the cloud project link rejects a different native block inventory
 			const delta = ++plans === 1 ? 'A' : 'B';
 			return Response.json({ data: {
 				name: 'Session', snapshotId: snapshot, metadataUrl: `https://storage.example/${plans}/metadata`,
-				blocks: [{ hash: '00000001' + delta.repeat(56), url: `https://storage.example/${plans}/block` }],
+				blocks: [{ hash: `00000001${delta.repeat(56)}`, url: `https://storage.example/${plans}/block` }],
 			} });
 		}
 		parts++;

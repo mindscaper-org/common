@@ -39,7 +39,7 @@ for (const id of ['padded', ' padded ', 'e\u0301', '\ud800']) {
 		const base = createSoundscaperProject({ id });
 		const journal = await repository.create(id, 'capture', base);
 		assert.deepEqual(await repository.load(id), journal);
-		for (const other of [id === 'padded' ? ' padded ' : 'padded', id.normalize('NFC') + '%20']) {
+		for (const other of [id === 'padded' ? ' padded ' : 'padded', `${id.normalize('NFC')}%20`]) {
 			assert.equal(await repository.load(other), null, 'distinct authored identities never alias a recovery journal');
 		}
 		await repository.remove(journal); assert.equal(await repository.load(id), null);

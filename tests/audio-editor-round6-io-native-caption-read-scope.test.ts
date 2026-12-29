@@ -61,6 +61,6 @@ for (const desktop of [false, true]) test(`the ${desktop ? 'native' : 'browser'}
 	assert.equal(cue.text, 'A normal caption');
 	const exported = exportCaptionInterchangeV1(imported.track, { format: 'srt', sampleRate: 48_000 });
 	assert.deepEqual(exported.losses.map(loss => loss.code), ['track-metadata-omitted', 'cue-identity-omitted']);
-	assert.equal(exported.text, SUBRIP.trimEnd() + '\n');
+	assert.equal(exported.text, `${SUBRIP.trimEnd()}\n`);
 	if (native) assert.equal(native.releases.length, 1);
 });

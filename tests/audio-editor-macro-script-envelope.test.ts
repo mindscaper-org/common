@@ -46,7 +46,7 @@ test('anything that is not a program file is refused by name', () => {
 		/names its program/u,
 	);
 	assert.throws(
-		() => parseMacroScriptEnvelope(`{"kind":"script","schemaVersion":1,"engine":"soundscaper-macro-js/1","name":"x","source":${'"' + 'y'.repeat(1024 * 1024) + '"'}}`),
+		() => parseMacroScriptEnvelope(`{"kind":"script","schemaVersion":1,"engine":"soundscaper-macro-js/1","name":"x","source":${`"${'y'.repeat(1024 * 1024)}"`}}`),
 		/too large/u,
 	);
 	assert.throws(() => serializeMacroScriptEnvelope({ name: '  ', source: '' }), /needs a name/u);

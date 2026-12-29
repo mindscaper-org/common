@@ -132,7 +132,7 @@ test('Markdown parsing handles large literal note bodies without recursion', () 
 });
 
 test('Markdown parsing stays bounded for malformed delimiter runs and preserves intraword underscores', () => {
-	const text = '** _* '.repeat(20_000) + 'unfinished';
+	const text = `${'** _* '.repeat(20_000)}unfinished`;
 	assert.ok(parseRecordingNotesMarkdown(text).length);
 	assert.deepEqual(parseRecordingNotesMarkdown('take_one_final'), [
 		{ kind: 'paragraph', content: [{ kind: 'text', text: 'take_one_final' }] },

@@ -133,7 +133,7 @@ try {
 		hostEnd: { time: new Date().toISOString(), loadAverage: loadavg(), freeBytes: freemem(), totalBytes: totalmem() },
 		method: 'Actual Electron development app with freshly staged production renderer and real preload/SQLite/PCM path. Trial zero is the first invocation of each fixture after normal Speed prewarm; related earlier fixtures may already have used its generator or effect module. Subsequent trials repeat that fixture. Capture click to dialog closed, success status, cleared waveform pending state and a fresh successful waveform plan, then revalidate that same paint at two animation-frame boundaries. Xvfb RAF gaps are a renderer responsiveness proxy, not GPU presentation FPS. Startup excluded.',
 		results };
-	await writeFile(output, JSON.stringify(report, null, '\t') + '\n');
+	await writeFile(output, `${JSON.stringify(report, null, '\t')}\n`);
 	process.stdout.write(`Saved ${results.length} observations to ${output}\n`);
 } catch (error) {
 	try {
@@ -144,13 +144,13 @@ try {
 			hostEnd: { time: new Date().toISOString(), loadAverage: loadavg(), freeBytes: freemem(), totalBytes: totalmem() },
 			method: 'Failed attempt; only completed observations are retained. The complete output path is written only after every assertion succeeds and may contain a superseded earlier attempt.',
 		}, results, error);
-		await writeFile(output + '.partial.json', JSON.stringify(partial, null, '\t') + '\n');
+		await writeFile(`${output}.partial.json`, `${JSON.stringify(partial, null, '\t')}\n`);
 	} catch (diagnosticError) {
 		console.error('Unable to preserve partial editing observations:', diagnosticError);
 	}
 	try {
 		const pages = application?.windows();
-		if (pages?.[0]) await writeFile(output + '.failure.txt', await pages[0].locator('body').ariaSnapshot());
+		if (pages?.[0]) await writeFile(`${output}.failure.txt`, await pages[0].locator('body').ariaSnapshot());
 	} catch (diagnosticError) {
 		console.error('Unable to preserve editing failure snapshot:', diagnosticError);
 	}

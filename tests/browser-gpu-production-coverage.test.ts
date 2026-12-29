@@ -183,12 +183,12 @@ test('one actual relocated chunk proves both GPU owners independently while unre
 // native render/readback assertions separately from this proof helper.
 for (const host of ['pixel-frame-webgl2-current-v1.ts', 'pixel-frame-webgl2-masked-host-current-v1.ts']) {
 	void test(`${host} calls the exact shared native context owner`, async () => {
-		const source = await readFile(new URL('../src/common/editor/imaging/' + host, import.meta.url), 'utf8');
+		const source = await readFile(new URL(`../src/common/editor/imaging/${host}`, import.meta.url), 'utf8');
 		assert.match(source, /await import\('\.\/pixel-frame-webgl2-context-current-v1\.ts'\)/u);
 		assert.match(source, /native\.openPixelFrameWebGl2ContextCurrentV1\(/u);
 		const context = await readFile(new URL('../src/common/editor/imaging/pixel-frame-webgl2-context-current-v1.ts', import.meta.url), 'utf8');
 		for (const call of ['createShader', 'compileShader', 'linkProgram', 'drawArrays', 'readPixels']) {
-			assert.ok(context.includes('native.' + call + '('), call);
+			assert.ok(context.includes(`native.${call}(`), call);
 		}
 	});
 

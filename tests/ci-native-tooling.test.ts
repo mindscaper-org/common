@@ -105,7 +105,7 @@ function assertNativeArmSetup(
 		`${label} native Node/tools before npm ci or verified dependency reuse`);
 	const architecture = record(steps[node].with).architecture;
 	const field = (['node_arch', 'arch'] as const).find((key) => (
-		architecture === '${{ ' + matrixBinding + '.' + key + ' }}'
+		architecture === `\${{ ${matrixBinding}.${key} }}`
 	));
 	assert.ok(field, `${label} Node architecture binding`);
 	assert.equal(row[field], 'arm64', `${label} Node architecture`);

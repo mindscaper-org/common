@@ -24,8 +24,8 @@ export interface MotionAeGaussianCalibrationHost {
 }
 const layerName = 'Review Gaussian controls; select Blurriness and Effect Opacity';
 export const MOTION_AE_GAUSSIAN_REVIEW = 'In the NEW Motionscaper Gaussian Review composition only: keep its one empty shape layer and Gaussian Blur effect. Set Blurriness to 0, Blur Dimensions to Horizontal and Vertical (Both), Repeat Edge Pixels off, and Compositing Options > Effect Opacity to 100%. Do not add masks, effect mask references, keys, expressions or other effects. Select only the Blurriness and Effect Opacity properties in the Timeline. Capture the profile after personally reviewing these UI labels. Enter your own positive blurriness-per-Motion-sigma scale; no default or kernel equivalence is inferred. Installed AE color, alpha, kernel and bounds parity remain unqualified. Complete rendered fallback is available.';
-function marker(identity: MotionAeShapeProfileHost): string { return 'org.motionscaper.ae-gaussian-calibration/1\n' + stringifyMotionAeHostJson(identity); }
-function group(layer: MotionAeGaussianSampleLayer, name: string): MotionAeGaussianSampleGroup { const value = layer.property(name); if (!value) throw new Error('Gaussian sample control group is unavailable: ' + name); return value; }
+function marker(identity: MotionAeShapeProfileHost): string { return `org.motionscaper.ae-gaussian-calibration/1\n${stringifyMotionAeHostJson(identity)}`; }
+function group(layer: MotionAeGaussianSampleLayer, name: string): MotionAeGaussianSampleGroup { const value = layer.property(name); if (!value) throw new Error(`Gaussian sample control group is unavailable: ${name}`); return value; }
 /** Creates only its own empty shape sample and effect. Failure removes only that composition. */
 export function prepareMotionAeGaussianCalibration(host: MotionAeGaussianCalibrationHost): MotionAeGaussianSample {
 	host.begin(); let sample: MotionAeGaussianSample | null = null, ended = false;
@@ -42,7 +42,7 @@ export function prepareMotionAeGaussianCalibration(host: MotionAeGaussianCalibra
 		const failures: string[] = [];
 		if (sample) try { sample.remove(); } catch (cleanup) { failures.push(String(cleanup)); }
 		if (!ended) try { host.end(); } catch (cleanup) { failures.push(String(cleanup)); }
-		if (failures.length) { const failure = new Error('Gaussian sample preparation failed: ' + String(error) + '; owned cleanup failed: ' + failures.join('; '), { cause: error }); failure.cause = error; throw failure; } throw error;
+		if (failures.length) { const failure = new Error(`Gaussian sample preparation failed: ${String(error)}; owned cleanup failed: ${failures.join('; ')}`, { cause: error }); failure.cause = error; throw failure; } throw error;
 	}
 }
 /** Read-only capture requires the exact owned marker and two explicitly selected source controls. */

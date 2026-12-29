@@ -11,7 +11,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 void test('shortcut draft conflicts preserve whole-map order and reserved keys without repeated map reads', () => {
 	let reads = 0;
-	const shortcuts = Object.fromEntries(createFixtureArray(200, (index) => [`action${index}`, ['Ctrl+F'+String(index + 1)]]));
+	const shortcuts = Object.fromEntries(createFixtureArray(200, (index) => [`action${index}`, [`Ctrl+F${String(index + 1)}`]]));
 	Object.defineProperty(shortcuts, 'target', { enumerable: true, get() { reads++; return ['Alt+T']; } });
 	const find = createShortcutDraftConflictIndex(shortcuts);
 	const initial = reads;

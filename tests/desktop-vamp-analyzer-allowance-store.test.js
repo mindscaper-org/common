@@ -92,6 +92,6 @@ test('Vamp analyzer allowance state refuses malformed data and changed binary by
 		logError: (...args) => errors.push(args),
 	});
 	const registry = new DesktopVampAnalyzerRegistry({ isQuarantined: () => false });
-	assert.equal(await store.rebind(registry, 'vi' + '1'.repeat(30)), false);
+	assert.equal(await store.rebind(registry, `vi${'1'.repeat(30)}`), false);
 	assert.equal(errors.length, 1);
 });

@@ -36,11 +36,11 @@ test('OMF keeps sequential mono and stereo cuts in separate width-preserving lan
 });
 
 function pictureProject() {
-	const sources = ['Foreground', 'Background'].map(id => ({ id, kind: 'video', name: id + '.mp4', storageKey: id,
+	const sources = ['Foreground', 'Background'].map(id => ({ id, kind: 'video', name: `${id}.mp4`, storageKey: id,
 		sampleRate: 48_000, sampleFrameCount: 48_000, sourceFrameCount: 25, frameRate: { num: 25, den: 1 }, width: 320, height: 180 }));
-	const clips = sources.map(source => ({ id: source.id + '-clip', kind: 'video', sourceId: source.id, title: source.name,
+	const clips = sources.map(source => ({ id: `${source.id}-clip`, kind: 'video', sourceId: source.id, title: source.name,
 		timelineStartFrame: 0, durationFrames: 48_000, sourceStartFrame: 0, sourceInFrame: 0, sourceFrameCount: 25 }));
-	const tracks = sources.map(source => ({ id: source.id + '-track', type: 'video', name: source.id, clipIds: [source.id + '-clip'] }));
+	const tracks = sources.map(source => ({ id: `${source.id}-track`, type: 'video', name: source.id, clipIds: [`${source.id}-clip`] }));
 	return { title: 'Picture stack', sampleRate: 48_000, sources, clips, tracks };
 }
 
