@@ -10,17 +10,18 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createEffect } from '../../src/common/editor/effects.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
-for (const chunkFrames of [1024, 65536]) for (const authenticated of [false, true]) test(`Render pitch and speed retains a freezable source with authenticated input=${String(authenticated)} and input packet=${chunkFrames}`, async ({ page }) => {
+for (const chunkFrames of [1024, 65536]) for (const authenticated of [false, true]) test(`Render pitch and speed retains a freezable source with authenticated input=${authenticated} and input packet=${chunkFrames}`, async ({ page }) => {
 	test.setTimeout(60_000);
-	const projectId = `rendered-identity-${String(authenticated)}-${chunkFrames}`;
+	const projectId = `rendered-identity-${authenticated}-${chunkFrames}`;
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	const playback = createSoundscaperAudioTrackFreezePlaybackService(createSoundscaperPlaybackProjectService(), store);
 	let file;
 	try {
 		const source = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 24_000, sampleRate: 48_000, channelCount: 1, chunkFrames });
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		const pcm = Float32Array.from({ length: source.frameCount }, (_, frame) => Math.sin(2 * Math.PI * 330 * frame / 48_000) * .25);
+		const pcm = createFixtureSamples(source.frameCount, frame => Math.sin(2 * Math.PI * 330 * frame / 48_000) * .25);
 		for (let frame = 0; frame < source.frameCount; frame += chunkFrames) await writer.write([pcm.subarray(frame, frame + chunkFrames)]);
 		await writer.commit();
 		const contentSha256 = await playback.hashSourceContent(projectId, source);

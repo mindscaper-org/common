@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function echoProgramme() {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 240_000, channelCount: 1 });
@@ -19,7 +20,7 @@ async function echoProgramme() {
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) {
-			await writer.write([Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) }, (_, index) => {
+			await writer.write([createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), index => {
 				const frame = offset + index;
 				return frame >= 9_600 && frame < 12_000 ? .25 * Math.sin(2 * Math.PI * 512 * frame / 48_000) : 0;
 			})]);

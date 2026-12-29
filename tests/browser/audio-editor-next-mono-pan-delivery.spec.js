@@ -17,7 +17,7 @@ test('mono File Open and Export retain static and automated track and master pan
 		{ track: 0, master: -1 }, { track: 0, master: 0 }, { track: 0, master: 0, automated: true }]) {
 		await test.step(`track ${pan.track}, master ${pan.master}, automated ${!!pan.automated}`, async () => {
 			const source = createAudioSource({ id: 'voice', sampleRate: 48_000, channelCount: 1, frameCount: 24_000 });
-			const project = createSoundscaperProject({ id: `mono-pan-${String(pan.track)}-${String(pan.master)}-${String(!!pan.automated)}`, masterChannels: 1,
+			const project = createSoundscaperProject({ id: `mono-pan-${pan.track}-${pan.master}-${!!pan.automated}`, masterChannels: 1,
 				sources: [source], clips: [createAudioClip({ id: 'voice-clip', sourceId: source.id, durationFrames: source.frameCount, sourceDurationFrames: source.frameCount })],
 				tracks: [createAudioTrack({ id: 'voice-track', pan: pan.track, clipIds: ['voice-clip'] })],
 				master: { gain: 1, pan: pan.master, mute: false, solo: false, effectsActive: true, effects: [] },

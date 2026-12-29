@@ -287,7 +287,7 @@ test.describe('menu-only Local Assistance workflows', () => {
 		});
 		await assistance.getByRole('button', { name: 'Review result', exact: true }).click();
 		await expect(advanced.getByRole('list', { name: 'Shot boundaries' })).toContainText(
-			`Source frame ${String(CUT_FIXTURE.sourceFrame)}`,
+			`Source frame ${CUT_FIXTURE.sourceFrame}`,
 		);
 		expect(errors).toEqual([]);
 	});

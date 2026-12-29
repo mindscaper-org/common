@@ -11,7 +11,7 @@ import { installRound6NativeCapture } from './helpers/framescaper-round6-native-
 test.use({ browserCoverage: false });
 
 for (const monitoring of [true, false]) {
-	test(`native microphone and shared-screen capture remains durable and isolates monitor output with monitoring=${String(monitoring)}`, async ({ page, browserName }, testInfo) => {
+	test(`native microphone and shared-screen capture remains durable and isolates monitor output with monitoring=${monitoring}`, async ({ page, browserName }, testInfo) => {
 		await installRound6NativeCapture(page);
 		const editor = await bootEditor(page, '/framescaper/en/');
 		const projectId = await editor.getAttribute('data-project-id');

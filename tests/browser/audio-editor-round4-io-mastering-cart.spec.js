@@ -9,12 +9,13 @@ import {
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { selectClipRange } from './helpers/complex-editing-workflows.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('a mastering sequence rebases a radio cue to its delivered region', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [{ name: 'radio-sequence.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav([
-		Float32Array.from({ length: 48_000 }, (_, index) => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
+		createFixtureSamples(48_000, index => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
 	], { sampleRate: 48_000, bitDepth: 16,
 		cart: { title: 'Radio programme', postTimers: [{ usage: 'SEC1', value: 24_000 }] },
 	})) }]);

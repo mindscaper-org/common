@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 // Both original native phases keep their own case timeout. The controller data
 // coverage does not replace authored Make Stereo rendering or browser PCM export.
@@ -122,7 +123,7 @@ async function projectArchive(operation, microfades) {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write(Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount).fill(.25)));
+		await writer.write(createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount).fill(.25)));
 		await writer.commit(); const { blob } = await exportScapeProject(project, store); expect(blob).toBeTruthy(); return { project, blob };
 	} finally { await store.close(); }
 }

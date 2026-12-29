@@ -4,14 +4,14 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test.describe('Freesound native recording conversion clock', () => {
 	registerAudioEditorHooks();
 	for (const sampleRate of [44_100, 96_000]) test(`the ordinary ${sampleRate} Hz broadcast recording retains its source clock and PCM through upload`, async ({ page }) => {
 		await observeFreesoundUploadBytes(page);
 		const frames = sampleRate / 4;
-		const samples = Float32Array.from({ length: frames }, (_, frame) =>
-			.2 * Math.sin(2 * Math.PI * 3_000 * frame / sampleRate)
+		const samples = createFixtureSamples(frames, frame => .2 * Math.sin(2 * Math.PI * 3_000 * frame / sampleRate)
 			+ (sampleRate === 96_000 ? .15 * Math.sin(2 * Math.PI * 26_000 * frame / sampleRate) : 0));
 		// Ordinary 24-bit BWF, produced by the application's delivery writer.
 		const input = Buffer.from(encodeWav([samples], {

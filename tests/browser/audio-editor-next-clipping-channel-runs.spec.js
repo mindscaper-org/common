@@ -4,6 +4,7 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseFileAction, closeDialog, importFiles, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { writeDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const consecutive of [false, true]) test(`Find clipping ${consecutive ? 'finds real' : 'ignores alternating isolated'} channel runs`, async ({ page }) => {
 	const channels = [new Float32Array(4_800), new Float32Array(4_800)];
@@ -23,7 +24,7 @@ test('Analyze menu measures spectrum and clipping on a 12-channel master', async
 	const sampleRate = 48_000;
 	const frames = 6_144;
 	const duration = frames / sampleRate;
-	const channels = Array.from({ length: 12 }, () => new Float32Array(frames));
+	const channels = createFixtureArray(12, () => new Float32Array(frames));
 	const last = channels[11];
 	for (let frame = 0; frame < frames; frame++) last[frame] = .5 * Math.sin(2 * Math.PI * 750 * frame / sampleRate);
 	last.fill(1.25, 3_000, 3_005);

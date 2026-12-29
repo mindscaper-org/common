@@ -6,6 +6,7 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseDropdown, disableNativeSavePicker, openExportDialog, readDownloadBytes, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const channelCount of [18, 19, 32]) test(`ordinary ${channelCount}-channel 20-bit WAV export does not assign reserved speakers`, async ({ page }) => {
 	test.setTimeout(60_000); await disableNativeSavePicker(page);
@@ -22,7 +23,7 @@ for (const channelCount of [18, 19, 32]) test(`ordinary ${channelCount}-channel 
 		await globalThis.__wideWaveOpen({ files: [{ kind: 'file', getFile: () => Promise.resolve(file) }] });
 	}, [...new Uint8Array(await archive.blob.arrayBuffer())]);
 	await expect(editor).toHaveAttribute('data-project-id', project.id); await waitForProjectActivation(editor);
-	const channels = Array.from({ length: channelCount }, (_, channel) => new Float32Array(2400).fill((channel + 1) / 64));
+	const channels = createFixtureArray(channelCount, channel => new Float32Array(2400).fill((channel + 1) / 64));
 	const original = encodeWav(channels, { sampleRate: 48000, bitDepth: 32, float: true });
 	await editor.locator('[data-import-input]').setInputFiles({ name: 'Discrete tracks.wav', mimeType: 'audio/wav', buffer: Buffer.from(original) });
 	await expect(editor).toHaveAttribute('data-clip-count', '1');

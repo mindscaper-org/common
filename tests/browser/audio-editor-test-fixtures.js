@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 // The suite's `test` carries the Chromium coverage collector, so every spec
 // that imports it from here records without an edit of its own.
 import { test } from './helpers/desktop-speed-warmup-fixture.js';
@@ -101,7 +101,7 @@ export async function assertCursorImage(locator, expectedSha256) {
 		expect(response.ok()).toBe(true);
 		bytes = await response.body();
 	}
-	expect(createHash('sha256').update(bytes).digest('hex')).toBe(expectedSha256);
+	expect(fixtureSha256(bytes)).toBe(expectedSha256);
 	return cursor;
 }
 

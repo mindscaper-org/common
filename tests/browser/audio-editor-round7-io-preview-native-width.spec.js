@@ -3,6 +3,7 @@
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, clipByName, importFiles, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test.describe('ordinary native-channel Bin audition', () => {
 	registerAudioEditorHooks();
@@ -31,7 +32,7 @@ test.describe('ordinary native-channel Bin audition', () => {
 				return result;
 			};
 		});
-		const channels = Array.from({ length: channelCount }, (_value, channel) => Float32Array.from({ length: 96_000 }, (_sample, frame) =>
+		const channels = createFixtureArray(channelCount, channel => Float32Array.from({ length: 96_000 }, (_sample, frame) =>
 			(channelCount === 6 ? channel === 2 : channel < 2) ? .4 * Math.sin(2 * Math.PI * 440 * frame / 48_000) : 0));
 		const fixture = { name: 'Dialogue.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(channels, {
 			sampleRate: 48_000, bitDepth: 16, dither: false, ...(channelCount === 6 ? { channelMask: 0x3f } : {}),

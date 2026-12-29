@@ -6,6 +6,7 @@ import { nativeOriginalImportFixture } from '../helpers/native-original-import-f
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../../src/common/editor/wav-pcm-chunk-reader.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 async function installNativeOriginalBridge(page, native) {
 	await installDesktopSpeedWarmupManifest(page);
@@ -42,7 +43,7 @@ async function installNativeOriginalBridge(page, native) {
 
 // Node retains all accepted/refused masks through real native import and overwrite.
 for (const [channelCount, channelMask] of [[2, 5], [2, 3], [1, 4]]) test(`Original WAV retains ${channelCount}-channel roles ${channelMask}`, async ({ page }) => {
-	const samples = Array.from({ length: channelCount }, (_, channel) => Float32Array.from({ length: 2400 }, () => channel ? -.0625 : .125));
+	const samples = createFixtureArray(channelCount, channel => Float32Array.from({ length: 2400 }, () => channel ? -.0625 : .125));
 	const bytes = encodeWav(samples, { sampleRate: 48000, bitDepth: 20, channelMask, dither: false });
 	const file = new File([new Uint8Array(bytes).buffer], 'Channel roles.wav', { type: 'audio/wav' });
 	const before = await inspectWavBlobPcm(file); expect(before.channelMask).toBe(channelMask);

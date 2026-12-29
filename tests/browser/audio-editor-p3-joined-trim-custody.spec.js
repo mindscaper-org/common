@@ -6,8 +6,9 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
-for (const reversed of [true]) test(`Join retains independently trimmed source edges; reversed=${String(reversed)}`, async ({ page }) => {
+for (const reversed of [true]) test(`Join retains independently trimmed source edges; reversed=${reversed}`, async ({ page }) => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 100_000, channelCount: 1 });
 	const clips = [0, 1].map(index => {
 		const start = reversed ? 50_000 - index * 10_000 : 40_000 + index * 10_000;
@@ -24,7 +25,7 @@ for (const reversed of [true]) test(`Join retains independently trimmed source e
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += 65_536) {
 			const count = Math.min(65_536, source.frameCount - offset);
-			await writer.write([Float32Array.from({ length: count }, (_, index) => Math.sin((offset + index) * .031) * .25)]);
+			await writer.write([createFixtureSamples(count, index => Math.sin((offset + index) * .031) * .25)]);
 		}
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Trimmed.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };

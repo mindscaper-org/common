@@ -5,6 +5,7 @@ import { bootEditor, chooseCommandAction, chooseDropdown, disableNativeSavePicke
 	openExportDialog, readDownloadBytes } from './audio-editor-test-helpers.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { calculateAudioSpectrum } from '../../src/common/editor/audio-spectrum.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('generated pink noise keeps comparable energy in low-frequency octaves', async ({ page }) => {
 	test.setTimeout(90_000);
@@ -26,7 +27,7 @@ test('generated pink noise keeps comparable energy in low-frequency octaves', as
 	const bytes = await readDownloadBytes(page, link);
 	const blob = new Blob([bytes]);
 	const descriptor = await inspectWavBlobPcm(blob);
-	const channels = Array.from({ length: descriptor.channelCount }, () => new Float32Array(descriptor.frameCount));
+	const channels = createFixtureArray(descriptor.channelCount, () => new Float32Array(descriptor.frameCount));
 	await streamWavBlobPcm(blob, { descriptor, onChunk: (chunk, metadata) => {
 		chunk.forEach((samples, channel) => channels[channel].set(samples, metadata.frameOffset));
 	} });

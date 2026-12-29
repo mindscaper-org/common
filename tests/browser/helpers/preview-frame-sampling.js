@@ -44,13 +44,13 @@ export function waitForPreviewFrameSample(canvas, {
 			observedPlaying ||= playing;
 			if (observedPlaying && !playing) {
 				finish(new Error(
-					`Preview frame sampling stopped with ${String(count)} of ${String(frameCount)} required final-frame draws; the benchmark source or transport ended before the sample was complete.`,
+					`Preview frame sampling stopped with ${count} of ${String(frameCount)} required final-frame draws; the benchmark source or transport ended before the sample was complete.`,
 				));
 				return;
 			}
 			if (now - lastProgressAt >= stallTimeoutMs) {
 				finish(new Error(
-					`Preview frame sampling stalled with ${String(count)} of ${String(frameCount)} required final-frame draws after ${String(stallTimeoutMs)} ms without compositor progress.`,
+					`Preview frame sampling stalled with ${count} of ${String(frameCount)} required final-frame draws after ${String(stallTimeoutMs)} ms without compositor progress.`,
 				));
 				return;
 			}

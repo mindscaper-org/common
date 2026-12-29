@@ -8,9 +8,9 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 
-for (const collision of [false, true]) test(`Mix & Render preserves an unrelated native route with output ID collision=${String(collision)}`, async ({ page }) => {
+for (const collision of [false, true]) test(`Mix & Render preserves an unrelated native route with output ID collision=${collision}`, async ({ page }) => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 4800, channelCount: 2 });
-	const base = createSoundscaperProject({ id: `mix-route-${String(collision)}`, sources: [source],
+	const base = createSoundscaperProject({ id: `mix-route-${collision}`, sources: [source],
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, title: 'Voice recording', durationFrames: 4800, sourceDurationFrames: 4800 })],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: ['clip'] }), createAudioTrack({ id: 'music', name: 'Music' })] });
 	const project = createSoundscaperProject({ ...base, mixer: { ...base.mixer, edges: base.mixer.edges.map(edge => ({ ...edge,

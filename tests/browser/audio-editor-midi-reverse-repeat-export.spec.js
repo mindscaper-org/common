@@ -1,14 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseNestedCommandAction, clipByName, clipField, closeClipProperties, commitInput,
 	disableNativeSavePicker, downloadBytes, importFiles, openClipProperties } from './audio-editor-test-helpers.js';
 import { writeMidiFile } from '../../src/common/editor/midi-file.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('a trimmed reversed MIDI loop exports 10000 repeats from the ordinary Length control', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
-	const events = Array.from({ length: 5000 }, (_, index) => ({ frame: index * 64, status: 176, data: [7, index === 4999 ? 80 : index % 128] }));
+	const events = createFixtureArray(5000, index => ({ frame: index * 64, status: 176, data: [7, index === 4999 ? 80 : index % 128] }));
 	const bytes = writeMidiFile({ sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [],
 		tracks: [{ name: 'Recorded fader and note', durationFrames: 324_000, notes: [{ id: 'n', startFrame: 320_000,
 			durationFrames: 4000, pitch: 60, velocity: 90, channel: 0 }], events }] });
@@ -30,5 +31,5 @@ test('a trimmed reversed MIDI loop exports 10000 repeats from the ordinary Lengt
 	const output = await downloadBytes(download);
 	await download.delete();
 	expect(output.byteLength).toBe(130_080);
-	expect(createHash('sha256').update(output).digest('hex')).toBe('7dbcafbcd9583684be02fd6941db2e27c9d3d3cabd8fd3d250d0ec74168f82cb');
+	expect(fixtureSha256(output)).toBe('7dbcafbcd9583684be02fd6941db2e27c9d3d3cabd8fd3d250d0ec74168f82cb');
 });

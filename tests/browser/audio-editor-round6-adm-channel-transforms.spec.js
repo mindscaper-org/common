@@ -6,6 +6,7 @@ import { bootEditor, chooseCommandAction, clipByName, closeDialog,
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('stereo Split keeps the authored left and right ADM channels deliverable', async ({ page }) => {
 	test.setTimeout(90_000);
@@ -112,8 +113,7 @@ function assertSamePcm(left, right) {
 				expect([1, 3]).toContain(format);
 				expect([16, 24, 32]).toContain(bits);
 				const data = Buffer.from(bytes.subarray(offset + 8, offset + 8 + (size === 0xffffffff ? dataSize : size)));
-				const samples = Array.from({ length: data.length / (bits / 8) }, (_, index) =>
-					format === 3 ? data.readFloatLE(index * 4) : data.readIntLE(index * (bits / 8), bits / 8) / (2 ** (bits - 1)));
+				const samples = createFixtureArray(data.length / (bits / 8), index => format === 3 ? data.readFloatLE(index * 4) : data.readIntLE(index * (bits / 8), bits / 8) / (2 ** (bits - 1)));
 				return { samples, channels };
 			}
 			offset += 8 + size + (size % 2);
@@ -123,7 +123,7 @@ function assertSamePcm(left, right) {
 	const a = pcm(left), b = pcm(right);
 	expect(a.channels).toBe(b.channels);
 	expect(a.samples.length).toBe(b.samples.length);
-	const energy = value => Array.from({ length: value.channels }, (_, channel) => {
+	const energy = value => createFixtureArray(value.channels, channel => {
 		let total = 0;
 		for (let index = channel; index < value.samples.length; index += value.channels) total += value.samples[index] ** 2;
 		return Math.sqrt(total / (value.samples.length / value.channels));

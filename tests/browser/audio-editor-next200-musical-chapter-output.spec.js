@@ -16,7 +16,7 @@ test('File Open offers and writes musical and sample chapters across a tempo cha
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');
 	for (const musical of [true, false]) await test.step(`${musical ? 'musical' : 'sample'} chapter`, async () => {
 		const source = createAudioSource({ id: 'take', sampleRate: 48_000, frameCount: 192_000, channelCount: 1 });
-		const project = createSoundscaperProject({ id: `chapter-file-${String(musical)}`, sampleRate: 48_000,
+		const project = createSoundscaperProject({ id: `chapter-file-${musical}`, sampleRate: 48_000,
 			tempoMap: { mode: 'musical', events: [
 				{ id: 'head', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
 				{ id: 'change', beat: { num: 4, den: 1 }, bpm: { num: 60, den: 1 } },

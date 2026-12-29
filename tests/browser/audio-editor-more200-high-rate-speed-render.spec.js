@@ -5,10 +5,11 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('native source-rate boundaries export exact linked-speed PCM in one delivery', async ({ page }) => {
 	await disableNativeSavePicker(page);
-	const samples = Float32Array.from({ length: 76_800 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 220 * frame / 48_000));
+	const samples = createFixtureSamples(76_800, frame => .2 * Math.sin(2 * Math.PI * 220 * frame / 48_000));
 	const sources = [24_000, 48_000, 96_000, 768_000].map(sampleRate => createAudioSource({
 		id: `source-${sampleRate}`, name: `Linked speed ${sampleRate}.wav`, sampleRate, channelCount: 1, frameCount: samples.length }));
 	const project = createSoundscaperProject({ id: 'native-speed-boundaries', sampleRate: 48_000, sources,

@@ -5,6 +5,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const [warm, pitchCents] of [[false, 1200], [true, 1200], [false, 0]]) test(`${warm ? 'warmed' : 'fresh'} timeline scrub retains ${pitchCents}cents clip pitch`, async ({ page }) => {
 	const errors = collectClientErrors(page);
@@ -33,8 +34,7 @@ for (const [warm, pitchCents] of [[false, 1200], [true, 1200], [false, 0]]) test
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) await writer.write([
-			Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) },
-				(_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / 48_000)),
+			createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .25 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / 48_000)),
 		]);
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Pitched.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };

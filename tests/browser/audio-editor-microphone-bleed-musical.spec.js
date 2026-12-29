@@ -7,11 +7,12 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createSoundscaperEphemeralProjectStore } from '../../src/soundscaper/editor-project-store.ts';
 import { createEnvelopeValueEvaluator } from '../../src/common/editor/automation.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('microphone bleed creates envelopes on beat-anchored recordings', async ({ page }) => {
 	const frames = 32000, rate = 8000;
 	let seed = 29, smooth = 0;
-	const voice = Float32Array.from({ length: frames }, () => {
+	const voice = createFixtureSamples(frames, () => {
 		seed = Math.imul(seed, 1664525) + 1013904223 | 0;
 		smooth = .85 * smooth + .15 * seed / 2 ** 31; return smooth;
 	});

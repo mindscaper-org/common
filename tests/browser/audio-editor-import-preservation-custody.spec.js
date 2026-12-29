@@ -10,6 +10,7 @@ import {
 	downloadBytes, waitForEditor, waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 // The Node import tests exercise individual filename and literal-key variants
 // through Scape export and reopen. This batch retains the real chooser, MP3
@@ -65,15 +66,14 @@ test('File Import preserves unusual filenames and literal credits through Save a
 			expectedLength = Math.max(expectedLength, source.frameCount);
 			if (index < waveNames.length) {
 				expect(source).toMatchObject({ channelCount: 2, frameCount: 4800 });
-				for (const [channel, value] of [.25, -.125].entries()) expect(Array.from({ length: 4800 },
-					(_, frame) => pcm.readFloatLE(4 + (channel * 4800 + frame) * 4))).toEqual(new Array(4800).fill(value));
+				for (const [channel, value] of [.25, -.125].entries()) expect(createFixtureArray(4800, frame => pcm.readFloatLE(4 + (channel * 4800 + frame) * 4))).toEqual(new Array(4800).fill(value));
 				const clip = project.clips.find(clip => clip.sourceId === source.id);
 				const track = project.tracks.find(track => track.type === 'audio' && track.clipIds.includes(clip.id));
 				expect(track.name.trim()).not.toBe(''); expect(clip.title).toBe(track.name);
 				if (file.name === ' Voice .wav') expect(track.name).toBe(' Voice ');
 			} else {
 				expect(contribution.metadata.raw.TXXX[keys[index - waveNames.length]]).toBe('Reviewed credit');
-				const samples = Array.from({ length: source.frameCount }, (_, frame) => pcm.readFloatLE(4 + frame * 4));
+				const samples = createFixtureArray(source.frameCount, frame => pcm.readFloatLE(4 + frame * 4));
 				expect(Math.max(...samples)).toBeGreaterThan(.05);
 			}
 		}

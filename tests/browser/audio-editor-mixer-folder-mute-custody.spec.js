@@ -9,6 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { normalizeAutomationLaneV21 } from '../../src/common/editor/automation-lane-v21.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const gesture of ['none', 'master', 'rack']) test(`muted folder remains silent after live ${gesture} commit and Pause/Play`, async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', NATIVE_OUTPUT_PEER_WEBKIT_REASON);
@@ -84,8 +85,7 @@ async function programme(tremolo) {
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let frame = 0; frame < source.frameCount; frame += source.chunkFrames) {
-			await writer.write([Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - frame) },
-				(_, index) => .2 * Math.sin(2 * Math.PI * 440 * (frame + index) / source.sampleRate))]);
+			await writer.write([createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - frame), index => .2 * Math.sin(2 * Math.PI * 440 * (frame + index) / source.sampleRate))]);
 		}
 		await writer.commit();
 		return { project, bytes: Buffer.from(await (await exportScapeProject(project, store)).blob.arrayBuffer()) };

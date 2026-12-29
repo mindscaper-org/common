@@ -52,7 +52,7 @@ export async function installHarnessRoutes(page, options = {}) {
 				headers: {
 					'Accept-Ranges': 'bytes',
 					'Content-Length': String(body.byteLength),
-					...(match ? { 'Content-Range': `bytes ${String(start)}-${String(end)}/${String(bytes.byteLength)}` } : {}),
+					...(match ? { 'Content-Range': `bytes ${start}-${end}/${bytes.byteLength}` } : {}),
 				},
 				body,
 			});

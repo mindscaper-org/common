@@ -4,7 +4,7 @@ import { bootEditor, chooseCommandAction, clipByName, waitForProjectActivation }
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 
-for (const handoff of [false, true]) test(`File Import chooser belongs to its initiating project, OS handoff=${String(handoff)}`, async ({ page }) => {
+for (const handoff of [false, true]) test(`File Import chooser belongs to its initiating project, OS handoff=${handoff}`, async ({ page }) => {
 	const exported = await createSoundscaperScapeNativeRuntime().exportScapeProject(createSoundscaperProject({ id: 'chooser-incoming', title: 'Incoming' }), {
 		async getMediaAssetMetadata() { return null; }, async loadMediaAsset() { return null; }, readSourceChunks() { return (async function* empty() {})(); },
 	});

@@ -9,6 +9,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { normalizeAutomationLaneV21 } from '../../src/common/editor/automation-lane-v21.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function input(mode) {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 48_000 });
@@ -22,7 +23,7 @@ async function input(mode) {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .1 * Math.sin(2 * Math.PI * 440 * frame / 48_000))]);
+		await writer.write([createFixtureSamples(48_000, frame => .1 * Math.sin(2 * Math.PI * 440 * frame / 48_000))]);
 		await writer.commit();
 		return { project, bytes: Buffer.from(await (await exportScapeProject(project, store)).blob.arrayBuffer()) };
 	} finally { await store.close(); }

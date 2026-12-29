@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import {
@@ -236,7 +236,7 @@ function readPcm16Wav(input) {
 		bitsPerSample: format.bitsPerSample,
 		channelCount: format.channelCount,
 		frameCount: pcm.byteLength / format.blockAlign,
-		pcmSha256: createHash('sha256').update(pcm).digest('hex'),
+		pcmSha256: fixtureSha256(pcm),
 		sampleRate: format.sampleRate,
 	};
 }

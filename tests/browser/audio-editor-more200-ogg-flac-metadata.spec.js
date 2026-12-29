@@ -5,6 +5,7 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, chooseFileAction, disableNativeSavePicker, downloadBytes, sourcePeakChannels, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { libflacOggPipeFixture } from '../helpers/libflac-ogg-pipe-fixture.ts';
 import { ordinaryOggFlacFixture } from '../helpers/ogg-multiplexed-tail-fixture.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('native Ogg-FLAC generic/plain admission and programme metadata retain PCM through Save', async ({ page }) => {
 	const caseTimeout = test.info().timeout;
@@ -34,7 +35,7 @@ test('native Ogg-FLAC generic/plain admission and programme metadata retain PCM 
 		const entries = unzipSync(await downloadBytes(await downloading)); const document = JSON.parse(strFromU8(entries['project.json']));
 		expect(document.sources[0]).toMatchObject({ sampleRate: 48_000, channelCount: 1, frameCount: 1024 });
 		const [, payload] = Object.entries(entries).find(([name]) => name.endsWith('.f32c')); const bytes = Buffer.from(payload);
-		expect(Array.from({ length: 1024 }, (_, frame) => bytes.readFloatLE(4 + frame * 4))).toEqual(expected);
+		expect(createFixtureArray(1024, frame => bytes.readFloatLE(4 + frame * 4))).toEqual(expected);
 	}, { timeout: caseTimeout });
 	await test.step('programme credits and artwork', async () => {
 		await nextProject();

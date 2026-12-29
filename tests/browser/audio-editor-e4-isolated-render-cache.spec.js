@@ -7,6 +7,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createEffect } from '../../src/common/editor/effects.js';
 import { calculateAudioSpectrum } from '../../src/common/editor/audio-spectrum.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test.use({ browserCoverage: false });
 
@@ -67,8 +68,7 @@ async function projectFile(project) {
 		for (const source of project.sources) {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
 			for (let start = 0; start < source.frameCount; start += source.chunkFrames) {
-				await writer.write([Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - start) }, (_, frame) =>
-					(source.id === 'tone' ? .25 : .0001) * Math.sin(2 * Math.PI * (source.id === 'tone' ? 500 : 100) * (frame + start) / 48_000))]);
+				await writer.write([createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - start), frame => (source.id === 'tone' ? .25 : .0001) * Math.sin(2 * Math.PI * (source.id === 'tone' ? 500 : 100) * (frame + start) / 48_000))]);
 			}
 			await writer.commit();
 		}

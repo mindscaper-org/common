@@ -3,6 +3,7 @@
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const custom of [true]) test(`Freesound describes imported ${custom ? 'custom' : 'ordinary'} metadata as authored text`, async ({ page }) => {
 	await page.route('**/api/freesound/**', async route => {
@@ -17,7 +18,7 @@ for (const custom of [true]) test(`Freesound describes imported ${custom ? 'cust
 		await chooseCommandAction(page, editor, 'Window', 'Project bin');
 	}
 	const metadata = custom ? { constructor: 'Ada', toString: 'Field take', artist: 'Recorder' } : { artist: 'Recorder' };
-	const pcm = Float32Array.from({ length: 4800 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const pcm = createFixtureSamples(4800, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	await editor.locator('[data-project-bin-input]').setInputFiles({ name: 'Credits.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([pcm], { sampleRate: 48_000, float: true, metadata })) });
 	await expect(editor.locator('[data-project-bin-item]')).toHaveCount(1);

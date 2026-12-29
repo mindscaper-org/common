@@ -7,6 +7,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const sourceRate of [44_100, 48_000]) test(`Freesound describes a clip rendered from ${sourceRate} Hz using its delivered duration`, async ({ page }) => {
 	await page.addInitScript(() => {
@@ -34,7 +35,7 @@ for (const sourceRate of [44_100, 48_000]) test(`Freesound describes a clip rend
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let buffer;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: sourceRate / 10 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / sourceRate))]);
+		await writer.write([createFixtureSamples(sourceRate / 10, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / sourceRate))]);
 		await writer.commit(); const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store);
 		buffer = Buffer.from(await archive.blob.arrayBuffer());
 	} finally { await store.close(); }

@@ -6,6 +6,7 @@ import { bootEditor, chooseNestedCommandAction, importFiles } from './audio-edit
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { registerFileCapabilityIpc } from '../../desktop/main-file-capability-ipc.mjs';
 import { aacLcM4a44_100Fixture } from '../helpers/os-audio-codec-fixtures.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const extension of ['aifc', 'mp4', 'm4v']) test(`the spreadsheet referenced-file chooser imports supported ${extension} recordings`, async ({ page }) => {
 	// Keep the device clock distinct from the compressed source on every host.
@@ -31,7 +32,7 @@ for (const extension of ['aifc', 'mp4', 'm4v']) test(`the spreadsheet referenced
 	const chooser = await choosing;
 	const accept = await chooser.element().getAttribute('accept');
 	expect(accept.split(',')).toContain(`.${extension}`);
-	const samples = Float32Array.from({ length: 4_800 }, (_, index) => 0.25 * Math.sin(index / 20));
+	const samples = createFixtureSamples(4_800, index => 0.25 * Math.sin(index / 20));
 	const encoded = extension === 'aifc' ? encodeAiff([samples], { sampleRate: 48_000, sampleFormat: 'float32' }) : aacLcM4a44_100Fixture();
 	if (extension === 'aifc') expect(Buffer.from(encoded.subarray(8, 12)).toString('ascii')).toBe('AIFC');
 	await chooser.setFiles({ name: `Voice.${extension}`, mimeType: '', buffer: Buffer.from(encoded) });

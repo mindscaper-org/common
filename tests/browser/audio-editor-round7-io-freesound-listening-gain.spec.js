@@ -3,6 +3,7 @@
 import { expect, readFile, test } from './audio-editor-test-fixtures.js';
 import { encodeDedicatedAudioPcm } from '../../src/common/editor/browser-dedicated-audio-codec.ts';
 import { bootEditor, chooseNestedCommandAction } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain in the garden', pageUrl: 'https://freesound.org/s/42/',
@@ -19,7 +20,7 @@ const SOUND = {
 
 test('ordinary Freesound previews follow current, live and paused Playback volume', async ({ page }) => {
 	const frameCount = 48_000 * 12;
-	const pcm = Float32Array.from({ length: frameCount }, (_, frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
+	const pcm = createFixtureSamples(frameCount, frame => 0.2 * Math.sin(2 * Math.PI * 440 * frame / 48_000));
 	const preview = await encodeDedicatedAudioPcm({ format: 'ogg-vorbis', input: new Uint8Array(pcm.buffer),
 		frameCount, channelCount: 1, sampleRate: 48_000, settings: { quality: 4 }, maximumOutputBytes: 1024 * 1024,
 	}, { loadPayload: async (_format, url) => readFile(url) });

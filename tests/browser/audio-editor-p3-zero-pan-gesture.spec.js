@@ -11,7 +11,7 @@ import { strFromU8, unzipSync } from 'fflate';
 for (const pan of [.123456, .12]) test(`a zero-distance pan gesture preserves native pan ${pan} and delivered PCM`, async ({ page }) => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 48_000 });
 	const clip = createAudioClip({ id: 'clip', title: 'Voice', sourceId: source.id, durationFrames: 48_000, sourceDurationFrames: 48_000 });
-	const project = createSoundscaperProject({ id: `p3-idle-pan-${String(pan)}`, sources: [source], clips: [clip],
+	const project = createSoundscaperProject({ id: `p3-idle-pan-${pan}`, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id], pan })] });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {

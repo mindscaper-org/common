@@ -3,10 +3,11 @@
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, clipByName, importFiles } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('a looped bin template draws both audible repetitions and both pauses', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
-	const samples = Float32Array.from({ length: 38_400 }, (_, frame) => frame < 19_200
+	const samples = createFixtureSamples(38_400, frame => frame < 19_200
 		? 0.5 * Math.sin(2 * Math.PI * 440 * frame / 48_000) : 0);
 	await importFiles(editor, [{ name: 'loop-phrase.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([samples], { sampleRate: 48_000, float: true })) }]);

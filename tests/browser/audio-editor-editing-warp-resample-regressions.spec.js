@@ -4,6 +4,7 @@ import { resampleClipFormat, expectClipSampleRate } from './audio-editor-clip-se
 import { createAup3Fixture, expect, test, monoTone, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, clipByName, closeClipProperties, chooseCommandAction, chooseFileAction, chooseNestedCommandAction,
 	importFiles, openClipProperties } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('resampling a clip scales its authored warp source positions', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
@@ -39,7 +40,7 @@ test('a copied warped clip conforms to a normally opened Audacity project rate',
 	await page.keyboard.press('Escape');
 	await chooseCommandAction(page, editor, 'Edit', 'Copy');
 	const bytes = await createAup3Fixture({ sampleRate: 44_100, tracks: [
-		{ name: '44.1 kHz recording', clips: [{ samples: Array.from({ length: 4410 }, (_, index) => Math.sin(index / 17) * 0.25) }] },
+		{ name: '44.1 kHz recording', clips: [{ samples: createFixtureArray(4410, index => Math.sin(index / 17) * 0.25) }] },
 	] });
 	const chooser = page.waitForEvent('filechooser');
 	await chooseFileAction(page, editor, 'Open');

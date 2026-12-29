@@ -7,6 +7,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
 import { calculateAudioSpectrum } from '../../src/common/editor/audio-spectrum.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const variants = [
 	{ name: 'higher programme band', rate: 12_000, frequency: 4000, render: true },
@@ -30,7 +31,7 @@ for (const variant of variants) test(`pitched native audio retains its audible p
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: source.frameCount }, (_, frame) => .3 * Math.sin(2 * Math.PI * variant.frequency * frame / variant.rate))]);
+		await writer.write([createFixtureSamples(source.frameCount, frame => .3 * Math.sin(2 * Math.PI * variant.frequency * frame / variant.rate))]);
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Pitched.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 	} finally { await store.close(); }

@@ -114,7 +114,7 @@ export async function observeAvc64Colors(page: Page, file: Uint8Array, plan: Avc
 				if (frame.displayWidth !== 64 || frame.displayHeight !== 64 || frame.visibleRect?.x !== 0 || frame.visibleRect.y !== 0
 					|| frame.visibleRect.width !== 64 || frame.visibleRect.height !== 64 || frame.codedWidth > 128 || frame.codedHeight > 128) throw new Error('Native geometry changed');
 				const format = frame.format;
-				if (!format || !['I420', 'NV12', 'BGRX', 'RGBX', 'BGRA', 'RGBA'].includes(format)) throw new Error(`Unqualified native format ${String(format)}`);
+				if (!format || !['I420', 'NV12', 'BGRX', 'RGBX', 'BGRA', 'RGBA'].includes(format)) throw new Error(`Unqualified native format ${format}`);
 				const size = frame.allocationSize(); if (size < 1 || size > 1_048_576) throw new Error('Native allocation bound');
 				const data = new Uint8Array(size), layout = await frame.copyTo(data);
 				const at = (plane: number, x: number, y: number): number => {

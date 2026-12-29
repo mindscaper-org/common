@@ -239,7 +239,7 @@ async function durableEditorInventory(page) {
 			mediaAddresses: [...mediaAddresses].sort(),
 			bodyEntries,
 			bodyFingerprints: [...new Set(bodyEntries.map(({ byteLength, sha256 }) => (
-				`${String(byteLength)}:${sha256}`
+				`${byteLength}:${sha256}`
 			)))].sort(),
 		};
 	}, { databaseName: SOUNDSCAPER_DATABASE_NAME, opfsDirectoryName: SOUNDSCAPER_OPFS_DIRECTORY_NAME, opfsAvailable });

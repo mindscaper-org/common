@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const peak = samples => samples.slice(38_400, 43_200).reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
 
@@ -22,7 +23,7 @@ test('editing a clip gain point keeps untouched native gain and the supported tw
 	let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .01 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]);
+		await writer.write([createFixtureSamples(48_000, frame => .01 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]);
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Voice.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 	} finally { await store.close(); }

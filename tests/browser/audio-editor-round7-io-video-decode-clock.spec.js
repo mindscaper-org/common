@@ -5,6 +5,7 @@ import { AudioSample, AudioSampleSource, BlobSource, BufferTarget, EncodedPacket
 import { videoRetimePreviewMedia } from './fixtures/video-retime-preview-media.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, disableNativeSavePicker, downloadBytes, importFiles, openExportDialog } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test.use({ browserCoverage: false });
 async function ordinaryPcmVideo(frequency) {
@@ -17,7 +18,7 @@ async function ordinaryPcmVideo(frequency) {
 		const video = new EncodedVideoPacketSource(codec); const audio = new AudioSampleSource({ codec: 'pcm-s16' });
 		output.addVideoTrack(video); output.addAudioTrack(audio); await output.start();
 		for await (const packet of new EncodedPacketSink(track).packets()) await video.add(packet, { decoderConfig });
-		const data = Float32Array.from({ length: Math.ceil(duration * 48_000) }, (_, frame) => .2 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
+		const data = createFixtureSamples(Math.ceil(duration * 48_000), frame => .2 * Math.sin(2 * Math.PI * frequency * frame / 48_000));
 		const sample = new AudioSample({ data, format: 'f32-planar', numberOfChannels: 1, sampleRate: 48_000, timestamp: 0 });
 		try { await audio.add(sample); } finally { sample.close(); }
 		await output.finalize(); assert.ok(target.buffer);

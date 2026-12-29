@@ -144,7 +144,7 @@ test('seeks exact ordinary and retimed VFR pictures through occurrence-owned rea
 	expect(actual.distinctOccurrences).toBe(true);
 	expect(actual.allDisconnected).toBe(true);
 	for (const [index, expected] of videoRetimePreviewMedia.pixelOracle.entries()) {
-		expectDecodedRgba(actual.frames[index].centerRgba, expected.centerRgba, `frame ${String(index)} center`);
+		expectDecodedRgba(actual.frames[index].centerRgba, expected.centerRgba, `frame ${index} center`);
 		expect(actual.frames[index].currentTime).toBe(expected.midpointSeconds);
 		expect(actual.frames[index].isConnected).toBe(true);
 		expect(actual.frames[index].paused).toBe(true);

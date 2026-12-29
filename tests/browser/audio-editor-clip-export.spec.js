@@ -19,6 +19,7 @@ import {
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { FRAMESCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const fixtures = [330, 660, 990].map((frequency, index) => createWavFixture({
 	name: `clip-export-${index + 1}.wav`, frequency, channelCount: 1,
@@ -124,7 +125,7 @@ function wavSamples(bytes) {
 	return {
 		sampleRate: view.getUint32(24, true),
 		frameCount,
-		samples: Float32Array.from({ length: frameCount }, (_value, frame) => (
+		samples: createFixtureSamples(frameCount, frame => (
 			view.getInt16(44 + frame * channelCount * 2, true) / 32768
 		)),
 	};

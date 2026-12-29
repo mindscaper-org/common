@@ -8,6 +8,7 @@ import {
 	bootEditor, chooseDropdown, closeDialog, disableNativeSavePicker,
 	importFiles, openExportDialog, readDownloadBytes,
 } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 function markers(bytes) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -28,7 +29,7 @@ test('chapter WAV files retain their ordinary source cue metadata', async ({ pag
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [{ name: 'marked-programme.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav([
-		Float32Array.from({ length: 48_000 }, (_, index) => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
+		createFixtureSamples(48_000, index => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
 	], { sampleRate: 48_000, bitDepth: 16, markers: [{ sampleOffset: 0, label: 'Opening cue' }] })) }]);
 	let dialog = await openExportDialog(page, editor);
 	await dialog.getByRole('button', { name: 'Export', exact: true }).click();

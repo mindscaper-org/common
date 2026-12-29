@@ -23,6 +23,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { compileAutomationLaneEventsV21 } from '../../src/common/editor/engine/automation-lane-scheduler-v21.ts';
 import { stripParameterDescriptor } from '../../src/common/editor/effect-parameter-descriptors.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const TONE_AMPLITUDE = 0.25;
 const RAMP_END_GAIN = 0.2;
@@ -128,8 +129,8 @@ async function denseAutomationArchive() {
 		frameCount: 504_000, channelCount: 1 });
 	const address = { kind: 'strip', strip: { kind: 'track', id: 'dense-track' }, parameterId: 'gain' };
 	const lane = { id: 'dense-gain', address, timebase: 'absolute-samples',
-		points: Array.from({ length: 1_025 }, (_, index) => ({ id: `point-${index}`, position: index * 480, value: index % 2 ? .9 : .1 })),
-		segments: Array.from({ length: 1_024 }, () => ({ kind: 'eased' })) };
+		points: createFixtureArray(1_025, index => ({ id: `point-${index}`, position: index * 480, value: index % 2 ? .9 : .1 })),
+		segments: createFixtureArray(1_024, () => ({ kind: 'eased' })) };
 	expect(() => compileAutomationLaneEventsV21(lane, { fromFrame: 0, toFrame: source.frameCount,
 		sampleRate: source.sampleRate, descriptor: stripParameterDescriptor(address) })).toThrow(/16384-event ceiling/u);
 	const project = createSoundscaperProject({ id: 'dense-automation-project', sources: [source],

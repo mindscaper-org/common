@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { pcmTextMetadataCases } from '../helpers/pcm-metadata-import-cases.ts';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseExportProjectFileAction, chooseFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 // Each encoding, field budget and image collection is admitted and reopened
 // independently in audio-editor-pcm-metadata-custody.test.ts.
@@ -44,6 +45,6 @@ test('batched WAV and AIFF imports bind their own Attribution fields and native 
 		if (truncated) expect(contribution.warnings.join(' ')).toContain('truncated');
 		const pcm = Buffer.from(entries[`audio/${source.id}.f32c`]);
 		expect(pcm.readUInt32LE(0)).toBe(expectedPcm[0].length);
-		expect(Array.from({ length: expectedPcm[0].length }, (_, frame) => pcm.readFloatLE(4 + frame * 4))).toEqual([...expectedPcm[0]]);
+		expect(createFixtureArray(expectedPcm[0].length, frame => pcm.readFloatLE(4 + frame * 4))).toEqual([...expectedPcm[0]]);
 	}
 });

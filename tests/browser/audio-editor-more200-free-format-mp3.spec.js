@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
 import { freeFormatMp3Fixture, crcOffsetMp3Fixture } from '../helpers/ordinary-cover-mp3-fixture.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const generic of [false, true]) test(`native free-format MP3 preserves decoded PCM through File Import and Save (generic=${generic})`, async ({ page }) => {
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/'); const bytes = new Uint8Array(await freeFormatMp3Fixture().arrayBuffer());
@@ -35,5 +36,5 @@ for (const generic of [false, true]) test(`native free-format MP3 preserves deco
 	expect(project.sources).toHaveLength(1); expect(project.sources[0]).toMatchObject({ sampleRate: expected.sampleRate, frameCount: expected.frames, channelCount: 1 });
 	const [, payload] = Object.entries(entries).find(([name]) => name.endsWith('.f32c')); const pcm = Buffer.from(payload);
 	expect(pcm.readUInt32LE(0)).toBe(expected.frames);
-	for (let channel = 0; channel < 1; channel++) expect(Array.from({ length: expected.frames }, (_, frame) => pcm.readFloatLE(4 + (channel * expected.frames + frame) * 4))).toEqual(expected.channels[channel]);
+	for (let channel = 0; channel < 1; channel++) expect(createFixtureArray(expected.frames, frame => pcm.readFloatLE(4 + (channel * expected.frames + frame) * 4))).toEqual(expected.channels[channel]);
 });

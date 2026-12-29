@@ -13,6 +13,7 @@ import { SOUNDSCAPER_DATABASE_NAME } from './editor-databases.js';
 import { chooseTrackMenuAction } from './track-menu.js';
 import { editAuthoredClipProperties, readAuthoredClipDuration } from './authored-clip-properties.ts';
 import { selectClipRange } from './clip-range-selection.ts';
+import { createFixtureArray } from '../../helpers/generated-fixture-arrays.ts';
 
 export { selectClipRange } from './clip-range-selection.ts';
 
@@ -380,7 +381,7 @@ export async function expectContiguousSourceClips(page, projectId, name, count) 
 					- clips[index].durationFrames
 			)),
 		};
-	}).toEqual({ count, gaps: Array.from({ length: count - 1 }, () => 0) });
+	}).toEqual({ count, gaps: createFixtureArray(count - 1, () => 0) });
 	return persistedClipsByName(page, projectId, name);
 }
 

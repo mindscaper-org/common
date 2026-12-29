@@ -7,6 +7,7 @@ import { createWavFixture, expect, test } from '../audio-editor-test-fixtures.js
 import { chooseCommandAction } from '../audio-editor-test-helpers.js';
 
 import { connect, providerOrigin } from './audiocity-test-helpers.js';
+import { createFixtureSamples } from '../../helpers/generated-fixture-arrays.ts';
 
 test('connects through real OAuth, previews and opens an original through a macro, restores and disconnects', async ({ page }) => {
 	const externalProviderRequests = [];
@@ -86,7 +87,7 @@ for (const format of ['wv', 'aiff']) test(`previews Audiocity's original ${forma
 	const uploads = panel.locator('[data-audiocom-uploads]');
 	await uploads.locator('summary').click();
 	const frames = 96_000;
-	const samples = Float32Array.from({ length: frames }, (_value, index) => Math.sin(index * 2 * Math.PI * 440 / 48_000) * 0.2);
+	const samples = createFixtureSamples(frames, index => Math.sin(index * 2 * Math.PI * 440 / 48_000) * 0.2);
 	const bytes = format === 'wv'
 		? await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(samples.buffer), frameCount: frames,
 			channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 1_000_000,

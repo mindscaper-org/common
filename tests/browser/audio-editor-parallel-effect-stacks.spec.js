@@ -12,7 +12,7 @@ test.use({ browserCoverage: false });
 
 // Finite playback must outlast the 20-second readiness observation window.
 const tones = [330, 660].map((frequency, index) => createWavFixture({
-	name: `parallel-stack-${String(index)}.wav`, frequency, duration: 32, channelCount: 1,
+	name: `parallel-stack-${index}.wav`, frequency, duration: 32, channelCount: 1,
 }));
 
 const residentSampleRate = 16_000;
@@ -30,7 +30,7 @@ async function installResidentAudioClock(page) {
 
 async function openResidentTones(page, editor) {
 	await importFiles(editor, [330, 660].map((frequency, index) => createWavFixture({
-		name: `parallel-resident-${String(index)}.wav`, frequency, duration: 32, channelCount: 1,
+		name: `parallel-resident-${index}.wav`, frequency, duration: 32, channelCount: 1,
 		sampleRate: residentSampleRate,
 	})));
 	// Reopen after import so the graph reads resident PCM instead of the import stream providers.
@@ -121,7 +121,7 @@ async function installParallelStackProbe(page) {
 			};
 			const sample = () => {
 				if (Atomics.load(words, 0) === 3) {
-					finish(new Error(`Parallel processing faulted while observing PCM: ${String(Atomics.load(words, 1))}`)); return;
+					finish(new Error(`Parallel processing faulted while observing PCM: ${Atomics.load(words, 1)}`)); return;
 				}
 				for (let bank = 0; bank < geometry.bankCount; bank += 1) {
 					const offset = 4 + geometry.workerCount * 2 + bank * (5 + geometry.taskCount);
@@ -143,7 +143,7 @@ async function installParallelStackProbe(page) {
 			const interval = setInterval(sample, 1);
 			// Observe completed blocks, rather than assuming that a 450ms UI timer
 			// receives enough turns while other browser processes are busy.
-			const timeout = setTimeout(() => finish(new Error(`Only ${String(captured.size)} completed PCM blocks were observed.`)), 20_000);
+			const timeout = setTimeout(() => finish(new Error(`Only ${captured.size} completed PCM blocks were observed.`)), 20_000);
 			sample();
 		});
 		probe.signal = () => {

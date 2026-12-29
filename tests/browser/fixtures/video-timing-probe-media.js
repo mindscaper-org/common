@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
+import { createFixtureArray } from '../../helpers/generated-fixture-arrays.ts';
 
 // Repository-generated fixtures: the VFR WebM was recorded from a 32x24 canvas
 // with Chromium MediaRecorder and deliberately irregular requestFrame intervals.
@@ -25,7 +26,7 @@ export const videoTimingProbeMedia = Object.freeze([
 		coded: Object.freeze({ width: 192, height: 144 }),
 		nominalRate: Object.freeze({ num: 25, den: 1 }),
 		timescale: 12_800,
-		presentationTicks: Object.freeze(Array.from({ length: 22 }, (_value, index) => BigInt(index * 512))),
+		presentationTicks: Object.freeze(createFixtureArray(22, index => BigInt(index * 512))),
 		finalFrameDurationTicks: 512n,
 		timingSha256: '8fbec1dace6093dd5015b2f8e9b93fd521269984e4db432d98433c10e06e529d',
 	}),

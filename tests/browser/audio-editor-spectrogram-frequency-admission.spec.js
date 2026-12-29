@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('low-rate spectrogram preferences reject a frequency draft without displaying it as saved', async ({ page }) => {
 	const { project, file } = await lowRateProjectFile();
@@ -76,7 +77,7 @@ async function lowRateProjectFile() {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 8000 }, (_, i) => .1 * Math.sin(i * 2 * Math.PI * 440 / 8000))]);
+		await writer.write([createFixtureSamples(8000, i => .1 * Math.sin(i * 2 * Math.PI * 440 / 8000))]);
 		await writer.commit();
 		const archive = await exportScapeProject(project, store);
 		return { project, file: { name: 'Low rate.sscape', mimeType: 'application/zip',

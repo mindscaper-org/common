@@ -10,14 +10,15 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 await initializePffft();
 
 for (const listening of ['pan', 'vca', 'output', 'bypass']) {
 	test(`Master Get noise profile reads native rack input before listening ${listening}`, async ({ page }) => {
 		const source = createAudioSource({ id: 'tone', frameCount: 4096, sampleRate: 48_000, channelCount: 2 });
-		const channels = [Float32Array.from({ length: 4096 }, (_, frame) => .25 * Math.sin(frame / 8)),
-			Float32Array.from({ length: 4096 }, (_, frame) => -.25 * Math.sin(frame / 8))];
+		const channels = [createFixtureSamples(4096, frame => .25 * Math.sin(frame / 8)),
+			createFixtureSamples(4096, frame => -.25 * Math.sin(frame / 8))];
 		const noise = createEffect('audacity-noise-reduction', { id: 'reduction', enabled: false });
 		const base = createSoundscaperProject({ id: `noise-input-${listening}`, sources: [source],
 			tracks: [createAudioTrack({ id: 'track', name: 'Recording', clipIds: ['clip'] })],

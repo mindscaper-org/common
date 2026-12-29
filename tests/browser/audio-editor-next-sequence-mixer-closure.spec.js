@@ -11,7 +11,7 @@ import { exportSamples } from './helpers/round2-audio-export.js';
 
 for (const enabled of [true, false]) test(`native cross-sequence detector export refuses only an enabled dependency (${enabled})`, async ({ page }) => {
 	const { project: base, sources, channels } = mixDetectorProject('track', enabled);
-	const project = createSoundscaperProject({ ...base, id: `cross-sequence-detector-${String(enabled)}`,
+	const project = createSoundscaperProject({ ...base, id: `cross-sequence-detector-${enabled}`,
 		primarySequenceId: 'main', sequences: [{ id: 'main', trackIds: ['voice'] }, { id: 'other', trackIds: ['control'] }] });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: project.id });
 	let blob;

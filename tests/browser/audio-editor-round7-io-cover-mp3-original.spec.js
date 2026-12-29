@@ -7,7 +7,7 @@ import { nativeOriginalImportFixture } from '../helpers/native-original-import-f
 import { ordinaryCoverMp3Fixture } from '../helpers/ordinary-cover-mp3-fixture.ts';
 import { BlobSource, Input, MP3 } from 'mediabunny';
 
-for (const illustrated of [false, true]) test(`ordinary desktop MP3 with album artwork=${String(illustrated)} retains its supported original Overwrite menu`, async ({ page }) => {
+for (const illustrated of [false, true]) test(`ordinary desktop MP3 with album artwork=${illustrated} retains its supported original Overwrite menu`, async ({ page }) => {
 	test.setTimeout(60_000);
 	const file = await ordinaryCoverMp3Fixture(illustrated);
 	const native = await nativeOriginalImportFixture(file);

@@ -27,7 +27,7 @@ for (const generic of [false, true]) test(`six-channel Vorbis keeps canonical sp
 	});
 	const editor = await bootEditor(page, '/embed/en/'), reference = surroundVorbisReference(), outputs = [];
 	for (const format of ['wav', 'vorbis']) {
-		const project = createSoundscaperProject({ id: `a4-010-${String(generic)}-${format}`, sampleRate: 48_000, masterChannels: 6 });
+		const project = createSoundscaperProject({ id: `a4-010-${generic}-${format}`, sampleRate: 48_000, masterChannels: 6 });
 		const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, {
 			async getMediaAssetMetadata() { return null; }, async loadMediaAsset() { return null; },
 			readSourceChunks() { return (async function* () {})(); },
@@ -69,7 +69,7 @@ for (const generic of [false, true]) test(`six-channel Vorbis keeps canonical sp
 			storedError = Math.max(storedError, Math.abs(outputs[1].source.readFloatLE(4 + (channel * 4800 + frame) * 4) - reference[channel][frame]));
 			renderedError = Math.max(renderedError, Math.abs(outputs[1].rendered[channel][frame] - outputs[0].rendered[channel][frame]));
 		}
-		expect.soft(storedError, `canonical source speaker ${String(channel)}`).toBeLessThan(1e-6);
-		expect.soft(renderedError, `delivered WAVE speaker ${String(channel)}`).toBeLessThan(1e-6);
+		expect.soft(storedError, `canonical source speaker ${channel}`).toBeLessThan(1e-6);
+		expect.soft(renderedError, `delivered WAVE speaker ${channel}`).toBeLessThan(1e-6);
 	}
 });

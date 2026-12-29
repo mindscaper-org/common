@@ -263,7 +263,7 @@ test.describe('Soundscaper timeline selection rendering', () => {
 				capInnerRadius: cap.borderTopRightRadius,
 				capColor: cap.borderTopColor,
 				laneShadow: getComputedStyle(lane).boxShadow,
-				rowWidth: `${String(Math.round(row.getBoundingClientRect().width))}px`,
+				rowWidth: `${Math.round(row.getBoundingClientRect().width)}px`,
 				top: bar('::before'),
 				bottom: bar('::after'),
 			};

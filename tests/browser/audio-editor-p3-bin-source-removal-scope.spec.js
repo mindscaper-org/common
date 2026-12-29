@@ -7,11 +7,11 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 
-for (const grouped of [true, false]) test(`Remove a Bin recording keeps different grouped media: ${String(grouped)}`, async ({ page }) => {
+for (const grouped of [true, false]) test(`Remove a Bin recording keeps different grouped media: ${grouped}`, async ({ page }) => {
 	const sources = ['voice', 'music'].map(id => createAudioSource({ id, name: id, sampleRate: 48_000, channelCount: 1, frameCount: 48_000 }));
 	const clips = sources.map(source => createAudioClip({ id: source.id, title: source.name, sourceId: source.id,
 		durationFrames: 48_000, sourceDurationFrames: 48_000, groupId: grouped ? 'group' : null }));
-	const project = createSoundscaperProject({ id: `p3-remove-source-${String(grouped)}`, sources, clips,
+	const project = createSoundscaperProject({ id: `p3-remove-source-${grouped}`, sources, clips,
 		tracks: clips.map(clip => createAudioTrack({ id: `track-${clip.id}`, name: clip.title, clipIds: [clip.id] })),
 		projectBin: { clips: [createAudioClip({ ...clips[0], title: 'Reusable voice', id: 'bin-voice', binItemId: 'voice-item', groupId: null })] } });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });

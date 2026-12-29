@@ -6,6 +6,7 @@ import { FORMAT_FILE_FAILURE_COPY } from '../../src/common/i18n/editor-format-fi
 import { OPERATION_STATUS_COPY_BY_LOCALE } from '../../src/common/i18n/operation-status-copy.js';
 
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('opens shared and checkpointed AUP3 audio, reloads native storage, and recovers from a readable refusal', async ({ page }) => {
 	const caseTimeout = test.info().timeout;
@@ -25,7 +26,7 @@ test('opens shared and checkpointed AUP3 audio, reloads native storage, and reco
 			};
 		});
 		const options = { tracks: [{ name: 'Shared recording', clips: [{
-			samples: Array.from({ length: 65_536 }, (_, index) => Math.sin(index / 17) * 0.5),
+			samples: createFixtureArray(65_536, index => Math.sin(index / 17) * 0.5),
 			trimLeft: 0.1, trimRight: 0.1,
 		}] }] };
 		const SQL = await initSqlJs();
@@ -82,7 +83,7 @@ test('opens shared and checkpointed AUP3 audio, reloads native storage, and reco
 		// Prior imports and the real reload have completed. Fence only the probe;
 		// the production worker and its source storage remain intact.
 		await page.evaluate(() => { globalThis.__audacityImportRequests.length = 0; });
-		const samples = Array.from({ length: 65_536 }, (_, index) => Math.sin(index / 17) * 0.5);
+		const samples = createFixtureArray(65_536, index => Math.sin(index / 17) * 0.5);
 		const blocks = [{ samples }, { samples }, { samples: [0.25] }];
 		const bytes = await createAup3Fixture({ tracks: [
 			{ name: 'Stereo recording', channel: 0, linked: true, clips: [{ blocks }] },

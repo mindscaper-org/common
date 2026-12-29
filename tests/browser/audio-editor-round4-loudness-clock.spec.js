@@ -6,13 +6,13 @@ import { bootEditor, chooseNestedCommandAction, clipByName, closeClipProperties,
 import { exportSamples } from './helpers/round2-audio-export.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { createEbuR128Meter } from '../../src/common/editor/ebu-r128.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('Loudness Normalization includes the first full block of an 11025 Hz source', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	const sampleRate = 11_025;
-	const samples = Float32Array.from({ length: sampleRate }, (_, frame) =>
-		frame < sampleRate * 0.4 ? 0.3 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate) : 0);
+	const samples = createFixtureSamples(sampleRate, frame => frame < sampleRate * 0.4 ? 0.3 * Math.sin(2 * Math.PI * 1000 * frame / sampleRate) : 0);
 	const recording = { name: 'phrase-and-pause.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([samples], { sampleRate, float: true })) };
 	await importFiles(editor, [recording]);

@@ -10,12 +10,13 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const generation of ['AUP3', 'AUP4']) test(`exports an opened stereo gain lane as the native ${generation} fader`, async ({ page }) => {
 	const sampleRate = 48_000;
 	const frameCount = 4_096;
-	const channels = [Float32Array.from({ length: frameCount }, (_, frame) => (frame % 23 + 3) / 64),
-		Float32Array.from({ length: frameCount }, (_, frame) => (frame % 31 - 17) / 64)];
+	const channels = [createFixtureSamples(frameCount, frame => (frame % 23 + 3) / 64),
+		createFixtureSamples(frameCount, frame => (frame % 31 - 17) / 64)];
 	const source = createAudioSource({ id: 'voice', name: 'Dialogue.wav', sampleRate, channelCount: 2, frameCount });
 	const clip = createAudioClip({ id: 'phrase', title: 'Phrase', sourceId: source.id, durationFrames: frameCount, sourceDurationFrames: frameCount, gain: .5 });
 	const track = createAudioTrack({ id: 'dialogue', name: 'Dialogue', gain: .75, clipIds: [clip.id] });

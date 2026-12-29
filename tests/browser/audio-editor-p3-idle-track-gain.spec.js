@@ -11,7 +11,7 @@ import { strFromU8, unzipSync } from 'fflate';
 for (const gain of [0, .0001, 4]) test(`an idle track volume thumb preserves native gain ${gain} and delivered PCM`, async ({ page }) => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 48_000 });
 	const clip = createAudioClip({ id: 'clip', title: 'Voice', sourceId: source.id, durationFrames: 48_000, sourceDurationFrames: 48_000 });
-	const project = createSoundscaperProject({ id: `p3-idle-track-${String(gain)}`, sources: [source], clips: [clip],
+	const project = createSoundscaperProject({ id: `p3-idle-track-${gain}`, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id], gain })] });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {

@@ -5,6 +5,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureArray, createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const PRINT_CASE_GROUPS = [
 	{ name: 'routing and channel widths', cases: [['post-fader', .5, false], ['pre-fader', .5, true], ['pre-fader', .5, false, 1], ['pre-fader', .5, false, 'mixed'], ['pre-fader', .5, false, 6]] },
@@ -38,8 +39,8 @@ for (const { name, cases } of PRINT_CASE_GROUPS) test(`individual and combined p
 			const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let blob;
 			try {
 				const writer = await store.beginSourceWrite(source.storageKey, source);
-				const pcm = Float32Array.from({ length: source.frameCount }, (_, frame) => frame < 480 || frame >= 47_520 ? 0 : .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
-				await writer.write(Array.from({ length: source.channelCount }, () => pcm)); await writer.commit();
+				const pcm = createFixtureSamples(source.frameCount, frame => frame < 480 || frame >= 47_520 ? 0 : .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+				await writer.write(createFixtureArray(source.channelCount, () => pcm)); await writer.commit();
 				if (extra) { const monoWriter = await store.beginSourceWrite(extra.storageKey, extra); await monoWriter.write([pcm]); await monoWriter.commit(); } blob = (await exportScapeProject(project, store)).blob;
 			} finally { await store.close(); }
 			await editor.getByRole('button', { name: 'Stop', exact: true }).click();

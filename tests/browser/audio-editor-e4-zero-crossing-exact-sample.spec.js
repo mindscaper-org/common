@@ -3,9 +3,10 @@
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const offset of [0, 1]) test(`At zero crossings preserves exact source zeros from an edge offset of ${offset} samples`, async ({ page }) => {
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * frame / 48));
+	const samples = createFixtureSamples(48_000, frame => .25 * Math.sin(2 * Math.PI * frame / 48));
 	const wav = encodeWav([samples], { sampleRate: 48_000, bitDepth: 16, dither: false });
 	const pcm = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
 	// 1 kHz at 48 kHz has exact integer-PCM zero samples every 24 frames.

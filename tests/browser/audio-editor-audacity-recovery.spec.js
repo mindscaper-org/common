@@ -14,6 +14,7 @@ import { createAup4SampleBlock } from '../../src/common/editor/aup4-profile.js';
 import { AUP4_AUDACITY_VERSION, AUP4_BINARY_XML_VERSION } from '../../src/common/editor/aup4-profile-values.js';
 import { firstSequence, projectTreeWithBlocks, projectWithBlocks } from '../helpers/aup4-database-harness.js';
 import { createAudacityDamagedOverflowFixture } from '../helpers/audacity-damaged-overflow-fixture.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('recovery assesses missing audio at an implicit offset and preserves native document metadata', async ({ page }) => {
 	await disableNativeSavePicker(page);
@@ -208,7 +209,7 @@ test('desktop Audacity recovery reports omitted WAL edits before saving or openi
 
 test('recovery assessment pages every missing location without importing the project', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
-	const bytes = await createAup3Fixture({ tracks: [{ name: 'Voice', clips: Array.from({ length: 101 }, (_, index) => ({
+	const bytes = await createAup3Fixture({ tracks: [{ name: 'Voice', clips: createFixtureArray(101, index => ({
 		name: `Lost ${String(index + 1)}`, offset: index, samples: [0.5], missingBlock: true,
 	})) }] });
 	await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Recover Audacity project']);
@@ -243,7 +244,7 @@ test('Recover Audacity project salvages damaged SQLite audio prefixes through th
 	const samples = Array.from(copy.sources[0].channels[0]);
 	const firstSilent = samples.indexOf(0);
 	expect(firstSilent).toBeGreaterThan(0); expect(firstSilent).toBeLessThan(8192);
-	expect(samples.slice(0, firstSilent)).toEqual(Array.from({ length: firstSilent }, (_, index) => index % 2 ? -0.5 : 0.25));
+	expect(samples.slice(0, firstSilent)).toEqual(createFixtureArray(firstSilent, index => index % 2 ? -0.5 : 0.25));
 	expect(samples.slice(firstSilent).every(sample => sample === 0)).toBe(true);
 	expect(copy.project.clips[0].timelineStartFrame).toBe(96_000);
 	expect(copy.project.clips[0].durationFrames).toBe(8192);
@@ -253,7 +254,7 @@ test('Recover Audacity project salvages damaged SQLite audio prefixes through th
 test('Recover Audacity project opens a large edit and reports native clip metadata omitted within document limits', async ({ page }) => {
 	test.setTimeout(90_000);
 	const editor = await bootEditor(page, '/embed/en/');
-	const bytes = await createAup3Fixture({ tracks: [{ name: 'Long edit', clips: Array.from({ length: 771 }, (_, index) => ({
+	const bytes = await createAup3Fixture({ tracks: [{ name: 'Long edit', clips: createFixtureArray(771, index => ({
 		offset: index * 2, samples: [0.25, -0.5], envelope: true,
 	})) }] });
 	// Leave time for 771 source publications within this workflow's existing 90-second limit.

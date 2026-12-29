@@ -7,6 +7,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, waitForProjectActivation } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const [musical, bin, linked] of [[true, false, false], [true, true, false], [false, false, false], [false, true, false], [true, true, true], [false, true, true]]) {
 	test(`Freesound uploads a ${musical ? 'musical' : 'sample'} clip from ${bin ? 'Project Bin' : 'the timeline'}${linked ? ' with linked pitch' : ''}`, async ({ page }) => {
@@ -41,7 +42,7 @@ for (const [musical, bin, linked] of [[true, false, false], [true, true, false],
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let buffer;
 		try {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
-			await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000))]);
+			await writer.write([createFixtureSamples(48_000, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000))]);
 			await writer.commit(); const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store);
 			buffer = Buffer.from(await archive.blob.arrayBuffer());
 		} finally { await store.close(); }

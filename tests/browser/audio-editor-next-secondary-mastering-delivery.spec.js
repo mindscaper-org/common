@@ -13,7 +13,7 @@ import { createWavBlobPcmChunkReader } from '../../src/common/editor/wav-pcm-chu
 for (const emptyPrimary of [false, true]) test(`File Export delivers a secondary mastering order (empty primary:${emptyPrimary})`, async ({ page }) => {
 	const ids = emptyPrimary ? ['cut'] : ['main', 'cut'];
 	const source = createAudioSource({ id: 'programme', frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });
-	const project = createSoundscaperProject({ id: `secondary-mastering-${String(emptyPrimary)}`, title: 'Two programmes', masterChannels: 2,
+	const project = createSoundscaperProject({ id: `secondary-mastering-${emptyPrimary}`, title: 'Two programmes', masterChannels: 2,
 		primarySequenceId: 'main', sequences: [{ id: 'main', trackIds: emptyPrimary ? [] : ['main-track'] }, { id: 'cut', trackIds: ['cut-track'] }],
 		sources: [source], clips: ids.map(id => createAudioClip({ id: `${id}-clip`, sourceId: source.id, durationFrames: 48_000, sourceDurationFrames: 48_000 })),
 		tracks: ids.map(id => createAudioTrack({ id: `${id}-track`, gain: id === 'cut' ? 2 : 1, clipIds: [`${id}-clip`] })),

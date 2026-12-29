@@ -7,6 +7,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createSoundscaperEphemeralProjectStore } from '../../src/soundscaper/editor-project-store.ts';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const RATE = 48000;
 
@@ -27,7 +28,7 @@ async function editingArchive({ locked = false, spectral = false } = {}) {
 	const store = createSoundscaperEphemeralProjectStore();
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: RATE }, (_, frame) => .2 * Math.sin(frame / 10))]);
+		await writer.write([createFixtureSamples(RATE, frame => .2 * Math.sin(frame / 10))]);
 		await writer.commit();
 		const blob = (await exportScapeProject(project, store)).blob;
 		return { project, file: { name: 'Generation target.sscape', mimeType: 'application/zip', buffer: Buffer.from(await blob.arrayBuffer()) } };

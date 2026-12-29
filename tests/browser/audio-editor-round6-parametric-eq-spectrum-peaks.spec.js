@@ -3,6 +3,7 @@
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import { readParametricEqSpectrum } from './helpers/parametric-eq-spectrum-probe.ts';
 import { addRackEffect, bootEditor, closeWorkspacePanel, commitInput, importFiles, openEffectsForTrack } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const variant of ['neighboring bin', 'skipped high-frequency bin', 'quieter neighboring bin']) {
 	test(`Parametric EQ input spectrum retains an ordinary tone in a ${variant}`, async ({ page }) => {
@@ -44,8 +45,7 @@ for (const variant of ['neighboring bin', 'skipped high-frequency bin', 'quieter
 		const width = await inputCanvas.evaluate(canvas => canvas.width);
 		// Select a normal high-frequency tone halfway between visible samples,
 		// and a neighboring tone actually sampled by the original graph.
-		const visible = Array.from({ length: Math.ceil(width / 2) }, (_, point) =>
-			Math.min(2047, Math.round(10 * (23_520 / 10) ** (2 * point / (width - 1)) / 24_000 * 2048)));
+		const visible = createFixtureArray(Math.ceil(width / 2), point => Math.min(2047, Math.round(10 * (23_520 / 10) ** (2 * point / (width - 1)) / 24_000 * 2048)));
 		const gap = visible.slice(1).map((end, index) => ({ start: visible[index], end }))
 			.filter(({ start, end }) => start > 1200 && end < 1700).sort((a, b) => (b.end - b.start) - (a.end - a.start))[0];
 		expect(gap.end - gap.start).toBeGreaterThan(8);

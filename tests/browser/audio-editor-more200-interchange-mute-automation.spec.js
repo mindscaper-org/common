@@ -7,6 +7,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('cut export retains native static, track and bus mute automation', async ({ page }, testInfo) => {
 	test.setTimeout(270_000);
@@ -27,7 +28,7 @@ test('cut export retains native static, track and bus mute automation', async ({
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${testInfo.testId}-${mode}` }); let file;
 		try {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
-			await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]); await writer.commit();
+			await writer.write([createFixtureSamples(48_000, frame => .25 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]); await writer.commit();
 			const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 			file = { name: 'Mute.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 		} finally { await store.close(); }

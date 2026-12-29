@@ -5,11 +5,12 @@ import { bootEditor, chooseCommandAction, chooseDropdown, chooseNestedCommandAct
 	collectClientErrors, commitInput, disableNativeSavePicker, effectSourceMetadata, importFiles,
 	openExportDialog, readDownloadBytes, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
 import { readWavePcm } from '../helpers/read-wave-pcm.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 function stereoOffsetFixture(lag = 12, frames = 144_000) {
 	const fixture = createWavFixture({ name: 'stereo timing error.wav', frequency: 440, duration: frames / 48_000 });
 	let seed = 37;
-	const samples = Array.from({ length: frames }, () => {
+	const samples = createFixtureArray(frames, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
 		return Math.round(seed / 2 ** 32 * 24000);
 	});

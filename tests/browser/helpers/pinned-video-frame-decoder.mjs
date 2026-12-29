@@ -29,8 +29,8 @@ async function decodePinnedRgbFrame(bytes, timeSeconds, rgbConversionArguments) 
 	if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new RangeError('Pinned video decoding requires a nonnegative time.');
 	const core = await loadPinnedCore();
 	operationOrdinal += 1;
-	const inputPath = `nightly-video-frame-${String(operationOrdinal)}.input`;
-	const outputPath = `nightly-video-frame-${String(operationOrdinal)}.ppm`;
+	const inputPath = `nightly-video-frame-${operationOrdinal}.input`;
+	const outputPath = `nightly-video-frame-${operationOrdinal}.ppm`;
 	const logs = [];
 	core.setLogger(({ message }) => {
 		if (typeof message === 'string') logs.push(message);

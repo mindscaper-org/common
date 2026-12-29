@@ -7,6 +7,7 @@ import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseDropdown, chooseExportProjectFileAction, disableNativeSavePicker, downloadBytes,
 	openExportDialog, readDownloadBytes } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function exportFloatWave(page, editor) {
 	const dialog = await openExportDialog(page, editor);
@@ -38,7 +39,7 @@ test('AMR-WB retains authored 16 kHz PCM and extent through File Import, Save an
 	const entries = unzipSync(await downloadBytes(await saving)), project = JSON.parse(strFromU8(entries['project.json']));
 	expect(project.sources[0]).toMatchObject({ sampleRate: 16_000, frameCount: 4800, channelCount: 1 });
 	const pcm = Buffer.from(entries[`audio/${project.sources[0].id}.f32c`]);
-	const archived = Float32Array.from({ length: 4800 }, (_, frame) => pcm.readFloatLE(4 + frame * 4));
+	const archived = createFixtureSamples(4800, frame => pcm.readFloatLE(4 + frame * 4));
 	// Compare with the independent decoder's reference, within one PCM16 quantum.
 	const difference = archived.map((sample, frame) => Math.abs(sample - reference[frame]));
 	expect(Math.max(...difference)).toBeLessThan(1 / 32768);

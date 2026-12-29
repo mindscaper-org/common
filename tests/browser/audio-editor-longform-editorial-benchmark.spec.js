@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 
 import { expect, test } from './helpers/nightly-packaged-electron.js';
 import { packagedRuntimeEnvironmentFingerprint } from './helpers/packaged-runtime-environment.js';
@@ -391,5 +391,5 @@ async function rendererDiagnostic(page) {
 const browserFingerprint = packagedRuntimeEnvironmentFingerprint;
 
 function sha256(value) {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

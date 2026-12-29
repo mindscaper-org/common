@@ -3,10 +3,11 @@
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { showClipTimingFields, bootEditor, chooseCommandAction, clipByName, closeClipProperties, importFiles, openClipProperties } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('a reversed bin template shows its audible phrase after its leading pause', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => frame < 24_000
+	const samples = createFixtureSamples(48_000, frame => frame < 24_000
 		? 0.5 * Math.sin(2 * Math.PI * 440 * frame / 48_000) : 0);
 	await importFiles(editor, [{ name: 'phrase-then-pause.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav([samples], { sampleRate: 48_000, float: true })) }]);
 	const clip = clipByName(editor, 'phrase-then-pause.wav');

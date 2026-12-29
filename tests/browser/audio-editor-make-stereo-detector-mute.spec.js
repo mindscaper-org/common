@@ -8,6 +8,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createEffect } from '../../src/common/editor/effects.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function fixture(keyMuted, pairMuted, position) {
 	const sampleRate = 48_000, length = 96_000;
@@ -33,7 +34,7 @@ async function fixture(keyMuted, pairMuted, position) {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
 			const frequency = { programme: 440, partner: 660, key: 880 }[source.id];
 			for (let offset = 0; offset < length; offset += source.chunkFrames) await writer.write([
-				Float32Array.from({ length: Math.min(source.chunkFrames, length - offset) }, (_, frame) => (
+				createFixtureSamples(Math.min(source.chunkFrames, length - offset), frame => (
 					(source.id === 'key' ? .5 : .1) * Math.sin(2 * Math.PI * frequency * (offset + frame) / sampleRate)
 				)),
 			]);

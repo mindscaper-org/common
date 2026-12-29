@@ -6,7 +6,7 @@ test('cut-only export discloses forward and reversed playback', async ({ page })
 	const caseTimeout = test.info().timeout;
 	test.setTimeout(caseTimeout * 2);
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false }); await importFiles(editor, [monoTone]);
-	for (const reversed of [false, true]) await test.step(`reversed playback=${String(reversed)}`, async () => {
+	for (const reversed of [false, true]) await test.step(`reversed playback=${reversed}`, async () => {
 		if (reversed) {
 			const properties = await openClipProperties(page, editor, clipByName(editor, monoTone.name), { additional: false });
 			await properties.getByRole('switch', { name: 'Reverse', exact: true }).click(); await closeClipProperties(properties);

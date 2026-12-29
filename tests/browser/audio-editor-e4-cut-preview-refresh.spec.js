@@ -5,6 +5,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('adding a track retires a stale cut audition without replaying its gap', async ({ page }) => {
 	await page.addInitScript(() => {
@@ -26,7 +27,7 @@ test('adding a track retires a stale cut audition without replaying its gap', as
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) await writer.write([
-			Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) }, (_, frame) => .1 * (Math.sin(2 * Math.PI * 512 * (offset + frame) / 48_000) + Math.sin(2 * Math.PI * 4096 * (offset + frame) / 48_000))),
+			createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .1 * (Math.sin(2 * Math.PI * 512 * (offset + frame) / 48_000) + Math.sin(2 * Math.PI * 4096 * (offset + frame) / 48_000))),
 		]);
 		await writer.commit(); blob = (await exportScapeProject(project, store)).blob;
 	} finally { await store.close(); }

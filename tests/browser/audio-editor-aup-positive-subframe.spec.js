@@ -6,6 +6,7 @@ import { audacityXmlAttribute, audacityXmlChildren } from '../../src/common/edit
 import { decodeAudacitySampleBlock } from '../../src/common/editor/audacity-sample-block.js';
 import { prepareAudacitySerializedDatabase, validateAup4Database } from '../../src/common/editor/aup4-database.js';
 import { createAup3Fixture } from '../aup3-fixture.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('keeps an Audacity sub-frame cut in Project bin and exports its native timing and samples', async ({ page }) => {
 	test.setTimeout(60_000);
@@ -13,7 +14,7 @@ test('keeps an Audacity sub-frame cut in Project bin and exports its native timi
 	const projectRate = 8_000;
 	const trackRate = 48_000;
 	const short = { name: 'Two native samples', offset: .25003125, samples: [.375, -.5] };
-	const neighbor = { name: 'Neighboring audio', offset: .5, samples: Array.from({ length: 60 }, (_, frame) => (frame % 8) / 8) };
+	const neighbor = { name: 'Neighboring audio', offset: .5, samples: createFixtureArray(60, frame => (frame % 8) / 8) };
 	const expected = [short, neighbor];
 	const bytes = await createAup3Fixture({ SQL, sampleRate: projectRate, tracks: [
 		{ name: 'Original audio', rate: trackRate, clips: expected },

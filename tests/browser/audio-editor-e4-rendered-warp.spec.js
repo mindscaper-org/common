@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('a destructive selection effect consumes the already rendered warp map', async ({ page }) => {
 	const errors = collectClientErrors(page);
@@ -17,7 +18,7 @@ test('a destructive selection effect consumes the already rendered warp map', as
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48000 }, (_, frame) => frame < 24000 ? .1 : .4)]); await writer.commit();
+		await writer.write([createFixtureSamples(48000, frame => frame < 24000 ? .1 : .4)]); await writer.commit();
 		const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Warp.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 	} finally { await store.close(); }

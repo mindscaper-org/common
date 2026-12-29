@@ -22,7 +22,7 @@ export async function hasDurableMediaStorageCapability(runtimeOrMode = globalThi
 	}
 	if (typeof runtime.indexedDB?.open !== 'function') return false;
 
-	const databaseName = `soundscaper-media-storage-capability-${String(Date.now())}`;
+	const databaseName = `soundscaper-media-storage-capability-${Date.now()}`;
 	let database = null;
 	try {
 		database = await new Promise((resolve, reject) => {

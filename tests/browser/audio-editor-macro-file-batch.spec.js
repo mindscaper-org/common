@@ -3,6 +3,7 @@ import { createWavFixture, expect, test, toneA } from './audio-editor-test-fixtu
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 import { capturePassingScreenshot } from './helpers/passing-screenshots.js';
 import { installDesktopSpeedWarmupManifest } from './helpers/desktop-speed-warmup-fixture.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 function recordings() {
 	const reference = createWavFixture({ name: 'jingle.wav', frequency: 0, duration: .1, channelCount: 1 });
@@ -135,7 +136,7 @@ test('cancelling the shared reference picker skips later files and publishes no 
 
 test('selected input files scroll in a table and the output folder can be chosen first', async ({ page }) => {
 	const [recording, , reference] = recordings();
-	const inputs = Array.from({ length: 20 }, (_, index) => ({ ...recording, name: `episode-${index + 1}.wav` }));
+	const inputs = createFixtureArray(20, index => ({ ...recording, name: `episode-${index + 1}.wav` }));
 	await desktopFiles(page, [...inputs, reference]);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	await chooseCommandAction(page, editor, 'Tools', 'Macro manager');

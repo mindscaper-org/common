@@ -9,11 +9,12 @@ import {
 	importFiles, openExportDialog, readDownloadBytes,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('a reordered mastering BWF timestamps its first delivered source sample', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
-	const recording = encodeWav([Float32Array.from({ length: 48_000 }, (_, index) => (
+	const recording = encodeWav([createFixtureSamples(48_000, index => (
 		0.2 * Math.sin(index * Math.PI * 2 * (index < 24_000 ? 440 : 880) / 48_000)
 	))], { sampleRate: 48_000, bitDepth: 16, bext: { timeReference: '480000', description: 'Two production takes' },
 		markers: [

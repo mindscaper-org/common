@@ -5,6 +5,7 @@ import { bootEditor, chooseFileAction, disableNativeSavePicker, waitForProjectAc
 import { writeDawprojectArchive } from '../../src/common/editor/dawproject-archive.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('DAWproject authored loop and unlooped content retain native boundaries', async ({ page }) => {
 	test.setTimeout(60000 * 2);
@@ -12,7 +13,7 @@ test('DAWproject authored loop and unlooped content retain native boundaries', a
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
 	for (const looped of [true, false]) {
 		await test.step(`DAWproject File Open delivers ${looped ? 'the complete authored loop' : 'ordinary unlooped content'}`, async () => {
-			const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
+			const samples = createFixtureSamples(192_000, frame => frame < 48_000 ? .25 : -.5);
 			const audio = new Blob([encodeWav([samples], { sampleRate: 48_000, float: true })]);
 			const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Loop boundary</Title></MetaData>',
 				projectXml: `<Project version="1.0"><Transport><Tempo unit="bpm" value="120"/></Transport><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular"/></Track></Structure>

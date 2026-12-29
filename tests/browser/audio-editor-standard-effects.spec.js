@@ -6,6 +6,7 @@ import {
 	clipByName, closeDialog, closeEffectsPanel, collectClientErrors, commitInput,
 	effectSourceMetadata, importFiles, openEffectsForTrack, registerAudioEditorHooks, waitForEditor,
 } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const effects = [
 	{ type: 'multi-tap-delay', name: 'Delay', category: 'Delay and reverb', parameter: 'time', value: '0.1', choice: ['Delay type', 'Bouncing ball'] },
@@ -69,7 +70,7 @@ test.describe('regular effects converted from Nyquist', () => {
 		test(`filter cutoff controls follow the ${sampleRate} Hz project Nyquist limit`, async ({ page }) => {
 			const errors = collectClientErrors(page);
 			const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
-			const samples = Array.from({ length: Math.round(sampleRate * .2) }, (_, frame) => .3 * Math.sin(2 * Math.PI * 330 * frame / sampleRate));
+			const samples = createFixtureArray(Math.round(sampleRate * .2), frame => .3 * Math.sin(2 * Math.PI * 330 * frame / sampleRate));
 			const bytes = await createAup3Fixture({ sampleRate, tracks: [{ name: 'Filter limits', clips: [{ samples }] }] });
 			const chooser = page.waitForEvent('filechooser');
 			await chooseFileAction(page, editor, 'Open');

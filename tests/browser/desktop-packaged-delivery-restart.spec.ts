@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { lstat, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,7 +42,7 @@ test('packaged delivery recovers the exact publication after a real process cras
 			schemaVersion: 1, mode: 'soundscaper-delivery-restart-publication', productId: 'soundscaper', token,
 			state: 'completed', attempt: 1, recoveredPreparedJournal: true, persistedReport: true,
 			publication: { fileName: 'restart-master.wav', byteLength: before.length,
-				sha256: createHash('sha256').update(before).digest('hex') },
+				sha256: fixtureSha256(before) },
 			visibleFiles: ['restart-master.wav'],
 		});
 		await testInfo.attach('delivery-crash-recovery.json', { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });

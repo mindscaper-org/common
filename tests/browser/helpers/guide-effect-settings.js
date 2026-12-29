@@ -81,7 +81,7 @@ async function setRangeByKeyboard(slider, rawValue) {
 	const current = Number(await slider.getAttribute('aria-valuenow'));
 	const steps = Math.round((value - current) / step);
 	if (Math.abs(current + steps * step - value) > 1e-8) {
-		throw new RangeError(`Graphical EQ gain ${String(value)} dB is not reachable by its ${String(step)} dB keyboard step.`);
+		throw new RangeError(`Graphical EQ gain ${value} dB is not reachable by its ${step} dB keyboard step.`);
 	}
 	const key = steps < 0 ? 'ArrowDown' : 'ArrowUp';
 	for (let index = 0; index < Math.abs(steps); index += 1) await slider.press(key);

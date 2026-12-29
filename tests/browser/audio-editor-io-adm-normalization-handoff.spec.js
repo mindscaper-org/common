@@ -5,9 +5,10 @@ import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { createAdmChna, encodeChnaPayload, generateAdmAxml } from '../../src/common/editor/adm-metadata.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../../src/common/editor/wav-import.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const priorTarget of [false, true]) test(`BW64 passthrough retires an incompatible mix loudness target=${priorTarget}`, async ({ page }) => {
-	const samples = Float32Array.from({ length: 4800 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 500 * frame / 48_000));
+	const samples = createFixtureSamples(4800, frame => .25 * Math.sin(2 * Math.PI * 500 * frame / 48_000));
 	const bytes = encodeWav([samples, samples], { container: 'bw64', sampleRate: 48_000, bitDepth: 16, dither: false,
 		preDataChunks: [
 			chunk('chna', encodeChnaPayload(createAdmChna({ layout: 'stereo' }))),

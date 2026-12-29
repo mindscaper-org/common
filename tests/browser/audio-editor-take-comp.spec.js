@@ -261,7 +261,7 @@ function takeCompArchive() { return archivePromise ||= createTakeCompArchive(); 
 async function createTakeCompArchive({ offset = 0, activeEnd = 10_000, leadInFrames = 0 } = {}) {
 	const store = createProjectStore({
 		indexedDB: null,
-		databaseName: `browser-take-comp-fixture-${String(Date.now())}`,
+		databaseName: `browser-take-comp-fixture-${Date.now()}`,
 		preferOpfs: false,
 	});
 	const sources = [

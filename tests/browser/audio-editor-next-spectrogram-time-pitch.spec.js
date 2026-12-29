@@ -9,7 +9,7 @@ import { calculateAudioSpectrum } from '../../src/common/editor/audio-spectrum.t
 for (const variant of [
 	{ mode: 'pitch' }, { mode: 'tempo' }, { mode: 'linked' }, { mode: 'neutral' },
 	{ mode: 'pitch', loop: true }, { mode: 'pitch', source: true }, { mode: 'tempo', source: true },
-]) test(`Spectrogram follows clip ${variant.mode} (loop ${String(!!variant.loop)}, Source Editor ${String(!!variant.source)})`, async ({ page }) => {
+]) test(`Spectrogram follows clip ${variant.mode} (loop ${!!variant.loop}, Source Editor ${!!variant.source})`, async ({ page }) => {
 	const { mode } = variant;
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');

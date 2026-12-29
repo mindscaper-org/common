@@ -63,7 +63,7 @@ const SILENT_VIDEO_BY_VARIANT = new Map([
 
 export function createDeterministicAvFixture(name, { variant = 'landscape' } = {}) {
 	const fixture = MEDIA_BY_VARIANT.get(variant);
-	if (!fixture) throw new RangeError(`Unknown deterministic A/V fixture variant: ${String(variant)}.`);
+	if (!fixture) throw new RangeError(`Unknown deterministic A/V fixture variant: ${variant}.`);
 	const fileName = String(name || '').trim();
 	if (!fileName) throw new TypeError('A deterministic A/V fixture name is required.');
 	return {
@@ -76,7 +76,7 @@ export function createDeterministicAvFixture(name, { variant = 'landscape' } = {
 export function createDeterministicSilentVideoFixture(name, { variant = 'canonical' } = {}) {
 	const fixture = SILENT_VIDEO_BY_VARIANT.get(variant);
 	if (!fixture) {
-		throw new RangeError(`Unknown deterministic silent-video fixture variant: ${String(variant)}.`);
+		throw new RangeError(`Unknown deterministic silent-video fixture variant: ${variant}.`);
 	}
 	const fileName = String(name || '').trim();
 	if (!fileName) throw new TypeError('A deterministic silent-video fixture name is required.');

@@ -6,6 +6,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const edit of [false, true]) test(`Stop survives cold worklet readiness and a stopped mixer edit=${edit}`, async ({ page, browserName }) => {
 	test.skip(browserName === 'webkit', NATIVE_OUTPUT_PEER_WEBKIT_REASON);
@@ -39,8 +40,7 @@ for (const edit of [false, true]) test(`Stop survives cold worklet readiness and
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) await writer.write([
-			Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) }, (_, frame) =>
-				.2 * Math.sin(2 * Math.PI * 440 * (offset + frame) / source.sampleRate)),
+			createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .2 * Math.sin(2 * Math.PI * 440 * (offset + frame) / source.sampleRate)),
 		]);
 		await writer.commit();
 		bytes = Buffer.from(await (await exportScapeProject(project, store)).blob.arrayBuffer());
@@ -213,8 +213,7 @@ async function startupProgramme(variant, effects = []) {
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) await writer.write([
-			Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) }, (_, frame) =>
-				.2 * Math.sin(2 * Math.PI * 440 * (offset + frame) / source.sampleRate)),
+			createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .2 * Math.sin(2 * Math.PI * 440 * (offset + frame) / source.sampleRate)),
 		]);
 		await writer.commit();
 		return { id, file: { name: 'Late worklet.sscape', mimeType: 'application/zip',

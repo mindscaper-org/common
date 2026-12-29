@@ -11,7 +11,7 @@ for (const collision of [true]) test(`Move to Bin preserves an existing item whe
 	test.setTimeout(90_000);
 	const source = createAudioSource({ id: 'sound', name: 'Sound.wav', sampleRate: 48_000, channelCount: 1, frameCount: 48_000 });
 	const clip = createAudioClip({ id: 'take', title: 'Timeline recording', sourceId: source.id, durationFrames: 48_000, sourceDurationFrames: 48_000 });
-	const project = createSoundscaperProject({ id: `bin-items-${String(collision)}`, sources: [source], clips: [clip],
+	const project = createSoundscaperProject({ id: `bin-items-${collision}`, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: [clip.id] })],
 		projectBin: { clips: [createAudioClip({ ...clip, id: 'existing', title: 'Existing recording', binItemId: collision ? 'take' : 'old-item' })] } });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 
 import {
@@ -239,7 +239,7 @@ async function inspectScapeArchive(archive) {
 		for (const asset of manifest.assets) {
 			const body = await readZipEntry(byName, asset.entry);
 			expect(body.byteLength).toBe(asset.size);
-			expect(createHash('sha256').update(body).digest('hex')).toBe(asset.sha256);
+			expect(fixtureSha256(body)).toBe(asset.sha256);
 			assets.push({
 				kind: asset.kind,
 				sha256: asset.sha256,

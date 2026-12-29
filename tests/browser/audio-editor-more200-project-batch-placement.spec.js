@@ -3,12 +3,12 @@ import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js'
 import { bootEditor, clipByName, fileDataTransfer, importFiles, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { legacyAupFiles } from '../helpers/more200-legacy-aup-file.ts';
 
-for (const sampleRate of [44_100]) test(`dropping a legacy ${String(sampleRate)}Hz project and recording imports both into the incoming document`, async ({ page }) => {
+for (const sampleRate of [44_100]) test(`dropping a legacy ${sampleRate}Hz project and recording imports both into the incoming document`, async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [createWavFixture({ name: 'Outgoing.wav', duration: .2, frequency: 220, channelCount: 1 })]);
 	const outgoingId = await editor.getAttribute('data-project-id');
 	const { projectFile, dataFile } = legacyAupFiles('utf-8');
-	const xml = (await projectFile.text()).replaceAll('rate="48000"', `rate="${String(sampleRate)}"`);
+	const xml = (await projectFile.text()).replaceAll('rate="48000"', `rate="${sampleRate}"`);
 	const block = await dataFile.arrayBuffer(); new DataView(block).setUint32(16, sampleRate);
 	const files = [{ name: projectFile.name, mimeType: projectFile.type, buffer: Buffer.from(xml) },
 		{ name: dataFile.name, mimeType: dataFile.type, buffer: Buffer.from(block) }];

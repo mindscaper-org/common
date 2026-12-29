@@ -7,6 +7,7 @@ import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const microfades of [false]) test(`Flatten comp preserves printed endpoints with new-clip fades ${microfades}`, async ({ page }) => {
 	const source = createAudioSource({ id: 'recording', sampleRate: 48_000, frameCount: 12_000, channelCount: 2 });
@@ -19,7 +20,7 @@ for (const microfades of [false]) test(`Flatten comp preserves printed endpoints
 	});
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let archive;
 	try {
-		const pcm = Float32Array.from({ length: 12_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+		const pcm = createFixtureSamples(12_000, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 		const writer = await store.beginSourceWrite(source.storageKey, source); await writer.write([pcm, pcm]); await writer.commit();
 		archive = (await exportScapeProject(project, store)).blob;
 	} finally { await store.close(); }
@@ -33,7 +34,7 @@ for (const microfades of [false]) test(`Flatten comp preserves printed endpoints
 		await preferences.getByRole('checkbox', { name: 'Apply 2 ms fades to new clips' }).uncheck();
 		await preferences.getByRole('button', { name: 'Close', exact: true }).last().click();
 	}
-	const before = Float32Array.from({ length: 12_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const before = createFixtureSamples(12_000, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	await chooseTrackMenuAction(page, editor, editor.locator('[data-track-row]').first(), 'Take lanes and comps');
 	const dialog = page.getByRole('dialog', { name: 'Take lanes and comps', exact: true });
 	await dialog.getByRole('button', { name: 'Flatten comp', exact: true }).click();

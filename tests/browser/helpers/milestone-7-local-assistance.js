@@ -275,7 +275,7 @@ export async function installMilestone7LocalAssistanceFixture(page, additionalMo
 					segments: ['Speaker 1', 'Speaker 2', 'Speaker 1'].map((speaker, index) => ({
 						startFrame: sourceStart + index * 2 * speakerSpan,
 						endFrame: sourceStart + (index * 2 + 1) * speakerSpan,
-						text: `Line ${String(index + 1)}.`, speaker, words: [],
+						text: `Line ${index + 1}.`, speaker, words: [],
 					})) },
 				'beat-labels': { schemaVersion: 1, kind: 'beat-labels',
 					publicationRequested: request.settings.publishBeatLabels,
@@ -286,7 +286,7 @@ export async function installMilestone7LocalAssistanceFixture(page, additionalMo
 					proposal: { kind: 'constant', bpm: 120 } },
 				'reaction-ranges': { schemaVersion: 1, kind: 'reaction-ranges', sampleRate: 32_000,
 					threshold: request.settings.threshold,
-					ranges: [{ id: `reaction:laughter:0:${String(reactionEnd)}`, kind: 'reaction',
+					ranges: [{ id: `reaction:laughter:0:${reactionEnd}`, kind: 'reaction',
 						label: 'Laughter', startSample: 0, endSample: reactionEnd,
 						score: 0.9, selected: false }] },
 				'transcript-index': { schemaVersion: 1, kind: 'transcript-index',

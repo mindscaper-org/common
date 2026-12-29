@@ -360,7 +360,7 @@ async function createAudioWarpArchive(withWarpMap) {
 	const nonidentity = typeof withWarpMap === 'string' && withWarpMap.startsWith('nonidentity-');
 	const store = createProjectStore({
 		indexedDB: null,
-		databaseName: `browser-audio-warp-fixture-${String(withWarpMap)}-${String(Date.now())}`,
+		databaseName: `browser-audio-warp-fixture-${String(withWarpMap)}-${Date.now()}`,
 		preferOpfs: false,
 	});
 	const source = createAudioSource({
@@ -378,7 +378,7 @@ async function createAudioWarpArchive(withWarpMap) {
 	try {
 		await persistAttacks(store, source, nonidentity);
 		const options = {
-			id: nonidentity ? `${PROJECT_ID}-${String(withWarpMap)}` : PROJECT_ID,
+			id: nonidentity ? `${PROJECT_ID}-${withWarpMap}` : PROJECT_ID,
 			title: 'Browser audio warp project',
 			now: '2026-08-12T12:00:00.000Z',
 			sampleRate: SAMPLE_RATE,

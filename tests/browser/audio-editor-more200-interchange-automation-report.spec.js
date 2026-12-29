@@ -7,7 +7,7 @@ test('cut-only export discloses neutral and authored track automation', async ({
 	const caseTimeout = test.info().timeout;
 	test.setTimeout(caseTimeout * 2);
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false }); await importFiles(editor, [monoTone]);
-	for (const automated of [false, true]) await test.step(`track automation=${String(automated)}`, async () => {
+	for (const automated of [false, true]) await test.step(`track automation=${automated}`, async () => {
 		if (automated) {
 			const row = clipByName(editor, monoTone.name).locator('xpath=ancestor::div[@data-track-row]');
 			await chooseTrackMenuAction(page, editor, row, 'Add automation');

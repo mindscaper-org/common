@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, chooseFileAction, clipByName, disableNativeSavePicker, downloadBytes, importFiles } from './audio-editor-test-helpers.js';
 import { legacyAupFiles } from '../helpers/more200-legacy-aup-file.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('mixed legacy project import keeps a standalone Sun AU recording', async ({ page, browserName }) => {
 	test.skip(browserName !== 'webkit', 'The native Sun AU decoder is available in WebKit; Chromium and Firefox refuse this container.');
@@ -97,6 +98,6 @@ test('opening a partial legacy AUP folder preserves audio on either side of miss
 	const pcm = entries[`audio/${project.sources[0].id}.f32c`];
 	const view = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
 	expect(view.getUint32(0, true)).toBe(9);
-	expect(Array.from({ length: 9 }, (_, index) => view.getFloat32(4 + index * 4, true)))
+	expect(createFixtureArray(9, index => view.getFloat32(4 + index * 4, true)))
 		.toEqual([0.25, -0.25, 0, 0, 0, 0, 0, 0.25, -0.25]);
 });

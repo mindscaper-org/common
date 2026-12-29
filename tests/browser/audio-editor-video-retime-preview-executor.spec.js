@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 
 import { expect } from '@playwright/test';
 import { test } from './audio-editor-test-fixtures.js';
@@ -28,7 +29,7 @@ test.describe('3B-5f-b paused retime preview qualification', () => {
 
 		const raw = createVideoRetimePreviewOrdinalRgb();
 		expect(raw).toHaveLength(videoRetimePreviewMedia.rawByteLength);
-		expect(createHash('sha256').update(raw).digest('hex')).toBe(videoRetimePreviewMedia.rawSha256);
+		expect(fixtureSha256(raw)).toBe(videoRetimePreviewMedia.rawSha256);
 		expect(videoRetimePreviewMedia.file.buffer).toHaveLength(videoRetimePreviewMedia.outputByteLength);
 		expect(createHash('sha256').update(videoRetimePreviewMedia.file.buffer).digest('hex'))
 			.toBe(videoRetimePreviewMedia.outputSha256);
@@ -119,12 +120,12 @@ test.describe('3B-5f-b paused retime preview qualification', () => {
 		for (const [index, expected] of videoRetimePreviewMedia.pixelOracle.entries()) {
 			const actual = qualification.frames[index];
 			expect(actual.mediaTime).toBe(expected.mediaTimeSeconds);
-			expectDecodedRgba(actual.centerRgba, expected.centerRgba, `frame ${String(index)} center`);
+			expectDecodedRgba(actual.centerRgba, expected.centerRgba, `frame ${index} center`);
 			const ordinalOracle = expected.ordinalBits.map((bit) => (
 				bit === 0 ? [0, 0, 0, 255] : [255, 255, 255, 255]
 			));
 			for (const [bit, rgba] of actual.ordinalRgba.entries()) {
-				expectDecodedRgba(rgba, ordinalOracle[bit], `frame ${String(index)} ordinal bit ${String(bit)}`);
+				expectDecodedRgba(rgba, ordinalOracle[bit], `frame ${index} ordinal bit ${bit}`);
 			}
 		}
 	});
@@ -267,7 +268,7 @@ test.describe('3B-5f-b paused retime preview qualification', () => {
 			(frame) => videoRetimePreviewMedia.pixelOracle[frame].centerRgba,
 		);
 		for (const [index, callback] of result.callbacks.entries()) {
-			expectDecodedRgba(callback.centerRgba, centerOracle[index], `adapter callback ${String(index)} center`);
+			expectDecodedRgba(callback.centerRgba, centerOracle[index], `adapter callback ${index} center`);
 		}
 		expect(result.callbacks.every(({ deepFrozen }) => deepFrozen)).toBe(true);
 		expect(result.mediaTimes).toEqual([0, 0.2, 0.04, 0.13, 0]);

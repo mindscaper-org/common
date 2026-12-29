@@ -8,6 +8,7 @@ import { writeDawprojectArchive } from '../../src/common/editor/dawproject-archi
 import { parseScapeProjectDocument } from '../../src/common/editor/scape-project-document.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('DAWproject stopped and unstopped content survive native delivery and reopening', async ({ page }) => {
 	test.setTimeout(90000 * 2);
@@ -15,7 +16,7 @@ test('DAWproject stopped and unstopped content survive native delivery and reope
 	const editor = await bootEditor(page, '/embed/en/', { defaultWorkspace: true });
 	for (const stopped of [true, false]) {
 		await test.step(`DAWproject File Open delivers ${stopped ? 'only the authored playStop span' : 'ordinary unstopped content'}`, async () => {
-			const samples = Float32Array.from({ length: 192_000 }, (_, frame) => frame < 48_000 ? .25 : -.5);
+			const samples = createFixtureSamples(192_000, frame => frame < 48_000 ? .25 : -.5);
 			const audio = new Blob([encodeWav([samples], { sampleRate: 48_000, float: true })]);
 			const archive = await writeDawprojectArchive({ metadataXml: '<MetaData><Title>Content stop</Title></MetaData>',
 				projectXml: `<Project version="1.0"><Application name="Soundscaper regression" version="1"/><Transport><Tempo unit="bpm" value="120"/></Transport><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular"/></Track></Structure>

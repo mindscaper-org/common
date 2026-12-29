@@ -2,6 +2,7 @@
 
 import { createAup3Fixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseDropdown, chooseFileAction, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 registerAudioEditorHooks();
 
@@ -138,7 +139,7 @@ test('shortcut preferences reject a misspelled key instead of assigning an unusa
 async function open44100Project(page) {
 	const editor = await bootEditor(page, '/embed/en/');
 	const bytes = await createAup3Fixture({ sampleRate: 44_100,
-		tracks: [{ name: '44.1 kHz recording', clips: [{ samples: Array.from({ length: 100 }, (_, index) => index % 2 ? 0.1 : -0.1) }] }] });
+		tracks: [{ name: '44.1 kHz recording', clips: [{ samples: createFixtureArray(100, index => index % 2 ? 0.1 : -0.1) }] }] });
 	const chooser = page.waitForEvent('filechooser');
 	await chooseFileAction(page, editor, 'Open');
 	await (await chooser).setFiles({ name: '44.1 kHz recording.aup3',

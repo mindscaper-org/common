@@ -9,6 +9,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { exportScapeProject, SCAPE_MIME_TYPE } from '../../src/common/editor/scape-project.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { SOUNDSCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 registerAudioEditorHooks();
 for (const retainedTake of [true, false]) test(`Freeze Commit ${retainedTake ? 'retains a recording still owned by another take group' : 'removes an otherwise unreferenced recording'}`, async ({ page }) => {
@@ -62,7 +63,7 @@ async function archive(retainedTake) {
 		const exported = await exportScapeProject(project, store); return Buffer.from(await exported.blob.arrayBuffer());
 	} finally { await store.close(); }
 }
-function originalPcm() { return Float32Array.from({ length: 4800 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 330 * frame / 48000)); }
+function originalPcm() { return createFixtureSamples(4800, frame => .2 * Math.sin(2 * Math.PI * 330 * frame / 48000)); }
 async function savedProject(page) {
 	return page.evaluate(databaseName => new Promise((resolve, reject) => {
 		const request = indexedDB.open(databaseName); request.onerror = () => reject(request.error);

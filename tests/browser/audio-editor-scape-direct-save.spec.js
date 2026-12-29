@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -207,7 +207,7 @@ test.describe('direct Scape save publication', () => {
 				const expected = [];
 				for (const entry of (await reader.getEntries()).filter(candidate => !candidate.directory)) {
 					const bytes = await entry.getData(new Uint8ArrayWriter());
-					expected.push({ path: entry.filename, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') });
+					expected.push({ path: entry.filename, byteLength: bytes.byteLength, sha256: fixtureSha256(bytes) });
 				}
 				expect(expected.map(({ path }) => path)).toEqual(expect.arrayContaining(['manifest.json', 'project.json']));
 				expect(expected.some(({ path }) => path.endsWith('.f32c'))).toBe(true);

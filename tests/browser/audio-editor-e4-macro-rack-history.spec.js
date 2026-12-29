@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const [gainDb, cropped] of [[0, false], [6, false], [6, true]]) test(`an offline ${gainDb}dB macro preserves later delay history, cropped source ${cropped}`, async ({ page }) => {
 	const source = createAudioSource({ id: 'recording', sampleRate: 48_000, frameCount: 96_000, channelCount: 1 });
@@ -16,7 +17,7 @@ for (const [gainDb, cropped] of [[0, false], [6, false], [6, true]]) test(`an of
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let blob;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		for (let start = 0; start < 96_000; start += 65_536) await writer.write([Float32Array.from({ length: Math.min(65_536, 96_000 - start) }, (_, index) => {
+		for (let start = 0; start < 96_000; start += 65_536) await writer.write([createFixtureSamples(Math.min(65_536, 96_000 - start), index => {
 			const frame = start + index;
 			return frame >= 43_200 && frame < 43_680 || frame >= 67_200 && frame < 67_680 ? .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000) : 0;
 		})]);

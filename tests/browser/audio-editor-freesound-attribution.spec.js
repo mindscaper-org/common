@@ -186,7 +186,7 @@ test.describe('Freesound discovery and attribution', () => {
 		);
 		const waveform = result.locator('.kw-audio-editor__freesound-waveform img');
 		await expect(waveform).toHaveAttribute('src',
-			new RegExp(`/api/freesound/sounds/${String(SOUND.id)}/waveform\\?asset=789&source=cdn$`, 'u'));
+			new RegExp(`/api/freesound/sounds/${SOUND.id}/waveform\\?asset=789&source=cdn$`, 'u'));
 		await expect.poll(() => waveform.evaluate((image) => image.complete && image.naturalWidth > 0))
 			.toBe(true);
 		const resultLayout = await result.evaluate((element) => {
@@ -275,7 +275,7 @@ test.describe('Freesound discovery and attribution', () => {
 		), SOUND.durationSeconds * 0.25))
 			.toBe(true);
 		await expect.poll(() => requests.filter(({ pathname }) => (
-			pathname === `/api/freesound/sounds/${String(SOUND.id)}/preview`
+			pathname === `/api/freesound/sounds/${SOUND.id}/preview`
 		)).length).toBeGreaterThan(0);
 
 		const lane = editor.locator('.audio-editor-track-lane[data-track-lane]').first();
@@ -302,8 +302,8 @@ test.describe('Freesound discovery and attribution', () => {
 		await expect(editor).toHaveAttribute('data-clip-count', '1', { timeout: 20_000 });
 		await expect(editor.locator('[data-status]')).toHaveAttribute('data-state', 'success');
 		expect(requests.map(({ pathname }) => pathname)).toEqual(expect.arrayContaining([
-			`/api/freesound/sounds/${String(SOUND.id)}`,
-			`/api/freesound/sounds/${String(SOUND.id)}/preview`,
+			`/api/freesound/sounds/${SOUND.id}`,
+			`/api/freesound/sounds/${SOUND.id}/preview`,
 		]));
 
 		await importFiles(editor, [localMetadataWav()]);
@@ -551,7 +551,7 @@ async function mockFreesoundApi(page, sound = SOUND) {
 			});
 			return;
 		}
-		if (url.pathname === `/api/freesound/sounds/${String(SOUND.id)}`) {
+		if (url.pathname === `/api/freesound/sounds/${SOUND.id}`) {
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
@@ -559,7 +559,7 @@ async function mockFreesoundApi(page, sound = SOUND) {
 			});
 			return;
 		}
-		if (url.pathname === `/api/freesound/sounds/${String(SOUND.id)}/preview`) {
+		if (url.pathname === `/api/freesound/sounds/${SOUND.id}/preview`) {
 			await route.fulfill({
 				status: 200,
 				contentType: 'audio/ogg',
@@ -568,7 +568,7 @@ async function mockFreesoundApi(page, sound = SOUND) {
 			});
 			return;
 		}
-		if (url.pathname === `/api/freesound/sounds/${String(SOUND.id)}/waveform`) {
+		if (url.pathname === `/api/freesound/sounds/${SOUND.id}/waveform`) {
 			await route.fulfill({
 				status: 200,
 				contentType: 'image/png',

@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const [bpm, pitchCents] of [[120, 1200], [240, 1200], [240, 0]]) test(`beat-anchored ${bpm}bpm audio retains independent ${pitchCents}cents pitch`, async ({ page }) => {
 	const errors = collectClientErrors(page);
@@ -36,7 +37,7 @@ for (const [bpm, pitchCents] of [[120, 1200], [240, 1200], [240, 0]]) test(`beat
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000))]);
+		await writer.write([createFixtureSamples(48_000, frame => .25 * Math.sin(2 * Math.PI * 1000 * frame / 48_000))]);
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Musical.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 	} finally { await store.close(); }

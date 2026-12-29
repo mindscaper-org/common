@@ -8,12 +8,13 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createSoundscaperEphemeralProjectStore } from '../../src/soundscaper/editor-project-store.ts';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createEnvelopeValueEvaluator } from '../../src/common/editor/automation.js';
+import { createFixtureArray, createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function podcastArchive({ splitCleanPickup = false, wideOverlay = false } = {}) {
 	const rate = 48000, length = rate * 8;
 	const voice = seed => {
 		let state = seed, smooth = 0;
-		return Float32Array.from({ length }, () => {
+		return createFixtureSamples(length, () => {
 			state = Math.imul(state, 1664525) + 1013904223 | 0;
 			smooth = .95 * smooth + .05 * state / 2 ** 31;
 			return smooth;
@@ -60,7 +61,7 @@ async function podcastArchive({ splitCleanPickup = false, wideOverlay = false } 
 			const writer = await store.beginSourceWrite(sources[index].storageKey, sources[index]);
 			for (let start = 0; start < samples[index].length; start += 65536) {
 				const pcm = samples[index].subarray(start, start + 65536);
-				await writer.write(Array.from({ length: sources[index].channelCount }, () => pcm));
+				await writer.write(createFixtureArray(sources[index].channelCount, () => pcm));
 			}
 			await writer.commit();
 		}

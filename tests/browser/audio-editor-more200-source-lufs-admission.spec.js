@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const rms = samples => Math.sqrt(samples.slice(12_000, 72_000).reduce((sum, sample) => sum + sample * sample, 0) / 60_000);
 for (const rate of [3000, 8000]) test(`Source Monitor loudness preserves admitted PCM at ${rate}Hz`, async ({ page }) => {
@@ -16,7 +17,7 @@ for (const rate of [3000, 8000]) test(`Source Monitor loudness preserves admitte
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: rate * 2 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 500 * frame / rate))]);
+		await writer.write([createFixtureSamples(rate * 2, frame => .2 * Math.sin(2 * Math.PI * 500 * frame / rate))]);
 		await writer.commit();
 		const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Low rate.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };

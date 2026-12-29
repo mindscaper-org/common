@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const mode of ['unpitched', 'dry', 'required', 'upgrade']) test(`Delay ${mode} loads only required native pitch processing`, async ({ page }) => {
 	let staffpadRequests = 0;
@@ -33,7 +34,7 @@ for (const mode of ['unpitched', 'dry', 'required', 'upgrade']) test(`Delay ${mo
 		loop: { enabled: mode === 'upgrade', startFrame: 0, endFrame: 48_000 },
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: ['clip'], effects: [{ id: 'delay', type: 'multi-tap-delay',
 			params: { time: .1, echoes: 2, echoGain: -6, pitchShift: mode === 'dry' || mode === 'required' ? 2 : 0, mix: mode === 'dry' ? 0 : 1 } }] })] });
-	const input = Float32Array.from({ length: source.frameCount }, (_, index) => index < 2400 ? .25 * Math.sin(2 * Math.PI * 500 * index / 48_000) : 0);
+	const input = createFixtureSamples(source.frameCount, index => index < 2400 ? .25 * Math.sin(2 * Math.PI * 500 * index / 48_000) : 0);
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let blob;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);

@@ -9,7 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 
-for (const damaged of [false, true]) test(`Recover checks a supported high-rate physical source clock damaged=${String(damaged)}`, async ({ page }) => {
+for (const damaged of [false, true]) test(`Recover checks a supported high-rate physical source clock damaged=${damaged}`, async ({ page }) => {
 	test.setTimeout(90_000);
 	const sources = [createAudioSource({ id: 'clock', sampleRate: 768_000, frameCount: 7680, channelCount: 1 }),
 		createAudioSource({ id: 'peer', sampleRate: 48_000, frameCount: 4800, channelCount: 1 })];

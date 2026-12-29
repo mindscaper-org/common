@@ -14,6 +14,7 @@ import {
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test.describe('BW64 ADM metadata UI', () => {
 	registerAudioEditorHooks();
@@ -56,7 +57,7 @@ test.describe('BW64 ADM metadata UI', () => {
 		}
 		expect(channelCount).toBe(10);
 		expect(dataBytes).toBeGreaterThan(0);
-		const energy = Array.from({ length: 10 }, () => 0);
+		const energy = createFixtureArray(10, () => 0);
 		for (let offset = dataOffset; offset + 40 <= dataOffset + dataBytes; offset += 40) {
 			for (let channel = 0; channel < 10; channel += 1) energy[channel] += view.getFloat32(offset + channel * 4, true) ** 2;
 		}

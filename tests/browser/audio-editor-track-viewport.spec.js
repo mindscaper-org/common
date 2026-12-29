@@ -13,6 +13,7 @@ import {
 	registerAudioEditorHooks,
 	waitForProjectActivation,
 } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const PROJECT_ID = 'browser-track-viewport-project';
 const TRACK_COUNT = 200;
@@ -174,7 +175,7 @@ async function createTrackViewportArchive(trackCount = TRACK_COUNT) {
 		timelineStartFrame: 0, sourceStartFrame: 0,
 		sourceDurationFrames: frameCount, durationFrames: frameCount,
 	});
-	const tracks = Array.from({ length: trackCount }, (_, index) => createAudioTrack({
+	const tracks = createFixtureArray(trackCount, index => createAudioTrack({
 		id: `viewport-track-${index + 1}`,
 		name: index === 1 ? 'browser-tone-a' : `Track ${index + 1}`,
 		clipIds: index === 1 ? [clip.id] : [],

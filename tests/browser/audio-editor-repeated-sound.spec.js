@@ -4,11 +4,12 @@ import { strFromU8, unzipSync } from 'fflate';
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, chooseExportProjectFileAction, disableNativeSavePicker,
 	downloadBytes, importFiles } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 function recording() {
 	const file = createWavFixture({ name: 'repeated-jingle.wav', frequency: 0, duration: 3, channelCount: 1 });
 	let seed = 123;
-	const marker = Array.from({ length: 4800 }, () => {
+	const marker = createFixtureArray(4800, () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return Math.round((seed / 2 ** 32 - .5) * 18000);
 	});

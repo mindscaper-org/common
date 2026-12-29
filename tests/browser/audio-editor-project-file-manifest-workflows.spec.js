@@ -1,7 +1,7 @@
 import { originPrivateFileSystemAvailable } from './helpers/storage-capabilities.js';
 import { changeWorkingProjectAfterArchiveSave } from './helpers/scape-archive-collision.typecheck.ts';
 import { Buffer } from 'node:buffer';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { rm } from 'node:fs/promises';
 
 import {
@@ -308,7 +308,7 @@ async function archiveMembers(archive) {
 		for (const entry of (await reader.getEntries()).filter(entry => !entry.directory)) {
 			const bytes = await entry.getData(new Uint8ArrayWriter());
 			members.push({ id: entry.filename, path: entry.filename, byteLength: bytes.byteLength,
-				sha256: createHash('sha256').update(bytes).digest('hex') });
+				sha256: fixtureSha256(bytes) });
 		}
 		return members.sort((left, right) => left.id.localeCompare(right.id));
 	} finally {

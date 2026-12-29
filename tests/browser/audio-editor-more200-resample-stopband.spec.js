@@ -4,6 +4,7 @@ import { bootEditor, chooseCommandAction, disableNativeSavePicker, openClipPrope
 import { resampleClipFormat, expectClipSampleRate } from './audio-editor-clip-settings-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 function amplitude(samples, frequency) {
 	const selected = samples.slice(4800, 19_200); let sine = 0; let cosine = 0;
@@ -15,7 +16,7 @@ function amplitude(samples, frequency) {
 }
 
 for (const rate of [8000, 48_000]) test(`File Resample to ${rate} Hz preserves its supported band without an aliased tone`, async ({ page }) => {
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => .2 * (Math.sin(2 * Math.PI * 1000 * frame / 96_000)
+	const samples = createFixtureSamples(48_000, frame => .2 * (Math.sin(2 * Math.PI * 1000 * frame / 96_000)
 		+ Math.sin(2 * Math.PI * 6000 * frame / 96_000)));
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');
 	await editor.locator('[data-aup4-input]').setInputFiles({ name: 'High rate.wav', mimeType: 'audio/wav',

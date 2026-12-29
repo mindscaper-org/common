@@ -9,6 +9,7 @@ import { createDeterministicAvFixture } from './fixtures/deterministic-av-media.
 import { pausedIntraVideoFile } from './fixtures/video-paused-preview-media.js';
 import { persistedProject } from './helpers/complex-editing-workflows.js';
 import { editorDatabaseName } from './helpers/editor-databases.js';
+import { createFixtureArray, createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 function fixtures(storageKey = 'voice.wav') {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
@@ -210,7 +211,7 @@ for (const [sampleRate, channelCount] of [[48_000, 2], [44_100, 2], [44_100, 1]]
 	const choosing = page.waitForEvent('filechooser');
 	await relink.click();
 	const samples = new Float32Array(sampleRate).fill(.25);
-	const channels = Array.from({ length: channelCount }, () => samples);
+	const channels = createFixtureArray(channelCount, () => samples);
 	await (await choosing).setFiles({ name: 'Voice.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav(channels, { sampleRate, float: true })) });
 	await expect.poll(async () => {
@@ -249,7 +250,7 @@ test('timeline Relink restores the authored CMX A2 channel from a full recording
 	await page.getByRole('menuitem', { name: 'Relink', exact: true }).click();
 	const frameCount = 48_000;
 	const left = new Float32Array(frameCount).fill(.25);
-	const right = Float32Array.from({ length: frameCount }, (_, index) => -(index % 17 + 3) / 32);
+	const right = createFixtureSamples(frameCount, index => -(index % 17 + 3) / 32);
 	await (await choosingRecording).setFiles({ name: 'Dialogue.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([left, right], { sampleRate: 48_000, float: true })) });
 	await expect.poll(() => persistedProject(page, projectId)).toMatchObject({
@@ -292,8 +293,8 @@ test('timeline Relink restores the authored FCPXML channel order from a full rec
 	const choosing = page.waitForEvent('filechooser');
 	await page.getByRole('menuitem', { name: 'Relink', exact: true }).click();
 	const frameCount = 48_000;
-	const left = Float32Array.from({ length: frameCount }, (_, frame) => (frame % 23 - 7) / 64);
-	const right = Float32Array.from({ length: frameCount }, (_, frame) => (frame % 11 + 3) / 64);
+	const left = createFixtureSamples(frameCount, frame => (frame % 23 - 7) / 64);
+	const right = createFixtureSamples(frameCount, frame => (frame % 11 + 3) / 64);
 	const third = new Float32Array(frameCount).fill(-.25);
 	await (await choosing).setFiles({ name: 'Dialogue.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([left, right, third], { sampleRate: 48_000, float: true })) });

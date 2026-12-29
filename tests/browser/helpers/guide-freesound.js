@@ -71,11 +71,11 @@ export async function mockFreesoundApi(page) {
 			});
 			return;
 		}
-		if (url.pathname === `/api/freesound/sounds/${String(SOUND.id)}`) {
+		if (url.pathname === `/api/freesound/sounds/${SOUND.id}`) {
 			await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: SOUND }) });
 			return;
 		}
-		if (url.pathname === `/api/freesound/sounds/${String(SOUND.id)}/preview`) {
+		if (url.pathname === `/api/freesound/sounds/${SOUND.id}/preview`) {
 			await route.fulfill({
 				status: 200, contentType: 'audio/ogg',
 				headers: { 'Content-Length': String(preview.byteLength) }, body: Buffer.from(preview),
@@ -107,6 +107,6 @@ export async function runFreesoundInsert(state, entry) {
 	await expect(state.editor).toHaveAttribute('data-clip-count', '1', { timeout: 30_000 });
 	await expect(state.editor.locator('[data-status]')).toHaveAttribute('data-state', 'success');
 	for (const suffix of ['', '/preview']) {
-		expect(state.freesound.requests.some((url) => url.pathname === `/api/freesound/sounds/${String(SOUND.id)}${suffix}`)).toBe(true);
+		expect(state.freesound.requests.some((url) => url.pathname === `/api/freesound/sounds/${SOUND.id}${suffix}`)).toBe(true);
 	}
 }

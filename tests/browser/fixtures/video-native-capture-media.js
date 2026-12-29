@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../../helpers/fixture-sha256.ts';
 import { inflateRawSync } from 'node:zlib';
 
 // Generated with FFmpeg 6.1.1 and libx264. The 64x48 grayscale input labels
@@ -35,7 +35,7 @@ const ENCODED_AVC = [
 
 export function classicAvcCaptureMedia() {
 	const buffer = inflateRawSync(Buffer.from(ENCODED_AVC, 'base64'));
-	assert.equal(createHash('sha256').update(buffer).digest('hex'),
+	assert.equal(fixtureSha256(buffer),
 		'29550db3855d8a495465d96b901ef1ba04b5b23272bc91f76969dd715a3d6074');
 	return { name: 'classic-vfr-capture.mp4', mimeType: 'video/mp4', buffer };
 }

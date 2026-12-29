@@ -8,6 +8,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectStore } from '../../src/soundscaper/editor-project-store.ts';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const extraMove of [true, false]) test(`crossing a Clip gain point preserves the authored moved point and audio (extra move:${extraMove})`, async ({ page }) => {
 	await disableNativeSavePicker(page);
@@ -20,7 +21,7 @@ for (const extraMove of [true, false]) test(`crossing a Clip gain point preserve
 	let archive;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / 48_000))]);
+		await writer.write([createFixtureSamples(48_000, frame => .2 * Math.sin(2 * Math.PI * 440 * frame / 48_000))]);
 		await writer.commit(); archive = (await exportScapeProject(project, store)).blob;
 	} finally { await store.close(); }
 	if (!archive) throw new Error('Native envelope project did not export');

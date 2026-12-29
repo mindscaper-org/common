@@ -28,6 +28,7 @@ import {
 	openClipProperties,
 	openNestedCommandMenu,
 } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function installOriginalOverwriteBridge(page, productId, fixtures = [toneA, toneB], holdPreparation = false) {
 	for (const fixture of fixtures) {
@@ -137,7 +138,7 @@ async function installNativeOriginalBridge(page, native) {
 	})();` });
 }
 
-for (const removeDuringPreparation of [false, true]) test(`native original overwrite preserves save capacity after deletion during preparation=${String(removeDuringPreparation)}`, async ({ page }) => {
+for (const removeDuringPreparation of [false, true]) test(`native original overwrite preserves save capacity after deletion during preparation=${removeDuringPreparation}`, async ({ page }) => {
 	const native = await nativeOriginalImportFixture(new File([Uint8Array.from(toneA.buffer)], toneA.name, { type: toneA.mimeType }),
 		{ maximumTargets: 1, holdPreparationAt: removeDuringPreparation ? 2 : undefined });
 	try {
@@ -232,7 +233,7 @@ for (const variant of [
 ]) {
 	test(`desktop original overwrite retains ${variant.name} delivery facts`, async ({ page }) => {
 		const fixture = { name: variant.name, mimeType: 'audio/wav', buffer: Buffer.from(encodeWav(
-			[Float32Array.from({ length: 2400 }, (_, index) => Math.sin(index / 17) * 0.2)],
+			[createFixtureSamples(2400, index => Math.sin(index / 17) * 0.2)],
 			{ sampleRate: 48_000, bitDepth: variant.bitDepth, bext: variant.bext },
 		)) };
 		await installOriginalOverwriteBridge(page, 'soundscaper', [fixture]);

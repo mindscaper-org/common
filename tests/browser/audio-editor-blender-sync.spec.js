@@ -85,7 +85,7 @@ async function installBlenderFixture(page) {
 			onMenuCommand: () => () => undefined, onOpenProject: () => () => undefined,
 			onCloseRequested: () => () => undefined, onWindowStateChanged: () => () => undefined,
 			blender: {
-				select: async ({ live }) => { probe.selects.push(live); return { sessionId: `blender-session-${String(++sessionIndex)}` }; },
+				select: async ({ live }) => { probe.selects.push(live); return { sessionId: `blender-session-${++sessionIndex}` }; },
 				begin: async (value) => { probe.begins.push(value); probe.current = value; probe.chunks = []; return { publicationId: 'publication' }; },
 				write: async (value) => { probe.chunks.push({ trackId: value.trackId, offset: value.offset, bytes: Array.from(value.bytes) }); },
 				commit: async () => { probe.commits.push({ tracks: probe.current.tracks,

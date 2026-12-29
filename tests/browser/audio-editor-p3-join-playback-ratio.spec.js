@@ -6,6 +6,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('Join preserves adjacent musical recordings with equal and unequal source traversal', async ({ page }) => {
 	test.setTimeout(90_000);
@@ -28,7 +29,7 @@ test('Join preserves adjacent musical recordings with equal and unequal source t
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() }); let file;
 		try {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
-			for (let start = 0; start < source.frameCount; start += 65_536) await writer.write([Float32Array.from({ length: Math.min(65_536, source.frameCount - start) }, (_, offset) => start + offset < 48_000 ? .125 : .375)]);
+			for (let start = 0; start < source.frameCount; start += 65_536) await writer.write([createFixtureSamples(Math.min(65_536, source.frameCount - start), offset => start + offset < 48_000 ? .125 : .375)]);
 			await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 			file = { name: 'Musical.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 		} finally { await store.close(); }

@@ -3,12 +3,13 @@
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, importFiles } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('File Open accepts a normal broadcast WAV with its BWF suffix and no audio MIME association', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const recording = {
 		name: 'location-take.bwf', mimeType: 'application/octet-stream',
-		buffer: Buffer.from(encodeWav([Float32Array.from({ length: 4_800 }, (_, frame) => (
+		buffer: Buffer.from(encodeWav([createFixtureSamples(4_800, frame => (
 			0.2 * Math.sin(frame * Math.PI * 880 / 48_000)
 		))], { sampleRate: 48_000, bitDepth: 16, bext: { description: 'Location take', timeReference: '0' } })),
 	};

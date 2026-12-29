@@ -4,7 +4,7 @@ import { expect, test, createWavFixture } from './audio-editor-test-fixtures.js'
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 
 for (const [amplitude, ebu] of [[.8, false], [.9, true], [.9, false]]) {
-	test(`the ordinary ${String(amplitude)} tone ${ebu ? 'retains EBU headroom' : 'has no false clipping'} warning`, async ({ page }) => {
+	test(`the ordinary ${amplitude} tone ${ebu ? 'retains EBU headroom' : 'has no false clipping'} warning`, async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/');
 		// Six seconds leaves playback headroom for the initial meter-warning assertions.
 		await importFiles(editor, [createWavFixture({ name: 'ordinary-headroom.wav', frequency: 440,

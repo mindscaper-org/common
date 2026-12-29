@@ -6,9 +6,10 @@ import { nativeOriginalImportFixture } from '../helpers/native-original-import-f
 import { installNativeOriginalBridge } from './helpers/native-original-import-bridge.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, openNestedCommandMenu } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('native File Import keeps Original FLAC available past consecutive ID3 tags', async ({ page }) => {
-	const pcm = Float32Array.from({ length: 4608 }, (_value, index) => Math.sin(index / 30) / 4);
+	const pcm = createFixtureSamples(4608, index => Math.sin(index / 30) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

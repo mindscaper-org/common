@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const operation of ['split', 'merge']) test(`Stereo ${operation} retains the surviving folder bus in actual WAV output`, async ({ page }) => {
 	const source = createAudioSource({ id: 'tone', frameCount: 48_000, sampleRate: 48_000, channelCount: operation === 'split' ? 2 : 1 });
@@ -21,7 +22,7 @@ for (const operation of ['split', 'merge']) test(`Stereo ${operation} retains th
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `next-project-fixture-${crypto.randomUUID()}` }); let blob;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write(Array.from({ length: source.channelCount }, () => new Float32Array(source.frameCount).fill(.25))); await writer.commit();
+		await writer.write(createFixtureArray(source.channelCount, () => new Float32Array(source.frameCount).fill(.25))); await writer.commit();
 		blob = (await exportScapeProject(project, store)).blob;
 	} finally { await store.close(); }
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');

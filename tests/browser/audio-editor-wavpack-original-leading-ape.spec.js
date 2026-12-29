@@ -7,9 +7,10 @@ import { withWavPackTotalFrames } from '../helpers/wavpack-import-fixture.ts';
 import { installNativeOriginalBridge } from './helpers/native-original-import-bridge.js';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseFileAction, openNestedCommandMenu } from './audio-editor-test-helpers.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('native File Import keeps Original WavPack available past leading APEv2', async ({ page }) => {
-	const pcm = Float32Array.from({ length: 4800 }, (_value, index) => Math.sin(index / 30) / 4);
+	const pcm = createFixtureSamples(4800, index => Math.sin(index / 30) / 4);
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 },
 	{ loadPayload: async (_format, url) => Uint8Array.from(await readFile(url)) });

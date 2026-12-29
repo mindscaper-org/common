@@ -89,7 +89,7 @@ test('Cancel during legacy Audacity decoding leaves the active project ready wit
 	} finally { await page.evaluate(() => globalThis.__releaseLegacyXml?.()); }
 });
 
-for (const handoff of [false, true]) test(`legacy directory completion preserves the selected activation, OS handoff=${String(handoff)}`, async ({ page }) => {
+for (const handoff of [false, true]) test(`legacy directory completion preserves the selected activation, OS handoff=${handoff}`, async ({ page }) => {
 	// Two document imports and an intervening OS handoff each perform activation.
 	test.setTimeout(60_000);
 	const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(createSoundscaperProject({ id: 'directory-incoming', title: 'Incoming document' }), {

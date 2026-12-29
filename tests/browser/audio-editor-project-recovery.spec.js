@@ -1,6 +1,6 @@
 import { expect, test, toneA, toneB } from './audio-editor-test-fixtures.js';
 import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { makeStoredZip } from '../helpers/stored-zip.js';
 import { bootEditor, chooseFileAction, chooseExportProjectFileAction, chooseNestedCommandAction,
 	commitInput, disableNativeSavePicker, downloadBytes, importFiles, openNestedCommandMenu, registerAudioEditorHooks } from './audio-editor-test-helpers.js';
@@ -176,7 +176,7 @@ async function damagedArchive(bytes, damage) {
 		const body = new TextEncoder().encode(JSON.stringify(project));
 		files.set('project.json', body);
 		manifest.project.size = body.byteLength;
-		manifest.project.sha256 = createHash('sha256').update(body).digest('hex');
+		manifest.project.sha256 = fixtureSha256(body);
 		files.set('manifest.json', new TextEncoder().encode(JSON.stringify(manifest)));
 	} else {
 		const asset = manifest.assets.filter(({ kind }) => kind === 'audio')[1];

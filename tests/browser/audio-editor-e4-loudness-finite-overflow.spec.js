@@ -3,10 +3,11 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseNestedCommandAction, collectClientErrors, disableNativeSavePicker, openSourceMonitor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const amplitude of [3e38, .25]) test(`source loudness normalization retains finite audio at amplitude ${amplitude}`, async ({ page }) => {
 	const errors = collectClientErrors(page);
-	const samples = Float32Array.from({ length: 48_000 }, (_, frame) => amplitude * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
+	const samples = createFixtureSamples(48_000, frame => amplitude * Math.sin(2 * Math.PI * 1000 * frame / 48_000));
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');
 	await editor.locator('[data-aup4-input]').setInputFiles({ name: 'Finite float.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([samples], { sampleRate: 48_000, float: true })) });

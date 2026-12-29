@@ -8,7 +8,7 @@ import { installRound7SpeechPreviewBridge } from '../helpers/round7-speech-previ
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium provides the native speaker-device fixture.');
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
 
-for (const selectedOutput of [false, true]) test(`ordinary speech preview follows native Speakers output=${String(selectedOutput)}`, async ({ page }) => {
+for (const selectedOutput of [false, true]) test(`ordinary speech preview follows native Speakers output=${selectedOutput}`, async ({ page }) => {
 	await page.context().grantPermissions(['microphone']);
 	await installMilestone7LocalAssistanceFixture(page);
 	await installRound7SpeechPreviewBridge(page);

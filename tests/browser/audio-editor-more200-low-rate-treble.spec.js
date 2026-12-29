@@ -3,9 +3,10 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, commitInput, disableNativeSavePicker, openSelectionEffectDialog, openSourceMonitor, waitForProjectActivation } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const rate of [6000, 8000]) test(`Source Monitor Bass and Treble applies to a ${rate}Hz recording`, async ({ page }) => {
-	const input = Float32Array.from({ length: rate }, (_, frame) => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
+	const input = createFixtureSamples(rate, frame => .1 * Math.sin(2 * Math.PI * 100 * frame / rate));
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');
 	const nativeError = await page.evaluate(async ({ samples, rate }) => {
 		const context = new OfflineAudioContext(1, samples.length, rate);

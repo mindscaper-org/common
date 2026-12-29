@@ -8,12 +8,13 @@ import {
 	closeDialog, disableNativeSavePicker, importFiles, openExportDialog, readDownloadBytes,
 } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('AIFF delivery reports a normal marker name shortened to its Pascal-string limit', async ({ page }) => {
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [{ name: 'programme.wav', mimeType: 'audio/wav', buffer: Buffer.from(encodeWav([
-		Float32Array.from({ length: 24_000 }, (_, index) => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
+		createFixtureSamples(24_000, index => 0.2 * Math.sin(index * Math.PI * 880 / 48_000)),
 	], { sampleRate: 48_000, bitDepth: 16, markers: [{ sampleOffset: 0, label: 'Opening' }] })) }]);
 	await chooseNestedCommandAction(page, editor, 'Window', ['Markers']);
 	const markers = editor.getByRole('region', { name: 'Markers', exact: true });

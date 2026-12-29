@@ -2,13 +2,14 @@
 import { createWavFixture, expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, disableNativeSavePicker } from './audio-editor-test-helpers.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('a sixteen-track Normalize macro fits the existing memory budget and produces normalized audio', async ({ page }) => {
 	test.setTimeout(225_000);
 	await disableNativeSavePicker(page);
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const recording = createWavFixture({ name: 'Microphone.wav', frequency: 330, duration: 10 });
-	const files = Array.from({ length: 16 }, (_, index) => ({ ...recording, name: `Microphone ${index + 1}.wav` }));
+	const files = createFixtureArray(16, index => ({ ...recording, name: `Microphone ${index + 1}.wav` }));
 	await editor.getByRole('status').and(editor.locator('[data-status]')).evaluate(status => {
 		// Keep the warning observable when the next import replaces it between polls.
 		const observer = new MutationObserver(() => {

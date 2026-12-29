@@ -5,6 +5,7 @@ import { encodeWav } from '../../src/common/editor/wav.js';
 import { libsndfileRifxSamples } from '../helpers/libsndfile-rifx-fixture.ts';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, chooseFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const frames = 4800;
 const samples = new Float32Array(frames).fill(0.25);
@@ -78,7 +79,7 @@ test('File Open keeps exact PCM from an extensionless big-endian WAVE', async ({
 		const source = project.sources.find(entry => entry.name === name);
 		expect(source).toMatchObject({ sampleRate: 48_000, frameCount: 4, channelCount: 1 });
 		const pcm = Buffer.from(archive[`audio/${source.id}.f32c`]);
-		expect(Array.from({ length: 4 }, (_, frame) => pcm.readFloatLE(4 + frame * 4))).toEqual([.25, -.5, 6291455 / 8388608, -8388607 / 8388608]);
+		expect(createFixtureArray(4, frame => pcm.readFloatLE(4 + frame * 4))).toEqual([.25, -.5, 6291455 / 8388608, -8388607 / 8388608]);
 	} finally { await download.delete(); }
 });
 
@@ -105,7 +106,7 @@ test('File Import keeps WAV PCM when only its byte rate is inconsistent', async 
 		const source = project.sources.find(entry => entry.name === name);
 		expect(source).toMatchObject({ sampleRate: 48_000, frameCount: frames, channelCount: 1 });
 		const pcm = Buffer.from(archive[`audio/${source.id}.f32c`]);
-		const restored = Array.from({ length: frames }, (_, frame) => pcm.readFloatLE(4 + frame * 4));
+		const restored = createFixtureArray(frames, frame => pcm.readFloatLE(4 + frame * 4));
 		expect(restored.every(sample => sample === .25)).toBe(true);
 	} finally { await download.delete(); }
 });

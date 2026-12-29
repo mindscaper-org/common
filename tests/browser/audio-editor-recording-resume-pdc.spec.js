@@ -5,6 +5,7 @@ import {createSoundscaperProject} from '../../src/soundscaper/editor-project.ts'
 import {createAudioSource,createAudioClip,createAudioTrack} from '../../src/common/editor/project-media-factory.ts';
 import {createProjectStore} from '../../src/common/editor/storage.js';
 import {exportScapeProject} from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 for(const lookahead of [0,100])test(`ordinary Record Resume postfader loopback lookahead=${lookahead}`,async({page})=>{
 	// Loop actual programme output into a real microphone MediaStream; capture PCM is not stubbed.
 	await page.addInitScript(()=>{
@@ -36,7 +37,7 @@ for(const lookahead of [0,100])test(`ordinary Record Resume postfader loopback l
 	});
 	const source=createAudioSource({id:'source',sampleRate:48000,channelCount:1,frameCount:240000});
 	const project=createSoundscaperProject({id:`resume-pdc-${lookahead}`,sampleRate:48000,sources:[source],clips:[createAudioClip({id:'bed',title:'Programme',sourceId:source.id,durationFrames:source.frameCount})],tracks:[createAudioTrack({id:'track',name:'Programme',clipIds:['bed'],effects:lookahead?[{id:'compressor',type:'audacity-compressor',enabled:true,params:{lookaheadMs:lookahead}}]:[]})]});
-	const store=createProjectStore({indexedDB:null,preferOpfs:false,databaseName:crypto.randomUUID()});let buffer;try{const writer=await store.beginSourceWrite(source.storageKey,source);for(let offset=0;offset<source.frameCount;offset+=source.chunkFrames)await writer.write([Float32Array.from({length:Math.min(source.chunkFrames,source.frameCount-offset)},(_,n)=>.2*Math.sin(2*Math.PI*512*(n+offset)/48000))]);await writer.commit();buffer=Buffer.from(await(await exportScapeProject(project,store)).blob.arrayBuffer());}finally{await store.close();}
+	const store=createProjectStore({indexedDB:null,preferOpfs:false,databaseName:crypto.randomUUID()});let buffer;try{const writer=await store.beginSourceWrite(source.storageKey,source);for(let offset=0;offset<source.frameCount;offset+=source.chunkFrames)await writer.write([createFixtureSamples(Math.min(source.chunkFrames,source.frameCount-offset), n => .2*Math.sin(2*Math.PI*512*(n+offset)/48000))]);await writer.commit();buffer=Buffer.from(await(await exportScapeProject(project,store)).blob.arrayBuffer());}finally{await store.close();}
 	const editor=await bootEditor(page,'/embed/en/');await editor.locator('[data-aup4-input]').setInputFiles({name:'Programme.sscape',mimeType:'application/zip',buffer});await expect(editor).toHaveAttribute('data-project-id',project.id);await waitForProjectActivation(editor);
 	const record=editor.locator('[data-transport="record"] .kw-audio-editor__split-button-main button');await expect(record).toBeEnabled();await record.click();
 	await expect(record).toHaveAccessibleName('Pause recording');

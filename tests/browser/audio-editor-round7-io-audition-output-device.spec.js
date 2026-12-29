@@ -7,7 +7,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium provides th
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
 
 for (const preview of ['bin', 'source']) for (const selectedOutput of [false, true]) {
-	test(`${preview} audition follows the chosen native speaker output=${String(selectedOutput)}`, async ({ page }) => {
+	test(`${preview} audition follows the chosen native speaker output=${selectedOutput}`, async ({ page }) => {
 		await page.context().grantPermissions(['microphone']);
 		await page.addInitScript(() => {
 			globalThis.__round7AuditionOutputs = [];

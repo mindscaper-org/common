@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { strFromU8, unzipSync } from 'fflate';
 import { footerTaggedMp3Fixture, multilingualMp3Fixture } from '../helpers/ordinary-cover-mp3-fixture.ts';
 import { quickTimeMetadataPrecedenceFixture } from '../helpers/ordinary-tail-m4a-fixture.ts';
@@ -45,7 +45,7 @@ test('File Import and Save retain MP3 and M4A metadata and binary attachment ide
 				const path = `raw.${multilingual.records[key] ? `${key}.bytes` : key}`;
 				expect(contribution.metadata.raw[key]).toEqual(multilingual.records[key] ?? { attachmentPath: path });
 				expect(contribution.attachments.find(attachment => attachment.path === path)).toMatchObject({
-					sha256: createHash('sha256').update(payload).digest('hex'), byteLength: payload.length,
+					sha256: fixtureSha256(payload), byteLength: payload.length,
 				});
 			}
 		} else {

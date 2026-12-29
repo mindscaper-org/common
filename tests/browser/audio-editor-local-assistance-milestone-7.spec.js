@@ -26,6 +26,7 @@ import {
 } from './helpers/milestone-7-local-assistance.js';
 import { reviewAssistanceFramePackV1 } from '../../src/common/editor/assistance/binary-formats-v1.ts';
 import { reviewAssistanceVisualFramePackV2 } from '../../src/common/editor/assistance/visual-frame-pack-v2.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const VIDEO = createDeterministicSilentVideoFixture('milestone-7-workflows.webm');
 const LINKED_AV = createDeterministicAvFixture('milestone-7-linked-workflows.webm');
@@ -105,7 +106,7 @@ test.describe('Milestone 7 Guided workflow qualification', () => {
 		expect([pack.timescale, pack.frameCount]).toEqual([90_000, 22 - trimStart]);
 		expect(pack.frameTiming(0).sourceFrame).toBe(trimStart);
 		expect(pack.frameTiming(pack.frameCount - 1)).toEqual({ sourceFrame: 21, presentationTick: '84000' });
-		const labels = Array.from({ length: pack.frameCount }, (_, index) => {
+		const labels = createFixtureArray(pack.frameCount, index => {
 			const { rgba } = pack.frame(index);
 			const cells = [.25, .75].flatMap(y => [.125, .375, .625, .875].map(x => rgba[
 				(Math.floor(y * pack.height) * pack.width + Math.floor(x * pack.width)) * 4

@@ -5,11 +5,12 @@ import { bootEditor, chooseCommandAction, waitForEditor } from './audio-editor-t
 import { createEffectMacroLibrary } from '../../src/common/editor/effect-macro-library.js';
 import { normalizeEffectMacroDraft } from '../../src/common/editor/effect-macros.js';
 import { createEffect } from '../../src/common/editor/effects.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('a full saved macro library reports a refused file import and permits retry after removal', async ({ page }) => {
 	await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	const library = createEffectMacroLibrary({ schemaVersion: 1, defaultsInitialized: true,
-		macros: Array.from({ length: 256 }, (_, index) => normalizeEffectMacroDraft({ id: `saved-${index}`,
+		macros: createFixtureArray(256, index => normalizeEffectMacroDraft({ id: `saved-${index}`,
 			name: `Saved ${index}`, effects: [createEffect('audacity-invert', { id: `invert-${index}` })] })) });
 	await page.evaluate(value => new Promise((resolve, reject) => {
 		const opened = indexedDB.open('kw-media-soundscaper-editor-v1');

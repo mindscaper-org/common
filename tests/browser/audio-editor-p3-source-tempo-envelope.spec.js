@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 const peak = (samples, start, end) => samples.slice(Math.round(start * 48_000), Math.round(end * 48_000))
 	.reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
@@ -23,7 +24,7 @@ test('Source Change tempo keeps the clip gain notch on the same part of the reco
 	let file;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		await writer.write([Float32Array.from({ length: 48_000 }, (_, frame) => .25 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]);
+		await writer.write([createFixtureSamples(48_000, frame => .25 * Math.sin(2 * Math.PI * 750 * frame / 48_000))]);
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Voice.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };
 	} finally { await store.close(); }
@@ -67,7 +68,7 @@ test('Source Change tempo over a subrange preserves the untouched earlier gain n
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let start = 0; start < frameCount; start += 65_536) {
-			await writer.write([Float32Array.from({ length: Math.min(65_536, frameCount - start) }, (_, frame) => .25 * Math.sin(2 * Math.PI * 750 * (start + frame) / 48_000))]);
+			await writer.write([createFixtureSamples(Math.min(65_536, frameCount - start), frame => .25 * Math.sin(2 * Math.PI * 750 * (start + frame) / 48_000))]);
 		}
 		await writer.commit(); const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);
 		file = { name: 'Voice.sscape', mimeType: 'application/zip', buffer: Buffer.from(await archive.blob.arrayBuffer()) };

@@ -5,6 +5,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { createProjectStore } from '../../src/common/editor/storage.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('File Export Audacity reads a long stored surround recording', async ({ page }) => {
 	test.setTimeout(120_000);
@@ -16,7 +17,7 @@ test('File Export Audacity reads a long stored surround recording', async ({ pag
 	let blob;
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
-		for (let offset = 0; offset < source.frameCount; offset += 65_536) await writer.write(Array.from({ length: 6 }, (_, channel) => new Float32Array(Math.min(65_536, source.frameCount - offset)).fill((channel + 1) / 16)));
+		for (let offset = 0; offset < source.frameCount; offset += 65_536) await writer.write(createFixtureArray(6, channel => new Float32Array(Math.min(65_536, source.frameCount - offset)).fill((channel + 1) / 16)));
 		await writer.commit(); blob = (await exportScapeProject(project, store)).blob;
 	} finally { await store.close(); }
 	await disableNativeSavePicker(page);

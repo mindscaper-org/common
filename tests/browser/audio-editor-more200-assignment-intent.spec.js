@@ -6,6 +6,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('native mono and stereo assignment paths retain their programme through selection and Mix & Render', async ({ page }) => {
 	const profiles = [false, true, 'send-only'].flatMap(custom => [1, 2].map(channelCount => ({ custom, channelCount })));
@@ -29,7 +30,7 @@ test('native mono and stereo assignment paths retain their programme through sel
 	try {
 		for (const source of sources) {
 			const writer = await store.beginSourceWrite(source.storageKey, source);
-			await writer.write(Array.from({ length: source.channelCount }, (_, channel) => new Float32Array(4800).fill(channel ? -.125 : .25)));
+			await writer.write(createFixtureArray(source.channelCount, channel => new Float32Array(4800).fill(channel ? -.125 : .25)));
 			await writer.commit();
 		}
 		const archive = await exportScapeProject(project, store); expect(archive.blob).toBeInstanceOf(Blob);

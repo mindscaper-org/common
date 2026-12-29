@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, test } from './audio-editor-test-fixtures.js';
@@ -10,6 +10,7 @@ import {
 } from './audio-editor-test-helpers.js';
 import { nativeOriginalImportFixture } from '../helpers/native-original-import-fixture.ts';
 import { installNativeOriginalBridge } from './helpers/native-original-import-bridge.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 const recording = codec => Buffer.from(readFileSync(new URL(`../fixtures/ffmpeg-${codec}-info.wav.base64`, import.meta.url), 'utf8').trim(), 'base64');
 
@@ -83,7 +84,7 @@ test('WAV File Import and Save retain independent credits and native PCM across 
 			const pcm = Buffer.from(entries[`audio/${source.id}.f32c`]);
 			expect(pcm.readUInt32LE(0)).toBe(decoded.frames);
 			if (codec === 'ima') {
-				expect(createHash('sha256').update(pcm).digest('hex')).toBe(IMA_REFERENCE.pcmSha256);
+				expect(fixtureSha256(pcm)).toBe(IMA_REFERENCE.pcmSha256);
 				continue;
 			}
 			let dataOffset = 12;
@@ -92,8 +93,8 @@ test('WAV File Import and Save retain independent credits and native PCM across 
 			}
 			// Integer PCM retains /32768 normalization independently of native decoding.
 			for (let channel = 0; channel < decoded.channelCount; channel++) {
-				const expected = codec === 'pcm' ? Array.from({ length: decoded.frames }, (_, frame) => file.buffer.readInt16LE(dataOffset + 8 + frame * 2) / 32768) : decoded.channels[channel];
-				expect(Array.from({ length: decoded.frames }, (_, frame) => pcm.readFloatLE(4 + (channel * decoded.frames + frame) * 4))).toEqual(expected);
+				const expected = codec === 'pcm' ? createFixtureArray(decoded.frames, frame => file.buffer.readInt16LE(dataOffset + 8 + frame * 2) / 32768) : decoded.channels[channel];
+				expect(createFixtureArray(decoded.frames, frame => pcm.readFloatLE(4 + (channel * decoded.frames + frame) * 4))).toEqual(expected);
 			}
 		}
 	}

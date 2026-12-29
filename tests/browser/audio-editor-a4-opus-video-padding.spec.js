@@ -5,6 +5,7 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
 import { opusPaddingAvFixture } from '../helpers/ordinary-ogg-opus-fixture.ts';
 import { opusPaddingReferenceOgg } from '../helpers/opus-padding-reference.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const padded of [false, true]) test(`video File Import discards final Opus encoder padding (bounded=${padded})`, async ({ page, browserName }, testInfo) => {
 	// Firefox may exhaust both existing disposable15s poster/thumbnail seek waits.
@@ -36,7 +37,7 @@ for (const padded of [false, true]) test(`video File Import discards final Opus 
 	const source = project.sources.find(value => value.mimeType === 'audio/x-soundscaper-extracted');
 	expect(source).toMatchObject({ channelCount: 1, sampleRate: 48_000, frameCount: 14_400 });
 	const payload = Buffer.from(Object.entries(entries).find(([name]) => name.endsWith('.f32c'))[1]);
-	const samples = Array.from({ length: source.frameCount }, (_, frame) => payload.readFloatLE(4 + frame * 4));
+	const samples = createFixtureArray(source.frameCount, frame => payload.readFloatLE(4 + frame * 4));
 	// The authored first picture is7ms after the audio: retain the existing picture-relative placement.
 	const aligned = expected.slice(336);
 	let maximumError = 0;

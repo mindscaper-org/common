@@ -6,6 +6,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
 import { exportSamples } from './helpers/round2-audio-export.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const frequency of [1000, 30_000]) test(`automatic playback honors a 96k project with a ${frequency} Hz filter`, async ({ page }) => {
 	await observeNativeAudio(page);
@@ -113,8 +114,7 @@ async function projectArchive(sampleRate, frequency) {
 	try {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) {
-			const pcm = Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) },
-				(_, frame) => .25 * Math.sin(2 * Math.PI * 500 * (offset + frame) / sampleRate));
+			const pcm = createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .25 * Math.sin(2 * Math.PI * 500 * (offset + frame) / sampleRate));
 			await writer.write([pcm, pcm]);
 		}
 		await writer.commit();

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import {
 	aup4NativeRichFixture,
 	createWavFixture,
@@ -41,6 +41,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createAup3Fixture } from '../aup3-fixture.js';
 import { audacity41NativeFixture } from '../fixtures/aup4-audacity-41-native.ts';
 import { setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
+import { createFixtureArray, createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test.describe('Audacity project worker client workflows', () => {
 	test('opens an AUP4 saved by Audacity 4.1 Beta 1 from File', async ({ page }) => {
@@ -60,7 +61,7 @@ test.describe('Audacity project worker client workflows', () => {
 		const pulse = [8192, 0, -16384, 4096];
 		source.buffer.fill(0, 44);
 		for (const [index, sample] of pulse.entries()) source.buffer.writeInt16LE(sample, 44 + 2 * index);
-		const expected = Float32Array.from({ length: (source.buffer.length - 44) / 2 }, (_, index) => -(pulse[index] ?? 0) / 32_768);
+		const expected = createFixtureSamples((source.buffer.length - 44) / 2, index => -(pulse[index] ?? 0) / 32_768);
 		const SQL = await initSqlJs();
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
@@ -96,7 +97,7 @@ test.describe('Audacity project worker client workflows', () => {
 		const source = createWavFixture({ name: 'Faded clip polarity.wav', frequency: 750, duration: .1, channelCount: 1 });
 		const frames = (source.buffer.length - 44) / 2;
 		const pattern = [8192, 0, -16384, 4096, -8192, 0];
-		const input = Array.from({ length: frames }, (_, frame) => pattern[frame % pattern.length] / 32_768);
+		const input = createFixtureArray(frames, frame => pattern[frame % pattern.length] / 32_768);
 		for (const [frame, sample] of input.entries()) source.buffer.writeInt16LE(sample * 32_768, 44 + 2 * frame);
 		const SQL = await initSqlJs();
 		await disableNativeSavePicker(page);
@@ -643,7 +644,7 @@ async function aup4FixtureWithOpaqueBinary(length = 4) {
 
 async function nativePluginStateFixture() {
 	const bytes = Uint8Array.of(1, 7, 128, 255);
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	const project = createSoundscaperProject({ nativePluginStates: [{
 		instanceId: 'test-insert', format: 'vst3', stablePluginId: 'com.example.test', binarySha256: 'ab'.repeat(32),
 		stateBody: { kind: 'native-plugin-state', bodyId: `native-plugin-state:${sha256}`, byteLength: bytes.byteLength, sha256 },

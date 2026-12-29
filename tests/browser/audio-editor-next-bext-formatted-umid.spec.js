@@ -3,10 +3,11 @@
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, closeWorkspacePanel, disableNativeSavePicker, importFiles, openExportDialog, readDownloadBytes } from './audio-editor-test-helpers.js';
 import { chooseExportFormat } from './helpers/export-format-selection.js';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const scope of ['project', 'export']) test(`${scope} BEXT editor preserves a formatted 64-byte UMID in the delivered BWF`, async ({ page }) => {
 	await disableNativeSavePicker(page);
-	const expected = Array.from({ length: 64 }, (_value, index) => index);
+	const expected = createFixtureArray(64, index => index);
 	const formatted = `0x${expected.map(value => value.toString(16).padStart(2, '0')).join(':')}`;
 	const canonical = expected.map(value => value.toString(16).padStart(2, '0')).join('');
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });

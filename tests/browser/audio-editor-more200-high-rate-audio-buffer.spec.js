@@ -6,6 +6,7 @@ import { createSoundscaperProject } from '../../src/soundscaper/editor-project.t
 import { createSoundscaperScapeNativeRuntime } from '../../src/soundscaper/editor-scape-native.ts';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { strFromU8, unzipSync } from 'fflate';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 test('Generate Tone persists admitted 768 kHz PCM when its native buffer cache is unsupported', async ({ page }) => {
 	await disableNativeSavePicker(page);
@@ -48,7 +49,7 @@ test('Generate Tone persists admitted 768 kHz PCM when its native buffer cache i
 for (const sourceRate of [768_000]) test(`a stored ${sourceRate} Hz source exports after native archive reopening`, async ({ page, browser, browserName }) => {
 	await disableNativeSavePicker(page);
 	const editor = await openEmptyProject(page, 48_000);
-	const samples = Float32Array.from({ length: sourceRate }, (_value, frame) => 0.5 * Math.sin(2 * Math.PI * 440 * frame / sourceRate));
+	const samples = createFixtureSamples(sourceRate, frame => 0.5 * Math.sin(2 * Math.PI * 440 * frame / sourceRate));
 	await editor.locator('[data-import-input]').setInputFiles({ name: 'High rate.wav', mimeType: 'audio/wav',
 		buffer: Buffer.from(encodeWav([samples], { sampleRate: sourceRate, bitDepth: 24, dither: false })) });
 	await expect(editor).toHaveAttribute('data-clip-count', '1');

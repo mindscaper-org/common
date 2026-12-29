@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../../helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 
 // Untouched pinned FFmpeg5.1.4: blue64x32/30fps/2s baseline H264 and
@@ -16,7 +16,7 @@ export function videoAudioRouteWorkloadFixture(
 	authoredEnds?: readonly [number, number],
 ): File {
 	const bytes = Uint8Array.from(Buffer.from(readFileSync(new URL(`./video-audio-${variant}.mp4.base64`, import.meta.url), 'utf8'), 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), HASHES[variant]);
+	assert.equal(fixtureSha256(bytes), HASHES[variant]);
 	if (authoredEnds) shortenAuthoredProgrammes(bytes, authoredEnds);
 	return new File([bytes.buffer], 'Multiple workload.mp4', { type: 'video/mp4' });
 }

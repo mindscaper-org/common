@@ -7,6 +7,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/
 import { createSoundscaperProject } from '../../src/soundscaper/editor-project.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 async function input(mode) {
 	const length = 96_000;
@@ -28,8 +29,7 @@ async function input(mode) {
 			const frequency = source.id === 'programme' ? 440 : 880;
 			const amplitude = source.id === 'programme' ? .1 : .5;
 			for (let offset = 0; offset < length; offset += source.chunkFrames) await writer.write([
-				Float32Array.from({ length: Math.min(source.chunkFrames, length - offset) },
-					(_, frame) => amplitude * Math.sin(2 * Math.PI * frequency * (offset + frame) / 48_000)),
+				createFixtureSamples(Math.min(source.chunkFrames, length - offset), frame => amplitude * Math.sin(2 * Math.PI * frequency * (offset + frame) / 48_000)),
 			]);
 			await writer.commit();
 		}

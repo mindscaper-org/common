@@ -7,7 +7,7 @@ import { ardourScopedMuteSession } from '../helpers/ardour-scoped-mute-fixture.t
 
 for (const { points, post, mutedSample } of [{ points: ['Main', 'PreFader'], post: false, mutedSample: 0 },
 	{ points: ['Main'], post: true, mutedSample: .0625 }, { points: ['PreFader'], post: false, mutedSample: .125 }]) {
-	test(`Ardour import preserves mute scope ${points.join(',')} with post=${String(post)}`, async ({ page }) => {
+	test(`Ardour import preserves mute scope ${points.join(',')} with post=${post}`, async ({ page }) => {
 		await disableNativeSavePicker(page);
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		await importFiles(editor, [{ name: 'Scoped mute.ardour', mimeType: 'application/xml', buffer: Buffer.from(ardourScopedMuteSession(points, false, post, true)) },

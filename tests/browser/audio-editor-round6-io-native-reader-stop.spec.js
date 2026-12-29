@@ -7,7 +7,7 @@ import { expectCapturePhase, openRecordingSetup, selectSourceRoles } from './hel
 import { installRound6NativeCapture } from './helpers/framescaper-round6-native-audio-capture.js';
 
 for (const monitoring of [true, false]) {
-	test(`stopping a short ordinary microphone capture with monitoring=${String(monitoring)} preserves its native tail`, async ({ page, browserName }) => {
+	test(`stopping a short ordinary microphone capture with monitoring=${monitoring} preserves its native tail`, async ({ page, browserName }) => {
 		await installRound6NativeCapture(page);
 		const editor = await bootEditor(page, '/framescaper/en/');
 		const projectId = await editor.getAttribute('data-project-id');

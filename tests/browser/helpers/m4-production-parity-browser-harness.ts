@@ -5,6 +5,7 @@ import { ensureProjectWorklets } from '../../../src/common/editor/engine/effect-
 import { buildProjectGraph } from '../../../src/common/editor/engine/project-graph.ts';
 import { disposeGraph } from '../../../src/common/editor/engine/transport-scheduler.ts';
 import { createM4ProductionParityEngineProject } from '../../../src/common/editor/quality/m4-production-parity-workload.ts';
+import { createFixtureArray } from '../../helpers/generated-fixture-arrays.ts';
 
 export type M4ProductionParityRenderMode = 'preview' | 'export';
 
@@ -69,10 +70,7 @@ export async function renderM4ProductionParityProductionPath(
 		const plan = graph.pathPdcPlanV21;
 		if (!plan) throw new Error('The M4 production parity workload did not select the V21 graph.');
 		return Object.freeze({
-			channels: Object.freeze(Array.from(
-				{ length: channelCount },
-				(_, channel) => rendered.getChannelData(channel).slice(),
-			)),
+			channels: Object.freeze(createFixtureArray(channelCount, channel => rendered.getChannelData(channel).slice())),
 			evidence: Object.freeze({
 				schemaVersion: 1,
 				schedulerMode,
@@ -90,7 +88,7 @@ export async function renderM4ProductionParityProductionPath(
 
 function validateInput(input: readonly Float32Array[], channelCount: number): number {
 	if (!Array.isArray(input) || input.length !== channelCount) {
-		throw new RangeError(`The M4 production render requires exactly ${String(channelCount)} channels.`);
+		throw new RangeError(`The M4 production render requires exactly ${channelCount} channels.`);
 	}
 	const frameCount = input[0]?.length ?? 0;
 	if (!Number.isSafeInteger(frameCount) || frameCount < 1 || input.some((channel) => (

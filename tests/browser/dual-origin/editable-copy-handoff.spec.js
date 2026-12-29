@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../../helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { createSoundscaperProject } from '../../../src/soundscaper/editor-project.ts';
 import { createSoundscaperScapeNativeRuntime } from '../../../src/soundscaper/editor-scape-native.ts';
@@ -170,7 +170,7 @@ test('a blocked editable-copy popup recovers through downloaded archive and repo
 				destination: { projectId: intent.destination.projectId, schemaFamily: 'framescaper' },
 			},
 		});
-		expect(sidecar.archiveSha256).toBe(createHash('sha256').update(archiveBytes).digest('hex'));
+		expect(sidecar.archiveSha256).toBe(fixtureSha256(archiveBytes));
 		await expect(source.getByRole('listitem').filter({ hasText: sidecarName })).toBeVisible();
 
 		const repeatedArchiveName = archiveName.replace(/\.fscape$/u, ' (1).fscape');

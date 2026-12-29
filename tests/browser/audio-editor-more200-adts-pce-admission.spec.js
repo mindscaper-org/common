@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
 import { aacLcAdtsPceFixture } from '../helpers/os-audio-codec-fixtures.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 for (const pce of [false, true]) for (const generic of [false, true]) test(`AAC programme configuration preserves native import PCM (PCE=${pce}, generic=${generic})`, async ({ page }) => {
 	await disableNativeSavePicker(page); const editor = await bootEditor(page, '/embed/en/');
@@ -38,8 +39,7 @@ for (const pce of [false, true]) for (const generic of [false, true]) test(`AAC 
 		expect(source).toMatchObject({ sampleRate: expected.sampleRate, frameCount: expected.frames });
 		const [, payload] = Object.entries(entries).find(([name]) => name.endsWith('.f32c')); const bytes = Buffer.from(payload);
 		expect(bytes.readUInt32LE(0)).toBe(expected.frames);
-		for (let channel = 0; channel < 2; channel++) expect(Array.from({ length: expected.frames }, (_, frame) =>
-			bytes.readFloatLE(4 + (channel * expected.frames + frame) * 4))).toEqual(expected.channels[channel]);
+		for (let channel = 0; channel < 2; channel++) expect(createFixtureArray(expected.frames, frame => bytes.readFloatLE(4 + (channel * expected.frames + frame) * 4))).toEqual(expected.channels[channel]);
 	} else {
 		// The healthy incremental route keeps its authored source clock independently of hardware.
 		expect(source).toMatchObject({ sampleRate: 48_000, frameCount: 6144 });

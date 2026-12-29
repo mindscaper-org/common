@@ -5,6 +5,7 @@ import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseExportProjectFileAction, disableNativeSavePicker, downloadBytes } from './audio-editor-test-helpers.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { surroundAvWebmFixture } from '../helpers/ordinary-ogg-opus-fixture.ts';
+import { createFixtureArray } from '../helpers/generated-fixture-arrays.ts';
 
 test('File Import and native Save retain all six channels extracted from an ordinary video', async ({ page }, testInfo) => {
 	// Decode, import publication and native Save each need their own bounded wait.
@@ -56,7 +57,7 @@ test('File Import and native Save retain all six channels extracted from an ordi
 	expect(source.frameCount).toBeGreaterThanOrEqual(3840);
 	expect(pcm.length).toBe(4 + source.frameCount * 6 * 4);
 	for (let channel = 0; channel < 6; channel++) {
-		const actual = Array.from({ length: source.frameCount }, (_, frame) => pcm.readFloatLE(4 + (channel * source.frameCount + frame) * 4));
+		const actual = createFixtureArray(source.frameCount, frame => pcm.readFloatLE(4 + (channel * source.frameCount + frame) * 4));
 		expect(Math.max(...actual)).toBeGreaterThan(.001);
 		if (expected.state === 'decoded') {
 			expect(actual.slice(0, expected.frames)).toEqual(expected.channels[channel]);

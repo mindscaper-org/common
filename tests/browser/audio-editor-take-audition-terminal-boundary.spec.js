@@ -6,9 +6,10 @@ import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import { createTakeFitProject } from '../helpers/take-fit-project.ts';
 import { createProjectStore } from '../../src/common/editor/storage.js';
 import { exportScapeProject } from '../../src/common/editor/scape-project.js';
+import { createFixtureSamples } from '../helpers/generated-fixture-arrays.ts';
 
 for (const reopen of [true, false]) {
-	test(`Take audition replays after natural end, reopening dialog=${String(reopen)}`, async ({ page }) => {
+	test(`Take audition replays after natural end, reopening dialog=${reopen}`, async ({ page }) => {
 		await page.addInitScript(() => {
 			globalThis.__takeAuditionOutputs = [];
 			const connect = AudioNode.prototype.connect;
@@ -35,8 +36,7 @@ for (const reopen of [true, false]) {
 			for (const source of project.sources) {
 				const writer = await store.beginSourceWrite(source.storageKey, source);
 				for (let offset = 0; offset < source.frameCount; offset += source.chunkFrames) {
-					await writer.write([Float32Array.from({ length: Math.min(source.chunkFrames, source.frameCount - offset) },
-						(_, frame) => .2 * Math.sin(2 * Math.PI * 440 * (frame + offset) / 48_000))]);
+					await writer.write([createFixtureSamples(Math.min(source.chunkFrames, source.frameCount - offset), frame => .2 * Math.sin(2 * Math.PI * 440 * (frame + offset) / 48_000))]);
 				}
 				await writer.commit();
 			}
