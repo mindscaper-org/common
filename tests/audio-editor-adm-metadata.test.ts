@@ -87,8 +87,8 @@ test('authored ADM preserves distinct programme and content languages', () => {
 	assert.match(xml, /audioContentLanguage="fra"/u);
 	const roundTripped = readAdmBedMetadata(parseAdmAxml(xml));
 	assert.equal(roundTripped?.language, '');
-	assert.equal(roundTripped?.programmeLanguage, 'eng');
-	assert.equal(roundTripped?.contentLanguage, 'fra');
+	assert.equal(roundTripped.programmeLanguage, 'eng');
+	assert.equal(roundTripped.contentLanguage, 'fra');
 });
 
 test('ADM AXML generation is deterministic and uses BS.2094-2 common definitions', () => {

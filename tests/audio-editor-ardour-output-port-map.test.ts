@@ -40,7 +40,7 @@ test('Ardour File Open restores explicitly named stereo port maps on a single au
 		assert.ok(auxiliary);
 		const edge = project.mixer.edges.find(edge => edge.kind === 'assignment' && edge.source.kind === 'track' && edge.source.id === trackId);
 		assert.deepEqual(edge?.destination, { kind: 'mixer-node', id: auxiliary.id });
-		assert.deepEqual(edge?.channelMap, expectedMap);
+		assert.deepEqual(edge.channelMap, expectedMap);
 		return audioBufferChannels(await engine.renderMix({ startFrame: 28_000, endFrame: 32_000, includeTail: false })).map(channel => channel.slice());
 	};
 	const expected = await openAndRender(session([[targetNames[0]!], [targetNames[1]!]], [[sourceNames[0]!], [sourceNames[1]!]]), [0, 1]);

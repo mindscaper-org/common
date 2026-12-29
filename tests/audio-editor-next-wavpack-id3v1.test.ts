@@ -46,6 +46,6 @@ for (const trackNumber of [null, 7]) test(`File Open retains a WavPack recording
 		const contribution = normalizeSourceProvenance(source.provenance, 'imported source').contributions[0];
 		assert.deepEqual(contribution?.metadata.normalized, { title: 'Field café', artist: 'Ada', album: 'Album', date: '2026',
 			comment: 'The comment', genre: 'Rock', ...(trackNumber !== null && { trackNumber }) });
-		assert.deepEqual(contribution?.warnings, []);
+		assert.deepEqual(contribution.warnings, []);
 	} finally { await controller.dispose(); }
 });

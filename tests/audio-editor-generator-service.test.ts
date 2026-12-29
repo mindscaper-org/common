@@ -363,7 +363,7 @@ test('generation on an empty timeline prepares source, track, and clip in one ba
 	assert.equal(clipId, 'clip-3');
 	const batch = fixture.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') return;
+	if (batch.type !== 'batch') return;
 	assert.deepEqual(batch.commands.map(({ type }) => type), ['source/add', 'track/add', 'clip/add']);
 	assert.deepEqual(fixture.commits[0]?.selection, { selectTrackId: 'track-2', selectClipId: 'clip-3' });
 });
@@ -385,7 +385,7 @@ test('labelled silence lifts each region and refills it from one generated sourc
 	assert.equal(fixture.commits.length, 1);
 	const batch = fixture.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') return;
+	if (batch.type !== 'batch') return;
 	assert.deepEqual(batch.commands.map((command) => command.type), [
 		'source/add', 'batch', 'clip/add', 'clip/add',
 	]);
@@ -422,7 +422,7 @@ test('labelled silence covers only the part of a label that sits over audio', as
 	assert.deepEqual(fixture.preflights, [84]);
 	const batch = fixture.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') return;
+	if (batch.type !== 'batch') return;
 	const additions = batch.commands.filter((command) => command.type === 'clip/add');
 	assert.deepEqual(
 		additions.map((command) => command.type === 'clip/add'
@@ -502,7 +502,7 @@ for (const operation of ['tone', 'labeled-silence'] as const) {
 			await service.generateSignal('tone', { atFrame: 1_100, durationSeconds: 0.1, frequency: 100 });
 			const command = fixture.commits[0]?.command;
 			assert.equal(command?.type, 'batch');
-			assert.ok(command?.type === 'batch');
+			assert.ok(command.type === 'batch');
 			assert.deepEqual(command.commands.map(({ type }) => type), ['source/add', 'track/add', 'clip/add']);
 		} else {
 			assert.equal(await service.generateLabeledSilence([{ startFrame: 1_100, endFrame: 1_200 }], ['track-a']), true);

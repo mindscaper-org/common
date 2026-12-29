@@ -55,7 +55,7 @@ test('AAF reports an unsupported fade shape while retaining the other linear edg
 	const document = parseAafDocument(fadedSourceClip('FadeLinearPower'));
 	const clip = document.tracks[0]?.clips[0];
 	assert.deepEqual(clip?.fadeOut, { num: 3, den: 20 });
-	assert.equal(clip?.fadeIn, undefined);
+	assert.equal(clip.fadeIn, undefined);
 	assert.ok(document.issues.some(item => item.code === 'aaf.fades-omitted'));
 });
 

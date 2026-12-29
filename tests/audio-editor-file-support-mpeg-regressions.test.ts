@@ -19,6 +19,6 @@ test('Original MP3 export preserves VBR for both CRC-protected Xing layouts', ()
 	for (const offset of [36, 38]) {
 		const settings = originalMpegExportSettings(protectedVbrFrame(offset), 'mp3', 160);
 		assert.equal(settings?.bitRateMode, 'variable');
-		assert.equal(settings?.vbrQuality, 3);
+		assert.equal(settings.vbrQuality, 3);
 	}
 });

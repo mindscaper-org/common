@@ -71,7 +71,7 @@ test('mask/matte graphs are detached, idempotent, closed, and retain vector hand
 	const normalized = normalizeVideoMaskMatteGraphV1(input);
 	const normalizedPath = normalized.nodes.find(({ id }) => id === 'path');
 	assert.equal(normalizedPath?.kind, 'vector-path');
-	if (normalizedPath?.kind !== 'vector-path') throw new Error('Expected vector path.');
+	if (normalizedPath.kind !== 'vector-path') throw new Error('Expected vector path.');
 	assert.deepEqual(normalizedPath.paths[0]?.points[1], {
 		position: { x: 1, y: 0 },
 		inHandle: { x: 0.75, y: -0.25 },

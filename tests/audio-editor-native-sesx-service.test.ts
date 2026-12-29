@@ -160,7 +160,7 @@ test('an explicitly offline SESX cut keeps its authored span without masking ove
 	assert.equal(playable?.durationFrames, 4_800);
 	assert.deepEqual([offline?.timelineStartFrame, offline?.durationFrames, offline?.sourceStartFrame, offline?.sourceDurationFrames],
 		[1_800, 6_000, 12_000, 4_000]);
-	assert.notEqual(playable?.sourceId, offline?.sourceId);
+	assert.notEqual(playable.sourceId, offline?.sourceId);
 	assert.deepEqual(result.project.sources.filter(isOfflineInterchangeAudioSource).map(source => source.id), [offline?.sourceId]);
 	assert.deepEqual(desktop.calls, [{ relativePath: 'Audio/first.wav' }]);
 });

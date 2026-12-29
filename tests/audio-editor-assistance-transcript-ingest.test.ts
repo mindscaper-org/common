@@ -67,7 +67,7 @@ test('words are clamped inside their segment and kept ordered', () => {
 		],
 	);
 	assert.ok(report.conformedBoundaries >= 3);
-	assert.equal(segment?.text, 'early overlapping late', 'text derives from the kept words');
+	assert.equal(segment.text, 'early overlapping late', 'text derives from the kept words');
 });
 
 test('boundaries are clamped inside the media when its length is known', () => {

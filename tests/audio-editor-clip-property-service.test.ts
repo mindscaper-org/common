@@ -54,7 +54,7 @@ test('Reset clears stored independent pitch while retaining linked pitch mode', 
 	harness.service.resetClipPitchSpeed('active');
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected a reset transform.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected a reset transform.');
 	assert.equal(command.transforms[0]?.changes.pitchCents, 0);
 	assert.equal(command.transforms[0]?.changes.speedRatio, 1);
 	assert.equal(command.transforms[0]?.changes.linkPitchAndTempo, undefined);
@@ -127,7 +127,7 @@ test('merged property edits validate every clip before one undoable commit and p
 	assert.equal(harness.commits[0]?.selection, undefined);
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected one bulk transform.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected one bulk transform.');
 	assert.deepEqual(command.transforms.map(transform => transform.clipId), ['active', 'companion']);
 	const invalid = createHarness(projectFixture());
 	assert.throws(() => invalid.service.setClipsTimePitch(['active', 'removed'], { speedRatio: 2 }));
@@ -285,7 +285,7 @@ test('left-edge grouped stretching clamps companions at the timeline origin', ()
 
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected a grouped stretch.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected a grouped stretch.');
 	assert.deepEqual(command.transforms.map(({ clipId, changes }) => ({
 		clipId,
 		timelineStartFrame: changes.timelineStartFrame,

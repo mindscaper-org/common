@@ -81,7 +81,7 @@ test('a grouped neighbour whose envelope points collide still renders', () => {
 	assert.equal(neighbour?.durationFrames, 100);
 	// Frames 10 and 11 both scale onto frame 1; the later point is the value the
 	// material carries out of the region that collapsed.
-	assert.deepEqual(neighbour?.envelope, [{ frame: 1, value: 0.9 }, { frame: 90, value: 0.5 }]);
+	assert.deepEqual(neighbour.envelope, [{ frame: 1, value: 0.9 }, { frame: 90, value: 0.5 }]);
 });
 
 test('points that stay distinct keep every value, scaled', () => {

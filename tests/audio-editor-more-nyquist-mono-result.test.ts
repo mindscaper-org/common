@@ -63,7 +63,7 @@ test('Nyquist mono duplication charges the delivered stereo extent without copyi
 	const mono = { type: 'audio', channels: [new Float32Array(4)], channelCount: 1 };
 	const stereo = conformNyquistTargetChannels(mono, 2);
 	assert.equal(stereo?.channels?.length, 2);
-	assert.equal(stereo?.channels?.[0], mono.channels[0]); assert.equal(stereo?.channels?.[1], mono.channels[0]);
+	assert.equal(stereo.channels?.[0], mono.channels[0]); assert.equal(stereo.channels?.[1], mono.channels[0]);
 	assert.equal(nyquistAudioResultBytes(stereo), 32); assert.equal(mono.channels.length, 1);
 	assert.equal(conformNyquistTargetChannels(mono, 1), mono);
 	assert.equal(conformNyquistTargetChannels(mono, 4), mono);

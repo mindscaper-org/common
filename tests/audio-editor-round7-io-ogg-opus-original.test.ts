@@ -13,7 +13,7 @@ for (const extension of ['ogg', 'opus'] as const) test(`the same ordinary Ogg Op
 		channelCount: 1, frameCount: 48_000 };
 	const settings = await resolveDesktopOriginalExportSettings(file, [source]);
 	assert.equal(settings?.format, 'opus');
-	assert.equal(settings?.sampleRate, 48_000);
+	assert.equal(settings.sampleRate, 48_000);
 	assert.ok(settings);
 	const project = createSoundscaperProject({ id: 'voice', sampleRate: 48_000, sources: [source],
 		tracks: [{ id: 'track', name: 'Programme', clipIds: ['voice-clip'] }],

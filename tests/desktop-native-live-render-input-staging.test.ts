@@ -118,7 +118,7 @@ test('baseline image-sequence delivery revalidates its live carrier', async () =
 		});
 		const [grant] = await materialized;
 		assert.equal(grant?.type, 'file');
-		assert.equal(grant?.sha256, trailer.sha256);
+		assert.equal(grant.sha256, trailer.sha256);
 		await staging.settle(imageSequence, 'succeeded');
 	} finally { await rm(root, { recursive: true, force: true }); }
 });

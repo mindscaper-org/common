@@ -73,8 +73,8 @@ test('an installed archive effect appears in Legacy and can be removed', () => {
 	}, { openNyquist: (pluginId: string) => { opened.push(pluginId); } });
 	const item = reader('legacy').find((candidate: { id: string }) => candidate.id === id);
 	assert.equal(item?.label, 'Test Effect');
-	assert.equal(item?.disabled, false);
-	item?.onClick();
+	assert.equal(item.disabled, false);
+	item.onClick();
 	assert.deepEqual(opened, [id]);
 	store.remove(id);
 	const afterRemoval = createNyquistPluginMenuItems({

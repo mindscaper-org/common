@@ -37,7 +37,7 @@ test('MP28: Make Stereo preserves mute and solo when merging the two tracks', as
 	await controller.actions.track.makeStereo('left', 'right');
 	const merged = controller.project?.tracks.find(({ id }) => id === 'left');
 	assert.equal(merged?.mute, true);
-	assert.equal(merged?.solo, true);
+	assert.equal(merged.solo, true);
 	controller.actions.edit.undo();
 	controller.actions.track.update('right', { mute: false });
 	await assert.rejects(controller.actions.track.makeStereo('left', 'right'), /mono tracks/iu);

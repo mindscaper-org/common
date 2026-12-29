@@ -42,10 +42,10 @@ for (const productId of ['soundscaper', 'framescaper'] as const) {
 		assert.equal(project.tracks.find(({ id }) => id === published.trackId)?.mute, true);
 		const clip = project.clips.find(({ id }) => id === published.clipId);
 		assert.equal(clip?.timelineStartFrame, 100);
-		assert.equal(clip?.sourceStartFrame, 0);
-		assert.equal(clip?.durationFrames, 480);
-		assert.equal(clip?.gain, 1, 'the prepared clip already includes authored clip gain');
-		assert.equal(clip?.avLinkId, null);
+		assert.equal(clip.sourceStartFrame, 0);
+		assert.equal(clip.durationFrames, 480);
+		assert.equal(clip.gain, 1, 'the prepared clip already includes authored clip gain');
+		assert.equal(clip.avLinkId, null);
 		assert.deepEqual(host.saved.get(published.sourceId), host.result);
 		assert.deepEqual(host.activated, [published.sourceId], 'the rendered source is playable before publication');
 		await assert.rejects(prepared.apply({ channels: host.result, sampleRate: 48_000 }), /closed|completed/u);
@@ -72,7 +72,7 @@ for (const productId of ['soundscaper', 'framescaper'] as const) {
 			project: blocked.project(), selectedClipId: blocked.selection.clipId,
 			editingBlocked: false, readOnly: false }, () => { opens += 1; })[0];
 		assert.equal(refused?.disabled, true, 'the actual canonical preparation has already refused this native clip');
-		assert.equal(refused?.onClick, undefined);
+		assert.equal(refused.onClick, undefined);
 	});
 }
 

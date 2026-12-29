@@ -92,7 +92,7 @@ test('web Desktop services contains Blender sync and a named MCP download offer'
 	assert.equal(tools?.items?.some(({ id }) => id?.startsWith('blender-')), false);
 	const mcp = findMenuItem(menus, 'desktop-mcp-connection');
 	assert.equal(mcp?.label, 'MCP connection');
-	mcp?.onClick?.();
+	mcp.onClick?.();
 	assert.equal(prompts, 1);
 	const localized = exposeWebDesktopCommands([], {
 		productId: 'soundscaper', locale: 'de', copy: { ...EDITOR_ENGLISH_COPY, 'ui.desktopMcp.connection': 'MCP-Verbindung' },

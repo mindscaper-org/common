@@ -31,7 +31,7 @@ test('File Import then Overwrite retains Broadcast WAVE metadata in an ordinary 
 	assert.equal(original?.settings.format, 'bwf');
 	const project = createCurrentAudioEditorProject({ id: 'project', title: 'Dialogue', sampleRate: 48_000,
 		metadata: { bext: { description: 'Location dialogue', timeReference: '172800000' } } });
-	const plan = createExportPlan(project, { ...original?.settings, range: { startFrame: 0, endFrame: 2400 } });
+	const plan = createExportPlan(project, { ...original.settings, range: { startFrame: 0, endFrame: 2400 } });
 	assert.equal(plan.bext?.description, 'Location dialogue');
 	assert.equal(plan.bext?.timeReference, '172800000');
 });
@@ -41,5 +41,5 @@ test('an ordinary floating-point WAV with iXML retains its supported WAV deliver
 		ixml: normalizeIxmlMetadata({ project: 'Location interview' }) });
 	const original = await importOriginal(new File([new Uint8Array(bytes).buffer], 'Float.wav'));
 	assert.equal(original?.settings.format, 'wav');
-	assert.equal(original?.settings.sampleFormat, 'float32');
+	assert.equal(original.settings.sampleFormat, 'float32');
 });

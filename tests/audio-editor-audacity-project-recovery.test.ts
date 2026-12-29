@@ -173,7 +173,7 @@ for (const omitStart of [false, true]) test(`missing AUP3 blocks become exactly 
 		assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0, 0, 0, -0.25]);
 		const loss = recovered.compatibilityReport.items.find((item) => item.code === 'RECOVERED_AUDIO_SILENCE');
 		assert.equal(loss?.data.blockId, 2);
-		assert.equal(loss?.data.silentFrames, 3);
+		assert.equal(loss.data.silentFrames, 3);
 		assert.equal(inspectAudacityRecovery(database).canRepair, true);
 		assert.deepEqual(database.export(), before);
 	} finally { database.close(); }
@@ -301,7 +301,7 @@ for (const invalidId of [0, -1]) {
 			assert.deepEqual(await samples(database, recovered, decoded.sources[0] as Aup4ImportSourcePlan), [0.25, -0.5, 0, 0, 0, -0.25]);
 			const repair = recovered.compatibilityReport.items.find((item) => item.code === 'RECOVERED_AUDIO_SILENCE');
 			assert.equal(repair?.data.blockId, invalidId);
-			assert.equal(repair?.data.silentFrames, 3);
+			assert.equal(repair.data.silentFrames, 3);
 			assert.deepEqual(database.export(), before);
 		} finally { database.close(); }
 	});

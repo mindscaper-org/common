@@ -66,7 +66,7 @@ test('recording recovery persists the transport rate with the capture sample rat
 	await repository.append(lane, 'lane', segment);
 	const recovered = await repository.load('project');
 	assert.equal(recovered?.lanes[0]?.destination.transportRate, 0.5);
-	assert.equal(recovered?.lanes[0]?.destination.sampleRate, 48_000);
+	assert.equal(recovered.lanes[0]?.destination.sampleRate, 48_000);
 });
 
 test('recovery places varispeed checkpoints end to end using their original PCM', async () => {

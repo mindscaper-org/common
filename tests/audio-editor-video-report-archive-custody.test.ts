@@ -123,7 +123,7 @@ for (const frozen of [false, true]) test(`actual retime frozen=${frozen} preserv
 	const curve = normalizeVideoRetimeCurveV16(recipient.project.clips[0]?.retimeMap, { sequenceFrameCount: 27, sourceInFrame: 0, sourceFrameCount: 13 });
 	if (frozen) {
 		assert.deepEqual(curve?.points, [{ outerFrame: 0, sourceFrame: { num: 2, den: 1 } }, { outerFrame: 27, sourceFrame: { num: 2, den: 1 } }]);
-		assert.deepEqual(curve?.segments, [{ mode: 'freeze' }]);
+		assert.deepEqual(curve.segments, [{ mode: 'freeze' }]);
 	} else assert.equal(curve, null);
 	const result = await recipient.controller.actions.export.exportEdl();
 	const report = deliveredVideoReport(result);

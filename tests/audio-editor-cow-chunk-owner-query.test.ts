@@ -25,10 +25,10 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	padding.mock.restore();
 	assert.equal(paddedIndices.length, 1, 'a chunk index is formatted once across its entire owner inventory');
 	assert.equal(owner?.ownerIndex, 88);
-	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
+	assert.deepEqual(new Uint8Array(owner.record.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
 	if (transactions) assert.equal(transactions.mock.callCount(), 2, 'two <=64-key transactions instead of 89 serialized full-payload lookups');
 	if (presence) assert.equal(presence.mock.callCount(), 89, 'memory stops at the first present owner');
-	new Uint8Array(owner?.record.payload as ArrayBuffer).fill(9);
+	new Uint8Array(owner.record.payload as ArrayBuffer).fill(9);
 	assert.deepEqual(new Uint8Array((await records.chunk(tokens[88]!, 3))?.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
 	assert.equal(await records.firstChunk(tokens, 4), null);
 	// A freshly added newer record must never be hidden by an absence/owner memo.
@@ -49,15 +49,15 @@ test('a newest IndexedDB owner reads directly and older candidates remain key-pr
 
 	const owner = await records.firstChunk(['overlay'], 3);
 	assert.equal(owner?.ownerIndex, 0);
-	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.deepEqual(new Uint8Array(owner.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(await records.firstChunk(['overlay'], 4), null);
 	const newest = await records.firstChunk(['overlay', ...createFixtureArray(63, (index) => `older-${index}`)], 3);
 	assert.equal(newest?.ownerIndex, 0);
-	assert.deepEqual(new Uint8Array(newest?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.deepEqual(new Uint8Array(newest.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
 	const last = await records.firstChunk(['newer-without-chunk', 'overlay'], 3);
 	assert.equal(last?.ownerIndex, 1);
-	assert.deepEqual(new Uint8Array(last?.record.payload as ArrayBuffer), Uint8Array.of(7));
+	assert.deepEqual(new Uint8Array(last.record.payload as ArrayBuffer), Uint8Array.of(7));
 	assert.equal(indexedDB.stats.getKeyRequests.length, 0);
 	await assert.rejects(records.firstChunk(['newer-without-chunk', 'overlay', 'older-overlay'], 3), (error: unknown) => error === failure);
 });
@@ -92,7 +92,7 @@ test('memory owner lookup stops building candidate keys when the newest row is p
 	});
 	const owner = await records.firstChunk(observed, 0);
 	assert.equal(owner?.ownerIndex, 0);
-	assert.deepEqual(new Uint8Array(owner?.record.payload as ArrayBuffer), Uint8Array.of(11));
+	assert.deepEqual(new Uint8Array(owner.record.payload as ArrayBuffer), Uint8Array.of(11));
 	assert.equal(lastTokenReads, 1, 'bounds validation may inspect the older token, but a winning head needs no key for it');
 });
 

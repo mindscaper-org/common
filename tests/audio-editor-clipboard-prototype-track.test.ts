@@ -53,7 +53,7 @@ for (const sourceTrackId of ['__proto__', 'constructor', 'toString']) {
 		assert.deepEqual(command.commands.map(({ type }) => type), ['track/add', 'clipboard/paste']);
 		const paste = command.commands[1];
 		assert.equal(paste?.type, 'clipboard/paste');
-		if (paste?.type === 'clipboard/paste') {
+		if (paste.type === 'clipboard/paste') {
 			assert.equal(paste.trackMap?.[sourceTrackId], 'track-created');
 		}
 	});

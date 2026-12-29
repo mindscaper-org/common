@@ -121,7 +121,7 @@ test('queue and proxy execution require a mounted capacity authority', () => {
 	for (const id of ['persistent-render-queue', 'encode-mov-prores-proxy']) {
 		const entry = report.entries.find((candidate) => candidate.id === id);
 		assert.equal(entry?.state, 'unavailable');
-		assert.match(entry?.detail ?? '', /capacity authority/iu);
+		assert.match(entry.detail ?? '', /capacity authority/iu);
 	}
 });
 
@@ -150,5 +150,5 @@ test('a generic media-host self-test cannot claim V25 professional image-sequenc
 	});
 	const imageSequence = report.entries.find((entry) => entry.id === 'image-sequence-import');
 	assert.equal(imageSequence?.state, 'unavailable');
-	assert.match(imageSequence?.detail ?? '', /full V25 professional source characteristics/iu);
+	assert.match(imageSequence.detail ?? '', /full V25 professional source characteristics/iu);
 });

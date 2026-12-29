@@ -123,7 +123,7 @@ test('an active unknown whole-mix fallback refuses instead of becoming silent co
 	const source = unknownAudioFallbackProject();
 	const compatibility = createSoundscaperProjectFeatureCompatibilityService().evaluate(source);
 	assert.equal(compatibility?.items[0]?.availability, 'unknown');
-	assert.equal(compatibility?.items[0]?.disposition, 'rendered-fallback');
+	assert.equal(compatibility.items[0]?.disposition, 'rendered-fallback');
 	assertUnsupportedDestinationAuthority(
 		source,
 		'framescaper',
@@ -136,7 +136,7 @@ test('unknown bypass authority without a typed visual fallback refuses fail-clos
 	const source = unknownUnclassifiedProject();
 	const compatibility = createSoundscaperProjectFeatureCompatibilityService().evaluate(source);
 	assert.equal(compatibility?.items[0]?.availability, 'unknown');
-	assert.equal(compatibility?.items[0]?.fallback, null);
+	assert.equal(compatibility.items[0]?.fallback, null);
 	assertUnsupportedDestinationAuthority(
 		source,
 		'framescaper',
@@ -154,7 +154,7 @@ test('a Framescaper unknown whole-mix fallback is refused symmetrically', () => 
 		requirementId === 'publisher-future-audio'
 	));
 	assert.equal(requirement?.availability, 'unknown');
-	assert.equal(requirement?.disposition, 'rendered-fallback');
+	assert.equal(requirement.disposition, 'rendered-fallback');
 	assertUnsupportedDestinationAuthority(
 		source,
 		'soundscaper',
@@ -201,7 +201,7 @@ function assertUnsupportedDestinationAuthority(
 				sourceFields.length);
 			const refusal = error.report.roots.find(({ root }) => root === refusedRoot);
 			assert.equal(refusal?.disposition, 'refuse');
-			assert.match(refusal?.reason ?? '', reasonPattern);
+			assert.match(refusal.reason ?? '', reasonPattern);
 			return true;
 		},
 	);

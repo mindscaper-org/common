@@ -32,7 +32,7 @@ test('Auto Duck reconciliation keeps destination-scoped detector preferences for
 		effectId: 'same-effect-id', changes: { params: { duckAmount: -12 } } });
 	const preserved = findRoutes().find(edge => edge.id === firstRack.id);
 	assert.deepEqual(preserved?.source, { kind: 'track', id: 'advanced' });
-	assert.equal(preserved?.level, 0.25);
+	assert.equal(preserved.level, 0.25);
 });
 
 test('materializing detector routes inspects each existing mixer destination once', () => {

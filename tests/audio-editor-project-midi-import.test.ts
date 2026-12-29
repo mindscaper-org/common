@@ -61,7 +61,7 @@ for (const accelerating of [false, true]) test(`Ardour preserves editable MIDI a
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [start, trim, duration]);
 	const midi = readMidiClip(clip);
 	assert.deepEqual(midi?.notes.map(note => [note.startFrame, note.durationFrames, note.pitch]), [[trim, noteDuration, 64]]);
-	assert.equal(midi?.interchange?.events.at(-1)?.frame, releaseControl);
+	assert.equal(midi.interchange?.events.at(-1)?.frame, releaseControl);
 	assert.equal(project.tempoMap.mode, 'sampleLocked');
 	assert.equal(beatToSampleFrame({ num: 4, den: 1 }, project.tempoMap, 48000, 'point'), 133084);
 	assert.ok(plan.report.items.some(item => item.code === 'ardour.tempo-ramp-converted'));

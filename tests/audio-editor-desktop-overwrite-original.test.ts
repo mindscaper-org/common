@@ -30,7 +30,7 @@ test('overwrite remembers original PCM precision, source rate and source channel
 		channelMapping: 'mono', sampleFormat: 'int16', bitDepth: 16, includeTail: false });
 	const floating = await resolveDesktopOriginalExportSettings(wavFile('float.wav', 'float32'), [source]);
 	assert.equal(floating?.sampleFormat, 'float32');
-	assert.equal(floating?.bitDepth, 32);
+	assert.equal(floating.bitDepth, 32);
 });
 
 test('overwrite keeps AIFF integer precision and refuses unsupported WAV precision', async () => {
@@ -39,7 +39,7 @@ test('overwrite keeps AIFF integer precision and refuses unsupported WAV precisi
 	const file = new File([new Uint8Array(encoded).buffer], 'sound.aif');
 	const settings = await resolveDesktopOriginalExportSettings(file, [source]);
 	assert.equal(settings?.format, 'aiff');
-	assert.equal(settings?.sampleFormat, 'int32');
+	assert.equal(settings.sampleFormat, 'int32');
 	const malformed = wavFile();
 	const bytes = new Uint8Array(await malformed.arrayBuffer());
 	new DataView(bytes.buffer).setUint16(34, 8, true);
@@ -50,7 +50,7 @@ test('overwrite retains the declared 20-bit precision within a 24-bit WAV sample
 	const bytes = encodeWav([new Float32Array(4)], { sampleRate: 96_000, bitDepth: 20 });
 	const settings = await resolveDesktopOriginalExportSettings(new File([new Uint8Array(bytes).buffer], '20-bit.wav'), [source]);
 	assert.equal(settings?.sampleFormat, 'int20');
-	assert.equal(settings?.bitDepth, 20);
+	assert.equal(settings.bitDepth, 20);
 });
 
 test('overwrite refuses project files, unsupported extensions and mismatched containers', async () => {
@@ -167,9 +167,9 @@ test('compressed settings preserve FLAC precision and derive MP3 VBR quality fro
 	const settings = await resolveDesktopOriginalExportSettings(new File([mp3], 'Original.mp3'),
 		[{ ...source, originalSampleRate: 44_100, sampleRate: 48_000, frameCount: 48_000 }]);
 	assert.equal(settings?.bitRateMode, 'variable');
-	assert.equal(settings?.bitRate, 128);
-	assert.equal(settings?.vbrQuality, 5, 'Unparsed trailing bytes do not inflate the encoded frame bitrate.');
-	assert.equal(settings?.sampleRate, 44_100);
+	assert.equal(settings.bitRate, 128);
+	assert.equal(settings.vbrQuality, 5, 'Unparsed trailing bytes do not inflate the encoded frame bitrate.');
+	assert.equal(settings.sampleRate, 44_100);
 });
 
 test('MP3 CBR and tagged LAME VBR retain their different bitrate strategies', async () => {
@@ -177,7 +177,7 @@ test('MP3 CBR and tagged LAME VBR retain their different bitrate strategies', as
 	cbr.set([0xff, 0xfb, 0xb0, 0]);
 	const cbrSettings = await resolveDesktopOriginalExportSettings(new File([cbr], 'CBR.mp3'), [source]);
 	assert.equal(cbrSettings?.bitRateMode, 'constant');
-	assert.equal(cbrSettings?.bitRate, 192);
+	assert.equal(cbrSettings.bitRate, 192);
 	const vbr = cbr.slice();
 	vbr.set(new TextEncoder().encode('Xing'), 36);
 	new DataView(vbr.buffer).setUint32(40, 8, false);
@@ -185,7 +185,7 @@ test('MP3 CBR and tagged LAME VBR retain their different bitrate strategies', as
 	vbr.set(new TextEncoder().encode('LAME3.100'), 48);
 	const vbrSettings = await resolveDesktopOriginalExportSettings(new File([vbr], 'VBR.mp3'), [source]);
 	assert.equal(vbrSettings?.bitRateMode, 'variable');
-	assert.equal(vbrSettings?.vbrQuality, 4);
+	assert.equal(vbrSettings.vbrQuality, 4);
 });
 
 test('skipped imports preserve the eligible original and resets release native authority once', async () => {
@@ -229,7 +229,7 @@ test('CRC-protected MP3 VBR tags retain their quality and M4A brands cannot prov
 	mp3.set(new TextEncoder().encode('LAME3.100'), 50);
 	const settings = await resolveDesktopOriginalExportSettings(new File([mp3], 'CRC.mp3'), [source]);
 	assert.equal(settings?.bitRateMode, 'variable');
-	assert.equal(settings?.vbrQuality, 4);
+	assert.equal(settings.vbrQuality, 4);
 	const iso = new Uint8Array(32);
 	iso.set(new TextEncoder().encode('ftypM4A '), 4);
 	assert.equal(await resolveDesktopOriginalExportSettings(new File([iso], 'ALAC.m4a'), [source]), null);
@@ -247,7 +247,7 @@ test('WavPack floating point precision is retained and hybrid data remains ineli
 	view.setUint32(24, 0x1887, true);
 	const settings = await resolveDesktopOriginalExportSettings(new File([bytes], 'float.wv'), [source]);
 	assert.equal(settings?.sampleFormat, 'float32');
-	assert.equal(settings?.bitDepth, 32);
+	assert.equal(settings.bitDepth, 32);
 	view.setUint32(24, 0x188f, true);
 	assert.equal(await resolveDesktopOriginalExportSettings(new File([bytes], 'hybrid.wv'), [source]), null);
 });

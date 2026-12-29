@@ -81,8 +81,8 @@ test('Project management preserves every command action', () => {
 		for (const [id] of commands) {
 			const item = management.items?.find((entry) => entry.id === id);
 			assert.equal(item?.disabled, false, id);
-			assert.equal(typeof item?.onClick, 'function', id);
-			item?.onClick?.();
+			assert.equal(typeof item.onClick, 'function', id);
+			item.onClick?.();
 		}
 		assert.deepEqual(calls, commands.map(([, , action]) => action));
 	}

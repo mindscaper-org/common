@@ -29,6 +29,6 @@ test('Mix and Render captures the resolved musical extent rather than stale scal
 	const controllerProject = { ...project, clips: [clip] };
 	const plan = createMixRenderPlan(controllerProject, [track], 0, 1_000_000);
 	assert.equal(plan?.startFrame, 32000);
-	assert.equal(plan?.endFrame, 64000);
-	assert.equal(plan?.outputFrames, 32000);
+	assert.equal(plan.endFrame, 64000);
+	assert.equal(plan.outputFrames, 32000);
 });

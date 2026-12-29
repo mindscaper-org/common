@@ -126,7 +126,7 @@ test('Ardour imports the remaining mix and preserves an irreducible bus curve in
 	assert.deepEqual(project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'track', id: project.tracks[0]!.id }, parameterId: 'gain' }]);
 	const warning = plan.report.items.find(item => item.code === 'ardour.automation-capacity-omitted');
 	assert.equal(warning?.severity, 'warning');
-	assert.equal(warning?.data.retainedCurve, true);
+	assert.equal(warning.data.retainedCurve, true);
 	const extensions = project.opaqueExtensions;
 	assert.ok(extensions && typeof extensions === 'object' && 'soundscaper.interchange-automation' in extensions);
 	const retained = extensions['soundscaper.interchange-automation'];

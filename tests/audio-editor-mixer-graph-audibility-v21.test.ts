@@ -49,14 +49,14 @@ test('a soloed downstream bus keeps its upstream track audible', () => {
 	const project = routedProject({ busMuted: false, busSolo: true });
 	const audibility = createMixerGraphAudibilityV21(project);
 	assert.equal(audibility?.audibleTrack('voice'), true);
-	assert.equal(audibility?.audibleTrack('music'), false);
+	assert.equal(audibility.audibleTrack('music'), false);
 });
 
 test('a soloed upstream track remains audible through its downstream bus', () => {
 	const project = routedProject({ busMuted: false, voiceSolo: true });
 	const audibility = createMixerGraphAudibilityV21(project);
 	assert.equal(audibility?.audibleTrack('voice'), true);
-	assert.equal(audibility?.audibleTrack('music'), false);
+	assert.equal(audibility.audibleTrack('music'), false);
 });
 
 test('an explicit channel map with no routed channels is silent in the file', () => {
@@ -83,15 +83,15 @@ test('an all-silent master output disconnects every track from the programme', (
 	const project = routedProject({ busMuted: false, programmeChannelMap: [-1, -1] });
 	const audibility = createMixerGraphAudibilityV21(project);
 	assert.equal(audibility?.audibleTrack('voice'), false);
-	assert.equal(audibility?.audibleTrack('music'), false);
+	assert.equal(audibility.audibleTrack('music'), false);
 });
 
 test('a muted VCA silences the strips it holds', () => {
 	const project = vcaProject();
 	const audibility = createMixerGraphAudibilityV21(project);
 	assert.equal(audibility?.audibleTrack('voice'), false);
-	assert.equal(audibility?.reason('voice'), 'muted');
-	assert.equal(audibility?.audibleTrack('music'), true);
+	assert.equal(audibility.reason('voice'), 'muted');
+	assert.equal(audibility.audibleTrack('music'), true);
 });
 
 test('a track reaching only a cue-role output is not in the file', () => {

@@ -35,12 +35,12 @@ test('a video source bound to a timing asset is retained whole, and says why', (
 	const source = plan.sources.find(({ sourceId }) => sourceId === 'cam');
 
 	assert.equal(source?.wholeSourceRetained, true);
-	assert.equal(source?.discardedFrames, 0);
-	assert.deepEqual(source?.retained, [{ startFrame: 0, endFrame: 300 }]);
+	assert.equal(source.discardedFrames, 0);
+	assert.deepEqual(source.retained, [{ startFrame: 0, endFrame: 300 }]);
 	assert.equal(plan.discardedFrames, 0);
 	const item = plan.report.items.find(({ scope }) => scope?.id === 'cam');
 	assert.equal(item?.code, 'trim.source-timing-bound');
-	assert.equal(item?.disposition, 'omitted');
+	assert.equal(item.disposition, 'omitted');
 });
 
 test('a video source with no timing asset still trims to what is used', () => {
@@ -48,8 +48,8 @@ test('a video source with no timing asset still trims to what is used', () => {
 	const source = plan.sources.find(({ sourceId }) => sourceId === 'cam');
 
 	assert.equal(source?.wholeSourceRetained, false);
-	assert.deepEqual(source?.retained, [{ startFrame: 100, endFrame: 110 }]);
-	assert.equal(source?.discardedFrames, 290);
+	assert.deepEqual(source.retained, [{ startFrame: 100, endFrame: 110 }]);
+	assert.equal(source.discardedFrames, 290);
 });
 
 test('a source another camera reads is retained whole, and says why', () => {

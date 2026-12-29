@@ -54,7 +54,7 @@ test('generator Properties commits native duration without invoking the audio so
 		assert.equal(audioCalls, 0, 'generator timing is not audio-source trimming');
 		const saved = history.present.clips.find(item => item.id === clip.id);
 		assert.equal(saved?.sequenceFrameCount, 20, "two seconds in the fixture's 10 fps sequence");
-		assert.equal(saved?.sourceFrameCount, 20);
+		assert.equal(saved.sourceFrameCount, 20);
 		assert.deepEqual(runtime.undo(history).present.clips.find(item => item.id === clip.id), clip);
 		assert.equal(dom.container.querySelector('[data-clip-field="gain"]'), null);
 		assert.equal(dom.container.querySelector('[data-clip-properties-drawer="fading"]'), null);

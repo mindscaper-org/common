@@ -128,8 +128,8 @@ test('lazy spectral runtime generates a source and visible window, then invalida
 		startFrame: 16, endFrame: 32,
 	});
 	assert.ok(window && 'startFrame' in window);
-	assert.equal(window?.startFrame, 16);
-	assert.equal(window?.frameCount, 16);
+	assert.equal(window.startFrame, 16);
+	assert.equal(window.frameCount, 16);
 	assert.equal(fixture.windows.get('clip')?.window, window);
 
 	await fixture.runtime.invalidateSource('source');

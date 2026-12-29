@@ -54,8 +54,8 @@ test('ADL retains a cut offline when its requested source channel is unavailable
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [7, 17, 48_003]);
 	const report = result.report.items.find(item => item.code === 'adl.media-missing');
 	assert.equal(report?.severity, 'warning');
-	assert.equal(report?.data.availableChannelCount, 2);
-	assert.deepEqual(report?.data.requestedChannelIndices, [2]);
+	assert.equal(report.data.availableChannelCount, 2);
+	assert.deepEqual(report.data.requestedChannelIndices, [2]);
 	assert.equal(fixture.state.importing, false);
 });
 

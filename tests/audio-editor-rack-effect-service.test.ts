@@ -480,7 +480,7 @@ test('copying one rack effect inserts an independent configured clone after its 
 	const command = harness.commands.at(-1);
 
 	assert.equal(command?.type, 'effect/add');
-	if (command?.type !== 'effect/add') return;
+	if (command.type !== 'effect/add') return;
 	assert.equal(command.index, 1);
 	assert.notEqual(command.effect?.id, source.id);
 	assert.equal(copiedId, command.effect?.id);

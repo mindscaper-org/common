@@ -171,8 +171,8 @@ test('real controller accepts one reviewed transcript into storage and one undo 
 		));
 		assert.ok(Array.isArray(transcriptTrack?.labels));
 		assert.equal(transcriptTrack.labels[0]?.title, 'Accepted words');
-		assert.equal(transcriptTrack?.labels[0]?.startFrame, 0);
-		assert.equal(transcriptTrack?.labels[0]?.endFrame, 24_000);
+		assert.equal(transcriptTrack.labels[0]?.startFrame, 0);
+		assert.equal(transcriptTrack.labels[0]?.endFrame, 24_000);
 		assert.equal((await store.getMediaAssetMetadata(reference.body.storageKey))?.sha256,
 			reference.body.sha256);
 		assert.ok(await store.loadMediaAsset(reference.body.storageKey));

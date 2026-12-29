@@ -199,6 +199,6 @@ test('a deliberately unregistered same-schema feature reports read-only incompat
 	};
 	const report = createProjectFeatureCompatibilityService(PRODUCT_PROFILES.soundscaper.capabilities).evaluate(project);
 	assert.equal(report?.compatible, false);
-	assert.equal(report?.items[0]?.availability, 'unknown');
-	assert.equal(report?.items[0]?.disposition, 'bypassed');
+	assert.equal(report.items[0]?.availability, 'unknown');
+	assert.equal(report.items[0]?.disposition, 'bypassed');
 });

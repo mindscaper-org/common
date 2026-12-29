@@ -101,7 +101,7 @@ test('every layout parses, cross-checks against its CHNA, and reads back as itse
 		validateAdmChnaConsistency(xml, chna, admBedChannelCount(layout));
 		const read = readAdmBedMetadata(parseAdmAxml(xml));
 		assert.equal(read?.layout, layout, `${layout} round-trips`);
-		assert.equal(read?.bedName, 'Bed');
+		assert.equal(read.bedName, 'Bed');
 	}
 });
 

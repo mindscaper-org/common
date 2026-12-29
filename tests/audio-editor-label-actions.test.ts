@@ -62,7 +62,7 @@ test('F2 dispatches contextual label or clip renaming while pitch keeps its sele
 	};
 	const renameLabel = resolveAudioEditorShortcutHandler('rename-item', { actionRuntime: runtime });
 	assert.equal(renameLabel, fixture.actions.renameItem);
-	renameLabel?.();
+	renameLabel();
 	assert.deepEqual(fixture.requests, [['edit-label', { trackId: 'labels', labelId: 'existing-label' }]]);
 	assert.equal(resolveAudioEditorShortcutHandler('clip-pitch-speed', { actionRuntime: runtime }), null);
 	selected = true;

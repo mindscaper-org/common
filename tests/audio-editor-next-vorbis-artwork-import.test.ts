@@ -68,6 +68,6 @@ test('File Open decodes an exported Vorbis recording with an ordinary cover imag
 			'album art must not change any decoded PCM sample');
 		const contribution = normalizeSourceProvenance(source.provenance, 'source').contributions[0];
 		assert.equal(contribution?.metadata.normalized.title, 'Programme');
-		assert.ok(contribution?.attachments.some(attachment => attachment.byteLength === png.length));
+		assert.ok(contribution.attachments.some(attachment => attachment.byteLength === png.length));
 	} finally { await controller.dispose(); globalThis.fetch = originalFetch; }
 });

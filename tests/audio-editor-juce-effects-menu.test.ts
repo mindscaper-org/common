@@ -33,7 +33,7 @@ test('JUCE effects cannot mutate read-only projects or run without an audio trac
 			snapshot, effectTargetAvailable: true, ...overrides }, { open: () => { ++calls; } });
 		const category = items.effect.find(({ id }) => id === 'juce-effects');
 		assert.equal(category?.items?.length, labels.length);
-		assert.ok(category?.items?.every(({ disabled, onClick }) => disabled && !onClick));
+		assert.ok(category.items?.every(({ disabled, onClick }) => disabled && !onClick));
 		assert.equal(calls, 0);
 	}
 });

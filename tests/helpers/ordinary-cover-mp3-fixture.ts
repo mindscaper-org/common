@@ -48,8 +48,8 @@ export async function ordinaryCoverMp3Fixture(illustrated: boolean): Promise<Fil
 	try {
 		const audio = await readback.getPrimaryAudioTrack();
 		assert.equal(audio?.codec, 'mp3');
-		assert.equal(audio?.sampleRate, 48_000);
-		assert.equal(audio?.numberOfChannels, 1);
+		assert.equal(audio.sampleRate, 48_000);
+		assert.equal(audio.numberOfChannels, 1);
 		assert.ok(await readback.computeDuration() > 0.9);
 		const tags = await readback.getMetadataTags();
 		assert.equal(tags.images?.length ?? 0, illustrated ? 2 : 0);

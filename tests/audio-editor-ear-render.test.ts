@@ -27,8 +27,8 @@ test('EAR is opt-in, resolves output width, and refuses ambiguous deliveries', (
 	assert.equal(resolveEarDelivery(metadata, { mode: 'mix', format: 'wav' }), null);
 	const plan = resolveEarDelivery(metadata, { mode: 'mix', format: 'wav', earLayout: '7.1.4' });
 	assert.equal(plan?.channelCount, 12);
-	assert.equal(plan?.sourceChannelCount, 7);
-	assert.equal(plan?.layout, '7.1.4');
+	assert.equal(plan.sourceChannelCount, 7);
+	assert.equal(plan.layout, '7.1.4');
 	for (const options of [
 		{ mode: 'stems' }, { format: 'bw64' }, { binaural: true }, { earLayout: 'unknown' },
 	]) assert.throws(() => resolveEarDelivery(metadata, { mode: 'mix', format: 'wav', earLayout: '5.1', ...options }));

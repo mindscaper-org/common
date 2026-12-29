@@ -107,7 +107,7 @@ for (const productId of ['soundscaper', 'framescaper']) {
 			assert.equal(fullscreen.shortcut, 'F11');
 			const view = menus.find((menu) => menu.id === 'view');
 			assert.equal(view?.items?.some((item) => item.id === 'fullscreen'), false);
-			assert.notEqual(view?.items?.at(-1)?.divider, true);
+			assert.notEqual(view.items?.at(-1)?.divider, true);
 			fullscreen.onClick?.();
 			assert.deepEqual(calls, ['fullscreen']);
 		}

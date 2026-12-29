@@ -140,8 +140,8 @@ test('linked NTSC audio uses its companion endpoints and neutral audio metadata 
 			],
 		},
 	});
-	assert.ok(!Object.hasOwn(audioTransform?.changes ?? {}, 'speedRatio'));
-	assert.ok(!Object.hasOwn(audioTransform?.changes ?? {}, 'renderCacheRevision'));
+	assert.ok(!Object.hasOwn(audioTransform.changes ?? {}, 'speedRatio'));
+	assert.ok(!Object.hasOwn(audioTransform.changes ?? {}, 'renderCacheRevision'));
 	assert.deepEqual(previewRanges(plan.previews), [
 		['video', boundary(7, NTSC), boundary(13, NTSC), 100, 104],
 		['audio', boundary(7, NTSC), boundary(13, NTSC), 10_000, 16_000],

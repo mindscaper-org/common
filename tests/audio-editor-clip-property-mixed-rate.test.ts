@@ -70,7 +70,7 @@ test('grouped stretching rate-compensates every companion clip', () => {
 
 	const command = harness.commits[0];
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected a grouped stretch.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected a grouped stretch.');
 	assert.deepEqual(command.transforms.map(({ clipId, changes }) => ({
 		clipId, durationFrames: changes.durationFrames, speedRatio: changes.speedRatio,
 	})), [

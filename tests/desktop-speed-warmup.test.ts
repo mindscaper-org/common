@@ -132,9 +132,9 @@ test('desktop speed evaluates selected modules and contains individual import fa
 		'/assets/mediabunny-hash.js',
 	]);
 	assert.equal(result?.loaded, 2);
-	assert.equal(result?.loadedStylesheets, 1);
+	assert.equal(result.loadedStylesheets, 1);
 	assert.deepEqual(stylesheets, ['/assets/ExportDialog-hash.css']);
-	assert.deepEqual(result?.failed.map(({ file }) => file), ['assets/ExportDialog-hash.js']);
+	assert.deepEqual(result.failed.map(({ file }) => file), ['assets/ExportDialog-hash.js']);
 });
 
 test('desktop speed rejects a manifest for the wrong product and untrusted asset paths', () => {
@@ -180,7 +180,7 @@ test('desktop speed bounds concurrent imports while completing the full manifest
 		loadStylesheet: async () => undefined,
 	});
 	assert.equal(result?.loaded, 27);
-	assert.equal(result?.failed.length, 0);
+	assert.equal(result.failed.length, 0);
 	assert.ok(maximumActive > 1 && maximumActive <= 8);
 });
 

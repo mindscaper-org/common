@@ -148,9 +148,9 @@ test('a binaural delivery reports the renderer that placed it', () => {
 	const report = createDeliveryReportForPlan(plan, { sampleRate: project.sampleRate });
 	const item = report.items.find(({ code }: { code: string }) => code === 'delivery.binaural-render');
 	assert.equal(item?.severity, 'warning');
-	assert.equal(item?.data.renderer, 'parametric-spherical-head');
-	assert.equal(item?.data.bedLayout, '5.1.4');
-	assert.equal(item?.data.objects, 1);
+	assert.equal(item.data.renderer, 'parametric-spherical-head');
+	assert.equal(item.data.bedLayout, '5.1.4');
+	assert.equal(item.data.objects, 1);
 	assert.equal(countUnreportedDeliveryConversions(plan, { sampleRate: project.sampleRate }, report), 0);
 
 	// The refusals stay refusals, at plan time where they can still be acted on.

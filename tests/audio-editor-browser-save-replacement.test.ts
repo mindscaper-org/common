@@ -51,7 +51,7 @@ test('File Save offers a deliberate replacement for a physically missing remembe
 	const file = new File([Uint8Array.from(await readFile(join(fixture.directory, replacementName)))], replacementName);
 	const reopened = await fresh.controller.actions.project.openScape(file, { recover: false });
 	assert.equal(reopened?.project.title, latestTitle);
-	const source = reopened?.project.sources[0];
+	const source = reopened.project.sources[0];
 	assert.ok(source);
 	const pcm: number[] = [];
 	for await (const chunk of fresh.store.readSourceChunks(source.storageKey)) pcm.push(...chunk.channels[0]!);

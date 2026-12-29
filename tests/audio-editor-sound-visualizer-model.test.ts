@@ -82,7 +82,7 @@ test('a sound visualizer survives exact visual plan normalization with its canon
 	const normalized = createUnifiedExactRenderPlan(plan);
 	const visualNode = normalized.nodes.find((node) => node.kind === 'visual');
 	assert.equal(visualNode?.modelKind, 'sound-visualizer');
-	assert.deepEqual(visualNode?.authoredState, authoredState);
+	assert.deepEqual(visualNode.authoredState, authoredState);
 });
 
 test('Framescaper projects project placed sound visualizers into exact visual nodes', () => {
@@ -102,7 +102,7 @@ test('Framescaper projects project placed sound visualizers into exact visual no
 	const node = visual.nodes.find((candidate) => candidate.modelId === 'generator-clip');
 	assert.equal(node?.modelKind, 'sound-visualizer');
 	assert.deepEqual(
-		node?.authoredState && 'source' in node.authoredState
+		node.authoredState && 'source' in node.authoredState
 			? node.authoredState.source.kind === 'generator'
 				? node.authoredState.source.generator : null
 			: null,

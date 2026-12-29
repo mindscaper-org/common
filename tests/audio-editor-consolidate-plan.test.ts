@@ -68,7 +68,7 @@ test('an unreachable original does not stop the run, and the rest still consolid
 	assert.deepEqual(plan.unreachable.map((entry) => entry.sourceId), ['linked-b']);
 	const item = plan.report.items.find((entry) => entry.code === 'consolidate.original-unreachable');
 	assert.equal(item?.severity, 'error');
-	assert.equal(item?.disposition, 'missing');
+	assert.equal(item.disposition, 'missing');
 });
 
 test('incompleteness is on the plan itself, not only buried in the report', () => {

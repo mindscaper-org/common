@@ -207,16 +207,16 @@ test('the delivery report carries both value pairs, normalized or not', async ()
 		computeLoudnessNormalization({ loudnessValue: -30, maxTruePeakLevel: -12 }, R128));
 	const item = normalized.items.find((entry) => entry.code === 'delivery.loudness-normalized');
 	assert.equal(item?.data.measuredLoudnessLufs, -30);
-	assert.equal(item?.data.projectedLoudnessLufs, -23);
-	assert.equal(item?.data.measuredTruePeakDb, -12);
-	assert.equal(item?.data.projectedTruePeakDb, -5);
-	assert.equal(item?.data.targetLufs, -23);
+	assert.equal(item.data.projectedLoudnessLufs, -23);
+	assert.equal(item.data.measuredTruePeakDb, -12);
+	assert.equal(item.data.projectedTruePeakDb, -5);
+	assert.equal(item.data.targetLufs, -23);
 
 	const measuredOnly = createDeliveryReportForPlan(plan, source,
 		computeLoudnessNormalization({ loudnessValue: -18, maxTruePeakLevel: -2 }, null));
 	const measured = measuredOnly.items.find((entry) => entry.code === 'delivery.loudness-measured');
 	assert.equal(measured?.disposition, 'preserved');
-	assert.equal(measured?.data.measuredLoudnessLufs, -18);
+	assert.equal(measured.data.measuredLoudnessLufs, -18);
 });
 
 test('a missed target is a warning in the report, not a footnote', () => {
@@ -273,7 +273,7 @@ test('the report states the delivered values, and says so when they disagree', a
 		withDeliveredLoudness(decision, { loudnessValue: -23.1, maxTruePeakLevel: -5 }));
 	const item = agreeing.items.find((entry) => entry.code === 'delivery.loudness-normalized');
 	assert.equal(item?.data.deliveredLoudnessLufs, -23.1);
-	assert.equal(item?.severity, 'info');
+	assert.equal(item.severity, 'info');
 
 	const disagreeing = createDeliveryReportForPlan(plan, source,
 		withDeliveredLoudness(decision, { loudnessValue: -17, maxTruePeakLevel: -5 }));

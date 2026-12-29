@@ -29,7 +29,7 @@ for (const grouped of [true, false]) for (const operation of ['remove', 'replace
 					nudgeMulticameraEarlier: 'Earlier', nudgeMulticameraLater: 'Later', removeMulticamera: 'Remove group' },
 			}, { execute: command => { captured = command; } });
 			assert.equal(menu?.items[0]?.disabled, false);
-			menu?.items[0]?.onClick();
+			menu.items[0]?.onClick();
 			assert.ok(captured);
 			const plan = planFramescaperMulticameraCommandSequence(PROFILE, project, project.multicameraGroups, captured);
 			assert.ok(plan);

@@ -46,8 +46,8 @@ for (const selectedClip of [false, true]) {
 		}, firstTrackId, secondIndex);
 		const selection = controller.getSnapshot().project?.selection;
 		assert.equal(selection?.startFrame, selectedClip ? 0 : 9_600);
-		assert.equal(selection?.endFrame, selectedClip ? 38_400 : 19_200);
-		assert.deepEqual(selection?.trackIds, [firstTrackId, secondTrackId]);
+		assert.equal(selection.endFrame, selectedClip ? 38_400 : 19_200);
+		assert.deepEqual(selection.trackIds, [firstTrackId, secondTrackId]);
 		assert.equal(engine.getPositionFrames(), 30_000);
 	});
 }

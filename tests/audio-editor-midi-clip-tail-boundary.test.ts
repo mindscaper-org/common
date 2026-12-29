@@ -84,6 +84,6 @@ test('a local boundary pedal release also closes an imported same-onset mode rel
 	const delivered = owner.saves[0]?.bytes; assert.ok(delivered instanceof Uint8Array);
 	const note = parseMidiFile(delivered, { sampleRate: 8000 }).tracks.flatMap(track => track.notes).find(note => note.pitch === 69);
 	assert.equal(note?.onsetStop?.kind, 'all-notes-off');
-	assert.ok(note?.onsetStop?.kind === 'all-notes-off');
+	assert.ok(note.onsetStop?.kind === 'all-notes-off');
 	assert.equal(note.onsetStop.soundEndFrame, 4000);
 });

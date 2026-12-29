@@ -306,7 +306,7 @@ test('regenerating speech retains the authored playback speed and its matching t
 	const regenerated = applySoundscaperProjectCommand(initial, snapshotSoundscaperProjectCommand(state.commands[0]));
 	const clip = regenerated.clips.find(value => value.id === 'voice-clip');
 	assert.equal(clip?.speedRatio, 2);
-	assert.equal(clip?.durationFrames, 12000, 'half a second of new speech retains its authored2x speed');
+	assert.equal(clip.durationFrames, 12000, 'half a second of new speech retains its authored2x speed');
 });
 
 test('regenerating a speech instance retains the private script of its Project Bin template', async () => {

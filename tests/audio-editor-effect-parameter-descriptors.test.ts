@@ -166,7 +166,7 @@ test('Audacity scalar descriptors retain manifest ranges and block every unconsu
 	});
 	assert.match(threshold?.automationBlockReason || '', /worklet|queue/iu);
 	assert.equal(lookahead?.automatable, false);
-	assert.match(lookahead?.automationBlockReason || '', /latency/iu);
+	assert.match(lookahead.automationBlockReason || '', /latency/iu);
 });
 
 test('worklet-backed rack parameters stay nonautomatable until their processors consume the bounded queue', () => {
@@ -332,7 +332,7 @@ function blockReason(
 		candidate.address.kind === 'effect' && candidate.address.parameterId === parameterId
 	));
 	assert.equal(descriptor?.automatable, false);
-	return descriptor?.automationBlockReason || '';
+	return descriptor.automationBlockReason || '';
 }
 
 function parameterDescriptor(

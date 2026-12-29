@@ -328,9 +328,9 @@ test('quality config retains the M4 diagnostic fixture and thresholds', () => {
 	const fixture = quality.fixtures.find(({ id }) => id === 'm4-production-parity-v1');
 	const workload = quality.workloads.find(({ id }) => id === 'm4-production-render-parity');
 	assert.equal(fixture?.kind, 'deterministic-audio-vectors-and-video-golden-frames');
-	assert.equal(fixture?.artifacts?.length, 5);
+	assert.equal(fixture.artifacts?.length, 5);
 	assert.equal(workload?.behavior, 'blocking');
-	assert.equal(workload?.measurementIds.length, 5);
+	assert.equal(workload.measurementIds.length, 5);
 	assert.equal(packageMetadata.scripts['quality:collect:m4-production-parity'],
 		'node scripts/collect-m4-production-parity-quality.mjs');
 });

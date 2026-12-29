@@ -144,7 +144,7 @@ test('a video source is cut on keyframes and the document moves onto the result'
 	// so the copy holds 120..183 — 63 frames — and the clip sits 3 frames in.
 	const trimmed = result.run.sources.find(({ sourceId }) => sourceId === 'vid');
 	assert.equal(trimmed?.outcome, 'trimmed');
-	assert.equal(trimmed?.writtenFrames, 63);
+	assert.equal(trimmed.writtenFrames, 63);
 	assert.equal(ffmpeg.cutFrames(), 63, 'FFmpeg was asked for exactly the frames the copy holds');
 
 	const after = applyEditorCommand(before, result.edit.command!, { now: NOW }) as ProjectRecord;
@@ -197,7 +197,7 @@ test('trim reports a missing source while completing an independent video cut', 
 	assert.equal(result.complete, false);
 	const finding = result.report.items.find(({ code }) => code === 'trim.clip-source-missing');
 	assert.deepEqual(finding?.scope, { kind: 'clip', id: 'a1' });
-	assert.equal(finding?.data.sourceId, 'aud');
+	assert.equal(finding.data.sourceId, 'aud');
 });
 
 test('the same source trimmed twice lands on the same body', async () => {

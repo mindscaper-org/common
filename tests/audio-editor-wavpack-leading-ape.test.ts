@@ -48,7 +48,7 @@ for (const footer of [true, false]) test(`File Open imports leading APEv2 WavPac
         assert.equal(await storedSample(store, source.id, 0), 0.25);
         const contribution = normalizeSourceProvenance(source.provenance, 'imported source').contributions[0];
         assert.deepEqual(contribution?.metadata.normalized, { title: 'Leading archived performance', artist: 'Ada' });
-        assert.deepEqual(contribution?.warnings, []);
+        assert.deepEqual(contribution.warnings, []);
     }
     finally {
         await controller.dispose();

@@ -78,9 +78,9 @@ test('clip materialization runs inside the FIFO and provides publish defaults', 
 	const item = queue.getSnapshot().items[0];
 	assert.deepEqual(calls, ['materialize:clip-a', 'upload:Rendered clip.wav']);
 	assert.equal(item?.status, 'ready-to-publish');
-	assert.equal(item?.title, 'Interview extract');
-	assert.equal(item?.description, 'Recorded with Field microphone');
-	assert.equal(item?.uploadFilename, 'remote-render.wav');
+	assert.equal(item.title, 'Interview extract');
+	assert.equal(item.description, 'Recorded with Field microphone');
+	assert.equal(item.uploadFilename, 'remote-render.wav');
 	assert.equal(queue.getSnapshot().items.length, 1);
 });
 
@@ -176,12 +176,12 @@ test('publishing validates metadata and records the submitted sound', async () =
 	});
 	const submitted = queue.getSnapshot().items[0];
 	assert.equal(submitted?.status, 'submitted');
-	assert.equal(submitted?.title, 'Morning birds');
-	assert.equal(submitted?.description, 'Birds at dawn.');
-	assert.equal(submitted?.license, 'cc-by');
-	assert.equal(submitted?.rightsConfirmed, true);
-	assert.equal(submitted?.soundId, 44);
-	assert.equal(submitted?.remoteStatus, 'pending_moderation');
+	assert.equal(submitted.title, 'Morning birds');
+	assert.equal(submitted.description, 'Birds at dawn.');
+	assert.equal(submitted.license, 'cc-by');
+	assert.equal(submitted.rightsConfirmed, true);
+	assert.equal(submitted.soundId, 44);
+	assert.equal(submitted.remoteStatus, 'pending_moderation');
 });
 
 test('clip provenance restricts relicensing and appends immutable attribution', async () => {
@@ -215,7 +215,7 @@ test('clip provenance restricts relicensing and appends immutable attribution', 
 	await settled(queue);
 	const item = queue.getSnapshot().items[0];
 	assert.deepEqual(item?.allowedLicenses, ['cc-by']);
-	assert.match(item?.attributionText ?? '', /Rain.*Ada.*CC BY/isu);
+	assert.match(item.attributionText ?? '', /Rain.*Ada.*CC BY/isu);
 	await assert.rejects(queue.publish('derived-upload', {
 		title: 'Derived clip', description: 'Edited rain.', tags: ['rain', 'field', 'edited'],
 		categoryId: 'ss-n', license: 'cc0',

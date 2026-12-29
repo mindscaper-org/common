@@ -159,7 +159,7 @@ test('the project markers a sequence delivery cannot place are reported, not dro
 	const omitted = plan.markerInterchangeReport.items
 		.find(({ code }) => code === 'RIFF_MARKER_SOURCE_REPLACED_BY_MASTERING_SEQUENCE');
 	assert.equal(omitted?.disposition, 'omitted');
-	assert.equal(omitted?.data.itemCount, 2);
+	assert.equal(omitted.data.itemCount, 2);
 	assert.ok(
 		createDeliveryReportForPlan(plan, { sampleRate: 48_000 })
 			.items.some(({ code }) => code === 'delivery.marker-interchange'),

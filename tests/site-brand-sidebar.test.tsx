@@ -232,9 +232,9 @@ test('a Framescaper rail names its own workspace and links across to the other o
 		// This build serves Soundscaper, so the peer link is the absolute one.
 		const [active, peer] = context.dom.one('.website-sidebar-nav').querySelectorAll('a');
 		assert.equal(active?.getAttribute('href'), 'https://framescaper.org/en/');
-		assert.equal(active?.textContent, 'Video editor');
+		assert.equal(active.textContent, 'Video editor');
 		assert.equal(peer?.getAttribute('href'), '/en/');
-		assert.equal(peer?.textContent, 'Audio editor');
+		assert.equal(peer.textContent, 'Audio editor');
 	} finally {
 		await context.close();
 	}

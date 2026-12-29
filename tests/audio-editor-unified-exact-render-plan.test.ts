@@ -54,12 +54,12 @@ test('the registry includes every closed unified exact generation', () => {
 		if (version >= 11) {
 			const professional = plan.nodes.find((node) => node.kind === 'professional-media');
 			assert.equal(professional?.imageSequence?.inventory.frameCount, 20);
-			assert.equal(professional?.proxyAttachment?.originalSha256, plan.sources[0]?.contentSha256);
+			assert.equal(professional.proxyAttachment?.originalSha256, plan.sources[0]?.contentSha256);
 		}
 		if (version >= 12) {
 			const effect = plan.nodes.find((node) => node.kind === 'openfx');
 			assert.equal(effect?.state.context, 'retimer');
-			assert.equal(effect?.state.parameters[0]?.keyframes[0]?.frame, 3);
+			assert.equal(effect.state.parameters[0]?.keyframes[0]?.frame, 3);
 		}
 	}
 });

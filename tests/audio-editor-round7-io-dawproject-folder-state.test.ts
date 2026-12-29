@@ -29,7 +29,7 @@ for (const [mute, solo] of [[false, false], [true, false], [false, true], [true,
 	const document = parseDawprojectDocument(exported.projectXml, exported.metadataXml);
 	const channel = document.tracks.find(track => track.name === 'Dialogue')?.channel;
 	assert.equal(channel?.mute?.value, mute, 'the actual folder channel preserves the authored folder gate');
-	assert.equal(channel?.solo, solo);
+	assert.equal(channel.solo, solo);
 	let ordinal = 0;
 	const plan = buildDawprojectProject(document, { media: new Map(), createStableId: prefix => `${prefix}-${++ordinal}` });
 	const imported = importSoundscaperAudacityProject(createAudioEditorProjectV17(plan.project), plan.routingContext);
@@ -53,7 +53,7 @@ test('nested authored folder gates survive decoding and its reported legacy nest
 	const document = parseDawprojectDocument(exported.projectXml, exported.metadataXml);
 	const channel = document.tracks.find(track => track.name === 'Dialogue')?.children[0]?.channel;
 	assert.equal(channel?.mute?.value, true);
-	assert.equal(channel?.solo, true);
+	assert.equal(channel.solo, true);
 	let ordinal = 0;
 	const plan = buildDawprojectProject(document, { media: new Map(), createStableId: prefix => `${prefix}-${++ordinal}` });
 	assert.equal(plan.report.items.some(item => item.code === 'dawproject.nested-bus-converted'), true);
@@ -71,8 +71,8 @@ test('the structure-only audio-free folder profile explicitly reports authored g
 	const exported = createDawprojectExport({ project });
 	const loss = exported.report.items.find(item => item.code === 'dawproject.folder-gates-omitted');
 	assert.deepEqual(loss?.scope, { kind: 'folder', id: 'empty' });
-	assert.deepEqual(loss?.data, { mute: true, solo: true });
-	assert.equal(loss?.severity, 'warning');
+	assert.deepEqual(loss.data, { mute: true, solo: true });
+	assert.equal(loss.severity, 'warning');
 });
 
 for (const [mute, leafMute] of [[false, false], [true, false], [false, true], [true, true]] as const) test(`the real DAWproject save service retains leaf mute=${leafMute} under folder mute=${mute}`, async () => {
@@ -96,7 +96,7 @@ for (const [mute, leafMute] of [[false, false], [true, false], [false, true], [t
 		const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml);
 		const folder = document.tracks.find(track => track.name === 'Dialogue');
 		assert.equal(folder?.channel?.mute?.value, mute);
-		assert.equal(folder?.children.find(track => track.name === 'Voice')?.channel?.mute?.value, leafMute);
+		assert.equal(folder.children.find(track => track.name === 'Voice')?.channel?.mute?.value, leafMute);
 	} finally { await archive.close(); }
 	assert.equal(project.tracks.find(track => track.id === 'voice')?.mute, leafMute);
 });

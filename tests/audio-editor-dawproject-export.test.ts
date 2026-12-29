@@ -202,7 +202,7 @@ test('a stretched clip becomes a two-point warp and says so, and its gain is rep
 	assert.ok(codes(result).includes('dawproject.speed-change-converted'));
 	const features = result.report.items.find((item) => item.code === 'dawproject.clip-features-omitted');
 	assert.deepEqual(features?.data.features, ['gain']);
-	assert.deepEqual(features?.scope, { kind: 'clip', id: 'c2' });
+	assert.deepEqual(features.scope, { kind: 'clip', id: 'c2' });
 });
 
 test('a forward warp map is written point for point', () => {
@@ -326,7 +326,7 @@ test('a clip whose source is missing is reported and left out rather than writte
 	assert.equal(all(result.document, 'Clip').length, 0);
 	const missing = result.report.items.find((item) => item.code === 'dawproject.media-reference-missing');
 	assert.equal(missing?.disposition, 'missing');
-	assert.equal(missing?.severity, 'error');
+	assert.equal(missing.severity, 'error');
 });
 
 test('video clips embed when the caller can supply the container and are reported otherwise', () => {

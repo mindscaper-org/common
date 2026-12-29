@@ -60,9 +60,9 @@ test('AI producers prepare verified Kokoro bundles before runtime staging and re
 	};
 	const verification = action.runs.steps.find(step => step.id === 'bundle');
 	assert.ok(verification);
-	assert.equal(verification?.run, 'node scripts/ci-kokoro-g2p-cache.mjs prepare');
+	assert.equal(verification.run, 'node scripts/ci-kokoro-g2p-cache.mjs prepare');
 	assert.equal(verification.if, undefined, 'even an exact cache hit must reverify the bundle');
 	const saving = action.runs.steps.find(step => step.uses?.startsWith('actions/cache/save@'));
 	assert.equal(saving?.if, "steps.bundle.outputs.reused != 'true'");
-	assert.match(String(saving?.with?.key), /github\.run_id/u, 'a damaged restore can be replaced under a fresh key');
+	assert.match(String(saving.with?.key), /github\.run_id/u, 'a damaged restore can be replaced under a fresh key');
 });

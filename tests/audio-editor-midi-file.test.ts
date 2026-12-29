@@ -36,8 +36,8 @@ test('MIDI roundtrip preserves polyphony, channels, track names, tempos and cont
 	const parsed = parseMidiFile(writeMidiFile(document), { sampleRate: 48_000 });
 	const musicalTrack = parsed.tracks.find(track => track.notes.length > 0);
 	assert.equal(musicalTrack?.name, 'Piano 🎹');
-	assert.deepEqual(musicalTrack?.notes.map(({ id: _id, ...note }) => note), document.tracks[0]?.notes.map(({ id: _id, ...note }) => note));
-	assert.deepEqual(musicalTrack?.events, document.tracks[0]?.events);
+	assert.deepEqual(musicalTrack.notes.map(({ id: _id, ...note }) => note), document.tracks[0]?.notes.map(({ id: _id, ...note }) => note));
+	assert.deepEqual(musicalTrack.events, document.tracks[0]?.events);
 	assert.deepEqual(parsed.tempos.map(tempo => tempo.frame), document.tempos.map(tempo => tempo.frame));
 	for (const [index, tempo] of parsed.tempos.entries()) assert.ok(Math.abs(tempo.bpm - document.tempos[index]!.bpm) < 0.0001);
 	assert.deepEqual(parsed.signatures, document.signatures);

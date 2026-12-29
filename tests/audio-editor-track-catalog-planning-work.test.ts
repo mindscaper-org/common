@@ -52,7 +52,7 @@ test('spreadsheet multi-row destination edits share one current track index', ()
 	try {
 		const command = planClipSpreadsheetEdits(project, project.clips.map(clip => ({ clipId: clip.id, column: 'track', value: 'track-999' })));
 		assert.equal(command?.type, 'clip/transform-many');
-		if (command?.type !== 'clip/transform-many') assert.fail('Expected a batch transform');
+		if (command.type !== 'clip/transform-many') assert.fail('Expected a batch transform');
 		assert.equal(command.transforms.length, count - 1);
 		assert.ok(command.transforms.every(transform => transform.trackId === 'track-999'));
 		assert.ok(visits <= count * 2, `${visits} destination track comparisons`);

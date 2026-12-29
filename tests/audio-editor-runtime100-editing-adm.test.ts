@@ -75,7 +75,7 @@ test('AXML reference indexes retain independent owners and repeated silent UID r
 	const xml = '<audioFormatExtended><audioProgramme audioProgrammeID="APR_1001" audioProgrammeName="One"><audioContentIDRef>ACO_1001</audioContentIDRef></audioProgramme><audioProgramme audioProgrammeID="APR_1002" audioProgrammeName="Two"><audioContentIDRef>ACO_1001</audioContentIDRef></audioProgramme><audioContent audioContentID="ACO_1001" audioContentName="Content"/><audioObject audioObjectID="AO_1001" audioObjectName="Silence"><audioTrackUIDRef>ATU_00000000</audioTrackUIDRef><audioTrackUIDRef>ATU_00000000</audioTrackUIDRef></audioObject></audioFormatExtended>';
 	const document = inspectAdmAxml(xml);
 	assert.deepEqual(document?.programmes.map(programme => programme.contentRefs), [['ACO_1001'], ['ACO_1001']]);
-	assert.deepEqual(document?.objects[0]?.trackUidRefs, ['ATU_00000000', 'ATU_00000000']);
+	assert.deepEqual(document.objects[0]?.trackUidRefs, ['ATU_00000000', 'ATU_00000000']);
 });
 
 test('combined snapshot closure retains zero-level/silent routes and excludes disconnected chains', () => {

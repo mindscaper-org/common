@@ -35,8 +35,8 @@ for (const [productId, createProductItems] of [
 		const items: readonly MenuItem[] = createProductItems(input).effect;
 		const ara = items.find(item => item.id === 'ara-clip-editor');
 		assert.equal(ara?.label, 'Edit selected clip with ARA');
-		assert.equal(ara?.disabled, false);
-		ara?.onClick?.();
+		assert.equal(ara.disabled, false);
+		ara.onClick?.();
 		assert.equal(opens, 1);
 		const filtered = filterProductMenus([{ id: 'effect', items }], {
 			audioEffects: productId === 'soundscaper',
@@ -48,7 +48,7 @@ for (const [productId, createProductItems] of [
 			snapshot: { selectedClipId: 'clip', readOnly: true } }).effect;
 		const disabled = readOnlyItems.find(item => item.id === 'ara-clip-editor');
 		assert.equal(disabled?.disabled, true);
-		assert.equal(disabled?.onClick, undefined);
+		assert.equal(disabled.onClick, undefined);
 	});
 }
 
@@ -62,5 +62,5 @@ test('Soundscaper ARA is unavailable when the focused audio clip is part of a mu
 	}).effect;
 	const ara: MenuItem | undefined = items.find(item => item.id === 'ara-clip-editor');
 	assert.equal(ara?.disabled, true);
-	assert.equal(ara?.onClick, undefined);
+	assert.equal(ara.onClick, undefined);
 });

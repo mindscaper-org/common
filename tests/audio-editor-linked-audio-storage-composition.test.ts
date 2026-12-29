@@ -60,7 +60,7 @@ test('storage composition exposes verified linked WAV PCM through canonical sour
 
 	const metadata = await repositories.sources.getMetadata(source.storageKey);
 	assert.equal(metadata?.storage, 'linked-audio-original-v1');
-	assert.equal(metadata?.frameCount, 4);
+	assert.equal(metadata.frameCount, 4);
 	assert.equal(loads, 1, 'metadata synthesis must not reload the selected body');
 	assert.deepEqual(await repositories.sources.list(), []);
 	const chunk = await repositories.sources.chunk(source.storageKey, 1);

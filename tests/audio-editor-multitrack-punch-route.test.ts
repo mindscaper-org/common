@@ -40,7 +40,7 @@ test('Punch Again waits for the missing assignment and retries on both remembere
 		await assert.rejects(controller.actions.recording.punchAgain(), (error: unknown) => {
 			const diagnostic = localizedErrorMessage(error);
 			assert.ok(diagnostic);
-			assert.equal(diagnostic?.key, 'punchInputAssignmentNamed');
+			assert.equal(diagnostic.key, 'punchInputAssignmentNamed');
 			assert.deepEqual(diagnostic.parameters, { tracks: 'Room' });
 			assert.equal(formatPresentationMessage({ punchInputAssignmentNamed: 'Eingang zuweisen für {tracks}' }, diagnostic),
 				'Eingang zuweisen für Room');
@@ -108,14 +108,14 @@ for (const stage of ['acquire', 'capture'] as const) test(`Punch Again waits for
 		await controller.actions.recording.stop();
 		const projectBefore = controller.getSnapshot().project;
 		assert.ok(projectBefore);
-		assert.equal(projectBefore?.clips.length, 2);
+		assert.equal(projectBefore.clips.length, 2);
 		hardware.releaseHardware('room');
 		if (stage === 'acquire') failures.add('room');
 		else captureFails = true;
 		await assert.rejects(controller.actions.recording.punchAgain(), (error: unknown) => {
 			const diagnostic = localizedErrorMessage(error);
 			assert.ok(diagnostic);
-			assert.equal(diagnostic?.key, 'punchInputUnavailableNamed');
+			assert.equal(diagnostic.key, 'punchInputUnavailableNamed');
 			assert.deepEqual(diagnostic.parameters, { tracks: 'Room' });
 			return true;
 		});

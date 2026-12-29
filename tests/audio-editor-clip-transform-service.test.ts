@@ -22,10 +22,10 @@ test('clip moves preserve selected companions, selection offsets, and one atomic
 	assert.equal(harness.commits.length, 1);
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected an atomic move batch.');
+	if (command.type !== 'batch') assert.fail('Expected an atomic move batch.');
 	const transform = command.commands[0];
 	assert.equal(transform?.type, 'clip/transform-many');
-	if (transform?.type !== 'clip/transform-many') assert.fail('Expected a grouped clip transform.');
+	if (transform.type !== 'clip/transform-many') assert.fail('Expected a grouped clip transform.');
 	assert.deepEqual(transform.transforms, [{
 		clipId: 'active', trackId: 'track-b', changes: { timelineStartFrame: 250 },
 	}, {
@@ -73,7 +73,7 @@ test('moving linked video media to new tracks reserves a paired lane atomically'
 	assert.equal(targetTrackId, 'video-track-2');
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one media-lane batch.');
+	if (command.type !== 'batch') assert.fail('Expected one media-lane batch.');
 	assert.deepEqual(command.commands.map((entry) => entry.type), [
 		'track/add', 'track/add', 'clip/transform-many', 'selection/set',
 	]);
@@ -84,7 +84,7 @@ test('moving linked video media to new tracks reserves a paired lane atomically'
 	]);
 	const transform = command.commands[2];
 	assert.equal(transform?.type, 'clip/transform-many');
-	if (transform?.type !== 'clip/transform-many') assert.fail('Expected a linked media transform.');
+	if (transform.type !== 'clip/transform-many') assert.fail('Expected a linked media transform.');
 	assert.deepEqual(transform.transforms.map(({ clipId, trackId, changes }) => ({
 		clipId, trackId, timelineStartFrame: changes.timelineStartFrame,
 	})), [{
@@ -118,7 +118,7 @@ test('shared trims preserve source ratios and reversed-edge accounting', () => {
 
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected a shared trim transform.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected a shared trim transform.');
 	assert.deepEqual(command.transforms.map(({ clipId, changes }) => ({ clipId, changes })), [{
 		clipId: 'forward',
 		changes: {
@@ -151,7 +151,7 @@ test('shared trims honor a caller minimum across the shortest selected clip', ()
 
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected a shared trim transform.');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected a shared trim transform.');
 	assert.deepEqual(command.transforms.map(({ clipId, changes }) => ({
 		clipId, durationFrames: changes.durationFrames,
 	})), [
@@ -175,7 +175,7 @@ test('overwrite preparation assigns stable split IDs before the command is commi
 
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/overwrite');
-	if (command?.type !== 'clip/overwrite') assert.fail('Expected an overwrite command.');
+	if (command.type !== 'clip/overwrite') assert.fail('Expected an overwrite command.');
 	assert.deepEqual(command.splitClipIds, { under: 'clip-1' });
 	assert.deepEqual(command.changes, { timelineStartFrame: 400 });
 	harness.setBlocked(true);
@@ -201,11 +201,11 @@ test('single-clip and current new-track moves preserve direct command and select
 	assert.equal(harness.service.moveClipsToNewTrack('active', -100), 'track-1');
 	const command = harness.commits[1]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one new-track batch.');
+	if (command.type !== 'batch') assert.fail('Expected one new-track batch.');
 	assert.deepEqual(command.commands.map((entry) => entry.type), ['track/add', 'clip/transform-many']);
 	const transform = command.commands[1];
 	assert.equal(transform?.type, 'clip/transform-many');
-	if (transform?.type !== 'clip/transform-many') assert.fail('Expected a new-track transform.');
+	if (transform.type !== 'clip/transform-many') assert.fail('Expected a new-track transform.');
 	assert.equal(transform.transforms[0]?.changes.timelineStartFrame, 0, 'moves clamp at the timeline origin');
 });
 
@@ -268,7 +268,7 @@ test('trim paths cover no-op, direct metadata, left edges, bounds, and invalid f
 	harness.service.trimClips('active', { timelineStartFrame: 150 });
 	const command = harness.commits[1]?.command;
 	assert.equal(command?.type, 'clip/trim');
-	if (command?.type !== 'clip/trim') assert.fail('Expected a left trim.');
+	if (command.type !== 'clip/trim') assert.fail('Expected a left trim.');
 	assert.deepEqual({
 		timelineStartFrame: command.timelineStartFrame,
 		sourceStartFrame: command.sourceStartFrame,

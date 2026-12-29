@@ -173,7 +173,7 @@ test('a reference the copy cannot hold contiguously leaves its source alone', as
 	assert.equal(result.rewrittenSources, 0);
 	const finding = result.report.items.find((item) => item.code === 'trim.reference-unmappable');
 	assert.equal(finding?.severity, 'error');
-	assert.equal(finding?.scope.id, 'c1');
+	assert.equal(finding.scope.id, 'c1');
 });
 
 test('a source the project no longer holds is reported, not bound to', async () => {

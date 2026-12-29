@@ -335,7 +335,7 @@ test('a stale installed manifest does not impersonate the current catalog entry'
 
 	const model = (await service.status()).models[0];
 	assert.equal(model?.availability, 'installable');
-	assert.equal(model?.installedBytes, null);
+	assert.equal(model.installedBytes, null);
 	await assert.rejects(
 		service.resolveModelPaths('silero-vad-v6'),
 		/does not match the current catalog/iu,
@@ -455,7 +455,7 @@ test('installed bytes do not advertise or resolve an incompatible model', { time
 		});
 		const model = (await incompatible.status()).models[0];
 		assert.equal(model?.availability, availability);
-		assert.equal(model?.installedBytes, ENCODER.length + TOKENS.length);
+		assert.equal(model.installedBytes, ENCODER.length + TOKENS.length);
 		await assert.rejects(incompatible.resolveModelPaths('silero-vad-v6'), reason);
 	}
 });

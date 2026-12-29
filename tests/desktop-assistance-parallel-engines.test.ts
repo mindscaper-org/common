@@ -33,7 +33,7 @@ test('Windows ARM Whisper and llama compile on independent native runners before
 	assert.equal(build.env?.SOUNDSCAPER_SOURCE_REVISION, '${{ github.sha }}');
 	const upload = steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
 	assert.equal(upload?.with?.['if-no-files-found'], 'error');
-	assert.equal(upload?.with?.['include-hidden-files'], true);
+	assert.equal(upload.with?.['include-hidden-files'], true);
 	const prepare = jobs.prepare;
 	assert.ok(prepare);
 	assert.equal(prepare.needs, 'arm64-engines');

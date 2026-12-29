@@ -111,7 +111,7 @@ test('current construction accumulates annotations, hierarchy, and reported sour
 	]) {
 		const requirement = project.featureRequirements.requirements.find((candidate) => candidate.id === id);
 		assert.equal(requirement?.disposition, 'bypass');
-		assert.equal(requirement?.fallback, null);
+		assert.equal(requirement.fallback, null);
 	}
 });
 

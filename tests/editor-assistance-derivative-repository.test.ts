@@ -82,7 +82,7 @@ test('assistance derivatives round-trip authenticated bytes without entering pro
 
 	assert.equal(saved.payloadByteLength, 4);
 	assert.deepEqual(loaded?.bytes, Uint8Array.of(1, 2, 3, 4));
-	assert.notEqual(loaded?.bytes, saved.bytes);
+	assert.notEqual(loaded.bytes, saved.bytes);
 	assert.equal(fixture.memory.projects.size, 0);
 	assert.equal(fixture.keys().length, 1);
 	const same = await fixture.repository.save(workflow(), 'embeddings', {

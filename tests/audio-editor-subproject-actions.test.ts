@@ -72,15 +72,15 @@ test('desktop follows the saved child file across temporary library replacement'
 	await state.actions.refresh();
 	const [next] = readSubprojectLinks(state.project);
 	assert.equal(next?.title, 'Saved revision');
-	assert.equal(next?.revision, 2);
+	assert.equal(next.revision, 2);
 	assert.equal(subprojectFileReference(next), fileId);
-	assert.notEqual(next?.sourceId, first?.sourceId);
+	assert.notEqual(next.sourceId, first.sourceId);
 	assert.equal(state.reads.size, 0);
 	assert.equal(await state.actions.open(next.id, id => Promise.resolve(id)), fileId);
 
 	child = null;
 	await state.actions.refresh();
-	assert.equal(readSubprojectLinks(state.project)[0]?.sourceId, next?.sourceId);
+	assert.equal(readSubprojectLinks(state.project)[0]?.sourceId, next.sourceId);
 	await assert.rejects(state.actions.refresh({ force: true }), /missing/iu);
 });
 
@@ -345,8 +345,8 @@ test('renaming a followed child updates its provenance without a new proxy', asy
 	assert.equal(state.renders, 1);
 	assert.equal(current?.sourceId, installed?.sourceId);
 	assert.equal(current?.title, 'The renamed scene');
-	assert.equal(current?.revision, 1);
-	assert.notEqual(current?.contentDigest, installed?.contentDigest);
+	assert.equal(current.revision, 1);
+	assert.notEqual(current.contentDigest, installed?.contentDigest);
 });
 
 test('one child revision and geometry share one refresh body with distinct source identities', async () => {

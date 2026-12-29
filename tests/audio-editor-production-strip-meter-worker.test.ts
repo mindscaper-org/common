@@ -28,7 +28,7 @@ test('worker runtime preserves strip math and resets its sequence for a new gene
 	});
 	const first = responses.at(-1);
 	assert.equal(first?.type, 'result');
-	if (first?.type !== 'result') return;
+	if (first.type !== 'result') return;
 	assert.equal(first.snapshot[0]?.channels[0]?.peak, 1);
 	assert.equal(first.snapshot[0]?.channels[0]?.rms, Math.SQRT1_2);
 	assert.equal(first.snapshot[0]?.correlation, 1);
@@ -41,7 +41,7 @@ test('worker runtime preserves strip math and resets its sequence for a new gene
 	});
 	const second = responses.at(-1);
 	assert.equal(second?.type, 'result');
-	if (second?.type !== 'result') return;
+	if (second.type !== 'result') return;
 	assert.deepEqual(second.snapshot.map(({ strip, sequence }) => [strip, sequence]), [
 		[track('stereo'), 1], [track('mono'), 2],
 	]);
@@ -53,7 +53,7 @@ test('worker runtime preserves strip math and resets its sequence for a new gene
 	});
 	const third = responses.at(-1);
 	assert.equal(third?.type, 'result');
-	if (third?.type !== 'result') return;
+	if (third.type !== 'result') return;
 	assert.deepEqual(third.snapshot.map(({ strip, sequence }) => [strip, sequence]), [[track('mono'), 1]]);
 });
 

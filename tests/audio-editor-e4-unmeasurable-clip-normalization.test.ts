@@ -24,7 +24,7 @@ for (const [duration, action] of [[1, 'normalize-lufs'], [.1, 'normalize-peak']]
 	const { service, commits } = fixture(context, duration, .25);
 	await service.handleClipAction(action);
 	const command = commits[0]; assert.equal(command?.type, 'clip/update');
-	if (command?.type !== 'clip/update') assert.fail('Expected gain command.');
+	if (command.type !== 'clip/update') assert.fail('Expected gain command.');
 	assert.ok(Number(command.changes.gain) > 1);
 });
 

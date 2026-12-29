@@ -171,8 +171,8 @@ async function createOrdinaryOggOpusBytes(webm = false, tagged = false, metadata
 		try {
 			const audio = await readback.getPrimaryAudioTrack();
 			assert.equal(audio?.codec, 'opus');
-			assert.equal(audio?.sampleRate, 48_000);
-			assert.equal(audio?.numberOfChannels, 1);
+			assert.equal(audio.sampleRate, 48_000);
+			assert.equal(audio.numberOfChannels, 1);
 			assert.ok(await readback.computeDuration() > 0.5);
 		} finally { readback.dispose(); }
 		return target.buffer;

@@ -21,13 +21,13 @@ test('moving a group to new tracks reserves the whole span whichever clip is gra
 
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one new-track batch.');
+	if (command.type !== 'batch') assert.fail('Expected one new-track batch.');
 	const added = command.commands.filter((entry) => entry.type === 'track/add');
 	assert.equal(added.length, 2, 'the group spans two tracks, so two fresh tracks are reserved');
 	const addedTrackIds = added.map((entry) => entry.type === 'track/add' ? entry.track.id : '');
 	const transform = command.commands.find((entry) => entry.type === 'clip/transform-many');
 	assert.equal(transform?.type, 'clip/transform-many');
-	if (transform?.type !== 'clip/transform-many') assert.fail('Expected a grouped new-track transform.');
+	if (transform.type !== 'clip/transform-many') assert.fail('Expected a grouped new-track transform.');
 	assert.deepEqual(transform.transforms.map(({ clipId, trackId, changes }) => ({
 		clipId, trackId, timelineStartFrame: changes.timelineStartFrame,
 	})), [{
@@ -57,10 +57,10 @@ test('grabbing the topmost clip of the same group produces the same destinations
 	assert.deepEqual(newTrackDestinations(fromTop), newTrackDestinations(fromBottom));
 	const selection = fromBottom.commits[0]?.command;
 	assert.equal(selection?.type, 'batch');
-	if (selection?.type !== 'batch') assert.fail('Expected one new-track batch.');
+	if (selection.type !== 'batch') assert.fail('Expected one new-track batch.');
 	const selectionCommand = selection.commands.find((entry) => entry.type === 'selection/set');
 	assert.equal(selectionCommand?.type, 'selection/set');
-	if (selectionCommand?.type !== 'selection/set') assert.fail('Expected a remapped selection.');
+	if (selectionCommand.type !== 'selection/set') assert.fail('Expected a remapped selection.');
 	assert.deepEqual(selectionCommand.trackIds, ['track-1', 'track-2']);
 });
 

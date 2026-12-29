@@ -112,7 +112,7 @@ test('quantize routes exact zero, one, and intermediate strengths after explicit
 		assert.deepEqual(fixture.commands.map(({ type }) => type), ['audio-warp/set', 'audio-warp/quantize']);
 		const quantize = fixture.commands[1];
 		assert.equal(quantize?.type, 'audio-warp/quantize');
-		if (quantize?.type === 'audio-warp/quantize') {
+		if (quantize.type === 'audio-warp/quantize') {
 			assert.deepEqual(quantize.options.strength, typeof strength === 'number'
 				? { num: strength, den: 1 }
 				: strength);
@@ -132,7 +132,7 @@ test('bounded groove application and clear are concretely reachable on the selec
 	});
 	const groove = fixture.commands[1];
 	assert.equal(groove?.type, 'audio-warp/quantize');
-	if (groove?.type === 'audio-warp/quantize') {
+	if (groove.type === 'audio-warp/quantize') {
 		assert.deepEqual(groove.options.groove, {
 			offsets: [{ num: 0, den: 1 }, { num: 1, den: 3 }],
 		});

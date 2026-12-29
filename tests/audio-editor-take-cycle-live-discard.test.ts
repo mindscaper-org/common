@@ -126,7 +126,7 @@ test('raw spool discard refuses stale, sealed, and contradictory ownership', asy
 	await assert.rejects(crashRepository.discard(crashCapture, firstOutcome), /reclamation crash/u);
 	const durableOutcome = await crashRepository.load('project-cycle', 'crash-envelope');
 	assert.equal(durableOutcome?.state, 'discarded');
-	assert.deepEqual(durableOutcome?.data, firstOutcome);
+	assert.deepEqual(durableOutcome.data, firstOutcome);
 	assert.equal(await crashRepository.discard(crashCapture, { ...firstOutcome, generation: 4 }), false);
 	const reopened = new RawPcmSpoolRepository(values, chunks);
 	assert.deepEqual(await createTakeCycleLiveCaptureSpool(reopened).inspect('project-cycle'), {

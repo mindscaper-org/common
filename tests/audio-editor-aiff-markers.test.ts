@@ -93,7 +93,7 @@ test('an AIFF MARK entry without its Pascal-string alignment byte is malformed',
 test('the encoded-audio marker scan reads AIFF MARK chunks and the declared rate', async () => {
 	const scan = await scanEncodedAudioMarkers(byteSource(aiffFile()));
 	assert.equal(scan?.sampleRate, 24_000);
-	assert.deepEqual(scan?.markers.map(({ sampleOffset, label }) => ({ sampleOffset, label })), [
+	assert.deepEqual(scan.markers.map(({ sampleOffset, label }) => ({ sampleOffset, label })), [
 		{ sampleOffset: 1, label: 'One' },
 		{ sampleOffset: 3, label: 'Three' },
 	]);

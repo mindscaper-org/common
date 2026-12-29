@@ -52,7 +52,7 @@ for (const [format, edit] of [
 	assert.deepEqual(rebound.mixer, before.mixer);
 	const [plane] = await readCustodyPcm(store, source);
 	assert.equal(plane?.length, mono.length);
-	assert.equal(plane?.findIndex((value, frame) => !Object.is(value, mono[frame])), -1);
+	assert.equal(plane.findIndex((value, frame) => !Object.is(value, mono[frame])), -1);
 	controller.actions.edit.undo();
 	assert.deepEqual(controller.project?.clips, before.clips);
 	assert.deepEqual(controller.project?.sources, before.sources);

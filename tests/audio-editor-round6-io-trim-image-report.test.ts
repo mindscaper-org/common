@@ -31,7 +31,7 @@ for (const scope of ['timeline', 'project-bin'] as const) {
 		});
 		const item = result.report.items.find(({ scope: itemScope }) => itemScope.id === fixture.source.id);
 		assert.equal(item?.code, 'trim.source-whole');
-		assert.equal(item?.disposition, 'preserved');
+		assert.equal(item.disposition, 'preserved');
 	});
 }
 
@@ -46,7 +46,7 @@ test('a normal shortened animated image keeps its complete immutable frame pack'
 	});
 	const image = createTrimMediaPlan({ project }).sources.find(({ sourceId }) => sourceId === fixture.source.id);
 	assert.equal(image?.retainedFrames, 2);
-	assert.equal(image?.discardedFrames, 0);
+	assert.equal(image.discardedFrames, 0);
 });
 
 test('removing the actual image clip still identifies its unused source accurately', () => {
@@ -59,5 +59,5 @@ test('removing the actual image clip still identifies its unused source accurate
 	});
 	const image = createTrimMediaPlan({ project }).sources.find(({ sourceId }) => sourceId === fixture.source.id);
 	assert.equal(image?.referenceCount, 0);
-	assert.equal(image?.retainedFrames, 0);
+	assert.equal(image.retainedFrames, 0);
 });

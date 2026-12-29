@@ -152,8 +152,8 @@ test('repository composition publishes captured PCM without an overlong device l
 	const saved = await fixture.projects.load('project-cycle') as AudioEditorProjectV17;
 	const source = saved.sources.find(({ id }) => id === 'media-a');
 	assert.equal(source?.provenance?.classification, 'recorded');
-	assert.equal(source?.provenance?.extensions, undefined);
-	assert.equal(saved.takeGroups[0]?.takes[0]?.sourceId, source?.id);
+	assert.equal(source.provenance?.extensions, undefined);
+	assert.equal(saved.takeGroups[0]?.takes[0]?.sourceId, source.id);
 	assert.ok(await fixture.sources.getMetadata('media-a'));
 });
 

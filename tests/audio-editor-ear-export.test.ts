@@ -39,9 +39,9 @@ test('EAR captures the authored programme and declares the delivered speaker lay
 	const report = createDeliveryReportForPlan(plan, { sampleRate: 48_000 });
 	const item = report.items.find(({ code }) => code === 'delivery.ear-render');
 	assert.equal(item?.data?.renderer, 'ebu-libear');
-	assert.equal(item?.data?.layout, '7.1.4');
-	assert.equal(item?.data?.sourceChannels, 1);
-	assert.equal(item?.data?.outputChannels, 12);
+	assert.equal(item.data?.layout, '7.1.4');
+	assert.equal(item.data?.sourceChannels, 1);
+	assert.equal(item.data?.outputChannels, 12);
 });
 
 test('EAR refuses missing routes, unsupported layouts and realtime fallback', () => {

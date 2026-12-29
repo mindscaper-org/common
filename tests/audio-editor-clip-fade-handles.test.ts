@@ -145,8 +145,8 @@ test('legacy linear shape dots sit on their line before the first shape edit', (
 	const geometry = fadeOverlayGeometry(clip, 0, 100, 100, 100);
 	const [position] = placeFadeShapeHandles(geometry, 100, clip);
 	assert.equal(position?.topPercent, 50);
-	assert.equal(position?.gain, 0.5);
-	assert.ok(Math.abs((position?.baseGain ?? 0) - Math.SQRT1_2) < 1e-10);
+	assert.equal(position.gain, 0.5);
+	assert.ok(Math.abs((position.baseGain ?? 0) - Math.SQRT1_2) < 1e-10);
 });
 
 test('fade shading follows each shaped curve and closes above it within its fade region', () => {

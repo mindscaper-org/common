@@ -38,7 +38,7 @@ test('every action mapping resolves to an implemented Soundscaper function', () 
 		if (entry.disposition !== AUDACITY_SHORTCUT_DISPOSITION.ACTION) continue;
 		const definition = definitions.get(entry.actionId || '');
 		assert.equal(definition?.status, AUDACITY_ACTION_STATUS.IMPLEMENTED, entry.upstreamActionId);
-		assert.equal(typeof definition?.handler, 'string', entry.upstreamActionId);
+		assert.equal(typeof definition.handler, 'string', entry.upstreamActionId);
 	}
 });
 

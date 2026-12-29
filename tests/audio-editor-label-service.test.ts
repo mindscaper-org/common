@@ -113,8 +113,8 @@ test('label import parses once and commits one prepared label-track command', as
 	const result = await service.importLabelFile(file, { name: 'Chapters' });
 
 	assert.equal(result?.trackId, 'label-track-2');
-	assert.equal(result?.labels[0]?.id, 'label-1');
-	assert.equal(result?.labels[0]?.endFrame, 1_250);
+	assert.equal(result.labels[0]?.id, 'label-1');
+	assert.equal(result.labels[0]?.endFrame, 1_250);
 	assert.equal(fixture.commits.length, 1);
 	assert.equal(fixture.commits[0]?.command.type, 'track/add');
 	assert.deepEqual(fixture.commits[0]?.selection, { selectTrackId: 'label-track-2' });
@@ -143,8 +143,8 @@ TRACK 02 AUDIO
 	const result = await service.importCueFile(file, 'labels');
 
 	assert.equal(result?.destination, 'labels');
-	assert.equal(result?.count, 2);
-	assert.equal(result?.trackId, 'label-track-3');
+	assert.equal(result.count, 2);
+	assert.equal(result.trackId, 'label-track-3');
 	assert.deepEqual(fixture.commits[0]?.command, {
 		type: 'track/add',
 		track: {
@@ -172,8 +172,8 @@ TRACK 02 AUDIO
 	}, 'markers');
 
 	assert.equal(result?.destination, 'markers');
-	assert.equal(result?.count, 2);
-	assert.equal(result?.trackId, undefined);
+	assert.equal(result.count, 2);
+	assert.equal(result.trackId, undefined);
 	assert.deepEqual(fixture.commits[0]?.command, {
 		type: 'batch',
 		commands: [
@@ -299,11 +299,11 @@ test('text-only relaxed imports keep parser warnings and derive the track name',
 	}, { strict: false });
 
 	assert.equal(result?.warnings.length, 1);
-	assert.equal(result?.labels.length, 1);
+	assert.equal(result.labels.length, 1);
 	assert.deepEqual(fixture.statuses.at(-1), { message: 'Imported 1 labels.', state: 'info' });
 	const command = fixture.commits[0]?.command;
 	assert.equal(command?.type, 'track/add');
-	assert.equal(command?.type === 'track/add' ? command.track.name : null, 'review');
+	assert.equal(command.type === 'track/add' ? command.track.name : null, 'review');
 });
 
 test('requested label tracks export without invoking the download adapter', async () => {

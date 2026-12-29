@@ -228,7 +228,7 @@ test('the registered runnable harness is a diagnostic workload', () => {
 	const fixture = quality.fixtures.find(({ id }) => id === 'm3-longform-editorial-2h-v2');
 	const workload = quality.workloads.find(({ id }) => id === 'm3-longform-editorial');
 	assert.equal(fixture?.kind, 'deterministic-current-schema-project-generator');
-	assert.equal(fixture?.specification.localDiagnosticCommand, 'npm run quality:collect:m3-longform');
+	assert.equal(fixture.specification.localDiagnosticCommand, 'npm run quality:collect:m3-longform');
 	assert.equal(packageMetadata.scripts['quality:collect:m3-longform'],
 		'node scripts/collect-m3-longform-editorial-quality.mjs');
 	assert.equal(workload?.behavior, 'blocking');

@@ -55,7 +55,7 @@ test('recording checkpoints retain the committed prefix when a later write fails
 	assert.deepEqual(recovered?.segments.map(({ sourceId, frameStart, frameCount }) => ({
 		sourceId, frameStart, frameCount,
 	})), [{ sourceId: 'source-1', frameStart: 0, frameCount: 4 }]);
-	assert.equal((recovered?.failure as Error)?.message, failed.message);
+	assert.equal((recovered.failure as Error)?.message, failed.message);
 	assert.equal(first.aborted(), false);
 	assert.equal(second.aborted(), true);
 });

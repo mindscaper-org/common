@@ -73,7 +73,7 @@ test('readback failure leaves the successfully saved file available for ordinary
 	const fresh = await controllerSession(context, { scapeProjectRuntime: createSoundscaperScapeNativeRuntime() });
 	const reopened = await fresh.controller.actions.project.openScape(await fixture.writtenFile(), { recover: false });
 	assert.equal(reopened?.project.title, TITLE);
-	assert.deepEqual(reopened?.project.sources.map(source => source.name), ['Voice.wav']);
+	assert.deepEqual(reopened.project.sources.map(source => source.name), ['Voice.wav']);
 });
 
 test('a write-only selected destination keeps the honest streamed status', async context => {

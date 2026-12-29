@@ -51,7 +51,7 @@ test('source timing views preserve exact verified VFR index and persisted refere
 	try {
 		const view = resolveVideoSourceTimingViews(project(source)).get(source.id);
 		assert.equal(view?.kind, 'vfr');
-		if (view?.kind !== 'vfr') assert.fail('Expected a VFR timing view.');
+		if (view.kind !== 'vfr') assert.fail('Expected a VFR timing view.');
 		assert.equal(view.index, index, 'the verified registry object must not be reconstructed');
 		assert.equal(view.reference, source.timingAsset, 'the persisted reference must retain its identity');
 		assert.ok(Object.isFrozen(index));

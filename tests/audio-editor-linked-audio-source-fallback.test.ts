@@ -26,8 +26,8 @@ test('canonical source APIs fall back to linked WAV PCM while list and delete st
 
 	const metadata = await fixture.sources.getMetadata('physical-audio');
 	assert.equal(metadata?.id, 'physical-audio');
-	assert.equal(metadata?.frameCount, 4);
-	assert.equal(metadata?.chunkCount, 2);
+	assert.equal(metadata.frameCount, 4);
+	assert.equal(metadata.chunkCount, 2);
 	assert.equal(loads, 1, 'metadata lookup must not reload the selected body');
 	assert.deepEqual(await fixture.sources.list(), []);
 

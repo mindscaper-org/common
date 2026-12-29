@@ -24,7 +24,7 @@ function fixture(options: { inputSampleRate?: number; customMapping?: boolean; d
 	}, execute() { throw new Error('unexpected full-buffer encode'); }, cancel() {},
 		stream(command: DesktopAudioStreamCommand) {
 			if (command.type === 'begin') return { operationId };
-			if (command.type === 'write') { writes++; pcmBytes.push(command.bytes.slice()); if (options.staleAfterWrite) stale = true; if (options.planDriftAfterWrite) mutatePlan?.(); return { offset: command.offset + command.bytes.length }; }
+			if (command.type === 'write') { writes++; pcmBytes.push(command.bytes.slice()); if (options.staleAfterWrite) stale = true; if (options.planDriftAfterWrite) mutatePlan(); return { offset: command.offset + command.bytes.length }; }
 			if (command.type === 'execute') return { byteLength: encoded.length };
 			if (command.type === 'read') return encoded.slice(command.offset, command.offset + command.maximumBytes);
 			if (command.type === 'delete') { deletes++; return true; }

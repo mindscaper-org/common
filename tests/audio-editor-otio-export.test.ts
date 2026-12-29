@@ -275,7 +275,7 @@ test('a clip too short to span a frame is reported, not quietly dropped', () => 
 	assert.equal(trackNamed(result.document, 'V1').children.length, 0);
 	const omission = result.report.items.find((item) => item.code === 'otio.sub-frame-clip-omitted');
 	assert.equal(omission?.severity, 'warning');
-	assert.equal(omission?.scope.id, 'blink', 'the report names the clip that vanished');
+	assert.equal(omission.scope.id, 'blink', 'the report names the clip that vanished');
 });
 
 

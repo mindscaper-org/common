@@ -53,7 +53,7 @@ test('end alignment derives its extent from the last point label rather than an 
 test('folder alignment includes labels and clips in one atomic content block', () => {
 	const command = align(fixture(true), 'alignStartToZero');
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one combined alignment.');
+	if (command.type !== 'batch') assert.fail('Expected one combined alignment.');
 	assert.deepEqual(command.commands, [
 		{ type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'audio', changes: { timelineStartFrame: 30 } }],
 			overwrite: false, splitClipIds: {}, splitAvLinkIds: {}, videoEffectIds: {} },

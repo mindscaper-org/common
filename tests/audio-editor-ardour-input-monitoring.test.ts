@@ -72,7 +72,7 @@ for (const reciprocal of [false, true]) test(`Ardour restores exact ${reciprocal
 	assert.ok(imported.items.some(item => item.code === 'ardour.input-monitoring-converted' && item.data.routeId === '99'));
 	const input = imported.project.mixer.edges.find(edge => edge.kind === 'assignment' && edge.source.kind === 'track' && edge.source.id === imported.project.tracks[0]?.id);
 	assert.deepEqual(input?.destination, { kind: 'mixer-node', id: receiver.id });
-	assert.deepEqual(input?.channelMap, [1, 0]);
+	assert.deepEqual(input.channelMap, [1, 0]);
 	assert.deepEqual(imported.project.mixer.edges.find(edge => edge.kind === 'assignment' && edge.source.kind === 'mixer-node' && edge.source.id === receiver.id)?.destination, { kind: 'mixer-node', id: programme.id });
 	assertPcmChannelsEqual(imported.pcm, expectedPcm(.25));
 	if (reciprocal) return;
@@ -106,7 +106,7 @@ test('Ardour input monitor group keeps the fader automation, mute, solo, and dow
 	assert.equal(receiver.pan, .25);
 	const send = imported.project.mixer.edges.find(edge => edge.kind === 'send' && edge.source.kind === 'mixer-node' && edge.source.id === receiver.id);
 	assert.deepEqual(send?.destination, { kind: 'mixer-node', id: cue.id });
-	assert.equal(send?.position, 'post-fader');
+	assert.equal(send.position, 'post-fader');
 	assert.deepEqual(imported.project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'mixer-node', id: receiver.id }, parameterId: 'gain' }]);
 	assertPcmChannelsEqual(imported.pcm, control.pcm);
 	assert.ok(imported.pcm[0]![1000]! > 0);

@@ -151,7 +151,7 @@ test('distributed Windows GPU probes retain executable archive mode without POSI
 	assert.equal(prepared.kokoro.manifest.files.find(({ path }: { path: string }) => path === g2pProbe.path)?.executable, true);
 	const probe = prepared.speechFiles.find(({ path }: { path: string }) => path.endsWith('/onnx-webgpu-device-probe.exe'));
 	assert.ok(probe);
-	assert.equal(probe?.executable, true);
+	assert.equal(probe.executable, true);
 	const archived = await createAssistanceRuntimeArchive({
 		familyId: 'sherpa-onnx-node', runtimeVersion: recipe.version, targetId,
 		runtimePrefix: manifest.runtimePrefix, installPath: manifest.runtimePrefix,

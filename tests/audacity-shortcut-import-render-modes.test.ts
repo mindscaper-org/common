@@ -28,7 +28,7 @@ test('ordinary Audacity MixAndRender still imports as the existing mix command',
 test('the Audacity new-track source record is unavailable while the editor retains its own mix shortcut', () => {
 	const entry = AUDACITY_SHORTCUT_PROFILE.find(record => record.upstreamActionId === 'mix-and-render-to-new-track');
 	assert.equal(entry?.disposition, AUDACITY_SHORTCUT_DISPOSITION.UNAVAILABLE);
-	assert.equal(entry?.reason, 'unsupported');
+	assert.equal(entry.reason, 'unsupported');
 	assert.equal(audacityPrimaryShortcut('mix-render'), null);
 	assert.equal(audioEditorPrimaryShortcut('mix-render'), 'Ctrl+Shift+M');
 });

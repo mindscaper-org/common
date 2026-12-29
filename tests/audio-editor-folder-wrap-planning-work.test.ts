@@ -25,7 +25,7 @@ test('wrapping selected tracks shares one hierarchy position index for every str
 	assert.equal(commands.length, 1);
 	const command = commands[0];
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one atomic folder wrap');
+	if (command.type !== 'batch') assert.fail('Expected one atomic folder wrap');
 	assert.equal(command.commands.length, count + 1);
 	assert.deepEqual(command.commands.slice(1).map(move => move.type === 'track-node/move' ? [move.nodeId, move.index] : null),
 		project.tracks.map((track, index) => [track.id, index]));

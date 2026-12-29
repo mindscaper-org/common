@@ -151,7 +151,7 @@ test('a compatible paste is returned unchanged without invoking any async port',
 	});
 
 	assert.equal(result?.command, command);
-	assert.deepEqual(result?.derivedRecords, []);
+	assert.deepEqual(result.derivedRecords, []);
 	assert.deepEqual(derived.events, []);
 });
 

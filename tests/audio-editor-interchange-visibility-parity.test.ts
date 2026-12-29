@@ -112,7 +112,7 @@ test('a muted audio track is silent, so it is left out and reported', () => {
 	const result = createOtioExport({ project: project(tracks), sequenceRate: PAL });
 	const omission = result.report.items.find((item) => item.code === 'otio.track-silent-omitted');
 	assert.equal(omission?.scope.id, 'a1');
-	assert.equal(omission?.data.reason, 'muted', 'the report says why, and says something true');
+	assert.equal(omission.data.reason, 'muted', 'the report says why, and says something true');
 });
 
 test('audio solo is honoured too, not silently ignored', () => {

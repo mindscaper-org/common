@@ -306,7 +306,7 @@ test('attribution report derives timeline, comp and Project Bin uses while exclu
 	assert.deepEqual(derived?.contributions.map(({ id }) => id), [
 		'contribution-local', 'contribution-freesound',
 	]);
-	assert.deepEqual(derived?.uses[0], {
+	assert.deepEqual(derived.uses[0], {
 		kind: 'clip', id: 'derived-clip', title: 'derived-clip',
 		sequenceId: 'main-sequence', sequenceName: 'Main',
 		trackId: 'track-a', trackName: 'Atmosphere',
@@ -354,10 +354,10 @@ test('attribution report exposes stored source metadata beside provenance withou
 		cart: { title: 'City at night' },
 		ixml: { project: 'Nocturne', tracks: [{ channelIndex: 1, name: 'Mid' }] },
 	});
-	assert.deepEqual(attributed?.warnings, [
+	assert.deepEqual(attributed.warnings, [
 		'Source metadata namespace unavailableBinary is unavailable in the attribution report.',
 	]);
-	assert.equal(attributed?.warnings.some((warning) => /legacy|predates provenance/iu.test(warning)), false);
+	assert.equal(attributed.warnings.some((warning) => /legacy|predates provenance/iu.test(warning)), false);
 
 	const csv = exportProjectAttributionCsv(report);
 	assert.match(csv, /Night ambience/u);

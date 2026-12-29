@@ -53,10 +53,10 @@ test('Audacity keeps dragging the pressed fader until another fader starts paint
 	assert.equal(gesture.move({ x: 24, y: 30 })?.[0], 8);
 	const second = gesture.move({ x: 40, y: 75 });
 	assert.equal(second?.[0], 8);
-	assert.equal(second?.[1], -10);
+	assert.equal(second[1], -10);
 	const gap = gesture.move({ x: 56, y: 60 });
 	assert.equal(gap?.[0], 8);
-	assert.equal(gap?.[1], -4);
+	assert.equal(gap[1], -4);
 	const result = gesture.complete();
 	assert.deepEqual(result?.indices, [0, 1]);
 	assert.equal(gesture.complete(), null);

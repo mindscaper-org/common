@@ -64,5 +64,5 @@ for (const trimmed of [false, true]) test(`public Split preserves generated Titl
 test('generated visual split boundaries have an exact nearest-sequence-point policy', () => {
 	const site = FOUNDATION_TIME_CONVERSION_SITES.find(candidate => candidate.id === 'timeline-generator-split-boundary');
 	assert.equal(site?.file, 'src/framescaper/editor-timeline-generator-split-command.ts');
-	assert.deepEqual(site?.conversions, [{ helper: 'sampleFrameToVideoFrame', policies: ['point'] }]);
+	assert.deepEqual(site.conversions, [{ helper: 'sampleFrameToVideoFrame', policies: ['point'] }]);
 });

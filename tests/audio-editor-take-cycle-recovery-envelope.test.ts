@@ -129,7 +129,7 @@ test('recovery promotes exact staged media and replays one complete lane project
 	]);
 	const replay = plan.actions[0];
 	assert.equal(replay?.kind, 'replay-project-commit');
-	if (replay?.kind === 'replay-project-commit') {
+	if (replay.kind === 'replay-project-commit') {
 		assert.equal(replay.envelope.state, 'published');
 		assert.deepEqual(replay.envelope.entries.map(({ journal }) => journal.state), [
 			'published', 'published', 'published',

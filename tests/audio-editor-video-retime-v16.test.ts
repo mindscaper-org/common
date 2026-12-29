@@ -50,8 +50,8 @@ test('V16 retime maps snapshot the closed JSON wire and agree with the exact alg
 		outerFrameCount: BINDING.sequenceFrameCount,
 		sourceStartFrame: BINDING.sourceInFrame,
 		sourceFrameCount: BINDING.sourceFrameCount,
-		points: normalized?.points,
-		segments: normalized?.segments,
+		points: normalized.points,
+		segments: normalized.segments,
 	});
 	assert.deepEqual(
 		evaluateVideoRetimeCurve(compiled, { num: 2, den: 1 }),
@@ -62,7 +62,7 @@ test('V16 retime maps snapshot the closed JSON wire and agree with the exact alg
 		outerFrame: 4,
 		sourceFrame: { num: 14, den: 1 },
 	};
-	assert.equal(normalized?.points[1]?.sourceFrame.num, 18);
+	assert.equal(normalized.points[1]?.sourceFrame.num, 18);
 });
 
 test('V16 retime maps retain null as their only unretimed default', () => {

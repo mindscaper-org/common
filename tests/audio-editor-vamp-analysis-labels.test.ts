@@ -31,7 +31,7 @@ test('Vamp variable-rate features become one atomic label-track command', () => 
 	const committed = applyEditorCommand(project, plan.command);
 	const track = committed.tracks.find(({ id }) => id === 'vamp-labels-1');
 	assert.equal(track?.type, 'label');
-	assert.deepEqual(track?.type === 'label' ? track.labels.map((label) => ({
+	assert.deepEqual(track.type === 'label' ? track.labels.map((label) => ({
 		title: label.title,
 		startFrame: label.startFrame,
 		endFrame: label.endFrame,

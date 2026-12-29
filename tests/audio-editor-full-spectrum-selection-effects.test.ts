@@ -50,7 +50,7 @@ for (const type of ['match-eq', 'automatic-phase-correction'] as const) test(`${
 		assert.equal(reference?.[0]?.analysis.profile.sampleRate, SAMPLE_RATE);
 		assert.deepEqual(controller.actions.spectral.boxSelect(FULL_BAND)?.frequencyRange, FULL_BAND);
 		assert.deepEqual(matchEqPreviewReports(await controller.actions.effects.previewSelection(referenceRequest)), reference);
-		params = { reference: reference?.[0]?.analysis.profile };
+		params = { reference: reference[0]?.analysis.profile };
 	}
 	const preview = type === 'match-eq'
 		? async () => matchEqPreviewReports(await controller.actions.effects.previewSelection({ type, params, matchEq: { analyzeOnly: true } }))
@@ -103,7 +103,7 @@ for (const type of ['match-eq', 'automatic-phase-correction'] as const) test(`sa
 		select([trackIds[0]!]);
 		const reports = matchEqPreviewReports(await controller.actions.effects.previewSelection({ type, matchEq: { captureReference: true } }));
 		assert.equal(reports?.[0]?.analysis.profile.sampleRate, SAMPLE_RATE);
-		params = { reference: reports?.[0]?.analysis.profile };
+		params = { reference: reports[0]?.analysis.profile };
 	}
 	const saved = controller.actions.macros.library.save({ name: 'Selection processing', effects: [
 		...(type === 'match-eq' ? [] : [{ type: 'audacity-invert' }]), { type, params },

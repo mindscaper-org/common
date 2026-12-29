@@ -42,7 +42,7 @@ for (const container of ['bw64', 'auto'] as const) test(`an audio download with 
 	assert.equal(signature, container === 'bw64' ? 'BW64' : 'RIFF');
 	const descriptor = await inspectWavForImport(file, isWavFile, inspectWavBlobPcm, signature);
 	assert.equal(descriptor?.bext?.description, 'Take from the recorder');
-	const markers = descriptor?.markers as readonly { label: string }[] | undefined;
+	const markers = descriptor.markers as readonly { label: string }[] | undefined;
 	assert.deepEqual(markers?.map(marker => marker.label), ['Sync']);
 });
 

@@ -37,7 +37,7 @@ test('adjacent mastering regions emit one copy of a recorder point on their shar
 		})),
 	});
 	assert.equal(delivered?.syncPoints.length, 1);
-	assert.equal(delivered?.syncPoints[0]?.sampleCount, '48000');
+	assert.equal(delivered.syncPoints[0]?.sampleCount, '48000');
 });
 
 test('resampled recorder event durations use converted endpoints at import and selected delivery', () => {

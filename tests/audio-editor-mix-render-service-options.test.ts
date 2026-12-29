@@ -61,10 +61,10 @@ test('individual Mix and Render skips empty targets and stages project-ordered o
 	assert.equal(commits.length, 1);
 	const command = commits[0];
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected one atomic Mix and Render batch.');
+	if (command.type !== 'batch') assert.fail('Expected one atomic Mix and Render batch.');
 	const selection = command.commands.find((entry) => entry.type === 'selection/set');
 	assert.equal(selection?.type, 'selection/set');
-	if (selection?.type !== 'selection/set') assert.fail('Expected an output selection.');
+	if (selection.type !== 'selection/set') assert.fail('Expected an output selection.');
 	assert.deepEqual(selection.trackIds, ['first', 'second']);
 });
 
@@ -137,7 +137,7 @@ test('a dry combined keep-original render has no effect tail and creates a mono 
 	if (command.type !== 'batch') assert.fail('Expected an atomic dry mix command.');
 	const added = command.commands.find((entry) => entry.type === 'track/add');
 	assert.equal(added?.type, 'track/add');
-	if (added?.type !== 'track/add') assert.fail('Expected a new combined track.');
+	if (added.type !== 'track/add') assert.fail('Expected a new combined track.');
 	assert.equal(added.track.name, 'Mix');
 	assert.equal(command.commands.some(({ type }) => type === 'track/remove'), false);
 });

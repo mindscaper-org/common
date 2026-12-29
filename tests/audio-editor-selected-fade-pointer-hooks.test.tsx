@@ -49,7 +49,7 @@ for (const kind of ['length', 'shape'] as const) {
 			assert.equal(fixture.commands.length, 1);
 			const command = fixture.commands[0];
 			assert.equal(command?.type, 'batch');
-			assert.ok(command?.type === 'batch');
+			assert.ok(command.type === 'batch');
 			assert.equal(command.commands.length, 2);
 			assert.equal(fixture.history().undoStack.length, 1);
 			const clips = fixture.history().present.clips;

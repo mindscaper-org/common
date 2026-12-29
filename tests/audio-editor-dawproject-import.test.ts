@@ -195,12 +195,12 @@ test('a beats arrangement resolves through the imported tempo map, tempo change 
 	const [clip] = clips;
 	// Beat 4 at 120 BPM is two seconds; beats 4–12 span two seconds at 120 and four at 60.
 	assert.equal(clip?.timelineStartFrame, 96_000);
-	assert.equal(clip?.durationFrames, 288_000);
-	assert.equal(clip?.sourceStartFrame, 0);
-	assert.equal(clip?.sourceDurationFrames, 96_000, 'the warp maps eight beats onto two seconds of audio');
-	assert.ok(Math.abs(Number(clip?.speedRatio) - 1 / 3) < 1e-6, 'two seconds of source over six seconds of timeline');
-	assert.equal(clip?.fadeInFrames, 24_000, 'a one-beat fade at 120 BPM is half a second');
-	assert.equal(clip?.title, 'Drumfunk');
+	assert.equal(clip.durationFrames, 288_000);
+	assert.equal(clip.sourceStartFrame, 0);
+	assert.equal(clip.sourceDurationFrames, 96_000, 'the warp maps eight beats onto two seconds of audio');
+	assert.ok(Math.abs(Number(clip.speedRatio) - 1 / 3) < 1e-6, 'two seconds of source over six seconds of timeline');
+	assert.equal(clip.fadeInFrames, 24_000, 'a one-beat fade at 120 BPM is half a second');
+	assert.equal(clip.title, 'Drumfunk');
 	assert.ok(codes(plan).includes('dawproject.warp-points-preserved'));
 	assert.equal(codes(plan).includes('dawproject.clip-extent-converted'), false, 'a loop region equal to the clip is not a loop');
 });
@@ -266,12 +266,12 @@ test('a seconds arrangement keeps sample positions and converts fader units', ()
 	const riff = clips.find((clip) => clip.title === 'Riff');
 	// DAWproject's negative fade-in extends the clip before its nominal time.
 	assert.equal(riff?.timelineStartFrame, 61_740);
-	assert.equal(riff?.durationFrames, 136_710);
-	assert.equal(riff?.sourceStartFrame, 6_615);
-	assert.equal(riff?.sourceDurationFrames, 136_710);
-	assert.equal(riff?.speedRatio, 1);
-	assert.equal(riff?.fadeInFrames, 4_410, 'a negative fade-in is a crossfade of that length');
-	assert.equal(riff?.fadeOutFrames, 22_050);
+	assert.equal(riff.durationFrames, 136_710);
+	assert.equal(riff.sourceStartFrame, 6_615);
+	assert.equal(riff.sourceDurationFrames, 136_710);
+	assert.equal(riff.speedRatio, 1);
+	assert.equal(riff.fadeInFrames, 4_410, 'a negative fade-in is a crossfade of that length');
+	assert.equal(riff.fadeOutFrames, 22_050);
 	assert.ok(codes(plan).includes('dawproject.crossfade-converted'));
 	const guitar = (plan.project.tracks as Record<string, unknown>[]).find((track) => track.name === 'Guitar');
 	assert.ok(Math.abs(Number(guitar?.gain) - 10 ** (-6 / 20)) < 1e-9, '-6 dB is a linear gain');
@@ -296,7 +296,7 @@ test('external media retains an offline clip without requesting PCM', () => {
 	const plan = importSeconds();
 	const missing = plan.report.items.find((item) => item.code === 'dawproject.media-missing');
 	assert.deepEqual(missing?.data, { path: 'abs/ext.wav', external: true });
-	assert.equal(missing?.disposition, 'missing');
+	assert.equal(missing.disposition, 'missing');
 	const ext = (plan.project.tracks as Record<string, unknown>[]).find((track) => track.name === 'Ext');
 	const edits = (plan.project.clips as Record<string, unknown>[]).filter(clip => (ext?.clipIds as string[]).includes(String(clip.id)));
 	assert.equal(edits.length, 1);

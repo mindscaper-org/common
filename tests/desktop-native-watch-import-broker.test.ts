@@ -92,9 +92,9 @@ test('v1 proxy claims bind the exact target bin through digest-bound completion'
 	await fixture.locatorCreated();
 	const claim = fixture.broker.claim(OWNER, claimRequest());
 	assert.equal(claim?.schemaFamily, 'framescaper');
-	assert.equal(claim?.schemaVersion, 1);
-	assert.equal(claim?.binId, 'project-bin');
-	assert.equal(claim?.generateProxies, true);
+	assert.equal(claim.schemaVersion, 1);
+	assert.equal(claim.binId, 'project-bin');
+	assert.equal(claim.generateProxies, true);
 	fixture.projectRevision = 6;
 	fixture.imported = { sourceId: 'source-proxy', projectRevision: 6, proxyAttached: true };
 	const completion = completionRequest({

@@ -189,8 +189,8 @@ test('markers a format cannot carry are reported as omitted, not silently droppe
 	const omitted = inventoryDeliveryConversions(markedPlan('mp3'), source)
 		.find(({ code }) => code === 'delivery.markers-omitted');
 	assert.equal(omitted?.disposition, 'omitted');
-	assert.equal(omitted?.severity, 'warning');
-	assert.deepEqual(omitted?.data, { markers: 1, format: 'mp3' });
+	assert.equal(omitted.severity, 'warning');
+	assert.deepEqual(omitted.data, { markers: 1, format: 'mp3' });
 	assert.equal(
 		countUnreportedDeliveryConversions(markedPlan('mp3'), source, { items: [] }) > 0,
 		true,
@@ -228,7 +228,7 @@ test('an AIFF delivery reports flattened regions and notes while writing its poi
 		{ id: 3, sampleOffset: 9, sampleLength: 0, label: 'Point', note: '' },
 	]), source).find(({ code }) => code === 'delivery.markers-flattened');
 	assert.equal(flattened?.disposition, 'converted');
-	assert.deepEqual(flattened?.data, { markers: 2, format: 'aiff' });
+	assert.deepEqual(flattened.data, { markers: 2, format: 'aiff' });
 
 	assert.equal(
 		inventoryDeliveryConversions(plan([

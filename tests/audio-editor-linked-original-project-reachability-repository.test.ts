@@ -52,7 +52,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			{ kind: 'audio', sourceId: audio.id },
 			{ kind: 'video', sourceId: video.id },
 		]);
-		assert.deepEqual(result?.removedLocatorReferences, [
+		assert.deepEqual(result.removedLocatorReferences, [
 			{ kind: 'audio', locatorId: 'locator_audio_0000000000000002', locatorRevision: REVISION },
 			{ kind: 'video', locatorId: 'locator_video_0000000000000003', locatorRevision: REVISION },
 		]);
@@ -74,7 +74,7 @@ test('reachability keys roots and locator aliases by kind', async (context) => {
 	const result = await fixture.reachability.pruneProjectBindings(PROJECT_ID, []);
 
 	assert.deepEqual(result?.durableSourceReferences, [{ kind: 'audio', sourceId: 'shared-source' }]);
-	assert.deepEqual(result?.removedLocatorReferences, [
+	assert.deepEqual(result.removedLocatorReferences, [
 		{ kind: 'audio', locatorId: 'same_locator_0000000001', locatorRevision: REVISION },
 		{ kind: 'video', locatorId: 'same_locator_0000000001', locatorRevision: REVISION },
 		{ kind: 'video', locatorId: 'shared_locator_000000001', locatorRevision: REVISION },
@@ -92,7 +92,7 @@ test('kindful caller roots protect only their exact binding kind', async (contex
 		sourceId: 'protected-source',
 	}]);
 	assert.deepEqual(protectedResult?.durableSourceReferences, []);
-	assert.deepEqual(protectedResult?.removedLocatorReferences, []);
+	assert.deepEqual(protectedResult.removedLocatorReferences, []);
 
 	const removed = await fixture.reachability.pruneProjectBindings(PROJECT_ID, [{
 		kind: 'video',

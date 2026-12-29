@@ -81,7 +81,7 @@ test('disjoint selected clips answer with the span that contains them all', () =
 	});
 	const range = resolveSelectionRange(value);
 	assert.equal(range?.startFrame, 0);
-	assert.equal(range?.endFrame, 300);
+	assert.equal(range.endFrame, 300);
 });
 
 test('the focused clip answers when the document records no selected clip', () => {

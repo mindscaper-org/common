@@ -212,7 +212,7 @@ test('linked-audio locator admission preserves maintained PCM extensions and MIM
 			owner: {}, expectedRevision: locator.locatorRevision, expectedKind: 'audio',
 		});
 		assert.equal(loaded?.descriptor.name, locator.name);
-		assert.equal(loaded?.descriptor.mimeType, locator.mimeType);
+		assert.equal(loaded.descriptor.mimeType, locator.mimeType);
 	}
 });
 

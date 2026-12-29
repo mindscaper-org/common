@@ -63,7 +63,7 @@ for (const kind of ['point', 'bezier'] as const) for (const interference of ['no
 				assert.deepEqual(command.lane.points, lane.points);
 				const segment = command.lane.segments[0];
 				assert.equal(segment?.kind, 'bezier');
-				if (segment?.kind !== 'bezier') assert.fail('Expected the existing Bézier segment.');
+				if (segment.kind !== 'bezier') assert.fail('Expected the existing Bézier segment.');
 				assert.deepEqual(segment.control1, { position: { num: 60, den: 1 }, value: 0.38 });
 				assert.deepEqual(segment.control2, { position: { num: 75, den: 1 }, value: 0.5 });
 			}

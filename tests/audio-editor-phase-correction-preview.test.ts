@@ -69,7 +69,7 @@ test('Analyze uses the whole selection, returns the worker report, and leaves pl
 	const reports = phaseCorrectionPreviewReports(await f.preview({ phaseCorrection: { analyzeOnly: true } }));
 	assert.deepEqual(f.renders, [f.frames]);
 	assert.equal(reports?.[0]?.analysis.lagSamples, 12);
-	assert.equal(reports?.[0]?.trackName, 'Stereo recording');
+	assert.equal(reports[0]?.trackName, 'Stereo recording');
 	assert.equal(f.jobs[0]?.operation, 'analyze-phase-correction');
 	assert.deepEqual(f.played, []);
 	assert.equal(f.state.audacityPreviewSource, null);

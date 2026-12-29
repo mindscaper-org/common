@@ -284,9 +284,9 @@ test('the resampled source keeps the original rate and the declared format', asy
 	await fixture.service.resampleClip('clip', { sampleRate: 48_000 });
 	const [persisted] = fixture.calls.persisted;
 	assert.equal(persisted?.sampleRate, 48_000);
-	assert.equal(persisted?.sampleFormat, 'int24');
-	assert.equal(persisted?.originalSampleRate, 44_100);
-	assert.match(persisted?.name, /48000 Hz/u);
+	assert.equal(persisted.sampleFormat, 'int24');
+	assert.equal(persisted.originalSampleRate, 44_100);
+	assert.match(persisted.name, /48000 Hz/u);
 });
 
 test('a request that changes nothing commits nothing', async () => {

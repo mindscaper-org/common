@@ -80,5 +80,5 @@ test('keyboard length intent pushes each opposite independently while property e
 	assert.equal(clipFadeChangeCommand(project, first.id, 1000, {}), null);
 	const onlySecond = clipFadeChangeCommand({ ...project, selection: { clipIds: ['one'] } }, second.id, 1000, { fadeOutFrames: 0 });
 	assert.equal(onlySecond?.commands.length, 1);
-	assert.equal(onlySecond?.commands[0]?.type === 'clip/update' && onlySecond.commands[0].clipId, 'two');
+	assert.equal(onlySecond.commands[0]?.type === 'clip/update' && onlySecond.commands[0].clipId, 'two');
 });

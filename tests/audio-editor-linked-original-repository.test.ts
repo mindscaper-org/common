@@ -304,7 +304,7 @@ test('generic durable reconciliation prunes absent mixed aliases and returns liv
 		locatorRevision: 'snapshot_video_0000000001',
 	}]);
 	assert.equal(Object.isFrozen(references), true);
-	assert.equal(references?.every(Object.isFrozen), true);
+	assert.equal(references.every(Object.isFrozen), true);
 	assert.ok(await repository.get('project-audio', 'source-audio'));
 	assert.ok(await repository.get('project-video', 'source-video'));
 	assert.equal(await repository.get(

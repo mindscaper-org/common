@@ -194,9 +194,9 @@ test('splitting a warped clip onto a new track snaps like the ordinary split', (
 	assert.deepEqual(fixture.errors, []);
 	const command = fixture.commands[0];
 	assert.equal(command?.type, 'batch');
-	const addTrack = command?.type === 'batch' ? command.commands[0] : null;
+	const addTrack = command.type === 'batch' ? command.commands[0] : null;
 	assert.equal(addTrack?.type, 'track/add');
-	if (addTrack?.type === 'track/add') assert.equal(Object.hasOwn(addTrack.track, 'schemaVersion'), false);
+	if (addTrack.type === 'track/add') assert.equal(Object.hasOwn(addTrack.track, 'schemaVersion'), false);
 	const [left, right] = orderedClips(fixture.present());
 	assert.deepEqual(bounds(left), { timelineStartFrame: 1_000, durationFrames: 25, sourceStartFrame: 100, sourceDurationFrames: 40 });
 	assert.deepEqual(bounds(right), { timelineStartFrame: 1_025, durationFrames: 75, sourceStartFrame: 140, sourceDurationFrames: 160 });

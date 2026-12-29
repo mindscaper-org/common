@@ -66,9 +66,9 @@ for (const [offset, short] of [[-10, false], [-5, false], [0, false], [5, false]
 		else if (start === 0) assert.equal(camera, undefined);
 		else {
 			assert.equal(camera?.sequenceStartFrame, 0);
-			assert.equal(camera?.sequenceFrameCount, start);
-			assert.equal(camera?.sourceInFrame, 0);
-			assert.equal(camera?.sourceFrameCount, start);
+			assert.equal(camera.sequenceFrameCount, start);
+			assert.equal(camera.sourceInFrame, 0);
+			assert.equal(camera.sourceFrameCount, start);
 		}
 		const presentations = after.videoVisualPresentations as readonly Readonly<{
 			owner: Readonly<{ kind: string; id: string }>; opacity: number; blendMode: string;

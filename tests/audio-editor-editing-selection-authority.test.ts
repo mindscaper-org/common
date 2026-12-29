@@ -82,7 +82,7 @@ test('valid persisted targets win, deduplicate, and close groups and A/V links t
 
 	const editing = resolveEditingSelection(value, { selectedClipId: 'focus-only' });
 	assert.equal(editing?.kind, 'clips');
-	assert.deepEqual(editing?.clipIds, authority.clipIds);
+	assert.deepEqual(editing.clipIds, authority.clipIds);
 });
 
 test('stale persisted targets fall back to focus independently of valid persisted target kinds', () => {

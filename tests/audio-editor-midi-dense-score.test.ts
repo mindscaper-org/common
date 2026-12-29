@@ -32,7 +32,7 @@ test('a 25,000-note MIDI file remains editable after normal import and portable 
 	const reopenedClip = firstMidiClip(recipient.project);
 	const reopened = readMidiClip(reopenedClip);
 	assert.deepEqual(reopened?.notes, original.notes.map(note => note.id === edit.id ? { ...note, pitch: 73 } : note));
-	assert.deepEqual(reopened?.interchange, original.interchange);
+	assert.deepEqual(reopened.interchange, original.interchange);
 	const withoutScoreCapability = createProjectFeatureCompatibilityService(PRODUCT_PROFILES.soundscaper.capabilities);
 	assert.equal(withoutScoreCapability.evaluate(recipient.project)?.items.find(item => item.featureId === MIDI_COMPACT_SCORE_FEATURE_ID)?.availability, 'unknown');
 	await recipient.controller.actions.midi.exportFile('midi');

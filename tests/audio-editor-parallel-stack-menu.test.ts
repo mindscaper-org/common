@@ -61,7 +61,7 @@ test('Audio setup moves to Audio preferences while processing moves to Advanced'
 	const adapt = (item: ParallelStackMenuItem): AssistanceMenuEntry => ({ ...item, items: item.items?.map(adapt) });
 	const [tools] = organizeNativePreferences([{ id: 'tools', label: 'Tools', items: menus.map(adapt) }]);
 	assert.deepEqual(tools?.items, []);
-	const native = tools?.nativePreferences as readonly (ParallelStackMenuItem & { section: string })[];
+	const native = tools.nativePreferences as readonly (ParallelStackMenuItem & { section: string })[];
 	const audio = native.filter((item) => item.section === 'audio');
 	const advanced = native.filter((item) => item.section === 'advanced');
 	assert.ok(audio.some((item) => item.items?.some((child) => child.id === 'native-device')));
@@ -77,7 +77,7 @@ test('browser processing moves into Advanced without requiring native audio devi
 	const adapt = (item: ParallelStackMenuItem): AssistanceMenuEntry => ({ ...item, items: item.items?.map(adapt) });
 	const [tools] = organizeNativePreferences([{ id: 'tools', label: 'Tools', items: menus.map(adapt) }]);
 	assert.deepEqual(tools?.items, []);
-	const native = tools?.nativePreferences as readonly ParallelStackMenuItem[];
+	const native = tools.nativePreferences as readonly ParallelStackMenuItem[];
 	assert.equal((native[0] as ParallelStackMenuItem & { section: string }).section, 'advanced');
 	assert.equal(find(native, 'parallel-stack-workers-auto').checked, true);
 	assert.equal(find(native, 'parallel-stack-buffering-768').checked, true);

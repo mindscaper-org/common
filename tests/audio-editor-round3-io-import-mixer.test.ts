@@ -76,10 +76,10 @@ test('flat import context preserves bus widths, assignments and separate send ta
 	const assignments = imported.mixer.edges.filter(({ kind, source }) => kind === 'assignment' && source.kind === 'mixer-node');
 	const dialogueAssignment = assignments.find(({ source }) => 'id' in source && source.id === 'dialogue');
 	assert.deepEqual(dialogueAssignment?.destination, { kind: 'mixer-node', id: 'mix' });
-	assert.deepEqual(dialogueAssignment?.channelMap, [0, 0]);
+	assert.deepEqual(dialogueAssignment.channelMap, [0, 0]);
 	const sendAssignment = assignments.find(({ source }) => 'id' in source && source.id === 'reverb');
 	assert.deepEqual(sendAssignment?.destination, { kind: 'master' });
-	assert.deepEqual(sendAssignment?.channelMap, [0, 0]);
+	assert.deepEqual(sendAssignment.channelMap, [0, 0]);
 	const sends = imported.mixer.edges.filter(({ kind }) => kind === 'send');
 	assert.deepEqual(sends.map(({ source, destination, position, level }) => [source, destination, position, level]), [
 		[{ kind: 'mixer-node', id: 'dialogue' }, { kind: 'mixer-node', id: 'reverb' }, 'post-fader', 0.5],

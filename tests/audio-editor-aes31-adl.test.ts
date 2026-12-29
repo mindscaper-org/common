@@ -93,5 +93,5 @@ test('ADL delivery places an authored fractional-rate sequence origin exactly at
 	assert.ok(!reopened.issues.some(({ code }) => code === 'adl.sequence-origin-converted'));
 	const clip = reopened.tracks[0]?.clips[0];
 	assert.deepEqual(clip?.start, { num: 7, den: 48_000 });
-	assert.deepEqual(clip?.duration, { num: 48_003, den: 48_000 });
+	assert.deepEqual(clip.duration, { num: 48_003, den: 48_000 });
 });

@@ -19,8 +19,8 @@ test('the marker scan reads cues and the declared rate out of a non-PCM WAV', as
 	const scan = await scanEncodedAudioMarkers(byteSource(nonPcmWav()));
 
 	assert.ok(scan);
-	assert.equal(scan?.sampleRate, 24_000);
-	assert.deepEqual(scan?.markers.map(({ sampleOffset, label }) => ({ sampleOffset, label })), [
+	assert.equal(scan.sampleRate, 24_000);
+	assert.deepEqual(scan.markers.map(({ sampleOffset, label }) => ({ sampleOffset, label })), [
 		{ sampleOffset: 12_000, label: 'Verse' },
 	]);
 });

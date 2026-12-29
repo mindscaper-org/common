@@ -285,8 +285,8 @@ test('every loudness code the collector accepts is one the exporter actually wri
 		const item = report.items.find(({ code }) => code.startsWith('delivery.loudness'));
 		assert.equal(item?.code, expected);
 		assert.ok(
-			M6_LOUDNESS_ITEM_CODES.has(String(item?.code)),
-			`the collector ignores ${item?.code}, so a run carrying it measures nothing`,
+			M6_LOUDNESS_ITEM_CODES.has(String(item.code)),
+			`the collector ignores ${item.code}, so a run carrying it measures nothing`,
 		);
 	}
 });

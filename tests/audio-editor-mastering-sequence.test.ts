@@ -87,8 +87,8 @@ test('a deleted region is a typed validation error, never a shrunk sequence', ()
 
 	const issue = validation.issues.find((entry) => entry.code === 'mastering-sequence.region-missing');
 	assert.equal(issue?.severity, 'error');
-	assert.equal(issue?.entryId, 'e2');
-	assert.equal(issue?.annotationId, 'b');
+	assert.equal(issue.entryId, 'e2');
+	assert.equal(issue.annotationId, 'b');
 
 	assert.throws(() => assertMasteringSequenceDeliverableV23(validation), (error: unknown) => {
 		assert.ok(error instanceof MasteringSequenceValidationError);
@@ -115,7 +115,7 @@ test('a region moved earlier in time is reported, and the delivery order is left
 		(entry) => entry.code === 'mastering-sequence.order-diverges-from-timeline',
 	);
 	assert.equal(issue?.severity, 'info');
-	assert.equal(issue?.entryId, 'e2');
+	assert.equal(issue.entryId, 'e2');
 	assert.deepEqual(created.entries.map((entry) => entry.id), ['e1', 'e2', 'e3'], 'nothing moved');
 });
 

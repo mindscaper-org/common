@@ -103,14 +103,14 @@ test('router isolates mixed owners and dispatches claims, abandonment, and settl
 		await mkdir(materializedRoot);
 		const [durableGrant] = await durableInputs.materialize(materializedRoot);
 		assert.equal(durableGrant?.type, 'file');
-		if (durableGrant?.type !== 'file') throw new Error('Durable routing returned no file grant.');
+		if (durableGrant.type !== 'file') throw new Error('Durable routing returned no file grant.');
 		assert.deepEqual(await readFile(durableGrant.path), durable.audio);
 
 		const liveMaterialization = liveInputs.materialize(root);
 		await writeLiveCarrier(router, LIVE_OWNER, live);
 		const [liveGrant] = await liveMaterialization;
 		assert.equal(liveGrant?.type, 'file');
-		if (liveGrant?.type !== 'file') throw new Error('Live routing returned no replay file grant.');
+		if (liveGrant.type !== 'file') throw new Error('Live routing returned no replay file grant.');
 		assert.equal(liveGrant.path.startsWith(join(root, 'live')), true);
 
 		const pending = await router.begin(DURABLE_OWNER, durableBeginRequest(durable));

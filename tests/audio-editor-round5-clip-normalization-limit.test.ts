@@ -27,7 +27,7 @@ for (const action of ['normalize-peak', 'normalize-lufs'] as const) {
 		await fixture.service.handleClipAction(action);
 		const command = fixture.commits[0];
 		assert.equal(command?.type, 'clip/update');
-		if (command?.type !== 'clip/update') assert.fail('Expected one gain command.');
+		if (command.type !== 'clip/update') assert.fail('Expected one gain command.');
 		assert.equal(command.changes.gain, action === 'normalize-peak' ? 10 ** (-1 / 20) / 0.25 : 10 ** (6 / 20));
 	});
 }

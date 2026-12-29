@@ -24,7 +24,7 @@ test('restoring the left split processor restores its existing effect lane and p
 	const [command] = copyDerivedTrackEffectAutomation({ automationLanes: [frequency] }, 'stereo', 'stereo',
 		new Map([['filter', 'filter']]), ids());
 	assert.equal(command?.type, 'automation-lane/set');
-	if (command?.type !== 'automation-lane/set') throw new Error('Missing restored curve.');
+	if (command.type !== 'automation-lane/set') throw new Error('Missing restored curve.');
 	assert.equal(command.expected, null);
 	assert.deepEqual(command.lane, frequency);
 });

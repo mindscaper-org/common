@@ -19,7 +19,7 @@ test('File Import retains every language, description and owner of legally repea
 		assert.deepEqual(inspection.metadata.raw?.[key], records[key] ?? { attachmentPath: `raw.${key}` }, key);
 		const attachment = inspection.attachments.find(({ path }) => path === `raw.${pathKey}`);
 		assert.equal(attachment?.sha256, fixtureSha256(payload), key);
-		assert.equal(attachment?.byteLength, payload.length, key);
+		assert.equal(attachment.byteLength, payload.length, key);
 	}
 });
 

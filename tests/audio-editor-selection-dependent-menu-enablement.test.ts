@@ -173,9 +173,9 @@ test('Analysis is a checked panel toggle even when the project has no clips', ()
 	const analyze = menus.find((menu) => menu.id === 'analyze');
 	const analysis = analyze?.items?.find((item) => item.id === 'analysis');
 	assert.equal(analysis?.disabled, false);
-	assert.equal(analysis?.visibilityToggle, true);
-	assert.equal(analysis?.checked, true);
-	(analysis?.onClick as (() => void) | undefined)?.();
+	assert.equal(analysis.visibilityToggle, true);
+	assert.equal(analysis.checked, true);
+	(analysis.onClick as (() => void) | undefined)?.();
 	assert.deepEqual(toggled, ['analysis']);
 });
 

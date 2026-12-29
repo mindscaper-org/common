@@ -18,7 +18,7 @@ test('bleed reduction is reachable in categorized and alphabetical menus, only w
 			}, () => undefined) as readonly MenuEntry[];
 			const item = organization === 'default' ? entries[0]?.items?.[0] : entries[0];
 			assert.equal(item?.id, 'automatic-microphone-bleed-reduction');
-			assert.equal(item?.disabled, !available);
+			assert.equal(item.disabled, !available);
 		}
 	}
 	assert.deepEqual(createEffectMenuEntries({ organization: 'default', copy: ENGLISH_COPY,

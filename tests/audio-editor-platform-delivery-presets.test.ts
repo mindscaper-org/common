@@ -289,13 +289,13 @@ test('the report states the target, and says when it is not the one asked for', 
 	const chosen = inventoryVideoDeliveryConversions(plan, { deliveryTargetId: 'web-1080p' })
 		.find(({ code }) => code === 'delivery.target');
 	assert.equal(chosen?.severity, 'info');
-	assert.deepEqual(chosen?.data, { target: 'web-1080p' });
+	assert.deepEqual(chosen.data, { target: 'web-1080p' });
 
 	const degraded = inventoryVideoDeliveryConversions(plan, {
 		deliveryTargetId: 'web-1080p', degradedFrom: 'native-uhd-hdr10',
 	}).find(({ code }) => code === 'delivery.target');
 	assert.equal(degraded?.severity, 'warning', 'the asking is what went unanswered');
-	assert.deepEqual(degraded?.data, {
+	assert.deepEqual(degraded.data, {
 		target: 'web-1080p',
 		requested: 'native-uhd-hdr10',
 		blocker: 'executor-unavailable',

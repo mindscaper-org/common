@@ -155,8 +155,8 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	} else {
 		const result = await operation;
 		assert.equal(result?.run.complete, success);
-		assert.deepEqual(result?.run.sources.map(({ outcome }) => outcome), ['copied', success ? 'copied' : 'copy-failed']);
-		assert.equal(result?.run.report.items.filter(({ code }) => code === 'consolidate.copy-failed').length, success ? 0 : 1);
+		assert.deepEqual(result.run.sources.map(({ outcome }) => outcome), ['copied', success ? 'copied' : 'copy-failed']);
+		assert.equal(result.run.report.items.filter(({ code }) => code === 'consolidate.copy-failed').length, success ? 0 : 1);
 	}
 	assert.deepEqual(published, ['first', 'second']);
 	assert.deepEqual(unlinked, bindings.slice(0, success ? 2 : 1).map(({ sourceId, bindingToken }) => ({ sourceId, token: bindingToken })));

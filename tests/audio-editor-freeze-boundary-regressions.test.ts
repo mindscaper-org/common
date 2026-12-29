@@ -274,7 +274,7 @@ for (const includeEcho of [false, true]) test(`committing baked camera audio ${i
 	const picture = state.current.clips.find(({ id }) => id === 'picture-clip');
 	assert.equal(picture?.sequenceStartFrame, 0);
 	const baked = state.current.clips.find(({ sourceId }) => sourceId === 'new-source');
-	assert.equal(picture?.avLinkId, includeEcho ? null : 'camera-link');
-	assert.equal(baked?.avLinkId, picture?.avLinkId);
-	assert.equal(baked?.durationFrames, includeEcho ? 4000 : 1600);
+	assert.equal(picture.avLinkId, includeEcho ? null : 'camera-link');
+	assert.equal(baked?.avLinkId, picture.avLinkId);
+	assert.equal(baked.durationFrames, includeEcho ? 4000 : 1600);
 });

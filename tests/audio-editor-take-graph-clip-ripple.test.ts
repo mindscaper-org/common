@@ -44,7 +44,7 @@ test('a per-track clip ripple moves the take graph with the material', () => {
 		'a take moves on the timeline without moving inside its source',
 	);
 	assert.deepEqual(
-		group?.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
+		group.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
 		[{ startSample: 48, endSample: 56 }],
 	);
 	assert.equal(

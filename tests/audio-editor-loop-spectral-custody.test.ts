@@ -25,8 +25,8 @@ test('enabling selection follows loop retains an existing spectral band and its 
 		const actual = controller.project?.selection;
 		assert.deepEqual([actual?.startFrame, actual?.endFrame], [startFrame, endFrame]);
 		assert.deepEqual(actual?.frequencyRange, frequencyRange);
-		assert.deepEqual(actual?.trackIds, ['voice']);
-		assert.deepEqual(actual?.clipIds, ['clip']);
+		assert.deepEqual(actual.trackIds, ['voice']);
+		assert.deepEqual(actual.clipIds, ['clip']);
 	};
 	assertSelection(2048, 6144);
 	controller.actions.transport.setLoopRegion(3072, 7168);

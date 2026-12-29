@@ -48,9 +48,9 @@ test('an initial empty edit holds the presentation grid back by its own duration
 		{ movieTicks: 1000, mediaTicks: 0 },
 	]);
 	assert.equal(track?.presentationTicks.length, SAMPLE_COUNT);
-	assert.equal(track?.presentationTicks[0], 60n,
+	assert.equal(track.presentationTicks[0], 60n,
 		'100 movie ticks of a 1000 movie timescale is 60 ticks of the 600 media timescale');
-	assert.deepEqual([...track?.presentationTicks ?? []], [...codedTicks(1)]);
+	assert.deepEqual([...track.presentationTicks ?? []], [...codedTicks(1)]);
 });
 
 test('a track with no edit list keeps the whole coded grid from zero', async () => {

@@ -49,7 +49,7 @@ test('MP39: Analyze Selected Track keeps its isolation after production automati
 				gains.push([{ kind: 'track', id: 'selected' }, { kind: 'track', id: 'other' }, { kind: 'master' }].map((strip) => {
 					const target = graph.parameterRegistry.get({ kind: 'strip', strip, parameterId: strip.kind === 'master' ? 'gain' : 'mute' });
 					assert.equal(target?.binding.kind, 'audio-param');
-					return target?.binding.kind === 'audio-param' ? target.binding.params[0]!.param.value : NaN;
+					return target.binding.kind === 'audio-param' ? target.binding.params[0]!.param.value : NaN;
 				}));
 				return engine.renderMix(range);
 			} };

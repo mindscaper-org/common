@@ -69,19 +69,19 @@ test('quality budget contract names explicit numeric diagnostics', () => {
 test('reference-scale structural fixtures retain exact executable facts', () => {
 	const streaming = config.fixtures.find(({ id }) => id === 'm2-streaming-project-8gib-v1');
 	assert.equal(streaming?.kind, 'sparse-zip64-desktop-range-and-counting-import-witness');
-	assert.equal(streaming?.specification.logicalBytes, 8_589_934_592);
-	assert.equal(streaming?.specification.maxRangeBytes, 16_777_216);
-	assert.equal(streaming?.specification.retainedSinkPayloadBytes, 0);
-	assert.match(streaming?.limitation ?? '', /sparse filesystem/iu);
+	assert.equal(streaming.specification.logicalBytes, 8_589_934_592);
+	assert.equal(streaming.specification.maxRangeBytes, 16_777_216);
+	assert.equal(streaming.specification.retainedSinkPayloadBytes, 0);
+	assert.match(streaming.limitation ?? '', /sparse filesystem/iu);
 
 	const directWav = config.fixtures.find(({ id }) => id === 'm2-direct-wav-385mib-v1');
 	assert.equal(directWav?.kind, 'deterministic-direct-wav-counting-sha256-node-witness');
-	assert.equal(directWav?.specification.outputFileBytes, 403_701_804);
+	assert.equal(directWav.specification.outputFileBytes, 403_701_804);
 	assert.equal(
-		directWav?.specification.outputSha256,
+		directWav.specification.outputSha256,
 		'f1978598e11527049bcafae0f1d4847238e5322e11fddf714cc9f298bf12f9fe',
 	);
-	assert.equal(directWav?.specification.partialPublishedOutputs, 0);
+	assert.equal(directWav.specification.partialPublishedOutputs, 0);
 });
 
 test('keyframe parity remains a deterministic correctness gate', () => {

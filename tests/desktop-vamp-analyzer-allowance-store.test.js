@@ -80,7 +80,7 @@ test('Vamp analyzer allowance decisions persist without exposing them to another
 	assert.equal(await second.rebind(restored, installationId), true);
 	const projection = restored.describe().entries[0];
 	assert.equal(projection?.eligible, true);
-	assert.equal(projection?.installations[0]?.selected, true);
+	assert.equal(projection.installations[0]?.selected, true);
 });
 
 test('Vamp analyzer allowance state refuses malformed data and changed binary bytes', async () => {

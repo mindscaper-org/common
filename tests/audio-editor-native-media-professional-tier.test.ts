@@ -149,9 +149,9 @@ test('image-sequence profiles disclose the selected RGBA8 SDR preservation ceili
 	]) {
 		const profile = nativeMediaProfile(id);
 		assert.equal(profile?.maximumBitDepth, 8, `${id} must not claim high-precision preservation`);
-		assert.equal(profile?.preservesHdrMetadata, false, `${id} must not claim HDR preservation`);
+		assert.equal(profile.preservesHdrMetadata, false, `${id} must not claim HDR preservation`);
 		assert.equal(
-			profile?.supportsAlpha, id.startsWith('encode-'),
+			profile.supportsAlpha, id.startsWith('encode-'),
 			`${id} must report the selected decode/export alpha boundary`,
 		);
 	}

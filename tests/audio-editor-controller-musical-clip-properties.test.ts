@@ -31,10 +31,10 @@ void test('controller clip stretching reads resolved timing and preserves author
 		assert.ok(after);
 		const stretched = resolveRuntimeProjectProjection(after).clips.find(clip => clip.id === 'musical-clip');
 		assert.equal(stretched?.durationFrames, clip.durationFrames * 2);
-		assert.equal(stretched?.timelineStartFrame, clip.timelineStartFrame);
+		assert.equal(stretched.timelineStartFrame, clip.timelineStartFrame);
 		const persisted = after.clips.find(clip => clip.id === 'musical-clip');
 		assert.equal(persisted?.anchor, 'musical');
-		assert.deepEqual(persisted?.musicalDurationBeats, { num: 4, den: 1 });
+		assert.deepEqual(persisted.musicalDurationBeats, { num: 4, den: 1 });
 	} finally {
 		await controller.dispose();
 	}

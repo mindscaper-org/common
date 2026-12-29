@@ -16,7 +16,7 @@ async function tileFixture() {
 }
 void test('U36 spectrogram tile planning prepares unwarped source geometry once per candidate-window batch', async t => {
 	const { result, geometryReads, requests } = await tileFixture();
-	assert.equal(result?.channels[0]?.length, 256); assert.equal(result?.channels[0]?.at(-1)?.[0], 255); assert.deepEqual(requests, [[0, 640]]);
+	assert.equal(result?.channels[0]?.length, 256); assert.equal(result.channels[0]?.at(-1)?.[0], 255); assert.deepEqual(requests, [[0, 640]]);
 	t.diagnostic(`source origin reads ${geometryReads}`); assert.ok(geometryReads <= 2);
 });
 void test('U37 spectrogram tile iteration derives integer-stride positions without materializing every pixel', async t => {

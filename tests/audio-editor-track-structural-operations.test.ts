@@ -193,7 +193,7 @@ test('controller service commits one transform or batch for every structural act
 	assert.deepEqual(commits.slice(7).map(({ type }) => type), Array(4).fill('batch'));
 	const alignment = commits[3];
 	assert.equal(alignment?.type, 'clip/transform-many');
-	if (alignment?.type !== 'clip/transform-many') assert.fail('Expected one conformed transform command.');
+	if (alignment.type !== 'clip/transform-many') assert.fail('Expected one conformed transform command.');
 	assert.deepEqual(alignment.transforms.map(({ changes }) => changes.timelineStartFrame), [200, 220, 200, 200, 200]);
 	for (const [index, muted] of [[9, true], [10, false]] as const) {
 		const command = commits[index];

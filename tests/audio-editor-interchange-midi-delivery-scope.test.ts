@@ -37,6 +37,6 @@ for (const [format, method, parse] of [
 	assert.equal(parse(scored.text).tracks.flatMap(track => track.clips).length, 1);
 	const [item] = scored.report.items.filter(item => item.code === code);
 	assert.equal(item?.scope.id, 'score-track');
-	assert.equal(item?.disposition, 'converted');
-	assert.equal(item?.data.notes, 1);
+	assert.equal(item.disposition, 'converted');
+	assert.equal(item.data.notes, 1);
 });

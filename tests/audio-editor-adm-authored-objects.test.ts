@@ -71,7 +71,7 @@ test('an object position is normalized, bounded, and defaulted', () => {
 		position: {},
 	}], 2);
 	assert.deepEqual(normalized?.position, { azimuth: 0, elevation: 0, distance: 1 });
-	assert.equal(normalized?.gain, 1);
+	assert.equal(normalized.gain, 1);
 
 	for (const position of [{ azimuth: 181 }, { azimuth: -181 }, { elevation: 91 }, { distance: 1.5 }, { distance: -1 }]) {
 		assert.throws(() => normalizeAdmAuthoredObjects([{
@@ -231,8 +231,8 @@ test('an immersive delivery says in its report what it carried', () => {
 	const immersive = plan(authored({ bed: { name: 'Bed', layout: '7.1.4', assignments: [] } }));
 	const bedItem = immersive.find(({ code }) => code === 'delivery.adm-immersive-bed');
 	assert.equal(bedItem?.disposition, 'preserved');
-	assert.deepEqual(bedItem?.data, { layout: '7.1.4' });
-	assert.match(String(bedItem?.message), /defined in the file itself/u);
+	assert.deepEqual(bedItem.data, { layout: '7.1.4' });
+	assert.match(String(bedItem.message), /defined in the file itself/u);
 
 	const objectItem = plan(authored({ objects: [OBJECT] }))
 		.find(({ code }) => code === 'delivery.adm-objects');

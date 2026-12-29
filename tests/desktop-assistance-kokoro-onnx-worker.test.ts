@@ -126,7 +126,7 @@ test('the published Kokoro source pins every voice and keeps offline G2P activat
 	assert.ok(candidate.onnxSource.artifacts.some(({ fileName }) => fileName === 'model.onnx'));
 	const tokenizer = candidate.onnxSource.artifacts.find(({ fileName }) => fileName === 'tokenizer.json');
 	assert.equal(tokenizer?.byteLength, 3_497);
-	assert.equal(tokenizer?.sha256,
+	assert.equal(tokenizer.sha256,
 		'77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34');
 	for (const artifact of candidate.onnxSource.artifacts) {
 		assert.match(artifact.sha256, /^[a-f\d]{64}$/u);

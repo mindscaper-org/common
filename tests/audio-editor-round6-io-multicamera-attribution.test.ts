@@ -20,8 +20,8 @@ for (const mode of ['ordinary', 'initial', 'switched'] as const) test(`attributi
 	const report = createProjectAttributionReport(project as unknown as Readonly<Record<string, unknown>>);
 	const output = report.sources.find((source) => source.uses.some((use) => use.id === 'take'));
 	assert.equal(output?.sourceName, mode === 'switched' ? 'camera-b.mp4' : 'camera-a.mp4');
-	assert.equal(output?.contributions[0]?.origin.originalFileName, mode === 'switched' ? 'camera-b.mp4' : 'camera-a.mp4');
-	assert.deepEqual(output?.uses.find((use) => use.id === 'take'), {
+	assert.equal(output.contributions[0]?.origin.originalFileName, mode === 'switched' ? 'camera-b.mp4' : 'camera-a.mp4');
+	assert.deepEqual(output.uses.find((use) => use.id === 'take'), {
 		kind: 'clip', id: 'take', title: 'Camera output', sequenceId: 'main', sequenceName: 'Main',
 		trackId: 'picture', trackName: 'Picture', startFrame: 0, endFrame: 48_000,
 	});

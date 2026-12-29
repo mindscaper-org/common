@@ -25,9 +25,9 @@ test('duplication preserves a label track without requiring a media clip invento
 	assert.equal(project.tracks.length, 2);
 	const duplicate = project.tracks[1];
 	assert.equal(duplicate?.type, 'label');
-	assert.equal(duplicate?.name, 'Notes copy');
-	assert.notEqual(duplicate?.id, track.id);
-	if (duplicate?.type !== 'label') assert.fail('Expected a label track.');
+	assert.equal(duplicate.name, 'Notes copy');
+	assert.notEqual(duplicate.id, track.id);
+	if (duplicate.type !== 'label') assert.fail('Expected a label track.');
 	assert.deepEqual(duplicate.labels, track.labels);
 	assert.equal(project.clips.length, 0);
 });

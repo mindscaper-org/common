@@ -18,13 +18,13 @@ test('Freesound clip projection preserves clip edits while excluding every non-c
 
 	assert.deepEqual(projected.clips.map(({ id }) => id), ['clip-a']);
 	assert.deepEqual(targetTrack?.clipIds, ['clip-a']);
-	assert.equal(targetTrack?.gain, 1);
-	assert.equal(targetTrack?.pan, 0);
-	assert.equal(targetTrack?.effectsActive, false);
-	assert.deepEqual(targetTrack?.effects, []);
-	assert.deepEqual(targetTrack?.envelope, []);
+	assert.equal(targetTrack.gain, 1);
+	assert.equal(targetTrack.pan, 0);
+	assert.equal(targetTrack.effectsActive, false);
+	assert.deepEqual(targetTrack.effects, []);
+	assert.deepEqual(targetTrack.envelope, []);
 	assert.deepEqual(otherTrack?.clipIds, []);
-	assert.equal(otherTrack?.mute, true);
+	assert.equal(otherTrack.mute, true);
 	assert.deepEqual(projected.master, {
 		gain: 1, pan: 0, mute: false, solo: false, effectsActive: false, effects: [],
 	});

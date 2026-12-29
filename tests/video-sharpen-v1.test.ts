@@ -64,7 +64,7 @@ test('transparent neighbors cannot bleed hidden RGB; alpha-zero centers and ever
 
 test('preview and generated export use prepared gain, alpha-aware neighborhood and the owning code27', () => {
 	const pass = detailSharpenPreviewPassV1(effect({ amount: 37.125, threshold: 3 }));
-	assert.equal(pass?.code, 27); assert.deepEqual(pass?.params0, [95,3,0,0]);
+	assert.equal(pass?.code, 27); assert.deepEqual(pass.params0, [95,3,0,0]);
 	assert.equal(detailSharpenPreviewPassV1(effect({ amount: 0 })), null);
 	assert.equal(detailSharpenPreviewPassV1(effect({}, false)), null);
 	const operation = serializeDetailSharpenEffectToFfmpegV1(effect({ amount: 37.125, threshold: 3 }));

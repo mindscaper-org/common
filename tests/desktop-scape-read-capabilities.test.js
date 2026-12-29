@@ -46,10 +46,10 @@ test('read descriptors, lookups, leases, and URLs carry their main-assigned prof
 
 	const materializedLease = store.acquireRequest(materialized.id, READ_PROFILE_MATERIALIZED_V1);
 	assert.equal(materializedLease?.readProfile, READ_PROFILE_MATERIALIZED_V1);
-	await materializedLease?.close();
+	await materializedLease.close();
 	const rangeLease = store.acquireRequest(ranged.id, READ_PROFILE_SCAPE_RANGE_V1);
 	assert.equal(rangeLease?.readProfile, READ_PROFILE_SCAPE_RANGE_V1);
-	await rangeLease?.close();
+	await rangeLease.close();
 });
 
 test('Scape range leases reuse the pinned handle without native stream listeners', async (context) => {

@@ -115,7 +115,7 @@ test('does not repair a rational that binary64 would round across an ordinal bou
 		new Map([['source', timing]]),
 	).frameAt(0).pictures[0];
 	assert.equal(picture?.sourceOrdinal, 9);
-	assert.deepEqual(picture?.sourcePosition, {
+	assert.deepEqual(picture.sourcePosition, {
 		numerator: 90071992547409909n, denominator: 9007199254740991n,
 	});
 });
@@ -150,7 +150,7 @@ test('does not narrow two admitted 4,096-bit wire rationals at a working midpoin
 		new Map([['source', timing]]),
 	).frameAt(1).pictures[0];
 	assert.equal(picture?.sourceOrdinal, 0);
-	assert.ok((picture?.sourceTime.denominator.toString(2).length ?? 0) > 4_096);
+	assert.ok((picture.sourceTime.denominator.toString(2).length ?? 0) > 4_096);
 });
 
 test('preview and export consume one authenticated authority and a two-million-frame domain stays O(1)', async () => {

@@ -122,7 +122,7 @@ test('saving AUP3 retains track Invert through exact signed PCM, including overl
 	assert.equal(reportItems.some(item => item.code === 'AUP3_REALTIME_EFFECTS_OMITTED'), false);
 	const conversion = reportItems.find(item => item.code === 'AUP3_TRACK_INVERT_RENDERED');
 	assert.equal(conversion?.severity, 'info');
-	assert.deepEqual(conversion?.scope, { kind: 'track', trackId: 'inverted', effectId: 'invert' });
+	assert.deepEqual(conversion.scope, { kind: 'track', trackId: 'inverted', effectId: 'invert' });
 	assert.ok(!effects.some(effect => effect.type === 'audacity-invert'));
 	assert.ok(effects.some(effect => effect.type === 'audacity-compressor' && !effect.enabled));
 	assert.deepEqual(project, projectBefore);

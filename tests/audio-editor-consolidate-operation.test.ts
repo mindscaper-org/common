@@ -46,7 +46,7 @@ test('an original that changed since it was bound is refused, not silently swapp
 	assert.equal(harness.managed.size, 0, 'the copy of the changed file is not kept');
 	const item = reportItem(result, 'consolidate.original-changed');
 	assert.equal(item?.data.expectedSha256, DIGEST);
-	assert.notEqual(item?.data.actualSha256, DIGEST);
+	assert.notEqual(item.data.actualSha256, DIGEST);
 });
 
 test('storage that returns different bytes than it accepted fails verification', async () => {

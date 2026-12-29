@@ -275,8 +275,8 @@ test('legacy and routed gating trim raw latency before compaction and retain zer
 				} else {
 					const entry = fixture.state.recordingEntries?.[0];
 					assert.equal(entry?.sourceOffsetFrames, 0);
-					assert.equal(entry?.sourceOffsetProjectFrames, 0);
-					assert.equal(entry?.preview.framesToSkip, 0);
+					assert.equal(entry.sourceOffsetProjectFrames, 0);
+					assert.equal(entry.preview.framesToSkip, 0);
 				}
 
 				recorder.onState('stopped');

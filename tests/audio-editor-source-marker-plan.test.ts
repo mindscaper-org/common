@@ -18,7 +18,7 @@ test('prepared marker positions and adjacent speed labels do not revalidate the 
 		for (let i = 1; i < 999; i++) {
 			const feedback = plan.feedback(i);
 			assert.equal(feedback?.displayFrame, i * 48);
-			assert.ok(Number.isFinite(feedback?.beforeSpeed));
+			assert.ok(Number.isFinite(feedback.beforeSpeed));
 		}
 		assert.equal(reads, initial);
 		assert.ok(initial < points.length * 10);

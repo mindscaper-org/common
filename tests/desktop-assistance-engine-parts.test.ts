@@ -72,7 +72,7 @@ test('independent Windows ARM engines retain CPU, Vulkan, notices and provenance
 		const manifest = validateAssistanceRuntimeFamilyManifestV1(packaged.manifests[familyId]);
 		const target = manifest.targets.find(target => target.id === targetId);
 		assert.equal(target?.status, 'authenticated');
-		if (target?.status !== 'authenticated') throw new Error('Expected an authenticated engine');
+		if (target.status !== 'authenticated') throw new Error('Expected an authenticated engine');
 		assert.deepEqual(target.executionProviders, ['vulkan', 'cpu']);
 		assert.equal(target.accelerationEntrypoints?.vulkan, `gpu/${target.entrypoint}`);
 		for (const file of target.files) {

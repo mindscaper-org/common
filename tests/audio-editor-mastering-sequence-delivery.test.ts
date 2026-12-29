@@ -194,7 +194,7 @@ test('a format that cannot carry cues reports the omission, and the gate observe
 	const report = createDeliveryReportForPlan(exportPlan, { sampleRate: 48_000 });
 	const omission = report.items.find(({ code }) => code === 'delivery.mastering-sequence-cues-omitted');
 	assert.equal(omission?.disposition, 'omitted');
-	assert.equal(omission?.severity, 'warning');
+	assert.equal(omission.severity, 'warning');
 	assert.equal(
 		report.items.some(({ code }) => code === 'delivery.mastering-sequence-cues'),
 		false,

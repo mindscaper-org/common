@@ -39,7 +39,7 @@ for (const busType of ['group', 'send'] as const) for (const channels of [2, 1, 
 			channels === 1 ? [0, 0] : [0, 1]);
 		const connection = imported.mixer.edges.find(edge => edge.destination.kind === 'mixer-node');
 		assert.equal(connection?.kind, busType === 'group' ? 'assignment' : 'send');
-		assert.equal(connection?.channelMap.length, channels);
+		assert.equal(connection.channelMap.length, channels);
 		assert.deepEqual(project, original);
 	});
 }

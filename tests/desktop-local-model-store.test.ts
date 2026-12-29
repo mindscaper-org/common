@@ -149,7 +149,7 @@ test('an installation round-trips through the manifest', { timeout: 20_000 }, as
 
 	const read = await store.readManifest('silero-vad-v6');
 	assert.deepEqual(read?.artifacts, [artifact]);
-	assert.equal(read?.version, '6.2.1');
+	assert.equal(read.version, '6.2.1');
 
 	const stored = JSON.parse(String(await readFile(store.manifestPath('silero-vad-v6'))));
 	assert.equal(stored.schemaVersion, LOCAL_MODEL_MANIFEST_SCHEMA_VERSION);

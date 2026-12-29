@@ -102,8 +102,8 @@ test('a multichannel file with no mask says it was not checked, never that it pa
 	const unverified = findings.find(({ code }) => code === 'delivery.conformance-unverified');
 	assert.equal(map, undefined, 'nothing may claim the channel map was checked');
 	assert.equal(unverified?.disposition, 'omitted');
-	assert.equal(unverified?.severity, 'warning');
-	assert.match(String(unverified?.data.reason), /no channel mask/u);
+	assert.equal(unverified.severity, 'warning');
+	assert.match(String(unverified.data.reason), /no channel mask/u);
 	assert.equal(
 		findings.some((finding) => 'channelMapErrors' in (finding.data as Record<string, unknown>)),
 		false,
@@ -145,8 +145,8 @@ test('a header that lies about its own duration is caught by reading the bytes b
 	);
 	const duration = findings.find(({ code }) => code === 'delivery.conformance-duration');
 	assert.equal(duration?.severity, 'error');
-	assert.equal(duration?.data.errorSamples, 7);
-	assert.equal(duration?.data.actual, plan.outputFrames);
+	assert.equal(duration.data.errorSamples, 7);
+	assert.equal(duration.data.actual, plan.outputFrames);
 });
 
 test('a channel count or rate the file does not have is a failed delivery', async () => {
@@ -171,7 +171,7 @@ test('cues are conformed against the file, not against the writer that wrote the
 	});
 	const markers = findings.find(({ code }) => code === 'delivery.conformance-markers');
 	assert.equal(markers?.severity, 'error', 'the file carries no cues, so the claim fails');
-	assert.deepEqual(markers?.data, { expected: 2, actual: 0 });
+	assert.deepEqual(markers.data, { expected: 2, actual: 0 });
 });
 
 test('a file that cannot be reopened at all is the most severe outcome there is', async () => {
@@ -201,7 +201,7 @@ test('broadcast metadata is conformed by reopening it, and its absence is a fail
 	const findings = await conformDeliveredAudio(plan as never, bytesSource(bytes), { inspect: inspect as never });
 	const bext = findings.find(({ code }) => code === 'delivery.conformance-bext');
 	assert.equal(bext?.severity, 'info');
-	assert.equal(bext?.data.present, true);
+	assert.equal(bext.data.present, true);
 
 	// The same plan against a file written without the metadata it promised.
 	const withoutBext = deliver({ format: 'wav' }).bytes;
@@ -210,7 +210,7 @@ test('broadcast metadata is conformed by reopening it, and its absence is a fail
 	});
 	const absent = missing.find(({ code }) => code === 'delivery.conformance-bext');
 	assert.equal(absent?.severity, 'error');
-	assert.match(absent?.message ?? '', /carries no broadcast metadata/u);
+	assert.match(absent.message ?? '', /carries no broadcast metadata/u);
 });
 
 test('the loudness stamped in the file must be the loudness that was measured', async () => {
@@ -229,5 +229,5 @@ test('the loudness stamped in the file must be the loudness that was measured', 
 	});
 	const finding = mismatched.find(({ code }) => code === 'delivery.conformance-loudness');
 	assert.equal(finding?.severity, 'error');
-	assert.deepEqual(finding?.data.mismatched, ['loudnessValue']);
+	assert.deepEqual(finding.data.mismatched, ['loudnessValue']);
 });

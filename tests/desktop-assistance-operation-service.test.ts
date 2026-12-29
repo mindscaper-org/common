@@ -211,9 +211,9 @@ test('speech recognition consumes only authenticated claims and returns a pathle
 	const recognitionRequest = recognitionRequests[0];
 	assert.deepEqual([recognitionRequest?.jobId, recognitionRequest?.modelId], [request.jobId, MODEL_ID]);
 	assert.deepEqual(recognitionRequest?.model, modelPaths);
-	assert.match(recognitionRequest?.audioPath ?? '', /private-staging/u);
-	assert.match(recognitionRequest?.voiceActivityPath ?? '', /private-staging/u);
-	assert.notEqual(recognitionRequest?.voiceActivityPath, recognitionRequest?.audioPath);
+	assert.match(recognitionRequest.audioPath ?? '', /private-staging/u);
+	assert.match(recognitionRequest.voiceActivityPath ?? '', /private-staging/u);
+	assert.notEqual(recognitionRequest.voiceActivityPath, recognitionRequest.audioPath);
 	assert.deepEqual(outcome.result, {
 		contractVersion: 1, jobId: request.jobId, operation: 'speech-recognition',
 		outputs: [{ claimVersion: 1, claimId: request.outputs[0]!.claimId, jobId: request.jobId,

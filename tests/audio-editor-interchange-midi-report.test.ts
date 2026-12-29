@@ -16,9 +16,9 @@ for (const format of ['otio', 'fcpxml', 'omf']) test(`${format} describes the au
 	const result = reportInterchangeMidiConversion(report(format), fixture());
 	const item = result.items.find(entry => entry.code === `${format}.midi-authoring-converted`);
 	assert.equal(item?.disposition, 'converted');
-	assert.equal(item?.data?.notes, 1);
-	assert.equal(item?.data?.program, 5);
-	assert.match(item?.message ?? '', /audio fallback/u);
+	assert.equal(item.data?.notes, 1);
+	assert.equal(item.data?.program, 5);
+	assert.match(item.message ?? '', /audio fallback/u);
 });
 test('EDL names MIDI authoring omitted with its audio track', () => {
 	const draft = createDeliveryReport({ format: 'edl', container: 'edl', codec: null, sampleRate: 48000, channelCount: null, lossless: null });

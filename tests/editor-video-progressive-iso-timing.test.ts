@@ -22,6 +22,6 @@ test('Mediabunny reads exact contiguous progressive MP4 sample timing through bo
 	const reported = await readProgressiveIsoSampleTiming(createVideoTimingDemuxReader(blob), contract);
 	const expected = createFixtureArray(22, (frame) => BigInt(frame) * 512n);
 	assert.deepEqual(reported?.composition, expected);
-	assert.deepEqual(reported?.durations, Array<bigint>(22).fill(512n));
+	assert.deepEqual(reported.durations, Array<bigint>(22).fill(512n));
 	assert.deepEqual((await demuxVideoTiming(blob)).presentationTicks, expected);
 });

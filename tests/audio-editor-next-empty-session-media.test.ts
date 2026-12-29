@@ -52,8 +52,8 @@ test('partial DAWproject Open stores healthy PCM and the empty-media cut in the 
 	const report = readDawprojectImportReport(controller.getSnapshot().deliveryReport);
 	const warning = report.items.find(item => item.code === 'dawproject.media-undecodable');
 	assert.equal(warning?.severity, 'warning');
-	assert.deepEqual(warning?.scope, { kind: 'media', id: 'empty.wav' });
-	assert.deepEqual(warning?.data, { path: 'empty.wav', external: false });
+	assert.deepEqual(warning.scope, { kind: 'media', id: 'empty.wav' });
+	assert.deepEqual(warning.data, { path: 'empty.wav', external: false });
 	assert.match(JSON.stringify(warning), /could not be decoded.*offline source/u);
 	assert.equal(controller.getSnapshot().history.canUndo, false, 'opening a new document establishes its baseline');
 	await controller.actions.project.flush({ forceCurrentSnapshot: true });

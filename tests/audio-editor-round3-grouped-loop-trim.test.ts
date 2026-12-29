@@ -66,7 +66,7 @@ for (const [edge, delta, expected] of [
 		sources: clips.map(clip => ({ id: clip.sourceId, frameCount: 1000 })) };
 	const command = prepareGroupedLoopTrimCommand(project, clips, edge, delta);
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected shared trim.');
+	if (command.type !== 'batch') assert.fail('Expected shared trim.');
 	const periods = command.commands.map(value => {
 		if (value.type !== 'clip/update') assert.fail('Expected repeat update.');
 		const changes = value.changes as Readonly<{ loop: Readonly<{ periodFrames: number; sourceStartFrame: number }> }>;

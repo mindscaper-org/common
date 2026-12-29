@@ -88,7 +88,7 @@ for (const kind of ['malformed', 'too large'] as const) test(`an Ardour session 
 	assert.equal(readMidiClip(playable)?.notes[0]?.pitch, 64);
 	const diagnostic = result.report.items.find(item => item.code === 'ardour.media-missing');
 	assert.equal(diagnostic?.scope.id, offline.sourceId);
-	assert.equal(diagnostic?.severity, 'warning');
+	assert.equal(diagnostic.severity, 'warning');
 });
 
 test('a missing Ardour MIDI source record preserves the cut without opening an unrelated matching filename', async () => {

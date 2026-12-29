@@ -30,6 +30,6 @@ for (const mismatch of [false, true]) test(`multicamera menu admits only the exi
 		},
 	});
 	assert.equal(menu?.items[0]?.disabled, mismatch);
-	menu?.items[0]?.onClick();
+	menu.items[0]?.onClick();
 	assert.equal(executions, mismatch ? 0 : 1);
 });

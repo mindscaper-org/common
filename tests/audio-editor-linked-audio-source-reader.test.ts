@@ -111,7 +111,7 @@ test('linked AIFF source reads synthesize canonical metadata and big-endian PCM 
 
 	const metadata = await reader.getMetadata(source.storageKey);
 	assert.equal(metadata?.mimeType, 'audio/aiff');
-	assert.equal(metadata?.storage, LINKED_AUDIO_ORIGINAL_SOURCE_STORAGE_TYPE);
+	assert.equal(metadata.storage, LINKED_AUDIO_ORIGINAL_SOURCE_STORAGE_TYPE);
 	const chunks = [];
 	for await (const chunk of reader.chunks(source.storageKey)) chunks.push(chunk);
 	assert.deepEqual(chunks.map(chunkShape), [

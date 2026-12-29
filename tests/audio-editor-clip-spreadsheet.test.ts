@@ -79,7 +79,7 @@ test('track IDs move clips while source IDs replace media in the same undo entry
 	assert.equal(clip.renderCacheRevision, Number(project.clips[0].renderCacheRevision) + 1);
 	const row = getClipSpreadsheetRows(history.present).find(item => item.id === 'first');
 	assert.equal(row?.cells.source, 'replacement');
-	assert.equal(row?.cells.track, 'destination');
+	assert.equal(row.cells.track, 'destination');
 	assert.deepEqual(getClipSpreadsheetRows(undoEditorCommand(history).present), getClipSpreadsheetRows(project));
 });
 
@@ -357,9 +357,9 @@ test('video rows show source offsets in video frames per second and remain read-
 	});
 	const row = getClipSpreadsheetRows(project)[0];
 	assert.equal(row?.editable, false);
-	assert.equal(row?.cells.position, '1');
-	assert.equal(row?.cells.duration, '2');
-	assert.equal(row?.cells.offset, '10');
+	assert.equal(row.cells.position, '1');
+	assert.equal(row.cells.duration, '2');
+	assert.equal(row.cells.offset, '10');
 	assert.throws(() => planClipSpreadsheetEdits(project, [{ clipId: 'video', column: 'name', value: 'Changed' }]), /read.only/i);
 });
 

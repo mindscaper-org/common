@@ -24,10 +24,10 @@ test('check-all includes every static gate, all Node shards, fresh coverage and 
 	assert.equal(new Set(node.map(job => job.args.find(arg => arg.startsWith('--coverage-directory=')))).size, 6);
 	const coverage = plan.find(job => job.id === 'coverage');
 	assert.equal(coverage?.dependsOn.length, node.length);
-	for (const dependency of coverage?.dependsOn ?? []) {
+	for (const dependency of coverage.dependsOn ?? []) {
 		const compact = plan.find(job => job.id === dependency);
 		assert.equal(compact?.dependsOn.length, 1);
-		assert.ok(compact?.dependsOn[0].startsWith('node/'));
+		assert.ok(compact.dependsOn[0].startsWith('node/'));
 	}
 	const browser = plan.filter(job => job.browser);
 	assert.equal(browser.length, 4);

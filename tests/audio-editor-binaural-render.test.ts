@@ -219,8 +219,8 @@ test('the delivery report states the renderer and what it does not model', () =>
 		binaural: { sourceChannelCount: 10, metadata: { bed: { layout: '5.1.4' }, objects: [{}, {}] } },
 	}, { sampleRate: 48_000 }).filter(({ code }) => code === 'delivery.binaural-render');
 	assert.equal(item?.disposition, 'converted');
-	assert.equal(item?.severity, 'warning', 'a listener has to be told the programme was placed by a model');
-	assert.deepEqual(item?.data, {
+	assert.equal(item.severity, 'warning', 'a listener has to be told the programme was placed by a model');
+	assert.deepEqual(item.data, {
 		renderer: 'parametric-spherical-head',
 		sourceChannels: 10,
 		bedLayout: '5.1.4',

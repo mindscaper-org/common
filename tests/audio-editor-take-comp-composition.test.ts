@@ -327,8 +327,8 @@ test('flatten reads the exact source offset for a late comp region', async () =>
 	await fixture.composition.flatten('group-a');
 	const clip = fixture.renderedProjects[0]?.clips[0];
 	assert.equal(clip?.timelineStartFrame, endSample - 1);
-	assert.equal(clip?.sourceStartFrame, 402);
-	assert.equal(clip?.sourceDurationFrames, 1);
+	assert.equal(clip.sourceStartFrame, 402);
+	assert.equal(clip.sourceDurationFrames, 1);
 	await fixture.composition.dispose();
 });
 

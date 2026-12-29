@@ -55,7 +55,7 @@ test('bulk pitch changes prepare clip, ownership and source catalogs once for th
 	assert.equal(commands.length, 1);
 	const command = commands[0];
 	assert.equal(command?.type, 'clip/transform-many');
-	if (command?.type !== 'clip/transform-many') assert.fail('Expected one prepared transform');
+	if (command.type !== 'clip/transform-many') assert.fail('Expected one prepared transform');
 	assert.deepEqual(command.transforms.map(transform => transform.clipId), selected);
 	assert.ok(command.transforms.every(transform => transform.changes.pitchCents === 100 && transform.changes.speedRatio === 1 && transform.changes.durationFrames === 64));
 	const applied = applySoundscaperProjectCommand(PERSISTED, command);

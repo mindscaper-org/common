@@ -32,18 +32,18 @@ test('rendering commits persisted StaffPad output as one source/clip replacement
 	assert.equal(harness.commits.length, 1);
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected a render replacement batch.');
+	if (command.type !== 'batch') assert.fail('Expected a render replacement batch.');
 	assert.deepEqual(command.commands.map((entry) => entry.type), [
 		'source/add', 'clip/remove', 'clip/add',
 	]);
 	const sourceCommand = command.commands[0];
 	assert.equal(sourceCommand?.type, 'source/add');
-	if (sourceCommand?.type !== 'source/add') assert.fail('Expected a rendered source.');
+	if (sourceCommand.type !== 'source/add') assert.fail('Expected a rendered source.');
 	assert.equal(sourceCommand.source.id, 'rendered-clip-1');
 	assert.equal(sourceCommand.source.name, 'Voice — Render Pitch and Speed');
 	const clipCommand = command.commands[2];
 	assert.equal(clipCommand?.type, 'clip/add');
-	if (clipCommand?.type !== 'clip/add') assert.fail('Expected a rendered clip.');
+	if (clipCommand.type !== 'clip/add') assert.fail('Expected a rendered clip.');
 	assert.deepEqual({
 		id: clipCommand.clip.id,
 		sourceId: clipCommand.clip.sourceId,

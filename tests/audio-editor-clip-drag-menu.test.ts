@@ -72,7 +72,7 @@ test('clip move menu respects live track locks and preserves time on an editable
 	const [lockedSelect, lockedMove] = menu();
 	assert.equal(lockedSelect?.disabled, false, 'a locked source can still be selected');
 	assert.equal(lockedMove?.disabled, true);
-	assert.ok(lockedMove?.items?.every(item => item.disabled && !item.onClick));
+	assert.ok(lockedMove.items?.every(item => item.disabled && !item.onClick));
 });
 
 test('a time-preserving move offers only destinations that fit the whole selected group', async context => {

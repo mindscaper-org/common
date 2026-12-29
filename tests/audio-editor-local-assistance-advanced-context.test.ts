@@ -112,8 +112,8 @@ test('selected linked video authenticates Advanced transcript context against it
 	const source = (await fixture.preparation.listSelectedMedia()).sources
 		.find(({ sourceId }) => sourceId === 'voice-source');
 	assert.equal(source?.operations.includes('word-alignment'), true);
-	assert.equal(source?.operations.includes('text-embedding'), true);
-	assert.equal(source?.operations.includes('editorial-generation'), true);
+	assert.equal(source.operations.includes('text-embedding'), true);
+	assert.equal(source.operations.includes('editorial-generation'), true);
 	assert.equal(renders, 0, 'context discovery resolves authority without rendering linked audio');
 });
 
@@ -140,8 +140,8 @@ test('composed runtime exposes linked-audio Advanced context without video decod
 	const audio = (await runtime.listSelectedMedia()).sources
 		.find(({ sourceId }) => sourceId === 'voice-source');
 	assert.equal(audio?.operations.includes('word-alignment'), true);
-	assert.equal(audio?.operations.includes('text-embedding'), true);
-	assert.equal(audio?.operations.includes('editorial-generation'), true);
+	assert.equal(audio.operations.includes('text-embedding'), true);
+	assert.equal(audio.operations.includes('editorial-generation'), true);
 	assert.equal(renders, 0);
 });
 

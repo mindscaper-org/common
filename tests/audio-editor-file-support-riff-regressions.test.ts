@@ -101,8 +101,8 @@ test('RIFX imports rescue big-endian cue geometry and text', async () => {
 	adtl.set(chunk('labl', text, false), 4);
 	const scanned = await scanEncodedAudioMarkers(wave('RIFX', [chunk('fmt ', fmt, false), chunk('cue ', cue, false), chunk('LIST', adtl, false)]));
 	assert.equal(scanned?.sampleRate, 44_100);
-	assert.equal(scanned?.markers[0]?.sampleOffset, 2205);
-	assert.equal(scanned?.markers[0]?.label, 'Intro');
+	assert.equal(scanned.markers[0]?.sampleOffset, 2205);
+	assert.equal(scanned.markers[0]?.label, 'Intro');
 });
 
 test('RF64 compressed imports rescue cue markers through the ds64 directory', async () => {
@@ -125,6 +125,6 @@ for (const placement of ['before-data', 'after-data'] as const) {
 		assert.equal(inspected.metadataWarnings.some(warning => warning.code === 'riff-markers-invalid'), false);
 		const rescued = await scanEncodedAudioMarkers(file);
 		assert.deepEqual(rescued?.markers, inspected.markers);
-		assert.ok(rescued?.metadataWarnings?.some(warning => warning.code === 'riff-marker-text-invalid' && warning.codePage === 866));
+		assert.ok(rescued.metadataWarnings?.some(warning => warning.code === 'riff-marker-text-invalid' && warning.codePage === 866));
 	});
 }

@@ -45,7 +45,7 @@ test('an FCPXML connected audio item with no offset uses the primary clip’s ze
 	const document = parseTimelineInterchange('Selects.fcpxml', text);
 	const audio = document.tracks.find(({ kind }) => kind === 'audio')?.clips[0];
 	assert.deepEqual(audio?.start, { num: 3, den: 1 });
-	assert.deepEqual(audio?.sourceStart, { num: 1, den: 1 });
+	assert.deepEqual(audio.sourceStart, { num: 1, den: 1 });
 	assert.deepEqual(document.tracks.find(({ kind }) => kind === 'video')?.clips[0]?.start, { num: 3, den: 1 });
 });
 

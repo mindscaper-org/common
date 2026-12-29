@@ -61,7 +61,7 @@ test('the archive checksum entry is present and follows what the session actuall
 	}) as readonly MenuItem[];
 	const item = fileItem(withManifest, 'save-archive-manifest');
 	assert.equal(item?.disabled, false);
-	item?.onClick?.();
+	item.onClick?.();
 	assert.equal(invoked, 1);
 
 	// A streamed save leaves no bytes to have measured, so there is nothing to
@@ -118,7 +118,7 @@ test('the action publishes its report where the delivery report surface reads it
 	// The same session field the File > Delivery report entry reads: a
 	// consolidate that left a source behind belongs on the surface that exists
 	// for exactly that kind of omission.
-	assert.equal(state.deliveryReport, result?.run.report);
+	assert.equal(state.deliveryReport, result.run.report);
 	assert.ok(published > 0);
 	assert.deepEqual(statuses.map(([message]) => message), [
 		EXPORT_MENU_COPY_BY_LOCALE.en.consolidatingMedia,

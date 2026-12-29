@@ -56,7 +56,7 @@ test('Matroska header reads include their short timing fields without separate b
 		readAtMost: (offset, length) => reader.readAtMost(offset, length),
 	});
 	assert.deepEqual(timing?.presentationTicks, [0n, 10n]);
-	assert.equal(timing?.finalFrameDurationTicks, 7n);
+	assert.equal(timing.finalFrameDurationTicks, 7n);
 });
 
 test('Matroska blocks with a hidden picture or a track clock adjustment need a decoder timing probe', async () => {
@@ -76,8 +76,8 @@ test('Matroska preserves exact packet durations for a timestamp scale that does 
 	const fixture = bytes(info, matroskaTimingFixture([block(0, 'simple'), block(10, 'group', 7)]));
 	const timing = await demuxMatroskaVideoTiming(createVideoTimingDemuxReader(fixtureBlob(fixture)));
 	assert.equal(timing?.timescale, 1_000_000_000);
-	assert.deepEqual(timing?.presentationTicks, [0n, 120_000n]);
-	assert.equal(timing?.finalFrameDurationTicks, 84_000n);
+	assert.deepEqual(timing.presentationTicks, [0n, 120_000n]);
+	assert.equal(timing.finalFrameDurationTicks, 84_000n);
 });
 
 test('Matroska uses its own cluster timestamp for blocks listed before it', async () => {
@@ -85,7 +85,7 @@ test('Matroska uses its own cluster timestamp for blocks listed before it', asyn
 		element([0x1f, 0x43, 0xb6, 0x75], block(2, 'group', 7), element([0xe7], Uint8Array.of(100))));
 	const timing = await demuxMatroskaVideoTiming(createVideoTimingDemuxReader(fixtureBlob(fixture)));
 	assert.deepEqual(timing?.presentationTicks, [0n, 102n]);
-	assert.equal(timing?.finalFrameDurationTicks, 7n);
+	assert.equal(timing.finalFrameDurationTicks, 7n);
 });
 
 test('explicit default Matroska track clocks still admit the direct timing probe', async () => {
@@ -239,13 +239,13 @@ test('Matroska uses the video track default duration at nanosecond precision for
 		matroskaTimingFixture([block(0, 'simple'), block(24, 'simple')], [defaultDuration]),
 	)));
 	assert.equal(timing?.timescale, 1_000_000_000);
-	assert.deepEqual(timing?.presentationTicks, [0n, 24_000_000n]);
-	assert.equal(timing?.finalFrameDurationTicks, 33_366_603n);
+	assert.deepEqual(timing.presentationTicks, [0n, 24_000_000n]);
+	assert.equal(timing.finalFrameDurationTicks, 33_366_603n);
 	const explicit = await demuxMatroskaVideoTiming(createVideoTimingDemuxReader(fixtureBlob(
 		matroskaTimingFixture([block(0, 'simple'), block(24, 'group', 19)], [defaultDuration]),
 	)));
 	assert.equal(explicit?.timescale, 1000);
-	assert.equal(explicit?.finalFrameDurationTicks, 19n);
+	assert.equal(explicit.finalFrameDurationTicks, 19n);
 });
 
 function fixtureBlob(bytes: Uint8Array): Blob {

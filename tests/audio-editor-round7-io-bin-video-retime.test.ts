@@ -31,7 +31,7 @@ test('normal frozen video retains its authored source picture after moving to Pr
 	assert.ok(clip.retimeMap, 'the ordinary move preserves the authored retime curve');
 	const preview = projectBinVideoPreviewModel(project, clip, source);
 	assert.equal(preview?.startSeconds, 0.2);
-	assert.equal(preview?.sourceTimeAtFrame?.(47_999), 0.2);
+	assert.equal(preview.sourceTimeAtFrame?.(47_999), 0.2);
 });
 
 function retimedPreview(command: FramescaperVideoRetimeCommandRetime) {
@@ -85,7 +85,7 @@ test('an exact retimed bin picture waits for and follows its verified irregular 
 	try {
 		const preview = projectBinVideoPreviewModel(project, clip, source);
 		assert.equal(preview?.sourceTimeAtFrame?.(0), 0.3);
-		assert.equal(preview?.sourceTimeAtFrame?.(38_399), 0.3);
+		assert.equal(preview.sourceTimeAtFrame?.(38_399), 0.3);
 	} finally { unregisterVideoTimingIndex(source); }
 });
 

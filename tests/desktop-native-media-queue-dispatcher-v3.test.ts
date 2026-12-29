@@ -259,7 +259,7 @@ test('native queue progress persists each distinct update and ignores reports af
 		await complete;
 		assert.equal(first?.progress, 0.25);
 		assert.equal(second?.progress, 0.5);
-		assert.deepEqual({ duplicateWrite: duplicate?.updatedAtMs !== first?.updatedAtMs, late: late?.progress },
+		assert.deepEqual({ duplicateWrite: duplicate?.updatedAtMs !== first.updatedAtMs, late: late?.progress },
 			{ duplicateWrite: false, late: 0.5 });
 	} finally {
 		finishExecuting.resolve();

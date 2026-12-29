@@ -96,7 +96,7 @@ test('an unreferenced source is reported rather than quietly emptied', () => {
 	assert.equal(plan.sources[0].retainedFrames, 0);
 	const item = plan.report.items.find((entry) => entry.code === 'trim.source-unreferenced');
 	assert.equal(item?.severity, 'warning');
-	assert.equal(item?.scope.id, 'src');
+	assert.equal(item.scope.id, 'src');
 });
 
 test('a fully referenced source is marked as nothing to do', () => {
@@ -117,7 +117,7 @@ test('a clip whose source is gone is an error, not a silent omission', () => {
 	});
 	const item = plan.report.items.find((entry) => entry.code === 'trim.clip-source-missing');
 	assert.equal(item?.severity, 'error');
-	assert.equal(item?.disposition, 'missing');
+	assert.equal(item.disposition, 'missing');
 });
 
 test('the report counts agree with its items', () => {

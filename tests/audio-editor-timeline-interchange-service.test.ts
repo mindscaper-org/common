@@ -355,8 +355,8 @@ test('a nameless OTIO MissingReference cannot associate a file using the clip ti
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [0, 12_000, 24_000]);
 	const missing = result.report.items.find(item => item.code === 'otio.media-missing');
 	assert.equal(missing?.severity, 'warning');
-	assert.equal(missing?.scope.id, source.id);
-	assert.equal(missing?.data.noAuthoredLocator, true);
+	assert.equal(missing.scope.id, source.id);
+	assert.equal(missing.data.noAuthoredLocator, true);
 });
 
 for (const mediaReference of [

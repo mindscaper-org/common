@@ -163,8 +163,8 @@ test('workspace view defaults describe the meter and ruler state of a preset wit
 	// First boot needs no application: the Soundscaper preset matches the scalar defaults.
 	const modernView = workspaceViewDefaults('modern');
 	assert.equal(modernView?.playbackMeterPosition, DEFAULT_PLAYBACK_METER_SETTINGS.position);
-	assert.equal(modernView?.recordingMeterPosition, DEFAULT_RECORDING_METER_SETTINGS.position);
-	assert.equal(modernView?.verticalRulers, true);
+	assert.equal(modernView.recordingMeterPosition, DEFAULT_RECORDING_METER_SETTINGS.position);
+	assert.equal(modernView.verticalRulers, true);
 
 	for (const id of AUDIO_EDITOR_BUILT_IN_WORKSPACES) {
 		const applied = applyAudioEditorWorkspace(createAudioEditorPreferencesV1(), id);

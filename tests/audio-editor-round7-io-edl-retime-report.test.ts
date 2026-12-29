@@ -39,10 +39,10 @@ for (const mode of ['continuous', 'frozen', 'reversed', 'ramped'] as const) test
 	const warning = warnings[0];
 	if (command) {
 		assert.equal(warning?.data.kind, 'video-retime');
-		assert.equal(warning?.data.retimePoints, 2);
-		assert.equal(warning?.disposition, 'omitted');
-		assert.equal(warning?.severity, 'warning');
-		assert.ok(Object.isFrozen(warning?.data));
+		assert.equal(warning.data.retimePoints, 2);
+		assert.equal(warning.disposition, 'omitted');
+		assert.equal(warning.severity, 'warning');
+		assert.ok(Object.isFrozen(warning.data));
 	}
 	assert.deepEqual(project, before);
 });

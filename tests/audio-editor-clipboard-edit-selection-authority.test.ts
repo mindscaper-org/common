@@ -109,7 +109,7 @@ test('Disjoin execution expands a persisted clip through its edit group', async 
 	await fixture.service.disjoinSelectedClip();
 	const batch = fixture.commits[0];
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') return;
+	if (batch.type !== 'batch') return;
 	assert.deepEqual(
 		[...new Set(batch.commands.flatMap((command) => (
 			command.type === 'clip/split' ? [command.clipId] : []

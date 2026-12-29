@@ -47,7 +47,7 @@ test('current construction defaults an enumerable lock for every track kind', ()
 		const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
 		assert.equal(descriptor?.enumerable, true);
 		assert.equal(Object.hasOwn(descriptor ?? {}, 'value'), true);
-		assert.equal(typeof descriptor?.value, 'boolean');
+		assert.equal(typeof descriptor.value, 'boolean');
 	}
 	validateProjectTrackLocks(project);
 	assert.equal(validateCurrentAudioEditorProject(project), true);

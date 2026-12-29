@@ -75,7 +75,7 @@ test('ordinary ADL File Import stages only a complete authored alias with the sa
 	assert.equal(writes.mock.callCount(), 1);
 	const [plane] = await readCustodyPcm(store, source);
 	assert.equal(plane?.length, right.length);
-	assert.equal(plane?.findIndex((value, frame) => !Object.is(value, right[frame])), -1);
+	assert.equal(plane.findIndex((value, frame) => !Object.is(value, right[frame])), -1);
 	assert.equal(prefix.payloadReads.reduce((sum, size) => sum + size, 0), shortFrames * 2 * Float32Array.BYTES_PER_ELEMENT);
 	assert.ok(prefix.payloadReads.length >= 2 && complete.payloadReads.length >= 2);
 	for (const size of [...prefix.payloadReads, ...complete.payloadReads]) assert.ok(size <= AUDIO_EDITOR_PCM_CHUNK_FRAMES * 2 * Float32Array.BYTES_PER_ELEMENT);
@@ -102,7 +102,7 @@ for (const [label, candidate] of [
 	assert.equal(writes.mock.callCount(), 1);
 	const [plane] = await readCustodyPcm(store, decoded);
 	assert.equal(plane?.length, shortFrames);
-	assert.equal(plane?.findIndex((value, frame) => !Object.is(value, right[frame])), -1);
+	assert.equal(plane.findIndex((value, frame) => !Object.is(value, right[frame])), -1);
 	if (label === 'a different final prefix sample') assert.ok(alternate.payloadReads.length >= 2);
 	else assert.deepEqual(alternate.payloadReads, []);
 });

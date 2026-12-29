@@ -66,9 +66,9 @@ test('own prepared identity, coordinate limits and byte limits refuse before any
 
 test('preview planning transports only the five owning bounded integers and disables neutral stages', () => {
 	const pass = postCropVignettePreviewPassV1(effect({ amount: -37.125, midpoint: 25, roundness: -50, feather: 0, highlights: 100 }));
-	assert.equal(pass?.code,28); assert.deepEqual(pass?.params0,[-95,16384,0,-128]); assert.deepEqual(pass?.params1,[256,0,0,0]);
+	assert.equal(pass?.code,28); assert.deepEqual(pass.params0,[-95,16384,0,-128]); assert.deepEqual(pass.params1,[256,0,0,0]);
 	assert.equal(postCropVignettePreviewPassV1(effect()),null); assert.equal(postCropVignettePreviewPassV1(effect({ amount: -100 },false)),null);
-	assert.ok(Object.isFrozen(pass)); assert.ok(Object.isFrozen(pass?.params0));
+	assert.ok(Object.isFrozen(pass)); assert.ok(Object.isFrozen(pass.params0));
 });
 
 function independentWeight(p: ReturnType<typeof preparePostCropVignetteEffectV1>, width: number, height: number, x: number, y: number): number {

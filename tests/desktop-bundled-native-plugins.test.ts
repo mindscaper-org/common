@@ -12,7 +12,7 @@ test('every desktop target ships OrbitAmp, the JUCE effects and two MIDI instrum
 		]);
 		const orbit = plugins.find(plugin => plugin.id === 'orbit-amp');
 		assert.equal(orbit?.bundlePath, 'effects/OrbitAmp.vst3');
-		assert.equal(orbit?.binaryPath, `effects/OrbitAmp.vst3/Contents/${{
+		assert.equal(orbit.binaryPath, `effects/OrbitAmp.vst3/Contents/${{
 			'linux-x64': 'x86_64-linux/OrbitAmp.so', 'linux-arm64': 'aarch64-linux/OrbitAmp.so',
 			'mac-arm64': 'MacOS/OrbitAmp', 'win-x64': 'x86_64-win/OrbitAmp.vst3', 'win-arm64': 'arm64-win/OrbitAmp.vst3',
 		}[target]}`);

@@ -49,7 +49,7 @@ test('missing legacy media is reported with its original reference and never cre
 	assert.deepEqual(plan.media, []);
 	const missing = plan.report.items.find((item) => item.code === 'ses.media-missing');
 	assert.equal(missing?.disposition, 'missing');
-	assert.match(String(missing?.data.path), /Voice\.wav$/u);
+	assert.match(String(missing.data.path), /Voice\.wav$/u);
 });
 
 test('legacy sample-rate mismatches use SES wording and retain partial-import warnings', () => {
@@ -57,8 +57,8 @@ test('legacy sample-rate mismatches use SES wording and retain partial-import wa
 	assert.equal(createCurrentAudioEditorProject(plan.project).clips.length, 1);
 	const mismatch = plan.report.items.find((item) => item.code === 'ses.sample-rate-mismatch');
 	assert.equal(mismatch?.disposition, 'missing');
-	assert.match(mismatch?.message ?? '', /SES session/u);
-	assert.doesNotMatch(mismatch?.message ?? '', /SESX/u);
+	assert.match(mismatch.message ?? '', /SES session/u);
+	assert.doesNotMatch(mismatch.message ?? '', /SESX/u);
 	assert.ok(plan.report.counts.omitted >= 1);
 });
 

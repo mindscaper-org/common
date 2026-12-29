@@ -68,10 +68,10 @@ test('a timeline clip relinked to shorter media keeps the gain over what it reta
 	const clip = relinkedProject().clips.find((candidate) => candidate.id === 'clip');
 
 	assert.equal(clip?.durationFrames, NEW_FRAMES);
-	assert.deepEqual(clip?.envelope, [{ frame: 0, value: 0.2 }, { frame: NEW_FRAMES, value: 0.5 }]);
+	assert.deepEqual(clip.envelope, [{ frame: 0, value: 0.2 }, { frame: NEW_FRAMES, value: 0.5 }]);
 	for (let frame = 0; frame <= NEW_FRAMES; frame += 1) {
 		const before = envelopeValueAtFrame(ENVELOPE, frame, OLD_FRAMES);
-		const after = envelopeValueAtFrame(clip?.envelope ?? [], frame, NEW_FRAMES);
+		const after = envelopeValueAtFrame(clip.envelope ?? [], frame, NEW_FRAMES);
 		assert.ok(Math.abs(before - after) < 1e-9, `frame ${frame}: ${before} became ${after}`);
 	}
 });
@@ -80,5 +80,5 @@ test('the bin clip the replacement rewrites keeps its own retained gain', () => 
 	const binClip = relinkedProject().projectBin.clips.find((candidate) => candidate.id === 'bin-clip');
 
 	assert.equal(binClip?.durationFrames, NEW_FRAMES);
-	assert.deepEqual(binClip?.envelope, [{ frame: 0, value: 0.2 }, { frame: NEW_FRAMES, value: 0.5 }]);
+	assert.deepEqual(binClip.envelope, [{ frame: 0, value: 0.2 }, { frame: NEW_FRAMES, value: 0.5 }]);
 });

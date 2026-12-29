@@ -41,7 +41,7 @@ test('original overwrite remains discoverable but disabled without a supported s
 	const port = { originalFile: () => null, overwrite: () => undefined };
 	const [unavailable] = createOriginalFileOverwriteMenuItems(port, context);
 	assert.equal(unavailable?.label, 'Overwrite original file');
-	assert.equal(unavailable?.disabled, true);
+	assert.equal(unavailable.disabled, true);
 	for (const state of [{ blocked: true }, { recording: true }, { importing: true }, { materialAvailable: false }]) {
 		const [item] = createOriginalFileOverwriteMenuItems({ ...port,
 			originalFile: () => ({ name: 'Voice.wav' }) }, { ...context, ...state });

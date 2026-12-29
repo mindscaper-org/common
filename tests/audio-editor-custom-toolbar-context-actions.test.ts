@@ -60,7 +60,7 @@ test('contextual pitch reset is available for a neutral clip with voice optimiza
 	const reset = optimized.find(({ actionId }) => actionId === 'clip-reset-pitch-speed');
 	assert.equal(reset?.disabled, false);
 	assert.equal(optimized.find(({ actionId }) => actionId === 'clip-render-pitch-speed')?.disabled, true);
-	reset?.onClick?.();
+	reset.onClick?.();
 	assert.deepEqual(calls, [['clip.resetPitchSpeed', 'clip-a']]);
 });
 

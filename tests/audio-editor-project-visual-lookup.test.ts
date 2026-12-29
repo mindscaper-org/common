@@ -473,7 +473,7 @@ test('original recovery and carrier retirement use the live indexed source', asy
 	assert.equal(await service.revokeVideoVisual(camera.id, 'blob:1', { retainDerivatives: true }), true);
 	const visual = service.getVideoSourceVisualData(camera.id);
 	assert.equal(visual?.mediaUrl, null);
-	assert.equal(visual?.posterUrl, 'blob:2');
+	assert.equal(visual.posterUrl, 'blob:2');
 	assert.equal(inventory.visits - before, 0);
 });
 

@@ -20,12 +20,12 @@ test('resident source buffers provide bounded padded waveform PCM windows', asyn
 	});
 
 	assert.ok(window && !('blockSize' in window));
-	assert.equal(window?.startFrame, 12);
-	assert.equal(window?.endFrame, 38);
-	assert.equal(window?.visibleStartFrame, 20);
-	assert.equal(window?.visibleEndFrame, 30);
-	assert.deepEqual(window?.channels[0], samples.subarray(12, 38));
-	assert.notEqual(window?.channels[0]?.buffer, samples.buffer);
+	assert.equal(window.startFrame, 12);
+	assert.equal(window.endFrame, 38);
+	assert.equal(window.visibleStartFrame, 20);
+	assert.equal(window.visibleEndFrame, 30);
+	assert.deepEqual(window.channels[0], samples.subarray(12, 38));
+	assert.notEqual(window.channels[0]?.buffer, samples.buffer);
 	assert.equal(fixture.clipWaveformPcmWindows.get('clip')?.startFrame, 12);
 	assert.equal(fixture.publishes(), 1);
 });

@@ -67,7 +67,7 @@ test('single-track V21 mix uses a closed direct graph and removes baked strip au
 	assert.equal(laneRemoval?.type, 'automation-lane/set');
 	const trackUpdate = prepared.command.commands.find(({ type }) => type === 'track/update');
 	assert.equal(trackUpdate?.type, 'track/update');
-	if (trackUpdate?.type !== 'track/update') assert.fail('Expected the mixed track reset command.');
+	if (trackUpdate.type !== 'track/update') assert.fail('Expected the mixed track reset command.');
 	assert.equal(Object.hasOwn(trackUpdate.changes, 'envelope'), false);
 });
 

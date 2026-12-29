@@ -49,7 +49,7 @@ for (const recapture of [false, true]) test(`pasting a rack across project sampl
 	assert.equal(effect.enabled, recapture, 'an enabled rack must use a profile matching its playback rate');
 	if (recapture) assert.doesNotThrow(() => createAudacityLiveProcessor('audacity-noise-reduction', 48_000,
 		effect.params, { noiseProfile: effect.context?.noiseProfile }));
-	else assert.equal(pasted?.[0]?.context?.noiseProfile, null);
+	else assert.equal(pasted[0]?.context?.noiseProfile, null);
 	assert.equal(state.effectClipboard?.[0]?.context?.noiseProfile &&
 		(state.effectClipboard[0].context.noiseProfile as { sampleRate: number }).sampleRate, 24_000,
 	'the source clipboard remains reusable in its original project');

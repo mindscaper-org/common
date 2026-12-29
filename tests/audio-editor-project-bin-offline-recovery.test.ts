@@ -29,7 +29,7 @@ test('place waits for the selected source and keeps the requested destination', 
 	assert.match(placedClipId ?? '', /^clip-/u);
 	const command = fixture.harness.commits[0]?.command;
 	assert.equal(command?.type, 'project-bin/place');
-	assert.equal(command?.timelineStartFrame, 320);
+	assert.equal(command.timelineStartFrame, 320);
 	assert.equal(fixture.harness.commits[0]?.selection?.selectTrackId, 'track');
 });
 
@@ -70,7 +70,7 @@ test('a linked picture and companion must both be ready for placement', async ()
 	assert.deepEqual(requests, [['video', 'audio'], ['video']]);
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'batch');
-	if (command?.type !== 'batch') assert.fail('Expected paired placement in a single batch.');
+	if (command.type !== 'batch') assert.fail('Expected paired placement in a single batch.');
 	const placement = command.commands.find((entry) => entry.type === 'project-bin/place');
 	if (placement?.type !== 'project-bin/place') assert.fail('Expected a Project Bin placement command.');
 	assert.equal(placement.placements?.length, 2);

@@ -61,7 +61,7 @@ test('live menu refresh retains deferred resolutions by id while updating ordina
 	assert.equal(refreshed.items[1]?.items?.[0]?.disabled, true, 'new deferred commands wait for explicit planning');
 	const planned = refreshed.items[1]?.items?.[1];
 	assert.equal(planned?.disabled, false);
-	assert.equal(planned?.label, 'Current');
-	assert.equal(planned?.onClick, action);
+	assert.equal(planned.label, 'Current');
+	assert.equal(planned.onClick, action);
 	assert.equal(Object.hasOwn(planned, 'disabledReason'), false);
 });

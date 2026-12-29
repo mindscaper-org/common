@@ -34,7 +34,7 @@ test('derived provenance merges and deduplicates every imported contribution', (
 	]);
 
 	assert.equal(merged?.classification, 'derived');
-	assert.deepEqual(merged?.contributions.map(({ id }) => id), ['first', 'second']);
+	assert.deepEqual(merged.contributions.map(({ id }) => id), ['first', 'second']);
 	assert.equal(deriveSourceProvenance([{}]), undefined);
 	assert.deepEqual(deriveSourceProvenance([{
 		provenance: createNonImportedSourceProvenance('recorded'),
@@ -50,8 +50,8 @@ test('derived provenance durably warns when known attribution is mixed with an u
 	const mixed = deriveSourceProvenance([{ provenance: imported }, {}]);
 
 	assert.equal(mixed?.classification, 'derived');
-	assert.deepEqual(mixed?.contributions.map(({ id }) => id), ['tracked']);
-	assert.deepEqual(mixed?.contributions[0]?.warnings, [INCOMPLETE_DERIVED_ATTRIBUTION_WARNING]);
+	assert.deepEqual(mixed.contributions.map(({ id }) => id), ['tracked']);
+	assert.deepEqual(mixed.contributions[0]?.warnings, [INCOMPLETE_DERIVED_ATTRIBUTION_WARNING]);
 
 	const recombined = deriveSourceProvenance([
 		{ provenance: imported },
@@ -97,7 +97,7 @@ test('derived provenance is detached, frozen and compares contribution metadata 
 	(contribution.metadata.raw as Record<string, unknown>).first = 9;
 
 	assert.equal(derived?.contributions[0]?.metadata.raw.first, 1);
-	assert.equal(Object.isFrozen(derived?.contributions[0]?.metadata.raw), true);
+	assert.equal(Object.isFrozen(derived.contributions[0]?.metadata.raw), true);
 });
 
 test('derived provenance preserves contribution and warning bounds across merged inputs', () => {

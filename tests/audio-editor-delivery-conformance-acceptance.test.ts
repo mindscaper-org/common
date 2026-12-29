@@ -211,7 +211,7 @@ test('a delivery streamed straight to its destination is reported unverified, ne
 	};
 	const unverified = report.items.find(({ code }) => code === 'delivery.conformance-unverified');
 	assert.equal(unverified?.disposition, 'omitted');
-	assert.equal(unverified?.severity, 'warning');
+	assert.equal(unverified.severity, 'warning');
 	assert.equal(
 		report.items.some(({ code }) => code.startsWith('delivery.conformance-') && code !== 'delivery.conformance-unverified'),
 		false,

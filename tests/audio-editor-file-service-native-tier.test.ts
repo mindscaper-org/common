@@ -43,7 +43,7 @@ test('complete native-tier bridge preserves receiver binding and authoritative r
 	assert.equal(await store.refresh(), initial);
 	assert.equal(publications, 1, 'Unchanged polling must retain the authoritative snapshot.');
 	const applied = await store.apply('set-probe-helper-enabled', true);
-	assert.equal(applied, bridge.current); assert.equal(applied?.probeHelperEnabled, true);
+	assert.equal(applied, bridge.current); assert.equal(applied.probeHelperEnabled, true);
 	assert.equal(publications, 2); assert.deepEqual(calls, ['read', 'read', 'set-probe-helper-enabled']);
 	unsubscribe();
 });

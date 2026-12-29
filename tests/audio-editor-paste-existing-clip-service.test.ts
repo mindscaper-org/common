@@ -216,11 +216,11 @@ test('a different-source paste in the middle renders one extended existing clip'
 	assert.ok(prepared);
 	const replacement = commandsOfType(prepared, 'clip/render-replace-many')[0];
 	assert.equal(replacement?.entries[0]?.clipId, 'existing');
-	assert.equal(replacement?.entries[0]?.source.id, 'joined-source');
+	assert.equal(replacement.entries[0]?.source.id, 'joined-source');
 	const rewrittenPaste = commandsOfType(prepared, 'clipboard/paste')[0];
 	assert.deepEqual(rewrittenPaste?.clipboard.tracks, []);
-	assert.deepEqual(rewrittenPaste?.collisionClipIds, []);
-	assert.deepEqual(rewrittenPaste?.collisionTrackIds, []);
+	assert.deepEqual(rewrittenPaste.collisionClipIds, []);
+	assert.deepEqual(rewrittenPaste.collisionTrackIds, []);
 });
 
 test('pasting into an existing clip renders the copied loop period and phase', async () => {

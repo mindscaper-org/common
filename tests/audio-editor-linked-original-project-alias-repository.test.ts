@@ -164,7 +164,7 @@ test('IndexedDB alias publication pairs source roots from the alias binding inve
 	const [copy] = await fixture.aliases.copyReachableAliases(SOURCE_PROJECT_ID, DESTINATION_PROJECT_ID, [source]);
 
 	assert.equal(copy?.locatorId, binding.locatorId);
-	assert.notEqual(copy?.bindingToken, binding.bindingToken);
+	assert.notEqual(copy.bindingToken, binding.bindingToken);
 	assert.equal(indexedDB.stats.getRequests.filter(({ store }) => store === LINKED_ORIGINAL_STORE_NAME).length, 0);
 });
 

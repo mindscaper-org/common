@@ -127,7 +127,7 @@ test('availability never implies user enablement', () => {
 	const nvdec = nativeMediaCapabilityEntry(snapshot, 'backend', 'nvdec');
 
 	assert.equal(nvdec?.state, 'available');
-	assert.equal(nvdec?.userEnabled, false);
+	assert.equal(nvdec.userEnabled, false);
 	assert.equal(isNativeMediaCapabilityUsable(nvdec), false);
 	assert.equal(isNativeMediaCapabilityUsable(cpu), true);
 	assert.equal(isNativeMediaCapabilityUsable(null), false);

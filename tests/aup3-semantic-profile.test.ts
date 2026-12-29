@@ -49,7 +49,7 @@ test('AUP3 import records cut-line loss for a later compatibility report', async
 	const track = decoded.project.tracks[0];
 	const clip = decoded.project.clips[0];
 	assert.equal(track?.collapsed, true);
-	assert.equal(track?.height, 180);
+	assert.equal(track.height, 180);
 	assert.equal(clip?.opaqueExtensions?.audacityCutLineCount, 1);
 
 	const exported = createAup3ProjectDocument(decoded.project);

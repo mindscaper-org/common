@@ -29,7 +29,7 @@ test('the WASM decoder copies each Float32 packet into independent channel plane
 	const chunk = session.read();
 	assert.deepEqual(chunk, [Float32Array.of(0.25, 0.75), Float32Array.of(-0.5, -1)]);
 	samples.fill(0);
-	assert.equal(chunk?.[0]?.[0], 0.25);
+	assert.equal(chunk[0]?.[0], 0.25);
 	assert.equal(session.read(), null);
 	session.close();
 	session.close();

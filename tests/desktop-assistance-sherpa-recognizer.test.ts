@@ -36,11 +36,11 @@ test('sub-word tokens are assembled into words on the leading-space boundary', (
 
 	const [first] = words;
 	assert.equal(first?.startSeconds, 0.4);
-	assert.equal(first?.endSeconds, 0.72, 'a word ends at its last token plus that token duration');
+	assert.equal(first.endSeconds, 0.72, 'a word ends at its last token plus that token duration');
 
 	const contraction = words.find(({ text }) => text === "don't");
 	assert.equal(contraction?.startSeconds, 0.88, 'the apostrophe does not start a new word');
-	assert.equal(contraction?.endSeconds, 1.04);
+	assert.equal(contraction.endSeconds, 1.04);
 });
 
 test('a decode with no durations still yields ordered words', () => {
@@ -100,10 +100,10 @@ test('an offline decode becomes exactly one segment', () => {
 	assert.equal(recognition.segments.length, 1, 'segmenting utterances is voice-activity detection work');
 	const [segment] = recognition.segments;
 	assert.equal(segment?.startSeconds, 0.4);
-	assert.equal(segment?.endSeconds, 2.5, 'the segment covers the submitted range');
-	assert.equal(segment?.text, "Well, I don't wish to see it");
-	assert.equal(segment?.words?.length, 7);
-	assert.equal(segment?.speaker, null);
+	assert.equal(segment.endSeconds, 2.5, 'the segment covers the submitted range');
+	assert.equal(segment.text, "Well, I don't wish to see it");
+	assert.equal(segment.words?.length, 7);
+	assert.equal(segment.speaker, null);
 });
 
 test('an unreported language comes back as null rather than blank', () => {

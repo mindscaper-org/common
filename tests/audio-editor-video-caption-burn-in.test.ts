@@ -221,7 +221,7 @@ test('the report says the picture was changed, and says when cues collide', () =
 	);
 	const item = burned.find(({ code }) => code === 'delivery.captions-burned');
 	assert.equal(item?.severity, 'warning', 'burning in cannot be undone in the delivered picture');
-	assert.equal(item?.data.cueCount, 2);
+	assert.equal(item.data.cueCount, 2);
 	assert.equal(burned.some(({ code }) => code === 'delivery.captions-overlapping'), false);
 
 	const overlapping = inventoryVideoDeliveryConversions(

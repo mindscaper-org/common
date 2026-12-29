@@ -158,7 +158,7 @@ test('clipboard V6 copy and paste carry detached video composition and baseline 
 	assert.equal(descriptor.schemaVersion, 6);
 	const copied = descriptor.tracks[0]?.clips[0];
 	assert.deepEqual(copied?.videoComposition, authoredComposition());
-	assert.notStrictEqual(copied?.videoComposition, project.clips[0]?.videoComposition);
+	assert.notStrictEqual(copied.videoComposition, project.clips[0]?.videoComposition);
 
 	let nextId = 0;
 	const command = preparePasteCommand(descriptor, {
@@ -182,10 +182,10 @@ test('clipboard V6 copy and paste carry detached video composition and baseline 
 	assert.ok(pastedClipId);
 	const pastedClip = clip(pasted, pastedClipId);
 	assert.deepEqual(pastedClip.videoComposition, authoredComposition());
-	assert.notStrictEqual(pastedClip.videoComposition, copied?.videoComposition);
+	assert.notStrictEqual(pastedClip.videoComposition, copied.videoComposition);
 	assert.notStrictEqual(
 		normalizeVideoClipComposition(pastedClip.videoComposition).crop,
-		normalizeVideoClipComposition(copied?.videoComposition).crop,
+		normalizeVideoClipComposition(copied.videoComposition).crop,
 	);
 });
 

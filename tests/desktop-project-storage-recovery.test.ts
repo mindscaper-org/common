@@ -59,7 +59,7 @@ test('a saved-file association survives a stage collision and restores after res
 	const reopened = new ProjectFileAssociations(files.filePath, originals);
 	const restored = await reopened.restore('saved', {});
 	assert.equal(restored?.baseline, baseline);
-	assert.equal(restored?.originalFile?.name, 'project.sscape');
+	assert.equal(restored.originalFile?.name, 'project.sscape');
 });
 
 test('startup can defer unreadable associations without overwriting them or granting access', {
@@ -198,7 +198,7 @@ test('a project association survives restart with a pre-epoch modification times
 	await restarted.load();
 	const restored = await restarted.restore('project', {});
 	assert.equal(restored?.baseline, baseline);
-	assert.equal(restored?.originalFile?.name, 'project.sscape');
+	assert.equal(restored.originalFile?.name, 'project.sscape');
 });
 
 async function associationFixture(root: string, path?: string) {

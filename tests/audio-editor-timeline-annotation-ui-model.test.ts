@@ -184,7 +184,7 @@ test('plain selected-group gestures preserve drag IDs and collapse only on click
 	const capPlan = planTimelineAnnotationPointerGesture('annotation-2048', capIds, {});
 	const completion = resolveTimelineAnnotationPointerCompletion(capPlan, 1);
 	assert.equal(completion?.type, 'move');
-	assert.equal(completion?.ids.length, 4_096);
+	assert.equal(completion.ids.length, 4_096);
 });
 
 test('visual hit helpers retain both short-region edges, cull offscreen rows, and cycle overlaps', () => {

@@ -70,7 +70,7 @@ test('main owns an actual one-shot scan and exact V12 per-fingerprint execution 
 	await fixture.service.control({ pluginHandle: scanned.pluginHandle, action: 'enable' });
 	const rescanned = await fixture.service.scan();
 	assert.equal(rescanned?.pluginHandle, scanned.pluginHandle);
-	assert.equal(rescanned?.state, 'enabled');
+	assert.equal(rescanned.state, 'enabled');
 	const result = await fixture.service.execute({
 		pluginHandle: scanned.pluginHandle,
 		plan: fixture.plan,
@@ -287,7 +287,7 @@ test('runtime quarantine becomes consent authority and clearing requires a fresh
 	}), /scan consent/iu);
 	const rescanned = await fixture.service.scan();
 	assert.equal(rescanned?.pluginHandle, scanned.pluginHandle);
-	assert.equal(rescanned?.state, 'consented');
+	assert.equal(rescanned.state, 'consented');
 	const reenabled = await fixture.service.control({
 		pluginHandle: scanned.pluginHandle, action: 'enable',
 	});

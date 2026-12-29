@@ -75,6 +75,6 @@ test('production Soundscaper track commands retain half-wave and RMS through rel
 	assert.ok(validateSoundscaperProject(reopened));
 	const track = reopened.tracks[0];
 	assert.equal(track?.displayMode, 'waveform-three-band');
-	assert.equal(track?.halfWave, true);
-	assert.equal(track?.showRms, true);
+	assert.equal(track.halfWave, true);
+	assert.equal(track.showRms, true);
 });

@@ -109,7 +109,7 @@ test('MIDI export writes sounding notes and reports imported silent notes withou
 	assert.equal(reopened.tracks.find(track => track.name === 'Mixed notes')!.durationFrames, 8000);
 	const omission = report?.items.find(item => item.code === 'MIDI_SILENT_NOTES_OMITTED');
 	assert.equal(omission?.disposition, 'omitted');
-	assert.deepEqual(omission?.data.tracks, [{ name: 'Mixed notes', noteCount: 1 }]);
+	assert.deepEqual(omission.data.tracks, [{ name: 'Mixed notes', noteCount: 1 }]);
 
 	await service.exportFile('allegro');
 	const text = base.saves[1]?.text;

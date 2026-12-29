@@ -110,7 +110,7 @@ for (const variant of ['codec only', 'later read fails', 'stage cleanup fails', 
 	if (variant === 'linked cache fails') {
 		const result = await run;
 		assert.equal(result?.run.complete, false);
-		assert.ok(result?.run.report.items.some(item => item.code === 'consolidate.copy-failed'));
+		assert.ok(result.run.report.items.some(item => item.code === 'consolidate.copy-failed'));
 		assert.ok(await store.getLinkedOriginalBinding(project.id, 'linked'));
 		assert.deepEqual(attempts, [.25]);
 		assert.equal(delivered.length, 0);
@@ -139,7 +139,7 @@ for (const variant of ['codec only', 'later read fails', 'stage cleanup fails', 
 	assert.equal(controller.project?.sources[2]?.storageKey, 'raw-storage');
 	assert.equal((await store.getSourceMetadata('raw-storage'))?.sourceToken, rawMetadata?.sourceToken);
 	assert.match(controller.getSnapshot().status.message, /Media consolidated/u);
-	assert.deepEqual(result?.run.report.items.map(({ code, disposition }) => [code, disposition]), [
+	assert.deepEqual(result.run.report.items.map(({ code, disposition }) => [code, disposition]), [
 		['consolidate.copied', 'converted'], ['consolidate.pcm-wavpack', 'converted'], ['consolidate.pcm-retained', 'preserved'],
 	]);
 	const reopened = await native.importScapeProject(delivered[0]!, recipient);

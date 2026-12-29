@@ -68,7 +68,7 @@ test('every video delivery says which encoder produced it, and why when it fell 
 	}).find(({ code }) => code === 'delivery.encoder');
 	// A fallback with no reason is the reporting gap this item exists to close.
 	assert.equal(fellBack?.data.reason, 'This browser does not encode avc1.4d0028.');
-	assert.equal(fellBack?.data.codec, null);
+	assert.equal(fellBack.data.codec, null);
 
 	// Nothing is claimed when nothing was decided.
 	assert.equal(

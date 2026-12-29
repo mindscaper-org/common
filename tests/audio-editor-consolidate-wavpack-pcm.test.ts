@@ -134,7 +134,7 @@ test('Consolidate media converts Speed raw PCM into a fresh verified WavPack sou
 	assert.notEqual(key, 'raw');
 	const compressed = await store.getSourceMetadata(key);
 	assert.equal(compressed?.rawChunkCount, 0);
-	assert.equal(compressed?.wavpackChunkCount, 2);
+	assert.equal(compressed.wavpackChunkCount, 2);
 	assert.equal((await store.getSourceMetadata('raw'))?.sourceToken, raw.sourceToken);
 	assert.equal((await store.readSourceChunk(key, 0))?.channels[0][0], 0.25);
 	assert.equal((await store.readSourceChunk(key, 1))?.channels[0][0], -0.5);

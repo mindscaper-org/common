@@ -25,16 +25,16 @@ function select(changedPaths: string[], snapshot = current) {
 test('a catalog push selects its complete owner and previously importing tests', () => {
 	const plan = select([catalog, 'tests/lightscaper-unit.test.ts']);
 	assert.deepEqual(plan?.modules, ['lightscaper']);
-	assert.deepEqual(plan?.products, ['lightscaper']);
-	assert.deepEqual(plan?.nodeTests, ['tests/lightscaper-unit.test.ts', 'tests/shared-consumer.test.ts']);
-	assert.deepEqual(plan?.browserTests, ['tests/browser/lightscaper-editor.spec.ts']);
+	assert.deepEqual(plan.products, ['lightscaper']);
+	assert.deepEqual(plan.nodeTests, ['tests/lightscaper-unit.test.ts', 'tests/shared-consumer.test.ts']);
+	assert.deepEqual(plan.browserTests, ['tests/browser/lightscaper-editor.spec.ts']);
 });
 
 test('one push unions products, cross-product workflows and reverse production consumers', () => {
 	const plan = select([catalog, 'src/motionscaper/layer.ts']);
 	assert.deepEqual(plan?.modules, ['lightscaper', 'motionscaper']);
-	assert.deepEqual(plan?.products, ['framescaper', 'lightscaper', 'motionscaper']);
-	assert.ok(plan?.browserTests.includes('tests/browser/linked.spec.ts'));
+	assert.deepEqual(plan.products, ['framescaper', 'lightscaper', 'motionscaper']);
+	assert.ok(plan.browserTests.includes('tests/browser/linked.spec.ts'));
 	const consumer = new Map(current).set('src/framescaper/link.ts', "import '../lightscaper/catalog.ts';");
 	assert.ok(select([catalog], consumer)?.browserTests.includes('tests/browser/framescaper-editor.spec.ts'));
 });
@@ -106,7 +106,7 @@ test('specific browser origin contracts take precedence over a shared module’s
 	const configured = parseModulePolicy({ ...policy, browserTests: [...policy.browserTests!, shared] });
 	const result = productQualityPlan({ policy: configured, changedPaths: [catalog], current, base, nodeTests, browserTests }, graphs);
 	assert.deepEqual(result?.browserTests, ['tests/browser/lightscaper-editor.spec.ts']);
-	assert.deepEqual(result?.products, ['lightscaper']);
+	assert.deepEqual(result.products, ['lightscaper']);
 });
 
 test('accompanying engineering prose keeps its Node obligations without expanding a product push to every site', () => {
@@ -114,5 +114,5 @@ test('accompanying engineering prose keeps its Node obligations without expandin
 	const result = productQualityPlan({ policy: { ...policy, modules: [...policy.modules, handbook] },
 		changedPaths: [catalog, 'docs/architecture/catalog.md'], current, base, nodeTests: [...nodeTests, 'tests/docs.test.ts'], browserTests }, graphs);
 	assert.deepEqual(result?.modules, ['lightscaper']);
-	assert.ok(result?.nodeTests.includes('tests/docs.test.ts'));
+	assert.ok(result.nodeTests.includes('tests/docs.test.ts'));
 });

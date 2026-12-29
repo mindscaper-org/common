@@ -413,7 +413,7 @@ test('non-exact inversion at the maximum-safe endpoint never creates an unsafe s
 	assert.equal(occurrences.length, 1);
 	const occurrence = occurrences[0];
 	assert.equal(occurrence?.kind, 'bracket');
-	if (occurrence?.kind !== 'bracket') return;
+	if (occurrence.kind !== 'bracket') return;
 	assert.equal(Number.isSafeInteger(occurrence.lower.num), true);
 	assert.equal(Number.isSafeInteger(occurrence.upper.num), true);
 	assert.equal(occurrence.upper.num <= maximum, true);

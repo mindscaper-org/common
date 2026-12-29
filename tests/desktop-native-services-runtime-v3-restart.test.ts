@@ -110,7 +110,7 @@ test('graceful V3 shutdown leaves active atomic work recoverable instead of canc
 			reservations: record.reservations, recoveryClass: record.recoveryClass,
 		});
 		assert.equal(resumed?.state, 'queued');
-		assert.equal(resumed?.lastFailureCode, null);
+		assert.equal(resumed.lastFailureCode, null);
 		assert.throws(() => second.controller.carrierRecoveryDelivery({ jobId: record.jobId }), /no longer awaiting/u);
 	} finally { await second.close(); }
 });
@@ -429,8 +429,8 @@ test('explicit pathless root reauthorization replaces only an identical revoked 
 		selection = Object.freeze({ ...selection, grantId: 'aa'.repeat(16), authorizedAtMs: ++now });
 		const renewed = await runtime.controller.reauthorizeQueueRoot({ jobId: paused.jobId });
 		assert.equal(renewed?.state, 'paused');
-		assert.equal(renewed?.lastFailureCode, 'awaiting-carrier-regeneration');
-		assert.equal(renewed?.rootGrantId, selection.grantId);
+		assert.equal(renewed.lastFailureCode, 'awaiting-carrier-regeneration');
+		assert.equal(renewed.rootGrantId, selection.grantId);
 	} finally { await runtime.close(); }
 });
 

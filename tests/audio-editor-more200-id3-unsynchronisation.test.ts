@@ -94,7 +94,7 @@ for (const unsynchronised of [false, true]) test(`File Open retains legacy ID3v2
 	assert.equal(contribution.metadata.normalized.album, 'Legacy album');
 	const image = contribution.attachments.find(({ path }) => path === 'images[0]');
 	assert.equal(image?.sha256, imageHash);
-	assert.equal(image?.byteLength, jpeg.length);
+	assert.equal(image.byteLength, jpeg.length);
 });
 
 for (const [timestamp, expected] of [
@@ -135,9 +135,9 @@ test('File Open retains an APIC image with a UTF-16BE description and an ASCII M
 	assert.equal(contribution.metadata.normalized.title, 'Following title');
 	const image = contribution.attachments.find(({ path }) => path === 'images[0]');
 	assert.equal(image?.description, '作品');
-	assert.equal(image?.mimeType, 'image/jpeg');
-	assert.equal(image?.byteLength, jpeg.length);
-	assert.equal(image?.sha256, imageHash);
+	assert.equal(image.mimeType, 'image/jpeg');
+	assert.equal(image.byteLength, jpeg.length);
+	assert.equal(image.sha256, imageHash);
 });
 
 for (const withBom of [false, true]) test(`File Open retains UTF-16 fields following an empty description (BOM=${withBom})`, async () => {
@@ -156,7 +156,7 @@ for (const withBom of [false, true]) test(`File Open retains UTF-16 fields follo
 	const image = contribution.attachments.find(({ path }) => path === 'images[0]');
 	assert.equal(image?.description, undefined);
 	assert.equal(image?.byteLength, jpeg.length);
-	assert.equal(image?.sha256, imageHash);
+	assert.equal(image.sha256, imageHash);
 	for (const bundle of ['mediabunny.cjs', 'mediabunny.node.cjs', 'mediabunny.mjs']) {
 		const bytes = Buffer.concat([metadata, await mp3()]);
 		const { stdout } = await runNode(process.execPath, ['--input-type=module', '-e', `
@@ -265,7 +265,7 @@ for (const version of [3, 4] as const) test(`File Open retains unsynchronised ID
 	assert.equal(contribution.metadata.normalized.artist, 'Following artist');
 	const image = contribution.attachments.find(({ path }) => path === 'images[0]');
 	assert.equal(image?.byteLength, jpeg.length);
-	assert.equal(image?.sha256, imageHash);
+	assert.equal(image.sha256, imageHash);
 });
 
 for (const version of [3, 4] as const) test(`ID3v2.${version} parser retains exact binary metadata across shipped consumers`, async () => {

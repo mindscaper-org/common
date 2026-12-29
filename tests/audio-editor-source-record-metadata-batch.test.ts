@@ -52,7 +52,7 @@ test('IndexedDB source metadata point, batch, and catalog reads reuse detached r
 	assert.deepEqual(batch, [original, original, null]);
 	assert.deepEqual(catalog, [original]);
 	assert.equal(copies, 4, 'one native snapshot per delivered record');
-	(opened?.opaque as typeof original.opaque).frames[0] = -1;
+	(opened.opaque as typeof original.opaque).frames[0] = -1;
 	(batch[0]?.opaque as typeof original.opaque).frames[1] = -1;
 	(catalog[0]?.opaque as typeof original.opaque).frames[2] = -1;
 	assert.deepEqual(batch[1], original);

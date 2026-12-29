@@ -47,7 +47,7 @@ test('a three-point insert carries the take graph with the lanes it opens', () =
 		'a take moves on the timeline without moving inside its source',
 	);
 	assert.deepEqual(
-		group?.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
+		group.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
 		[{ startSample: 128, endSample: 136 }],
 	);
 	assert.equal(

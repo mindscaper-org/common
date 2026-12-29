@@ -37,10 +37,10 @@ for (const overlap of [false, true]) test(`ordinary ${overlap ? 'overlapping' : 
 	assert.equal(Boolean(warning), overlap, 'the unsupported cut-only delivery must disclose its overlapping programme');
 	if (overlap) {
 		assert.equal(warning?.severity, 'warning');
-		assert.equal(warning?.scope?.id, 'second-video');
-		assert.deepEqual(warning?.data, { overlappingClipIds: ['video-clip'], recordInFrames: 15, recordOutFrames: 30 });
-		assert.equal(warning?.disposition, 'omitted');
-		assert.ok(Object.isFrozen(warning?.data.overlappingClipIds));
+		assert.equal(warning.scope?.id, 'second-video');
+		assert.deepEqual(warning.data, { overlappingClipIds: ['video-clip'], recordInFrames: 15, recordOutFrames: 30 });
+		assert.equal(warning.disposition, 'omitted');
+		assert.ok(Object.isFrozen(warning.data.overlappingClipIds));
 	}
 	assert.equal(original.clips.length, 1);
 });

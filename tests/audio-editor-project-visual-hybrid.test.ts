@@ -77,7 +77,7 @@ for (const [name, videoOnly, reportsAudioStreams] of [
 		assert.deepEqual(viewTiming.characteristics.audioStreams, []);
 		const monitor = service.getVideoSourceVisualData(source.id, { sourceMonitor: true });
 		assert.equal(monitor?.mediaUrl, timelineUrl);
-		assert.equal(monitor?.sourceMonitorBlob, undefined);
+		assert.equal(monitor.sourceMonitorBlob, undefined);
 		await service.revokeVideoVisual(source.id);
 		assert.deepEqual(new Set(revoked), new Set([originalUrl, timelineUrl]));
 		assert.equal(service.getClipVisualData('video-clip')?.mediaUrl, null);

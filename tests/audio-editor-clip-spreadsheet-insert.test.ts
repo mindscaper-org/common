@@ -59,7 +59,7 @@ test('new track names are created once and blank track names default to the sour
 	assert.equal(project.tracks[1].clipIds.length, 2);
 	const row = getClipSpreadsheetRows(project)[3];
 	assert.equal(row?.cells.duration, '4');
-	assert.equal(row?.cells.name, 'Voice.wav');
+	assert.equal(row.cells.name, 'Voice.wav');
 });
 
 test('missing source discovery validates row fields before returning unique disk references', () => {

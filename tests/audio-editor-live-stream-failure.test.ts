@@ -27,7 +27,7 @@ test('a streamed clip failure after priming stops playback and reports its cause
 		await nextTurn();
 		assert.equal(fixture.engine.getState().state, 'stopped');
 		assert.equal(fixture.runtime.graph, null);
-		assert.equal(graph?.sources.size, 0);
+		assert.equal(graph.sources.size, 0);
 		assert.deepEqual(errors, [failure]);
 	} finally {
 		await fixture.engine.dispose();

@@ -134,7 +134,7 @@ test('packaging retains target GPU capability metadata inside the authenticated 
 		const admitted = validateAssistanceRuntimeFamilyManifestV1(packaged.manifests['onnxruntime-node']);
 		const target = admitted.targets.find(({ id }) => id === 'linux-x64');
 		assert.equal(target?.status, 'authenticated');
-		if (target?.status !== 'authenticated') throw new Error('Expected authenticated ONNX target.');
+		if (target.status !== 'authenticated') throw new Error('Expected authenticated ONNX target.');
 		assert.deepEqual(target.executionProviders, ['webgpu', 'cpu']);
 		await verifyDesktopAssistanceRuntimeFamilyPackage({
 			...result, targetId: 'linux-x64', runtimeRoot: f.root,

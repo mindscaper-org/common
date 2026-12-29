@@ -78,7 +78,7 @@ test('desktop MCP metadata paging excludes binary and opaque extensions', async 
 	const f = fixture();
 	const first = await f.request('read_project_document', { projectId: 'project-1', expectedRevision: 2 });
 	assert.equal(first?.success, true);
-	const result = first?.result as { content: string; nextCursor: string | null };
+	const result = first.result as { content: string; nextCursor: string | null };
 	assert.equal(result.nextCursor, null);
 	assert.equal(result.content.includes('Voice'), true);
 	assert.equal(result.content.includes('hidden'), false);
@@ -95,7 +95,7 @@ test('desktop MCP pages large Unicode metadata within the byte bound', async () 
 			projectId: 'project-1', expectedRevision: 2, ...(cursor !== undefined && { cursor }),
 		});
 		assert.equal(response?.success, true);
-		const page = response?.result as { content: string; nextCursor: string | null };
+		const page = response.result as { content: string; nextCursor: string | null };
 		assert.equal(new TextEncoder().encode(page.content).byteLength <= 64 * 1024, true);
 		chunks.push(page.content);
 		cursor = page.nextCursor ?? undefined;
@@ -168,7 +168,7 @@ test('desktop MCP snapshots valid command batches before normal commit', async (
 	const command = { type: 'batch', commands: [{ type: 'project/rename', title: 'New' }] };
 	const response = await f.request('execute_editor_command', { projectId: 'project-1', expectedRevision: 2, command });
 	assert.equal(response?.success, true);
-	assert.deepEqual(response?.result, { projectId: 'project-1', revision: 3 });
+	assert.deepEqual(response.result, { projectId: 'project-1', revision: 3 });
 	assert.equal(f.commits.length, 1);
 	assert.notEqual(f.commits[0], command);
 	f.port.dispose();

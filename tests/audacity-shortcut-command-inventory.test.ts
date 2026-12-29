@@ -108,7 +108,7 @@ test('the categorized view follows the menubar, and the alphabetical view is one
 	const file = groups.find(({ id }) => id === 'menu:file');
 	assert.equal(file?.label, 'File');
 	assert.deepEqual(
-		file?.commands.slice(0, 2).map(({ id }) => id),
+		file.commands.slice(0, 2).map(({ id }) => id),
 		['file-new', 'file-open'],
 	);
 
@@ -116,7 +116,7 @@ test('the categorized view follows the menubar, and the alphabetical view is one
 	// the surface the inventory records it at, and its values are gone entirely.
 	const view = groups.find(({ id }) => id === 'menu:view');
 	assert.deepEqual(view?.commands.slice(0, 2).map(({ id }) => id), ['zoom-in', 'snap-enabled']);
-	assert.equal(view?.commands.some(({ id }) => id === 'snap'), false);
+	assert.equal(view.commands.some(({ id }) => id === 'snap'), false);
 	assert.equal(
 		groups.find(({ id }) => id === 'location:Transport toolbar')?.commands.some(({ id }) => id === 'snap'),
 		true,

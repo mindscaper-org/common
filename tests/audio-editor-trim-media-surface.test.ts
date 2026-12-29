@@ -84,7 +84,7 @@ test('the action commits its batch, so the trim is one undo away from gone', asy
 	// with no way back to the edit the user had is not an edit.
 	assert.equal(committed.length, 1);
 	assert.equal((committed[0] as { type: string }).type, 'batch');
-	assert.equal(state.deliveryReport, result?.report);
+	assert.equal(state.deliveryReport, result.report);
 	assert.deepEqual(statuses.map(([message]) => message), [
 		EXPORT_MENU_COPY_BY_LOCALE.en.trimmingMedia,
 		EXPORT_MENU_COPY_BY_LOCALE.en.trimmedMedia,

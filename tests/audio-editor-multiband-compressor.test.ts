@@ -77,9 +77,9 @@ test('live processing reports matching input, output, and strongest band reducti
 
 	const analysis = processor.readAnalysis();
 	assert.equal(analysis?.frames, input[0].length);
-	assert.ok((analysis?.inputPeak || 0) > 0.89);
-	assert.ok((analysis?.outputPeak || 1) < 0.5);
-	assert.ok((analysis?.reductionDb || 0) < -12);
+	assert.ok((analysis.inputPeak || 0) > 0.89);
+	assert.ok((analysis.outputPeak || 1) < 0.5);
+	assert.ok((analysis.reductionDb || 0) < -12);
 	assert.equal(processor.readAnalysis(), null);
 
 	processor.processBlock(input, output, input[0].length);

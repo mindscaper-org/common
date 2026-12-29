@@ -267,11 +267,11 @@ test('resampling rewrites clip geometry and REX slice guides in one derived sour
 	});
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a resample batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a resample batch.');
 	assert.deepEqual(batch.commands.map((command) => command.type), ['source/add', 'clip/remove', 'clip/add']);
 	const added = batch.commands[2];
 	assert.equal(added?.type, 'clip/add');
-	if (added?.type !== 'clip/add') assert.fail('Expected a replacement clip.');
+	if (added.type !== 'clip/add') assert.fail('Expected a replacement clip.');
 	assert.equal(added.clip.sourceStartFrame, 20);
 	assert.equal(added.clip.sourceDurationFrames, 60);
 	assert.equal(added.clip.trimStartFrames, 4);
@@ -289,7 +289,7 @@ test('channel swapping persists reversed stereo data and replaces every matching
 	assert.deepEqual(Array.from(fixture.calls.persisted[0]?.channels[1] ?? []), [1, 2, 3, 4]);
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a swap batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a swap batch.');
 	assert.deepEqual(batch.commands.map((command) => command.type), ['source/add', 'clip/replace-source']);
 	assert.deepEqual(fixture.calls.statuses, [['Rewriting', undefined, { key: 'rewritingChannels' }], ['Done', 'success', { key: 'done' }]]);
 });
@@ -309,18 +309,18 @@ test('stereo splitting creates left and right tracks, sources, clips, and indepe
 
 	const result = await fixture.service.splitStereoTrack('stereo');
 	assert.equal(result?.leftTrackId, 'stereo');
-	assert.match(result?.rightTrackId ?? '', /^track-/u);
+	assert.match(result.rightTrackId ?? '', /^track-/u);
 	assert.deepEqual(fixture.calls.persisted.map((entry) => entry.prefix), ['left-source', 'right-source']);
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a split batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a split batch.');
 	assert.deepEqual(batch.commands.map((command) => command.type), [
 		'source/add', 'source/add', 'clip/remove-many', 'track/update', 'track/add', 'clip/add', 'clip/add',
 	]);
 	const trackAdds = batch.commands.filter((command) => command.type === 'track/add');
 	const original = batch.commands.find(command => command.type === 'track/update');
 	assert.equal(original?.type, 'track/update');
-	if (original?.type !== 'track/update' || trackAdds[0]?.type !== 'track/add') assert.fail('Expected retained left and new right tracks.');
+	if (original.type !== 'track/update' || trackAdds[0]?.type !== 'track/add') assert.fail('Expected retained left and new right tracks.');
 	assert.equal(original.changes.pan, -1);
 	assert.equal(trackAdds[0].track.pan, 1);
 	assert.equal(trackAdds[0].track.armed, false);
@@ -348,7 +348,7 @@ test('stereo splitting detaches a media lane and its A/V links without removing 
 	await fixture.service.splitStereoTrack('audio');
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a split batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a split batch.');
 	assert.deepEqual(batch.commands.slice(2, 5), [
 		{ type: 'track/update', trackId: 'video', changes: { laneGroupId: null } },
 		{ type: 'track/update', trackId: 'audio', changes: { laneGroupId: null } },
@@ -380,7 +380,7 @@ for (const operation of ['splitStereoTrack', 'makeStereoTrack'] as const) {
 		await fixture.service[operation]('left');
 		const batch = fixture.calls.commits[0]?.command;
 		assert.equal(batch?.type, 'batch');
-		if (batch?.type !== 'batch') assert.fail('Expected a channel transform batch.');
+		if (batch.type !== 'batch') assert.fail('Expected a channel transform batch.');
 		const trackAdds = batch.commands.filter((command) => command.type === 'track/add');
 		assert.deepEqual(trackAdds.map(({ sequenceId, parentFolderId, parentIndex }) => (
 			{ sequenceId, parentFolderId, parentIndex }
@@ -411,7 +411,7 @@ test('joining mono tracks renders their shared range and uses a synthetic source
 	assert.equal(fixture.calls.persisted[0]?.channels.length, 2);
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a stereo join batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a stereo join batch.');
 	assert.deepEqual(batch.commands.map((command) => command.type), [
 		'source/add', 'track/remove', 'track/remove', 'track/add', 'clip/add',
 	]);
@@ -450,12 +450,12 @@ test('joining mono tracks bakes each authored strip and resets the merged strip'
 	assert.ok(fixture.calls.renders.every((args) => args.at(-1) === 'authored'));
 	const batch = fixture.calls.commits[0]?.command;
 	assert.equal(batch?.type, 'batch');
-	if (batch?.type !== 'batch') assert.fail('Expected a stereo join batch.');
+	if (batch.type !== 'batch') assert.fail('Expected a stereo join batch.');
 	assert.deepEqual(batch.commands.filter((command) => command.type === 'automation-lane/set')
 		.map((command) => command.laneId), ['left-gain', 'right-gain']);
 	const added = batch.commands.find((command) => command.type === 'track/add');
 	assert.equal(added?.type, 'track/add');
-	if (added?.type !== 'track/add') assert.fail('Expected a neutral merged track.');
+	if (added.type !== 'track/add') assert.fail('Expected a neutral merged track.');
 	assert.deepEqual({
 		gain: added.track.gain,
 		pan: added.track.pan,

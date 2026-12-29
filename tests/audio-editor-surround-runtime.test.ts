@@ -128,8 +128,8 @@ test('realtime render capture preserves a declared six-channel bed', () => {
 		assert.equal(processor.process([channels], [channels.map(() => new Float32Array(4))]), false);
 		const chunk = messages.find(({ message }) => message.type === 'audio-chunk');
 		assert.equal(chunk?.message.channels.length, 6);
-		assert.equal(chunk?.transfer.length, 6);
-		assert.deepEqual([...(chunk?.message.channels[5] ?? [])], [...channels[5]]);
+		assert.equal(chunk.transfer.length, 6);
+		assert.deepEqual([...(chunk.message.channels[5] ?? [])], [...channels[5]]);
 	} finally {
 		if (previousFrame === undefined) delete workletGlobal.currentFrame;
 		else workletGlobal.currentFrame = previousFrame;

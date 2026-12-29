@@ -70,5 +70,5 @@ test('scrolling reuses MIDI source geometry while trimming projects a fresh note
 	assert.ok(Object.isFrozen(scrolled.spans) && scrolled.spans.every(Object.isFrozen));
 	const trimmed = projectTimelineMidiNotes({ ...midiClip, sourceStartFrame: 160, sourceDurationFrames: 100 });
 	assert.deepEqual(trimmed?.spans, [{ pitch: 64, start: 0, end: 200 }]);
-	assert.deepEqual([trimmed?.pitchMin, trimmed?.pitchMax], [64, 64]);
+	assert.deepEqual([trimmed.pitchMin, trimmed.pitchMax], [64, 64]);
 });

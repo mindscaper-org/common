@@ -27,7 +27,7 @@ test('recent Scape files survive restart, replacement saves and clearing recents
 	assert.equal(original?.path, canonical);
 	await writeFile(join(root, 'replacement'), 'second edition');
 	await rename(join(root, 'replacement'), path);
-	assert.notEqual((await restarted.resolve(id))?.version, original?.version);
+	assert.notEqual((await restarted.resolve(id))?.version, original.version);
 	await restarted.clearRecent();
 	assert.deepEqual(await restarted.recent(), []);
 	assert.equal((await restarted.resolve(id))?.path, canonical);

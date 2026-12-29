@@ -67,7 +67,7 @@ test('a ripple delete before the take graph moves it with the material', () => {
 		'a take moves on the timeline without moving inside its source',
 	);
 	assert.deepEqual(
-		group?.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
+		group.compRegions.map(({ startSample, endSample }) => ({ startSample, endSample })),
 		[{ startSample: 64, endSample: 72 }],
 	);
 });

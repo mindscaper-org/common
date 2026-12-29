@@ -97,7 +97,7 @@ test('track service prepares stable atomic track commands and moves linked lanes
 	const labelId = service.addLabel(null, { text: 'Marker' });
 	assert.match(labelId ?? '', /^label-/);
 	const labelBatch = commits.at(-1)?.command; assert.equal(labelBatch?.type, 'batch');
-	assert.deepEqual(labelBatch?.type === 'batch' ? labelBatch.commands.map(command => command.type) : [], ['track/add', 'label/add']);
+	assert.deepEqual(labelBatch.type === 'batch' ? labelBatch.commands.map(command => command.type) : [], ['track/add', 'label/add']);
 });
 
 test('mix model scopes routing and auto-duck control tracks without mutating the live project', () => {
@@ -490,7 +490,7 @@ test('mix render service publishes one prepared atomic command after source pers
 	assert.equal(processing, false);
 	const committed = mixCommits[0];
 	assert.equal(committed?.type, 'batch');
-	if (committed?.type !== 'batch') assert.fail('Expected one atomic Mix and Render command.');
+	if (committed.type !== 'batch') assert.fail('Expected one atomic Mix and Render command.');
 	assert.deepEqual(committed.commands.map((command) => command.type), [
 		'source/add', 'clip/remove', 'track/update', 'clip/add', 'selection/set',
 	]);

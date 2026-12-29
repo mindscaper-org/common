@@ -72,7 +72,7 @@ test('speechless candidates use only shot, reaction, energy, and visual evidence
 	})], { sampleRate: SAMPLE_RATE });
 
 	assert.equal(speechless?.score, 0.2 * 0.5 + 0.25 * 0.4 + 0.15 * 0.3 + 0.4 * 0.2);
-	assert.equal(speechless?.evidenceMode, 'speechless');
+	assert.equal(speechless.evidenceMode, 'speechless');
 });
 
 test('speechless ranking renormalizes only over authenticated available evidence', () => {

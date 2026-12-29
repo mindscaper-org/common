@@ -245,7 +245,7 @@ test('Framescaper visual-only roots are omitted or projected explicitly in the c
 	for (const root of ['sources', 'clips', 'tracks']) {
 		const row = result.report.roots.find((candidate) => candidate.root === root);
 		assert.equal(row?.disposition, 'omit-with-report', root);
-		assert.notEqual(row?.sourceSha256, row?.destinationSha256, root);
+		assert.notEqual(row.sourceSha256, row.destinationSha256, root);
 	}
 	assert.equal(
 		result.report.roots.find(({ root }) => root === 'sequences')?.disposition,

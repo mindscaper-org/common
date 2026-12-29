@@ -65,13 +65,13 @@ test('the View menu offers the Audacity preset and the workspace onboarding to S
 	assert.equal(findMenuItem(soundscaper, 'workspace-modern')?.checked, true);
 	const audacity = findMenuItem(soundscaper, 'workspace-audacity');
 	assert.equal(audacity?.label, 'Audacity');
-	assert.equal(audacity?.checked, false);
-	audacity?.onClick?.();
+	assert.equal(audacity.checked, false);
+	audacity.onClick?.();
 	assert.deepEqual(switched, ['audacity']);
 	const onboarding = findMenuItem(soundscaper, 'workspace-onboarding');
 	assert.equal(onboarding?.label, 'Set up workspace');
-	assert.equal(onboarding?.checked, undefined);
-	onboarding?.onClick?.();
+	assert.equal(onboarding.checked, undefined);
+	onboarding.onClick?.();
 	assert.deepEqual(opened, ['workspace-onboarding']);
 
 	const framescaper = filterProductMenus(createApplicationMenus(menuInput('framescaper', {})), {}, 'framescaper');

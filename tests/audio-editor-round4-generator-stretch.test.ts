@@ -66,6 +66,6 @@ test('generated stretch and preview own nearest-sequence and sample-point conver
 	] as const) {
 		const site = FOUNDATION_TIME_CONVERSION_SITES.find(candidate => candidate.id === id);
 		assert.equal(site?.file, file);
-		assert.deepEqual(site?.conversions, [{ helper, policies: ['point'] }]);
+		assert.deepEqual(site.conversions, [{ helper, policies: ['point'] }]);
 	}
 });

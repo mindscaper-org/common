@@ -36,7 +36,7 @@ for (const route of ['native', 'container', 'fallback'] as const) for (const pic
 		const audioClip = clips.find(clip => clip.kind === 'audio'), videoClip = clips.find(clip => clip.kind === 'video');
 		assert.equal(audioClip?.durationFrames, 48_000 * picture);
 		assert.equal(videoClip?.sequenceFrameCount, 30 * picture);
-		assert.equal(audioClip?.avLinkId, videoClip?.avLinkId);
+		assert.equal(audioClip.avLinkId, videoClip.avLinkId);
 	});
 }
 

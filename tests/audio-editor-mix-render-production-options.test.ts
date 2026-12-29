@@ -84,7 +84,7 @@ test('a frozen production track is atomically unfrozen and neutralized by an in-
 	);
 	const removeFreeze = prepared.command.commands.find(({ type }) => type === 'audio-freeze/remove');
 	assert.equal(removeFreeze?.type, 'audio-freeze/remove');
-	if (removeFreeze?.type !== 'audio-freeze/remove') assert.fail('Expected an exact freeze removal.');
+	if (removeFreeze.type !== 'audio-freeze/remove') assert.fail('Expected an exact freeze removal.');
 	assert.deepEqual(removeFreeze.expectedFreeze, voice.audioFreeze);
 
 	const applied = applySoundscaperProjectCommand(project, prepared.command, { now: NOW });

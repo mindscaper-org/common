@@ -36,7 +36,7 @@ for (const selectedClip of [false, true]) test(`global track scope preserves ${s
 	const expectRange = () => {
 		const selection = controller.getSnapshot().project?.selection;
 		assert.equal(selection?.startFrame, selectedClip ? 0 : 9_600);
-		assert.equal(selection?.endFrame, selectedClip ? 38_400 : 19_200);
+		assert.equal(selection.endFrame, selectedClip ? 38_400 : 19_200);
 		assert.equal(engine.getPositionFrames(), 30_000);
 	};
 	expectRange();

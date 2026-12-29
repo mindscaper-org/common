@@ -39,7 +39,7 @@ test('File Open retains the actual format of native APEv2 cover art', async () =
         assert.equal(await storedSample(store, source.id, 1), Math.fround(Math.sin(.1) * .2));
         const contribution = normalizeSourceProvenance(source.provenance, 'imported source').contributions[0];
         assert.equal(contribution?.attachments.find(attachment => attachment.path === 'images[0]')?.mimeType, 'image/gif');
-        assert.deepEqual(contribution?.warnings, []);
+        assert.deepEqual(contribution.warnings, []);
     }
     finally {
         await controller.dispose();

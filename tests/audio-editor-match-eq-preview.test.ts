@@ -68,7 +68,7 @@ test('learning returns a whole-selection reference without playing or publishing
 	assert.deepEqual(f.renders, [f.frames]);
 	assert.deepEqual(f.processingModes, ['authored']);
 	assert.deepEqual(result?.[0]?.analysis.profile, await learnMatchEqProfile([f.pcm], f.rate));
-	assert.deepEqual(result?.[0]?.analysis.curve, []);
+	assert.deepEqual(result[0]?.analysis.curve, []);
 	assert.equal(f.played.length, 0);
 	assert.equal(f.state.audacityEffectProcessing, false);
 });

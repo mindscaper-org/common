@@ -45,8 +45,8 @@ test('a trimmed copy is written, checked against the plan, and only then rebound
 
 	const trimmed = result.sources.find(({ sourceId }) => sourceId === 'a');
 	assert.equal(trimmed?.outcome, 'trimmed');
-	assert.equal(trimmed?.retainedFrames, 20);
-	assert.equal(trimmed?.discardedFrames, 80);
+	assert.equal(trimmed.retainedFrames, 20);
+	assert.equal(trimmed.discardedFrames, 80);
 	assert.equal(result.trimmedSources, 1);
 	assert.equal(result.discardedFrames, 80);
 	assert.deepEqual(harness.events, ['write:a', 'rebind:a']);
@@ -86,12 +86,12 @@ test('a copy widened back to a keyframe is accepted, and the document follows wh
 		{ startFrame: 0, endFrame: 20, trimmedStartFrame: 0 },
 		{ startFrame: 50, endFrame: 70, trimmedStartFrame: 20 },
 	]);
-	assert.deepEqual(trimmed?.runs, harness.rebinds[0]?.runs);
+	assert.deepEqual(trimmed.runs, harness.rebinds[0]?.runs);
 	assert.equal(harness.rebinds[0]?.frameCount, 40);
 	// And the length the document must be told is what the copy holds, not what
 	// the plan asked for.
-	assert.equal(trimmed?.writtenFrames, 40);
-	assert.equal(trimmed?.retainedFrames, 20);
+	assert.equal(trimmed.writtenFrames, 40);
+	assert.equal(trimmed.retainedFrames, 20);
 });
 
 test('a copy that lost a referenced frame is refused however many frames it holds', async () => {

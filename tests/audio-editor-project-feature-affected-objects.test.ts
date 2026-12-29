@@ -103,7 +103,7 @@ test('registered effect types are left to their own placeholder section', () => 
 	(source.tracks as Record<string, unknown>[])[0].effects = [effect('effect-known', 'compressor')];
 	const index = projectFeatureAffectedObjects(source, report());
 	assert.equal(index?.requirements[0].attributable, false);
-	assert.deepEqual(index?.requirements[0].objects, []);
+	assert.deepEqual(index.requirements[0].objects, []);
 });
 
 test('inert racks and effects are not reported as affected', () => {
@@ -219,7 +219,7 @@ test('a fallback that names nothing reports unattributable rather than an empty 
 		fallback,
 	}));
 	assert.equal(index?.requirements[0].attributable, false);
-	assert.deepEqual(index?.requirements[0].objects, []);
+	assert.deepEqual(index.requirements[0].objects, []);
 });
 
 test('a clip-local video fallback names only its exact target clip', () => {
@@ -328,7 +328,7 @@ test('an owner whose own identity is unreadable is disclosed, not dropped silent
 	const index = projectFeatureAffectedObjects(source, report());
 	assert.equal(index?.requirements[0].objects.length, 0);
 	assert.ok(
-		(index?.requirements[0].omittedObjectCount ?? 0) > 0,
+		(index.requirements[0].omittedObjectCount ?? 0) > 0,
 		'the dropped rack and the effects it anchored must be disclosed',
 	);
 });

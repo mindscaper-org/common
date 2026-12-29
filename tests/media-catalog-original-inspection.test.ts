@@ -144,7 +144,7 @@ test('a one-megabyte byte-backed original keeps the native digest path', async t
 	assert.equal(digest.mock.callCount(), 1);
 	const call = digest.mock.calls[0];
 	assert.equal(call?.arguments[0], 'SHA-256');
-	const input = call?.arguments[1];
+	const input = call.arguments[1];
 	assert.ok(input instanceof ArrayBuffer);
 	assert.equal(input.byteLength, bytes.byteLength);
 	assert.equal(read.mock.callCount(), 0);
