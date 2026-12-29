@@ -34,7 +34,7 @@ const PLUGIN_SHA = 'ab'.repeat(32);
 const OTHER_SHA = 'cd'.repeat(32);
 const INTERACT_PLUGIN_ID = 'org.framescaper.conformance';
 const INTERACT_FINGERPRINT = `${INTERACT_PLUGIN_ID}@${PLUGIN_SHA}`;
-const STREAM_BYTES = new Uint8Array([1, 2, 3, 4]);
+const STREAM_BYTES = Uint8Array.of(1, 2, 3, 4);
 const STREAM_SHA = createHash('sha256').update(STREAM_BYTES).digest('hex');
 
 class Worker implements OfxIsolatedWorkerPort {

@@ -120,7 +120,7 @@ function pcmChunk(): Record<string, unknown> & {
 	readonly sampleRate: number;
 	readonly chunkFrames: number;
 } {
-	const payload = new Float32Array([0.25, -0.5]);
+	const payload = Float32Array.of(0.25, -0.5);
 	return {
 		encoding: PCM_ENCODING_RAW_F32LE,
 		payload: payload.buffer,

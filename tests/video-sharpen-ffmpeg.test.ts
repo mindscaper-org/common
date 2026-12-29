@@ -21,7 +21,7 @@ test.before(async () => {
 const sharp = (amount = 100, threshold = 0) => createVideoEffect('detail-sharpen-v1', { params: { amount, threshold } });
 
 test('actual pinned WASM detail graph preserves literal replicated-edge and negative-half-tie RGB bytes', () => {
-	const source = new Uint8Array([40,40,40,255,100,100,100,255,160,160,160,255]);
+	const source = Uint8Array.of(40,40,40,255,100,100,100,255,160,160,160,255);
 	assert.deepEqual(execute(source, 3, [sharp()]), [25,25,25,255,100,100,100,255,175,175,175,255]);
 	assert.deepEqual(execute(source, 3, [sharp(50)]), [33,33,33,255,100,100,100,255,168,168,168,255]);
 });
@@ -37,7 +37,7 @@ test('actual pinned WASM detail graph preserves every alpha and agrees with inde
 		{ limits: { maximumSidePixels: 16, maximumPixels: 256, maximumBytes: 1024 } });
 		assert.deepEqual(cpu, expected); assert.deepEqual(expected.filter((_, n) => n % 4 === 3), Array.from({ length: 256 }, (_, n) => n));
 	}
-	const hidden = new Uint8Array([255,0,255,0,100,40,10,127,0,255,0,0]);
+	const hidden = Uint8Array.of(255,0,255,0,100,40,10,127,0,255,0,0);
 	assert.deepEqual(execute(hidden, 3, [sharp()]), [...hidden]);
 });
 
@@ -54,7 +54,7 @@ test('owning multi-input graph composes two sharpen stages and an ordered curve 
 });
 
 test('owning graph joins wheel → sharpen → curve and a second sharpen without label collisions or alpha transport loss', () => {
-	const source = new Uint8Array([40,80,120,0,100,140,180,127,160,200,240,255]);
+	const source = Uint8Array.of(40,80,120,0,100,140,180,127,160,200,240,255);
 	const wheel = createVideoEffect('color-wheels-v1', { id: 'wheel', params: { highlightsLuminance: 100 } });
 	const invert = createVideoEffect('point-curves-v1', { id: 'curve', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } });
 	const expected = [197,144,90,0,137,79,12,127,31,0,0,255];

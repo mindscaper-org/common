@@ -489,7 +489,7 @@ function sourceAsset(overrides: Readonly<Record<string, unknown>> = {}): Record<
 	return {
 		sourceId: SOURCE_ID,
 		identity: SOURCE_SHA256,
-		blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'video/mp4' }),
+		blob: new Blob([Uint8Array.of(1, 2, 3)], { type: 'video/mp4' }),
 		clipIds: [CLIP_ID, 'retimed-clip'],
 		decodedWidth: 64,
 		decodedHeight: 32,

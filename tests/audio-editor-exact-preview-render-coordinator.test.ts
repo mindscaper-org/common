@@ -158,7 +158,7 @@ void test('finish currentness reentry preserves a clock demand added after its i
 
 void test('retirement is an idempotent native cancellation join and refuses new work', async () => {
 	const body = deferred<void>(), cleanup = deferred<void>();
-	const owned = new Uint8Array([1, 2, 3, 4]);
+	const owned = Uint8Array.of(1, 2, 3, 4);
 	let signal: AbortSignal | null = null, settled = false;
 	const coordinator = createExactPreviewRenderCoordinator(() => assert.fail('retirement cannot request a redraw'), { mode: 'continuous' });
 	const running = coordinator.run({
@@ -272,7 +272,7 @@ void test('retirement during the currentness callback fences publication despite
 });
 
 void test('a successfully published frame keeps delivered ownership when its publisher retires the owner', async () => {
-	const pixels = new Uint8Array([9, 8, 7, 6]);
+	const pixels = Uint8Array.of(9, 8, 7, 6);
 	let retirement: Promise<void> | null = null, delivered: Uint8Array | null = null;
 	const coordinator = createExactPreviewRenderCoordinator(() => assert.fail('retired publisher cannot redraw'), { mode: 'continuous' });
 	await coordinator.run({ render: () => pixels, isCurrent: () => true, publish: frame => {

@@ -198,7 +198,7 @@ test('Freesound import snapshots attribution and sends a local OGG through norma
 			const request = new Request(input, init);
 			requests.push(request);
 			if (request.url.endsWith('/preview')) {
-				return new Response(new Uint8Array([0x4f, 0x67, 0x67, 0x53]), {
+				return new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 					headers: { 'Content-Type': 'audio/ogg', 'Content-Length': '4' },
 				});
 			}
@@ -218,7 +218,7 @@ test('Freesound import snapshots attribution and sends a local OGG through norma
 	assert.equal(imports.length, 1);
 	assert.equal(imports[0]?.file.name, 'Rain close.ogg');
 	assert.equal(imports[0]?.file.type, 'audio/ogg');
-	assert.deepEqual(new Uint8Array(await imports[0]!.file.arrayBuffer()), new Uint8Array([0x4f, 0x67, 0x67, 0x53]));
+	assert.deepEqual(new Uint8Array(await imports[0]!.file.arrayBuffer()), Uint8Array.of(0x4f, 0x67, 0x67, 0x53));
 	assert.equal(imports[0]?.options.destination, 'timeline');
 	assert.equal(imports[0]?.options.trackId, 'track-a');
 	assert.equal(imports[0]?.options.timelineStartFrame, 24_000);
@@ -264,7 +264,7 @@ test('authenticated Freesound imports use the original file and preserve its saf
 			const request = new Request(input, init);
 			requests.push(request);
 			if (request.url.endsWith('/original')) {
-				return new Response(new Uint8Array([0x52, 0x49, 0x46, 0x46]), {
+				return new Response(Uint8Array.of(0x52, 0x49, 0x46, 0x46), {
 					headers: {
 						'Content-Type': 'audio/wav',
 						'Content-Length': '4',
@@ -306,7 +306,7 @@ test('original Freesound imports require authentication and only fall back when 
 			const path = new URL(String(input)).pathname;
 			requestedPaths.push(path);
 			if (path.endsWith('/preview')) {
-				return new Response(new Uint8Array([0x4f, 0x67, 0x67, 0x53]), {
+				return new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 					headers: { 'Content-Type': 'audio/ogg' },
 				});
 			}
@@ -397,7 +397,7 @@ test('original filenames from content-disposition are sanitized before project i
 		createContributionId: () => 'contribution-42',
 		importFile: async (file) => { importedName = file.name; },
 		fetch: async (input) => String(input).endsWith('/original')
-			? new Response(new Uint8Array([1]), { headers: {
+			? new Response(Uint8Array.of(1), { headers: {
 				'Content-Type': 'audio/flac',
 				'Content-Disposition': "attachment; filename*=UTF-8''..%2F..%2Fevil%00.flac",
 			} })
@@ -421,7 +421,7 @@ test('Freesound import admits every OGG MIME forwarded by the owned proxy', asyn
 			createContributionId: () => 'contribution-42',
 			importFile: async (file, options) => { imports.push({ file, options }); },
 			fetch: async (input) => String(input).endsWith('/preview')
-				? new Response(new Uint8Array([0x4f, 0x67, 0x67, 0x53]), {
+				? new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 					headers: { 'Content-Type': `${mimeType}; codecs=vorbis` },
 				})
 				: Response.json({ data: SOUND }),
@@ -520,8 +520,8 @@ async function rejectOversizedPreviewStream(contentLength: string | null): Promi
 	const stream = new ReadableStream<Uint8Array>({
 		pull(controller) {
 			pullCount += 1;
-			if (pullCount === 1) controller.enqueue(new Uint8Array([0x4f, 0x67, 0x67]));
-			else if (pullCount === 2) controller.enqueue(new Uint8Array([0x53, 0x00]));
+			if (pullCount === 1) controller.enqueue(Uint8Array.of(0x4f, 0x67, 0x67));
+			else if (pullCount === 2) controller.enqueue(Uint8Array.of(0x53, 0x00));
 			else controller.close();
 		},
 		cancel(reason) { cancelReason = reason; },

@@ -35,6 +35,6 @@ void test('the extracted media digest runs from a staged module without any node
 		await writeFile(destination, result.outputFiles[0]!.contents);
 		await assertStagedDesktopImportsResolve(directory);
 		const staged = await import(pathToFileURL(destination).href) as { digestBytes(bytes: Uint8Array): string };
-		assert.equal(staged.digestBytes(new Uint8Array([97, 98, 99])), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+		assert.equal(staged.digestBytes(Uint8Array.of(97, 98, 99)), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 	} finally { await rm(directory, { recursive: true, force: true }); }
 });

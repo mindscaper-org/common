@@ -16,7 +16,7 @@ test('desktop stream service stages bounded PCM and returns bounded file ranges 
 	const service = createDesktopAudioStreamService({ scratchRoot: root,
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
 			...tuple, available: true, provider: 'bundled', reason: null })) }),
-		execute: async (job) => { await writeFile(job.outputPath, new Uint8Array([1, 2, 3, 4]), { flag: 'wx' }); return 4; } });
+		execute: async (job) => { await writeFile(job.outputPath, Uint8Array.of(1, 2, 3, 4), { flag: 'wx' }); return 4; } });
 	context.after(() => service.dispose());
 	const begun = await service.command(owner, { type: 'begin', plan }) as { operationId: string };
 	await assert.rejects(() => service.command(other, { type: 'stat', ...begun }), /owner/u);
@@ -24,7 +24,7 @@ test('desktop stream service stages bounded PCM and returns bounded file ranges 
 	await assert.rejects(() => service.command(owner, { type: 'execute', ...begun }), /complete/u);
 	assert.deepEqual(await service.command(owner, { type: 'write', ...begun, offset: 0, bytes: new Uint8Array(96) }), { offset: 96 });
 	assert.deepEqual(await service.command(owner, { type: 'execute', ...begun }), { byteLength: 4 });
-	assert.deepEqual(await service.command(owner, { type: 'read', ...begun, offset: 1, maximumBytes: 2 }), new Uint8Array([2, 3]));
+	assert.deepEqual(await service.command(owner, { type: 'read', ...begun, offset: 1, maximumBytes: 2 }), Uint8Array.of(2, 3));
 	assert.deepEqual(await service.command(owner, { type: 'stat', ...begun }), { byteLength: 4 });
 	assert.equal(await service.command(owner, { type: 'delete', ...begun }), true);
 });

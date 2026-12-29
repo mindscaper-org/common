@@ -7,7 +7,7 @@ import { createVideoElementaryStreamWriter } from '../src/common/editor/video-el
 
 test('an H.264 stream adds nothing, because Annex B chunks already frame themselves', () => {
 	const writer = writerFor('h264');
-	const chunk = Uint8Array.from([0, 0, 0, 1, 0x65, 0x88]);
+	const chunk = Uint8Array.of(0, 0, 0, 1, 0x65, 0x88);
 
 	assert.deepEqual([...writer.header()], []);
 	assert.equal(writer.frame(chunk, 0), chunk, 'the chunk is passed through, not copied and reframed');
@@ -33,7 +33,7 @@ test('an IVF header states the picture and the exact rational rate', () => {
 
 test('each IVF frame carries its own length and position', () => {
 	const writer = writerFor('vp9');
-	const frame = writer.frame(Uint8Array.from([1, 2, 3, 4, 5]), 7);
+	const frame = writer.frame(Uint8Array.of(1, 2, 3, 4, 5), 7);
 	const view = new DataView(frame.buffer, frame.byteOffset, frame.byteLength);
 
 	assert.equal(frame.byteLength, 12 + 5);

@@ -8,8 +8,8 @@ import type { PreparedRequiredProjectSources } from '../src/common/editor/contro
 import { createPreparedProjectSources, type PreparedProjectSourceEntry } from '../src/common/editor/controller/source/internal/prepared-project-sources.ts';
 
 void test('prepared source handoff retains distinct buffer and provider types without replacing live caches early', async () => {
-	const buffer = { channels: [new Float32Array([1, 2])], sampleRate: 48000 };
-	const provider = { async read() { return new Float32Array([3]); }, dispose() {} };
+	const buffer = { channels: [Float32Array.of(1, 2)], sampleRate: 48000 };
+	const provider = { async read() { return Float32Array.of(3); }, dispose() {} };
 	const prepared = new Map<string, PreparedProjectSourceEntry<typeof buffer, typeof provider>>([
 		['buffer', { kind: 'buffer', value: buffer }], ['provider', { kind: 'provider', value: provider }],
 	]);
@@ -23,7 +23,7 @@ void test('prepared source handoff retains distinct buffer and provider types wi
 		const rate: number | undefined = inputs.sourceBuffers.get('buffer')?.sampleRate;
 		const read: Float32Array | undefined = await inputs.chunkSources.get('provider')?.read();
 		assert.equal(rate, 48000);
-		assert.deepEqual(read, new Float32Array([3]));
+		assert.deepEqual(read, Float32Array.of(3));
 		assert.equal(buffers.size, 0);
 		assert.equal(providers.size, 0);
 	});

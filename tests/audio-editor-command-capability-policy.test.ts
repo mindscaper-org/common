@@ -396,13 +396,13 @@ test('capability policy refuses disguised warp maps without invoking accessors',
 });
 
 test('command capability admission preserves supported detached binary payloads', () => {
-	const bytes = new Uint8Array([1, 2, 3]);
+	const bytes = Uint8Array.of(1, 2, 3);
 	const command = {
 		type: 'project/rename',
 		title: 'Binary-safe',
 		bytes,
 		alias: bytes,
-		buffer: new Uint8Array([4, 5]).buffer,
+		buffer: Uint8Array.of(4, 5).buffer,
 	} as unknown as AudioEditorCommand;
 	assert.doesNotThrow(() => assertEditorCommandCapabilities(command, enabled, 'Soundscaper'));
 	const snapshot = snapshotInertEditorCommand(command) as unknown as Record<string, unknown>;
@@ -424,7 +424,7 @@ test('binary command snapshots reject hostile own fields without invoking getter
 		}),
 		/binary.*unsupported.*field/iu,
 	);
-	const bytes = new Uint8Array([1, 2, 3]);
+	const bytes = Uint8Array.of(1, 2, 3);
 	Object.defineProperty(bytes, 'constructor', {
 		enumerable: true,
 		get() {

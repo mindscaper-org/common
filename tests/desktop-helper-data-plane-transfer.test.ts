@@ -10,7 +10,7 @@ import {
 	settled,
 } from './helpers/helper-supervisor-double.ts';
 
-const PLAN_BYTES = new Uint8Array([1, 2, 3]);
+const PLAN_BYTES = Uint8Array.of(1, 2, 3);
 const PLAN_SHA = createHash('sha256').update(PLAN_BYTES).digest('hex');
 const PLAN_STREAM = 'ab'.repeat(20);
 

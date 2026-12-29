@@ -34,7 +34,7 @@ for (const bystander of [null, 'video-title', 'video-solid'] as const) {
 		const captures: FramescaperSelectedFreezeCaptureRequestFinishing[] = [];
 		const unbind = bindFramescaperSelectedFreezeCaptureFinishing(controller, { capture: async request => {
 			captures.push(request);
-			return { blob: new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }), width: 64, height: 36 };
+			return { blob: new Blob([Uint8Array.of(137, 80, 78, 71)], { type: 'image/png' }), width: 64, height: 36 };
 		} });
 		context.after(unbind);
 		for (let index = 0; index < 2; index += 1) {

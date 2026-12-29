@@ -37,7 +37,7 @@ test('repeat analyzer replays the last successful analysis request', async () =>
 		saveAnalysis: async () => undefined,
 		renderAudio: async () => {
 			renders += 1;
-			return { sampleRate: 48_000, numberOfChannels: 1, length: 4, getChannelData: () => new Float32Array([0, 0.25, -0.25, 0]) };
+			return { sampleRate: 48_000, numberOfChannels: 1, length: 4, getChannelData: () => Float32Array.of(0, 0.25, -0.25, 0) };
 		},
 		analyzeChannels: async () => ({ rmsDbfs: -12 }),
 		createVisuals: () => null,

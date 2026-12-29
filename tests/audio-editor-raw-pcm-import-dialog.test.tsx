@@ -110,7 +110,7 @@ test('raw PCM import admits only one rapid submit while conversion and import re
 		assert.equal(dom.one('.audio-editor-raw-pcm-import-confirm').hasAttribute('disabled'), true);
 
 		await act(async () => {
-			readPending.resolve(new Uint8Array([0, 0]).buffer);
+			readPending.resolve(Uint8Array.of(0, 0).buffer);
 			await importStarted.promise;
 		});
 		assert.equal(imports, 1);
@@ -130,7 +130,7 @@ test('raw PCM import admits only one rapid submit while conversion and import re
 		assert.equal(form.getAttribute('aria-busy'), 'false');
 		assert.equal(dom.one('.audio-editor-raw-pcm-import-confirm').hasAttribute('disabled'), false);
 	} finally {
-		readPending.resolve(new Uint8Array([0, 0]).buffer);
+		readPending.resolve(Uint8Array.of(0, 0).buffer);
 		importPending.resolve({ importedFileCount: 1 });
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
@@ -205,7 +205,7 @@ test('raw PCM import cannot cross a project switch while conversion is pending',
 		await act(async () => root.render(renderDialog()));
 		assert.equal(dom.one('form').getAttribute('aria-busy'), 'false');
 		await act(async () => {
-			readPending.resolve(new Uint8Array([0, 0]).buffer);
+			readPending.resolve(Uint8Array.of(0, 0).buffer);
 			await runningImport;
 		});
 
@@ -213,7 +213,7 @@ test('raw PCM import cannot cross a project switch while conversion is pending',
 		assert.equal(closes, 0, 'project A completion must not close the surviving project B surface');
 		assert.equal(dom.one('form').getAttribute('aria-busy'), 'false');
 	} finally {
-		readPending.resolve(new Uint8Array([0, 0]).buffer);
+		readPending.resolve(Uint8Array.of(0, 0).buffer);
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
@@ -255,7 +255,7 @@ test('Cancel aborts the in-progress import and completion does not close a later
 		/>));
 		await act(async () => {
 			reactProps(dom.one('input')).onChange({ currentTarget: {
-				files: [new File([new Uint8Array([0, 0])], 'voice.raw')],
+				files: [new File([Uint8Array.of(0, 0)], 'voice.raw')],
 			} });
 		});
 		await act(async () => {

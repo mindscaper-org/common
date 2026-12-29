@@ -95,7 +95,7 @@ test('a GPU inference error releases that session and retries the same authentic
 		} };
 	}), { executionProviders: ['webgpu', 'cpu'] });
 	const result = await accelerated.InferenceSession.create('/authenticated/model.onnx', CPU);
-	const feeds = { input: { type: 'float32', data: new Float32Array([1]), dims: [1] } };
+	const feeds = { input: { type: 'float32', data: Float32Array.of(1), dims: [1] } };
 	assert.equal(await result.run(feeds), feeds);
 	assert.equal(await result.run(feeds), feeds);
 	await result.release?.();

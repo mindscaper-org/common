@@ -236,7 +236,7 @@ test('frequency projection uses sample-resolution bounded windows at close zoom'
 	assert.deepEqual([...summaryChannel(projection.bands.low).maximum], [...Float32Array.from(values)]);
 	assert.deepEqual(
 		[...summaryChannel(projection.bands.mid).minimum],
-		[...Float32Array.from([-0.2, -0.4, -0.6, -0.8])],
+		[...Float32Array.of(-0.2, -0.4, -0.6, -0.8)],
 	);
 	assert.deepEqual([...projection.centroidHz], [1_000, 1_000, 1_000, 1_000]);
 });

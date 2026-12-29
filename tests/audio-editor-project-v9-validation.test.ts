@@ -280,7 +280,7 @@ test('structural admission rejects forged binary intrinsic brands', () => {
 
 test('structural admission requires ordinary closed binary authority', () => {
 	assert.doesNotThrow(() => admitAudioEditorProjectValidationStructure(
-		{ bytes: new Uint8Array([1, 2]), buffer: new ArrayBuffer(2) },
+		{ bytes: Uint8Array.of(1, 2), buffer: new ArrayBuffer(2) },
 		AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS,
 	));
 
@@ -305,7 +305,7 @@ test('structural admission requires ordinary closed binary authority', () => {
 		/ordinary ArrayBuffer/iu,
 	);
 
-	const authoredBytes = new Uint8Array([1]);
+	const authoredBytes = Uint8Array.of(1);
 	Object.defineProperty(authoredBytes, 'authored', {
 		value: true,
 		enumerable: true,

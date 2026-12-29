@@ -177,7 +177,7 @@ test('derived source persistence removes a committed source when project ownersh
 		},
 		getAudioContext: async () => ({}),
 		createBufferFromChannels: async (channels, sampleRate) => audioBufferFixture(channels, sampleRate),
-		loadSourceChannels: async () => [new Float32Array([1, 2])],
+		loadSourceChannels: async () => [Float32Array.of(1, 2)],
 		writeBuffer: async (writer, buffer) => {
 			await writer.write([buffer.getChannelData(0)]);
 		},
@@ -200,7 +200,7 @@ test('derived source persistence removes a committed source when project ownersh
 	});
 	const pending = service.persistDerivedSource(
 		sourceFixture('source'),
-		[new Float32Array([1, 2])],
+		[Float32Array.of(1, 2)],
 		'Derived',
 	);
 	await peaksStarted;
@@ -289,7 +289,7 @@ test('derived source failure drains its provider before backing deletion and pre
 		},
 		getAudioContext: async () => ({}),
 		createBufferFromChannels: async (channels, sampleRate) => audioBufferFixture(channels, sampleRate),
-		loadSourceChannels: async () => [new Float32Array([1, 2])],
+		loadSourceChannels: async () => [Float32Array.of(1, 2)],
 		writeBuffer: async (writer, buffer) => { await writer.write([buffer.getChannelData(0)]); },
 		generateWaveformPeaks: async () => { throw primaryFailure; },
 		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
@@ -321,7 +321,7 @@ test('derived source failure drains its provider before backing deletion and pre
 	});
 	const pending = service.persistDerivedSource(
 		sourceFixture('source'),
-		[new Float32Array([1, 2])],
+		[Float32Array.of(1, 2)],
 		'Derived',
 	);
 	await cleanupStarted;
@@ -390,10 +390,10 @@ test('track transforms reject late preflight completion before persistence or co
 		setStatus() {},
 		publish() {},
 		resampleChannels: (channels) => channels,
-		renderDryTrackRange: async () => [new Float32Array([1, 2])],
+		renderDryTrackRange: async () => [Float32Array.of(1, 2)],
 		derivedSources: {
 			uniqueClipSources: () => [{ ...sourceFixture('source'), channelCount: 2 }],
-			sourceChannelsForEdit: async () => [new Float32Array([1, 2]), new Float32Array([3, 4])],
+			sourceChannelsForEdit: async () => [Float32Array.of(1, 2), Float32Array.of(3, 4)],
 			persistDerivedSource: async () => {
 				persistenceCount += 1;
 				return { source: sourceFixture('derived'), buffer: null, channels: null };

@@ -123,9 +123,9 @@ test('PCM chunks are copied, finite, contiguous, and bounded by the configured s
 		sampleRate: 48_000, channelCount: 2, stepSize: 2, blockSize: 4,
 		frameCount: 6, parameters: {}, program: null,
 	}, validDescriptor());
-	const left = Float32Array.from([0, 0.25, -0.25]);
+	const left = Float32Array.of(0, 0.25, -0.25);
 	const admitted = admitVampAnalyzerPcmChunk({
-		startFrame: 0, channels: [left, Float32Array.from([1, 0, -1])],
+		startFrame: 0, channels: [left, Float32Array.of(1, 0, -1)],
 	}, configuration, 0);
 	left[0] = 1;
 	assert.equal(admitted.channels[0]?.[0], 0, 'backend input is detached from the renderer-owned view');

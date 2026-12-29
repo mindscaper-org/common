@@ -52,7 +52,7 @@ test('unrelated modified keys, composition and cancelled select-all leave automa
 			] as const) assert.deepEqual(await fixture.key(parameter, key, options), { prevented: false, stopped: false });
 			assert.equal(fixture.state.audacityEffectTouchedParams.size, 0);
 			await fixture.finishScan();
-			assert.equal(Number(fixture.field('gainDb').value), 20 * Math.log10(1 / new Float32Array([.05])[0]!));
+			assert.equal(Number(fixture.field('gainDb').value), 20 * Math.log10(1 / Float32Array.of(.05)[0]!));
 		} finally { await fixture.close(); }
 	}
 });
@@ -61,7 +61,7 @@ test('untouched Amplify accepts scanned headroom; invalid text does not author g
 	const fixture = await mount();
 	try {
 		await fixture.finishScan();
-		const headroom = 20 * Math.log10(1 / new Float32Array([.05])[0]!);
+		const headroom = 20 * Math.log10(1 / Float32Array.of(.05)[0]!);
 		assert.equal(Number(fixture.field('gainDb').value), headroom);
 		assert.equal(fixture.state.audacityEffectTouchedParams.size, 0);
 		await fixture.type('gainDb', '100');
@@ -192,7 +192,7 @@ async function mount() {
 		},
 		finishScan: async () => {
 			await act(async () => {
-				service.resolveInteractiveAudacityParams('audacity-amplify', service.currentAudacityEffectParams(), [new Float32Array([.05])]);
+				service.resolveInteractiveAudacityParams('audacity-amplify', service.currentAudacityEffectParams(), [Float32Array.of(.05)]);
 				render();
 			});
 		},

@@ -18,7 +18,7 @@ test.before(async()=>{
 });
 
 test('actual pinned WASM generated monochrome graph retains independent baseline/hue/negative-half goldens and alpha',()=>{
-	const source=new Uint8Array([254,0,0,0,254,127,0,1,0,254,0,127,0,0,254,255]);
+	const source=Uint8Array.of(254,0,0,0,254,127,0,1,0,254,0,127,0,0,254,255);
 	assert.deepEqual(execute(source,[createVideoEffect('black-white-mix-v1')]),[54,54,54,0,144,144,144,1,182,182,182,127,19,19,19,255]);
 	assert.deepEqual(execute(source,[createVideoEffect('black-white-mix-v1',{params:{orange:-25}})]),[54,54,54,0,81,81,81,1,182,182,182,127,19,19,19,255]);
 	const gray=new Uint8Array(Array.from({length:256},(_,n)=>[n,n,n,n]).flat());

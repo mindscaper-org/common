@@ -57,12 +57,12 @@ test('recording stream inspection accounts for channels and display-video lifeti
 
 test('recording preview skips latency frames, snapshots partial buckets, and compacts deterministically', () => {
 	const preview = createRecordingPreview({ trackId: 'track-1', startFrame: 120, channelCount: 1, framesToSkip: 2 });
-	appendRecordingPreview(preview, [Float32Array.from([0.9, -0.9, 0.25, -0.5])]);
+	appendRecordingPreview(preview, [Float32Array.of(0.9, -0.9, 0.25, -0.5)]);
 	assert.deepEqual(recordingPreviewSnapshot(preview), {
 		trackId: 'track-1',
 		startFrame: 120,
 		durationFrames: 2,
-		channels: [Float32Array.from([-0.5, 0.25])],
+		channels: [Float32Array.of(-0.5, 0.25)],
 	});
 
 	const manyFrames = new Float32Array(64 * 2_048);

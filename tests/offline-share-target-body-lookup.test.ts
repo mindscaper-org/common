@@ -13,8 +13,8 @@ import { deferred } from './helpers/async-test-control.ts';
 
 const origin = 'https://soundscaper.org';
 const expected = new Map([
-	['First take', new Float32Array([0.25, -0.5, 0.125, -0.75])],
-	['Second take', new Float32Array([0.125, -0.25, 0.5, -0.75])],
+	['First take', Float32Array.of(0.25, -0.5, 0.125, -0.75)],
+	['Second take', Float32Array.of(0.125, -0.25, 0.5, -0.75)],
 ]);
 
 async function stashRecordingShare() {

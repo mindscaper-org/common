@@ -81,14 +81,14 @@ test('replicated two-dimensional edges, hidden black neighbors and nearly transp
 	const visible = new Uint8Array(hidden); visible[3] = 255; assert.deepEqual(await execute(visible,3,100), [...visible]);
 	const nearly = new Uint8Array(hidden); nearly[3] = 1;
 	assert.deepEqual((await execute(nearly,3,100)).slice(4,8), hiddenOutput.slice(4,8));
-	const matrix = new Uint8Array([96,112,128,255,160,192,224,255,64,96,128,127,208,192,160,255,128,160,192,175,224,240,248,255]);
+	const matrix = Uint8Array.of(96,112,128,255,160,192,224,255,64,96,128,127,208,192,160,255,128,160,192,175,224,240,248,255);
 	assert.deepEqual(await execute(matrix,3,100), dehazeReferenceV1(matrix,3,100));
-	const highDark = new Uint8Array([255,255,255,255,254,254,254,255,100,100,100,1]);
+	const highDark = Uint8Array.of(255,255,255,255,254,254,254,255,100,100,100,1);
 	assert.deepEqual(await execute(highDark,3,100), [255,255,255,255,245,245,245,255,0,0,0,1]);
 	const whiteNeighbor = new Uint8Array(hidden); whiteNeighbor.set([255,255,255,255],0); whiteNeighbor.set([255,255,255,255],8);
 	assert.deepEqual((await execute(whiteNeighbor,3,100)).slice(4,8), hiddenOutput.slice(4,8));
 	for (const width of [1,4]) {
-		const extremes = new Uint8Array([0,0,0,255,255,255,255,255,0,128,255,255,92,173,214,0]);
+		const extremes = Uint8Array.of(0,0,0,255,255,255,255,255,0,128,255,255,92,173,214,0);
 		assert.deepEqual(await execute(extremes,width,100), [...extremes]);
 	}
 });

@@ -97,7 +97,7 @@ test('persisted audio effects validate missing-effect metadata and cloneable opa
 			source: 'aup4',
 		},
 		opaqueAudacityNode: {
-			bytes: new Uint8Array([1, 2, 3]),
+			bytes: Uint8Array.of(1, 2, 3),
 		},
 	};
 
@@ -122,7 +122,7 @@ test('persisted audio effects retain opaque third-party payloads but reject non-
 		enabled: true,
 		params: {
 			amount: 0.5,
-			binaryState: new Uint8Array([4, 5, 6]),
+			binaryState: Uint8Array.of(4, 5, 6),
 			nested: { futureField: ['retained'] },
 		},
 		opaqueExtension: { revision: 42 },

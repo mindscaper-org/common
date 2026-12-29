@@ -183,7 +183,7 @@ test('an abort while reading the archive cancels and unlocks its stream before s
 	await started;
 	const reason = new DOMException('Stop hashing the archive.', 'AbortError');
 	fixture.cancellation.abort(reason);
-	streamController.enqueue(new Uint8Array([1, 2, 3]));
+	streamController.enqueue(Uint8Array.of(1, 2, 3));
 	await assert.rejects(pending, (error: unknown) => { assert.equal(error, reason); return true; });
 	assert.deepEqual(cancelled, [reason]);
 	assert.equal(stream.locked, false);

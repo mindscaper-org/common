@@ -18,7 +18,7 @@ import {
 test('embedding matrix v1 round-trips deterministic normalized Float32 rows', () => {
 	const bytes = createAssistanceEmbeddingMatrixV1({
 		dimensions: 3,
-		vectors: [new Float32Array([1, 0, 0]), new Float32Array([0, 0.6, 0.8])],
+		vectors: [Float32Array.of(1, 0, 0), Float32Array.of(0, 0.6, 0.8)],
 	});
 	assert.deepEqual(bytes, createAssistanceEmbeddingMatrixV1({
 		dimensions: 3,
@@ -72,12 +72,12 @@ test('assistance frame-pack v1 reviews arbitrary data-plane chunk boundaries', (
 		timescale: 90_000,
 		maximumChunkBytes: 7,
 		frames: [
-			{ sourceFrame: 2, presentationTick: '3003', rgba: new Uint8Array([
+			{ sourceFrame: 2, presentationTick: '3003', rgba: Uint8Array.of(
 				255, 0, 0, 255, 0, 255, 0, 255,
-			]) },
-			{ sourceFrame: 5, presentationTick: '6006', rgba: new Uint8Array([
+			) },
+			{ sourceFrame: 5, presentationTick: '6006', rgba: Uint8Array.of(
 				0, 0, 255, 255, 255, 255, 255, 255,
-			]) },
+			) },
 		],
 	});
 	assert.ok(chunks.length > 5);
@@ -93,7 +93,7 @@ test('assistance frame-pack v1 reviews arbitrary data-plane chunk boundaries', (
 	assert.deepEqual(reviewed.frame(0), {
 		sourceFrame: 2,
 		presentationTick: '3003',
-		rgba: new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]),
+		rgba: Uint8Array.of(255, 0, 0, 255, 0, 255, 0, 255),
 	});
 	assert.deepEqual(reviewed.frameTiming(1), { sourceFrame: 5, presentationTick: '6006' });
 	const frame = reviewed.frame(0);
@@ -107,14 +107,14 @@ test('assistance frame-pack v1 rejects unsafe, unordered, truncated, and trailin
 		height: 1,
 		timescale: 1_000,
 		maximumChunkBytes: 1024,
-		frames: [{ sourceFrame: 0, presentationTick: '0', rgba: new Uint8Array([0, 0, 0, 255]) }],
+		frames: [{ sourceFrame: 0, presentationTick: '0', rgba: Uint8Array.of(0, 0, 0, 255) }],
 	};
 	assert.throws(() => createAssistanceFramePackV1({ ...request, frames: [
 		request.frames[0],
 		{ ...request.frames[0], sourceFrame: 1 },
 	] }), /presentation ticks.*increasing/iu);
 	assert.throws(() => createAssistanceFramePackV1({ ...request, frames: [{
-		...request.frames[0], rgba: new Uint8Array([0, 0, 0]),
+		...request.frames[0], rgba: Uint8Array.of(0, 0, 0),
 	}] }), /RGBA.*length/iu);
 	const body = join(createAssistanceFramePackV1(request));
 	assert.throws(() => reviewAssistanceFramePackV1(body.subarray(0, body.byteLength - 1)),
@@ -133,12 +133,12 @@ test('assistance visual frame-pack v2 authenticates source and raster geometry i
 		timescale: 90_000,
 		maximumChunkBytes: 9,
 		frames: [
-			{ sourceFrame: 2, presentationTick: '3003', rgba: new Uint8Array([
+			{ sourceFrame: 2, presentationTick: '3003', rgba: Uint8Array.of(
 				255, 0, 0, 255, 0, 255, 0, 255,
-			]) },
-			{ sourceFrame: 5, presentationTick: '6006', rgba: new Uint8Array([
+			) },
+			{ sourceFrame: 5, presentationTick: '6006', rgba: Uint8Array.of(
 				0, 0, 255, 255, 255, 255, 255, 255,
-			]) },
+			) },
 		],
 	});
 	assert.ok(chunks.length > 5);
@@ -157,7 +157,7 @@ test('assistance visual frame-pack v2 authenticates source and raster geometry i
 	assert.deepEqual(reviewed.frame(0), {
 		sourceFrame: 2,
 		presentationTick: '3003',
-		rgba: new Uint8Array([255, 0, 0, 255, 0, 255, 0, 255]),
+		rgba: Uint8Array.of(255, 0, 0, 255, 0, 255, 0, 255),
 	});
 	assert.deepEqual(reviewed.frameTiming(1), { sourceFrame: 5, presentationTick: '6006' });
 	const isolated = reviewed.frame(0);
@@ -180,7 +180,7 @@ test('visual frame-pack review normalizes v1 geometry and keeps v2 strict', () =
 test('assistance visual frame-pack v2 rejects invalid independent geometry and malformed bodies', () => {
 	const request = { sourceWidth: 1_920, sourceHeight: 1_080, rasterWidth: 1, rasterHeight: 1,
 		timescale: 1_000, maximumChunkBytes: 1_024,
-		frames: [{ sourceFrame: 0, presentationTick: '0', rgba: new Uint8Array([0, 0, 0, 255]) }] };
+		frames: [{ sourceFrame: 0, presentationTick: '0', rgba: Uint8Array.of(0, 0, 0, 255) }] };
 	assert.throws(() => createAssistanceVisualFramePackV2({ ...request, sourceWidth: 0 }),
 		/source.*width/iu);
 	assert.throws(() => createAssistanceVisualFramePackV2({ ...request, rasterWidth: 4_097 }),

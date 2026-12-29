@@ -35,7 +35,7 @@ import { deferred } from './helpers/async-test-control.ts';
 test('completed native proxy output is reopened, authenticated, range-read, and owner-revoked pathlessly', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-output-'));
 	try {
-		const bytes = new Uint8Array([1, 2, 3, 4, 5]);
+		const bytes = Uint8Array.of(1, 2, 3, 4, 5);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
 		await writeFile(join(directory, relativeDestination), bytes);
@@ -59,7 +59,7 @@ test('completed native proxy output is reopened, authenticated, range-read, and 
 		assert.deepEqual(claim, { claimId: 'bc'.repeat(20), byteLength: bytes.byteLength,
 			sha256: digest(bytes), mimeType: 'video/quicktime' });
 		assert.deepEqual(await broker.read(owner, { claimId: claim.claimId, offset: 1, length: 3 }),
-			new Uint8Array([2, 3, 4]));
+			Uint8Array.of(2, 3, 4));
 		await assert.rejects(
 			broker.read(other, { claimId: claim.claimId, offset: 0, length: 1 }), /not authorized/iu,
 		);
@@ -157,7 +157,7 @@ test('completed proxy receipts survive database reopen without adopting legacy f
 test('proxy claims deduplicate an owner/job and reserve a bounded concurrent global capacity', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-capacity-'));
 	try {
-		const bytes = new Uint8Array([6, 7, 8]);
+		const bytes = Uint8Array.of(6, 7, 8);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
 		await writeFile(join(directory, relativeDestination), bytes);

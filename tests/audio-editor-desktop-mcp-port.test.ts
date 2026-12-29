@@ -13,7 +13,7 @@ function fixture(metadataNote = 'safe') {
 		id: 'project-1', title: 'Demo', revision: 2,
 		selection: { startFrame: 0, endFrame: 0 },
 		tracks: [{ id: 'track-1', name: 'Voice', opaqueExtensions: { secret: 'hidden' } }],
-		metadata: { note: metadataNote, buffer: new Uint8Array([1, 2]), nested: { $soundscaperOpaqueBinary: true, bytes: 'hidden' } },
+		metadata: { note: metadataNote, buffer: Uint8Array.of(1, 2), nested: { $soundscaperOpaqueBinary: true, bytes: 'hidden' } },
 	};
 	let currentProject = project;
 	let readOnly = false;

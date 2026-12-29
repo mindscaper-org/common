@@ -71,7 +71,7 @@ test('late opaque cleanup preserves identity without inspecting proxy or scalar 
 test('ordinary photo staging failure reports failed status and continues the next scalar preview', async () => {
 	let staged = 0, painted = 0;
 	const owner = new PixelPreviewPresentationV1({ stage: async (_request, consume) => {
-		if (++staged === 1) throw new Error('This photo cannot be decoded.'); consume({ descriptor, pixels: new Uint8Array([1, 2, 3, 255]) });
+		if (++staged === 1) throw new Error('This photo cannot be decoded.'); consume({ descriptor, pixels: Uint8Array.of(1, 2, 3, 255) });
 	}, paint: () => { painted++; return { width: 1, height: 1, byteLength: 4 }; }, clear: target => { target.width = 0; target.height = 0; } });
 	owner.attach('broken', 'thumbnail', canvas()); owner.attach('valid', 'thumbnail', canvas());
 	owner.setView({ readPreview: id => Promise.resolve(ready(id)), photoIds: ['broken', 'valid'], thumbnailsVisible: true, fitScreenPhotoId: null });

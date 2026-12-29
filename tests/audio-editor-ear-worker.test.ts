@@ -24,10 +24,10 @@ function fixture() {
 
 test('EAR worker returns the exact channel geometry and terminates after success', async () => {
 	const worker = fixture();
-	const inputs = [new Float32Array([0.5])];
+	const inputs = [Float32Array.of(0.5)];
 	const pending = renderEarInWorker(plan, inputs, new AbortController().signal, () => worker.port);
 	assert.deepEqual(worker.sent, { plan, channels: inputs });
-	worker.message({ channels: [new Float32Array([0.25]), new Float32Array([0.25])] });
+	worker.message({ channels: [Float32Array.of(0.25), Float32Array.of(0.25)] });
 	assert.equal((await pending).length, 2);
 	assert.equal(inputs[0]![0], 0.5);
 	assert.equal(worker.terminated, 1);

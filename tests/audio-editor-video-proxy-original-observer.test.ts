@@ -30,8 +30,8 @@ function project(sources: readonly Record<string, unknown>[] = [videoSource()]) 
 	return { id: PROJECT_ID, sources };
 }
 
-const OWNED = new Blob([new Uint8Array([1, 2, 3, 4, 5])], { type: 'video/mp4' });
-const LINKED = new Blob([new Uint8Array([9, 9, 9])], { type: 'video/quicktime' });
+const OWNED = new Blob([Uint8Array.of(1, 2, 3, 4, 5)], { type: 'video/mp4' });
+const LINKED = new Blob([Uint8Array.of(9, 9, 9)], { type: 'video/quicktime' });
 
 function ownedStore(blob: Blob | null = OWNED): VideoProxyOriginalStore {
 	return { loadMediaAsset: () => Promise.resolve(blob) };

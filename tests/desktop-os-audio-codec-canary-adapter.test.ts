@@ -57,7 +57,7 @@ function request(
 }
 
 test('canary decodes embedded MP3 through the supervised runner and binds an exact result digest', async () => {
-	const output = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	let calls = 0;
 	const runner: OperatingSystemAudioCodecOperationRunner = {
 		execute: async (decodeRequest, options) => {
@@ -91,7 +91,7 @@ test('canary decodes embedded MP3 through the supervised runner and binds an exa
 });
 
 test('canary decodes embedded AAC-LC M4A through the reviewed native method', async () => {
-	const output = new Uint8Array(new Float32Array([0.25, -0.25]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
 	let calls = 0;
 	const runner: OperatingSystemAudioCodecOperationRunner = {
 		execute: async (decodeRequest) => {

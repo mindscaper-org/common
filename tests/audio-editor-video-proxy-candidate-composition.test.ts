@@ -33,7 +33,7 @@ function runtime(overrides: Record<string, unknown> = {}) {
 			runs.push([...args]);
 			return Promise.resolve(Object.freeze({ exitCode: 0, logs: Object.freeze([]) }));
 		},
-		readOutput: () => Promise.resolve(new Uint8Array([1, 2, 3])),
+		readOutput: () => Promise.resolve(Uint8Array.of(1, 2, 3)),
 		deletePath: () => Promise.resolve(),
 	};
 	return {
@@ -121,14 +121,14 @@ test('the composed observer encodes through the shipped recipe', async () => {
 });
 
 test('a pathless existing proxy composes without an encoder and retains no file name', async () => {
-	const candidate = new File([new Uint8Array([7, 8, 9])], 'private-proxy-name.webm', {
+	const candidate = new File([Uint8Array.of(7, 8, 9)], 'private-proxy-name.webm', {
 		type: 'video/webm',
 	});
 	const observer = createVideoProxyExistingCandidateObserverForRuntime(candidate, {
 		probeVideoTiming: () => Promise.resolve(PROBE_RESULT),
 	});
 	assert.ok(observer);
-	const original = new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'video/mp4' });
+	const original = new Blob([Uint8Array.of(1, 2, 3, 4)], { type: 'video/mp4' });
 	const observation = await observeVideoProxyCandidate(observer, {
 		original,
 		identity: {
@@ -142,7 +142,7 @@ test('a pathless existing proxy composes without an encoder and retains no file 
 	const material = consumeVideoProxyCandidateObservation(observation);
 	assert.equal(material.candidate instanceof File, false);
 	assert.equal(material.candidate.type, candidate.type);
-	assert.deepEqual(new Uint8Array(await material.candidate.arrayBuffer()), new Uint8Array([7, 8, 9]));
+	assert.deepEqual(new Uint8Array(await material.candidate.arrayBuffer()), Uint8Array.of(7, 8, 9));
 	assert.equal(material.generatorId, 'framescaper-pathless-existing-proxy');
 	assert.equal(material.recipeId, 'framescaper-existing-video-proxy-v1');
 });

@@ -48,7 +48,7 @@ type Store = ReturnType<typeof memoryStore>;
 
 test('Soundscaper v1 `.scape` round-trips authenticated transcript and native plug-in bodies together', async (context) => {
 	const transcript = publication('soundscaper');
-	const nativeBytes = Uint8Array.from([0, 7, 13, 255]);
+	const nativeBytes = Uint8Array.of(0, 7, 13, 255);
 	const nativeSha256 = digestScapeBytes(nativeBytes);
 	const nativeBodyId = `native-plugin-state:${nativeSha256}`;
 	const senderNative = new Map([[nativeBodyId, nativeBytes]]);

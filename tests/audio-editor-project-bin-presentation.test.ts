@@ -27,7 +27,7 @@ void test('Project Bin media details omit missing channel counts and dangling se
 });
 
 test('project-bin waveform fallback preserves opposite-polarity stereo peaks', () => {
-	const channels = [new Float32Array([1, 0, -1]), new Float32Array([-1, 0, 1])];
+	const channels = [Float32Array.of(1, 0, -1), Float32Array.of(-1, 0, 1)];
 	const ranges = projectBinPeakRanges({
 		buffer: {
 			length: 3,

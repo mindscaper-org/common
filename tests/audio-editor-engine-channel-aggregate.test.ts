@@ -7,8 +7,8 @@ import { createSessionStripMeterStore } from '../src/common/editor/production-au
 
 test('scalar master peak and RMS measure channel power without mono downmix cancellation', () => {
 	const store = createSessionStripMeterStore();
-	for (const right of [new Float32Array([0, 0]), new Float32Array([-0.8, 0.8])]) {
-		const channels = [new Float32Array([0.8, -0.8]), right];
+	for (const right of [Float32Array.of(0, 0), Float32Array.of(-0.8, 0.8)]) {
+		const channels = [Float32Array.of(0.8, -0.8), right];
 		const production = store.update({ kind: 'master' }, { channels, channelLabels: ['L', 'R'] });
 		const master = { peak: 0.4, rms: 0.4, dbfs: -8, spectrumDb: [-12] };
 		const frame = { master, tracks: {}, groups: {}, sends: {}, productionMeters: [production] };
@@ -23,9 +23,9 @@ test('scalar master peak and RMS measure channel power without mono downmix canc
 test('track and bus scalar readings use their corresponding channel banks and retain legacy fallback', () => {
 	const store = createSessionStripMeterStore();
 	const productionMeters = [
-		store.update({ kind: 'track', id: 'track' }, { channels: [new Float32Array([0.5])], channelLabels: ['M'] }),
-		store.update({ kind: 'mixer-node', id: 'group' }, { channels: [new Float32Array([0.75])], channelLabels: ['M'] }),
-		store.update({ kind: 'mixer-node', id: 'send' }, { channels: [new Float32Array([0.25])], channelLabels: ['M'] }),
+		store.update({ kind: 'track', id: 'track' }, { channels: [Float32Array.of(0.5)], channelLabels: ['M'] }),
+		store.update({ kind: 'mixer-node', id: 'group' }, { channels: [Float32Array.of(0.75)], channelLabels: ['M'] }),
+		store.update({ kind: 'mixer-node', id: 'send' }, { channels: [Float32Array.of(0.25)], channelLabels: ['M'] }),
 	];
 	const untouched = { peak: 0.125, rms: 0.125, dbfs: -18 };
 	const frame = { master: untouched, tracks: { track: { ...untouched }, legacy: { ...untouched } },

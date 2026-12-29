@@ -25,10 +25,10 @@ const reservation = Object.freeze({
 test('live helper input authenticates its exact length and terminal SHA-256 under one-chunk backpressure', () => {
 	const sender = new HelperDataPlaneInputSender(reservation);
 	const receiver = new HelperDataPlaneInputReceiver(reservation);
-	const first = sender.createChunk(new Uint8Array([1, 2, 3]));
+	const first = sender.createChunk(Uint8Array.of(1, 2, 3));
 	const acceptedFirst = receiver.acceptChunk(first);
 	sender.acceptAck(acceptedFirst.ack);
-	const second = sender.createChunk(new Uint8Array([4, 5]));
+	const second = sender.createChunk(Uint8Array.of(4, 5));
 	sender.acceptAck(receiver.acceptChunk(second).ack);
 	const completion = sender.complete();
 	assert.deepEqual(receiver.acceptComplete(completion), {
@@ -42,7 +42,7 @@ test('live helper input rejects a caller-authored digest and any changed trailer
 		sha256: '00'.repeat(32) }), /closed schema/iu);
 	const sender = new HelperDataPlaneInputSender(reservation);
 	const receiver = new HelperDataPlaneInputReceiver(reservation);
-	for (const bytes of [new Uint8Array([1, 2, 3]), new Uint8Array([4, 5])]) {
+	for (const bytes of [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5)]) {
 		const chunk = sender.createChunk(bytes); sender.acceptAck(receiver.acceptChunk(chunk).ack);
 	}
 	assert.throws(() => receiver.acceptComplete({ ...sender.complete(), sha256: '00'.repeat(32) }),
@@ -58,7 +58,7 @@ test('an invalid remote cancellation reason leaves the live input open for a val
 	assert.throws(() => receiver.acceptCancel({ ...cancel, reason: 'invalid' }), /cancellation.*reason/iu);
 	receiver.acceptCancel(cancel);
 	const sender = new HelperDataPlaneInputSender(reservation);
-	assert.throws(() => receiver.acceptChunk(sender.createChunk(new Uint8Array([1]))), /cancel/iu);
+	assert.throws(() => receiver.acceptChunk(sender.createChunk(Uint8Array.of(1))), /cancel/iu);
 });
 
 test('the native-input receiver ACKs only after its awaited sink write settles', async () => {
@@ -74,14 +74,14 @@ test('the native-input receiver ACKs only after its awaited sink write settles',
 		},
 	});
 	const sender = new HelperDataPlaneInputSender(reservation);
-	const first = sender.createChunk(new Uint8Array([1, 2, 3]));
+	const first = sender.createChunk(Uint8Array.of(1, 2, 3));
 	host.postMessage(first);
 	await tick();
 	assert.equal(host.received.length, 0, 'a stalled native write must not receive an early ACK');
 	write.resolve();
 	const acknowledgement = await host.next();
 	sender.acceptAck(acknowledgement);
-	const second = sender.createChunk(new Uint8Array([4, 5]));
+	const second = sender.createChunk(Uint8Array.of(4, 5));
 	host.postMessage(second);
 	sender.acceptAck(await host.next());
 	host.postMessage(sender.complete());
@@ -106,7 +106,7 @@ test('a helper that floods beyond its admitted in-flight window closes the data 
 	});
 	host.postMessage({
 		dataPlaneVersion: 1, type: 'chunk', streamId: reservation.streamId,
-		sequence: 0, offset: 0, bytes: new Uint8Array([1, 2, 3]),
+		sequence: 0, offset: 0, bytes: Uint8Array.of(1, 2, 3),
 	});
 	await entered.promise;
 	for (const [sequence, offset, byte] of [[1, 3, 4], [2, 4, 5]] as const) {
@@ -135,7 +135,7 @@ test('cancelling a stalled native-input sink aborts it without acknowledging the
 		},
 	});
 	const sender = new HelperDataPlaneInputSender(reservation);
-	host.postMessage(sender.createChunk(new Uint8Array([1, 2, 3])));
+	host.postMessage(sender.createChunk(Uint8Array.of(1, 2, 3)));
 	await entered.promise;
 	abort.abort(new Error('cancelled by queue'));
 	await assert.rejects(receiving, /cancelled|aborted/iu);
@@ -156,7 +156,7 @@ test('a changed live-input trailer aborts the native sink fail-closed', async ()
 		},
 	});
 	const sender = new HelperDataPlaneInputSender(reservation);
-	for (const bytes of [new Uint8Array([1, 2, 3]), new Uint8Array([4, 5])]) {
+	for (const bytes of [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5)]) {
 		host.postMessage(sender.createChunk(bytes));
 		sender.acceptAck(await host.next());
 	}

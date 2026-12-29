@@ -12,7 +12,7 @@ import { executeTransientAnalysisWorkerRequest } from '../src/common/editor/tran
 test('worker requests return the deterministic transient recipe', async () => {
 	const worker = new LinkedWorker();
 	const result = await detectPcmTransientsInWorker(
-		[Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0])],
+		[Float32Array.of(0, 0, 0, 1, 0, 0, 0, 0)],
 		{
 			sourceStartFrame: 20,
 			parameters: { windowFrames: 4, hopFrames: 2, minimumSpacingFrames: 0 },
@@ -27,7 +27,7 @@ test('worker requests return the deterministic transient recipe', async () => {
 });
 
 test('borrowed PCM is copied before transfer while explicit owned PCM is detached', async () => {
-	const borrowed = Float32Array.from([0, 1, 0, 0]);
+	const borrowed = Float32Array.of(0, 1, 0, 0);
 	const borrowedWorker = new LinkedWorker();
 	await detectPcmTransientsInWorker([borrowed], {
 		parameters: { windowFrames: 2, hopFrames: 1, minimumSpacingFrames: 0 },
@@ -35,7 +35,7 @@ test('borrowed PCM is copied before transfer while explicit owned PCM is detache
 	assert.equal(borrowed.byteLength, 16);
 	assert.equal(borrowed[1], 1);
 
-	const owned = Float32Array.from([0, 1, 0, 0]);
+	const owned = Float32Array.of(0, 1, 0, 0);
 	const ownedWorker = new LinkedWorker();
 	await detectPcmTransientsInWorker([owned], {
 		parameters: { windowFrames: 2, hopFrames: 1, minimumSpacingFrames: 0 },

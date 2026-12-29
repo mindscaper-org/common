@@ -66,7 +66,7 @@ test('ADL packages reject traversal and ambiguous decision lists, and preserve m
 	await assert.rejects(readAdlPackage(await archive([['readme.txt', 'not an ADL']])), /exactly one/iu);
 	const document = await readAdlPackage(await archive([['edit.adl', text]]));
 	assert.equal(document.media[0]!.blob, undefined);
-	const duplicates = await archive([['edit.adl', text], ['one/voice.wav', new Uint8Array([1])], ['two/voice.wav', new Uint8Array([2])]]);
+	const duplicates = await archive([['edit.adl', text], ['one/voice.wav', Uint8Array.of(1)], ['two/voice.wav', Uint8Array.of(2)]]);
 	assert.equal((await readAdlPackage(duplicates)).media[0]!.blob, undefined);
 });
 
@@ -80,7 +80,7 @@ test('a numbered name still requires an ADL inside the selected ZIP', async () =
 });
 
 test('ADL package CRC verification rejects corrupted companion audio', async () => {
-	const blob = await archive([['edit.adl', text], ['voice.wav', new Uint8Array([1, 2, 3, 4, 5, 6])]]);
+	const blob = await archive([['edit.adl', text], ['voice.wav', Uint8Array.of(1, 2, 3, 4, 5, 6)]]);
 	const bytes = new Uint8Array(await blob.arrayBuffer());
 	const offset = bytes.findIndex((_, index) => bytes[index] === 1 && bytes[index + 1] === 2 && bytes[index + 2] === 3 && bytes[index + 3] === 4);
 	assert.ok(offset > 0); bytes[offset] = 9;

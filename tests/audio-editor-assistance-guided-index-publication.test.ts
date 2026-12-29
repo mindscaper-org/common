@@ -54,7 +54,7 @@ test('accepting a transcript index atomically publishes its reviewed matrix and 
 		assert.deepEqual(bundle.rows, [{
 			resultId: 'transcript:0', timelineFrame: 432_100, label: 'one two words',
 		}]);
-		assert.deepEqual(bundle.matrix.vector(0), new Float32Array([1, 0]));
+		assert.deepEqual(bundle.matrix.vector(0), Float32Array.of(1, 0));
 	});
 
 test('transcript search rows use the project timeline clock for imported audio at another rate', async () => {
@@ -143,7 +143,7 @@ test('video index acceptance publishes only the reviewed image rows from SigLIP2
 	assert.equal(result.outcome, 'published');
 	const { matrix, rows } = reviewAssistanceSemanticDerivativeBundleV1(result.record.bytes);
 	assert.equal(matrix.rowCount, 1);
-	assert.deepEqual(matrix.vector(0), new Float32Array([1, 0]));
+	assert.deepEqual(matrix.vector(0), Float32Array.of(1, 0));
 	assert.deepEqual(rows.map(({ resultId }) => resultId), [sample.resultId]);
 });
 

@@ -59,7 +59,7 @@ test('a transient stream failure discards the incomplete archive', async () => {
 			requests += 1;
 			if (requests > 1) return new Response('good');
 			return new Response(new ReadableStream({ start(controller) {
-				controller.enqueue(new Uint8Array([1]));
+				controller.enqueue(Uint8Array.of(1));
 				controller.error(Object.assign(new Error('socket closed'), { code: 'UND_ERR_SOCKET' }));
 			} }));
 		},

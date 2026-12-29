@@ -120,7 +120,7 @@ test('queue enqueue accepts only a bounded exact-plan declaration', async () => 
 });
 
 test('V8 audio-only input crosses preload through one digest-bound backpressured MessagePort', async () => {
-	const bytes = new Blob([new Uint8Array([1, 2, 3, 4])]);
+	const bytes = new Blob([Uint8Array.of(1, 2, 3, 4)]);
 	const sha256 = createHash('sha256').update(new Uint8Array(await bytes.arrayBuffer())).digest('hex');
 	const binding = {
 		dataPlaneVersion: 1, transport: 'message-port', streamId: '56'.repeat(20),

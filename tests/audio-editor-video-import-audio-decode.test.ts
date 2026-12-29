@@ -10,7 +10,7 @@ import { enabledVideoAudioTrackFixture, quickTimePcmTailFixture, quickTimePcmTai
 
 function fixture(hasAudio?: boolean) {
 	const calls: string[] = [];
-	const decoded = { channels: [new Float32Array([0.25])], sampleRate: 48000 };
+	const decoded = { channels: [Float32Array.of(0.25)], sampleRate: 48000 };
 	const options = {
 		file: new Blob([new Uint8Array(4)]), projectSampleRate: 44100, durationSeconds: 1, hasAudio,
 		inspectEncodedSampleRate() { calls.push('inspect'); return 48000; },

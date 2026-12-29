@@ -22,10 +22,10 @@ const effect = (params: unknown) => ({ id: 'noise', type: 'noise-reduction-v1', 
 const defaults = Object.freeze({ luminance: 0, luminanceDetail: 50, luminanceContrast: 0, color: 0, colorDetail: 50, colorSmoothness: 50 });
 
 test('actual pinned GEQ noise graph preserves the literal luma and signed-chroma neighborhood goldens', () => {
-	const impulse = new Uint8Array([100,100,100,255,200,200,200,255,100,100,100,255]);
+	const impulse = Uint8Array.of(100,100,100,255,200,200,200,255,100,100,100,255);
 	assert.deepEqual(execute(impulse, 3, [{ luminance: 100, luminanceDetail: 0 }]), [125,125,125,255,150,150,150,255,125,125,125,255]);
 	assert.deepEqual(execute(impulse, 3, [{ luminance: 100, luminanceDetail: 0, luminanceContrast: 100 }]), [115,115,115,255,170,170,170,255,115,115,115,255]);
-	const speckle = new Uint8Array([110,110,150,255,130,130,90,255,110,110,150,255]);
+	const speckle = Uint8Array.of(110,110,150,255,130,130,90,255,110,110,150,255);
 	assert.deepEqual(execute(speckle, 3, [{ color: 100, colorDetail: 0, colorSmoothness: 0 }]), [115,115,135,255,120,120,120,255,115,115,135,255]);
 	assert.deepEqual(execute(speckle, 3, [{ color: 100, colorDetail: 0, colorSmoothness: 100 }]), [115,115,135,255,118,118,128,255,115,115,135,255]);
 });

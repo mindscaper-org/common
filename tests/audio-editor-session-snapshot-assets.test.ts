@@ -37,7 +37,7 @@ test('native plug-in archive inventory admits the project structure once per dir
 });
 
 test('snapshot-only native plug-in bodies travel with the project and are deduplicated', async context => {
-	const bytes = Uint8Array.from([1, 7, 255]);
+	const bytes = Uint8Array.of(1, 7, 255);
 	const sha256 = digestBytes(bytes), bodyId = `native-plugin-state:${sha256}`;
 	const sender = createSoundscaperEphemeralProjectStore(), recipient = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await sender.close(); await recipient.close(); });

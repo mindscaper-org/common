@@ -75,7 +75,7 @@ test('named16 finishing and visual consumers preserve the plan and old managed-c
 	assert.throws(() => createUnifiedExactRenderVisualPreviewConsumerV16(old as never), /16/u);
 	assert.throws(() => createUnifiedExactRenderFinishingPreviewConsumerV13(plan as never));
 	const request = { clipId: 'video-clip', sourceFrame: 0, sequenceFrame: 0,
-		frame: { width: 1, height: 1, pixels: new Uint8Array([64, 91, 128, 127]) }, frameEncoding: 'canvas-srgb' as const,
+		frame: { width: 1, height: 1, pixels: Uint8Array.of(64, 91, 128, 127) }, frameEncoding: 'canvas-srgb' as const,
 		outputEncoding: 'linear-rec709-d65' as const };
 	const expected = await createUnifiedExactRenderFinishingPreviewConsumerV13(old).resolveFrame(request);
 	assert.deepEqual(Array.from(expected.pixels), [13, 27, 55, 127]);

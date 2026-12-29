@@ -31,7 +31,7 @@ import {
 } from './helpers/os-audio-codec-fixtures.ts';
 
 const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
-const decoded = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+const decoded = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 const nativeSelfTest = readFileSync(new URL(
 	'../native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', import.meta.url,
 ), 'utf8');
@@ -535,7 +535,7 @@ test('nonverified MP3 source geometry falls through before the OS helper execute
 					externalExecutions += 1;
 					return {
 						status: 'executed',
-						output: new Uint8Array(new Float32Array([0.25, -0.25]).buffer),
+						output: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 						decodedGeometry: { sampleRate: 44_100, channelCount: 2, frameCount: 1 },
 					};
 				},

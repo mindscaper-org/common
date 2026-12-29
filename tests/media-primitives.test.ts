@@ -6,12 +6,12 @@ import { createDigest, digestBytes, bytesStream, hashingStream, hex } from '../s
 import { request, transact, transactionCompletion, MAX_INDEXEDDB_CURSOR_PAGE_SIZE } from '../src/common/media/indexeddb.ts';
 
 void test('media byte streams snapshot their input and hash the exact streamed bytes', async () => {
-	const input = new Uint8Array([97, 98, 99]);
+	const input = Uint8Array.of(97, 98, 99);
 	const stream = bytesStream(input);
 	input.fill(0);
 	const digest = createDigest();
 	const actual = new Uint8Array(await new Response(hashingStream(stream, digest)).arrayBuffer());
-	assert.deepEqual(actual, new Uint8Array([97, 98, 99]));
+	assert.deepEqual(actual, Uint8Array.of(97, 98, 99));
 	assert.equal(hex(digest.digest()), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 	assert.equal(digestBytes(actual), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
@@ -20,7 +20,7 @@ void test('media hashing preserves cancellation and rejects non-byte chunks', as
 	const controller = new AbortController();
 	const reason = new Error('cancelled media read');
 	controller.abort(reason);
-	await assert.rejects(new Response(hashingStream(bytesStream(new Uint8Array([1])), createDigest(), controller.signal)).arrayBuffer(), error => error === reason);
+	await assert.rejects(new Response(hashingStream(bytesStream(Uint8Array.of(1)), createDigest(), controller.signal)).arrayBuffer(), error => error === reason);
 	const invalid = new ReadableStream<Uint8Array>({ start(output) { output.enqueue('invalid' as unknown as Uint8Array); output.close(); } });
 	await assert.rejects(new Response(hashingStream(invalid, createDigest())).arrayBuffer(), /non-byte chunk/u);
 });

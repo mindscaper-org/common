@@ -139,7 +139,7 @@ export function createHarness(options: Readonly<{
 		projectFrameCount: () => 10_000,
 		renderDryTrackRange: async (trackId, startFrame, endFrame) => {
 			dryRanges.push([trackId, startFrame, endFrame]);
-			return [endFrame === target.startFrame ? new Float32Array(endFrame - startFrame) : new Float32Array([1, 2])];
+			return [endFrame === target.startFrame ? new Float32Array(endFrame - startFrame) : Float32Array.of(1, 2)];
 		},
 		runSelectionEffectWorker: async (request) => {
 			selectionEffectCalls.push({

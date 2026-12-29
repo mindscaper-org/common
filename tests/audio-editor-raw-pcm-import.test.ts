@@ -10,7 +10,7 @@ import {
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 
 test('raw PCM import wraps a bounded little-endian stream as canonical WAV', async () => {
-	const input = new File([new Uint8Array([0x34, 0x12, 0xcc, 0xed])], 'voice.raw');
+	const input = new File([Uint8Array.of(0x34, 0x12, 0xcc, 0xed)], 'voice.raw');
 	const wav = await prepareRawPcmWaveFile(input, {
 		sampleFormat: 'int16', byteOrder: 'little', sampleRate: 48_000, channelCount: 1, offsetBytes: 0,
 	});
@@ -25,7 +25,7 @@ test('raw PCM import wraps a bounded little-endian stream as canonical WAV', asy
 });
 
 test('raw PCM import byte-swaps only complete big-endian samples', async () => {
-	const input = new File([new Uint8Array([9, 9, 0x12, 0x34, 0x56, 0x78])], 'stereo.pcm');
+	const input = new File([Uint8Array.of(9, 9, 0x12, 0x34, 0x56, 0x78)], 'stereo.pcm');
 	const wav = await prepareRawPcmWaveFile(input, {
 		sampleFormat: 'int16', byteOrder: 'big', sampleRate: 44_100, channelCount: 2, offsetBytes: 2,
 	});
@@ -33,7 +33,7 @@ test('raw PCM import byte-swaps only complete big-endian samples', async () => {
 });
 
 test('raw PCM import rejects open-ended formats, partial frames, and oversized input before reading', async () => {
-	const input = new File([new Uint8Array([0, 1, 2])], 'bad.raw');
+	const input = new File([Uint8Array.of(0, 1, 2)], 'bad.raw');
 	await assert.rejects(prepareRawPcmWaveFile(input, {
 		sampleFormat: 'int16', byteOrder: 'little', sampleRate: 44_100, channelCount: 1, offsetBytes: 0,
 	}), /complete interleaved frames/);
@@ -71,8 +71,8 @@ test('accepted browser raw PCM imports a 7 GiB source through bounded RF64 slice
 	assert.equal(header.getBigUint64(36, true), BigInt(size / 2));
 	const inspected = await inspectWavBlobPcm(wav);
 	assert.equal(inspected.frameCount, size / 2);
-	assert.deepEqual(new Uint8Array(await wav.slice(80, 84).arrayBuffer()), new Uint8Array([0x34, 0x12, 0x34, 0x12]));
-	assert.deepEqual(new Uint8Array(await wav.slice(wav.size - 2).arrayBuffer()), new Uint8Array([0x34, 0x12]));
+	assert.deepEqual(new Uint8Array(await wav.slice(80, 84).arrayBuffer()), Uint8Array.of(0x34, 0x12, 0x34, 0x12));
+	assert.deepEqual(new Uint8Array(await wav.slice(wav.size - 2).arrayBuffer()), Uint8Array.of(0x34, 0x12));
 	assert.ok(reads.every((length) => length <= 4 * 1024 * 1024));
 });
 

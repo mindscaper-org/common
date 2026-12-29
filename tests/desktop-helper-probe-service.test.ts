@@ -222,7 +222,7 @@ test('helper probe service cancellation and owner revocation abort supervised jo
 test('helper probe service re-validates helper results in main before the renderer sees them', async () => {
 	const { service } = createHarness({
 		runJob: async (request) => request.validateResult!({
-			timingAsset: new Uint8Array([1, 2, 3]),
+			timingAsset: Uint8Array.of(1, 2, 3),
 			nominalRate: { num: 30, den: 1 },
 			characteristics: null,
 		}),

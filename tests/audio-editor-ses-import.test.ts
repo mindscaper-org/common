@@ -48,9 +48,9 @@ test('legacy SES permits an empty session and retains clips whose file reference
 
 test('legacy SES reports unknown chunks and unsupported mix features', () => {
 	const { warnings } = parseSesDocument(createSesFixture({ extraChunks: [
-		{ id: 'tkfx', body: new Uint8Array([1]) },
-		{ id: 'loop', body: new Uint8Array([10, 0, 0, 0]) },
-		{ id: '????', body: new Uint8Array([1]) },
+		{ id: 'tkfx', body: Uint8Array.of(1) },
+		{ id: 'loop', body: Uint8Array.of(10, 0, 0, 0) },
+		{ id: '????', body: Uint8Array.of(1) },
 	] }));
 	assert.ok(warnings.some(warning => warning.code === 'ses.effects-omitted'));
 	assert.ok(warnings.some(warning => warning.code === 'ses.loops-omitted'));

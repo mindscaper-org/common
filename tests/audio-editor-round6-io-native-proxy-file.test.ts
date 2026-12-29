@@ -46,7 +46,7 @@ test('proxy materialization copies exact bounded native ranges into plain Blob b
 });
 
 test('a cancelled native proxy read releases its chosen capability and never calls the consumer', async (context) => {
-	const fixture = await nativeSidecarFixture('cancelled.webm', new Uint8Array([1, 2, 3]));
+	const fixture = await nativeSidecarFixture('cancelled.webm', Uint8Array.of(1, 2, 3));
 	context.after(fixture.close);
 	const service = createAudioEditorFileService({ bridge: fixture.bridge, fetch: fixture.fetch });
 	const descriptors = await service.chooseFiles({ purpose: 'video', multiple: false });

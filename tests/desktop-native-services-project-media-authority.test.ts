@@ -49,7 +49,7 @@ test('the baseline reserves an image-sequence export from exact pack and invento
 });
 
 test('the baseline routes its exact evaluated carrier only through native encode and mux', async () => {
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const sourceSha256 = digest(bytes);
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const options = framescaperV20Options();
@@ -196,7 +196,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 });
 
 test('the baseline runs its carrier-free legacy-unmanaged full-frame family on native CPU', async () => {
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const sourceSha256 = digest(bytes);
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const options = silentVideoOptions();
@@ -274,7 +274,7 @@ test('the baseline runs its carrier-free legacy-unmanaged full-frame family on n
 });
 
 test('the baseline attempts the opted-in OS encoder once before identical native CPU', async () => {
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const sourceSha256 = digest(bytes);
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const options = silentVideoOptions();
@@ -348,7 +348,7 @@ test('the baseline attempts the opted-in OS encoder once before identical native
 });
 
 test('the baseline prepares one exact original as a native ProRes Proxy MOV job', async () => {
-	const bytes = new Uint8Array([4, 3, 2, 1]);
+	const bytes = Uint8Array.of(4, 3, 2, 1);
 	const sourceSha256 = digest(bytes);
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const options = framescaperV20Options();

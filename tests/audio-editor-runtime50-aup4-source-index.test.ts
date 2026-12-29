@@ -12,7 +12,7 @@ test('a many-source Audacity export partitions variants once for the snapshot', 
 		clips: Array.from({ length: count }, (_, index) => clip(`c${index}`, `s${index}`, { durationFrames: 4, sourceDurationFrames: 4 })),
 		tracks: Array.from({ length: count }, (_, index) => track(`t${index}`, [`c${index}`])),
 	});
-	const audio = Array.from({ length: count }, (_, index) => ({ sourceId: `s${index}`, sampleRate: 48_000, channels: [new Float32Array([1, -0, .25, -.25])] }));
+	const audio = Array.from({ length: count }, (_, index) => ({ sourceId: `s${index}`, sampleRate: 48_000, channels: [Float32Array.of(1, -0, .25, -.25)] }));
 	let scanned = 0;
 	const original = Array.prototype.filter;
 	Array.prototype.filter = function(this: unknown[], callback: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {

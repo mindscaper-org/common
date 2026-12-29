@@ -69,11 +69,11 @@ export function jpegSegment(marker: number, body: Uint8Array): Uint8Array {
 }
 
 export function jpegExif(tiff: Uint8Array): Uint8Array {
-	return jpegSegment(0xe1, joinBytes(new Uint8Array([69, 120, 105, 102, 0, 0]), tiff));
+	return jpegSegment(0xe1, joinBytes(Uint8Array.of(69, 120, 105, 102, 0, 0), tiff));
 }
 
 export function jpegFixture(...segments: readonly Uint8Array[]): Uint8Array {
-	return joinBytes(new Uint8Array([0xff, 0xd8]), ...segments, new Uint8Array([0xff, 0xd9]));
+	return joinBytes(Uint8Array.of(0xff, 0xd8), ...segments, Uint8Array.of(0xff, 0xd9));
 }
 
 export function iptcDataSet(record: number, tag: number, body: Uint8Array, extended = false): Uint8Array {
@@ -114,6 +114,6 @@ export function pngFixture(...chunks: readonly Uint8Array[]): Uint8Array {
 	const ihdr = new Uint8Array(13);
 	const view = new DataView(ihdr.buffer);
 	view.setUint32(0, 1); view.setUint32(4, 1); ihdr.set([8, 2], 8);
-	return joinBytes(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr),
+	return joinBytes(Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), pngChunk('IHDR', ihdr),
 		...chunks, pngChunk('IEND', new Uint8Array()));
 }

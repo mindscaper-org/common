@@ -28,11 +28,11 @@ test('the actual pinned FFmpeg engine renders independent crop, quarter-turn and
 	const cases = [
 		{ width: 4, height: 2, source: pixels([1, 2, 3, 4, 5, 6, 7, 8]), params: { cropX: 0.25, cropWidth: 0.5 }, expected: pixels([0, 2, 3, 0, 0, 6, 7, 0]) },
 		{ width: 2, height: 2, source: pixels([1, 2, 3, 4]), params: { rotationDegrees: 90 }, expected: pixels([3, 1, 4, 2]) },
-		{ width: 2, height: 2, source: new Uint8Array([0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255]),
-			params: { perspective: 1, bottomRightX: 0.75, bottomLeftX: 0.25 }, expected: new Uint8Array([25, 35, 45, 255, 105, 115, 125, 255, 71, 81, 91, 255, 129, 139, 149, 255]) },
-		{ width: 2, height: 1, source: new Uint8Array([255, 0, 0, 0, 0, 0, 255, 255]), params: { cropX: 0.25, cropWidth: 0.5 }, expected: new Uint8Array([0, 0, 0, 0, 0, 0, 255, 255]) },
-		{ width: 4, height: 1, source: new Uint8Array([255, 0, 0, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255, 255, 255, 255]),
-			params: { cropX: 0.125, cropWidth: 0.5 }, expected: new Uint8Array([0, 0, 0, 0, 0, 0, 255, 128, 0, 128, 128, 255, 0, 0, 0, 0]) },
+		{ width: 2, height: 2, source: Uint8Array.of(0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255),
+			params: { perspective: 1, bottomRightX: 0.75, bottomLeftX: 0.25 }, expected: Uint8Array.of(25, 35, 45, 255, 105, 115, 125, 255, 71, 81, 91, 255, 129, 139, 149, 255) },
+		{ width: 2, height: 1, source: Uint8Array.of(255, 0, 0, 0, 0, 0, 255, 255), params: { cropX: 0.25, cropWidth: 0.5 }, expected: Uint8Array.of(0, 0, 0, 0, 0, 0, 255, 255) },
+		{ width: 4, height: 1, source: Uint8Array.of(255, 0, 0, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255, 255, 255, 255),
+			params: { cropX: 0.125, cropWidth: 0.5 }, expected: Uint8Array.of(0, 0, 0, 0, 0, 0, 255, 128, 0, 128, 128, 255, 0, 0, 0, 0) },
 	];
 	for (const [index, fixture] of cases.entries()) {
 		const effect = createVideoEffect('develop-geometry-v1', { params: fixture.params }), filters: string[] = [];

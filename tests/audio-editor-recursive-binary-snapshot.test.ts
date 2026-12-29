@@ -13,15 +13,15 @@ function ownData(record: Record<string, unknown>, key: string): unknown {
 
 test('recursive snapshots copy binary values and preserve their container kind', () => {
 	const authority = createRecursiveBinarySnapshotAuthority(ownData);
-	const bytes = new Uint8Array([1, 2, 3]);
+	const bytes = Uint8Array.of(1, 2, 3);
 	const snapshot = authority.snapshotValue({ nested: [bytes] });
 	bytes[0] = 9;
 
-	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [new Uint8Array([1, 2, 3])] })), true);
-	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [new Uint8Array([1, 2, 4])] })), false);
+	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [Uint8Array.of(1, 2, 3)] })), true);
+	assert.equal(authority.sameSnapshot(snapshot, authority.snapshotValue({ nested: [Uint8Array.of(1, 2, 4)] })), false);
 	assert.equal(authority.sameSnapshot(
-		authority.snapshotValue(new Uint8Array([1, 2])),
-		authority.snapshotValue(new Uint8Array([1, 2]).buffer),
+		authority.snapshotValue(Uint8Array.of(1, 2)),
+		authority.snapshotValue(Uint8Array.of(1, 2).buffer),
 	), false);
 });
 

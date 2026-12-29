@@ -43,8 +43,8 @@ import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/nativ
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 
-const SOURCE_BYTES = new Uint8Array([9, 8, 7, 6]);
-const OUTPUT_BYTES = new Uint8Array([1, 3, 3, 7]);
+const SOURCE_BYTES = Uint8Array.of(9, 8, 7, 6);
+const OUTPUT_BYTES = Uint8Array.of(1, 3, 3, 7);
 const LIVE_JOB_ID = 'bc'.repeat(20);
 const LIVE_OWNER = Object.freeze({ renderer: 'retry-test' });
 
@@ -405,7 +405,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 
 async function mediaHostDescriptor(directory: string): Promise<FramescaperMediaHostDescriptor> {
 	const path = join(directory, 'framescaper-media-host');
-	const bytes = new Uint8Array([4, 2, 4, 2]);
+	const bytes = Uint8Array.of(4, 2, 4, 2);
 	await writeFile(path, bytes, { mode: 0o700 });
 	const details = await lstat(path);
 	return framescaperMediaHostDescriptorFixture(Object.freeze({

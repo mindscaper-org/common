@@ -96,7 +96,7 @@ test('a candidate that reports no latency is distinguishable from one reporting 
 test('hosting produces the passthrough, gain and impulse goldens', { skip: !built }, () => {
 	const native = addon();
 	const frames = 4;
-	const input = [Float32Array.from([1, 2, 3, 4]), Float32Array.from([5, 6, 7, 8])];
+	const input = [Float32Array.of(1, 2, 3, 4), Float32Array.of(5, 6, 7, 8)];
 	const output = [new Float32Array(frames), new Float32Array(frames)];
 
 	const passthrough = native.openPluginInstance(fixturePath('clean-effect'), 48_000, 1_024);

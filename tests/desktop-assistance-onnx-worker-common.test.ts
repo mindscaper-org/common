@@ -100,14 +100,14 @@ test('shared ONNX publication retains size and cancellation checks',
 	async (testContext) => {
 		const bounded = await publicationFixture(testContext, 1);
 		await assert.rejects(publishAssistanceOnnxOutputV1(
-			bounded.context, new Uint8Array([1, 2]), 'size rejected',
+			bounded.context, Uint8Array.of(1, 2), 'size rejected',
 		), new RangeError('size rejected'));
 
 		const controller = new AbortController();
 		controller.abort(new DOMException('cancelled', 'AbortError'));
 		const cancelled = await publicationFixture(testContext, 64, controller.signal);
 		await assert.rejects(publishAssistanceOnnxOutputV1(
-			cancelled.context, new Uint8Array([1]), 'output rejected',
+			cancelled.context, Uint8Array.of(1), 'output rejected',
 		), { name: 'AbortError' });
 		assert.deepEqual(cancelled.progress, []);
 	});

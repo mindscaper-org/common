@@ -203,7 +203,7 @@ test('a probe that cannot reach exact timing commits nothing and keeps no asset'
 });
 
 test('bytes that no longer digest to the document\'s content are refused', async () => {
-	const { commands, service } = await harness({ media: new Blob([new Uint8Array([1, 2, 3])]) });
+	const { commands, service } = await harness({ media: new Blob([Uint8Array.of(1, 2, 3)]) });
 	await assert.rejects(service.reprobe('video-source'), (error: unknown) => {
 		assert.ok(error instanceof VideoSourceUpgradeRefusedError);
 		assert.equal(error.reason, 'content-changed');

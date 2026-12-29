@@ -89,7 +89,7 @@ test('routed capture initializes assigned entries and hands one recorder to the 
 	await recorderOptions.onChunk({
 		frameStart: 0,
 		frames: 2,
-		channels: [Float32Array.from([0.25, -0.5])],
+		channels: [Float32Array.of(0.25, -0.5)],
 	});
 	assert.ok((fixture.state.inputMeters['track-1'] || -60) > -7);
 	assert.equal(fixture.previewPublishes(), 1);
@@ -237,7 +237,7 @@ test('routed display capture supports ranges, channel fallback, meters, and time
 	await recorderOptions.onChunk({
 		frameStart: 0,
 		frames: 2,
-		channels: [Float32Array.from([0.4, -0.2])],
+		channels: [Float32Array.of(0.4, -0.2)],
 	});
 	const channelMeter = { peak: Math.fround(.4), rms: Math.sqrt((Math.fround(.4) ** 2 + Math.fround(.2) ** 2) / 2) };
 	assert.deepEqual(fixture.state.inputMeter, { dbfs: -12, channels: [channelMeter, channelMeter] });
@@ -276,7 +276,7 @@ test('routed capture preserves a delayed full-scale loudness reading', async () 
 	await recorderOptions.onChunk({
 		frameStart: 0,
 		frames: 2,
-		channels: [Float32Array.from([0.25, -0.25])],
+		channels: [Float32Array.of(0.25, -0.25)],
 	});
 	const publisher = publishLoudness as LoudnessPublisher | null;
 	assert.ok(publisher);

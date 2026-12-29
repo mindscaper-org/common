@@ -12,7 +12,7 @@ import { normalizePhotoCatalogRootV1 } from '../src/lightscaper/catalog/catalog-
 import { deferred, remainsPending, waitForEvent } from './helpers/async-test-control.ts';
 import { photoArchiveFixture } from './helpers/lightscaper-photo-fixture.ts';
 
-const BYTES = new Uint8Array([1, 3, 5, 7]);
+const BYTES = Uint8Array.of(1, 3, 5, 7);
 function result(blob: Blob | null = null): PhotoLibraryBackupResultV1 {
 	return { catalogId: 'catalog-1', catalogName: 'Summer', photoCount: 3, byteLength: BYTES.length, notices: [], blob };
 }

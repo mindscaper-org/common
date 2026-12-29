@@ -33,7 +33,7 @@ test('clockwise quarter-turn goldens and final-output flips retain their explici
 });
 
 test('bilinear sampling uses premultiplied alpha so hidden RGB cannot bleed into visible samples', async () => {
-	const source = frame(2, 1, new Uint8Array([255, 0, 0, 0, 0, 0, 255, 255]));
+	const source = frame(2, 1, Uint8Array.of(255, 0, 0, 0, 0, 0, 255, 255));
 	const output = await render(source, { ...geometry(), crop: { x: 0.25, y: 0, width: 0.5, height: 1 } });
 	assert.deepEqual(Array.from(output.pixels), [0, 0, 255, 128]);
 	assert.deepEqual(Array.from(source.pixels), [255, 0, 0, 0, 0, 0, 255, 255]);
@@ -72,7 +72,7 @@ test('callback owns no retained output and every owned byte is wiped on success 
 });
 
 test('intrinsic clamped samples and a nonzero source offset retain exact geometry without touching padding', async () => {
-	const raw = new Uint8ClampedArray([17, 31, 41, 51, 127, 29]);
+	const raw = Uint8ClampedArray.of(17, 31, 41, 51, 127, 29);
 	const source = { ...frame(1, 1, rgba(1)), pixels: raw.subarray(1, 5) };
 	assert.deepEqual(Array.from((await render(source)).pixels), [31, 41, 51, 127]);
 	assert.deepEqual(Array.from(raw), [17, 31, 41, 51, 127, 29]);

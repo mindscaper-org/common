@@ -65,9 +65,9 @@ test('chunked saves use sequential backpressure and atomically replace the desti
 	const target = targets.registerPath(destination, { owner: TEST_OWNER });
 	const { writeId, chunkSize } = await manager.begin({ owner: TEST_OWNER, targetId: target.id, size: 6 });
 	assert.equal(chunkSize, MAX_SAVE_CHUNK_BYTES);
-	assert.deepEqual(await manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 0, bytes: new Uint8Array([1, 2, 3]) }), { nextOffset: 3 });
-	await assert.rejects(() => manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 2, bytes: new Uint8Array([4]) }), /out of sequence/u);
-	assert.deepEqual(await manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 3, bytes: new Uint8Array([4, 5, 6]) }), { nextOffset: 6 });
+	assert.deepEqual(await manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 0, bytes: Uint8Array.of(1, 2, 3) }), { nextOffset: 3 });
+	await assert.rejects(() => manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 2, bytes: Uint8Array.of(4) }), /out of sequence/u);
+	assert.deepEqual(await manager.writeChunk({ owner: TEST_OWNER, writeId, offset: 3, bytes: Uint8Array.of(4, 5, 6) }), { nextOffset: 6 });
 	assert.deepEqual(await manager.finish(writeId, { owner: TEST_OWNER }), { byteLength: 6 });
 	assert.deepEqual([...await readFile(destination)], [1, 2, 3, 4, 5, 6]);
 	assert.equal((await readdir(root)).some((name) => name.endsWith('.soundscaper-part')), false);

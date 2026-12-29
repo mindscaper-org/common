@@ -45,7 +45,7 @@ function effect(
 		type,
 		enabled: true,
 		params: { threshold: -24 },
-		state: { retained: new Uint8Array([1, 2, 3]) },
+		state: { retained: Uint8Array.of(1, 2, 3) },
 		...overrides,
 	};
 }

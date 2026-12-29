@@ -539,7 +539,7 @@ test('interchange hard-bounds UTF-8 bytes, XML elements/depth, and cue counts', 
 
 test('interchange rejects malformed encoding, timing, and unsupported formats', () => {
 	assertInterchangeError(
-		() => importVideoCaptionTrackV1(Uint8Array.from([0xc3, 0x28]), {
+		() => importVideoCaptionTrackV1(Uint8Array.of(0xc3, 0x28), {
 			format: 'srt', sampleRate: 48_000, ...IMPORT_IDENTITY,
 		}),
 		'INVALID_UTF8',

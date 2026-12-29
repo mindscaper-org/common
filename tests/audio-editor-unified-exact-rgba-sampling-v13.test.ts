@@ -8,10 +8,10 @@ import { sampleUnifiedExactRgbaChannelV13 } from '../src/common/editor/unified-e
 const frame = Object.freeze({
 	width: 2,
 	height: 2,
-	pixels: new Uint8Array([
+	pixels: Uint8Array.of(
 		0, 1, 2, 3, 100, 4, 5, 6,
 		200, 7, 8, 9, 255, 10, 11, 12,
-	]),
+	),
 });
 
 test('V13 RGBA sampling bilinearly interpolates and clamps every canvas edge', () => {

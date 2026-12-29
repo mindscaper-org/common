@@ -156,7 +156,7 @@ for (const [format, tag, expected] of [
 ] as const) {
 	test(`${format} writes standard companded WAVE including odd data padding`, async () => {
 		const encoder = openG711WaveEncoder({ format, sampleRate: 8000, channelCount: 1, bitrateKbps: 64, frameCount: 3 });
-		const pcm = new Float32Array([0, 1, -1]);
+		const pcm = Float32Array.of(0, 1, -1);
 		const bytes = Buffer.concat([
 			encoder.write(new Uint8Array(pcm.buffer, 0, 4), 1),
 			encoder.write(new Uint8Array(pcm.buffer, 4), 2),

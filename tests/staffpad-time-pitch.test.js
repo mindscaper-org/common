@@ -305,7 +305,7 @@ test('StaffPad worker client assembles contiguous chunks, reports progress, and 
 	try {
 		const progress = [];
 		const rendering = client.render({
-			channels: [Float32Array.from([1, 2, 3, 4])],
+			channels: [Float32Array.of(1, 2, 3, 4)],
 			sampleRate: 8_000,
 			transform: {},
 		}, { cacheKey: 'cache-1', onProgress: (value) => progress.push(value) });
@@ -313,8 +313,8 @@ test('StaffPad worker client assembles contiguous chunks, reports progress, and 
 		assert.equal(renderMessage.type, 'render');
 		assert.equal(renderMessage.wasmUrl, '/staffpad.wasm');
 		worker.emit({ type: 'progress', id: renderMessage.id, progress: 0.5 });
-		worker.emit({ type: 'chunk', id: renderMessage.id, frameOffset: 0, channels: [Float32Array.from([1, 2])] });
-		worker.emit({ type: 'chunk', id: renderMessage.id, frameOffset: 2, channels: [Float32Array.from([3, 4])] });
+		worker.emit({ type: 'chunk', id: renderMessage.id, frameOffset: 0, channels: [Float32Array.of(1, 2)] });
+		worker.emit({ type: 'chunk', id: renderMessage.id, frameOffset: 2, channels: [Float32Array.of(3, 4)] });
 		worker.emit({
 			type: 'result', id: renderMessage.id,
 			metadata: { frameCount: 4, sampleRate: 8_000, channelCount: 1, passThrough: true },

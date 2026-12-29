@@ -28,7 +28,7 @@ test('TXT/SRT/VTT parser failures retain existing codes and details with a trans
 		['1\n00:00:05,000 --> 00:00:01,000\nText', 'srt', 'REVERSED_RANGE']] as const) {
 		check(failed(() => parseAudioEditorLabels(text, { format, sampleRate: 48000 })), 'labels', reason);
 	}
-	const encoding = failed(() => parseAudioEditorLabels(new Uint8Array([255]), { format: 'txt' }));
+	const encoding = failed(() => parseAudioEditorLabels(Uint8Array.of(255), { format: 'txt' }));
 	assert.ok(encoding.cause instanceof Error); check(encoding, 'labels', 'INVALID_UTF8');
 });
 

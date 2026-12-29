@@ -42,14 +42,14 @@ import {
 	retimerVfrCandidate,
 } from './helpers/openfx-main-service-plan-fixture.ts';
 
-const INPUT_BYTES = new Uint8Array([
+const INPUT_BYTES = Uint8Array.of(
 	1, 2, 3, 4, 5, 6, 7, 8,
 	9, 10, 11, 12, 13, 14, 15, 16,
-]);
-const OUTPUT_BYTES = new Uint8Array([
+);
+const OUTPUT_BYTES = Uint8Array.of(
 	9, 8, 7, 6, 5, 4, 3, 2,
 	1, 0, 1, 2, 3, 4, 5, 6,
-]);
+);
 
 test('main owns an actual one-shot scan and exact V12 per-fingerprint execution path', async (context) => {
 	const fixture = await createFixture(context);

@@ -32,7 +32,7 @@ for (const implementation of IMPLEMENTATIONS) {
 	});
 
 	test(`${implementation.name} sandbox SHA-256 snapshots ArrayBuffer input`, () => {
-		const input = Uint8Array.from([1, 2, 3, 4]);
+		const input = Uint8Array.of(1, 2, 3, 4);
 		const expected = createNodeHash('sha256').update(input).digest('hex');
 		const hash = implementation.createHash('sha256').update(input.buffer);
 		input.fill(0xff);
@@ -40,7 +40,7 @@ for (const implementation of IMPLEMENTATIONS) {
 	});
 
 	test(`${implementation.name} sandbox SHA-256 hashes only a typed view's byte range`, () => {
-		const input = Uint8Array.from([99, 98, 10, 20, 30, 40, 88, 77]);
+		const input = Uint8Array.of(99, 98, 10, 20, 30, 40, 88, 77);
 		const view = new Uint16Array(input.buffer, 2, 2);
 		const expected = createNodeHash('sha256')
 			.update(new Uint8Array(input.buffer, 2, 4))
@@ -49,7 +49,7 @@ for (const implementation of IMPLEMENTATIONS) {
 	});
 
 	test(`${implementation.name} sandbox SHA-256 supports bounded DataView input`, () => {
-		const input = Uint8Array.from([99, 10, 20, 30, 88]);
+		const input = Uint8Array.of(99, 10, 20, 30, 88);
 		const view = new DataView(input.buffer, 1, 3);
 		const expected = createNodeHash('sha256').update(input.subarray(1, 4)).digest('hex');
 		assert.equal(implementation.createHash('sha256').update(view).digest('hex'), expected);

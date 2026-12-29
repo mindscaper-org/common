@@ -100,7 +100,7 @@ test('trusted process launch authenticates artifacts, preserves user environment
 	assert.equal(fixture.calls[0]?.arguments.includes('--plugin-user-access'), true);
 	assert.equal(fixture.calls[0]?.arguments.includes('--plugin-low-address-heap'), false);
 	assert.ok(launch.control);
-	await launch.control.send(new Uint8Array([2, 7]));
+	await launch.control.send(Uint8Array.of(2, 7));
 	const body = Buffer.from([2, 7, 0, 0, 0, 0]);
 	const header = Buffer.alloc(8); header.write('M5F2'); header.writeUInt32LE(body.length, 4);
 	fixture.output.write(Buffer.concat([header, body]));

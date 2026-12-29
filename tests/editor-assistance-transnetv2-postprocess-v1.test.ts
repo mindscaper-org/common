@@ -12,8 +12,8 @@ function request(overrides: Readonly<Record<string, unknown>> = {}) {
 		timescale: 1_000,
 		sourceFrames: [0, 1, 2, 3, 4, 5, 6, 7, 8],
 		presentationTicks: ['0', '40', '80', '120', '160', '200', '240', '280', '320'],
-		singleFrameProbabilities: Float32Array.from([0, 0.1, 0.9, 0.1, 0, 0.6, 0.8, 0.7, 0]),
-		allFrameProbabilities: Float32Array.from([0, 0, 0.1, 0, 0, 0.7, 0.75, 0.9, 0]),
+		singleFrameProbabilities: Float32Array.of(0, 0.1, 0.9, 0.1, 0, 0.6, 0.8, 0.7, 0),
+		allFrameProbabilities: Float32Array.of(0, 0, 0.1, 0, 0, 0.7, 0.75, 0.9, 0),
 		threshold: 0.5,
 		minimumBoundaryDistanceFrames: 1,
 		...overrides,
@@ -35,14 +35,14 @@ test('TransNetV2 postprocessing selects one deterministic peak per cut or dissol
 
 test('TransNetV2 postprocessing keeps the stronger nearby boundary and resolves ties by source time', () => {
 	const result = createAssistanceTransNetV2BoundariesV1(request({
-		singleFrameProbabilities: Float32Array.from([0, 0.8, 0, 0.9, 0, 0, 0, 0, 0]),
-		allFrameProbabilities: Float32Array.from([0, 0, 0, 0, 0, 0, 0, 0, 0]),
+		singleFrameProbabilities: Float32Array.of(0, 0.8, 0, 0.9, 0, 0, 0, 0, 0),
+		allFrameProbabilities: Float32Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0),
 		minimumBoundaryDistanceFrames: 4,
 	}));
 	assert.deepEqual(result.boundaries.map(({ sourceFrame }) => sourceFrame), [3]);
 	const tied = createAssistanceTransNetV2BoundariesV1(request({
-		singleFrameProbabilities: Float32Array.from([0, 0.8, 0, 0.8, 0, 0, 0, 0, 0]),
-		allFrameProbabilities: Float32Array.from([0, 0, 0, 0, 0, 0, 0, 0, 0]),
+		singleFrameProbabilities: Float32Array.of(0, 0.8, 0, 0.8, 0, 0, 0, 0, 0),
+		allFrameProbabilities: Float32Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0),
 		minimumBoundaryDistanceFrames: 4,
 	}));
 	assert.deepEqual(tied.boundaries.map(({ sourceFrame }) => sourceFrame), [1]);

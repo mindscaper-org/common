@@ -32,7 +32,7 @@ const createDeferred = <Value>() => {
 };
 
 test('normal file imports become attributed local-file provenance with embedded metadata', async () => {
-	const file = new File([new Uint8Array([1, 2, 3])], 'field.wav', {
+	const file = new File([Uint8Array.of(1, 2, 3)], 'field.wav', {
 		type: 'audio/wav', lastModified: Date.parse('2026-09-20T10:00:00.000Z'),
 	});
 	const provenance = await prepareImportedSourceProvenance(file, {
@@ -68,7 +68,7 @@ test('metadata truncated at the inspection node limit remains valid import prove
 	assert.equal(inspected.warnings.some((warning) => warning.includes('8192 values')), true);
 
 	const provenance = await prepareImportedSourceProvenance(
-		new File([new Uint8Array([1])], 'bounded.wav', { type: 'audio/wav' }),
+		new File([Uint8Array.of(1)], 'bounded.wav', { type: 'audio/wav' }),
 		{
 			createContributionId: () => 'contribution-bounded',
 			inspectMetadata: async () => inspected,
@@ -102,7 +102,7 @@ test('Freesound imports retain their remote origin while enriching it with embed
 		},
 	});
 	const provenance = await prepareImportedSourceProvenance(
-		new File([new Uint8Array([1])], 'forest.ogg', { type: 'audio/ogg' }),
+		new File([Uint8Array.of(1)], 'forest.ogg', { type: 'audio/ogg' }),
 		{ existing, createContributionId: () => 'unused', inspectMetadata: INSPECT },
 	);
 
@@ -139,7 +139,7 @@ test('existing provenance is snapshotted before asynchronous metadata inspection
 	const inspection = createDeferred<Awaited<ReturnType<ImportedMediaMetadataInspector>>>();
 	const inspectionStarted = createDeferred<void>();
 	const pending = prepareImportedSourceProvenance(
-		new File([new Uint8Array([1])], 'forest.ogg', { type: 'audio/ogg' }),
+		new File([Uint8Array.of(1)], 'forest.ogg', { type: 'audio/ogg' }),
 		{
 			existing,
 			createContributionId: () => 'unused',

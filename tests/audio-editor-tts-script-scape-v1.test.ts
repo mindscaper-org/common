@@ -130,7 +130,7 @@ test('Framescaper .scape collision rebinds TTS script body and source together',
 	const conflict = await recipient.beginSourceWrite(SOURCE_ID, {
 		name: 'existing.wav', mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 	});
-	await conflict.write([Float32Array.from([1])]);
+	await conflict.write([Float32Array.of(1)]);
 	await conflict.commit();
 	const runtime = createFramescaperScapeNativeRuntime(FRAMESCAPER_PROJECT_RUNTIME_PROFILE);
 	const exported = await runtime.exportScapeProject(project, sender);

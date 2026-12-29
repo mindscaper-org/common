@@ -146,7 +146,7 @@ test('the authenticated pathless bridge reports blocked state and permits safe q
 			},
 			read: (claimedOwner: object, request: unknown) => {
 				imageSequenceCalls.push([claimedOwner, request]);
-				return Uint8Array.from([1, 2, 3]);
+				return Uint8Array.of(1, 2, 3);
 			},
 			release: (claimedOwner: object, request: unknown) => {
 				imageSequenceCalls.push([claimedOwner, request]);
@@ -161,7 +161,7 @@ test('the authenticated pathless bridge reports blocked state and permits safe q
 			},
 			read: (claimedOwner: object, request: unknown) => {
 				proxyOutputCalls.push([claimedOwner, request]);
-				return Uint8Array.from([1, 2, 3]);
+				return Uint8Array.of(1, 2, 3);
 			},
 			release: (claimedOwner: object, request: unknown) => {
 				proxyOutputCalls.push([claimedOwner, request]);
@@ -260,7 +260,7 @@ test('the authenticated pathless bridge reports blocked state and permits safe q
 		sha256: '8c'.repeat(32), mimeType: 'video/quicktime' });
 	assert.deepEqual(await handlers.get(FRAMESCAPER_NATIVE_SERVICES_MAIN_CHANNELS.readProxyOutput)?.(
 		owner, { claimId: '7b'.repeat(20), offset: 0, length: 3 },
-	), Uint8Array.from([1, 2, 3]));
+	), Uint8Array.of(1, 2, 3));
 	assert.equal(await handlers.get(FRAMESCAPER_NATIVE_SERVICES_MAIN_CHANNELS.releaseProxyOutput)?.(
 		owner, { claimId: '7b'.repeat(20) },
 	), true);

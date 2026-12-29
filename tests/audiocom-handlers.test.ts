@@ -160,7 +160,7 @@ test('audio.com preview pins CDN destination and streams ranges without provider
 			const headers = new Headers(init?.headers);
 			assert.equal(headers.get('Range'), 'bytes=0-3');
 			assert.equal(headers.has('Authorization'), false);
-			return Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '4', 'Content-Range': 'bytes 0-3/10' } }));
+			return Promise.resolve(new Response(Uint8Array.of(1, 2, 3, 4), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '4', 'Content-Range': 'bytes 0-3/10' } }));
 		},
 	});
 	assert.equal(response.status, 206);

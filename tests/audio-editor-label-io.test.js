@@ -298,7 +298,7 @@ test('WebVTT label import and export retain a nonbreaking-space cue line', () =>
 
 test('label I/O enforces encoding, count, title, range, and input limits', () => {
 	assert.throws(
-		() => parseAudioEditorLabels(new Uint8Array([0xC3, 0x28]), { format: 'txt' }),
+		() => parseAudioEditorLabels(Uint8Array.of(0xC3, 0x28), { format: 'txt' }),
 		(error) => error.code === 'INVALID_UTF8',
 	);
 	assert.throws(

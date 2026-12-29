@@ -127,7 +127,7 @@ test('plug-in state is content addressed, survives restore, and supplies exact P
 		installationId: fixture.installation, instanceId: 'effect_instance_01', sampleRate: 48_000,
 	})
 	const persisted = fixture.service.persistState(OWNER, {
-		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.from([1, 2, 3, 4]),
+		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.of(1, 2, 3, 4),
 	})
 	assert.equal(persisted.outcome.status, 'persisted')
 	assert.ok(persisted.projectState)
@@ -231,7 +231,7 @@ test('closing an instance releases its retained opaque state with it', async () 
 		installationId: fixture.installation, instanceId: 'closing_instance_01', sampleRate: 48_000,
 	})
 	const persisted = fixture.service.persistState(OWNER, {
-		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.from([9, 9, 9, 9]),
+		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.of(9, 9, 9, 9),
 	})
 	assert.equal(persisted.outcome.status, 'persisted')
 	assert.equal(fixture.service.close(OWNER, instance.instanceId), true)
@@ -252,7 +252,7 @@ test('vendor UI is helper-owned and crash continuity retains state as bypass', a
 		installationId: fixture.installation, instanceId: 'effect_instance_02', sampleRate: 48_000,
 	})
 	fixture.service.persistState(OWNER, {
-		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.from([7]),
+		instanceId: instance.instanceId, generation: 1, bytes: Uint8Array.of(7),
 	})
 	const opened = fixture.service.openVendorUi(OWNER, instance.instanceId)
 	assert.equal(opened.status, 'opened')

@@ -70,10 +70,10 @@ test('release estimation validates the same controls and Nyquist boundary as pro
 			assert.throws(() => definitions.standardFilterTailSeconds(type, params, 8000), RangeError);
 			assert.throws(() => createStandardFilterProcessor({ type, params, sampleRate: 8000, channelCount: 1 }), RangeError);
 		}
-		const input = new Float32Array([1, .5, 0, -.5, -1]);
+		const input = Float32Array.of(1, .5, 0, -.5, -1);
 		const output = applyStandardEffect(type, [input], 48000);
 		assert.equal(output[0].length, input.length);
-		assert.deepEqual(input, new Float32Array([1, .5, 0, -.5, -1]));
+		assert.deepEqual(input, Float32Array.of(1, .5, 0, -.5, -1));
 	}
 	for (const sampleRate of [7999, 384001, Number.NaN]) assert.throws(() => definitions.standardFilterTailSeconds('notch-filter', {}, sampleRate), RangeError);
 	assert.throws(() => definitions.standardFilterTailSeconds('notch-filter', { q: 1001 }), RangeError);

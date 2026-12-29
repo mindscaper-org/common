@@ -267,7 +267,7 @@ test('passthrough ADM stays JSON-safe and eligibility requires pristine source g
 		eligible: false, reason: 'invalid-adm',
 	});
 	assert.throws(() => normalizeAdmProjectMetadata(passthroughAdm({
-		payload: { kind: 'bxml', base64: new Uint8Array([1, 2, 3]) },
+		payload: { kind: 'bxml', base64: Uint8Array.of(1, 2, 3) },
 	})), /base64.*string/i);
 	assert.throws(() => normalizeAdmProjectMetadata(passthroughAdm({
 		payload: {

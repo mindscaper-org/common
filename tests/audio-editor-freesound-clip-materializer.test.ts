@@ -90,7 +90,7 @@ test('Freesound clip materialization renders one isolated range into 24-bit WAV'
 		},
 		encodeWav: (channels, options) => {
 			encodeCalls.push({ channels, ...options });
-			return new Uint8Array([0x52, 0x49, 0x46, 0x46]);
+			return Uint8Array.of(0x52, 0x49, 0x46, 0x46);
 		},
 	});
 
@@ -172,7 +172,7 @@ test('Freesound clip materialization refuses stale projects and oversized WAV pl
 				getChannelData: () => new Float32Array(4),
 			};
 		},
-		encodeWav: () => new Uint8Array([1]),
+		encodeWav: () => Uint8Array.of(1),
 	});
 	await assert.rejects(stale.materialize({ projectId: 'project-a', clipId: 'clip-a' }), {
 		name: 'AbortError',

@@ -96,7 +96,7 @@ function richAudioFoundationFixture() {
 		clips: [clip],
 		tracks: [audioTrack, labelTrack],
 		master: { gain: 0.95, pan: 0, effects: [] },
-		opaqueExtensions: { aup4: { attributes: [{ name: 'future', type: 'blob', value: new Uint8Array([1, 2]) }] } },
+		opaqueExtensions: { aup4: { attributes: [{ name: 'future', type: 'blob', value: Uint8Array.of(1, 2) }] } },
 	});
 }
 

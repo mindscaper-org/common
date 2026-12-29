@@ -29,10 +29,10 @@ test('a prepared file-system stream stages bytes and only commits at the explici
 	if (prepared.mode !== 'stream') throw new Error('Stream required.');
 	const output = await prepared.createWritable(10);
 	const writer = output.getWriter();
-	await writer.write(new Uint8Array([1, 2, 3])); await writer.close(); writer.releaseLock();
+	await writer.write(Uint8Array.of(1, 2, 3)); await writer.close(); writer.releaseLock();
 	assert.equal(prepared.bytesWritten(), 3); assert.equal(calls.length, 1);
 	assert.deepEqual(await prepared.commit(), { method: 'file-system-access', fileName: 'Chosen.liscape', size: 3 });
-	assert.deepEqual(calls, [['write', new Uint8Array([1, 2, 3])], ['close']]);
+	assert.deepEqual(calls, [['write', Uint8Array.of(1, 2, 3)], ['close']]);
 });
 
 test('download fallback reuses the prepared target without opening another picker and delays URL release', async () => {

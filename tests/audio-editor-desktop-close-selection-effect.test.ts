@@ -59,7 +59,7 @@ for (const phase of ['worker', 'source staging', 'source cleanup failure'] as co
 		copy: { audacityProcessing: 'Processing', audacityApplied: 'Applied' },
 		preflightStorage: async () => undefined, publishDocumentSnapshot: nothing, setStatus: nothing,
 		resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
-		renderDryTrackRange: async () => [new Float32Array([.1, -.1, .2, -.2])],
+		renderDryTrackRange: async () => [Float32Array.of(.1, -.1, .2, -.2)],
 		runSelectionEffectWorker: async () => {
 			if (phase === 'worker') { entered.resolve(); await finishWork.promise; }
 			return { channels: [new Float32Array(4).fill(.5)] };

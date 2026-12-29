@@ -99,7 +99,7 @@ test('source provenance normalizes imported metadata and rejects unsafe binary v
 
 	assert.throws(() => createImportedSourceProvenance({
 		...LOCAL_CONTRIBUTION,
-		metadata: { raw: { picture: new Uint8Array([1, 2, 3]) } },
+		metadata: { raw: { picture: Uint8Array.of(1, 2, 3) } },
 	}), /JSON-compatible|binary/iu);
 	assert.throws(() => normalizeSourceProvenance({
 		schemaVersion: 1,
@@ -245,7 +245,7 @@ test('project admission rejects unsafe envelopes before deferred attribution sem
 	const metadataProvenance = metadataSources[0]!.provenance as Record<string, unknown>;
 	const metadataContributions = metadataProvenance.contributions as Record<string, unknown>[];
 	const metadata = metadataContributions[0]!.metadata as Record<string, unknown>;
-	metadata.raw = { artwork: new Uint8Array([1, 2, 3]) };
+	metadata.raw = { artwork: Uint8Array.of(1, 2, 3) };
 	assert.equal(validateAudioEditorProjectV17(unsafeMetadata), true);
 	assert.throws(() => createProjectAttributionReport(unsafeMetadata), /plain record|JSON-compatible|binary/iu);
 });
@@ -333,7 +333,7 @@ test('attribution report exposes stored source metadata beside provenance withou
 			ixml: { project: 'Nocturne', tracks: [{ channelIndex: 1, name: 'Mid' }] },
 			cart: { title: 'City at night' },
 			adm: { container: 'bw64', chna: { entries: [{ trackIndex: 1, uid: 'ATU_00000001' }] } },
-			unavailableBinary: new Uint8Array([1, 2, 3]),
+			unavailableBinary: Uint8Array.of(1, 2, 3),
 		},
 	};
 	const clip = audioClip('broadcast-clip', source.id, 0, 48_000);

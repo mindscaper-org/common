@@ -18,7 +18,7 @@ test.before(async()=>{
 });
 
 test('actual pinned WASM generated chroma graph retains independent RGB goldens and alpha',()=>{
-	const source=new Uint8Array([0,32,64,0,64,128,192,1,128,128,128,127,255,224,16,255]);
+	const source=Uint8Array.of(0,32,64,0,64,128,192,1,128,128,128,127,255,224,16,255);
 	assert.deepEqual(execute(source,[createVideoEffect('chroma-v1',{params:{saturation:-100}})]),[28,28,28,0,119,119,119,1,128,128,128,127,215,215,215,255]);
 	assert.deepEqual(execute(source,[createVideoEffect('chroma-v1',{params:{saturation:100}})]),[0,36,100,0,9,137,255,1,128,128,128,127,255,233,0,255]);
 });

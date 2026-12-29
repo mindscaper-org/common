@@ -19,7 +19,7 @@ function claim(bytes: Uint8Array, id = 'b'.repeat(40)) {
 const rate = { num: 30000, den: 1001 };
 
 test('keyed video accepts only closed, same-job keyed frame claims and fixed private encode arguments', () => {
-	const output = claim(new Uint8Array([1]));
+	const output = claim(Uint8Array.of(1));
 	const request = { contractVersion: 1, jobId, sourceId: 'source', frameRate: rate, outputs: [output] };
 	assert.equal(validateAssistanceKeyedVideoRequest(request).outputs[0]?.sha256, output.sha256);
 	for (const invalid of [{ ...request, path: '/tmp/private' }, { ...request, outputs: [{ ...output, jobId: 'c'.repeat(40) }] },
@@ -39,7 +39,7 @@ test('keyed video accepts only closed, same-job keyed frame claims and fixed pri
 test('full-raster frame claims are read one frame at a time with exact ordinal and digest custody', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'keyed-frames-'));
 	try {
-		const rgba = Uint8Array.from([1, 2, 3, 0, 4, 5, 6, 127, 7, 8, 9, 255, 10, 11, 12, 62]);
+		const rgba = Uint8Array.of(1, 2, 3, 0, 4, 5, 6, 127, 7, 8, 9, 255, 10, 11, 12, 62);
 		const bytes = Buffer.concat(createAssistanceVisualFramePackV2({ sourceWidth: 2, sourceHeight: 2,
 			rasterWidth: 2, rasterHeight: 2, timescale: 30000,
 			frames: [0, 1].map((sourceFrame) => ({ sourceFrame, presentationTick: String(sourceFrame * 1001), rgba })) }));

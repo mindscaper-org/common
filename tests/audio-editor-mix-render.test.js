@@ -294,7 +294,7 @@ test('center-panned mono tracks persist a mono equal-power Mix-down without a 3 
 	});
 	await store.saveProject(project);
 	await store.saveSetting('last-project-id', project.id);
-	const mixed = Float32Array.from([0.5, -0.25, 0.125, -0.75, 0.4, 0, -0.1, 0.9]);
+	const mixed = Float32Array.of(0.5, -0.25, 0.125, -0.75, 0.4, 0, -0.1, 0.9);
 	const pannedSide = Float32Array.from(mixed, (sample) => sample * Math.SQRT1_2);
 	const controller = createAudioEditorController(null, {
 		headless: true,
@@ -462,8 +462,8 @@ test('a centered track with a stereo source persists a stereo Mix-down', async (
 		channelCount: 2,
 		levels: [],
 	});
-	const renderedLeft = Float32Array.from([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
-	const renderedRight = Float32Array.from([-0.6, -0.5, -0.4, -0.3, -0.2, -0.1]);
+	const renderedLeft = Float32Array.of(0.1, 0.2, 0.3, 0.4, 0.5, 0.6);
+	const renderedRight = Float32Array.of(-0.6, -0.5, -0.4, -0.3, -0.2, -0.1);
 	const controller = createAudioEditorController(null, {
 		headless: true,
 		store,

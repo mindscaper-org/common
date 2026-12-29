@@ -101,7 +101,7 @@ test('ARA renders the same edited region when healthy analysis runs past two min
 		await backend.write({ startFrame: 0, channels: [new Float32Array(4)] })
 		await backend.bind()
 		const result = await backend.render({ startFrame: 1, frameCount: 2, channelCount: 1 })
-		assert.deepEqual(result, [new Float32Array([0.5, 0.5])])
+		assert.deepEqual(result, [Float32Array.of(0.5, 0.5)])
 		assert.deepEqual(frames, [[1, 2], [1, 2]])
 		assert.equal(f.faults.length, 0)
 	} finally { await backend.close() }

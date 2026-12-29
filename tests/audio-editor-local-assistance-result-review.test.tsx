@@ -276,7 +276,7 @@ test('editorial review admits known identities only and renders generated fields
 });
 
 test('voice-activity review rejects inexact JSON, rates, and unsafe or overlapping geometry', async () => {
-	await assert.rejects(reviewBytes('voice-activity', new Uint8Array([0xc3, 0x28])),
+	await assert.rejects(reviewBytes('voice-activity', Uint8Array.of(0xc3, 0x28)),
 		/valid UTF-8 JSON/u);
 	for (const value of [
 		{ sampleRate: 48_000, segments: [] },

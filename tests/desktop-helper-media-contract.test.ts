@@ -41,7 +41,7 @@ function digest(bytes: Uint8Array): string {
 
 function binding(
 	direction: 'host-to-helper' | 'helper-to-host',
-	bytes = new Uint8Array([1, 2, 3, 4]),
+	bytes = Uint8Array.of(1, 2, 3, 4),
 	overrides: Readonly<Record<string, unknown>> = {},
 ): HelperDataPlaneBinding {
 	return {
@@ -511,7 +511,7 @@ test('supervision enforces native resource use and mandatory correlated result a
 });
 
 test('the MessagePort data plane binds exact length and digest under sequence and backpressure', () => {
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const admittedBinding = validateHelperDataPlaneBinding(binding('host-to-helper', bytes));
 	const sender = new HelperDataPlaneSender(admittedBinding);
 	const receiver = new HelperDataPlaneReceiver(admittedBinding);
@@ -533,7 +533,7 @@ test('the MessagePort data plane binds exact length and digest under sequence an
 });
 
 test('the data plane rejects oversize, reordered, tampered, and post-cancellation traffic', () => {
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	const admittedBinding = validateHelperDataPlaneBinding(binding('host-to-helper', bytes));
 	assert.equal(admittedBinding.maximumChunkBytes, 2);
 	assert.equal(HELPER_DATA_CHUNK_MAXIMUM_BYTES, 16 * 1024 * 1024);

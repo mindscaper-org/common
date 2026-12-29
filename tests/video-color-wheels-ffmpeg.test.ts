@@ -21,11 +21,11 @@ test.before(async () => {
 const wheel = (params: Readonly<Record<string, number>>) => createVideoEffect('color-wheels-v1', { id: 'wheel', params });
 
 test('actual pinned WASM wheel GEQ preserves literal scalar primaries, mixed-rounding divergence and exact straight alpha', () => {
-	assert.deepEqual(execute(new Uint8Array([0,0,0,1,128,128,128,127,0,255,255,0]), [wheel({ shadowsHue: 0, shadowsSaturation: 100 })]),
+	assert.deepEqual(execute(Uint8Array.of(0,0,0,1,128,128,128,127,0,255,255,0), [wheel({ shadowsHue: 0, shadowsSaturation: 100 })]),
 		[123,0,0,1,172,112,112,127,123,249,249,0]);
-	assert.equal(execute(new Uint8Array([8,0,255,77]), [wheel({ highlightsLuminance: -9.310940439148165 })])[0], 8);
-	assert.equal(execute(new Uint8Array([8,255,0,77]), [wheel({ highlightsLuminance: 8.74628412503394 })])[0], 9);
-	assert.deepEqual(execute(new Uint8Array([0,0,0,1,128,128,128,127]),
+	assert.equal(execute(Uint8Array.of(8,0,255,77), [wheel({ highlightsLuminance: -9.310940439148165 })])[0], 8);
+	assert.equal(execute(Uint8Array.of(8,255,0,77), [wheel({ highlightsLuminance: 8.74628412503394 })])[0], 9);
+	assert.deepEqual(execute(Uint8Array.of(0,0,0,1,128,128,128,127),
 		[wheel({ shadowsLuminance: 25 }), createVideoEffect('color-wheels-v1', { id: 'gamma', params: { midtonesLuminance: 100 } })]), [137,137,137,1,192,192,192,127]);
 });
 

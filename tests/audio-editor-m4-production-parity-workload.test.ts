@@ -158,8 +158,8 @@ test('the browser collector delegates audio to the production graph and schedule
 
 test('audio evidence uses canonical interleaved little-endian Float32 bytes', () => {
 	const bytes = encodeM4ProductionParityAudio([
-		new Float32Array([0.5, -0.25]),
-		new Float32Array([1, -1]),
+		Float32Array.of(0.5, -0.25),
+		Float32Array.of(1, -1),
 	]);
 	assert.equal(bytes.byteLength, 16);
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

@@ -21,11 +21,11 @@ const COLORS=['red','orange','yellow','green','aqua','blue','purple','magenta'];
 const all=(suffix:string,value:number)=>Object.fromEntries(COLORS.map(color=>[`${color}${suffix}`,value]));
 
 test('actual pinned WASM HSL preserves independently stated hue, clipping and signed-half byte goldens',()=>{
-	const source=new Uint8Array([254,0,0,0,254,127,0,1,0,254,0,127,0,0,254,255]);
+	const source=Uint8Array.of(254,0,0,0,254,127,0,1,0,254,0,127,0,0,254,255);
 	assert.deepEqual(execute(source,[createVideoEffect('hsl-mixer-v1',{params:all('Hue',60)})]),[254,254,0,0,127,254,0,1,0,254,254,127,254,0,254,255]);
-	assert.deepEqual(execute(new Uint8Array([255,0,0,127]),[createVideoEffect('hsl-mixer-v1',{params:{redHue:73.25,redSaturation:-37.125,redLuminance:33.3}})]),[200,224,117,127]);
-	assert.deepEqual(execute(new Uint8Array([255,0,0,1]),[createVideoEffect('hsl-mixer-v1',{params:{redLuminance:-50}})]),[128,0,0,1]);
-	assert.deepEqual(execute(new Uint8Array([64,128,192,127]),[createVideoEffect('hsl-mixer-v1',{params:all('Luminance',-50)})]),[32,64,97,127]);
+	assert.deepEqual(execute(Uint8Array.of(255,0,0,127),[createVideoEffect('hsl-mixer-v1',{params:{redHue:73.25,redSaturation:-37.125,redLuminance:33.3}})]),[200,224,117,127]);
+	assert.deepEqual(execute(Uint8Array.of(255,0,0,1),[createVideoEffect('hsl-mixer-v1',{params:{redLuminance:-50}})]),[128,0,0,1]);
+	assert.deepEqual(execute(Uint8Array.of(64,128,192,127),[createVideoEffect('hsl-mixer-v1',{params:all('Luminance',-50)})]),[32,64,97,127]);
 });
 
 test('pinned WASM matches all256 mixed RGB/alpha through fractional HSL and both authored orders',async()=>{

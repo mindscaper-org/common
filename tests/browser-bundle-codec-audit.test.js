@@ -48,7 +48,7 @@ test('browser bundle audit inspects asset names without rejecting desktop FFmpeg
 		join(root, 'assets/editor.js'),
 		'const allowed = ["desktop-external-ffmpeg", "Electron libffmpeg.so"];',
 	);
-	await writeFile(join(root, 'assets/ffmpeg-core.wasm'), new Uint8Array([0, 97, 115, 109]));
+	await writeFile(join(root, 'assets/ffmpeg-core.wasm'), Uint8Array.of(0, 97, 115, 109));
 
 	assert.throws(
 		() => auditBrowserBundleCodecComposition({ root }),

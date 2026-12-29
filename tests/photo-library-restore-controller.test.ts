@@ -8,7 +8,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 const receipt = (): PhotoLibraryRestoreReceiptV1 => Object.freeze({ catalogId: 'same-catalog', catalogName: 'Restored',
 	photoCount: 2, stackCount: 1, savedCollectionCount: 1, originalCount: 1, originalByteLength: 3, notices: Object.freeze([]) });
-const file = () => new Blob([new Uint8Array([1])]);
+const file = () => new Blob([Uint8Array.of(1)]);
 const runtime = (restoreArchive: PhotoLibraryRestoreRuntimeV1['restoreArchive'] = async () => receipt()): PhotoLibraryRestoreRuntimeV1 => ({ restoreArchive, close: async () => undefined });
 
 test('restore retires old workflow synchronously and joins its close before loading or invoking backend', async () => {

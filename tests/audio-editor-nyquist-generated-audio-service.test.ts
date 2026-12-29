@@ -197,7 +197,7 @@ test('timeline clip headers do not admit a native Source focus as a replacement'
 test('generator output writes one source and commits one prepared batch', async () => {
 	const harness = createHarness();
 	const clipId = await harness.service.persistNyquistGeneratedAudio(
-		[new Float32Array([0.1, 0.2])], { name: 'Tone', atFrame: 25 },
+		[Float32Array.of(0.1, 0.2)], { name: 'Tone', atFrame: 25 },
 	);
 	assert.equal(clipId, 'clip-2');
 	assert.equal(harness.writerCommits, 1);
@@ -210,7 +210,7 @@ test('generator output writes one source and commits one prepared batch', async 
 
 test('project switching after durable analysis rolls back every generated artifact', async () => {
 	const harness = createHarness({ deferAnalysis: true });
-	const pending = harness.service.persistNyquistGeneratedAudio([new Float32Array([0.1, 0.2])]);
+	const pending = harness.service.persistNyquistGeneratedAudio([Float32Array.of(0.1, 0.2)]);
 	await harness.analysisStarted.promise;
 	harness.switchProject();
 	harness.analysis.resolve();
@@ -248,7 +248,7 @@ test('an already-aborted generator signal fails before allocating storage', asyn
 	controller.abort('cancelled');
 	await assert.rejects(
 		() => harness.service.persistNyquistGeneratedAudio(
-			[new Float32Array([0.1])], { signal: controller.signal },
+			[Float32Array.of(0.1)], { signal: controller.signal },
 		),
 		{ name: 'AbortError' },
 	);

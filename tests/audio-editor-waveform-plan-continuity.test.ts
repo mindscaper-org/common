@@ -10,9 +10,9 @@ const plan = {
 	sourceId: 'source', waveformIdentity: 'original',
 	startFrame: 0, endFrame: 100, frameCount: 100, peakBlockSize: 25,
 	channels: [{
-		minimum: new Float32Array([-0.1, -0.2, -0.3, -0.4]),
-		maximum: new Float32Array([0.1, 0.2, 0.3, 0.4]),
-		rms: new Float32Array([0.05, 0.1, 0.15, 0.2]),
+		minimum: Float32Array.of(-0.1, -0.2, -0.3, -0.4),
+		maximum: Float32Array.of(0.1, 0.2, 0.3, 0.4),
+		rms: Float32Array.of(0.05, 0.1, 0.15, 0.2),
 	}],
 };
 const clip = {
@@ -28,7 +28,7 @@ test('pending zoom crops a retained summary to the new frame range', () => {
 	assert.equal(result.mode, 'summary');
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(new Float32Array([0.3, 0.3, 0.4, 0.4])));
+	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.3, 0.3, 0.4, 0.4)));
 });
 
 test('pending zoom rejects changed source, edits, and nonoverlapping windows', () => {
@@ -45,14 +45,14 @@ test('a retained window follows zoom even when its source frame range stays unch
 	assert.equal(result.pixelsPerSample, 0.08);
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(new Float32Array([0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4])));
+	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4)));
 	assert.strictEqual(reprojectPendingWaveform(result, sameRange, 100, 8), result);
 });
 
 test('retained PCM samples keep their exact positions after the viewport moves', () => {
 	const pcm = {
 		...plan, mode: 'connecting-dots', pixelWidth: 100, pixelsPerSample: 1,
-		channels: [{ firstSample: 0, firstSampleX: 0, samples: new Float32Array([0.1, 0.5, -0.5]) }],
+		channels: [{ firstSample: 0, firstSampleX: 0, samples: Float32Array.of(0.1, 0.5, -0.5) }],
 	};
 	const result = reprojectPendingWaveform(pcm, clip, 100, 200);
 	assert.ok(result);
@@ -66,7 +66,7 @@ test('retained PCM samples keep their exact positions after the viewport moves',
 test('fractional PCM origins remain anchored through a left trim and another zoom', () => {
 	const pcm = {
 		...plan, mode: 'connecting-dots', pixelWidth: 100, pixelsPerSample: 1,
-		channels: [{ firstSample: 0, firstSampleX: -0.375, samples: new Float32Array([0.1, 0.5, -0.5]) }],
+		channels: [{ firstSample: 0, firstSampleX: -0.375, samples: Float32Array.of(0.1, 0.5, -0.5) }],
 	};
 	const trimmedClip = { ...clip, waveformStartFrame: 25, waveformEndFrame: 100 };
 	const trimmed = reprojectPendingWaveform(pcm, trimmedClip, 100, 150);
@@ -85,7 +85,7 @@ test('zooming out preserves the covered part in place without stretching it into
 	assert.ok(result);
 	const channel = result.channels[0];
 	assert.ok(channel && 'maximum' in channel);
-	assert.deepEqual(Array.from(channel.maximum), Array.from(new Float32Array([0.1, 0.2, 0.3, 0.4, 0, 0, 0, 0])));
+	assert.deepEqual(Array.from(channel.maximum), Array.from(Float32Array.of(0.1, 0.2, 0.3, 0.4, 0, 0, 0, 0)));
 });
 
 test('multichannel retained summaries share column boundaries at the same resolution', context => {
@@ -106,8 +106,8 @@ test('reprojected frequency colors and bands follow the cropped audio window', a
 	const projection = {
 		sampleRate: 100, peakBlockSize: 25,
 		bands: { low: plan, mid: plan, high: plan },
-		centroidHz: new Float32Array([10, 20, 30, 40]),
-		centroidWeight: new Float32Array([0.1, 0.2, 0.3, 0.4]),
+		centroidHz: Float32Array.of(10, 20, 30, 40),
+		centroidWeight: Float32Array.of(0.1, 0.2, 0.3, 0.4),
 	};
 	const rendering = reprojectPendingWaveform(plan, clip, 100, 4);
 	assert.ok(rendering);

@@ -108,7 +108,7 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 				await pluginRestoreGate.promise;
 				delayPluginRestore = false;
 			}
-			return { projectState: pluginState(instanceId), bytes: new Uint8Array([1]) };
+			return { projectState: pluginState(instanceId), bytes: Uint8Array.of(1) };
 		},
 		closeNativePluginInstance: async ({ instanceId }: Readonly<{ instanceId: string }>) => {
 			pluginCloses.push(instanceId);
@@ -235,7 +235,7 @@ export function useFakeAudioWorklet(context: Readonly<{ after(callback: () => vo
 				if (message.type === 'native-plugin-save-state') queueMicrotask(() => this.port.onmessage?.({
 					data: {
 						type: 'native-plugin-state', requestId: message.requestId,
-						bytes: new Uint8Array([1]), authentication: { status: 'authenticated' },
+						bytes: Uint8Array.of(1), authentication: { status: 'authenticated' },
 					},
 				}));
 				if (message.type === 'native-plugin-load-state') queueMicrotask(() => this.port.onmessage?.({

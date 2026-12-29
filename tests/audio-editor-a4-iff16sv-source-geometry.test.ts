@@ -60,7 +60,7 @@ test('IFF16SV source geometry honors exact byte views, opaque odd metadata and c
 	backing.set(bytes, 9);
 	const expected = { sampleRate: 48_000, frameCount: 4800, channelCount: 1 };
 	assert.deepEqual(inspectIff16svPcmSourceGeometry(backing.subarray(9, 9 + bytes.length)), expected);
-	const oddMetadata = Uint8Array.from([65, 78, 78, 79, 0, 0, 0, 1, 120, 0]);
+	const oddMetadata = Uint8Array.of(65, 78, 78, 79, 0, 0, 0, 1, 120, 0);
 	assert.deepEqual(inspectIff16svPcmSourceGeometry(form([oddMetadata, ...chunks(bytes).reverse()])), expected);
 });
 
@@ -73,7 +73,7 @@ test('unqualified loop, channel placement, compression, octave and inconsistent 
 		assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 	const sourceChunks = chunks(original), voice = sourceChunks[0]!, body = sourceChunks.at(-1)!;
-	const channelPlacement = Uint8Array.from([67, 72, 65, 78, 0, 0, 0, 4, 0, 0, 0, 6]);
+	const channelPlacement = Uint8Array.of(67, 72, 65, 78, 0, 0, 0, 4, 0, 0, 0, 6);
 	for (const bytes of [form([voice, voice, body]), form([voice, body, body]), form([body]), form([voice]),
 		form([voice, channelPlacement, body]), original.subarray(0, original.length - 1),
 		form([voice, ...Array.from({ length: 4096 }, () => new Uint8Array(8)), body])]) {

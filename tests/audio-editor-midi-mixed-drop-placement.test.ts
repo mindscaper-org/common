@@ -22,7 +22,7 @@ for (const order of [
 	const files = order.map(name => new File([Uint8Array.from(name.endsWith('.mid')
 		? writeMidiFile({ sampleRate: 48_000, tempos: [], signatures: [], tracks: [{ name: 'Notes', notes: [
 			{ id: 'n', channel: 0, pitch: 60, velocity: 100, startFrame: 0, durationFrames: 4800 },
-		] }] }) : name === 'Broken.wav' ? new Uint8Array([1, 2, 3])
+		] }] }) : name === 'Broken.wav' ? Uint8Array.of(1, 2, 3)
 			: encodeWav([new Float32Array(4800).fill(0.1)], { sampleRate: 48_000 }))], name));
 	await controller.actions.project.importFiles(files, { destination: 'timeline', trackId: 'bed', timelineStartFrame: 48_000 });
 	const project = controller.project; assert.ok(project);

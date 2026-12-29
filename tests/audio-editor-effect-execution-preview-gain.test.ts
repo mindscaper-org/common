@@ -108,8 +108,8 @@ test('Amplify preview and dialog preparation derive automatic gain from every co
 			}
 			if (endFrame === 8) {
 				return [trackId === 'track-a'
-					? new Float32Array([0.1, 0.9])
-					: new Float32Array([0.1, 0.95])];
+					? Float32Array.of(0.1, 0.9)
+					: Float32Array.of(0.1, 0.95)];
 			}
 			const preview = new Float32Array(endFrame - startFrame);
 			preview.set(trackId === 'track-a' ? [0.1, -0.1] : [0.2, 0.3]);

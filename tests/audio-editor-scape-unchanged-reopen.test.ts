@@ -19,7 +19,7 @@ async function fixture(context: TestContext, opaqueExtensions: Record<string, un
 	const project = createSoundscaperProject({ id: 'lp-reopen', title: 'LP side A', opaqueExtensions, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'lp-track', clipIds: [clip.id] })] });
 	const writer = await store.beginSourceWrite(source.storageKey, source);
-	await writer.write([Float32Array.from([0.5, -0.5, 0.25, -0.25])]);
+	await writer.write([Float32Array.of(0.5, -0.5, 0.25, -0.25)]);
 	await writer.commit();
 	await store.saveProject(project);
 	await controller.actions.project.open(project);
@@ -127,7 +127,7 @@ test('different valid archive audio under the same source identity still require
 	const { controller, store, project, runtime, source } = await fixture(context);
 	const alternateStore = { ...store,
 		loadProject: store.loadProject.bind(store),
-		async *readSourceChunks() { yield { channels: [Float32Array.from([-0.5, 0.5, -0.25, 0.25])] }; },
+		async *readSourceChunks() { yield { channels: [Float32Array.of(-0.5, 0.5, -0.25, 0.25)] }; },
 	};
 	const archive = await runtime.exportScapeProject(project, alternateStore);
 	assert.ok(archive.blob);

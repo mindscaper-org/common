@@ -351,7 +351,7 @@ test('Index Video stages exact selected-video timing authority beside raw decode
 					shotDetectionMode: request.shotDetectionMode ?? 'fast', selectionFence: videoFence,
 					inputs: [{ role, mediaType: role === 'video' ? 'video/mp4'
 						: 'application/vnd.soundscaper.frame-pack',
-					bytes: new Blob([new Uint8Array([1, 2, 3])], { type: role === 'video'
+					bytes: new Blob([Uint8Array.of(1, 2, 3)], { type: role === 'video'
 							? 'video/mp4' : 'application/vnd.soundscaper.frame-pack' }) }], outputs: [] };
 			},
 			describeSelectedVideoSourceTime: async () => ({ selectionFence: videoFence, descriptor }),
@@ -501,7 +501,7 @@ test('Make Highlights adds Qwen only after explicit editorial rerank opt-in', as
 				fastVideoPreparations += 1;
 				return { sourceId: 'video-source', operation: 'shot-detection', shotDetectionMode: 'fast',
 					selectionFence: videoFence, inputs: [{ role: 'video', mediaType: 'video/mp4',
-						bytes: new Blob([new Uint8Array([1, 2, 3])], { type: 'video/mp4' }) }], outputs: [] };
+						bytes: new Blob([Uint8Array.of(1, 2, 3)], { type: 'video/mp4' }) }], outputs: [] };
 			},
 			describeSelectedVideoSourceTime: async () => ({ selectionFence: videoFence, descriptor }),
 		},

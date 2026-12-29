@@ -21,7 +21,7 @@ async function fixture(context: TestContext, hooks: {
 	const store = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await store.close(); });
 	const writer = await store.beginSourceWrite('original', { sampleRate: 48000, channelCount: 1 });
-	await writer.write([new Float32Array([0.25, -0.5])]); await writer.commit();
+	await writer.write([Float32Array.of(0.25, -0.5)]); await writer.commit();
 	const child = createSoundscaperProject({ id: 'child', sampleRate: 48000, masterChannels: 1,
 		sources: [{ id: 'original', kind: 'audio', name: 'Input', sampleRate: 48000, channelCount: 1, frameCount: 2, storageKey: 'original' }],
 		tracks: [{ id: 'track', type: 'audio', name: 'Voice', clipIds: ['clip'] }],
@@ -82,7 +82,7 @@ test('the proxy renderer uses stored PCM, retains a fixed publication range, and
 	const output = await f.renderer.render(node, { sampleRate: 48000, channelCount: 1, frameCount: 4 });
 	const chunks = [];
 	for await (const chunk of f.store.readSourceChunks(String(output.source.storageKey))) chunks.push(chunk.channels[0]);
-	assert.deepEqual(chunks, [new Float32Array([0.25, -0.5, 0, 0])]);
+	assert.deepEqual(chunks, [Float32Array.of(0.25, -0.5, 0, 0)]);
 	assert.equal(f.pcmCopies(), 0);
 	assert.equal(f.disposed(), 1);
 	await output.discard();
@@ -122,7 +122,7 @@ test('an unavailable new child recording leaves the saved parent mix usable unti
 	assert.ok(await f.store.getSourceMetadata(installed.sourceId));
 	await assert.rejects(actions.refresh({ force: true }), /source media is missing/u);
 	const writer = await f.store.beginSourceWrite('new-recording', { sampleRate: 48000, channelCount: 1 });
-	await writer.write([new Float32Array([0.5, 0.75])]); await writer.commit();
+	await writer.write([Float32Array.of(0.5, 0.75)]); await writer.commit();
 	await actions.refresh();
 	assert.notEqual(readSubprojectLinks(parent)[0]?.sourceId, installed.sourceId);
 });
@@ -238,7 +238,7 @@ test('nested rendering uses current descendant PCM through valid temporary sourc
 		source: original, link: { id: 'link', projectId: 'child', libraryId: 'library', title: 'Child', sourceId: 'original',
 			followLatest: true, revision: 0, contentDigest: 'a'.repeat(64), sampleRate: 48000, channelCount: 1, frameCount: 2 } }) as SubprojectDocument;
 	const writer = await f.store.beginSourceWrite('changed', { sampleRate: 48000, channelCount: 1 });
-	await writer.write([new Float32Array([-0.25, 0.125])]); await writer.commit();
+	await writer.write([Float32Array.of(-0.25, 0.125)]); await writer.commit();
 	const child = applySoundscaperProjectCommand(f.child, { type: 'batch', commands: [
 		{ type: 'source/add', source: { ...original, id: 'changed', storageKey: 'changed' } },
 		{ type: 'clip/replace-source', clipId: 'clip', sourceId: 'changed' },
@@ -248,7 +248,7 @@ test('nested rendering uses current descendant PCM through valid temporary sourc
 	const output = await f.renderer.render(node, { sampleRate: 48000, channelCount: 1, frameCount: 2 });
 	const chunks = [];
 	for await (const chunk of f.store.readSourceChunks(String(output.source.storageKey))) chunks.push(chunk.channels[0]);
-	assert.deepEqual(chunks, [new Float32Array([-0.25, 0.125])]);
+	assert.deepEqual(chunks, [Float32Array.of(-0.25, 0.125)]);
 	assert.equal(middle.sources[0]!.storageKey, 'original');
 	assert.deepEqual((await f.store.listSources()).map(source => source.id).sort(), ['changed', 'original', output.source.id].sort());
 });
@@ -267,7 +267,7 @@ test('nested links share identical child output while other geometries render in
 	const output = await f.renderer.render(node, { sampleRate: 48000, channelCount: 1, frameCount: 2 });
 	const pcm = [];
 	for await (const chunk of f.store.readSourceChunks(String(output.source.storageKey))) pcm.push(chunk.channels[0]);
-	assert.deepEqual(pcm, [new Float32Array([0.25, -0.5])]);
+	assert.deepEqual(pcm, [Float32Array.of(0.25, -0.5)]);
 	assert.equal(f.disposed(), 3);
 	assert.deepEqual((await f.store.listSources()).map(source => source.id).sort(), ['original', output.source.id].sort());
 });

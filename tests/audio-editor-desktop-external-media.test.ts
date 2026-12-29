@@ -15,7 +15,7 @@ import { createExternalMediaAudioDecoder } from '../src/common/editor/controller
 import { enabledVideoAudioTrackFixture } from './helpers/native-video-audio-tail-fixture.ts';
 
 const original = new Blob(['external audio'], { type: 'audio/mpeg' });
-const channels = [new Float32Array([0.25, -0.5, 0.75, 0])];
+const channels = [Float32Array.of(0.25, -0.5, 0.75, 0)];
 const pcm = new Uint8Array(20);
 new DataView(pcm.buffer).setUint32(0, 4, true);
 pcm.set(new Uint8Array(packPlanarFloat32(channels)), 4);

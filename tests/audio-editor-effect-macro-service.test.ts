@@ -23,7 +23,7 @@ test('macro rendering neutralizes mixer state and commits one immutable result',
 	const harness = createHarness();
 	const pending = harness.service.runEffectMacro(REQUEST);
 	assert.equal(harness.processing, true);
-	harness.render.resolve({ channels: [new Float32Array([0.25, 0.5])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 	assert.equal(harness.persisted.length, 1);
 	assert.equal(harness.processing, false);
@@ -33,7 +33,7 @@ test('macro rendering neutralizes mixer state and commits one immutable result',
 test('an effect macro renders every selected track before one atomic result batch', async () => {
 	const harness = createHarness({ multipleTargets: true });
 	const pending = harness.service.runEffectMacro(REQUEST);
-	harness.render.resolve({ channels: [new Float32Array([0.25, 0.5])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 	assert.equal(harness.snapshots.length, 2);
 	assert.equal(harness.persisted.length, 0);
@@ -67,7 +67,7 @@ test('a realtime macro renders only the selected clip on an overlapping track', 
 		}],
 	} });
 	const pending = harness.service.runEffectMacro(REQUEST);
-	harness.render.resolve({ channels: [new Float32Array([0.25, 0.5])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 	const snapshot = harness.snapshots[0] as { tracks: Array<{ clipIds: string[] }> };
 	assert.deepEqual(snapshot.tracks[0]!.clipIds, ['selected']);
@@ -90,7 +90,7 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 		trackId: 'track-a',
 		effects: [restoration.effects[0]!],
 	});
-	harness.render.resolve({ channels: [new Float32Array([0.25, 0.5])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 
 	const snapshot = harness.snapshots[0] as {
@@ -119,7 +119,7 @@ test('macro completion from a switched project cannot persist or publish success
 	const pending = harness.service.runEffectMacro(REQUEST);
 	const publicationsBeforeSwitch = harness.publications;
 	harness.switchProject();
-	harness.render.resolve({ channels: [new Float32Array([0.25])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25)] });
 	await assert.rejects(pending, { code: 'PROJECT_CHANGED' });
 	assert.equal(harness.persisted.length, 0);
 	assert.equal(harness.processing, false);
@@ -130,7 +130,7 @@ test('macro completion from a switched project cannot persist or publish success
 test('project switching during macro persistence fences stale commit and publication', async () => {
 	const harness = createHarness({ deferPersistence: true });
 	const pending = harness.service.runEffectMacro(REQUEST);
-	harness.render.resolve({ channels: [new Float32Array([0.25])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25)] });
 	await harness.persistenceStarted.promise;
 	const publicationsBeforeSwitch = harness.publications;
 
@@ -149,7 +149,7 @@ test('project switching during macro persistence fences stale commit and publica
 test('a superseding macro task fences stale persistence and cleanup publication', async () => {
 	const harness = createHarness({ deferPersistence: true });
 	const pending = harness.service.runEffectMacro(REQUEST);
-	harness.render.resolve({ channels: [new Float32Array([0.25])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25)] });
 	await harness.persistenceStarted.promise;
 	const publicationsBeforeSupersession = harness.publications;
 
@@ -173,7 +173,7 @@ test('cancelling a run aborts it without persisting anything', async () => {
 	// run takes, so nothing half-rendered reaches the project.
 	const harness = createHarness({ deferPersistence: true });
 	const pending = harness.service.runEffectMacro(REQUEST);
-	harness.render.resolve({ channels: [new Float32Array([0.25])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25)] });
 	await harness.persistenceStarted.promise;
 
 	assert.equal(harness.service.cancelEffectMacro(), true);
@@ -253,7 +253,7 @@ test('a macro that mixes realtime and offline steps chains one into the next', a
 			{ id: 'effect-c', type: 'audacity-normalize', params: {} },
 		],
 	});
-	harness.render.resolve({ channels: [new Float32Array([0.25, 0.5])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 
 	// The realtime run renders from the timeline, then each offline step is

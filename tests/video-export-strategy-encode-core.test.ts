@@ -51,7 +51,7 @@ function request(overrides: Record<string, unknown> = {}): ProductVideoExportStr
 function browser(overrides: Record<string, unknown> = {}): VideoKeyframeVideoEncoderResult {
 	return {
 		format: 'mp4', extension: '.mp4', mimeType: 'video/mp4',
-		bytes: new Uint8Array([1, 2]), byteLength: 2, videoEncoder: 'ffmpeg', ...overrides,
+		bytes: Uint8Array.of(1, 2), byteLength: 2, videoEncoder: 'ffmpeg', ...overrides,
 	} as VideoKeyframeVideoEncoderResult;
 }
 
@@ -97,7 +97,7 @@ test('the shared export request rejects Blob and audio mix drift using caller wo
 
 test('the shared result projections enforce identity, bytes, and chunks before publication', () => {
 	const byteResult = projectVideoExportBrowserResult(browser(), plan(), ERRORS);
-	assert.deepEqual(byteResult.bytes, new Uint8Array([1, 2]));
+	assert.deepEqual(byteResult.bytes, Uint8Array.of(1, 2));
 	assert.throws(() => projectVideoExportBrowserResult(browser({ extension: '.webm' }), plan(), ERRORS),
 		{ name: 'Error', message: ERRORS.identity });
 	assert.throws(() => projectVideoExportBrowserResult(browser({ byteLength: 3 }), plan(), ERRORS),

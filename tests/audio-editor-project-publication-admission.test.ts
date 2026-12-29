@@ -18,7 +18,7 @@ test('project revision publication counts exact canonical UTF-8 payloads twice',
 		id: 'project-non-ascii',
 		title: 'Grüße 🎛️',
 		opaqueExtensions: {
-			bytes: new Uint8Array([0, 1, 254, 255]),
+			bytes: Uint8Array.of(0, 1, 254, 255),
 			buffer: Uint8Array.of(2, 3, 4).buffer,
 		},
 	};

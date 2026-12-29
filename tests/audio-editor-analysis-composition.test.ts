@@ -34,7 +34,7 @@ function fixture(enabled = true) {
 		analyzeChannels: async (...args) => { workerCalls.push(args); return { rmsDbfs: -18 }; },
 		renderSnapshot: async (...args) => {
 			renders.push(args);
-			return { length: 4, sampleRate: 48000, numberOfChannels: 1, getChannelData: () => new Float32Array([0.1, -0.1, 0.2, -0.2]) };
+			return { length: 4, sampleRate: 48000, numberOfChannels: 1, getChannelData: () => Float32Array.of(0.1, -0.1, 0.2, -0.2) };
 		},
 		store: { loadAnalysis: async () => null, saveAnalysis: async (_key, value) => { saved.push(value); } },
 		taskProgress: { async run(kind, label, operation) {

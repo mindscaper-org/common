@@ -135,7 +135,7 @@ function createContext() {
 test('Nyquist host properties expose Audacity-compatible project, selection, and clip values', () => {
 	const harness = createHarness();
 	const properties = harness.service.nyquistHostProperties(
-		harness.target, [harness.target], 0, [new Float32Array([0.5, -0.25])], { name: 'Prompt' },
+		harness.target, [harness.target], 0, [Float32Array.of(0.5, -0.25)], { name: 'Prompt' },
 	);
 	assert.deepEqual(properties.AUDACITY, { VERSION: [3, 7, 7], LANGUAGE: 'de-DE' });
 	assert.equal(properties.PROJECT.RATE, 1_000);
@@ -168,7 +168,7 @@ test('Nyquist host properties project musical clips and expose the tempo active 
 	});
 	const target = { ...harness.target, startFrame: 3_000, endFrame: 3_400, durationFrames: 400 };
 	const properties = harness.service.nyquistHostProperties(
-		target, [target], 0, [new Float32Array([0.5])], { name: 'Prompt' },
+		target, [target], 0, [Float32Array.of(0.5)], { name: 'Prompt' },
 	);
 
 	assert.equal(properties.PROJECT.TEMPO, 60);
@@ -189,7 +189,7 @@ test('Nyquist resolves the active event in a maximum-size tempo map without orig
 	const target = { ...harness.target, startFrame: 9_000_000, endFrame: 9_000_400 };
 	const startedAt = performance.now();
 	const properties = harness.service.nyquistHostProperties(
-		target, [target], 0, [new Float32Array([0.5])], { name: 'Prompt' },
+		target, [target], 0, [Float32Array.of(0.5)], { name: 'Prompt' },
 	);
 	const elapsed = performance.now() - startedAt;
 	assert.ok(properties.PROJECT.TEMPO > 0);
@@ -203,7 +203,7 @@ test('Nyquist source selection uses native frame seconds and retains the owning 
 		track: { ...harness.target.track, id: 'source-editor:source-a' },
 		startFrame: 8_820, endFrame: 17_640, durationFrames: 8_820 };
 	const properties = harness.service.nyquistHostProperties(
-		target, [target], 0, [new Float32Array([0.25])], {},
+		target, [target], 0, [Float32Array.of(0.25)], {},
 	);
 	assert.equal(properties.SELECTION.START, 0.2);
 	assert.equal(properties.SELECTION.END, 0.4);
@@ -228,7 +228,7 @@ test('Nyquist selected tracks count each owning track once across selected clips
 	const second = { ...first, clipId: 'clip-b', clipIds: ['clip-b'], startFrame: 400, endFrame: 800 };
 	for (const [index, target] of [first, second].entries()) {
 		const properties = harness.service.nyquistHostProperties(
-			target, [first, second], index, [new Float32Array([0.25])], {},
+			target, [first, second], index, [Float32Array.of(0.25)], {},
 		);
 		assert.deepEqual(properties.SELECTION.TRACKS, [1]);
 		assert.equal(properties.TRACK.INDEX, 1);
@@ -242,7 +242,7 @@ test('Nyquist selected tracks retain distinct owning audio tracks across clips',
 	const second = { ...harness.target, track: secondTrack, clipId: 'clip-b', clipIds: ['clip-b'] };
 	const targets = [harness.target, second, harness.target];
 	for (const [index, target] of targets.entries()) {
-		const properties = harness.service.nyquistHostProperties(target, targets, index, [new Float32Array([0.25])], {});
+		const properties = harness.service.nyquistHostProperties(target, targets, index, [Float32Array.of(0.25)], {});
 		assert.deepEqual(properties.SELECTION.TRACKS, [1, 2]);
 		assert.equal(properties.TRACK.INDEX, index === 1 ? 2 : 1);
 	}
@@ -255,7 +255,7 @@ test('Nyquist host properties fall back to the cursor and request for an untarge
 		null,
 		[null],
 		2,
-		[new Float32Array([0.25]), new Float32Array([-0.25])],
+		[Float32Array.of(0.25), Float32Array.of(-0.25)],
 		{ name: 'Generated' },
 	);
 	assert.equal(properties.PROJECT.NAME, '');
@@ -271,7 +271,7 @@ test('Nyquist host properties fall back to the cursor and request for an untarge
 
 test('preview setup cannot publish into a project that changed while audio context resumed', async () => {
 	const harness = createHarness({ deferContext: true });
-	const pending = harness.service.playNyquistPreview([new Float32Array([0.5])], 1_000);
+	const pending = harness.service.playNyquistPreview([Float32Array.of(0.5)], 1_000);
 	harness.switchProject();
 	harness.contextDeferred.resolve(harness.context);
 	await assert.rejects(pending, { code: 'PROJECT_CHANGED' });
@@ -281,7 +281,7 @@ test('preview setup cannot publish into a project that changed while audio conte
 
 test('preview completion publishes only while its project and source are current', async () => {
 	const harness = createHarness();
-	await harness.service.playNyquistPreview([new Float32Array([0.5])], 1_000);
+	await harness.service.playNyquistPreview([Float32Array.of(0.5)], 1_000);
 	const source = harness.context.sources[0]!;
 	assert.equal(source.started, 1);
 	harness.switchProject();
@@ -400,7 +400,7 @@ test('an already-aborted preview signal fails before creating a source', async (
 	const controller = new AbortController();
 	controller.abort('cancelled');
 	await assert.rejects(
-		() => harness.service.playNyquistPreview([new Float32Array([0.5])], 1_000, controller.signal),
+		() => harness.service.playNyquistPreview([Float32Array.of(0.5)], 1_000, controller.signal),
 		{ name: 'AbortError' },
 	);
 	assert.equal(harness.context.sources.length, 0);

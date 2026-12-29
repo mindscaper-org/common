@@ -35,8 +35,8 @@ test('an unrecognized layout is a refusal at plan build', () => {
 });
 
 test('the layout the plan states is the downmix the staged mix actually receives', () => {
-	const left = Float32Array.from([1, 1, 1]);
-	const right = Float32Array.from([-1, 0, 1]);
+	const left = Float32Array.of(1, 1, 1);
+	const right = Float32Array.of(-1, 0, 1);
 
 	assert.deepEqual(
 		applyMediaChannelMapping([left, right], String(stagedAudio(exportPlan({ audioLayout: 'mono' })).channelLayout))

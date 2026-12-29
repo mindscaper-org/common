@@ -47,7 +47,7 @@ test('midtone signed half ties round toward positive infinity while black and wh
 });
 
 test('dense seven-bin local contrast has independent positive, softening and fractional gradient goldens', async () => {
-	const pixels = new Uint8Array([64,64,64,255,128,128,128,255,192,192,192,255]);
+	const pixels = Uint8Array.of(64,64,64,255,128,128,128,255,192,192,192,255);
 	for (const [amount, expected] of [[100,[49,128,206]],[-100,[79,128,178]],[50,[57,128,199]],[37.125,[59,128,197]]] as const) {
 		const output = await withClarityPixelFrameV1({ frame: frame(pixels, 3), effect: effect(amount) }, view => [...view.pixels], { limits });
 		assert.deepEqual(output, expected.flatMap(value => [value,value,value,255]));
@@ -62,7 +62,7 @@ test('independent BigInt neighborhoods qualify all256 alpha, common-color offset
 		assert.deepEqual(output, reference(pixels,16,amount));
 		assert.deepEqual(output.filter((_, n) => n%4 === 3), Array.from({ length: 256 }, (_, n) => n));
 	}
-	const hidden = new Uint8Array([255,0,255,0,64,128,192,127,0,255,0,0]);
+	const hidden = Uint8Array.of(255,0,255,0,64,128,192,127,0,255,0,0);
 	assert.deepEqual(await withClarityPixelFrameV1({ frame: frame(hidden,3), effect: effect(100) }, view => [...view.pixels], { limits }), [...hidden]);
 });
 

@@ -63,7 +63,7 @@ function createHarness(options: HarnessOptions = {}) {
 		async readOutput(path) {
 			events.push(`read:${path}`);
 			if (options.failReadOutput) throw new Error('the output was not written');
-			return options.output ?? new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
+			return options.output ?? Uint8Array.of(0, 0, 0, 24, 102, 116, 121, 112);
 		},
 		async deletePath(path) {
 			deleted.push(path);

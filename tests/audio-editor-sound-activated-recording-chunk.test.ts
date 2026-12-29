@@ -9,8 +9,8 @@ import { createSoundActivatedRecordingGate } from '../src/common/editor/controll
 test('filters one recorder chunk into exact absolute active segments', () => {
 	const gate = createSoundActivatedRecordingGate({ thresholdDb: -20, hysteresisDb: 6, holdFrames: 0 });
 	gate.arm();
-	const left = Float32Array.from([0, 0.5, 0, 0.25]);
-	const right = Float32Array.from([0, -0.4, 0, -0.2]);
+	const left = Float32Array.of(0, 0.5, 0, 0.25);
+	const right = Float32Array.of(0, -0.4, 0, -0.2);
 	const result = filterSoundActivatedRecordingChunk(gate, {
 		frameStart: 100,
 		frames: 4,
@@ -39,18 +39,18 @@ test('returns no PCM while armed below threshold and preserves gate state on mal
 	assert.deepEqual(filterSoundActivatedRecordingChunk(gate, {
 		frameStart: 0,
 		frames: 2,
-		channels: [Float32Array.from([0, 0])],
+		channels: [Float32Array.of(0, 0)],
 	}).segments, []);
 	assert.equal(gate.state, 'armed');
 	assert.throws(() => filterSoundActivatedRecordingChunk(gate, {
 		frameStart: 2,
 		frames: 3,
-		channels: [Float32Array.from([1, 1])],
+		channels: [Float32Array.of(1, 1)],
 	}), /frame count/iu);
 	assert.throws(() => filterSoundActivatedRecordingChunk(gate, {
 		frameStart: -1,
 		frames: 2,
-		channels: [Float32Array.from([1, 1])],
+		channels: [Float32Array.of(1, 1)],
 	}), /start frame/iu);
 	assert.equal(gate.state, 'armed');
 });

@@ -72,7 +72,7 @@ test('flat, linear and highest-frequency interiors preserve bytes while both alp
 		const output=await withTexturePixelFrameV1({frame:frame(source,16),effect:effect(amount)},view=>[...view.pixels],{limits});
 		assert.deepEqual(output,reference(source,16,amount));assert.deepEqual(output.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
 	}
-	const transparent=new Uint8Array([255,0,255,0,64,128,192,1,0,255,0,0]);
+	const transparent=Uint8Array.of(255,0,255,0,64,128,192,1,0,255,0,0);
 	assert.deepEqual(await withTexturePixelFrameV1({frame:frame(transparent,3),effect:effect()},view=>[...view.pixels],{limits}),[...transparent]);
 });
 

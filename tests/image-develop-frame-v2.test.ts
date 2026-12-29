@@ -21,7 +21,7 @@ const ref = { storageKey: `lut-sha256:${sha}`, sha256: sha, byteLength: BODY.byt
 const descriptor = { schemaVersion: 1 as const, width: 1, height: 1, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const };
 
 test('neutral resource-aware owner and Photo facade deliver identical literal natural pixels without changing the source', async () => {
-	const frame = { descriptor, pixels: new Uint8Array([64, 128, 192, 127]) };
+	const frame = { descriptor, pixels: Uint8Array.of(64, 128, 192, 127) };
 	const develop = { ...defaultImageDevelopStateV2(), effects: [{ id: 'profile', type: 'cube-lut-profile-v1', enabled: true, params: { lut: ref } }] };
 	const source: CubeLutSourcePortV1 = { async withBytes(reference, consume) { assert.equal(this, source); assert.deepEqual(reference, ref); return consume(BODY); } };
 	for (const render of [(consume: (view: { frame: { pixels: Uint8Array } }) => number[]) => withImageDevelopFrameV2({ frame, develop }, consume, LIMITS, { source }),

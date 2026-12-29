@@ -49,7 +49,7 @@ test('legacy capture publishes one initialized take and releases its start guard
 	await recorderOptions.onChunk({
 		frameStart: 0,
 		frames: 2,
-		channels: [Float32Array.from([0.5, -0.25])],
+		channels: [Float32Array.of(0.5, -0.25)],
 	});
 	assert.ok(fixture.state.inputMeterDb > -7 && fixture.state.inputMeterDb < -5);
 	assert.equal(fixture.previewPublishes(), 1);

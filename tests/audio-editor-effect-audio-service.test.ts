@@ -238,7 +238,7 @@ test('project switching during selection-effect persistence fences stale commit 
 		projectDurationFrames: () => 4,
 		projectSampleRate: () => 1_000,
 		publishDocumentSnapshot: () => { publications += 1; },
-		renderDryTrackRange: async () => [new Float32Array([0.1, -0.2, 0.3, -0.4])],
+		renderDryTrackRange: async () => [Float32Array.of(0.1, -0.2, 0.3, -0.4)],
 		resolveInteractiveAudacityParams: (_type: unknown, params: unknown) => params,
 		runSelectionEffectWorker: async (request: Readonly<{ channels: Float32Array[] }>) => ({
 			channels: request.channels,
@@ -287,7 +287,7 @@ test('dry render completion is rejected after a project switch', async () => {
 	const harness = createHarness({ deferRender: true });
 	const pending = harness.service.renderDryTrackRange('track-a', 100, 200);
 	harness.switchProject();
-	harness.render.resolve({ channels: [new Float32Array([0.2])] });
+	harness.render.resolve({ channels: [Float32Array.of(0.2)] });
 	await assert.rejects(pending, { code: 'PROJECT_CHANGED' });
 });
 
@@ -297,7 +297,7 @@ test('rack-prefix rendering excludes the profiled effect and always disposes its
 		{ id: 'noise', type: 'audacity-noise-reduction', params: {}, enabled: false },
 		'track', 100, 4_100, 1, 'track-a',
 	);
-	assert.deepEqual(channels[0], new Float32Array([0.3]));
+	assert.deepEqual(channels[0], Float32Array.of(0.3));
 	assert.deepEqual(harness.snapshots[0]?.tracks[0]?.effects?.map((effect) => effect.id), ['before']);
 	assert.equal(harness.prefixDisposals, 1);
 });

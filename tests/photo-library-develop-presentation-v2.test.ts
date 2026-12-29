@@ -18,7 +18,7 @@ const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${Array.from({ length: 8 }
 const SHA = createHash('sha256').update(BODY).digest('hex');
 const REFERENCE = { storageKey: `lut-sha256:${SHA}`, sha256: SHA, byteLength: BODY.byteLength, size: 2, domainMin: [0, 0, 0] as const, domainMax: [1, 1, 1] as const };
 const recipe = () => ({ ...defaultImageDevelopStateV2(), effects: [{ id: 'lut', type: 'cube-lut-profile-v1' as const, enabled: true, params: { lut: structuredClone(REFERENCE) } }] });
-const frame = (): PixelFrameV1 => ({ descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: new Uint8Array([64, 128, 192, 127]) });
+const frame = (): PixelFrameV1 => ({ descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: Uint8Array.of(64, 128, 192, 127) });
 const targets = () => ({ before: {} as HTMLCanvasElement, after: {} as HTMLCanvasElement });
 function preview() {
 	const source = frame();

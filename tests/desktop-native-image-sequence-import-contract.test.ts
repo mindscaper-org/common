@@ -51,7 +51,7 @@ test('image-sequence control admission accepts every exact operation shape', () 
 		{ operation: 'begin', schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: 'project-one', projectRevision: 4 },
 		{ operation: 'write', transactionId: TRANSACTION_ID, asset: 'pack', offset: 0,
-			bytes: new Uint8Array([1]) },
+			bytes: Uint8Array.of(1) },
 		{ operation: 'prepare-write', transactionId: TRANSACTION_ID, asset: 'pack', offset: 0,
 			binding: {} },
 		{ operation: 'await-write', transactionId: TRANSACTION_ID, asset: 'pack', offset: 0,
@@ -98,7 +98,7 @@ test('image-sequence control admission enforces the MessagePort write policy', (
 	assert.throws(
 		() => assertFramescaperNativeImageSequenceImportRequest({
 			operation: 'write', transactionId: TRANSACTION_ID, asset: 'pack', offset: 0,
-			bytes: new Uint8Array([1]),
+			bytes: Uint8Array.of(1),
 		}, { allowDirectWrite: false }),
 		/MessagePort data plane/iu,
 	);
@@ -335,7 +335,7 @@ test('image-sequence recovery parses and freezes authenticated asset references'
 test('image-sequence recovery rejects malformed JSON and UTF-8', () => {
 	for (const bytes of [
 		new TextEncoder().encode('{'),
-		Uint8Array.from([0xc3, 0x28]),
+		Uint8Array.of(0xc3, 0x28),
 	]) {
 		assert.throws(
 			() => parseFramescaperNativeImageSequenceManifest(bytes, TRANSACTION_ID),

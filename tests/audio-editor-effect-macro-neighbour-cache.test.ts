@@ -45,10 +45,10 @@ function fixture(contextCacheBytes: number, cancelAfterFirst = false) {
 
 test('a macro reuses identical authored neighbours while processing the evolving selection', async () => {
 	const value = fixture(1_024);
-	const result = await value.runner.runSegments(value.segments, [new Float32Array([0.1, 0.2, 0.3, 0.4])], value.target);
+	const result = await value.runner.runSegments(value.segments, [Float32Array.of(0.1, 0.2, 0.3, 0.4)], value.target);
 	assert.deepEqual(value.renders, [[872, 1_000], [1_004, 1_132]]);
 	assert.deepEqual(value.neighbours[0], value.neighbours[1]);
-	assert.deepEqual(result, [new Float32Array([2.1, 2.2, 2.3, 2.4])]);
+	assert.deepEqual(result, [Float32Array.of(2.1, 2.2, 2.3, 2.4)]);
 	// Cache lifetime ends with a run; a later run reads the current authored PCM again.
 	await value.runner.runSegments(value.segments, [new Float32Array(4)], value.target);
 	assert.equal(value.renders.length, 4);

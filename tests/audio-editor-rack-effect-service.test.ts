@@ -441,7 +441,7 @@ test('rack stack validation and materialization preserve metadata and degraded e
 		),
 		/Noise profile/u,
 	);
-	harness.state.audacityNoiseProfile = { meanPowers: new Float32Array([0.25]) };
+	harness.state.audacityNoiseProfile = { meanPowers: Float32Array.of(0.25) };
 	const withProfile = harness.service.materializeRackEffect(
 		noiseReduction, 'track', 'track-1', { requireNoiseProfile: true },
 	);

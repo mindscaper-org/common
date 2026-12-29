@@ -63,15 +63,15 @@ test('desktop audio.com proxy restricts routes and uploads and drops renderer-co
 	assert.equal((await proxy(request('/uploads', { method: 'GET' }))).status, 405);
 	assert.equal((await proxy(new Request(`https://evil.example/_desktop/audiocom/api/audiocom/usage`))).status, 404);
 	const headers = { 'Content-Type': 'audio/wav', 'X-Audiocom-Content-Length': '4', 'X-Audiocom-Filename': 'clip.wav', Cookie: 'renderer', 'X-Forwarded-For': 'renderer' };
-	const upload = await proxy(request('/uploads?title=Bird&listed=0&downloadable=0', { method: 'POST', headers, body: new Uint8Array([1, 2, 3, 4]) }));
+	const upload = await proxy(request('/uploads?title=Bird&listed=0&downloadable=0', { method: 'POST', headers, body: Uint8Array.of(1, 2, 3, 4) }));
 	assert.equal(upload.status, 204);
 	assert.equal(calls[0]?.get('content-length'), '4');
 	assert.equal(calls[0]?.get('x-audiocom-content-length'), '4');
 	assert.equal(calls[0]?.get('x-audiocom-filename'), 'clip.wav');
 	assert.equal(calls[0]?.get('cookie'), null);
 	assert.equal(calls[0]?.get('x-forwarded-for'), null);
-	assert.equal((await proxy(request('/uploads', { method: 'POST', headers: { ...headers, 'X-Audiocom-Content-Length': '100000001' }, body: new Uint8Array([1]) }))).status, 400);
-	assert.equal((await proxy(request('/uploads', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/x-sqlite3' }, body: new Uint8Array([1]) }))).status, 400);
+	assert.equal((await proxy(request('/uploads', { method: 'POST', headers: { ...headers, 'X-Audiocom-Content-Length': '100000001' }, body: Uint8Array.of(1) }))).status, 400);
+	assert.equal((await proxy(request('/uploads', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/x-sqlite3' }, body: Uint8Array.of(1) }))).status, 400);
 });
 
 test('desktop audio.com stores sessions with safeStorage and uses memory when secure storage is unavailable', async (context) => {
@@ -106,7 +106,7 @@ test('desktop audio.com preview streams ranges without exposing credentials or u
 		fetchImpl: async (_url, init) => {
 			forwarded = new Headers(init?.headers);
 			assert.equal(init?.redirect, 'error');
-			return new Response(new Uint8Array([1, 2, 3]), { status: 206,
+			return new Response(Uint8Array.of(1, 2, 3), { status: 206,
 				headers: { 'Content-Range': 'bytes 0-2/12', 'Accept-Ranges': 'bytes', 'Set-Cookie': 'secret=token', 'Content-Type': 'audio/mpeg' },
 			});
 		},
@@ -118,7 +118,7 @@ test('desktop audio.com preview streams ranges without exposing credentials or u
 	assert.equal(response.headers.get('content-range'), 'bytes 0-2/12');
 	assert.equal(response.headers.get('accept-ranges'), 'bytes');
 	assert.equal(response.headers.get('set-cookie'), null);
-	assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([1, 2, 3]));
+	assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(1, 2, 3));
 	assert.equal((await proxy(request('/preview?url=x', { headers: { Range: 'bytes=0-2,4-6' } }))).status, 400);
 });
 

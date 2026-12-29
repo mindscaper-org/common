@@ -11,7 +11,7 @@ test('timeline project saves retain the selected browser handle for later file p
 	assert.equal(prepared.mode, 'stream');
 	if (prepared.mode !== 'stream') throw new Error('Expected a direct save.');
 	const stream = await prepared.createWritable(1), writer = stream.getWriter();
-	await writer.write(new Uint8Array([7])); await writer.close(); writer.releaseLock();
+	await writer.write(Uint8Array.of(7)); await writer.close(); writer.releaseLock();
 	assert.deepEqual(await prepared.commit(), { method: 'file-system-access', fileName: 'Project.sscape', size: 1, fileHandle: handle });
 });
 

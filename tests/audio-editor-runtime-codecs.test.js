@@ -19,7 +19,7 @@ import {
 } from './helpers/audio-editor-runtime-harness.js';
 
 test('WAV encoder writes valid PCM and float headers and supports chunk emission', async () => {
-	const pcm = encodeWav([Float32Array.from([-1, 0, 1])], {
+	const pcm = encodeWav([Float32Array.of(-1, 0, 1)], {
 		sampleRate: 48000,
 		bitDepth: 16,
 		dither: false,

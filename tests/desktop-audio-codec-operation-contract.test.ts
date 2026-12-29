@@ -35,7 +35,7 @@ const ENCODE_FIXTURES = Object.freeze([
 
 test('all seven canonical encode formats normalize to owned bounded requests', () => {
 	for (const fixture of ENCODE_FIXTURES) {
-		const source = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0]);
+		const source = Uint8Array.of(0, 0, 0, 0, 0, 0, 0, 0);
 		const request = normalizeDesktopAudioCodecRequest({
 			operation: 'audio-encode',
 			format: fixture.format,
@@ -57,7 +57,7 @@ test('all seven canonical encode formats normalize to owned bounded requests', (
 
 test('decode normalization fixes interleaved f32le and leaves source geometry unresolved', () => {
 	const request = normalizeDesktopAudioCodecRequest({
-		operation: 'audio-decode', format: 'aac-m4a', input: new Uint8Array([1, 2, 3]),
+		operation: 'audio-decode', format: 'aac-m4a', input: Uint8Array.of(1, 2, 3),
 		sampleRate: null, channelCount: null, settings: { sampleFormat: 'f32le' },
 		maximumOutputBytes: 8_192,
 	});
@@ -203,7 +203,7 @@ test('result builders return owned closed bytes and renderer metadata', () => {
 	assertDesktopAudioCodecResult(decoded);
 
 	const encode = normalizeDesktopAudioCodecRequest(encodeRequest('mp3'));
-	const encoded = createDesktopAudioCodecResult(encode, new Uint8Array([1, 2, 3]));
+	const encoded = createDesktopAudioCodecResult(encode, Uint8Array.of(1, 2, 3));
 	assert.deepEqual(encoded.metadata, {
 		kind: 'encoded-audio', format: 'mp3', mimeType: 'audio/mpeg', fileExtension: '.mp3',
 		sampleRate: 44_100, channelCount: 2, frameCount: 1,
@@ -211,7 +211,7 @@ test('result builders return owned closed bytes and renderer metadata', () => {
 	assertDesktopAudioCodecResult(encoded);
 
 	const flac = createDesktopAudioCodecResult(
-		normalizeDesktopAudioCodecRequest(encodeRequest('flac')), new Uint8Array([1, 2, 3]),
+		normalizeDesktopAudioCodecRequest(encodeRequest('flac')), Uint8Array.of(1, 2, 3),
 	);
 	assert.deepEqual(flac.metadata, {
 		kind: 'encoded-audio', format: 'flac', mimeType: 'audio/flac', fileExtension: '.flac',
@@ -339,7 +339,7 @@ test('24-bit FLAC plans declare their raw sample precision explicitly', () => {
 
 function decodeRequest(): Record<string, unknown> {
 	return {
-		operation: 'audio-decode', format: 'flac', input: new Uint8Array([1, 2, 3]),
+		operation: 'audio-decode', format: 'flac', input: Uint8Array.of(1, 2, 3),
 		sampleRate: null, channelCount: null, settings: { sampleFormat: 'f32le' },
 		maximumOutputBytes: 8_192,
 	};

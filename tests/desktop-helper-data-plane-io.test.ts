@@ -74,7 +74,7 @@ test('tamper, reordering, oversize chunks, and early completion remove the parti
 	for (const message of [
 		{
 			dataPlaneVersion: 1, type: 'chunk', streamId: 'ab'.repeat(20), sequence: 1,
-			offset: 0, bytes: new Uint8Array([1]),
+			offset: 0, bytes: Uint8Array.of(1),
 		},
 		{
 			dataPlaneVersion: 1, type: 'chunk', streamId: 'ab'.repeat(20), sequence: 0,

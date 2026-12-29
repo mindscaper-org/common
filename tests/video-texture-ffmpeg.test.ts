@@ -37,7 +37,7 @@ test('pinned Texture graph preserves all256 alpha and independent BigInt dual ne
 			view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}});
 		assert.deepEqual(cpu,expected);assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
 	}
-	const hidden=new Uint8Array([255,0,255,0,64,128,192,1,0,255,0,0]);assert.deepEqual(execute(hidden,3,[{texture:100}]),[...hidden]);
+	const hidden=Uint8Array.of(255,0,255,0,64,128,192,1,0,255,0,0);assert.deepEqual(execute(hidden,3,[{texture:100}]),[...hidden]);
 });
 
 test('two Texture phases and an owning curve compose exact scoped labels; copied compiled operations refuse before graph mutation',()=>{

@@ -112,7 +112,7 @@ test('legacy capture observes omitted stereo metadata before reserving and stori
 		assert.deepEqual(fixture.previewWidths, [2]);
 		assert.deepEqual(fixture.resamplerWidths, [2]);
 		const capture = fixture.recorderOptions(); assert.ok(capture);
-		const left = Float32Array.from([.8, -.8]); const right = new Float32Array(2);
+		const left = Float32Array.of(.8, -.8); const right = new Float32Array(2);
 		await capture.onChunk({ frameStart: 0, frames: 2, channels: [left, right] });
 		assert.deepEqual(fixture.writerRecords[0]?.writes, [[left, right]]);
 		assert.equal(fixture.startCalls(), 1);

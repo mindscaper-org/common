@@ -13,7 +13,7 @@ function deferred<T>() {
 }
 const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
 function ready(photoId: string, tier: 'thumbnail' | 'fit-screen' = 'thumbnail') {
-	const bytes = new Uint8Array([11, 29, 43, 255]);
+	const bytes = Uint8Array.of(11, 29, 43, 255);
 	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier, descriptor, byteLength: 4, outputSha256: createHash('sha256').update(bytes).digest('hex'), body: new Blob([bytes]) }) });
 }
@@ -69,7 +69,7 @@ test('a generation waits for its cancelled predecessor and refuses late stale pu
 });
 
 test('close joins a held body stage, preserves wipe and clears all surface backing', async () => {
-	const held = deferred<void>(), entered = deferred<void>(), pixels = new Uint8Array([1, 2, 3, 255]);
+	const held = deferred<void>(), entered = deferred<void>(), pixels = Uint8Array.of(1, 2, 3, 255);
 	let released = false, painted = false;
 	const presentation = new PixelPreviewPresentationV1({
 		stage: async (_request, consume) => {

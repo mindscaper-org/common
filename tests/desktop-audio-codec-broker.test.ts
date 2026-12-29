@@ -76,7 +76,7 @@ test('preflight falls through in fixed priority and only the selected external r
 		provider('operating-system', 'unavailable', trace),
 		provider('external-ffmpeg', 'supported', trace),
 	] as const;
-	const input = new Uint8Array(new Float32Array([0.25, -0.25]).buffer);
+	const input = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
 	const request = { ...encodeRequest('opus'), input, requestId: 'encode-17' };
 	const broker = createDesktopAudioCodecBroker({
 		runtimes: [
@@ -411,7 +411,7 @@ function encodeRequest(format: DesktopAudioCodecFormat): DesktopAudioCodecReques
 			: format === 'opus' ? { bitrateKbps: 128, vbrMode: 1 }
 				: { bitrateKbps: format === 'mp2' || format === 'ac3' ? 192 : 128 };
 	return {
-		operation: 'audio-encode', format, input: new Uint8Array(new Float32Array([0.25, -0.25]).buffer),
+		operation: 'audio-encode', format, input: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 		sampleRate: amr?.sampleRates[0] ?? 48_000, channelCount: amr ? 1 : 2, settings, maximumOutputBytes: 1_024,
 	} as DesktopAudioCodecRequest;
 }

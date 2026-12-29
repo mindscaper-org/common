@@ -30,7 +30,7 @@ test('semantic derivative bundles bind exact normalized matrices to revisioned s
 	assert.equal(reviewed.provider, 'visual');
 	assert.equal(reviewed.projectRevision, 8);
 	assert.equal(reviewed.matrix.rowCount, 2);
-	assert.deepEqual(reviewed.matrix.vector(1), new Float32Array([0, 1]));
+	assert.deepEqual(reviewed.matrix.vector(1), Float32Array.of(0, 1));
 	assert.deepEqual(reviewed.rows, draft.rows);
 	assert.deepEqual(reviewed.ocr, draft.ocr);
 });

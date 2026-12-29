@@ -15,7 +15,7 @@ function fixture(owned = true, headroom = 1_000_000, simplePcm: 'admit' | 'fallb
 	let start = 10;
 	let enabled = owned;
 	let renders = 0;
-	const input = new Float32Array([0.1, -0.2, 0.3, -0.4]);
+	const input = Float32Array.of(0.1, -0.2, 0.3, -0.4);
 	const retained: Float32Array[][] = [];
 	let batchDepth = 0; const presentationEvents: Array<{ kind: string; depth: number; processing: boolean; last: unknown }> = [];
 	const simpleCalls: number[][] = [];
@@ -86,7 +86,7 @@ test('Apply reads selection and Repair neighbors once only when neutral PCM and 
 		assert.deepEqual(value.simpleCalls, [[0, 142]]);
 		assert.equal(value.renders(), admission === 'admit' ? 0 : 3);
 		if (admission === 'admit') {
-			assert.deepEqual(value.retained[0], [new Float32Array([0.01, 0.011, 0.012, 0.013])]);
+			assert.deepEqual(value.retained[0], [Float32Array.of(0.01, 0.011, 0.012, 0.013)]);
 			assert.equal(value.jobContexts[0]!.beforeChannels![0]!.length, 10);
 			assert.equal(value.jobContexts[0]!.afterChannels![0]!.length, 128);
 		}

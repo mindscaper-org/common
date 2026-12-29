@@ -63,7 +63,7 @@ test('enhancement authenticates the reviewed Blob before an explicit Project Bin
 	assert.equal(binClip.sourceDurationFrames, 4);
 	assert.equal(binClip.durationFrames, 4);
 	assert.equal(fixture.store.sources.get(String(source.id))?.[0]?.[2],
-		Float32Array.from([0.3])[0]);
+		Float32Array.of(0.3)[0]);
 	assert.ok(batch.commands.every(({ type }) => type !== 'source/remove'));
 });
 

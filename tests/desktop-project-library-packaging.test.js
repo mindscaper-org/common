@@ -108,7 +108,7 @@ test('desktop runtime compilation emits importable JavaScript with rewritten ext
 	const riffText = await import(pathToFileURL(join(
 		outputRoot, 'src/common/editor/riff-metadata-text.js',
 	)).href);
-	assert.equal(riffText.decodeRiffMetadataText(new Uint8Array([0x80, 0]), 1252), '€');
+	assert.equal(riffText.decodeRiffMetadataText(Uint8Array.of(0x80, 0), 1252), '€');
 	const packagedNativePluginPlayback = await readFile(join(
 		outputRoot, 'src/soundscaper/editor-native-plugin-playback.js',
 	), 'utf8');

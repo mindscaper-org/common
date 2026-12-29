@@ -42,7 +42,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	await recorder.onChunk({
 		frameStart: fixture.recorderStartOptions[0]!.startFrame!,
 		frames: 4,
-		channels: [Float32Array.from([0, 0.5, 0, 0.25])],
+		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
 	assert.deepEqual(writtenSamples(fixture.writerRecords[0]!), [
 		[[0.5, 0.25]],
@@ -68,7 +68,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	await recorder.onChunk({
 		frameStart: fixture.recorderStartOptions[0]!.startFrame! + 5,
 		frames: 2,
-		channels: [Float32Array.from([0, 0.5])],
+		channels: [Float32Array.of(0, 0.5)],
 	});
 	assert.equal(fixture.writerRecords[0]?.writer.framesWritten, 3);
 	await fixture.state.recorder?.stop();
@@ -94,7 +94,7 @@ test('exact legacy and routed punch paths explicitly bypass compacting sound act
 	await legacy.recorderOptionsList[0]!.onChunk({
 		frameStart: legacy.recorderStartOptions[0]!.startFrame!,
 		frames: 4,
-		channels: [Float32Array.from([0, 0.5, 0, 0.25])],
+		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
 	assert.deepEqual(legacy.recorderStartOptions, [{ startFrame: 204_000, stopFrame: 204_060 }]);
 	assert.deepEqual(writtenSamples(legacy.writerRecords[0]!), [[[0, 0.5, 0, 0.25]]]);
@@ -117,7 +117,7 @@ test('exact legacy and routed punch paths explicitly bypass compacting sound act
 	await routed.recorderOptionsList[0]!.onChunk({
 		frameStart: routed.recorderStartOptions[0]!.startFrame!,
 		frames: 4,
-		channels: [Float32Array.from([0, 0.5, 0, 0.25])],
+		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
 	assert.deepEqual(routed.recorderStartOptions, [{ startFrame: 204_000, stopFrame: 204_060 }]);
 	assert.deepEqual(writtenSamples(routed.writerRecords[0]!), [[[0, 0.5, 0, 0.25]]]);
@@ -142,8 +142,8 @@ test('routed capture applies one input-wide decision before fan-out while every 
 		frameStart: fixture.recorderStartOptions[0]!.startFrame!,
 		frames: 3,
 		channels: [
-			Float32Array.from([0, 0, 0]),
-			Float32Array.from([0, 0.5, 0]),
+			Float32Array.of(0, 0, 0),
+			Float32Array.of(0, 0.5, 0),
 		],
 	});
 
@@ -181,12 +181,12 @@ test('routed input sessions gate independently and controller disposal cancels e
 	await fixture.recorderOptionsList[0]!.onChunk({
 		frameStart: fixture.recorderStartOptions[0]!.startFrame!,
 		frames: 2,
-		channels: [Float32Array.from([0, 0.5])],
+		channels: [Float32Array.of(0, 0.5)],
 	});
 	await fixture.recorderOptionsList[1]!.onChunk({
 		frameStart: fixture.recorderStartOptions[1]!.startFrame!,
 		frames: 2,
-		channels: [Float32Array.from([0, 0])],
+		channels: [Float32Array.of(0, 0)],
 	});
 	assert.equal(fixture.writerRecords[0]?.writer.framesWritten, 1);
 	assert.equal(fixture.writerRecords[1]?.writer.framesWritten, 0);

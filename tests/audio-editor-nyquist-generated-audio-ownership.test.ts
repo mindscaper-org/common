@@ -235,7 +235,7 @@ test("the generator branch obeys the caller's ownership assertion, not a token m
 	harness.switchProject();
 
 	await assert.rejects(
-		() => harness.service.persistNyquistGeneratedAudio([new Float32Array([0.1, 0.2])], {
+		() => harness.service.persistNyquistGeneratedAudio([Float32Array.of(0.1, 0.2)], {
 			name: 'Tone',
 			assertCurrent: () => { harness.projectGeneration.assertCurrent(evaluationToken); },
 		}),

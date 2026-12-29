@@ -11,7 +11,7 @@ const source = { sourceId: 'clip-1', name: 'Voice', sampleRate: 48_000, channelC
 
 test('ARA preload exposes pathless native operations with private PCM ownership', async () => {
 	const calls: { channel: string; value: unknown }[] = []
-	const rendered = new Float32Array([0.5, 0.25, 0, -0.25])
+	const rendered = Float32Array.of(0.5, 0.25, 0, -0.25)
 	const bridge = createAraPreloadBridge(async (channel, value) => {
 		calls.push({ channel, value })
 		if (channel === ARA_CHANNELS.start) return { sessionId: 'session-1' }
@@ -19,7 +19,7 @@ test('ARA preload exposes pathless native operations with private PCM ownership'
 		return true
 	})
 	const session = await bridge.start({ installationId: 'installed-1', source })
-	const input = new Float32Array([1, 2, 3, 4])
+	const input = Float32Array.of(1, 2, 3, 4)
 	await bridge.write({ ...session, startFrame: 0, channels: [input] })
 	const uploaded = (calls[1]!.value as { channels: Float32Array[] }).channels[0]!
 	assert.notEqual(uploaded.buffer, input.buffer)

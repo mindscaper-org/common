@@ -41,9 +41,9 @@ test('ARA helper binds contiguous complete source upload and preserves edit sess
 	const f = fixture();
 	await f.send('ara-configure', { source });
 	await assert.rejects(f.send('ara-bind'), /incomplete/u);
-	await f.send('ara-write', { startFrame: 0, channels: [new Float32Array([1, 2]), new Float32Array([-1, -2])] });
+	await f.send('ara-write', { startFrame: 0, channels: [Float32Array.of(1, 2), Float32Array.of(-1, -2)] });
 	await assert.rejects(f.send('ara-write', { startFrame: 0, channels: [new Float32Array(2), new Float32Array(2)] }), /contiguous/u);
-	await f.send('ara-write', { startFrame: 2, channels: [new Float32Array([3, 4]), new Float32Array([-3, -4])] });
+	await f.send('ara-write', { startFrame: 2, channels: [Float32Array.of(3, 4), Float32Array.of(-3, -4)] });
 	await f.send('ara-bind');
 	f.analyzing(true);
 	const waiting = await f.send('ara-render', { startFrame: 0, frameCount: 4 });

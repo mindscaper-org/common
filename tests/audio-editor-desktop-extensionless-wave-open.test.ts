@@ -160,7 +160,7 @@ test('desktop File Open publishes no capability when that file changes after the
 			context.mock.method(handle, 'read', async (buffer: Uint8Array, offset: number, length: number, position: number) => {
 				const result = await read(buffer, offset, length, position);
 				assert.deepEqual([position, result.bytesRead], [0, 12]);
-				await appendFile(path, new Uint8Array([0]));
+				await appendFile(path, Uint8Array.of(0));
 				mutated = true;
 				return result;
 			});

@@ -17,8 +17,8 @@ test('spectrogram sample views read the projected PCM window with its source off
 		waveformEndFrame: 6,
 	};
 	const views = createSpectrogramSampleViews([
-		Float32Array.from([7, 8, 9, 10]),
-		Float32Array.from([17, 18, 19, 20]),
+		Float32Array.of(7, 8, 9, 10),
+		Float32Array.of(17, 18, 19, 20),
 	], clip, { sourceFrameOffset: 6 });
 
 	assert.equal(views.length, 2);

@@ -35,6 +35,6 @@ test('label MIME hints retain explicit format and known filename precedence and 
 	const text = new TextEncoder().encode('0\t0.5\tPlain title');
 	assert.equal(parseAudioEditorLabels(text, { filename: 'Captions.txt', mimeType: 'text/vtt' }).labels[0]?.title, 'Plain title');
 	for (const mimeType of ['text/vtt', 'text/plain', 'application/octet-stream']) {
-		assert.throws(() => parseAudioEditorLabels(new Uint8Array([0xe9]), { filename: 'Captions', mimeType }), { code: 'INVALID_UTF8' });
+		assert.throws(() => parseAudioEditorLabels(Uint8Array.of(0xe9), { filename: 'Captions', mimeType }), { code: 'INVALID_UTF8' });
 	}
 });

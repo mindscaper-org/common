@@ -15,7 +15,7 @@ class Worker implements EffectWorkerLike {
 	}
 	terminate(): void { this.terminated++; }
 	result(requestId = this.request.requestId): void {
-		this.onmessage?.({ data: { type: 'result', requestId, channels: [new Float32Array([1, 2])] } });
+		this.onmessage?.({ data: { type: 'result', requestId, channels: [Float32Array.of(1, 2)] } });
 	}
 }
 
@@ -29,7 +29,7 @@ function fixture() {
 		loadParametricEqWasmModule: async () => null, initializePffft: async () => null,
 		captureNoiseProfile: () => null, applySelectionEffect: async () => [], applySpectralGain: () => [],
 	});
-	const request = { operation: 'apply' as const, channels: [new Float32Array([0, 1])], sampleRate: 48_000, params: {} };
+	const request = { operation: 'apply' as const, channels: [Float32Array.of(0, 1)], sampleRate: 48_000, params: {} };
 	return { workers, service, request };
 }
 
@@ -75,13 +75,13 @@ test('failed reused workers are retired before a replacement is created', async 
 
 test('consumed render PCM transfers without copying while borrowed effect context keeps its buffers', async () => {
 	const f = fixture();
-	const channels = [new Float32Array([0, 1])];
-	const beforeChannels = [new Float32Array([0.5, 0.25])];
+	const channels = [Float32Array.of(0, 1)];
+	const beforeChannels = [Float32Array.of(0.5, 0.25)];
 	const pending = f.service.runSelectionEffectWorker({ ...f.request, channels, context: { beforeChannels } }, { pcmOwnership: 'transfer' });
 	assert.equal(channels[0]?.byteLength, 0);
 	assert.equal(beforeChannels[0]?.byteLength, 8);
 	const delivered = f.workers[0]?.request.channels as Float32Array[];
-	assert.deepEqual(delivered[0], new Float32Array([0, 1]));
+	assert.deepEqual(delivered[0], Float32Array.of(0, 1));
 	f.workers[0]?.result(); await pending;
 	f.service.cancelWorkers();
 });

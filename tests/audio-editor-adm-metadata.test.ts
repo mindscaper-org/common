@@ -147,7 +147,7 @@ test('ADM AXML parser preserves safe unknown XML while rejecting active or unbou
 	}
 	assert.throws(() => parseAdmAxml('<root/>'), /audioFormatExtended/u);
 	assert.throws(() => parseAdmAxml('<audioFormatExtended>'), /unclosed|unexpected|document root/iu);
-	assert.throws(() => parseAdmAxml(new Uint8Array([0xc3, 0x28])), /UTF-8/u);
+	assert.throws(() => parseAdmAxml(Uint8Array.of(0xc3, 0x28)), /UTF-8/u);
 	assert.throws(() => parseAdmAxml(new Uint8Array(ADM_AXML_MAX_BYTES + 1)), /16 MiB/u);
 	const tooDeep = `<audioFormatExtended>${'<x>'.repeat(129)}${'</x>'.repeat(129)}</audioFormatExtended>`;
 	assert.throws(() => parseAdmAxml(tooDeep), /depth/u);

@@ -13,7 +13,7 @@ function fixture(name = 'Voice') {
 	const prepared: AraPreparedClipEdit = {
 		sourceId: 'clip', name, sampleRate: 48000, channelCount: 1, frameCount: 3,
 		sourceStartSeconds: 0, playbackStartSeconds: 1, durationSeconds: 3 / 48000,
-		channels: [new Float32Array([0.1, 0.2, 0.3])],
+		channels: [Float32Array.of(0.1, 0.2, 0.3)],
 		assertCurrent: () => { if (!current) throw new Error('Selected clip changed.') },
 		cancel: () => { calls.push('cancel') },
 		apply: async (result) => {

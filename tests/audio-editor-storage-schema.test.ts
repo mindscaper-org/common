@@ -156,7 +156,7 @@ for (const [label, previousVersion, layoutVersion] of [
 			['revisions', { key: 'history', projectId: 'project', project: { id: 'project', revision: 1 } }],
 			['analysis', { key: 'framescaper-encoded-capture-spool-v1:project:display', value: { spoolToken: 'capture-token' } }],
 			['sources', { id: 'pcm', storage: 'indexeddb', sourceToken: 'original', frameCount: 2 }],
-			['sourceChunks', { key: 'samples', sourceToken: 'original', index: 0, frames: 2, payload: new Float32Array([0.125, -0.5]).buffer }],
+			['sourceChunks', { key: 'samples', sourceToken: 'original', index: 0, frames: 2, payload: Float32Array.of(0.125, -0.5).buffer }],
 			['mediaAssets', { sourceId: 'original', sha256: 'a'.repeat(64), size: 2 }],
 			...(layoutVersion >= 2 ? [[CATALOG_ORIGINAL_ROOT_STORE_NAME, { key: 'root', assetId: 'original' }]] as const : []),
 		] as const;

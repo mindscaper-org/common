@@ -305,7 +305,7 @@ test('external receipt generation changes with the admitted executable identity'
 });
 
 test('external decode preserves float-WAV source geometry without resampling or remixing', async () => {
-	const pcm = new Uint8Array(Float32Array.from([0.25, -0.5, 0.75]).buffer);
+	const pcm = new Uint8Array(Float32Array.of(0.25, -0.5, 0.75).buffer);
 	const wave = floatWave(44_100, 1, pcm);
 	const observations: Array<Readonly<{ readonly receipt: {
 		readonly operation: { readonly sampleRate: number | null; readonly channelCount: number | null };
@@ -484,7 +484,7 @@ function wavpackAdmission(executablePath: string): ExternalFfmpegRuntimeAdmissio
 function encodeRequest(format: 'flac' | 'opus'): DesktopAudioCodecRequest {
 	return {
 		operation: 'audio-encode', format,
-		input: new Uint8Array(new Float32Array([0.25, -0.25]).buffer),
+		input: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 		sampleRate: 48_000, channelCount: 2,
 		settings: format === 'flac' ? { compressionLevel: 5, bitDepth: 24 } : { bitrateKbps: 128, vbrMode: 1 },
 		maximumOutputBytes: 1_024, requestId: 'audio-runtime-1',

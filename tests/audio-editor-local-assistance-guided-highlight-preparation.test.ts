@@ -193,7 +193,7 @@ test('guided highlight visual evidence derives semantic interest and duplication
 		prepareSelectedMedia: async () => ({ sourceId: 'video-source',
 			operation: 'shot-detection', shotDetectionMode: 'fast', selectionFence: videoFence,
 			inputs: [{ role: 'video', mediaType: 'video/mp4',
-				bytes: new Blob([new Uint8Array([1])], { type: 'video/mp4' }) }], outputs: [] }),
+				bytes: new Blob([Uint8Array.of(1)], { type: 'video/mp4' }) }], outputs: [] }),
 		loadVisualIndexDerivatives: async (projectId) => {
 			assert.equal(projectId, 'project-a');
 			return records;
@@ -339,7 +339,7 @@ function highlightFixture(transcript?: Readonly<{
 		preparedVideo: { sourceId: 'video-source', operation: 'shot-detection',
 			shotDetectionMode: 'fast', selectionFence: videoFence,
 			inputs: [{ role: 'video', mediaType: 'video/mp4',
-				bytes: new Blob([new Uint8Array([1, 2, 3])], { type: 'video/mp4' }) }], outputs: [] },
+				bytes: new Blob([Uint8Array.of(1, 2, 3)], { type: 'video/mp4' }) }], outputs: [] },
 		preparedAudio: { sourceId: 'audio-source', operation: 'audio-tagging',
 			selectionFence: audioFence, inputs: [{ role: 'audio', mediaType: 'audio/wav',
 				bytes: new Blob([wav.slice().buffer], { type: 'audio/wav' }) }], outputs: [] },

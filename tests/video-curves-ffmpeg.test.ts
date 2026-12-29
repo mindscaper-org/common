@@ -28,8 +28,8 @@ test('actual pinned WASM curve graphs preserve literal independent point/paramet
 	assert.deepEqual(execute(source, [shadows()]), Array.from({ length: 256 }, (_, n) => {
 		const byte = n <= 31 ? 2 * n : n <= 95 ? Math.floor(n / 2 + 48.3125) : n; return [byte, byte, byte, n];
 	}).flat());
-	assert.deepEqual(execute(new Uint8Array([0, 32, 64, 1, 128, 192, 255, 127]), [inversion(), shadows()]), [255, 223, 191, 1, 127, 79, 0, 127]);
-	assert.deepEqual(execute(new Uint8Array([0, 32, 64, 1, 128, 192, 255, 127]), [shadows(), inversion()]), [255, 191, 175, 1, 127, 63, 0, 127]);
+	assert.deepEqual(execute(Uint8Array.of(0, 32, 64, 1, 128, 192, 255, 127), [inversion(), shadows()]), [255, 223, 191, 1, 127, 79, 0, 127]);
+	assert.deepEqual(execute(Uint8Array.of(0, 32, 64, 1, 128, 192, 255, 127), [shadows(), inversion()]), [255, 191, 175, 1, 127, 63, 0, 127]);
 });
 
 test('pinned WASM follows exact Float64 knots, fractional splits and both ordered chains through the shared CPU owner', async () => {

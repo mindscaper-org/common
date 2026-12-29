@@ -17,8 +17,8 @@ test('the image-sequence broker exposes pathless exact bounded range reads to it
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-'));
 	const first = join(directory, 'shot.0001.png');
 	const second = join(directory, 'shot.0002.png');
-	await writeFile(first, Uint8Array.from([1, 2, 3, 4]));
-	await writeFile(second, Uint8Array.from([5, 6, 7]));
+	await writeFile(first, Uint8Array.of(1, 2, 3, 4));
+	await writeFile(second, Uint8Array.of(5, 6, 7));
 	const owner = Object.freeze({ id: 'renderer-owner' });
 	const broker = new FramescaperNativeImageSequenceSelectionBroker({
 		selectFiles: async () => [first, second],
@@ -62,15 +62,15 @@ test('the image-sequence broker refuses changed, linked, duplicate, and mixed-fo
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-hostile-'));
 	const first = join(directory, 'shot.0001.png');
 	const duplicate = join(directory, 'other.0001.png');
-	await writeFile(first, Uint8Array.from([1, 2, 3]));
-	await writeFile(duplicate, Uint8Array.from([1, 2, 3]));
+	await writeFile(first, Uint8Array.of(1, 2, 3));
+	await writeFile(duplicate, Uint8Array.of(1, 2, 3));
 	const owner = Object.freeze({ id: 'renderer-owner' });
 	const broker = new FramescaperNativeImageSequenceSelectionBroker({
 		selectFiles: async () => [first], mintOpaqueId: () => 'a'.repeat(40),
 	});
 	const selected = await broker.select(owner);
 	assert.ok(selected);
-	await writeFile(first, Uint8Array.from([9, 9, 9]));
+	await writeFile(first, Uint8Array.of(9, 9, 9));
 	await assert.rejects(() => broker.read(owner, {
 		selectionId: selected.selectionId, fileId: selected.files[0]!.fileId,
 		offset: 0, length: 1,
@@ -95,7 +95,7 @@ test('the image-sequence broker bounds retained selections per owner and globall
 	assert.equal(FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS_PER_OWNER, 2);
 	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-capacity-'));
 	const frame = join(directory, 'shot.0001.png');
-	await writeFile(frame, Uint8Array.from([1, 2, 3]));
+	await writeFile(frame, Uint8Array.of(1, 2, 3));
 	let opaque = 0;
 	let chooserCalls = 0;
 	const broker = new FramescaperNativeImageSequenceSelectionBroker({

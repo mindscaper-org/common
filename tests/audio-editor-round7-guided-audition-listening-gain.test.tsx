@@ -17,7 +17,7 @@ for (const initialGain of [1, 0]) test(`actual original and enhanced Guided audi
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
-	const bytes = new Uint8Array(floatWave(48_000, 1, new Uint8Array(new Float32Array([0, 0.1, -0.1, 0]).buffer)));
+	const bytes = new Uint8Array(floatWave(48_000, 1, new Uint8Array(Float32Array.of(0, 0.1, -0.1, 0).buffer)));
 	const original = new Blob([bytes], { type: 'audio/wav' });
 	const review: LocalAssistanceGuidedReviewedResult = {
 		reviewVersion: 1, jobId: '01'.repeat(20), workflowId: 'enhance-dialogue',

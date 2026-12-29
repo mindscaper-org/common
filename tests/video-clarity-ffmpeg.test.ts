@@ -21,7 +21,7 @@ test.before(async () => {
 const clarity=(amount=100)=>createVideoEffect('clarity-v1',{params:{amount}});
 
 test('actual pinned WASM Clarity graph preserves independent dense-seven gradient, signed and fractional byte goldens',()=>{
-	const source=new Uint8Array([64,64,64,255,128,128,128,255,192,192,192,255]);
+	const source=Uint8Array.of(64,64,64,255,128,128,128,255,192,192,192,255);
 	for(const [amount,expected] of [[100,[49,128,206]],[-100,[79,128,178]],[50,[57,128,199]],[37.125,[59,128,197]]] as const)
 		assert.deepEqual(execute(source,3,[clarity(amount)]),expected.flatMap(n=>[n,n,n,255]));
 });
@@ -35,7 +35,7 @@ test('actual owning Clarity graph preserves all256 original alpha and independen
 			view=>[...view.pixels],{limits:{maximumSidePixels:16,maximumPixels:256,maximumBytes:1024}}),expected);
 		assert.deepEqual(actual.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));
 	}
-	const hidden=new Uint8Array([255,0,255,0,64,128,192,127,0,255,0,0]);assert.deepEqual(execute(hidden,3,[clarity()]),[...hidden]);
+	const hidden=Uint8Array.of(255,0,255,0,64,128,192,127,0,255,0,0);assert.deepEqual(execute(hidden,3,[clarity()]),[...hidden]);
 });
 
 test('two Clarity instances and wheel/sharpen/curve phases retain distinct owning graph labels and original alpha',()=>{
@@ -44,10 +44,10 @@ test('two Clarity instances and wheel/sharpen/curve phases retain distinct ownin
 	assert.deepEqual(execute(source,16,[clarity(37.125),clarity(-50)]),reference(new Uint8Array(first),16,-50));
 	const inverted=first.map((n,i)=>i%4===3?n:255-n);
 	assert.deepEqual(execute(source,16,[clarity(37.125),invert,clarity(-50)]),reference(new Uint8Array(inverted),16,-50));
-	const mixed=new Uint8Array([40,80,120,0,100,140,180,127,160,200,240,255]);
+	const mixed=Uint8Array.of(40,80,120,0,100,140,180,127,160,200,240,255);
 	const wheel=createVideoEffect('color-wheels-v1',{params:{highlightsLuminance:100}}),sharp=createVideoEffect('detail-sharpen-v1',{params:{amount:50,threshold:3}});
 	// Independently pinned previous wheel→sharpen→curve bytes; new Clarity sees these exact straight-alpha neighbors.
-	const previous=new Uint8Array([197,144,90,0,137,79,12,127,31,0,0,255]);
+	const previous=Uint8Array.of(197,144,90,0,137,79,12,127,31,0,0,255);
 	assert.deepEqual(execute(mixed,3,[wheel,sharp,invert,clarity(50),clarity(-37.125)]),reference(new Uint8Array(reference(previous,3,50)),3,-37.125));
 });
 

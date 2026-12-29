@@ -46,7 +46,7 @@ async function twoSourceArchive({ damaged, metadataEntries, projectEntries }: Ar
 			...(metadataEntries ?? { 'metadata.xml': Buffer.from('<MetaData><Title>Two stems</Title></MetaData>') }),
 			'audio/first.wav': new Uint8Array(await wav(0.25).arrayBuffer()),
 			'audio/second.wav': new Uint8Array(await wav(-0.5).arrayBuffer()),
-			'devices/foreign.bin': Uint8Array.from([91, 24, 85, 7, 45, 99, 17, 2]),
+			'devices/foreign.bin': Uint8Array.of(91, 24, 85, 7, 45, 99, 17, 2),
 		};
 		const zip = Buffer.from(zipSync(members, { level: 0 }));
 		if (damaged) {

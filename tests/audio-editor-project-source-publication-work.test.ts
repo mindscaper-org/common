@@ -143,7 +143,7 @@ test('later publications read replacement metadata freshly and never create miss
 		await f.ordinary.save(f.project);
 		for (const store of ['sources', 'mediaAssets']) f.indexedDB.seedRecord(f.name, store, {
 			id: 'physical-0', sourceId: 'physical-0', generation: 8, contentSha256: 'replacement', pendingProjectUntil: '2099-02-01',
-			metadata: { retained: store, content: new Uint8Array([1, 2, 3]) },
+			metadata: { retained: store, content: Uint8Array.of(1, 2, 3) },
 		});
 		f.work.reads = 0;
 		const next = { ...f.project, revision: 1, sources: [
@@ -158,7 +158,7 @@ test('later publications read replacement metadata freshly and never create miss
 			assert.equal(published.pendingProjectUntil, undefined);
 			assert.equal(published.generation, 8);
 			assert.equal(published.contentSha256, 'replacement');
-			assert.deepEqual(published.metadata, { retained: store, content: new Uint8Array([1, 2, 3]) });
+			assert.deepEqual(published.metadata, { retained: store, content: Uint8Array.of(1, 2, 3) });
 		}
 		next.sources[0]!.storageKey = 'caller-mutation';
 		(committed.sources as Array<{ storageKey: string }>)[0]!.storageKey = 'returned-mutation';

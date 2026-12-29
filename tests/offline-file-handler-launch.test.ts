@@ -45,11 +45,11 @@ function fileHandle(file: File): { kind: 'file'; getFile: () => Promise<File> } 
 }
 
 function scapeFile(name: string): File {
-	return new File([new Uint8Array([80, 75, 3, 4])], name, { type: SCAPE_MIME_TYPE });
+	return new File([Uint8Array.of(80, 75, 3, 4)], name, { type: SCAPE_MIME_TYPE });
 }
 
 function mediaFile(name: string, type = 'audio/wav'): File {
-	return new File([new Uint8Array([0, 1, 2, 3])], name, { type });
+	return new File([Uint8Array.of(0, 1, 2, 3)], name, { type });
 }
 
 function names(files: readonly File[]): string[] {

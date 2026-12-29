@@ -29,7 +29,7 @@ function fixture() {
 	const codec = new WavPackCodecClient({ workerFactory: () => worker });
 	const session = createSourcePcmReadSession({
 		async readChunk(_index, signal) {
-			await codec.decode(new Uint8Array([1]), {
+			await codec.decode(Uint8Array.of(1), {
 				encoding: PCM_ENCODING_WAVPACK_F32_V1,
 				frames: 1, channelCount: 1, sampleRate: 48_000, pcmCrc32: 0, signal,
 			});

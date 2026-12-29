@@ -121,7 +121,7 @@ export function createHarness(options: Readonly<{
 				snapshots.push(structuredClone(snapshot));
 				if (options.loadFailure) throw new Error('load failed');
 			},
-			renderTrack: async () => ({ channels: [new Float32Array([0.3])] }),
+			renderTrack: async () => ({ channels: [Float32Array.of(0.3)] }),
 			renderMix: async () => ({
 				channels: Array.from(
 					{ length: Number(project.masterChannels) || 2 },

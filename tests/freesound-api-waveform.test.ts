@@ -10,7 +10,7 @@ import {
 
 const API_KEY = 'server-secret-api-key';
 const waveformUrl = 'https://cdn.freesound.org/displays/123/123456_789_wave_bw_M.png';
-const image = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const image = Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
 
 function context(request: Request, id = '123456'): FreesoundFunctionContext {
 	return { request, params: { id }, env: { FREESOUND_API_KEY: API_KEY } };

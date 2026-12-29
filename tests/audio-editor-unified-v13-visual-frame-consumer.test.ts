@@ -174,7 +174,7 @@ test('all built-in generator families and still decode materialize deterministic
 		},
 		opacity: 1, blendMode: 'normal', masks: [],
 	}, { targetWidth: 4, targetHeight: 2, decodeStill: () => Promise.resolve({
-		width: 2, height: 1, pixels: Uint8Array.from([255, 0, 0, 255, 0, 0, 255, 255]),
+		width: 2, height: 1, pixels: Uint8Array.of(255, 0, 0, 255, 0, 0, 255, 255),
 	}) });
 	assert.deepEqual([...still.pixels.slice(0, 16)], [
 		255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 255, 255, 0, 0, 255, 255,

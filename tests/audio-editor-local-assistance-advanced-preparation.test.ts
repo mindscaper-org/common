@@ -132,7 +132,7 @@ function preparationFixture(operation: 'speech-enhancement' | 'source-separation
 	const events: string[] = [];
 	const preflights: number[] = [];
 	const sampleRate = operation === 'source-separation' ? 44_100 : 48_000;
-	const waveBytes = encodeWav([new Float32Array([0.1, 0.2, 0.3])], {
+	const waveBytes = encodeWav([Float32Array.of(0.1, 0.2, 0.3)], {
 		sampleRate, bitDepth: 32, float: true, dither: false,
 	});
 	const wave = new Blob([waveBytes.slice().buffer as ArrayBuffer], { type: 'audio/wav' });

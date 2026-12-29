@@ -165,7 +165,7 @@ test('two positional read packets stay within encoded and decoded geometry admis
 
 test('OPFS worker read failure falls back to the durable async file', async () => {
 	const worker = new MemorySyncWorker();
-	worker.files.set('source', Uint8Array.from([1, 2, 3, 4]));
+	worker.files.set('source', Uint8Array.of(1, 2, 3, 4));
 	const directory = {
 		async getFileHandle(path: string) {
 			return { async getFile() { return new Blob([exactBuffer(worker.files.get(path)!)]); } };
@@ -175,9 +175,9 @@ test('OPFS worker read failure falls back to the durable async file', async () =
 	const readable = await bridge.readable(directory, 'canonical-pcm-chunk-read', 'source');
 	assert.ok(readable);
 	worker.failReads = true;
-	assert.deepEqual(new Uint8Array(await readable.slice(1, 3).arrayBuffer()), Uint8Array.from([2, 3]));
+	assert.deepEqual(new Uint8Array(await readable.slice(1, 3).arrayBuffer()), Uint8Array.of(2, 3));
 	assert.equal(await bridge.readable(directory, 'canonical-pcm-chunk-read', 'source'), null);
-	worker.files.set('source', Uint8Array.from([1, 2, 3]));
+	worker.files.set('source', Uint8Array.of(1, 2, 3));
 	await assert.rejects(readable.arrayBuffer(), /changed during a bounded read/u);
 });
 
@@ -207,7 +207,7 @@ test('OPFS repository routes all six frozen operation classes through the detect
 
 	const pcm = await repository.createPcmWriter('pcm-token', { sampleRate: 48_000, chunkFrames: 2 });
 	assert.ok(pcm);
-	const payload = new Float32Array([0.25, -0.5]);
+	const payload = Float32Array.of(0.25, -0.5);
 	await pcm.write({
 		encoding: PCM_ENCODING_RAW_F32LE,
 		payload: payload.buffer,
@@ -393,7 +393,7 @@ test('PCM writer abort remains available after container close fails', async () 
 		'failed.scpcm', writer, { sampleRate: 48_000, chunkFrames: 2 },
 		() => undefined, async () => { removals += 1; },
 	);
-	const payload = new Float32Array([0.25, -0.5]);
+	const payload = Float32Array.of(0.25, -0.5);
 	await pcm.write({
 		encoding: PCM_ENCODING_RAW_F32LE,
 		payload: payload.buffer,
@@ -457,7 +457,7 @@ test('asynchronous PCM writer aborts its stream after container close fails', as
 	});
 	const pcm = await repository.createPcmWriter('failed-async', { sampleRate: 48_000, chunkFrames: 2 });
 	assert.ok(pcm);
-	const payload = new Float32Array([0.25, -0.5]);
+	const payload = Float32Array.of(0.25, -0.5);
 	await pcm.write({
 		encoding: PCM_ENCODING_RAW_F32LE, payload: payload.buffer,
 		pcmCrc32: crc32(new Uint8Array(payload.buffer)), frames: 2,

@@ -68,7 +68,7 @@ test('semantic index queries nomic and SigLIP spaces and fuses transcript, visua
 		embedQuery: async ({ provider: kind, query, signal }) => {
 			calls.push(`${kind}:${query}`);
 			assert.equal(signal.aborted, false);
-			return new Float32Array([1, 0]);
+			return Float32Array.of(1, 0);
 		},
 	});
 	const results = await provider.search({

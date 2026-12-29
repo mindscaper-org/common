@@ -165,7 +165,7 @@ test('a stashed body is streamed only until its actual bytes exceed its declarat
 	}));
 	const body = {
 		body: new ReadableStream<Uint8Array>({
-			start(controller) { controller.enqueue(Uint8Array.from([1, 2, 3, 4, 5])); },
+			start(controller) { controller.enqueue(Uint8Array.of(1, 2, 3, 4, 5)); },
 			cancel() { cancelled = true; },
 		}),
 		blob: async () => { blobCalls += 1; throw new Error('the body must be streamed'); },

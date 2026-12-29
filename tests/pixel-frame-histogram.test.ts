@@ -43,7 +43,7 @@ test('transparent hidden RGB contributes no samples, including hidden clipping',
 });
 
 test('histogram owns immutable bounded counts and borrows a nonzero-offset source without writes', async () => {
-	const raw = new Uint8Array([17, 0, 0, 0, 255, 255, 255, 255, 255, 29]);
+	const raw = Uint8Array.of(17, 0, 0, 0, 255, 255, 255, 255, 255, 29);
 	const source = { ...frame([0, 0, 0, 255, 255, 255, 255, 255]), pixels: raw.subarray(1, 9) };
 	const result = await createPixelFrameHistogramV1(source, { limits: LIMITS });
 	assert.equal(result.sampledPixels, 2);

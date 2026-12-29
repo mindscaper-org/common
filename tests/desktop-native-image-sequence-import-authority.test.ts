@@ -62,7 +62,7 @@ test('the production baseline ports stream pathless bytes over the negotiated Me
 	await assert.rejects(async () => handlers.get(
 		FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CHANNELS.control,
 	)!({}, { operation: 'write', transactionId: '0'.repeat(40), asset: 'pack', offset: 0,
-		bytes: new Uint8Array([1]) }), /MessagePort data plane/iu);
+		bytes: Uint8Array.of(1) }), /MessagePort data plane/iu);
 	const transport = createFramescaperNativeImageSequenceImportPreloadTransport({
 		invoke: async (channel, request) => {
 			controlValues.push(structuredClone(request));

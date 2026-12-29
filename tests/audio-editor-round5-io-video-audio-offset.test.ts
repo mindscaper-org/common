@@ -70,23 +70,23 @@ test('the standard fixture demux retains its primary audio start relative to the
 });
 
 test('earlier audio is clipped to picture zero at its own decoded sample rate', () => {
-	const pcm = Float32Array.from([1, 2, 3, 4, 5, 6]);
+	const pcm = Float32Array.of(1, 2, 3, 4, 5, 6);
 	const result = placeImportedVideoAudio({ channels: [pcm], sampleRate: 4 }, -0.5, 1);
-	assert.deepEqual(result.channels?.[0], Float32Array.from([3, 4, 5, 6]));
-	assert.deepEqual(pcm, Float32Array.from([1, 2, 3, 4, 5, 6]));
+	assert.deepEqual(result.channels?.[0], Float32Array.of(3, 4, 5, 6));
+	assert.deepEqual(pcm, Float32Array.of(1, 2, 3, 4, 5, 6));
 });
 
 test('native AudioBuffer planes retain channel order and the same zero-filled leader', () => {
-	const left = Float32Array.from([1, 2]), right = Float32Array.from([3, 4]);
+	const left = Float32Array.of(1, 2), right = Float32Array.of(3, 4);
 	const result = placeImportedVideoAudio({
 		numberOfChannels: 2, sampleRate: 4,
 		getChannelData: (channel: number) => channel === 0 ? left : right,
 	}, 0.5, 1);
-	assert.deepEqual(result.channels, [Float32Array.from([0, 0, 1, 2]), Float32Array.from([0, 0, 3, 4])]);
+	assert.deepEqual(result.channels, [Float32Array.of(0, 0, 1, 2), Float32Array.of(0, 0, 3, 4)]);
 });
 
 test('zero-offset decoding keeps its existing identity and oversized alignment remains bounded', () => {
-	const audio = { channels: [Float32Array.from([0.25])], sampleRate: 48_000 };
+	const audio = { channels: [Float32Array.of(0.25)], sampleRate: 48_000 };
 	assert.equal(placeImportedVideoAudio(audio, 0, 1), audio);
 	assert.throws(() => placeImportedVideoAudio(audio, 1, 86_400), /output bound/);
 });

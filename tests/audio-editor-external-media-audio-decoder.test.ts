@@ -10,7 +10,7 @@ import { enabledVideoAudioTrackFixture } from './helpers/native-video-audio-tail
 import { sourceMonitorFragmentedMedia } from './browser/fixtures/video-timing-probe-media.js';
 import { decodeImportedVideoAudio } from '../src/common/editor/controller/import/internal/video-import-audio-decode.ts';
 
-const samples = new Float32Array([0.25, -0.5, 0.75, 0]);
+const samples = Float32Array.of(0.25, -0.5, 0.75, 0);
 const source = { kind: 'audio', id: 'audio', name: 'source.wav', sampleRate: 48_000, channelCount: 1, frameCount: 4, chunkFrames: 4 };
 const refuse = async (): Promise<never> => { throw new Error('Unexpected codec decode.'); };
 
@@ -43,7 +43,7 @@ test('video companion audio retains import padding and cancellation', async () =
 		assert.equal(rate, null);
 		return { channels: [samples.subarray(0, 2)], sampleRate: 48_000 };
 	} });
-	assert.deepEqual(await decode(file, videoAudio), [new Float32Array([0.25, -0.5, 0, 0])]);
+	assert.deepEqual(await decode(file, videoAudio), [Float32Array.of(0.25, -0.5, 0, 0)]);
 	await assert.rejects(decode(file, videoAudio, AbortSignal.abort()), (error: unknown) => error instanceof Error && error.name === 'AbortError');
 });
 

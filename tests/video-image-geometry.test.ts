@@ -38,7 +38,7 @@ test('normalized photo develop retains shared perspective settings without widen
 	const develop = normalizePhotoDevelopV1({ ...defaultPhotoDevelopV1(), effects: [effect] });
 	assert.deepEqual(develop.geometry, defaultPhotoDevelopV1().geometry); Object.assign(effect.params, { bottomRightX: 1 });
 	assert.equal(develop.effects[0]?.params.bottomRightX, 0.75);
-	const source = new Uint8Array([0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255]);
+	const source = Uint8Array.of(0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255);
 	const actual = await withGeometryPixelFrameV1({ frame: { descriptor: { schemaVersion: 1, width: 2, height: 2, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: source },
 		geometry: imageGeometryForVideoEffectV1(develop.effects[0], 2, 2) }, output => Array.from(output.pixels),
 		{ limits: { maximumSidePixels: 32, maximumPixels: 1024, maximumBytes: 4096 } });

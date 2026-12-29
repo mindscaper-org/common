@@ -28,7 +28,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 			return blob;
 		}
 	}
-	const file = new HeldRawFile([new Int16Array([8192, -8192]).buffer], 'outgoing.raw');
+	const file = new HeldRawFile([Int16Array.of(8192, -8192).buffer], 'outgoing.raw');
 	const dom = installReactTestDom();
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -59,14 +59,14 @@ test('returning to the same saved project retires raw PCM preparation from the o
 		const reopened = controller.project;
 		await render();
 		await act(async () => {
-			gate.resolve(new Int16Array([8192, -8192]).buffer);
+			gate.resolve(Int16Array.of(8192, -8192).buffer);
 			await Promise.all(running);
 		});
 		assert.equal(controller.project, reopened, 'outgoing PCM must not add a source or clip to the reopened saved document');
 		assert.equal(closes, 0, 'an outgoing import must not close the reopened activation\u2019s dialog');
 		assert.equal(dom.one('form').getAttribute('aria-busy'), 'false');
 	} finally {
-		gate.resolve(new Int16Array([8192, -8192]).buffer);
+		gate.resolve(Int16Array.of(8192, -8192).buffer);
 		await act(async () => root.unmount());
 		await controller.dispose();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;

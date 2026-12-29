@@ -10,7 +10,7 @@ import { createAudioPreviewProject } from '../src/common/editor/engine/audio-pre
 test('staged macro audio renders without entering committed-document cache admission', async () => {
 	const project = createAudioPreviewProject({ sampleRate: 44_100, sources: [], clips: [], tracks: [] });
 	const sources = new Map<string, unknown>();
-	const rendered = { channels: [new Float32Array([0.2, -0.3])] };
+	const rendered = { channels: [Float32Array.of(0.2, -0.3)] };
 	let loaded = false;
 	let disposed = false;
 	let preparations = 0;

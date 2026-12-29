@@ -26,7 +26,7 @@ function harness(sampleRate?: number) {
 		onChunk: (chunk: Readonly<{ frames: number }>) => { output.push(chunk.frames); },
 	};
 	return { options, output, processorCreations: () => processorCreations,
-		deliver: async () => { await deliver?.({ frameStart: 88_200, frames: 3, channels: [new Float32Array([.1, .2, .3])] }); } };
+		deliver: async () => { await deliver?.({ frameStart: 88_200, frames: 3, channels: [Float32Array.of(.1, .2, .3)] }); } };
 }
 
 test('native microphones without optional sampleRate capture on their actual worklet grid', async () => {

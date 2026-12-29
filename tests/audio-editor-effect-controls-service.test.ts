@@ -122,12 +122,12 @@ test('untouched Amplify gain derives Audacity-compatible headroom from the selec
 	const resolved = harness.service.resolveInteractiveAudacityParams(
 		'audacity-amplify',
 		harness.service.currentAudacityEffectParams(),
-		[new Float32Array([0.25, -0.5])],
+		[Float32Array.of(0.25, -0.5)],
 	);
 	assert.ok(Math.abs(Number(resolved.gainDb) - 6.0206) < 0.001);
 	harness.state.audacityEffectTouchedParams.set('audacity-amplify', new Set(['gainDb']));
 	assert.equal(harness.service.resolveInteractiveAudacityParams(
-		'audacity-amplify', { gainDb: -3 }, [new Float32Array([0.1])],
+		'audacity-amplify', { gainDb: -3 }, [Float32Array.of(0.1)],
 	).gainDb, -3);
 });
 
@@ -301,7 +301,7 @@ test('Repeat keeps an automatically resolved Amplify gain for a different audio 
 	const harness = createHarness();
 	harness.service.setAudacityEffectType('audacity-amplify');
 	const applied = harness.service.resolveInteractiveAudacityParams(
-		'audacity-amplify', harness.service.currentAudacityEffectParams(), [new Float32Array([0.5])],
+		'audacity-amplify', harness.service.currentAudacityEffectParams(), [Float32Array.of(0.5)],
 	);
 	harness.state.lastAudacityEffect = { type: 'audacity-amplify', params: { ...applied }, controlTrackId: null };
 	harness.service.setAudacityEffectParamsFromController(applied);
@@ -309,7 +309,7 @@ test('Repeat keeps an automatically resolved Amplify gain for a different audio 
 	harness.state.audacityEffectTouchedParams.get('audacity-amplify')?.delete('gainDb');
 	await harness.service.repeatLastAudacityEffect();
 	const repeated = harness.service.resolveInteractiveAudacityParams(
-		'audacity-amplify', harness.service.currentAudacityEffectParams(), [new Float32Array([0.25])],
+		'audacity-amplify', harness.service.currentAudacityEffectParams(), [Float32Array.of(0.25)],
 	);
 	assert.equal(repeated.gainDb, applied.gainDb);
 	assert.deepEqual(harness.state.lastAudacityEffect?.params, applied);

@@ -10,7 +10,7 @@ test('native cloud metadata frames binary XML instead of uploading a SQLite arch
 	assert.deepEqual([...bytes.subarray(8)], [1, 2, 3, 4, 5]);
 });
 test('native cloud hashes bind the block id to its exact uncompressed PCM', async () => {
-	const pcm = new Uint8Array(new Float32Array([0, 0.5, -0.5]).buffer);
+	const pcm = new Uint8Array(Float32Array.of(0, 0.5, -0.5).buffer);
 	const digest = Buffer.from(await crypto.subtle.digest('SHA-256', pcm)).toString('hex').toUpperCase();
 	assert.equal(await nativeCloudHash(42, pcm), `0000002A${digest.slice(8)}`);
 	assert.notEqual(await nativeCloudHash(43, pcm), await nativeCloudHash(42, pcm));
@@ -40,7 +40,7 @@ test('cloud restore preserves full-size Audacity int16 blocks and their original
 
 test('cloud manifests copy binary XML and sample data and reject unsupported sample formats', async () => {
 	const { nativeCloudManifest, nativeCloudPcm } = await import('../src/common/editor/audiocom-native-project-database.ts');
-	const dictionary = Uint8Array.of(1, 2), document = Uint8Array.of(3), pcm = new Uint8Array(new Float32Array([0.25]).buffer);
+	const dictionary = Uint8Array.of(1, 2), document = Uint8Array.of(3), pcm = new Uint8Array(Float32Array.of(0.25).buffer);
 	const database = { rows: (sql: string) => sql.includes('dict, doc') ? [[dictionary, document]] : sql.includes('length(samples)') ? [[42, 262159, 4]] : [[pcm]] };
 	const manifest = nativeCloudManifest(database);
 	assert.deepEqual(manifest.blocks, [{ id: 42, size: 4 }]);

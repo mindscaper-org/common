@@ -6,7 +6,7 @@ import { audioBufferChannels } from '../src/common/editor/controller/source/sour
 import type { PlanarPcm } from '../src/common/editor/rendered-audio-channels.ts';
 
 void test('rendered planar PCM exposes its channels without changing the renderer inventory', () => {
-	const channel = new Float32Array([0.25, -0.5]);
+	const channel = Float32Array.of(0.25, -0.5);
 	const rendered: PlanarPcm = { channels: [channel] };
 	const channels = audioBufferChannels(rendered);
 	assert.equal(channels[0], channel);
@@ -15,7 +15,7 @@ void test('rendered planar PCM exposes its channels without changing the rendere
 });
 
 void test('Web Audio channel reads retain their borrowed channel views', () => {
-	const channel = new Float32Array([0.25, -0.5]);
+	const channel = Float32Array.of(0.25, -0.5);
 	const channels = audioBufferChannels({ numberOfChannels: 1,
 		getChannelData: () => channel,
 	});

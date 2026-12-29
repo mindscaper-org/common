@@ -35,7 +35,7 @@ test('native body materialization rejects links, digest changes, and cancelled c
 	const source = join(root, 'source.media');
 	const linked = join(root, 'linked.media');
 	const destination = join(root, 'scratch.media');
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	await writeFile(source, bytes);
 	await symlink(source, linked);
 	await assert.rejects(() => materializeProjectLibraryNativeBody(linked, destination, {

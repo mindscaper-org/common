@@ -282,7 +282,7 @@ function previewSound() {
 }
 
 function oggResponse(): Response {
-	return new Response(new Uint8Array([0x4f, 0x67, 0x67, 0x53]), {
+	return new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 		headers: { 'Content-Type': 'audio/ogg' },
 	});
 }

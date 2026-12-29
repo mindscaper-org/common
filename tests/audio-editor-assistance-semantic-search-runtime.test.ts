@@ -63,7 +63,7 @@ test('menu opening binds authenticated disposable custody to one main-authorized
 				calls.push(`embed:${provider}:${query}`);
 				assert.equal(signal.aborted, false);
 				assert.deepEqual(session, SESSION);
-				return new Float32Array([1, 0]);
+				return Float32Array.of(1, 0);
 			},
 		},
 		custody: { loadAuthenticated: async (authority, signal) => {

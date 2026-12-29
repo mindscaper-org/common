@@ -80,7 +80,7 @@ const descriptor = Object.freeze({
 
 test('runner queues MP3 jobs, supervises each helper, and returns authoritative geometry', async (context) => {
 	const scratchRoot = await scratch(context);
-	const output = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	let spawnedConfiguration: OperatingSystemAudioCodecChildConfiguration | null = null;
 	const runner = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot,
@@ -128,7 +128,7 @@ test('runner queues MP3 jobs, supervises each helper, and returns authoritative 
 
 test('runner stages AAC M4A through the same supervised one-shot protocol', async (context) => {
 	const scratchRoot = await scratch(context);
-	const output = new Uint8Array(new Float32Array([0.25, -0.25]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
 	const aacRequest = Object.freeze({ ...request, format: 'aac-m4a' as const, requestId: 'decode-aac' });
 	const runner = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot, verifyAddon: async () => descriptor,
@@ -166,7 +166,7 @@ test('runner stages AAC M4A through the same supervised one-shot protocol', asyn
 test('runner stages exact float PCM and authenticates AAC-LC M4A encode output', async (context) => {
 	const scratchRoot = await scratch(context);
 	const output = aacLcM4a48_000Fixture();
-	const input = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+	const input = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	const encodeRequest = Object.freeze({
 		operation: 'audio-encode' as const, format: 'aac-m4a' as const, input,
 		sampleRate: 48_000, channelCount: 2,
@@ -215,7 +215,7 @@ test('runner stages exact float PCM and authenticates AAC-LC M4A encode output',
 test('runner authenticates exact Windows MP3 encode and refuses macOS before spawn', async (context) => {
 	const scratchRoot = await scratch(context);
 	const output = mp3Mpeg1Fixture(1, 11);
-	const input = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+	const input = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	const encodeRequest = Object.freeze({
 		operation: 'audio-encode' as const, format: 'mp3' as const, input,
 		sampleRate: 48_000, channelCount: 2, settings: Object.freeze({ bitrateKbps: 192 }),
@@ -320,7 +320,7 @@ test('runner rejects malformed evidence and output digest mismatches', async (co
 	assert.equal(malformedChild!.killed, true);
 
 	const digestRoot = await scratch(context);
-	const output = new Uint8Array(new Float32Array([0.5]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.5).buffer);
 	const changed = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot: digestRoot, verifyAddon: async () => descriptor,
 		spawn: () => {

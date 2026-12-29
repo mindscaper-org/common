@@ -11,7 +11,7 @@ import {
 } from '../src/common/editor/platform/bounded-transfer.ts';
 
 test('bounded transfer factories reject oversized or malformed chunks and messages', () => {
-	const bytes = createBoundedByteChunk(new Uint8Array([1, 2, 3]), {
+	const bytes = createBoundedByteChunk(Uint8Array.of(1, 2, 3), {
 		sequence: 4,
 		maximumByteLength: 4,
 		final: true,
@@ -33,8 +33,8 @@ test('bounded transfer factories reject oversized or malformed chunks and messag
 	}), /hard limit/u);
 
 	const audio = createBoundedAudioChunk([
-		new Float32Array([0.25, -0.25]),
-		new Float32Array([0.5, -0.5]),
+		Float32Array.of(0.25, -0.25),
+		Float32Array.of(0.5, -0.5),
 	], {
 		sequence: 2,
 		maximumFrameCount: 4,

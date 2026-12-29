@@ -102,7 +102,7 @@ test('audio provider search relays valid upstream retry instructions', async () 
 });
 test('Audiocity transfers signed raw audio and previews on one origin without forwarding OAuth credentials', async () => {
 	const { repository, token } = await connected();
-	const uploaded = request('uploads?title=Rain&category=recording&license=arr&listed=1&downloadable=0', token, { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Audiocom-Filename': 'rain.wav', 'X-Audiocom-Content-Length': '4' }, body: new Uint8Array([1, 2, 3, 4]) });
+	const uploaded = request('uploads?title=Rain&category=recording&license=arr&listed=1&downloadable=0', token, { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Audiocom-Filename': 'rain.wav', 'X-Audiocom-Content-Length': '4' }, body: Uint8Array.of(1, 2, 3, 4) });
 	const calls: string[] = [];
 	const media = `${ORIGIN}/media/${ID}?expires=1792080000&signature=${SIGNATURE}`;
 	const transferQuery = `token=${SIGNATURE}&X-Amz-Date=20261015T000000Z&X-Amz-Expires=86400`;
@@ -126,7 +126,7 @@ test('Audiocity transfers signed raw audio and previews on one origin without fo
 			assert.notEqual(init.signal, uploaded.signal);
 			assert.equal(init.signal.aborted, false);
 			assert.ok(init.body instanceof ReadableStream);
-			assert.deepEqual(new Uint8Array(await new Response(init.body).arrayBuffer()), new Uint8Array([1, 2, 3, 4]));
+			assert.deepEqual(new Uint8Array(await new Response(init.body).arrayBuffer()), Uint8Array.of(1, 2, 3, 4));
 		}
 		return new Response(null, { status: 204 });
 	} });
@@ -144,7 +144,7 @@ test('Audiocity transfers signed raw audio and previews on one origin without fo
 		assert.equal(init.signal.aborted, false);
 		assert.equal(new Headers(init?.headers).has('Authorization'), false);
 		assert.equal(new Headers(init?.headers).get('Range'), 'bytes=0-3');
-		return Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 206, headers: { 'Content-Type': 'audio/wav', 'Content-Range': 'bytes 0-3/4' } }));
+		return Promise.resolve(new Response(Uint8Array.of(1, 2, 3, 4), { status: 206, headers: { 'Content-Type': 'audio/wav', 'Content-Range': 'bytes 0-3/4' } }));
 	} });
 	assert.equal(played.status, 206);
 	assert.equal((await played.arrayBuffer()).byteLength, 4);

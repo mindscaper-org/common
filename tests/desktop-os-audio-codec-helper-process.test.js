@@ -26,7 +26,7 @@ async function fixture(context, format = 'mp3', operation = 'audio-decode') {
 		? format === 'mp3' ? 'output.mp3' : 'output.m4a' : 'output.f32le');
 	const addonBytes = Buffer.from('authenticated-addon');
 	const input = operation === 'audio-encode'
-		? new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer)
+		? new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer)
 		: Uint8Array.of(1, 2, 3, 4);
 	await writeFile(addonPath, addonBytes);
 	await writeFile(inputPath, input);
@@ -47,7 +47,7 @@ async function fixture(context, format = 'mp3', operation = 'audio-decode') {
 
 test('helper reauthenticates its addon and input then returns exact decoded geometry', async (context) => {
 	const value = await fixture(context);
-	const output = new Uint8Array(new Float32Array([0.25, -0.25, 0.5, -0.5]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	let addonCalls = 0;
 	const result = await runOperatingSystemAudioDecodeJob(job(value), {
 		loadAddon: async ({ addonPath, addonSha256 }) => {
@@ -150,7 +150,7 @@ test('helper dispatches exact Windows MP3 encode and rejects it on macOS before 
 
 test('helper dispatches AAC-LC M4A only to the reviewed native AAC method', async (context) => {
 	const value = await fixture(context, 'aac-m4a');
-	const output = new Uint8Array(new Float32Array([0.25, -0.25]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
 	let calls = 0;
 	const result = await runOperatingSystemAudioDecodeJob(job(value), {
 		loadAddon: async () => Object.freeze({

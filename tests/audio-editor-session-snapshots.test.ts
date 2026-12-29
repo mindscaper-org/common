@@ -40,7 +40,7 @@ test('snapshots save detached named editing states sharing the source inventory'
 test('snapshot-only media survives compaction, bounded revision pruning and source cleanup', async context => {
 	const store = createSoundscaperProjectStore({ indexedDB: null, revisionLimit: 2 });
 	context.after(async () => { await store.close(); });
-	await writeSource(store, new Float32Array([0.25, -0.5, 0.75, 0]));
+	await writeSource(store, Float32Array.of(0.25, -0.5, 0.75, 0));
 	let project = applySoundscaperProjectCommand(fixture(), create);
 	project = applySoundscaperProjectCommand(project, { type: 'clip/remove', clipId: 'clip' });
 	assert.deepEqual([...collectProjectSourceIds(project)], ['source']);
@@ -172,7 +172,7 @@ test('Scape save/reopen retains snapshots and remaps their shared audio once on 
 	const sender = createSoundscaperEphemeralProjectStore();
 	const recipient = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await sender.close(); await recipient.close(); });
-	const pcm = new Float32Array([0.25, -0.5, 0.75, 0]);
+	const pcm = Float32Array.of(0.25, -0.5, 0.75, 0);
 	await writeSource(sender, pcm);
 	await writeSource(recipient, new Float32Array(4));
 	let project = applySoundscaperProjectCommand(fixture(), create);

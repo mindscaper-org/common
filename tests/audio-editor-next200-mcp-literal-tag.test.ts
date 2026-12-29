@@ -51,7 +51,7 @@ test('desktop MCP permits literal text tags without exposing binary wrappers els
 		tags: { [marker]: 'Literal project credit' },
 		nested: { [marker]: 'Encoded binary outside text tags', bytes: 'private bytes' },
 		raw: { TXXX: { [marker]: true, bytes: 'private bytes' } },
-		buffer: new Uint8Array([1, 2]),
+		buffer: Uint8Array.of(1, 2),
 	}, opaqueExtensions: { private: 'private bytes' } };
 	type Request = { requestId: string; operation: string; args: unknown };
 	let listener: ((request: Request) => void) | undefined;

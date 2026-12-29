@@ -29,7 +29,7 @@ test('strict bundled Ogg Opus parser makes malformed framing and metadata termin
 	const badGranule = opusStream({ channels: 2, frameCount: 649, finalGranule: 1n });
 	for (const malformed of [
 		valid.subarray(0, valid.length - 1), checksum, sequence, badGranule,
-		opusStream({ channels: 2, frameCount: 648, tags: Uint8Array.from([1, 2, 3]) }),
+		opusStream({ channels: 2, frameCount: 648, tags: Uint8Array.of(1, 2, 3) }),
 	]) {
 		assert.throws(
 			() => parseBundledOpusStream(malformed),

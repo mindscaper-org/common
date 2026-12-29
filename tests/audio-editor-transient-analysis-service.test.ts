@@ -287,7 +287,7 @@ function createFixture(options: Readonly<{
 			reads.push({ sourceId: source.id, ...range });
 			resolveRead();
 			options.afterRead?.();
-			return [Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0])];
+			return [Float32Array.of(0, 0, 0, 1, 0, 0, 0, 0)];
 		},
 		analyzeChannels: options.analyze ?? ((channels, detectorOptions, signal) => (
 			fixture.defaultAnalyze(channels, detectorOptions, signal)

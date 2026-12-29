@@ -34,7 +34,7 @@ test('an unpublished Freesound upload can leave a full queue without publishing 
 		await act(async () => { reactProps(remove).onClick({}); });
 		assert.equal(queue.getSnapshot().items.length, 99);
 		assert.equal(descriptions, 0, 'removing a local row must not publish its sound');
-		const pcm = encodeWav([new Float32Array([0, 0.25, -0.25, 0])], { sampleRate: 48_000 });
+		const pcm = encodeWav([Float32Array.of(0, 0.25, -0.25, 0)], { sampleRate: 48_000 });
 		await act(async () => { queue.enqueueFiles([new File([Uint8Array.from(pcm).buffer], 'replacement.wav', { type: 'audio/wav' })]); });
 		assert.equal(queue.getSnapshot().items.length, 100);
 		assert.ok(queue.getSnapshot().items.some(item => item.fileName === 'replacement.wav'));

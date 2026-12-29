@@ -33,7 +33,7 @@ for (const phase of ['render', 'worker', 'persist'] as const) {
 			copy: { audacityProcessing: 'Processing', audacityApplied: 'Applied' },
 			preflightStorage: async () => undefined, publishDocumentSnapshot: () => undefined, setStatus: () => undefined,
 			resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
-			renderDryTrackRange: async () => { await pause('render'); return [new Float32Array([.1, -.1, .2, -.2])]; },
+			renderDryTrackRange: async () => { await pause('render'); return [Float32Array.of(.1, -.1, .2, -.2)]; },
 			runSelectionEffectWorker: async () => { await pause('worker'); return { channels: [new Float32Array(4).fill(.5)] }; },
 			cancelSelectionWorkers: () => { workersCancelled++; },
 			persistAudacityEffectResults: async (_result: unknown, _type: string, options: { assertCurrent(): void }) => {

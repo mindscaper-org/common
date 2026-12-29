@@ -76,7 +76,7 @@ function runtime(options: Readonly<{
 		})),
 		execute: options.execute ?? (async () => Object.freeze({
 			status: 'executed' as const,
-			output: new Uint8Array(new Float32Array([0.25, -0.25]).buffer),
+			output: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 			decodedGeometry: Object.freeze({ sampleRate: 48_000, channelCount: 2, frameCount: 1 }),
 		})),
 	});

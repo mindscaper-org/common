@@ -71,7 +71,7 @@ test('supported binary authority has type-bound bytes and rejects extra properti
 
 test('binary authority rejects other views, subclasses, and ArrayBuffer properties', () => {
 	assert.throws(
-		() => canonicalJsonSha256(new Uint16Array([1])),
+		() => canonicalJsonSha256(Uint16Array.of(1)),
 		/only Uint8Array and ArrayBuffer/iu,
 	);
 

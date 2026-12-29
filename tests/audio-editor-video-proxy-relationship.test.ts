@@ -50,7 +50,7 @@ test('prepares fresh frozen exact relationships with opaque source bytes and ign
 		override slice(): Blob { throw new Error('subclass slice must not run'); }
 	}(['canonical-proxy'], { type: 'video/webm' });
 	const fixture = createVideoProxyFixture({ candidate: adversarialCandidate });
-	(fixture.project().sources as Record<string, unknown>[])[0]!.opaqueBytes = new Uint8Array([1, 2, 3]);
+	(fixture.project().sources as Record<string, unknown>[])[0]!.opaqueBytes = Uint8Array.of(1, 2, 3);
 
 	const first = await proveVideoProxyRelationship(fixture.authority, {
 		sourceId: ORIGINAL_SOURCE_ID,

@@ -284,7 +284,7 @@ test('preview resolves the trusted CDN URL server-side and streams a single rang
 	const requests: Request[] = [];
 	const body = new ReadableStream<Uint8Array>({
 		start(controller) {
-			controller.enqueue(new Uint8Array([0x4f, 0x67, 0x67, 0x53]));
+			controller.enqueue(Uint8Array.of(0x4f, 0x67, 0x67, 0x53));
 			controller.close();
 		},
 	});
@@ -317,7 +317,7 @@ test('preview resolves the trusted CDN URL server-side and streams a single rang
 	assert.equal(response.status, 206);
 	assert.equal(response.headers.get('content-range'), 'bytes 0-3/100');
 	assert.equal(response.headers.get('content-disposition'), 'inline; filename="freesound-123456-preview.ogg"');
-	assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([0x4f, 0x67, 0x67, 0x53]));
+	assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(0x4f, 0x67, 0x67, 0x53));
 });
 
 test('preview aborts and cancels an upstream body that stalls after its headers', async () => {
@@ -334,7 +334,7 @@ test('preview aborts and cancels an upstream body that stalls after its headers'
 			previewSignal = init?.signal ?? undefined;
 			return new Response(new ReadableStream<Uint8Array>({
 				start(controller) {
-					controller.enqueue(new Uint8Array([0x4f]));
+					controller.enqueue(Uint8Array.of(0x4f));
 				},
 				cancel(reason) {
 					cancelReason = reason;
@@ -346,7 +346,7 @@ test('preview aborts and cancels an upstream body that stalls after its headers'
 	assert.equal(response.status, 200);
 	assert(response.body);
 	const reader = response.body.getReader();
-	assert.deepEqual(await reader.read(), { done: false, value: new Uint8Array([0x4f]) });
+	assert.deepEqual(await reader.read(), { done: false, value: Uint8Array.of(0x4f) });
 	await assert.rejects(reader.read(), /timed out/iu);
 	assert.equal(previewSignal?.aborted, true);
 	assert.match(String(cancelReason), /timed out/iu);
@@ -385,7 +385,7 @@ test('preview admits the valid one-byte zero range and rejects an empty suffix r
 		const request = new Request(_input, init);
 		if (request.url.startsWith('https://freesound.org/')) return jsonResponse(soundFixture());
 		ranges.push(request.headers.get('range') ?? '');
-		return new Response(new Uint8Array([0x4f]), {
+		return new Response(Uint8Array.of(0x4f), {
 			status: 206,
 			headers: {
 				'Content-Type': 'audio/ogg',
@@ -419,7 +419,7 @@ test('preview forwards every admitted OGG MIME for the import client', async () 
 				calls += 1;
 				return calls === 1
 					? jsonResponse(soundFixture())
-					: new Response(new Uint8Array([0x4f, 0x67, 0x67, 0x53]), {
+					: new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 						headers: { 'Content-Type': `${mimeType}; codecs=vorbis` },
 					});
 			},
@@ -429,7 +429,7 @@ test('preview forwards every admitted OGG MIME for the import client', async () 
 		assert.equal(response.headers.get('content-type'), `${mimeType}; codecs=vorbis`);
 		assert.deepEqual(
 			new Uint8Array(await response.arrayBuffer()),
-			new Uint8Array([0x4f, 0x67, 0x67, 0x53]),
+			Uint8Array.of(0x4f, 0x67, 0x67, 0x53),
 		);
 	}
 });

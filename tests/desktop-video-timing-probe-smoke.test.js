@@ -333,7 +333,7 @@ test('timing probe reads a project the desktop path published rather than stored
 	};
 	const mediaAssets = videoTimingProbeMedia.map((fixture) => ({
 		sourceId: `timing-${fixture.id}`,
-		blob: new Blob([new Uint8Array([1, 2, 3])]),
+		blob: new Blob([Uint8Array.of(1, 2, 3)]),
 	}));
 	const stores = { projects: [], mediaAssets, mediaAssetChunks: [] };
 	const database = {

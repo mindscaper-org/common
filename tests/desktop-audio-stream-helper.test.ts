@@ -73,7 +73,7 @@ test('reviewed utility FLAC reaches renderer as a validated ranged native file t
 		channelMapping: 'preserve', extension: '.flac', mimeType: 'audio/flac', settings: {},
 	}, (command) => service.command(owner, command));
 	assert.equal(result.bytes, null); assert.ok(result.blob.size > 0);
-	assert.deepEqual(new Uint8Array(await result.blob.slice(0, 4).arrayBuffer()), new Uint8Array([102, 76, 97, 67]));
+	assert.deepEqual(new Uint8Array(await result.blob.slice(0, 4).arrayBuffer()), Uint8Array.of(102, 76, 97, 67));
 	await result.cleanup(); await assert.rejects(() => result.blob.slice(0, 4).arrayBuffer(), /released/u);
 });
 

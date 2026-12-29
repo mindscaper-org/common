@@ -205,7 +205,7 @@ test('the export orchestration renders a sequence and refuses the realtime fallb
 			encodeAiff: () => new Uint8Array(),
 			encodeWav: (channels: readonly Float32Array[]) => {
 				encodedChannels = channels;
-				return new Uint8Array([1]);
+				return Uint8Array.of(1);
 			},
 			ffmpeg: {} as never,
 			setStatus: () => undefined,

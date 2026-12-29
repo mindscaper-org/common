@@ -10,8 +10,8 @@ import {
 import { createAudioMetadataId3Tag } from '../src/common/editor/id3-metadata.js';
 
 test('import metadata retains normalized and raw text while describing binary values', async () => {
-	const cover = new Uint8Array([1, 2, 3, 4]);
-	const attachment = new Uint8Array([9, 8, 7]);
+	const cover = Uint8Array.of(1, 2, 3, 4);
+	const attachment = Uint8Array.of(9, 8, 7);
 	const readTags: ImportedMediaMetadataReader = async () => ({
 		title: 'Night train',
 		artist: 'Field recordist',
@@ -29,7 +29,7 @@ test('import metadata retains normalized and raw text while describing binary va
 	});
 
 	const inspected = await inspectImportedMediaMetadata(
-		new File([new Uint8Array([0])], 'train.mp3', { type: 'audio/mpeg' }),
+		new File([Uint8Array.of(0)], 'train.mp3', { type: 'audio/mpeg' }),
 		{ readTags },
 	);
 
@@ -58,7 +58,7 @@ test('import metadata retains normalized and raw text while describing binary va
 
 test('metadata inspection is non-fatal when a container reader refuses the file', async () => {
 	const inspected = await inspectImportedMediaMetadata(
-		new File([new Uint8Array([0])], 'mystery.wv', { type: 'audio/x-wavpack' }),
+		new File([Uint8Array.of(0)], 'mystery.wv', { type: 'audio/x-wavpack' }),
 		{ readTags: async () => { throw new Error('unsupported container'); } },
 	);
 
@@ -80,7 +80,7 @@ test('metadata inspection is non-fatal when a reader returns malformed tags', as
 });
 
 test('metadata inspection is non-fatal when a binary tag cannot be hashed', async () => {
-	const detached = new Uint8Array([1, 2, 3]);
+	const detached = Uint8Array.of(1, 2, 3);
 	structuredClone(detached.buffer, { transfer: [detached.buffer] });
 	const inspected = await inspectImportedMediaMetadata(new Blob(), {
 		readTags: async () => ({ images: [detached] }),
@@ -105,7 +105,7 @@ test('metadata preserves reserved JSON keys without changing record prototypes',
 test('metadata bounds binary attachment descriptors without failing the import', async () => {
 	const inspected = await inspectImportedMediaMetadata(new Blob(), {
 		readTags: async () => ({
-			images: Array.from({ length: 260 }, () => new Uint8Array([1])),
+			images: Array.from({ length: 260 }, () => Uint8Array.of(1)),
 		}),
 	});
 	assert.equal(inspected.attachments.length, 256);
@@ -116,7 +116,7 @@ test('metadata omits an oversized raw attachment before hashing it', async () =>
 	const inspected = await inspectImportedMediaMetadata(new Blob(), {
 		readTags: async () => ({
 			raw: {
-				SAFE: new Uint8Array([1, 2, 3]),
+				SAFE: Uint8Array.of(1, 2, 3),
 				OVERSIZED: {
 					data: new Uint8Array(4 * 1024 * 1024 + 1),
 					mimeType: 'application/x-hostile',
@@ -252,7 +252,7 @@ test('metadata inspection preserves cancellation', async () => {
 test('metadata inspection preserves cancellation during attachment canonicalization', async () => {
 	const controller = new AbortController();
 	const reason = new DOMException('Import was cancelled.', 'AbortError');
-	const bytes = new Uint8Array([1, 2, 3]);
+	const bytes = Uint8Array.of(1, 2, 3);
 	Object.defineProperty(bytes, 'byteLength', {
 		get() {
 			controller.abort(reason);

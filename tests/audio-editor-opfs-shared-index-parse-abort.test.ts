@@ -152,7 +152,7 @@ test('OPFS repository serves a shared container index parse to readers whose pee
 async function writeOneChunkContainer(repository: OpfsRepository): Promise<StorageRecord> {
 	const writer = await repository.createPcmWriter('shared-index', { sampleRate: 48_000, chunkFrames: 2 });
 	assert.ok(writer);
-	const payload = new Float32Array([0.25, -0.5]);
+	const payload = Float32Array.of(0.25, -0.5);
 	await writer.write({
 		encoding: PCM_ENCODING_RAW_F32LE,
 		payload: payload.buffer,

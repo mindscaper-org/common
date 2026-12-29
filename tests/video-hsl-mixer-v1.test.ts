@@ -93,7 +93,7 @@ test('closed owning admission rejects accessors, future fields, invalid controls
 });
 
 test('actual photo proxy shares HSL pixels and measures only visible rendered samples',async()=>{
-	const pixels=new Uint8Array([255,0,0,0,255,0,0,1,64,128,192,127]),source=[...pixels];
+	const pixels=Uint8Array.of(255,0,0,0,255,0,0,1,64,128,192,127),source=[...pixels];
 	let retained:Uint8Array|null=null;
 	const output=await withPhotoDevelopProxyV1({frame:{descriptor:{schemaVersion:1,width:3,height:1,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels},
 		develop:{...defaultPhotoDevelopV1(),effects:[createVideoEffect('hsl-mixer-v1',{params:{redHue:73.25,redSaturation:-37.125,redLuminance:33.3}})]}},view=>{

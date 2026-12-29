@@ -25,7 +25,7 @@ test('desktop audio Blob ranges retain no whole-file allocation and validate exa
 	assert.equal(blob.size, descriptor.size);
 	assert.equal(blob.type, 'audio/wav');
 	assert.equal((blob as Blob & { name: string }).name, 'long.wav');
-	assert.deepEqual(new Uint8Array(await blob.slice(12, 18).slice(1, 3).arrayBuffer()), new Uint8Array([13, 13]));
+	assert.deepEqual(new Uint8Array(await blob.slice(12, 18).slice(1, 3).arrayBuffer()), Uint8Array.of(13, 13));
 	assert.deepEqual(calls, ['bytes=13-14']);
 	await assert.rejects(() => blob.arrayBuffer(), /bounded/u);
 	await assert.rejects(() => blob.slice(0, 4 * 1024 ** 2 + 1).arrayBuffer(), /bounded/u);

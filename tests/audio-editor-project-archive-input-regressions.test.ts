@@ -51,7 +51,7 @@ test('corrupted embedded audio is rejected by its ZIP CRC before decoding', asyn
 test('invalid UTF-8 metadata is rejected instead of silently changing project titles', async () => {
 	const blob = await zip([
 		['project.xml', new Blob(['<Project/>'])],
-		['metadata.xml', new Blob([new Uint8Array([0xff])])],
+		['metadata.xml', new Blob([Uint8Array.of(0xff)])],
 	]);
 	await assert.rejects(readDawprojectArchive(blob), /UTF-8|encoded data/iu);
 });

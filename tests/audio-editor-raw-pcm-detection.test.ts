@@ -73,7 +73,7 @@ test('empty, short, silent and unclassifiable data leave the settings undetected
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return seed >>> 24;
 	});
-	for (const body of [new Uint8Array(), new Uint8Array([1, 2]), new Uint8Array(16_384), new Uint8Array(16_384).fill(128), noise]) {
+	for (const body of [new Uint8Array(), Uint8Array.of(1, 2), new Uint8Array(16_384), new Uint8Array(16_384).fill(128), noise]) {
 		assert.equal(await detectRawPcmFormat(new File([body], 'unknown.raw')), null);
 	}
 });

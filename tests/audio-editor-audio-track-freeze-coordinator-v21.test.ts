@@ -24,7 +24,7 @@ import {
 import { createSoundscaperProject, type SoundscaperProject } from '../src/soundscaper/editor-project.ts';
 
 const NOW = '2026-08-14T14:00:00.000Z';
-const LIVE_BYTES = new Uint8Array([10, 20, 30, 40]);
+const LIVE_BYTES = Uint8Array.of(10, 20, 30, 40);
 const LIVE_DIGEST = digest(LIVE_BYTES);
 
 test('freeze renders, hashes, verifies, persists, and CAS-installs only after every currentness check', async () => {

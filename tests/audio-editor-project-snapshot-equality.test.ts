@@ -60,8 +60,8 @@ test('snapshot equality preserves array order and sparse holes', () => {
 });
 
 test('snapshot equality handles cycles, binary values and dates', () => {
-	const left: { self?: object; buffer: Uint8Array; date: Date } = { buffer: new Uint8Array([1, 2]), date: new Date(0) };
-	const right: { self?: object; buffer: Uint8Array; date: Date } = { buffer: new Uint8Array([1, 2]), date: new Date(0) };
+	const left: { self?: object; buffer: Uint8Array; date: Date } = { buffer: Uint8Array.of(1, 2), date: new Date(0) };
+	const right: { self?: object; buffer: Uint8Array; date: Date } = { buffer: Uint8Array.of(1, 2), date: new Date(0) };
 	left.self = left;
 	right.self = right;
 	assert.equal(sameProjectSnapshot(left, right), true);

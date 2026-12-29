@@ -11,8 +11,8 @@ test('mapped WAV PCM writes frame-major little-endian bytes at an exact destinat
 	backing.fill(0x7f);
 	const destination = backing.subarray(4, 40);
 	writeInterleavedFloat32Pcm(destination, [
-		new Float32Array([0.25, -0.5]),
-		new Float32Array([1, -1]),
+		Float32Array.of(0.25, -0.5),
+		Float32Array.of(1, -1),
 	], { destinationFrameOffset: 1, nonFinite: 'zero' });
 	const view = new DataView(backing.buffer);
 	assert.equal(view.getFloat32(12, true), 0.25);

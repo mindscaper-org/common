@@ -91,7 +91,7 @@ function runtime(onRun: (feeds: Readonly<Record<string, AssistanceOnnxTensorV1>>
 		inputNames: ['input_ids', 'style', 'speed'], outputNames: ['waveform'],
 		run: async (feeds) => {
 			onRun(feeds);
-			return { waveform: new Tensor('float32', Float32Array.from([0, 0.5, -0.5]), [1, 3]) };
+			return { waveform: new Tensor('float32', Float32Array.of(0, 0.5, -0.5), [1, 3]) };
 		},
 	}) } };
 }

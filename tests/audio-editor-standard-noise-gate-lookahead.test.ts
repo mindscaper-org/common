@@ -102,5 +102,5 @@ test('lookahead updates change latency and clear the old timeline while rejected
 	assert.equal(render(processor, [new Float32Array(1)])[0][0], .5);
 	processor.updateParams({ lookahead: 0 });
 	assert.equal(processor.latencyFrames, 0);
-	assert.deepEqual(render(processor, [new Float32Array([.25, -.5])])[0], new Float32Array([.25, -.5]));
+	assert.deepEqual(render(processor, [Float32Array.of(.25, -.5)])[0], Float32Array.of(.25, -.5));
 });

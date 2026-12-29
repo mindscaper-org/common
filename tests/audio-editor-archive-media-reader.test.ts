@@ -32,7 +32,7 @@ void test('DAWproject embeds storage media without requiring a native Blob or a 
 });
 
 void test('media reader rejects truncated storage reads and invalid ranges', async () => {
-	const broken = { ...storedMedia(new Uint8Array([1, 2])), slice: () => storedMedia(new Uint8Array([1])) };
+	const broken = { ...storedMedia(Uint8Array.of(1, 2)), slice: () => storedMedia(Uint8Array.of(1)) };
 	await assert.rejects(createArchiveMediaReader(broken).readUint8Array(0, 2), /incomplete/);
 	await assert.rejects(createArchiveMediaReader(broken).readUint8Array(-1, 1), /range/);
 });
@@ -41,7 +41,7 @@ void test('media reader observes cancellation after an in-flight read and before
 	const controller = new AbortController();
 	const reason = new Error('cancelled');
 	let reads = 0;
-	const source = storedMedia(new Uint8Array([1]));
+	const source = storedMedia(Uint8Array.of(1));
 	const reader = createArchiveMediaReader({ ...source, slice: () => ({ ...source, async arrayBuffer() {
 		reads += 1;
 		controller.abort(reason);

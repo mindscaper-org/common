@@ -23,7 +23,7 @@ function fixture(authoritative = true) {
 		captureLoudnessGeneration: authoritative ? () => ({ generation: identity, sampleRate }) : undefined,
 		renderAudio: async () => {
 			renders += 1;
-			return { sampleRate, numberOfChannels: currentProject.masterChannels ?? 2, length: 4, getChannelData: () => new Float32Array([0.1, -0.1, 0.2, -0.2]) };
+			return { sampleRate, numberOfChannels: currentProject.masterChannels ?? 2, length: 4, getChannelData: () => Float32Array.of(0.1, -0.1, 0.2, -0.2) };
 		},
 		measureLoudnessChannels: async (channels, rate, requestedRange, channelWeights) => {
 			measurements += 1; weights.push(channelWeights);

@@ -130,7 +130,7 @@ test('the Scape project binary codec exposes frozen lower-only production limits
 
 test('the exact current schema serializes canonical tags and restores explicit binary types byte-exactly', () => {
 	const { parse, serialize } = codecFunctions();
-	const storage = Uint8Array.from([99, 0, 1, 2, 253, 254, 255, 88]);
+	const storage = Uint8Array.of(99, 0, 1, 2, 253, 254, 255, 88);
 	const view = storage.subarray(1, 7);
 	const buffer = new ArrayBuffer(2);
 	new Uint8Array(buffer).set([3, 4]);
@@ -182,7 +182,7 @@ test('only the exact current schema receives binary tag traversal', () => {
 		const value = {
 			schemaVersion,
 			opaqueExtensions: {
-				bytes: new Uint8Array([7, 8]),
+				bytes: Uint8Array.of(7, 8),
 				first: binaryTag({ id: 7, base64: 'AQ==', byteLength: 1 }),
 				duplicate: binaryTag({ id: 7, base64: 'Ag==', byteLength: 1 }),
 			},
@@ -219,8 +219,8 @@ test('serialization enforces payload count, per-payload, and aggregate byte limi
 		maximumTotalPayloadBytes: 4,
 	};
 	assert.doesNotThrow(() => serialize(currentProject({
-		first: new Uint8Array([1, 2, 3]),
-		second: new Uint8Array([4]).buffer,
+		first: Uint8Array.of(1, 2, 3),
+		second: Uint8Array.of(4).buffer,
 	}), { limits }));
 	assert.throws(() => serialize(currentProject({
 		first: new Uint8Array(0),
@@ -228,11 +228,11 @@ test('serialization enforces payload count, per-payload, and aggregate byte limi
 		third: new Uint8Array(0),
 	}), { limits }), RangeError);
 	assert.throws(() => serialize(currentProject({
-		oversized: new Uint8Array([1, 2, 3, 4]),
+		oversized: Uint8Array.of(1, 2, 3, 4),
 	}), { limits }), RangeError);
 	assert.throws(() => serialize(currentProject({
-		first: new Uint8Array([1, 2, 3]),
-		second: new Uint8Array([4, 5]),
+		first: Uint8Array.of(1, 2, 3),
+		second: Uint8Array.of(4, 5),
 	}), { limits }), RangeError);
 });
 
@@ -246,13 +246,13 @@ test('parsing independently enforces payload limits and rejects duplicate IDs', 
 	assert.throws(() => parse(countText, {
 		limits: { maximumPayloadCount: 2 },
 	}), RangeError);
-	const perPayloadText = serialize(currentProject({ bytes: new Uint8Array([1, 2, 3]) }));
+	const perPayloadText = serialize(currentProject({ bytes: Uint8Array.of(1, 2, 3) }));
 	assert.throws(() => parse(perPayloadText, {
 		limits: { maximumPayloadBytes: 2 },
 	}), RangeError);
 	const aggregateText = serialize(currentProject({
-		first: new Uint8Array([1, 2]),
-		second: new Uint8Array([3, 4]),
+		first: Uint8Array.of(1, 2),
+		second: Uint8Array.of(3, 4),
 	}));
 	assert.throws(() => parse(aggregateText, {
 		limits: { maximumTotalPayloadBytes: 3 },
@@ -315,7 +315,7 @@ test('current-schema serialization rejects reserved collisions without activatin
 		enumerable: true,
 		get() {
 			activations += 1;
-			return new Uint8Array([1]);
+			return Uint8Array.of(1);
 		},
 	});
 	assert.throws(() => serialize(currentProject(accessorState)));
@@ -359,7 +359,7 @@ test('current-schema serialization rejects reserved collisions without activatin
 		RangeError,
 	);
 	assert.equal(activations, 0, 'oversized binary must reject before any species-based copy');
-	assert.throws(() => serialize(currentProject({ unsupported: new Uint16Array([1]) })), /only Uint8Array/iu);
+	assert.throws(() => serialize(currentProject({ unsupported: Uint16Array.of(1) })), /only Uint8Array/iu);
 	assert.throws(() => serialize(currentProject({ unsupported: new DataView(new ArrayBuffer(1)) })), /only Uint8Array/iu);
 });
 
@@ -429,12 +429,12 @@ test('lowered traversal limits remain round-trip closed for encoded binary descr
 	const document = serialize({
 		schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
-		bytes: new Uint8Array([1]),
+		bytes: Uint8Array.of(1),
 	}, { limits });
 	assert.deepEqual(parse(document, { limits }), {
 		schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
-		bytes: new Uint8Array([1]),
+		bytes: Uint8Array.of(1),
 	});
 });
 

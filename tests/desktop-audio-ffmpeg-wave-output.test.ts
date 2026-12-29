@@ -9,7 +9,7 @@ import {
 } from '../desktop/desktop-audio-ffmpeg-wave-output.ts';
 
 test('float WAV output returns owned PCM with actual mono source geometry', () => {
-	const pcm = new Uint8Array(Float32Array.from([0.25, -0.5, 0.75]).buffer);
+	const pcm = new Uint8Array(Float32Array.of(0.25, -0.5, 0.75).buffer);
 	const wave = floatWave({ sampleRate: 44_100, channelCount: 1, pcm });
 	const parsed = parseDesktopAudioFfmpegWaveOutput(wave, 1_024);
 	assert.deepEqual(parsed.decodedGeometry, {

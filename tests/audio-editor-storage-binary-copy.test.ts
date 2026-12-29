@@ -6,7 +6,7 @@ import test from 'node:test';
 import { copyUint8ArrayToArrayBuffer } from '../src/common/editor/storage/binary-copy.ts';
 
 test('storage binary copy returns an independent exact ArrayBuffer for a view', () => {
-	const source = new Uint8Array([1, 2, 3, 4]);
+	const source = Uint8Array.of(1, 2, 3, 4);
 	const view = source.subarray(1, 3);
 	const copied = copyUint8ArrayToArrayBuffer(view);
 

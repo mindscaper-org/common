@@ -22,7 +22,7 @@ function withChunk(type: string, body: Uint8Array): Uint8Array {
 }
 const open = async () => ({ metadata: { width: 1, height: 1, frameCount: 1,
 	topology: 'single' as const, runtimeVersion: 'focused-image-port' },
-	decodeFrame: async () => ({ rgba: new Uint8Array([0, 0, 0, 255]), durationMicroseconds: null }), close() {} });
+	decodeFrame: async () => ({ rgba: Uint8Array.of(0, 0, 0, 255), durationMicroseconds: null }), close() {} });
 
 test('image import rejects excess encoded ancillary metadata before opening a decoder', async () => {
 	let opened = false;
@@ -36,9 +36,9 @@ test('image import rejects excess encoded ancillary metadata before opening a de
 
 test('ICC and non-sRGB color metadata cannot claim the verified plain sRGB route', async () => {
 	for (const [type, body] of [
-		['iCCP', Uint8Array.from([...new TextEncoder().encode('Adobe RGB\0\0'), ...deflateSync(new Uint8Array([1, 2, 3]))])],
-		['cICP', new Uint8Array([9, 16, 0, 1])],
-		['gAMA', new Uint8Array([0, 1, 0x86, 0xa0])],
+		['iCCP', Uint8Array.from([...new TextEncoder().encode('Adobe RGB\0\0'), ...deflateSync(Uint8Array.of(1, 2, 3))])],
+		['cICP', Uint8Array.of(9, 16, 0, 1)],
+		['gAMA', Uint8Array.of(0, 1, 0x86, 0xa0)],
 	] as const) {
 		let opened = false;
 		await assert.rejects(decodeFramescaperBrowserNativeImageV1({ bytes: withChunk(type, body), fileName: 'color.png',

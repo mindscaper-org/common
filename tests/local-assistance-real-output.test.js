@@ -14,14 +14,14 @@ const speech = { bytes: Buffer.from('input'), sampleRate: 16_000, frameCount: 16
 	expectedTranscript: MODEL_TRANSCRIPT_FIXTURE };
 
 test('real audio validation rejects silence, unchanged PCM, invalid numbers and lost frames', () => {
-	const input = { bytes: encodeFloatWave(new Float32Array([0.2, -0.3, 0.5]), 48_000), sampleRate: 48_000, frameCount: 3 };
+	const input = { bytes: encodeFloatWave(Float32Array.of(0.2, -0.3, 0.5), 48_000), sampleRate: 48_000, frameCount: 3 };
 	for (const samples of [[0, 0, 0], [1e-12, -1e-12, 1e-12], [0.2, -0.3, 0.5], [NaN, 0.1, 0.2], [0.2, 0.3]]) {
 		assert.throws(() => validateModelOutput('changed-audio', encodeFloatWave(new Float32Array(samples), 48_000), input));
 	}
 	const headerOnlyChange = Buffer.concat([input.bytes, Buffer.from('JUNK'), Buffer.alloc(4)]);
 	headerOnlyChange.writeUInt32LE(headerOnlyChange.length - 8, 4);
 	assert.throws(() => validateModelOutput('changed-audio', headerOnlyChange, input), /PCM samples identical/u);
-	const result = validateModelOutput('changed-audio', encodeFloatWave(new Float32Array([0.1, -0.2, 0.3]), 48_000), input);
+	const result = validateModelOutput('changed-audio', encodeFloatWave(Float32Array.of(0.1, -0.2, 0.3), 48_000), input);
 	assert.ok(result.rms > 0);
 	assert.ok(result.changedSamples > 0);
 });

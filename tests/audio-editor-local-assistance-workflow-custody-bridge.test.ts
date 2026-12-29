@@ -42,7 +42,7 @@ test('renderer workflow custody hashes Blobs and correlates main-minted slot han
 	});
 	const bridge = resolveLocalAssistanceWorkflowBridge(raw);
 	assert.ok(bridge?.custody);
-	const bytes = new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'audio/wav' });
+	const bytes = new Blob([Uint8Array.of(1, 2, 3, 4)], { type: 'audio/wav' });
 	let released = 0;
 	bindLocalAssistancePreparedAudioWaveRelease(bytes, async () => { released += 1; });
 	const staged = await bridge.custody.stageInput({ jobId: WORKFLOW_JOB_ID,
@@ -94,7 +94,7 @@ test('renderer workflow review returns only a slot-compatible completed output B
 	const claim = Object.freeze({ claimVersion: 1 as const, direction: 'output' as const,
 		claimId: claimId(41), jobId: WORKFLOW_JOB_ID,
 		stageId: 'enhance-dialogue', slotId: 'enhanced-audio' });
-	const body = new Blob([new Uint8Array([82, 73, 70, 70])], { type: 'audio/wav' });
+	const body = new Blob([Uint8Array.of(82, 73, 70, 70)], { type: 'audio/wav' });
 	const bridge = resolveLocalAssistanceWorkflowBridge(workflowRaw({
 		stageInput: async () => { throw new Error('unused'); },
 		reserveOutput: async () => { throw new Error('unused'); },

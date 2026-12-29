@@ -33,7 +33,7 @@ test('actual Frame and Photo render literal natural-stage coordinates, exact str
 	assert.deepEqual([...pixels],[...source()]);
 });
 test('Photo native reference pixels and full histogram bins follow independently pinned two-by-two bytes',async()=>{
-	const pixels=new Uint8Array([0,32,64,255,64,128,192,255,128,128,128,255,255,224,16,255]);
+	const pixels=Uint8Array.of(0,32,64,255,64,128,192,255,128,128,128,255,255,224,16,255);
 	const bytes=[0,16,32,255,32,64,96,255,64,64,64,255,128,112,8,255];
 	const effect=createVideoEffect('post-crop-vignette-v1',{id:'v',params:{amount:-100,midpoint:0,roundness:0,feather:100,highlights:0}});
 	await withPhotoDevelopProxyV1({frame:{descriptor:{schemaVersion:1,width:2,height:2,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels},develop:{...defaultImageDevelopStateV1(),effects:[effect]}},view=>{

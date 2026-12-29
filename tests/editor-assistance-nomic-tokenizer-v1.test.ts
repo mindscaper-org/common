@@ -38,7 +38,7 @@ test('the pinned nomic tokenizer fails closed on altered artifact semantics', ()
 	}), /768|hidden|config/iu);
 
 	assert.throws(() => createAssistanceNomicTokenizerV1({
-		...valid, tokenizerConfig: new Uint8Array([0xff]),
+		...valid, tokenizerConfig: Uint8Array.of(0xff),
 	}), /UTF-8|JSON|tokenizer/iu);
 });
 

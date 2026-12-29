@@ -11,9 +11,9 @@ function pixels(values: number[]) { return new Uint8Array(values.flatMap(value =
 const CASES = [
 	{ width: 4, height: 2, source: pixels([1, 2, 3, 4, 5, 6, 7, 8]), params: { cropX: 0.25, cropWidth: 0.5 } },
 	{ width: 2, height: 2, source: pixels([1, 2, 3, 4]), params: { rotationDegrees: 90, flipHorizontal: 1 } },
-	{ width: 2, height: 2, source: new Uint8Array([0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255]),
+	{ width: 2, height: 2, source: Uint8Array.of(0, 10, 20, 255, 100, 110, 120, 255, 50, 60, 70, 255, 150, 160, 170, 255),
 		params: { perspective: 1, bottomRightX: 0.75, bottomLeftX: 0.25 } },
-	{ width: 4, height: 1, source: new Uint8Array([255, 0, 0, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255, 255, 255, 255]), params: { cropX: 0.125, cropWidth: 0.5 } },
+	{ width: 4, height: 1, source: Uint8Array.of(255, 0, 0, 0, 0, 0, 255, 255, 0, 255, 0, 255, 255, 255, 255, 255), params: { cropX: 0.125, cropWidth: 0.5 } },
 ] as const;
 
 /** Tiny actual native frames only: the production Frame adapter and maintained GL pass both consume the owning recipe. */

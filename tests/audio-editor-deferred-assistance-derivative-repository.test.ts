@@ -15,7 +15,7 @@ const VALUES = Object.freeze({
 	deleteIfCurrent: () => true,
 	listByPrefix: () => Object.freeze([]),
 });
-const PAYLOAD = Object.freeze({ mediaType: 'application/octet-stream', bytes: new Uint8Array([1]) });
+const PAYLOAD = Object.freeze({ mediaType: 'application/octet-stream', bytes: Uint8Array.of(1) });
 
 test('assistance derivative storage loads only on first use and reuses one repository', async () => {
 	let loads = 0;

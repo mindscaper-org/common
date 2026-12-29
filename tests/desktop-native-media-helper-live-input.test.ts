@@ -29,8 +29,8 @@ import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-med
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { nativeQueueKeyedPlanV7 } from './helpers/native-queue-plan-fixture.ts';
 
-const VIDEO = new Uint8Array([1, 2, 3, 4, 5]);
-const AUDIO = new Uint8Array([6, 7, 8, 9]);
+const VIDEO = Uint8Array.of(1, 2, 3, 4, 5);
+const AUDIO = Uint8Array.of(6, 7, 8, 9);
 const OUTPUT = Buffer.from('live encoded output');
 
 test('the helper mounts exact stdin/fd3 roles and waits for both authenticated live trailers', async () => {

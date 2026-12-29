@@ -64,7 +64,7 @@ test('unsupported array fields and non-array substitutes stay refused', () => {
 		const input = Object.defineProperty(['first'], key, { value: 'extra', enumerable: false });
 		assert.throws(() => readClosedDomainArray(input, 'terms', 1, 2), /unsupported/iu);
 	}
-	for (const input of [{ 0: 'first', length: 1 }, 'first', null, new Set(['first']), new Uint8Array([1])]) {
+	for (const input of [{ 0: 'first', length: 1 }, 'first', null, new Set(['first']), Uint8Array.of(1)]) {
 		assert.throws(() => readClosedDomainArray(input, 'terms', 0, 2), TypeError);
 	}
 });

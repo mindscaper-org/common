@@ -46,7 +46,7 @@ for (const raw of [true, false]) {
 		try {
 			await render(false);
 			if (raw) await act(async () => reactProps(dom.one('input')).onChange({ currentTarget: {
-				files: [new File([new Uint8Array([0, 0])], 'ordinary.raw')],
+				files: [new File([Uint8Array.of(0, 0)], 'ordinary.raw')],
 			} }));
 			const submit = action(raw ? ENGLISH_COPY.importFile : ENGLISH_COPY.regularIntervalCreate);
 			assert.equal(submit.hasAttribute('disabled'), false);

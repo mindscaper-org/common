@@ -24,7 +24,7 @@ test('Audacity worker reads the final bytes of a 7 GiB selected project without 
 		} });
 	});
 	assert.equal(source.size, size);
-	assert.deepEqual(new Uint8Array(await source.slice(size - 3, size).arrayBuffer()), new Uint8Array([0x53, 0x53, 0x53]));
+	assert.deepEqual(new Uint8Array(await source.slice(size - 3, size).arrayBuffer()), Uint8Array.of(0x53, 0x53, 0x53));
 	assert.deepEqual(ranges, [`bytes=${size - 3}-${size - 1}`]);
 });
 

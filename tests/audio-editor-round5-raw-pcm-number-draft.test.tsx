@@ -36,7 +36,7 @@ for (const [fieldIndex, label] of ['sample rate', 'channel count', 'byte offset'
 			assert.equal(inputs[0]?.value, '4.8e4', 'keep the complete spelling until submission');
 			const fileInput = dom.container.querySelectorAll('input').find(input => input.type === 'file'); assert.ok(fileInput);
 			await act(async () => { reactProps(fileInput).onChange({ currentTarget: {
-				files: [new File([new Uint8Array([90, 90, 1, 0, 2, 0, 3, 0, 4, 0])], 'voice.raw')],
+				files: [new File([Uint8Array.of(90, 90, 1, 0, 2, 0, 3, 0, 4, 0)], 'voice.raw')],
 			} }); });
 			await act(async () => {
 				reactProps(dom.one('form')).onSubmit({ preventDefault() {} });

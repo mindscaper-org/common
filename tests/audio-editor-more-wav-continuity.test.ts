@@ -29,7 +29,7 @@ test('a CART script containing ASCII tabs retains its continuity metadata on WAV
 });
 
 test('CART reference calibration follows the delivered PCM sample width', async () => {
-	const original = encodeWav([new Float32Array([0.5])], { sampleRate: 48_000, bitDepth: 16,
+	const original = encodeWav([Float32Array.of(0.5)], { sampleRate: 48_000, bitDepth: 16,
 		cart: { title: 'Calibrated radio spot', levelReference: 16_384 } });
 	const descriptor = await inspectWavBlobPcm(new Blob([Uint8Array.from(original)]));
 	assert.ok(descriptor?.cart);
@@ -41,7 +41,7 @@ test('CART reference calibration follows the delivered PCM sample width', async 
 	for (const [sampleFormat, expected] of [['int16', 16_384], ['int20', 4_194_304], ['int24', 4_194_304]] as const) {
 		const plan = createExportPlan(promoted, { format: 'bwf', sampleFormat, range: { startFrame: 0, endFrame: 1 } });
 		assert.equal(plan.cart?.levelReference, expected);
-		const delivered = encodeWav([new Float32Array([0.5])], { ...plan, cart: plan.cart });
+		const delivered = encodeWav([Float32Array.of(0.5)], { ...plan, cart: plan.cart });
 		const reread = await inspectWavBlobPcm(new Blob([Uint8Array.from(delivered)]));
 		assert.ok(reread?.cart);
 		assert.equal(reread.cart.levelReference, expected);
@@ -50,7 +50,7 @@ test('CART reference calibration follows the delivered PCM sample width', async 
 });
 
 test('floating-point CART calibration retains its sample unit through saved project metadata', async () => {
-	const bytes = encodeWav([new Float32Array([0.5])], { sampleRate: 48_000, float: true,
+	const bytes = encodeWav([Float32Array.of(0.5)], { sampleRate: 48_000, float: true,
 		cart: { levelReference: 1 } });
 	const descriptor = await inspectWavBlobPcm(new Blob([Uint8Array.from(bytes)]));
 	assert.ok(descriptor?.cart);

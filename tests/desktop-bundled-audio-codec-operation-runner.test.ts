@@ -210,7 +210,7 @@ test('runner stages an exact preflight only after the authenticated helper is re
 
 test('runner authenticates execution output and source-authoritative geometry', async (context) => {
 	const scratchRoot = await scratch(context);
-	const output = new Uint8Array(new Float32Array([0.25, -0.25]).buffer);
+	const output = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
 	const runner = createBundledAudioCodecOperationRunner({
 		target: 'linux-x64', scratchRoot, verifyPayload: async () => configuration,
 		spawn: () => {

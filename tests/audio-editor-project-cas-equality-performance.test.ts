@@ -82,13 +82,13 @@ test('serialized equality keeps property order, omitted values and numeric norma
 });
 
 test('binary comparisons preserve payload type, sliced bytes, traversal order and budgets', () => {
-	const sliced = new Uint8Array([9, 1, 2, 9]).subarray(1, 3);
+	const sliced = Uint8Array.of(9, 1, 2, 9).subarray(1, 3);
 	for (const [left, right] of [
-		[document({ binary: sliced }), document({ binary: new Uint8Array([1, 2]) })],
-		[document({ binary: sliced }), document({ binary: new Uint8Array([1, 3]) })],
-		[document({ binary: sliced }), document({ binary: new Uint8Array([1, 2]).buffer })],
+		[document({ binary: sliced }), document({ binary: Uint8Array.of(1, 2) })],
+		[document({ binary: sliced }), document({ binary: Uint8Array.of(1, 3) })],
+		[document({ binary: sliced }), document({ binary: Uint8Array.of(1, 2).buffer })],
 		[document({ binary: new ArrayBuffer(0) }), document({ binary: new ArrayBuffer(0) })],
-		[document({ binary: [sliced, sliced] }), document({ binary: [new Uint8Array([1, 2]), new Uint8Array([1, 2])] })],
+		[document({ binary: [sliced, sliced] }), document({ binary: [Uint8Array.of(1, 2), Uint8Array.of(1, 2)] })],
 	]) assertSerializationParity(left, right);
 	for (const limits of [
 		{ maximumPayloadBytes: 1 },
@@ -128,7 +128,7 @@ test('a mismatch still validates the entire right document and preserves error p
 	const cycle: Record<string, unknown> = {};
 	cycle.self = cycle;
 	const invalidValues = [
-		cycle, 1n, new Date(0), new Float32Array([1]),
+		cycle, 1n, new Date(0), Float32Array.of(1),
 		{ $soundscaperOpaqueBinary: {} }, Object.assign(Object.create({}) as object, { value: 1 }),
 		Object.setPrototypeOf([1], Object.create(Array.prototype) as object),
 	];

@@ -157,9 +157,9 @@ async function setup(context: TestContext, current = true) {
 	context.after(() => staging.abandonOwner(OWNER));
 	const canvas = () => ({ width: 2, height: 2, getContext: () => ({
 		clearRect() {}, drawImage() {},
-		getImageData: () => ({ data: Uint8ClampedArray.from([
+		getImageData: () => ({ data: Uint8ClampedArray.of(
 			0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255,
-		]) }),
+		) }),
 	}) }) as unknown as HTMLCanvasElement;
 	const previous = globalThis.document;
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: canvas } });

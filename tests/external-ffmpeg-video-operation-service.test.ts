@@ -585,9 +585,9 @@ async function pending(promise: Promise<unknown>): Promise<boolean> {
 }
 
 function minimalMp4(): Uint8Array {
-	return Uint8Array.from([
+	return Uint8Array.of(
 		0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70,
 		0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0,
 		0x69, 0x73, 0x6f, 0x6d, 0x6d, 0x70, 0x34, 0x32,
-	]);
+	);
 }

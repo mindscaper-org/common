@@ -18,12 +18,12 @@ test('a batch folder grant mints targets as needed and never replaces an existin
 	const batch = await service.select(owner, ['episode-processed.wav']); assert.ok(batch);
 	const target = service.prepare(owner, batch.id, 0);
 	const write = await saves.begin({ owner, targetId: target.id, size: 3 });
-	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: new Uint8Array([1, 2, 3]) });
+	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(1, 2, 3) });
 	await saves.finish(write.writeId, { owner });
 	assert.deepEqual(await readFile(join(directory, batch.files[0]!)), Buffer.from([1, 2, 3]));
 	const target2 = service.prepare(owner, batch.id, 0);
 	const next = await saves.begin({ owner, targetId: target2.id, size: 1 });
-	await saves.writeChunk({ owner, writeId: next.writeId, offset: 0, bytes: new Uint8Array([9]) });
+	await saves.writeChunk({ owner, writeId: next.writeId, offset: 0, bytes: Uint8Array.of(9) });
 	await assert.rejects(saves.finish(next.writeId, { owner }));
 	assert.deepEqual(await readFile(join(directory, batch.files[0]!)), Buffer.from([1, 2, 3]));
 	assert.deepEqual(await readdir(directory), [batch.files[0]]);
@@ -57,7 +57,7 @@ test('a chosen output folder displays its path and plans repeat runs without ano
 	const first = await service.plan(owner, folder.id, ['episode.wav']);
 	const target = service.prepare(owner, folder.id, 0);
 	const write = await saves.begin({ owner, targetId: target.id, size: 1 });
-	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: new Uint8Array([7]) });
+	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(7) });
 	await saves.finish(write.writeId, { owner });
 	const second = await service.plan(owner, folder.id, ['episode.wav', 'other.flac']);
 	assert.deepEqual(first.files, ['episode.wav']);
@@ -77,7 +77,7 @@ test('replanning a selected folder revokes its earlier output targets', async t 
 	const folder = await service.select(owner, ['first.wav']); assert.ok(folder);
 	const oldTarget = service.prepare(owner, folder.id, 0);
 	const write = await saves.begin({ owner, targetId: oldTarget.id, size: 1 });
-	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: new Uint8Array([5]) });
+	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(5) });
 	await service.plan(owner, folder.id, ['second.wav']);
 	await assert.rejects(saves.finish(write.writeId, { owner }));
 	assert.deepEqual(await readdir(directory), []);

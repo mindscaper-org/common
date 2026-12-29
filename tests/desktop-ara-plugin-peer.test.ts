@@ -20,7 +20,7 @@ test('ARA peer uploads source planes, binds the document, and renders through di
 				calls.push({ operation, fields });
 				let read = 0;
 				return { byte: () => 1, unsigned32: () => read++ === 0 ? 5 : 2, floats: (output: Float32Array) => output.fill(0.25),
-					blob: () => new Uint8Array([1, 2, 3]), done() {} };
+					blob: () => Uint8Array.of(1, 2, 3), done() {} };
 			},
 		},
 	};
@@ -28,7 +28,7 @@ test('ARA peer uploads source planes, binds the document, and renders through di
 	assert.deepEqual(await peer.araCapabilities(instance), { supported: true });
 	await peer.configureAra(instance, { sourceId: 'source-1', name: 'Clip', sampleRate: 48000, channelCount: 2,
 		frameCount: 4, sourceStartSeconds: 0, playbackStartSeconds: 3, durationSeconds: 4 / 48000 });
-	await peer.writeAraPcm(instance, { startFrame: 0, channels: [new Float32Array([1, 2, 3, 4]), new Float32Array([-1, -2, -3, -4])] });
+	await peer.writeAraPcm(instance, { startFrame: 0, channels: [Float32Array.of(1, 2, 3, 4), Float32Array.of(-1, -2, -3, -4)] });
 	await peer.bindAra(instance);
 	analysisPending = true;
 	await assert.rejects(peer.renderAra(instance, { startFrame: 0, frameCount: 4, channelCount: 2 }),
@@ -37,8 +37,8 @@ test('ARA peer uploads source planes, binds the document, and renders through di
 	const output = await peer.renderAra(instance, { startFrame: 0, frameCount: 4, channelCount: 2 });
 	assert.equal(output.latencyFrames, 5);
 	assert.deepEqual([...output.channels[0]!], [0.25, 0.25, 0.25, 0.25]);
-	assert.deepEqual(await peer.saveAraState(instance), new Uint8Array([1, 2, 3]));
-	await peer.loadAraState(instance, new Uint8Array([1, 2, 3]));
+	assert.deepEqual(await peer.saveAraState(instance), Uint8Array.of(1, 2, 3));
+	await peer.loadAraState(instance, Uint8Array.of(1, 2, 3));
 	assert.deepEqual(calls.map(({ operation }) => operation), [19, 13, 14, 15, 16, 17, 18]);
 	assert.deepEqual(calls[1]!.fields, ['source-1', 'Clip', 48000, 2, 4, 0, 3, 4 / 48000]);
 	assert.deepEqual(calls[2]!.fields, [0, 4, 2, [1, 2, 3, 4], [-1, -2, -3, -4]]);

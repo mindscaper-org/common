@@ -118,7 +118,7 @@ test('portable proxy audio survives a fresh library and source-ID collisions wit
 	const { createSoundscaperScapeNativeRuntime } = await import('../src/soundscaper/editor-scape-native.ts');
 	const sender = createSoundscaperEphemeralProjectStore(), recipient = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await sender.close(); await recipient.close(); });
-	const pcm = new Float32Array([0.25, -0.5, 0.75, 0]);
+	const pcm = Float32Array.of(0.25, -0.5, 0.75, 0);
 	for (const store of [sender, recipient]) {
 		const writer = await store.beginSourceWrite('proxy-1', { sampleRate: 48000, channelCount: 1 });
 		await writer.write([store === sender ? pcm : new Float32Array(4)]); await writer.commit();
@@ -149,7 +149,7 @@ test('desktop archive staging keeps imported audio outside the editable project 
 	const { createSoundscaperScapeNativeRuntime } = await import('../src/soundscaper/editor-scape-native.ts');
 	const sender = createSoundscaperEphemeralProjectStore(), recipient = createSoundscaperEphemeralProjectStore();
 	context.after(async () => { await sender.close(); await recipient.close(); });
-	const pcm = new Float32Array([0.25, -0.5, 0.75, 0]);
+	const pcm = Float32Array.of(0.25, -0.5, 0.75, 0);
 	const writer = await sender.beginSourceWrite('proxy-1', { sampleRate: 48000, channelCount: 1 });
 	await writer.write([pcm]);
 	await writer.commit();

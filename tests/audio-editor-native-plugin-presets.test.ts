@@ -9,7 +9,7 @@ import type { SoundscaperNativePluginHostBridgeV1 } from '../src/common/editor/n
 test('all native formats capture authenticated opaque state after parameter writes and restore it into a fresh instance', async () => {
 	for (const format of ['vst3', 'vst2', 'clap', 'au', 'lv2', 'ladspa']) {
 		const calls: string[] = [];
-		const bytes = new Uint8Array([1, 2, 3, 4]);
+		const bytes = Uint8Array.of(1, 2, 3, 4);
 		const bridge = {
 			captureNativePluginPreset: async () => { calls.push('save'); return { bytes }; },
 			restoreNativePluginPreset: async (request: { instanceId: string; bytes: Uint8Array }) => { calls.push(request.instanceId); assert.deepEqual(request.bytes, bytes); },
@@ -37,7 +37,7 @@ test('native preset capture and restore retain their project fence across asynch
 	const fence = { isCurrent: () => current, assertCurrent() { if (!current) throw new Error('Project changed'); } };
 	const queue = createSerialProjectOperationQueue(() => fence);
 	const port = createNativePluginPresetStatePort({ queue,
-		read: async () => { await new Promise<void>(resolve => { finish = resolve; }); return { bytes: new Uint8Array([1]) }; },
+		read: async () => { await new Promise<void>(resolve => { finish = resolve; }); return { bytes: Uint8Array.of(1) }; },
 		load: async () => { await new Promise<void>(resolve => { finish = resolve; }); },
 		persist: async () => { writes++; },
 	});
@@ -46,7 +46,7 @@ test('native preset capture and restore retain their project fence across asynch
 	current = false; finish();
 	await assert.rejects(capture, /Project changed/u);
 	current = true;
-	const restore = port.restoreNativePluginPreset({ instanceId: 'first', bytes: new Uint8Array([1]) });
+	const restore = port.restoreNativePluginPreset({ instanceId: 'first', bytes: Uint8Array.of(1) });
 	await waitForImmediate();
 	current = false; finish();
 	await assert.rejects(restore, /Project changed/u);

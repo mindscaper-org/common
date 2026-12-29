@@ -88,7 +88,7 @@ test('desktop Freesound proxy enforces its exact route and upload header allowli
 			'Content-Type': 'audio/wav', 'X-Freesound-Content-Length': '4', 'X-Freesound-Filename': 'clip.wav',
 			Cookie: 'renderer-cookie', 'X-Forwarded-For': '127.0.0.1',
 		},
-		body: new Uint8Array([1, 2, 3, 4]),
+		body: Uint8Array.of(1, 2, 3, 4),
 	}));
 	assert.equal(upload.status, 204);
 	const headers = new Headers(calls[0].init.headers);

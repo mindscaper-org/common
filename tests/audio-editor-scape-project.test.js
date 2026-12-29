@@ -418,7 +418,7 @@ async function persistAssets(store) {
 		sampleRate: 48_000,
 		channelCount: 1,
 	});
-	await writer.write([new Float32Array([0.25, -0.5, 0.75, 0])]);
+	await writer.write([Float32Array.of(0.25, -0.5, 0.75, 0)]);
 	await writer.commit();
 	await store.writeMediaAsset('video-source', new Blob(['video-bytes'], { type: 'video/mp4' }), {
 		name: 'picture.mp4',

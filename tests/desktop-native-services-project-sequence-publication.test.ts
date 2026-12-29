@@ -28,7 +28,7 @@ const ROOT: FramescaperNativeRootGrant = Object.freeze({
 const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
 
 test('baseline image-sequence jobs publish their authenticated tree through the directory broker', async () => {
-	const sourceBytes = new Uint8Array([1, 2, 3, 4]);
+	const sourceBytes = Uint8Array.of(1, 2, 3, 4);
 	const sourceSha256 = digest(sourceBytes);
 	const options = framescaperV20Options();
 	options.sources = (options.sources as Array<Record<string, unknown>>).map((source) => (

@@ -122,7 +122,7 @@ test('desktop proxies Audacity manifests, native parts, completion and cancellat
 	const manifest = JSON.stringify({ name: 'Session', blocks: [], id: '123', head: SNAPSHOT_ID });
 	assert.equal((await proxy(request('phase=prepare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: manifest }))).status, 200);
 	const query = `project=123&snapshot=${SNAPSHOT_ID}`;
-	const bytes = new Uint8Array([1, 2, 3, 4]);
+	const bytes = Uint8Array.of(1, 2, 3, 4);
 	assert.equal((await proxy(request(`phase=part&${query}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Audiocom-Content-Length': '4', 'X-Audiocom-Filename': 'snapshot.xml' }, body: bytes }))).status, 200);
 	assert.equal((await proxy(request(`phase=complete&${query}`, { method: 'POST' }))).status, 200);
 	assert.equal((await proxy(request(query, { method: 'DELETE' }))).status, 200);

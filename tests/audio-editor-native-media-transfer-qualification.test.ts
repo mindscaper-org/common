@@ -19,12 +19,12 @@ import {
 import { createBoundedAudioChunk, createBoundedByteChunk } from '../src/common/editor/platform/bounded-transfer.ts';
 
 function finalPacket(sequence: number) {
-	return createBoundedByteChunk(new Uint8Array([5, 6]), { sequence, maximumByteLength: 2, final: true });
+	return createBoundedByteChunk(Uint8Array.of(5, 6), { sequence, maximumByteLength: 2, final: true });
 }
 
 test('native transfer credit reopens as audio is acknowledged and closes only after the final packet drains', () => {
 	const initial = createNativeMediaTransferStream(5);
-	const audio = createBoundedAudioChunk([new Float32Array([0.25])], { sequence: 0, maximumFrameCount: 1 });
+	const audio = createBoundedAudioChunk([Float32Array.of(0.25)], { sequence: 0, maximumFrameCount: 1 });
 	const queued = admitNativeMediaTransferChunk(initial, audio);
 	assert.equal(nativeMediaTransferCredit(initial), 5);
 	assert.equal(nativeMediaTransferCredit(queued), 1);
@@ -47,7 +47,7 @@ test('native transfer rejects replay, gaps, cancellation and bytes beyond the fi
 	assert.throws(() => createNativeMediaTransferStream(0), RangeError);
 	const initial = createNativeMediaTransferStream();
 	const closed = admitNativeMediaTransferChunk(initial, finalPacket(0));
-	const first = createBoundedByteChunk(new Uint8Array([1]), { sequence: 0, maximumByteLength: 1 });
+	const first = createBoundedByteChunk(Uint8Array.of(1), { sequence: 0, maximumByteLength: 1 });
 	const open = admitNativeMediaTransferChunk(initial, first);
 	for (const [action, violation] of [
 		[() => admitNativeMediaTransferChunk(open, first), 'replayed'],

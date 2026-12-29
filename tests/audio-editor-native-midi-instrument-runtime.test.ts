@@ -24,7 +24,7 @@ function fixture(options: { onOpen?: () => void; publish?: (trackId: string, ins
 			options.onOpen?.();
 			const channel = new MessageChannel(); ports.push(channel);
 			channel.port1.on('message', (request: { requestId: string; kind: string }) => {
-				channel.port1.postMessage({ protocolVersion: 1, requestId: request.requestId, kind: 'state', bytes: new Uint8Array([1]), reportedLatencyFrames: 0 });
+				channel.port1.postMessage({ protocolVersion: 1, requestId: request.requestId, kind: 'state', bytes: Uint8Array.of(1), reportedLatencyFrames: 0 });
 			});
 			queueMicrotask(() => events.dispatchEvent(Object.assign(new Event('message'), { source: events,
 				data: { type: 'soundscaper-native-plugin-rpc-port-v1', offer: { instanceId: request.instanceId, portContractVersion: 1, purpose: 'plugin-rpc' } }, ports: [channel.port2] })));
