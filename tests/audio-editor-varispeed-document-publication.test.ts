@@ -6,6 +6,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { COPY, createAudioEditorController, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { waitFor } from './helpers/async-test-control.ts';
 
 test('play and pause at the chosen speed publish only actual document changes', async context => {
 	const originalAudioContext = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
@@ -23,6 +24,7 @@ test('play and pause at the chosen speed publish only actual document changes', 
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { frequency: 440, durationSeconds: 1, channelCount: 1 });
+	await waitFor(() => controller.engine.getState().durationFrames === 48_000, 'the generated tone to reach the playback engine');
 
 	const documents: ReturnType<typeof controller.getSnapshot>[] = [];
 	const transportStates: string[] = [];

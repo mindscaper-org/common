@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { expect, test, createWavFixture, longTone } from './audio-editor-test-fixtures.js';
+import { assertCursorImage, expect, test, createWavFixture, longTone } from './audio-editor-test-fixtures.js';
 import { bootEditor, clipByName, collectClientErrors, closeWorkspacePanel, importFiles, openClipProperties, openSourceMonitor, registerAudioEditorHooks, chooseNestedCommandAction, chooseCommandAction, projectTimelineSourceNames, showClipTimingFields } from './audio-editor-test-helpers.js';
 import { setClipTimeFrames } from './audio-editor-clip-timing-test-helpers.js';
 import { installClipSourceHandoffDiagnostics, attachClipSourceHandoffDiagnostics } from './helpers/clip-source-handoff-diagnostics.ts';
@@ -104,8 +104,8 @@ test.describe('clip source editor', () => {
 		await expect(fadeIn.locator('svg path').first()).toBeVisible();
 		const startTrim = panel.getByRole('button', { name: 'Trim source start', exact: true });
 		const endTrim = panel.getByRole('button', { name: 'Trim source end', exact: true });
-		expect(await startTrim.evaluate(element => getComputedStyle(element).cursor)).toContain('ClipTrimLeft');
-		expect(await endTrim.evaluate(element => getComputedStyle(element).cursor)).toContain('ClipTrimRight');
+		expect(await assertCursorImage(startTrim, '94868ae5ce8d0cd1d688604b8da0f2c477461fc643f4588f9bab3c8a1690c434')).toMatch(/"\) 8 10, ew-resize$/u);
+		expect(await assertCursorImage(endTrim, '0833a2e27a606f12570981fbded3e6cb32b2b711262b6ab50fb447e00f7e114f')).toMatch(/"\) 8 10, ew-resize$/u);
 		const canvas = waveform.locator('[data-source-active="true"] canvas').first();
 		await expect(canvas).toHaveAttribute('data-waveform-renderer', 'audacity');
 		await canvas.evaluate(element => { globalThis.__sourceFadePlan = element.__kwWaveformPlan; });

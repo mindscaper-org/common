@@ -87,16 +87,23 @@ export function admitProjectFoundation(
 	validateSignatureMap(project.signatureMap);
 	validateLegacyMusicalProjection(project);
 	const sourceById = new Map(media.sources.map((source) => [String(source.id), source]));
-	const sequenceIdByClipId = new Map<string, string>();
-	if (media.clips.some(clip => clip.kind === 'video')) for (const track of media.tracks) {
-		const sequenceId = sequenceIdByTrackId.get(String(track.id));
-		if (!sequenceId || !Array.isArray(track.clipIds)) continue;
-		for (const clipId of track.clipIds) sequenceIdByClipId.set(String(clipId), sequenceId);
+	let sequenceIdByClipId: Map<string, string> | undefined;
+	function videoClipSequenceId(clipId: string): string | undefined {
+		if (!sequenceIdByClipId) {
+			sequenceIdByClipId = new Map();
+			for (const track of media.tracks) {
+				const sequenceId = sequenceIdByTrackId.get(String(track.id));
+				if (!sequenceId || !Array.isArray(track.clipIds)) continue;
+				for (const id of track.clipIds) sequenceIdByClipId.set(String(id), sequenceId);
+			}
+		}
+		return sequenceIdByClipId.get(clipId);
 	}
 	for (const source of media.sources) validateFoundationSource(source);
 	const timing = createRuntimeProjectionContext(project);
 	const resolvedClips = media.clips.map(clip => (
-		validateFoundationClip(project, clip, sourceById, sequenceIdByClipId.get(String(clip.id)), timing)
+		validateFoundationClip(project, clip, sourceById,
+			clip.kind === 'video' ? videoClipSequenceId(String(clip.id)) : undefined, timing)
 	));
 	validateFoundationBinItems(media.binClips.map((clip) => (
 		validateFoundationClip(project, clip, sourceById, undefined, timing)

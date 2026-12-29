@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
 // The suite's `test` carries the Chromium coverage collector, so every spec
 // that imports it from here records without an edit of its own.
 import { test } from './helpers/desktop-speed-warmup-fixture.js';
@@ -86,6 +87,24 @@ export const monoTone = createWavFixture({ name: 'browser-mono-tone.wav', freque
 export const longTone = createWavFixture({ name: 'browser-long-tone.wav', frequency: 220, duration: 8, channelCount: 1 });
 // Long enough for a program to insist on a thirty-second selection.
 export const halfMinuteTone = createWavFixture({ name: 'browser-half-minute-tone.wav', frequency: 220, duration: 32, channelCount: 1 });
+
+export async function assertCursorImage(locator, expectedSha256) {
+	const cursor = await locator.evaluate(element => getComputedStyle(element).cursor);
+	const url = cursor.match(/url\("([^"]+)"\)/u)?.[1];
+	if (!url) throw new Error('The computed cursor has no image URL.');
+	const dataPrefix = 'data:image/png;base64,';
+	let bytes;
+	if (url.startsWith(dataPrefix)) {
+		bytes = Buffer.from(url.slice(dataPrefix.length), 'base64');
+	} else {
+		const response = await locator.page().request.get(url);
+		expect(response.ok()).toBe(true);
+		bytes = await response.body();
+	}
+	expect(createHash('sha256').update(bytes).digest('hex')).toBe(expectedSha256);
+	return cursor;
+}
+
 export const asymmetricStereoTone = createWavFixture({
 	name: 'browser-asymmetric-stereo-tone.wav',
 	frequency: 275,

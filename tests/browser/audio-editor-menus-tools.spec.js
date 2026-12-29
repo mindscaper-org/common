@@ -2,7 +2,7 @@ import { checkNativeContextMenu, checkUnavailableCommands, resetFactorySettings 
 import { darkTheme } from '../../vendor/audacity-design-system/tokens/src/themes/dark.v2.ts';
 import { lightTheme } from '../../vendor/audacity-design-system/tokens/src/themes/light.v2.ts';
 import { flushFocusCallbacks, holdFocusCallbacks, installControlledFocusCallbacks } from './helpers/controlled-focus-callbacks.js';
-import { expect, monoTone, test, toneA } from './audio-editor-test-fixtures.js';
+import { assertCursorImage, expect, monoTone, test, toneA } from './audio-editor-test-fixtures.js';
 import {
 	bootEditor,
 	chooseCommandAction,
@@ -485,14 +485,9 @@ test.describe('audio editor React/design-system workflows', () => {
 		await expect(timeline).toHaveAttribute('data-split-tool', 'true');
 		await expect(splitButton).toHaveAttribute('aria-pressed', 'true');
 		const splitClip = clipByName(editor, toneA.name);
-		const splitCursors = await splitClip.evaluate((clip) => ({
-			clip: getComputedStyle(clip).cursor,
-			lane: getComputedStyle(clip.closest('[data-track-lane]')).cursor,
-		}));
-		expect(splitCursors.lane).toBe('auto');
-		expect(splitCursors.clip).toMatch(
-			/^url\(".*\/assets\/Split-[^"]+\.png"\) 16 16, col-resize$/u,
-		);
+		expect(await splitClip.evaluate(clip => getComputedStyle(clip.closest('[data-track-lane]')).cursor)).toBe('auto');
+		const splitCursor = await assertCursorImage(splitClip, '65056a1d9b5da293693e5478b935ef624c65184b32e06bd9f3e2b96744b624d8');
+		expect(splitCursor).toMatch(/"\) 16 16, col-resize$/u);
 		await clickClipInterior(page, splitClip, 0.35);
 		await expect(editor).toHaveAttribute('data-clip-count', '2');
 

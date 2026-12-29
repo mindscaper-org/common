@@ -7,6 +7,7 @@ import { createAudioEditorFileService } from '../src/common/editor/file-service.
 import { editorProjectStorageProfileNames } from '../src/common/editor/storage/project-storage-profile.ts';
 import { openWorkspaceProjectFile } from '../src/common/editor/ui/workspace/open-workspace-project-file.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { PcmStorageCorruptionError } from '../src/common/editor/wavpack/pcm.js';
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 import { SOUNDSCAPER_PROJECT_STORAGE_PROFILE } from '../src/soundscaper/editor-project-storage-profile.ts';
@@ -78,7 +79,8 @@ test('Scape File Save As and fresh or unchanged File Open keep an intentional of
 	const database = await request(indexedDB.open(databaseName) as unknown as IDBRequest<IDBDatabase>);
 	await transact(database, 'sourceChunks', 'readwrite', stores => request(stores.sourceChunks!.clear()));
 	assert.ok(await senderStore.getSourceMetadata(online.storageKey));
-	await assert.rejects(sender.controller.actions.project.saveScape({ useFileSystemAccess: false }), /missing|could not be found|ended/iu);
+	await assert.rejects(sender.controller.actions.project.saveScape({ useFileSystemAccess: false }),
+		{ name: PcmStorageCorruptionError.name, code: 'PCM_RECORD_GEOMETRY' });
 	assert.equal(saves.length, 1);
 
 	const recipient = await controllerSession(context, { fileService: files, scapeProjectRuntime: native });

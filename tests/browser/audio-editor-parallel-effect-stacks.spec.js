@@ -15,6 +15,34 @@ const tones = [330, 660].map((frequency, index) => createWavFixture({
 	name: `parallel-stack-${String(index)}.wav`, frequency, duration: 32, channelCount: 1,
 }));
 
+const residentSampleRate = 16_000;
+
+async function installResidentAudioClock(page) {
+	await page.addInitScript(rate => {
+		const NativeAudioContext = globalThis.AudioContext;
+		if (typeof NativeAudioContext !== 'function') return;
+		// Keep native workers and their deadline while using small resident sources.
+		globalThis.AudioContext = class extends NativeAudioContext {
+			constructor(options) { super({ ...options, sampleRate: rate }); }
+		};
+	}, residentSampleRate);
+}
+
+async function openResidentTones(page, editor) {
+	await importFiles(editor, [330, 660].map((frequency, index) => createWavFixture({
+		name: `parallel-resident-${String(index)}.wav`, frequency, duration: 32, channelCount: 1,
+		sampleRate: residentSampleRate,
+	})));
+	// Reopen after import so the graph reads resident PCM instead of the import stream providers.
+	const projectId = await editor.getAttribute('data-project-id');
+	if (!projectId) throw new Error('The playback fixture has no active project.');
+	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await waitForEditor(page);
+	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	await waitForProjectActivation(editor);
+}
+
 async function installParallelStackProbe(page) {
 	await page.addInitScript(() => {
 		const probe = { workers: [], generations: [], errors: [] };
@@ -246,11 +274,12 @@ test('Audio setup processing settings live in Preferences and persist across rel
 
 test('browser effect stacks process in parallel through a main-thread stall and release each generation', async ({ page }) => {
 	test.setTimeout(120_000);
+	await installResidentAudioClock(page);
 	await installParallelStackProbe(page);
 	const errors = collectClientErrors(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	await requireSharedMemoryAudioWorkers(page);
-	await importFiles(editor, tones);
+	await openResidentTones(page, editor);
 	for (const trackIndex of [1, 2]) {
 		const panel = await openEffectsForTrack(editor, trackIndex);
 		await addRackEffect(page, panel, 'track', 'Bitcrusher');
@@ -355,32 +384,12 @@ test('completed chunks keep both effect tracks sample aligned and in order', asy
 
 test('parallel effect controls preview and cancel on workers without rebuilding playback', async ({ page }) => {
 	test.setTimeout(90_000);
-	const sampleRate = 16_000;
-	await page.addInitScript(rate => {
-		const NativeAudioContext = globalThis.AudioContext;
-		if (typeof NativeAudioContext !== 'function') return;
-		// Keep the native AudioWorklet and its deadline while giving loaded CI
-		// runners more wall-clock time per block for this interactive test.
-		globalThis.AudioContext = class extends NativeAudioContext {
-			constructor(options) { super({ ...options, sampleRate: rate }); }
-		};
-	}, sampleRate);
+	await installResidentAudioClock(page);
 	await installParallelStackProbe(page);
 	const errors = collectClientErrors(page);
 	const editor = await bootEditor(page, '/embed/en/');
 	await requireSharedMemoryAudioWorkers(page);
-	await importFiles(editor, [330, 660].map((frequency, index) => createWavFixture({
-		name: `parallel-live-${String(index)}.wav`, frequency, duration: 32, channelCount: 1, sampleRate,
-	})));
-	// Reopen the short sources for resident PCM. The import session retains
-	// their stream providers after preparing waveform peaks.
-	const projectId = await editor.getAttribute('data-project-id');
-	if (!projectId) throw new Error('The playback fixture has no active project.');
-	await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
-	await page.reload({ waitUntil: 'domcontentloaded' });
-	await waitForEditor(page);
-	await expect(editor).toHaveAttribute('data-project-id', projectId);
-	await waitForProjectActivation(editor);
+	await openResidentTones(page, editor);
 	for (const trackIndex of [1, 2]) {
 		const panel = await openEffectsForTrack(editor, trackIndex);
 		await addRackEffect(page, panel, 'track', 'Tremolo');

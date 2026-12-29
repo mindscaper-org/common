@@ -7,6 +7,7 @@ import type { EngineAudioContext } from '../src/common/editor/engine/public-api.
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { waitFor } from './helpers/async-test-control.ts';
 
 async function fixture(context: TestContext) {
 	const audio = new MockAudioContext();
@@ -19,6 +20,7 @@ async function fixture(context: TestContext) {
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;
 	await controller.actions.generators.generate('tone', { frequency: 440, durationSeconds: 1, channelCount: 1 });
+	await waitFor(() => engine.getState().durationFrames === 48_000, 'the generated tone to reach the playback engine');
 	return { controller, engine };
 }
 

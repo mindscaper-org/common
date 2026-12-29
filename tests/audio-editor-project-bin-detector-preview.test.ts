@@ -12,17 +12,21 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { autoTuneControlNotes } from '../src/common/editor/first-party-effects/auto-tune/project-control.ts';
 import type { ProjectBinProject } from '../src/common/editor/controller/import/project-bin-types.ts';
 import type { WebAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
+import { waitFor } from './helpers/async-test-control.ts';
 
 // Moving to the Bin retains the authored clip rack; its existing Play action
 // must audition that rack using the same detector clock as timeline playback.
 test('Project Bin Play preserves a moved clip external detector without mixing its guide', async context => {
 	const native = createNodeWebAudioEngineFactory(context), engines: WebAudioEditorEngine[] = [];
 	const previews = new Set<WebAudioEditorEngine>();
+	let detectorApplied = false;
 	const factory: typeof native.createEngine = options => {
 		const engine = native.createEngine(options), load = engine.loadProject.bind(engine);
 		engine.loadProject = (project, ...args) => {
 			if (project?.title === 'Project Bin preview') previews.add(engine);
-			return load(project, ...args);
+			load(project, ...args);
+			if (engine === engines[0]) detectorApplied = project?.clips?.some(clip => clip.id === 'main-clip'
+				&& clip.effects?.some(effect => effect.type === 'audacity-auto-duck')) ?? false;
 		};
 		engines.push(engine); return engine;
 	};
@@ -36,6 +40,7 @@ test('Project Bin Play preserves a moved clip external detector without mixing i
 		await controller.actions.clip.move('main-clip', 'main', 12000);
 		await controller.actions.effects.add({ scope: 'clip', trackId: 'main-clip', type: 'audacity-auto-duck',
 			options: { context: { controlTrackId: 'guide' }, params: { outerFadeDown: .1, outerFadeUp: .1, maximumPause: .1 } } });
+		await waitFor(() => detectorApplied, 'the authored detector rack to reach the playback engine');
 		const options = { startFrame: 12000, endFrame: 60000, includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 } as const;
 		const expected = new Float32Array(audioBufferChannels(await engines[0]!.renderMix(options))[0]!);
 		assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1), 'timeline music must actually duck');
