@@ -51,7 +51,7 @@ function fixture(t: TestContext, generated: string, options: { original?: string
 			const fields = [column - previousGeneratedColumn, source - previousSource, originalLine - previousLine, column - previousColumn];
 			previousGeneratedColumn = column; previousSource = source; previousLine = originalLine; previousColumn = column;
 			return fields.map(vlq).join('');
-		}).join(',');
+		}).join();
 	}).join(';');
 	const data = { version: 3, sources: ['file:///__soundscaper_external__/wrapper.js', `${E2E_REPOSITORY_URL_PREFIX}${path}`], sourcesContent: ['', original], names: [], mappings };
 	const profile = { result: [entry], 'source-map-cache': { [url]: { data } } };

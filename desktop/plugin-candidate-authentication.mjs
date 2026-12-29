@@ -128,7 +128,7 @@ function identityFrom(metadata) {
 }
 function portableIdentity(value) {
 	const unsigned = BigInt.asUintN(64, value);
-	return unsigned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(unsigned) : unsigned.toString(10);
+	return unsigned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(unsigned) : unsigned.toString();
 }
 function sameEntry(left, right) {
 	return left.kind === right.kind && left.dev === right.dev && left.ino === right.ino

@@ -24,7 +24,7 @@ for (const productionPath of ['finalize', 'recovery'] as const) {
 		assert.ok(reopened);
 		assert.equal(serializeScapeProjectDocument(reopened), serializeScapeProjectDocument(fixture.project));
 		for (const { channels, source } of fixture.pcm) {
-			assert.deepEqual(await readPcm(fixture.store, String(source.storageKey)), channels);
+			assert.deepEqual(await readPcm(fixture.store, source.storageKey), channels);
 		}
 	});
 }

@@ -296,7 +296,7 @@ test('regenerating speech retains the authored playback speed and its matching t
 			sourceStartFrame: 0, sourceDurationFrames: 24000, durationFrames: 24000, speedRatio: 2,
 			linkPitchAndTempo: true }],
 		assistanceAssets: [prior.reference] });
-	const state = fixture({ project: { ...initial, primarySequenceId: String(initial.primarySequenceId),
+	const state = fixture({ project: { ...initial, primarySequenceId: initial.primarySequenceId,
 		sources: initial.sources.map(value => ({ ...value })), clips: initial.clips.map(value => ({ ...value })),
 		tracks: initial.tracks.map(value => ({ ...value })), assistanceAssets: [...initial.assistanceAssets] },
 		selectedClipId: 'voice-clip', existingBodyBytes: prior.bytes });
@@ -328,7 +328,7 @@ test('regenerating a speech instance retains the private script of its Project B
 		snapshotSoundscaperProjectCommand({ type: 'project-bin/move-from-timeline', clipIds: ['template'] }));
 	assert.equal(initial.clips.length, 1);
 	assert.equal(initial.projectBin.clips.length, 1);
-	const state = fixture({ project: { ...initial, primarySequenceId: String(initial.primarySequenceId),
+	const state = fixture({ project: { ...initial, primarySequenceId: initial.primarySequenceId,
 		sources: initial.sources.map(value => ({ ...value })), clips: initial.clips.map(value => ({ ...value })),
 		tracks: initial.tracks.map(value => ({ ...value })), assistanceAssets: [...initial.assistanceAssets] },
 		selectedClipId: 'voice-clip', existingBodyBytes: prior.bytes });

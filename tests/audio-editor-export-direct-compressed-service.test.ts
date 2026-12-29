@@ -320,7 +320,7 @@ function serviceFixture(entry: ServiceCase, mode: PrepareMode, options: Readonly
 		createStreamingStemArchive: async () => { throw new Error('unexpected stem archive'); },
 		createStreamingWindowedSincResampler: (_inputRate: number, _outputRate: number, channelCount: number) => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
+			finish: () => createFixtureArray(channelCount, () => new Float32Array()),
 		}),
 		createTemporaryFileSink: async () => ({
 			persistent: options.persistent !== false,

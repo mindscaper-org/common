@@ -30,7 +30,7 @@ const nativeTracks = [
 ] as const;
 
 function batchTitles(batches: ReadonlyMap<string, ReadonlySet<string>>) {
-	return [...batches.values()].map(batch => [...batch].sort().join(',')).sort();
+	return [...batches.values()].map(batch => [...batch].sort().join()).sort();
 }
 
 async function sourceFile(generation: Generation) {

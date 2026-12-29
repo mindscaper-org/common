@@ -50,7 +50,7 @@ export function createVideoElementaryStreamWriter(
 
 	if (request?.videoCodec === 'h264') {
 		return Object.freeze({
-			header: () => new Uint8Array(0),
+			header: () => new Uint8Array(),
 			frame: (chunk: Uint8Array) => chunkBytes(chunk),
 		});
 	}

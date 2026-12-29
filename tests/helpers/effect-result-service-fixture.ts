@@ -46,7 +46,7 @@ export function createBuffer(channels: readonly Float32Array[], sampleRate = 48_
 		numberOfChannels: channels.length,
 		sampleRate,
 		getChannelData(channel: number) {
-			return channels[channel] ?? new Float32Array(0);
+			return channels[channel] ?? new Float32Array();
 		},
 	};
 }

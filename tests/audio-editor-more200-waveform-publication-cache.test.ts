@@ -54,7 +54,7 @@ for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failC
 		const published = result.sources.find(candidate => candidate.id === clip.sourceId); assert.ok(published);
 		assert.equal(published.frameCount, 4800); assert.equal(published.sampleRate, 48_000);
 		let frames = 0, peak = 0;
-		for await (const chunk of store.readSourceChunks(String(published.storageKey))) {
+		for await (const chunk of store.readSourceChunks(published.storageKey)) {
 			frames += chunk.frames;
 			for (const sample of chunk.channels[0]!) peak = Math.max(peak, Math.abs(sample));
 			if (operation === 'invert') assert.equal(chunk.channels[0]![0], -.25);

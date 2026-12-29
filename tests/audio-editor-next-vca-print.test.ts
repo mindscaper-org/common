@@ -29,7 +29,7 @@ for (const respect of [true, false]) test(`NP041: production graph honors VCA mu
 	while (node && !visited.has(node)) {
 		visited.add(node); if (node.gain) gains.push(node.gain.value); node = node.connections[0];
 	}
-	assert.ok(gains.includes(respect ? 0 : .5), `capture gain chain ${gains.join(',')}`);
+	assert.ok(gains.includes(respect ? 0 : .5), `capture gain chain ${gains.join()}`);
 	if (!respect) assert.ok(!gains.includes(0));
 });
 for (const respect of [true, false]) test(`NP041: release planning honors VCA mute policy respect=${respect}`, () => {

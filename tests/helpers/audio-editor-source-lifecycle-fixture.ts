@@ -261,7 +261,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 			return loadedBuffer;
 		},
 		readWaveformPcmWindow: async () => [],
-		setStatus: (message) => { statuses.push(String(message)); },
+		setStatus: (message) => { statuses.push(message); },
 		sourceAudioBufferBytes: (value) => Number(value.length) * Number(value.numberOfChannels) * 4,
 		sourceBuffers,
 		sourceChunkProviders,

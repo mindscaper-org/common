@@ -292,7 +292,7 @@ async function descriptor(path: string): Promise<FramescaperMediaHostExecutableD
 	const [bytes, metadata] = await Promise.all([readFile(canonical), stat(canonical)]);
 	return Object.freeze({
 		path: canonical, byteLength: bytes.byteLength, sha256: digest(bytes),
-		identity: Object.freeze({ dev: Number(metadata.dev), ino: Number(metadata.ino) }),
+		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
 }
 

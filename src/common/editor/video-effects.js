@@ -299,7 +299,7 @@ function serializeVideoEffectToFfmpegOperations(effect, name) {
 						...expressions,
 						'limiter=min=16:max=235:planes=1',
 						'limiter=min=16:max=240:planes=6',
-					].join(','),
+					].join(),
 					preserveAlpha: true,
 				}]
 				: [];

@@ -136,8 +136,8 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 		resetRoutedInputMeter: () => { meterResets += 1; },
 		setStatus: (message, status) => { statuses.push([message, status]); },
 		snapAudioEditorFrameWithProject: (frame) => {
-			snappedFrames.push(Number(frame));
-			return snapFrame(Number(frame));
+			snappedFrames.push(frame);
+			return snapFrame(frame);
 		},
 		state,
 		synchronizeAutomaticSampleEditMode: () => { automaticModeSynchronizations += 1; },

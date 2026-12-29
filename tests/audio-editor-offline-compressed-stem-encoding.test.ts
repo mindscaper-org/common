@@ -37,7 +37,7 @@ test('offline compressed stems preserve input-width WAV staging and codec dither
 		const contract = captureDirectCompressedStemArchiveContract(plan as never);
 		assert.ok(contract, entry.label);
 		assert.equal(contract.renderStrategy, 'offline', entry.label);
-		const channels = createFixtureArray(Number(plan.encoding.inputChannelCount), (channel) => new Float32Array(plan.outputFrames).fill((channel + 1) / 10),
+		const channels = createFixtureArray(plan.encoding.inputChannelCount, (channel) => new Float32Array(plan.outputFrames).fill((channel + 1) / 10),
 		);
 		const stagedInputs: Array<readonly Float32Array[]> = [];
 		const stagingSettings: Array<Readonly<Record<string, unknown>>> = [];
@@ -77,7 +77,7 @@ test('offline compressed stems preserve input-width WAV staging and codec dither
 		assert.equal(stagingSettings.length, 1, entry.label);
 		assert.equal(ffmpegSettings.length, 1, entry.label);
 		assert.strictEqual(stagedInputs[0], channels, entry.label);
-		assert.equal(stagedInputs[0]?.length, Number(plan.encoding.inputChannelCount), entry.label);
+		assert.equal(stagedInputs[0]?.length, plan.encoding.inputChannelCount, entry.label);
 		assert.equal(stagingSettings[0]?.sampleRate, plan.sampleRate, entry.label);
 		assert.equal(stagingSettings[0]?.bitDepth, entry.stagingBitDepth, entry.label);
 		assert.equal(stagingSettings[0]?.float, entry.stagingFloat, entry.label);

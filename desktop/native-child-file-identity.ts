@@ -41,8 +41,8 @@ export function nativeChildFileIdentityFromStat(
 	value: Readonly<{ readonly dev: bigint; readonly ino: bigint }>,
 ): CanonicalNativeChildFileIdentity {
 	return Object.freeze({
-		dev: BigInt.asUintN(64, value.dev).toString(10),
-		ino: BigInt.asUintN(64, value.ino).toString(10),
+		dev: BigInt.asUintN(64, value.dev).toString(),
+		ino: BigInt.asUintN(64, value.ino).toString(),
 	});
 }
 

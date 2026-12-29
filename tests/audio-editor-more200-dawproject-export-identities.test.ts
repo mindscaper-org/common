@@ -10,7 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
 for (const trackIds of [['voice', 'voice:volume'], ['voice', 'voice:pan', 'voice:mute'], ['master'], ['ordinary']] as const) {
-	test(`native DAWproject delivery and reopen preserve distinct identities for ${trackIds.join(',')}`, async () => {
+	test(`native DAWproject delivery and reopen preserve distinct identities for ${trackIds.join()}`, async () => {
 		const project = createSoundscaperProject({ id: 'export-identities', sampleRate: 48_000,
 			sources: [createAudioSource({ id: 'source', name: 'Constant.wav', sampleRate: 48_000, frameCount: 4_800, channelCount: 1 })],
 			clips: trackIds.map((_, index) => createAudioClip({ id: `clip-${index}`, sourceId: 'source', sourceDurationFrames: 4_800, durationFrames: 4_800 })),

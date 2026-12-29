@@ -18,7 +18,7 @@ function deliver(options: Readonly<{ sourceStart?: number; period?: number; offs
 	const base = createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 38_400,
 		sourceStartFrame: options.sourceStart ?? 0, sourceDurationFrames: 35_280 });
 	const loopable = { ...base, durationFrames: Number(base.durationFrames),
-		sourceStartFrame: Number(base.sourceStartFrame), sourceDurationFrames: Number(base.sourceDurationFrames) };
+		sourceStartFrame: base.sourceStartFrame, sourceDurationFrames: base.sourceDurationFrames };
 	const clip = { ...base, ...clipLoopUpdateFields(loopable, {
 		periodFrames: period, durationFrames: period * 2, offsetFrames: options.offset ?? 0,
 	}) };

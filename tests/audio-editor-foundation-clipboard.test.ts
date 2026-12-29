@@ -171,7 +171,7 @@ test('current video paste uses one destination frame anchor and the owning seque
 	}, () => `pasted-${nextId++}`);
 	const pasted = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 	const results = pasted.clips
-		.filter((candidate) => String(candidate.id).startsWith('pasted-'))
+		.filter((candidate) => candidate.id.startsWith('pasted-'))
 		.sort((left, right) => Number(left.sequenceStartFrame) - Number(right.sequenceStartFrame));
 
 	assert.deepEqual(results.map(({ sequenceId }) => sequenceId), ['target-sequence', 'target-sequence']);
@@ -394,7 +394,7 @@ function pasteCrossRateVideo(options: {
 		const clip = result.clips.find(({ id }) => id === clipId);
 		assert.ok(clip?.kind === 'video');
 		return clip;
-	}).sort((left, right) => Number(left.sequenceStartFrame) - Number(right.sequenceStartFrame));
+	}).sort((left, right) => left.sequenceStartFrame - right.sequenceStartFrame);
 }
 
 function placementAndSource(clips: ReturnType<typeof pasteCrossRateVideo>) {

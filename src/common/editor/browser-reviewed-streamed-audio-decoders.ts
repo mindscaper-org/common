@@ -140,7 +140,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 				if (clock.synchronize) {
 					// The sink consumes and closes empty samples to synchronize its clock.
 					// No gap-sized PCM allocation or queued silence is necessary.
-					const synchronization = new AudioSample({ data: new Float32Array(0), format: 'f32',
+					const synchronization = new AudioSample({ data: new Float32Array(), format: 'f32',
 						sampleRate: this.config.sampleRate, numberOfChannels: this.config.numberOfChannels, timestamp: clock.timestamp });
 					try { this.onSample(synchronization); } finally { synchronization.close(); }
 				}

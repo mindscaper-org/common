@@ -62,7 +62,7 @@ test('a failing cut surfaces its own reason, not the cleanup that followed it', 
 		(error: unknown) => {
 			// The user acts on why the trim failed; the runtime acts on the leak.
 			assert.ok(error instanceof AggregateError);
-			assert.match(String((error.errors[0] as Error).message), /Copying a retained run exited with 1/u);
+			assert.match((error.errors[0] as Error).message, /Copying a retained run exited with 1/u);
 			assert.ok(error.errors.length > 1);
 			return true;
 		},
@@ -90,7 +90,7 @@ test('a clean run whose cleanup fails still reports the leak', async () => {
 		// than as whichever happened to be tried first.
 		assert.ok(error instanceof AggregateError);
 		assert.match(error.message, /cleanup did not complete/u);
-		assert.ok(error.errors.every((cause) => /delete refused/u.test(String((cause as Error).message))));
+		assert.ok(error.errors.every((cause) => /delete refused/u.test((cause as Error).message)));
 		return true;
 	});
 });

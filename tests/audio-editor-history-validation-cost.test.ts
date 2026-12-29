@@ -37,7 +37,7 @@ function revisionFor(counts: Counts): EditorProjectHistoryRevision<CountingComma
 			if (!project || typeof project !== 'object') throw new TypeError('A counting document is required.');
 		},
 		cloneProject: (project) => structuredClone(project) as EditorHistoryDocument,
-		snapshotCommand: (command) => ({ type: String((command as CountingCommand).type) }),
+		snapshotCommand: (command) => ({ type: (command as CountingCommand).type }),
 		applyCommand: (project) => ({ ...project, revision: Number(project.revision) + 1 }),
 	};
 }

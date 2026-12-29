@@ -51,7 +51,7 @@ function contiguousCatalog(count: number) {
 }
 function originInternedModule(catalog: ReturnType<typeof contiguousCatalog>): string {
 	const entries = Object.entries(catalog.entries).map(([key, tuple]) =>
-		`${JSON.stringify(key)}:[$t0,${JSON.stringify(tuple[1])},${JSON.stringify(tuple[2])}]`).join(',');
+		`${JSON.stringify(key)}:[$t0,${JSON.stringify(tuple[1])},${JSON.stringify(tuple[2])}]`).join();
 	return ['const $t0="machine";', `const catalog={schemaVersion:2,locale:"fr",provenance:{},entries:{${entries}}};`,
 		...Object.keys(catalog).map(key => `export const ${key}=catalog.${key};`), 'export default catalog;'].join('\n');
 }

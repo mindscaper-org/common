@@ -60,7 +60,7 @@ for (const [inputRate, outputRate] of [[96_000, 8_000], [192_000, 8_000], [96_00
 test('decimation bounds kernel allocation while explicit radii retain their existing lookahead', context => {
 	const Original = Float64Array; let largestWeights = 0;
 	const Tracked = new Proxy(Original, { construct(target, argumentsList: [number]) {
-		largestWeights = Math.max(largestWeights, Number(argumentsList[0]));
+		largestWeights = Math.max(largestWeights, argumentsList[0]);
 		return new target(...argumentsList);
 	} });
 	context.mock.property(globalThis, 'Float64Array', Tracked);

@@ -507,7 +507,7 @@ test('disposal cancels a prepublication relink, skips stale recovery, and waits 
 	await cleanupStarted.promise;
 
 	assert.equal(disposed, false);
-	assert.doesNotMatch(fixture.order.join(','), /metadata|activate/u, 'a stale task must not restore its runtime');
+	assert.doesNotMatch(fixture.order.join(), /metadata|activate/u, 'a stale task must not restore its runtime');
 	allowCleanup.resolve();
 	await disposal;
 	await assert.rejects(pending, (error) => error instanceof DOMException && error.name === 'AbortError');

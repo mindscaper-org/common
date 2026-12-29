@@ -23,11 +23,11 @@ for (const destination of ['existing', 'new']) test(`a public generated Title mo
 	assert.ok(project);
 	const clip = project.clips.at(-1);
 	assert.ok(clip);
-	controller.actions.timeline.selectClip(String(clip.id));
+	controller.actions.timeline.selectClip(clip.id);
 	const original = structuredClone(controller.project);
 	const originalHistory = controller.getSnapshot().history.undoEntries.length;
-	if (destination === 'new') controller.actions.clip.moveToNewTrack(String(clip.id), 48_000);
-	else controller.actions.clip.move(String(clip.id), null, 48_000);
+	if (destination === 'new') controller.actions.clip.moveToNewTrack(clip.id, 48_000);
+	else controller.actions.clip.move(clip.id, null, 48_000);
 	const after = controller.project;
 	assert.ok(after);
 	const moved = after.clips.find(candidate => candidate.id === clip.id);
@@ -35,7 +35,7 @@ for (const destination of ['existing', 'new']) test(`a public generated Title mo
 	assert.deepEqual(after.sources, original?.sources);
 	assert.equal(after.tracks.length, project.tracks.length + (destination === 'new' ? 1 : 0));
 	assert.equal(controller.getSnapshot().history.undoEntries.length, originalHistory + 1);
-	const owner = after.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(String(clip.id)));
+	const owner = after.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(clip.id));
 	assert.ok(owner);
 	assert.equal(owner.type, 'video');
 	controller.actions.edit.undo();

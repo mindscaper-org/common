@@ -117,7 +117,7 @@ function linearInterpolateAudio(buffer, firstBad, badCount) {
 }
 
 function solveLinearSystem(matrix, vector, size) {
-	if (size === 0) return new Float64Array(0);
+	if (size === 0) return new Float64Array();
 	const a = new Float64Array(matrix);
 	const b = new Float64Array(vector);
 	let scale = 0;

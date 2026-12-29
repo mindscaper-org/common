@@ -125,10 +125,10 @@ export function createDesktopLinkedOriginalAccess(
 		const id = possibleReadId(raw);
 		return id ? releaseRead?.(id) : undefined;
 	};
-	const available = Boolean(typeof bridge?.loadLinkedAudioOriginal === 'function'
+	const available = typeof bridge?.loadLinkedAudioOriginal === 'function'
 		&& typeof bridge.reconcileLinkedOriginals === 'function'
 		&& typeof bridge.releaseLinkedOriginal === 'function'
-		&& typeof bridge.releaseRead === 'function');
+		&& typeof bridge.releaseRead === 'function';
 	const audioAvailable = available && typeof bridge?.chooseLinkedAudioOriginal === 'function';
 	const port: DesktopLinkedOriginalPort | null = available
 		? Object.freeze(typeof options.fetch === 'function' && releaseRead

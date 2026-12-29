@@ -63,15 +63,15 @@ class ShareCache {
 	readonly entries = new Map<string, Response>();
 
 	async match(url: string): Promise<Response | undefined> {
-		return this.entries.get(String(url))?.clone();
+		return this.entries.get(url)?.clone();
 	}
 
 	async put(url: string, response: Response): Promise<void> {
-		this.entries.set(String(url), response.clone());
+		this.entries.set(url, response.clone());
 	}
 
 	async delete(url: string): Promise<boolean> {
-		return this.entries.delete(String(url));
+		return this.entries.delete(url);
 	}
 
 	async keys(): Promise<Request[]> {
@@ -373,7 +373,7 @@ test('a share missing one body opens the rest of the batch and reports the loss'
 	assert.equal(collected.result.status, 'collected');
 	assert.deepEqual(names(collected.result.files), ['Kept.wav']);
 	assert.equal(collected.errors.length, 1);
-	assert.match(String((collected.errors[0] as Error).message), /Lost\.wav/u);
+	assert.match((collected.errors[0] as Error).message, /Lost\.wav/u);
 });
 
 test('a share the worker refused is reported rather than opened empty', async (t) => {
@@ -384,7 +384,7 @@ test('a share the worker refused is reported rather than opened empty', async (t
 	assert.equal(collected.result.status, 'refused');
 	assert.deepEqual(collected.addresses, ['/en/']);
 	assert.equal(collected.errors.length, 1);
-	assert.match(String((collected.errors[0] as Error).message), /larger than a share may carry/u);
+	assert.match((collected.errors[0] as Error).message, /larger than a share may carry/u);
 	assert.equal((collected.errors[0] as { code?: string }).code, 'SHARE_TARGET_TOO_LARGE');
 	assert.deepEqual([...cacheStorage.caches.keys()], []);
 });

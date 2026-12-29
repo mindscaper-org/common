@@ -49,7 +49,7 @@ test('a failed assertion against a mounted fake node prints in bounded time', as
 		const elapsed = performance.now() - started;
 		assert.ok(caught instanceof assert.AssertionError, `assert.equal threw ${String(caught)}`);
 		assert.ok(caught.message.length < 20_000, `the failure message stays small (${caught.message.length} characters)`);
-		assert.ok(elapsed < 2_000, `the failure message is built without walking the fiber graph (${elapsed.toFixed(0)} ms)`);
+		assert.ok(elapsed < 2_000, `the failure message is built without walking the fiber graph (${elapsed.toFixed()} ms)`);
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;

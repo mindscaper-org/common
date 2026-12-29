@@ -65,7 +65,7 @@ for (const extension of ['wav', 'bwf', 'BWF']) for (const mimeType of ['', 'appl
 		assert.equal(plan.sampleRate, 48_000);
 		assert.equal(plan.bext?.description, 'Production boom take');
 		assert.equal(plan.ixml?.rawXml, expectedXml);
-		assert.equal(plan.cart ?? null, null);
+		assert.equal(plan.cart, null);
 	});
 }
 

@@ -62,7 +62,7 @@ for (const tag of ['$soundscaperOpaqueBinary', 'OrdinaryCredit']) {
 		const source = controller.project?.sources[0]; assert.ok(source);
 		assert.deepEqual(normalizeSourceProvenance(source.provenance).contributions[0]?.metadata.raw.TXXX, { [tag]: 'Reviewed credit' });
 		const stored: number[] = [];
-		for await (const chunk of store.readSourceChunks(String(source.storageKey))) {
+		for await (const chunk of store.readSourceChunks(source.storageKey)) {
 			const channel: unknown = chunk.channels[0]; assert.ok(channel instanceof Float32Array); stored.push(...channel);
 		}
 		assertPcmSamplesEqual(stored, [...pcm]);
@@ -84,7 +84,7 @@ for (const tag of ['$soundscaperOpaqueBinary', 'OrdinaryCredit']) {
 		const clip = controller.project?.clips[0]; assert.ok(clip);
 		controller.actions.edit.commit({ type: 'clip/remove', clipId: clip.id });
 		await controller.actions.project.save();
-		const saved: unknown = await store.loadProject(String(controller.project?.id));
+		const saved: unknown = await store.loadProject(controller.project?.id);
 		assert.ok(validateSoundscaperProject(saved)); assert.equal(saved.clips.length, 0);
 		assert.equal(saved.featureRequirements.requirements.some(row => row.featureId === 'org.soundscaper.capability.literal-json-keys'), false);
 	});

@@ -8,7 +8,7 @@ import { prepareExactClipEffectResultCommands } from '../src/common/editor/contr
 test('a zero-frame Truncate Silence result deletes the occupied selection without writing an empty source', async () => {
 	const { events, service } = createHarness();
 	await service.persistAudacityEffectResults([
-		{ target: target('track'), channels: [new Float32Array(0)] },
+		{ target: target('track'), channels: [new Float32Array()] },
 	], 'audacity-truncate-silence');
 	assert.equal(events.sourcesOpened.length, 0);
 	assert.deepEqual(events.rangeDeletes, [{ trackIds: ['track'], startFrame: 10, endFrame: 14, rippleMode: 'track' }]);
@@ -20,7 +20,7 @@ test('a zero-frame Truncate Silence result deletes the occupied selection withou
 test('a macro result can retain the same valid zero-frame removal without an individual effect type', async () => {
 	const { events, service } = createHarness();
 	await service.persistAudacityEffectResults([
-		{ target: target('track'), channels: [new Float32Array(0)] },
+		{ target: target('track'), channels: [new Float32Array()] },
 	], null);
 	assert.equal(events.rangeDeletes.length, 1);
 	assert.equal(events.sourcesOpened.length, 0);
@@ -38,7 +38,7 @@ test('mixed empty and nonempty related clips retain the existing duration-ratio 
 test('a zero-frame exact clip result removes that clip and clears its selection', async () => {
 	const { events, service } = createHarness();
 	await service.persistAudacityEffectResults([
-		{ target: target('track', { clipId: 'silent-clip' }), channels: [new Float32Array(0)] },
+		{ target: target('track', { clipId: 'silent-clip' }), channels: [new Float32Array()] },
 	], 'audacity-truncate-silence');
 	const batch = requireBatch(events.commits[0]?.command);
 	assert.deepEqual(batch.commands, [

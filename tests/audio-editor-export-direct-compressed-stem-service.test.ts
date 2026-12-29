@@ -375,7 +375,7 @@ function serviceFixture(options: FixtureOptions = {}) {
 		},
 		createStreamingWindowedSincResampler: (_input: number, _output: number, channelCount: number) => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => Array.from({ length: channelCount }, () => new Float32Array(0)),
+			finish: () => Array.from({ length: channelCount }, () => new Float32Array()),
 		}),
 		createTemporaryFileSink: async () => {
 			const index = sinkIndex++;

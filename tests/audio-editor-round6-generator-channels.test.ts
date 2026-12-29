@@ -23,7 +23,7 @@ for (const { widths, streamed, requestedWidth } of [
 	{ widths: [1, 2], streamed: false }, { widths: [2, 1], streamed: false }, { widths: [2, 2, 6], streamed: false },
 	{ widths: [1, 2], streamed: true }, { widths: [1, 2], streamed: false, requestedWidth: 2 },
 ]) {
-	test(`signal generation retains channel intent ${widths.join(',')}, stream=${streamed}, explicit=${requestedWidth}`, async () => {
+	test(`signal generation retains channel intent ${widths.join()}, stream=${streamed}, explicit=${requestedWidth}`, async () => {
 		let project = createSoundscaperProject({ id: 'project-a', sampleRate: 48_000,
 			sources: widths.map((channelCount, index) => createAudioSource({ id: `source-${index}`, storageKey: `source-${index}`,
 				sampleRate: 48_000, channelCount, frameCount: 100 })),

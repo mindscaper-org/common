@@ -19,7 +19,7 @@ for (const mode of ['reduce', 'residue'] as const) test(`Noise Reduction Preview
 		async getAudioContext() { return { ...contextPort, createBufferSource: () => preview }; } };
 	type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
 	type RenderSnapshot = (_project: unknown, range: { startFrame: number; endFrame: number }) => Promise<ReturnType<typeof audioBuffer>>;
-	let input: Float32Array = new Float32Array(0);
+	let input: Float32Array = new Float32Array();
 	const options: Options & { renderSnapshot: RenderSnapshot } = {
 		engine: playback as unknown as Options['engine'],
 		renderSnapshot: async (_project, range) => audioBuffer([input.slice(range.startFrame, range.endFrame)], 48000),

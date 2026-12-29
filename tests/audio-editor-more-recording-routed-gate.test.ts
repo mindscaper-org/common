@@ -6,7 +6,7 @@ import { createRoutedRecordingCaptureService } from '../src/common/editor/contro
 import { createRecordingCaptureFixture, createScope } from './fixtures/recording-capture-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hardware channels while sharing assigned inputs ${assigned.map(index => index + 1).join(',')}`, async () => {
+for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hardware channels while sharing assigned inputs ${assigned.map(index => index + 1).join()}`, async () => {
 	const fixture = createRecordingCaptureFixture({ streamChannelCount: 4,
 		soundActivationSettings: { thresholdDb: -20, hysteresisDb: 0, holdFrames: 0 },
 	});

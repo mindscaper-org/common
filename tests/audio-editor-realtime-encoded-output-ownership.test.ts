@@ -302,7 +302,7 @@ function ownershipFixture(options: FixtureOptions) {
 		createStreamingStemArchive: () => { throw new Error('unexpected stem archive'); },
 		createStreamingWindowedSincResampler: () => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => [new Float32Array(0), new Float32Array(0)],
+			finish: () => [new Float32Array(), new Float32Array()],
 		}),
 		createTemporaryFileSink: async () => ({
 			persistent: true,

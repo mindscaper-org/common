@@ -181,8 +181,8 @@ function clipFixture(overrides: Readonly<Record<string, unknown>> = {}) {
 	};
 	return {
 		...clip,
-		timelineEndFrame: Number(clip.timelineStartFrame) + Number(clip.durationFrames),
-		sourceEndFrame: Number(clip.sourceStartFrame) + Number(clip.sourceDurationFrames),
+		timelineEndFrame: clip.timelineStartFrame + clip.durationFrames,
+		sourceEndFrame: clip.sourceStartFrame + clip.sourceDurationFrames,
 		sequenceStartFrame: null,
 		sequenceEndFrame: null,
 		coordinateDomain: 'resolved-samples' as const,

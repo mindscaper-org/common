@@ -9,7 +9,7 @@ import { writeMidiFile } from '../src/common/editor/midi-file.ts';
 for (const order of [
 	['First.wav', 'Second.wav'], ['First.wav', 'Second.wav', 'Notes.mid'], ['First.wav', 'Notes.mid', 'Second.wav'],
 	['Broken.wav', 'Notes.mid', 'Second.wav'], ['First.wav', 'Broken.wav', 'Notes.mid', 'Second.wav'],
-]) test(`mixed file drop preserves ordinary batch placement for ${order.join(',')}`, async context => {
+]) test(`mixed file drop preserves ordinary batch placement for ${order.join()}`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const fixture = await createFixture('midi-drop-placement', { sampleRate: 48_000, tracks: [
 		{ id: 'bed', name: 'Bed', input: new Float32Array(4800) }, { id: 'below', name: 'Below', input: new Float32Array(4800) },

@@ -37,7 +37,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 	readBlob: (blob: Blob) => ArrayBuffer,
 ) {
 	let source: Blob | null = null;
-	let page = new Uint8Array(0);
+	let page = new Uint8Array();
 	let pageStart = -1;
 	const module = await createModule({ readSource(destination, offset) {
 		if (!source || !Number.isSafeInteger(offset) || offset < 0 || offset > source.size) {
@@ -70,7 +70,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 				if (closed) return;
 				closed = true;
 				try { module._scsnd_close(); }
-				finally { source = null; page = new Uint8Array(0); pageStart = -1; }
+				finally { source = null; page = new Uint8Array(); pageStart = -1; }
 			};
 			try {
 				if (module._scsnd_open(file.size) !== 1) throw new UnsupportedSndfilePcmError();

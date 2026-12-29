@@ -26,7 +26,7 @@ test('the public generated Title track range ends at its real content and leaves
 	assert.ok(project);
 	const clip = project.clips.find(candidate => isProductVisualClip(candidate));
 	assert.ok(clip);
-	controller.actions.timeline.selectClip(String(clip.id));
+	controller.actions.timeline.selectClip(clip.id);
 	const history = controller.getSnapshot().history;
 	controller.actions.timeline.selectTrackStartToEnd();
 	assert.equal(controller.project?.selection.startFrame, 0);

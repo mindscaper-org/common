@@ -255,8 +255,8 @@ function fence(project: FramescaperProjectAssistance): AssistanceWorkflowFenceV1
 	const audioEnd = audioStart + Number(audioClip.sourceDurationFrames);
 	return {
 		fenceVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,
-		projectId: String(project.id),
-		revision: Number(project.revision), sequenceId: 'main-sequence',
+		projectId: project.id,
+		revision: project.revision, sequenceId: 'main-sequence',
 		sourceRanges: [{
 			slotId: 'primary-audio', mediaKind: 'audio', sourceId: 'audio-source',
 			sourceSha256: String(audioSource.contentSha256), sourceSampleRate: 48_000,

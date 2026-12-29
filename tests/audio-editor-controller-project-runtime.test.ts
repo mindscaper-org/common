@@ -63,7 +63,7 @@ test('controller runtime snapshots Framescaper v1 authority with baseline projec
 	assert.equal(runtime.projectForRuntimeConsumers(project).schemaVersion, 1);
 	const metrics = createControllerProjectRuntimeMetrics(runtime);
 	assert.equal(metrics.projectDurationFrames(project), 0);
-	assert.equal(metrics.editorTimelineDurationFrames(project), Number(project.sampleRate) * 30);
+	assert.equal(metrics.editorTimelineDurationFrames(project), project.sampleRate * 30);
 });
 
 void test('runtime admission guarantees fallbacks for omitted optional host hooks', () => {

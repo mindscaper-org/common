@@ -21,13 +21,13 @@ async function stashRecordingShare() {
 	const entries = new Map<string, Readonly<{ body: ArrayBuffer; headers: Headers }>>();
 	const cache = {
 		match: async (url: string) => {
-			const entry = entries.get(String(url));
+			const entry = entries.get(url);
 			return entry && new Response(entry.body.slice(0), { headers: entry.headers });
 		},
 		put: async (url: string, value: Response) => {
-			entries.set(String(url), { body: await value.arrayBuffer(), headers: new Headers(value.headers) });
+			entries.set(url, { body: await value.arrayBuffer(), headers: new Headers(value.headers) });
 		},
-		delete: async (url: string) => entries.delete(String(url)),
+		delete: async (url: string) => entries.delete(url),
 		keys: async () => [...entries.keys()].map(path => new Request(`${origin}${path}`)),
 	};
 	const body = new FormData();

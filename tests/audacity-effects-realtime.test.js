@@ -105,7 +105,7 @@ test('Distortion implements all eleven Audacity waveshaper modes with finite, di
 	for (const mode of AUDACITY_DISTORTION_MODES) {
 		const output = applyAudacityDistortion([input], SAMPLE_RATE, { mode })[0];
 		assertFiniteChannels([output], input.length);
-		signatures.add(Array.from(output.slice(40, 48), (value) => value.toFixed(6)).join(','));
+		signatures.add(Array.from(output.slice(40, 48), (value) => value.toFixed(6)).join());
 	}
 	assert.equal(signatures.size, AUDACITY_DISTORTION_MODES.length);
 });

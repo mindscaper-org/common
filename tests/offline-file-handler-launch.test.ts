@@ -256,7 +256,7 @@ test('a file the system cannot hand over is reported and the rest of the launch 
 
 	assert.equal(errors.length, 2);
 	assert.equal((errors[0] as DOMException).name, 'NotAllowedError');
-	assert.match(String((errors[1] as TypeError).message), /is not a file/u);
+	assert.match((errors[1] as TypeError).message, /is not a file/u);
 	assert.deepEqual(names(delivered[0].projects), ['Mix.sscape']);
 });
 
@@ -361,7 +361,7 @@ test('a subscriber that fails is reported instead of rejecting inside the launch
 	await installation.settled();
 
 	assert.equal(errors.length, 1);
-	assert.match(String((errors[0] as Error).message), /the workspace was not ready/u);
+	assert.match((errors[0] as Error).message, /the workspace was not ready/u);
 });
 
 test('a subscriber whose open fails is reported instead of rejecting inside the launch handler', async (t) => {
@@ -380,7 +380,7 @@ test('a subscriber whose open fails is reported instead of rejecting inside the 
 	await Promise.resolve();
 
 	assert.equal(errors.length, 1);
-	assert.match(String((errors[0] as Error).message), /the archive was unreadable/u);
+	assert.match((errors[0] as Error).message, /the archive was unreadable/u);
 });
 
 test('a released consumer ignores the launches that follow it', async (t) => {
@@ -477,7 +477,7 @@ test('an import the workspace cannot complete is reported to the workspace, not 
 
 	assert.deepEqual(workspace.imported, [['Broken.sscape']]);
 	assert.equal(workspace.errors.length, 1);
-	assert.match(String((workspace.errors[0] as Error).message), /the project archive was unreadable/u);
+	assert.match((workspace.errors[0] as Error).message, /the project archive was unreadable/u);
 	assert.deepEqual(errors, [], 'the launch handler is told nothing it could not act on');
 });
 

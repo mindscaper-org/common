@@ -44,7 +44,7 @@ class BlobTimingReader implements VideoTimingDemuxReader {
 	#totalBytes = 0;
 	#physicalBytes = 0;
 	#windowOffset = 0;
-	#window = new Uint8Array(0);
+	#window = new Uint8Array();
 
 	constructor(blob: Blob, options: VideoTimingDemuxReaderOptions) {
 		this.#blob = blob;
@@ -70,7 +70,7 @@ class BlobTimingReader implements VideoTimingDemuxReader {
 		if (length > VIDEO_TIMING_DEMUX_MAXIMUM_READ_BYTES) {
 			throw new RangeError('A video container structure exceeds the bounded read size.');
 		}
-		if (offset >= this.byteLength || length === 0) return new Uint8Array(0);
+		if (offset >= this.byteLength || length === 0) return new Uint8Array();
 		const end = Math.min(this.byteLength, offset + length);
 		this.#totalBytes += end - offset;
 		if (this.#totalBytes > this.#maximumTotalBytes) {

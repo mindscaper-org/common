@@ -139,7 +139,7 @@ function labelServiceFixture(
 		lastLabelTrackId: () => {
 			const added = commits.flatMap(command => command.type === 'batch' ? command.commands : [command])
 				.filter((command) => command.type === 'label/add').at(-1);
-			return added ? String((added as unknown as { trackId: string }).trackId) : null;
+			return added ? (added as unknown as { trackId: string }).trackId : null;
 		},
 		lastLabelRange: () => {
 			const added = commits.flatMap(command => command.type === 'batch' ? command.commands : [command])

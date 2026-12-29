@@ -65,8 +65,8 @@ async function descriptor(path: string): Promise<NativeChildIsolationArtifactDes
 		path: canonical, byteLength: bytes.byteLength,
 		sha256: fixtureSha256(bytes),
 		identity: Object.freeze({
-			dev: BigInt.asUintN(64, metadata.dev).toString(10),
-			ino: BigInt.asUintN(64, metadata.ino).toString(10),
+			dev: BigInt.asUintN(64, metadata.dev).toString(),
+			ino: BigInt.asUintN(64, metadata.ino).toString(),
 		}),
 	});
 }

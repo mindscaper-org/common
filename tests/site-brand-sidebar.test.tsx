@@ -74,7 +74,7 @@ function harness(options: HarnessOptions = {}) {
 	Object.defineProperty(globalThis, 'fetch', {
 		configurable: true,
 		value: (url: string): Promise<unknown> => {
-			requests.push(String(url));
+			requests.push(url);
 			if (!options.manifest) return Promise.resolve({ ok: false, status: 503 });
 			return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(options.manifest) });
 		},

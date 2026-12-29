@@ -20,7 +20,7 @@ for (const { output, frequencyRange } of [
 	test(`0 dB Noise Reduction ${output} matches ordinary Apply without a profile${frequencyRange ? ' in a spectral selection' : ''}`, async context => {
 		type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
 		type Render = (_project: unknown, range: { startFrame: number; endFrame: number }) => Promise<ReturnType<typeof audioBuffer>>;
-		let pcm: Float32Array = new Float32Array(0);
+		let pcm: Float32Array = new Float32Array();
 		let releaseWriteLock = (): void => {};
 		const lost = new Promise<void>(resolve => { releaseWriteLock = resolve; });
 		let readOnly = false;

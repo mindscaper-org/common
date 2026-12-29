@@ -37,7 +37,7 @@ function actual(context: TestContext, source: string, owner: (row: number, colum
 			const fields = [column - previousGeneratedColumn, index - previousSource, row - previousLine, column - previousColumn];
 			previousGeneratedColumn = column; previousSource = index; previousLine = row; previousColumn = column;
 			return fields.map(vlq).join('');
-		}).join(',');
+		}).join();
 	}).join(';');
 	const data = { version: 3, sources: ['file:///__external__/wrapper.js', `file:///__soundscaper_repo__/${nativePath}`,
 		...(mixed ? [`file:///__soundscaper_repo__/${nodePath}`] : [])], names: [], mappings };

@@ -42,12 +42,12 @@ export async function processIndependentSelectionTargets<TargetValue extends Tar
 			const beforeStart = Math.max(0, target.startFrame - options.contextFrames);
 			context.beforeChannels = beforeStart < target.startFrame
 				? await options.renderDryRange(target.track.id, beforeStart, target.startFrame, target.channelCount, target.clipIds)
-				: channels.map(() => new Float32Array(0));
+				: channels.map(() => new Float32Array());
 			if (options.afterContextFrames > 0) {
 				const afterEnd = Math.min(target.sourceFrameCount ?? options.projectFrameCount(), target.endFrame + options.afterContextFrames);
 				context.afterChannels = target.endFrame < afterEnd
 					? await options.renderDryRange(target.track.id, target.endFrame, afterEnd, target.channelCount, target.clipIds)
-					: channels.map(() => new Float32Array(0));
+					: channels.map(() => new Float32Array());
 			}
 		}
 		options.assertCurrent();

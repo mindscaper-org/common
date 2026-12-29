@@ -48,7 +48,7 @@ test('actual offline plans for all compressed formats stage then publish directl
 		if (entry.format === 'mp3') {
 			assert.ok(directCompressedStagingTemporaryBytes(fixture.plan)! > fixture.plan.requiredTemporaryBytes);
 		}
-		assert.equal(fixture.stagedChannels[0]!.length, Number(fixture.plan.encoding.inputChannelCount), entry.format);
+		assert.equal(fixture.stagedChannels[0]!.length, fixture.plan.encoding.inputChannelCount, entry.format);
 		assert.equal(fixture.ffmpegSettings[0]!.channelMapping, fixture.plan.encoding.channelMapping, entry.format);
 		assertOrdered(fixture.events, 'picker', 'render:offline', entry.format);
 		assertOrdered(fixture.events, 'render:offline', 'stage', entry.format);
@@ -212,7 +212,7 @@ function serviceFixture(
 		createStreamingStemArchive: async () => { throw new Error('stems reached'); },
 		createStreamingWindowedSincResampler: (_input: number, _output: number, channelCount: number) => ({
 			push: (channels: readonly Float32Array[]) => channels,
-			finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
+			finish: () => createFixtureArray(channelCount, () => new Float32Array()),
 		}),
 		createTemporaryFileSink: async () => temporarySink(events),
 		createWavStreamEncoder: (settings: Readonly<Record<string, unknown>>) => realtimeWavEncoder(settings),
@@ -270,7 +270,7 @@ function serviceFixture(
 				if (options.renderFailure === 'integrity') throw Object.assign(new Error('integrity'), { code: 'PROJECT_AUDIO_FALLBACK_INTEGRITY' });
 				if (options.renderFailure === 'ordinary') throw new Error('renderer failed');
 				if (options.renderFailure === 'stale') { stale = true; throw new Error('renderer failed'); }
-				return { sampleRate: plan.sampleRate, channels: renderedChannels(Number(plan.encoding.inputChannelCount), plan.outputFrames) };
+				return { sampleRate: plan.sampleRate, channels: renderedChannels(plan.encoding.inputChannelCount, plan.outputFrames) };
 			},
 		},
 		playbackProjects: null,

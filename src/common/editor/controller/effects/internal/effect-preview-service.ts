@@ -445,13 +445,13 @@ async function addPreviewContext(
 	const beforeStart = Math.max(0, target.startFrame - contextFrames);
 	context.beforeChannels = beforeStart < target.startFrame
 		? await render(target.track.id, beforeStart, target.startFrame, target.channelCount, target.clipIds)
-		: channels.map(() => new Float32Array(0));
+		: channels.map(() => new Float32Array());
 	requireCurrent();
 	if (afterContextFrames <= 0) return;
 	const afterEnd = Math.min(projectEndFrame, target.endFrame + afterContextFrames);
 	context.afterChannels = target.endFrame < afterEnd
 		? await render(target.track.id, target.endFrame, afterEnd, target.channelCount, target.clipIds)
-		: channels.map(() => new Float32Array(0));
+		: channels.map(() => new Float32Array());
 	requireCurrent();
 }
 

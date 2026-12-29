@@ -153,9 +153,9 @@ function previewState(previews: readonly PreviewGeometry[]) {
 	return previews.map((preview) => [
 		preview.clipId,
 		preview.timelineStartFrame,
-		Number(preview.timelineStartFrame) + Number(preview.durationFrames),
+		preview.timelineStartFrame + preview.durationFrames,
 		preview.sourceStartFrame,
-		Number(preview.sourceStartFrame) + Number(preview.sourceDurationFrames),
+		preview.sourceStartFrame + preview.sourceDurationFrames,
 	]);
 }
 
@@ -184,5 +184,5 @@ function assertNoPersistedVideoAliases(project: ReturnType<typeof createProject>
 	for (const key of [
 		'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
 	]) assert.equal(Object.hasOwn(video, key), false, key);
-	assert.equal(videoFrameToSampleFrame(Number(video.sequenceFrameCount), RATE, SAMPLE_RATE), 4);
+	assert.equal(videoFrameToSampleFrame(video.sequenceFrameCount, RATE, SAMPLE_RATE), 4);
 }

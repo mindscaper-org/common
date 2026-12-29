@@ -267,7 +267,7 @@ export function createDirectPcmExportFixture(
 			resamplerChannelCounts.push(channelCount);
 			return {
 				push: (channels: readonly Float32Array[]) => channels,
-				finish: () => createFixtureArray(channelCount, () => new Float32Array(0)),
+				finish: () => createFixtureArray(channelCount, () => new Float32Array()),
 			};
 		},
 		createTemporaryFileSink: async () => {

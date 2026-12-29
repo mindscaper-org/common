@@ -175,7 +175,7 @@ export class FakeElement {
 
 	set textContent(value: string) {
 		this.children.length = 0;
-		this.#text = String(value);
+		this.#text = value;
 	}
 
 	append(...nodes: FakeElement[]): void {

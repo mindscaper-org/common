@@ -21,7 +21,7 @@ export const AIFF_MARK_MAXIMUM_NAME_BYTES = 255;
 /** Encode the complete `MARK` chunk (header included) for these markers, or no bytes for none. */
 export function createAiffMarkChunk(input: readonly RiffMarkerInput[] = []): Uint8Array {
 	const markers = normalizeRiffMarkers(input);
-	if (!markers.length) return new Uint8Array(0);
+	if (!markers.length) return new Uint8Array();
 	if (markers.length > AIFF_MARK_MAXIMUM_MARKERS) {
 		throw new RangeError(`AIFF MARK chunks support at most ${AIFF_MARK_MAXIMUM_MARKERS} markers.`);
 	}

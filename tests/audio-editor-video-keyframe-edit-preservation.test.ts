@@ -42,7 +42,7 @@ test('split partitions exact views, detaches complete paths, remaps effect targe
 	);
 	const split = apply(base, command);
 	const left = timelineClip(split, 'video-clip');
-	const rightId = String(command.rightClipId);
+	const rightId = command.rightClipId;
 	const right = timelineClip(split, rightId);
 
 	assert.deepEqual(domain(left), domainValue(10, 0, 5));
@@ -351,7 +351,7 @@ test('join refuses unequal complete paths without mutating either input', () => 
 	);
 	const split = apply(projectFixture(), command);
 	const changed = structuredClone(split) as AudioEditorProjectV17;
-	const right = timelineClip(changed, String(command.rightClipId));
+	const right = timelineClip(changed, command.rightClipId);
 	const rightKeyframes = right.videoKeyframes as {
 		curves: Array<{ curve: { anchors: Array<{ value: number }> } }>;
 	};
@@ -359,7 +359,7 @@ test('join refuses unequal complete paths without mutating either input', () => 
 	const before = structuredClone(changed);
 	assert.throws(
 		() => apply(changed, {
-			type: 'clip/join', clipIds: ['video-clip', String(command.rightClipId)],
+			type: 'clip/join', clipIds: ['video-clip', command.rightClipId],
 		}),
 		/keyframe|processing|authored path/iu,
 	);

@@ -254,7 +254,7 @@ function buildLayeredVideoFilterGraph(plan) {
 				if (plan.version >= 6) {
 					let geometryInputLabel = `${clipLabel}_geometry_input`;
 					filters.push(
-						`[${inputLabelForClip(clip.inputIndex)}]${inputFilters.join(',')}[${geometryInputLabel}]`,
+						`[${inputLabelForClip(clip.inputIndex)}]${inputFilters.join()}[${geometryInputLabel}]`,
 					);
 					const effectSize = videoFfmpegV6FittedSize(clip.renderDescription);
 					for (const [effectIndex, operation] of effectOperations.entries()) {
@@ -283,12 +283,12 @@ function buildLayeredVideoFilterGraph(plan) {
 				} else if (effectOperations.length === 0) {
 					filters.push(
 						`[${inputLabelForClip(clip.inputIndex)}]`
-						+ [...inputFilters, ...legacyOutputFilters].join(',')
+						+ [...inputFilters, ...legacyOutputFilters].join()
 						+ `[${clipLabel}]`,
 					);
 				} else {
 					let effectInputLabel = `${clipLabel}_effect_input`;
-					filters.push(`[${inputLabelForClip(clip.inputIndex)}]${inputFilters.join(',')}[${effectInputLabel}]`);
+					filters.push(`[${inputLabelForClip(clip.inputIndex)}]${inputFilters.join()}[${effectInputLabel}]`);
 					for (const [effectIndex, operation] of effectOperations.entries()) {
 						const effectOutputLabel = `${clipLabel}_effect_${effectIndex}`;
 						appendVideoEffectOperation({
@@ -301,7 +301,7 @@ function buildLayeredVideoFilterGraph(plan) {
 						});
 						effectInputLabel = effectOutputLabel;
 					}
-					filters.push(`[${effectInputLabel}]${legacyOutputFilters.join(',')}[${clipLabel}]`);
+					filters.push(`[${effectInputLabel}]${legacyOutputFilters.join()}[${clipLabel}]`);
 				}
 			}
 

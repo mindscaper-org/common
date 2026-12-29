@@ -242,7 +242,7 @@ export function applyAudacityRepair(channels, sampleRate, params = {}, context =
 	return output;
 }
 
-const EMPTY_FLOAT32 = new Float32Array(0);
+const EMPTY_FLOAT32 = new Float32Array();
 
 function normalizeContextChannels(value, channelCount, name) {
 	if (value == null) return null;

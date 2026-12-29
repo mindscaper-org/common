@@ -42,7 +42,7 @@ class VideoTimingHeaderCache {
 	read(offset: number, length: number): Uint8Array | null {
 		if (length > PAGE_BYTES) return null;
 		touch(this);
-		if (length === 0) return new Uint8Array(0);
+		if (length === 0) return new Uint8Array();
 		const start = Math.floor(offset / PAGE_BYTES) * PAGE_BYTES;
 		const first = this.#pages.get(start);
 		if (!first) return null;

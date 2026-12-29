@@ -95,7 +95,7 @@ export function prepareAudioWarpWaveformWindow(
 	};
 	if (!frameCount) {
 		return withWaveformRendering({
-			channels: sourceChannels.map(() => new Float32Array(0)),
+			channels: sourceChannels.map(() => new Float32Array()),
 			startFrame,
 			endFrame,
 			frameCount,
@@ -221,7 +221,7 @@ export function prepareAudioWarpPeakPyramidWaveformWindow(
 	};
 	if (!frameCount) {
 		return withWaveformRendering({
-			channels: Array.from({ length: channelCount }, () => new Float32Array(0)),
+			channels: Array.from({ length: channelCount }, () => new Float32Array()),
 			startFrame,
 			endFrame,
 			frameCount,

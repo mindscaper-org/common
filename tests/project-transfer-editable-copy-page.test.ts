@@ -224,7 +224,7 @@ test('the desktop fallback names a confirmed archive when its companion save is 
 			(error as { reportFileName?: unknown }).reportFileName,
 			'Chosen partial.fscape.conversion-report.json',
 		);
-		assert.match(String((error as Error).message), /Chosen partial\.fscape.*saved.*report.*not confirmed/iu);
+		assert.match((error as Error).message, /Chosen partial\.fscape.*saved.*report.*not confirmed/iu);
 		return true;
 	});
 	assert.deepEqual(calls, ['project-copy', 'report']);

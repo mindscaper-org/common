@@ -30,7 +30,7 @@ for (const mixed of [false, true]) test(`public Delete removes generated visual$
 	if (mixed) {
 		const audio = controller.project?.clips.find(clip => clip.kind === 'audio');
 		assert.ok(audio);
-		controller.actions.timeline.selectClip(String(audio.id), { additive: true });
+		controller.actions.timeline.selectClip(audio.id, { additive: true });
 	}
 	const before = structuredClone(controller.project);
 	assert.ok(before);

@@ -54,7 +54,7 @@ for (const authenticated of [false, true]) for (const edit of ['none', 'pencil',
 	if (edit === 'render') await controller.actions.clip.renderPitchSpeed('clip');
 	const result = controller.project; assert.ok(result);
 	const active = result.sources.find(item => item.id === result.clips[0]?.sourceId); assert.ok(active);
-	const edited = (await store.readSourceChunk(String(active.storageKey), 0))?.channels[0]; assert.ok(edited);
+	const edited = (await store.readSourceChunk(active.storageKey, 0))?.channels[0]; assert.ok(edited);
 	if (edit === 'pencil') assert.equal(edited[1], .75);
 	if (edit !== 'none') assert.ok(edited.some((value, frame) => Math.abs(value - pcm[frame]!) > .01), 'the public edit must change physical PCM');
 	const saved = await exportScapeProject(result, store, { externalMedia: true }); assert.ok(saved.blob);
@@ -67,6 +67,6 @@ for (const authenticated of [false, true]) for (const edit of ['none', 'pencil',
 	const reopened = await createSoundscaperScapeNativeRuntime().importScapeProject(saved.blob, fresh, { resolveExternalMedia: async () => original });
 	const reopenedProject: unknown = reopened.project; assert.ok(validateSoundscaperProject(reopenedProject));
 	const reopenedSource = reopenedProject.sources.find(item => item.id === reopenedProject.clips[0]?.sourceId); assert.ok(reopenedSource);
-	assertPcmSamplesEqual((await fresh.readSourceChunk(String(reopenedSource.storageKey), 0))?.channels[0], edited,
+	assertPcmSamplesEqual((await fresh.readSourceChunk(reopenedSource.storageKey, 0))?.channels[0], edited,
 		'the desktop project must restore the edited PCM rather than its imported original');
 });

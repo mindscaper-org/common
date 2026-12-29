@@ -22,7 +22,7 @@ for (const variant of ['outside-sources', 'outside-gain', 'compatible', 'inside-
 		assert.ok(before);
 		controller.actions.edit.labeledJoin();
 		if (variant === 'inside-source' || variant === 'point') {
-			assert.match(String(controller.getSnapshot().status.message), /different processing or source regions must be rendered before joining/u);
+			assert.match(controller.getSnapshot().status.message, /different processing or source regions must be rendered before joining/u);
 			assert.equal(controller.project, before);
 			return;
 		}

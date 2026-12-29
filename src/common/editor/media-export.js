@@ -437,7 +437,7 @@ export function buildMediaFfmpegEncoderArgs(input, output, format, options = {})
 		const method = settings.dither === 'triangular-highpass' ? 'triangular_hp' : 'triangular';
 		filters.push(`aresample=dither_method=${method}`);
 	}
-	if (filters.length) args.push('-filter:a', filters.join(','));
+	if (filters.length) args.push('-filter:a', filters.join());
 	args.push('-ac', String(settings.channelCount));
 
 	if (descriptor.id === 'mp3') args.push('-c:a', 'libmp3lame', ...mp3FfmpegRateArguments(settings), '-f', 'mp3');

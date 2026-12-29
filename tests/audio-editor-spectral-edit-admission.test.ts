@@ -231,7 +231,7 @@ test('spectral channel inspection requires exact tight planar Float32 geometry',
 
 	for (const [input, options, pattern] of [
 		[[], {}, /1 to 32 channels/iu],
-		[[new Float32Array(0)], {}, /non-empty.*equally sized/iu],
+		[[new Float32Array()], {}, /non-empty.*equally sized/iu],
 		[[new Float32Array(2), new Float32Array(3)], {}, /non-empty.*equally sized/iu],
 		[[new Float32Array(2), new Float32Array(2)], { expectedChannelCount: 1 }, /channel count/iu],
 		[[new Float32Array(2)], { expectedFrameCount: 3 }, /frame count/iu],

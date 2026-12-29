@@ -214,7 +214,7 @@ function linkedNtscProject(): unknown {
 	];
 	const project = createCurrentAudioEditorProject({
 		id: 'left-ripple-ntsc', now: '2026-08-11T18:00:00.000Z', sampleRate: SAMPLE_RATE,
-		sequences: [{ id: 'main', rate: NTSC, trackIds: tracks.map(({ id }) => String(id)) }],
+		sequences: [{ id: 'main', rate: NTSC, trackIds: tracks.map(({ id }) => id) }],
 		primarySequenceId: 'main', sources: [videoSource, audioSource],
 		clips: [activeVideo, activeAudio, suffixVideo, suffixAudio], tracks,
 	});
@@ -243,7 +243,7 @@ function nearSafeOriginProject(): unknown {
 		clip('suffix-video', origin + 10, 5, 300),
 	];
 	const track = createVideoTrack({
-		id: 'video-track', clipIds: clips.map(({ id }) => String(id)), locked: false,
+		id: 'video-track', clipIds: clips.map(({ id }) => id), locked: false,
 	});
 	const project = createCurrentAudioEditorProject({
 		id: 'near-safe-roll-ripple', now: '2026-08-11T19:00:00.000Z', sampleRate: SAMPLE_RATE,
@@ -288,7 +288,7 @@ function groupedRollProject(options: Readonly<{
 	];
 	const project = createCurrentAudioEditorProject({
 		id: 'grouped-roll', now: '2026-08-11T18:00:00.000Z', sampleRate: SAMPLE_RATE,
-		sequences: [{ id: 'main', rate, trackIds: tracks.map(({ id }) => String(id)) }],
+		sequences: [{ id: 'main', rate, trackIds: tracks.map(({ id }) => id) }],
 		primarySequenceId: 'main', sources: [source], clips, tracks,
 	});
 	return projectForCommand(project as unknown as Record<string, unknown>);

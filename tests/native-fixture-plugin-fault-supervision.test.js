@@ -180,7 +180,7 @@ async function supervisedScanRig(context, options) {
 			resolve: (rootId, format) => (rootId === 'fixtures' && format === 'fixture'
 				? {
 					path: rootPath,
-					identity: { dev: Number(identity.dev), ino: Number(identity.ino) },
+					identity: { dev: identity.dev, ino: identity.ino },
 					scanDigest,
 				}
 				: null),

@@ -264,6 +264,6 @@ test('Scape round trips retain inactive clips and remap shared media on import c
 	assert.equal(clip.sourceId, restored.sources[0]!.id);
 	assert.equal(clip.durationFrames, 8);
 	const chunks = [];
-	for await (const chunk of recipient.readSourceChunks(String(restored.sources[0]!.storageKey))) chunks.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(restored.sources[0]!.storageKey)) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [new Float32Array(16).fill(0.5)]);
 });

@@ -82,9 +82,9 @@ test('grouped video move reuses one frame delta instead of rounding each absolut
 	const runtime = projectForCommand(project);
 	const runtimeClips = runtime.clips;
 	const command = prepareTransformClipsCommand(runtime, runtimeClips.map((clip) => ({
-		clipId: String(clip.id),
+		clipId: clip.id,
 		trackId: 'video-track',
-		changes: { timelineStartFrame: Number(clip.timelineStartFrame) + 2_756 },
+		changes: { timelineStartFrame: clip.timelineStartFrame + 2_756 },
 	})));
 	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
 

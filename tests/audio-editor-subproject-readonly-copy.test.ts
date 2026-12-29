@@ -48,7 +48,7 @@ for (const followLatest of [false, true]) test(`a read-only subproject parent ca
 	const imported = await archiveRuntime.importScapeProject(archives[0]!, recipient);
 	const copied = cloneSoundscaperProject(imported.project);
 	const chunks: number[] = [];
-	for await (const chunk of recipient.readSourceChunks(String(copied.sources[0]!.storageKey))) chunks.push(...chunk.channels[0]!);
+	for await (const chunk of recipient.readSourceChunks(copied.sources[0]!.storageKey)) chunks.push(...chunk.channels[0]!);
 	assert.deepEqual(chunks, [...pcm], 'the portable copy contains the installed proxy without claiming child write authority');
 	assert.deepEqual(await store.loadProject(parent.id), parent, 'copying cannot update the read-only source document');
 });

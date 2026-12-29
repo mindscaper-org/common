@@ -55,7 +55,7 @@ export function normalizeRiffMarkers(input: readonly RiffMarkerInput[] = []): re
 
 export function createRiffMarkerChunks(input: readonly RiffMarkerInput[] = []): Uint8Array {
 	const markers = normalizeRiffMarkers(input);
-	if (!markers.length) return new Uint8Array(0);
+	if (!markers.length) return new Uint8Array();
 	const cuePayload = new Uint8Array(4 + markers.length * 24);
 	const cueView = new DataView(cuePayload.buffer);
 	cueView.setUint32(0, markers.length, true);

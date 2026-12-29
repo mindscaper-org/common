@@ -24,7 +24,7 @@ function owner() {
 	const presentation = new PixelPreviewPresentationV1({
 		paint: (target: HTMLCanvasElement, frame: PixelFrameV1) => {
 			target.width = frame.descriptor.width; target.height = frame.descriptor.height;
-			painted.push([...frame.pixels].join(','));
+			painted.push([...frame.pixels].join());
 			return Object.freeze({ width: frame.descriptor.width, height: frame.descriptor.height, byteLength: frame.pixels.byteLength });
 		},
 		clear: (target: HTMLCanvasElement) => { target.width = 0; target.height = 0; cleared.push(target); },

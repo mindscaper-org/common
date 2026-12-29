@@ -25,7 +25,7 @@ test('required Linux native mode rejects every implicit prerequisite skip', () =
 		'The pinned Boost closure is not provisioned on this source-audit host.',
 		'No complete five-target recipe pair executes on linux-x64.',
 		'This checkout carries no Git metadata to resolve attributes against.',
-	]) assert.equal(requiresLinuxNativeTestExecution(reason), true, String(reason));
+	]) assert.equal(requiresLinuxNativeTestExecution(reason), true, reason);
 });
 
 test('required Linux native mode preserves unrelated boolean platform skips', () => {

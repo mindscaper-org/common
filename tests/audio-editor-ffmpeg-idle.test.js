@@ -202,7 +202,7 @@ test('encodeFileToSink streams bounded FFmpeg ranges without a whole-file read',
 	const output = Object.freeze({ prepared: true });
 	const sink = {
 		async open(exactByteLength) { events.push(`open:${exactByteLength}`); },
-		async write(chunk) { events.push(`write:${chunk.byteLength}:${[...chunk].join(',')}`); },
+		async write(chunk) { events.push(`write:${chunk.byteLength}:${[...chunk].join()}`); },
 		async close() { events.push('close'); return output; },
 		async abort(reason) { events.push(`abort:${String(reason)}`); },
 	};

@@ -40,7 +40,7 @@ for (const operation of ['resample', 'render'] as const) for (const failCache of
 	assert.equal(derived.sampleRate, operation === 'resample' ? 96_000 : 48_000);
 	assert.equal(derived.frameCount, operation === 'resample' ? 9600 : 2400);
 	let frames = 0;
-	for await (const chunk of store.readSourceChunks(String(derived.storageKey))) {
+	for await (const chunk of store.readSourceChunks(derived.storageKey)) {
 		frames += chunk.frames;
 		if (operation === 'resample') assert.ok(Math.abs(chunk.channels[0]![100]! - .25) < 1e-6);
 	}

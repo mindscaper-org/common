@@ -129,7 +129,7 @@ function derivedFixture(
 			return record;
 		},
 		async rollbackDerivedSources(records) {
-			events.push(`rollback:${records.map(({ source: value }) => value.id).join(',')}`);
+			events.push(`rollback:${records.map(({ source: value }) => value.id).join()}`);
 			rolledBack.push(records as readonly DerivedSourceRecord[]);
 		},
 		...overrides,

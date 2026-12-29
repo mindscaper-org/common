@@ -273,7 +273,7 @@ function lockedProjection(project: PersistedProject, lockedTrackIds: ReadonlySet
 		...project,
 		tracks: project.tracks.map((track) => ({
 			...track,
-			locked: lockedTrackIds.has(String(track.id)),
+			locked: lockedTrackIds.has(track.id),
 		})),
 	} as unknown as Record<string, unknown>);
 }

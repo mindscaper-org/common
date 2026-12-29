@@ -283,7 +283,7 @@ test('attribution report derives timeline, comp and Project Bin uses while exclu
 		clips,
 		tracks: [createAudioTrack({
 			id: 'track-a', name: 'Atmosphere',
-			clipIds: clips.map(({ id }) => String(id)),
+			clipIds: clips.map(({ id }) => id),
 		})],
 		projectBin: { clips: [audioClip('bin-clip', 'bin-source', 0, 100)] },
 		takeGroups: [{

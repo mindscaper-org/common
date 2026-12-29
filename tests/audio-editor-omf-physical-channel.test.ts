@@ -7,7 +7,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { omfPhysicalChannelBytes, omfPhysicalChannelWave } from './helpers/omf-physical-channel-fixture.ts';
 
 for (const channels of [[1], [2], [1, 2]]) for (const embedded of [false, true]) {
-	test(`OMF File Import retains physical channels ${channels.join(',')}, embedded=${embedded}`, async context => {
+	test(`OMF File Import retains physical channels ${channels.join()}, embedded=${embedded}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		try {

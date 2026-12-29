@@ -113,7 +113,7 @@ function createFixture() {
 		renderSnapshot: () => Promise.resolve({ channels: [new Float32Array(8)] }),
 		resetRoutedInputMeter: () => undefined,
 		setStatus: () => undefined,
-		snapAudioEditorFrameWithProject: (frame) => Number(frame),
+		snapAudioEditorFrameWithProject: (frame) => frame,
 		state,
 		synchronizeAutomaticSampleEditMode: () => undefined,
 		synchronizeMicrophoneMeterTarget: () => undefined,

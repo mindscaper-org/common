@@ -35,7 +35,7 @@ for (const { label, channels, map } of [
 	let serial = 0;
 	const plan = buildSesxProject(parseSesxDocument(xml), { fileName: 'Selected channels.sesx', createStableId: prefix => `${prefix}-${++serial}`,
 		media: new Map([['recording', { frameCount: 4800, sampleRate: 48000, channelCount: channels }]]),
-		stagedChannelSources: new Map([['recording', new Map([[selection.join(','), 'staged-selection']])]]) });
+		stagedChannelSources: new Map([['recording', new Map([[selection.join(), 'staged-selection']])]]) });
 	const project = createSoundscaperProject(plan.project);
 	assert.equal(project.clips.length, 1);
 	assert.equal(project.sources[0]?.channelCount, selection.length);

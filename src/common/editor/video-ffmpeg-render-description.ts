@@ -319,7 +319,7 @@ export function appendVideoFfmpegV6ClipFilters(request: AppendVideoFfmpegV6ClipF
 				'setsar=1',
 				`trim=duration=${duration}`,
 				'setpts=PTS-STARTPTS',
-			].join(',')
+			].join()
 			+ `[${request.outputLabel}]`,
 		);
 		return;
@@ -346,7 +346,7 @@ export function appendVideoFfmpegV6ClipFilters(request: AppendVideoFfmpegV6ClipF
 	];
 	const transformed = `${request.outputLabel}_transformed`;
 	const base = `${request.outputLabel}_canvas`;
-	request.filters.push(`[${request.inputLabel}]${transformFilters.join(',')}[${transformed}]`);
+	request.filters.push(`[${request.inputLabel}]${transformFilters.join()}[${transformed}]`);
 	request.filters.push(
 		`color=c=black@0:s=${width}x${height}:r=${frameRate}:d=${duration}`
 		+ `,format=pix_fmts=rgba,setsar=1[${base}]`,

@@ -42,7 +42,7 @@ async function transcode(job: Job): Promise<number | Blob> {
 	const output = await job.handle?.createSyncAccessHandle?.().catch(() => null);
 	try {
 		const pages: Uint8Array<ArrayBuffer>[] = [];
-		let sourcePage = new Uint8Array(0);
+		let sourcePage = new Uint8Array();
 		let sourcePageOffset = -1;
 		const { inputChannelOrder } = job;
 		const frameBytes = inputChannelOrder ? inputChannelOrder.length * Float32Array.BYTES_PER_ELEMENT : 1;

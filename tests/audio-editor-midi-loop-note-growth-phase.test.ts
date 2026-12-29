@@ -29,8 +29,8 @@ for (const stretch of [1, 2]) test(`adding a later MIDI note preserves the sound
 		const current = fixture.project().clips.find(candidate => candidate.id === 'right')!;
 		assert.equal(current.kind, 'audio');
 		const range = projectUnwarpedClipSourceRange({ durationFrames: Number(current.durationFrames),
-			sourceStartFrame: Number(current.sourceStartFrame), sourceDurationFrames: Number(current.sourceDurationFrames),
-			reversed: Boolean(current.reversed), opaqueExtensions: current.opaqueExtensions }, 0, 512);
+			sourceStartFrame: current.sourceStartFrame, sourceDurationFrames: current.sourceDurationFrames,
+			reversed: current.reversed, opaqueExtensions: current.opaqueExtensions }, 0, 512);
 		const chunks = fixture.pcm.get(current.sourceId)!;
 		const samples = new Float32Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
 		let offset = 0;

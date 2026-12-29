@@ -26,7 +26,7 @@ export function parseAepxContainer(bytes: Uint8Array, signal?: AbortSignal): rea
 		const node = stack.pop()!;
 		if (node.name === 'AfterEffectsProject') { result = Object.freeze(node.children); return; }
 		if (node.name === 'ProjectXMPMetadata') return;
-		let id = node.name.padEnd(4, ' '), type: string | null = null, children: readonly AepChunk[] | null = node.children, data = new Uint8Array();
+		let id = node.name.padEnd(4), type: string | null = null, children: readonly AepChunk[] | null = node.children, data = new Uint8Array();
 		if (node.attributes.bdata !== undefined) {
 			const hex = node.attributes.bdata;
 			if (hex.length % 2 || !/^[a-fA-F0-9]*$/u.test(hex) || node.children.length || node.text.trim()) throw new TypeError('AEPX hex data is invalid or mixed with content.');

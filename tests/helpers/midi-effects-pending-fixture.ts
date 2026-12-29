@@ -63,8 +63,8 @@ export async function midiEffectsFixture(t: TestContext, blockSourceRegistration
 			const clip = project.clips?.find(clip => clip.id === selectedId); assert.ok(clip);
 			if (typeof clip.sourceId !== 'string') throw new Error('The fixture requires its canonical audio source.');
 			renderedSourceIds.push(clip.sourceId);
-			const ready = Boolean(providers instanceof Map && providers.has(clip.sourceId)
-				|| buffers instanceof Map && buffers.has(clip.sourceId));
+			const ready = providers instanceof Map && providers.has(clip.sourceId)
+				|| buffers instanceof Map && buffers.has(clip.sourceId);
 			readyInputs.push(ready);
 			if (blockSourceRegistration && !ready) {
 				const samples = new Float32Array((options.endFrame ?? 384_000) - (options.startFrame ?? 0));

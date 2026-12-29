@@ -62,7 +62,7 @@ function unprocessedStereo(project: SoundscaperProject, frames: number) {
 }
 
 for (const ids of [['master'], ['voice', 'voice:volume'], ['voice', 'voice:pan', 'voice:mute'], ['ordinary']] as const) {
-	test(`DAWproject service and portable reopen retain every source occurrence for ${ids.join(',')}`, async () => {
+	test(`DAWproject service and portable reopen retain every source occurrence for ${ids.join()}`, async () => {
 		const fixture = recording(ids);
 		const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
 		unprocessedStereo(result.project, fixture.pcm[0]!.length);

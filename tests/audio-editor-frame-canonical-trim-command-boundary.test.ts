@@ -160,7 +160,7 @@ function highRateProject(withSuffix: boolean) {
 	];
 	const track = createVideoTrack({
 		id: 'video-track',
-		clipIds: clips.map(({ id }) => String(id)),
+		clipIds: clips.map(({ id }) => id),
 		locked: false,
 	});
 	return createCurrentAudioEditorProject({
@@ -222,7 +222,7 @@ function assertResolvedPreviews(
 			preview.durationFrames,
 			preview.sourceStartFrame,
 			preview.sourceDurationFrames,
-		], String(preview.clipId));
+		], preview.clipId);
 	}
 }
 

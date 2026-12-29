@@ -64,7 +64,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 test('memory PCM refuses empty planes before writing a zero-frame storage record', async (context) => {
 	const store = openStore(context);
 	const writer = await store.beginSourceWrite('source');
-	await assert.rejects(writer.write([new Float32Array(0)]), /frames/u);
+	await assert.rejects(writer.write([new Float32Array()]), /frames/u);
 	await writer.write([Float32Array.of(0.25)]);
 	assert.equal((await writer.commit()).chunkCount, 1);
 });

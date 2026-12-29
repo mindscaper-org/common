@@ -107,7 +107,7 @@ test('a live Audacity effect failure reports the rack that fell silent', async (
 		processor.onprocessorerror?.();
 		assert.equal(errors.length, 2);
 		assert.equal(errors[1].effectId, 'denoise');
-		assert.match(String(errors[1].message), /processor failed/u);
+		assert.match(errors[1].message, /processor failed/u);
 
 		disposeEffectNodeBindings(processor as unknown as AudioNode);
 		assert.equal(processor.port.onmessage, null);

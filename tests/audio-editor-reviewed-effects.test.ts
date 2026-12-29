@@ -471,7 +471,7 @@ function findSequence(bytes: Uint8Array, sequence: readonly number[]): number {
 	for (let offset = 0; offset <= bytes.length - sequence.length; offset += 1) {
 		if (sequence.every((byte, index) => bytes[offset + index] === byte)) return offset;
 	}
-	throw new Error(`Byte sequence was not found: ${sequence.join(',')}`);
+	throw new Error(`Byte sequence was not found: ${sequence.join()}`);
 }
 
 function concatBytes(...parts: readonly Uint8Array[]): Uint8Array {

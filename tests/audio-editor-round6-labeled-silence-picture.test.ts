@@ -39,7 +39,7 @@ for (const ranges of [
 		for (const id of ['picture-64000', 'audio-64000']) {
 			assert.deepEqual(project.clips.find(clip => clip.id === id), before.clips.find(clip => clip.id === id), 'unrelated pair stays linked');
 		}
-		const silenced = project.clips.filter(({ sourceId }) => fixture.sourceBuffers.has(String(sourceId)));
+		const silenced = project.clips.filter(({ sourceId }) => fixture.sourceBuffers.has(sourceId));
 		assert.deepEqual(silenced.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames]),
 			ranges.map(({ startFrame, endFrame }) => [startFrame, endFrame - startFrame]));
 		assert.equal(project.clips.filter(({ kind, sourceId }) => kind === 'audio' && sourceId === recording.id).length,

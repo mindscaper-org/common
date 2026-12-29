@@ -61,7 +61,7 @@ for (const endian of ['little', 'big'] as const) {
 			if (endian === 'big') bytes.swap16();
 			await changeFile(fixture.importScriptInput(), new File([Uint8Array.from(bytes)], 'Review.soundscapemacro'));
 			assert.deepEqual(fixture.scripts.list().map(program => [program.name, program.source, program.origin]),
-				[[name, source, 'Review.soundscapemacro']], fixture.message() ?? undefined);
+				[[name, source, 'Review.soundscapemacro']], fixture.message());
 			assert.equal(fixture.scriptRuns.length, 0);
 		} finally { fixture.settlePending(); await fixture.cleanup(); }
 	});

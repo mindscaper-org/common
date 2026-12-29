@@ -21,7 +21,7 @@ for (const width of [1, 2, 6, 32]) test(`zero-crossing preparation retains a nor
 			softwareRenderer: ({ project, captureStartFrame, endFrame, sampleRate }) => {
 				const capture = project as SoundscaperProject;
 				captures.push(capture);
-				return { channels: createFixtureArray(Number(capture.masterChannels), () => new Float32Array(Number(endFrame) - Number(captureStartFrame))), sampleRate };
+				return { channels: createFixtureArray(capture.masterChannels, () => new Float32Array(Number(endFrame) - Number(captureStartFrame))), sampleRate };
 			},
 		}),
 	});

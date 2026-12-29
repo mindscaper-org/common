@@ -11,7 +11,7 @@ const selectTime = 'command://trackedit/select-time';
 const idFactory = (prefix: string, index = 0) => `${prefix}-${String(index)}`;
 
 test('Audacity JSON macros resolve known factory choices and retain unresolved preset steps', () => {
-	const reverb = `command://effects/apply/${encodeURIComponent(String(nativeEffectId('Reverb')))}`;
+	const reverb = `command://effects/apply/${encodeURIComponent(nativeEffectId('Reverb'))}`;
 	const unresolved = { command: reverb, params: { Use_Preset: 'User Preset:Acoustic' } };
 	const result = parseAudacity41Macro(JSON.stringify({ metadata: { fileVersion: '1.0' }, name: 'Presets', steps: [
 		{ command: echoCommand, params: { 'Use Preset': '<Factory Defaults>' } },

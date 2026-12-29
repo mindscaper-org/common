@@ -28,7 +28,7 @@ export function normalizeCartMetadata(input: CartMetadataInput = {}): CartMetada
 	if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('CART metadata must be an object.');
 	const values = Object.fromEntries(FIELDS.map(([field, , width]) => [field, ascii(input[field] ?? (field === 'version' ? '0101' : ''), width, `CART ${field}`)]));
 	const timers = (input.postTimers || []).map((timer, index) => Object.freeze({
-		usage: ascii(timer.usage ?? '', 4, `CART timer ${index} usage`).padEnd(4, ' '),
+		usage: ascii(timer.usage ?? '', 4, `CART timer ${index} usage`).padEnd(4),
 		value: uint32(timer.value ?? 0, `CART timer ${index} value`),
 	}));
 	if (timers.length > 8) throw new RangeError('CART supports at most eight post timers.');
@@ -63,7 +63,7 @@ export function encodeCartPayload(input: CartMetadataInput = {}): Uint8Array {
 }
 
 export function createRiffCartChunk(input: CartMetadataInput | null | undefined): Uint8Array {
-	if (input == null) return new Uint8Array(0);
+	if (input == null) return new Uint8Array();
 	const payload = encodeCartPayload(input);
 	const output = new Uint8Array(8 + payload.byteLength + (payload.byteLength & 1));
 	output.set(new TextEncoder().encode('cart'));

@@ -189,7 +189,7 @@ test('a stashed body is streamed only until its actual bytes exceed its declarat
 	assert.equal(blobCalls, 0);
 	assert.equal(cancelled, true, 'the unread remainder is cancelled at the first oversized chunk');
 	assert.equal(errors.length, 1);
-	assert.match(String((errors[0] as Error).message), /forged\.wav/u);
+	assert.match((errors[0] as Error).message, /forged\.wav/u);
 	assert.deepEqual(deleted, [sharedFilesManifestUrl(token), sharedFilesBodyUrl(token, 0)]);
 });
 
@@ -223,7 +223,7 @@ test('an invalid streamed chunk cancels the claimed body before collection fails
 
 	assert.equal(result.status, 'unreadable');
 	assert.equal(cancelled, true);
-	assert.match(String((failureReports[0] as Error).message), /invalid body chunk/u);
+	assert.match((failureReports[0] as Error).message, /invalid body chunk/u);
 });
 
 test('a fatal byte-budget failure cancels every later response acquired before the claim', async () => {
@@ -261,7 +261,7 @@ test('a fatal byte-budget failure cancels every later response acquired before t
 
 	assert.equal(result.status, 'unreadable');
 	assert.equal(errors.length, 1);
-	assert.match(String((errors[0] as Error).message), /actual byte limit/u);
+	assert.match((errors[0] as Error).message, /actual byte limit/u);
 	assert.equal(laterCancelled, true);
 });
 
@@ -303,7 +303,7 @@ test('actual streamed bytes retain an aggregate bound across malformed bodies', 
 
 	assert.equal(result.status, 'unreadable');
 	assert.equal(aggregateBodyCancelled, true);
-	assert.match(String((errors.at(-1) as Error).message), /actual byte limit/u);
+	assert.match((errors.at(-1) as Error).message, /actual byte limit/u);
 });
 
 test('stash cleanup attempts every body after an individual deletion fails', async () => {

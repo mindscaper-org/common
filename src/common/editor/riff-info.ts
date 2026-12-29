@@ -22,7 +22,7 @@ export function createRiffInfoChunk(metadata: Readonly<Record<string, unknown>> 
 		const encoded = new TextEncoder().encode(`${String(rawValue)}\0`);
 		chunks.push(chunk(id, encoded));
 	}
-	if (!chunks.length) return new Uint8Array(0);
+	if (!chunks.length) return new Uint8Array();
 	const body = concat(...chunks);
 	const payload = new Uint8Array(4 + body.byteLength);
 	writeAscii(payload, 0, 'INFO');

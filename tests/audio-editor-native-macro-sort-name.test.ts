@@ -10,13 +10,13 @@ import { createAudioEditorProjectV17, validateAudioEditorProjectV17 } from '../s
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 
 for (const names of [['B', 'b'], ['b', 'B']]) {
-	test(`native SortByName then removing the first track retains B: ${names.join(',')}`, () => {
+	test(`native SortByName then removing the first track retains B: ${names.join()}`, () => {
 		const fixture = sortFixture(names);
 		fixture.runNative(); fixture.removeFirst();
 		assert.deepEqual(fixture.names(), ['B']);
 	});
 
-	test(`ordinary local name sorting retains stable case-fold ordering: ${names.join(',')}`, () => {
+	test(`ordinary local name sorting retains stable case-fold ordering: ${names.join()}`, () => {
 		const fixture = sortFixture(names); fixture.runLocal();
 		assert.deepEqual(fixture.names(), names);
 	});

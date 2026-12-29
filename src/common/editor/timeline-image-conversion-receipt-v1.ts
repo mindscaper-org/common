@@ -91,7 +91,7 @@ function canonicalArray(
 		if (!data(descriptor) || !descriptor.enumerable) throw new TypeError('Receipt arrays must be dense data.');
 		entries.push(canonicalJson(descriptor.value, seen));
 	}
-	return `[${entries.join(',')}]`;
+	return `[${entries.join()}]`;
 }
 
 function deepFreeze<Value>(value: Value): Value {

@@ -55,7 +55,7 @@ for (const [name, channelMap, centered, enabled] of [
 }
 
 for (const channelMap of [[0, 1], [-1, -1]] as const) {
-	test(`stereo splitting retains the supported ${channelMap.join(',')} route`, async context => {
+	test(`stereo splitting retains the supported ${channelMap.join()} route`, async context => {
 		const { controller, trackId } = await fixture(context);
 		const graph = controller.getSnapshot().project!.mixer as MixerGraphV21;
 		controller.actions.edit.commit({ type: 'mixer-graph/set', expected: graph, mixer: {

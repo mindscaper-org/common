@@ -28,7 +28,7 @@ for (const withAudio of [false, true]) test(`imported CUE markers fit in the edi
 	assert.ok(editorTimelineDurationFrames(project) >= 600 * project.sampleRate, 'the editing timeline must reach the imported marker');
 	controller.actions.timeline.setViewportWidth(600);
 	controller.actions.timeline.zoomFit(600);
-	assert.ok(600 * Number(controller.getSnapshot().timeline.pixelsPerSecond) <= 577, 'Fit project must leave room for the ruler inset and final marker glyph');
+	assert.ok(600 * controller.getSnapshot().timeline.pixelsPerSecond <= 577, 'Fit project must leave room for the ruler inset and final marker glyph');
 });
 
 test('the real transport can seek to a CUE marker beyond the media ending', async context => {

@@ -108,7 +108,7 @@ test('exact timing owns imported source duration and one aligned A/V placement',
 		// Mirror the real fit rather than only relabelling the length: imported audio now
 		// proves the PCM it committed matches the frame count the project records, so a
 		// buffer that claims frames it cannot supply is refused - as it should be.
-		const channelCount = Math.max(1, Number(buffer.numberOfChannels) || 1);
+		const channelCount = Math.max(1, buffer.numberOfChannels || 1);
 		const read = buffer.getChannelData;
 		const channels = createFixtureArray(channelCount, (channel) => {
 			const fitted = new Float32Array(frameCount);

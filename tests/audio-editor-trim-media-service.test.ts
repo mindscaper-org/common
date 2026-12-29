@@ -79,7 +79,7 @@ function createFfmpeg() {
 		async writeText(path: string, text: string) { files.set(path, text); },
 		async exec(args: readonly string[]) {
 			execArgs.push([...args]);
-			if (args.includes('showinfo') || args.some((value) => String(value).includes('showinfo'))) {
+			if (args.includes('showinfo') || args.some((value) => value.includes('showinfo'))) {
 				const logs = createFixtureArray(300, (index) => (
 					`[Parsed_showinfo_0 @ 0x1] n:${index} pts:${index} iskey:${index % KEYFRAME_INTERVAL === 0 ? 1 : 0}`
 				));

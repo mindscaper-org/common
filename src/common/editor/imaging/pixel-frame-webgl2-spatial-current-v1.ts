@@ -127,5 +127,5 @@ export async function writePixelFrameWebGl2SpatialCurrentV1(value: unknown, sour
 	} catch (error) { checkRepairSignalV1(signal); throw error; }
 	// No pixel coercion: the existing native kernel performs intrinsic dedicated
 	// plane admission. The typed input is checked by that same original writer.
-	await writeLinearSpatialEffectV1(plan, pixels as Float32Array<ArrayBuffer>, target, new Uint8Array(0), signal);
+	await writeLinearSpatialEffectV1(plan, pixels as Float32Array<ArrayBuffer>, target, new Uint8Array(), signal);
 }

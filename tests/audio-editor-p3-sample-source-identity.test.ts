@@ -40,7 +40,7 @@ for (const authenticated of [false, true]) test(`sample-edited source remains fr
 	const result = controller.project; assert.ok(result);
 	const rendered = result.sources.find(item => item.id === result.clips[0]?.sourceId); assert.ok(rendered);
 	assert.notEqual(rendered.id, source.id); assert.equal(rendered.frameCount, 4800);
-	assert.equal((await store.readSourceChunk(String(rendered.storageKey), 0))?.channels[0]?.[1], .75);
+	assert.equal((await store.readSourceChunk(rendered.storageKey, 0))?.channels[0]?.[1], .75);
 	const archive = await exportScapeProject(result, store); assert.ok(archive.blob instanceof Blob, 'the delivered native project must authenticate the new PCM');
 	assert.equal(before?.sources.find(item => item.id === source.id)?.contentSha256, authenticated ? digest : undefined);
 	controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before?.clips);

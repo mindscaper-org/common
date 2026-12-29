@@ -93,7 +93,7 @@ async function actualFadeCustody(context: TestContext, edge: 'in' | 'out', shape
 	// Applying Linear explicitly clears that edge; its opposite microfade stays.
 	await controller.actions.clip.update(clip.id, { [field]: 19_296, [shapeField]: shape });
 	const authored = clipboardProject(controller.project), authoredClip = authored.clips[0]; assert.ok(authoredClip?.kind === 'audio');
-	assert.equal(authoredClip[field], 19_296); assert.equal(authoredClip[shapeField] ?? undefined, shape);
+	assert.equal(authoredClip[field], 19_296); assert.equal(authoredClip[shapeField], shape);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, history + 1);
 	controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before.clips);
 	controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, authored.clips);
@@ -122,7 +122,7 @@ async function actualFadeCustody(context: TestContext, edge: 'in' | 'out', shape
 	assert.ok(restoredClip?.kind === 'audio' && restoredSource?.kind === 'audio');
 	assert.deepEqual([restored.sampleRate, restoredClip.timelineStartFrame, restoredClip.durationFrames, restoredClip.sourceStartFrame, restoredClip.sourceDurationFrames], [48_000, 0, 38_400, 0, 38_400]);
 	assert.deepEqual([restoredSource.sampleRate, restoredSource.frameCount, restoredSource.channelCount], [48_000, 38_400, 2]);
-	assert.equal(restoredClip[field], 19_296); assert.equal(restoredClip[shapeField] ?? undefined, undefined);
+	assert.equal(restoredClip[field], 19_296); assert.equal(restoredClip[shapeField], undefined);
 	assert.equal(evaluateClipFadeAt(edge === 'in' ? 4824 : 38_400 - 4824, 38_400, 19_296, edge, undefined), .25);
 	assertPcmChannelsEqual(await readCustodyPcm(recipient.store, restoredSource), pcm, 'every physical DAW-reopened source sample');
 	await recipient.controller.actions.project.flush(); assert.deepEqual(await recipient.store.loadProject(restored.id), restored);

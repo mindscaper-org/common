@@ -230,7 +230,7 @@ test('invalid channel layouts fail before allocating storage', async () => {
 		/Invalid audio/u,
 	);
 	await assert.rejects(
-		() => harness.service.persistNyquistGeneratedAudio([new Float32Array(0)]),
+		() => harness.service.persistNyquistGeneratedAudio([new Float32Array()]),
 		/Invalid audio/u,
 	);
 	await assert.rejects(

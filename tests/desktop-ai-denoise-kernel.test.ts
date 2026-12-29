@@ -18,7 +18,7 @@ function fake() {
 		private previous: Float32Array | null = null;
 		constructor(config: { model: { provider: string } }) { providers.push(config.model.provider); }
 		run({ samples }: { samples: Float32Array }) {
-			const output = this.previous?.map(x => x / 2) ?? new Float32Array(0);
+			const output = this.previous?.map(x => x / 2) ?? new Float32Array();
 			this.previous = samples.slice();
 			return { samples: output, sampleRate: output.length ? 48000 : 0 };
 		}

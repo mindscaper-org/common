@@ -210,7 +210,7 @@ test('delayed next playback window fails at the exact boundary instead of shifti
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		assert.equal(renders, 2, 'next bounded window is prefetched immediately');
 		assert.equal(engine.getState().state, 'stopped');
-		assert.match(String((errors[0] as Error)?.message), /before the audio deadline/iu);
+		assert.match((errors[0] as Error)?.message, /before the audio deadline/iu);
 		assert.deepEqual(events.filter((event) => event.startsWith('start:')), ['start:0:0']);
 	} finally {
 		console.error = previousError;

@@ -57,7 +57,7 @@ for (const scope of ['swap', 'pencil', 'stereo split'] as const) test(`P3-005: $
 	assert.equal(typeof editedSource.channelCount, 'number');
 	const channelCount = editedSource.channelCount; assert.ok(typeof channelCount === 'number');
 	const channels: number[][] = [[], []];
-	for await (const chunk of store.readSourceChunks(String(editedSource.storageKey))) {
+	for await (const chunk of store.readSourceChunks(editedSource.storageKey)) {
 		for (let channel = 0; channel < channelCount; channel += 1) channels[channel]!.push(...chunk.channels[channel]!);
 	}
 	if (scope === 'swap') { assert.equal(channels[0]?.[24_000], -.5); assert.equal(channels[1]?.[24_000], .25); }

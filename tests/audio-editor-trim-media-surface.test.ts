@@ -181,7 +181,7 @@ function createFfmpeg(options: { dropFrames?: number; onCut?: () => void } = {})
 		async writeInput(bytes: Uint8Array) { files.set('in', bytes); return 'in'; },
 		async writeText(path: string, text: string) { files.set(path, text); },
 		async exec(args: readonly string[]) {
-			if (args.some((value) => String(value).includes('showinfo'))) {
+			if (args.some((value) => value.includes('showinfo'))) {
 				return {
 					exitCode: 0,
 					logs: createFixtureArray(300, (index) => (

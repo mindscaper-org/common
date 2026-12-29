@@ -86,7 +86,7 @@ function canonicalArray(value: unknown[], seen: Set<object>): string {
 		items.push(canonicalJson(descriptor.value, seen));
 	}
 	seen.delete(value);
-	return `[${items.join(',')}]`;
+	return `[${items.join()}]`;
 }
 
 function canonicalBinary(type: 'B' | 'U', bytes: Uint8Array): string {

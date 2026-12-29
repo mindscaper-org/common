@@ -196,7 +196,7 @@ async function assertStoredFallback(
 ): Promise<void> {
 	const source = project.sources.find(({ id }) => id === fallbackSourceId);
 	assert.ok(source);
-	const storageKey = String(source.storageKey);
+	const storageKey = source.storageKey;
 	const body = await storedMediaBytes(store, storageKey);
 	const metadata = await store.getMediaAssetMetadata(storageKey);
 	assert.deepEqual(body, expectedBody);

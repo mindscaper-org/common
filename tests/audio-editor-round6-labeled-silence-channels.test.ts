@@ -10,7 +10,7 @@ import { createAudioGeneratorService, type AudioGeneratorDocument } from '../src
 import { createFixture } from './helpers/audio-editor-generator-service-fixture.ts';
 
 for (const widths of [[1, 2], [2, 1], [0, 1, 2], [2, 2, 6]]) {
-	test(`labeled silence retains canonical source widths ${widths.join(',')}`, async () => {
+	test(`labeled silence retains canonical source widths ${widths.join()}`, async () => {
 		const originals = widths.flatMap((channelCount, index) => channelCount ? [{ index, channelCount }] : []);
 		let project = createSoundscaperProject({ id: 'project-a', sampleRate: 48_000,
 			sources: originals.map(({ index, channelCount }) => createAudioSource({ id: `source-${index}`, storageKey: `source-${index}`,

@@ -49,7 +49,7 @@ const REVISION: EditorProjectHistoryRevision<StepCommand> = {
 		if (!Array.isArray(document.payload)) throw new RangeError('A document carries its payload.');
 	},
 	cloneProject: (project) => structuredClone(project) as EditorHistoryDocument,
-	snapshotCommand: (command) => ({ step: Number((command as StepCommand).step) }),
+	snapshotCommand: (command) => ({ step: (command as StepCommand).step }),
 	applyCommand: (project, command) => ({
 		...project,
 		revision: Number(project.revision) + 1,

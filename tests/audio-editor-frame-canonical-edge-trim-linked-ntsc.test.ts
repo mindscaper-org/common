@@ -82,7 +82,7 @@ function fixture(): Record<string, unknown> {
 	];
 	const persisted = createCurrentAudioEditorProject({
 		id: 'linked-ntsc-trim', now: '2026-08-11T14:00:00.000Z', sampleRate: SAMPLE_RATE,
-		sequences: [{ id: 'main', rate: NTSC, trackIds: tracks.map(({ id }) => String(id)) }],
+		sequences: [{ id: 'main', rate: NTSC, trackIds: tracks.map(({ id }) => id) }],
 		primarySequenceId: 'main', sources: [videoSource, audioSource],
 		clips: [videoA, audioA, videoB, audioB], tracks,
 	});

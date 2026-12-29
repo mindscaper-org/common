@@ -313,7 +313,7 @@ function bindingInput(
 	const shared = {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		projectId,
-		sourceId: String(source.id),
+		sourceId: source.id,
 		storageKey: String(source.storageKey),
 		locatorId,
 		locatorRevision: REVISION,
@@ -340,8 +340,8 @@ function bindingInput(
 			sampleRate: Number(source.sampleRate),
 			width: Number(source.width),
 			height: Number(source.height),
-			frameRate: Number((source.frameRate as { num: number; den: number }).num)
-				/ Number((source.frameRate as { num: number; den: number }).den),
+			frameRate: (source.frameRate as { num: number; den: number }).num
+				/ (source.frameRate as { num: number; den: number }).den,
 			videoCodec: String(source.videoCodec),
 			audioCodec: source.audioCodec === null ? null : String(source.audioCodec),
 			hasAudio: Boolean(source.hasAudio),

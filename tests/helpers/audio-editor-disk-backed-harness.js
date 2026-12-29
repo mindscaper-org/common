@@ -150,7 +150,7 @@ export function logicalChannel(length) {
 		length,
 		buffer: new ArrayBuffer(0),
 		slice(start = 0, end = length) {
-			const from = Math.max(0, Math.min(length, Number(start) || 0));
+			const from = Math.max(0, Math.min(length, start || 0));
 			const to = Math.max(from, Math.min(length, end == null ? length : Number(end) || 0));
 			return logicalChannel(to - from);
 		},

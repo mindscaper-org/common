@@ -47,7 +47,7 @@ test('preload exposes only the closed pathless persistent-delivery UI bridge', a
 		} }],
 		admission: {},
 	}), 'non-path slash-delimited values remain valid');
-	assert.equal(calls.some(({ value }) => String(JSON.stringify(value)).includes('/private/output')), false);
+	assert.equal(calls.some(({ value }) => JSON.stringify(value).includes('/private/output')), false);
 	for (const method of ['claimNext', 'progress', 'beginWrite', 'writeChunk', 'complete', 'fail', 'releaseClaim']) {
 		assert.equal(Object.hasOwn(delivery, method), false, `${method} must not cross the ordinary public bridge`);
 	}

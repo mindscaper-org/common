@@ -219,7 +219,7 @@ test('an empty sequence says nothing about cues either way', () => {
 		{ sampleRate: 48_000 },
 	);
 	assert.equal(
-		report.items.some(({ code }) => String(code).startsWith('delivery.mastering-sequence')),
+		report.items.some(({ code }) => code.startsWith('delivery.mastering-sequence')),
 		false,
 	);
 });

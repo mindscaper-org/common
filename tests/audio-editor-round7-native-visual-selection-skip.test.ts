@@ -29,7 +29,7 @@ test('the published Skip actions resolve selected native Title geometry without 
 	await authoring.run('video-title');
 	const clip = controller.project?.clips.find(candidate => (candidate as Readonly<Record<string, unknown>>).kind === 'generator');
 	assert.ok(clip);
-	const clipId = String(clip.id);
+	const clipId = clip.id;
 	const original = normalizeVideoGeneratorClipV1(clip);
 	assert.deepEqual([original.sequenceStartFrame, original.sequenceFrameCount, original.sourceInFrame, original.sourceFrameCount], [0, 150, 0, 150]);
 	const fixture = mountControllerDataDom();

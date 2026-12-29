@@ -256,7 +256,7 @@ function lockedProjection(project: PersistedProject, lockedTrackIds: ReadonlySet
 	return projectForCommand({
 		...project,
 		tracks: project.tracks.map((track) => ({
-			...track, locked: lockedTrackIds.has(String(track.id)),
+			...track, locked: lockedTrackIds.has(track.id),
 		})),
 	} as unknown as Record<string, unknown>);
 }

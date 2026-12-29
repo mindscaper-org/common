@@ -136,7 +136,7 @@ function createEdlExportInput(request: EdlExportRequest): EdlExportResult {
 		const number = String(emitted + 1).padStart(3, '0');
 		lines.push([
 			number,
-			reel.padEnd(EDL_REEL_LENGTH, ' '),
+			reel.padEnd(EDL_REEL_LENGTH),
 			trackKind(event?.trackKind),
 			'C',
 			'       ',

@@ -56,7 +56,7 @@ export function createLinkedOriginalRangeByteSource(
 		const { start, end } = exactSlice(startValue, endValue, size);
 		throwIfAborted(signal);
 		const length = end - start;
-		if (length === 0) return new Uint8Array(0);
+		if (length === 0) return new Uint8Array();
 		if (length <= LINKED_ORIGINAL_RANGE_MAXIMUM_BYTES) {
 			return readExact(start, length, signal);
 		}

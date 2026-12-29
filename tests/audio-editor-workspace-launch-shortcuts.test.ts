@@ -179,7 +179,7 @@ test('a project that cannot be created is reported rather than left to reject un
 	await flush();
 
 	assert.equal(errors.length, 1);
-	assert.match(String((errors[0] as Error).message), /storage was full/u);
+	assert.match((errors[0] as Error).message, /storage was full/u);
 });
 
 test('the workspace hands the lifecycle the dialog state its shortcut needs, and takes the launch once', async () => {

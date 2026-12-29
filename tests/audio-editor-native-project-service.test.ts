@@ -483,7 +483,7 @@ test('AUP4 save awaits the optional product-owned export preparation hook', asyn
 			create: async () => undefined,
 			openFile: async () => ({ readOnly: false }),
 			decode: async () => ({ project: snapshot, sources: [] }),
-			writeSnapshot: async (_id, value) => { writtenTitle = String(value.title); return {}; },
+			writeSnapshot: async (_id, value) => { writtenTitle = value.title; return {}; },
 			commit: async () => undefined,
 			export: async () => ({ bytes: Uint8Array.of(1) }),
 			inspect: async () => ({}),

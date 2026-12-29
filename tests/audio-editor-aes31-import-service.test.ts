@@ -31,7 +31,7 @@ test('ADL companion import materializes the selected source channel and preserve
 	assert.equal(clip.sourceStartFrame, 17);
 	assert.equal(clip.timelineStartFrame, 7);
 	assert.equal(clip.fadeInFrames, 100);
-	assert.ok(Math.abs(Number(clip.gain) - .5) < 1e-12);
+	assert.ok(Math.abs(clip.gain - .5) < 1e-12);
 	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
 });
 

@@ -98,9 +98,9 @@ for (const { name, routed, capture, failSave } of [
 				assert.deepEqual((await store.readSourceChunk(clip.sourceId, 0))?.channels[0], pcmForIndex(index));
 			}
 			const status = controller.getSnapshot().status;
-			if (failSave) assert.ok(status?.message?.includes(saveFailure.message), status?.message ?? undefined);
+			if (failSave) assert.ok(status?.message?.includes(saveFailure.message), status?.message);
 			else if (capture.length === 0) assert.match(status?.message ?? '', /recording could not start within the scheduled time window/iu);
-			else assert.equal(status?.state, 'success', status?.message ?? undefined);
+			else assert.equal(status?.state, 'success', status?.message);
 		} finally {
 			if (rejectFenced) rejectFenced.mock.restore();
 			if (rejectDirect) rejectDirect.mock.restore();

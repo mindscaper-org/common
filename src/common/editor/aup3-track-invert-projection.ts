@@ -56,10 +56,10 @@ function hasOpaqueRack(owner: ExportRack): boolean {
 }
 
 function canMovePolarityAcrossClip(clip: ExportClip | undefined): boolean {
-	return Boolean(clip?.kind === 'audio' && !hasOpaqueRack(clip) && !readMidiClip(clip)
+	return clip?.kind === 'audio' && !hasOpaqueRack(clip) && !readMidiClip(clip)
 		&& (clip.effectsActive === false || !clip.effects?.some(isEnabled))
 		&& clip.warpMap == null && !readClipLoop(clip) && !clip.pitchCents && !clip.stretchToTempo
-		&& !clip.linkPitchAndTempo && (clip.speedRatio ?? 1) === 1);
+		&& !clip.linkPitchAndTempo && (clip.speedRatio ?? 1) === 1;
 }
 
 /** A sole Invert can move across clip gain and the track sum of directly routed, ordinary PCM. */

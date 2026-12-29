@@ -385,7 +385,7 @@ test('a preset control reports what it refused instead of doing nothing', async 
 	assert.deepEqual(busy, [true, false], 'the control stops being busy either way');
 	assert.equal(reported.length, 2, 'the surface is cleared, then told what happened');
 	assert.equal(reported[0], null);
-	assert.match(String((reported[1] as Error).message), /Unknown audio delivery setting/u);
+	assert.match((reported[1] as Error).message, /Unknown audio delivery setting/u);
 });
 
 test('a preset control that succeeds leaves no error behind', async () => {

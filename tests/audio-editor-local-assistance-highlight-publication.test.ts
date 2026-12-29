@@ -57,9 +57,9 @@ function fence(value: FramescaperProjectAssistance): AssistanceWorkflowFenceV1 {
 	const selected = selection(value).fence;
 	return {
 		fenceVersion: 1, schemaFamily: 'framescaper',
-		projectId: String(value.id),
+		projectId: value.id,
 		schemaVersion: 1,
-		revision: Number(value.revision),
+		revision: value.revision,
 		sequenceId: 'main-sequence',
 		sourceRanges: [{
 			slotId: 'audio-main', mediaKind: 'audio', sourceId: 'audio-source',

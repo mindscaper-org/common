@@ -419,7 +419,7 @@ function fixture(options: Readonly<{
 	}
 	const persisted = createCurrentAudioEditorProject({
 		id: 'frame-trim', now: '2026-08-11T12:00:00.000Z', sampleRate: SAMPLE_RATE,
-		sequences: [{ id: 'main', rate, trackIds: tracks.map(({ id }) => String(id)) }],
+		sequences: [{ id: 'main', rate, trackIds: tracks.map(({ id }) => id) }],
 		primarySequenceId: 'main', sources: [videoSource, audioSource], clips, tracks,
 	});
 	return projectForCommand(

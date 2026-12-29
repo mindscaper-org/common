@@ -57,7 +57,7 @@ for (const { format, extension, text } of fixtures) test(`${format} File Open re
 		for (const [index, point] of imported.clip.envelope.entries()) {
 			assert.ok(Math.abs(point.value - factor * authoredEnvelope[index]!.value) < 1e-12);
 		}
-		assert.equal(Boolean(imported.clip.inverted), format === 'reaper');
+		assert.equal(imported.clip.inverted, format === 'reaper');
 		assert.deepEqual([
 			imported.clip.timelineStartFrame, imported.clip.sourceStartFrame, imported.clip.durationFrames,
 			imported.clip.sourceDurationFrames, imported.clip.fadeInFrames, imported.clip.fadeOutFrames,

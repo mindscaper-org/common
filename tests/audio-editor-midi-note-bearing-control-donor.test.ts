@@ -17,7 +17,7 @@ for (const notes of [[], [{ ...note, id: 'donor', channel: 0 }]]) {
 		const created = await f.service.importDocument(parseMidiFile(input, { sampleRate: 8000 }));
 		assert.equal(created.length, notes.length ? 2 : 1);
 		const peer = f.project().clips.find(clip => clip.title === 'Peer'); assert.ok(peer);
-		const samples = f.pcm.get(String(peer.sourceId)); assert.ok(samples);
+		const samples = f.pcm.get(peer.sourceId); assert.ok(samples);
 		assert.ok(samples[0]!.slice(1000, 3000).every(value => value === 0), 'the sole channel1 owner must receive its original volume0');
 	});
 }
@@ -68,7 +68,7 @@ test('an SMF channel control reaches its port before the note track selects it',
 	await f.service.importDocument(document);
 	const clip = f.project().clips.find(candidate => candidate.title === 'Melody');
 	assert.ok(clip);
-	const samples = f.pcm.get(String(clip.sourceId));
+	const samples = f.pcm.get(clip.sourceId);
 	assert.ok(samples);
 	assert.ok(samples[0]!.slice(1000, 3000).every(value => value === 0), 'the early port-2 volume change must mute the melody');
 	const melody = routeMidiImportControls(document.tracks).find(track => track.name === 'Melody');
@@ -79,5 +79,5 @@ test('an SMF channel control reaches its port before the note track selects it',
 	await reopened.service.importDocument(exported);
 	const reopenedClip = reopened.project().clips.find(candidate => candidate.title === 'Melody');
 	assert.ok(reopenedClip);
-	assert.deepEqual(reopened.pcm.get(String(reopenedClip.sourceId)), samples);
+	assert.deepEqual(reopened.pcm.get(reopenedClip.sourceId), samples);
 });

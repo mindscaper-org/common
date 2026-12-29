@@ -188,7 +188,7 @@ test('Scape save/reopen retains snapshots and remaps their shared audio once on 
 	assert.notEqual(restored.clips[0]!.sourceId, 'source');
 	assert.equal(restored.clips[0]!.sourceId, restored.sources[0]!.id);
 	const chunks = [];
-	for await (const chunk of recipient.readSourceChunks(String(restored.sources[0]!.storageKey))) chunks.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(restored.sources[0]!.storageKey)) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [pcm]);
 });
 
@@ -213,7 +213,7 @@ test('trimmed and original snapshots reopen from one archive with exactly two sh
 	for (const [id, expected] of [[create.id, pcm], ['trimmed-state', pcm.slice(2, 6)]] as const) {
 		const restored = applySoundscaperProjectCommand(imported.project, { type: 'project/snapshot-restore', id });
 		const source = restored.sources.find(candidate => candidate.id === restored.clips[0]!.sourceId)!;
-		const chunk = await recipient.readSourceChunk(String(source.storageKey), 0);
+		const chunk = await recipient.readSourceChunk(source.storageKey, 0);
 		assert.deepEqual(chunk.channels[0], expected);
 	}
 });

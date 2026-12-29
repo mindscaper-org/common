@@ -100,7 +100,7 @@ export function createSampleRateConverter(inputRate: number, outputRate: number,
 }
 
 function empty(channels: number): Float32Array[] {
-	return Array.from({ length: channels }, () => new Float32Array(0));
+	return Array.from({ length: channels }, () => new Float32Array());
 }
 
 function open(channels: number, ratio: number, inputCapacity: number, outputCapacity: number) {

@@ -13,7 +13,7 @@ const profiles = [
 	...[['Main'], ['PreFader'], ['Main', 'PreFader']].flatMap(points => [false, true].map(post => ({ points, muted: false, post, automated: true, active: true }))),
 	...[false, true].map(post => ({ points: ['Main'], muted: false, post, automated: false, active: false })),
 ];
-for (const { points, muted, post, automated, active } of profiles) test(`Ardour File Import retains scoped mute [${points.join(',')}], muted=${muted}, post=${post}, automated=${automated}, active=${active}`, async context => {
+for (const { points, muted, post, automated, active } of profiles) test(`Ardour File Import retains scoped mute [${points.join()}], muted=${muted}, post=${post}, automated=${automated}, active=${active}`, async context => {
 	const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 	const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	try {

@@ -55,8 +55,8 @@ test('a take graph on another track is none of the locked track\'s business', ()
 	const drifted = structuredClone(projected);
 	const group = drifted.takeGroups[1];
 	if (!group) throw new Error('Missing second take group fixture.');
-	group.startSample = Number(group.startSample) + 64;
-	group.endSample = Number(group.endSample) + 64;
+	group.startSample = group.startSample + 64;
+	group.endSample = group.endSample + 64;
 	admission.afterCommand(drifted);
 	admission.assertPersistedResult(structuredClone(project) as unknown);
 });
@@ -73,8 +73,8 @@ interface ProjectionRecord extends Record<string, unknown> {
 function shiftFirstGroup(project: ProjectionRecord, delta: number): void {
 	const group = project.takeGroups[0];
 	if (!group) throw new Error('Missing take group fixture.');
-	group.startSample = Number(group.startSample) + delta;
-	group.endSample = Number(group.endSample) + delta;
+	group.startSample = group.startSample + delta;
+	group.endSample = group.endSample + delta;
 }
 
 function takeProject() {

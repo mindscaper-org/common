@@ -56,13 +56,13 @@ export function createSourceControlTrackRenderer(getProject: () => EffectSelecti
 		};
 		const output = new Float32Array(target.endFrame - target.startFrame);
 		let windowStart = -1;
-		let window: Float32Array = new Float32Array(0);
+		let window: Float32Array = new Float32Array();
 		for (let index = 0; index < output.length; index++) {
 			const position = timelineAt(target.startFrame + index);
 			if (position < 0) continue;
 			const start = Math.floor(position / WINDOW_FRAMES) * WINDOW_FRAMES;
 			if (start !== windowStart) {
-				window = (await renderRange(trackId, start, start + WINDOW_FRAMES + 1))[0] ?? new Float32Array(0);
+				window = (await renderRange(trackId, start, start + WINDOW_FRAMES + 1))[0] ?? new Float32Array();
 				windowStart = start;
 			}
 			const local = position - start;

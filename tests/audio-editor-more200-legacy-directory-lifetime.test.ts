@@ -69,7 +69,7 @@ for (const mode of ['current-edit', 'different-project', 'same-id-reactivation',
 		}
 		assert.equal(imports, 1); assert.equal(controller.project?.clips.length, 1);
 		const source = controller.project?.sources[0]; assert.ok(source);
-		const chunk = await store.readSourceChunk(String(source.storageKey), 0); assert.ok(chunk);
+		const chunk = await store.readSourceChunk(source.storageKey, 0); assert.ok(chunk);
 		assert.equal(chunk.frames, 4800); assert.equal(chunk.channels[0]?.[0], .25);
 		selection.complete([dataFile]);
 		assert.equal(imports, 1, 'a completed choice cannot be replayed');

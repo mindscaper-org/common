@@ -37,7 +37,7 @@ for (const [index, params] of PRESETS.entries()) {
 		assert.deepEqual(expected.map(hashAudio), SELECTION_HASHES[index]);
 		for (const sizes of [[1], [17, 129, 5, 61], [128], [6_144]]) {
 			const actual = processBlocks(new ReverbLiveProcessor(SAMPLE_RATE, params), input, sizes);
-			assert.deepEqual(actual, expected, `partition ${sizes.join(',')}`);
+			assert.deepEqual(actual, expected, `partition ${sizes.join()}`);
 		}
 	});
 }

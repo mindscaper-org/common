@@ -30,11 +30,11 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 		const element = createElement(tagName);
 		if (tagName === 'option') Object.defineProperty(element, 'value', { configurable: true,
 			get: () => element.getAttribute('value') ?? element.textContent,
-			set: (value: string) => { element.attributes.set('value', String(value)); },
+			set: (value: string) => { element.attributes.set('value', value); },
 		});
 		if (tagName === 'select') Object.defineProperty(element, 'value', { configurable: true,
 			get: () => element.options.find(option => option.selected)?.value ?? '',
-			set: (value: string) => { for (const option of element.options) option.selected = option.value === String(value); },
+			set: (value: string) => { for (const option of element.options) option.selected = option.value === value; },
 		});
 		return element;
 	};

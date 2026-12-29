@@ -66,7 +66,7 @@ test('provider tags post-admission body mutation before samples reach its consum
 		(error: unknown) => {
 			assert.equal(isProjectAudioFallbackIntegrityError(error), true);
 			assert.equal((error as Readonly<{ code?: unknown }>).code, PROJECT_AUDIO_FALLBACK_INTEGRITY_ERROR_CODE);
-			assert.match(String((error as Error).message), /changed after integrity admission/iu);
+			assert.match((error as Error).message, /changed after integrity admission/iu);
 			return true;
 		},
 	);

@@ -106,7 +106,7 @@ export function createHarness(options: Readonly<{
 		editingBlocked: () => Boolean(options.blocked || processing),
 		materializeRackEffect: (effect) => {
 			options.onMaterialize?.(effect);
-			return { id: String(effect.id), type: String(effect.type), enabled: true,
+			return { id: String(effect.id), type: effect.type, enabled: true,
 				params: effect.params as Readonly<Record<string, unknown>> ?? {} };
 		},
 		projectSampleRate: () => options.projectSampleRate ?? 1_000,

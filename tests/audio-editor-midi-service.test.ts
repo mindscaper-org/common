@@ -160,13 +160,13 @@ test('type-1 MIDI channel controls on a separate track affect the imported note 
 		assert.ok(samples.slice(1000, 3000).every(value => value === 0), 'channel-volume controls belong to the shared MIDI channel');
 		assert.ok(samples.slice(5000, 7000).some(value => Math.abs(value) > 0.01));
 	};
-	assertVolume(f.pcm.get(String(clip.sourceId))![0]!);
+	assertVolume(f.pcm.get(clip.sourceId)![0]!);
 	assert.equal(f.project().tracks.length, 1);
 	assert.equal(f.project().tracks[0]?.name, 'MIDI 2');
 	const expectedEvents = [{ frame: 0, status: 0xb0, data: [7, 0] }, { frame: 4000, status: 0xb0, data: [7, 127] }];
 	assert.deepEqual(readMidiClip(clip)?.interchange?.events, expectedEvents);
 	const noteId = readMidiClip(clip)!.notes[0]!.id;
-	await f.service.updateNote(String(clip.id), noteId, { pitch: 67 });
+	await f.service.updateNote(clip.id, noteId, { pitch: 67 });
 	assertVolume(f.pcm.get(String(f.project().clips[0]?.sourceId))![0]!);
 	const reopened = fixture(structuredClone(f.project()));
 	await reopened.service.setInstrument(String(reopened.project().tracks[0]?.id), 'square');

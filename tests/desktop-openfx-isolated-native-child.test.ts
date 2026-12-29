@@ -171,7 +171,7 @@ async function descriptor(path: string): Promise<FramescaperOpenFxExecutableDesc
 	const [bytes, metadata, canonical] = await Promise.all([readFile(path), stat(path), realpath(path)]);
 	return Object.freeze({
 		path: canonical, byteLength: bytes.byteLength, sha256: digest(bytes),
-		identity: Object.freeze({ dev: Number(metadata.dev), ino: Number(metadata.ino) }),
+		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
 }
 
@@ -179,7 +179,7 @@ async function pathGrant(path: string) {
 	const metadata = await stat(path);
 	return Object.freeze({
 		path: await realpath(path), kind: 'file' as const,
-		identity: Object.freeze({ dev: Number(metadata.dev), ino: Number(metadata.ino) }),
+		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
 }
 

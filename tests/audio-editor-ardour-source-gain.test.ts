@@ -8,7 +8,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { ardourNormalizedFlacFiles, ardourSourceGainSession } from './helpers/ardour-source-gain-fixture.ts';
 
 for (const layout of ['mono', 'split', 'interleaved'] as const) for (const gains of [[.25, .5], [.25, .25], [0, 0], [1, 1]]) {
-	test(`Ardour File Import restores archived source gain, layout=${layout}, gains=${gains.join(',')}`, async context => {
+	test(`Ardour File Import restores archived source gain, layout=${layout}, gains=${gains.join()}`, async context => {
 		const native = createNodeWebAudioEngineFactory(context), engine = native.createEngine();
 		const { controller } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 		const originalFetch = globalThis.fetch;

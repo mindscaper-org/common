@@ -31,7 +31,7 @@ test('offline compressed staging preserves input PCM and exact format dither own
 	for (const entry of FORMATS) {
 		const plan = offlinePlan(entry.format, entry.options);
 		const evidence = await fixture(plan);
-		const channels = renderedChannels(Number(plan.encoding.inputChannelCount), plan.outputFrames);
+		const channels = renderedChannels(plan.encoding.inputChannelCount, plan.outputFrames);
 		const output = await encodeDirectOfflineCompressed({
 			assertCurrent: () => { evidence.events.push('current'); },
 			channels,

@@ -218,7 +218,7 @@ test('alignment to selection end resolves selected clip bounds instead of its co
 	if (commits[0]?.type !== 'clip/transform-many') assert.fail('Expected an alignment command.');
 	const clip = project.clips.find((candidate) => candidate.id === 'music-clip')!;
 	assert.equal(commits[0].transforms[0]?.changes.timelineStartFrame,
-		Number(clip.timelineStartFrame) + Number(clip.durationFrames));
+		clip.timelineStartFrame + clip.durationFrames);
 });
 
 function serviceDependencies(

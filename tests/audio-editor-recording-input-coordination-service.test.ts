@@ -121,7 +121,7 @@ function createFixture(options: FixtureOptions = {}) {
 			},
 			isGeneration: (generation) => generation === meterGeneration,
 			reconcileInput: () => {
-				events.push(`reconcile-meter:${state.recordingPoolSources.map((entry) => entry.key).join(',')}`);
+				events.push(`reconcile-meter:${state.recordingPoolSources.map((entry) => entry.key).join()}`);
 				meterReconciliations += 1;
 				return true;
 			},
@@ -149,7 +149,7 @@ function createFixture(options: FixtureOptions = {}) {
 				synchronizations += 1;
 			},
 			updateRecordingDeviceRows: () => {
-				events.push(`update-devices:${state.recordingPoolSources.map((entry) => entry.key).join(',')}`);
+				events.push(`update-devices:${state.recordingPoolSources.map((entry) => entry.key).join()}`);
 			},
 		},
 		cancelTimedRecording: () => {

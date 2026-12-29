@@ -110,7 +110,7 @@ export async function readAacSourceMetadata(blob: Blob, signal?: AbortSignal): P
 				await scan(content, child.end, 'meta', await metaKeys(content, child.end));
 			} else if (parent === 'scaf' && child.type === 'data' && child.end - child.start >= 8) {
 				const length = child.end - child.start;
-				const prefixBytes = length > 8 ? await read(child.start + 8, Math.min(length - 8, 32)) : new Uint8Array(0);
+				const prefixBytes = length > 8 ? await read(child.start + 8, Math.min(length - 8, 32)) : new Uint8Array();
 				// Foreign applications may use this ordinary custom key. Only our
 				// value namespace claims authority over encoded source geometry.
 				const claimsGeometry = ['utf-8', 'utf-16be', 'utf-16le'].some(encoding =>

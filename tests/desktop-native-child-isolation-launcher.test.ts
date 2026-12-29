@@ -279,7 +279,7 @@ test('the professional plug-in RPC executes only in the enforced isolated child'
 	});
 	const pluginStat = await stat(fixture.allowedPath);
 	const contextValue = Object.freeze({
-		identity: Object.freeze({ dev: Number(pluginStat.dev), ino: Number(pluginStat.ino) }),
+		identity: Object.freeze({ dev: pluginStat.dev, ino: pluginStat.ino }),
 		byteLength: pluginStat.size,
 		sha256: createHash('sha256').update(await readFile(fixture.allowedPath)).digest('hex'),
 		resourcePolicy: Object.freeze({
@@ -414,14 +414,14 @@ async function descriptor(path: string): Promise<NativeChildIsolationArtifactDes
 	return Object.freeze({
 		path: await realpath(path), byteLength: bytes.byteLength,
 		sha256: fixtureSha256(bytes),
-		identity: Object.freeze({ dev: Number(metadata.dev), ino: Number(metadata.ino) }),
+		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
 }
 
 async function pathGrant(path: string, kind: 'file' | 'directory') {
 	const metadata = await stat(path);
 	return Object.freeze({ path: await realpath(path), kind,
-		identity: Object.freeze({ dev: Number(metadata.dev), ino: Number(metadata.ino) }) });
+		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }) });
 }
 
 function machineWorkload(

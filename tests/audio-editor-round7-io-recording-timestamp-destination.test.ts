@@ -8,7 +8,7 @@ import { createSoundscaperProject, validateSoundscaperProject } from '../src/sou
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 
 for (const locks of [[false], [true], [true, false]]) {
-	test(`recording timestamps choose a writable destination among label locks ${locks.join(',')}`, () => {
+	test(`recording timestamps choose a writable destination among label locks ${locks.join()}`, () => {
 		const project = createSoundscaperProject({ id: 'recording', tracks: [createAudioTrack({ id: 'microphone' }),
 			...locks.map((locked, index) => createLabelTrack({ id: `annotations-${index}`, name: `Annotations ${index}`,
 				locked, labels: [{ id: `original-${index}`, title: 'Protected annotation', startFrame: 0, endFrame: 0 }] })),

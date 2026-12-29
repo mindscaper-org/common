@@ -22,7 +22,7 @@ test('Next item enters the first ordinary item after Select none', async context
 	const authoring = framescaperCandidateAuthoringActionRuntimeFor(controller);
 	assert.ok(authoring);
 	for (let index = 0; index < 2; index++) await authoring.run('video-title');
-	const ids = controller.project?.clips.map(clip => String(clip.id)).sort();
+	const ids = controller.project?.clips.map(clip => clip.id).sort();
 	assert.ok(ids);
 	assert.equal(ids.length, 2);
 	controller.actions.clip.move(ids[0], null, 0);

@@ -67,7 +67,7 @@ function gainAt(current: ReturnType<typeof projectWith>, timelineFrame: number):
 	));
 	assert.ok(clip, `no clip covers timeline frame ${timelineFrame}`);
 	const local = timelineFrame - clip.timelineStartFrame;
-	const envelope = Math.max(0, Number(clip.gain ?? 1))
+	const envelope = Math.max(0, clip.gain ?? 1)
 		* envelopeValueAtFrame(clip.envelope ?? [], local, clip.durationFrames);
 	const fadeIn = clip.fadeInFrames > 0 && local < clip.fadeInFrames ? local / clip.fadeInFrames : 1;
 	const fadeOut = clip.fadeOutFrames > 0 && local > clip.durationFrames - clip.fadeOutFrames

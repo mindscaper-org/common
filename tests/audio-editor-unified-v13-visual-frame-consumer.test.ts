@@ -153,7 +153,7 @@ test('all built-in generator families and still decode materialize deterministic
 		const paintedColors = new Set<string>();
 		for (let offset = 0; offset < first.pixels.length; offset += 4) {
 			if (first.pixels[offset + 3] !== 0) {
-				paintedColors.add(Array.from(first.pixels.subarray(offset, offset + 4)).join(','));
+				paintedColors.add(Array.from(first.pixels.subarray(offset, offset + 4)).join());
 			}
 		}
 		const expectedColors = generator.kind === 'title' ? ['255,255,255,255']

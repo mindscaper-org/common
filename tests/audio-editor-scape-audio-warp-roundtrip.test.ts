@@ -53,7 +53,7 @@ test('Scape collision copy remaps warped PCM while preserving native map authori
 	assert.notEqual(copiedSource.id, WARP_SOURCE_ID);
 	assert.equal(copiedClip.sourceId, copiedSource.id);
 	assert.deepEqual(copiedClip.warpMap, WARP_MAP);
-	assert.deepEqual(await readPcm(recipient, String(copiedSource.storageKey)), fixture.channels);
+	assert.deepEqual(await readPcm(recipient, copiedSource.storageKey), fixture.channels);
 	assert.deepEqual(await readPcm(recipient, fixture.source.id), [[-1, 1, -1, 1, -1, 1, -1, 1]]);
 
 	const reopened = await recipient.loadProject(copied.project.id);

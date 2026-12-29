@@ -49,7 +49,7 @@ export function parseBundledOpusStream(value: unknown): BundledOpusStreamGeometr
 	let pageCount = 0;
 	let serial: number | null = null;
 	let sequence = 0;
-	let partial: Uint8Array = new Uint8Array(0);
+	let partial: Uint8Array = new Uint8Array();
 	let packetIndex = 0;
 	let channelCount = 0;
 	let preSkip = 0;
@@ -125,7 +125,7 @@ export function parseBundledOpusStream(value: unknown): BundledOpusStreamGeometr
 					audioPacketCount++;
 				}
 				packetIndex++;
-				partial = new Uint8Array(0);
+				partial = new Uint8Array();
 			}
 		}
 		if (pageCount === 1 && packetIndex !== 1) fail();

@@ -151,7 +151,7 @@ function createHarness() {
 			if (captured !== authority) throw new ParameterGestureAuthorityChangedError();
 		},
 		resolveTarget: (identity) => identity === target.identity ? target : null,
-		normalize: (_current, value) => ({ amount: Math.max(0, Number(value.amount)) }),
+		normalize: (_current, value) => ({ amount: Math.max(0, value.amount) }),
 		valuesEqual: (left, right) => left.amount === right.amount,
 		applyPreview: (_current, value) => {
 			const revision = nextAcknowledgement++;

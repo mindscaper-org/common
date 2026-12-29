@@ -31,7 +31,7 @@ for (const edge of ['left', 'right'] as const) test(`the public generated Title 
 	const displayed = projected.clips.find(candidate => candidate.id === clip.id);
 	assert.ok(displayed);
 	const preview = resolveTimelineTrimPointerPreview({ project: projected, projectIndex: null,
-		session: { clipId: String(clip.id), clipIds: [String(clip.id)], original: displayed },
+		session: { clipId: clip.id, clipIds: [clip.id], original: displayed },
 		edge, requestedBoundarySample: edge === 'left' ? 48_000 : 192_000,
 		legacyRequestedDelta: () => assert.fail('The generator owns its sequence boundary'),
 		previewVideo: () => assert.fail('Generated visuals are not camera clips'),
@@ -41,7 +41,7 @@ for (const edge of ['left', 'right'] as const) test(`the public generated Title 
 	assert.equal(preview.durationFrames, 192_000);
 	assert.equal(preview.sourceStartFrame, edge === 'left' ? 30 : 0);
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
-	controller.actions.clip.trim(String(clip.id), edge === 'left'
+	controller.actions.clip.trim(clip.id, edge === 'left'
 		? { timelineStartFrame: 48_000 } : { durationFrames: 192_000 });
 	const after = controller.project;
 	assert.ok(after);

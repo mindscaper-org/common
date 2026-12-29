@@ -54,7 +54,7 @@ export function createAudioMetadataId3Tag(metadata = {}) {
 		)));
 	}
 	frames.push(...id3ArtworkFrames(companionMetadata));
-	if (!frames.length) return new Uint8Array(0);
+	if (!frames.length) return new Uint8Array();
 	const body = concatBytes(...frames);
 	const header = new Uint8Array(10);
 	header.set(new TextEncoder().encode('ID3'), 0);

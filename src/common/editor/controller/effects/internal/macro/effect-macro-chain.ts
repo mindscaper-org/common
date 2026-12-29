@@ -338,7 +338,7 @@ export function createEffectMacroChainRunner<Buffer = MacroRenderBuffer>(runtime
 	): Promise<readonly Float32Array[]> {
 		runtime.assertCurrent();
 		if (endFrame <= startFrame) {
-			return Array.from({ length: channelCount }, () => new Float32Array(0));
+			return Array.from({ length: channelCount }, () => new Float32Array());
 		}
 		const key = JSON.stringify([target.track.id, startFrame, endFrame, target.channelCount, channelCount, target.clipIds ?? null]);
 		const retained = cache?.get(key);

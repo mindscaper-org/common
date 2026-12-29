@@ -75,9 +75,9 @@ export function interchangeOriginalChannelSelection(source: UnboundInterchangeAu
 	if (!indices.every((index): index is number => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < maximum)) return null;
 	if (marker.format === 'edl') {
 		if (indices.length !== 1 && (indices.length !== 2 || indices[0] !== 0 || indices[1] !== 1)) return null;
-		return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join(',')}:${marker.path}` ? Object.freeze(indices) : null;
+		return marker.mediaId === `audio-channel-${indices.map(index => index + 1).join()}:${marker.path}` ? Object.freeze(indices) : null;
 	}
-	const suffix = `:${indices.join(',')}`;
+	const suffix = `:${indices.join()}`;
 	return marker.mediaId.length > FCPXML_CHANNEL_VIEW_PREFIX.length + suffix.length
 		&& marker.mediaId.startsWith(FCPXML_CHANNEL_VIEW_PREFIX) && marker.mediaId.endsWith(suffix) ? Object.freeze(indices) : null;
 }

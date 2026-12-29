@@ -48,7 +48,7 @@ function fixture(projectValue = project()) {
 		},
 		renderDryTrackRange: async (...args) => {
 			rendered.push(args);
-			const length = Number(args[2]) - Number(args[1]);
+			const length = args[2] - args[1];
 			return [createFixtureSamples(length, (index) => index % 2 ? 0.5 : -0.5),
 				createFixtureSamples(length, () => 0.25)];
 		},

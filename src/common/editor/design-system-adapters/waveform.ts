@@ -73,7 +73,7 @@ export function prepareBoundedWaveformWindow(
 		: positiveFiniteNumber(options.pixelWidth, 'pixelWidth');
 	if (!frameCount) {
 		return withWaveformRendering({
-			channels: sourceChannels.map(() => new Float32Array(0)),
+			channels: sourceChannels.map(() => new Float32Array()),
 			startFrame,
 			endFrame,
 			frameCount: 0,
@@ -88,9 +88,9 @@ export function prepareBoundedWaveformWindow(
 			endFrame,
 			frameCount: 0,
 			channels: sourceChannels.map(() => ({
-				minimum: new Float32Array(0),
-				maximum: new Float32Array(0),
-				rms: new Float32Array(0),
+				minimum: new Float32Array(),
+				maximum: new Float32Array(),
+				rms: new Float32Array(),
 			})),
 		});
 	}
@@ -343,7 +343,7 @@ export function preparePeakPyramidWaveformWindow(
 	};
 	if (!frameCount) {
 		return withWaveformRendering({
-			channels: Array.from({ length: channelCount }, () => new Float32Array(0)),
+			channels: Array.from({ length: channelCount }, () => new Float32Array()),
 			startFrame,
 			endFrame,
 			frameCount,

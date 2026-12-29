@@ -62,7 +62,7 @@ for (const action of ['delete', 'ripple-delete', 'ripple-cut'] as const) test(`f
 	const result = resolveRuntimeProjectProjection(currentProject(controller));
 	assert.equal(result.clips.find(clip => clip.id === 'voice-later')?.timelineStartFrame, action === 'delete' ? 144_000 : 120_000);
 	assert.equal(result.clips.find(clip => clip.id === 'ambience-later')?.timelineStartFrame, action === 'delete' ? 144_000 : 120_000);
-	assert.deepEqual(result.clips.filter(clip => String(clip.id).startsWith('music')), resolveRuntimeProjectProjection(before).clips.filter(clip => String(clip.id).startsWith('music')));
+	assert.deepEqual(result.clips.filter(clip => clip.id.startsWith('music')), resolveRuntimeProjectProjection(before).clips.filter(clip => clip.id.startsWith('music')));
 	if (action === 'ripple-cut') assert.equal(controller.getSnapshot().history.hasClipboard, true);
 	controller.actions.edit.undo();
 	assert.deepEqual(resolveRuntimeProjectProjection(currentProject(controller)).clips, resolveRuntimeProjectProjection(before).clips);

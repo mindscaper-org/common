@@ -59,7 +59,7 @@ async function* streamChannel(
 }
 
 function channelReader(iterator: AsyncGenerator<Float32Array>, totalFrames: number) {
-	let pending: Float32Array = new Float32Array(0);
+	let pending: Float32Array = new Float32Array();
 	let pendingOffset = 0;
 	let readFrames = 0;
 	return {
@@ -82,6 +82,6 @@ function channelReader(iterator: AsyncGenerator<Float32Array>, totalFrames: numb
 			readFrames += written;
 			return output;
 		},
-		async close(): Promise<void> { pending = new Float32Array(0); await iterator.return(undefined); },
+		async close(): Promise<void> { pending = new Float32Array(); await iterator.return(undefined); },
 	};
 }

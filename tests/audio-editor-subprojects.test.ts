@@ -140,7 +140,7 @@ test('portable proxy audio survives a fresh library and source-ID collisions wit
 	const snapshot = snapshotProjectState(reopened, readSessionSnapshots(reopened)[0]!);
 	assert.equal(readSubprojectLinks(snapshot)[0]!.sourceId, portable.sourceId);
 	const audio = [];
-	for await (const chunk of recipient.readSourceChunks(String(reopened.sources[0]!.storageKey))) audio.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(reopened.sources[0]!.storageKey)) audio.push(chunk.channels[0]);
 	assert.deepEqual(audio, [pcm]);
 });
 

@@ -124,7 +124,7 @@ export function createHarness(options: Readonly<{
 			},
 			renderTrack: async () => ({ channels: [Float32Array.of(0.3)] }),
 			renderMix: async () => ({
-				channels: createFixtureArray(Number(project.masterChannels) || 2, (index) => new Float32Array([index + 1]),
+				channels: createFixtureArray(project.masterChannels || 2, (index) => new Float32Array([index + 1]),
 				),
 			}),
 			dispose: async () => { prefixDisposals += 1; },

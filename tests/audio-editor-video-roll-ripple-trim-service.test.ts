@@ -262,7 +262,7 @@ function createProject() {
 		}, { projectSampleRate: SAMPLE_RATE, sequence: { id: 'main', rate: RATE }, source }),
 	];
 	const track = createVideoTrack({
-		id: 'video-track', clipIds: clips.map(({ id }) => String(id)), locked: false,
+		id: 'video-track', clipIds: clips.map(({ id }) => id), locked: false,
 	});
 	return createCurrentAudioEditorProject({
 		id: 'roll-ripple-service', now: NOW, sampleRate: SAMPLE_RATE,
@@ -275,7 +275,7 @@ function lockedProjection(project: PersistedProject, lockedTrackIds: ReadonlySet
 	return projectForCommand({
 		...project,
 		tracks: project.tracks.map((track) => ({
-			...track, locked: lockedTrackIds.has(String(track.id)),
+			...track, locked: lockedTrackIds.has(track.id),
 		})),
 	} as unknown as Record<string, unknown>);
 }

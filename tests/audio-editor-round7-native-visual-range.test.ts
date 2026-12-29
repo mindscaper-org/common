@@ -21,7 +21,7 @@ for (const action of ['contractSelectionRight', 'selectAllTracks'] as const) tes
 	await authoring.run('video-title');
 	const clip = controller.project?.clips.find(candidate => (candidate as Readonly<Record<string, unknown>>).kind === 'generator');
 	assert.ok(clip);
-	const clipId = String(clip.id);
+	const clipId = clip.id;
 	controller.actions.clip.move(clipId, null, 48_000);
 	controller.actions.timeline.selectClip(clipId);
 	controller.actions.timeline.selectTrackStartToEnd();

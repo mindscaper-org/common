@@ -107,9 +107,9 @@ test('the production baseline ports stream pathless bytes over the negotiated Me
 	assert.equal(controlValues.some((value) => JSON.stringify(value).includes(fixture.root)), false);
 	assert.equal(controlValues.some((value) => containsBytes(value)), false,
 		'control IPC never carries media bytes');
-	const transactionId = String((controlValues.find((value) => (
+	const transactionId = (controlValues.find((value) => (
 		(value as { operation?: string }).operation === 'prepare-write'
-	)) as { transactionId: string }).transactionId);
+	)) as { transactionId: string }).transactionId;
 	await assert.rejects(() => fixture.authority.request({}, {
 		operation: 'read', transactionId,
 		asset: 'pack', offset: 0, length: 1,
@@ -126,7 +126,7 @@ test('the main-owned authority durably admits exact pathless pack and inventory 
 		projectId: 'candidate-project', projectRevision: 4,
 	});
 	assert.equal(JSON.stringify(begun).includes(fixture.root), false);
-	const transactionId = String((begun as { transactionId: string }).transactionId);
+	const transactionId = (begun as { transactionId: string }).transactionId;
 	await publishAssets(fixture.authority, transactionId, assets);
 
 	const admitted = await fixture.authority.request(OWNER, {

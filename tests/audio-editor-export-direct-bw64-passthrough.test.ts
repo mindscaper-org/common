@@ -315,8 +315,8 @@ async function pristinePassthroughFixture(
 		metadata: {
 			adm: importedAdm,
 			bext: descriptor.bext as ProjectBextMetadataInput | null,
-			ixml: descriptor.ixml ?? null,
-			cart: descriptor.cart ?? null,
+			ixml: descriptor.ixml,
+			cart: descriptor.cart,
 		},
 	});
 	const plan = createPassthroughPlan(project);

@@ -5,7 +5,7 @@ import { CART_FIXED_PAYLOAD_BYTES, encodeCartPayload, parseCartPayload } from '.
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('AES46 CART metadata round-trips continuity fields and eight post timers', () => {
-	const timers = createFixtureArray(8, (index) => ({ usage: `T${index}`.padEnd(4, ' '), value: index * 48_000 }));
+	const timers = createFixtureArray(8, (index) => ({ usage: `T${index}`.padEnd(4), value: index * 48_000 }));
 	const payload = encodeCartPayload({ title: 'Morning News', artist: 'Station', cutId: 'NEWS-001', outCue: 'Back in three', startDate: '2026-07-28', startTime: '06:00:00', producerAppId: 'Soundscaper', levelReference: -2300, postTimers: timers, url: 'https://example.test/item', tagText: '<meta />' });
 	assert.ok(payload.byteLength > CART_FIXED_PAYLOAD_BYTES);
 	const parsed = parseCartPayload(payload);

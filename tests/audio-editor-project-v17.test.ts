@@ -194,7 +194,7 @@ test('valid Project Bin warp state places as a distinct native timeline clip', (
 		projectBin: { clips: [binClip] },
 	});
 	const placed = applyEditorCommand(project, {
-		type: 'project-bin/place', binClipId: String(binClip.id),
+		type: 'project-bin/place', binClipId: binClip.id,
 		trackId: 'track-a', timelineStartFrame: 200, clipId: 'placed-warp-clip',
 	}, { now: NOW });
 	const timelineClip = placed.clips.find(({ id }) => id === 'placed-warp-clip');

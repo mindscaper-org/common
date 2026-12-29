@@ -43,7 +43,7 @@ test('a refused default-view save restores the last live track view and permits 
 });
 
 for (const refused of [[1], [2], [1, 2]]) {
-	test(`overlapping default-view saves retain only successful choices after refusals ${refused.join(',')}`, async () => {
+	test(`overlapping default-view saves retain only successful choices after refusals ${refused.join()}`, async () => {
 		const fixture = await defaultViewFixture(refused);
 		try {
 			const first = Promise.resolve(fixture.controller.actions.preferences.setDefaultView('half-wave'));

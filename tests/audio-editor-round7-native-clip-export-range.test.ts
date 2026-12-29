@@ -24,8 +24,8 @@ for (const startFrame of [0, 4_800, 48_000]) test(`native Title clip export uses
 	await authoring.run('video-title');
 	const clip = controller.project?.clips.find(candidate => (candidate as Readonly<Record<string, unknown>>).kind === 'generator');
 	assert.ok(clip);
-	controller.actions.clip.move(String(clip.id), null, startFrame);
-	controller.actions.timeline.selectClip(String(clip.id));
+	controller.actions.clip.move(clip.id, null, startFrame);
+	controller.actions.timeline.selectClip(clip.id);
 	controller.actions.timeline.selectTrackStartToEnd();
 	const healthy = structuredClone(controller.project!.selection);
 	assert.equal(healthy.startFrame, startFrame);
@@ -35,7 +35,7 @@ for (const startFrame of [0, 4_800, 48_000]) test(`native Title clip export uses
 	const media = structuredClone(controller.project!.clips);
 	const history = controller.getSnapshot().history;
 	const runtime = createAudacityActionRuntime(controller, { productId: 'framescaper' });
-	runtime.actions.io.exportClip(String(clip.id));
+	runtime.actions.io.exportClip(clip.id);
 	assert.equal(controller.project!.selection.startFrame, healthy.startFrame);
 	assert.equal(controller.project!.selection.endFrame, healthy.endFrame);
 	const playback = environment.playback.projectForPlayback(controller.project!);

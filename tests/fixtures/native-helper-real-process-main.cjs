@@ -43,7 +43,7 @@ app.whenReady().then(async () => {
 	timer.unref?.();
 
 	child.on('exit', (code) => {
-		observed.exitCode = code ?? null;
+		observed.exitCode = code;
 		settle('exit');
 	});
 

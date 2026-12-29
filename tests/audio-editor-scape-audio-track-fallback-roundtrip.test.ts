@@ -172,7 +172,7 @@ async function assertStoredPcm(
 ): Promise<void> {
 	const source = project.sources.find(({ id }) => id === fallbackSourceId);
 	assert.ok(source);
-	const storageKey = String(source.storageKey ?? source.id);
+	const storageKey = source.storageKey ?? source.id;
 	assert.deepEqual(await storedSamples(store, storageKey), [...expectedSamples]);
 	assert.equal(trackFallback(project).sha256, FALLBACK_DIGEST);
 }

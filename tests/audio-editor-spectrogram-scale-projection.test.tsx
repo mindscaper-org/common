@@ -74,12 +74,12 @@ async function fixture(target: Target, initialScale: Scale) {
 				controller={{ actions: {
 					preferences: { update: (patch: Patch) => {
 						assert.equal(typeof patch.spectrogram.scale, 'string');
-						savedDefault = String(patch.spectrogram.scale);
+						savedDefault = patch.spectrogram.scale;
 						writes.push({ target: 'defaults', scale: savedDefault }); setDefaults(savedDefault);
 					} },
 					track: { update: (id: string, patch: Patch) => {
 						assert.equal(id, nativeTrack.id); assert.equal(typeof patch.spectrogram.scale, 'string');
-						savedTrack = String(patch.spectrogram.scale);
+						savedTrack = patch.spectrogram.scale;
 						writes.push({ target: 'selected track', scale: savedTrack }); setTrack(savedTrack);
 					} },
 				} }} snapshot={{ preferences, capabilities: { audioSpectralEditing: true },

@@ -132,7 +132,7 @@ export function harness(options: Readonly<{
 				if (options.releaseFailure) throw options.releaseFailure;
 			},
 			async requestPreview(roles) {
-				calls.push(`preview:${roles.join(',')}`);
+				calls.push(`preview:${roles.join()}`);
 				state.phase = 'previewing';
 				state.sources = [
 					{ sourceId: 'guest-display', role: 'display' },

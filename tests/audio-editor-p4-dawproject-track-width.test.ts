@@ -35,7 +35,7 @@ for (const [declared, physical] of [[1, 2], [2, 2], [4, 2], [null, 2], [1, 1], [
 	} else assert.equal(changes.length, 0, 'an unchanged or unspecified channel width needs no conversion warning');
 });
 
-for (const order of [[1, 2], [2, 1]]) test(`DAWproject mixed-width track reports its final maximum, source order ${order.join(',')}`, async () => {
+for (const order of [[1, 2], [2, 1]]) test(`DAWproject mixed-width track reports its final maximum, source order ${order.join()}`, async () => {
 	const clips = order.map((width, index) => `<Clip time="${index / 10}" duration=".1"><Audio channels="${width}" sampleRate="48000" duration=".1" timeUnit="seconds"><File path="audio/${index}.wav"/></Audio></Clip>`).join('');
 	const archive = await writeDawprojectArchive({ metadataXml: '<MetaData/>',
 		projectXml: `<Project version="1.0"><Application name="Track widths" version="1"/><Structure><Track id="voice" name="Voice" contentType="audio"><Channel role="regular" audioChannels="2"/></Track><Track id="empty" name="Empty" contentType="audio"><Channel role="regular" audioChannels="1"/></Track></Structure><Arrangement><Lanes timeUnit="seconds"><Lanes track="voice"><Clips>${clips}</Clips></Lanes></Lanes></Arrangement></Project>`,
