@@ -7,6 +7,7 @@ import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effec
 import { createAup4Client } from '../src/common/editor/aup4-client.js';
 import { decodeAudacityProjectTree } from '../src/common/editor/aup4-conversion.js';
 import { initializeAup4Database, prepareAup4PortableExport, readAup4SampleBlock } from '../src/common/editor/aup4-database.js';
+import { AUP4_41_USER_VERSION, AUP4_USER_VERSION } from '../src/common/editor/aup4-profile-values.js';
 import { createAup4SnapshotWrites } from '../src/common/editor/aup4-worker-snapshot.js';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import type { NativeProjectDocument } from '../src/common/editor/controller/document/native-project-types.ts';
@@ -129,7 +130,9 @@ async function saveAndReadNative(project: Awaited<ReturnType<typeof stockClipRac
 		});
 		workerClient = createAup4Client({ worker: worker as unknown as Worker });
 		const client = workerClient;
-		const validate = generation === 'aup3' ? prepareAup3PortableExport : prepareAup4PortableExport;
+		const userVersion = editableFades ? AUP4_41_USER_VERSION : AUP4_USER_VERSION;
+		const validate = generation === 'aup3' ? prepareAup3PortableExport
+			: (db: typeof database) => prepareAup4PortableExport(db, { userVersion });
 		let portableBytes: Uint8Array | undefined;
 		const fixture = createFixture({
 			getProject: () => project as unknown as NativeProjectDocument,
