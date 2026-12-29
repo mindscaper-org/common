@@ -164,7 +164,7 @@ export const NIGHTLY_TEST_PAYLOAD_INPUTS = Object.freeze([
 	})),
 	...NIGHTLY_INTERCHANGE_INPUTS,
 	{ source: 'tests/fixtures/aup4-native-rich.js', destination: 'tests/fixtures/aup4-native-rich.js', kind: 'file', label: 'AUP4 browser support fixture' },
-	{ source: 'tests/fixtures/aup4-audacity-41-native.ts', destination: 'tests/fixtures/aup4-audacity-41-native.ts', kind: 'file', label: 'Audacity 4.1 browser support fixture' },
+	{ source: 'tests/fixtures/aup4-audacity-41-native.ts', destination: 'tests/fixtures/aup4-audacity-41-native.ts', kind: 'file', label: 'ordinary browser workflow fixture support' },
 	...NIGHTLY_BROWSER_MEDIA_INPUTS.filter(input => !NIGHTLY_INTERCHANGE_INPUTS.some(({ source }) => source === input.source)),
 	...['original-file-identity', 'original-file-overwrite', 'read-capability-helper-grant'].map(name => ({ source: `desktop/${name}.ts`, destination: `desktop/${name}.ts`, kind: 'file', label: 'ordinary native original media browser workflow support' })),
 	{ source: 'tests/fixtures/nyquist-archive', destination: 'tests/fixtures/nyquist-archive', kind: 'directory', label: 'Nyquist browser archive and notices' },
