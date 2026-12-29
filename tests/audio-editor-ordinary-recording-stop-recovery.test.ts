@@ -14,6 +14,7 @@ import {
 	createAudioEditorController, createCapturePool, createFfmpegStub,
 	createMockStream, createMockTrack, createRecordingControllerFactory, createRecordingEngine,
 } from './helpers/audio-editor-recording-controller-harness.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('public Stop joins pending ordinary journal creation before abandoning it and cannot start late capture', { timeout: 10_000 }, async context => {
 	const fixture = await createFixture(context);
@@ -340,7 +341,6 @@ function assertCanceledStart(result: Settled): void {
 }
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(complete => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

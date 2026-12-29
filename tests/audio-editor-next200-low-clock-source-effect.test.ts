@@ -10,6 +10,7 @@ import { createSourceEditorEffects } from '../src/common/editor/controller/effec
 import { createHarness, target } from './helpers/effect-result-service-fixture.ts';
 import { SOURCE_CHUNK_FRAMES } from '../src/common/editor/source-pcm-contract.ts';
 import { MockAudioBuffer } from './helpers/mock-audio-context.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const rate of [1000, 48000] as const) for (const partial of [false, true]) test(`Source monitor Invert preserves native ${rate} Hz PCM, partial=${partial}`, async context => {
@@ -41,8 +42,7 @@ for (const lateFailure of [false, true]) test(`source merge cancellation fences 
 	const source = { id: 'source', kind: 'audio', frameCount: SOURCE_CHUNK_FRAMES + 10, channelCount: 1, sampleRate: 1000 };
 	const abort = new AbortController(); let reads = 0, bufferReads = 0;
 	type Window = { sourceId: string; startFrame: number; endFrame: number; channels: Float32Array[] };
-	let resolve!: (value: Window | null) => void, reject!: (error: Error) => void;
-	const held = new Promise<Window | null>((done, fail) => { resolve = done; reject = fail; });
+	const { promise: held, resolve, reject } = createTestDeferred<Window | null>();
 	const service = createSourceEditorEffects({
 		getProject: () => ({ id: 'project', schemaVersion: 1, sampleRate: 48_000, sources: [source],
 			tracks: [{ id: 'track', type: 'audio', name: 'Audio', clipIds: ['clip'] }],

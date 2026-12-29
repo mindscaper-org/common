@@ -8,6 +8,7 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import TakeCompDialog from '../src/common/editor/ui/dialogs/TakeCompDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('read-only take audition keeps authoring, busy work, and locked tracks blocked', async () => {
 	const dom = installReactTestDom();
@@ -15,8 +16,7 @@ test('read-only take audition keeps authoring, busy work, and locked tracks bloc
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const calls: string[] = [];
-	let finish = (): void => undefined;
-	const audition = new Promise<void>((resolve) => { finish = resolve; });
+	const { promise: audition, resolve: finish } = createTestDeferred<void>();
 	const controller = { actions: { takeComp: {
 		auditionTake: () => { calls.push('take'); },
 		auditionLane: () => { calls.push('lane'); return audition; }, stopAudition() {},

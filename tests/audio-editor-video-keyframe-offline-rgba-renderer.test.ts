@@ -15,6 +15,7 @@ import {
 	VideoKeyframeOfflineSourceCache,
 	type VideoKeyframeOfflineSourcePresentation,
 } from '../src/common/editor/video-keyframe-offline-rgba-source.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('offline renderer consumes an owned frame, flips RGBA in place, and cleans resources', async () => {
 	const frameSource = source();
@@ -304,8 +305,7 @@ test('offline renderer clears reusable output on omission and post-read GL failu
 test('offline renderer refuses overlap and active disposal', async () => {
 	const frameSource = source();
 	const fixture = rendererFixture();
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const media = presentation({ present: () => gate });
 	const renderer = createVideoKeyframeOfflineRgbaRenderer({
 		frameSource,

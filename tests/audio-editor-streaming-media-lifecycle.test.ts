@@ -13,6 +13,7 @@ import { MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/med
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { closedMediaAssetPathLease } from '../src/common/editor/storage/media-asset-path-staging.ts';
 import { cleanlyFallingBackOpfs } from './helpers/media-clean-opfs-fallback-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('temporary cleanup preserves a suspended chunk writer until it aborts', async () => {
 	const store = memoryStore('stream-lifecycle-cleanup-chunks');
@@ -218,8 +219,7 @@ test('clear preserves failed fallback path ownership until native reconciliation
 
 		const releaseError = new Error('Planned fallback lease release failure.');
 		indexedDB.failNextDeleteForStore(MEDIA_ASSET_STAGING_STORE_NAME, releaseError);
-		let markClearStarted: (() => void) | undefined;
-		const clearStarted = new Promise<void>((resolve) => { markClearStarted = resolve; });
+		const { promise: clearStarted, resolve: markClearStarted } = createTestDeferred<void>();
 		indexedDB.onNextGetForStore(MEDIA_ASSET_STAGING_STORE_NAME, () => {
 			clearing = store.clear();
 			markClearStarted?.();

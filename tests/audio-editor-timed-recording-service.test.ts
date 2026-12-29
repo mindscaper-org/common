@@ -9,6 +9,7 @@ import {
 	playTimedRecordingBacking,
 	type TimedRecordingMutableState,
 } from '../src/common/editor/controller/recording/internal/timed-recording-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const reason of ['superseded schedule', 'cancelled playback', 'inactive input']) {
 	test(`timed backing failure cannot continue capture for ${reason}`, async () => {
@@ -476,12 +477,7 @@ function createState(
 }
 
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

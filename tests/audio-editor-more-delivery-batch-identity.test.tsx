@@ -10,6 +10,7 @@ import type { DeliveryBatch } from '../src/common/editor/delivery-batch.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('queueing another batch during destination preflight keeps separate batch and member identities', async () => {
 	const dom = installReactTestDom();
@@ -18,8 +19,7 @@ test('queueing another batch during destination preflight keeps separate batch a
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	let release!: () => void;
-	const preflight = new Promise<void>(resolve => { release = resolve; });
+	const { promise: preflight, resolve: release } = createTestDeferred<void>();
 	const captured: DeliveryBatch[] = [];
 	const pending: Promise<unknown>[] = [];
 	const queue = createDeliveryQueueService({ handleExportAction: () => ({ fileName: 'mix.wav' }) });

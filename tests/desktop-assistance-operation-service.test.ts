@@ -17,6 +17,7 @@ import type { AssistanceShotRuntimeAdapter } from '../desktop/assistance-shot-ru
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
 import type { SpeechRuntimeAdapter } from '../desktop/assistance-speech-runtime.ts';
 import type { VoiceActivityRuntimeAdapter } from '../desktop/assistance-vad-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const MODEL_ID = 'parakeet-tdt-0.6b-v3';
 const VERSION = '3.0.0';
@@ -133,8 +134,7 @@ function bytes(value: string): AsyncIterable<Uint8Array> {
 }
 
 test('concurrent job creation cannot overrun the active-job admission bound', async () => {
-	let releaseCreates: () => void = () => undefined;
-	const createGate = new Promise<void>((resolve) => { releaseCreates = resolve; });
+	const { promise: createGate, resolve: releaseCreates } = createTestDeferred<void>();
 	let registryCreates = 0;
 	const registry = {
 		createJob: async () => {
@@ -528,8 +528,7 @@ test('a forged model digest binding and unregistered claims are rejected before 
 });
 
 test('cancellation waits for speech helper quiescence and removes private staging', async (t) => {
-	let started!: () => void;
-	const began = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: began, resolve: started } = createTestDeferred<void>();
 	let quiesced = false;
 	const runtime: SpeechRuntimeAdapter = Object.freeze({
 		status: async () => ({ available: true, reason: null, moduleId: 'test' }),

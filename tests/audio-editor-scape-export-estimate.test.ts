@@ -23,6 +23,7 @@ import {
 	createBaselineAudioEditorProject as createCurrentAudioEditorProject,
 	inspectBaselineScapeProject as inspectScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -301,8 +302,7 @@ test('plan-aware streamed Scape output receives its admitted maximum before payl
 });
 
 test('save admission snapshots its destination classification before awaited metadata', async () => {
-	let releaseMetadata: (value: { size: number }) => void = () => undefined;
-	const metadata = new Promise<{ size: number }>((resolve) => { releaseMetadata = resolve; });
+	const { promise: metadata, resolve: releaseMetadata } = createTestDeferred<{ size: number }>();
 	const chunks: Uint8Array[] = [];
 	const options: {
 		maximumBlobBytes: number;

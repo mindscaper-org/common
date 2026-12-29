@@ -21,16 +21,12 @@ import type {
 	SoundActivationGateState,
 	SoundActivationSettings,
 } from '../../src/common/editor/controller/recording/sound-activated-recording-gate.ts';
+import { deferred as createTestDeferred } from '../helpers/async-test-control.ts';
 
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
 export function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

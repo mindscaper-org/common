@@ -8,6 +8,7 @@ import { FreesoundPanelContainer } from '../src/common/editor/ui/workspace/Frees
 import type { FreesoundClientTransport } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain in the garden', pageUrl: 'https://freesound.org/s/42/',
@@ -29,8 +30,7 @@ for (const changeAccount of [false, true]) test(`mounted original-download expir
 	const priorFetch = globalThis.fetch;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let release!: (response: Response) => void;
-	let requested!: () => void;
-	const originalRequested = new Promise<void>(resolve => { requested = resolve; });
+	const { promise: originalRequested, resolve: requested } = createTestDeferred<void>();
 	const originalResponse = new Promise<Response>(resolve => { release = resolve; });
 	const transport: FreesoundClientTransport = {
 		openAuthorization: () => undefined,

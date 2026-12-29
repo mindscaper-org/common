@@ -19,6 +19,7 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestProject extends ProjectLifecycleProject {
 	readonly marker: string;
@@ -221,8 +222,7 @@ test('a post-reservation activation failure releases the project reservation', a
 });
 
 test('controller disposal aborts in-flight verification with the exact lifetime reason', async () => {
-	let verificationStarted!: () => void;
-	const started = new Promise<void>((resolve) => { verificationStarted = resolve; });
+	const { promise: started, resolve: verificationStarted } = createTestDeferred<void>();
 	const fixture = createFixture({
 		verify: (_candidate, options) => new Promise<FallbackIntegrityAdmission>((_resolve, reject) => {
 			verificationStarted();

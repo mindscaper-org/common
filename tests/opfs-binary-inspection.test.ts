@@ -5,13 +5,12 @@ import test from 'node:test';
 
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Stage = 'root' | 'directory' | 'handle' | 'file';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<T>((accept, refuse) => { resolve = accept; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

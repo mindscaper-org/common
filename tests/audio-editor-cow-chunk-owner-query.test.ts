@@ -6,6 +6,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds the newest COW owner in bounded coherent key queries and reads just its payload`, async (t) => {
 	const name = `owner-query-${backend}-${crypto.randomUUID()}`;
@@ -116,8 +117,7 @@ test('cancellation while waiting for the point-read backend prevents a PCM reque
 	const name = `cancel-point-backend-${crypto.randomUUID()}`;
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);
 	context.after(() => database.close());
-	let release!: () => void;
-	const held = new Promise<void>(resolve => { release = resolve; });
+	const { promise: held, resolve: release } = createTestDeferred<void>();
 	const records = new SourceRecordRepository({
 		memory: getMemoryDatabase(name), database: async () => { await held; return database; },
 	});

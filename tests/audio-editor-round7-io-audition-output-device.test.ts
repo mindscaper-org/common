@@ -5,6 +5,7 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { createPlaybackPreviewEngines } from '../src/common/editor/controller/composition/internal/playback-preview-engines.ts';
 import { createControllerResources } from '../src/common/editor/controller/composition/controller-resources.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const callbacks = {
 	copy: { staffPadRangeWarning: '{stageCount} stages', ffmpegLoading: 'Loading' },
@@ -30,8 +31,7 @@ for (const output of ['', 'speakers-a']) test(`controller audition resources inh
 });
 
 for (const rapidChoices of [false, true]) test(`audition routing waits for its latest native device and retires cleanly, rapid=${rapidChoices}`, async () => {
-	let releaseOutput: (() => void) | undefined;
-	const firstOutput = new Promise<void>(resolve => { releaseOutput = resolve; });
+	const { promise: firstOutput, resolve: releaseOutput } = createTestDeferred<void>();
 	const playedOutputs: string[] = [];
 	const routes: string[] = [];
 	const previews = createPlaybackPreviewEngines(() => ({

@@ -9,6 +9,7 @@ import { hasReviewedContainerOpusPreSkip, preferContainerOpusPreSkipDecoder } fr
 import { encodeDedicatedAudioPcm } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('bounded video audio uses proven Opus pre-skip rather than a native support advertisement', async () => {
 	const originalDecoder = globalThis.AudioDecoder, originalFetch = globalThis.fetch;
@@ -127,8 +128,7 @@ test('the reviewed profile respects description view offsets and leaves other na
 
 test('a retired decoder description cannot install a late preferred configuration', async () => {
 	const abort = new AbortController();
-	let resolve: ((value: AudioDecoderConfig | null) => void) | undefined;
-	const pending = new Promise<AudioDecoderConfig | null>(done => { resolve = done; });
+	const { promise: pending, resolve } = createTestDeferred<AudioDecoderConfig | null>();
 	const original = () => pending, track = { getDecoderConfig: original };
 	const operation = preferContainerOpusPreSkipDecoder(track, abort.signal);
 	const reason = new DOMException('Retire video import.', 'AbortError'); abort.abort(reason); resolve?.(null);

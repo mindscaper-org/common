@@ -10,6 +10,7 @@ import {
 	type RecordingControllerLike,
 	type RecordingSessionMutableState,
 } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('take cycle recording owns a distinct kind and stop finalizes only through its adapter', async () => {
 	const state = createState();
@@ -568,11 +569,6 @@ function createState(
 }
 
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }

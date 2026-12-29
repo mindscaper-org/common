@@ -12,11 +12,10 @@ import {
 import type { MonoConversionConfirmation } from
 	'../src/common/editor/ui/dialogs/mono-conversion-confirmation.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<T>((success, failure) => { resolve = success; reject = failure; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

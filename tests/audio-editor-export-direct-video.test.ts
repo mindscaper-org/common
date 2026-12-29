@@ -8,6 +8,7 @@ import { createEditorVideoExportAction } from '../src/common/editor/controller/e
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
 import { PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS } from '../src/common/editor/project-feature-video-rendered-fallback.ts';
 import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-export-plan-version.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Format = 'mp4' | 'webm';
 
@@ -498,8 +499,7 @@ function project(fallback: boolean) {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

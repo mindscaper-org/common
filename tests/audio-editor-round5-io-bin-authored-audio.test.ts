@@ -7,6 +7,7 @@ import { createProjectBinPreviewService, type ProjectBinPreviewEngine } from '..
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import type { ProjectBinPreview, ProjectBinProject } from '../src/common/editor/controller/import/project-bin-types.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function cameraFixture(withAudio = true) {
 	const camera = createVideoSource({ id: 'camera', storageKey: 'camera', sampleRate: 48_000,
@@ -107,8 +108,7 @@ test('a missing current camera companion is refused instead of playing the embed
 });
 
 test('late companion preparation cannot start a camera in a switched project', async () => {
-	let complete: () => void = () => undefined;
-	const prepared = new Promise<void>(resolve => { complete = resolve; });
+	const { promise: prepared, resolve: complete } = createTestDeferred<void>();
 	const fixture = harness(cameraFixture(), async () => prepared);
 	const pending = fixture.service.playPauseProjectBinClip('picture');
 	await Promise.resolve(); await Promise.resolve();

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioAnalysisService, type AnalysisDependencies } from '../src/common/editor/controller/analysis/analysis-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const cached of [{ result: 'corrupt' }, { result: [] }, { result: true }]) {
 	test(`analysis recomputes an invalid cached result: ${JSON.stringify(cached)}`, async () => {
@@ -66,8 +67,7 @@ test('ACX noise-floor measurement does not reuse older levels without a noise fl
 
 test('track analysis renders the track captured for its cache key while selection changes', async () => {
 	let selectedTrackId = 'track-a';
-	let releaseLookup!: () => void;
-	const lookup = new Promise<void>((resolve) => { releaseLookup = resolve; });
+	const { promise: lookup, resolve: releaseLookup } = createTestDeferred<void>();
 	const renderedTracks: Array<string | null | undefined> = [];
 	const keys: string[] = [];
 	const fixture = createFixture(null);
@@ -91,8 +91,7 @@ test('track analysis renders the track captured for its cache key while selectio
 
 test('analysis does not render or publish a cache entry after the project revision changes', async () => {
 	let revision = 1;
-	let releaseLookup!: () => void;
-	const lookup = new Promise<void>((resolve) => { releaseLookup = resolve; });
+	const { promise: lookup, resolve: releaseLookup } = createTestDeferred<void>();
 	const fixture = createFixture(null);
 	const service = createAudioAnalysisService({
 		...fixture.dependencies,

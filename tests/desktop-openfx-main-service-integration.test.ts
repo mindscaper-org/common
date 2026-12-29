@@ -41,6 +41,7 @@ import {
 	interactEffect,
 	retimerVfrCandidate,
 } from './helpers/openfx-main-service-plan-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const INPUT_BYTES = Uint8Array.of(
 	1, 2, 3, 4, 5, 6, 7, 8,
@@ -345,8 +346,7 @@ test('Interact host disposal does not become a third plug-in failure', async (co
 });
 test('scan cancellation and malformed descriptors leave no registration or scratch authority', async (context) => {
 	let releaseScan!: () => void;
-	let scanStarted!: () => void;
-	const started = new Promise<void>((resolve) => { scanStarted = resolve; });
+	const { promise: started, resolve: scanStarted } = createTestDeferred<void>();
 	const gate = new Promise<void>((resolve) => { releaseScan = resolve; });
 	const cancelled = await createFixture(context, {
 		beforeScanResult: async () => { scanStarted(); await gate; },

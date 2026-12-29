@@ -18,6 +18,7 @@ import {
 	testLocalModelEvidence,
 	testLocalModelEvidencePin,
 } from './helpers/local-model-catalog-v2-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const GIB = 1024 ** 3;
 const ENCODER = 'encoder weights';
@@ -106,8 +107,7 @@ async function serviceIn(t: { after: (fn: () => unknown) => void }, overrides = 
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

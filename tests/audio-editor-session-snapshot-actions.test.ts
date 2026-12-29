@@ -8,6 +8,7 @@ import { createSessionSnapshotMenuItems } from '../src/common/editor/ui/session-
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('snapshot actions prepare live state before capture and wait for durable publication', async () => {
 	let project = createSoundscaperProject(), saved = 0;
@@ -42,8 +43,7 @@ test('restoring waits for a pending project edit and leaves it available to Undo
 	project = applySoundscaperProjectCommand(project, {
 		type: 'project/snapshot-create', id: 'saved', name: 'Before edits', createdAt: '2026-12-01T10:00:00Z',
 	});
-	let release!: () => void;
-	const pending = new Promise<void>(resolve => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
 	let tempoBeforeRestore: number | undefined;
 	const actions = createSessionSnapshotActionFacade({ getProject: () => project, createId: () => 'unused',
 		commit: command => {

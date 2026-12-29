@@ -6,10 +6,10 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createProjectBootstrapService } from '../src/common/editor/controller/document/internal/project/project-bootstrap-service.ts';
 import { createFixture } from './helpers/audio-editor-project-bootstrap-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function readGate() {
-	let release: () => void = () => undefined;
-	const promise = new Promise<void>((resolve) => { release = resolve; });
+	const { promise, resolve: release } = createTestDeferred<void>();
 	return { promise, release };
 }
 

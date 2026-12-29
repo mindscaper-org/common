@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSoundscaperPersistentDeliveryUiService, type SoundscaperPersistentDeliveryRendererBridge } from '../src/common/editor/controller/export/internal/delivery/soundscaper-persistent-delivery-ui-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	let lists = 0;
@@ -34,8 +35,7 @@ function fixture() {
 
 test('simultaneous observational refreshes share one queue read instead of draining a poll backlog', async () => {
 	const state = fixture();
-	let release!: () => void;
-	const blocked = new Promise<void>(resolve => { release = resolve; });
+	const { promise: blocked, resolve: release } = createTestDeferred<void>();
 	state.setBlock(() => blocked);
 	const operations = createFixtureArray(20, () => state.service.refresh());
 	release();
@@ -64,8 +64,7 @@ test('unchanged queue polling retains the view and skips full pagination and pub
 test('a mutation waits for any older refresh and then observes its committed state', async () => {
 	const state = fixture();
 	let release!: () => void;
-	let entered!: () => void;
-	const started = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: started, resolve: entered } = createTestDeferred<void>();
 	const blocked = new Promise<void>(resolve => { release = resolve; });
 	state.setBlock(async () => { entered(); await blocked; });
 	const refresh = state.service.refresh();

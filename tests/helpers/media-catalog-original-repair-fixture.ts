@@ -10,6 +10,7 @@ import { getMemoryDatabase } from '../../src/common/editor/storage/memory-backen
 import { OpfsRepository } from '../../src/common/editor/storage/opfs-repository.ts';
 import type { CatalogOriginalRepairBindingV1 } from '../../src/common/editor/storage/media-catalog-original-repair-contract.ts';
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export const REPAIR_BYTES = Uint8Array.of(1, 3, 5, 7);
 export const REPAIR_DIGEST = fixtureSha256(REPAIR_BYTES);
@@ -95,8 +96,7 @@ export function assertNoRepairLease(fixture: RepairFixture): void {
 }
 
 export function deferred() {
-	let resolve!: () => void, reject!: (reason: unknown) => void;
-	const promise = new Promise<void>((done, refuse) => { resolve = done; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<void>();
 	return { promise, resolve, reject };
 }
 

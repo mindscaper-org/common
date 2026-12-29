@@ -7,6 +7,7 @@ import { createVideoNavigationService } from '../src/common/editor/controller/cl
 import { sequenceFrameBoundarySample } from '../src/common/editor/sequence-frame-navigation.ts';
 import type { VideoEditTargets } from '../src/common/editor/video-edit-targeting.ts';
 import { resolveVideoProgramGeometry } from '../src/common/editor/video-navigation-model.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const RATE = Object.freeze({ num: 25, den: 1 });
 
@@ -17,12 +18,7 @@ interface Deferred<T> {
 }
 
 function deferred<T>(): Deferred<T> {
-	let resolve!: (value: T) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

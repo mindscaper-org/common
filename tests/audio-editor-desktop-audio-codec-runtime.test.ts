@@ -24,6 +24,7 @@ import {
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import type { DesktopAudioDecodeFormat } from '../desktop/desktop-audio-decode-formats.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const FORMAT_CASES = Object.freeze([
 	Object.freeze({ format: 'flac', settings: Object.freeze({ compressionLevel: 5 }), expected: Object.freeze({ compressionLevel: 5, bitDepth: 24 }) }),
@@ -315,8 +316,7 @@ test('AbortSignal cancellation uses only the opaque active request ID', async ()
 	const captured: { request: DesktopAudioCodecRequest | null; cancelled: string[] } = {
 		request: null, cancelled: [],
 	};
-	let invoked!: () => void;
-	const started = new Promise<void>((resolve) => { invoked = resolve; });
+	const { promise: started, resolve: invoked } = createTestDeferred<void>();
 	const bridge: DesktopAudioCodecRendererBridge = {
 		capabilities: admittedCapabilities,
 		execute(request) {
@@ -341,8 +341,7 @@ test('AbortSignal cancellation uses only the opaque active request ID', async ()
 test('dispose cancels active work and custom FFmpeg and video methods stay closed', async () => {
 	const cancelled: string[] = [];
 	const capture: { request: DesktopAudioCodecRequest | null } = { request: null };
-	let invoked!: () => void;
-	const started = new Promise<void>((resolve) => { invoked = resolve; });
+	const { promise: started, resolve: invoked } = createTestDeferred<void>();
 	const runtime = createDesktopAudioCodecRuntime({
 		capabilities: admittedCapabilities,
 		execute(request) { capture.request = request; invoked(); return new Promise(() => {}); },

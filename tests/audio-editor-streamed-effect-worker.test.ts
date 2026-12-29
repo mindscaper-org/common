@@ -5,13 +5,13 @@ import { runStreamedEffectWorker } from '../src/common/editor/controller/effects
 import { createNodeShippingWorkers } from './helpers/node-shipping-worker.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('shipping effect worker overlaps one normalization read while awaiting each output write', async context => {
 	const workers = createNodeShippingWorkers(context), frames = 140003;
 	const input = createFixtureSamples(frames, (f) => f < 65536 ? .1 : .5);
 	let written = 0, active = 0, reads = 0, largest = 0;
-	let releaseRead!: () => void;
-	const readAhead = new Promise<void>(resolve => { releaseRead = resolve; });
+	const { promise: readAhead, resolve: releaseRead } = createTestDeferred<void>();
 	await runStreamedEffectWorker({ effects: [{ type: 'audacity-normalize', params: { peakDb: 0, removeDc: false } }], sampleRate: 48000, channelCount: 1, frameCount: frames }, {
 		assertCurrent: () => undefined,
 		read: async (start, end) => {
@@ -47,8 +47,7 @@ test('cancellation while a shipping worker awaits a read rejects promptly and fe
 
 test('shipping streams overlap one source read with a backpressured sink while bounding pending packets', async context => {
 	const workers = createNodeShippingWorkers(context); let reads = 0, writes = 0;
-	let release!: () => void;
-	const readAhead = new Promise<void>(resolve => { release = resolve; });
+	const { promise: readAhead, resolve: release } = createTestDeferred<void>();
 	await runStreamedEffectWorker({ effects: [{ type: 'audacity-invert', params: {} }], sampleRate: 48000, channelCount: 1, frameCount: 140003 }, {
 		assertCurrent: () => undefined,
 		read: async (start, end) => { reads++; if (start === 65536) await readAhead; return [new Float32Array(end - start).fill(.5)]; },

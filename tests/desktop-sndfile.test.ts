@@ -19,6 +19,7 @@ import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-aud
 import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts';
 import { openDesktopSndfileImport } from '../src/common/editor/desktop-sndfile-import.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('Dialogic VOX admits an explicit clock and exactly two 16-bit samples per byte', () => {
 	const plan = { schemaVersion: 1, inputBytes: 3, maximumOutputBytes: 56, voxSampleRate: 6_000 };
@@ -52,10 +53,8 @@ test('native sndfile manifest admits only the exact target and reviewed build ve
 test('a late native VOX lease is released after renderer cancellation', async () => {
 	const controller = new AbortController();
 	const commands: string[] = [];
-	let admit: (value: unknown) => void = () => undefined;
-	const lease = new Promise<unknown>(resolve => { admit = resolve; });
-	let deleted: () => void = () => undefined;
-	const finished = new Promise<void>(resolve => { deleted = resolve; });
+	const { promise: lease, resolve: admit } = createTestDeferred<unknown>();
+	const { promise: finished, resolve: deleted } = createTestDeferred<void>();
 	const decoding = decodeDesktopVox(new File([Uint8Array.of(0x17)], 'voice.vox'), {
 		sampleRate: 6_000, offsetBytes: 0, signal: controller.signal,
 	}, async (command) => {

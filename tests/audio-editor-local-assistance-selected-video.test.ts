@@ -27,6 +27,7 @@ import {
 	createVideoTimingAssetPublication,
 	validateVideoTimingAssetBytes,
 } from '../src/common/editor/video-timing-asset.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const VIDEO_BYTES = new TextEncoder().encode('exact-cfr-video-body');
 const VIDEO_SHA256 = bytesToHex(sha256(VIDEO_BYTES));
@@ -367,8 +368,7 @@ test('selected video preparation propagates cancellation and project-currentness
 	assert.equal(reads, 0);
 
 	let current = videoProject();
-	let release!: (value: Blob) => void;
-	const gate = new Promise<Blob>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<Blob>();
 	const stale = videoFixture(current, {
 		async loadMediaAsset() { return gate; },
 	}, undefined, () => current);

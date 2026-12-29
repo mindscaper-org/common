@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createVideoThumbnailKeyframeSelector } from '../src/common/editor/video-thumbnail-keyframes.ts';
 import { BlobSource, BufferTarget, EncodedPacketSink, EncodedVideoPacketSource, Input, MP4, Mp4OutputFormat, Output } from 'mediabunny';
 import { videoTimingProbeMedia } from './browser/fixtures/video-timing-probe-media.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the production MP4 index finds surrounding I-frames without decoding intervening pictures', async () => {
 	const fixture = videoTimingProbeMedia.find(value => value.kind === 'cfr')!;
@@ -59,8 +60,7 @@ test('missing or invalid keyframes preserve the requested exact capture time', a
 });
 
 test('disposal fences a late index and releases its native reader once', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let disposed = 0;
 	const selector = createVideoThumbnailKeyframeSelector(new Blob(['video']), {
 		openIndex: async () => { await gate; return { neighbours: async () => [4], dispose() { disposed++; } }; },
@@ -74,8 +74,7 @@ test('disposal fences a late index and releases its native reader once', async (
 
 test('cancellation stops a pending keyframe lookup instead of waiting for media I/O', async () => {
 	const abort = new AbortController();
-	let entered!: () => void;
-	const started = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: started, resolve: entered } = createTestDeferred<void>();
 	const selector = createVideoThumbnailKeyframeSelector(new Blob(['video']), {
 		openIndex: async () => ({ neighbours: () => { entered(); return new Promise<readonly number[]>(() => {}); }, dispose() {} }),
 	});

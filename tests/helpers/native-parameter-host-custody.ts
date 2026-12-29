@@ -8,6 +8,7 @@ import { acceptNativePluginPortOffer, createNativePluginEffectNode, registerNati
 	releaseNativePluginRuntime } from '../../src/common/editor/native-plugin-realtime-node.js';
 import type { NativePluginParameterDescriptor } from '../../src/common/editor/ui/dialogs/native-plugin-parameter-runtime.ts';
 import { captureTestProperty } from './test-property-override.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 interface Message { readonly data: unknown }
 class Port {
@@ -42,8 +43,7 @@ export async function nativeParameterHostCustody(context: TestContext, options: 
 	const { instanceId, parameters } = options;
 	assert.equal(options.values.length, parameters.length);
 	const host = new Port(), renderer = new Port(); host.peer = renderer; renderer.peer = host;
-	let configuredResolve: (() => void) | undefined;
-	const configured = new Promise<void>(resolve => { configuredResolve = resolve; });
+	const { promise: configured, resolve: configuredResolve } = createTestDeferred<void>();
 	renderer.on('message', ({ data }) => {
 		if (data && typeof data === 'object' && 'kind' in data && data.kind === 'configured') configuredResolve?.();
 	});
@@ -72,8 +72,7 @@ export async function nativeParameterHostCustody(context: TestContext, options: 
 	let releaseRead: (() => void) | undefined, enterRead: (() => void) | undefined;
 	const readEntered = new Promise<void>(resolve => { enterRead = resolve; });
 	const firstRead = new Promise<void>(resolve => { releaseRead = resolve; });
-	let completeAudio: (() => void) | undefined;
-	const audioCompleted = new Promise<void>(resolve => { completeAudio = resolve; });
+	const { promise: audioCompleted, resolve: completeAudio } = createTestDeferred<void>();
 	const runner = createNativePersistentPluginJobRunner({ addonPath: '/addon.node', addonSha256: 'f'.repeat(64),
 		hashFile: async () => ({ byteLength: 10, sha256: 'd'.repeat(64) }),
 		loadAddon: async () => ({ openPluginInstance: () => ({}), closePluginInstance: () => true,

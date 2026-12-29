@@ -20,6 +20,7 @@ import {
 	type RequiredFrequencyWaveformSource,
 } from '../src/common/editor/controller/source/frequency-waveform-source-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOURCE: Readonly<RequiredFrequencyWaveformSource> = Object.freeze({
 	id: 'source', kind: 'audio', storageKey: 'stored-source', frameCount: 4_096,
@@ -42,8 +43,7 @@ test('frequency waveform source analysis loads a matching persistent cache lazil
 });
 
 test('frequency waveform source analysis deduplicates generation and replaces stale crossover caches', async () => {
-	let resolveGeneration: (value: FrequencyWaveformAnalysis) => void = () => undefined;
-	const generated = new Promise<FrequencyWaveformAnalysis>((resolve) => { resolveGeneration = resolve; });
+	const { promise: generated, resolve: resolveGeneration } = createTestDeferred<FrequencyWaveformAnalysis>();
 	const fixture = createFixture({
 		cached: analysis({ lowMidHz: 300, midHighHz: 5_000 }),
 		generate: async () => generated,
@@ -139,8 +139,7 @@ test('a delayed obsolete save cannot remove or overwrite the newer analysis', as
 });
 
 test('returning to a resident configuration obsoletes an in-flight crossover request', async () => {
-	let resolveGeneration: (value: FrequencyWaveformAnalysis) => void = () => undefined;
-	const generated = new Promise<FrequencyWaveformAnalysis>((resolve) => { resolveGeneration = resolve; });
+	const { promise: generated, resolve: resolveGeneration } = createTestDeferred<FrequencyWaveformAnalysis>();
 	const secondCrossovers = { lowMidCrossoverHz: 300, midHighCrossoverHz: 5_000 };
 	const fixture = createFixture({
 		cached: analysis(),

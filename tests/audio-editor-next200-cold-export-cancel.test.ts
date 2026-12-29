@@ -4,14 +4,13 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createDeferredEditorExportService, type DeferredEditorExportModule } from '../src/common/editor/controller/export/deferred-export-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate('same-project');
 	const entries: unknown[][] = [];
-	let release!: (module: DeferredEditorExportModule) => void;
-	let reject!: (error: Error) => void;
-	const held = new Promise<DeferredEditorExportModule>((resolve, fail) => { release = resolve; reject = fail; });
+	const { promise: held, resolve: release, reject } = createTestDeferred<DeferredEditorExportModule>();
 	const module = { createEditorExportService: () => ({
 		handleExportAction: async (...args: unknown[]) => { entries.push(args); },
 		exportVideo: async (...args: unknown[]) => { entries.push(['video', ...args]); },

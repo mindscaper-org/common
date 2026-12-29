@@ -12,6 +12,7 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('Mix & Render presents checked defaults and selectable predicted output layouts', () => {
 	const mono = renderDialog(project(1));
@@ -539,8 +540,6 @@ function escapeRegex(value: string): string {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((accept, decline) => { resolve = accept; reject = decline; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

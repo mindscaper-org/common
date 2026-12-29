@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { waitForRealtimeCaptureReady } from '../src/common/editor/engine/realtime-capture-ready.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the renderer freezes automatic startup and waits for the audio thread before scheduling', async () => {
 	await withReadyRender(async ({ context, capture, rendering }) => {
@@ -112,8 +113,7 @@ async function withReadyRender(run: (fixture: {
 	const previousContext = globalThis.AudioContext;
 	const previousWorklet = globalThis.AudioWorkletNode;
 	const context = new ReadyContext();
-	let nodeCreated!: (capture: ReadyCapture) => void;
-	const created = new Promise<ReadyCapture>((resolve) => { nodeCreated = resolve; });
+	const { promise: created, resolve: nodeCreated } = createTestDeferred<ReadyCapture>();
 	globalThis.AudioContext = function ContextFactory() { return context; } as unknown as typeof AudioContext;
 	globalThis.AudioWorkletNode = class extends ReadyCapture {
 		constructor() { super(context); nodeCreated(this); }

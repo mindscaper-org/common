@@ -7,6 +7,7 @@ import { reloadPublishedVideoVisual } from '../src/common/editor/controller/docu
 import { createSnapshotChannel } from '../src/common/editor/controller/composition/internal/snapshot-channel.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function reloadScope() {
 	const generation = new EditorProjectGeneration();
@@ -101,8 +102,7 @@ test('a visual reload cannot activate media or publish after the project reopens
 	const source = { id: 'camera', kind: 'video' };
 	let activated = 0;
 	let publications = 0;
-	let finishRetirement!: () => void;
-	const retirement = new Promise<void>((resolve) => { finishRetirement = resolve; });
+	const { promise: retirement, resolve: finishRetirement } = createTestDeferred<void>();
 	const pending = reloadPublishedVideoVisual(source.id, {
 		scope,
 		findSource: () => source,

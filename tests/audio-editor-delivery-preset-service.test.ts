@@ -8,6 +8,7 @@ import {
 	createDeliveryPresetService,
 } from '../src/common/editor/controller/export/delivery-preset-service.ts';
 import { createDeliveryPresetState, saveDeliveryPresetToState } from '../src/common/editor/delivery-preset-store.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function harness() {
 	const persisted: Array<[string, unknown]> = [];
@@ -24,8 +25,7 @@ function harness() {
 }
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

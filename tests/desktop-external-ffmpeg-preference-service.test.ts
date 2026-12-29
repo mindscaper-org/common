@@ -11,6 +11,7 @@ import {
 } from '../desktop/external-ffmpeg-preference-service.ts';
 import { externalFfmpegExecutablePairClosureSha256 } from '../desktop/external-ffmpeg-node-runtime.ts';
 import { planExternalFfmpegInstall } from '../desktop/external-ffmpeg-installer.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PATH = '/opt/homebrew/bin/ffmpeg';
 const IDENTITY = Object.freeze({
@@ -365,7 +366,6 @@ function status(state: string, overrides: Record<string, unknown> = {}) {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => { resolve = resolvePromise; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

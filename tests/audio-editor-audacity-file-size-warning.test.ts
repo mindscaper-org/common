@@ -8,6 +8,7 @@ import type { Aup4PortableOptions, NativeAup4Client } from '../src/common/editor
 import { portableLimit } from '../src/common/editor/aup4-worker-values.js';
 import { withAudacityWorkerSizeAdmission } from '../src/common/editor/controller/document/internal/native-project/audacity-worker-size-admission.ts';
 import { createFixture, nativeFile, project } from './helpers/native-project-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const threshold = 64 * 1024 * 1024;
 const oversized = threshold + 1;
@@ -121,8 +122,7 @@ test('Audacity retry admission is limited to size preflight and read-only export
 });
 
 test('late Audacity size-warning approval cannot open over a newer project', async () => {
-	let approve!: (value: boolean) => void;
-	const pending = new Promise<boolean>((resolve) => { approve = resolve; });
+	const { promise: pending, resolve: approve } = createTestDeferred<boolean>();
 	let opens = 0;
 	const fixture = createFixture({ confirmFileSizeWarning: () => pending });
 	const base = fixture.runtime.createAup4Client({});

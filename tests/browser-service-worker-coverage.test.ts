@@ -9,6 +9,7 @@ import {
 	createPlaywrightBrowserServiceWorkerCoverageCollector,
 	WORKLET_COVERAGE_CHECKPOINT_URL,
 } from '../scripts/lib/browser-service-worker-coverage.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const WEBASSEMBLY_URL = 'wasm://wasm/00091612';
 
@@ -250,8 +251,7 @@ test('final worker checkpoint awaits late WebAssembly authentication failure', a
 	const root = new FakeRootSession();
 	const child = new FakeTargetSession();
 	let rejectAuthentication!: (error: Error) => void;
-	let authenticationStarted!: () => void;
-	const started = new Promise<void>((resolvePromise) => { authenticationStarted = resolvePromise; });
+	const { promise: started, resolve: authenticationStarted } = createTestDeferred<void>();
 	const authentication = new Promise<boolean>((_resolvePromise, reject) => {
 		rejectAuthentication = reject;
 	});

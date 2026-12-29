@@ -20,6 +20,7 @@ import {
 import { bindNativeChildProcess } from '../desktop/native-child-framed-control.ts';
 import { createSoundscaperProfessionalPluginPeer } from '../desktop/soundscaper-professional-plugin-peer.ts';
 import { createNativeIsolationProbeFixture, FIXTURE_SOURCE } from './helpers/native-child-isolation-probe.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const NATIVE_ROOT = join(ROOT, 'native/milestone-5-native-isolation-launcher');
@@ -342,8 +343,7 @@ test('an unverified launcher cannot mount execution', {
 	let childProcess: ChildProcess | null = null;
 	let spawnedEnvironment: NodeJS.ProcessEnv | undefined;
 	let killedBySignal = false;
-	let closed!: () => void;
-	const processClosed = new Promise<void>((resolve) => { closed = resolve; });
+	const { promise: processClosed, resolve: closed } = createTestDeferred<void>();
 	const launcher = createNativeChildIsolationLauncher({
 		target: 'linux-x64', machineWorkload: machineWorkload(launcherArtifact),
 		artifacts: { launcher: launcherArtifact, sandboxProfile: profile, brokerPolicy: broker },

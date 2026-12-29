@@ -8,10 +8,10 @@ import {
 	DesktopApplicationShutdown,
 	resolveDesktopProjectLibraryAppData,
 } from '../desktop/application-lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('desktop shutdown runs every cleanup once and preserves the first failure exit code', async () => {
-	let releaseLibrary: (() => void) | undefined;
-	const libraryClosed = new Promise<void>((resolvePromise) => { releaseLibrary = resolvePromise; });
+	const { promise: libraryClosed, resolve: releaseLibrary } = createTestDeferred<void>();
 	const calls: string[] = [];
 	const exits: number[] = [];
 	const shutdown = new DesktopApplicationShutdown({

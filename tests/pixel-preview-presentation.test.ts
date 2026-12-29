@@ -6,10 +6,10 @@ import test from 'node:test';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { PixelPreviewPresentationV1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(done => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
 }
 const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);

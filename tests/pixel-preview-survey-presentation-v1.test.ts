@@ -8,12 +8,12 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import type { PhotoLibraryPreviewTierV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { withPixelFrameBodyV1 } from '../src/common/editor/imaging/pixel-frame-body-v1.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const MIB = 1024 * 1024;
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(done => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
 }
 function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }

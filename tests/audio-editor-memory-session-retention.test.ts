@@ -8,6 +8,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { createVideoClip, createVideoSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('one in-memory editor cannot delete a project still owned by another open editor', async () => {
 	const options = {
@@ -99,10 +100,8 @@ test('memory locator cleanup holds admission until a new editor has registered',
 	};
 	const first = createProjectStore(options);
 	const second = createProjectStore(options);
-	let beginCleanup!: () => void;
-	const cleanupStarted = new Promise<void>((resolve) => { beginCleanup = resolve; });
-	let finishCleanup!: () => void;
-	const cleanupGate = new Promise<void>((resolve) => { finishCleanup = resolve; });
+	const { promise: cleanupStarted, resolve: beginCleanup } = createTestDeferred<void>();
+	const { promise: cleanupGate, resolve: finishCleanup } = createTestDeferred<void>();
 	try {
 		await first.ready();
 		const cleanup = first.retentionRepository.withSoleSession(async () => {

@@ -6,6 +6,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('MP22: pending library open cannot replace a later File New project', async (context) => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -14,8 +15,7 @@ test('MP22: pending library open cannot replace a later File New project', async
 	const saved = createSoundscaperProject({ id: 'slow-library-project', title: 'Library' });
 	await store.saveProject(saved);
 	const originalLoad = store.loadProject.bind(store);
-	let release = (): void => undefined;
-	const loadGate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: loadGate, resolve: release } = createTestDeferred<void>();
 	store.loadProject = async (id: string) => {
 		if (id === saved.id) await loadGate;
 		return originalLoad(id);

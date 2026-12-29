@@ -14,6 +14,7 @@ import { applyEditorCommand } from '../src/common/editor/commands.js';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function storedWriter(sourceId: string, failWrite = false) {
 	let framesWritten = 0;
@@ -369,8 +370,7 @@ test('successive punch commands preserve the untouched right side of an existing
 test('checkpoint acknowledgement waits for the durable recovery journal', async () => {
 	const first = storedWriter('source-1');
 	let journaled = false;
-	let settle!: () => void;
-	const journal = new Promise<void>((resolve) => { settle = resolve; });
+	const { promise: journal, resolve: settle } = createTestDeferred<void>();
 	const writer = createRecordingCheckpointWriter({
 		firstSourceId: 'source-1', initialWriter: first.writer,
 		metadata: { sampleRate: 48_000, channelCount: 1 }, checkpointFrames: 4,

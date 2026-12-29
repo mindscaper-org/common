@@ -23,6 +23,7 @@ import {
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { nativeQueueKeyedPlanV7 } from './helpers/native-queue-plan-fixture.ts';
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const OUTPUT_BYTES = Buffer.from('encoded-output');
 
@@ -494,12 +495,7 @@ function digest(bytes: Uint8Array): string {
 }
 
 function deferred<T>() {
-	let resolvePromise!: (value: T | PromiseLike<T>) => void;
-	let rejectPromise!: (reason?: unknown) => void;
-	const promise = new Promise<T>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
-	});
+	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<T>();
 	return Object.freeze({ promise, resolve: resolvePromise, reject: rejectPromise });
 }
 

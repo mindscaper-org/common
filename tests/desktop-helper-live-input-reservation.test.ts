@@ -14,6 +14,7 @@ import {
 	receiveHelperDataPlaneInputStream,
 	type HelperDataPlaneIoPort,
 } from '../desktop/helper-data-plane-io.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const reservation = Object.freeze({
 	dataPlaneVersion: 1 as const, transport: 'message-port' as const,
@@ -187,9 +188,7 @@ function portPair(): readonly [Port, Port] {
 	return [left, right] as const;
 }
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((accept, refuse) => { resolve = accept; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 function messageType(value: unknown): unknown {

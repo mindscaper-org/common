@@ -6,12 +6,12 @@ import test from 'node:test';
 import { createEffect } from '../src/common/editor/effects.js';
 import { nativeRackEffectCommit } from '../src/common/editor/ui/inspector/live-rack-effect-gesture.ts';
 import { nativeEffectParamRange } from '../src/common/editor/ui/inspector/native-effect-param-range.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('native atomic edits await gesture acquisition and commit all current numeric and choice parameters', async () => {
 	const effect = createEffect('tremolo');
 	const calls: unknown[] = [];
-	let releaseBegin: (() => void) | undefined;
-	const begin = new Promise<void>((resolve) => { releaseBegin = resolve; });
+	const { promise: begin, resolve: releaseBegin } = createTestDeferred<void>();
 	const commit = nativeRackEffectCommit(effect, { depth: 80, waveform: 'square' }, () => {
 		calls.push('begin');
 		return begin;

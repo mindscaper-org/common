@@ -15,6 +15,7 @@ import { installReactTestDom, reactProps, type ReactTestElement } from './helper
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { pluginEffectType } from '../src/common/editor/effect-plugin-identity.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const BINARY_SHA256 = 'ab'.repeat(32);
 
@@ -279,7 +280,6 @@ function button(root: ReactTestElement, text: string): ReactTestElement | null {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

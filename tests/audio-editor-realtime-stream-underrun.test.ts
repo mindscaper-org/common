@@ -12,6 +12,7 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { scheduleProjectClips } from '../src/common/editor/engine/clip-scheduler.ts';
 import type { WebAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
 import { chunkSource, streamProject } from './helpers/realtime-stream-render-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface StreamUnderrunDetails {
 	readonly frame: number;
@@ -534,7 +535,6 @@ class MockCaptureNode extends MockNode {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve: (value?: Value) => resolve(value as Value) };
 }

@@ -11,6 +11,7 @@ import {
 	DesktopVampAnalyzerSessions,
 	type VampAnalyzerBackendInstance,
 } from '../desktop/vamp-analyzer-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const OWNER = {};
 const OTHER_OWNER = {};
@@ -46,8 +47,7 @@ function harness(options: Readonly<{
 	registry.allow(installationId);
 	const calls: string[] = [];
 	const faults: Array<Readonly<{ digest: string; error: unknown }>> = [];
-	let releaseProcess: (() => void) | undefined;
-	const processGate = new Promise<void>((resolve) => { releaseProcess = resolve; });
+	const { promise: processGate, resolve: releaseProcess } = createTestDeferred<void>();
 	const instance: VampAnalyzerBackendInstance = {
 		configure: async () => {
 			calls.push('configure');

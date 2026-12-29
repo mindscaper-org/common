@@ -7,6 +7,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { snapshotInertEditorCommand } from '../src/common/editor/commands/editor-command-snapshot.ts';
 import { createProjectMutationService } from '../src/common/editor/controller/document/project-mutation-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const namingCommands = [
 	{ type: 'track/update', trackId: 'track', changes: { name: 'Dialogue' } },
@@ -46,10 +47,8 @@ for (const command of [
 
 for (const followup of ['rename', 'project title', 'selection', 'notes'] as const)
 for (const phase of ['preparing', 'applying'] as const) test(`a ${followup} change during pending playback ${phase} still applies the latest audio edit`, async () => {
-	let release!: () => void;
-	const pending = new Promise<void>(resolve => { release = resolve; });
-	let entered!: () => void;
-	const started = new Promise<void>(resolve => { entered = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
+	const { promise: started, resolve: entered } = createTestDeferred<void>();
 	let first = true;
 	const fixture = mutationFixture({
 		async before(when) {

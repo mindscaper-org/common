@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { mutationFixture, projectFixture, type TestHistory, type TestProject, type TestRouting } from './helpers/project-mutation-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('commit executes one atomic history transition before project publication and autosave', () => {
 	const initial = projectFixture(1);
@@ -255,8 +256,7 @@ test('superseded playback preparation cannot apply or report an expected cancell
 	const first = projectFixture(1);
 	const second = { ...projectFixture(2), id: 'other' };
 	let project: TestProject | null = first;
-	let resolvePreparation!: () => void;
-	const preparation = new Promise<void>((resolve) => { resolvePreparation = resolve; });
+	const { promise: preparation, resolve: resolvePreparation } = createTestDeferred<void>();
 	let generation = 1;
 	let applied = 0;
 	let handled = 0;

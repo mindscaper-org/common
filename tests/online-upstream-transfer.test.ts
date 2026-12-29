@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fetchUpstreamWithDeadline } from '../functions/api/_shared/upstream-transfer.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('upstream connection deadline settles an adapter that ignores abort', async () => {
 	await assert.rejects(fetchUpstreamWithDeadline(() => new Promise(() => undefined), new URL('https://example.test'), {}, 5), { name: 'TimeoutError' });
@@ -27,8 +28,7 @@ test('upstream cancellation preserves the caller reason and retires its response
 });
 
 test('an early empty success retains the upload deadline until the request is drained', async () => {
-	let cancelled!: (reason: unknown) => void;
-	const cancellation = new Promise<unknown>(resolve => { cancelled = resolve; });
+	const { promise: cancellation, resolve: cancelled } = createTestDeferred<unknown>();
 	const body = new ReadableStream<Uint8Array>({ cancel(reason) { cancelled(reason); } });
 	const response = await fetchUpstreamWithDeadline(async () => new Response(null, { status: 204 }), new URL('https://example.test'), { method: 'PUT', body }, 5);
 	assert.equal(response.status, 204);
@@ -36,8 +36,7 @@ test('an early empty success retains the upload deadline until the request is dr
 });
 
 test('discarding an early response retains the deadline of its unfinished upload', async () => {
-	let cancelled!: (reason: unknown) => void;
-	const cancellation = new Promise<unknown>(resolve => { cancelled = resolve; });
+	const { promise: cancellation, resolve: cancelled } = createTestDeferred<unknown>();
 	const body = new ReadableStream<Uint8Array>({ cancel(reason) { cancelled(reason); } });
 	const response = await fetchUpstreamWithDeadline(async () => new Response('accepted'), new URL('https://example.test'), { method: 'PUT', body }, 5);
 	await response.body?.cancel();

@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { RawPcmImportDialog } from '../src/common/editor/ui/dialogs/ImportAnalysisDialogs.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('Detect fills encoding, byte order and channels without submitting or replacing rate and offset', async () => {
 	await withDialog(async h => {
@@ -54,8 +55,7 @@ for (const retire of ['cancel', 'file', 'project', 'unmount'] as const) {
 		await withDialog(async h => {
 			const source = stereoFile();
 			const body = await source.slice(4).arrayBuffer();
-			let release!: (data: ArrayBuffer) => void;
-			const read = new Promise<ArrayBuffer>(resolve => { release = resolve; });
+			const { promise: read, resolve: release } = createTestDeferred<ArrayBuffer>();
 			let reads = 0;
 			const delayed = { size: body.byteLength, slice() { reads += 1; return { arrayBuffer: () => read }; } } as unknown as File;
 			await h.choose(delayed);

@@ -7,6 +7,7 @@ import { createDesktopVideoCodecOperationRunner } from '../src/common/editor/des
 import { createVideoExactPictureExportFrameSource } from '../src/common/editor/video-keyframe-export-frame-source.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import { encodeVideoKeyframeVideo } from '../src/common/editor/video-keyframe-video-encoder.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 const MP4 = Uint8Array.of(
@@ -19,8 +20,7 @@ for (const format of ['mp4', 'mov'] as const) test(`desktop video adapter drives
 	const encoded = MP4.slice();
 	if (format === 'mov') encoded.set([0x71, 0x74, 0x20, 0x20], 8);
 	const input: number[] = [];
-	let closeInput!: () => void;
-	const closed = new Promise<void>((resolve) => { closeInput = resolve; });
+	const { promise: closed, resolve: closeInput } = createTestDeferred<void>();
 	const calls: string[] = [];
 	const bridge = {
 		begin(plan: unknown) {

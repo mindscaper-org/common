@@ -10,6 +10,7 @@ import type {
 	OpfsSyncWriter,
 } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/index.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface PcmWriter {
 	write(chunk: Record<string, unknown> & {
@@ -34,8 +35,7 @@ const writerFactories: ReadonlyArray<readonly [string, WriterFactory]> = [
 	['worker-backed', async () => {
 		let writes = 0;
 		let closes = 0;
-		let releasePayload!: () => void;
-		const payloadGate = new Promise<void>((resolve) => { releasePayload = resolve; });
+		const { promise: payloadGate, resolve: releasePayload } = createTestDeferred<void>();
 		const backend: OpfsSyncWriter = {
 			async write() {
 				writes += 1;
@@ -57,8 +57,7 @@ const writerFactories: ReadonlyArray<readonly [string, WriterFactory]> = [
 	['async', async () => {
 		let writes = 0;
 		let closes = 0;
-		let releasePayload!: () => void;
-		const payloadGate = new Promise<void>((resolve) => { releasePayload = resolve; });
+		const { promise: payloadGate, resolve: releasePayload } = createTestDeferred<void>();
 		const writable = {
 			async write() {
 				writes += 1;

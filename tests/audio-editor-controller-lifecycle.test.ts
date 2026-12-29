@@ -9,6 +9,7 @@ import {
 	EditorProjectGeneration,
 	isCurrentAssertion,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('controller lifetime is terminal and invalidates captured work', async () => {
 	const lifetime = new EditorControllerLifetime();
@@ -44,8 +45,7 @@ test('named task scopes replace older work without letting it publish', () => {
 test('guard rejects a late completion after disposal', async () => {
 	const lifetime = new EditorControllerLifetime();
 	const token = lifetime.capture();
-	let resolve!: (value: string) => void;
-	const pending = new Promise<string>((next) => { resolve = next; });
+	const { promise: pending, resolve } = createTestDeferred<string>();
 	const guarded = lifetime.guard(pending, token);
 
 	lifetime.beginDisposal();

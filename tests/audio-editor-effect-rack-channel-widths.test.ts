@@ -7,6 +7,7 @@ import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effec
 import { applyEffect } from '../src/common/editor/engine/effect-rack.ts';
 import { ensureProjectWorklets } from '../src/common/editor/engine/effect-worklets.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface CapturedWorklet {
 	readonly name: string;
@@ -91,8 +92,7 @@ test('Invert follows native input width while stateful racks retain their reques
 
 test('project worklet preparation waits for the Audacity processor readiness signal', async () => {
 	const previousAudioWorkletNode = globalThis.AudioWorkletNode;
-	let resolveProbe!: (node: MockAudioWorkletNode) => void;
-	const probeCreated = new Promise<MockAudioWorkletNode>((resolve) => { resolveProbe = resolve; });
+	const { promise: probeCreated, resolve: resolveProbe } = createTestDeferred<MockAudioWorkletNode>();
 	class MockAudioWorkletNode {
 		readonly options: AudioWorkletNodeOptions;
 		readonly port = {

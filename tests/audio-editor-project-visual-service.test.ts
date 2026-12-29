@@ -7,6 +7,7 @@ import {
 } from '../src/common/editor/controller/document/project-visual-service.ts';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type VideoDerivatives = Awaited<ReturnType<
 	ProjectVisualServiceDependencies['store']['listVideoDerivatives']
@@ -576,7 +577,6 @@ function projectFence() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((fulfill) => { resolve = fulfill; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

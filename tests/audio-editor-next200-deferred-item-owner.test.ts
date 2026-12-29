@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudacityDeferredProjectActions } from '../src/common/editor/audacity-action-runtime-helpers.ts';
 import { createAudacityActionRuntime } from '../src/common/editor/audacity-action-runtime.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function project(id: string) {
 	return { id, sampleRate: 48_000, revision: 0, master: { channelCount: 2 },
@@ -67,9 +68,7 @@ for (const retirement of ['none', 'switch', 'dispose'] as const) {
 				getSnapshot: () => ({ project: { id: 'project' } }),
 				captureProjectGeneration: () => ({ projectId: 'project', generation }),
 			});
-			let resolve: (value: string) => void = () => undefined;
-			let reject: (reason: unknown) => void = () => undefined;
-			const loading = new Promise<string>((fulfill, fail) => { resolve = fulfill; reject = fail; });
+			const { promise: loading, resolve, reject } = createTestDeferred<string>();
 			let applied = 0;
 			const pending = actions.run(() => loading, value => { applied++; return value; });
 			if (retirement === 'switch') generation++;

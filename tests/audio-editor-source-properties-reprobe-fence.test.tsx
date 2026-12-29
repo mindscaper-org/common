@@ -8,6 +8,7 @@ import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { SourcePropertiesPanel } from '../src/common/editor/ui/toolbar/SourcePropertiesPanel.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PAL = Object.freeze({ num: 25, den: 1 });
 
@@ -68,7 +69,6 @@ function deferred<Value>(): Readonly<{
 	promise: Promise<Value>;
 	resolve(value: Value): void;
 }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

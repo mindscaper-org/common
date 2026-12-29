@@ -6,10 +6,10 @@ import { registerDesktopAudioCodecMainIpc } from '../desktop/desktop-audio-codec
 import type { DesktopAudioCodecMainIpcService } from '../desktop/desktop-audio-codec-main-ipc.ts';
 import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-codec-capability-contract.ts';
 import type { DesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function gate<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>(accept => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 const query: DesktopAudioCodecCapabilityQuery = { schemaVersion: 2, operations: [{

@@ -11,6 +11,7 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a Nyquist completion cannot publish into a different plugin target', async () => {
 	const dom = installReactTestDom();
@@ -133,7 +134,6 @@ function deferred<Value>(): Readonly<{
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

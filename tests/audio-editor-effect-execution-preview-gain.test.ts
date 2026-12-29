@@ -11,6 +11,7 @@ import {
 } from '../src/common/editor/effects.js';
 import { mixNyquistPreviewChannels } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-audio.ts';
 import { estimateAudioSelectionEffectPeakBytes } from '../src/common/editor/selection-effects.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('Amplify preview and dialog preparation derive automatic gain from every complete target', async () => {
 	const state = {
@@ -44,8 +45,7 @@ test('Amplify preview and dialog preparation derive automatic gain from every co
 	const workerGainDb: unknown[] = [];
 	let publications = 0;
 	let blockNextFullRender = false;
-	let releaseFullRender!: () => void;
-	const fullRenderGate = new Promise<void>((resolve) => { releaseFullRender = resolve; });
+	const { promise: fullRenderGate, resolve: releaseFullRender } = createTestDeferred<void>();
 	let previewChannels: Float32Array[] = [];
 	const previewSource = {
 		onended: null as (() => void) | null,

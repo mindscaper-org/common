@@ -17,6 +17,7 @@ import type {
 	ProjectLifecycleHistory,
 	ProjectLifecycleProject,
 } from '../src/common/editor/controller/document/project-lifecycle-types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestProject extends ProjectLifecycleProject {
 	readonly title: string;
@@ -104,7 +105,6 @@ async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> 
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

@@ -8,6 +8,7 @@ import { countUnreportedDeliveryConversions } from '../src/common/editor/deliver
 import { createFixture, defaultPlan, defaultProject } from './helpers/export-service-fixture.ts';
 import { createExportDialogRequest } from '../src/common/editor/ui/export-dialog-model.js';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('desktop compressed export refuses an unavailable exact tuple before rendering', async () => {
 	const fixture = createFixture();
@@ -158,8 +159,7 @@ test('audio export awaits product-owned live state capture before reading the pr
 
 test('audio export admits only one request while product-owned state capture is pending', async () => {
 	const fixture = createFixture();
-	let releasePreparation!: () => void;
-	const preparation = new Promise<void>((resolve) => { releasePreparation = resolve; });
+	const { promise: preparation, resolve: releasePreparation } = createTestDeferred<void>();
 	let preparationCalls = 0;
 	const service = createEditorExportService({
 		...fixture.runtime,

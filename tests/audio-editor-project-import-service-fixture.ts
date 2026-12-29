@@ -3,6 +3,7 @@
 import { createAudioImportDerivativeScheduler, type AudioImportDerivativeRequest } from '../src/common/editor/controller/import/internal/audio-import-derivatives.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 export interface TestFile {
 	readonly name: string;
@@ -23,8 +24,7 @@ export function file(name: string, type = 'audio/wav', size = 16): TestFile {
 }
 
 export function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

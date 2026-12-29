@@ -4,12 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createAudioWorkletLoadOnce } from '../src/common/editor/audio-worklet-load-once.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('AudioWorklet load-once lifecycle shares work, caches success, and retries failure', async () => {
-	let resolveFirstLoad!: () => void;
-	const firstLoad = new Promise<void>((resolve) => {
-		resolveFirstLoad = resolve;
-	});
+	const { promise: firstLoad, resolve: resolveFirstLoad } = createTestDeferred<void>();
 	let attempts = 0;
 	const loader = createAudioWorkletLoadOnce(async () => {
 		attempts += 1;

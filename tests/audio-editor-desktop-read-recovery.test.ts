@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { materializeDesktopReadBlob } from '../src/common/editor/desktop-read-materialization.ts';
 import { createDesktopLinkedOriginalAccess } from '../src/common/editor/desktop-linked-original-port.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('desktop materialization bounds an idle response body and cancels its transport', async () => {
 	let cancelled = 0;
@@ -89,8 +90,6 @@ test('a stalled linked read release reports a bounded cleanup error while main k
 });
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<Value>((resolveValue, rejectValue) => { resolve = resolveValue; reject = rejectValue; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

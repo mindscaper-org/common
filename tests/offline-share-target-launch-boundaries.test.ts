@@ -9,6 +9,7 @@ import {
 	sharedFilesManifestUrl,
 	SHARED_FILES_CACHE_NAME,
 } from '../src/common/offline/share-target-launch.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ORIGIN = 'https://soundscaper.org';
 
@@ -362,8 +363,7 @@ test('concurrent collectors let only the manifest claimant read and deliver a st
 	let manifestMatches = 0;
 	let cancelledLoserBodies = 0;
 	const bodyBytes = new TextEncoder().encode(contents);
-	let releaseMatches!: () => void;
-	const bothMatched = new Promise<void>((resolve) => { releaseMatches = resolve; });
+	const { promise: bothMatched, resolve: releaseMatches } = createTestDeferred<void>();
 	const cache = {
 		match: async (url: string): Promise<Response | undefined> => {
 			if (url === bodyUrl) {

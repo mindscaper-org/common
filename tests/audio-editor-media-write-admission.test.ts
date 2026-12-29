@@ -11,6 +11,7 @@ import {
 	type StorageRepositoryFactory,
 } from '../src/common/editor/storage/repositories.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('clear drains a streamed writer registered before its first database await', async () => {
 	const database = stallFirstRepositoryDatabaseAdmission();
@@ -307,8 +308,7 @@ function stallFirstOpfsDirectoryAdmission() {
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
-	let resolve: (() => void) | undefined;
-	const promise = new Promise<void>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return {
 		promise,
 		resolve: () => { resolve?.(); },
@@ -316,8 +316,7 @@ function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
 }
 
 function deferredValue<Value>(): Readonly<{ promise: Promise<Value>; resolve(value: Value): void }> {
-	let resolve: ((value: Value) => void) | undefined;
-	const promise = new Promise<Value>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return {
 		promise,
 		resolve: (value) => { resolve?.(value); },

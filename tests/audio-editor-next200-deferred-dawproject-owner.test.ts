@@ -4,13 +4,12 @@ import test from 'node:test';
 import { createDeferredDawprojectService } from '../src/common/editor/controller/import/deferred-dawproject-service.ts';
 import * as module from '../src/common/editor/controller/import/internal/dawproject/dawproject-service.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const transition of ['switch', 'aba', 'same', 'edit', 'dispose'] as const) {
 	for (const fails of [false, true]) test(`cold DAWproject export owns ${transition}; load failure=${fails}`, async () => {
 		const fixture = createFixture();
-		let release: () => void = () => undefined;
-		let reject: (error: unknown) => void = () => undefined;
-		const held = new Promise<void>((resolve, fail) => { release = resolve; reject = fail; });
+		const { promise: held, resolve: release, reject } = createTestDeferred<void>();
 		const subjects: string[] = [];
 		const facade = createDeferredDawprojectService(fixture.runtime, {
 			requireProject: () => { const project = fixture.runtime.getProject(); assert.ok(project); return project; },

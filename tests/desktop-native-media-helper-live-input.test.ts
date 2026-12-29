@@ -28,6 +28,7 @@ import {
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { nativeQueueKeyedPlanV7 } from './helpers/native-queue-plan-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const VIDEO = Uint8Array.of(1, 2, 3, 4, 5);
 const AUDIO = Uint8Array.of(6, 7, 8, 9);
@@ -262,8 +263,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 }
 function portPair(): readonly [Port, Port] { const a = new Port(); const b = new Port(); a.peer = b; b.peer = a; return [a, b]; }
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void; let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((ok, fail) => { resolve = ok; reject = fail; }); return { promise, resolve, reject };
+	const { promise, resolve, reject } = createTestDeferred<T>(); return { promise, resolve, reject };
 }
 function typeOf(value: unknown): unknown { return (value as { type?: unknown } | null)?.type; }
 async function within<T>(promise: PromiseLike<T>, label: string): Promise<T> {

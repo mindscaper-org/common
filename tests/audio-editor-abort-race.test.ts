@@ -6,6 +6,7 @@ import {
 	raceAbortablePromise,
 	raceAbortableRead,
 } from '../src/common/foundation/abort-race.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('an already-aborted lazy read rejects without starting the provider', async () => {
 	const controller = new AbortController();
@@ -77,8 +78,7 @@ test('an abort wins a pending lazy read exactly once with the selected reason', 
 
 test('the eager promise race preserves caller-specific abort-reason policy', async () => {
 	const controller = new AbortController();
-	let settle: ((value: string) => void) | undefined;
-	const started = new Promise<string>((resolve) => { settle = resolve; });
+	const { promise: started, resolve: settle } = createTestDeferred<string>();
 	const boundary = new DOMException('export cancelled', 'AbortError');
 	const operation = raceAbortablePromise(started, controller.signal, () => boundary);
 

@@ -22,6 +22,7 @@ import {
 } from '../../src/common/editor/video-source-timing-view.ts';
 import type { VideoTimingProbeResult } from '../../src/common/editor/video-timing-probe.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export const ORIGINAL_SHA256 = 'a1'.repeat(32);
 export const OTHER_SHA256 = 'b2'.repeat(32);
@@ -74,12 +75,7 @@ export interface VideoProxyFixtureOptions {
 }
 
 export function deferred<Value>(): Deferred<Value> {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((pass, fail) => {
-		resolve = pass;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

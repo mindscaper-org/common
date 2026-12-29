@@ -10,6 +10,7 @@ import { validateHelperPluginScanResult } from '../desktop/plugin-scan-results.t
 import { validateHelperVampAnalyzerScanResult } from '../desktop/vamp-analyzer-scan-service.ts';
 import { admitVampAnalyzerDescriptor } from '../desktop/vamp-analyzer-contract.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function descriptor(index: number) {
 	return admitVampAnalyzerDescriptor({ kind: 'analyzer', format: 'vamp', identifier: `org.example.analyzer${index}`,
@@ -69,8 +70,7 @@ for (const format of ['vst3', 'vamp'] as const) test(`${format} scanner publishe
 				name: 'Effect', vendor: 'Example', version: '1', classification: 'effect', inputChannels: 2, outputChannels: 2,
 				realtime: true, offline: true, reportedLatencyFrames: 0 }) }),
 	});
-	let resolveTerminal!: (message: unknown) => void; let rejectTerminal!: (error: Error) => void;
-	const terminal = new Promise<unknown>((resolve, reject) => { resolveTerminal = resolve; rejectTerminal = reject; });
+	const { promise: terminal, resolve: resolveTerminal, reject: rejectTerminal } = createTestDeferred<unknown>();
 	const worker = createSingleKindHelperWorker({ kind: 'plugin-scan', runJob,
 		post: (message: unknown) => { if ((message as { type: string }).type === 'result') resolveTerminal(message); },
 		heartbeatIntervalMs: 1_000_000, exit: () => { rejectTerminal(new Error('worker exited before its terminal result')); },

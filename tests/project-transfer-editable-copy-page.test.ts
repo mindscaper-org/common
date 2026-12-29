@@ -22,6 +22,7 @@ import type { TransferRuntime } from '../src/common/transfer/transfer-session.ts
 import { FakeWindow, settle } from './project-transfer-page-fixture.ts';
 import { saveCrossProductEditableCopy } from
 	'../src/common/editor/controller/document/internal/cross-product-handoff-action.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const NOW = '2026-08-29T12:00:00.000Z';
 
@@ -237,8 +238,7 @@ test('the desktop fallback propagates caller cancellation without saving or rele
 	});
 	const cancellation = new AbortController();
 	const calls: string[] = [];
-	let exportStarted!: () => void;
-	const started = new Promise<void>((resolve) => { exportStarted = resolve; });
+	const { promise: started, resolve: exportStarted } = createTestDeferred<void>();
 	const pending = saveCrossProductEditableCopy({
 		getProject: () => source,
 		assertProjectHandoffAllowed: () => { calls.push('assert'); },

@@ -5,14 +5,13 @@ import test from 'node:test';
 
 import { createShortcutImportSession, type ShortcutImportSource } from '../src/common/editor/controller/preferences/shortcut-import-session.ts';
 import { AUDACITY_SHORTCUT_IMPORT_MAX_BYTES, parseAudacityShortcutImport } from '../src/common/editor/audacity-shortcut-import.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const importer = { AUDACITY_SHORTCUT_IMPORT_MAX_BYTES, parseAudacityShortcutImport };
 const plan = parseAudacityShortcutImport('<audacitykeyboard><command name="NewMonoTrack" key="Alt+N"/></audacitykeyboard>', {});
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((done, fail) => { resolve = done; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

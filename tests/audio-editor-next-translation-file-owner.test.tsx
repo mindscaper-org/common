@@ -8,6 +8,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { COMMUNITY_TRANSLATIONS_COPY_BY_LOCALE } from '../src/common/i18n/community-translations-copy.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return { format: 'module', source: "export default '';", shortCircuit: true };
@@ -37,9 +38,7 @@ for (const failure of ['malformed', 'read-error']) test(`retired translation-fil
 	}
 	try {
 		await act(async () => root.render(<Harness />)); await loaded('de');
-		let resolveRead: (value: string) => void = () => undefined;
-		let rejectRead: (reason: Error) => void = () => undefined;
-		const read = new Promise<string>((resolve, reject) => { resolveRead = resolve; rejectRead = reject; });
+		const { promise: read, resolve: resolveRead, reject: rejectRead } = createTestDeferred<string>();
 		const imported = current().importContributionFile({ text: () => read });
 		const result = imported.then(value => ({ value }), (error: unknown) => ({ error }));
 		await act(async () => { current().setLocale('fr'); }); await loaded('fr');

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DesktopMainWindowClose, DesktopMainWindowRecovery } from '../desktop/main-window-recovery.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const quitting of [false, true]) test(`renderer replacement retires the pending ${quitting ? 'quit' : 'window close'}`, () => {
 	const close = new DesktopMainWindowClose();
@@ -48,8 +49,7 @@ test('Quit upgrades a pending close for the same live renderer and Cancel clears
 
 test('unexpected renderer loss drains ownership before one trusted reload', async () => {
 	const events: string[] = [];
-	let releaseCleanup: (() => void) | undefined;
-	const cleanupBarrier = new Promise<void>((resolve) => { releaseCleanup = resolve; });
+	const { promise: cleanupBarrier, resolve: releaseCleanup } = createTestDeferred<void>();
 	const recovery = new DesktopMainWindowRecovery({
 		cleanup: async () => { events.push('cleanup'); await cleanupBarrier; },
 		reload: async () => { events.push('reload'); },

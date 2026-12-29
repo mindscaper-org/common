@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { AudiocomApiError, assertAudiocomAuthorizationUrl, createAudiocomApiClient } from '../src/common/editor/controller/import/internal/audiocom-api-client.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const location = { origin: 'https://soundscaper.org', protocol: 'https:' };
 const result = {
@@ -114,8 +115,7 @@ test('rejects a local authorization issuer that differs from server configuratio
 
 test('cancelling one provider lookup does not cancel the next restored-session search', async () => {
 	let lookups = 0;
-	let lookupStarted!: () => void;
-	const started = new Promise<void>(resolve => { lookupStarted = resolve; });
+	const { promise: started, resolve: lookupStarted } = createTestDeferred<void>();
 	const first = new AbortController();
 	const client = createAudiocomApiClient({ location, fetch: async (input, init) => {
 		if (String(input).endsWith('/usage') && ++lookups === 1) {

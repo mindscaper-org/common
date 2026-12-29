@@ -8,6 +8,7 @@ import type {
 	LocalModelManagerModel,
 } from '../src/common/editor/ui/local-model-manager-bridge.ts';
 import { createLocalModelManagerStore } from '../src/common/editor/ui/local-model-manager-store.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const MODELS = ['speech-model', 'vad-model'].map((modelId) => Object.freeze({
 	modelId, version: '1.0.0', task: 'speech-recognition', availability: 'installable' as const,
@@ -15,9 +16,7 @@ const MODELS = ['speech-model', 'vad-model'].map((modelId) => Object.freeze({
 } satisfies LocalModelManagerModel));
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

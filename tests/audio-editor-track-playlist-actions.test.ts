@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTrackPlaylistActionFacade } from '../src/common/editor/controller/track-audio/track-playlist-action-facade.ts';
 import type { TrackPlaylistCommand } from '../src/common/editor/commands/track-playlist.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('playlist creation waits for pending edits and uses the original project and track authority', async () => {
 	let project = { id: 'p', schemaFamily: 'soundscaper', tracks: [{ id: 't', type: 'audio', locked: false }] };
-	let release: (() => void) | undefined;
-	const ready = new Promise<void>(resolve => { release = resolve; });
+	const { promise: ready, resolve: release } = createTestDeferred<void>();
 	const commands: TrackPlaylistCommand[] = [];
 	let id = 0;
 	const actions = createTrackPlaylistActionFacade({ getProject: () => project, createId: () => `id-${++id}`,

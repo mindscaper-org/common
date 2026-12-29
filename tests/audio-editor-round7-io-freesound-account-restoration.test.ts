@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const origin of ['initial', 'connect'] as const) {
 for (const changeAccount of [false, true]) {
 for (const expired of changeAccount ? [false, true] : [false]) test(`${origin} pending upload ${expired ? 'expiry' : 'restoration'} ${changeAccount ? 'cannot cross an ordinary sign-out and reconnection' : 'completes for its original account'}`, async () => {
 	let releaseFirst!: (response: Response) => void;
-	let firstRequested!: () => void;
-	const pendingRequest = new Promise<void>(resolve => { firstRequested = resolve; });
+	const { promise: pendingRequest, resolve: firstRequested } = createTestDeferred<void>();
 	let requests = 0;
 	let attempts = 0;
 	const client = createFreesoundApiClient({

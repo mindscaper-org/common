@@ -19,6 +19,7 @@ import {
 	FramescaperNativeWatchRepository,
 } from '../desktop/native-services-watch-repository.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const IDENTITY = { schemaFamily: 'framescaper', schemaVersion: 1 } as const;
 const WORKSPACE = { ...IDENTITY, open: true, writable: true, binId: 'project-bin' as const };
@@ -66,10 +67,8 @@ test('a disabled or revoked watch rule cannot offer bytes after its active probe
 			grantId, rootPath: '/authorized', volumeIdentity: 'volume', directoryIdentity: 'directory', authorizedAtMs: 0,
 		}, scope.lease, 0);
 		scope.addRule(ruleId, grantId);
-		let entered!: () => void;
-		const probeEntered = new Promise<void>((resolve) => { entered = resolve; });
-		let release!: () => void;
-		const releaseProbe = new Promise<void>((resolve) => { release = resolve; });
+		const { promise: probeEntered, resolve: entered } = createTestDeferred<void>();
+		const { promise: releaseProbe, resolve: release } = createTestDeferred<void>();
 		let offers = 0;
 		const reconciler = new FramescaperNativeWatchReconciler({
 			...scope.ports,

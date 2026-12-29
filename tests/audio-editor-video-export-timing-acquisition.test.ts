@@ -10,6 +10,7 @@ import {
 } from '../src/common/editor/video-source-timing-view.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createVideoTimingAssetPublication } from '../src/common/editor/video-timing-asset.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const CFR_SHA256 = '31'.repeat(32);
 const VFR_SHA256 = '32'.repeat(32);
@@ -120,8 +121,7 @@ test('required export timing IDs must name active visible video sources', async 
 
 test('export timing captures source identity before asynchronous VFR loading', async () => {
 	const fixture = timingFixture();
-	let continueLoad!: () => void;
-	const gate = new Promise<void>((resolve) => { continueLoad = resolve; });
+	const { promise: gate, resolve: continueLoad } = createTestDeferred<void>();
 	const acquisition = acquireVideoExportTimingIndexes(
 		fixture.project,
 		{

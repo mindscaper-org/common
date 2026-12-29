@@ -33,6 +33,7 @@ import type {
 import type { LocalAssistanceSnapshot } from '../src/common/editor/ui/local-assistance-session-types.ts';
 import { digestMediaContent } from '../src/common/media/content-digest.ts';
 import { assistanceWorkflowFixture, WORKFLOW_JOB_ID } from './helpers/assistance-workflow-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the menu dialog opens Guided and exposes its recipes before explicit Advanced opt-in', () => {
 	const guided = createLocalAssistanceGuidedSessionStore({ bridge: null, preparation: null });
@@ -493,8 +494,7 @@ test('Guided acceptance publishes only checked choices and retries failed native
 });
 
 function deferred<Value>(): Readonly<{ readonly promise: Promise<Value>; readonly resolve: (value: Value) => void }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }
 

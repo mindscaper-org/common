@@ -13,6 +13,7 @@ import {
 	type ProjectBinLinkedAudioRelinkLocator,
 } from '../../src/common/editor/controller/import/internal/project-bin/project-bin-linked-audio-relink-service.ts';
 import { PROJECT_BIN_LINKED_VIDEO_RELINK_TASK } from '../../src/common/editor/controller/import/project-bin-linked-video-relink-service.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export const OLD_LOCATOR = Object.freeze({
 	locatorId: 'locator_audio_relink_original_01',
@@ -230,11 +231,6 @@ export function changedAudioFile(): File {
 }
 
 export function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

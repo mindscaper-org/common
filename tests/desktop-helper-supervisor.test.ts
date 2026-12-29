@@ -14,6 +14,7 @@ import {
 	settled,
 	supervisionCause,
 } from './helpers/helper-supervisor-double.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('helper supervisor completes a verified round trip and admits one job at a time', async () => {
 	const { supervisor, channels, latest } = createHarness();
@@ -107,8 +108,7 @@ test('a queued job cancelled while it waits its turn is never posted', async () 
 
 test('helper supervisor cannot resume verification or spawn after disposal', { timeout: 1_000 }, async () => {
 	for (const phase of ['verification', 'spawn'] as const) {
-		let release: () => void = () => undefined;
-		const gate = new Promise<void>((resolve) => { release = resolve; });
+		const { promise: gate, resolve: release } = createTestDeferred<void>();
 		const { supervisor, channels } = createHarness({
 			verifyBinary: phase === 'verification' ? () => gate : undefined,
 			completeSpawn: phase === 'spawn' ? async (channel) => { await gate; return channel; } : undefined,

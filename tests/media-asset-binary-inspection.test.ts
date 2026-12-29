@@ -7,6 +7,7 @@ import { mediaAssetChunkKey, type MediaAssetChunkRead } from '../src/common/edit
 import { MEDIA_ASSET_CHUNK_STORAGE_TYPE, MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import type { OpfsBinaryInspection } from '../src/common/editor/storage/opfs-binary-inspection.ts';
 import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TOKEN = 'retained-chunk-token', SOURCE = 'original-asset';
 function row(bytes: number): StorageRecord {
@@ -28,8 +29,7 @@ function fixture(records: readonly MediaAssetChunkRead[] = [], probe?: () => Pro
 	return { ports, calls };
 }
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(accept => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
 }
 

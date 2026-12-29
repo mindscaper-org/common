@@ -13,6 +13,7 @@ import { convertCrossProductEditableCopy } from
 	'../src/common/transfer/cross-product-handoff-conversion.ts';
 import type { TransferRuntime } from '../src/common/transfer/transfer-session.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type SaveRequest = Parameters<CrossProductHandoffActionScope['fileService']['saveFile']>[0];
 
@@ -169,8 +170,7 @@ class StreamArchiveBlob extends Blob {
 }
 
 test('an abort while reading the archive cancels and unlocks its stream before saving', async () => {
-	let readerStarted!: () => void;
-	const started = new Promise<void>((resolve) => { readerStarted = resolve; });
+	const { promise: started, resolve: readerStarted } = createTestDeferred<void>();
 	let streamController!: ReadableStreamDefaultController<Uint8Array<ArrayBuffer>>;
 	const cancelled: unknown[] = [];
 	const stream = new ReadableStream<Uint8Array<ArrayBuffer>>({

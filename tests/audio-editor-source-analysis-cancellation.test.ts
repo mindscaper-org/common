@@ -9,6 +9,7 @@ import {
 	type SourceLifecycleServiceRuntime,
 } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { EditorDisposedError } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface Peaks { readonly levels: readonly number[]; readonly rms: boolean; }
 const cachedPeaks: Peaks = Object.freeze({ levels: [1], rms: true });
@@ -16,12 +17,7 @@ const generatedPeaks: Peaks = Object.freeze({ levels: [2], rms: true });
 type WaveformPhase = 'generation' | 'cache write' | 'legacy cleanup';
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<Value>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

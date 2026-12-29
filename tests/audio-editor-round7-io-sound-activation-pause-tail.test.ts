@@ -6,6 +6,7 @@ import { createRecordingController } from '../src/common/editor/recording.js';
 import { StreamingRecorderProcessor } from '../src/common/editor/recording-worklet.js';
 import { createSoundActivatedRecordingCaptureSession } from '../src/common/editor/controller/recording/internal/sound-activation/sound-activated-recording-capture-session.ts';
 import type { RecordingCaptureChunk } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface WorkletMessage extends Readonly<Record<string, unknown>> { readonly type: string; }
 interface Processor {
@@ -30,8 +31,7 @@ async function createCapture(enabled = true) {
 		getAddTimestamps: () => true,
 		setState: (_source, state) => { observed.push(state); },
 	} : undefined, { sourceKey: 'device:default', kind: 'device', sampleRate: 48_000, channelCount: 1 }, () => true);
-	let firstWrite: (() => void) | undefined;
-	const firstWritten = new Promise<void>(resolve => { firstWrite = resolve; });
+	const { promise: firstWritten, resolve: firstWrite } = createTestDeferred<void>();
 	const node = { connect() {}, disconnect() {}, port: {
 		onmessage: null as null | ((event: Readonly<{ data: WorkletMessage }>) => void),
 		postMessage(message: WorkletMessage) { processor.port.onmessage({ data: message }); }, start() {},

@@ -19,12 +19,12 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const DIGEST = 'cd'.repeat(32);
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

@@ -14,6 +14,7 @@ import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createDefaultMixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import { PROJECT_AUDIO_FALLBACK_INTEGRITY_ERROR_CODE } from '../src/common/editor/project-fallback-integrity.ts';
 import { createWavStreamEncoder, encodeWav } from '../src/common/editor/wav.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type NativeFormat = 'aiff' | 'bwf' | 'bw64' | 'wav';
 
@@ -536,8 +537,7 @@ function projectFixture(frameCount: number, adm: boolean) {
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
-	let resolve: (() => void) | undefined;
-	const promise = new Promise<void>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve: () => { resolve?.(); } };
 }
 

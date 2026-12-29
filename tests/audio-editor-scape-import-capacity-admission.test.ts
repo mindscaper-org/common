@@ -17,6 +17,7 @@ import {
 	createBaselineAudioEditorProject as createCurrentAudioEditorProject,
 	importBaselineScapeProject as importScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -333,8 +334,7 @@ test('copy and replace imports each charge the full incoming asset size', async 
 
 test('cancellation abandons a signal-ignoring storage estimate before asset extraction', async () => {
 	let resolveEstimate: ((value: CapacityEstimate) => void) | undefined;
-	let markEstimateStarted: (() => void) | undefined;
-	const estimateStarted = new Promise<void>((resolve) => { markEstimateStarted = resolve; });
+	const { promise: estimateStarted, resolve: markEstimateStarted } = createTestDeferred<void>();
 	const estimate = new Promise<CapacityEstimate>((resolve) => { resolveEstimate = resolve; });
 	let assetExtractions = 0;
 	let readerCloseCalls = 0;

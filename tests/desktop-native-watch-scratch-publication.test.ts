@@ -40,6 +40,7 @@ import {
 } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-project-native-media.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const GRANT_ID = 'f'.repeat(32);
 const ROOT = '/volumes/ingest';
@@ -239,10 +240,8 @@ test('watch shutdown closes hint sources immediately and drains an in-progress r
 		binId: 'project-bin',
 		extensions: ['mov'], createdAtMs: 0,
 	}, lease, 0);
-	let enterSecond!: () => void;
-	const secondEntered = new Promise<void>((resolve) => { enterSecond = resolve; });
-	let releaseSecond!: () => void;
-	const secondBarrier = new Promise<void>((resolve) => { releaseSecond = resolve; });
+	const { promise: secondEntered, resolve: enterSecond } = createTestDeferred<void>();
+	const { promise: secondBarrier, resolve: releaseSecond } = createTestDeferred<void>();
 	let sweeps = 0;
 	let watcherClosed = false;
 	const coordinator = new FramescaperNativeWatchCoordinator({

@@ -6,6 +6,7 @@ import { createImportVideoFile } from '../src/common/editor/controller/import/in
 import { claimProtectedSources } from '../src/common/editor/controller/import/internal/protected-source-claims.ts';
 import { registeredVideoTimingIndex, registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { createFixture } from './helpers/audio-editor-source-import-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('required video activation waits before staging restores sources without delaying ordinary import or awaiting derivatives', { timeout: 2_000 }, async () => {
 	const fixture = exactFixture();
@@ -125,7 +126,6 @@ function exactFixture() {
 
 function exactFile() { return new File([Uint8Array.of(1, 2, 3)], 'replacement.mp4', { type: 'video/mp4' }); }
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(complete => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

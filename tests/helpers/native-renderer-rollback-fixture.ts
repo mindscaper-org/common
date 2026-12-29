@@ -3,6 +3,7 @@ import { EditorProjectGeneration } from '../../src/common/editor/controller/shar
 import type { EnginePublicApi } from '../../src/common/editor/engine/public-api.ts';
 import { createDefaultMixerGraphV21 } from '../../src/common/editor/mixer-graph-v21.ts';
 import type { NativeAudioSessionOpenRequestV1, SoundscaperNativeServicesBridge } from '../../src/common/editor/ui/soundscaper-native-services-bridge.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 let fixtureSequence = 0;
 
@@ -285,8 +286,7 @@ function audioNode(): AudioNode {
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
-	let settle = (): void => undefined;
-	const promise = new Promise<void>((resolve) => { settle = resolve; });
+	const { promise, resolve: settle } = createTestDeferred<void>();
 	return Object.freeze({ promise, resolve: () => settle() });
 }
 

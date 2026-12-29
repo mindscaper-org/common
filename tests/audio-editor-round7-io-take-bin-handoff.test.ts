@@ -7,6 +7,7 @@ import { EditorControllerLifetime } from '../src/common/editor/controller/shared
 import { createTakeCompPreviewService } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-preview-service.ts';
 import { createTakeCompService } from '../src/common/editor/controller/track-audio/internal/take-comp/take-comp-service.ts';
 import { createCycleProducedTakeFixture } from './helpers/cycle-produced-take-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const mode of ['complete', 'cancel', 'failure'] as const) {
 	test(`recorded take audition retires the previous transport before starting (${mode})`, async context => {
@@ -15,8 +16,7 @@ for (const mode of ['complete', 'cancel', 'failure'] as const) {
 		const project = fixture.project;
 		const original = structuredClone(project);
 		const lifetime = new EditorControllerLifetime();
-		let release: (() => void) | undefined;
-		const retiring = new Promise<void>(resolve => { release = resolve; });
+		const { promise: retiring, resolve: release } = createTestDeferred<void>();
 		let binAudible = true;
 		const retired = retiring.then(() => {
 			if (mode === 'failure') throw new Error('Previous audition could not retire.');

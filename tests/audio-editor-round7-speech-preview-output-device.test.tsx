@@ -8,6 +8,7 @@ import { AudioEditorListeningGainContext, AudioEditorListeningOutputDeviceContex
 	AudioEditorListeningPreview } from '../src/common/editor/ui/audio-editor-listening-preview.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const initialOutput of ['', 'speakers-a', 'native:asio']) test(`mounted listening media routes initial/live output ${initialOutput || 'default'} while preserving gain and paused transport`, async () => {
 	const dom = installReactTestDom();
@@ -58,8 +59,7 @@ test('mounted native speech controls wait for the latest speaker allocation and 
 	const restorePriorMedia = captureTestProperty(globalThis, 'HTMLMediaElement');
 	const priorSink = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'setSinkId');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
-	let releaseFirst: (() => void) | undefined;
-	const firstOutput = new Promise<void>(resolve => { releaseFirst = resolve; });
+	const { promise: firstOutput, resolve: releaseFirst } = createTestDeferred<void>();
 	let rejectRetired: ((error: Error) => void) | undefined;
 	const retiredOutput = new Promise<void>((_resolve, reject) => { rejectRetired = reject; });
 	void retiredOutput.catch(() => undefined);

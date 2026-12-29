@@ -8,6 +8,7 @@ import {
 	createOpenFxHelperWorker,
 	openFxHelperTransferredPortCount,
 } from '../desktop/openfx-helper-worker.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('an OpenFX utility worker negotiates only its configured process kind', () => {
 	for (const [mode, kind] of [['scanner', 'ofx-scan'], ['runtime', 'ofx-host']] as const) {
@@ -97,8 +98,7 @@ test('OpenFX cancellation quiesces before acknowledgement without closing runner
 	const posted: Array<Record<string, unknown>> = [];
 	const port = new ClosePort();
 	let heartbeat: () => void = () => assert.fail('the worker did not install its heartbeat');
-	let finishJob: (value: unknown) => void = () => undefined;
-	const completion = new Promise<unknown>((resolve) => { finishJob = resolve; });
+	const { promise: completion, resolve: finishJob } = createTestDeferred<unknown>();
 	const worker = createOpenFxHelperWorker({
 		mode: 'scanner',
 		post: (message) => posted.push(message as Record<string, unknown>),

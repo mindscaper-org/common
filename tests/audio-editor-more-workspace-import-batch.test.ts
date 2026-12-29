@@ -9,6 +9,7 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { isWebFileLimitFailure } from '../src/common/editor/web-file-limit-failure.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('an unreadable project leaves later projects in the same file batch available to open', async () => {
 	const attempted: string[] = [];
@@ -76,8 +77,7 @@ for (const destination of ['another tab', 'reopened tab'] as const) {
 		const generation = new EditorProjectGeneration();
 		generation.activate(project.id);
 		const attempted: string[] = [];
-		let resolveImport!: () => void;
-		const mediaFinished = new Promise<void>(resolve => { resolveImport = resolve; });
+		const { promise: mediaFinished, resolve: resolveImport } = createTestDeferred<void>();
 		const pending = importWorkspaceRoutedFiles({
 			controller: {
 				get project() { return project; },

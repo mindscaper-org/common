@@ -19,6 +19,7 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const NOW = '2026-08-12T18:00:00.000Z';
 const SOURCE_SHA256 = 'ab'.repeat(32);
@@ -28,8 +29,7 @@ const TEMPO_MAP = {
 };
 
 function deferred() {
-	let resolve: () => void = () => undefined;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 
@@ -145,8 +145,7 @@ test('bounded groove application and clear are concretely reachable on the selec
 });
 
 test('late analysis cannot author a clip after selection authority changes', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const fixture = compositionFixture({
 		analyze: async (channels, options) => {
 			await gate;
@@ -326,8 +325,7 @@ function compositionFixture(options: Readonly<{
 	const pcmEvents: string[] = [];
 	const processing: boolean[] = [];
 	let analysisProcessing = false;
-	let resolveRangeStarted!: () => void;
-	const rangeStarted = new Promise<void>((resolve) => { resolveRangeStarted = resolve; });
+	const { promise: rangeStarted, resolve: resolveRangeStarted } = createTestDeferred<void>();
 	const analysisStore = {
 		loadAnalysis: async (key: string) => cache.get(key) ?? null,
 		saveAnalysis: async (key: string, value: unknown) => { cache.set(key, value); },

@@ -8,6 +8,7 @@ import {
 	createTakeCycleOpenRecoveryCoordinator,
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-open-recovery-coordinator.ts';
 import { recoverySurfaceAfterClose } from '../src/common/editor/ui/recovery-surface-close.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('pending open freezes exact authority and defers every post-open mutation', async () => {
 	const fixture = coordinatorFixture(pending('project-a', 'token-a'));
@@ -260,7 +261,6 @@ function pending(projectId: string, recoveryToken: string): TakeCyclePendingOpen
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

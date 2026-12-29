@@ -14,6 +14,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a meter Position choice does not continually retry a refused workspace save', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -36,8 +37,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 	const pending: Promise<unknown>[] = [];
 	const errors: unknown[] = [];
 	const saveSetting = store.saveSetting.bind(store);
-	let release: (() => void) | undefined;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	store.saveSetting = async (key: string, value: unknown) => {
 		if (refused && key === 'audio-editor-preferences-v1') {
 			attempts += 1;

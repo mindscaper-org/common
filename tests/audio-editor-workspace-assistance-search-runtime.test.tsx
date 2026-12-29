@@ -6,6 +6,7 @@ import React, { act } from 'react';
 
 import { useWorkspaceAssistanceSearchRuntime } from '../src/common/editor/ui/workspace/useWorkspaceAssistanceSearchRuntime.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a superseded assistance-search session contains disposal rejection and leaves the latest open ready', async () => {
 	const dom = installReactTestDom();
@@ -57,7 +58,6 @@ function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	resolve(value: Value): void;
 } {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((next) => { resolve = next; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

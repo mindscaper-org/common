@@ -9,6 +9,7 @@ import { createAudioSource, createAudioTrack } from '../src/common/editor/projec
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 	test(`take group removal preserves the ${destination} focus destination after completion`, async () => {
@@ -17,8 +18,7 @@ for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-		let finish: () => void = () => undefined;
-		const pending = new Promise<void>(resolve => { finish = resolve; });
+		const { promise: pending, resolve: finish } = createTestDeferred<void>();
 		const removed: string[] = [];
 		const controller = { actions: { takeComp: {
 			auditionTake() {}, auditionLane() {}, stopAudition() {}, promoteTake() {},

@@ -21,6 +21,7 @@ import LocalModelManagerDialog, {
 } from '../src/common/editor/ui/dialogs/LocalModelManagerDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const INSTALLABLE_MODEL = Object.freeze({
 	modelId: 'parakeet-tdt-0.6b-v2',
@@ -60,12 +61,7 @@ function status(models: readonly LocalModelManagerModel[] = [INSTALLABLE_MODEL])
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	let reject: (reason?: unknown) => void = () => undefined;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

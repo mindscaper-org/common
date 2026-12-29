@@ -12,6 +12,7 @@ import { createExportPlan } from '../src/common/editor/export.js';
 import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { applyMediaChannelMapping } from '../src/common/editor/media-export.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const FORMAT_CASES: readonly Readonly<{
 	format: DirectCompressedFormat;
@@ -390,7 +391,6 @@ function assertOrdered(events: readonly string[], before: string, after: string,
 }
 
 function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {
-	let resolve!: () => void;
-	const promise = new Promise<void>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

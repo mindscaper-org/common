@@ -7,6 +7,7 @@ import { createFileSizeWarningConfirmation } from '../src/common/editor/controll
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_MEMORY_STREAM_MAXIMUM_BYTES, MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/media-asset-write-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const expectedBytes = MEDIA_ASSET_MEMORY_STREAM_MAXIMUM_BYTES + 1;
 const expectedSha256 = '0'.repeat(64);
@@ -56,8 +57,7 @@ test('production ephemeral media storage declines before retaining any body chun
 test('maintenance cancels a pending memory warning and prevents late admission', async () => {
 	const confirmation = createFileSizeWarningConfirmation();
 	const resources = createControllerResources({ confirmFileSizeWarning: confirmation.confirm }, callbacks);
-	let prompted!: () => void;
-	const ready = new Promise<void>((resolve) => { prompted = resolve; });
+	const { promise: ready, resolve: prompted } = createTestDeferred<void>();
 	const unsubscribe = confirmation.subscribe(prompted);
 	try {
 		const operation = resources.store.beginMediaAssetWrite('cancelled-ephemeral-size-warning', {}, { expectedBytes, expectedSha256 });

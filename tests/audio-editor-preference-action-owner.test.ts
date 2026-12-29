@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGroupedEditorActions } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('default-view changes persist the preference and update the active view before finishing', async () => {
 	const calls: unknown[][] = [];
-	let resolveUpdate: (() => void) | undefined;
-	const updated = new Promise<void>((resolve) => { resolveUpdate = resolve; });
+	const { promise: updated, resolve: resolveUpdate } = createTestDeferred<void>();
 	const runtime = createActionFacadeRuntime();
 	const actions = createGroupedEditorActions(new Proxy(runtime, {
 		get(target, name, receiver) {

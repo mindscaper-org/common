@@ -16,6 +16,7 @@ import {
 	createDeferredEditorExportService,
 	type DeferredEditorExportModule,
 } from '../src/common/editor/controller/export/deferred-export-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('effect implementations load only on invocation and cache their modules and Nyquist client', async () => {
 	const calls = { audacity: 0, selection: 0, pffft: 0, parametricEq: 0, spectral: 0, nyquist: 0 };
@@ -90,8 +91,7 @@ test('effect loader failures preserve the original rejection', async () => {
 });
 
 test('disposing during a deferred Nyquist load never evaluates a late client', async () => {
-	let releaseModule!: (module: unknown) => void;
-	const modulePromise = new Promise<unknown>((resolve) => { releaseModule = resolve; });
+	const { promise: modulePromise, resolve: releaseModule } = createTestDeferred<unknown>();
 	const calls: string[] = [];
 	const runtime = createDeferredEffectRuntime({
 		nyquist: () => modulePromise as ReturnType<DeferredEffectModuleLoaders['nyquist']>,

@@ -6,6 +6,7 @@ import { createImportVideoFile } from '../src/common/editor/controller/import/in
 import { createFixture, videoFile } from './helpers/audio-editor-source-import-fixture.ts';
 import { registeredVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { isVideoTimingIndexVerifiedForReference } from '../src/common/editor/video-timing-asset.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('video clips are editable before preview activation finishes', { timeout: 2_000 }, async () => {
 	const fixture = createFixture();
@@ -331,8 +332,6 @@ test('repeated capture failures stop the filmstrip while waveform analysis succe
 });
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((yes, no) => { resolve = yes; reject = no; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

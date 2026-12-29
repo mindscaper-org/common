@@ -6,6 +6,7 @@ import test from 'node:test';
 import { resolveLocalAssistanceBridge } from
 	'../src/common/editor/assistance/local-assistance-bridge.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const NOW = Date.now();
 const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
@@ -96,8 +97,7 @@ test('renderer cancels stale native query work and types unavailable installed m
 		&& (error as { reason?: unknown }).reason === 'query-models-unavailable'));
 
 	let rejectQuery!: (reason: unknown) => void;
-	let queryEntered!: () => void;
-	const entered = new Promise<void>((resolve) => { queryEntered = resolve; });
+	const { promise: entered, resolve: queryEntered } = createTestDeferred<void>();
 	const cancellable = resolveLocalAssistanceBridge(raw({
 		open: async () => SESSION, authorize: async () => SESSION, revoke: async () => true,
 		query: () => new Promise((_resolve, reject) => {

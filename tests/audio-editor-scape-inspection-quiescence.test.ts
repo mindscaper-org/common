@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createScapeInspectionQuiescence } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a fence drains every admitted inspection generation after replacement', async () => {
 	const quiescence = createScapeInspectionQuiescence();
@@ -179,11 +180,6 @@ async function settlesByNextTurn(promise: Promise<unknown>): Promise<boolean> {
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	let reject: (reason?: unknown) => void = () => undefined;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }

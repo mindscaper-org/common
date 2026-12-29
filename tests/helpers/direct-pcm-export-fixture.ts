@@ -4,6 +4,7 @@ import type { ExportServiceRuntime } from '../../src/common/editor/controller/ex
 import { encodeAiff } from '../../src/common/editor/aiff.js';
 import { encodeWav } from '../../src/common/editor/wav.js';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export interface TestPlan extends Record<string, unknown> {
 	mode: string;
@@ -91,8 +92,7 @@ export interface DirectExportFixture {
 }
 
 export function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
-	let resolve: (() => void) | undefined;
-	const promise = new Promise<void>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve: () => { resolve?.(); } };
 }
 

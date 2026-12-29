@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/controller/analysis/transient-analysis-service.ts';
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { transientAnalysisIdentity } from '../src/common/editor/storage/transient-analysis-cache.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOURCE_SHA256 = 'ab'.repeat(32);
 
@@ -163,8 +164,7 @@ test('rejects a result when the clip changes across the PCM read boundary', asyn
 });
 
 test('project activation invalidates late detector completion', async () => {
-	let release!: () => void;
-	const detectorGate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: detectorGate, resolve: release } = createTestDeferred<void>();
 	const fixture = createFixture({
 		analyze: async (channels, options, signal) => {
 			await detectorGate;
@@ -249,8 +249,7 @@ function createFixture(options: Readonly<{
 	const lifetime = new EditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('project-1');
-	let resolveRead!: () => void;
-	const readStarted = new Promise<void>((resolve) => { resolveRead = resolve; });
+	const { promise: readStarted, resolve: resolveRead } = createTestDeferred<void>();
 	const reads: Array<{ sourceId: string; startFrame: number; endFrame: number }> = [];
 	const saved = new Map<string, Record<string, unknown>>();
 	const deleted: string[] = [];

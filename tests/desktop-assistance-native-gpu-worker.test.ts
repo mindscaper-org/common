@@ -18,6 +18,7 @@ import {
 	VULKAN_TARGETS,
 	type NativeFamily,
 } from './helpers/desktop-assistance-native-gpu-worker-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const FAMILIES = ['whisper-cpp', 'llama-cpp'] as const;
 
@@ -144,8 +145,7 @@ for (const family of FAMILIES) {
 
 	test(`${family} cancellation of the Vulkan companion never retries on CPU`, async (context) => {
 		const fixture = await nativeGpuWorkerFixture(context, family);
-		let started: (() => void) | undefined;
-		const startedPromise = new Promise<void>((resolve) => { started = resolve; });
+		const { promise: startedPromise, resolve: started } = createTestDeferred<void>();
 		const children: NativeGpuTestChild[] = [];
 		const spawn: AssistanceLlamaCppSpawn = () => {
 			const child = new NativeGpuTestChild();

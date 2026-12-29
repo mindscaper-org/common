@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createPreparedProjectSources, type PreparedProjectSourceEntry } from '../src/common/editor/controller/source/internal/prepared-project-sources.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('prepared provider publication transfers ownership before awaiting prior cleanup', async () => {
 	const cleanup = deferred<void>();
@@ -341,8 +342,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	let resolvePromise: ((value: Value) => void) | undefined;
-	const promise = new Promise<Value>((resolve) => { resolvePromise = resolve; });
+	const { promise, resolve: resolvePromise } = createTestDeferred<Value>();
 	return {
 		promise,
 		resolve(value) {

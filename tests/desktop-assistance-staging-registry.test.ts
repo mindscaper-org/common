@@ -20,6 +20,7 @@ import {
 	AssistanceStagingRegistry,
 	type AssistanceStagingRegistryOptions,
 } from '../desktop/assistance-staging-registry.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ID = /^[a-f\d]{40}$/u;
 
@@ -151,8 +152,7 @@ test('AbortSignal cancellation closes a pending source and rolls back its privat
 		maximumAggregateBytesPerJob: 8,
 	});
 	const jobId = await registry.createJob();
-	let started!: () => void;
-	const sourceStarted = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: sourceStarted, resolve: started } = createTestDeferred<void>();
 	let returned = false;
 	const source: AsyncIterable<Uint8Array> = Object.freeze({
 		[Symbol.asyncIterator]() {
@@ -236,8 +236,7 @@ test('duplicate minted identities are skipped and an output grant and claim sett
 test('job release aborts active staging, removes all custody atomically, and is idempotent', async (t) => {
 	const { registry, root } = await fixture(t);
 	const jobId = await registry.createJob();
-	let started!: () => void;
-	const sourceStarted = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: sourceStarted, resolve: started } = createTestDeferred<void>();
 	const source: AsyncIterable<Uint8Array> = Object.freeze({
 		async *[Symbol.asyncIterator]() {
 			started();

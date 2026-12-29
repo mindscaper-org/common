@@ -15,6 +15,7 @@ import {
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('committed cache preparation preserves authoritative retention and materializes exact entries', async () => {
 	const project = projectFixture();
@@ -411,7 +412,6 @@ function audioBufferFixture(
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

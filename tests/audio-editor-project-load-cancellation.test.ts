@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import type { EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { ProjectRepository } from '../src/common/editor/storage/project-repository.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 class ReadTrackingMap extends Map<string, unknown> {
 	reads = 0;
@@ -111,8 +112,7 @@ function deferred<Value>(): Readonly<{
 	promise: Promise<Value>;
 	resolve(value: Value): void;
 }> {
-	let resolvePromise: ((value: Value) => void) | undefined;
-	const promise = new Promise<Value>((resolve) => { resolvePromise = resolve; });
+	const { promise, resolve: resolvePromise } = createTestDeferred<Value>();
 	return Object.freeze({
 		promise,
 		resolve(value: Value) {

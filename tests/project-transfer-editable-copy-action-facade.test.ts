@@ -5,10 +5,10 @@ import test from 'node:test';
 
 import { createCrossProductHandoffActionFacade } from
 	'../src/common/editor/controller/document/cross-product-handoff-action-facade.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('the desktop action facade owns one cancellable operation and clears it after abort', async () => {
-	let started!: () => void;
-	const operationStarted = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: operationStarted, resolve: started } = createTestDeferred<void>();
 	const facade = createCrossProductHandoffActionFacade({
 		copy: { projectSaving: 'Saving project' },
 		getProject: () => null,

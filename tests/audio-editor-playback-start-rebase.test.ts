@@ -8,6 +8,7 @@ import { ScheduledParameterRegistry } from '../src/common/editor/engine/schedule
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 type ParamProbe = AudioParam & { events: readonly unknown[][] };
 type GainProbe = ReturnType<MockAudioContext['createGain']> & { gain: ParamProbe };
 
@@ -118,10 +119,8 @@ test('project gain and delayed registry automation replace the complete old wind
 test('cancellation while the recorder confirms its boundary retires unstarted sources before playback', async () => {
 	const f = fixture({ mixed: true });
 	const abort = new AbortController();
-	let entered!: () => void;
-	const ready = new Promise<void>(resolve => { entered = resolve; });
-	let release!: (time: number) => void;
-	const confirmation = new Promise<number>(resolve => { release = resolve; });
+	const { promise: ready, resolve: entered } = createTestDeferred<void>();
+	const { promise: confirmation, resolve: release } = createTestDeferred<number>();
 	const operation = scheduleProjectClips({ ...scheduleOptions(f), signal: abort.signal,
 		onBeforeStart: candidate => { entered(); assert.equal(candidate, .02); return confirmation; } });
 	await ready;

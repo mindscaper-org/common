@@ -5,6 +5,7 @@ import test from 'node:test';
 import { connectControllerNativeRenderInput } from '../src/common/editor/controller/composition/native-render-input-composition.ts';
 import { createProductNativeRenderInputAuthorityBinding } from '../src/common/editor/controller/composition/product-native-render-input-authority.ts';
 import { EditorControllerLifetime, EditorProjectGeneration, EDITOR_PROJECT_TASK_SCOPE } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	const binding = createProductNativeRenderInputAuthorityBinding();
@@ -14,8 +15,7 @@ function fixture() {
 	projectGeneration.activate(project.id);
 	const buffers = new Map<string, AudioBuffer>();
 	let renders = 0;
-	let completeRender: () => void = () => undefined;
-	const rendering = new Promise<void>(resolve => { completeRender = resolve; });
+	const { promise: rendering, resolve: completeRender } = createTestDeferred<void>();
 	connectControllerNativeRenderInput(binding, {
 		lifetime, projectGeneration, getProject: () => project, cloneProject: structuredClone, sourceBuffers: buffers,
 		async renderSnapshot(_project, _range, input, signal) {

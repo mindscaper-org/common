@@ -13,6 +13,7 @@ import {
 	projectVampAnalyzerScanForRenderer,
 	validateHelperVampAnalyzerScanResult,
 } from '../desktop/vamp-analyzer-scan-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const OWNER = {};
 const ROOT = Object.freeze({
@@ -98,8 +99,7 @@ test('Vamp scan service requires consent, resolves only main-owned roots, and re
 
 test('Vamp scanner faults quarantine only their root and owner revocation cancels an in-flight scan', async () => {
 	const quarantined: Array<readonly [string, string]> = [];
-	let release: ((value: unknown) => void) | undefined;
-	const pending = new Promise((resolve) => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred();
 	const service = new DesktopVampAnalyzerScanService({
 		supervisor: {
 			runJob: async ({ signal }) => {

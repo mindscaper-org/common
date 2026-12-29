@@ -7,6 +7,7 @@ import { validateStreamedAudioOutput } from '../src/common/editor/browser-stream
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('continuous native AAC export binds its exact source frames to the padded MP4 packets', async () => {
 	await withNativeAacFixture(1_024, async (seen) => {
@@ -100,10 +101,8 @@ test('native streamed AAC cancellation during a stuck flush settles and closes r
 test('native streamed AAC cancellation while mux finalization is blocked settles after native resources close', async () => {
 	const controller = new AbortController();
 	const reason = new DOMException('Cancelled during AAC mux finalization.', 'AbortError');
-	let unblock!: () => void;
-	const blocked = new Promise<void>((resolve) => { unblock = resolve; });
-	let started!: () => void;
-	const writing = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: blocked, resolve: unblock } = createTestDeferred<void>();
+	const { promise: writing, resolve: started } = createTestDeferred<void>();
 	let writes = 0;
 	await withNativeAacFixture(0, async (seen) => {
 		const encoding = encodeFixture(1_024, undefined, controller.signal, { async write() {
@@ -122,10 +121,8 @@ test('native streamed AAC cancellation while mux finalization is blocked settles
 
 test('native AAC failure while a fragment write is blocked rejects without awaiting storage or writing later fragments', async () => {
 	const reason = new Error('Native AAC failed during a blocked fragment write.');
-	let unblock!: () => void;
-	const blocked = new Promise<void>((resolve) => { unblock = resolve; });
-	let started!: () => void;
-	const writing = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: blocked, resolve: unblock } = createTestDeferred<void>();
+	const { promise: writing, resolve: started } = createTestDeferred<void>();
 	let writes = 0;
 	await withNativeAacFixture(0, async (seen) => {
 		const encoding = encodeFixture(96_000, undefined, undefined, { async write() {

@@ -28,6 +28,7 @@ import {
 } from './react-test-dom.ts';
 import { captureTestProperty } from './test-property-override.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 type MacroProject = ReturnType<typeof macroProject>;
 
@@ -361,11 +362,6 @@ export function deferred<Value>(): Readonly<{
 	readonly resolve: (value: Value) => void;
 	readonly reject: (cause: unknown) => void;
 }> {
-	let resolve!: (value: Value) => void;
-	let reject!: (cause: unknown) => void;
-	const promise = new Promise<Value>((accept, decline) => {
-		resolve = accept;
-		reject = decline;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve, reject });
 }

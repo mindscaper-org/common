@@ -42,6 +42,7 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/native-render-frame-pack-v1.ts';
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOURCE_BYTES = Uint8Array.of(9, 8, 7, 6);
 const OUTPUT_BYTES = Uint8Array.of(1, 3, 3, 7);
@@ -298,8 +299,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 		const attempts: string[] = [];
 		const authenticatedCarriers: Uint8Array[] = [];
 		let outputWrites = 0;
-		let carrierReadyResolve = (): void => undefined;
-		const carrierReady = new Promise<void>((resolve) => { carrierReadyResolve = resolve; });
+		const { promise: carrierReady, resolve: carrierReadyResolve } = createTestDeferred<void>();
 		const adapter = createNativeMediaV14HelperAdapter({
 			descriptor, scratchRoot: join(directory, 'helper-scratch'),
 			createMessageChannel: () => {

@@ -10,6 +10,7 @@ import {
 import { canonicalizeImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { createImportedSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const INSPECT: ImportedMediaMetadataInspector = async () => ({
 	metadata: {
@@ -25,10 +26,7 @@ const INSPECT: ImportedMediaMetadataInspector = async () => ({
 });
 
 const createDeferred = <Value>() => {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => {
-		resolve = resolvePromise;
-	});
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 };
 

@@ -23,6 +23,7 @@ import type {
 	RoutedRecordingEntry,
 } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import type { RecordingPreview } from '../src/common/editor/controller/recording/recording-model.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function createPreview(
 	trackId = 'track-1',
@@ -83,8 +84,7 @@ test('routed finalization rolls back committed sources with malformed metadata',
 });
 
 function deferred() {
-	let resolve: () => void = () => undefined;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return Object.freeze({ promise, resolve });
 }
 

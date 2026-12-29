@@ -14,6 +14,7 @@ import type {
 	OperatingSystemCodecCanaryResult,
 } from '../desktop/os-codec-capability-adapter.ts';
 import type { DesktopCodecCapability, DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const WINDOWS_AUDIO = audioCapability('windows-media-foundation-decode-mp3-mp3-default-f32-48000hz-2ch', 'decode', 'mp3', 'mp3', null, 'f32');
 const APPLE_AUDIO = audioCapability('apple-audiotoolbox-avfoundation-encode-m4a-aac-lc-f32p-48000hz-2ch', 'encode', 'm4a', 'aac', 'lc', 'f32p');
@@ -78,8 +79,7 @@ test('the native invocation is independently bounded and aborts its injected hos
 test('caller cancellation reaches the native host even when it ignores cancellation', async () => {
 	const caller = new AbortController();
 	const capture: { signal: AbortSignal | null } = { signal: null };
-	let started!: () => void;
-	const invoked = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: invoked, resolve: started } = createTestDeferred<void>();
 	const runner = createOperatingSystemCodecNativeCanaryRunner(adapter((_request, signal) => {
 		capture.signal = signal;
 		started();

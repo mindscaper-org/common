@@ -9,6 +9,7 @@ import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { NODE_TEST_SHARD_IDS } from '../scripts/lib/node-test-shards.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const root = resolve(import.meta.dirname, '..');
 let supported = process.platform === 'linux';
@@ -115,8 +116,7 @@ for (const runtime of ['fixture', 'systemd'] as const) test(`check-all command s
 	}
 	async function run(fail: boolean, interrupt = false): Promise<{ code: number | null; output: string }> {
 		let output = '';
-		let started!: () => void;
-		const ready = new Promise<void>(resolveReady => { started = resolveReady; });
+		const { promise: ready, resolve: started } = createTestDeferred<void>();
 		const child = spawn(process.execPath, ['scripts/check-all.ts'], { cwd: fixture, env: { ...env, FIXTURE_FAIL: fail ? '1' : '0', FIXTURE_HOLD: interrupt ? '1' : '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
 		context.after(() => { child.kill('SIGINT'); });
 		child.stdout.on('data', (chunk: Buffer) => {

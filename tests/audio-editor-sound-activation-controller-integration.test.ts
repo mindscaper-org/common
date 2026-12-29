@@ -12,6 +12,7 @@ import type {
 	EditorRecordingActions,
 	EditorRecordingInputSnapshot,
 } from '../src/common/editor/types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -342,8 +343,7 @@ function soundActivationActions(controller: ReturnType<typeof createAudioEditorC
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

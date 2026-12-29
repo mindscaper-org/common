@@ -6,6 +6,7 @@ import { setImmediate } from 'node:timers/promises';
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const incoming of [
 	{ id: 2, username: 'new-account', changed: true },
@@ -57,8 +58,7 @@ function data(value: unknown): Response { return Response.json({ data: value });
 
 test('a late account A publication cannot restore its row after account B connects', async () => {
 	let reconnected = false;
-	let release!: (response: Response) => void;
-	const description = new Promise<Response>(resolve => { release = resolve; });
+	const { promise: description, resolve: release } = createTestDeferred<Response>();
 	let signal: AbortSignal | null | undefined;
 	const client = createFreesoundApiClient({ openAuthorization() {}, request: async (path, init) => {
 		if (path.endsWith('/oauth/session')) return data({ connected: true, user: { id: 1, username: 'original-account' } });

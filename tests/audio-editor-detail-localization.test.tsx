@@ -15,6 +15,7 @@ import { SoundscaperNativeEffectManagePanel } from '../src/common/editor/ui/dial
 import { EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE, type SoundscaperNativeServicesDialogState } from '../src/common/editor/ui/soundscaper-native-services-dialog-model.ts';
 import { createFramescaperNativeServicesSurfaceHost } from '../src/common/editor/ui/workspace/FramescaperNativeServicesSurface.tsx';
 import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 Object.assign(globalThis, { React });
 const noop = () => undefined;
 test('ADM source channel descriptions localize around immutable strip names', () => {
@@ -58,8 +59,7 @@ test('the menu-owned Vamp catalog surface passes localized dialog copy and statu
 	await import('../src/common/editor/ui/dialogs/VampAnalyzerDialog.tsx');
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-	let resolveCatalog!: (catalog: unknown) => void;
-	const catalog = new Promise<unknown>(resolve => { resolveCatalog = resolve; });
+	const { promise: catalog, resolve: resolveCatalog } = createTestDeferred<unknown>();
 	const bridge = {listNativeVampAnalyzers:()=>catalog,startNativeVampAnalyzer:async()=>({}),configureNativeVampAnalyzer:async()=>({}),pushNativeVampAnalyzerPcm:async()=>({}),finishNativeVampAnalyzer:async()=>({}),cancelNativeVampAnalyzer:async()=>true} as unknown as import('../src/common/editor/ui/soundscaper-native-services-bridge.ts').SoundscaperNativeServicesBridge;
 	const controller = {project:{id:'vamp',revision:0,sampleRate:48000,selection:{startFrame:0,endFrame:48000,trackIds:['voice'],clipIds:[]},clips:[],tracks:[{id:'voice',type:'audio',clipIds:[]}]},actions:{edit:{commit:noop}}};
 	try {

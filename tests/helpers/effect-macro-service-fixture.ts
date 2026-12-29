@@ -5,11 +5,10 @@ import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/com
 import type { EffectTarget } from '../../src/common/editor/controller/effects/effect-selection-service.ts';
 import type { SelectionEffectResult } from '../../src/common/editor/controller/effects/internal/effect-result-service.ts';
 import type { RunStreamedEffects } from '../../src/common/editor/controller/effects/internal/streamed/streamed-effect-service.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve: (value: Value) => void = () => undefined;
-	let reject: (error: unknown) => void = () => undefined;
-	const promise = new Promise<Value>((accept, decline) => { resolve = accept; reject = decline; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }
 

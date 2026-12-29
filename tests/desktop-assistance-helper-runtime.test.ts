@@ -11,6 +11,7 @@ import { createAssistanceHelperRuntimeAdapter } from '../desktop/assistance-help
 import { validateAssistanceJobRequest } from '../desktop/assistance-job-protocol.ts';
 import { SPEECH_RUNTIME_MODULE_ID } from '../desktop/assistance-speech-runtime.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const RESULT = Object.freeze({ language: null, segments: Object.freeze([]) });
 
@@ -357,8 +358,7 @@ test('abort during grant hashing destroys every open stream before helper admiss
 	const rejectedReads = new Map<string, (reason?: unknown) => void>();
 	const destroyed = new Map<string, Error | undefined>();
 	let captureCount = 0;
-	let captureStarted!: () => void;
-	const allCapturesStarted = new Promise<void>((resolve) => { captureStarted = resolve; });
+	const { promise: allCapturesStarted, resolve: captureStarted } = createTestDeferred<void>();
 	let starts = 0;
 	const runtime = createAssistanceHelperRuntimeAdapter({
 		openFileReadStream: (path) => ({

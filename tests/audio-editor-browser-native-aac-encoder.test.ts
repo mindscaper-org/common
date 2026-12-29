@@ -3,14 +3,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { awaitNativeAacAbort, createNativeAacEncoder, NATIVE_AAC_MAXIMUM_PENDING_BYTES, NATIVE_AAC_MAXIMUM_PENDING_PACKETS, type NativeAacAudioData, type NativeAacChunk, type NativeAacEncoder, type NativeAacResources } from '../src/common/editor/browser-native-aac-encoder.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const geometry = { sampleRate: 48_000, channelCount: 2, bitrate: 192_000 };
 const decoderConfig = { codec: 'mp4a.40.2', sampleRate: 48_000, numberOfChannels: 2, description: Uint8Array.of(17, 144) };
 const unit = (): Uint8Array<ArrayBuffer> => new Uint8Array(1_024 * 8);
 function deferred<Value = void>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<Value>((accept, refuse) => { resolve = accept; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 function harness() {

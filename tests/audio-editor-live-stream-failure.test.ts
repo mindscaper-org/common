@@ -10,6 +10,7 @@ import { createAudioTrack } from '../src/common/editor/project-media-factory.ts'
 import { createSoundscaperAutomationControllerBinding } from '../src/soundscaper/editor-automation-controller.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { MockAudioContext, MockNode } from './helpers/mock-audio-context.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a streamed clip failure after priming stops playback and reports its cause', async () => {
 	const fixture = createFixture([0]);
@@ -282,9 +283,7 @@ class ControlledHandle {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<Value>((accept, fail) => { resolve = accept; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve: (value?: Value) => resolve(value as Value), reject };
 }
 

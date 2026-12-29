@@ -6,10 +6,10 @@ import test from 'node:test';
 import { createDesktopPreparedSave, createFileSystemPreparedSave } from '../src/common/editor/file-save-stream.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { portableFileStem } from '../src/common/editor/portable-file-stem.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(accept => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

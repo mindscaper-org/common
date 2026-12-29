@@ -14,6 +14,7 @@ import {
 	assertFramescaperMediaHostSelectedV28V14RenderSelfTest,
 	startFramescaperNativeMediaRuntime,
 } from '../desktop/native-media-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SELF_TEST = Object.freeze({
 	contractVersion: 1, ffmpeg: '9.0.1', networkInitialized: false,
@@ -137,8 +138,7 @@ test('a rapid disable and re-enable retries a superseded activation', async () =
 	const fixture = await runtimeFixture();
 	try {
 		let enabled = false;
-		let releaseFirstSelfTest: () => void = () => undefined;
-		const firstSelfTest = new Promise<void>((resolve) => { releaseFirstSelfTest = resolve; });
+		const { promise: firstSelfTest, resolve: releaseFirstSelfTest } = createTestDeferred<void>();
 		let hostSelfTests = 0;
 		const runtime = await startFramescaperNativeMediaRuntime({
 			location: fixture.location,

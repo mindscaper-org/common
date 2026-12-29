@@ -9,6 +9,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { SourceDeletionRepository } from '../src/common/editor/storage/source-deletion-repository.ts';
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`source deletion does not clean up a concurrent same-id publication in ${backend}`, async (context) => {
@@ -147,11 +148,6 @@ function opfsDirectory(
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

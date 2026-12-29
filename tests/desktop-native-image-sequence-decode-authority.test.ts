@@ -27,6 +27,7 @@ import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-he
 import { createNativeMediaImageSequenceInventoryV25 } from '../src/common/editor/native-media-image-sequence-v25.ts';
 import { createNativeMediaImageSequenceSourcePackV25 } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
 import { resolveNativeMediaImageSequence } from '../src/common/editor/native-media-image-sequence.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PROJECT_ID = 'sequence-project';
 const SOURCE_ID = 'sequence-source';
@@ -494,8 +495,7 @@ function digest(bytes: Uint8Array): string { return fixtureSha256(bytes); }
 function opaque(value: number): string { return value.toString(16).padStart(40, '0'); }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((done) => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }
 

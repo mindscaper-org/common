@@ -6,6 +6,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import { createMacroScriptHost } from '../src/common/editor/controller/effects/internal/macro/macro-script-host.ts';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function createHarness(effectGate?: Promise<unknown>) {
 	const events: string[] = [];
@@ -210,8 +211,7 @@ test('cancelling a running program prevents a later dispatch', async () => {
 });
 
 test('cancellation drains an effect dispatch before rolling its transaction back', async () => {
-	let releaseEffect!: () => void;
-	const effectGate = new Promise<void>((resolve) => { releaseEffect = resolve; });
+	const { promise: effectGate, resolve: releaseEffect } = createTestDeferred<void>();
 	const harness = createHarness(effectGate);
 	const run = harness.host.runMacroScript({
 		name: 'Effect in flight',

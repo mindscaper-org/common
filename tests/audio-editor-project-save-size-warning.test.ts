@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectSaveService } from '../src/common/editor/controller/document/project-save-service.ts';
 import { admitProjectPublication } from '../src/common/editor/storage/project-publication-options.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture(confirm: () => Promise<boolean>) {
 	let project = { id: 'project', schemaFamily: 'soundscaper', schemaVersion: 1, revision: 1, title: 'Large project' };
@@ -41,8 +42,7 @@ test('manual save can show a size warning while autosave and terminal flush neve
 });
 
 test('manual save warning approval is discarded after project ownership changes', async () => {
-	let approve!: (value: boolean) => void;
-	const pending = new Promise<boolean>((resolve) => { approve = resolve; });
+	const { promise: pending, resolve: approve } = createTestDeferred<boolean>();
 	const original = fixture(() => pending);
 	const saving = original.service.flushProject({ allowFileSizeWarning: true });
 	assert.ok(saving);

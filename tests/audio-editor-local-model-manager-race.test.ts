@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import type { LocalModelManagerBridge, LocalModelManagerModel } from '../src/common/editor/ui/local-model-manager-bridge.ts';
 import { createLocalModelManagerStore } from '../src/common/editor/ui/local-model-manager-store.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SPEECH_MODEL = Object.freeze({
 	modelId: 'parakeet-tdt-0.6b-v2', version: '2.0.0', task: 'speech-recognition' as const,
@@ -62,11 +63,6 @@ function managerStatus(models: readonly unknown[]) {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve, reject });
 }

@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import ProjectRecoveryDialog from '../src/common/editor/ui/dialogs/ProjectRecoveryDialog.tsx';
 import { PROJECT_RECOVERY_COPY_BY_LOCALE } from '../src/common/i18n/editor-project-recovery-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const outcome of ['success', 'failure'] as const) {
 	test(`dismissed Recovery ${outcome} leaves the reopened instance and its reviewed candidate intact`, async () => {
@@ -15,8 +16,7 @@ for (const outcome of ['success', 'failure'] as const) {
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-		let resolve!: () => void, reject!: (error: Error) => void;
-		const pending = new Promise<void>((done, fail) => { resolve = done; reject = fail; });
+		const { promise: pending, resolve, reject } = createTestDeferred<void>();
 		const inspection = { projectId: 'original', title: 'Original', candidates: [{
 			key: 'current', kind: 'current' as const, revision: 1, status: 'usable' as const, changes: [], error: null,
 		}] };

@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { LinkedOriginalRepository } from '../src/common/editor/storage/linked-original-repository.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const LOCATOR_ID = 'locator_audio_range_00000001';
 const LOCATOR_REVISION = 'snapshot_audio_range_000001';
@@ -562,7 +563,6 @@ function chunkShape(value: unknown): Readonly<{ index: unknown; frames: unknown 
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
-	let resolve: () => void = () => undefined;
-	const promise = new Promise<void>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return Object.freeze({ promise, resolve: () => { resolve(); } });
 }

@@ -14,10 +14,10 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 export function deferred<Value>() {
-	let resolve: (value: Value) => void = () => undefined;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

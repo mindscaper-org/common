@@ -10,6 +10,7 @@ import { createAudioEditorFileService } from '../src/common/editor/file-service.
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createFreesoundWorkspaceActions } from '../src/common/editor/ui/workspace/freesound-workspace-service.ts';
 import type { ControllerOptions } from '../src/common/editor/controller/composition/controller-options.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const COPY = Object.freeze({
 	ready: 'Ready', untitledProject: 'Untitled', track: 'Track',
@@ -288,8 +289,7 @@ function oggResponse(): Response {
 }
 
 function deferred<T>(): Readonly<{ promise: Promise<T>; resolve(value: T): void }> {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return Object.freeze({ promise, resolve });
 }
 

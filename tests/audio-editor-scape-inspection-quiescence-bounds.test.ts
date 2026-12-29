@@ -14,6 +14,7 @@ import {
 	type ScapeInspectionQuiescence,
 	type ScapeInspectionQuiescenceLimits,
 } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const EXPECTED_HARD_LIMITS = Object.freeze({
 	maximumActiveInspections: 8,
@@ -437,11 +438,6 @@ class ManualTimers {
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	let reject: (reason?: unknown) => void = () => undefined;
-	const promise = new Promise<Value>((complete, fail) => {
-		resolve = complete;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }

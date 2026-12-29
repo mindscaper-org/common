@@ -18,6 +18,7 @@ import {
 	type BundledAudioCodecId,
 } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 import type { DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-codec-broker.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const digest = (value: Uint8Array): string => fixtureSha256(value);
 
@@ -266,8 +267,7 @@ test('worker accepts exactly one job and fails closed on a duplicate message', a
 	const staged = await jobFiles(files.scratchRoot);
 	const posted: unknown[] = [];
 	const exits: number[] = [];
-	let release: (() => void) | undefined;
-	const pending = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
 	const worker = await createBundledAudioCodecHelperWorker({
 		configuration: files.configuration,
 		post: (message) => { posted.push(message); },

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PcmContainerWriter, parsePcmContainerIndex, readPcmContainerPayload } from '../src/common/editor/wavpack/container.js';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const format = { channelCount: 1, sampleRate: 48_000, chunkFrames: 2 };
 
@@ -103,7 +104,6 @@ function packet(samples: readonly number[]) {
 }
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

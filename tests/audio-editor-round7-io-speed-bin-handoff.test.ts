@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function heldBin() {
 	const fixture = createTransportFixture();
 	fixture.state.projectBinPreview = { clipId: 'audition', state: 'playing' };
-	let release = (): void => undefined;
-	const stopped = new Promise<void>(resolve => { release = resolve; });
+	const { promise: stopped, resolve: release } = createTestDeferred<void>();
 	fixture.setStopPreview(async () => {
 		assert.equal(fixture.calls.playAtSpeed.length, 0);
 		assert.equal(fixture.calls.begins.length, 0, 'the audible Bin must retire before preparing timeline playback');

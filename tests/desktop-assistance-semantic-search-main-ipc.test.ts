@@ -13,6 +13,7 @@ import { IPC } from '../desktop/constants.js';
 import type { AssistanceSemanticQueryExecutorV1 } from
 	'../desktop/assistance-semantic-query-executor.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const QUERY_ID = '1'.repeat(40);
 const PROJECT_AUTHORITY = Object.freeze({
@@ -91,8 +92,7 @@ test('semantic-search IPC revokes one session or every session for a renderer ow
 });
 
 test('opening after expiry retires tracked ownership and aborts the expired session query', async () => {
-	let entered!: () => void;
-	const running = new Promise<void>((resolve) => { entered = resolve; });
+	const { promise: running, resolve: entered } = createTestDeferred<void>();
 	const queryState: { signal: AbortSignal | null } = { signal: null };
 	const { handlers, setNow } = fixture(Object.freeze({ embed: async (
 		{ signal }: Readonly<{ signal: AbortSignal }>,
@@ -176,8 +176,7 @@ test('semantic-search IPC executes only an owner/session-bound pathless query', 
 });
 
 test('query cancellation aborts installed inference and waits for its completion barrier', async () => {
-	let entered!: () => void;
-	const running = new Promise<void>((resolve) => { entered = resolve; });
+	const { promise: running, resolve: entered } = createTestDeferred<void>();
 	const { handlers, registration } = fixture(Object.freeze({ embed: async (
 		{ signal }: Readonly<{ signal: AbortSignal }>,
 	) => {

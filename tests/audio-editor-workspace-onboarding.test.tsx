@@ -19,6 +19,7 @@ import {
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { sourceLineCount } from '../scripts/lib/source-line-count.mjs';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ROOT = new URL('../', import.meta.url);
 
@@ -324,8 +325,7 @@ async function mountDom() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

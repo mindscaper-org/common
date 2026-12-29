@@ -11,14 +11,10 @@
  */
 
 import assert from 'node:assert/strict';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 export function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (reason: unknown) => void } {
-	let resolve!: (value: T) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<T>((settleWith, failWith) => {
-		resolve = settleWith;
-		reject = failWith;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTimePitchScrub } from '../src/common/editor/controller/transport/internal/time-pitch-scrub.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(done => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

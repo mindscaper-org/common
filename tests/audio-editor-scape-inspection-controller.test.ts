@@ -6,6 +6,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
 import type { ScapeInspectionQuiescenceOptions } from '../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -29,8 +30,7 @@ const {
 } = await import('../src/common/editor/controller/document/internal/scape/scape-inspection-quiescence.ts');
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

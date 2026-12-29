@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFixture } from './helpers/recording-routing-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a recording channel choice publishes coherent radio and route state before required persistence settles', async () => {
 	const routingWrite = deferred<unknown>();
@@ -100,11 +101,6 @@ test('a snapshot publication failure still awaits the already required routing w
 });
 
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }

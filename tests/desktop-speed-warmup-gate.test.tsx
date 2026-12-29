@@ -7,6 +7,7 @@ import React, { act } from 'react';
 
 import DesktopSpeedWarmupGate from '../src/common/editor/ui/DesktopSpeedWarmupGate.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Mode = 'memory' | 'speed';
 
@@ -32,8 +33,7 @@ test('desktop Speed warms after readiness, blocks interactions, and keeps the mo
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const controller = controllerFor(false, 'memory');
-	let finishWarmup!: () => void;
-	const pending = new Promise<void>((resolve) => { finishWarmup = resolve; });
+	const { promise: pending, resolve: finishWarmup } = createTestDeferred<void>();
 	let warmupCalls = 0;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);

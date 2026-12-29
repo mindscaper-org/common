@@ -7,6 +7,7 @@ import { scheduleProjectClips } from '../src/common/editor/engine/clip-scheduler
 import type { EngineRuntimeOptions } from '../src/common/editor/engine/lifecycle.ts';
 import type { AudioScheduledSourceNode } from '../src/common/editor/engine/project-graph.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const completion of ['success', 'failure', 'abort'] as const) {
 	test(`offline source ended retains its signal path until render ${completion} owns disposal`, async () => {
@@ -71,9 +72,7 @@ function project(gain = 1): EngineProject {
 }
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<T>((accept, decline) => { resolve = accept; reject = decline; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

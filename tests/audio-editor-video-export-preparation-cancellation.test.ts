@@ -7,6 +7,7 @@ import {
 	createEditorExportService,
 	type ExportServiceRuntime,
 } from '../src/common/editor/controller/export/internal/export-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('cancelling video export during live-state preparation prevents late project access', async () => {
 	const preparation = deferred();
@@ -56,7 +57,6 @@ test('cancelling video export during live-state preparation prevents late projec
 });
 
 function deferred() {
-	let resolve = (): void => undefined;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

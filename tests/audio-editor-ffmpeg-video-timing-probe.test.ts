@@ -9,6 +9,7 @@ import {
 } from '../src/common/editor/ffmpeg-video-timing-probe.ts';
 import { probeFfmpegVideoTiming } from '../src/common/editor/ffmpeg-video-timing-operation.ts';
 import { VIDEO_TIMING_ASSET_MAXIMUM_FRAMES } from '../src/common/editor/video-timing-asset-reference.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('FFmpeg probes one frame beyond the timing-asset ceiling to reject truncation', () => {
 	const args = buildFfmpegVideoTimingProbeArgs('input.mp4');
@@ -101,8 +102,7 @@ test('a first-generation timing probe resolves WORKERFS after its runtime loads'
 });
 
 test('a queued timing probe cancels before acquiring a runtime', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let runtimeAcquisitions = 0;
 	const controller = new AbortController();
 	const reason = new DOMException('queued timing probe cancelled', 'AbortError');

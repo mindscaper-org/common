@@ -9,6 +9,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode } from './helpers/audio-editor-runtime-harness.js';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function project(sampleRate: number, filter = false) {
 	const source = createAudioSource({ id: 'recording', sampleRate, frameCount: 4800, channelCount: 2 });
@@ -128,8 +129,7 @@ test('a later project owns automatic context creation while an earlier context f
 });
 
 test('a pending output-device setup returns the incoming context after automatic project replacement', async context => {
-	let finish!: () => void;
-	const pending = new Promise<void>(resolve => { finish = resolve; });
+	const { promise: pending, resolve: finish } = createTestDeferred<void>();
 	const contexts: DeviceContext[] = [];
 	const engine = createAudioEditorEngine({ audioContextFactory: options => {
 		const current = new DeviceContext(options), first = contexts.length === 0;

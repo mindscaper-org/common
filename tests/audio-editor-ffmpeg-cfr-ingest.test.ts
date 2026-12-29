@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { conformFfmpegVideoToCfr } from '../src/common/editor/ffmpeg-cfr-ingest.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('CFR fallback materializes new media bytes at the exact requested rational rate', async () => {
 	const events: string[] = [];
@@ -52,8 +53,7 @@ test('CFR fallback never publishes an empty or failed FFmpeg output', async () =
 });
 
 test('CFR fallback refuses cancellation received while its runtime lease is queued', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let taskCalls = 0;
 	let runtimeCalls = 0;
 	let terminationCalls = 0;

@@ -15,6 +15,7 @@ import {
 import { timeCodeFormatOptionsForDomain } from
 	'../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('timecode input converts seconds, samples, and frames through their owning rates', () => {
 	assert.equal(timeCodeSecondsFromEditorValue(1.25, 'seconds', 48_000), 1.25);
@@ -63,8 +64,7 @@ test('a rejected timecode commit does not erase an edit made while it was pendin
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	let rejectFirst!: (accepted: boolean) => void;
-	const firstCommit = new Promise<boolean>((resolve) => { rejectFirst = resolve; });
+	const { promise: firstCommit, resolve: rejectFirst } = createTestDeferred<boolean>();
 	try {
 		await act(async () => root.render(React.createElement(AudioEditorTimeCodeInput, {
 			label: 'Start', value: 0, onCommit: () => firstCommit,

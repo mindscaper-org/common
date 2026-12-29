@@ -9,6 +9,7 @@ import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 import { createWavBlobPcmChunkReader } from '../src/common/editor/wav-pcm-chunk-reader.ts';
 import { prepareAudiocomPreview } from '../src/common/editor/controller/import/internal/audiocom-original-preview.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const loadPayload = async (_format: unknown, url: URL) => new Uint8Array(await readFile(url));
 const previewUrl = 'https://soundscaper.org/api/audiocom/preview?url=signed-original';
@@ -66,8 +67,7 @@ test('native previews retain their URL and unsupported original downloads are bo
 	}), /64 MiB/u);
 	assert.equal(cancelled, true);
 	const abort = new AbortController();
-	let started!: () => void;
-	const reading = new Promise<void>(resolve => { started = resolve; });
+	const { promise: reading, resolve: started } = createTestDeferred<void>();
 	const preparing = prepareAudiocomPreview({ previewUrl, previewMime: 'audio/aiff' }, abort.signal, {
 		fetch: async () => new Response(new ReadableStream({ pull() { started(); }, cancel() { cancelled = true; } })),
 	});

@@ -6,10 +6,10 @@ import test from 'node:test';
 import { PixelPreviewPresentationV1, PIXEL_PREVIEW_PRESENTATION_LIMITS_V1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { withPixelFrameBodyV1 } from '../src/common/editor/imaging/pixel-frame-body-v1.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>(done => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
 }
 function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }

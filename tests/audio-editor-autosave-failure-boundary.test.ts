@@ -8,6 +8,7 @@ import {
 } from '../src/common/editor/controller/document/project-save-service.ts';
 
 import { projectSaveFixture, type Project } from './helpers/project-save-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const failure of ['clone', 'prepare'] as const) {
 	test(`autosave reports ${failure} failure, remains dirty, and a subsequent save recovers`, async () => {
@@ -349,8 +350,7 @@ test('a delayed store read cannot replace a newer persisted save baseline', asyn
 	const runtime = projectSaveFixture();
 	const base: Project = { id: 'project', revision: 0 };
 	const newer: Project = { id: 'project', revision: 1 };
-	let resolveRead!: (project: Project) => void;
-	const read = new Promise<Project>((resolve) => { resolveRead = resolve; });
+	const { promise: read, resolve: resolveRead } = createTestDeferred<Project>();
 	const loading = runtime.service.recordPersistedSnapshotFromStore('project', async () => read);
 	runtime.service.recordPersistedSnapshot(newer);
 	resolveRead(base);
@@ -362,8 +362,7 @@ test('a delayed store read cannot restore a forgotten save baseline', async () =
 	const runtime = projectSaveFixture();
 	const base: Project = { id: 'project', revision: 0 };
 	runtime.service.recordPersistedSnapshot(base);
-	let resolveRead!: (project: Project) => void;
-	const read = new Promise<Project>((resolve) => { resolveRead = resolve; });
+	const { promise: read, resolve: resolveRead } = createTestDeferred<Project>();
 	const loading = runtime.service.recordPersistedSnapshotFromStore('project', async () => read);
 	runtime.service.forgetPersistedSnapshot('project');
 	resolveRead(base);

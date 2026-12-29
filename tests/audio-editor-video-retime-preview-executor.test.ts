@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createVideoRetimePreviewExecutor } from '../src/common/editor/video-retime-preview-executor.ts';
 import type { VideoRetimeFrameDescriptor } from '../src/common/editor/video-retime-frame-dispatch.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface VideoRetimePreviewMediaPort {
 	pause(): void;
@@ -498,9 +499,7 @@ async function rejectsWith(promise: PromiseLike<unknown>, expected: unknown): Pr
 	await assert.rejects(Promise.resolve(promise), (error: unknown) => error === expected);
 }
 function deferred<Value>(): Deferred<Value> {
-	let resolve: Deferred<Value>['resolve'] = () => undefined;
-	let reject: Deferred<Value>['reject'] = () => undefined;
-	const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, reject, resolve });
 }
 async function waitFor(predicate: () => boolean): Promise<void> {

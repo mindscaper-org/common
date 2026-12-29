@@ -12,6 +12,7 @@ import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts'
 import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from '../src/common/editor/storage/media-catalog-original-schema.ts';
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const assetId = 'retained-original';
 const bytes = Uint8Array.of(1, 3, 5, 7);
@@ -327,8 +328,7 @@ function fakeOpfs() {
 }
 
 function deferred() {
-	let resolve!: () => void, reject!: (reason: unknown) => void;
-	const promise = new Promise<void>((done, refuse) => { resolve = done; reject = refuse; });
+	const { promise, resolve, reject } = createTestDeferred<void>();
 	void promise.catch(() => undefined);
 	return { promise, resolve, reject };
 }

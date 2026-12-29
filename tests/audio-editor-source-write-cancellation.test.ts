@@ -8,6 +8,7 @@ import type { StorageRecord } from '../src/common/editor/storage/media-records.t
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
 import { SourceWriteLifecycleCoordinator } from '../src/common/editor/storage/source-write-lifecycle.ts';
 import { sourceMetadata, sourceWriterFixture, type FixtureHooks } from './helpers/source-writer-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('source maintenance can retry the same admission after staged body cleanup fails', async () => {
 	const failure = new Error('Temporary cleanup failure.');
@@ -426,7 +427,6 @@ function abortReason(message: string): DOMException {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => { resolve = resolvePromise; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

@@ -9,6 +9,7 @@ import {
 	createEffectMacroLibraryService,
 	createInitialEffectMacroLibrary,
 } from '../src/common/editor/controller/effects/effect-macro-library-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a saved macro is readable and published before the settings write settles', async () => {
 	const harness = createHarness();
@@ -72,8 +73,7 @@ test('an unstorable macro is refused without disturbing the library', () => {
 });
 
 test('a rejected write is retried and the flush waits for the retry to settle', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const harness = createRetryHarness(async (attempt) => {
 		await Promise.resolve();
 		if (attempt === 1) throw new Error('settings store offline');
@@ -99,8 +99,7 @@ test('a rejected write is retried and the flush waits for the retry to settle', 
 });
 
 test('an edit committed while a write is failing supersedes the failed value', async () => {
-	let release!: () => void;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	const harness = createRetryHarness(async (attempt) => {
 		if (attempt > 1) return;
 		await gate;

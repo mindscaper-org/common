@@ -6,6 +6,7 @@ import type {
 	ProjectAdminServiceRuntime,
 } from '../src/common/editor/controller/document/project-admin-service.ts';
 import type { ProjectLinkedOriginalSourceReference } from '../src/common/editor/storage/project-publication-options.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 export interface Project {
 	readonly id: string;
@@ -14,8 +15,7 @@ export interface Project {
 }
 
 export function deferred() {
-	let resolve: () => void = () => undefined;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

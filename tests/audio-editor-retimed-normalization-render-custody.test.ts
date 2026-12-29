@@ -26,6 +26,7 @@ import { createNodeShippingWorkers } from './helpers/node-shipping-worker.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const workerEntry = new URL('../src/common/editor/staffpad/worker.js', import.meta.url);
 const wasm = readFileSync(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url));
@@ -45,8 +46,7 @@ test('StaffPad worker failures and owner setup failure release actual worker thr
 					transform: { pitchRatio: 2 } }, { signal: context.signal }), expected);
 			} finally { client.dispose(); }
 		}
-		let observedStart: (() => void) | undefined;
-		const started = new Promise<void>(resolve => { observedStart = resolve; });
+		const { promise: started, resolve: observedStart } = createTestDeferred<void>();
 		const client = new StaffPadRenderClient({ workerFactory: () => workers.createWorker(workerEntry),
 			wasmUrl: `data:application/wasm;base64,${wasm.toString('base64')}` });
 		const request = client.render({ channels: [Float32Array.from({ length: 96_000 }, (_, frame) => .2 * Math.sin(2 * Math.PI * 440 * frame / 48_000))],

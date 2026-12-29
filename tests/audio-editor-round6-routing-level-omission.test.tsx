@@ -10,6 +10,7 @@ import type { SoundscaperRoutingParameterGesture } from '../src/common/editor/ui
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const savedLevel = 10 ** (-12 / 20);
 const graph: MixerGraphV21 = {
@@ -137,8 +138,7 @@ test('empty routing text can be replaced by a completed quiet level before commi
 });
 
 test('omitting a routing level cancels an automation capture that completes after blur', async () => {
-	let resolveCapture: (value: boolean) => void = () => undefined;
-	const capture = new Promise<boolean>(resolve => { resolveCapture = resolve; });
+	const { promise: capture, resolve: resolveCapture } = createTestDeferred<boolean>();
 	await withInspector(capture, async ({ level, gestures }) => {
 		await act(async () => reactProps(level).onFocus({ currentTarget: level }));
 		level.value = '';

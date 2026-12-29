@@ -9,10 +9,10 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>((done) => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 function project(): NativeProjectDocument {

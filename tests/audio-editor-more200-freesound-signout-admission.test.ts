@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const status of [204, 503]) test(`Freesound sign-out retires upload admission while its ${status} response is pending`, async () => {
-	let release!: (response: Response) => void;
-	const response = new Promise<Response>(resolve => { release = resolve; });
+	const { promise: response, resolve: release } = createTestDeferred<Response>();
 	const client = createFreesoundApiClient({ openAuthorization() {}, request: async (path, init) => {
 		if (init?.method === 'DELETE') return response;
 		if (path.endsWith('/oauth/session')) return Response.json({ data: { connected: true, user: { username: 'recorder' } } });

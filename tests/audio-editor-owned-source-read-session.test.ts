@@ -13,6 +13,7 @@ import { PCM_CONTAINER_STORAGE_TYPE } from '../src/common/editor/wavpack/index.j
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { chunkRecord, copyOnWriteFixture, sourceFixture, sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('project stores open and close owned PCM sessions on memory and IndexedDB backends', async (t) => {
 	for (const backend of ['memory', 'indexeddb'] as const) {
@@ -506,11 +507,6 @@ function clone<Value>(value: Value): Value {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, reject, resolve });
 }

@@ -5,6 +5,7 @@ import {
 	createInitialStorageCapacitySnapshot,
 	createStorageCapacityService,
 } from '../src/common/editor/controller/shared/storage-capacity-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('storage capacity refresh ignores a late completion after controller shutdown', async () => {
 	const estimate = deferred<Readonly<{ usage: number; quota: number }>>();
@@ -538,12 +539,7 @@ function copyFixture() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((fulfill, fail) => {
-		resolve = fulfill;
-		reject = fail;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }
 

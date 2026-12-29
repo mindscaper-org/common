@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('requesting a recording rate creates and replaces idle contexts at that exact rate', async () => {
 	const contexts: Array<{ sampleRate: number; state: string; closeCalls: number }> = [];
@@ -38,8 +39,7 @@ test('recording rate requests reject invalid or unsupported rates explicitly', a
 
 
 test('concurrent context consumers see the new rate while the previous context closes', async () => {
-	let finishClose!: () => void;
-	const closing = new Promise<void>(resolve => { finishClose = resolve; });
+	const { promise: closing, resolve: finishClose } = createTestDeferred<void>();
 	let created = 0;
 	const engine = createAudioEditorEngine({ audioContextFactory: (options?: AudioContextOptions) => {
 		const first = created++ === 0;

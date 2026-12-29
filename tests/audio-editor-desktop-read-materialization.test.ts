@@ -12,6 +12,7 @@ import {
 } from '../src/common/editor/desktop-read-materialization.ts';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../src/common/editor/platform/bounded-transfer.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('desktop read materialization streams an exact response and forwards its AbortSignal', async () => {
 	const controller = new AbortController();
@@ -236,8 +237,7 @@ test('retained parts are copied and split at the platform media chunk limit', as
 test('abort promptly cancels a stalled reader and preserves the exact abort reason', async () => {
 	const controller = new AbortController();
 	const reason = new DOMException('renderer read cancelled', 'AbortError');
-	let readStarted: (() => void) | undefined;
-	const started = new Promise<void>((resolvePromise) => { readStarted = resolvePromise; });
+	const { promise: started, resolve: readStarted } = createTestDeferred<void>();
 	const cancelReasons: unknown[] = [];
 	const reader = {
 		read(): Promise<ReadableStreamReadResult<Uint8Array>> {

@@ -10,6 +10,7 @@ import {
 	type ExternalFfmpegInstallRunner,
 	type ExternalFfmpegInstallRunnerResult,
 } from '../desktop/external-ffmpeg-installer.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const WINDOWS_PACKAGE_ID = 'BtbN.FFmpeg.GPL.8.1';
 const WINGET_PATH = 'C:\\Users\\tester\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe';
@@ -278,8 +279,7 @@ function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 } {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => { resolve = resolvePromise; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

@@ -8,6 +8,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createPrivateScratchDirectory } from '../desktop/private-scratch-directory.ts';
 import { withOwnedPrivateScratchInput } from '../desktop/private-scratch-directory.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('one desktop scratch authority creates a private root and prefixed private child', async (context) => {
 	const parent = await createTestTempDirectory(context, 'soundscaper-private-scratch-test-');
@@ -46,10 +47,8 @@ test('owned private scratch writes exclusively at mode 0600 and cleans after suc
 
 test('owned private scratch snapshots input before the asynchronous write', async () => {
 	const input = Uint8Array.of(1, 2, 3);
-	let releaseWrite!: () => void;
-	const writePending = new Promise<void>((resolve) => { releaseWrite = resolve; });
-	let admitWrite!: () => void;
-	const writeStarted = new Promise<void>((resolve) => { admitWrite = resolve; });
+	const { promise: writePending, resolve: releaseWrite } = createTestDeferred<void>();
+	const { promise: writeStarted, resolve: admitWrite } = createTestDeferred<void>();
 	let stagedInput: Uint8Array | null = null;
 	const operation = withOwnedPrivateScratchInput({
 		root: '/private-root', prefix: 'codec-', inputFileName: 'input.bin', input,

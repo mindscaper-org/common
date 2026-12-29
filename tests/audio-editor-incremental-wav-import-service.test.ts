@@ -8,6 +8,7 @@ import {
 } from '../src/common/editor/controller/import/internal/incremental-wav-import-service.ts';
 import { generateWaveformPeaksFallback, type WaveformPeaks } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('incremental import forwards peaks from decoded chunks to activation without retaining PCM', async () => {
 	const samples = createFixtureSamples(73, (frame) => frame < 64 ? 0.1 : 2.1);
@@ -187,7 +188,6 @@ function createFixture(options: FixtureOptions) {
 }
 
 function deferred() {
-	let resolvePromise: () => void = () => undefined;
-	const promise = new Promise<void>((resolve) => { resolvePromise = resolve; });
+	const { promise, resolve: resolvePromise } = createTestDeferred<void>();
 	return { promise, resolve: resolvePromise };
 }

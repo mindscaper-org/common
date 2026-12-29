@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('provider replacement starts cleanup synchronously and drain waits for it', async () => {
 	const cleanup = deferred<void>();
@@ -380,12 +381,7 @@ interface Deferred<Value> {
 }
 
 function deferred<Value>(): Deferred<Value> {
-	let resolvePromise: ((value: Value) => void) | undefined;
-	let rejectPromise: ((error: unknown) => void) | undefined;
-	const promise = new Promise<Value>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
-	});
+	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
 	return {
 		promise,
 		resolve(value) {

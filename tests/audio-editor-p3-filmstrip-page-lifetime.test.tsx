@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 async function fixture(t: TestContext) {
 	const dom = installReactTestDom();
@@ -34,8 +35,7 @@ async function fixture(t: TestContext) {
 		events.removeEventListener(type, listener, options);
 	};
 	const requests: ProductVideoTimelineFilmstripRequest[] = [];
-	let release!: () => void;
-	const held = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: held, resolve: release } = createTestDeferred<void>();
 	let retiredReads = 0;
 	const runtime = createProductVideoVisualPreviewRuntime(
 		async () => null, undefined,

@@ -24,6 +24,7 @@ import {
 	withScapeArchiveByteSource,
 	withScapeArchiveReader,
 } from '../src/common/editor/scape-archive-reader.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const END_SIGNATURE = 0x06054b50;
 const END_MAXIMUM_BYTES = 22 + 0xffff;
@@ -189,8 +190,7 @@ test('byte sources measure and copy provider bytes through native typed-array sl
 
 test('byte-source cancellation is prompt and exact without provider cooperation', async () => {
 	let providerReads = 0;
-	let settle: ((bytes: Uint8Array) => void) | undefined;
-	const pending = new Promise<Uint8Array>((resolve) => { settle = resolve; });
+	const { promise: pending, resolve: settle } = createTestDeferred<Uint8Array>();
 	const source = createScapeArchiveByteSource({
 		size: 4,
 		read: () => {

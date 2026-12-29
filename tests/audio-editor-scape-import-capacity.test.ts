@@ -8,6 +8,7 @@ import {
 	scapeImportCapacityRequirement,
 	ScapeImportQuotaError,
 } from '../src/common/editor/scape-import-capacity.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const EXACT_EIGHT_GIB_ASSET_BYTES = 8_589_930_860;
 
@@ -287,11 +288,6 @@ function manifest(...sizes: number[]): Readonly<{
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolvePromise, rejectPromise) => {
-		resolve = resolvePromise;
-		reject = rejectPromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

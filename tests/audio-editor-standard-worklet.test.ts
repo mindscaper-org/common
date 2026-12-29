@@ -28,6 +28,7 @@ import { MockAudioBuffer, MockAudioContext, MockNode } from './helpers/mock-audi
 import { MockAudioWorkletNode, MockOfflineAudioContext, createRackProject, incomingConnections } from './helpers/audio-editor-runtime-harness.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Message = Readonly<Record<string, unknown>>;
 class ProcessorHost {
@@ -262,8 +263,7 @@ test('actual worklet configure and reset messages update processing and reject i
 
 test('standard worklet loading shares concurrent work, caches success per context and retries failures', async () => {
 	let loads = 0;
-	let release!: () => void;
-	const loading = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: loading, resolve: release } = createTestDeferred<void>();
 	const context = { audioWorklet: { addModule: async (url: string): Promise<void> => {
 		assert.match(url, /first-party-effects\/standard\/worklet\.js$/);
 		loads += 1;

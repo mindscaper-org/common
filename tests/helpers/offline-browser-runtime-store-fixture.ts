@@ -8,6 +8,7 @@ import {
 	type BrowserRuntimeLockManager,
 } from '../../src/common/offline/browser-runtime-store.ts';
 import type { VerifiedRuntimeFile, VerifiedRuntimeRelease } from '../../src/common/offline/ffmpeg-runtime-cache.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export const STREAM_CACHE_PROBE_SUFFIX = '/runtime/ffmpeg/0.12.10/.soundscaper-stream-probe-v1';
 
@@ -221,8 +222,7 @@ export class MemoryLockManager implements BrowserRuntimeLockManager {
 		assert.equal(options.mode, 'exclusive');
 		const predecessor = this.#tails.get(name);
 		if (options.ifAvailable && predecessor) return callback(null);
-		let releaseLock: () => void = () => undefined;
-		const tail = new Promise<void>((resolve) => { releaseLock = resolve; });
+		const { promise: tail, resolve: releaseLock } = createTestDeferred<void>();
 		this.#tails.set(name, tail);
 		await predecessor;
 		const concurrent = (this.#concurrentCallbacks.get(name) ?? 0) + 1;

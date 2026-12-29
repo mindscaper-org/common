@@ -7,6 +7,7 @@ import { findMenuItem } from './helpers/application-menu-fixture.ts';
 import { createWorkspaceApplicationMenus } from '../src/common/editor/ui/workspace/workspace-application-menu-runtime.js';
 import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
 import type { AnalysisState } from '../src/common/editor/controller/analysis/analysis-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface MenuItem {
 	readonly id?: string;
@@ -16,8 +17,7 @@ interface MenuItem {
 
 test('Measure loudness opens the delivery report that receives its result', async () => {
 	const dialogs: string[] = [];
-	let finishMeasurement!: (report: object) => void;
-	const measurement = new Promise<object>((resolve) => { finishMeasurement = resolve; });
+	const { promise: measurement, resolve: finishMeasurement } = createTestDeferred<object>();
 	const menus = createWorkspaceApplicationMenus(workspaceInput({
 		controller: { actions: { analysis: { measureLoudness: () => measurement } } },
 		setDialog: (dialog: string) => { dialogs.push(dialog); },

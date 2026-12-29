@@ -6,6 +6,7 @@ import test from 'node:test';
 import { MediaRepository } from '../src/common/editor/storage/media-repository.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('whole-blob media writes are refused during maintenance', async () => {
 	const { media, opfs } = repository();
@@ -23,9 +24,7 @@ test('whole-blob media writes are refused during maintenance', async () => {
 
 test('maintenance aborts an admitted whole-blob digest read before publication', { timeout: 15_000 }, async context => {
 	let releaseRead!: () => void;
-	let markReadStarted!: () => void;
-	let refuseReadStarted!: (reason: unknown) => void;
-	const readStarted = new Promise<void>((resolve, reject) => { markReadStarted = resolve; refuseReadStarted = reject; });
+	const { promise: readStarted, resolve: markReadStarted, reject: refuseReadStarted } = createTestDeferred<void>();
 	const readGate = new Promise<void>((resolve) => { releaseRead = resolve; });
 	const { media, opfs } = repository();
 	const caller = new AbortController();

@@ -9,6 +9,7 @@ import CustomToolbarButtonDialog from '../src/common/editor/ui/dialogs/CustomToo
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('a custom button admits one pending save and remains editable after a persistence failure', async () => {
 	const dom = installReactTestDom();
@@ -88,8 +89,6 @@ test('a custom button admits one pending save and remains editable after a persi
 });
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

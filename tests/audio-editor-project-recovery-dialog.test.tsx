@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import ProjectRecoveryDialog from '../src/common/editor/ui/dialogs/ProjectRecoveryDialog.tsx';
 import { PROJECT_RECOVERY_COPY_BY_LOCALE } from '../src/common/i18n/editor-project-recovery-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('project recovery previews repairs and admits a single recovery of the inspected candidate', async () => {
 	const dom = installReactTestDom();
@@ -14,8 +15,7 @@ test('project recovery previews repairs and admits a single recovery of the insp
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	let resolve!: () => void;
-	const pending = new Promise<void>((done) => { resolve = done; });
+	const { promise: pending, resolve } = createTestDeferred<void>();
 	const inspected = { projectId: 'broken', title: 'Voice', candidates: [{
 		key: 'current', kind: 'current' as const, revision: 3, status: 'repairable' as const,
 		changes: [{ path: 'clips[1]', reason: 'Audio source is missing' }], error: null,

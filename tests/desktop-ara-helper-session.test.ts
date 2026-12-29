@@ -7,6 +7,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import { openAraHelperSession } from '../desktop/ara-helper-session.ts'
 import type { NativeMainMessagePort } from '../desktop/native-audio-helper-adapter.ts'
 import type { HelperPluginHostJobGrant } from '../desktop/helper-job-grant.ts'
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const source = Object.freeze({ sourceId: 'clip-1', name: 'Voice', sampleRate: 48_000,
 	channelCount: 1, frameCount: 4, sourceStartSeconds: 0, playbackStartSeconds: 2, durationSeconds: 4 / 48_000 })
@@ -18,8 +19,7 @@ function fixture(answer: (request: Record<string, unknown>) => Record<string, un
 	const calls: string[] = []
 	const faults: Error[] = []
 	let disposed = 0
-	let resolveCompletion: ((value: unknown) => void) | undefined
-	const completion = new Promise<unknown>((resolve) => { resolveCompletion = resolve })
+	const { promise: completion, resolve: resolveCompletion } = createTestDeferred<unknown>();
 	const port: NativeMainMessagePort = {
 		on: (_event, listener) => { listeners.add(listener) },
 		off: (_event, listener) => { listeners.delete(listener) },

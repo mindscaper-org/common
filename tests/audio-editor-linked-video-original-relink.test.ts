@@ -11,6 +11,7 @@ import type {
 	LinkedVideoOriginalPort,
 	LinkedVideoOriginalSource,
 } from '../src/common/editor/storage/linked-video-original-resolver.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PROJECT_ID = 'linked-video-relink-project';
 const SOURCE_ID = 'linked-video-relink-source';
@@ -434,11 +435,6 @@ function videoSource(): LinkedVideoOriginalSource {
 }
 
 function deferred<Value>() {
-	let resolvePromise!: (value: Value | PromiseLike<Value>) => void;
-	let rejectPromise!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
-	});
+	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
 	return { promise, resolve: resolvePromise, reject: rejectPromise };
 }

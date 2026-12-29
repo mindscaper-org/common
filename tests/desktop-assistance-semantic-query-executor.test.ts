@@ -17,6 +17,7 @@ import type {
 import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registry.ts';
 import { createAssistanceEmbeddingMatrixV1 } from
 	'../src/common/editor/assistance/binary-formats-v1.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('semantic queries use installed authenticated models and publish one pathless vector', async (t) => {
 	const seen: AssistanceRuntimeFamilyOperationRequest[] = [];
@@ -73,8 +74,7 @@ test('semantic queries report missing installed models and runtime without insta
 });
 
 test('semantic query cancellation reaches runtime execution and suppresses output publication', async (t) => {
-	let entered!: () => void;
-	const running = new Promise<void>((resolve) => { entered = resolve; });
+	const { promise: running, resolve: entered } = createTestDeferred<void>();
 	let runtimeSignal: AbortSignal | undefined;
 	const fixture = await queryFixture(t, Object.freeze({ run: async (
 		request: AssistanceRuntimeFamilyOperationRequest,

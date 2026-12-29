@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { SourcePropertiesPanel } from '../src/common/editor/ui/toolbar/SourcePropertiesPanel.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties restores the keyboard Re-read source action after ${outcome}`, async () => {
 	const dom = installReactTestDom();
@@ -15,9 +16,7 @@ for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
-	let complete!: (value: unknown) => void;
-	let refuse!: (error: Error) => void;
-	const pending = new Promise<unknown>((resolve, reject) => { complete = resolve; refuse = reject; });
+	const { promise: pending, resolve: complete, reject: refuse } = createTestDeferred<unknown>();
 	try {
 		await act(async () => root.render(<SourcePropertiesPanel copy={ENGLISH_COPY}
 			source={{ kind: 'video', id: 'source-a', name: 'Ordinary.mp4', width: 1024, height: 576,

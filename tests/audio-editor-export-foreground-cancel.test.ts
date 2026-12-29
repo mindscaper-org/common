@@ -5,10 +5,10 @@ import test from 'node:test';
 import { createEditorExportService } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { createEditorTaskProgressCoordinator } from '../src/common/editor/controller/shared/task-progress.ts';
 import { createFixture, defaultPlan } from './helpers/export-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(done => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

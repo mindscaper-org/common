@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { encodePixelFrameJpegV1 } from '../src/common/editor/imaging/pixel-frame-jpeg-v1.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const RGBA = [9, 81, 173, 255, 231, 42, 19, 255, 56, 199, 103, 255, 145, 7, 224, 255];
 const descriptor = { schemaVersion: 1, width: 2, height: 2, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' };
@@ -17,8 +18,7 @@ function jpeg(width = 2, height = 2): Uint8Array<ArrayBuffer> {
 		3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0, 0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0, 7, 0xff, 0xd9);
 }
 function deferred<T>() {
-	let resolve!: (value: T) => void, reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 function nativeFixture(context: TestContext, mode: 'offscreen' | 'html' = 'offscreen') {

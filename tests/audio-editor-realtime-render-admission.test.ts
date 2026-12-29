@@ -19,6 +19,7 @@ import {
 	createAsyncPlanarPcmSinkQueue,
 } from '../src/common/editor/pcm-sink.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('realtime PCM admission derives exact non-raiseable queue geometry', () => {
 	const maximumPacket = planRealtimePcmSinkQueueAdmission({
@@ -284,8 +285,7 @@ test('realtime capture validation pins packet sequence and exact completion geom
 });
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {
-	let resolve!: () => void;
-	const promise = new Promise<void>((settle) => { resolve = settle; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return Object.freeze({ promise, resolve });
 }
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createDeliveryQueueRunner } from '../src/common/editor/controller/export/internal/delivery/delivery-queue-runner.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function abortError() {
 	return Object.assign(new Error('Aborted'), { name: 'AbortError' });
@@ -18,14 +19,12 @@ function job(jobId: string) {
 	};
 }
 
-function deferred() {
-	let resolve: (value?: unknown) => void = () => undefined;
-	let reject: (error: unknown) => void = () => undefined;
-	const promise = new Promise((resolveFn, rejectFn) => {
-		resolve = resolveFn;
-		reject = rejectFn;
-	});
-	return { promise, resolve, reject };
+function deferred(): {
+	promise: Promise<unknown>;
+	resolve: (value?: unknown) => void;
+	reject: (error: unknown) => void;
+} {
+	return createTestDeferred();
 }
 
 test('the runner drains jobs one at a time in order', async () => {

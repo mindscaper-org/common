@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createAudiocomPanelSession } from '../src/common/editor/controller/import/audiocom-panel-session.ts';
 import { AudiocomApiError, createAudiocomApiClient } from '../src/common/editor/controller/import/internal/audiocom-api-client.ts';
 import { prepareAudiocomPreview } from '../src/common/editor/controller/import/internal/audiocom-original-preview.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const result = { id: '123', title: 'Session recording', authorName: 'Recorder', username: 'recorder',
 	url: 'https://audio.com/recorder/audio/recording', description: '', license: 'arr', isDownloadable: false,
@@ -43,8 +44,7 @@ for (const status of [401, 500]) test(`the actual account session settles origin
 
 test('a retired original401 cannot disconnect the replacement preview', async context => {
 	let release!: (response: Response) => void;
-	let started!: () => void;
-	const downloading = new Promise<void>(resolve => { started = resolve; });
+	const { promise: downloading, resolve: started } = createTestDeferred<void>();
 	const other = { ...result, id: '124', previewMime: 'audio/mpeg', previewUrl: 'https://soundscaper.org/api/audiocom/preview?url=next' };
 	const client = createAudiocomApiClient({ location: { origin: 'https://soundscaper.org', protocol: 'https:' },
 		fetch: async input => Response.json({ data: String(input).includes('/oauth/session') ? { connected: true }

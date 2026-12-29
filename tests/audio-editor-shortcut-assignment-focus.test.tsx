@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { ShortcutEditorRow } from '../src/common/editor/ui/dialogs/ShortcutEditorRow.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const moveFocus of [false, true]) {
 	test(`shortcut assignment ${moveFocus ? 'preserves a later chosen control' : 'returns focus to its binding after Assign becomes disabled'}`, async () => {
@@ -19,8 +20,7 @@ for (const moveFocus of [false, true]) {
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const requests: { id: string; bindings: string[] }[] = [];
-		let finishSave: (() => void) | undefined;
-		const save = new Promise<void>((resolve) => { finishSave = resolve; });
+		const { promise: save, resolve: finishSave } = createTestDeferred<void>();
 		const render = (bindings: readonly string[]) => <>
 			<ShortcutEditorRow
 				command={{ id: 'new-label-track', label: 'New label track' }}

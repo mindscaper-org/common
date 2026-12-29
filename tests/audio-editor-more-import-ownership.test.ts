@@ -6,11 +6,10 @@ import test from 'node:test';
 import { createLabelService } from '../src/common/editor/controller/edit/internal/label-service.ts';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
 import { createFixture, nativeFile, project } from './helpers/native-project-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (reason: unknown) => void;
-	const promise = new Promise<Value>((accept, fail) => { resolve = accept; reject = fail; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }
 

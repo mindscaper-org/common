@@ -15,6 +15,7 @@ import type {
 } from '../src/common/editor/desktop-read-materialization.ts';
 import { restoreNormalizedScapeAbortReason } from '../src/common/scape/abort.ts';
 import { createScapeArchiveByteSource, readScapeArchiveByteRange } from '../src/common/scape/archive-byte-source.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const DESCRIPTOR = Object.freeze({
 	url: 'soundscaper-app://bundle/_desktop/read/range/session.scape',
@@ -508,7 +509,6 @@ function deferred<Value>(): Readonly<{
 	promise: Promise<Value>;
 	resolve(value: Value): void;
 }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => { resolve = resolvePromise; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }

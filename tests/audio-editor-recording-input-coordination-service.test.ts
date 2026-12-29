@@ -12,6 +12,7 @@ import {
 	type RecordingInputRoute,
 	type RecordingPoolSource,
 } from '../src/common/editor/controller/recording/internal/recording-input-coordination-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
@@ -27,8 +28,7 @@ interface FixtureOptions {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise) => { resolve = resolvePromise; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

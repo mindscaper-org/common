@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startTakeCycleRoutedPlayback } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-routed-playback-start.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function recorder(events: string[], name: string, confirmedFrame: number) {
 	return {
@@ -35,8 +36,7 @@ test('take cycle confirms its recorder before playback sources start and shifts 
 			return sourceStartTime;
 		},
 	};
-	let acknowledge!: (result: { startFrame: number }) => void;
-	const acknowledgement = new Promise<{ startFrame: number }>((resolve) => { acknowledge = resolve; });
+	const { promise: acknowledgement, resolve: acknowledge } = createTestDeferred<{ startFrame: number }>();
 	const source = { ...recorder(events, 'mic', confirmedFrame),
 		startConfirmed(options: Readonly<{ startFrame: number }>) {
 			events.push(`mic:confirm:${options.startFrame}`);

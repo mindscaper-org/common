@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events';
 import test from 'node:test';
 
 import { createBrowserServiceWorkerCoverageCollector } from '../scripts/lib/browser-service-worker-coverage.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const STARTUP = ['Debugger.enable', 'Profiler.enable', 'Runtime.enable', 'Profiler.startPreciseCoverage', 'Runtime.runIfWaitingForDebugger'];
 const WORKER_URL = 'http://127.0.0.1:4322/worker.js';
@@ -86,7 +87,6 @@ function coverage() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void, reject!: (reason: Error) => void;
-	const promise = new Promise<Value>((accept, decline) => { resolve = accept; reject = decline; });
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, resolve, reject };
 }

@@ -10,6 +10,7 @@ import { gzipSync } from 'node:zlib';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceRuntimeInstaller } from '../desktop/assistance-runtime-installer.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const sha256 = (bytes: Uint8Array): string => fixtureSha256(bytes);
 const PAYLOAD = Buffer.from('verified runtime payload');
@@ -219,8 +220,7 @@ test('runtime installer refuses archive path traversal and leaves the runtime ab
 test('one caller may cancel a shared runtime transfer without cancelling another', async (t) => {
 	const root = await createTestTempDirectory(t, 'scape-runtime-shared-');
 	const archive = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
-	let release: () => void = () => undefined;
-	const gate = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let fetches = 0;
 	const installer = createAssistanceRuntimeInstaller({
 		distribution: distribution(archive), runtimeRoot: join(root, 'runtime'),

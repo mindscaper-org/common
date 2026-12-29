@@ -11,6 +11,7 @@ import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts'
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 class CountingLifecycle extends MediaAssetLifecycleCoordinator {
 	registrations = 0;
@@ -44,8 +45,7 @@ test('a requested size mismatch refuses the authoritative stored row before open
 
 test('expected size is captured before the asynchronous storage read and checked against that exact read', async context => {
 	const f = fixture(context), options = { expectedSize: 3 };
-	let release!: () => void;
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	f.readDatabase(async () => { await gate; return null; });
 	const pending = f.repository.load('original', options);
 	options.expectedSize = 4; release();

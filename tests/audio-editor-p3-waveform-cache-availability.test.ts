@@ -10,6 +10,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const route of ['open', 'import'] as const) for (const failure of route === 'open' ? ['read', 'write', 'none'] as const : ['write', 'none'] as const) test(`File ${route} keeps durable PCM available when waveform cache ${failure} fails`, { timeout: 10_000 }, async context => {
@@ -22,8 +23,7 @@ for (const route of ['open', 'import'] as const) for (const failure of route ===
 	await writer.write([new Float32Array(24_000).fill(.25)]); await writer.commit();
 	const archive = await exportScapeProject(project, rawStore); assert.ok(archive.blob instanceof Blob);
 	let cacheCalls = 0;
-	let cacheAttempted!: () => void;
-	const cacheAttempt = new Promise<void>(resolve => { cacheAttempted = resolve; });
+	const { promise: cacheAttempt, resolve: cacheAttempted } = createTestDeferred<void>();
 	const store = new Proxy(rawStore, { get(target, property, receiver) {
 		if ((failure === 'read' && property === 'loadAnalysis') || (failure === 'write' && property === 'saveAnalysis')) {
 			return async (key: string) => {

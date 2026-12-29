@@ -7,6 +7,7 @@ import { createRecordingCapturePool } from '../src/common/editor/recording-captu
 import { adaptNativeAudioInventory } from '../src/common/editor/controller/recording/native-audio-inventory.ts';
 import type { RecordingInputRoute } from '../src/common/editor/controller/recording/internal/recording-input-coordination-service.ts';
 import { createFixture, type OutputDeviceResult } from './helpers/recording-routing-service-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 
 test('recording preferences preserve explicit routes and persist the next recording sample rate', async () => {
@@ -520,12 +521,7 @@ test('pool synchronization publishes sources before reconciling route health', (
 });
 
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<T>((onResolve, onReject) => {
-		resolve = onResolve;
-		reject = onReject;
-	});
+	const { promise, resolve, reject } = createTestDeferred<T>();
 	return { promise, resolve, reject };
 }
 

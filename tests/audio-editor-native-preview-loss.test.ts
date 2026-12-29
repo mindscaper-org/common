@@ -13,6 +13,7 @@ import type { EngineAudioContext } from '../src/common/editor/engine/public-api.
 import type { NormalizedPlayRange } from '../src/common/editor/engine/buffer-math.ts';
 import { formatPresentationMessage, localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 for (const kind of ['source', 'bin'] as const) for (const duringWait of [false, true]) test(`${kind} audition settles a terminal native loss ${duringWait ? 'during readiness' : 'before Play'}`, async () => {
 	const fixture = createFixture(kind);
@@ -67,8 +68,7 @@ test('healthy native replacement and stale old loss preserve the current auditio
 });
 
 for (const kind of ['source', 'bin'] as const) test(`${kind} settles output loss before its host report finishes and can retry a prepared route`, async () => {
-	let finishReport: (() => void) | undefined;
-	const reporting = new Promise<void>(resolve => { finishReport = resolve; });
+	const { promise: reporting, resolve: finishReport } = createTestDeferred<void>();
 	const fixture = createFixture(kind, () => reporting);
 	try {
 		await fixture.prepare('first'); fixture.attach('first');

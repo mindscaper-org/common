@@ -25,6 +25,7 @@ import type {
 	ControllerProject,
 	ControllerTrack,
 } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('track service prepares stable atomic track commands and moves linked lanes together', () => {
 	let project = projectFixture({
@@ -154,9 +155,8 @@ test('mix model scopes routing and auto-duck control tracks without mutating the
 test('derived source persistence removes a committed source when project ownership changes', async () => {
 	const project = projectFixture({ sources: [sourceFixture('source')] });
 	let currentProjectId = project.id;
-	let resolvePeaks!: (value: unknown) => void;
-	const peaks = new Promise<unknown>((resolve) => { resolvePeaks = resolve; });
-	let markPeaksStarted!: () => void; const peaksStarted = new Promise<void>((resolve) => { markPeaksStarted = resolve; });
+	const { promise: peaks, resolve: resolvePeaks } = createTestDeferred<unknown>();
+	const { promise: peaksStarted, resolve: markPeaksStarted } = createTestDeferred<void>();
 	const deleted: string[] = [];
 	const buffers = new Map<string, { length: number; numberOfChannels: number; sampleRate: number; getChannelData(channel: number): Float32Array }>();
 	const peakCache = new Map<string, unknown>();
@@ -266,10 +266,8 @@ test('derived source failure drains its provider before backing deletion and pre
 	const project = projectFixture({ sources: [sourceFixture('source')] });
 	const primaryFailure = new Error('waveform generation failed');
 	const cleanupFailure = new Error('provider release failed');
-	let resolveCleanup!: () => void;
-	const cleanupGate = new Promise<void>((resolve) => { resolveCleanup = resolve; });
-	let markCleanupStarted!: () => void;
-	const cleanupStarted = new Promise<void>((resolve) => { markCleanupStarted = resolve; });
+	const { promise: cleanupGate, resolve: resolveCleanup } = createTestDeferred<void>();
+	const { promise: cleanupStarted, resolve: markCleanupStarted } = createTestDeferred<void>();
 	const events: string[] = [];
 	const deleted: string[] = [];
 	const buffers = new Map<string, AudioBufferLike>();
@@ -348,8 +346,7 @@ test('track transforms reject late preflight completion before persistence or co
 		sources: [{ ...sourceFixture('source'), channelCount: 2 }],
 	});
 	let activeProjectId = project.id;
-	let resolvePreflight!: () => void;
-	const preflight = new Promise<void>((resolve) => { resolvePreflight = resolve; });
+	const { promise: preflight, resolve: resolvePreflight } = createTestDeferred<void>();
 	let commitCount = 0;
 	let persistenceCount = 0;
 	let processing = false;

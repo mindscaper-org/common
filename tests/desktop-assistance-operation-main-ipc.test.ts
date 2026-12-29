@@ -7,6 +7,7 @@ import {
 	ASSISTANCE_OPERATION_IPC_CHANNELS,
 	registerAssistanceOperationIpc,
 } from '../desktop/assistance-operation-main-ipc.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function harness(
 	overrides: Readonly<Record<string, unknown>> = {},
@@ -241,8 +242,7 @@ test('cancel and release quiesce transfers before operation staging is removed',
 });
 
 test('keyed-video IPC awaits encoder quiescence before releasing or cancelling job custody', async () => {
-	let unblock!: () => void;
-	const stopped = new Promise<void>((resolve) => { unblock = resolve; });
+	const { promise: stopped, resolve: unblock } = createTestDeferred<void>();
 	const order: string[] = [];
 	const fixture = harness({ release: async () => { order.push('release-files'); return true; } },
 		async () => true, undefined, {

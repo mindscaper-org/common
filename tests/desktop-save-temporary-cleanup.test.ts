@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 
@@ -159,7 +160,6 @@ test('save-session disposal reports every unacknowledged close and unlink', asyn
 });
 
 function deferred(): { readonly promise: Promise<void>; readonly resolve: () => void } {
-	let resolve!: () => void;
-	const promise = new Promise<void>((done) => { resolve = done; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }

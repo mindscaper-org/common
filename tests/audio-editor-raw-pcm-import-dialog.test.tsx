@@ -9,6 +9,7 @@ import { RawPcmImportDialog } from '../src/common/editor/ui/dialogs/ImportAnalys
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('raw PCM import leaves the dialog open for a retry when no clip was imported', async context => {
 	const { controller, store } = await controllerSession(context);
@@ -284,7 +285,6 @@ function deferred<Value>(): Readonly<{
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

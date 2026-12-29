@@ -23,6 +23,7 @@ import {
 	createBaselineAudioEditorProject as createCurrentAudioEditorProject,
 	importBaselineScapeProject as importScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -31,8 +32,7 @@ test('video extraction hashes before writer mutation and awaits each write for b
 	const second = Uint8Array.of(3, 4);
 	const expected = Uint8Array.of(...first, ...second);
 	let releaseFirstWrite: (() => void) | undefined;
-	let markFirstWrite: (() => void) | undefined;
-	const firstWriteStarted = new Promise<void>((resolve) => { markFirstWrite = resolve; });
+	const { promise: firstWriteStarted, resolve: markFirstWrite } = createTestDeferred<void>();
 	const firstWriteReleased = new Promise<void>((resolve) => { releaseFirstWrite = resolve; });
 	let writes = 0;
 	let secondEmissionStarted = false;

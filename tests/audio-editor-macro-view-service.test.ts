@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMacroViewService } from '../src/common/editor/controller/effects/internal/macro/macro-view-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function harness() {
 	let project = { id: 'original', tracks: [
@@ -64,8 +65,7 @@ test('transient rollback restores the prior zoom policy as well as zoom and auto
 
 test('a delayed scroll cannot affect a successor project and old cleanup cannot detach a new viewport', async () => {
 	const { view, state, switchProject } = harness();
-	let release!: () => void;
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let writes = 0;
 	const unbindOld = view.bindViewport({ read: () => ({ scrollX: 0, scrollY: 0 }), write: async (_position, assertCurrent) => {
 		await gate; assertCurrent(); writes++;
@@ -89,8 +89,7 @@ test('rollback cannot restore over a newer program, including while its scroll r
 	view.captureTransient();
 	await view.restoreTransient(older);
 	assert.equal(state.pixelsPerSecond, 1000);
-	let release!: () => void;
-	const gate = new Promise<void>(resolve => { release = resolve; });
+	const { promise: gate, resolve: release } = createTestDeferred<void>();
 	let writes = 0;
 	view.bindViewport({ read: () => ({ scrollX: 0, scrollY: 0 }), write: async (_position, assertCurrent) => {
 		await gate; assertCurrent(); writes++;

@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createExactPreviewRenderCoordinator } from '../src/common/editor/controller/clip-video/exact-preview-render-coordinator.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function unexpected(_value?: unknown): never { assert.fail('Unexpected coordinator callback.'); }
 
 function deferred<Value>() {
-	let resolve: (value: Value) => void = () => undefined;
-	const promise = new Promise<Value>(complete => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

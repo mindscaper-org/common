@@ -11,6 +11,7 @@ import {
 	DesktopLinkedVideoLocatorStore,
 	type DesktopLinkedVideoReadCapabilityStore,
 } from '../desktop/linked-video-locator-store.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('linked-video locators expose only bounded opaque snapshot metadata', async (context) => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-'));
@@ -567,11 +568,6 @@ async function persistedLocator(
 }
 
 function deferred<Value>() {
-	let resolvePromise!: (value: Value | PromiseLike<Value>) => void;
-	let rejectPromise!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
-	});
+	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
 	return { promise, resolve: resolvePromise, reject: rejectPromise };
 }

@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createNightlyTestsControl } from '../desktop/nightly-tests-control.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('pause cancels active tests; resume preserves completed verdicts and reruns unfinished tests', async (context) => {
 	const root = await createTestTempDirectory(context, 'nightly-pause-');
@@ -44,8 +45,7 @@ test('pause cancels active tests; resume preserves completed verdicts and reruns
 		});
 		test('pending work', () => { record('pending'); });
 	`);
-	let paused!: () => void;
-	const whenPaused = new Promise<void>((resolve) => { paused = resolve; });
+	const { promise: whenPaused, resolve: paused } = createTestDeferred<void>();
 	const states: string[] = [];
 	const control = createNightlyTestsControl({ onState: (state) => {
 		states.push(state);

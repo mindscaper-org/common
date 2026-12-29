@@ -10,6 +10,7 @@ import type { StorageRepositoryPort } from '../src/common/editor/storage/reposit
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('another open editor cannot prune PCM held only by this editor undo history', async () => {
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
@@ -233,8 +234,7 @@ test('clear can reclaim a crashed browser-lock session before erasing data', asy
 });
 
 test('session release rejects and drains an earlier database admission', async () => {
-	let resolveDatabase!: (database: IDBDatabase | null) => void;
-	const pendingDatabase = new Promise<IDBDatabase | null>((resolve) => { resolveDatabase = resolve; });
+	const { promise: pendingDatabase, resolve: resolveDatabase } = createTestDeferred<IDBDatabase | null>();
 	const guard = new RetentionSessionGuard({
 		memory: {} as StorageRepositoryPort['memory'],
 		database: () => pendingDatabase,

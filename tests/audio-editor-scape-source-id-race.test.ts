@@ -15,6 +15,7 @@ import {
 	createBaselineAudioEditorProject,
 	importBaselineScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const SOURCE_ID = 'shared-archive-source';
 const NOW = '2026-09-24T00:00:00.000Z';
@@ -35,8 +36,7 @@ test('concurrent Scape imports keep both PCM bodies when source IDs collide acro
 
 	// Both imports must finish their absent-ID lookups before either can publish PCM.
 	let lookups = 0;
-	let releaseLookups!: () => void;
-	const bothLookedUp = new Promise<void>((resolve) => { releaseLookups = resolve; });
+	const { promise: bothLookedUp, resolve: releaseLookups } = createTestDeferred<void>();
 	const race = (store: typeof firstStore): typeof firstStore => new Proxy(store, {
 		get(target, property, receiver) {
 			if (property === 'getSourceMetadata') return async (sourceId: string) => {

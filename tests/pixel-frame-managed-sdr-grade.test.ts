@@ -8,6 +8,7 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import { defaultVideoSourceColorInterpretationV1 } from '../src/common/editor/video-color-management-v27.ts';
 import { prepareManagedSdrGradeStackV1 } from '../src/common/editor/video-color-management-v27.ts';
 import { applyPreparedManagedSdrByteFrameV1 } from '../src/common/editor/video-color-byte-encoding.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const LIMITS = { maximumSidePixels: 65_536, maximumPixels: 33_554_432, maximumBytes: 128 * 1024 * 1024 };
 const INTERPRETATION = defaultVideoSourceColorInterpretationV1('still', 'grade-source');
@@ -66,8 +67,7 @@ test('ungraded identity is deterministic and never changes borrowed source bytes
 test('the output is borrowed until the asynchronous consumer settles, then wiped on success or error', async () => {
 	for (const fails of [false, true]) {
 		let borrowed: PixelFrameV1 | undefined;
-		let release!: () => void;
-		const held = new Promise<void>(resolve => { release = resolve; });
+		const { promise: held, resolve: release } = createTestDeferred<void>();
 		const failure = new Error('consumer refused');
 		const operation = withManagedSdrPixelFrameV1(request(), async rendered => {
 			borrowed = rendered;

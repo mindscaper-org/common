@@ -12,6 +12,7 @@ import {
 	startLiveChunkWindow,
 } from '../src/common/editor/engine/clip-scheduler-live-chunks.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('live playback opens distant streamed clips only as they enter the preparation window', async () => {
 	const context = createContext();
@@ -396,7 +397,6 @@ function chunkSource() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve: (value?: Value) => resolve(value as Value) };
 }

@@ -6,6 +6,7 @@ import { createFramescaperCaptureStateMachine } from '../../src/common/editor/co
 import { createCaptureRuntimeAvailability, type CapturePhase, type CaptureDestination, type CaptureSelectedSource } from '../../src/common/editor/framescaper-capture-domain.ts';
 import type { FramescaperCaptureSessionSnapshot } from '../../src/common/editor/controller/capture/framescaper-capture-session-types.ts';
 import type { FramescaperWebVcrCaptureController } from '../../src/common/editor/controller/capture/framescaper-web-vcr-controller-types.ts';
+import { deferred as createTestDeferred } from './async-test-control.ts';
 
 export function harness(options: Readonly<{
 	enabled?: boolean; host?: Readonly<WebVcrSnapshot>; openGate?: Promise<void>;
@@ -244,6 +245,5 @@ export function hostSnapshot(overrides: Readonly<Record<string, unknown>> = {}):
 export async function tick(): Promise<void> { await new Promise((resolve) => setTimeout(resolve, 0)); }
 
 export function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve }; }

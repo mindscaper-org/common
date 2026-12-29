@@ -11,6 +11,7 @@ import {
 	createInitialMacroScriptLibrary,
 	createMacroScriptLibraryService,
 } from '../src/common/editor/controller/effects/macro-script-library-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface LibraryService {
 	saveName(name: string): void;
@@ -57,8 +58,7 @@ for (const [libraryName, createLibrary] of libraries) {
 	test(`${libraryName} persistence supersedes a failed write with a newer edit`, async () => {
 		let rejectFirst!: (error: Error) => void;
 		const firstWrite = new Promise<void>((_resolve, reject) => { rejectFirst = reject; });
-		let releaseNewest!: () => void;
-		const newestWrite = new Promise<void>((resolve) => { releaseNewest = resolve; });
+		const { promise: newestWrite, resolve: releaseNewest } = createTestDeferred<void>();
 		const attempted: string[] = [];
 		const stored: string[] = [];
 		const errors: unknown[] = [];

@@ -15,6 +15,7 @@ import type {
 import { linkedOriginalBindingKey } from '../src/common/editor/storage/linked-original-schema.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const PROJECT_ID = 'linked-audio-relink-project';
 const SOURCE_ID = 'linked-audio-relink-source';
@@ -361,11 +362,6 @@ function audioSource(): LinkedAudioOriginalSource {
 }
 
 function deferred<Value>() {
-	let resolvePromise!: (value: Value | PromiseLike<Value>) => void;
-	let rejectPromise!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((resolve, reject) => {
-		resolvePromise = resolve;
-		rejectPromise = reject;
-	});
+	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
 	return { promise, resolve: resolvePromise, reject: rejectPromise };
 }

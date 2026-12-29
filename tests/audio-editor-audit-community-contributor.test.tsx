@@ -7,6 +7,7 @@ import { CommunityTranslationContributor, type CommunityTranslationContributorHa
 import { createTranslationDraftStore } from '../src/common/editor/controller/preferences/translation-drafts.ts';
 import { createContributionSnapshot, createTranslationDraft, parseTranslationContribution, type TranslationContribution } from '../src/common/i18n/community-translations.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 test('typing a contributor keeps a large draft local until commit, exports the latest name and preserves failed-write recovery', async () => {
@@ -47,8 +48,7 @@ test('a completed earlier save does not replace a name typed while persistence w
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const snapshot = createContributionSnapshot('de', { play: 'Play' }, {}, null);
-	let release: () => void = () => undefined;
-	const pending = new Promise<void>(resolve => { release = resolve; });
+	const { promise: pending, resolve: release } = createTestDeferred<void>();
 	const store = createTranslationDraftStore({ loadSetting: async () => null, persistSetting: async () => { await pending; } });
 	const initial = await store.load(snapshot);
 	const handle = createRef<CommunityTranslationContributorHandle>();

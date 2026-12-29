@@ -10,6 +10,7 @@ import type { Worker } from 'node:worker_threads';
 import { createSherpaNativeExecutorV1, callSherpaNativeV1 } from '../desktop/assistance-sherpa-acceleration.ts';
 import { createSherpaGpuProfileProvider, createValidatedSherpaSpeechJob } from '../desktop/assistance-sherpa-gpu-validation.ts';
 import { createAssistanceSpeechJobRunner } from '../desktop/assistance-helper-job.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const jobId = 'a'.repeat(40);
 const modelId = 'silero-vad-v5';
@@ -50,8 +51,7 @@ test('strict Sherpa rejects CPU-only capability and never retries CPU after GPU 
 
 for (const cpuOnly of [false, true]) test(`Sherpa validates flushed native work after worker exit (CPU-only=${cpuOnly})`, async context => {
 	const root = await environment(context);
-	let announce!: (worker: FakeWorker) => void;
-	const started = new Promise<FakeWorker>(resolve => { announce = resolve; });
+	const { promise: started, resolve: announce } = createTestDeferred<FakeWorker>();
 	class FakeWorker extends EventEmitter {
 		readonly plan: { directory: string; modelIds: string[] };
 		constructor(_entry: URL, options: { workerData: unknown }) {
@@ -103,8 +103,7 @@ test('Sherpa profiling refuses escaped directories', async context => {
 
 test('strict speech helper cancellation waits for validation preparation and never starts native work', async context => {
 	await environment(context);
-	let release!: (value: { createValidatedSherpaSpeechJob: typeof createValidatedSherpaSpeechJob }) => void;
-	const loading = new Promise<{ createValidatedSherpaSpeechJob: typeof createValidatedSherpaSpeechJob }>(resolve => { release = resolve; });
+	const { promise: loading, resolve: release } = createTestDeferred<{ createValidatedSherpaSpeechJob: typeof createValidatedSherpaSpeechJob }>();
 	let started = 0;
 	class UnusedWorker extends EventEmitter {
 		constructor() { super(); started++; }

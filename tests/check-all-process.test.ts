@@ -8,6 +8,7 @@ import { setTimeout } from 'node:timers/promises';
 import test from 'node:test';
 
 import { limitedProcessArguments, startLimitedProcess } from '../scripts/lib/check-all-process.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const root = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 
@@ -42,8 +43,7 @@ test('check-all verifies a real cgroup cap and terminates an over-budget grandch
 });
 
 test('check-all cancellation kills descendants and settles the running shard', { skip: !supported, timeout: 15_000 }, async () => {
-	let started!: () => void;
-	const ready = new Promise<void>(resolve => { started = resolve; });
+	const { promise: ready, resolve: started } = createTestDeferred<void>();
 	let cgroup = '';
 	const run = startLimitedProcess(root, 'cancel-fixture', ['-e', `
 		require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' });

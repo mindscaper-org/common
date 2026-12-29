@@ -19,10 +19,10 @@ import {
 	createDeliveryPresetState,
 	saveDeliveryPresetToState,
 } from '../src/common/editor/delivery-preset-store.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

@@ -13,6 +13,7 @@ import {
 	audacityVinylRateAvailable,
 	audacityPitchPercentGesture,
 } from '../src/common/editor/ui/audacity-derived-controls.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('pitch views agree across semitones, cents, percent and frequency pairs', () => {
 	assert.deepEqual(audacityPitchParts(-0.25), { semitones: -1, cents: 75 });
@@ -56,8 +57,7 @@ test('vinyl conversions only admit speeds the current effect parameter can repre
 
 test('linked tone edits finish the original tone commit before committing the compensated output', async () => {
 	const commits: Array<Readonly<{ name: string; value: number; controlValue: number }>> = [];
-	let releaseTone: (() => void) | undefined;
-	const pending = new Promise<void>(resolve => { releaseTone = resolve; });
+	const { promise: pending, resolve: releaseTone } = createTestDeferred<void>();
 	const finished = commitAudacityLinkedTone(0, 12, 0, async (value, automation) => {
 		commits.push({ name: 'bass', value, controlValue: automation.controlValue });
 		await pending;

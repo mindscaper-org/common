@@ -4,6 +4,7 @@ import test from 'node:test';
 import { encodeDesktopAudioStreamFile, encodeDesktopAudioStreamToSink, withDesktopAudioStreamOwnership } from '../src/common/editor/desktop-audio-stream-encoder.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { admitAudioExportBlob } from '../src/common/editor/audio-export-output.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const frames = 40_000; const operationId = `desktop-audio-stream-${'a'.repeat(32)}`;
 const encoded = new Uint8Array(Math.ceil(frames / 1152) * 576);
@@ -51,10 +52,8 @@ test('desktop encoder refuses truncated codec output and deletes owned native sp
 test('cancelling while native scratch opens returns promptly and releases a late lease', async () => {
 	const controller = new AbortController();
 	const cancelled = new DOMException('Export cancelled', 'AbortError');
-	let grant: (value: { operationId: string }) => void = () => undefined;
-	const lease = new Promise<{ operationId: string }>(resolve => { grant = resolve; });
-	let acknowledgeDelete: () => void = () => undefined;
-	const deleted = new Promise<void>(resolve => { acknowledgeDelete = resolve; });
+	const { promise: lease, resolve: grant } = createTestDeferred<{ operationId: string }>();
+	const { promise: deleted, resolve: acknowledgeDelete } = createTestDeferred<void>();
 	const exporting = encodeDesktopAudioStreamFile({ file,
 		plan: { schemaVersion: 1, frameCount: frames, maximumOutputBytes: encoded.length,
 			tuple: { operation: 'audio-encode', format: 'mp2', sampleRate: 48_000, channelCount: 2, settings: { bitrateKbps: 192 } } },

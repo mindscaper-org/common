@@ -7,6 +7,7 @@ import { decodeLegacyAupProject } from '../src/common/editor/aup-legacy.js';
 import { convertLegacyAupToProject } from '../src/common/editor/aup-legacy-conversion.js';
 import { createLegacyAudacityProjectImport } from '../src/common/editor/controller/import/internal/legacy-audacity-project-import.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function convert(clips: Record<string, unknown>[]) {
 	let id = 0;
@@ -61,8 +62,7 @@ test('legacy AUP rejects inconsistent block positions and declared sequence leng
 });
 
 test('cancelling legacy AUP while decoding prevents conversion and project publication', async () => {
-	let finishDecode: ((value: unknown) => void) | undefined;
-	const decoding = new Promise<unknown>((resolve) => { finishDecode = resolve; });
+	const { promise: decoding, resolve: finishDecode } = createTestDeferred<unknown>();
 	const calls: string[] = [];
 	const importer = createLegacyAudacityProjectImport({
 		copy: { aupImporting: 'Importing' },

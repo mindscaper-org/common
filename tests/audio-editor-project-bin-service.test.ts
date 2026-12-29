@@ -8,10 +8,10 @@ import {
 	projectFixture,
 } from './helpers/project-bin-service-harness.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve: () => void = () => undefined;
-	const promise = new Promise<void>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 
@@ -236,8 +236,7 @@ test('a late publication error keeps the replacement data adopted by the documen
 });
 
 test('late replacement completion cannot restore or publish into a switched project', async () => {
-	let resolveImport!: (result: { clipId: string }) => void;
-	const imported = new Promise<{ clipId: string }>((resolve) => { resolveImport = resolve; });
+	const { promise: imported, resolve: resolveImport } = createTestDeferred<{ clipId: string }>();
 	const base = projectFixture({
 		projectBinClips: [clipFixture({ id: 'bin', binItemId: 'item' })],
 	});
@@ -480,8 +479,7 @@ test('video and resumed audio previews follow explicit pause, resume, stop, and 
 });
 
 test('preview playback rejects late completion after disposal without a late publication', async () => {
-	let resolvePlay!: () => void;
-	const play = new Promise<void>((resolve) => { resolvePlay = resolve; });
+	const { promise: play, resolve: resolvePlay } = createTestDeferred<void>();
 	const previewEngine = createPreviewEngine(play);
 	const project = projectFixture({
 		projectBinClips: [clipFixture({ id: 'preview', sourceId: 'source', binItemId: 'preview-item' })],

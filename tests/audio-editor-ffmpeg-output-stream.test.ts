@@ -11,6 +11,7 @@ import {
 	type FfmpegOutputSink,
 } from '../src/common/editor/ffmpeg-output-stream.ts';
 import { planOfflineRenderOutputAdmission } from '../src/common/editor/engine/offline-render-admission.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const MEBIBYTE = 1024 * 1024;
 
@@ -345,8 +346,7 @@ function deferred<T>(): {
 	readonly promise: Promise<T>;
 	resolve(value: T | PromiseLike<T>): void;
 } {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	const promise = new Promise<T>((promiseResolve) => { resolve = promiseResolve; });
+	const { promise, resolve } = createTestDeferred<T>();
 	return { promise, resolve };
 }
 

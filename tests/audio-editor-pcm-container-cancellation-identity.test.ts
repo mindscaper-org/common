@@ -10,10 +10,10 @@ import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { SourceReadRepository } from '../src/common/editor/storage/source-read-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { crc32, parsePcmContainerIndex, PCM_ENCODING_RAW_F32LE, PcmContainerWriter, readPcmContainerPayload } from '../src/common/editor/wavpack/index.js';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred() {
-	let resolve!: () => void;
-	const promise = new Promise<void>(accept => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return { promise, resolve };
 }
 

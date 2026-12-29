@@ -9,6 +9,7 @@ import {
 	encodeFfmpegVideoToSink,
 	type FfmpegVideoJobInstance,
 } from '../src/common/editor/ffmpeg-video-output.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestSinkOutput {
 	readonly sealed: true;
@@ -341,8 +342,7 @@ function patternedBytes(byteLength: number): Uint8Array {
 }
 
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {
-	let resolve!: () => void;
-	const promise = new Promise<void>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<void>();
 	return Object.freeze({ promise, resolve });
 }
 

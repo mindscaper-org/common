@@ -29,6 +29,7 @@ import {
 	type SourceLifecycleServiceRuntime,
 } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
 import { SourceChunkProviderRegistry } from '../src/common/editor/controller/source/source-chunk-provider-registry.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestSource {
 	readonly id: string;
@@ -62,8 +63,7 @@ class TestSourceBufferCache extends Map<string, unknown> {
 }
 
 function deferred<Value>() {
-	let resolve: (value: Value | PromiseLike<Value>) => void = () => undefined;
-	const promise = new Promise<Value>((complete) => { resolve = complete; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }
 

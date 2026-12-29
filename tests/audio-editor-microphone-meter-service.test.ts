@@ -12,6 +12,7 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
@@ -520,8 +521,7 @@ function fakeLoudnessMeter() {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((fulfill) => { resolve = fulfill; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

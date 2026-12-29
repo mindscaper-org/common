@@ -11,10 +11,10 @@ import {
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve: (value: Value) => void = () => undefined;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return { promise, resolve };
 }
 

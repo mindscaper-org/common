@@ -4,6 +4,7 @@ import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createBoundedSelectionEffectWorkerService } from '../src/common/editor/controller/effects/internal/bounded-selection-effect-workers.ts';
 import type { EffectWorkerLike, SelectionEffectWorkerServiceRuntime, SelectionEffectWorkerRequest } from '../src/common/editor/controller/effects/internal/selection-effect-worker-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 function fixture(overrides: Partial<SelectionEffectWorkerServiceRuntime> = {}) {
 	const workers: Array<EffectWorkerLike & { message: SelectionEffectWorkerRequest & { requestId?: string }; terminated: boolean; complete(): void }> = [];
@@ -66,8 +67,7 @@ test('a failed lane cancels the sibling and current authority fences every queue
 
 test('supersession cancels an ordinary request while its EQ WASM preflight is still pending', async () => {
 	for (const supersede of ['batch', 'single', 'cancel', 'caller-abort'] as const) {
-		let resolveWasm: (value: unknown) => void = () => undefined;
-		const wasm = new Promise<unknown>((resolve) => { resolveWasm = resolve; });
+		const { promise: wasm, resolve: resolveWasm } = createTestDeferred<unknown>();
 		const subject = fixture({ loadParametricEqWasmModule: () => wasm });
 		const caller = new AbortController();
 		const old = subject.service.runSelectionEffectWorker({ ...request(.5), effectType: 'eq' }, { signal: caller.signal });
@@ -91,8 +91,7 @@ test('supersession cancels an ordinary request while its EQ WASM preflight is st
 });
 
 test('a cancelled batch rejects promptly while both lane preflights await shared EQ WASM', async () => {
-	let resolveWasm: (value: unknown) => void = () => undefined;
-	const wasm = new Promise<unknown>((resolve) => { resolveWasm = resolve; });
+	const { promise: wasm, resolve: resolveWasm } = createTestDeferred<unknown>();
 	const subject = fixture({ loadParametricEqWasmModule: () => wasm });
 	const old = subject.service.runIndependentSelectionEffects([{ ...request(1), effectType: 'eq' }, { ...request(2), effectType: 'eq' }]);
 	void old.catch(() => undefined);

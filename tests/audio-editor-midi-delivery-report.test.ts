@@ -11,6 +11,7 @@ import { createAudioEditorProjectV17, validateAudioEditorProjectV17 } from '../s
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { midiFileDeliveryReport } from '../src/common/editor/midi-file-delivery-report.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 async function fixture() {
 	const base = midiServiceFixture();
@@ -65,8 +66,7 @@ test('report publication waits for Save and stays fenced across project replacem
 		const f = await fixture(); const prior = f.report();
 		let finish: (value?: unknown) => void = () => assert.fail('save not started');
 		let fail: (reason?: unknown) => void = () => assert.fail('save not started');
-		let started: () => void = () => undefined;
-		const saving = new Promise<void>(resolve => { started = resolve; });
+		const { promise: saving, resolve: started } = createTestDeferred<void>();
 		f.dependencies.saveFile = () => new Promise((resolve, reject) => { finish = resolve; fail = reject; started(); });
 		const exporting = f.service.exportFile('allegro');
 		await saving;

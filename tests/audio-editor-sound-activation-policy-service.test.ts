@@ -12,6 +12,7 @@ import {
 	DEFAULT_SOUND_ACTIVATION_PREFERENCES,
 	type SoundActivationPreferences,
 } from '../src/common/editor/sound-activation-preferences.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const DEVICE_SOURCE = Object.freeze({
 	sourceKey: 'device:default',
@@ -201,8 +202,7 @@ test('preference mutations no-op throughout recording preparation, scheduling, c
 });
 
 test('a failed or concurrent preference update never commits partial policy state', async () => {
-	let resolveUpdate: (() => void) | undefined;
-	const pending = new Promise<void>((resolve) => { resolveUpdate = resolve; });
+	const { promise: pending, resolve: resolveUpdate } = createTestDeferred<void>();
 	const fixture = createFixture({
 		update: async (patch, commit) => {
 			await pending;
@@ -225,8 +225,7 @@ test('a failed or concurrent preference update never commits partial policy stat
 });
 
 test('preference updates publish both pending and settled policy snapshots', async () => {
-	let resolveUpdate: (() => void) | undefined;
-	const pending = new Promise<void>((resolve) => { resolveUpdate = resolve; });
+	const { promise: pending, resolve: resolveUpdate } = createTestDeferred<void>();
 	const fixture = createFixture({
 		update: async (patch, commit) => {
 			await pending;
@@ -263,8 +262,7 @@ test('preference updates publish both pending and settled policy snapshots', asy
 });
 
 test('pending policy snapshots retain the last committed preference record', async () => {
-	let settleUpdate = (): void => undefined;
-	const pending = new Promise<void>((resolve) => { settleUpdate = resolve; });
+	const { promise: pending, resolve: settleUpdate } = createTestDeferred<void>();
 	const fixture = createFixture({
 		update: async (patch, commit) => {
 			commit(patch.recording.soundActivation);

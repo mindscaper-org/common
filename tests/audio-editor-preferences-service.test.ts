@@ -8,6 +8,7 @@ import {
 	createEditorPreferencesService,
 	type EditorPreferencesServiceDependencies,
 } from '../src/common/editor/controller/preferences/internal/preferences-service.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface Preferences extends Record<string, unknown> {
 	readonly workspace: {
@@ -317,8 +318,7 @@ test('Soundscaper preference persistence commits the compatibility mirror before
 });
 
 test('concurrent Soundscaper preference writes preserve invocation order in both durable keys', async () => {
-	let releaseFirstWrite = (): void => undefined;
-	const firstWritePending = new Promise<void>((resolve) => { releaseFirstWrite = resolve; });
+	const { promise: firstWritePending, resolve: releaseFirstWrite } = createTestDeferred<void>();
 	const calls: Array<readonly [string, string]> = [];
 	const durable = new Map<string, string>();
 	let writeCount = 0;

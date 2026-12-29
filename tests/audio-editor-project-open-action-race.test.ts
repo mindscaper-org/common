@@ -8,6 +8,7 @@ import {
 	type EditorActionRuntime,
 } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 interface TestProject {
 	readonly id: string;
@@ -64,7 +65,6 @@ function deferred<Value>(): Readonly<{
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
 }> {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((accept) => { resolve = accept; });
+	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }
