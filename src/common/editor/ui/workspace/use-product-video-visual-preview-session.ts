@@ -103,7 +103,7 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 		signatureRef.current = JSON.stringify(pending); setState(pending);
 		const create = runtime?.create;
 		const request = Object.freeze({ project: options.project, width: options.width, height: options.height,
-			...(options.fit !== undefined && { fit: options.fit }),
+			...(options.fit === undefined ? {} : { fit: options.fit }),
 			...(options.backgroundColor !== undefined && { backgroundColor: options.backgroundColor }) });
 		let factoryFailed = false;
 		void lifetime.replace(authoringPaused || !runtime || !options.project || !create ? null : async (signal) => {
