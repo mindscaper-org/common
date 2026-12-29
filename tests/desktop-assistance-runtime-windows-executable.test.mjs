@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -13,7 +13,7 @@ import { validateDesktopAssistanceRuntimeDistribution } from '../scripts/lib/des
 
 const TARGET_ID = 'win-x64';
 const FAMILIES = ['onnxruntime-node', 'whisper-cpp', 'llama-cpp'];
-const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes) => fixtureSha256(bytes);
 
 async function json(name) {
 	return JSON.parse(await readFile(new URL(`../config/${name}`, import.meta.url), 'utf8'));

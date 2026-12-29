@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -14,7 +14,7 @@ function artifact(fileName: string, contents: string): LocalModelArtifact {
 	return Object.freeze({
 		fileName,
 		byteLength: Buffer.byteLength(contents),
-		sha256: createHash('sha256').update(contents).digest('hex'),
+		sha256: fixtureSha256(contents),
 	});
 }
 

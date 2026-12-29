@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -30,7 +30,7 @@ const model = Object.freeze({
 	artifacts: Object.freeze([Object.freeze({
 		fileName: 'model.onnx',
 		byteLength: bytes.length,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		url: 'https://assets.soundscaper.org/models/nightly-model/1.0.0/model.onnx',
 	})]),
 });
@@ -200,9 +200,9 @@ test('package identity binds the exact staged application, manifest, target, and
 		productId: 'framescaper', applicationVersion: '1.0.0-rc.5', sourceRevision,
 		target: 'linux-x64',
 		application: { fileName: 'framescaper.asar', byteLength: application.byteLength,
-			sha256: createHash('sha256').update(application).digest('hex') },
+			sha256: fixtureSha256(application) },
 		stageManifest: { fileName: 'stage-manifest.json', byteLength: productManifest.byteLength,
-			sha256: createHash('sha256').update(productManifest).digest('hex') },
+			sha256: fixtureSha256(productManifest) },
 	});
 	await writeFile(join(productRoot, 'framescaper/stage-manifest.json'),
 		Buffer.from(productManifest.toString().replace(sourceRevision, 'd'.repeat(40))));
@@ -246,6 +246,6 @@ test('package identity hashes raw ASAR bytes when the nightly tests run through 
 	const applicationBytes = await readFile(applicationPath);
 	assert.deepEqual(identity.application, {
 		fileName: 'framescaper.asar', byteLength: applicationBytes.byteLength,
-		sha256: createHash('sha256').update(applicationBytes).digest('hex'),
+		sha256: fixtureSha256(applicationBytes),
 	});
 });

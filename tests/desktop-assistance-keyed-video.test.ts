@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,7 +15,7 @@ const jobId = 'a'.repeat(40);
 function claim(bytes: Uint8Array, id = 'b'.repeat(40)) {
 	return { claimVersion: 1 as const, claimId: id, jobId, role: 'keyed-frames' as const,
 		mediaType: 'application/vnd.soundscaper.frame-pack', byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex') };
+		sha256: fixtureSha256(bytes) };
 }
 const rate = { num: 30000, den: 1001 };
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -200,7 +200,7 @@ function writeSite({
 function record(bytes: Buffer, extra: object = {}) {
 	return {
 		byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		...extra,
 	};
 }

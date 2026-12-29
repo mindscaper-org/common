@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import test from 'node:test';
@@ -207,5 +207,5 @@ test('desktop release assembly emits source before computing release checksums',
 });
 
 function sha256(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

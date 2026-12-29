@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { MEDIA_ASSET_STREAM_CHUNK_BYTES } from '../src/common/editor/storage/media-asset-chunk-schema.ts';
 import { createRepairFixture, assertNoRepairLease, reference, REPAIR_BYTES, REPAIR_DIGEST } from './helpers/media-catalog-original-repair-fixture.ts';
@@ -125,7 +125,7 @@ test('repair requires inert closed binding data and a genuine Blob while bypassi
 });
 test('genuine multi-chunk originals are hashed and staged through bounded four-MiB body reads', async context => {
 	const f = await createRepairFixture(context);
-	const bytes = new Uint8Array(4 * 1024 * 1024 + 19).fill(9), sha256 = createHash('sha256').update(bytes).digest('hex');
+	const bytes = new Uint8Array(4 * 1024 * 1024 + 19).fill(9), sha256 = fixtureSha256(bytes);
 	const binding = { ...f.binding, assetId: 'large-original', photoId: 'large-photo', sourceId: 'large-logical', size: bytes.length, sha256 };
 	await f.media.writeAsset(binding.assetId, new Blob([bytes]), { name: binding.name, mimeType: binding.mimeType });
 	await f.media.catalogOriginals.retain(binding.catalogId, [reference(binding)]);

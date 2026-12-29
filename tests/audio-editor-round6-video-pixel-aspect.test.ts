@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -16,7 +16,7 @@ import { resolveVideoSourcePresentation } from '../src/common/editor/video-sourc
 const media = Buffer.from(await readFile(new URL('./browser/fixtures/ntsc-anamorphic-pasp.mp4.base64', import.meta.url), 'utf8'), 'base64');
 
 test('a normal MP4 container preserves the exact declared pixel aspect ratio', async () => {
-	assert.equal(createHash('sha256').update(media).digest('hex'), '8b43f0305de87fd79fd65120004297f9bb41a5a3b04905667f1736cea400fa70');
+	assert.equal(fixtureSha256(media), '8b43f0305de87fd79fd65120004297f9bb41a5a3b04905667f1736cea400fa70');
 	const facts = await readContainerVideoSourceCharacteristics(new Blob([media]));
 	assert.equal(facts.codedWidth, 720);
 	assert.equal(facts.codedHeight, 480);

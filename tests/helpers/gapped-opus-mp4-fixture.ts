@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 // Untouched FFmpeg5.1.4 libopus MP4: mono48k/.2sec, asetpts inserts .1sec or .01sec.
 // Independent f32le decode uses aresample async=1:min_hard_comp=.001:first_pts=0.
@@ -142,7 +142,7 @@ export function gappedOpusMp4Fixture(kind: 'ordinary' | 'subpacket' = 'ordinary'
 	const reference = kind === 'ordinary' ? SHORT_REFERENCE : TINY_REFERENCE;
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(encoded.join(''), 'base64')));
 	const decoded = Uint8Array.from(inflateSync(Buffer.from(reference.join(''), 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), kind === 'ordinary' ? SHORT_ENCODED_SHA256 : TINY_ENCODED_SHA256);
-	assert.equal(createHash('sha256').update(decoded).digest('hex'), kind === 'ordinary' ? SHORT_REFERENCE_SHA256 : TINY_REFERENCE_SHA256);
+	assert.equal(fixtureSha256(bytes), kind === 'ordinary' ? SHORT_ENCODED_SHA256 : TINY_ENCODED_SHA256);
+	assert.equal(fixtureSha256(decoded), kind === 'ordinary' ? SHORT_REFERENCE_SHA256 : TINY_REFERENCE_SHA256);
 	return { file: new File([bytes.buffer], 'Recording.m4a', { type: 'audio/mp4' }), reference: new Float32Array(decoded.buffer).slice(0, kind === 'ordinary' ? 14400 : 10080) };
 }

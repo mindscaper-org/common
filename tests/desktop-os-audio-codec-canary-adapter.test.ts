@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -18,7 +19,7 @@ import type {
 } from '../desktop/os-audio-codec-operation-runner.ts';
 import { aacLcM4a48_000Fixture, mp3Mpeg1Fixture } from './helpers/os-audio-codec-fixtures.ts';
 
-const digest = (value: string): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: string): string => fixtureSha256(value);
 
 const capability = Object.freeze({
 	id: 'windows-media-foundation-decode-mp3-mp3-default-f32-48000hz-2ch',
@@ -234,13 +235,13 @@ test('startup canary is byte-identical to the target-native self-test fixture', 
 	const encoded = [...block!.matchAll(/"([^"]*)"/gu)].map((match) => match[1]).join('');
 	const fixture = Buffer.from(encoded, 'base64');
 	assert.equal(fixture.byteLength, 1_536);
-	assert.equal(createHash('sha256').update(fixture).digest('hex'), OPERATING_SYSTEM_MP3_CANARY_SHA256);
+	assert.equal(fixtureSha256(fixture), OPERATING_SYSTEM_MP3_CANARY_SHA256);
 	const aacBlock = /constexpr char aacM4aCanaryBase64\[\] =([\s\S]*?);/u.exec(source)?.[1];
 	assert.equal(typeof aacBlock, 'string');
 	const aacEncoded = [...aacBlock!.matchAll(/"([^"]*)"/gu)].map((match) => match[1]).join('');
 	const aacFixture = Buffer.from(aacEncoded, 'base64');
 	assert.equal(aacFixture.byteLength, 1_909);
-	assert.equal(createHash('sha256').update(aacFixture).digest('hex'),
+	assert.equal(fixtureSha256(aacFixture),
 		OPERATING_SYSTEM_AAC_M4A_CANARY_SHA256);
 	assert.match(source, /constexpr uint64_t encodeCanaryFrameCount = 2048u;/u);
 	assert.match(source, /frame % 31u/u);
@@ -252,7 +253,7 @@ test('startup canary is byte-identical to the target-native self-test fixture', 
 		view.setFloat32(frame * 8, left, true);
 		view.setFloat32(frame * 8 + 4, -left * 0.5, true);
 	}
-	assert.equal(createHash('sha256').update(encodeBytes).digest('hex'),
+	assert.equal(fixtureSha256(encodeBytes),
 		OPERATING_SYSTEM_AAC_M4A_ENCODE_CANARY_SHA256);
 	assert.equal(OPERATING_SYSTEM_MP3_ENCODE_CANARY_SHA256,
 		OPERATING_SYSTEM_AAC_M4A_ENCODE_CANARY_SHA256);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -24,7 +24,7 @@ const ENCODER = 'encoder weights';
 const TOKENS = 'token list';
 
 function digest(value: string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 const EVIDENCE = testLocalModelEvidence('silero-vad-v6', {

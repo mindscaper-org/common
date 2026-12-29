@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -123,7 +123,7 @@ test('completed BWF verification streams exact RIFF, BEXT, extensible fmt, and s
 	assert.equal(oneByte.maximumReadChunkBytes, 1);
 	assert.equal(odd.maximumReadChunkBytes, 11);
 	assert.equal(oneByte.byteLength, bwf.byteLength);
-	assert.equal(oneByte.sha256, createHash('sha256').update(bwf).digest('hex'));
+	assert.equal(oneByte.sha256, fixtureSha256(bwf));
 	assert.equal(Object.isFrozen(oneByte.riff), true);
 	assert.equal(Object.isFrozen(oneByte.bext), true);
 	assert.equal(Object.isFrozen(oneByte.signal), true);

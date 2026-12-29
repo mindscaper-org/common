@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-external-display-native-fixture.ts';
@@ -9,7 +9,7 @@ import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-exter
 function frame(sequence: number) {
 	const rgba = Uint8Array.of(1, 2, 3, 255, 4, 5, 6, 255);
 	return { sequence, evaluationFingerprint: 'ab'.repeat(32), width: 2, height: 1,
-		dynamicRange: 'sdr', rgbaSha256: createHash('sha256').update(rgba).digest('hex'), rgba };
+		dynamicRange: 'sdr', rgbaSha256: fixtureSha256(rgba), rgba };
 }
 
 for (const displayId of ['display-2', 'display-3']) test(`retired MessagePort frame cannot enter a restarted ${displayId} session`, async () => {

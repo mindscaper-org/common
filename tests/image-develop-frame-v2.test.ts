@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ import { EAGER_CHUNK_GROUPS, resolveRelativeModule, sourceModules, staticRelativ
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${createFixtureArray(8, () => '0.25 0 0\n').join('')}`);
-const sha = createHash('sha256').update(BODY).digest('hex');
+const sha = fixtureSha256(BODY);
 const ref = { storageKey: `lut-sha256:${sha}`, sha256: sha, byteLength: BODY.byteLength, size: 2, domainMin: [0, 0, 0] as const, domainMax: [1, 1, 1] as const };
 const descriptor = { schemaVersion: 1 as const, width: 1, height: 1, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const };
 

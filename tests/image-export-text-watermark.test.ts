@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import test, { type TestContext } from 'node:test';
 import { captureImageExportTextV1, IMAGE_EXPORT_TEXT_FONT_V1 as SCALAR_FONT_PIN } from '../src/common/editor/image-export-text-v1.ts';
@@ -52,10 +52,10 @@ test('closed scalar admission captures supported NFC text and refuses unsafe, fo
 
 test('the exact font pin and every admitted Latin glyph are grounded in the installed paired font cmap', async () => {
 	assert.equal(IMAGE_EXPORT_TEXT_FONT_V1, SCALAR_FONT_PIN); assert.ok(Object.isFrozen(SCALAR_FONT_PIN));
-	assert.equal(FONT.length, 24_452); assert.equal(createHash('sha256').update(FONT).digest('hex'), IMAGE_EXPORT_TEXT_FONT_V1.sha256);
+	assert.equal(FONT.length, 24_452); assert.equal(fixtureSha256(FONT), IMAGE_EXPORT_TEXT_FONT_V1.sha256);
 	assert.equal(IMAGE_EXPORT_TEXT_FONT_V1.sha256, 'f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a');
 	const woff = await readFile(new URL('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff', import.meta.url));
-	assert.equal(createHash('sha256').update(woff).digest('hex'), '6a9cb3a509b4eeaf12b7dda6c4aacac3e85d07f4201bf4dd716e332e692b87bd');
+	assert.equal(fixtureSha256(woff), '6a9cb3a509b4eeaf12b7dda6c4aacac3e85d07f4201bf4dd716e332e692b87bd');
 	const supported = [...range(0x20, 0x7e), ...range(0xa0, 0xac), ...range(0xae, 0xff), 0x20ac, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2026, 0x2122];
 	for (const code of supported) { assert.notEqual(glyph(woff, code), 0, `Pinned font lacks U+${code.toString(16)}`);
 		assert.equal(captureImageExportTextV1({ ...TEXT, text: `A${String.fromCodePoint(code)}` }).text, `A${String.fromCodePoint(code)}`); }

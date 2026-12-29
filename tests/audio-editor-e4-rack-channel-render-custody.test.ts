@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { resolveTerminalChannelWidths } from '../src/common/editor/terminal-channel-widths.ts';
@@ -38,8 +38,8 @@ function originalWav(width: Width, silent = false) {
 		const sample = silent ? 0 : Math.round(Math.sin(2 * Math.PI * 1000 * frame / SAMPLE_RATE + (channel ? Math.PI / 3 : 0)) * amplitudes[channel]! * 32_767);
 		bytes.writeInt16LE(sample, 44 + (frame * width + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
 	}
-	if (silent) { assert.ok(width === 2 || width === 6); assert.equal(createHash('sha256').update(bytes).digest('hex'), WIDE_HASHES[width]); }
-	else assert.equal(createHash('sha256').update(bytes).digest('hex'), RECORDING_HASHES[width]);
+	if (silent) { assert.ok(width === 2 || width === 6); assert.equal(fixtureSha256(bytes), WIDE_HASHES[width]); }
+	else assert.equal(fixtureSha256(bytes), RECORDING_HASHES[width]);
 	return { file: new File([bytes], silent ? 'Wide.wav' : 'Recording.wav', { type: 'audio/wav' }), pcm };
 }
 

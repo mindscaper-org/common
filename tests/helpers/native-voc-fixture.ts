@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_VOC|SF_FORMAT_PCM_16, sf_writef_float:
@@ -143,7 +143,7 @@ const SHA256_96 = 'a4a1a12aa5287b3c9ddc31db49eb464ff3e4267265be53200ec4e46bd43d7
 
 export function nativeVocFixture(sampleRate: 48_000 | 96_000 = 48_000): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(sampleRate === 96_000 ? ENCODED_96 : ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), sampleRate === 96_000 ? SHA256_96 : SHA256);
+	assert.equal(fixtureSha256(bytes), sampleRate === 96_000 ? SHA256_96 : SHA256);
 	const reference = inflateSync(Buffer.from(sampleRate === 96_000 ? REFERENCE_96 : REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], sampleRate === 96_000 ? 'Recording96.voc' : 'Recording.voc', { type: 'audio/x-voc' }), channels: [0, 1].map(channel =>

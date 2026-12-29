@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { open, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -23,7 +23,7 @@ test('verified body reader authenticates an unchanged asset only once across ran
 		authentications += 1;
 		return digestImageSequencePath(value);
 	});
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 
 	assert.deepEqual(await reader.read(path, sha256, 0, 3, 4), bytes.slice(0, 3));
 	assert.deepEqual(await reader.read(path, sha256, 3, 3, 4), bytes.slice(3));
@@ -44,7 +44,7 @@ test('concurrent cold reads share the same source-pack authentication', async (t
 		authentications += 1;
 		return digestImageSequencePath(value);
 	});
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 
 	const chunks = await Promise.all([
 		reader.read(path, sha256, 0, 3, 4),
@@ -90,6 +90,6 @@ test('a source-pack digest includes the exact final partial chunk', async (t) =>
 	await writeFile(path, bytes);
 	assert.deepEqual(await digestImageSequencePath(path), {
 		length: bytes.byteLength,
-		digest: createHash('sha256').update(bytes).digest('hex'),
+		digest: fixtureSha256(bytes),
 	});
 });

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_IRCAM|SF_FORMAT_PCM_16, sf_writef_float:
@@ -58,7 +58,7 @@ const SHA256 = 'ea712970a185fd0657f3cb504a6a4c6f1a68e24f91b9744cabd28aa5f80f2707
 
 export function nativeIrcamFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sf', { type: 'audio/x-ircam' }), channels: [0, 1].map(channel =>

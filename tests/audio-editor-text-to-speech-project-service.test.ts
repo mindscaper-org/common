@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { test } from 'node:test';
 
 import { createAssistanceTtsScriptBodyPublicationV1 } from '../src/common/editor/assistance/tts-script-body-publication-v1.ts';
@@ -142,7 +143,7 @@ test('new speech binds the committed PCM digest and keeps the reviewed WAV ident
 	for (const [index, sample] of [0, 100, -100, 0].entries()) {
 		packet.writeFloatLE(sample / 32_768, 4 + index * 4);
 	}
-	const pcmSha256 = createHash('sha256').update(packet).digest('hex');
+	const pcmSha256 = fixtureSha256(packet);
 	const wavSha256 = createHash('sha256').update(new Uint8Array(await REVIEWED.audio.arrayBuffer())).digest('hex');
 	const command = state.commands[0]!;
 	const [add] = command.commands as readonly Readonly<{ source: Readonly<Record<string, unknown>> }>[];

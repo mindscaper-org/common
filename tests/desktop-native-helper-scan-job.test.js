@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -262,11 +262,11 @@ test('a real scan of the fixture root classifies every benign candidate', { skip
 	const bytes = await readFile(addonPath);
 	const scan = createNativePluginScanJobRunner({
 		addonPath,
-		addonSha256: createHash('sha256').update(bytes).digest('hex'),
+		addonSha256: fixtureSha256(bytes),
 		loadAddon: loadVerifiedNativeAddon,
 		hashFile: async (path) => {
 			const file = await readFile(path);
-			return { byteLength: file.byteLength, sha256: createHash('sha256').update(file).digest('hex') };
+			return { byteLength: file.byteLength, sha256: fixtureSha256(file) };
 		},
 	});
 	// The crash and hang fixtures really abort and really hang — that is what

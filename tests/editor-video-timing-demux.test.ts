@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -143,7 +144,7 @@ test('the container demuxer reads the pinned CFR MP4 timing exactly', async () =
 	});
 
 	const asset = encodeVideoTimingAsset(result);
-	assert.equal(createHash('sha256').update(asset).digest('hex'), CFR.timingSha256);
+	assert.equal(fixtureSha256(asset), CFR.timingSha256);
 	assert.equal(decodeVideoTimingAsset(asset).frameCount, CFR.presentationTicks.length);
 });
 
@@ -170,7 +171,7 @@ test('the container demuxer reads the pinned irregular WebM timing exactly', asy
 	assert.equal(result.finalFrameDurationTicks, VFR.finalFrameDurationTicks);
 
 	const asset = encodeVideoTimingAsset(result);
-	assert.equal(createHash('sha256').update(asset).digest('hex'), VFR.timingSha256,
+	assert.equal(fixtureSha256(asset), VFR.timingSha256,
 		'the persisted timing body is the evidence, and it must not depend on the backend');
 
 	// Variable-rate media has no coded rate to recover. The exact average across

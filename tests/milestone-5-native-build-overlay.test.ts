@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
@@ -93,7 +93,7 @@ test('CI native overlays bind exact HEAD receipts and allow only generated manif
 	await stageSoundscaperProfessionalNativeBuildResult({ buildResultRoot: armResult, repositoryRoot });
 	const aggregate = await authenticate();
 	assert.deepEqual(aggregate.packageManifestDigests['linux-x64'], {
-		byteLength: generated.byteLength, sha256: createHash('sha256').update(generated).digest('hex'),
+		byteLength: generated.byteLength, sha256: fixtureSha256(generated),
 	});
 	assert.notEqual(aggregate.packageManifestDigests['linux-x64'].sha256,
 		aggregate.sourceBinding.buildResultOverlay.manifestSha256);

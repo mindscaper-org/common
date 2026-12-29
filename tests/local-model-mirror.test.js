@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -25,7 +25,7 @@ const EVIDENCE = Object.freeze([
 ]);
 
 const PAYLOAD = 'silero weights';
-const DIGEST = createHash('sha256').update(PAYLOAD).digest('hex');
+const DIGEST = fixtureSha256(PAYLOAD);
 
 const CATALOG = Object.freeze({
 	schemaVersion: 1,
@@ -383,7 +383,7 @@ test('large immutable uploads resume missing S3 parts and conditionally copy int
 		await writeFile(file, bytes);
 		const artifact = {
 			byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex'),
+			sha256: fixtureSha256(bytes),
 		};
 		const remoteParts = new Map();
 		const uploads = [];

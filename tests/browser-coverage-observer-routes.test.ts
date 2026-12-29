@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { browserCoverageObserverPaths, createBrowserCoverageObserverRoutes,
 	captureBrowserCoverageObserverRoutes } from '../scripts/lib/browser-coverage-observer-routes.mjs';
@@ -35,7 +35,7 @@ test('only the genuine per-test owner can attest exact observed source bytes', (
 	assert.equal(captured.attest(url, SOURCE), true);
 	assert.equal(captured.attest(ORIGIN + '/assets/editor.js', SOURCE), false);
 	assert.deepEqual(captured.complete(), [{ url, byteLength: Buffer.byteLength(SOURCE),
-		sha256: createHash('sha256').update(SOURCE).digest('hex'), observed: true }]);
+		sha256: fixtureSha256(SOURCE), observed: true }]);
 });
 
 test('built, global, foreign, query, fragment and escaped route names never acquire exclusions', () => {

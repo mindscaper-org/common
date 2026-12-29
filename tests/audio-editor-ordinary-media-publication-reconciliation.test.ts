@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -11,7 +11,7 @@ import type { MediaAssetWriter } from '../src/common/editor/storage/media-asset-
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const ORIGINAL = new TextEncoder().encode('original');
-const ORIGINAL_SHA256 = createHash('sha256').update(ORIGINAL).digest('hex');
+const ORIGINAL_SHA256 = fixtureSha256(ORIGINAL);
 type Store = ReturnType<typeof createProjectStore>;
 type PublicationMode = 'streamed' | 'blob';
 interface PublicationFault { assertFault(): void; cancel(): void; restore(): void }

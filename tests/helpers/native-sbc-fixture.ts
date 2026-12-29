@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4 rawSBC encoder: stereo32k,4800 input frames ->37complete128-frame packets.
@@ -22,7 +22,7 @@ const SHA256 = 'e2af26eb97c7ec3921017991400aa09f47d65a9e97b4c8abf28adb03bc2fa783
 
 export function nativeSbcFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4736 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sbc', { type: 'audio/sbc' }),

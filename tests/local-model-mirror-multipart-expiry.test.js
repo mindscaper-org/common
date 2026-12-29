@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -18,7 +18,7 @@ test('an expired multipart checkpoint is replaced and uploaded from the verified
 		await writeFile(file, bytes);
 		const artifact = {
 			byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex'),
+			sha256: fixtureSha256(bytes),
 		};
 		const started = [];
 		const uploaded = [];

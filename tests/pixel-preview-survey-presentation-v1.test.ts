@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { PixelPreviewPresentationV1, PIXEL_PREVIEW_PRESENTATION_LIMITS_V1, PIXEL_SURVEY_PRESENTATION_LIMITS_V1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
@@ -23,7 +23,7 @@ function ready(photoId: string, tier: PhotoLibraryPreviewTierV1, width = 2, heig
 	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier, descriptor: Object.freeze({ schemaVersion: 1, width, height,
 			sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const), byteLength: bytes.byteLength,
-			outputSha256: createHash('sha256').update(bytes).digest('hex'), body: new Blob([bytes]) }) });
+			outputSha256: fixtureSha256(bytes), body: new Blob([bytes]) }) });
 }
 const readPreview = (id: string, tier: PhotoLibraryPreviewTierV1) => Promise.resolve(ready(id, tier));
 function owner(stage?: Stage) {

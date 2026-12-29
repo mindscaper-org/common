@@ -5,7 +5,7 @@ import test from 'node:test';
 import { mkdtemp, open, writeFile, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
 import { createAssistanceVisualFramePackV2 } from '../src/common/editor/assistance/visual-frame-pack-v2.ts';
 import { createAssistanceVisualFramePackSetV1 } from '../src/common/editor/assistance/visual-frame-pack-set-v1.ts';
@@ -22,7 +22,7 @@ test('reviewed inference frames use a cached ordinal range and indexed jumps wit
 	})));
 	const bytes = Buffer.concat(parts.map(part => Buffer.from(part))); const path = join(directory, 'frames.pack'); await writeFile(path, bytes);
 	const source = await openAssistanceOnnxVisualFrameSourceV1([{ claimId: 'ab'.repeat(20), role: 'frame-pack', mediaType: 'application/vnd.soundscaper.frame-pack',
-		path, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'), identity: nativeChildFileIdentityFromStat(await stat(path, { bigint: true })) }]);
+		path, byteLength: bytes.byteLength, sha256: fixtureSha256(bytes), identity: nativeChildFileIdentityFromStat(await stat(path, { bigint: true })) }]);
 	context.after(() => { source.release(); });
 	const find = Array.prototype.find; let scans = 0;
 	Object.defineProperty(Array.prototype, 'find', { value: function (this: unknown[], predicate: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {
@@ -53,7 +53,7 @@ test('an uncached visual pack member must match its authenticated pixels before 
 	await writeFile(path, bytes);
 	const source = await openAssistanceOnnxVisualFrameSourceV1([{
 		claimId: 'ab'.repeat(20), role: 'frame-pack', mediaType: 'application/vnd.soundscaper.frame-pack',
-		path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+		path, byteLength: bytes.length, sha256: fixtureSha256(bytes),
 		identity: nativeChildFileIdentityFromStat(await stat(path, { bigint: true })),
 	}]);
 	context.after(() => { source.release(); });

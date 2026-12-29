@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { verifyMirroredArtifact, verifyMirroredArtifactDelivery } from '../scripts/lib/local-model-mirror-publication.mjs';
 
 const bytes = Buffer.from('authenticated archive');
-const artifact = { byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+const artifact = { byteLength: bytes.length, sha256: fixtureSha256(bytes) };
 const url = 'https://assets.soundscaper.org/runtime/assistance/test/archive.tar.gz';
 
 function publicResponse(init: RequestInit = {}): Response {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -373,5 +373,5 @@ function onlyRecord(records: Record<string, unknown>[]): Record<string, unknown>
 }
 
 function sha256(value: string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

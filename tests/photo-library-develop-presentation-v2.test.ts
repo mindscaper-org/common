@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { PhotoLibraryDevelopPresentationV2, preparePhotoDevelopPresentationViewV2 } from '../src/common/editor/controller/shared/photo-library-develop-presentation-v2.ts';
 import { defaultImageDevelopStateV2 } from '../src/common/editor/imaging/image-develop-state-v2.ts';
@@ -16,7 +17,7 @@ import { deferred, remainsPending, settle } from './helpers/async-test-control.t
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const BODY = new TextEncoder().encode(`LUT_3D_SIZE 2\n${createFixtureArray(8, () => '0.25 0 0\n').join('')}`);
-const SHA = createHash('sha256').update(BODY).digest('hex');
+const SHA = fixtureSha256(BODY);
 const REFERENCE = { storageKey: `lut-sha256:${SHA}`, sha256: SHA, byteLength: BODY.byteLength, size: 2, domainMin: [0, 0, 0] as const, domainMax: [1, 1, 1] as const };
 const recipe = () => ({ ...defaultImageDevelopStateV2(), effects: [{ id: 'lut', type: 'cube-lut-profile-v1' as const, enabled: true, params: { lut: structuredClone(REFERENCE) } }] });
 const frame = (): PixelFrameV1 => ({ descriptor: { schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels: Uint8Array.of(64, 128, 192, 127) });

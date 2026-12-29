@@ -12,7 +12,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescap
 import { bindFramescaperCubeLutActionsFinishing, createFramescaperCubeLutActionsFinishing } from '../src/framescaper/editor-cube-lut-actions-finishing.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { open } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { framescaperCandidateAuthoringActionRuntimeFor } from '../src/common/editor/ui/framescaper-candidate-authoring-actions.ts';
 import { createFramescaperVisualInspectorCommand, createFramescaperVisualInspectorModel } from '../src/common/editor/ui/framescaper-visual-inspector-model.ts';
@@ -129,7 +129,7 @@ async function actualLutLifetime(context: test.TestContext): Promise<void> {
 		await act(async () => { reactProps(lifetimeButton(fixture.dom.container, 'Close')).onClick({}); });
 		await act(async () => { reading.resolve(); await fixture.settle(); });
 		assert.equal(native.releases.length, 1);
-		const project = await persisted(), sha256 = createHash('sha256').update(LUT).digest('hex');
+		const project = await persisted(), sha256 = fixtureSha256(LUT);
 		assert.ok(Array.isArray(project.videoVisualPresentations)); assert.equal(project.videoVisualPresentations.length, 1);
 		const presentation = normalizeVideoVisualPresentationV1(project.videoVisualPresentations[0]);
 		assert.equal(presentation.opacity, .5);

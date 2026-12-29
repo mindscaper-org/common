@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 
 import type { AudioEditorProjectStore } from '../../src/common/editor/storage.js';
 
@@ -59,5 +59,5 @@ export function canonicalPcmBytes(channels: readonly (readonly number[])[]): Uin
 }
 
 export function digest(bytes: Uint8Array): string {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

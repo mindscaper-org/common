@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_ORBITAMP_FACTORY_PATH, bundledNativePlugins } from '../desktop/bundled-native-plugins.ts';
 import { createBundledPluginStartup } from '../desktop/bundled-plugin-startup.ts';
@@ -18,14 +18,14 @@ async function fixture(context: { after(fn: () => Promise<void>): void }) {
 	for (const plugin of bundledNativePlugins('linux-x64')) {
 		const path = join(root, 'runtime', plugin.binaryPath), bytes = Buffer.from(plugin.name);
 		await mkdir(dirname(path), { recursive: true }); await writeFile(path, bytes);
-		artifacts.push({ path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+		artifacts.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes) });
 	}
 	const factoryPath = join(root, 'runtime', BUNDLED_ORBITAMP_FACTORY_PATH, 'Friedman.orbitrig.zip');
 	const factoryBytes = Buffer.from('factory capture');
 	await mkdir(dirname(factoryPath), { recursive: true });
 	await writeFile(factoryPath, factoryBytes);
 	const factory = { path: factoryPath, byteLength: factoryBytes.length,
-		sha256: createHash('sha256').update(factoryBytes).digest('hex') };
+		sha256: fixtureSha256(factoryBytes) };
 	return { root, factoryPath, descriptor: { target: 'linux-x64', pluginPeer: { path: join(root, 'peer'), byteLength: 1, sha256: 'a'.repeat(64) },
 		isolation: { runtimeClosure: artifacts, pluginResources: [factory] } } };
 }

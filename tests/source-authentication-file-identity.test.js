@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -44,6 +44,6 @@ test('source tree hashing uses one read buffer across the tree and hashes only t
 	assert.equal(allocate.mock.calls.filter(({ arguments: [size] }) => size >= 1024 * 1024).length, 1);
 	assert.deepEqual(tree.files, inputs.map(([path, bytes]) => ({
 		path, type: 'file', byteLength: bytes.length,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 	})));
 });

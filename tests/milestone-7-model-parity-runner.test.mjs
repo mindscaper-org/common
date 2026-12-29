@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -32,7 +32,7 @@ function python(args, cwd = process.cwd()) {
 }
 
 function sha256(value) {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 test('the parity runner inventory is closed over all five conversion candidates', () => {

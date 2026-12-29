@@ -4,7 +4,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { open } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createWinePluginLauncher, isWinePluginSupervised } from '../desktop/wine-plugin-launcher.ts';
@@ -48,7 +49,7 @@ test('the Wine launcher admits exact artifacts and refuses a Wine executable cha
 	const descriptor = async (path: string) => {
 		const handle = await open(path, 'r');
 		try { const bytes = await handle.readFile(); return { path, byteLength: bytes.length,
-			sha256: createHash('sha256').update(bytes).digest('hex'), identity: nativeChildFileIdentityFromStat(await handle.stat({ bigint: true })) }; }
+			sha256: fixtureSha256(bytes), identity: nativeChildFileIdentityFromStat(await handle.stat({ bigint: true })) }; }
 		finally { await handle.close(); }
 	};
 	const peer = await descriptor('/bin/true');

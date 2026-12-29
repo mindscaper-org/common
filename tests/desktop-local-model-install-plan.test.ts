@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -13,7 +13,7 @@ const CONTENTS = 'authenticated model bytes';
 const ARTIFACT: LocalModelArtifact = Object.freeze({
 	fileName: 'model.onnx',
 	byteLength: Buffer.byteLength(CONTENTS),
-	sha256: createHash('sha256').update(CONTENTS).digest('hex'),
+	sha256: fixtureSha256(CONTENTS),
 });
 
 async function fixture(t: { after: (fn: () => unknown) => void }): Promise<FileLocalModelStore> {

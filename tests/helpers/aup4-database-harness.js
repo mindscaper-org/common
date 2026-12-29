@@ -6,6 +6,7 @@
 // files.
 
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import initSqlJs from 'sql.js';
 import {
 	audacityXmlChildren,
@@ -80,5 +81,5 @@ export function channelHash(channel) {
 }
 
 export function sha256(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

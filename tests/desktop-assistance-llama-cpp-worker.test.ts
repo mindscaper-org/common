@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -48,7 +48,7 @@ const VALID_PROPOSAL = Object.freeze({
 });
 
 function digest(value: Uint8Array | string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 class FakeChild extends EventEmitter implements AssistanceLlamaCppChild {

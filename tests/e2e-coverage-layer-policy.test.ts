@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -16,7 +16,7 @@ import {
 
 const sourcePath = 'src/common/foundation/example.ts';
 const sourceBytes = 'export function example(value: boolean): boolean { return !value; }\n';
-const sourceHash = `sha256:${createHash('sha256').update(sourceBytes).digest('hex')}`;
+const sourceHash = `sha256:${fixtureSha256(sourceBytes)}`;
 const surface = 'browser-chromium-soundscaper-renderer';
 type ResolvedSource = Readonly<{ path: string; layer: 'native' | 'node-deterministic' }>;
 

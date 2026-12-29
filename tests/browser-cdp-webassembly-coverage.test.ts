@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,7 +27,7 @@ test('portable page collection authenticates a built Wasm URL even when V8 emits
 	writeFileSync(join(built, '.browser-product-build.json'), JSON.stringify({
 		files: { 'assets/pffft-BbtAeRsi.wasm': {
 			byteLength: WASM_BYTES.byteLength,
-			sha256: createHash('sha256').update(WASM_BYTES).digest('hex'),
+			sha256: fixtureSha256(WASM_BYTES),
 		} },
 		origin: ORIGIN,
 		productId: 'soundscaper',

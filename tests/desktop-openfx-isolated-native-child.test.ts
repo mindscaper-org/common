@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { access, chmod, copyFile, mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -184,7 +184,7 @@ async function pathGrant(path: string) {
 }
 
 function digest(bytes: Uint8Array): string {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }
 
 const HOST_SOURCE = String.raw`#define _GNU_SOURCE

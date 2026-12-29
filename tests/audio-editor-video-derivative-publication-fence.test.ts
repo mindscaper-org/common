@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -58,7 +58,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			await store.ready();
 			// This Node filesystem port models streaming, never native whole-Blob path authority.
 			const bytes = new TextEncoder().encode('original-video');
-			const sha256 = createHash('sha256').update(bytes).digest('hex');
+			const sha256 = fixtureSha256(bytes);
 			const writer = await store.beginMediaAssetWrite('video-source', {}, { expectedBytes: bytes.byteLength, expectedSha256: sha256 });
 			let original: Readonly<Record<string, unknown>>;
 			try { await writer.write(bytes); original = await writer.commit(); }
@@ -100,7 +100,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			}
 			const retained = await store.loadMediaAsset('video-source'); assert.ok(retained);
 			const actual = new Uint8Array(await retained.arrayBuffer());
-			assert.deepEqual(actual, bytes); assert.equal(createHash('sha256').update(actual).digest('hex'), sha256);
+			assert.deepEqual(actual, bytes); assert.equal(fixtureSha256(actual), sha256);
 		} finally { await store.close(); }
 	});
 }

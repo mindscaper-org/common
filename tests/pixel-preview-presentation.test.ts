@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { PixelPreviewPresentationV1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
@@ -16,7 +16,7 @@ const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sample
 function ready(photoId: string, tier: 'thumbnail' | 'fit-screen' = 'thumbnail') {
 	const bytes = Uint8Array.of(11, 29, 43, 255);
 	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
-		preview: Object.freeze({ photoId, tier, descriptor, byteLength: 4, outputSha256: createHash('sha256').update(bytes).digest('hex'), body: new Blob([bytes]) }) });
+		preview: Object.freeze({ photoId, tier, descriptor, byteLength: 4, outputSha256: fixtureSha256(bytes), body: new Blob([bytes]) }) });
 }
 function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
 function owner() {

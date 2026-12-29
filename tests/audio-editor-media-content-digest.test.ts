@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -63,7 +64,7 @@ test('canonical media content bypasses Blob subclass byte and metadata overrides
 	assert.deepEqual(new Uint8Array(await canonical.arrayBuffer()), genuineBytes);
 	assert.equal(
 		await digestMediaContent(canonical, { chunkBytes: 5 }),
-		createHash('sha256').update(genuineBytes).digest('hex'),
+		fixtureSha256(genuineBytes),
 	);
 });
 
@@ -87,7 +88,7 @@ test('media content SHA-256 is incremental, lowercase, and bounded to Blob slice
 	const blob = new ObservedBlob([bytes]);
 	const digest = await digestMediaContent(blob, { chunkBytes: 5 });
 
-	assert.equal(digest, createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(digest, fixtureSha256(bytes));
 	assert.match(digest, /^[a-f0-9]{64}$/u);
 	assert.deepEqual(blob.slices, [
 		{ start: 0, end: 5 },
@@ -101,7 +102,7 @@ test('media content SHA-256 is incremental, lowercase, and bounded to Blob slice
 test('media content sends a bounded single read to native SHA-256', async (context) => {
 	const digest = context.mock.method(globalThis.crypto.subtle, 'digest');
 	const bytes = createFixtureBytes(256 * 1024, (index) => index % 251);
-	const expected = createHash('sha256').update(bytes).digest('hex');
+	const expected = fixtureSha256(bytes);
 	const blob = new ObservedBlob([bytes]);
 	assert.equal(await digestMediaContent(blob), expected);
 	assert.deepEqual(blob.slices, [{ start: 0, end: bytes.length }]);
@@ -114,7 +115,7 @@ test('media content reuses the bounded read when native SHA-256 is unavailable',
 	const digest = context.mock.method(globalThis.crypto.subtle, 'digest', () => Promise.reject(new Error('Unavailable')));
 	const bytes = createFixtureBytes(64 * 1024, (index) => index % 251);
 	const blob = new ObservedBlob([bytes]);
-	assert.equal(await digestMediaContent(blob), createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(await digestMediaContent(blob), fixtureSha256(bytes));
 	assert.deepEqual(blob.slices, [{ start: 0, end: bytes.length }]);
 	assert.equal(digest.mock.callCount(), 1);
 });

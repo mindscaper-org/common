@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 SF_FORMAT_SVX|SF_FORMAT_PCM_16 output, mono48k/4800frames.
@@ -17,7 +17,7 @@ const SHA256 = '03459edc9f7f7184a43b6dbfab8af995cc5e432e3ac4148663f6c208251ffb6f
 
 export function nativeIff16svFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Recording.iff', { type: 'application/octet-stream' }),

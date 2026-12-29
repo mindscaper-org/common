@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { access, cp, mkdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -19,7 +19,7 @@ test('single-file candidates retain their ordinary byte identity', async (contex
 	const identity = await authenticatePluginCandidate(path);
 	assert.deepEqual({ kind: identity.kind, byteLength: identity.byteLength, sha256: identity.sha256 }, {
 		kind: 'file', byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 	});
 	assert.ok(await authenticatePluginBinary(path, identity));
 });

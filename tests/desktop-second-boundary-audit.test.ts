@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -20,7 +20,7 @@ import {
 } from '../desktop/native-addon-payload.ts';
 
 const ADDON_BYTES = Buffer.from('authenticated native addon');
-const ADDON_SHA256 = createHash('sha256').update(ADDON_BYTES).digest('hex');
+const ADDON_SHA256 = fixtureSha256(ADDON_BYTES);
 const ADDON_LOCATION = Object.freeze({
 	applicationRoot: '/application',
 	packaged: false,

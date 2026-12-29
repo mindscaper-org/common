@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // VisualOn libvo-amrwbenc0.1.3 standard E_IF_encode mode8,15x320 mono16k samples.
@@ -64,7 +64,7 @@ const SHA256 = '21f5996311e5052058e63e26dbafce9da7647e898452a9c8c40ca60e87e86a29
 
 export function nativeAmrwbFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Voice.awb', { type: 'audio/amr-wb' }),

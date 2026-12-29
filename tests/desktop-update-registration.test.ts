@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -43,7 +43,7 @@ for (const [currentVersion, version, tag, name] of [
 				requests++;
 				const unavailable = currentVersion!.startsWith('Soundscaper') ? 'Soundscaper.2026.Nov.12.a' : 'soundscaper-v999.0.0';
 				return Response.json([{ tag_name: unavailable, assets: [] }, { tag_name: tag, prerelease: true, assets: [{ name, size: bytes.length,
-					digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
+					digest: `sha256:${fixtureSha256(bytes)}`,
 					browser_download_url: `https://github.com/LeoWattenberg/Soundscaper/releases/download/${tag}/${name}`,
 				}] }]);
 			}

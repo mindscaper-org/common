@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 
 import type {
 	VerifiedRuntimeRelease,
@@ -187,5 +187,5 @@ function byteResponse(bytes: Uint8Array, contentType: string): Response {
 }
 
 function digest(bytes: Uint8Array): string {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

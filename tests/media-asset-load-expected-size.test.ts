@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 import { MediaAssetLoadRepository, type MediaAssetBodyLoader, type MediaAssetLoadOptions } from '../src/common/editor/storage/media-asset-load-repository.ts';
 import { MediaAssetLifecycleCoordinator } from '../src/common/editor/storage/media-asset-lifecycle-coordinator.ts';
@@ -107,7 +107,7 @@ test('actual IndexedDB chunk storage refuses a size mismatch before any chunk in
 	context.after(async () => { const maintenance = media.beginAssetMaintenance({ permanent: true }); await maintenance.abortActive(); database.close(); });
 	const bytes = Uint8Array.of(10, 20, 30);
 	const writer = await media.beginAssetWrite('original', { mimeType: 'image/png' }, {
-		expectedBytes: bytes.byteLength, expectedSha256: createHash('sha256').update(bytes).digest('hex') });
+		expectedBytes: bytes.byteLength, expectedSha256: fixtureSha256(bytes) });
 	try { await writer.write(bytes); await writer.commit(); } catch (error) { await writer.abort(); throw error; }
 	const before = { get: indexedDB.stats.getRequests.length, cursor: indexedDB.stats.cursorRequests.length,
 		all: indexedDB.stats.getAllRequests.length, keys: indexedDB.stats.keyCursorRequests.length };

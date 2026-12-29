@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -43,14 +43,14 @@ test('the pinned Sherpa source patch binds every speech owner and installs expli
 	for (const [name, types] of Object.entries(owners)) {
 		const source = types.map(type => `Napi::External<${type}>`).join('\n');
 		await writeFile(join(directory, 'cpp', name), source);
-		patchSourceFiles[`cpp/${name}`] = createHash('sha256').update(source).digest('hex');
+		patchSourceFiles[`cpp/${name}`] = fixtureSha256(source);
 	}
 	const entry = 'Napi::Object Init(Napi::Env env, Napi::Object exports) {\n  return exports;\n}';
 	await writeFile(join(directory, 'cpp/sherpa-onnx-node-addon-api.cc'), entry);
-	patchSourceFiles['cpp/sherpa-onnx-node-addon-api.cc'] = createHash('sha256').update(entry).digest('hex');
+	patchSourceFiles['cpp/sherpa-onnx-node-addon-api.cc'] = fixtureSha256(entry);
 	const exports = '_SherpaOnnxExisting\n';
 	await writeFile(join(directory, 'cpp/sherpa-onnx-symbols-c.exp'), exports);
-	patchSourceFiles['cpp/sherpa-onnx-symbols-c.exp'] = createHash('sha256').update(exports).digest('hex');
+	patchSourceFiles['cpp/sherpa-onnx-symbols-c.exp'] = fixtureSha256(exports);
 	await patchSherpaGpuSources(directory, { patchSourceFiles });
 	for (const [name, types] of Object.entries(owners)) {
 		const source = await readFile(join(directory, 'cpp', name), 'utf8');

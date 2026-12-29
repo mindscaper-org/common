@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -34,7 +35,7 @@ async function fixture() {
 					id: 'linux-x64', status: 'authenticated', entrypoint,
 					files: [{
 						path: entrypoint, byteLength: bytes.length,
-						sha256: createHash('sha256').update(bytes).digest('hex'),
+						sha256: fixtureSha256(bytes),
 						executable: familyId !== 'onnxruntime-node',
 					}],
 				}),
@@ -156,7 +157,7 @@ test('packaging authenticates Vulkan companions and retains their bound paths th
 			targets: staged.manifest.targets.map((entry) => entry.id !== target.id ? entry : {
 				...target, executionProviders: ['vulkan', 'cpu'], accelerationEntrypoints: { vulkan: path },
 				files: [...target.files, { path, byteLength: bytes.length,
-					sha256: createHash('sha256').update(bytes).digest('hex'), executable: true }],
+					sha256: fixtureSha256(bytes), executable: true }],
 			}),
 		} };
 	}

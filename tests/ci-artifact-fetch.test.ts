@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { constants, createSecureServer } from 'node:http2';
 import { resolve } from 'node:path';
@@ -57,7 +57,7 @@ test('CI mirror reads negotiate HTTP/1.1 when the TLS server offers a failing HT
 	const cert = await readFile(certPath);
 	const key = await readFile(resolve(root, 'tests/fixtures/web-vcr/fixture-key.pem'));
 	const bytes = Buffer.from('authenticated runtime bytes');
-	const artifact = { byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+	const artifact = { byteLength: bytes.length, sha256: fixtureSha256(bytes) };
 	const observations: { protocol: string; method?: string; range?: string }[] = [];
 	const sockets = new Set<Socket>();
 	const server = createSecureServer({ cert, key, allowHTTP1: true });

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -187,4 +187,4 @@ async function buildFixture(context, target) {
 	return { root, resultPath, build };
 }
 
-function digest(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes) { return fixtureSha256(bytes); }

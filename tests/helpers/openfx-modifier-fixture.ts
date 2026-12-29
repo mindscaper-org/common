@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { TestContext } from 'node:test';
@@ -64,4 +64,4 @@ export function runOpenFxModifierFixture(
 	return runNativeExecutable(build.runtime, ['--interact-v1-grant', path, '--grant-sha256', sha256(grant)]);
 }
 
-function sha256(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function sha256(bytes: Uint8Array): string { return fixtureSha256(bytes); }

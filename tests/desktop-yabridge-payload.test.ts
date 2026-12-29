@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -27,7 +27,7 @@ test('installed-package audits bind bundled yabridge bytes and require their cor
 	for (const path of YABRIDGE_RUNTIME_FILES) {
 		const bytes = Buffer.from(`packaged ${path}`);
 		await writeFile(join(directory, path), bytes);
-		files.push({ path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+		files.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes) });
 	}
 	const yabridge = { schemaVersion: 1, target: 'linux-x64', runtimePrefix: YABRIDGE_RUNTIME_PREFIX, status: 'built', files };
 	Object.assign(fixture.runtimeManifest, { yabridge });
@@ -56,7 +56,7 @@ test('runtime admission and packaging reject changed, missing, extra or symbolic
 		const bytes = Buffer.alloc(128); bytes.write(`fixture ${path}`, 64);
 		bytes.write('\x7fELF', 0, 'binary'); bytes[4] = 2; bytes[5] = 1; bytes.writeUInt16LE(62, 18);
 		await writeFile(join(directory, path), bytes);
-		files.push({ path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+		files.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes) });
 	}
 	const manifest = { schemaVersion: 1, target: 'linux-x64', runtimePrefix: YABRIDGE_RUNTIME_PREFIX,
 		source: { version: '5.1.1+test', commit: 'a'.repeat(40) }, status: 'built', files };

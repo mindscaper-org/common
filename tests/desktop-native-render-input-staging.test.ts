@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -582,7 +582,7 @@ async function sourceFiles(root: string, values: readonly Uint8Array[]): Promise
 }
 
 function digest(value: Uint8Array | string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {

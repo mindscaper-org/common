@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -16,7 +16,7 @@ import { validateAssistanceRuntimeFamilyDescriptorV1 } from '../desktop/assistan
 import { authenticateAssistanceRuntimeFamilyDescriptorFilesV1 } from '../desktop/assistance-runtime-family-file-grants.ts';
 
 const BYTES = Buffer.from('authenticated Vulkan executable');
-const SHA = createHash('sha256').update(BYTES).digest('hex');
+const SHA = fixtureSha256(BYTES);
 const TARGETS = ['linux-x64', 'linux-arm64', 'win-x64', 'win-arm64'] as const;
 
 function fixture(familyId: 'whisper-cpp' | 'llama-cpp', targetId: string) {

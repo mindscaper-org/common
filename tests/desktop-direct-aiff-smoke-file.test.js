@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { appendFile, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -127,7 +127,7 @@ test('completed AIFF verification is stable across one-byte and odd streaming re
 	assert.equal(oneByte.maximumReadChunkBytes, 1);
 	assert.equal(odd.maximumReadChunkBytes, 7);
 	assert.equal(oneByte.byteLength, aiff.byteLength);
-	assert.equal(oneByte.sha256, createHash('sha256').update(aiff).digest('hex'));
+	assert.equal(oneByte.sha256, fixtureSha256(aiff));
 	assert.equal(Object.isFrozen(oneByte.aiff), true);
 	assert.equal(Object.isFrozen(oneByte.signal), true);
 

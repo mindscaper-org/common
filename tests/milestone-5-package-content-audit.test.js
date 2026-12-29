@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
 	cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile,
 } from 'node:fs/promises';
@@ -304,5 +304,5 @@ async function writeJson(path, value) {
 }
 
 function digest(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

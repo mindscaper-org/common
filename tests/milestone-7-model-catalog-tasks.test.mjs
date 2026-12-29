@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -142,7 +142,7 @@ test('every recorded public readback binds retained proof and exact distribution
 	for (const task of validate().tasks) {
 		if (task.releaseEvidence.publicReadbackSha256 === null) continue;
 		const bytes = await readFile(new URL(`../evidence/local-model-publication/${task.catalogModelId}.json`, import.meta.url));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), task.releaseEvidence.publicReadbackSha256);
+		assert.equal(fixtureSha256(bytes), task.releaseEvidence.publicReadbackSha256);
 		const proof = JSON.parse(bytes.toString('utf8'));
 		assert.equal(proof.modelId, task.catalogModelId);
 		assert.equal(proof.version, task.version);

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -352,7 +352,7 @@ test('a scanner fault is quarantined in the shape the durable store requires', a
 		'an unmappable scanner fault must be loud rather than swallowed');
 	for (const reason of ['scanner-crash', 'scanner-hang', 'malformed-answer',
 		'oversize-answer', 'malformed-plugin', 'oversize-plugin', 'identity-change']) {
-		port.quarantine(createHash('sha256').update(reason).digest('hex'), reason);
+		port.quarantine(fixtureSha256(reason), reason);
 	}
 	await port.settle();
 	for (const record of quarantine.snapshot().records) {

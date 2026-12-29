@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -42,7 +42,7 @@ async function fixture(context: TestContext, sampleCount = 22_050, mediaType = '
 	const wave = encodeWav([pcm], { sampleRate: 22_050, bitDepth: 32, float: true, dither: false });
 	const bytes = Buffer.from('fixture-network');
 	await Promise.all([writeFile(input, wave), writeFile(output, new Uint8Array()), writeFile(model, bytes)]);
-	const sha = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+	const sha = (data: Uint8Array) => fixtureSha256(data);
 	const jobId = '1'.repeat(40);
 	const grant = await captureAssistanceRuntimeFamilyJobGrantV1({ jobId, familyId: 'onnxruntime-node', task: 'music-transcription',
 		settingsJson: JSON.stringify({ schemaVersion: 1, operation: 'music-transcription', inputRoles: ['audio'], outputRoles: ['midi-notes'] }),

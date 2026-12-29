@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { readFileSync, statSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 
@@ -7,7 +7,7 @@ export function nativeExecutable(path) {
 	const bytes = readFileSync(path);
 	const identity = statSync(path);
 	return { path, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		identity: { dev: identity.dev, ino: identity.ino } };
 }
 

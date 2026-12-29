@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import {
 	decodeFramescaperBrowserNativeImageV1 as decode,
@@ -30,7 +30,7 @@ for (const animated of [false, true]) test(`ordinary 8-bit ${animated ? 'animati
 	assert.equal(result.publication.durationTicks, '5000000');
 	assert.equal(result.publication.timingMode, animated ? 'embedded' : 'fallback');
 	assert.equal(result.publication.originalByteLength, bytes.byteLength);
-	assert.equal(result.publication.originalSha256, createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(result.publication.originalSha256, fixtureSha256(bytes));
 	assert.equal(closed, 1);
 });
 

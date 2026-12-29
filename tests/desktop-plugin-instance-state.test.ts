@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { HelperContractViolationError, assertHelperWireEnvelope } from '../desktop/helper-wire-admission.ts';
@@ -91,7 +91,7 @@ test('a state is chunked, and every chunk round trips back to the exact bytes', 
 	assert.equal(transfer.descriptor.byteLength, bytes.byteLength);
 	assert.equal(transfer.descriptor.chunkCount, 3);
 	assert.equal(transfer.chunks.length, 3);
-	assert.equal(transfer.descriptor.sha256, createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(transfer.descriptor.sha256, fixtureSha256(bytes));
 	for (const chunk of transfer.chunks) {
 		assert.ok(chunk.bytes.byteLength <= PLUGIN_OPAQUE_STATE_CHUNK_BYTES);
 		// A chunk that shared the whole state's buffer would smuggle the state.

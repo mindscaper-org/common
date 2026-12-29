@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test'
 
 import { DesktopPluginHostService } from '../desktop/plugin-host-service.ts'
@@ -64,7 +64,7 @@ function harness(options: { unstableLatency?: boolean; maximumStateReads?: numbe
 			persist(bytes) {
 				if (stateWriteFailure) throw stateWriteFailure
 				const copy = Uint8Array.from(bytes)
-				const sha256 = createHash('sha256').update(copy).digest('hex')
+				const sha256 = fixtureSha256(copy)
 				const bodyId = `native-plugin-state:${sha256}`
 				bodies.set(bodyId, copy)
 				return Object.freeze({ kind: 'native-plugin-state' as const, bodyId, byteLength: copy.byteLength, sha256 })

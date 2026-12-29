@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -19,7 +19,7 @@ test('finite WebM stream delivery publishes only the exact authenticated media b
 	const bytes = Uint8Array.from(await readFile(new URL('./browser/fixtures/corridorkey/cfr-colors.webm', import.meta.url)));
 	const source = memoryFile(bytes);
 	const evidence = await assertFiniteVideoKeyframeContainerFile(source, WEBM_PATH, 'webm');
-	assert.equal(evidence.sha256, createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(evidence.sha256, fixtureSha256(bytes));
 	const safeSource = sourceForVideoKeyframeContainerEvidence(source, WEBM_PATH, evidence);
 	await assert.rejects(Promise.resolve(safeSource.statFile('other.webm')), /exact MEMFS path/u);
 	const delivered: Uint8Array[] = [];

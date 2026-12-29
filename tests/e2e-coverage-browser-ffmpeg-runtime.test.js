@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
@@ -143,5 +143,5 @@ function addBrowserFfmpeg(fixture, url, source) {
 }
 
 function sha256(value) {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createPackage } from '@electron/asar';
@@ -57,7 +57,7 @@ export async function createCoverageFixture(workspace: string, options: Coverage
 			manifest: {
 				path: 'config/assistance-runtime-distribution.json',
 				byteLength: distributionBytes.byteLength,
-				sha256: createHash('sha256').update(distributionBytes).digest('hex'),
+				sha256: fixtureSha256(distributionBytes),
 			},
 			signingFiles: [],
 			bundles: distribution.bundles.map(({ familyId, archive }) => ({
@@ -104,7 +104,7 @@ function assistanceRuntimeDistribution() {
 		targetId,
 		bundles: families.map(([familyId, runtimeVersion, prefix]) => {
 			const runtimePrefix = `assistance/${prefix}/${runtimeVersion}`;
-			const archiveSha256 = createHash('sha256').update(familyId).digest('hex');
+			const archiveSha256 = fixtureSha256(familyId);
 			return {
 				familyId, runtimeVersion, runtimePrefix,
 				installPath: familyId === 'sherpa-onnx-node'

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import type { ChildProcess } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -194,7 +194,7 @@ async function processFixture(context: { after: (action: () => Promise<void>) =>
 
 async function descriptor(path: string) {
 	const [bytes, metadata] = await Promise.all([readFile(path), stat(path)]);
-	return { path, byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),
+	return { path, byteLength: bytes.byteLength, sha256: fixtureSha256(bytes),
 		identity: { dev: metadata.dev, ino: metadata.ino } };
 }
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -249,28 +249,28 @@ test('compiled desktop audio main entry points are importable from the staged ru
 	await assertBundledAudioCodecRuntimeClosure({ desktopRoot: temporaryRoot });
 	const stagedAmr = await readFile(join(outputRoot, DESKTOP_BUNDLED_AMR_WASM.file));
 	assert.equal(stagedAmr.byteLength, DESKTOP_BUNDLED_AMR_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedAmr).digest('hex'), DESKTOP_BUNDLED_AMR_WASM.sha256);
+	assert.equal(fixtureSha256(stagedAmr), DESKTOP_BUNDLED_AMR_WASM.sha256);
 	const stagedFlac = await readFile(join(outputRoot, DESKTOP_BUNDLED_FLAC_WASM.file));
 	assert.equal(stagedFlac.byteLength, DESKTOP_BUNDLED_FLAC_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedFlac).digest('hex'), DESKTOP_BUNDLED_FLAC_WASM.sha256);
+	assert.equal(fixtureSha256(stagedFlac), DESKTOP_BUNDLED_FLAC_WASM.sha256);
 	const stagedLame = await readFile(join(outputRoot, DESKTOP_BUNDLED_LAME_WASM.file));
 	assert.equal(stagedLame.byteLength, DESKTOP_BUNDLED_LAME_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedLame).digest('hex'), DESKTOP_BUNDLED_LAME_WASM.sha256);
+	assert.equal(fixtureSha256(stagedLame), DESKTOP_BUNDLED_LAME_WASM.sha256);
 	const stagedOpus = await readFile(join(outputRoot, DESKTOP_BUNDLED_OPUS_WASM.file));
 	assert.equal(stagedOpus.byteLength, DESKTOP_BUNDLED_OPUS_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedOpus).digest('hex'), DESKTOP_BUNDLED_OPUS_WASM.sha256);
+	assert.equal(fixtureSha256(stagedOpus), DESKTOP_BUNDLED_OPUS_WASM.sha256);
 	const stagedMpg123 = await readFile(join(outputRoot, DESKTOP_BUNDLED_MPG123_WASM.file));
 	assert.equal(stagedMpg123.byteLength, DESKTOP_BUNDLED_MPG123_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedMpg123).digest('hex'), DESKTOP_BUNDLED_MPG123_WASM.sha256);
+	assert.equal(fixtureSha256(stagedMpg123), DESKTOP_BUNDLED_MPG123_WASM.sha256);
 	const stagedTwolame = await readFile(join(outputRoot, DESKTOP_BUNDLED_TWOLAME_WASM.file));
 	assert.equal(stagedTwolame.byteLength, DESKTOP_BUNDLED_TWOLAME_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedTwolame).digest('hex'), DESKTOP_BUNDLED_TWOLAME_WASM.sha256);
+	assert.equal(fixtureSha256(stagedTwolame), DESKTOP_BUNDLED_TWOLAME_WASM.sha256);
 	const stagedVorbis = await readFile(join(outputRoot, DESKTOP_BUNDLED_VORBIS_WASM.file));
 	assert.equal(stagedVorbis.byteLength, DESKTOP_BUNDLED_VORBIS_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedVorbis).digest('hex'), DESKTOP_BUNDLED_VORBIS_WASM.sha256);
+	assert.equal(fixtureSha256(stagedVorbis), DESKTOP_BUNDLED_VORBIS_WASM.sha256);
 	const stagedWasm = await readFile(join(outputRoot, DESKTOP_BUNDLED_WAVPACK_WASM.file));
 	assert.equal(stagedWasm.byteLength, DESKTOP_BUNDLED_WAVPACK_WASM.byteLength);
-	assert.equal(createHash('sha256').update(stagedWasm).digest('hex'), DESKTOP_BUNDLED_WAVPACK_WASM.sha256);
+	assert.equal(fixtureSha256(stagedWasm), DESKTOP_BUNDLED_WAVPACK_WASM.sha256);
 	const composition = await import(pathToFileURL(join(
 		outputRoot, 'desktop/desktop-audio-codec-runtime-composition.js',
 	)).href);

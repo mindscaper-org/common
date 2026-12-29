@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -120,7 +120,7 @@ async function executableDescriptor(
 	return framescaperMediaHostDescriptorFixture(Object.freeze({
 		target: 'linux-x64', runtime: 'linux-x64', path,
 		byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		hostVersion: '1.0.0', ffmpegVersion: '9.0.1',
 		identity: Object.freeze({ dev: identity.dev, ino: identity.ino }),
 	}));

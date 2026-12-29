@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import { createAssistanceOnnxSessionLeaseCacheV1, publishAssistanceOnnxOutputV1 
 import type { AssistanceOnnxRuntimeModuleV1, AssistanceOnnxTensorV1 } from '../desktop/assistance-onnx-runtime-worker.ts';
 
 const JOB_ID = '1'.repeat(40), INPUT_ID = '2'.repeat(40), OUTPUT_ID = '3'.repeat(40);
-const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array) => fixtureSha256(bytes);
 const CPU = { executionProviders: ['cpu'] as const, graphOptimizationLevel: 'all' as const, interOpNumThreads: 1 as const, intraOpNumThreads: 4 as const };
 
 for (const tamper of ['none', 'model', 'runtime', 'output-result'] as const) test(`resident ONNX reauthenticates ${tamper} bytes on every job and retires after any failed authentication`, async (t) => {

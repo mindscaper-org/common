@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { openAsBlob } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -90,7 +90,7 @@ async function writeArchive(directory: string, id: string, seconds: 1 | 2): Prom
 	await writeFile(videoPath, bytes);
 	const rate = { num: 25, den: 1 };
 	const source = createVideoSource({ id: `${id}-source`, storageKey: `${id}-media`, name: `${id}.mp4`,
-		mimeType: 'video/mp4', contentSha256: createHash('sha256').update(bytes).digest('hex'),
+		mimeType: 'video/mp4', contentSha256: fixtureSha256(bytes),
 		frameCount: seconds * 48_000, sampleFrameCount: seconds * 48_000, sampleRate: 48_000,
 		sourceFrameCount: seconds * 25, frameRate: rate, width: 64, height: 32,
 		videoCodec: 'h264', audioCodec: 'aac', hasAudio: true,

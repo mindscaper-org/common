@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import React from 'react';
@@ -81,7 +81,7 @@ test('the font source, derivative and retained upstream license match their prov
 	for (const artifact of provenance.artifacts) {
 		const bytes = readFileSync(new URL(`../${artifact.path}`, import.meta.url));
 		assert.equal(bytes.byteLength, artifact.byteLength, artifact.path);
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), artifact.sha256, artifact.path);
+		assert.equal(fixtureSha256(bytes), artifact.sha256, artifact.path);
 	}
 });
 

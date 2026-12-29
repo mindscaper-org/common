@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -399,7 +399,7 @@ async function coverageFixture(context, name = 'baseline') {
 async function fileIdentity(path) {
 	const bytes = await readFile(path);
 	return { byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex') };
+		sha256: fixtureSha256(bytes) };
 }
 
 async function writeNodeProfile(directory, pid, threadId, result) {

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -94,7 +95,7 @@ test('nightly product coverage evidence preserves every executable and renderer 
 	for (const script of manifest.scripts) {
 		const contents = await readFile(join(productOutput, 'e2e-coverage', script.artifactPath));
 		assert.equal(script.byteLength, contents.byteLength);
-		assert.equal(script.sha256, createHash('sha256').update(contents).digest('hex'));
+		assert.equal(script.sha256, fixtureSha256(contents));
 	}
 	assert.deepEqual(manifest.sourceMaps, [
 		'desktop-renderer-smoke.js.map', 'editor-abc.js.map',

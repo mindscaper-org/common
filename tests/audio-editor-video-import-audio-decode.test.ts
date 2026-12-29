@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { decodeImportedVideoAudio } from '../src/common/editor/controller/import/internal/video-import-audio-decode.ts';
 import { videoRetimePreviewMedia } from './browser/fixtures/video-retime-preview-media.js';
@@ -43,7 +43,7 @@ test('a QuickTime signed-16 PCM programme retains its full decoded audio beyond 
 	assert.equal(plane.length, 57_600);
 	const signed = Buffer.alloc(plane.length * 2);
 	for (const [frame, value] of plane.entries()) signed.writeInt16LE(Math.round(value * 32768), frame * 2);
-	assert.equal(createHash('sha256').update(signed).digest('hex'), quickTimePcmTailS16Sha256);
+	assert.equal(fixtureSha256(signed), quickTimePcmTailS16Sha256);
 });
 
 test('an explicitly enabled AAC programme prevents fallback to a different stream', async () => {

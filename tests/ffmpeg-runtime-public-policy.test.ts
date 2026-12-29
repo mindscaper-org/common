@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -15,7 +15,7 @@ import {
 
 test('runtime publication remains reproducible but browser builds do not pin or load it', async () => {
 	const manifestBytes = await readFile('config/ffmpeg-runtime-manifest.json');
-	const manifestSha256 = createHash('sha256').update(manifestBytes).digest('hex');
+	const manifestSha256 = fixtureSha256(manifestBytes);
 	assert.equal(Object.hasOwn(viteConfig.define ?? {}, '__FFMPEG_RUNTIME_MANIFEST_SHA256__'), false);
 	assert.equal(
 		FFMPEG_RUNTIME_POINTER_URL,

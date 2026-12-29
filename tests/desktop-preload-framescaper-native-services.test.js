@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { loadPreload } from './helpers/framescaper-native-services-preload-fixture.mjs';
 const JOB_ID = 'ab'.repeat(20);
@@ -467,7 +468,7 @@ test('root, watch, scratch, publication, checkpoint, and display lifecycle stay 
 	const rgba = Uint8Array.of(1, 2, 3, 255, 4, 5, 6, 255);
 	await fixture.bridge.nativeServices.presentExternalDisplay({ sequence: 0,
 		evaluationFingerprint: '78'.repeat(32), width: 2, height: 1, dynamicRange: 'sdr',
-		rgbaSha256: createHash('sha256').update(rgba).digest('hex'), rgba });
+		rgbaSha256: fixtureSha256(rgba), rgba });
 	assert.deepEqual(fixture.invocations.map(([channel]) => channel), [
 		'framescaper:v1:native-services:root:select', 'framescaper:v1:native-services:queue:reauthorize-root',
 		'framescaper:v1:native-services:queue:carrier-recovery-delivery', 'framescaper:v1:native-services:root:revalidate',

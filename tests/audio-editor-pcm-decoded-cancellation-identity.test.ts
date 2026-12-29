@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -26,7 +26,7 @@ function cancellation(kind: 'error' | 'opaque' | 'null' | 'nan') {
 
 async function fixture(stop: AbortController, reason: unknown, unrelated?: Error) {
 	const bytes = await readFile(new URL('../src/common/editor/wavpack/wavpack.wasm', import.meta.url));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '5197fb8fd8e6cbef210acad11eb2a9dd8395a519b5fd64ba14a1b4978041b0c5');
+	assert.equal(fixtureSha256(bytes), '5197fb8fd8e6cbef210acad11eb2a9dd8395a519b5fd64ba14a1b4978041b0c5');
 	const runtime = await loadWavPackWasm(bytes);
 	const raw = createFixtureSamples(1_024, (index) => (index % 13 - 6) / 16).buffer;
 	const geometry = { frames: 1_024, channelCount: 1, sampleRate: 48_000 };

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { setImmediate as nextTask } from 'node:timers/promises';
 import test from 'node:test';
 
@@ -179,7 +179,7 @@ test('the desktop fallback saves the converted archive with the destination suff
 	};
 	assert.equal(sidecar.entryId, 'desktop-copy');
 	assert.equal(sidecar.archiveByteLength, 11);
-	assert.equal(sidecar.archiveSha256, createHash('sha256').update('destination').digest('hex'));
+	assert.equal(sidecar.archiveSha256, fixtureSha256('destination'));
 	assert.equal(result.fileName, 'Desktop copy chosen.fscape');
 	assert.equal(result.reportFileName, 'Desktop copy chosen.fscape.conversion-report.json');
 	assert.equal((result.report as { destination: { projectId: string } }).destination.projectId, 'desktop-copy');

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|PCM_16,1000Hz/1000frames and48000Hz/48000frames.
@@ -72,7 +72,7 @@ const SHA256_48000 = '2c495eb8ab1615266f88d1c6fde53eb78e911b6a6536e22d23def20341
 
 export function lowClockPcmFixture(rate: 1000 | 48000): Readonly<{ file: File; channel: Float32Array }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(rate === 1000 ? ENCODED_1000 : ENCODED_48000, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), rate === 1000 ? SHA256_1000 : SHA256_48000);
+	assert.equal(fixtureSha256(bytes), rate === 1000 ? SHA256_1000 : SHA256_48000);
 	const reference = inflateSync(Buffer.from(rate === 1000 ? REFERENCE_1000 : REFERENCE_48000, 'base64'));
 	const channel = createFixtureSamples(rate, (frame) => reference.readFloatLE(frame * 4));
 	return { file: new File([bytes], `Original ${rate}.wav`, { type: 'audio/wav' }), channel };

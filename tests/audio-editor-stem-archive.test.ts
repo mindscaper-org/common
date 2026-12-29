@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -150,7 +150,7 @@ test('streaming 7z Copy archives contain deterministic streams, CRCs, folders, a
 		]);
 		assert.deepEqual(bytes, new Uint8Array(Buffer.from(SEVEN_ZIP_COPY_GOLDEN_BASE64, 'base64')));
 		assert.equal(
-			createHash('sha256').update(bytes).digest('hex'),
+			fixtureSha256(bytes),
 			SEVEN_ZIP_COPY_GOLDEN_SHA256,
 		);
 		await first.cleanup();

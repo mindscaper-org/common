@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -270,7 +270,7 @@ function writingRuntime(
 				role: request.outputs[0]!.reservation.role,
 				mediaType: request.outputs[0]!.reservation.mediaType,
 				byteLength: body.byteLength,
-				sha256: createHash('sha256').update(body).digest('hex') }),
+				sha256: fixtureSha256(body) }),
 		]) });
 	} });
 }

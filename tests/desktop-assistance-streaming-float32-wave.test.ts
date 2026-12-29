@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -90,7 +90,7 @@ test('assistance WAV reads reject cancellation at their final range read', async
 	const input: AssistanceRuntimeFamilyInputGrantV1 = Object.freeze({
 		claimId: '2'.repeat(40), role: 'audio', mediaType: 'audio/wav',
 		path: inputPath, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		identity: nativeChildFileIdentityFromStat(metadata),
 	});
 	const controller = new AbortController();

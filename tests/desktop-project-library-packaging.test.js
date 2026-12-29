@@ -2,7 +2,7 @@
 
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -89,7 +89,7 @@ test('desktop runtime compilation emits importable JavaScript with rewritten ext
 	const motion = await import(pathToFileURL(join(outputRoot, 'src/common/editor/video-motion-analysis-body-v1.js')).href);
 	assert.equal(motion.analyzeVideoMotionV1, undefined);
 	const stack = { schemaVersion: 1, id: 'stack', sourceId: 'source', processors: [] };
-	const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+	const hash = bytes => fixtureSha256(bytes);
 	const sourceSha = 'a'.repeat(64), settingsSha = hash(new TextEncoder().encode(JSON.stringify(stack)));
 	assert.equal(motion.videoMotionSettingsSha256V1(stack), settingsSha);
 	const body = { schemaVersion: 1, analysisId: 'analysis', sourceId: 'source', processorStackId: 'stack',

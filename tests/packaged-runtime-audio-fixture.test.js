@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -13,7 +13,7 @@ test('packaged audio fixture supplies a deterministic non-silent PCM microphone'
 	const wave = createPackagedRuntimeAudioWave();
 
 	assert.equal(wave.length, 96_044);
-	assert.equal(createHash('sha256').update(wave).digest('hex'), '72f5cc120696e11ed82e561b972b9b1549fc9700cb2c7815e279b895219ab2f6');
+	assert.equal(fixtureSha256(wave), '72f5cc120696e11ed82e561b972b9b1549fc9700cb2c7815e279b895219ab2f6');
 	assert.equal(wave.toString('ascii', 0, 4), 'RIFF');
 	assert.equal(wave.toString('ascii', 8, 12), 'WAVE');
 	assert.equal(wave.readUInt16LE(20), 1);

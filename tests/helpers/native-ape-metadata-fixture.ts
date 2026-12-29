@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 // Generated tone encoded by unmodified Monkey's Audio3.99, fernandotcl/monkeys-audio
 // revision5fe956c7e67c13daa80518a4cc7001e9fa185297. CAPETag::SetFieldString/Save(FALSE)
@@ -69,7 +69,7 @@ export const APE_METADATA_CREDITS = Object.freeze({ title: 'Authored APE title',
 	album: 'Session album', comment: 'Original session credit' });
 export function nativeApeMetadataFixture(): File {
 	const bytes = inflateSync(Buffer.from(ENCODED, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '30ffc20e7e6d57b762839234e14dd4cec37d547db06388e9caf005c397d32912');
+	assert.equal(fixtureSha256(bytes), '30ffc20e7e6d57b762839234e14dd4cec37d547db06388e9caf005c397d32912');
 	return new File([Uint8Array.from(bytes)], 'Session.ape', { type: 'audio/ape' });
 }
 
@@ -196,6 +196,6 @@ const TTA_ENCODED = [
 ].join('');
 export function nativeTtaMetadataFixture(): File {
 	const bytes = inflateSync(Buffer.from(TTA_ENCODED, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '1d58d081ef86316acb41e0d9159ccd7507f4cb07145233c785aeaa453a3af2db');
+	assert.equal(fixtureSha256(bytes), '1d58d081ef86316acb41e0d9159ccd7507f4cb07145233c785aeaa453a3af2db');
 	return new File([Uint8Array.from(bytes)], 'Session.tta', { type: 'audio/x-tta' });
 }

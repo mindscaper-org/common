@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import test from 'node:test';
@@ -16,7 +16,7 @@ for (const grouped of [false, true]) test(`M4A import retains all cover values; 
 	assert.equal(inspected.metadata.normalized?.title, 'Two retained covers');
 	assert.equal(inspected.metadata.normalized?.comment, 'After covers');
 	const covers = inspected.attachments.filter(attachment => /^images\[\d+\]$/u.test(attachment.path));
-	assert.deepEqual(covers.map(cover => cover.sha256), images.map(image => createHash('sha256').update(image).digest('hex')));
+	assert.deepEqual(covers.map(cover => cover.sha256), images.map(image => fixtureSha256(image)));
 	assert.deepEqual(covers.map(cover => cover.mimeType), ['image/png', 'image/png']);
 	for (const bundle of ['mediabunny.cjs', 'mediabunny.node.cjs', 'mediabunny.mjs']) {
 		const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', `

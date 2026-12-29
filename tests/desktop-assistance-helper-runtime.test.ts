@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -77,7 +77,7 @@ test('main grants exact digest-bound audio and model artifacts to the speech hel
 		...Object.values(admitted.grant.model)]) {
 		const bytes = await readFile(file.path);
 		assert.equal(file.bytes, bytes.byteLength);
-		assert.equal(file.sha256, createHash('sha256').update(bytes).digest('hex'));
+		assert.equal(file.sha256, fixtureSha256(bytes));
 		assert.deepEqual(file.identity,
 			nativeChildFileIdentityFromStat(await lstat(file.path, { bigint: true })));
 	}
@@ -146,7 +146,7 @@ test('main grants exact digest-bound selected audio and Silero model to the VAD 
 	for (const file of [admitted.grant.audio, admitted.grant.model]) {
 		const contents = await readFile(file.path);
 		assert.equal(file.bytes, contents.byteLength);
-		assert.equal(file.sha256, createHash('sha256').update(contents).digest('hex'));
+		assert.equal(file.sha256, fixtureSha256(contents));
 	}
 });
 
@@ -200,7 +200,7 @@ test('main grants exact audio, segmentation, and embedding files to the diarizat
 	for (const file of [admitted.grant.audio, ...Object.values(admitted.grant.models)]) {
 		const contents = await readFile(file.path);
 		assert.equal(file.bytes, contents.byteLength);
-		assert.equal(file.sha256, createHash('sha256').update(contents).digest('hex'));
+		assert.equal(file.sha256, fixtureSha256(contents));
 	}
 });
 

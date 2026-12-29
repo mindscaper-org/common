@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -19,7 +19,7 @@ import {
 } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 import type { DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-codec-broker.ts';
 
-const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: Uint8Array): string => fixtureSha256(value);
 
 async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac') {
 	const root = await createTestTempDirectory(context, 'soundscaper-bundled-helper-');

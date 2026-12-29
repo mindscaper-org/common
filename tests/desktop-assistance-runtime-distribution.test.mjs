@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ import {
 	verifyStagedAssistanceRuntimeDistribution,
 } from '../scripts/lib/desktop-assistance-runtime-distribution-verification.mjs';
 
-const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes) => fixtureSha256(bytes);
 
 async function fixture(run) {
 	const root = await mkdtemp(join(tmpdir(), 'assistance-distribution-'));

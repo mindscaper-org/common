@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -558,7 +558,7 @@ function summarizeStaffPadRender(runtime, fixture, channels) {
 		frameCount: channels[0].length,
 		channelCount: channels.length,
 		latencyFrames,
-		pcmSha256: createHash('sha256').update(canonical).digest('hex'),
+		pcmSha256: fixtureSha256(canonical),
 		peak: rounded(peak),
 		rms: rounded(Math.sqrt(squareSum / (channels[0].length * channels.length))),
 		maxAdjacentDelta: rounded(maxAdjacentDelta),

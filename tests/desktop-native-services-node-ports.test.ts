@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHook } from 'node:async_hooks';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { link, lstat, mkdir, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -51,7 +51,7 @@ test('node ports bind roots, non-recursive scans, scratch cleanup, and publicati
 	assert.ok(source);
 	assert.deepEqual(await ports.watchProbe(source), {
 		succeeded: true,
-		contentSha256: createHash('sha256').update('source').digest('hex'),
+		contentSha256: fixtureSha256('source'),
 	});
 
 	const scratchDirectory = `job-${JOB_ID}`;
@@ -84,13 +84,13 @@ test('node ports bind roots, non-recursive scans, scratch cleanup, and publicati
 	await writeFile(join(durableRoot, temporaryRelativePath), 'finished');
 	const publication = ports.publicationPortFor({ ...selection, revokedAtMs: null });
 	assert.equal((await publication.inspect(temporaryRelativePath))?.sha256,
-		createHash('sha256').update('finished').digest('hex'));
+		fixtureSha256('finished'));
 	await publication.renameTemporarySibling(temporaryRelativePath, 'programme.mov');
 	assert.equal(await readFile(join(durableRoot, 'programme.mov'), 'utf8'), 'finished');
 	assert.equal(await publication.inspect(temporaryRelativePath), null);
 	assert.equal((await ports.checkpointInspectFor({ ...selection, revokedAtMs: null })({
 		frameIndex: 0, relativePath: 'programme.mov', byteLength: 8,
-		sha256: createHash('sha256').update('finished').digest('hex'),
+		sha256: fixtureSha256('finished'),
 		planFingerprint: PLAN, sourceInventoryDigest: '78'.repeat(32),
 	}))?.byteLength, 8);
 });
@@ -198,7 +198,7 @@ test('a failed file readback rolls back the authenticated output and preserves a
 		};
 		await assert.rejects(publishVerifiedNativeMediaOutput({
 			plan, currentPlanFingerprint: PLAN, finalized: true, declaredByteLength: 8,
-			declaredSha256: createHash('sha256').update('finished').digest('hex'),
+			declaredSha256: fixtureSha256('finished'),
 		}, port), (error) => replace
 			? error instanceof AggregateError && error.cause === failure && error.errors[0] === failure
 			: error === failure);
@@ -243,7 +243,7 @@ test('watch locator registration keeps the path main-private and rejects post-re
 	}, { ...root, revokedAtMs: null });
 	entry = entries[0] ?? null;
 	assert.ok(entry);
-	const digest = createHash('sha256').update('video-one').digest('hex');
+	const digest = fixtureSha256('video-one');
 	const locator = await ports.watchRegisterLocator(entry, digest, Object.freeze({ owner: 1 }));
 	assert.equal(paths[0], videoPath);
 	assert.equal('path' in locator, false);
@@ -296,7 +296,7 @@ test('watched hard links keep each entry name bound to its own path', async (con
 	}, { ...root, revokedAtMs: null });
 	assert.equal(entries.length, 2);
 	assert.equal(entries[0]?.fileIdentity, entries[1]?.fileIdentity);
-	const sha256 = createHash('sha256').update('camera').digest('hex');
+	const sha256 = fixtureSha256('camera');
 	for (const entry of entries) await ports.watchRegisterLocator(entry, sha256, {});
 	assert.deepEqual(paths, [alternate, camera]);
 });
@@ -327,6 +327,6 @@ test('a mixed watch folder only reads metadata for matching regular files', asyn
 	assert.ok(filesystemRequests <= 8, `unexpected filesystem requests during the scan: ${filesystemRequests}`);
 	assert.deepEqual(entries.map(({ name }) => name), ['CAMERA.MOV']);
 	assert.deepEqual(await ports.watchProbe(entries[0]!), {
-		succeeded: true, contentSha256: createHash('sha256').update('camera').digest('hex'),
+		succeeded: true, contentSha256: fixtureSha256('camera'),
 	});
 });

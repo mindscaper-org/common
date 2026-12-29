@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { createLocalizedError } from '../src/common/i18n/presentation-message.ts';
@@ -184,7 +185,7 @@ test('a streamed media OPFS write rejection preserves cause through rollback and
 	try {
 		const bytes = new TextEncoder().encode('media');
 		const writer = await store.beginMediaAssetWrite('source', {}, {
-			expectedBytes: bytes.byteLength, expectedSha256: createHash('sha256').update(bytes).digest('hex'),
+			expectedBytes: bytes.byteLength, expectedSha256: fixtureSha256(bytes),
 		});
 		const leases = indexedDB.records(databaseName, MEDIA_ASSET_STAGING_STORE_NAME).flatMap((value: unknown) =>
 			value && typeof value === 'object' && 'path' in value ? [closedMediaAssetPathLease(value)] : []);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { PROJECT_SCHEMA_VERSION } from '../src/common/editor/project-schema-identity.ts';
@@ -89,11 +89,11 @@ test('the complete generated workload remains byte deterministic and specificati
 	assert.equal(first.specification, M3_LONGFORM_EDITORIAL_SPECIFICATION);
 	assert.equal(first.editPlan.commands.length, first.specification.editCount);
 	assert.equal(
-		createHash('sha256').update(projectBytes).digest('hex'),
+		fixtureSha256(projectBytes),
 		first.specification.expectedProjectSha256,
 	);
 	assert.equal(
-		createHash('sha256').update(planBytes).digest('hex'),
+		fixtureSha256(planBytes),
 		first.specification.expectedEditPlanSha256,
 	);
 });

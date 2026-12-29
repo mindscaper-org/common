@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { verifyScapeReopenAssets } from '../src/common/editor/scape-project-reopen-assets.ts';
 import { ScapeExpandedByteBudget } from '../src/common/scape/expanded-byte-budget.ts';
@@ -9,7 +9,7 @@ import type { ScapeArchiveEntry, ScapeAssetDescriptor } from '../src/common/scap
 
 function asset(name: string, bytes: Uint8Array) {
 	const descriptor: ScapeAssetDescriptor = { sourceId: name, kind: 'video', encoding: 'original', entry: name,
-		size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+		size: bytes.length, sha256: fixtureSha256(bytes) };
 	const entry: ScapeArchiveEntry = { filename: name, directory: false, encrypted: false, compressionMethod: 0,
 		compressedSize: bytes.length, uncompressedSize: bytes.length,
 		async getData(stream) { const writer = stream.getWriter(); try { await writer.write(bytes); await writer.close(); } finally { writer.releaseLock(); } },

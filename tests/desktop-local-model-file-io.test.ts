@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,7 +19,7 @@ test('model file digest is streaming and abort-aware for preseed and store calle
 	const path = join(root, 'body');
 	const bytes = Buffer.alloc(128 * 1024 + 1, 0x35);
 	await writeFile(path, bytes);
-	assert.equal(await digestLocalModelFile(path), createHash('sha256').update(bytes).digest('hex'));
+	assert.equal(await digestLocalModelFile(path), fixtureSha256(bytes));
 	const controller = new AbortController();
 	controller.abort(new Error('cancelled'));
 	await assert.rejects(digestLocalModelFile(path, controller.signal), { name: 'AbortError' });

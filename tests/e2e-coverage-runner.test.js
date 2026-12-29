@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
 	mkdirSync,
 	mkdtempSync,
@@ -499,7 +499,7 @@ function makeComplementaryFixture() {
 }
 
 function sha256(value) {
-	return `sha256:${createHash('sha256').update(value).digest('hex')}`;
+	return `sha256:${fixtureSha256(value)}`;
 }
 
 function v8Entry(url) {

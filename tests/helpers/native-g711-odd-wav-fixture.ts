@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|ALAW/ULAW,4801 mono frames at48kHz.
@@ -65,7 +65,7 @@ const ULAW_EVEN_SHA256 = 'ca3dde4564765742ac271983c17443f3c3a64a2ce5e8e484b6a0fe
 
 export function nativeG711OddWavFixture(format: 'alaw' | 'ulaw', frames: 4800 | 4801 = 4801): Readonly<{ file: File; channel: Float32Array }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(frames === 4800 ? format === 'alaw' ? ALAW_EVEN_ENCODED : ULAW_EVEN_ENCODED : format === 'alaw' ? ALAW_ENCODED : ULAW_ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), frames === 4800 ? format === 'alaw' ? ALAW_EVEN_SHA256 : ULAW_EVEN_SHA256 : format === 'alaw' ? ALAW_SHA256 : ULAW_SHA256);
+	assert.equal(fixtureSha256(bytes), frames === 4800 ? format === 'alaw' ? ALAW_EVEN_SHA256 : ULAW_EVEN_SHA256 : format === 'alaw' ? ALAW_SHA256 : ULAW_SHA256);
 	const reference = inflateSync(Buffer.from(frames === 4800 ? format === 'alaw' ? ALAW_EVEN_REFERENCE : ULAW_EVEN_REFERENCE : format === 'alaw' ? ALAW_REFERENCE : ULAW_REFERENCE, 'base64'));
 	const channel = createFixtureSamples(reference.length / 4, (frame) => reference.readFloatLE(frame * 4));
 	return { file: new File([bytes], `Ordinary ${format}.wav`, { type: 'audio/wav' }), channel };

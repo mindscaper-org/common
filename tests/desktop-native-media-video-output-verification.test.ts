@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -36,7 +36,7 @@ async function webmInvocation(root: string, output: string): Promise<NativeMedia
 	await writeFile(path, plan);
 	return {
 		operation: 'media-render', executablePath: join(root, 'unused-host'),
-		plan: { path, sha256: createHash('sha256').update(plan).digest('hex') },
+		plan: { path, sha256: fixtureSha256(plan) },
 		sources: [], videoTimingAssets: [], backend: 'native-cpu', maximumOutputBytes: 1024,
 		scratchPath: root, decodeOutputPath: null, destinationRoot: root, temporaryOutputPath: output,
 		proxyRecipe: null, imageSequence: null,

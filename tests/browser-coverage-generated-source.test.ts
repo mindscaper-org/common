@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -127,5 +127,5 @@ function fakeContext(page: ReturnType<typeof fakePage>) {
 }
 
 function hash(value: string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

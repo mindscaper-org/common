@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { BlobSource, Input, MATROSKA, WEBM } from 'mediabunny';
 import { decodeBrowserContainerAudio } from '../src/common/editor/browser-container-audio-decode.ts';
 import { disableReviewedAudioImportDecoders, enableReviewedAudioImportDecoder } from '../src/common/editor/browser-reviewed-streamed-audio-decoders.ts';
@@ -41,6 +41,6 @@ for (const fixture of await matroskaMetadataCustodyCases()) test(`real Opus impo
 	if (fixture.attachment) {
 		const attachment = contribution.attachments.find(item => item.name === fixture.attachment?.name); assert.ok(attachment);
 		assert.equal(attachment.byteLength, fixture.attachment.byteLength);
-		assert.equal(attachment.sha256, createHash('sha256').update('Reviewed licence attachment').digest('hex'));
+		assert.equal(attachment.sha256, fixtureSha256('Reviewed licence attachment'));
 	}
 });

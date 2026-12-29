@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -35,7 +35,7 @@ const OTHER_SHA = 'cd'.repeat(32);
 const INTERACT_PLUGIN_ID = 'org.framescaper.conformance';
 const INTERACT_FINGERPRINT = `${INTERACT_PLUGIN_ID}@${PLUGIN_SHA}`;
 const STREAM_BYTES = Uint8Array.of(1, 2, 3, 4);
-const STREAM_SHA = createHash('sha256').update(STREAM_BYTES).digest('hex');
+const STREAM_SHA = fixtureSha256(STREAM_BYTES);
 
 class Worker implements OfxIsolatedWorkerPort {
 	readonly requests: Array<HelperJobRequest<'ofx-scan' | 'ofx-host'>> = [];

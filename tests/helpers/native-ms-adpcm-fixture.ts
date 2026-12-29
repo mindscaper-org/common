@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 WAV|MS_ADPCM written with sf_writef_float at48kHz.
@@ -120,7 +120,7 @@ const SHA256 = '6f6736cf6556f8010214a0cae846d752d25d9f26d0161f5304b00be0731c0e6c
 
 export function nativeMsAdpcmFixture(): Readonly<{ file: File; channels: readonly Float32Array[]; decodedFrames: number }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	const decodedFrames = reference.length / 8;
 	const channels = [0, 1].map(channel => createFixtureSamples(decodedFrames, (frame) => reference.readFloatLE((frame * 2 + channel) * 4)));

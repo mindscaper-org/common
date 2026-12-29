@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,7 @@ for (const productId of ['soundscaper', 'framescaper']) {
 			const source = await readFile(fileURLToPath(url));
 			assert.equal(
 				map.x_soundscaper_source_sha256[index],
-				createHash('sha256').update(source).digest('hex'),
+				fixtureSha256(source),
 				`${url} must remain bound to its repository bytes`,
 			);
 		}

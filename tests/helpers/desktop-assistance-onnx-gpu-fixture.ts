@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { posix, win32 } from 'node:path';
 import { createDesktopAssistanceOnnxNativeClosureManifest } from '../../scripts/lib/desktop-assistance-onnx-native-closure.mjs';
 
@@ -19,7 +19,7 @@ export function onnxGpuTargetFixture(targetId: string, bytes = Buffer.from('auth
 		id: targetId, status: 'authenticated' as const, entrypoint,
 		executionProviders: os === 'mac' ? ['coreml', 'webgpu', 'cpu'] : ['webgpu', 'cpu'],
 		files: [entrypoint, ...paths].map((path) => ({ path, byteLength: bytes.length,
-			sha256: createHash('sha256').update(bytes).digest('hex'), executable: path === `${native}/${executable}` })),
+			sha256: fixtureSha256(bytes), executable: path === `${native}/${executable}` })),
 	};
 }
 

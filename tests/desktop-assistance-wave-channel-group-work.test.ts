@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -24,7 +24,7 @@ test('one owned chunk reads each interleaved range once across dereverb channels
 	});
 	const source = await storage.openSource({ claimId: '2'.repeat(40), role: 'audio',
 		mediaType: 'audio/wav', path, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		identity: nativeChildFileIdentityFromStat(await stat(path, { bigint: true })) }, 44_100);
 	try {
 		const group = prepareAssistanceWaveChannelGroup(source);

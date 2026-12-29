@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createDefaultVideoKeyframeCurves } from '../src/common/editor/video-keyframe-curves.ts';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -30,7 +30,7 @@ import {
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const VIDEO_BYTES = Uint8Array.of(1, 2, 3, 4, 5, 6);
-const VIDEO_SHA256 = createHash('sha256').update(VIDEO_BYTES).digest('hex');
+const VIDEO_SHA256 = fixtureSha256(VIDEO_BYTES);
 const FRAME_PACK = new Blob(['visual-frame-pack'], {
 	type: 'application/vnd.soundscaper.frame-pack',
 });

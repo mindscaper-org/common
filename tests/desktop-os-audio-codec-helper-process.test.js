@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -14,7 +14,7 @@ import {
 	runOperatingSystemAudioDecodeJob,
 } from '../desktop/os-audio-codec-helper-process.js';
 
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const sha256 = (bytes) => fixtureSha256(bytes);
 const job = (value) => ({ configuration: value.configuration, request: value.request });
 
 async function fixture(context, format = 'mp3', operation = 'audio-decode') {

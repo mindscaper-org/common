@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -34,7 +34,7 @@ const SPECTRUM_FRAMES = 751;
 const FREQUENCY_BINS = 1_025;
 
 function digest(value: Uint8Array): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 function audio(frameCount = 2_048, channelCount = 2): Uint8Array {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 
 export function shellConfiguration(seed, extraAssets = [], overrides = {}) {
 	const assets = [
@@ -35,7 +36,7 @@ export function asset(url, contents) {
 	return Object.freeze({
 		url,
 		byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 	});
 }
 

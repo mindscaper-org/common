@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -22,7 +22,7 @@ const BYTES = Buffer.from('authenticated native host');
 const PAYLOAD = Object.freeze({
 	path: 'native/example/prebuilt/linux-x64/bin/tool',
 	byteLength: BYTES.byteLength,
-	sha256: createHash('sha256').update(BYTES).digest('hex'),
+	sha256: fixtureSha256(BYTES),
 });
 
 test('media and OpenFX hosts use one exact platform-target map', () => {

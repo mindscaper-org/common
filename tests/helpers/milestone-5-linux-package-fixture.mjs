@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import {
 	chmod, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile,
 } from 'node:fs/promises';
@@ -343,5 +343,5 @@ function descriptor(bytes) {
 }
 
 function sha256(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

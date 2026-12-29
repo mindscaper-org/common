@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,7 +17,7 @@ test('the pinned resource editor builds with native Ninja and is admitted before
 	try {
 		const source = Buffer.from('pinned source archive');
 		const pin = { url: 'https://fixture.invalid/rcedit', byteLength: source.length,
-			sha256: createHash('sha256').update(source).digest('hex') };
+			sha256: fixtureSha256(source) };
 		const env = { RUNNER_TEMP: root, ProgramFiles: join(root, 'Program Files'),
 			SystemRoot: join(root, 'Windows'), GITHUB_ENV: join(root, 'env') };
 		const commands: { executable: string; args: string[] }[] = [];

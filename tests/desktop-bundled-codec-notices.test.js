@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -89,7 +89,7 @@ test('desktop codec notices stage only exact regular source bytes', async (conte
 			readFile(join(outputRoot, entry.destination)),
 		]);
 		assert.deepEqual(staged, source, entry.destination);
-		assert.equal(createHash('sha256').update(staged).digest('hex'), entry.sha256);
+		assert.equal(fixtureSha256(staged), entry.sha256);
 	}
 });
 

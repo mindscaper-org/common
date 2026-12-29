@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 MIDI Sample Dump Standard PCM16 mono32k/4800frames.
@@ -61,9 +61,9 @@ const REFERENCE = [
 
 export function nativeSdsFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '913e02b3263398218d743e714079c5d8132c8874ff3192c17c28a0e330ec7381');
+	assert.equal(fixtureSha256(bytes), '913e02b3263398218d743e714079c5d8132c8874ff3192c17c28a0e330ec7381');
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
-	assert.equal(createHash('sha256').update(reference).digest('hex'), 'e4cac5999535af44f3cc7e46c2e1d71808882972cc57c9858b1871212e87264e');
+	assert.equal(fixtureSha256(reference), 'e4cac5999535af44f3cc7e46c2e1d71808882972cc57c9858b1871212e87264e');
 	assert.equal(reference.length, 4800 * 4);
 	return { file: new File([bytes], 'Recording.sds', { type: 'audio/x-sds' }),
 		channels: [createFixtureSamples(4800, (frame) => reference.readFloatLE(frame * 4))] };

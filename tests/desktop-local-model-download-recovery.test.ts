@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import test from 'node:test';
@@ -13,7 +13,7 @@ import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-m
 const PAYLOAD = 'a model download survives an interrupted connection';
 const ARTIFACT: LocalModelArtifact = {
 	fileName: 'model.onnx', byteLength: Buffer.byteLength(PAYLOAD),
-	sha256: createHash('sha256').update(PAYLOAD).digest('hex'),
+	sha256: fixtureSha256(PAYLOAD),
 };
 const URL = 'https://models.invalid/model.onnx';
 const recovery = { maxAttempts: 3, timeoutMs: 15, retryDelayMs: 0, log: () => undefined };

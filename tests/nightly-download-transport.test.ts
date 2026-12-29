@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { verifiedNightlyPythonArchive } from '../scripts/provision-nightly-interchange.mjs';
@@ -10,7 +10,7 @@ const url = 'https://github.com/astral-sh/python-build-standalone/releases/downl
 const metadataUrl = 'https://api.github.com/repos/astral-sh/python-build-standalone/releases/tags/pin';
 const assetUrl = 'https://api.github.com/repos/astral-sh/python-build-standalone/releases/assets/123';
 const bytes = 'pinned reference Python';
-const pin = { url, sha256: createHash('sha256').update(bytes).digest('hex') };
+const pin = { url, sha256: fixtureSha256(bytes) };
 
 test('nightly Python recovers a persistent public release failure through the exact asset API', async () => {
 	const requests: string[] = [];

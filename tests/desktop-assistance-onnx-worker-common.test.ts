@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -88,7 +89,7 @@ test('shared ONNX publication writes one authenticated result without changing i
 				claimId: '2'.repeat(40), role: 'embeddings',
 				mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
 				byteLength: body.byteLength,
-				sha256: createHash('sha256').update(body).digest('hex'),
+				sha256: fixtureSha256(body),
 			}],
 		});
 		assert.ok(Object.isFrozen(result));

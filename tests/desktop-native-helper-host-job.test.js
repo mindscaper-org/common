@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -42,7 +43,7 @@ function fixturePath(name) {
 
 async function digestOf(path) {
 	const bytes = await readFile(path);
-	return { byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') };
+	return { byteLength: bytes.byteLength, sha256: fixtureSha256(bytes) };
 }
 
 async function hostRunner() {

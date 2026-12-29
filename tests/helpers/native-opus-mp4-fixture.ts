@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 // Untouched FFmpeg5.1.4 libopus MP4 producer: mono48k/.2sec, with independent f32le decode.
 // Opus ISO mapping assigns initial trimming to elst; dOps PreSkip is informative for playback.
@@ -75,7 +75,7 @@ const REFERENCE_SHA256 = '68ea095b7733387e21609c5308ccc0281b7424d40846e31bd15dee
 export function nativeOpusMp4Fixture(): Readonly<{ file: File; reference: Float32Array }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED.join(''), 'base64')));
 	const decoded = Uint8Array.from(inflateSync(Buffer.from(REFERENCE.join(''), 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), ENCODED_SHA256);
-	assert.equal(createHash('sha256').update(decoded).digest('hex'), REFERENCE_SHA256);
+	assert.equal(fixtureSha256(bytes), ENCODED_SHA256);
+	assert.equal(fixtureSha256(decoded), REFERENCE_SHA256);
 	return { file: new File([bytes.buffer], 'Recording.m4a', { type: 'audio/mp4' }), reference: new Float32Array(decoded.buffer).slice(0, 9600) };
 }

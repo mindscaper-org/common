@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { type ChildProcess } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -63,7 +63,7 @@ async function descriptor(path: string): Promise<NativeChildIsolationArtifactDes
 	const [bytes, metadata] = await Promise.all([readFile(canonical), stat(canonical, { bigint: true })]);
 	return Object.freeze({
 		path: canonical, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 		identity: Object.freeze({
 			dev: BigInt.asUintN(64, metadata.dev).toString(10),
 			ino: BigInt.asUintN(64, metadata.ino).toString(10),

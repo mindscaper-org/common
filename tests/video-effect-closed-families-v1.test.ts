@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { CLOSED_VIDEO_EFFECT_DEFINITIONS_V1, isClosedVideoEffectTypeV1, hasClosedVideoEffectEnvelopeV1,
 	normalizeClosedVideoEffectParamsV1, normalizeClosedVideoEffectV1, createClosedVideoEffectFamilyV1,
 	serializeClosedVideoEffectV1 } from '../src/common/editor/video-effect-closed-families-v1.ts';
@@ -40,7 +40,7 @@ test('all existing default/label/option/recipe/operation bytes equal the pre-ext
 			operations:serializeVideoEffectsToFfmpegOperations([effect]),disabled:serializeVideoEffectsToFfmpegOperations([{...effect,enabled:false}])};
 	});
 	const serialized=JSON.stringify(output);assert.equal(Buffer.byteLength(serialized),128009);
-	assert.equal(createHash('sha256').update(serialized).digest('hex'),'33b05b22ed0fc033f001526a9ced43a6e35c00ed72f72779f9edc18d638caa55');
+	assert.equal(fixtureSha256(serialized),'33b05b22ed0fc033f001526a9ced43a6e35c00ed72f72779f9edc18d638caa55');
 });
 
 test('fixed callbacks retain detached fractional and curve values with owning export identities',()=>{

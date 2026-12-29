@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -33,7 +33,7 @@ test('executable coverage keys hash the code-unit canonical bytes without a newl
 	const expected = `{"sha256":"${sha256}","sourceMapSha256":null,"sources":["src/audioX.js","src/audiob.js"]}`;
 	assert.equal(
 		e2eExecutableCoverageKey({ sources, sourceMapSha256: null, sha256 }),
-		`sha256:${createHash('sha256').update(expected).digest('hex')}`,
+		`sha256:${fixtureSha256(expected)}`,
 	);
 	assert.deepEqual(sources, ['src/audiob.js', 'src/audioX.js']);
 });
@@ -434,5 +434,5 @@ function withDigest(inventory) {
 }
 
 function sha256(value) {
-	return `sha256:${createHash('sha256').update(value).digest('hex')}`;
+	return `sha256:${fixtureSha256(value)}`;
 }

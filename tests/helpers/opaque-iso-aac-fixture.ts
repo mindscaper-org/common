@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 
 // Untouched FDK-AAC2.0.3 HE-AAC ADTS from implicit-sbr-aac-fixture.ts,
 // remuxed by pinned FFmpeg5.1.4 with -i input.aac -c:a copy -movflags +faststart.
@@ -40,6 +40,6 @@ const ENCODED = [
 
 export function opaqueIsoHeAacFixture(): Uint8Array<ArrayBuffer> {
 	const bytes = Uint8Array.from(Buffer.from(ENCODED, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '8384a655b02390e57caaba7a2965916c0daa79e6b57e14fef1cca54b6d3b2580');
+	assert.equal(fixtureSha256(bytes), '8384a655b02390e57caaba7a2965916c0daa79e6b57e14fef1cca54b6d3b2580');
 	return bytes;
 }

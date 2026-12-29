@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -178,7 +178,7 @@ test('offline shell generation inventories exact route URLs and emits installabl
 			: join(outputRoot, descriptor.url.slice(1));
 		const bytes = await readFile(path);
 		assert.equal(descriptor.byteLength, bytes.byteLength, descriptor.url);
-		assert.equal(descriptor.sha256, createHash('sha256').update(bytes).digest('hex'), descriptor.url);
+		assert.equal(descriptor.sha256, fixtureSha256(bytes), descriptor.url);
 	}
 
 	const soundscaper = JSON.parse(await readFile(join(outputRoot, 'manifest-soundscaper.webmanifest'), 'utf8'));
@@ -407,7 +407,7 @@ test('both icon purposes ship at both sizes, and a maskable raster is a file of 
 			const bytes = await readFile(join(outputRoot, icon.src));
 			assert.equal(bytes.subarray(1, 4).toString(), 'PNG', icon.src);
 			assert.equal(icon.type, 'image/png', icon.src);
-			digests.set(icon.src, createHash('sha256').update(bytes).digest('hex'));
+			digests.set(icon.src, fixtureSha256(bytes));
 			assert.ok(audit.workers[productId].installUrls.includes(`/${icon.src}`), `${icon.src} is precached`);
 		}
 		for (const size of [192, 512]) {

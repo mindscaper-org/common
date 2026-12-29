@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import type { TestContext } from 'node:test';
 import { buildMacroSandboxModule } from '../../src/common/editor/macro-script/sandbox-client.ts';
 import { macroPreludeImportSource } from '../../src/common/editor/macro-script/browser-prelude-loader.ts';
@@ -135,7 +135,7 @@ export async function macroDspCustody(context: TestContext) {
 			for (const [index, source] of programs.entries()) {
 				const module = buildMacroSandboxModule(macroPreludeImportSource(new URL('../../src/common/editor/macro-script/sandbox-prelude.js', import.meta.url).href, import.meta.url), source);
 				const record = records[index]!;
-				assert.equal(record.sourceSha256, createHash('sha256').update(module).digest('hex'), 'exact attested authored module');
+				assert.equal(record.sourceSha256, fixtureSha256(module), 'exact attested authored module');
 				assert.notEqual(record.exitCode, null, 'actual thread exit joined');
 				assert.ok(record.terminationRequested);
 				const calls = record.events.filter(event => event.direction === 'worker-to-host' && event.data && typeof event.data === 'object' && Reflect.get(event.data, 'type') === 'call');

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 // Untouched FFmpeg5.1.4: sixty30fps H26464x32 blueframes, AAC-LCmono48k440Hz2s/10s.
 // Container/native duration follows audio; exact picture inventory remains two seconds.
@@ -125,6 +125,6 @@ const SHA256_10 = '246bf6154b6675f3c1c81ac08c94b92d3d316716df19c99b6ca4eb1461adb
 
 export function unequalAvPreviewFixture(audioSeconds: 2 | 10 = 10): File {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from((audioSeconds === 2 ? FILE_2 : FILE_10).join(''), 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), audioSeconds === 2 ? SHA256_2 : SHA256_10);
+	assert.equal(fixtureSha256(bytes), audioSeconds === 2 ? SHA256_2 : SHA256_10);
 	return new File([bytes.buffer], 'Recording.mp4', { type: 'video/mp4' });
 }

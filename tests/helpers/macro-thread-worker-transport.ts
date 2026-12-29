@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { Worker } from 'node:worker_threads';
 import type { BrowserMacroSandboxOptions } from '../../src/common/editor/macro-script/browser-sandbox.ts';
 import { macroPreludeImportSource } from '../../src/common/editor/macro-script/browser-prelude-loader.ts';
@@ -50,7 +50,7 @@ export function createMacroThreadOwner() {
 				}
 			});
 		});
-		const record: ThreadRecord = { worker, exited, sourceSha256: createHash('sha256').update(source).digest('hex'),
+		const record: ThreadRecord = { worker, exited, sourceSha256: fixtureSha256(source),
 			events: [], termination: undefined, terminationRequested: false, exitCode: null };
 		records.push(record);
 		worker.on('message', (data: unknown) => {

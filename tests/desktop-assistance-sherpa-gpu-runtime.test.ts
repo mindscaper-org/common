@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,14 +81,14 @@ test('Sherpa source-build identity binds the canonical pinned recipe and native 
 	}
 	for (const [path, sha256] of Object.entries(recipe.nativeRecipeFiles)) {
 		const bytes = await readFile(new URL(`../${path}`, import.meta.url));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, path);
+		assert.equal(fixtureSha256(bytes), sha256, path);
 	}
 });
 
 test('Sherpa receipts require exact GPU runtime libraries, source proof, and per-target providers', async () => {
 	const { createDesktopAssistanceOnnxNativeClosureManifest } = await import('../scripts/lib/desktop-assistance-onnx-native-closure.mjs');
 	const { validateDesktopAssistanceSherpaGpuBuildReceipt } = await import('../scripts/lib/desktop-assistance-sherpa-gpu-runtime.mjs');
-	const fingerprint = (bytes: Uint8Array) => ({ byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') });
+	const fingerprint = (bytes: Uint8Array) => ({ byteLength: bytes.byteLength, sha256: fixtureSha256(bytes) });
 	const recipe = JSON.parse(await readFile(new URL('../config/assistance-sherpa-gpu-build.json', import.meta.url), 'utf8')) as {
 		recipeId: string; sourceRevision: string; nodeHeadersVersion: string; nodeAddonApiVersion: string;
 		nativeRecipeFiles: Record<string, string>;

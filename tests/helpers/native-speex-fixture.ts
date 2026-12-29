@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched official speexenc1.2.1 output:16k mono4800-sample PCM16 input, default options.
@@ -42,7 +42,7 @@ const SHA256 = '35be66f00fb2353beae76619993045d9be8d24c09684ad8cd05a4038382244ac
 
 export function nativeSpeexFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4880 * 4);
 	return { file: new File([bytes], 'Voice.spx', { type: 'audio/speex' }),

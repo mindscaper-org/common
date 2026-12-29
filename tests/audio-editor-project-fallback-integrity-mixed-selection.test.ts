@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { SCAPE_ARCHIVE_LIMITS } from '../src/common/scape/archive-limits.ts';
@@ -31,7 +31,7 @@ const VIDEO_SELECTOR: ProjectVideoFallbackIntegritySelector = Object.freeze({
 	role: 'project-video-render-v1',
 	kind: 'video',
 	sourceId: 'rendered-video',
-	sha256: createHash('sha256').update(VIDEO_BYTES).digest('hex'),
+	sha256: fixtureSha256(VIDEO_BYTES),
 	targetClipId: null,
 });
 
@@ -297,7 +297,7 @@ function audioDigest(): string {
 	const bytes = Buffer.alloc(8);
 	bytes.writeUInt32LE(1, 0);
 	bytes.writeFloatLE(0.25, 4);
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }
 
 function isAbortError(error: unknown): boolean {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -42,7 +42,7 @@ function layerOptions(archiveBytes, mapping) {
 		source: {
 			artifactId: 101,
 			archiveName: 'Audacity_locale_101.zip',
-			expectedSha256: createHash('sha256').update(archiveBytes).digest('hex'),
+			expectedSha256: fixtureSha256(archiveBytes),
 			expectedByteLength: archiveBytes.byteLength,
 			repository: 'audacity/audacity',
 			runId: 123456,

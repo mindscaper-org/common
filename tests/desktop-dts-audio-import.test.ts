@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -148,7 +148,7 @@ test('real FFmpeg imports the Coherent Acoustics core and extensions through the
 			for (const [stem, sha256, rate, channels, frames] of FATE_CASES) {
 				const name = `${stem}.dtshd`;
 				const bytes: Buffer<ArrayBuffer> = await readFile(join(corpus, name));
-				assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256);
+				assert.equal(fixtureSha256(bytes), sha256);
 				const decoded = await runtime.decode(new File([bytes], name), { sampleRate: 44_100 });
 				assert.deepEqual([decoded.sampleRate, decoded.channels.length, decoded.frameCount], [rate, channels, frames], name);
 				assert.ok(decoded.channels.some(channel => channel.some(sample => sample !== 0)), name);

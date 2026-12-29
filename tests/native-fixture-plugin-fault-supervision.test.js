@@ -18,7 +18,8 @@
 
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -166,7 +167,7 @@ async function supervisedScanRig(context, options) {
 	context.after(() => supervisor.dispose());
 
 	const identity = await stat(rootPath);
-	const scanDigest = createHash('sha256').update(rootPath).digest('hex');
+	const scanDigest = fixtureSha256(rootPath);
 	const quarantined = [];
 	const service = new DesktopPluginScanService({
 		supervisor,

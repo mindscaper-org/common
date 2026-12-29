@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,7 +17,7 @@ import {
 
 const GIB = 1024 ** 3;
 const BYTES = Buffer.from('authenticated runtime payload');
-const SHA256 = createHash('sha256').update(BYTES).digest('hex');
+const SHA256 = fixtureSha256(BYTES);
 
 function manifest(
 	familyId: keyof typeof ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS = 'onnxruntime-node',

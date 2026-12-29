@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -16,7 +16,7 @@ const root = resolve(import.meta.dirname, '..');
 test('the Electron preload recovers a persistent release failure without bypassing package checksum validation', async context => {
 	const directory = await createTestTempDirectory(context, 'scape-electron-api-');
 	const bytes = 'authenticated Electron fixture';
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	const source = 'https://github.com/electron/electron/releases/download/v43.8.3/electron-v43.8.3-linux-x64.zip';
 	const fixture = join(directory, 'fetch.mjs');
 	await writeFile(fixture, `

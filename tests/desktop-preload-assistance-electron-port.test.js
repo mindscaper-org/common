@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, webcrypto } from 'node:crypto';
+import { webcrypto } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -28,7 +29,7 @@ class ElectronMessageChannel extends MessageChannel {
 for (const workflow of [false, true]) {
 	test(`${workflow ? 'workflow custody' : 'operation'} input clones bounded chunks for Electron main`, async () => {
 		const bytes = Buffer.from('RIFF-real-Electron-transport');
-		const sha256 = createHash('sha256').update(bytes).digest('hex');
+		const sha256 = fixtureSha256(bytes);
 		const reservation = { dataPlaneVersion: 1, transport: 'message-port', streamId: STREAM_ID,
 			direction: 'host-to-helper', authentication: 'trailer-sha256-v1',
 			byteLength: bytes.byteLength, maximumChunkBytes: 4, maximumInFlightChunks: 1 };

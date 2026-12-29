@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -37,7 +38,7 @@ test('Kokoro GPU build refuses foreign target runners and source recipe drift', 
 	validateKokoroG2pGpuRecipe(recipe);
 	for (const [path, expected] of Object.entries(recipe.recipeFiles)) {
 		const bytes = await readFile(new URL(`../${path}`, import.meta.url));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, path);
+		assert.equal(fixtureSha256(bytes), expected, path);
 	}
 });
 
@@ -47,7 +48,7 @@ test('freezing preserves exactly the authenticated GPU native closure', async (t
 	const root = await createTestTempDirectory(t, 'soundscaper-frozen-g2p-gpu-');
 	const bytes = Buffer.from('authenticated native bytes');
 	const files = [{ path: 'native.dll', byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex') }];
+		sha256: fixtureSha256(bytes) }];
 	await writeFile(join(root, 'native.dll'), bytes);
 	await verifyFrozenKokoroG2pGpu(root, files);
 	await writeFile(join(root, 'native.dll'), 'modified native bytes');

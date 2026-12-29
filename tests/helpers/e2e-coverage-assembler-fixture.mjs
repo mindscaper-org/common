@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import {
 	mkdirSync,
 	mkdtempSync,
@@ -502,5 +502,5 @@ function walk(root) {
 }
 
 export function hash(value) {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

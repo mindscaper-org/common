@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -37,7 +37,7 @@ async function fixture(context: { after: (cleanup: () => Promise<void>) => void 
 			const destination = join(outputRoot, manifest.runtimePrefix, targetId, path);
 			await mkdir(dirname(destination), { recursive: true });
 			await writeFile(destination, bytes);
-			files.push({ path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+			files.push({ path, byteLength: bytes.length, sha256: fixtureSha256(bytes),
 				executable: path.endsWith('.exe') });
 		}
 		return { manifest: { ...manifest, targets: manifest.targets.map(target => target.id !== targetId ? target : {
@@ -77,7 +77,7 @@ test('independent Windows ARM engines retain CPU, Vulkan, notices and provenance
 		assert.equal(target.accelerationEntrypoints?.vulkan, `gpu/${target.entrypoint}`);
 		for (const file of target.files) {
 			const bytes = await readFile(join(f.runtimeRoot, manifest.runtimePrefix, targetId, file.path));
-			assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256);
+			assert.equal(fixtureSha256(bytes), file.sha256);
 		}
 		const summary = result.summary.families.find((entry: { familyId: string }) => entry.familyId === familyId);
 		assert.deepEqual(summary?.provenance, { familyId, compiler: 'fixture', notices: 'retained' });

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -82,5 +82,5 @@ async function sourceFixture(context) {
 }
 
 function descriptor(bytes) {
-	return { byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') };
+	return { byteLength: bytes.byteLength, sha256: fixtureSha256(bytes) };
 }

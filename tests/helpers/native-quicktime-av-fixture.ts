@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 // Untouched FFmpeg5.1.4 QuickTime MOV: H264 baseline64x32/30fps9blueframes +AAC32k stereo.
 // Audio-only control is an ordinary -vn -c:a copy MOV remux of the same producer audio.
@@ -28,6 +28,6 @@ const SHA256 = {
 
 export function nativeQuickTimeAvFixture(kind: keyof typeof ENCODED = 'av', mimeType = 'application/octet-stream'): File {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED[kind], 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[kind]);
+	assert.equal(fixtureSha256(bytes), SHA256[kind]);
 	return new File([bytes.buffer], 'Recording.mov', { type: mimeType });
 }

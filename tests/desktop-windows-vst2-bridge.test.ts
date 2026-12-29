@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -36,7 +36,7 @@ test('architecture selection authenticates the exact granted plugin, including l
 	await writeFile(path, bytes);
 	const metadata = await stat(path, { bigint: true });
 	const expected = { identity: { dev: metadata.dev.toString(), ino: metadata.ino.toString() },
-		byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+		byteLength: bytes.length, sha256: fixtureSha256(bytes) };
 	assert.equal(await readAuthenticatedWindowsPluginArchitecture(path, expected), 'ia32');
 	await assert.rejects(readAuthenticatedWindowsPluginArchitecture(path, { ...expected, sha256: '0'.repeat(64) }), /changed|authentication/u);
 	await writeFile(path, pe(0x8664, 0x20b));

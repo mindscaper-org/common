@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { createNyquistArchiveStore } from '../src/common/editor/nyquist/archive-store.js';
@@ -14,7 +14,7 @@ import { gunzipSync } from 'node:zlib';
 
 const source = '$nyquist plug-in\n$version 4\n$type process\n$name "Test Effect"\n(mult *track* 0.5)\n';
 const bytes = new TextEncoder().encode(source);
-const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const sha256 = (value) => fixtureSha256(value);
 const artifact = {
 	fileName: 'Test-Effect.ny', byteLength: bytes.length, sha256: sha256(bytes),
 	publicUrl: 'https://assets.soundscaper.org/plugins/nyquist/audacityteam.org/ed168a19631ec48d0029dfb5c17d16c339a174c1/files/Test-Effect.ny',

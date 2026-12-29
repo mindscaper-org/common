@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from '../helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -239,7 +240,7 @@ function binaryBody(value: unknown, slotId: string): Uint8Array {
 }
 
 export function digest(value: Uint8Array): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 export function selectedVideoAuthority(sourceSha256 = '12'.repeat(32)) {

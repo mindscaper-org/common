@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
@@ -575,7 +575,7 @@ function canonicalPcmIdentity(channels: readonly Float32Array[]) {
 		}
 	}
 	return Object.freeze({
-		contentSha256: createHash('sha256').update(bytes).digest('hex'),
+		contentSha256: fixtureSha256(bytes),
 		byteLength: bytes.byteLength,
 	});
 }

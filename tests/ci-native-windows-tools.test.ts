@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -72,7 +72,7 @@ test('verified tools are exported only after their bytes and native architecture
 	try {
 		const archive = Buffer.from('authenticated test archive');
 		const pin = { ...WINDOWS_ARM64_SEVEN_ZIP,
-			byteLength: archive.length, sha256: createHash('sha256').update(archive).digest('hex') };
+			byteLength: archive.length, sha256: fixtureSha256(archive) };
 		let requests = 0;
 		const tools = await prepareCiNativeTooling({
 			platform: 'win32', arch: 'arm64', env, ninjaRoot: join(root, 'Tools/Ninja'), sevenZip: pin,
@@ -119,7 +119,7 @@ test('native media tooling authenticates each archive and its complete DLL closu
 	try {
 		const archive = zstdCompressSync(Buffer.from('fixture tar archive'));
 		const pins = [{ url: 'https://fixture.invalid/media-tools', byteLength: archive.length,
-			sha256: createHash('sha256').update(archive).digest('hex'),
+			sha256: fixtureSha256(archive),
 			files: ['mingw32-make.exe', 'pkgconf.exe', 'libpkgconf-8.dll', 'libintl-8.dll', 'libiconv-2.dll'] }];
 		const options = {
 			directory: root, tar: join(env.SystemRoot, 'System32/tar.exe'), pins,

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -10,7 +10,7 @@ import {
 	type ProjectVideoFallbackIntegritySelector,
 } from '../src/common/editor/project-fallback-integrity.ts';
 const VIDEO_BYTES = Uint8Array.of(0x72, 0x65, 0x6e, 0x64, 0x65, 0x72);
-const VIDEO_DIGEST = createHash('sha256').update(VIDEO_BYTES).digest('hex');
+const VIDEO_DIGEST = fixtureSha256(VIDEO_BYTES);
 const VIDEO_SELECTOR: ProjectVideoFallbackIntegritySelector = Object.freeze({
 	requirementId: 'video-render',
 	featureId: 'org.soundscaper.capability.video-effects',

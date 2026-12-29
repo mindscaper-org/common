@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -95,7 +95,7 @@ test('discovery retries a transient artifact HTTP failure and verifies the recov
 	const bytes = Buffer.from('published archive');
 	const artifact = {
 		id: 456, name: 'Audacity_locale_789', expired: false, size_in_bytes: bytes.length,
-		digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, created_at: run.updated_at,
+		digest: `sha256:${fixtureSha256(bytes)}`, created_at: run.updated_at,
 	};
 	let attempts = 0;
 	context.mock.method(globalThis, 'fetch', async (input) => {

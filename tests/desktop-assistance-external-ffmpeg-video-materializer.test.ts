@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -197,7 +197,7 @@ test('the frame materializer rejects decoded bytes when its authenticated source
 			} });
 		assert.equal(await materializer.materializeFramePack!({ ...frameRequest(), source: {
 			path: sourcePath, claim: { byteLength: source.byteLength,
-				sha256: createHash('sha256').update(source).digest('hex') } as never,
+				sha256: fixtureSha256(source) } as never,
 		} }), null);
 	});
 });
@@ -205,7 +205,7 @@ test('the frame materializer rejects decoded bytes when its authenticated source
 function frameRequest() {
 	return { request: {} as AssistanceWorkflowV1, plan: PLAN,
 		source: { path: sourcePath, claim: { byteLength: SOURCE.byteLength,
-			sha256: createHash('sha256').update(SOURCE).digest('hex') } as never },
+			sha256: fixtureSha256(SOURCE) } as never },
 		signal: new AbortController().signal };
 }
 

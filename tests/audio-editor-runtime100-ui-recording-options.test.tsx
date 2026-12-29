@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -33,7 +33,7 @@ for (const width of [1, 2] as const) test(`U38 recording channel options avoid t
 	let markup: string;
 	try { markup = renderToStaticMarkup(<RecordingInputSelectors {...props} />); }
 	finally { Object.defineProperty(Array, 'from', descriptor); }
-	const digest = createHash('sha256').update(markup).digest('hex');
+	const digest = fixtureSha256(markup);
 	context.diagnostic(`U38 width ${width}: conflict arrays ${allocations}; exact markup SHA256 ${digest}`);
 	assert.equal(digest, width === 1 ? '667f3e2d240476cd7c697375f59aa4b4af4dee458fb87df1d0b2263ee2522fc5'
 		: '49aa14f8b09aad8db441bc11d3598380766237069195b9930ea9470347fe33f8');

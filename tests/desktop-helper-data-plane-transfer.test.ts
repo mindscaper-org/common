@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import type { HelperDataPlaneTransferPort } from '../desktop/helper-data-plane-transfer.ts';
@@ -11,7 +11,7 @@ import {
 } from './helpers/helper-supervisor-double.ts';
 
 const PLAN_BYTES = Uint8Array.of(1, 2, 3);
-const PLAN_SHA = createHash('sha256').update(PLAN_BYTES).digest('hex');
+const PLAN_SHA = fixtureSha256(PLAN_BYTES);
 const PLAN_STREAM = 'ab'.repeat(20);
 
 class Port implements HelperDataPlaneTransferPort {

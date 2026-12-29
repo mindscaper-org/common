@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -34,7 +34,7 @@ test('the Kokoro G2P dependency lock matches its reviewed candidate pin', async 
 			.then(JSON.parse),
 		readFile(new URL('../scripts/kokoro-g2p/uv.lock', import.meta.url)),
 	]);
-	assert.equal(createHash('sha256').update(lock).digest('hex'), candidate.dependencyLock.sha256);
+	assert.equal(fixtureSha256(lock), candidate.dependencyLock.sha256);
 });
 
 test('a Windows checkout preserves the digest-pinned Kokoro bytes', async (context) => {
@@ -61,8 +61,8 @@ test('a Windows checkout preserves the digest-pinned Kokoro bytes', async (conte
 	await git(['checkout-index', '--force', '--', path, lockPath]);
 	const [bytes, lock] = await Promise.all([path, lockPath].map((name) => readFile(join(root, name))));
 	assert.equal(bytes.byteLength, notice.byteLength);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), notice.sha256);
-	assert.equal(createHash('sha256').update(lock).digest('hex'), candidate.dependencyLock.sha256);
+	assert.equal(fixtureSha256(bytes), notice.sha256);
+	assert.equal(fixtureSha256(lock), candidate.dependencyLock.sha256);
 });
 
 test('build plan requires a native runner or Windows ARM64 x64 emulation', () => {
@@ -107,7 +107,7 @@ async function fixture(run) {
 			schemaVersion: 1,
 			packages: [{ name: 'example', version: '1.0.0', notices: [{
 				path: 'licenses/python/example/LICENSE', byteLength: license.length,
-				sha256: createHash('sha256').update(license).digest('hex'),
+				sha256: fixtureSha256(license),
 			}] }],
 		})}\n`);
 		await run({ bundleRoot, runtimeRoot });

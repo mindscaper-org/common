@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -35,7 +35,7 @@ test('assistance Electron output clones exact bytes with authenticated bounded a
 	assert.ok(port);
 	const binding: HelperDataPlaneBinding = { dataPlaneVersion: 1, transport: 'message-port',
 		streamId: 'a'.repeat(40), direction: 'helper-to-host', byteLength: original.byteLength,
-		sha256: createHash('sha256').update(original).digest('hex'),
+		sha256: fixtureSha256(original),
 		maximumChunkBytes: 7, maximumInFlightChunks: 1 };
 	try {
 		const source = join(directory, 'source.bin'), destination = join(directory, 'received.bin');

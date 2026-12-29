@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { createMidiPerformanceStateProjection } from '../src/common/editor/midi-project-performance-state.ts';
 import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts';
 import type { MidiFileEvent } from '../src/common/editor/midi-file-types.ts';
@@ -65,5 +65,5 @@ test('a public imported, trimmed, reversed 10000-period clip retains exact deliv
 	const bytes = fixture.saves[0]?.bytes;
 	assert.ok(bytes instanceof Uint8Array);
 	assert.equal(bytes.length, 130_080);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '7dbcafbcd9583684be02fd6941db2e27c9d3d3cabd8fd3d250d0ec74168f82cb');
+	assert.equal(fixtureSha256(bytes), '7dbcafbcd9583684be02fd6941db2e27c9d3d3cabd8fd3d250d0ec74168f82cb');
 });

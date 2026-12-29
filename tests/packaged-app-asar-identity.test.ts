@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -51,7 +51,7 @@ test('packaged app.asar identity binds byte length and sha256 before launch', as
 		path: archivePath,
 		beforeLaunch: {
 			byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex'),
+			sha256: fixtureSha256(bytes),
 		},
 	});
 });

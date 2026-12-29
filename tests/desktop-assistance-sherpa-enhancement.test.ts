@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { access, copyFile, lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -15,7 +15,7 @@ import { createWavHeader } from '../src/common/editor/wav.js';
 import type { SherpaEnhancementModelId } from '../src/common/editor/assistance/speech-enhancement-models.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array) => fixtureSha256(bytes);
 async function fixture(context: TestContext, modelId: SherpaEnhancementModelId = 'dpdfnet2-48khz', frames = 15_361) {
 	const root = await createTestTempDirectory(context, 'sherpa-effect-test-');
 	const pcm = createFixtureSamples(frames * 2, (index) => index % 2 === 0 ? 0.125 : -0.25);

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -120,7 +120,7 @@ test('header parser understands translated text, multiline choices, static text,
 test('plug-in loader preserves pinned bytes and returns evaluator-ready code with line numbers intact', async () => {
 	for (const plugin of NYQUIST_BUNDLED_PLUGINS) {
 		const source = await loadNyquistPluginSource(plugin);
-		const digest = createHash('sha256').update(source).digest('hex');
+		const digest = fixtureSha256(source);
 		assert.equal(digest, plugin.sha256, plugin.fileName);
 		const loaded = await loadNyquistPlugin(plugin.id);
 		assert.equal(loaded.source, source);

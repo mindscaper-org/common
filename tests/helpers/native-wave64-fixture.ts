@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4/core0.12.10: -f f32le -ar48000 -ac2 -i input.f32 -c:a pcm_s16le -f w64 output.w64.
@@ -71,7 +71,7 @@ const SHA256 = '05f047f2979ec3edde32a7a8f9a78ce703ef0a75be6f14cac7777d2d24618c10
 
 export function nativeWave64Fixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(Buffer.from(ENCODED, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.w64', { type: 'audio/x-w64' }), channels: [0, 1].map(channel =>

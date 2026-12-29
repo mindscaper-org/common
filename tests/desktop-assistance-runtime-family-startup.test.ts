@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -155,11 +155,11 @@ test('startup uses the supplied power port when admitting an operation', async (
 			inputRoles: ['frame-pack'], outputRoles: ['shot-boundaries'] },
 		inputs: [{ claim: { claimVersion: 1, claimId: '2'.repeat(40), jobId,
 			role: 'frame-pack', mediaType: 'application/vnd.soundscaper.frame-pack',
-			byteLength: input.byteLength, sha256: createHash('sha256').update(input).digest('hex') },
+			byteLength: input.byteLength, sha256: fixtureSha256(input) },
 			path: inputPath }],
 		models: [{ modelId: 'transnetv2', version: '1.0.0', artifactRole: 'network',
 			path: modelPath, byteLength: model.byteLength,
-			sha256: createHash('sha256').update(model).digest('hex') }],
+			sha256: fixtureSha256(model) }],
 		outputs: [{ reservation: { claimVersion: 1, claimId: '3'.repeat(40), jobId,
 			role: 'shot-boundaries', mediaType: 'application/vnd.soundscaper.shot-boundaries+json',
 			maximumByteLength: 1_024 }, path: outputPath }],

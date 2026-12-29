@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched libsndfile1.2.2 sf_open(SF_FORMAT_NIST|SF_FORMAT_PCM_16)/sf_writef_float output.
@@ -73,7 +73,7 @@ const SHA256 = '3de94feb5e5d732e532412004a514bd6dce852921709302e41db18e0c7773934
 
 export function nativeNistFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(Buffer.from(ENCODED, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256);
+	assert.equal(fixtureSha256(bytes), SHA256);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes], 'Recording.sph', { type: 'application/octet-stream' }), channels: [0, 1].map(channel =>

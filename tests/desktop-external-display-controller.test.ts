@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -58,7 +58,7 @@ test('the session window is sandboxed, shares evaluated frames, and presents the
 	assert.equal(window.shows, 1);
 
 	const rgba = Uint8Array.of(0, 0, 0, 255, 255, 255, 255, 255);
-	const rgbaSha256 = createHash('sha256').update(rgba).digest('hex');
+	const rgbaSha256 = fixtureSha256(rgba);
 	const frame: FramescaperExternalDisplayFrame = {
 		sequence: 1,
 		evaluationFingerprint: 'a'.repeat(64),

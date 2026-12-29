@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -118,7 +118,7 @@ test('installer transfer requires exact bytes and release mode rejects nightly r
 		await mkdir(join(packages, `nightly-${name}`), { recursive: true });
 		for (const descriptor of [row.package.runtimeManifest, ...row.package.packages]) {
 			descriptor.byteLength = bytes.byteLength;
-			descriptor.sha256 = createHash('sha256').update(bytes).digest('hex');
+			descriptor.sha256 = fixtureSha256(bytes);
 			await writeFile(join(packages, `nightly-${name}`, descriptor.name), bytes);
 		}
 		row.package.totalPackageBytes = bytes.byteLength;

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -19,7 +19,7 @@ const INPUT_ID = '2'.repeat(40);
 const OUTPUT_ID = '3'.repeat(40);
 const INPUT = Buffer.from('selected video bytes');
 const MODEL = Buffer.from('authenticated model bytes');
-const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array) => fixtureSha256(bytes);
 
 async function fixture(context: test.TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-family-grant-');

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -11,7 +11,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { CODEQL_TOOLS, prepareCodeqlTools } from '../scripts/ci-codeql-tools.mjs';
 
 const bytes = Buffer.from('authenticated CodeQL archive fixture');
-const pin = { ...CODEQL_TOOLS, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+const pin = { ...CODEQL_TOOLS, byteLength: bytes.length, sha256: fixtureSha256(bytes) };
 const filename = 'codeql-bundle-linux64.tar.zst';
 
 test('CodeQL provisioning recovers the observed 504 through the asset API and reuses verified bytes offline', async context => {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import type { TestContext } from 'node:test';
 import { openDatabase } from '../../src/common/editor/storage/indexeddb-backend.ts';
 import { request, transact } from '../../src/common/media/indexeddb.ts';
@@ -12,7 +12,7 @@ import type { CatalogOriginalRepairBindingV1 } from '../../src/common/editor/sto
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 
 export const REPAIR_BYTES = Uint8Array.of(1, 3, 5, 7);
-export const REPAIR_DIGEST = createHash('sha256').update(REPAIR_BYTES).digest('hex');
+export const REPAIR_DIGEST = fixtureSha256(REPAIR_BYTES);
 export type OriginalLayout = 'inline' | 'chunks' | 'opfs';
 
 export async function createRepairFixture(context: TestContext, layout: OriginalLayout = 'inline', provisional = false) {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -43,7 +43,7 @@ test('ZIP source authentication safely extracts UTF-8 vendor paths into the pinn
 	from.mock.restore();
 	assert.equal(from.mock.calls.some(({ arguments: [input] }) => input === archive), false,
 		'staging writes directly from the supplied archive buffer');
-	assert.equal(audit.archiveSha256, createHash('sha256').update(archive).digest('hex'));
+	assert.equal(audit.archiveSha256, fixtureSha256(archive));
 	assert.equal(audit.fileCount, 2);
 	assert.equal(audit.sha256, expectedTree.sha256);
 

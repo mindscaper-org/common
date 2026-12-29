@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { gunzipSync, inflateSync } from 'node:zlib';
 
 // Untouched pinned @ffmpeg/core FFmpeg5.1.4 output: RGB24 blue64x32 at25fps for1s/2s,
@@ -347,7 +347,7 @@ const SHA256 = {
 export function nativeVideoAudioTailFixture(pictureSeconds: 1 | 2): Buffer {
 	const dictionary = pictureSeconds === 2 ? nativeVideoAudioTailFixture(1) : undefined;
 	const bytes = inflateSync(Buffer.from(ENCODED[pictureSeconds], 'base64'), { dictionary });
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[pictureSeconds]);
+	assert.equal(fixtureSha256(bytes), SHA256[pictureSeconds]);
 	return bytes;
 }
 
@@ -385,7 +385,7 @@ export function quickTimePcmTailFixture(): Buffer<ArrayBuffer> {
 		'+vTp06dPnz59+vTp06dPnz59+vTp06dPnz59+vTp06dPnz59+vTp01+r/r8B/33vN8nMAQA=',
 	].join('');
 	const body = gunzipSync(Buffer.from(compressed, 'base64'));
-	assert.equal(createHash('sha256').update(body).digest('hex'), 'e470e00cac20f9031a32633597c5119ca793746d63a8aaf95b9c8a0c40a94eac');
+	assert.equal(fixtureSha256(body), 'e470e00cac20f9031a32633597c5119ca793746d63a8aaf95b9c8a0c40a94eac');
 	return body;
 }
 
@@ -430,7 +430,7 @@ const ISO_OPUS_TAIL = {
 export function isoOpusTailFixture(pictureFrames: 2 | 4): Buffer<ArrayBuffer> {
 	const { sha256, compressed } = ISO_OPUS_TAIL[pictureFrames];
 	const body = gunzipSync(Buffer.from(compressed.join(''), 'base64'));
-	assert.equal(createHash('sha256').update(body).digest('hex'), sha256);
+	assert.equal(fixtureSha256(body), sha256);
 	return body;
 }
 
@@ -521,6 +521,6 @@ const DEFAULT_AUDIO_MP4 = [
 
 export function enabledVideoAudioTrackFixture(): Buffer<ArrayBuffer> {
 	const body = gunzipSync(Buffer.from(DEFAULT_AUDIO_MP4.join(''), 'base64'));
-	assert.equal(createHash('sha256').update(body).digest('hex'), '8bbbc32c04eb6fcb2c672fdf7be4a7bb052d4d0637de59e0874daa8679ca6636');
+	assert.equal(fixtureSha256(body), '8bbbc32c04eb6fcb2c672fdf7be4a7bb052d4d0637de59e0874daa8679ca6636');
 	return body;
 }

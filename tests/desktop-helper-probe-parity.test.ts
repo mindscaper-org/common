@@ -10,7 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { open, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -52,7 +52,7 @@ async function loadPinnedCore(): Promise<LoadedCore> {
 
 async function engineConfig() {
 	const [coreJavascript, coreWasm] = await Promise.all([readFile(CORE_JS_PATH), readFile(CORE_WASM_PATH)]);
-	const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+	const digest = (bytes: Buffer) => fixtureSha256(bytes);
 	return {
 		coreJavascript: { path: CORE_JS_PATH, byteLength: coreJavascript.byteLength, sha256: digest(coreJavascript) },
 		coreWasm: { path: CORE_WASM_PATH, byteLength: coreWasm.byteLength, sha256: digest(coreWasm) },

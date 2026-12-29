@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
@@ -325,7 +325,7 @@ export function implicitAacFixture(profile: 'he' | 'ps' | 'lc'): Readonly<{ file
 	const [encoded, reference, hash] = profile === 'he' ? [HE_ENCODED, HE_REFERENCE, HE_SHA256]
 		: profile === 'ps' ? [PS_ENCODED, PS_REFERENCE, PS_SHA256] : [LC_ENCODED, LC_REFERENCE, LC_SHA256];
 	const bytes = Uint8Array.from(Buffer.from(encoded, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
+	assert.equal(fixtureSha256(bytes), hash);
 	const pcm = inflateSync(Buffer.from(reference, 'base64')), frameCount = pcm.length / 8;
 	const channels = [0, 1].map(channel => createFixtureSamples(frameCount, (frame) => pcm.readFloatLE((frame * 2 + channel) * 4)));
 	return { file: new File([bytes], profile + '.aac', { type: 'audio/aac' }), channels, frameCount };

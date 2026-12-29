@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 import { normalizeAssistanceAssetReferencesV1 } from '../src/common/editor/assistance/assistance-asset-reference-v1.ts';
 import { createAssistanceTtsScriptBodyV1 } from '../src/common/editor/assistance/tts-script-body-publication-v1.ts';
@@ -50,7 +51,7 @@ async function assertScript(store: Custody['store'], project: SoundscaperProject
 	const packet = Buffer.alloc(4 + pcm.length * 4);
 	packet.writeUInt32LE(pcm.length);
 	for (const [index, sample] of pcm.entries()) packet.writeFloatLE(sample, 4 + index * 4);
-	assert.equal(source.contentSha256, createHash('sha256').update(packet).digest('hex'));
+	assert.equal(source.contentSha256, fixtureSha256(packet));
 	assert.equal(source.byteLength, packet.length);
 	assert.deepEqual(source.opaqueExtensions?.['org.soundscaper.local-assistance-tts-v1'], {
 		version: 1, waveByteLength: reviewed.audio.size,
@@ -60,7 +61,7 @@ async function assertScript(store: Custody['store'], project: SoundscaperProject
 	const stored = await store.loadMediaAsset(reference.body.storageKey); assert.ok(stored);
 	const bytes = new Uint8Array(await canonicalMediaContentBlob(stored).arrayBuffer());
 	assert.equal(bytes.length, reference.body.byteLength);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), reference.body.sha256);
+	assert.equal(fixtureSha256(bytes), reference.body.sha256);
 	const body = createAssistanceTtsScriptBodyV1(JSON.parse(new TextDecoder().decode(bytes)) as unknown);
 	assert.deepEqual(body, { schemaVersion: 1, sourceId: source.id, ...reviewed.request,
 		modelId: 'kokoro-82m', modelVersion: '1.0.0', artifactSha256s: ['a'.repeat(64)], recipe: { id: 'kokoro-text-to-speech', version: 1 } });

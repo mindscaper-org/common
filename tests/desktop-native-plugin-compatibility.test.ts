@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -28,7 +28,7 @@ for (const format of ['vst2', 'vst3', 'clap'] as const) {
 		const path = join(await realpath(temporary), `effect.${format === 'vst2' ? 'dll' : format}`);
 		await writeFile(path, 'candidate');
 		const [bytes, metadata] = await Promise.all([readFile(path), stat(path)]);
-		const candidate = { path, byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+		const candidate = { path, byteLength: bytes.length, sha256: fixtureSha256(bytes),
 			identity: { dev: metadata.dev, ino: metadata.ino } };
 		let request: Parameters<ProfessionalPluginPeerLauncher['launch']>[0] | undefined;
 		const peer = createSoundscaperProfessionalPluginPeer({

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -14,7 +14,7 @@ import {
 } from '../desktop/os-audio-codec-operation-runner.ts';
 import { aacLcM4a48_000Fixture, mp3Mpeg1Fixture } from './helpers/os-audio-codec-fixtures.ts';
 
-const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: Uint8Array): string => fixtureSha256(value);
 
 class FakeChild implements OperatingSystemAudioCodecChild {
 	readonly posted: unknown[] = [];

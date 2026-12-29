@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 // Untouched pinned FFmpeg5.1.4: 2s H26464x32 blue/30fps plus900s monoAAC-LC
 // 440Hz/48k/64kbit programme, faststart, no-shortest. Encoded bytes only;
@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 export function oversizedVideoAudioFixture(presentedSeconds?: number): File {
 	const encoded = readFileSync(new URL('../browser/fixtures/ffmpeg-oversized-av-audio.mp4.base64', import.meta.url), 'utf8');
 	const bytes = Uint8Array.from(Buffer.from(encoded, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '2582574ab42da4992fe64bf5e3191d350a744c0763a34dae24c12cf41490d37b');
+	assert.equal(fixtureSha256(bytes), '2582574ab42da4992fe64bf5e3191d350a744c0763a34dae24c12cf41490d37b');
 	if (presentedSeconds !== undefined) shortenAuthoredProgramme(bytes, presentedSeconds);
 	return new File([bytes.buffer], 'Long programme.mp4', { type: 'video/mp4' });
 }

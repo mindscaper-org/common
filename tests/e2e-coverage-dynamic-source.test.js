@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
@@ -26,7 +26,7 @@ test('dynamic vendor coverage is excluded only after decoding the exact pinned F
 	const descriptor = manifest.runtime.files.find(({ name }) => name === 'ffmpeg-core.js');
 	const bytes = readFileSync(join(process.cwd(), 'node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js'));
 	assert.equal(bytes.byteLength, descriptor.byteLength);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), descriptor.sha256);
+	assert.equal(fixtureSha256(bytes), descriptor.sha256);
 	const url = `data:text/javascript;base64,${bytes.toString('base64')}`;
 	assert.equal(attestPinnedVendorDataUrl(url, descriptor), true);
 	const changed = Buffer.from(bytes);
@@ -79,7 +79,7 @@ test('browser build evidence refuses executable-string primitives before profile
 	const manifest = readJson(manifestPath);
 	manifest.files['assets/app.js'] = {
 		byteLength: Buffer.byteLength(source),
-		sha256: createHash('sha256').update(source).digest('hex'),
+		sha256: fixtureSha256(source),
 	};
 	writeJson(manifestPath, manifest);
 	assert.throws(() => assembleE2ECoverageCapture(fixture),
@@ -153,7 +153,7 @@ test('unused first-party map entries cannot hide generated executable bytes behi
 		sourcesContent: [repositorySource, 'export const vendorRuntime = true;\n'],
 		version: 3,
 		x_soundscaper_source_sha256: [
-			createHash('sha256').update(repositorySource).digest('hex'),
+			fixtureSha256(repositorySource),
 			null,
 		],
 	});
@@ -224,7 +224,7 @@ test('executable first-party mappings remain authoritative beside generated SVG 
 		sourcesContent: [repositorySource, null],
 		version: 3,
 		x_soundscaper_source_sha256: [
-			createHash('sha256').update(repositorySource).digest('hex'),
+			fixtureSha256(repositorySource),
 			null,
 		],
 	});

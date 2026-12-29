@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -25,7 +26,7 @@ async function fixture(context) {
 		manifest.targets = manifest.targets.map((target) => target.id !== 'linux-x64' ? target : {
 			id: target.id, status: 'authenticated', entrypoint,
 			files: [{ path: entrypoint, executable: familyId !== 'onnxruntime-node', byteLength: bytes.length,
-				sha256: createHash('sha256').update(bytes).digest('hex') }],
+				sha256: fixtureSha256(bytes) }],
 		});
 		return { manifest };
 	};
@@ -42,7 +43,7 @@ async function fixture(context) {
 		schemaVersion: 1,
 		packages: [{ name: 'example', version: '1.0.0', notices: [{
 			path: 'licenses/python/example/LICENSE', byteLength: notice.byteLength,
-			sha256: createHash('sha256').update(notice).digest('hex'),
+			sha256: fixtureSha256(notice),
 		}] }],
 	})}\n`);
 	const kokoro = await stageDesktopKokoroG2pRuntime({ targetId: 'linux-x64', bundleRoot: g2pBundle,

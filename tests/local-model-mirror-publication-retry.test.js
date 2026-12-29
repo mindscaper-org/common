@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { verifyMirroredArtifact } from '../scripts/lib/local-model-mirror-publication.mjs';
@@ -10,7 +10,7 @@ const PAYLOAD = Buffer.from('verified model bytes');
 const URL = 'https://assets.soundscaper.org/models/example/1.0.0/model.onnx';
 const ARTIFACT = Object.freeze({
 	byteLength: PAYLOAD.length,
-	sha256: createHash('sha256').update(PAYLOAD).digest('hex'),
+	sha256: fixtureSha256(PAYLOAD),
 });
 const CORS = { 'Access-Control-Allow-Origin': 'https://soundscaper.org' };
 

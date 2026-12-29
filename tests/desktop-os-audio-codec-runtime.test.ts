@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
@@ -30,7 +30,7 @@ import {
 	mp3Mpeg1Fixture,
 } from './helpers/os-audio-codec-fixtures.ts';
 
-const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: Uint8Array): string => fixtureSha256(value);
 const decoded = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 const nativeSelfTest = readFileSync(new URL(
 	'../native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', import.meta.url,

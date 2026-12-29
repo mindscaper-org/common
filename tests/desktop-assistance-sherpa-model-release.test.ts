@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { validateLocalModelCatalog } from '../desktop/local-model-catalog.ts';
@@ -44,6 +44,6 @@ test('retained source evidence pins every upstream license and model card byte',
 	assert.equal(evidence.sourceEvidence.length, 6);
 	for (const file of evidence.sourceEvidence) {
 		const bytes = await readFile(new URL(`../${file.path}`, import.meta.url));
-		assert.equal(bytes.length, file.byteLength); assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256);
+		assert.equal(bytes.length, file.byteLength); assert.equal(fixtureSha256(bytes), file.sha256);
 	}
 });

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { createDesktopAudioCodecBroker, type DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-codec-broker.ts';
 
 for (const operation of ['audio-encode', 'audio-decode'] as const) test(`${operation} snapshots provider output exactly once and preserves result isolation and integrity`, async (t) => {
@@ -23,7 +24,7 @@ for (const operation of ['audio-encode', 'audio-decode'] as const) test(`${opera
 	}));
 	assert.equal(runtimes.length, 3);
 	const broker = createDesktopAudioCodecBroker({ runtimes: [runtimes[0]!, runtimes[1]!, runtimes[2]!] });
-	const expectedDigest = createHash('sha256').update(output).digest('hex');
+	const expectedDigest = fixtureSha256(output);
 	t.mock.method(globalThis, 'Uint8Array', Instrumented);
 	const { result, receipt } = await broker.execute(operation === 'audio-decode'
 		? { operation, format: 'flac', input, sampleRate: null, channelCount: null, settings: { sampleFormat: 'f32le' }, maximumOutputBytes: 1_024 }

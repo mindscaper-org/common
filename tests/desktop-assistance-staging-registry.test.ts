@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
 	chmod,
 	lstat,
@@ -42,7 +42,7 @@ function bytes(...values: string[]): AsyncIterable<Uint8Array> {
 }
 
 function sha256(value: string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }
 
 test('staging mints pathless claims while private custody uses exact modes and digests', async (t) => {

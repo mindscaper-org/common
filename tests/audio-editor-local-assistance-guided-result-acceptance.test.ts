@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -532,7 +532,7 @@ function terminalOutput(
 	const text = JSON.stringify(semantic);
 	const body = new Blob([text], { type: `application/vnd.soundscaper.${slotId}+json` });
 	return { stageId, slotId, claim: claimValue, mediaType: body.type, byteLength: body.size,
-		sha256: createHash('sha256').update(text).digest('hex'), body, semantic };
+		sha256: fixtureSha256(text), body, semantic };
 }
 
 function audioOutput(
@@ -546,7 +546,7 @@ function audioOutput(
 		&& candidate.slotId === slotId)!;
 	const role = slotId === 'enhanced-audio' ? 'enhanced-audio' : 'separated-audio';
 	return { stageId, slotId, claim: claimValue, mediaType: body.type, byteLength: body.size,
-		sha256: createHash('sha256').update(wave).digest('hex'), body,
+		sha256: fixtureSha256(wave), body,
 		semantic: { kind: 'audio-wave', role, sampleRate, channelCount: 1, frameCount: 2,
 			sampleFormat: 'float32' } };
 }

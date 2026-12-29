@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -55,7 +56,7 @@ test('actual registry capacity rejects an over-budget video before any process c
 	const jobId = await registry.createJob();
 	const executablePath = join(temporary, 'ffmpeg'); const ffprobePath = join(temporary, 'ffprobe');
 	await writeFile(executablePath, 'not executable'); await writeFile(ffprobePath, 'not executable');
-	const sha256 = createHash('sha256').update('not executable').digest('hex');
+	const sha256 = fixtureSha256('not executable');
 	const admission = { executablePath, version: 'test', capabilityGeneration: 'test',
 		identity: { version: 'test', ffmpegSha256: sha256, ffprobePath, ffprobeSha256: sha256,
 			executablePairClosureSha256: externalFfmpegExecutablePairClosureSha256({

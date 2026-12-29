@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { PixelPreviewPresentationV1, PIXEL_PREVIEW_PRESENTATION_LIMITS_V1 } from '../src/common/editor/controller/shared/pixel-preview-presentation-v1.ts';
 import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
@@ -20,7 +20,7 @@ function ready(photoId: string, width = 2, height = 2) {
 	const descriptor = Object.freeze({ schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
 	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier: 'fit-screen' as const, descriptor, byteLength: pixels.byteLength,
-			outputSha256: createHash('sha256').update(pixels).digest('hex'), body: new Blob([pixels]) }) });
+			outputSha256: fixtureSha256(pixels), body: new Blob([pixels]) }) });
 }
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;
 function owner(options: Readonly<{ stage?: Stage; paint?: (canvas: HTMLCanvasElement, frame: PixelFrameV1) => void }> = {}) {

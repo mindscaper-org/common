@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { cachedInterchangeWheel, interchangeCacheIdentity } from '../scripts/lib/interchange-download-cache.mjs';
 
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const digest = bytes => fixtureSha256(bytes);
 const bytes = Buffer.from('authenticated wheel');
 const entry = { name: 'example', version: '1.0', wheel: 'example-1.0-py3-none-any.whl', sha256: digest(bytes) };
 const identity = interchangeCacheIdentity({ packages: [entry] }, 'cpython-3.12-linux', ['py3-none-any']);

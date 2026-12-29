@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -33,7 +33,7 @@ function portPair(): readonly [Port, Port] {
 function claim(bytes: Uint8Array) {
 	return validateAssistanceStagedInputClaim({
 		claimVersion: 1, claimId: CLAIM_ID, jobId: JOB_ID, role: 'audio', mediaType: 'audio/wav',
-		byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),
+		byteLength: bytes.byteLength, sha256: fixtureSha256(bytes),
 	});
 }
 
@@ -115,7 +115,7 @@ test('a digest mismatch rejects the transfer instead of publishing a staged clai
 
 test('output bytes flow only through a correlated negotiated port', async (t) => {
 	const body = Buffer.from('{"segments":[]}');
-	const digest = createHash('sha256').update(body).digest('hex');
+	const digest = fixtureSha256(body);
 	const root = await mkdtemp(join(tmpdir(), 'assistance-output-port-'));
 	const path = join(root, 'result.json');
 	await writeFile(path, body);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { defaultImageDevelopStateV1 } from '../src/common/editor/imaging/image-develop-state-v1.ts';
 import { copyImageDevelopSettingsV1 } from '../src/common/editor/imaging/image-develop-settings-v1.ts';
@@ -24,7 +24,7 @@ test('preset2 uses the unchanged scalar identity and independently binds exact s
 		const preset = create(selection), text = JSON.stringify(preset.settings);
 		assert.equal(preset.schemaVersion, 2); assert.equal(preset.kind, 'image-develop-preset');
 		assert.deepEqual(normalizeVideoVisualPresetV1(preset.identity), preset.identity);
-		assert.equal(preset.identity.authoredStateSha256, createHash('sha256').update(text).digest('hex'));
+		assert.equal(preset.identity.authoredStateSha256, fixtureSha256(text));
 		assert.deepEqual(preset.settings.develop.effects[0]?.params.lut, ref());
 		assert.equal(preset.settings.develop.effects[0]?.enabled, false);
 		const changed = JSON.parse(JSON.stringify(preset)) as typeof preset;

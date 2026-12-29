@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -174,7 +174,7 @@ function writeSession(runRoot, evidenceRoot, productId, runtimeScriptPath) {
 function fileRecord(path, fileName) {
 	const bytes = readFileSync(path);
 	return { fileName, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex') };
+		sha256: fixtureSha256(bytes) };
 }
 
 function localHostExecutable(layout) {

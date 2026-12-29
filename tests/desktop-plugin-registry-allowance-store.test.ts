@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -28,7 +28,7 @@ test('restart lazily rehashes one allowed candidate without scanning at startup'
 		name: 'Effect', vendor: 'Example', version: '1.0.0',
 		platform: process.platform, architecture: process.arch,
 		binaryPath, binaryBytes: bytes.byteLength,
-		binarySha256: createHash('sha256').update(bytes).digest('hex'),
+		binarySha256: fixtureSha256(bytes),
 		identity: { dev: Number(identity.dev), ino: Number(identity.ino) },
 		classification: 'effect' as const,
 		topologies: [{ inputChannels: 2, outputChannels: 2 }],
@@ -75,7 +75,7 @@ test('restart preserves independent allowances for every descriptor in one bundl
 	const bytes = Buffer.from('one bundle with two descriptors');
 	await writeFile(binaryPath, bytes);
 	const metadata = await stat(binaryPath);
-	const binarySha256 = createHash('sha256').update(bytes).digest('hex');
+	const binarySha256 = fixtureSha256(bytes);
 	const stableIds = ['org.example.delay', 'org.example.reverb'] as const;
 	const observations = stableIds.map((stableId) => ({
 		format: 'clap' as const, stableId, bundleStableIds: stableIds,
@@ -118,7 +118,7 @@ test('a v2 singleton allowance migrates to the descriptor-specific installation 
 	const bytes = Buffer.from('legacy reviewed singleton');
 	await writeFile(binaryPath, bytes);
 	const metadata = await stat(binaryPath);
-	const digest = createHash('sha256').update(bytes).digest('hex');
+	const digest = fixtureSha256(bytes);
 	const stableId = 'org.example.legacy';
 	const observation = {
 		format: 'clap', stableId, name: 'Legacy', vendor: 'Example', version: '1',
@@ -129,7 +129,7 @@ test('a v2 singleton allowance migrates to the descriptor-specific installation 
 		offlineSupported: true, reportedLatencyFrames: 0, signature: 'unsigned',
 		compatibility: 'compatible', descriptorVersion: 1,
 	};
-	const oldInstallationId = `i${createHash('sha256').update(digest).digest('hex').slice(0, 15)}`;
+	const oldInstallationId = `i${fixtureSha256(digest).slice(0, 15)}`;
 	await writeFile(reviewPath, JSON.stringify({ schemaVersion: 2, records: [{
 		digest, entryId: entryIdFor('clap', stableId), installationId: oldInstallationId,
 		reviewed: true, selected: false, observation,
@@ -159,7 +159,7 @@ test('a v3 allowance keeps its descriptor identity while discarding legacy signa
 	const bytes = Buffer.from('legacy descriptor allowance');
 	await writeFile(binaryPath, bytes);
 	const metadata = await stat(binaryPath);
-	const digest = createHash('sha256').update(bytes).digest('hex');
+	const digest = fixtureSha256(bytes);
 	const stableId = 'org.example.legacy-v3';
 	const observation = {
 		format: 'clap', stableId, bundleStableIds: [stableId], name: 'Legacy', vendor: 'Example', version: '1',

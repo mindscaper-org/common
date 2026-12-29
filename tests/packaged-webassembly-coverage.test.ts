@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -115,5 +115,5 @@ async function workspace(context: { after(callback: () => Promise<void>): void }
 }
 
 function record(path: string) {
-	return { path, byteLength: WASM.byteLength, sha256: createHash('sha256').update(WASM).digest('hex') };
+	return { path, byteLength: WASM.byteLength, sha256: fixtureSha256(WASM) };
 }

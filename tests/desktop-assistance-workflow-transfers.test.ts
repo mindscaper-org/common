@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -43,7 +43,7 @@ test('workflow input bytes stream into its main-owned namespace and return only 
 		mintStreamId: () => STREAM_ID });
 	assert.deepEqual(await custody.createJob(), { contractVersion: 1, jobId: JOB_ID });
 	const body = Buffer.from('RIFF-workflow-audio');
-	const sha256 = createHash('sha256').update(body).digest('hex');
+	const sha256 = fixtureSha256(body);
 	const offer = transfers.prepareInput({ jobId: JOB_ID, workflowId: 'enhance-dialogue',
 		stageId: 'enhance-dialogue', slotId: 'audio', mediaType: 'audio/wav',
 		byteLength: body.byteLength, sha256 });
@@ -93,7 +93,7 @@ test('completed authenticated workflow output streams through one exact slotted 
 	const root = await createTestTempDirectory(t, 'workflow-review-transfer-');
 	const path = join(root, 'review.json');
 	const body = Buffer.from('{"cues":[]}');
-	const sha256 = createHash('sha256').update(body).digest('hex');
+	const sha256 = fixtureSha256(body);
 	await writeFile(path, body);
 	const workflowClaim = Object.freeze({ claimVersion: 1 as const, direction: 'output' as const,
 		claimId: '33'.repeat(20), jobId: JOB_ID, stageId: 'assemble-captions', slotId: 'captions' });

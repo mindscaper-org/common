@@ -11,7 +11,7 @@
  * the whole staged tree, not the FFmpeg half of it.
  */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -269,7 +269,7 @@ export function canonicalJson(value) {
 }
 
 export function sha256(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }
 
 export async function writeJson(path, value) {

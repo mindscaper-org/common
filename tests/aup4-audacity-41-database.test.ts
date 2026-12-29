@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { decodeAup4ProjectTree } from '../src/common/editor/aup4-conversion.js';
 import {
@@ -17,7 +17,7 @@ const database41 = 0x04010001;
 
 test('opens a native Audacity 4.1 project with exact stereo audio and the original profile', async () => {
 	const bytes = audacity41NativeFixture();
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), AUP4_AUDACITY_41_NATIVE_SHA256);
+	assert.equal(fixtureSha256(bytes), AUP4_AUDACITY_41_NATIVE_SHA256);
 	const database = new SQL.Database(prepareAudacitySerializedDatabase(bytes));
 	try {
 		const result = upgradeAudacityProjectDatabase(database);

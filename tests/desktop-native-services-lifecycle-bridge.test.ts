@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
@@ -288,7 +288,7 @@ test('the pathless lifecycle bridge owns roots, watch reconciliation, cleanup, p
 	assert.deepEqual(claimedRenderInputs, [JOB_ID]);
 	assert.equal((await bridge.reorder({ jobId: JOB_ID, index: 0 }))[0]?.jobId, JOB_ID);
 	queue.control(JOB_ID, { kind: 'dispatch' }, lease, 1_003);
-	const sourceInventoryDigest = createHash('sha256').update('[]').digest('hex');
+	const sourceInventoryDigest = fixtureSha256('[]');
 	const checkpoint = await bridge.checkpoint({
 		schemaFamily: 'framescaper', schemaVersion: 1, jobId: JOB_ID,
 		sourceInventoryDigest,

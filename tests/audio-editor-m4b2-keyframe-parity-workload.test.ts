@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { createVideoKeyframeRenderStateProvider } from '../src/common/editor/video-keyframe-render-state-provider.ts';
@@ -20,7 +21,7 @@ test('the dormant M4B2 keyed RGBA fixture is deterministic and digest-pinned', (
 	const frameBytes = 128 * 72 * 4;
 	assert.equal(first.byteLength, 12 * frameBytes);
 	assert.deepEqual(second, first);
-	assert.equal(createHash('sha256').update(first).digest('hex'),
+	assert.equal(fixtureSha256(first),
 		M4B2_KEYFRAME_PARITY_SPECIFICATION.sourceSha256);
 	assert.equal(new Set(createFixtureArray(12, (frame) => (
 		createHash('sha256')

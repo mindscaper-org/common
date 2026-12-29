@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -72,7 +73,7 @@ void test('FDK stages a long AAC movie without allocating an array for each ADTS
 		leadingFrames: 1_024, decodedFrames: 28_801_024, frameCount: 28_800_000 });
 	const staged = await readFile(path);
 	assert.equal(staged.byteLength, 367_508);
-	assert.equal(createHash('sha256').update(staged).digest('hex'), 'bd7eca5889231d10ef7c3b931596f3be5ce23f61fdad1b5d63dfae567c6b5895');
+	assert.equal(fixtureSha256(staged), 'bd7eca5889231d10ef7c3b931596f3be5ce23f61fdad1b5d63dfae567c6b5895');
 	assert.equal(headerArrays, 0, 'every admitted ADTS header should be written directly into the scratch buffer');
 });
 
@@ -271,7 +272,7 @@ test('the staged FDK encoder writes explicit HE-AAC v1 M4A with sample-accurate 
 	const outputPath = join(directory.path, 'output.m4a');
 	await writeFile(inputPath, bytes);
 	const size = await codec.encodeStream({ schemaVersion: 1, type: 'audio-stream-job', inputPath, outputPath,
-		inputSha256: createHash('sha256').update(bytes).digest('hex'),
+		inputSha256: fixtureSha256(bytes),
 		plan: { schemaVersion: 1, tuple, maximumOutputBytes, frameCount: geometry.frameCount },
 	}, new AbortController().signal);
 	const file = new File([await readFile(outputPath)], 'he-aac.m4a', { type: 'audio/mp4' });

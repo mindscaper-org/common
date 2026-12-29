@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import catalog from '../config/local-model-catalog.json' with { type: 'json' };
 import basicPitchSource from '../config/basic-pitch-model-source.json' with { type: 'json' };
@@ -33,7 +33,7 @@ test('packaged editor nightly covers every recipe with published models or the p
 
 test('the packaged editor visual fixture retains its licensed, authenticated bytes', async () => {
 	const bytes = await readFile(new URL('./electron/local-assistance-models/fixtures/editor-workflows.webm', import.meta.url));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), 'bed8440f0e32c8cdfdc8fca6dc8c6433b8ef318c3e2740ec9c7593b5e6beb29e');
+	assert.equal(fixtureSha256(bytes), 'bed8440f0e32c8cdfdc8fca6dc8c6433b8ef318c3e2740ec9c7593b5e6beb29e');
 });
 
 test('nightly exercises the Qwen editorial menus in the product that ships the model', () => {

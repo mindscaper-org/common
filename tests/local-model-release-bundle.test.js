@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -23,7 +23,7 @@ const supply = await read('config/milestone-7-model-supply-candidates.json');
 const execution = await read('config/milestone-7-model-conversion-execution.json');
 const parityFixtures = await read('config/milestone-7-model-parity-fixtures.json');
 const packageMetadata = await read('package.json');
-const digest = (value) => createHash('sha256').update(value).digest('hex');
+const digest = (value) => fixtureSha256(value);
 const runFile = promisify(execFile);
 
 async function retainedConversionEvidence(modelId) {

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { BlobSource, EncodedPacketSink, Input, MP4 } from 'mediabunny';
 import { prepareFragmentPlaybackView, prepareQualifiedFragmentPlaybackView } from '../src/common/editor/video-source-monitor-fragment-view.ts';
@@ -148,7 +149,7 @@ test('hybrid AV1 playback keeps all authored packets and requires its original d
 test('a decoder failure can retire the exact Programme picture URL and its underlying source', async () => {
 	const { buffer, mimeType } = videoOnlyFragmentedAvcFixture();
 	const body = new Blob([Uint8Array.from(buffer)], { type: mimeType });
-	const contentSha256 = createHash('sha256').update(buffer).digest('hex');
+	const contentSha256 = fixtureSha256(buffer);
 	const timing = createVideoTimingAssetPublication(contentSha256, await demuxVideoTiming(body));
 	const timingBody = new Blob([Uint8Array.from(timing.bytes)]);
 	const source = { kind: 'video', id: 'camera', storageKey: 'video-body', contentSha256, timingAsset: timing.reference };

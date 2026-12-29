@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { lstat, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,7 +11,7 @@ import { gzipSync } from 'node:zlib';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceRuntimeInstaller } from '../desktop/assistance-runtime-installer.ts';
 
-const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+const sha256 = (bytes: Uint8Array): string => fixtureSha256(bytes);
 const PAYLOAD = Buffer.from('verified runtime payload');
 
 function tar(files: readonly { path: string; bytes: Buffer }[]): Buffer {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,7 +23,7 @@ import {
 const SOURCE_REVISION = 'a'.repeat(40);
 const TARGET_ID = 'linux-x64';
 const FAMILIES = ['sherpa-onnx-node', 'onnxruntime-node', 'whisper-cpp', 'llama-cpp', 'kokoro-g2p'];
-const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const sha256 = (bytes) => fixtureSha256(bytes);
 const jsonBytes = (value) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 const fileRecord = (path, bytes) => ({ path, byteLength: bytes.length, sha256: sha256(bytes), executable: true });
 const descriptor = (path, bytes) => ({ path, byteLength: bytes.length, sha256: sha256(bytes) });

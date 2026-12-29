@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 
@@ -41,7 +41,7 @@ export function aacLcM4a44_100Fixture(): Uint8Array {
 	const bytes = new Uint8Array(Buffer.from(AAC_LC_M4A_44_100_BASE64, 'base64'));
 	assert.equal(bytes.byteLength, 1_991);
 	assert.equal(
-		createHash('sha256').update(bytes).digest('hex'),
+		fixtureSha256(bytes),
 		'421d7b9a1beeb1fefb3463c32f13aa91f81dde4730087df490afea1e5a8b3106',
 	);
 	return bytes;
@@ -58,7 +58,7 @@ export function aacLcM4a48_000Fixture(): Uint8Array {
 	const bytes = new Uint8Array(Buffer.from(encoded, 'base64'));
 	assert.equal(bytes.byteLength, 1_909);
 	assert.equal(
-		createHash('sha256').update(bytes).digest('hex'),
+		fixtureSha256(bytes),
 		'1db255988826f9f6f8322f6cfb6c82c6ee7873c3252c822bc0ac1793d5729451',
 	);
 	return bytes;
@@ -150,7 +150,7 @@ const AAC_ADTS_PCE_1 =
 
 export function aacLcAdtsPceFixture(pce = true): Uint8Array<ArrayBuffer> {
 	const bytes = Uint8Array.from(Buffer.from(pce ? AAC_ADTS_PCE_1 : AAC_ADTS_PCE_0, 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), pce
+	assert.equal(fixtureSha256(bytes), pce
 		? 'e6e41061fe3206720555e3979390ffa018959ab111927139a52849178d3a487b'
 		: '3205b84f849a6b88ae5afb7e60bc36a022c6e2e4d3e7cbaafd278197ad0f0d24');
 	return bytes;
@@ -242,7 +242,7 @@ const ALAC_M4A_48_000 =
 export function alacM4a48_000Fixture(): Uint8Array<ArrayBuffer> {
 	const bytes = new Uint8Array(Buffer.from(ALAC_M4A_48_000, 'base64'));
 	assert.equal(bytes.byteLength, 6438);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), 'ab6477cc1663dab4d9ce937fd5ca65b668ceba8f2dad60e1c0421e8c057e6df7');
+	assert.equal(fixtureSha256(bytes), 'ab6477cc1663dab4d9ce937fd5ca65b668ceba8f2dad60e1c0421e8c057e6df7');
 	return bytes;
 }
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,7 +25,7 @@ for (const initialGain of [1, 0]) test(`actual original and enhanced Guided audi
 			claim: { claimVersion: 1, direction: 'output', claimId: '03'.repeat(20), jobId: '01'.repeat(20),
 				stageId: 'enhance-dialogue', slotId: 'enhanced-audio' },
 			body: new Blob([bytes], { type: 'audio/wav' }), mediaType: 'audio/wav', byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex'),
+			sha256: fixtureSha256(bytes),
 			semantic: { kind: 'audio-wave', role: 'enhanced-audio', sampleRate: 48_000,
 				channelCount: 1, frameCount: 4, sampleFormat: 'float32' } }],
 		choices: [{ id: 'enhanced-audio', kind: 'audio', label: 'Enhanced Dialogue', selected: false, enabled: true }],

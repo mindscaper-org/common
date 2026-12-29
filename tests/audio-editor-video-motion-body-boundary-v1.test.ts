@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { requireVideoMotionAnalysisBodyV1 as readBody, videoMotionSettingsSha256V1 as settingsHash } from '../src/common/editor/video-motion-analysis-body-v1.ts';
 import { requireVideoMotionAnalysisBodyV1 as legacyRead, videoMotionSettingsSha256V1 as legacySettings } from '../src/common/editor/video-motion-analysis-v27.ts';
 import { safeScapeEntryId as bytesEntryId } from '../src/common/editor/scape-byte-stream.ts';
 import { safeScapeEntryId as legacyEntryId } from '../src/common/editor/scape-archive-media.ts';
 
-const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes: Uint8Array) => fixtureSha256(bytes);
 const stack = Object.freeze({ schemaVersion: 1, id: 'stack', sourceId: 'source', processors: [] });
 const sourceSha = 'a'.repeat(64), expectedSettings = hash(new TextEncoder().encode(JSON.stringify(stack)));
 const body = { schemaVersion: 1, analysisId: 'analysis', sourceId: 'source', processorStackId: 'stack', inputSha256: sourceSha,

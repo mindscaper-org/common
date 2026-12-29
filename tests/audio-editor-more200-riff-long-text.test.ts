@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import test from 'node:test';
@@ -16,7 +16,7 @@ for (const long of [false, true]) test(`external WAV INFO retains small credits 
 	assert.equal(inspected.metadata.normalized?.comment, 'x'.repeat(long ? 65_536 : 100));
 	if (long) assert.ok(inspected.warnings.some(warning => warning.includes('truncated')));
 	else assert.deepEqual(inspected.warnings, []);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), long
+	assert.equal(fixtureSha256(bytes), long
 		? '658e00b8c6544ed70bf3924b445573fd78f70fcc27889d0993b1520953bb7e18'
 		: '17e5080a90ca99b66dd5c8acf12c8fa04096195405bf10ae9fa6b1fd9c7db214');
 });

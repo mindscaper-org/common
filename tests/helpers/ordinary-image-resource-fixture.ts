@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 
 // Untouched ImageMagick 6.9.12-98 encoders:
@@ -85,6 +85,6 @@ const SHA256 = {
 
 export function ordinaryImageResourceFixture(kind: keyof typeof ENCODED): Buffer {
 	const bytes = inflateSync(Buffer.from(ENCODED[kind], 'base64'));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[kind]);
+	assert.equal(fixtureSha256(bytes), SHA256[kind]);
 	return bytes;
 }

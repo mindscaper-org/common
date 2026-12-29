@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -81,7 +81,7 @@ function originalStereoRecording() {
 		const sample = Math.round(Math.sin(2 * Math.PI * 1_000 * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * .25 * 32_767);
 		bytes.writeInt16LE(sample, 44 + (frame * 2 + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
 	}
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '517dd28f9aaead48d50648ab567ed299a814b54c10240c0f513208792e606ca6');
+	assert.equal(fixtureSha256(bytes), '517dd28f9aaead48d50648ab567ed299a814b54c10240c0f513208792e606ca6');
 	return { file: new File([bytes], 'Recording.wav', { type: 'audio/wav' }), pcm };
 }
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { withGraphicWatermarkPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-graphic-watermark-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
@@ -109,7 +109,7 @@ test('a 1080p watermark keeps identical pixels without one timer per small backd
 	for (let y = height - markSize; y < height; y++) {
 		for (let x = width - markSize; x < width; x++) expected.set([188, 0, 187, 255], (y * width + x) * 4);
 	}
-	const digest = (value: Uint8Array | Uint8ClampedArray) => createHash('sha256').update(value).digest('hex');
+	const digest = (value: Uint8Array | Uint8ClampedArray) => fixtureSha256(value);
 	const expectedDigest = digest(expected), sourceDigest = digest(pixels);
 	const original = globalThis.setTimeout;
 	let yields = 0;

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -21,7 +21,7 @@ import {
 } from '../scripts/lib/desktop-assistance-sherpa-arm64.mjs';
 import { desktopAssistanceNativeManifest } from '../scripts/lib/desktop-assistance-speech-runtime.mjs';
 
-const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes) => fixtureSha256(bytes);
 const runFile = promisify(execFile);
 
 test('a Windows-style checkout preserves the authenticated Sherpa CMake recipe bytes', async (context) => {

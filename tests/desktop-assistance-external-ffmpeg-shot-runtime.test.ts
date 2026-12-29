@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -371,5 +371,5 @@ function preferenceStatus(): ExternalFfmpegPreferenceStatus {
 }
 
 function sha256(value: Uint8Array): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

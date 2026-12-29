@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
@@ -15,7 +15,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 
 const assetId = 'retained-original';
 const bytes = Uint8Array.of(1, 3, 5, 7);
-const sha256 = createHash('sha256').update(bytes).digest('hex');
+const sha256 = fixtureSha256(bytes);
 type WriteKind = 'blob' | 'stream';
 type RootKind = 'committed' | 'provisional';
 

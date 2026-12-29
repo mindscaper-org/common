@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -16,7 +17,7 @@ import {
 	prepareDesktopAssistanceOnnxNativeClosure,
 } from '../scripts/lib/desktop-assistance-onnx-native-closure.mjs';
 
-const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes) => fixtureSha256(bytes);
 const pin = (path, bytes) => ({ path, byteLength: bytes.length, sha256: hash(bytes) });
 
 async function fixture(t) {

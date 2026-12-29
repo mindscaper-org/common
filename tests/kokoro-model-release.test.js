@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import test from 'node:test';
@@ -59,7 +59,7 @@ function fixture() {
 			checks: ['public-head', 'byte-range', 'cors', 'full-sha256'], artifacts,
 		})}\n`),
 	};
-	const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
+	const digest = (bytes) => fixtureSha256(bytes);
 	value.candidate.releaseEvidence = {
 		catalogEntrySha256: digest(canonicalJson(entry)),
 		publicReadbackSha256: digest(value.receiptBytes),

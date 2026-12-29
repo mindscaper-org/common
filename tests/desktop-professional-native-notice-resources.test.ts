@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -154,5 +154,5 @@ async function noticeInventory(resources: string, notices: { name: string }[]) {
 }
 
 function descriptor(bytes: Buffer): Descriptor {
-	return { byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex') };
+	return { byteLength: bytes.byteLength, sha256: fixtureSha256(bytes) };
 }

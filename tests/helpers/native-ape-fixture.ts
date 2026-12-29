@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched mac3.99 Unix port encoder, compression2000, PCM16 stereo32000Hz/4800frames.
@@ -70,7 +70,7 @@ const REFERENCE = [
 
 export function nativeApeFixture(): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED, 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), 'c470e38c1cf770c0a086d5db5f1aa29673012637ae9e165791eae53ac14402bf');
+	assert.equal(fixtureSha256(bytes), 'c470e38c1cf770c0a086d5db5f1aa29673012637ae9e165791eae53ac14402bf');
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 4800 * 2 * 4);
 	return { file: new File([bytes.buffer], 'Recording.ape', { type: 'audio/ape' }),

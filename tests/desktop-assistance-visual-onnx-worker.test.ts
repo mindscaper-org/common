@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { basename, join } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
@@ -463,5 +463,5 @@ function tensor(
 }
 
 function digest(value: Uint8Array | string): string {
-	return createHash('sha256').update(value).digest('hex');
+	return fixtureSha256(value);
 }

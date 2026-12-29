@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { cp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -18,7 +18,7 @@ import { createAssistanceRuntimeArchive } from '../scripts/lib/desktop-assistanc
 
 const TARGETS = ['mac-arm64', 'win-x64', 'win-arm64', 'linux-x64', 'linux-arm64'] as const;
 const bytes = Buffer.from('authenticated native GPU fixture');
-const hash = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
+const hash = (value: string | Uint8Array) => fixtureSha256(value);
 
 function fixture(target: typeof TARGETS[number]) {
 	const windows = target.startsWith('win-'), mac = target === 'mac-arm64';

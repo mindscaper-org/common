@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readdir, writeFile } from 'node:fs/promises';
 import test, { type TestContext } from 'node:test';
 import { setTimeout as delay, setImmediate as waitForImmediate } from 'node:timers/promises';
@@ -18,7 +18,7 @@ import {
 	type BundledAudioCodecHelperConfiguration,
 } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 
-const digest = (value: Uint8Array): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: Uint8Array): string => fixtureSha256(value);
 
 class FakeChild implements BundledAudioCodecChild {
 	readonly posted: unknown[] = [];

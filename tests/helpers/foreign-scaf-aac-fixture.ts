@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
 // Untouched FFmpeg5.1.4 AAC-LC32000 stereo, then ordinary stream-copy MOV mdta tagging.
@@ -111,7 +111,7 @@ const REFERENCE = [
 
 export function foreignScafAacFixture(variant: keyof typeof ENCODED): Readonly<{ file: File; channels: readonly Float32Array[] }> {
 	const bytes = Uint8Array.from(inflateSync(Buffer.from(ENCODED[variant], 'base64')));
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), SHA256[variant]);
+	assert.equal(fixtureSha256(bytes), SHA256[variant]);
 	const reference = inflateSync(Buffer.from(REFERENCE, 'base64'));
 	assert.equal(reference.length, 5120 * 2 * 4);
 	return { file: new File([bytes.buffer], `${variant}.m4a`, { type: 'audio/mp4' }),

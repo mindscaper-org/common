@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,7 +8,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopUpdateInstallation, replaceUpdateAppImage, selectUpdateInstaller } from '../desktop/update-installation.ts';
 
 const body = Buffer.from('verified installer fixture');
-const sha256 = createHash('sha256').update(body).digest('hex');
+const sha256 = fixtureSha256(body);
 const version = '1.0.0-rc.Nov.11.a';
 function release(product = 'Soundscaper', platform = 'win', extension = 'exe', arch = 'x64') {
 	const name = `${product}-${version}-${platform}-${arch}.${extension}`;

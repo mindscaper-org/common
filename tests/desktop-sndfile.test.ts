@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -166,7 +166,7 @@ test('native scratch decodes VOX and linear PCM and declines compressed audio', 
 		const binary = await readFile(pinnedPath);
 		await writeFile(join(root, 'sndfile-manifest.json'), JSON.stringify({
 			version: '1.2.2', protocol: 3, target,
-			byteLength: binary.byteLength, sha256: createHash('sha256').update(binary).digest('hex'),
+			byteLength: binary.byteLength, sha256: fixtureSha256(binary),
 		}));
 		const runtime = await loadSndfileRuntime({ target, desktopRoot: root, runtimeRoot });
 		assert(runtime);

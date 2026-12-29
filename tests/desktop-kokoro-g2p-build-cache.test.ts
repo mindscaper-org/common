@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -52,7 +52,7 @@ test('a restored Kokoro bundle is verified offline and changed GPU bytes or reci
 	await writeFile(join(bundleRoot, 'licenses/python/example/LICENSE'), license);
 	await writeFile(join(bundleRoot, 'python-license-inventory.json'), JSON.stringify({ schemaVersion: 1,
 		packages: [{ name: 'example', version: '1.0.0', notices: [{ path: 'licenses/python/example/LICENSE',
-			byteLength: license.length, sha256: createHash('sha256').update(license).digest('hex') }] }] }));
+			byteLength: license.length, sha256: fixtureSha256(license) }] }] }));
 	const provenance = { targetId, recipeSha256: inputs.recipeSha256,
 		gpu: { recipeId: 'kokoro-g2p-ort-gemm-gpu-build-v1' },
 		dependencyLock: { sha256: inputs.dependencyLockSha256 }, entrypoint: { sha256: inputs.entrypointSha256 },

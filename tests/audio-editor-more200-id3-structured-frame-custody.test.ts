@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
@@ -18,7 +18,7 @@ test('File Import retains every language, description and owner of legally repea
 		const pathKey = records[key] ? `${key}.bytes` : key;
 		assert.deepEqual(inspection.metadata.raw?.[key], records[key] ?? { attachmentPath: `raw.${key}` }, key);
 		const attachment = inspection.attachments.find(({ path }) => path === `raw.${pathKey}`);
-		assert.equal(attachment?.sha256, createHash('sha256').update(payload).digest('hex'), key);
+		assert.equal(attachment?.sha256, fixtureSha256(payload), key);
 		assert.equal(attachment?.byteLength, payload.length, key);
 	}
 });

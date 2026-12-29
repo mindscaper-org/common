@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -220,7 +220,7 @@ test('dereverb retains the declared GPL terms and source identities without inve
 		['GPL-3.0.txt', '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'],
 	]) {
 		const bytes = await readFile(new URL(`LICENSES/local-models/${file}`, repositoryUrl));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
+		assert.equal(fixtureSha256(bytes), expected, file);
 	}
 	const notice = await readFile(noticesUrl, 'utf8');
 	for (const identity of ['2edec521f09e26341c1923dc82c8c52dbc86478b42b9999f679535743c970cb3',

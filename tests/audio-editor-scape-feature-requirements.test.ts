@@ -3,7 +3,7 @@
 import { type AudioEditorProjectCurrent } from '../src/common/editor/project-current.ts';
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -357,7 +357,7 @@ async function futureProjectArchive(): Promise<Blob> {
 			schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 			schemaVersion: 2,
 			size: projectBytes.byteLength,
-			sha256: createHash('sha256').update(projectBytes).digest('hex'),
+			sha256: fixtureSha256(projectBytes),
 		},
 		assets: [],
 	};
@@ -377,7 +377,7 @@ function audioAssetDigest(samples: readonly number[]): string {
 	for (const [index, sample] of samples.entries()) {
 		bytes.writeFloatLE(sample, 4 + index * Float32Array.BYTES_PER_ELEMENT);
 	}
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }
 
 async function rewriteFallbackDigest(blob: Blob, sha256: string): Promise<Blob> {
@@ -400,7 +400,7 @@ async function rewriteFallbackDigest(blob: Blob, sha256: string): Promise<Blob> 
 			project: { size: number; sha256: string };
 		};
 		manifest.project.size = projectBytes.byteLength;
-		manifest.project.sha256 = createHash('sha256').update(projectBytes).digest('hex');
+		manifest.project.sha256 = fixtureSha256(projectBytes);
 		const writer = new ZipWriter(new BlobWriter('application/vnd.soundscaper.scape+zip'), {
 			level: 0,
 			useWebWorkers: false,

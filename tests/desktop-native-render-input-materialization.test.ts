@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { statSync, watch } from 'node:fs';
 import { lstat, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,7 +32,7 @@ test('durable render-input materialization aborts between chunks and removes its
 		sourceDirectory, targetDirectory, signal: abort.signal,
 		files: [Object.freeze({
 			name: 'input-00.frames', role: 'evaluated-rgba-frame-pack' as const,
-			byteLength: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'),
+			byteLength: bytes.byteLength, sha256: fixtureSha256(bytes),
 			identity: Object.freeze({ dev: details.dev, ino: details.ino }),
 		})],
 	}), /cancelled/u).finally(() => watcher.close());

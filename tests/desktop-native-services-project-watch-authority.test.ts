@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -58,7 +58,7 @@ function projectFixture(proxied: boolean) {
 		}],
 		projectBin: { clips: [{ kind: 'video', id: 'bin-video-1', sourceId: 'video-source-1' }] },
 	});
-	let projectSha256 = createHash('sha256').update(document).digest('hex');
+	let projectSha256 = fixtureSha256(document);
 	const port = {
 		schemaFamily: 'framescaper' as const,
 		schemaVersion: 1 as const,
@@ -68,8 +68,7 @@ function projectFixture(proxied: boolean) {
 		}) : null,
 		readProjectBundle: async () => Object.freeze({
 			project: Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1,
-				projectRevision: 7, sha256: createHash('sha256')
-				.update(document).digest('hex') }),
+				projectRevision: 7, sha256: fixtureSha256(document) }),
 			document,
 		}),
 	};

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -22,7 +22,7 @@ import {
 	validateAdmChnaConsistency,
 } from '../src/common/editor/adm-metadata.ts';
 
-const digest = (value: string | Uint8Array): string => createHash('sha256').update(value).digest('hex');
+const digest = (value: string | Uint8Array): string => fixtureSha256(value);
 
 /**
  * The bytes the three original layouts wrote before immersive layouts existed.

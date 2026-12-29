@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -337,7 +337,7 @@ function reviewed(
 		&& candidate.slotId === slotId)!;
 	return { reviewVersion: 1, jobId: workflowValue.jobId, workflowId: workflowValue.workflowId,
 		outputs: [{ stageId, slotId, claim: output, mediaType: body.type, byteLength: body.size,
-			sha256: createHash('sha256').update(text).digest('hex'), body, semantic }],
+			sha256: fixtureSha256(text), body, semantic }],
 		choices: choices.map((choice) => ({ ...choice, selected: false, enabled: true })) };
 }
 

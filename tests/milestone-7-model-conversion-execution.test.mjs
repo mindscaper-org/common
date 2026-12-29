@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -184,7 +185,7 @@ test('complete exact identities admit one bounded retained evidence record', () 
 	const candidate = supply.candidates[1];
 	const fixture = fixtures.fixtures[1];
 	const recipe = execution.recipes[1];
-	const emptySha256 = createHash('sha256').update('').digest('hex');
+	const emptySha256 = fixtureSha256('');
 
 	candidate.conversion.status = 'converted-artifact-ready';
 	candidate.conversion.blockedBy = null;
@@ -303,7 +304,7 @@ test('file verification rejects traversal, symlinks, wrong lengths, and wrong di
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-conversion-'));
 	try {
 		const bytes = Buffer.from('exact conversion evidence\n', 'utf8');
-		const sha256 = createHash('sha256').update(bytes).digest('hex');
+		const sha256 = fixtureSha256(bytes);
 		await writeFile(join(root, 'exact.bin'), bytes);
 		assert.deepEqual(await verifyPinnedConversionEvidenceFiles(root, [{
 			role: 'converted-model', path: 'exact.bin', byteLength: bytes.byteLength, sha256,

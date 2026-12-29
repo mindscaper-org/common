@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -167,7 +167,7 @@ test('completed authored-BW64 verification streams exact structure, metadata, an
 	assert.equal(oneByte.maximumReadChunkBytes, 1);
 	assert.equal(awkward.maximumReadChunkBytes, 13);
 	assert.equal(oneByte.byteLength, bw64.byteLength);
-	assert.equal(oneByte.sha256, createHash('sha256').update(bw64).digest('hex'));
+	assert.equal(oneByte.sha256, fixtureSha256(bw64));
 
 	await t.test('regular non-symbolic output is required', async (subtest) => {
 		const link = join(root, 'linked-bw64.wav');

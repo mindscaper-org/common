@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -106,7 +106,7 @@ async function packagedFixture(context: TestContext, { packed = true } = {}): Pr
 		runtimePrefix: 'assistance/kokoro-g2p/0.9.4',
 		executable: 'kokoro-g2p',
 		files: [{ path: 'kokoro-g2p', byteLength: HELPER_BYTES.byteLength,
-			sha256: createHash('sha256').update(HELPER_BYTES).digest('hex') }],
+			sha256: fixtureSha256(HELPER_BYTES) }],
 	}));
 	if (packed) await createPackage(sourceRoot, archivePath);
 	const modulePath = join(root, 'phonemizer.mjs');

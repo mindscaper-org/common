@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import type { PixelFrameDescriptorV1, PixelFrameLimitsV1, PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
@@ -23,7 +23,7 @@ const descriptor = (width = 2, height = 3): PixelFrameDescriptorV1 & { sampleFor
 const PIXELS = Uint8Array.of(10, 20, 30, 255, 40, 50, 60, 127, 70, 80, 90, 0, 100, 110, 120, 255,
 	130, 140, 150, 127, 160, 170, 180, 255);
 const request = (pixels = PIXELS, description = descriptor()) => ({ descriptor: description, byteLength: pixels.byteLength,
-	outputSha256: createHash('sha256').update(pixels).digest('hex'), body: new Blob([Uint8Array.from(pixels)]) });
+	outputSha256: fixtureSha256(pixels), body: new Blob([Uint8Array.from(pixels)]) });
 
 test('body independently authenticates one native read and wipes its borrowed pixels after awaited consumption', async () => {
 	const input = request(); let frame: PixelFrameV1 | undefined, nativeBuffer: ArrayBuffer | undefined, nativeBody: Blob | undefined;

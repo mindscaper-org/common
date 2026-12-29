@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { BinaryDerivativeCacheRepositoryV1 } from '../src/common/editor/storage/binary-derivative-cache-repository.ts';
 import type { BinaryDerivativeCacheIdentityV1, BinaryDerivativeCacheProfileV1 } from '../src/common/editor/storage/binary-derivative-cache-records.ts';
@@ -19,7 +19,7 @@ import { deferred } from './helpers/async-test-control.ts';
 const PAYLOAD = 'videoDerivatives', INVENTORY = 'videoDerivativeCacheEntries';
 const PROFILE: BinaryDerivativeCacheProfileV1 = Object.freeze({ kind: 'test-preview', keyPrefix: 'test-preview:',
 	maximumBytes: 128 * 1024 * 1024, maximumEntries: 1_024, maximumManifestBytes: 4_096, maximumEvictions: 16 });
-const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+const hash = (value: string) => fixtureSha256(value);
 function identity(index = 0, body = 'body'): BinaryDerivativeCacheIdentityV1 {
 	return { schemaVersion: 1, kind: PROFILE.kind, key: `${PROFILE.keyPrefix}${String(index).padStart(5, '0')}`, sourceId: 'source',
 		originalSha256: 'a'.repeat(64), originalByteLength: 3, recipeId: 'test.recipe', recipeVersion: 1,

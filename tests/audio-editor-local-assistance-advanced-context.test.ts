@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -185,7 +185,7 @@ function timedTranscriptFixture() {
 		.map((text, index) => ({ text, startFrame: 24_000 + index * 4_800,
 			endFrame: 28_800 + index * 4_800, confidence: null }));
 	const transcriptBytes = new TextEncoder().encode(JSON.stringify(body));
-	const sha256 = createHash('sha256').update(transcriptBytes).digest('hex');
+	const sha256 = fixtureSha256(transcriptBytes);
 	const storageKey = `assistance-transcript-sha256:${sha256}`;
 	const references = original.transcriptProject.assistanceAssets as readonly Readonly<Record<string, unknown>>[];
 	const reference = references[0]!;

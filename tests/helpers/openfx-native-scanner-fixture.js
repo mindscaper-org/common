@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -184,7 +184,7 @@ function assertBuilt(result, label) {
 	if (result.status !== 0) throw new Error(`${label} failed to build: ${result.stderr}`);
 }
 
-function digest(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes) { return fixtureSha256(bytes); }
 
 function executableName(name) {
 	return process.platform === 'win32' ? `${name}.exe` : name;

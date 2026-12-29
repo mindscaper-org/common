@@ -6,6 +6,7 @@
 // so every consumer has to load them through the same resolved seam.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { writeFile } from 'node:fs/promises';
 import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -124,7 +125,7 @@ function registrationOptions(userDataPath, overrides = {}) {
 		nativePluginStateAuthority: () => ({
 			persist(bytes) {
 				const copy = Uint8Array.from(bytes);
-				const sha256 = createHash('sha256').update(copy).digest('hex');
+				const sha256 = fixtureSha256(copy);
 				const bodyId = `native-plugin-state:${sha256}`;
 				stateBodies.set(bodyId, copy);
 				return Object.freeze({ kind: 'native-plugin-state', bodyId, byteLength: copy.byteLength, sha256 });

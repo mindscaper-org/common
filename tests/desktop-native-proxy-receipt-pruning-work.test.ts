@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ test('publishing unrelated proxy receipts performs bounded queue reads and retai
 	const broker = new FramescaperNativeProxyOutputBroker({ queueRecord: jobId => { reads += 1; return records.get(jobId) ?? null; },
 		rootGrant: () => root, mintClaimId: () => 'cd'.repeat(20) });
 	context.after(async () => { await broker.dispose(); });
-	const bytes = Uint8Array.of(1, 2, 3); const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const bytes = Uint8Array.of(1, 2, 3); const sha256 = fixtureSha256(bytes);
 	await writeFile(join(directory, '0.mov'), bytes);
 	for (let index = 0; index < 64; index += 1) {
 		const record = { ...createNativeQueueRecordV3({ schemaFamily: 'framescaper', schemaVersion: 1, jobId: index.toString(16).padStart(40, '0'),

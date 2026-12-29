@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -78,7 +78,7 @@ function transientRecording() {
 		const value = Math.round(Math.sin(frame * Math.PI / 100) * 16_000);
 		bytes.writeInt16LE(value, 44 + (24_000 + frame) * 2); pcm[24_000 + frame] = value / 32_768;
 	}
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), '092ffdfdd7836b5fdec97be58bb903cc38300fcd88b6ae31beef056adb267697');
+	assert.equal(fixtureSha256(bytes), '092ffdfdd7836b5fdec97be58bb903cc38300fcd88b6ae31beef056adb267697');
 	return { file: new File([bytes], 'transient.wav', { type: 'audio/wav' }), pcm: [pcm] };
 }
 
@@ -119,7 +119,7 @@ function musicalFrequency(samples: Float32Array) {
 const profiles = [{ bpm: 240 }, { bpm: 60 }, { warmed: false }, { warmed: true }] as const;
 for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in profile ? `musical ${profile.bpm} BPM` : `independent Pitch12 warmed ${profile.warmed}`}`,
 	{ timeout: 30_000 }, async context => {
-		assert.equal(createHash('sha256').update(wasm).digest('hex'), wasmSha256);
+		assert.equal(fixtureSha256(wasm), wasmSha256);
 		const audit = await auditStaffPadWasm(); assert.equal(audit.ok, true, audit.findings.join('\n'));
 		const workers = createNodeShippingWorkers(context), native = createNodeWebAudioEngineFactory(context);
 		const renderParameters: unknown[] = [];

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
@@ -39,7 +39,7 @@ test('the digest-bound render transfer remains in flight until the sink presents
 		controller,
 	});
 	const bytes = Uint8Array.of(1, 2, 3, 255, 5, 6, 7, 255);
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	const binding = frameBinding(bytes.byteLength, sha256);
 	const sender = new HelperDataPlaneSender(binding);
 	const channel = new MessageChannel();
@@ -155,7 +155,7 @@ test('foreign owners and malformed bindings are refused before frame bytes are c
 	await new Promise((resolve) => channel.port2.once('close', resolve));
 
 	const bytes = Uint8Array.of(0, 0, 0, 255);
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	const malformed = new MessageChannel();
 	const failure = new Promise<unknown>((resolve) => malformed.port2.once('message', resolve));
 	ownerEvent = { ports: [malformed.port1] };

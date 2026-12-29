@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
@@ -52,7 +52,7 @@ test('the plugin bridge recipe pins all upstream sources and local build instruc
 	}
 	for (const [name, expected] of Object.entries(recipe.recipeFiles)) {
 		const bytes = await readFile(new URL(`../native/assistance-onnx-webgpu-node-api/${name}`, import.meta.url));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
+		assert.equal(fixtureSha256(bytes), expected);
 	}
 });
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import {
 	audacityXmlAttribute,
@@ -73,7 +74,7 @@ test('a bounded header read can reject mislabeled or incomplete Audacity project
 
 test('pinned native legacy AUP4 schema upgrades transactionally to the writer profile', () => {
 	const bytes = aup4NativeLegacyFixture();
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), AUP4_NATIVE_LEGACY_SHA256);
+	assert.equal(fixtureSha256(bytes), AUP4_NATIVE_LEGACY_SHA256);
 	const database = new SQL.Database(bytes);
 	try {
 		assert.equal(database.exec('PRAGMA user_version')[0].values[0][0], AUP4_NATIVE_LEGACY_USER_VERSION);
@@ -94,7 +95,7 @@ test('pinned native legacy AUP4 schema upgrades transactionally to the writer pr
 
 test('pinned native Audacity empty project validates and rewrites through the browser codec', async () => {
 	const bytes = aup4NativeEmptyFixture();
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), AUP4_NATIVE_EMPTY_SHA256);
+	assert.equal(fixtureSha256(bytes), AUP4_NATIVE_EMPTY_SHA256);
 	const database = new SQL.Database(bytes);
 	try {
 		const report = validateAup4Database(database);
@@ -145,7 +146,7 @@ test('pinned native Audacity empty project validates and rewrites through the br
 
 test('Audacity-created rich fixture survives browser decode → browser write → browser reopen with exact samples and summaries', async () => {
 	const bytes = aup4NativeRichFixture();
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), AUP4_NATIVE_RICH_SHA256);
+	assert.equal(fixtureSha256(bytes), AUP4_NATIVE_RICH_SHA256);
 	const nativeDatabase = new SQL.Database(prepareAup4SerializedDatabase(bytes));
 	let firstDecoded;
 	let nativeBlock;

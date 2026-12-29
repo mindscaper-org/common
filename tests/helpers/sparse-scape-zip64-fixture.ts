@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -176,7 +176,7 @@ export async function createSparseEightGiBScapeFixture(
 			...(options.projectSchemaVersion !== undefined && { schemaVersion: options.projectSchemaVersion }),
 		};
 		const candidateBytes = TEXT_ENCODER.encode(JSON.stringify(project));
-		const candidateSha256 = createHash('sha256').update(candidateBytes).digest('hex');
+		const candidateSha256 = fixtureSha256(candidateBytes);
 		const manifestBytes = manifestDocument(
 			project.schemaVersion,
 			candidateBytes.byteLength,

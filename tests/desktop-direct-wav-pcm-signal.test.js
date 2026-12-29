@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { appendFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -194,7 +194,7 @@ test('completed-file verification produces identical signal evidence across one-
 	assert.equal(baselineCarry, 31);
 	assert.equal(oneByte.maximumReadChunkBytes, 1);
 	assert.equal(odd.maximumReadChunkBytes, 7);
-	assert.equal(oneByte.sha256, createHash('sha256').update(wav).digest('hex'));
+	assert.equal(oneByte.sha256, fixtureSha256(wav));
 	await t.test('header, declared size, and symbolic outputs still fail closed', async (subtest) => {
 		const malformed = Buffer.from(wav);
 		malformed.write('RIFX', 0);

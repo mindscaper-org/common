@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
@@ -52,7 +52,7 @@ function originalRecording(profile: Profile) {
 		bytes.writeInt16LE(value, 44 + (frame * profile.channels + channel) * 2);
 		pcm[channel]![frame] = (value || 0) / 32_768;
 	}
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), profile.sha256);
+	assert.equal(fixtureSha256(bytes), profile.sha256);
 	return { frames, pcm, file: new File([bytes], profile.initialGain === .1 ? 'peak-normalize.wav' : 'Recording.wav', { type: 'audio/wav' }) };
 }
 

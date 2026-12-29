@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { copyFile, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -32,7 +32,7 @@ test('the provisioner reinstalls verified cached readers with all network calls 
 		+ 'class plugins:\n    ActiveManifest = Manifest\n';
 	const bytes = Buffer.from(zipSync({ 'opentimelineio/__init__.py': Buffer.from(module) }));
 	const filename = 'fixture_reader-1.0-py3-none-any.whl';
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	await writeFile(join(root, 'wheel.whl'), bytes);
 	await writeFile(join(root, 'config/interchange-conformance-tools.json'), JSON.stringify({
 		pythonMinimumVersion: '3.9', packages: [{ name: 'fixture-reader', version: '1.0', license: 'MIT', wheel: filename, sha256 }],

@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -55,7 +56,7 @@ test('the dedicated sandbox sink verifies and presents one exact SDR RGBA frame'
 	const rgba = Uint8Array.of(1, 2, 3, 255, 4, 5, 6, 255);
 	const cropped = Uint8Array.of(99, 7, 8, 9, 255, 10, 11, 12, 255, 99).subarray(1, 9);
 	const send = (sequence, width, height, pixels) => {
-		const sha256 = createHash('sha256').update(pixels).digest('hex');
+		const sha256 = fixtureSha256(pixels);
 		port.onmessage({ data: {
 			version: 1, type: 'frame', sequence, evaluationFingerprint: 'ab'.repeat(32),
 			width, height, dynamicRange: 'sdr', rgbaSha256: sha256, rgba: pixels,
@@ -117,7 +118,7 @@ test('the dedicated sink admits a frame larger than one 16 MiB data-plane chunk'
 	rgba[chunkSeam - 1] = 0x34;
 	rgba[chunkSeam] = 0x56;
 	rgba[rgba.length - 1] = 0x78;
-	const sha256 = createHash('sha256').update(rgba).digest('hex');
+	const sha256 = fixtureSha256(rgba);
 	port.onmessage({ data: {
 		version: 1, type: 'frame', sequence: 2, evaluationFingerprint: 'cd'.repeat(32),
 		width, height, dynamicRange: 'sdr', rgbaSha256: sha256, rgba,
@@ -155,7 +156,7 @@ test('clean-display pixels stay off the main control channel even above 16 MiB',
 	const height = 2_049;
 	const rgba = new Uint8Array(width * height * 4);
 	rgba[rgba.length - 4] = 0xf3;
-	const sha256 = createHash('sha256').update(rgba).digest('hex');
+	const sha256 = fixtureSha256(rgba);
 	const pending = fixture.bridge.nativeServices.presentExternalDisplay({ sequence: 1,
 		evaluationFingerprint: '78'.repeat(32), width, height, dynamicRange: 'sdr',
 		rgbaSha256: sha256, rgba });

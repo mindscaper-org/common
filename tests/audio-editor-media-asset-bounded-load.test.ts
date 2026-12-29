@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { mediaAssetChunkKey } from '../src/common/editor/storage/media-asset-chunk-records.ts';
@@ -91,7 +91,7 @@ async function createFixture(context: TestContext) {
 				sourceId, mediaChunkToken: token(sourceId), storage: MEDIA_ASSET_CHUNK_STORAGE_TYPE,
 				mediaContentDigestVersion: 1, mediaContentToken: 'media-content-bounded-read-fixture-0001',
 				mediaChunkBytes: CHUNK_BYTES, mediaChunkCount: Math.ceil(bytes.byteLength / CHUNK_BYTES),
-				sha256: createHash('sha256').update(bytes).digest('hex'),
+				sha256: fixtureSha256(bytes),
 				size: bytes.byteLength, mimeType: 'application/octet-stream',
 			});
 		},

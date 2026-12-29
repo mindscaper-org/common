@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -12,7 +12,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 const ASAR_BLOCK_SIZE = 4 * 1024 * 1024;
 
 function sha256(bytes) {
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }
 
 test('streamed ASAR entries record integrity for the archived bytes', async (context) => {

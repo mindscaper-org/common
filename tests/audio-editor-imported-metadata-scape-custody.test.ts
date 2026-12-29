@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test, { type TestContext } from 'node:test';
 
 import { prepareImportedSourceProvenance } from '../src/common/editor/controller/import/internal/imported-source-provenance.ts';
@@ -49,7 +49,7 @@ test('Scape save and reopen retain every bilingual ID3 comment, lyric and identi
 		assert.deepEqual(contribution.metadata.raw[key], records[key] ?? { attachmentPath: path }, key);
 		const attachment = contribution.attachments.find(candidate => candidate.path === path);
 		assert.ok(attachment, path);
-		assert.equal(attachment.sha256, createHash('sha256').update(payload).digest('hex'), key);
+		assert.equal(attachment.sha256, fixtureSha256(payload), key);
 		assert.equal(attachment.byteLength, payload.length, key);
 	}
 });
@@ -61,7 +61,7 @@ for (const grouped of [false, true]) test(`Scape reopening retains every M4A art
 	assert.equal(contribution.metadata.normalized.title, 'Two retained covers');
 	assert.equal(contribution.metadata.normalized.comment, 'After covers');
 	const covers = contribution.attachments.filter(attachment => /^images\[\d+\]$/u.test(attachment.path));
-	assert.deepEqual(covers.map(cover => cover.sha256), images.map(image => createHash('sha256').update(image).digest('hex')));
+	assert.deepEqual(covers.map(cover => cover.sha256), images.map(image => fixtureSha256(image)));
 	assert.deepEqual(covers.map(cover => cover.mimeType), ['image/png', 'image/png']);
 	assert.deepEqual(covers.map(cover => cover.byteLength), images.map(image => image.length));
 });

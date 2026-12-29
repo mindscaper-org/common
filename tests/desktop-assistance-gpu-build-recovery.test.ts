@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { chmod, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import { prepareSherpaGpuSources } from '../scripts/lib/desktop-assistance-sherp
 import { stageFrozenKokoroG2pGpu } from '../scripts/lib/desktop-kokoro-g2p-gpu.mjs';
 
 const pin = (path: string, bytes: Buffer) => ({ path, byteLength: bytes.byteLength,
-	sha256: createHash('sha256').update(bytes).digest('hex') });
+	sha256: fixtureSha256(bytes) });
 
 test('Windows Sherpa builds keep MSBuild tracking logs below MAX_PATH with a deep cache', async context => {
 	const root = await createTestTempDirectory(context, 'sherpa-path-');

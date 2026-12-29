@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
@@ -155,7 +155,7 @@ test('parity fixture inputs reproduce exact bytes and bind retained evidence', (
 	for (const fixture of fixtures.fixtures) {
 		const bytes = createMilestone7ParityFixture(fixture.generator);
 		assert.equal(bytes.byteLength, fixture.input.byteLength);
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), fixture.input.sha256);
+		assert.equal(fixtureSha256(bytes), fixture.input.sha256);
 		assert.equal(fixture.evidenceStatus, 'verified');
 		assert.match(fixture.evidenceSha256, /^[a-f\d]{64}$/u);
 		assert.ok(fixture.comparisons.length >= 1);

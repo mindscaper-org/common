@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,7 +10,7 @@ import { captureAssistanceRuntimeFamilyJobGrantV1 } from '../desktop/assistance-
 import { createAssistanceRuntimeFamilyThreadWorkerSpawner } from '../desktop/assistance-runtime-family-thread-worker.ts';
 import { createAssistanceFramePackV1 } from '../src/common/editor/assistance/binary-formats-v1.ts';
 
-const hash = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes: Uint8Array | string) => fixtureSha256(bytes);
 
 test('the real resident worker authenticates fresh jobs, reuses model math and retires after tampering', { timeout: 15_000 }, async (t) => {
 	const root = await createTestTempDirectory(t, 'soundscaper-resident-worker-');

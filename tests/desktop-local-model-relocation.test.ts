@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { constants as fsConstants } from 'node:fs';
 import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -15,7 +15,7 @@ import { FileLocalModelStore, type LocalModelArtifact } from '../desktop/local-m
 const CONTENTS = 'relocatable model bytes';
 const ARTIFACT: LocalModelArtifact = Object.freeze({
 	fileName: 'model.onnx', byteLength: Buffer.byteLength(CONTENTS),
-	sha256: createHash('sha256').update(CONTENTS).digest('hex'),
+	sha256: fixtureSha256(CONTENTS),
 });
 
 async function fixture(t: { after: (fn: () => unknown) => void }) {

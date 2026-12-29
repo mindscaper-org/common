@@ -3,7 +3,7 @@
 import { type AudioEditorProjectCurrent } from '../src/common/editor/project-current.ts';
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import {
@@ -198,5 +198,5 @@ function audioAssetDigest(samples: readonly number[]): string {
 	for (const [index, sample] of samples.entries()) {
 		bytes.writeFloatLE(sample, 4 + index * Float32Array.BYTES_PER_ELEMENT);
 	}
-	return createHash('sha256').update(bytes).digest('hex');
+	return fixtureSha256(bytes);
 }

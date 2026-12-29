@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import fileSystem from 'node:fs/promises';
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
@@ -35,7 +35,7 @@ async function fixture(t: { after(callback: () => Promise<void>): void }, progra
 		schemaVersion: 1, runtimeVersion: '0.9.4', targetId: TARGET,
 		runtimePrefix: PREFIX, executable: 'kokoro-g2p',
 		files: [{ path: 'kokoro-g2p', byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex') }],
+			sha256: fixtureSha256(bytes) }],
 	};
 	await writeFile(manifestPath, JSON.stringify(manifest));
 	return { runtimeRoot, manifestPath, executable, manifest };
@@ -79,7 +79,7 @@ test('the helper admits a regular file at the pinned license inventory depth', a
 	files.manifest.files.push({
 		path: noticePath,
 		byteLength: notice.byteLength,
-		sha256: createHash('sha256').update(notice).digest('hex'),
+		sha256: fixtureSha256(notice),
 	});
 	files.manifest.files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
 	await writeFile(files.manifestPath, JSON.stringify(files.manifest));
@@ -149,7 +149,7 @@ async function addPayloadPins(files: Awaited<ReturnType<typeof fixture>>, names:
 	for (const path of names) {
 		await writeFile(join(directory, path), bytes);
 		files.manifest.files.push({ path, byteLength: bytes.byteLength,
-			sha256: createHash('sha256').update(bytes).digest('hex') });
+			sha256: fixtureSha256(bytes) });
 	}
 	files.manifest.files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
 	await writeFile(files.manifestPath, JSON.stringify(files.manifest));
@@ -237,7 +237,7 @@ test('oversized output and malformed protocol fail closed', async (t) => {
 	const bytes = await readFile(files.executable);
 	await writeFile(files.manifestPath, JSON.stringify({ ...files.manifest, files: [{
 		path: 'kokoro-g2p', byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex'),
+		sha256: fixtureSha256(bytes),
 	}] }));
 	await assert.rejects(port(files)({ language: 'a', voice: 'af_heart', text: 'hello' }),
 		/JSON|protocol/iu);
@@ -357,7 +357,7 @@ test('G2P admits explicit main/probe executable pins and rejects forged executab
 	await chmod(path, 0o755);
 	Object.assign(files.manifest.files[0]!, { executable: true });
 	files.manifest.files.push(Object.assign({ path: relative, byteLength: bytes.byteLength,
-		sha256: createHash('sha256').update(bytes).digest('hex') }, { executable: true }));
+		sha256: fixtureSha256(bytes) }, { executable: true }));
 	files.manifest.files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
 	await writeFile(files.manifestPath, JSON.stringify(files.manifest));
 	assert.deepEqual(await port(files)({ language: 'a', voice: 'af_heart', text: 'hello' }), ['af_hearthello']);

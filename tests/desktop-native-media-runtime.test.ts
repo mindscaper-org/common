@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -348,14 +348,14 @@ async function runtimeFixture() {
 		writeFile(profilePath, profile), writeFile(brokerPath, broker), writeFile(libraryPath, library),
 		writeFile(buildResultPath, buildResultBytes),
 	]);
-	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	const sha256 = fixtureSha256(bytes);
 	const identity = await stat(payloadPath);
 	const payload = {
 		path: 'native/framescaper-media-host/prebuilt/linux-x64/framescaper-media-host',
 		byteLength: bytes.byteLength, sha256,
 	};
 	const descriptor = (path: string, body: Buffer) => ({
-		path, byteLength: body.byteLength, sha256: createHash('sha256').update(body).digest('hex'),
+		path, byteLength: body.byteLength, sha256: fixtureSha256(body),
 	});
 	const isolationPayload = {
 		launcherPayload: descriptor(

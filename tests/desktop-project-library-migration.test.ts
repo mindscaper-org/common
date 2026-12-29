@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { link, lstat, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -46,7 +47,7 @@ async function interruptedLegacyCopy(context: TestContext) {
 	const file = 'library.sqlite3';
 	const catalog = 'complete current catalog';
 	const final = join(destination, file);
-	const staged = join(stage, createHash('sha256').update(final).digest('hex'));
+	const staged = join(stage, fixtureSha256(final));
 	await seed(source, file, catalog);
 	await mkdir(destination, { recursive: true });
 	await seed(location, recordName, `${id} ${identity}\n`);

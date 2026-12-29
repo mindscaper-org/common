@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ import {
 	verifyAssistanceRuntimeBundles,
 } from '../scripts/publish-assistance-runtime-assets.mjs';
 
-const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes) => fixtureSha256(bytes);
 
 test('Windows Whisper archive diagnostics expose executable and provenance digests', () => {
 	const distribution = { targetId: 'win-x64', bundles: [{ familyId: 'whisper-cpp',

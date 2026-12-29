@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -17,7 +17,7 @@ import { validateAssistanceRuntimeFamilyDescriptorV1 } from '../desktop/assistan
 import { onnxGpuDescriptorFixture, onnxGpuTargetFixture } from './helpers/desktop-assistance-onnx-gpu-fixture.ts';
 
 const BYTES = Buffer.from('authenticated GPU-capable runtime');
-const SHA = createHash('sha256').update(BYTES).digest('hex');
+const SHA = fixtureSha256(BYTES);
 
 function manifest(familyId: AssistanceRuntimeFamilyId, targetId: string, executionProviders?: unknown) {
 	const template = candidates.manifests[familyId];

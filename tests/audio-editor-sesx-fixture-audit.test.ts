@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
@@ -18,7 +18,7 @@ const PINNED_BYTES = Object.freeze({
 test('SESX interoperability fixture retains pinned bytes, source provenance and MIT notices', () => {
 	for (const [name, expected] of Object.entries(PINNED_BYTES)) {
 		const bytes = readFileSync(new URL(`./fixtures/sesx/${name}`, import.meta.url));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, name);
+		assert.equal(fixtureSha256(bytes), expected, name);
 	}
 	const readme = readFileSync(new URL('./fixtures/sesx/README.md', import.meta.url), 'utf8');
 	assert.ok(readme.includes(SOURCE_REVISION));

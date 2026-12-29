@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -51,7 +51,7 @@ test('one external FFmpeg digest authority hashes regular files and preserves ca
 		await sha256ExternalFfmpegRegularFile(executable, {
 			notRegularFile: () => new Error('not regular'),
 		}),
-		createHash('sha256').update(bytes).digest('hex'),
+		fixtureSha256(bytes),
 	);
 
 	const refusal = Object.assign(new Error('caller-owned refusal'), { name: 'TypedDigestRefusal' });

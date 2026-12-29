@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -38,7 +38,7 @@ test('the built target resolves its payload from the repository in a development
 	assert.equal(availability.descriptor.target, 'linux-x64');
 	assert.equal(availability.descriptor.napiVersion, 8);
 	const bytes = await readFile(availability.descriptor.path);
-	assert.equal(createHash('sha256').update(bytes).digest('hex'), availability.descriptor.sha256);
+	assert.equal(fixtureSha256(bytes), availability.descriptor.sha256);
 });
 
 test('a packaged run resolves the payload from the verified extraResources tree', async () => {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
 import { encodeAiff } from '../../src/common/editor/aiff.js';
 import { createId3Artwork } from '../../src/common/editor/id3-artwork.ts';
@@ -57,7 +57,7 @@ export async function pcmTextMetadataCases(): Promise<readonly PcmMetadataImport
 	assert.ok(bytes instanceof Uint8Array);
 	cases.push({ file: new File([Uint8Array.from(bytes)], 'Art.aiff', { type: 'audio/aiff' }), expectedPcm, expectedSampleRate: 48_000,
 		expectedTags: { title: 'Artwork recording', artist: 'Recordist' },
-		artwork: { sha256: createHash('sha256').update(png).digest('hex'), byteLength: png.byteLength } });
+		artwork: { sha256: fixtureSha256(png), byteLength: png.byteLength } });
 	return cases;
 }
 

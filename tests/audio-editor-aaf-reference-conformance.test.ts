@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { inflateSync } from 'node:zlib';
 import test from 'node:test';
 import { createAafExport } from '../src/common/editor/aaf-export.ts';
@@ -37,7 +38,7 @@ with aaf2.open(sys.argv[1], 'r') as f:
         'tcRate': str(tc.edit_rate), 'tcStart': tc.segment.start, 'drop': tc.segment['Drop'].value}))
 `, (_path, stdout) => JSON.parse(stdout) as Record<string, unknown>, result.bytes);
 	assert.deepEqual(actual, { name: 'Independent', track: 'Dialogue', rate: '48000', gap: 24_000, length: 24_000, start: 11_025,
-		sourceRate: '44100', title: 'Phrase', hash: createHash('sha256').update(wav).digest('hex'), tcRate: '30000/1001', tcStart: 107_892, drop: true });
+		sourceRate: '44100', title: 'Phrase', hash: fixtureSha256(wav), tcRate: '30000/1001', tcStart: 107_892, drop: true });
 });
 
 for (const scenario of ['pcm', 'effect', 'missing', 'legacy']) test(`imports independent ${scenario} AAF through real mob chains`, async () => {
