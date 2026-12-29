@@ -7,6 +7,7 @@ import { readPixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { prepareImageOutputColorProfileV1, writeImageOutputColorPixelV1 } from './image-output-color-profile-v1.ts';
 import { Png16StreamOwnerV1, appendPng16FailureV1 as append, throwPng16FailuresV1 } from './pixel-frame-png16-stream-owner-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const PIXEL_FRAME_PNG_STREAM_MAXIMUM_OUTPUT_BYTES_V1 = 256 * 1024 * 1024;
 export const PIXEL_FRAME_PNG16_PROFILES_V1 = Object.freeze([
@@ -146,7 +147,7 @@ function quantizeLegacy(value: number, alpha: boolean, format: 'float32' | 'unor
 	if (format === 'unorm16') return value;
 	if (format === 'unorm8') return value * 257;
 	if (!Number.isFinite(value) || alpha && (value < 0 || value > 1)) throw new RangeError('PNG16 source samples changed outside their finite RGB/unit alpha profile.');
-	const bounded = Math.max(0, Math.min(1, value));
+	const bounded = clampNumber(value, 0, 1);
 	return Math.round(65535 * (alpha ? bounded : bounded <= .0031308 ? bounded * 12.92 : 1.055 * bounded ** (1 / 2.4) - .055));
 }
 function writeChunk(output: Uint8Array<ArrayBuffer>, offset: number, type: string, data: Uint8Array): number {

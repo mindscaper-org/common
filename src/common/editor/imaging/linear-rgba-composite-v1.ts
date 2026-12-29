@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { VideoClipCompositionBlendMode } from '../video-clip-composition.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export type LinearRgbaBlendModeV1 = VideoClipCompositionBlendMode | 'add';
 
@@ -40,4 +41,4 @@ function blend(backdrop: number, source: number, mode: LinearRgbaBlendModeV1): n
 	return source;
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

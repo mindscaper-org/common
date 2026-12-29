@@ -3,6 +3,7 @@ import { createPcmStreamSettlement } from './pcm-stream-settlement.ts';
 import { normalizePcmEncoderDither, pcmDitherNoise } from './pcm-dither.js';
 import { createAiffId3Chunk } from './id3-metadata.js';
 import { createAiffMarkChunk } from './aiff-markers.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const AIFF_VERSION_1 = 0xa2805140;
 const UINT32_MAX = 0xffffffff;
@@ -259,7 +260,7 @@ function writeSample(view, offset, value, bitDepth, scale, floatingPoint, little
 		view.setFloat32(offset, Number.isFinite(value) ? value : 0, false);
 		return offset + 4;
 	}
-	const sample = Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
+	const sample = Number.isFinite(value) ? clampNumber(value, -1, 1) : 0;
 	const noise = pcmDitherNoise(dither, random, channel, ditherState);
 	const quantized = Math.max(-scale, Math.min(scale - 1, Math.round(sample * scale + noise)));
 	if (bitDepth === 16) {

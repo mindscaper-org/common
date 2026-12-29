@@ -9,6 +9,7 @@ import {
 	AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS,
 	type TimelineAnnotationV11,
 } from '../../timeline-annotation.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 export {
 	consumeTimelineAnnotationRenameKey,
 	type TimelineAnnotationRenameKeyInput,
@@ -279,7 +280,7 @@ export function timelineAnnotationPointerDelta(
 	const delta = Number.isFinite(scaled)
 		? Math.round(scaled)
 		: scaled > 0 ? maximumDelta : minimumDelta;
-	return Math.max(minimumDelta, Math.min(maximumDelta, delta));
+	return clampNumber(delta, minimumDelta, maximumDelta);
 }
 
 export function timelineAnnotationEditIds(

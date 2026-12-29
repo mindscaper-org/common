@@ -5,6 +5,7 @@ import type { MotionCompositor, MotionCompositeTarget } from './motion-compositi
 import { createMotionSurface, motionSurfaceLength, validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import type { MotionColor } from './motion-property.ts';
 import { motionCompositeFragmentShader, motionCompositeVertexShader } from './motion-webgl-shaders.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface MotionWebGlCompositor extends MotionCompositor { dispose(): void }
 export type MotionWebGlAdmission = Readonly<{ compositor: MotionWebGlCompositor; fallbackReason: null } | { compositor: null; fallbackReason: string }>;
@@ -64,7 +65,7 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 					gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures[front]!);
 					gl.uniform1i(gl.getUniformLocation(program, 'uSource'), 0); gl.uniform1i(gl.getUniformLocation(program, 'uBackdrop'), 1);
 					gl.uniform1i(gl.getUniformLocation(program, 'uMode'), MOTION_BLEND_MODES.indexOf(mode));
-					gl.uniform1f(gl.getUniformLocation(program, 'uOpacity'), Math.min(1, Math.max(0, opacity)));
+					gl.uniform1f(gl.getUniformLocation(program, 'uOpacity'), clampNumber(opacity, 0, 1));
 					gl.drawArrays(gl.TRIANGLES, 0, 3); assertHealthy(); front = 1 - front;
 				},
 				finish() {

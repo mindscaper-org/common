@@ -2,6 +2,7 @@
 
 import { reviewMusicTranscriptionV1, MUSIC_TRANSCRIPTION_MAXIMUM_SAMPLES,
 	MUSIC_TRANSCRIPTION_MAXIMUM_NOTES, type MusicTranscriptionV1, type TranscribedMusicNoteV1 } from './music-transcription-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const BASIC_PITCH_INPUT_SAMPLES = 43_844;
 export const BASIC_PITCH_OUTPUT_FRAMES = 172;
@@ -55,7 +56,7 @@ export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: num
 			const endSample = Math.min(sampleCount, basicPitchFrameSample(end));
 			if (endSample > startSample) notes.push({ pitch: pitch + 21, startSample,
 				durationSamples: endSample - startSample,
-				velocity: Math.max(1, Math.min(127, Math.round(lastSums[pitch]! / (end - start) * 127))) });
+				velocity: clampNumber(Math.round(lastSums[pitch]! / (end - start) * 127), 1, 127) });
 			if (notes.length > MUSIC_TRANSCRIPTION_MAXIMUM_NOTES) throw new RangeError('Basic Pitch exceeds its note capacity.');
 		}
 		starts[pitch] = -1; lastAbove[pitch] = -1; sums[pitch] = 0; lastSums[pitch] = 0;

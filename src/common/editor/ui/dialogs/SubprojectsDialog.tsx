@@ -10,6 +10,7 @@ import { feedbackFailure, usePresentationFeedback } from '../presentation-feedba
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface SubprojectsDialogProps {
 	readonly controller: { readonly actions: { readonly subprojects: SubprojectActionFacade } };
@@ -79,7 +80,7 @@ export default function SubprojectsDialog({ controller, snapshot, copy, onClose,
 			<Button variant="primary" disabled={blocked || !candidateId || links.length >= SUBPROJECT_LIMIT} onClick={() => perform(() => actions.add(candidateId))}>{text.insert}</Button></>}
 			{links.length === 0 ? <p>{text.empty}</p> : <>
 				<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{text.list}</EditorControlLabel>
-					<select size={Math.min(8, Math.max(2, links.length))} value={selected?.id ?? ''} disabled={blocked} onChange={event => setSelectedId(event.currentTarget.value)}>
+					<select size={clampNumber(links.length, 2, 8)} value={selected?.id ?? ''} disabled={blocked} onChange={event => setSelectedId(event.currentTarget.value)}>
 						{links.map(link => <option key={link.id} value={link.id}>{link.title} — {!accessible(link) ? text.relinkRequired : link.followLatest ? text.automatic : text.pinned}</option>)}
 					</select>
 				</label>

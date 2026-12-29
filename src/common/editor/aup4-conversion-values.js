@@ -36,5 +36,5 @@ export function powerOfTwo(value, fallback) {
 	const number = Number(value);
 	return Number.isSafeInteger(number) && number > 0 && Number.isInteger(Math.log2(number)) ? number : fallback;
 }
-export function clamp(value, minimum, maximum) { return Math.max(minimum, Math.min(maximum, value)); }
+export { clamp } from '../foundation/number-clamp.ts';
 export function conversionError(message, code) { const error = new Error(message); error.name = 'Aup4ConversionError'; error.code = code; return error; }

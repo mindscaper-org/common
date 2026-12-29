@@ -3,6 +3,7 @@ import type { MotionMask } from './motion-composition.ts';
 import type { MotionLocalRaster, MotionSourceOrigin } from './motion-local-raster.ts';
 import type { EvaluatedMotionState } from './motion-property-evaluation.ts';
 import { createMotionSurface, motionSurfaceLength, validateMotionSurface } from './motion-surface.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type MotionEvaluatedMask = EvaluatedMotionState<MotionMask>;
 export interface MotionMaskRasterTarget {
@@ -61,7 +62,7 @@ export async function applyMotionMasks(source: MotionLocalRaster, masks: readonl
 			const a = combined[i]!; const b = mask.inverted ? 1 - raw : raw;
 			const operated = mask.operation === 'add' ? a + b - a * b : mask.operation === 'subtract' ? a * (1 - b)
 				: mask.operation === 'intersect' ? a * b : a + b - 2 * a * b;
-			combined[i] = Math.max(0, Math.min(1, a + mask.opacity * (operated - a)));
+			combined[i] = clampNumber(a + mask.opacity * (operated - a), 0, 1);
 		}
 		// Worker cancellation and queued UI input must be observable between masks.
 		await new Promise<void>((resolve) => { setTimeout(resolve, 0); });

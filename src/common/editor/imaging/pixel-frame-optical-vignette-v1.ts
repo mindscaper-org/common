@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { prepareImageOpticalVignetteKernelV1, imageOpticalVignetteGainV1 } from './image-optical-vignette-kernel-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface OpticalVignettePixelFrameV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'unorm8' }>;
@@ -25,7 +26,7 @@ function encodeGainedByte(value: number, gain: number): number {
 	const encoded = value / 255;
 	const linear = (encoded <= .04045 ? encoded / 12.92 : ((encoded + .055) / 1.055) ** 2.4) * gain;
 	const output = linear <= .0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - .055;
-	return Math.round(255 * Math.max(0, Math.min(1, output)));
+	return Math.round(255 * clampNumber(output, 0, 1));
 }
 
 /** Borrow immutable encoded-sRGB input; own one joined callback-scoped

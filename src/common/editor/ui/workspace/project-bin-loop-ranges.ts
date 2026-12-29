@@ -2,6 +2,7 @@
 
 import type { ClipLoop } from '../../audio-clip-loop.ts';
 import type { ProjectBinRange } from './project-bin-model.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 /** Draw the audible sequence of periods rather than stretching one source pass. */
 export function projectBinLoopRanges(
@@ -11,7 +12,7 @@ export function projectBinLoopRanges(
 	maximumColumns: number,
 ): ProjectBinRange[] {
 	if (period.length === 0) return [];
-	const columns = Math.max(1, Math.min(maximumColumns, durationFrames));
+	const columns = clampNumber(durationFrames, 1, maximumColumns);
 	const ranges: ProjectBinRange[] = [];
 	for (let column = 0; column < columns; column += 1) {
 		const start = loop.offsetFrames + column * durationFrames / columns;

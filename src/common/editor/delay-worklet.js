@@ -1,5 +1,6 @@
 export const DELAY_PROCESSOR_NAME = 'kw-audio-delay';
 import { IdleEffectGate } from './idle-effect-processing.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const DEFAULT_SAMPLE_RATE = 48_000;
 const DEFAULT_MAXIMUM_SECONDS = 5;
@@ -92,7 +93,7 @@ function finite(value, fallback) {
 }
 
 function clamp(value, minimum, maximum) {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }
 
 if (typeof globalThis.registerProcessor === 'function') {

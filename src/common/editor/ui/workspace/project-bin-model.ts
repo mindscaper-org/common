@@ -1,6 +1,7 @@
 import { readClipLoop } from '../../audio-clip-loop.ts';
 import { projectBinLoopRanges } from './project-bin-loop-ranges.ts';
 import { projectBinWarpRanges } from './project-bin-warp-ranges.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 type ProjectBinCopy = Record<string, string | undefined>;
 
@@ -182,8 +183,8 @@ export function projectBinWaveformPath(
 	const amplitude = Math.max(1, middle - 3);
 	return ranges.map(({ minimum, maximum }, index) => {
 		const x = ranges.length === 1 ? width / 2 : index * width / (ranges.length - 1);
-		const top = middle - Math.max(-1, Math.min(1, maximum)) * amplitude;
-		const bottom = middle - Math.max(-1, Math.min(1, minimum)) * amplitude;
+		const top = middle - clampNumber(maximum, -1, 1) * amplitude;
+		const bottom = middle - clampNumber(minimum, -1, 1) * amplitude;
 		return `M${x.toFixed(2)} ${top.toFixed(2)}V${bottom.toFixed(2)}`;
 	}).join('');
 }

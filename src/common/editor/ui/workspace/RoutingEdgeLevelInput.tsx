@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface RoutingEdgeLevelInputProps {
 	readonly label: string;
@@ -15,7 +16,7 @@ interface RoutingEdgeLevelInputProps {
 }
 
 export function routingLevelDisplayDb(value: number): number {
-	return value > 0 ? Math.max(-60, Math.min(12.04, Number((20 * Math.log10(value)).toFixed(2)))) : -60;
+	return value > 0 ? clampNumber(Number((20 * Math.log10(value)).toFixed(2)), -60, 12.04) : -60;
 }
 
 export function routingLevelDraftValue(draft: string, unchangedLevel?: number): number | null {

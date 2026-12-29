@@ -4,6 +4,7 @@ import type { MotionDepthPlane } from './motion-depth-compositing.ts';
 import type { MotionLighting } from './motion-lighting-plan.ts';
 import { motionPlaneMatteWeight, sampleMotionPlaneSurface } from './motion-plane-sampling.ts';
 import type { MotionVector2 } from './motion-property.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Mutates only the current fragment RGB, retaining its source/mask alpha. Scratch is caller-owned. */
 export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: MotionCamera, plane: MotionDepthPlane, planes: readonly MotionDepthPlane[], localX: number, localY: number, pixels: Float64Array, slot: number, scratch: Float64Array, lens: MotionVector2): void {
@@ -28,7 +29,7 @@ export function shadeMotionPlaneFragment(lighting: MotionLighting, camera: Motio
 		if (light.kind === 'spot') {
 			const cone = -(ux * light.direction[0] + uy * light.direction[1] + uz * light.direction[2]);
 			if (cone < light.outerCone) continue;
-			if (light.innerCone > light.outerCone) { const t = Math.max(0, Math.min(1, (cone - light.outerCone) / (light.innerCone - light.outerCone))); amount = t * t * (3 - 2 * t); }
+			if (light.innerCone > light.outerCone) { const t = clampNumber((cone - light.outerCone) / (light.innerCone - light.outerCone), 0, 1); amount = t * t * (3 - 2 * t); }
 		}
 		const diffuse = Math.max(0, nx * ux + ny * uy + nz * uz);
 		if (!diffuse) continue;
@@ -52,7 +53,7 @@ function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, pl
 		if (Math.abs(vz) <= 1e-12 * Math.hypot(vx, vy, vz)) continue;
 		const t = -oz / vz; if (t <= 1e-7 || t >= 1 - 1e-7 || !Number.isFinite(t)) continue;
 		sampleMotionPlaneSurface(caster.local.surface, ox + vx * t - caster.local.origin[0] - 0.5, oy + vy * t - caster.local.origin[1] - 0.5, scratch);
-		let coverage = scratch[3]! * Math.max(0, Math.min(1, caster.opacity ?? caster.layer.state.transform.opacity));
+		let coverage = scratch[3]! * clampNumber(caster.opacity ?? caster.layer.state.transform.opacity, 0, 1);
 		if (coverage && caster.matte) {
 			const view = camera.view; const wx = x + dx * t; const wy = y + dy * t; const wz = z + dz * t;
 			const cx = view[0] * wx + view[4] * wy + view[8] * wz + view[12]; const cy = view[1] * wx + view[5] * wy + view[9] * wz + view[13]; const depth = view[2] * wx + view[6] * wy + view[10] * wz + view[14];
@@ -62,7 +63,7 @@ function shadowTransmission(camera: MotionCamera, receiver: MotionDepthPlane, pl
 			} else scratch.fill(0);
 			coverage *= motionPlaneMatteWeight(caster.matte, scratch[0]!, scratch[1]!, scratch[2]!, scratch[3]!);
 		}
-		transmission *= 1 - Math.max(0, Math.min(1, coverage)); if (transmission <= 0) return 0;
+		transmission *= 1 - clampNumber(coverage, 0, 1); if (transmission <= 0) return 0;
 	}
 	return transmission;
 }

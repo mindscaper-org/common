@@ -12,6 +12,7 @@ import {
 	createNativeRealtimeReceiver,
 } from './native-realtime-transport.ts';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const ProcessorBase = globalThis.AudioWorkletProcessor || class {
 	constructor() {
@@ -383,5 +384,5 @@ function safeInteger(value) {
 function boundedInteger(value, minimum, maximum, fallback) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number)) return fallback;
-	return Math.max(minimum, Math.min(maximum, number));
+	return clampNumber(number, minimum, maximum);
 }

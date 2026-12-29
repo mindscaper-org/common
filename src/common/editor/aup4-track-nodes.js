@@ -39,6 +39,7 @@ import {
 } from './aup4-profile-values.js';
 import { sampleFrameToSeconds as framesToSeconds } from './timeline-time.ts';
 import { createAup4TrackMediaIndex } from './aup4-track-media-index.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export function prepareAup4Track(project, track, projectRate, media = createAup4TrackMediaIndex(project)) {
 	return { ...media, channelCount: trackChannelCount(project, track, media), trackRate: trackSampleRate(project, track, projectRate, media) };
@@ -213,7 +214,7 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 				key: 'controlpoint',
 				entry: { kind: 'node', node: createAudacityXmlNode('controlpoint', [
 					attribute('t', 'double', trimLeftSeconds + framesToSeconds(point.frame, projectRate), 12),
-					attribute('val', 'double', Math.max(0, Math.min(4, finite(point.value, 1))), 12),
+					attribute('val', 'double', clampNumber(finite(point.value, 1), 0, 4), 12),
 				]) },
 			})), (entry) => (
 				entry.kind === 'node' && entry.node?.name === 'controlpoint' ? 'controlpoint' : null

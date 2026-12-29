@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fft } from '../../pffft.js';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface PhaseWindowEstimate {
 	readonly lag: number;
@@ -60,7 +61,7 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 			if (value >= correlations[index - 1]! && value >= correlations[index + 1]!) competing = Math.max(competing, value);
 		}
 		const reliable = Math.abs(bestLag) < limit && negative < best + .02 && competing < best - .03;
-		if (!reliable) return { lag: bestLag, confidence: Math.max(0, Math.min(1, best)), reliable: false };
+		if (!reliable) return { lag: bestLag, confidence: clampNumber(best, 0, 1), reliable: false };
 		let lower = Math.max(-limit, bestLag - .75), upper = Math.min(limit, bestLag + .75);
 		for (let lag = Math.max(1 - halfWindow, Math.ceil(lower) - 16); lag < -limit; lag++) correlations[lag + offset] = correlation(lag);
 		for (let lag = limit + 1, end = Math.min(halfWindow - 1, Math.floor(upper) + 16); lag <= end; lag++) correlations[lag + offset] = correlation(lag);
@@ -70,7 +71,7 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 		}
 		const lag = (lower + upper) / 2;
 		return { lag: Math.abs(lag - Math.round(lag)) < .025 ? Math.round(lag) : lag,
-			confidence: Math.max(0, Math.min(1, interpolate(lag))), reliable };
+			confidence: clampNumber(interpolate(lag), 0, 1), reliable };
 
 	};
 

@@ -12,6 +12,7 @@ import { parseMotionExpression } from './motion-expression-parser.ts';
 import { createMotionExpressionBudget, evaluateMotionExpression, type MotionExpressionBudget, type MotionExpressionValue } from './motion-expression-evaluator.ts';
 import { evaluateMotionExpressionLoop } from './motion-expression-loop.ts';
 import { expressionNumber, expressionVector } from './motion-expression-values.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface MotionExpressionQueryOptions { readonly expressionBudget?: MotionExpressionBudget; readonly signal?: AbortSignal; readonly preparedAudio?: MotionPreparedExpressionAudio }
 export interface MotionExpressionSession {
@@ -144,5 +145,5 @@ function outputValue(value: MotionExpressionValue, property: MotionProperty, spa
 		if (path.closed !== property.value.closed || path.vertices.length !== property.value.vertices.length) throw new MotionExpressionError('type', 'Expression path output must retain the property topology.', span); return path;
 	}
 	const vector = expressionVector(value, span); if (vector.length !== property.value.length) throw new MotionExpressionError('type', 'Expression output must match the property vector dimensions.', span);
-	return Object.freeze(vector.map((channel) => property.kind === 'color' ? Math.max(0, Math.min(1, channel)) : channel)) as MotionPropertyValue;
+	return Object.freeze(vector.map((channel) => property.kind === 'color' ? clampNumber(channel, 0, 1) : channel)) as MotionPropertyValue;
 }

@@ -1,6 +1,7 @@
 import { EBU_R128_WORKLET_NAME } from './ebu-r128-worklet.js';
 import { loadEbuWeightingModule } from './ebu-r128/k-weighting.ts';
 import { createAudioWorkletLoadOnce } from './audio-worklet-load-once.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const ebuR128Worklet = createAudioWorkletLoadOnce((context) => Promise.resolve()
 	.then(ebuR128WorkletUrl)
@@ -18,7 +19,7 @@ export async function createEbuR128MeterNode(context, options = {}) {
 		return new NodeConstructor(audioContext, name, settings);
 	});
 	await ensureEbuR128Worklet(context);
-	const channelCount = Math.max(1, Math.min(8, Math.floor(options.channelCount || 2)));
+	const channelCount = clampNumber(Math.floor(options.channelCount || 2), 1, 8);
 	const node = nodeFactory(context, EBU_R128_WORKLET_NAME, {
 		numberOfInputs: 1,
 		numberOfOutputs: 1,

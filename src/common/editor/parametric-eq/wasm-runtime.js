@@ -1,5 +1,6 @@
 import { designParametricEq } from './design.js';
 import { groupParametricEqSections as groupSections } from './authorities.js';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const PARAMETRIC_EQ_WASM_ABI_VERSION = 2;
 export const PARAMETRIC_EQ_WASM_MEMORY_BYTES = 1_048_576;
@@ -482,5 +483,5 @@ function normalizeTransitionFrames(value, fallback) {
 	if (value == null) return fallback;
 	const frames = Number(value);
 	if (!Number.isFinite(frames)) return fallback;
-	return Math.max(0, Math.min(1_000_000, Math.round(frames)));
+	return clampNumber(Math.round(frames), 0, 1_000_000);
 }

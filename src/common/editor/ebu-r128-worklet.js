@@ -1,4 +1,5 @@
 import { createEbuR128Meter } from './ebu-r128.js';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export const EBU_R128_WORKLET_NAME = 'kw-ebu-r128-meter';
 
@@ -12,7 +13,7 @@ export class EbuR128MeterProcessor extends ProcessorBase {
 	constructor(options = {}) {
 		super();
 		const settings = options.processorOptions || {};
-		this.channelCount = Math.max(1, Math.min(8, Math.floor(settings.channelCount || 2)));
+		this.channelCount = clampNumber(Math.floor(settings.channelCount || 2), 1, 8);
 		this.passthrough = settings.passthrough !== false;
 		this.inputGain = normalizeGain(settings.inputGain, 1);
 		this.channels = Array.from({ length: this.channelCount });
@@ -72,7 +73,7 @@ export class EbuR128MeterProcessor extends ProcessorBase {
 }
 
 function normalizeGain(value, fallback) {
-	return Number.isFinite(value) ? Math.max(0, Math.min(2, Number(value))) : fallback;
+	return Number.isFinite(value) ? clampNumber(Number(value), 0, 2) : fallback;
 }
 
 if (typeof globalThis.registerProcessor === 'function') {

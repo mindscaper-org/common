@@ -43,6 +43,7 @@ import { useTimelinePointerFrame } from './useTimelinePointerFrame.ts';
 import { useTrackAutomationDragLifecycle } from './useTrackAutomationDragLifecycle.ts';
 import { useTrackAutomationKeyboardDeletion } from './useTrackAutomationKeyboardDeletion.ts';
 import { useTrackAutomationSpanPaths, useTrackAutomationPointModels } from './useTrackAutomationDrawModels.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 type SegmentKind = TrackAutomationSegmentKind;
 
@@ -483,7 +484,7 @@ export function TrackAutomationOverlay({
 		const x = rect ? clientX - rect.left : 12;
 		const requested = Math.round(overscanStartFrame
 			+ (x - 12) / pixelsPerSecond * sampleRate);
-		return Math.max(minimum, Math.min(maximum, requested));
+		return clampNumber(requested, minimum, maximum);
 	}
 
 	function valueAtPointer(clientY: number, bodyTop: number, bodyHeight: number): number {
@@ -540,6 +541,6 @@ export function TrackAutomationOverlay({
 		if (index < 0) return requested;
 		const minimum = index > 0 ? points[index - 1]!.frame + 1 : 0;
 		const maximum = index < points.length - 1 ? points[index + 1]!.frame - 1 : Number.MAX_SAFE_INTEGER;
-		return Math.max(minimum, Math.min(maximum, requested));
+		return clampNumber(requested, minimum, maximum);
 	}
 }

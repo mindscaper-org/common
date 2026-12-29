@@ -4,6 +4,7 @@ import { createAudioWarpRuntimeEvaluator, type AudioWarpRuntimeProject } from '.
 import { addRationals, beatToSampleFrame, createBreakpointMapEvaluator } from './timeline-time.ts';
 import type { SampleEditClip, SamplePencilEdit, SamplePencilPoint } from './sample-edit-types.ts';
 import type { PencilValueInterpolator } from './sample-pencil-amplitude.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Reuse the authored map that supplies the visible waveform's sample position. */
 export function warpedSampleSourceFrame(
@@ -63,8 +64,8 @@ export function createWarpPencilSampleEdits(
 			const timelineFrame = clip.anchor === 'musical'
 				? beatToSampleFrame(addRationals(clip.musicalStartBeat!, outer), project.tempoMap, project.sampleRate)
 				: clip.timelineStartFrame + outer.num / outer.den;
-			const amount = Math.max(0, Math.min(1, (timelineFrame - previous.timelineFrame)
-				/ (current.timelineFrame - previous.timelineFrame)));
+			const amount = clampNumber((timelineFrame - previous.timelineFrame)
+				/ (current.timelineFrame - previous.timelineFrame), 0, 1);
 			add(frame, interpolate ? interpolate(previous, current, amount, timelineFrame)
 				: previous.value + (current.value - previous.value) * amount);
 		}

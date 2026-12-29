@@ -13,6 +13,7 @@ import type { SelectionEffectChainStep } from '../../../selection-effect-chain-c
 import { createIdleEffectWorkerSlot } from './idle-effect-worker.ts';
 import type { PhaseCorrectionAnalysis } from '../../../first-party-effects/phase-correction/selection.ts';
 import type { MatchEqAnalysis } from '../../../first-party-effects/match-eq/selection.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 const DEFAULT_EFFECT_WORKER_TIMEOUT_MS = 120_000;
 const INTRINSIC_TYPED_ARRAY_SET = intrinsicTypedArraySet();
@@ -399,7 +400,7 @@ function executeWorker<Result>(options: ExecuteWorkerOptions<Result>): Promise<R
 			}
 			if (isRecord(data) && data.type === 'progress') {
 				const value = Number(data.ratio ?? data.progress);
-				if (Number.isFinite(value)) options.onProgress?.(Math.max(0, Math.min(1, value)));
+				if (Number.isFinite(value)) options.onProgress?.(clampNumber(value, 0, 1));
 				return;
 			}
 			let outcome: Result | Error | null;

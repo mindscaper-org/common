@@ -7,6 +7,7 @@ import { soundscaperNativeAudioCaptureChannelCount } from '../../soundscaper-nat
 import { countInSampleFrames, scaleSampleFrame, secondsToSampleFrame } from '../../timeline-time.ts';
 import { calculateAudioEditorCountInFrames } from '../transport/transport-model.ts';
 import type { RecordingProject } from './recording-transaction-types.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const LIVE_RECORDING_WAVEFORM_BUCKET_FRAMES = 64;
 const LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS = 2_048;
@@ -57,7 +58,7 @@ export interface RecordingPreviewSnapshot {
 }
 
 export function normalizeLatencyOffset(value: unknown): number {
-	return Math.max(-500, Math.min(500, Number(value) || 0));
+	return clampNumber(Number(value) || 0, -500, 500);
 }
 
 export function normalizeTimedRecordingStart(value: unknown): number {
@@ -165,7 +166,7 @@ export function createRecordingPreview({
 	readonly framesToSkip?: unknown;
 	readonly timelineMode?: unknown;
 }): RecordingPreview {
-	const channels = Math.max(1, Math.min(2, Number(channelCount) || 1));
+	const channels = clampNumber(Number(channelCount) || 1, 1, 2);
 	return {
 		trackId,
 		startFrame: Math.max(0, Math.floor(Number(startFrame) || 0)),

@@ -11,6 +11,7 @@ import {
 	type AssistanceNonBiometricVisualTagV1,
 	type AssistanceVisualSearchTagV1,
 } from './visual-search-records-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const ASSISTANCE_VISUAL_TAG_PROMPTS_V1 = Object.freeze([
 	prompt('animal', 'This is a photo containing an animal.'),
@@ -99,7 +100,7 @@ function prompt<Tag extends AssistanceNonBiometricVisualTagV1>(tag: Tag, text: s
 function cosineForNormalizedVectors(left: Float32Array, right: Float32Array): number {
 	let result = 0;
 	for (let index = 0; index < left.length; index += 1) result += left[index]! * right[index]!;
-	return Math.max(-1, Math.min(1, result));
+	return clampNumber(result, -1, 1);
 }
 
 function classifyRow(

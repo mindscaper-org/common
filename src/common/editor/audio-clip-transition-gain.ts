@@ -2,6 +2,7 @@
 
 import type { FrameRange } from './audio-clip-overlap.ts';
 import { clipFadeShapeGain, type ClipFadeShape } from './clip-fade-shape.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type ClipFadeEdge = 'in' | 'out';
 
@@ -44,8 +45,8 @@ export function evaluateClipFadeAt(
 ): number {
 	if (!(fadeFrames > 0)) return 1;
 	const progress = edge === 'in'
-		? Math.max(0, Math.min(1, frame / fadeFrames))
-		: Math.max(0, Math.min(1, (durationFrames - frame) / fadeFrames));
+		? clampNumber(frame / fadeFrames, 0, 1)
+		: clampNumber((durationFrames - frame) / fadeFrames, 0, 1);
 	return clipFadeShapeGain(progress, shape);
 }
 
@@ -65,7 +66,7 @@ export function evaluateClipCrossfadeAt(
 			: progress >= 1 ? 0 : Math.cos(progress * Math.PI / 2);
 		const value = typeof shape === 'number' ? base ** shape
 			: clipFadeShapeGain(edge === 'in' ? progress : 1 - progress, shape);
-		gain = Math.min(gain, Math.max(0, Math.min(1, value)));
+		gain = Math.min(gain, clampNumber(value, 0, 1));
 	}
 	return gain;
 }

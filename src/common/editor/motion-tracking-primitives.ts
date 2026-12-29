@@ -6,6 +6,7 @@ import type { MotionVector2 } from './motion-property.ts';
 import type { MotionTrackingSettings } from './motion-tracking-contract.ts';
 import { MOTION_TRACKING_LIMITS } from './motion-tracking-contract.ts';
 import type { MotionTrackingMatch } from './motion-tracking-homography.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 export interface MotionTrackingGrayFrame { readonly gray: GrayVideoFrameV1; readonly scaleX: number; readonly scaleY: number }
 export interface MotionTrackingFeature { readonly origin: MotionVector2; readonly current: ShiTomasiFeatureV1 }
 /** Narrow adapter to common optical-flow primitives; no editorial runtime or native authority. */
@@ -19,7 +20,7 @@ export function motionTrackingGrayFrame(surface: MotionSurface, maximumDimension
 	const luminance = (x: number, y: number) => { const offset = (y * surface.width + x) * 4; return 0.2126 * surface.pixels[offset]! + 0.7152 * surface.pixels[offset + 1]! + 0.0722 * surface.pixels[offset + 2]!; };
 	const samples = Array.from({ length: width * height }, (_, index) => {
 		const x = (index % width) / scaleX; const y = Math.floor(index / width) / scaleY; const x0 = Math.floor(x); const y0 = Math.floor(y); const x1 = Math.min(surface.width - 1, x0 + 1); const y1 = Math.min(surface.height - 1, y0 + 1);
-		return Math.max(0, Math.min(1, (luminance(x0, y0) * (1 - (x - x0)) + luminance(x1, y0) * (x - x0)) * (1 - (y - y0)) + (luminance(x0, y1) * (1 - (x - x0)) + luminance(x1, y1) * (x - x0)) * (y - y0)));
+		return clampNumber((luminance(x0, y0) * (1 - (x - x0)) + luminance(x1, y0) * (x - x0)) * (1 - (y - y0)) + (luminance(x0, y1) * (1 - (x - x0)) + luminance(x1, y1) * (x - x0)) * (y - y0), 0, 1);
 	});
 	return { gray: createGrayVideoFrameV1({ width, height, samples }), scaleX, scaleY };
 }

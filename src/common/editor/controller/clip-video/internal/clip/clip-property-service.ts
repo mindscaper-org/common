@@ -26,6 +26,7 @@ import type {
 	EditorProjectToken,
 	EditorTaskScope,
 } from '../../../shared/lifecycle.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 export type ClipPropertyAction = 'reverse' | 'invert' | 'normalize-peak' | 'normalize-lufs';
 
@@ -195,7 +196,7 @@ export function createClipPropertyService(
 			return dependencies.commit({
 				type: 'clip/update',
 				clipId: clip.id,
-				changes: { gain: Math.max(0, Math.min(16, gain)) },
+				changes: { gain: clampNumber(gain, 0, 16) },
 			}, { selectClipId: clip.id });
 		} finally {
 			task.finish();

@@ -2,6 +2,7 @@
 
 import { readClosedDomainArray, readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import type { VideoColorGradeV1, RgbTripletV1 } from './video-color-management-v27.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** A new encoded-sRGB byte process over the existing numeric grade model.
  * Each channel decodes to linear Rec.709, applies lift→gain→gamma, clamps,
@@ -56,7 +57,7 @@ export function scalarColorWheelsByteV1(prepared: ScalarColorWheelsGradeV1, byte
 		throw new RangeError('Invalid scalar color wheel byte channel.');
 	}
 	const encoded = byte / 255, linear = encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
-	const lgg = Math.min(1, Math.max(0, Math.pow(Math.max(0, linear + prepared.lift[channel]) * prepared.gain[channel], 1 / prepared.gamma[channel])));
+	const lgg = clampNumber(Math.pow(Math.max(0, linear + prepared.lift[channel]) * prepared.gain[channel], 1 / prepared.gamma[channel]), 0, 1);
 	const srgb = lgg <= 0.0031308 ? 12.92 * lgg : 1.055 * lgg ** (1 / 2.4) - 0.055;
 	return Math.floor(srgb * 255 + 0.5);
 }

@@ -5,6 +5,7 @@ import { planImageLensDistortionV1, writeImageLensDistortionPointV1, type ImageL
 import { captureLinearKernelDescriptorV1, captureLinearKernelPlanesV1, writeLinearKernelPixelV1, type LinearKernelDescriptorV1 } from './linear-kernel-planes-v1.ts';
 import { planPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface PreparedLinearLensDistortionV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -64,7 +65,7 @@ function sample(source: Float32Array<ArrayBuffer>, target: Float32Array<ArrayBuf
 		const from = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy), a = source[from + 3]! * weight;
 		alpha += a; red += source[from]! * a; green += source[from + 1]! * a; blue += source[from + 2]! * a;
 	}
-	const a = Math.fround(Math.max(0, Math.min(1, alpha)));
+	const a = Math.fround(clampNumber(alpha, 0, 1));
 	if (a === 0) { writeLinearKernelPixelV1(target, offset, 0, 0, 0, 0); return; }
 	writeLinearKernelPixelV1(target, offset, red / alpha, green / alpha, blue / alpha, a);
 }

@@ -7,6 +7,7 @@ import { createFramescaperCapturePcmFrameMapper } from '../framescaper-capture-p
 import { acquireFramescaperCaptureAudioContext, type FramescaperCaptureAudioContextFactory } from './framescaper-capture-audio-context.ts';
 import type { CapturePcmChunk } from '../framescaper-capture-pcm-packetizer.ts';
 import type { FramescaperCaptureInputObserver } from '../../framescaper-capture-session-types.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 const CAPTURE_AUDIO_CHANNEL_COUNT_MAXIMUM = 32;
 const CAPTURE_AUDIO_SAMPLE_RATE_MAXIMUM = 768_000;
 const CAPTURE_AUDIO_CHUNK_FRAMES_DEFAULT = 4_096;
@@ -452,7 +453,7 @@ function normalizeCaptureInputGain(value: unknown): number {
 	if (typeof value !== 'number' || !Number.isFinite(value)) {
 		throw new TypeError('Capture input gain must be a finite number.');
 	}
-	return Math.max(0, Math.min(2, value));
+	return clampNumber(value, 0, 2);
 }
 
 function exactFrameSum(left: number, right: number): number {

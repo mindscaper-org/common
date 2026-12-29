@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { fitPixelSizeV1 } from './pixel-frame-resize-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const PROFILES = Object.freeze(['unorm16', 'float32'].flatMap(sampleFormat => ['srgb', 'bt709'].map(primaries =>
 	Object.freeze({ sampleFormat, primaries, transfer: 'linear' }))));
@@ -38,7 +39,7 @@ export async function withLinearPixelFrameDisplayV1<Result>(value: unknown,
 			const from = (Math.floor(y * plan.descriptor.height / size.height) * plan.descriptor.width
 				+ Math.floor(x * plan.descriptor.width / size.width)) * 4, to = (y * size.width + x) * 4;
 			for (let channel = 0; channel < 3; channel++) {
-				const linear = Math.max(0, Math.min(1, source.pixels[from + channel]! * scale));
+				const linear = clampNumber(source.pixels[from + channel]! * scale, 0, 1);
 				const encoded = linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055;
 				pixels[to + channel] = Math.round(encoded * 255);
 			}

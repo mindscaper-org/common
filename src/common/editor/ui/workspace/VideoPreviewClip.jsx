@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { cancelVideoPreviewMediaSeek } from '../../controller/clip-video/video-preview-media-seek.ts';
 import { createVideoPreviewPresentedFrameGate } from '../../controller/clip-video/video-preview-presented-frame.ts';
 import { synchronizeVideoPreviewMedia } from './video-preview-retime.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export default function VideoPreviewClip({
 	entry,
@@ -74,7 +75,7 @@ export default function VideoPreviewClip({
 		videoRef.current?.pause?.();
 	}, [cancelPresentedFrameCallback]);
 
-	const opacity = Math.max(0, Math.min(1, Number(entry.opacity) || 0));
+	const opacity = clampNumber(Number(entry.opacity) || 0, 0, 1);
 	return (
 		<video
 			ref={setVideoRef}

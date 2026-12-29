@@ -5,11 +5,12 @@ import { soundscaperNativeAudioDestination } from '../soundscaper-native-audio-r
 import { connectPlaybackFrequencyOutput } from './playback-frequency-range.ts';
 import { ENGINE_ASSERT_ACTIVE } from './runtime-symbols.ts';
 import type { EngineRuntimeHost, EngineRuntimeMethodMap } from './runtime-types.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Normalize the device-listening level without giving it project authority. */
 export function normalizePlaybackGain(value: unknown): number {
 	const gain = Number(value);
-	return Number.isFinite(gain) ? Math.max(0, Math.min(1, gain)) : 1;
+	return Number.isFinite(gain) ? clampNumber(gain, 0, 1) : 1;
 }
 
 /**

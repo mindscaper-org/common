@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Fixed process: straight alpha, Rec.709 primaries, sRGB byte encoding, per-operation quantization. */
 export const GLOBAL_DEVELOP_PROCESS_V1 = 'linear-srgb-global-v1';
@@ -76,7 +77,7 @@ export function prepareGlobalDevelopEffectV1(value: unknown): Readonly<PreparedG
 	return Object.freeze({ type, enabled, neutral, params0: Object.freeze(params0), params1: Object.freeze(params1) });
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }
 function smooth(low: number, high: number, value: number): number {
 	const t = clamp((value - low) / (high - low)); return t * t * (3 - 2 * t);
 }

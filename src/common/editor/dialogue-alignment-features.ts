@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fftRadixTwoFloat64V1 } from './assistance/internal/radix-two-fft-v1.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const RATE = 8000, HOP = 80, FFT = 256, BANDS = 24, DIMENSIONS = 12;
 let featureTables: ReturnType<typeof createFeatureTables> | undefined;
@@ -116,5 +117,5 @@ export function dialogueFeatureDistance(a: DialogueFeatures, i: number, b: Dialo
 	if (!a.active[i] || !b.active[j]) return a.active[i] === b.active[j] ? .05 : 1;
 	let dot = 0;
 	for (let dimension = 0; dimension < DIMENSIONS; dimension++) dot += a.vectors[i * DIMENSIONS + dimension]! * b.vectors[j * DIMENSIONS + dimension]!;
-	return Math.max(0, Math.min(1, (1 - dot) / 2));
+	return clampNumber((1 - dot) / 2, 0, 1);
 }

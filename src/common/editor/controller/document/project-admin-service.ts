@@ -6,6 +6,7 @@ import { sameProjectSnapshot } from '../../storage/project-snapshot-equality.ts'
 import { EditorStoreClearInUseError } from '../../storage/status.ts';
 import { preserveDeletedProjectClipboardMedia } from './internal/project/deleted-project-clipboard-media.ts';
 import { publishProjectView } from './document-snapshot.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 export type { ProjectAdminServiceRuntime } from './internal/project/project-admin-runtime.ts';
 
 export interface ProjectHandoffExpectation {
@@ -430,7 +431,7 @@ export function createProjectAdminService<
 		await sourceChunkProviders.drain?.();
 		if (result.nextEligibleAt != null && !state.disposed
 			&& generation === sourceGarbageCollectionGeneration) {
-			const delay = Math.max(1_000, Math.min(2_147_000_000, result.nextEligibleAt - currentTimeMs() + 50));
+			const delay = clampNumber(result.nextEligibleAt - currentTimeMs() + 50, 1_000, 2_147_000_000);
 			state.sourceGcTimer = scheduleTimer(() => {
 				state.sourceGcTimer = 0;
 				void garbageCollectSources().catch(handleError);

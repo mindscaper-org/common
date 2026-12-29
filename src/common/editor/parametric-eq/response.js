@@ -1,5 +1,6 @@
 import { designParametricEq, sectionMagnitudeSquared } from './design.js';
 import { normalizeParametricEqSampleRate as normalizeSampleRate } from './authorities.js';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export function evaluateParametricEqResponse(params, sampleRate, frequencies) {
 	const frequencyValues = frequencies == null
@@ -21,7 +22,7 @@ export function evaluateParametricEqResponse(params, sampleRate, frequencies) {
 
 export function createParametricEqFrequencyGrid(sampleRate, length = 256) {
 	const rate = normalizeSampleRate(sampleRate);
-	const size = Math.max(2, Math.min(8_192, Math.round(Number(length) || 256)));
+	const size = clampNumber(Math.round(Number(length) || 256), 2, 8_192);
 	const minimum = 10;
 	const maximum = Math.max(minimum, Math.min(24_000, rate * 0.49));
 	const ratio = maximum / minimum;

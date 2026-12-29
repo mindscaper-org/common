@@ -4,6 +4,7 @@
  */
 
 import { getSpectrogramColor } from '../../../vendor/audacity-design-system/components/src/utils/roseus-colormap.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const listeners = new Set();
 const analysisWindows = new Map();
@@ -178,7 +179,7 @@ function normalizeWindowType(value) {
 
 function decibelIntensity(energy, gainDb, rangeDb) {
 	const decibels = 20 * Math.log10(Math.max(Number.MIN_VALUE, energy));
-	return Math.max(0, Math.min(1, (decibels + gainDb + rangeDb) / rangeDb));
+	return clampNumber((decibels + gainDb + rangeDb) / rangeDb, 0, 1);
 }
 
 function finiteOrNull(value) {
@@ -307,7 +308,7 @@ function frequencyScale(scale) {
 }
 
 function spectrogramColor(intensity) {
-	const index = Math.round(Math.max(0, Math.min(1, intensity)) * 255);
+	const index = Math.round(clampNumber(intensity, 0, 1) * 255);
 	const cached = colorCache.get(index);
 	if (cached) return cached;
 	const color = getSpectrogramColor(index / 255);
@@ -316,7 +317,7 @@ function spectrogramColor(intensity) {
 }
 
 function normalizeWindowSize(value) {
-	const size = Math.max(32, Math.min(8192, Math.floor(Number(value) || 64)));
+	const size = clampNumber(Math.floor(Number(value) || 64), 32, 8192);
 	if ((size & (size - 1)) !== 0) throw new RangeError('PFFFT window size must be a power of two.');
 	return size;
 }

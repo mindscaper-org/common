@@ -13,6 +13,7 @@ import {
 	type WebVcrResolution,
 	type WebVcrTargetSummary,
 } from './web-vcr-domain.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface WebVcrViewportProfile {
 	readonly cssWidth: number;
@@ -445,7 +446,7 @@ function clampEvenEnd(value: number, maximum: number): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }
 
 function finiteNumber(value: unknown, name: string): number {

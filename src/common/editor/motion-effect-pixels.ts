@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionEffectPlan } from './motion-effect-rendering.ts';
 import { decodeMotionChannel, type MotionSurface } from './motion-surface.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export const motionLinearLuma = (r: number, g: number, b: number): number => r * 0.2126 + g * 0.7152 + b * 0.0722;
-export const clampMotionEffectChannel = (value: number): number => Math.max(0, Math.min(1, value));
+export const clampMotionEffectChannel = (value: number): number => clampNumber(value, 0, 1);
 export function motionEffectPackedColor(packed: number): readonly [number, number, number] {
 	return [decodeMotionChannel((packed >>> 16) / 255, 'srgb'), decodeMotionChannel((packed >>> 8 & 255) / 255, 'srgb'), decodeMotionChannel((packed & 255) / 255, 'srgb')];
 }

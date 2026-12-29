@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const IMAGE_OUTPUT_COLOR_PROFILES_V1 = Object.freeze(['srgb', 'display-p3'] as const);
 export type ImageOutputColorProfileV1 = (typeof IMAGE_OUTPUT_COLOR_PROFILES_V1)[number];
@@ -98,6 +99,6 @@ function storage(target: Float64Array<ArrayBuffer>, count: number): void {
 function decoded(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
 function byte(value: number): boolean { return Number.isInteger(value) && value >= 0 && value <= 255; }
 function quantize(value: number, maximum: number): number {
-	const bounded = Math.max(0, Math.min(1, value));
+	const bounded = clampNumber(value, 0, 1);
 	return Math.round(maximum * (bounded <= .0031308 ? bounded * 12.92 : 1.055 * bounded ** (1 / 2.4) - .055));
 }

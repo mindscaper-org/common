@@ -8,6 +8,7 @@ import type { FreesoundPanelProps, FreesoundResultPresentation } from './Freesou
 import ccZeroIcon from './assets/cc-zero-icon.svg';
 import ccByIcon from './assets/cc-by-icon.svg';
 import ccNcIcon from './assets/cc-nc-icon.svg';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 const LICENSE_ICONS = { cc0: ccZeroIcon, 'cc-by': ccByIcon, 'cc-by-nc': ccNcIcon };
 interface Props extends Pick<FreesoundPanelProps, 'copy' | 'disabled' | 'projectBinVisible' | 'onPreview' | 'onPausePreview' | 'onResumePreview' | 'onSeekPreview' | 'onInsertAtPlayhead' | 'onAddToProjectBin'> {
 	readonly result: FreesoundResultPresentation;
@@ -124,6 +125,6 @@ function waveformSeekSeconds(
 	durationSeconds: number,
 ): number {
 	if (!Number.isFinite(clientX) || bounds.width <= 0 || durationSeconds <= 0) return 0;
-	const fraction = Math.min(1, Math.max(0, (clientX - bounds.left) / bounds.width));
+	const fraction = clampNumber((clientX - bounds.left) / bounds.width, 0, 1);
 	return fraction * durationSeconds;
 }

@@ -2,6 +2,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { containImageGeometryPlanV1, planImageGeometryV1 } from './image-geometry-plan-v1.ts';
 import { captureLinearKernelDescriptorV1, captureLinearKernelPlanesV1, linearKernelDecodedV1, type LinearKernelDescriptorV1 } from './linear-kernel-planes-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface LinearOutputSampleV1 { red: number; green: number; blue: number; alpha: number }
 
@@ -44,7 +45,7 @@ export function sampleLinearOutputV1(source: Float32Array<ArrayBuffer> | Uint8Ar
 		}
 	}
 	// Only alpha's floating summation drift is clamped. Extended RGB is retained.
-	output.alpha = Math.max(0, Math.min(1, alpha));
+	output.alpha = clampNumber(alpha, 0, 1);
 	if (output.alpha === 0) { output.red = 0; output.green = 0; output.blue = 0; return; }
 	output.red = red / alpha; output.green = green / alpha; output.blue = blue / alpha;
 }

@@ -24,6 +24,7 @@ import type {
 	ClipTransformTrack,
 } from './clip-domain-types.ts';
 import type { EditorControllerLifetime } from '../../../shared/lifecycle.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 export interface ClipTransformChanges extends Readonly<Record<string, unknown>> {
 	readonly timelineStartFrame?: unknown;
@@ -365,7 +366,7 @@ export function createClipTransformService(
 		const deltaFrames = resolveAudioWarpGroupTrimDelta(
 			project as unknown as Parameters<typeof resolveAudioWarpGroupTrimDelta>[0],
 			clips, trimsLeft, {
-				deltaFrames: Math.max(lowerBound, Math.min(upperBound, requestedDelta)),
+				deltaFrames: clampNumber(requestedDelta, lowerBound, upperBound),
 				lowerBound,
 				upperBound,
 			});

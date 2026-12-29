@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fftRadixTwoFloat64V1 } from './internal/radix-two-fft-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Owned DeepFilterNet3 analysis, feature normalization, filtering, and synthesis. */
 
@@ -84,7 +85,7 @@ export function createAssistanceDeepFilterChannelAnalyzerV1(maximumCacheBytes: n
 				const lastFrame = Math.floor((value.length - ASSISTANCE_DEEPFILTER_HOP_FRAMES) / ASSISTANCE_DEEPFILTER_HOP_FRAMES);
 				const maximumFrames = Math.floor((maximumCacheBytes - ASSISTANCE_DEEPFILTER_FFT_SIZE * 4)
 					/ (ASSISTANCE_DEEPFILTER_HOP_FRAMES * 4 + ASSISTANCE_DEEPFILTER_FREQUENCY_BINS * 8));
-				const frames = Math.max(0, Math.min(lastFrame, maximumFrames));
+				const frames = clampNumber(lastFrame, 0, maximumFrames);
 				if (!frames) cache = null;
 				else {
 					const firstFrame = lastFrame - frames + 1;

@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { linearKernelEncodedV1 as encoded } from './linear-kernel-planes-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const LINEAR_BINOMIAL3_V1 = Object.freeze([1, 2, 1]);
 export const LINEAR_BINOMIAL5_V1 = Object.freeze([1, 4, 6, 4, 1]);
 export const LINEAR_BINOMIAL7_V1 = Object.freeze([1, 6, 15, 20, 15, 6, 1]);
 export function linearSpatialLumaV1(red: number, green: number, blue: number): number { return (54 * red + 183 * green + 19 * blue) / 256; }
-export function linearSpatialUnitV1(value: number): number { return Math.max(0, Math.min(1, value)); }
+export function linearSpatialUnitV1(value: number): number { return clampNumber(value, 0, 1); }
 export function linearSpatialOffsetV1(width: number, height: number, x: number, y: number): number {
 	return 4 * (Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x)));
 }

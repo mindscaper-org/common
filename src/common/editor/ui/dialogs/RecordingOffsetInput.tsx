@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { useEffect, useRef, useState } from 'react';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 /** Keep an omitted or canceled recording-alignment draft out of saved settings. */
 export default function RecordingOffsetInput({ value, label, onCommit }: Readonly<{
@@ -18,7 +19,7 @@ export default function RecordingOffsetInput({ value, label, onCommit }: Readonl
 			setDraft(String(value));
 			return;
 		}
-		const bounded = Math.max(-500, Math.min(500, offset));
+		const bounded = clampNumber(offset, -500, 500);
 		setDraft(String(bounded));
 		if (bounded !== value) onCommit(bounded);
 	};

@@ -8,6 +8,7 @@ import {
 	deserializeChunkStreamError,
 } from './chunk-stream.js';
 import { provideChunkStreamStorageChunk } from './chunk-stream-source-read.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 let nextStreamId = 1;
 
@@ -523,5 +524,5 @@ function boundedInteger(value, minimum, maximum, name) {
 }
 
 function clamp(value, minimum, maximum) {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

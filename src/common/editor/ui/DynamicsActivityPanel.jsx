@@ -3,6 +3,7 @@ import { canonicalCopyValue } from '../../i18n/canonical-extras.js';
 import { DesignCheckbox } from './inspector/inspector-controls.jsx';
 import { drawDynamicsActivityCanvas } from './dynamics-activity-canvas.ts';
 import EditorControlLabel from './EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /**
  * Live picture of what a dynamics effect is doing to the signal.
@@ -117,7 +118,7 @@ export default function DynamicsActivityPanel({ readAnalysis, copy, audacity = f
 
 	const reductionDb = latest ? Math.max(reductionFloor, Math.min(0, latest.reductionDb)) : null;
 	const ticks = Array.from({ length: 5 }, (_, index) => index * floor / 4);
-	const meterValue = (db, upwards) => Math.max(0, Math.min(100, upwards ? (1 - db / floor) * 100 : db / floor * 100));
+	const meterValue = (db, upwards) => clampNumber(upwards ? (1 - db / floor) * 100 : db / floor * 100, 0, 100);
 	return (
 		<div className={`audio-editor-audacity-layout__activity${audacity ? ' audio-editor-audacity-dynamics__activity' : ''}`} data-dynamics-activity data-dynamics-floor={audacity ? floor : undefined}>
 			{audacity && <div className="audio-editor-audacity-dynamics__show">

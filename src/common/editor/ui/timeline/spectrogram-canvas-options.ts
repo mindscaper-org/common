@@ -4,6 +4,7 @@ import {
 	normalizeSpectrogramScale,
 	type SpectrogramScale,
 } from './geometry.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const DEFAULT_SAMPLE_RATE = 48_000;
 const DEFAULT_MAXIMUM_FREQUENCY = 20_000;
@@ -99,5 +100,5 @@ function finitePositiveOr(value: unknown, fallback: number): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

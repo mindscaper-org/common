@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { createSpectrumIntervalCache } from './spectrum-bin-intervals.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const SPECTRUM_BIN_COUNT = 2_048;
 
@@ -113,5 +114,5 @@ function createSpectrumCanvasPainter() {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

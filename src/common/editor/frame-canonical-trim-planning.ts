@@ -20,6 +20,7 @@ import {
 	type RationalRate,
 } from './timeline-time.ts';
 import { validateVideoTrackComposition as validateLegacyVideoTrackComposition } from './video-timeline.js';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface FrameCanonicalTrackSpan {
 	readonly clipId: string;
@@ -305,7 +306,7 @@ export function boundFrameCanonicalVideoTimelineDelta(
 			upper = Math.min(upper, Number.MAX_SAFE_INTEGER - video.sequenceEnd);
 		}
 	}
-	return Math.max(lower, Math.min(upper, requestedDelta));
+	return clampNumber(requestedDelta, lower, upper);
 }
 
 function videoParticipant(

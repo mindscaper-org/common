@@ -2,6 +2,7 @@
 
 import { readSampleEditChunks } from './sample-edit-chunk-reader.ts';
 import type { SampleEditSource, SampleEditStore, SampleEditStoredChunk, SampleReplacementChunk, SampleSmoothingSegment } from './sample-edit-types.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Yield each touched chunk once, even when wrapped selection pieces share it. */
 export function* smoothingChunkIndices(
@@ -86,7 +87,7 @@ function triangle(readFrame: (frame: number) => number | undefined, frame: numbe
 		sum += value * weight;
 		weights += weight;
 	}
-	const clamped = Math.max(-1, Math.min(1, sum / weights));
+	const clamped = clampNumber(sum / weights, -1, 1);
 	if (!Number.isFinite(clamped)) throw new RangeError('The smoothed sample must be finite.');
 	return clamped;
 }

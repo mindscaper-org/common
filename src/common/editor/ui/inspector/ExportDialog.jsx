@@ -72,6 +72,7 @@ import { samePresetParams } from './effect-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isSndfileExportFormat, sndfileFixedSampleRate } from '../../sndfile-formats.ts';
 import { ExportRawByteOrder } from './ExportRawByteOrder.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 export function ExportDialog({
 	isOpen, controller, snapshot, copy: editorCopy, productId, fileService, locale = snapshot.locale, onClose,
 	clipExportRequest = /** @type {Readonly<{ projectSession: string, range: import('../../clip-content-range.ts').ClipContentRange }> | null} */ (null),
@@ -134,7 +135,7 @@ export function ExportDialog({
 	const hasLoop = Boolean(snapshot.project?.loop?.enabled);
 	const exporting = Boolean(snapshot.exporting);
 	const settingsDisabled = exporting || submission.pending;
-	const progress = Math.round(Math.max(0, Math.min(1, exportProgress ?? snapshot.export?.progress ?? 0)) * 100);
+	const progress = Math.round(clampNumber(exportProgress ?? snapshot.export?.progress ?? 0, 0, 1) * 100);
 	const output = snapshot.export?.output;
 	// The export action admits sources for its chosen delivery, including verified
 	// render fallbacks; an unavailable unused Bin source does not block that output.

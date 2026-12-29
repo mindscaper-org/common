@@ -8,6 +8,7 @@ import { captureLinearOutputPlanesV1, linearOutputMappingV1, sampleLinearOutputV
 import { planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1, type PixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import type { GraphicWatermarkPlacementV1 } from './pixel-frame-graphic-watermark-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface PreparedLinearGraphicOverlayV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -84,7 +85,7 @@ export async function writeLinearGraphicOverlayV1(plan: PreparedLinearGraphicOve
 			if (foregroundAlpha !== 0) {
 				const offset = ((plan.originY + y) * state.source.width + plan.originX + x) * 4;
 				const backgroundAlpha = planes.source[offset + 3]!, remainder = backgroundAlpha * (1 - foregroundAlpha);
-				const alpha = Math.max(0, Math.min(1, foregroundAlpha + remainder));
+				const alpha = clampNumber(foregroundAlpha + remainder, 0, 1);
 				const red = (sample.red * foregroundAlpha + planes.source[offset]! * remainder) / alpha;
 				const green = (sample.green * foregroundAlpha + planes.source[offset + 1]! * remainder) / alpha;
 				const blue = (sample.blue * foregroundAlpha + planes.source[offset + 2]! * remainder) / alpha;

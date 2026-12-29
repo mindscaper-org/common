@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { noiseReductionLumaV1, noiseReductionChromaV1, prepareNoiseReductionEffectV1 } from '../video-noise-reduction-v1.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface NoiseReductionPixelFrameV1 { readonly descriptor: Readonly<PixelFrameDescriptorV1>; readonly pixels: Uint8Array<ArrayBuffer> }
 const CHECK = AbortSignal.prototype.throwIfAborted;
@@ -64,8 +65,8 @@ export async function withNoiseReductionPixelFrameV1<Result>(value: unknown,
 						reducedCo = noiseReductionChromaV1(effect, co, sumCo, weight); reducedCg = noiseReductionChromaV1(effect, cg, sumCg, weight);
 					}
 					const reducedT = reducedLuma - Math.floor(reducedCg / 2), blue = reducedT - Math.floor(reducedCo / 2);
-					pixels[offset] = Math.max(0, Math.min(255, reducedCo + blue));
-					pixels[offset + 1] = Math.max(0, Math.min(255, reducedCg + reducedT)); pixels[offset + 2] = Math.max(0, Math.min(255, blue));
+					pixels[offset] = clampNumber(reducedCo + blue, 0, 255);
+					pixels[offset + 1] = clampNumber(reducedCg + reducedT, 0, 255); pixels[offset + 2] = clampNumber(blue, 0, 255);
 				}
 				processed += 4;
 				if (processed >= 256 * 1024) { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); processed = 0; check(); }

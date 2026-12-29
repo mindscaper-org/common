@@ -3,6 +3,7 @@
 import { normalizeChromaDevelopEffectV1 } from '../video-chroma-develop-v1.ts';
 import { normalizeBlackWhiteMixEffectV1 } from '../video-black-white-mix-v1.ts';
 import { normalizeHslMixerEffectV1 } from '../video-hsl-mixer-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 type Chroma = ReturnType<typeof normalizeChromaDevelopEffectV1>;
 type BlackWhite = ReturnType<typeof normalizeBlackWhiteMixEffectV1>;
@@ -13,7 +14,7 @@ const COLORS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'm
 const CENTERS = [0, 0.5, 1, 2, 3, 4, 4.5, 5, 6] as const;
 
 function luma(red: number, green: number, blue: number): number { return (54 * red + 183 * green + 19 * blue) / 256; }
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }
 function hue(red: number, green: number, blue: number, maximum: number, chroma: number): number {
 	const position = maximum === red ? (green - blue) / chroma : maximum === green ? (blue - red) / chroma + 2 : (red - green) / chroma + 4;
 	return position < 0 ? position + 6 : position;

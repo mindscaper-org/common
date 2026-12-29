@@ -31,6 +31,7 @@ import {
 	FreesoundOriginalTooLargeError,
 	type FreesoundImportRequest,
 } from '../../controller/import/freesound-import-service.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export { freesoundPreviewUrl, freesoundWaveformUrl } from './freesound-media-url.ts';
 
@@ -145,7 +146,7 @@ export function FreesoundPanelContainer({
 	const preview = useRef<ActiveFreesoundPreview | null>(null);
 	const preferredOutput = dataRecord(snapshot.audioDevices)?.preferredOutputDeviceId;
 	const outputDeviceId = typeof preferredOutput === 'string' && !preferredOutput.startsWith('native:') ? preferredOutput : '';
-	const playbackGain = Math.max(0, Math.min(1, Number(dataRecord(snapshot.audioDevices)?.playbackGain ?? 1)));
+	const playbackGain = clampNumber(Number(dataRecord(snapshot.audioDevices)?.playbackGain ?? 1), 0, 1);
 	const currentPlaybackGain = useRef(playbackGain);
 
 	useLayoutEffect(() => {

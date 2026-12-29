@@ -6,6 +6,7 @@ import { applyMotionMasks, type MotionMaskRasterizer } from './motion-mask-rende
 import { motionSourceWorldMatrix } from './motion-local-raster.ts';
 import { createMotionSurface, motionBlendChannel, transformMotionSurface, validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import { applyMotionMatte } from './motion-matte-rendering.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** An adjustment operates on the complete visible backdrop below it; isolate subsets in a precomposition. */
 export function motionAdjustmentApplies(layer: MotionEvaluatedLayer, frame: MotionCompositionFrame): boolean {
@@ -36,7 +37,7 @@ export async function renderMotionAdjustment(layer: MotionEvaluatedLayer, backdr
 	const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] as const;
 	const effected = transformMotionSurface(filtered.surface, backdrop.width, backdrop.height, motionSourceWorldMatrix(identity, filtered.origin));
 	const output = createMotionSurface(backdrop.width, backdrop.height);
-	const opacity = Math.max(0, Math.min(1, layer.state.transform.opacity));
+	const opacity = clampNumber(layer.state.transform.opacity, 0, 1);
 	for (let i = 0; i < output.pixels.length; i += 4) {
 		const amount = weight.pixels[i + 3]! * opacity;
 		const ab = backdrop.pixels[i + 3]!; const af = effected.pixels[i + 3]!;

@@ -12,6 +12,7 @@ import {
 } from './linear-kernel-planes-v1.ts';
 import { planPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Natural output metadata; only this module's immutable plans can be rendered. */
 export interface PreparedLinearGeometryV1 {
@@ -110,7 +111,7 @@ function sample(source: Float32Array<ArrayBuffer>, target: Float32Array<ArrayBuf
 		red += source[index]! * weightedAlpha; green += source[index + 1]! * weightedAlpha; blue += source[index + 2]! * weightedAlpha;
 	}
 	// The mathematical weighted alpha is in [0,1]; remove only double summation drift.
-	const outputAlpha = Math.fround(Math.max(0, Math.min(1, alpha)));
+	const outputAlpha = Math.fround(clampNumber(alpha, 0, 1));
 	if (outputAlpha === 0) { writeLinearKernelPixelV1(target, offset, 0, 0, 0, 0); return; }
 	writeLinearKernelPixelV1(target, offset, red / alpha, green / alpha, blue / alpha, outputAlpha);
 }

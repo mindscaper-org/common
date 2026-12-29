@@ -4,6 +4,7 @@ import { secondsToFrames } from '../../design-system-adapters.js';
 import { CLIP_HEADER_HEIGHT, isClipCollapsed } from '@soundscaper/design-system/utils/clipHandleRows';
 import type { WaveformRulerFormat } from '../../waveform-display-preferences.ts';
 import type { SpectrogramScale } from './spectrogram-scale.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export type { WaveformRulerFormat } from '../../waveform-display-preferences.ts';
 export { normalizeSpectrogramScale, type SpectrogramScale } from './spectrogram-scale.ts';
@@ -173,19 +174,19 @@ export function trackOptionalControlsHeight(
 
 export function linearToDb(value: number): number {
 	const number = Number(value);
-	return number > 0 ? Math.max(-60, Math.min(12, 20 * Math.log10(number))) : -60;
+	return number > 0 ? clampNumber(20 * Math.log10(number), -60, 12) : -60;
 }
 
 export function dbToLinear(value: number): number {
-	const db = Math.max(-60, Math.min(12, Number(value) || 0));
+	const db = clampNumber(Number(value) || 0, -60, 12);
 	return 10 ** (db / 20);
 }
 
 export function meterPercent(dbfs: number | null | undefined): number {
 	const value = Number.isFinite(dbfs) ? Number(dbfs) : -60;
-	return (Math.max(-60, Math.min(0, value)) + 60) / 60 * 100;
+	return (clampNumber(value, -60, 0) + 60) / 60 * 100;
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

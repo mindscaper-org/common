@@ -9,6 +9,7 @@ import type { MotionLighting } from './motion-lighting-plan.ts';
 import { shadeMotionPlaneFragment } from './motion-plane-lighting.ts';
 import type { MotionVector2 } from './motion-property.ts';
 import { MOTION_PINHOLE_LENS } from './motion-lens-sampling.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface MotionDepthPlane extends MotionDepthPlanePlan {
 	readonly local: MotionLocalRaster;
@@ -34,7 +35,7 @@ export async function compositeMotionDepthPlanes(backdrop: MotionSurface, camera
 	const lightingScratch = new Float64Array(4);
 	const scale = camera.zoom / Math.max(camera.width, camera.height);
 	const lightWork = 1 + lighting.lights.length + lighting.lights.filter((light) => light.castsShadows).length * planes.length;
-	const chunkPixels = Math.max(16, Math.min(16384, Math.floor(131072 / Math.max(1, planes.length * lenses.length * lightWork))));
+	const chunkPixels = clampNumber(Math.floor(131072 / Math.max(1, planes.length * lenses.length * lightWork)), 16, 16384);
 	for (let start = 0; start < backdrop.width * backdrop.height; start += chunkPixels) {
 		if (start) { await new Promise<void>((resolve) => setTimeout(resolve, 0)); signal?.throwIfAborted(); }
 		const end = Math.min(backdrop.width * backdrop.height, start + chunkPixels);
@@ -60,7 +61,7 @@ export async function compositeMotionDepthPlanes(backdrop: MotionSurface, camera
 					const sx = localX - plane.local.origin[0] - 0.5; const sy = localY - plane.local.origin[1] - 0.5;
 					const slot = count * 6; fragments[slot] = depth; fragments[slot + 1] = p;
 					sampleMotionPlaneSurface(plane.local.surface, sx, sy, fragments, slot + 2);
-					let weight = Math.max(0, Math.min(1, plane.opacity ?? plane.layer.state.transform.opacity));
+					let weight = clampNumber(plane.opacity ?? plane.layer.state.transform.opacity, 0, 1);
 					if (plane.matte) {
 						const i = index * 4; const pixels = plane.matte.surface?.pixels;
 						weight *= motionPlaneMatteWeight(plane.matte, pixels?.[i] ?? 0, pixels?.[i + 1] ?? 0, pixels?.[i + 2] ?? 0, pixels?.[i + 3] ?? 0);

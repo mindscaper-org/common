@@ -13,6 +13,7 @@ import { paintPixelFrameCanvasV1, clearPixelFrameCanvasV1 } from '../../imaging/
 import { withRepairSpotsVisualizePixelFrameV1 } from '../../imaging/pixel-frame-repair-visualize-v1.ts';
 import { withImageRepairSpotsDisplayCurrentV1 } from '../../imaging/image-repair-spots-native-current-v1.ts';
 import '../lightscaper/photo-develop-repair-spots.css';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface ImageRepairSpotsEditorPropsV1 {
 	readonly develop: ImageDevelopStateCurrentV1;
@@ -152,7 +153,7 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 	};
 	const position = (event: PointerEvent<HTMLCanvasElement>) => {
 		const box = event.currentTarget.getBoundingClientRect(); if (box.width <= 0 || box.height <= 0) throw new RangeError('Original display has no content extent.');
-		return { x: Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)), y: Math.max(0, Math.min(1, (event.clientY - box.top) / box.height)) };
+		return { x: clampNumber((event.clientX - box.left) / box.width, 0, 1), y: clampNumber((event.clientY - box.top) / box.height, 0, 1) };
 	};
 	const down = (event: PointerEvent<HTMLCanvasElement>) => {
 		if (!interactive() || !selected || drag.current || event.button !== 0) return;
@@ -161,7 +162,7 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 	};
 	const move = (event: PointerEvent<HTMLCanvasElement>) => {
 		if (!interactive() || drag.current?.id !== event.pointerId || drag.current.cancelled) return;
-		try { const point = position(event); owner.previewMove({ x: Math.max(0, Math.min(1, point.x + drag.current.x)), y: Math.max(0, Math.min(1, point.y + drag.current.y)) }); sync(); }
+		try { const point = position(event); owner.previewMove({ x: clampNumber(point.x + drag.current.x, 0, 1), y: clampNumber(point.y + drag.current.y, 0, 1) }); sync(); }
 		catch { try { owner.cancelMove(); } finally { drag.current = null; sync(); setFailure(true); } }
 	};
 	const discard = (event: PointerEvent<HTMLCanvasElement>) => {

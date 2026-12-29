@@ -12,6 +12,7 @@ import { feedbackFailure, usePresentationFeedback } from '../presentation-feedba
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface Props {
 	readonly controller: { readonly actions: { readonly sessionSnapshots: ReturnType<typeof createSessionSnapshotActionFacade> } };
@@ -63,7 +64,7 @@ export default function SessionSnapshotsDialog({ controller, snapshot, copy, onC
 			<Button variant="primary" type="submit" disabled={blocked || !validName || snapshots.length >= SESSION_SNAPSHOT_LIMIT}>{text.create}</Button>
 			{snapshots.length === 0 ? <p>{text.empty}</p> : <>
 				<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{text.list}</EditorControlLabel>
-					<select size={Math.min(8, Math.max(2, snapshots.length))} value={selected?.id ?? ''} disabled={blocked}
+					<select size={clampNumber(snapshots.length, 2, 8)} value={selected?.id ?? ''} disabled={blocked}
 						onChange={event => { const id = event.currentTarget.value; setSelectedId(id); setName(snapshots.find(entry => entry.id === id)?.name ?? ''); }}>
 						{snapshots.map((entry, index) => <option key={entry.id} value={entry.id}>{labels[index]}</option>)}
 					</select>

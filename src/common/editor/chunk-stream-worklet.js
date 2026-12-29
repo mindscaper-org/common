@@ -6,6 +6,7 @@ import {
 	TransferableAudioChunkQueue,
 	serializeChunkStreamError,
 } from './chunk-stream.js';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const ProcessorBase = globalThis.AudioWorkletProcessor || class {
 	constructor() {
@@ -363,5 +364,5 @@ function optionalStartFrame(value) {
 function boundedInteger(value, minimum, maximum, fallback) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number)) return fallback;
-	return Math.max(minimum, Math.min(maximum, number));
+	return clampNumber(number, minimum, maximum);
 }

@@ -8,6 +8,7 @@ import type {
 	WebVcrNormalizedCrop,
 	WebVcrResolution,
 } from '../web-vcr-domain.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export type {
 	WebVcrAspect,
@@ -235,5 +236,5 @@ function finite(value: number): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.min(Math.max(value, Math.min(minimum, maximum)), Math.max(minimum, maximum));
+	return Math.min(clampNumber(minimum, value, maximum), Math.max(minimum, maximum));
 }

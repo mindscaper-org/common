@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** A new encoded straight-sRGB byte process; legacy vignette remains unchanged.
  * Pixel centers belong to the CURRENT natural stage output. Signed Amount
@@ -80,10 +81,10 @@ export function postCropVignetteWeightV1(p: PreparedPostCropVignetteEffectV1,wid
 	if (!p.enabled||p.neutral) return 0;
 	const coordinate=(position:number,size:number,denominator:number)=>Math.floor((2*(2*position+1-size)*256+denominator)/(2*denominator));
 	const rx=coordinate(x,width,width),ry=coordinate(y,height,height),ellipse=rx*rx+ry*ry,square=Math.max(rx*rx,ry*ry);
-	const side=Math.min(width,height),cx=Math.max(-512,Math.min(512,coordinate(x,width,side))),cy=Math.max(-512,Math.min(512,coordinate(y,height,side)));
+	const side=Math.min(width,height),cx=clampNumber(coordinate(x,width,side), -512, 512),cy=clampNumber(coordinate(y,height,side), -512, 512);
 	const circle=Math.min(131072,cx*cx+cy*cy),r=Math.abs(p.roundnessQ8),other=p.roundnessQ8<0?square:circle;
 	const distance=Math.floor((ellipse*(256-r)+other*r+128)/256);
-	const t=Math.max(0,Math.min(256,Math.floor((distance-p.midpointQ16)*256/Math.max(1,p.featherQ16))));
+	const t=clampNumber(Math.floor((distance-p.midpointQ16)*256/Math.max(1,p.featherQ16)), 0, 256);
 	return Math.floor((t*t*(768-2*t)+32768)/65536);
 }
 
@@ -94,7 +95,7 @@ export function postCropVignetteByteV1(p: PreparedPostCropVignetteEffectV1,byte:
 	if (!p.enabled||p.neutral) return byte;
 	const protection=p.amountQ8<0?Math.floor((maxRGB*p.highlightsQ8+127)/255):0;
 	const coverage=Math.floor((weight*(256-protection)+128)/256),target=p.amountQ8<0?0:255;
-	return Math.max(0,Math.min(255,byte+Math.floor(((target-byte)*Math.abs(p.amountQ8)*coverage+32768)/65536)));
+	return clampNumber(byte+Math.floor(((target-byte)*Math.abs(p.amountQ8)*coverage+32768)/65536), 0, 255);
 }
 
 export function postCropVignettePreviewPassV1(value: unknown) {

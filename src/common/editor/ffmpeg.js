@@ -38,6 +38,7 @@ import {
 	FFMPEG_RUNTIME_PUBLIC_PREFIX,
 	preferredFfmpegRuntimeFallbackBaseUrl,
 } from '../offline/ffmpeg-runtime-public-policy.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000;
 
@@ -78,7 +79,7 @@ export function createEditorFfmpeg(options = {}) {
 	);
 
 	const handleProgress = ({ progress = 0, time = 0 }) => {
-		options.onProgress?.(Math.max(0, Math.min(1, progress)), time);
+		options.onProgress?.(clampNumber(progress, 0, 1), time);
 	};
 
 	function cancelIdleTeardown() {

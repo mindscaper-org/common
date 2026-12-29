@@ -2,6 +2,7 @@ import type { ClipFadeShape } from '../clip-fade-shape.ts';
 import { AUDIO_EDITOR_SAMPLE_RATE } from '../project.js';
 import { evaluateClipFadeAt } from '../audio-clip-transition-gain.ts';
 import type { FrameConversionOptions, NumericChannel } from './types.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 export const MAXIMUM_FRAME = Number.MAX_SAFE_INTEGER;
 
@@ -87,6 +88,4 @@ export function finiteNumber(value: unknown, name: string): number {
 	return number;
 }
 
-export function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
-}
+export { clamp };

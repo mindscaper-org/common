@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { formatPresentationMessage, freezePresentationMessage, type LocalizedPresentationMessage } from '../../../i18n/presentation-message.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export type EditorTaskProgressKind =
 	| 'analysis'
@@ -223,7 +224,7 @@ function normalizeOptionalProgress(value: number | null): number | null {
 function clampProgress(value: number): number {
 	const number = Number(value);
 	if (!Number.isFinite(number)) return 0;
-	return Math.max(0, Math.min(1, number));
+	return clampNumber(number, 0, 1);
 }
 
 function normalizeLabel(value: string): string {

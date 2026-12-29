@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { planPixelFrameV1, readPixelFrameV1, type PixelFrameDescriptorV1 } from './imaging/pixel-frame-contract-v1.ts';
 import type { VideoLuminanceRangeMaskNodeV1, VideoMaskMatteGraphV1 } from './video-mask-matte-v24.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const SRGB_BYTE_TO_LINEAR = Float64Array.from({ length: 256 }, (_, byte) => {
 	const sample = byte / 255;
@@ -55,7 +56,7 @@ export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceR
 	if (luminance >= node.lower && luminance <= node.upper) return 255;
 	if (node.falloff === 0) return 0;
 	const ramp = luminance < node.lower ? 1 - (node.lower - luminance) / node.falloff : 1 - (luminance - node.upper) / node.falloff;
-	return Math.round(255 * Math.max(0, Math.min(1, ramp)));
+	return Math.round(255 * clampNumber(ramp, 0, 1));
 }
 
 function decode(byte: number, linear: boolean): number {

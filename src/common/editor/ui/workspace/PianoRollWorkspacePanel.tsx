@@ -20,6 +20,7 @@ import { MidiNotePicker } from './MidiNotePicker.tsx';
 import { createMidiPanelMusicalClock } from './midi-panel-musical-clock.ts';
 import './PianoRollWorkspacePanel.css';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface MidiActions {
 	addNote(clipId: string, note: MidiNote): unknown;
@@ -260,7 +261,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 		if (target?.closest('input,select,textarea,button')) return;
 		if (keyboardEnabled && (key === 'z' || key === 'x')) {
 			event.preventDefault(); event.stopPropagation();
-			setOctave(previous => Math.max(-1, Math.min(8, previous + (key === 'x' ? 1 : -1))));
+			setOctave(previous => clampNumber(previous + (key === 'x' ? 1 : -1), -1, 8));
 		} else if (keyboardEnabled && KEY_PITCHES[key] !== undefined) {
 			event.preventDefault(); event.stopPropagation(); preview(Math.min(127, (octave + 1) * 12 + KEY_PITCHES[key]));
 		}
@@ -316,7 +317,7 @@ function PianoRollEditor({ controller, snapshot, copy: inputCopy, blocked, run, 
 					onDeleteNotes={ids => deleteNotes(ids.flatMap(id => notes[id - 1]?.id ? [notes[id - 1]!.id] : []))}
 					onUpdateNote={(id, changes) => update(id, midiNoteChanges(changes, sampleRate))}
 					onResizeNote={(id, duration) => update(id, { durationFrames: Math.max(1, Math.round(duration * sampleRate)) })}
-					onMoveNotes={(ids, pitch, time) => ids.forEach(id => { const note = notes[id - 1]; if (note) update(id, { pitch: Math.max(0, Math.min(127, note.pitch + pitch)), startFrame: Math.max(0, note.startFrame + Math.round(time * sampleRate)) }); })}
+					onMoveNotes={(ids, pitch, time) => ids.forEach(id => { const note = notes[id - 1]; if (note) update(id, { pitch: clampNumber(note.pitch + pitch, 0, 127), startFrame: Math.max(0, note.startFrame + Math.round(time * sampleRate)) }); })}
 					onSelectNote={selectNote} onSelectNotes={select} onDeselectAll={() => setSelectedIds(new Set())}
 					onScrollYChange={setScrollY} onPixelsPerSecondChange={setPixelsPerSecond} onScrollXChange={setScrollX}
 					onResizeClip={resize}

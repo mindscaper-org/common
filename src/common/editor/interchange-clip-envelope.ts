@@ -4,6 +4,7 @@ import { AutomationLaneCapacityError } from './automation-lane-thinning-v21.ts';
 import { AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from './project-validation-budget.ts';
 import { createEnvelopeValueEvaluator } from './automation.js';
 import { evaluateClipFadeAt } from './audio-clip-transition-gain.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 // Every persisted point costs a record and two numbers in the project traversal budget.
 const MAXIMUM_ENVELOPE_POINTS = Math.floor((AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS.maximumTraversalNodes - 1) / 3);
@@ -21,7 +22,7 @@ export function interchangeClipEnvelope(points: readonly InterchangeAutomationPo
 	let projected: readonly InterchangeAutomationPoint[];
 	try {
 		projected = interchangeAutomationPoints(points, value => {
-			const authored = convert(value), bounded = Math.max(0, Math.min(16, authored));
+			const authored = convert(value), bounded = clampNumber(authored, 0, 16);
 			if (authored !== bounded) limits.onClamped?.();
 			return bounded;
 		});

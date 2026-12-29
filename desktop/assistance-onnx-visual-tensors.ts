@@ -3,6 +3,7 @@
 /** Deterministic CPU image tensor preparation and bounded visual postprocessing. */
 
 import type { AssistanceOnnxTensorV1 } from './assistance-onnx-runtime-worker.ts';
+import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 
 export interface AssistanceVisualCropV1 {
 	readonly left: number;
@@ -122,10 +123,10 @@ export function assistanceNormalizedBoxV1(
 	if (![leftValue, topValue, rightValue, bottomValue].every(Number.isFinite)) {
 		throw new RangeError('A visual detection box is non-finite.');
 	}
-	const left = Math.min(1, Math.max(0, leftValue));
-	const top = Math.min(1, Math.max(0, topValue));
-	const right = Math.min(1, Math.max(0, rightValue));
-	const bottom = Math.min(1, Math.max(0, bottomValue));
+	const left = clampNumber(leftValue, 0, 1);
+	const top = clampNumber(topValue, 0, 1);
+	const right = clampNumber(rightValue, 0, 1);
+	const bottom = clampNumber(bottomValue, 0, 1);
 	if (right - left < 1e-6 || bottom - top < 1e-6) return null;
 	return Object.freeze({ x: Math.fround(left), y: Math.fround(top),
 		width: Math.fround(right - left), height: Math.fround(bottom - top) });

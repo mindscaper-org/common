@@ -8,6 +8,7 @@ import { AutomationLaneCapacityError } from './automation-lane-thinning-v21.ts';
 import { scaleSampleFrame } from './timeline-time.ts';
 import { timelineImportIssue, type TimelineInterchangeAutomation, type TimelineInterchangeDocument, type TimelineInterchangeStrip } from './timeline-interchange-types.ts';
 import type { DeliveryReportItem } from './delivery-report.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 type OutputDestination = Extract<MixerEndpointV21, { kind: 'master' | 'mixer-node' }>;
 interface OutputAssignment { readonly destination: OutputDestination; readonly channelMap: readonly number[] }
@@ -127,7 +128,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 
 	function bounded(value: number, minimum: number, maximum: number): number {
 		if (!Number.isFinite(value)) throw new RangeError('Imported mix controls must be finite.');
-		const imported = Math.max(minimum, Math.min(maximum, value));
+		const imported = clampNumber(value, minimum, maximum);
 		if (imported !== value) clampedValues++;
 		return imported;
 	}

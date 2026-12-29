@@ -11,6 +11,7 @@ import type { SesxClip, SesxDocument, SesxTrack } from './sesx-import.ts';
 import { isSesxIdentityChannelSelection, resolveSesxChannelMap, sesxChannelSelectionKey, type SesxChannelSelection } from './sesx-channel-map.ts';
 import type { SourceProvenanceV1 } from './source-provenance.ts';
 import { convertSesxOverlapOrder, type SesxImportedClip, type SesxOverlapEntry } from './sesx-overlap-conversion.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type SesxImportReport = Omit<DeliveryReport, 'direction'> & Readonly<{ direction: 'import' }>;
 
@@ -332,7 +333,7 @@ function buildClip(
 		fadeInFrames: Math.min(clip.fadeInFrames, duration),
 		fadeOutFrames: Math.min(clip.fadeOutFrames, duration),
 		gain: clip.muted ? 0 : boundedGain(clip.gain, 16, draft, { kind: 'clip', id }),
-		speedRatio: offline ? Math.min(1_000, Math.max(0.001, sourceSpan / duration)) : 1,
+		speedRatio: offline ? clampNumber(sourceSpan / duration, 0.001, 1_000) : 1,
 	};
 }
 

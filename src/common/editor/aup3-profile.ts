@@ -6,6 +6,7 @@ import { aup4ClipTempoStretchRatio } from './aup4-clip-timing.ts';
 import { booleanValue } from './aup4-conversion-values.js';
 import { aup3EffectOmission, projectAup3EffectState } from './aup3-effect-profile.ts';
 import { trackChannelCount } from './aup4-track-nodes.js';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export {
 	createAup4SampleBlock as createAup3SampleBlock,
@@ -204,7 +205,7 @@ function applyAup3TrackViewState(document: Aup3ProjectDocument, project: unknown
 		const kind = String(track.kind ?? track.type ?? 'audio');
 		const count = kind === 'label' ? 1 : trackChannelCount(projectRecord, track);
 		const defaultHeight = kind === 'label' ? 96 : 160;
-		const height = Math.max(40, Math.min(1_000, Math.round(positiveNumber(track.height, defaultHeight))));
+		const height = clampNumber(Math.round(positiveNumber(track.height, defaultHeight)), 40, 1_000);
 		for (let channel = 0; channel < count; channel += 1) {
 			states.push({ height, minimized: Boolean(track.collapsed) });
 		}

@@ -2,6 +2,7 @@
 
 import { filterCurvePointAt, filterCurvePosition, type FilterCurvePoint,
 	type FilterCurveViewport } from '../../audacity-effects/filter-curve.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 /** Keyboard edits change authored coordinates; display clipping cannot change the other axis. */
 export function moveFilterCurvePointByKey(points: readonly FilterCurvePoint[], index: number,
@@ -11,11 +12,11 @@ export function moveFilterCurvePointByKey(points: readonly FilterCurvePoint[], i
 	let next: FilterCurvePoint;
 	if (key === 'ArrowUp' || key === 'ArrowDown') {
 		const delta = (shift ? 1 : 0.1) * (key === 'ArrowUp' ? 1 : -1);
-		next = { ...original, gain: Math.max(-120, Math.min(60, original.gain + delta)) };
+		next = { ...original, gain: clampNumber(original.gain + delta, -120, 60) };
 	} else if (key === 'ArrowLeft' || key === 'ArrowRight') {
 		const at = filterCurvePosition(original, viewport);
 		const delta = (shift ? 0.025 : 0.005) * (key === 'ArrowRight' ? 1 : -1);
-		const frequency = filterCurvePointAt({ ...at, x: Math.max(0, Math.min(1, at.x + delta)) }, viewport).frequency;
+		const frequency = filterCurvePointAt({ ...at, x: clampNumber(at.x + delta, 0, 1) }, viewport).frequency;
 		const minimum = points[index - 1]?.frequency;
 		const maximum = points[index + 1]?.frequency;
 		next = { ...original, frequency: Math.max(minimum === undefined ? 0 : minimum + 1e-6,

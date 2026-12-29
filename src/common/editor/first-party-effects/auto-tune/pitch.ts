@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { AUTO_TUNE_KEYS, type AutoTuneKey, type AutoTuneScale } from './definition.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const SCALES = {
 	chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -68,7 +69,7 @@ export function createAutoTunePitchDetector(channels: readonly Float32Array[], s
 			while (lag < maximumLag - 1 && difference[lag + 1] < difference[lag]) lag++;
 			const left = rawDifference[lag - 1], middle = rawDifference[lag], right = rawDifference[lag + 1];
 			const curvature = left - 2 * middle + right;
-			const refined = lag + (curvature > 0 ? Math.max(-.5, Math.min(.5, .5 * (left - right) / curvature)) : 0);
+			const refined = lag + (curvature > 0 ? clampNumber(.5 * (left - right) / curvature, -.5, .5) : 0);
 			const frequency = rate / refined;
 			return frequency >= 65 && frequency <= 1500 ? frequency : 0;
 		}

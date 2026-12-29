@@ -5,6 +5,7 @@ import { useAudioEditorTelemetrySelector } from '../DesignSystemRuntime.jsx';
 import { usePlaybackMeterVisibility } from '../usePlaybackMeterVisibility.ts';
 import { meterChannelReadings, productionStripMeter, sameMeterChannelDisplay, type ScalarMeterSnapshot } from '../meter-channel-readings.ts';
 import type { StripMeterSnapshot } from '../../production-audio/strip-meter-session.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface MixerMeterTelemetrySnapshot {
 	readonly meters?: Readonly<{
@@ -53,7 +54,7 @@ export function MixerTelemetryMeters({
 function MixerMeterBar({ level, clipped, meterRef }: Readonly<{
 	level: number; clipped: boolean; meterRef?: React.RefObject<HTMLDivElement | null>;
 }>) {
-	const clampedLevel = Math.max(0, Math.min(100, level));
+	const clampedLevel = clampNumber(level, 0, 100);
 	return <div ref={meterRef} className="mixer-channel__meter-bar">
 		<div className={`mixer-channel__meter-clip ${clipped ? 'mixer-channel__meter-clip--active' : ''}`} />
 		<div className="mixer-channel__meter-fill" style={{ top: 0, height: '100%', transformOrigin: 'bottom', transform: `scaleY(${clampedLevel / 100})` }} />

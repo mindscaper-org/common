@@ -4,6 +4,7 @@ import { MotionExpressionError, type MotionExpressionIntrinsic, type MotionExpre
 import type { MotionExpressionBudget, MotionExpressionContext } from './motion-expression-context.ts';
 import { evaluateMotionProcedural } from './motion-expression-procedural.ts';
 import { expressionNumber as number, expressionVector as vector, mapExpressionNumbers as map, zipExpressionNumbers as zip, type MotionExpressionValue } from './motion-expression-values.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const UNARY: Readonly<Partial<Record<MotionExpressionIntrinsic, (value: number) => number>>> = {
 	sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, sqrt: Math.sqrt, exp: Math.exp, log: Math.log,
@@ -23,11 +24,11 @@ export function evaluateMotionIntrinsic(name: MotionExpressionIntrinsic, args: r
 		if (a.length !== 3) throw new MotionExpressionError('type', 'Cross product requires three-dimensional vectors.', span);
 		return [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!];
 	}
-	if (name === 'clamp') { const minimum = number(args[1], span), maximum = number(args[2], span); if (minimum > maximum) throw new MotionExpressionError('type', 'Clamp limits must be increasing.', span); return map(args[0]!, (value) => Math.max(minimum, Math.min(maximum, value)), span); }
+	if (name === 'clamp') { const minimum = number(args[1], span), maximum = number(args[2], span); if (minimum > maximum) throw new MotionExpressionError('type', 'Clamp limits must be increasing.', span); return map(args[0]!, (value) => clampNumber(value, minimum, maximum), span); }
 	if (name === 'lerp') return zip(args[0]!, args[1]!, (a, b) => a + (b - a) * number(args[2], span), span);
 	const at = number(args[0], span), from = number(args[1], span), to = number(args[2], span);
 	if (from === to) throw new MotionExpressionError('type', 'Expression interpolation requires different time endpoints.', span);
-	let t = Math.min(1, Math.max(0, (at - from) / (to - from)));
+	let t = clampNumber((at - from) / (to - from), 0, 1);
 	if (name === 'ease') t = t * t * (3 - 2 * t); else if (name === 'easeIn') t *= t; else if (name === 'easeOut') t = 1 - (1 - t) ** 2;
 	return zip(args[3]!, args[4]!, (a, b) => a + (b - a) * t, span);
 }

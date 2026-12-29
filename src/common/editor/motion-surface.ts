@@ -4,6 +4,7 @@ import type { MotionLayerBase } from './motion-composition.ts';
 import type { MotionColor } from './motion-property.ts';
 import type { MotionMatrix4 } from './motion-transform.ts';
 import { decodeVideoChannel, encodeVideoChannel } from './video-color-transfer.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type MotionBlendMode = MotionLayerBase['blendMode'];
 export interface MotionSurface {
@@ -52,7 +53,7 @@ export function motionBlendChannel(backdrop: number, source: number, mode: Motio
 /** Source-over coverage with separable blending of unassociated colors. Mutates only destination pixels. */
 export function compositeMotionSurfaces(destination: MotionSurface, source: MotionSurface, mode: MotionBlendMode, opacity: number): void {
 	if (destination.width !== source.width || destination.height !== source.height || !Number.isFinite(opacity)) throw new RangeError('Motion composite dimensions/opacity are invalid.');
-	const weight = Math.max(0, Math.min(1, opacity));
+	const weight = clampNumber(opacity, 0, 1);
 	for (let i = 0; i < destination.pixels.length; i += 4) {
 		const ab = destination.pixels[i + 3]!; const as = source.pixels[i + 3]! * weight;
 		for (let channel = 0; channel < 3; channel++) {

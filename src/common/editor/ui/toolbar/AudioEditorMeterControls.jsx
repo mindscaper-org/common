@@ -18,6 +18,7 @@ import { formatDb } from '../meter-settings.ts';
 import { playbackMeterWithChannels } from '../playback-meter-channel-presentation.ts';
 import { AudacityAudioMeter, MeterSettingsFlyout } from './AudioEditorMeters.jsx';
 import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 // Browser adaptations of Audacity's RecordLevel.qml/RecordLevelPopup.qml and
 // PlaybackLevel.qml/PlaybackMeterCustomisePopup.qml at eee7be71d602bfd852d6d30e58b70a8ab43ed28f.
@@ -102,7 +103,7 @@ function useRecordingMeter(controller) {
 	return useAudioEditorTelemetrySelector(
 		controller,
 		(telemetry) => telemetry.inputMeter
-			|| Math.max(-60, Math.min(0, telemetry.inputMeterDb ?? -60)),
+			|| clampNumber(telemetry.inputMeterDb ?? -60, -60, 0),
 	);
 }
 
@@ -119,7 +120,7 @@ function recordingMeterChannelCount(snapshot, meter) {
 
 function recordingMeterSlider(copy, snapshot, controller, run) {
 	const inputGain = snapshot.recordingOptions?.inputGain ?? 1;
-	const inputGainDb = Math.max(-60, Math.min(6, inputGain > 0 ? 20 * Math.log10(inputGain) : -60));
+	const inputGainDb = clampNumber(inputGain > 0 ? 20 * Math.log10(inputGain) : -60, -60, 6);
 	return {
 		minimum: -60,
 		maximum: 6,

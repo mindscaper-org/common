@@ -2,6 +2,7 @@
 
 import type { EngineMeterReading } from './public-api.ts';
 import type { LiveAnalysisTap } from './live-analysis-tap.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface StereoScopePoint {
 	readonly x: number;
@@ -124,7 +125,7 @@ function readSpectrum(analyser: AnalyserNode, channelAnalysers?: readonly Analys
 		let loudest = -120;
 		for (let index = start; index < end; index += 1) {
 			const value = merged ? merged[index]! : channels[0]![index]!;
-			if (Number.isFinite(value)) loudest = Math.max(loudest, Math.min(0, value));
+			if (Number.isFinite(value)) loudest = clampNumber(value, loudest, 0);
 		}
 		bins.push(loudest);
 	}
@@ -158,13 +159,13 @@ function createStereoScopePoints(left: Float32Array, right: Float32Array): {
 		const leftSample = left[selectedFrame]!;
 		const rightSample = right[selectedFrame]!;
 		points.push(Object.freeze({
-			x: Math.max(-1, Math.min(1, (leftSample - rightSample) / 2)),
-			y: Math.max(-1, Math.min(1, (leftSample + rightSample) / 2)),
+			x: clampNumber((leftSample - rightSample) / 2, -1, 1),
+			y: clampNumber((leftSample + rightSample) / 2, -1, 1),
 		}));
 	}
 	const denominator = Math.sqrt(leftSquares * rightSquares);
 	return { points: Object.freeze(points), correlation: denominator === 0
-		? null : Math.max(-1, Math.min(1, cross / denominator)) };
+		? null : clampNumber(cross / denominator, -1, 1) };
 }
 
 function boundedCount(value: number, maximum: number): number {

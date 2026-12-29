@@ -1,6 +1,7 @@
 import { createResampleHistoryBuffer } from './resample-history-buffer.ts';
 import { createWindowedSincChannelSampler } from './windowed-sinc-kernel.ts';
 import { defaultWindowedSincRadius } from './resample-geometry.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export { defaultWindowedSincRadius } from './resample-geometry.ts';
 
@@ -104,7 +105,7 @@ export function createStreamingWindowedSincResampler(inputSampleRate, outputSamp
 	// The bounded default covers every maintained audio sample-rate ratio.
 	const radius = options.radius === undefined
 		? defaultWindowedSincRadius(inputRate, outputRate)
-		: Math.max(8, Math.min(64, Math.round(Number(options.radius) || 24)));
+		: clampNumber(Math.round(Number(options.radius) || 24), 8, 64);
 	const step = inputRate / outputRate;
 	const cutoff = Math.min(1, outputRate / inputRate) * 0.94;
 	const sampleChannels = createWindowedSincChannelSampler(radius, cutoff);

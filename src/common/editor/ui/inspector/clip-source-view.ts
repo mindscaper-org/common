@@ -7,6 +7,7 @@ import { subtractRationals } from '../../timeline-time.ts';
 import { readClipLoop, withoutClipLoop } from '../../audio-clip-loop.ts';
 import type { ClipLoopCarrier } from '../../audio-clip-loop.ts';
 import type { AudioWarpRuntimeClip } from '../../audio-warp-runtime.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 type Clip = AudioWarpRuntimeClip & ClipLoopCarrier & { readonly id: string; readonly sourceId: string };
 type Source = { readonly sampleRate: number; readonly frameCount: number };
@@ -56,7 +57,7 @@ export function sourceRulerTicks({ startFrame, endFrame, width, sampleRate, orig
 	const secondsPerLabel = (endFrame - startFrame) / sampleRate / Math.max(1, width / 80);
 	const power = 10 ** Math.floor(Math.log10(Math.max(0.001, secondsPerLabel)));
 	const step = [1, 2, 5, 10].map(value => value * power).find(value => value >= secondsPerLabel) ?? power * 10;
-	const precision = Math.max(0, Math.min(3, -Math.floor(Math.log10(step))));
+	const precision = clampNumber(-Math.floor(Math.log10(step)), 0, 3);
 	const unitsPerSecond = 10 ** precision;
 	const unitsPerMinute = 60 * unitsPerSecond;
 	const stepUnits = Math.round(step * unitsPerSecond);

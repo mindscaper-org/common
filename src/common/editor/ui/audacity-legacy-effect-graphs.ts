@@ -7,6 +7,7 @@
  */
 
 import { classicFilterCoefficients } from '../audacity-effects/classic-filter-coefficients.js';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface AudacityGraphPoint { readonly x: number; readonly y: number }
 interface GraphResponse { readonly line: string; readonly points: readonly AudacityGraphPoint[] }
@@ -23,7 +24,7 @@ interface BiquadSection {
 
 function parameter(value: unknown, fallback: number, minimum: number, maximum: number): number {
 	const number = typeof value === 'number' || typeof value === 'string' ? Number(value) : Number.NaN;
-	return Number.isFinite(number) ? Math.max(minimum, Math.min(maximum, number)) : fallback;
+	return Number.isFinite(number) ? clampNumber(number, minimum, maximum) : fallback;
 }
 
 function line(points: readonly AudacityGraphPoint[]): string {
@@ -124,7 +125,7 @@ export function prepareAudacityClassicFilterResponse(parameters: Readonly<Record
 export function projectAudacityClassicFilterResponse(response: PreparedClassicFilterResponse, options: { readonly minimumDb?: number; readonly maximumDb?: number } = {}) {
 	const minimumDb = parameter(options.minimumDb, -30, -120, -10);
 	const maximumDb = parameter(options.maximumDb, 20, 0, 20);
-	const points = response.points.map(point => ({ x: point.x, y: Math.max(0, Math.min(100, (maximumDb - point.gainDb) / (maximumDb - minimumDb) * 100)) }));
+	const points = response.points.map(point => ({ x: point.x, y: clampNumber((maximumDb - point.gainDb) / (maximumDb - minimumDb) * 100, 0, 100) }));
 	return { points, line: line(points), minimumFrequency: response.minimumFrequency, maximumFrequency: response.maximumFrequency };
 }
 

@@ -8,6 +8,7 @@ import {
 	SOUND_VISUALIZER_SPECTRUM_SIZE,
 	soundVisualizerSpectrumWindowStarts,
 } from './sound-visualizer-spectrum-windows.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type SoundVisualizerMode = 'waveform' | 'spectrum';
 
@@ -79,7 +80,7 @@ function drawWaveform(
 		sourceStartFrame: 0, durationFrames: sampleCount,
 	}, {
 		pixelWidth: width,
-		maxSamples: Math.max(1, Math.min(4_096, width * 2)),
+		maxSamples: clampNumber(width * 2, 1, 4_096),
 		reuseSummaryForCompatibility: true,
 	}).rendering;
 	const centerY = Math.floor(height / 2);
@@ -117,7 +118,7 @@ function interpolatedExtrema(channels: readonly Float32Array[], x: number, width
 	const position = (x + 0.5) * sampleCount / width - 0.5;
 	const first = Math.max(0, Math.min(sampleCount - 1, Math.floor(position)));
 	const second = Math.min(sampleCount - 1, first + 1);
-	const fraction = Math.max(0, Math.min(1, position - first));
+	const fraction = clampNumber(position - first, 0, 1);
 	let minimum = Number.POSITIVE_INFINITY;
 	let maximum = Number.NEGATIVE_INFINITY;
 	for (const channel of channels) {
@@ -159,9 +160,7 @@ function drawSpectrum(
 		let power = powers[binIndex]!;
 		for (let bin = firstBin; bin <= finalBin; bin += 1) power = Math.max(power, powers[bin]!);
 		const db = amplitudeToDb(Math.sqrt(power / starts.length));
-		const intensity = Math.max(0, Math.min(1,
-			(db - SPECTRUM_FLOOR_DB) / (SPECTRUM_CEILING_DB - SPECTRUM_FLOOR_DB),
-		));
+		const intensity = clampNumber((db - SPECTRUM_FLOOR_DB) / (SPECTRUM_CEILING_DB - SPECTRUM_FLOOR_DB), 0, 1);
 		const y = Math.round((height - 1) * (1 - intensity));
 		if (x > 0) traceLine(tops, bottoms, x - 1, previousY, x, y);
 		else { tops[x] = y; bottoms[x] = y; }

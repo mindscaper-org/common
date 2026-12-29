@@ -4,6 +4,7 @@ import type { ClipFadeShape } from './clip-fade-shape.ts';
 import { evaluateClipFadeAt } from './audio-clip-transition-gain.ts';
 import { createEnvelopeValueEvaluator } from './automation.js';
 import type { SamplePencilPoint } from './sample-edit-types.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface RenderedPencilClip {
 	readonly timelineStartFrame: number;
@@ -25,7 +26,7 @@ function createSourceAmplitude(clip: RenderedPencilClip) {
 			* evaluateClipFadeAt(localFrame, clip.durationFrames, clip.fadeInFrames ?? 0, 'in', clip.fadeInShape)
 			* evaluateClipFadeAt(localFrame, clip.durationFrames, clip.fadeOutFrames ?? 0, 'out', clip.fadeOutShape)
 			* envelopeAt(localFrame);
-		return gain === 0 ? 0 : Math.max(-1, Math.min(1, displayedAmplitude / gain));
+		return gain === 0 ? 0 : clampNumber(displayedAmplitude / gain, -1, 1);
 	};
 }
 

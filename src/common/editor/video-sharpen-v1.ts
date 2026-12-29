@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Encoded straight UNORM8 sRGB; replicated edges, alpha-weighted3x3 binomial
  * blur rounded first, then signed nearest-Q8 gain with ties toward +infinity.
@@ -50,7 +51,7 @@ export function detailSharpenByteV1(prepared: PreparedDetailSharpenEffectV1, ori
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared detail sharpening effect is required.');
 	if (!prepared.enabled || prepared.neutral || weight === 0) return original;
 	const blur = Math.floor((2 * sum + weight) / (2 * weight)), delta = original - blur;
-	return Math.abs(delta) <= prepared.threshold ? original : Math.max(0, Math.min(255, original + Math.floor((delta * prepared.gainQ8 + 128) / 256)));
+	return Math.abs(delta) <= prepared.threshold ? original : clampNumber(original + Math.floor((delta * prepared.gainQ8 + 128) / 256), 0, 255);
 }
 
 export function detailSharpenPreviewPassV1(value: unknown) {

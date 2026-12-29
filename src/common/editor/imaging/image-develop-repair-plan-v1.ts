@@ -2,6 +2,7 @@
 
 import { IMAGE_DEVELOP_REPAIR_LIMITS_V1 as LIMITS, normalizeImageDevelopRepairSpotsV1,
 	type ImageDevelopRepairPointV1, type ImageDevelopRepairSpotV1, type ImageDevelopRepairSpotsV1 } from './image-develop-repair-spots-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface ImageDevelopRepairRectangleV1 {
 	readonly x: number;
@@ -83,4 +84,4 @@ function expanded(value: Readonly<ImageDevelopRepairRectangleV1>, width: number,
 	const x = Math.max(0, value.x - 1), y = Math.max(0, value.y - 1);
 	return Object.freeze({ x, y, width: Math.min(width, value.x + value.width + 1) - x, height: Math.min(height, value.y + value.height + 1) - y });
 }
-function clip(value: number, maximum: number): number { return Math.max(0, Math.min(maximum, value)); }
+function clip(value: number, maximum: number): number { return clampNumber(value, 0, maximum); }

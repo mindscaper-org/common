@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { FREQUENCY_WAVEFORM_SILENCE_WEIGHT } from '../../frequency-waveform-contract.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export type FrequencyWaveformTheme = 'light' | 'dark';
 
@@ -28,7 +29,7 @@ export function frequencyWaveformPaletteColor(
 	}
 	if (!(sampleRate > 0) || !Number.isFinite(sampleRate)) throw new RangeError('sampleRate must be positive.');
 	const palette = palettes[theme];
-	const normalized = (Math.log(Math.max(100, Math.min(22_050, frequency))) - Math.log(100))
+	const normalized = (Math.log(clampNumber(frequency, 100, 22_050)) - Math.log(100))
 		/ (Math.log(22_050) - Math.log(100));
 	const position = normalized * (palette.length - 1);
 	const left = Math.min(palette.length - 2, Math.floor(position));

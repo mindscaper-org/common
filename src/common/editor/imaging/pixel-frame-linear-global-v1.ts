@@ -3,6 +3,7 @@
 import { readClosedDomainArray } from '../../foundation/closed-domain-value.ts';
 import { normalizeGlobalDevelopEffectV1, prepareGlobalDevelopEffectV1,
 	type PreparedGlobalDevelopEffectV1 } from '../video-global-develop-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface PreparedLinearGlobalEffectV1 extends PreparedGlobalDevelopEffectV1 {
 	readonly id: string;
@@ -32,7 +33,7 @@ export function prepareLinearGlobalEffectsV1(value: unknown): readonly Readonly<
 }
 
 function smoothWeight(low: number, high: number, value: number): number {
-	const weight = Math.max(0, Math.min(1, (value - low) / (high - low)));
+	const weight = clampNumber((value - low) / (high - low), 0, 1);
 	return weight * weight * (3 - 2 * weight);
 }
 

@@ -13,6 +13,7 @@ import {
 } from './audacity-derived-controls.ts';
 import { formatLocalizedTemplate } from './localization-template.ts';
 import { pitchFrequencyAvailable, pitchFrequencyBounds, pitchOctaveBounds } from './audacity-pitch-frequency-bounds.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const PITCHES = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
 const noteFrequency = (note, octave) => 440 * 2 ** ((note + (octave + 1) * 12 - 69) / 12);
@@ -33,7 +34,7 @@ export default function AudacityPitchControls({ parameters, effectContext = {}, 
 	const to = pitchNote(toFrequency);
 	const control = renderParameter('semitones');
 	const commit = next => {
-		const value = Number(Math.min(12, Math.max(-12, next)).toFixed(2));
+		const value = Number(clampNumber(next, -12, 12).toFixed(2));
 		return control?.props?.onCommit?.(value, { controlValue: value });
 	};
 	const changeFrom = next => {

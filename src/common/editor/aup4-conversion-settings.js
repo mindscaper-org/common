@@ -22,6 +22,7 @@ import {
 	nonNegative,
 	powerOfTwo,
 } from './aup4-conversion-values.js';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export function readEnvelope(clipNode, projectRate, trimLeftSeconds, durationFrames) {
 	const envelope = audacityXmlChildren(clipNode, 'envelope')[0];
@@ -78,7 +79,7 @@ export function readFrequencyRange(root, sampleRate) {
 export function readSpectrogram(node, sampleRate, projectRate = sampleRate) {
 	let minimumFrequency = finiteInRange(audacityXmlAttribute(node, 'minFreq', 0), 0, sampleRate / 2, 0);
 	let maximumFrequency = finiteInRange(audacityXmlAttribute(node, 'maxFreq', Math.min(20_000, sampleRate / 2)), 0, sampleRate / 2, Math.min(20_000, sampleRate / 2));
-	if (maximumFrequency <= minimumFrequency) { minimumFrequency = 0; maximumFrequency = Math.max(1, Math.min(20_000, sampleRate / 2)); }
+	if (maximumFrequency <= minimumFrequency) { minimumFrequency = 0; maximumFrequency = clampNumber(sampleRate / 2, 1, 20_000); }
 	const editorMaximum = Math.min(maximumFrequency, projectRate / 2);
 	const editorMinimum = minimumFrequency < editorMaximum ? minimumFrequency : 0;
 	const nativeRange = editorMaximum < maximumFrequency ? {

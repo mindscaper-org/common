@@ -4,6 +4,7 @@ import {
 	parseProjectBinDragPayload,
 } from '../../project-bin-dnd.js';
 import { normalizeInactiveClipLoop } from '../../audio-clip-loop.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const VIEWPORT_MENU_MARGIN = 8;
 const VIEWPORT_MENU_WIDTH = 220;
@@ -85,7 +86,7 @@ export function createClipTrimPreview(projectIndex, session, requestedDelta, edg
 			upperBound = Math.min(upperBound, Math.floor(sourceExtension / sourceFramesPerTimelineFrame));
 		}
 	}
-	const deltaFrames = Math.max(lowerBound, Math.min(upperBound, requestedDelta));
+	const deltaFrames = clampNumber(requestedDelta, lowerBound, upperBound);
 	const previews = originals.map((clip) => {
 		const source = projectIndex.sourceById.get(clip.sourceId);
 		const track = projectIndex.trackByClipId.get(clip.id);

@@ -7,6 +7,7 @@ import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { clipTrimSourceFrameCount } from '../../clip-trim-source-frame-count.ts';
 import type { ClipTransformClip, ClipTransformProject } from './clip-domain-types.ts';
 import { trimCommand } from './clip-transform-command-adapter.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 /** Looped members trim their period; ordinary members trim their own edge by the shared delta. */
 export function prepareGroupedLoopTrimCommand(
@@ -41,7 +42,7 @@ export function prepareGroupedLoopTrimCommand(
 	}
 	const delta = resolveAudioWarpGroupTrimDelta(project as unknown as Parameters<typeof resolveAudioWarpGroupTrimDelta>[0],
 		clips, edge === 'left',
-		{ deltaFrames: Math.max(lowerBound, Math.min(upperBound, requestedDelta)), lowerBound, upperBound });
+		{ deltaFrames: clampNumber(requestedDelta, lowerBound, upperBound), lowerBound, upperBound });
 	if (!delta) return null;
 	const commands = clips.map((clip): AudioEditorCommand => {
 		if (clipHasLoopRepeats(clip)) return { type: 'clip/update', clipId: clip.id,

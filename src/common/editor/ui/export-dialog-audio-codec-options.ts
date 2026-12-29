@@ -23,6 +23,7 @@ import { getMediaExportFormat, mediaExportDefaultBitRate } from '../media-export
 import { browserDedicatedAudioEncodeBitRates } from '../browser-dedicated-audio-profiles.ts';
 import { exportDialogSupportsLoudnessNormalization } from './export-dialog-loudness.ts';
 import { isSndfileExportFormat, sndfileFixedSampleRate, sndfileMaximumChannels, sndfileMaximumSampleRate, sndfileRepresentableRate } from '../sndfile-formats.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 interface DialogOption {
 	readonly value: string;
@@ -197,7 +198,7 @@ export function constrainExportDialogSampleRate(value: unknown, format: unknown,
 	const maximum = exportDialogMaximumAudioSampleRate(format, desktop);
 	const numeric = Number(value);
 	const requested = Number.isFinite(numeric) && numeric > 0 ? Math.round(numeric) : 48_000;
-	const bounded = Math.max(8_000, Math.min(requested, maximum));
+	const bounded = clampNumber(requested, 8_000, maximum);
 	const exactRates = exactSampleRates(format, desktop);
 	if (exactRates.length === 0) return String(bounded);
 	return String(exactRates.reduce((nearest, candidate) => (
@@ -498,7 +499,7 @@ function numericOptions(values: readonly number[], suffix = ''): readonly Dialog
 function clampedIndex(value: unknown, maximum: number, fallback: number): string {
 	const requested = Number(value);
 	if (!Number.isSafeInteger(requested)) return String(fallback);
-	return String(Math.max(0, Math.min(requested, maximum)));
+	return String(clampNumber(requested, 0, maximum));
 }
 
 function closestOption(

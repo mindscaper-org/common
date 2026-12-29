@@ -11,6 +11,7 @@ import type { AudioScheduledSourceNode } from './project-graph.ts';
 import type { UnknownRecord } from './types.ts';
 import type { ChunkAudioNodeFactory, ChunkStreamClientLike, ChunkStreamHandle, ScheduledChunkStreamUnderrun } from './clip-scheduler.ts';
 import { defaultWindowedSincRadius } from '../resample.js';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const SHARED_START_LEAD_QUANTA = 2;
 export const LIVE_STREAM_PREPARE_AHEAD_SECONDS = 5;
@@ -120,7 +121,7 @@ export function startLiveChunkWindow({
 			const prepareTime = startTime - LIVE_STREAM_PREPARE_AHEAD_SECONDS;
 			if (prepareTime > context.currentTime) {
 				const waitMs = (prepareTime - context.currentTime) * 1_000;
-				timer = setTimeout(pump, Math.max(20, Math.min(60_000, waitMs)));
+				timer = setTimeout(pump, clampNumber(waitMs, 20, 60_000));
 				return;
 			}
 			next += 1;

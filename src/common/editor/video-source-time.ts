@@ -3,6 +3,7 @@
 import { browserVideoFrameSeekSeconds } from './video-drawable-interval.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { isVideoTimingIndexVerifiedForReference } from './video-timing-asset.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export const VIDEO_THUMBNAIL_BASE_INTERVAL_SECONDS = 5;
 export const VIDEO_THUMBNAIL_MINIMUM_SPACING_PIXELS = 80;
@@ -457,12 +458,12 @@ function sourceFrameIndexAtTime(target: number | bigint, index: RuntimeVideoTimi
 }
 
 function boundedProgress(value: number): number {
-	return Math.max(0, Math.min(1, value));
+	return clampNumber(value, 0, 1);
 }
 
 function boundedPosition(value: number, minimum: number, maximum: number, clamp: boolean, name: string): number {
 	if (value >= minimum && value <= maximum) return value;
-	if (clamp) return Math.max(minimum, Math.min(maximum, value));
+	if (clamp) return clampNumber(value, minimum, maximum);
 	throw new RangeError(`${name} must be inside the active clip range.`);
 }
 

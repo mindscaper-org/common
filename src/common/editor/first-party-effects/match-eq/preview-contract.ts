@@ -2,6 +2,7 @@
 
 import { normalizeMatchEqProfile } from './definition.ts';
 import type { MatchEqAnalysis } from './selection.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface MatchEqPreviewReport {
 	readonly trackName: string;
@@ -43,6 +44,6 @@ export function levelMatchEqPreview(output: Float32Array[], input: Float32Array[
 			before += source[frame]! ** 2; after += destination[frame]! ** 2;
 		}
 	}
-	const gain = before > 0 && after > 0 ? Math.max(.125, Math.min(8, Math.sqrt(before / after))) : 1;
+	const gain = before > 0 && after > 0 ? clampNumber(Math.sqrt(before / after), .125, 8) : 1;
 	return output.map(channel => channel.map(value => value * gain));
 }

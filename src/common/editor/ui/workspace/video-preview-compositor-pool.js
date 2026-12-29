@@ -7,6 +7,7 @@ import { drawableVideoIntervalInteriorSeconds } from '../../video-drawable-inter
 import { resolveVideoTransitionPreviewOpacity } from '../../video-transition-preview-opacity.js';
 import { videoTransition } from '../../video-timeline-internals.js';
 import { applyVideoPreviewDisplaySize } from './video-preview-display-size.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const EMPTY_VIDEO_EFFECT_STACK = Object.freeze([]);
 // Firefox's WebGL element upload omits rotation that Canvas2D applies.
@@ -114,11 +115,8 @@ export function synchronizeVideoPreviewCompositorLayers(
 			) return false;
 		}
 	}
-	const intervalProgress = Math.max(0, Math.min(
-		1,
-		(timelineFrame - interval.timelineStartFrame)
-			/ Math.max(1, interval.timelineEndFrame - interval.timelineStartFrame),
-	));
+	const intervalProgress = clampNumber((timelineFrame - interval.timelineStartFrame)
+			/ Math.max(1, interval.timelineEndFrame - interval.timelineStartFrame), 0, 1);
 	let targetLayerCount = 0;
 	for (let layerIndex = 0; layerIndex < interval.layers.length; layerIndex += 1) {
 		const layer = interval.layers[layerIndex];

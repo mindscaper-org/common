@@ -9,6 +9,7 @@ import type {
 	FramescaperCaptureUiSource,
 } from '../framescaper-capture-ui-model.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const SELECTABLE_SOURCE_ROLES = Object.freeze([
 	'camera', 'microphone', 'display',
@@ -125,7 +126,7 @@ function CaptureSourcePreview({
 }>) {
 	const title = source.label || sourceRoleLabel(copy, source.role) || '';
 	const settings = sourceSettingsText(source);
-	const level = typeof source.level === 'number' ? Math.max(0, Math.min(1, source.level)) : null;
+	const level = typeof source.level === 'number' ? clampNumber(source.level, 0, 1) : null;
 	const levelFormatter = useMemo(() => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }), [locale]);
 	const levelText = level === null
 		? String(copy.captureConfidenceUnavailable)

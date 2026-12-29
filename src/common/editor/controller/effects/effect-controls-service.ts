@@ -15,6 +15,7 @@ import {
 	normalizeAudioSelectionEffectParams,
 } from '../../effects.js';
 import type { RackNoiseProfileScope } from './internal/effect-audio-service-types.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export type EffectControlParameters = Readonly<Record<string, unknown>>;
 
@@ -210,7 +211,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 			for (const sample of channel) peak = Math.max(peak, Math.abs(sample));
 		}
 		const gainDb = peak > 0
-			? Math.max(-50, Math.min(50, 20 * Math.log10(1 / peak)))
+			? clampNumber(20 * Math.log10(1 / peak), -50, 50)
 			: 0;
 		const resolved = normalizeAudioSelectionEffectParams(type, { ...params, gainDb }) as EffectControlParameters;
 		runtime.state.audacityEffectParams[type] = resolved;

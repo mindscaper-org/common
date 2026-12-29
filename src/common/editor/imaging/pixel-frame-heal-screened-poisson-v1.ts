@@ -4,6 +4,7 @@ import { IMAGE_DEVELOP_REPAIR_LIMITS_V1 } from './image-develop-repair-spots-v1.
 import type { ImageDevelopRepairSpotPlanV1 } from './image-develop-repair-plan-v1.ts';
 import { RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { blendRepairSampleV1, decodeRepairByteV1, repairCoverageV1, sampleRepairDonorV1 } from './pixel-frame-repair-sampling-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const NEIGHBORS = Object.freeze([[-1, 0], [1, 0], [0, -1], [0, 1]] as const);
 
@@ -110,4 +111,4 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 	});
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

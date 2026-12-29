@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS } from '../../../waveform-peak-contract.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 export interface WaveformPcmWindowRequest {
 	readonly startFrame?: unknown;
@@ -20,7 +21,7 @@ export function resolveWaveformPcmSourcePadding(value: unknown, maximumFrames: n
 	}
 	const numeric = value === undefined ? 0 : Number(value);
 	const frames = Number.isFinite(numeric) ? Math.round(numeric) : 0;
-	return Math.max(0, Math.min(maximumFrames, frames));
+	return clampNumber(frames, 0, maximumFrames);
 }
 
 /** Read an optional viewport width used when the raw PCM range exceeds its memory cap. */

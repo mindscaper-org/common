@@ -8,6 +8,7 @@ import {
 	type VideoSimilarityTransformV1,
 } from './video-motion-processing-v27.ts';
 import { sampleGrayVideoFrameBilinearV1 } from './gray-video-frame-sampling-v1.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface VideoTemporalNeighborV1 {
 	readonly frame: GrayVideoFrameV1;
@@ -156,7 +157,7 @@ function* spatialDenoiseRows(
 		for (let x = 0; x < width; x += 1) {
 			const original = frame.samples[output + x]!;
 			const value = original + (columns[x]! / diameter - original) * strength;
-			samples[output + x] = Math.max(0, Math.min(1, value));
+			samples[output + x] = clampNumber(value, 0, 1);
 			columns[x] = columns[x]! + horizontal[entering + x]! - horizontal[leaving + x]!;
 		}
 		if ((y & 15) === 15) yield;
@@ -191,7 +192,7 @@ function* temporalDenoiseRows(
 		frame: neighbor.frame,
 		...prepareSimilarityAffineCoefficientsV1(resolveStabilizationTransformV1(neighbor.transformToCurrent, 1)),
 	}));
-	const rowsPerTask = Math.max(1, Math.min(16, Math.floor(131_072 / (current.width * (neighbors.length + 1)))));
+	const rowsPerTask = clampNumber(Math.floor(131_072 / (current.width * (neighbors.length + 1))), 1, 16);
 	for (let y = 0; y < current.height; y += 1) {
 		throwIfAborted(signal);
 		for (let x = 0; x < current.width; x += 1) {

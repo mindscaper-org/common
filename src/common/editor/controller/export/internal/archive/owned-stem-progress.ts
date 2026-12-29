@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { EditorTaskProgressHandle, EditorTaskProgressPhase } from '../../../shared/task-progress.ts';
 import type { LocalizedPresentationMessage } from '../../../../../i18n/presentation-message.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 export interface StemPresentationPorts {
 	readonly task: Pick<EditorTaskProgressHandle, 'setPhase' | 'update'>;
@@ -15,7 +16,7 @@ export function createMonotonicStemPresentation(ports: StemPresentationPorts): S
 	return { ...ports, reportProgress(value) {
 		try { ports.assertCurrent(); } catch { return; }
 		if (!Number.isFinite(value)) return;
-		last = Math.max(last, Math.max(0, Math.min(1, value))); ports.reportProgress(last);
+		last = Math.max(last, clampNumber(value, 0, 1)); ports.reportProgress(last);
 	} };
 }
 
@@ -28,7 +29,7 @@ export function createOwnedStemProgress(ports: StemPresentationPorts, signal: Ab
 	const isCurrent = (): boolean => { if (!active || owner.signal.aborted) return false; try { ports.assertCurrent(); return true; } catch { return false; } };
 	const absolute = (value: number): boolean => {
 		if (!isCurrent() || !Number.isFinite(value)) return false;
-		last = Math.max(last, Math.max(0, Math.min(1, value)));
+		last = Math.max(last, clampNumber(value, 0, 1));
 		if (!ports.task.setPhase(label, { start: 0, end: 1, value: last }, localization)) return false;
 		ports.reportProgress(last); return true;
 	};

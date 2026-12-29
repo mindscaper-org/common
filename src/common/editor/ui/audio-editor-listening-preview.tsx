@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useLayoutEffect, useRef, useState, type AudioHTMLAttributes, type RefObject } from 'react';
 import { bindListeningMediaReadiness } from './listening-media-readiness.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Menu-owned auditions share the editor's listening output without changing media transport. */
 export const AudioEditorListeningGainContext = createContext(1);
@@ -22,7 +23,7 @@ export function useAudioEditorListeningMedia(audio: RefObject<HTMLMediaElement |
 	const [readyOutput, setReadyOutput] = useState<string | null>(null);
 	const canRouteOutput = typeof HTMLMediaElement !== 'undefined'
 		&& typeof HTMLMediaElement.prototype.setSinkId === 'function';
-	const volume = Number.isFinite(gain) ? Math.max(0, Math.min(1, gain)) : 1;
+	const volume = Number.isFinite(gain) ? clampNumber(gain, 0, 1) : 1;
 	const currentVolume = useRef(volume);
 	useLayoutEffect(() => {
 		currentVolume.current = volume;

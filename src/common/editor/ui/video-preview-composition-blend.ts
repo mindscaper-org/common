@@ -4,6 +4,7 @@ import {
 	VIDEO_CLIP_COMPOSITION_BLEND_MODES,
 	type VideoClipCompositionBlendMode,
 } from '../video-clip-composition.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const MODE_CODES = new Map<VideoClipCompositionBlendMode, number>(
 	VIDEO_CLIP_COMPOSITION_BLEND_MODES.map((mode, index) => [mode, index]),
@@ -198,7 +199,7 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
 
 function unit(value: number): number {
 	if (!Number.isFinite(value)) throw new RangeError('Video preview blend samples must be finite.');
-	return Math.max(0, Math.min(1, value));
+	return clampNumber(value, 0, 1);
 }
 
 function unassociate(sample: readonly number[], alpha: number): number[] {

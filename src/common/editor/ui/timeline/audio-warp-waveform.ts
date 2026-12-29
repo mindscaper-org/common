@@ -25,6 +25,7 @@ import type {
 	SummaryWaveformChannel,
 	WaveformRendering,
 } from '../../design-system-adapters/types.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -269,7 +270,7 @@ function renderChannel(
 		let count = 0;
 		const sourceSpan = Math.max(Number.EPSILON, sourceEnd - sourceStart);
 		for (let sourceFrame = sampleStart; sourceFrame < sampleEnd; sourceFrame += 1) {
-			const position = Math.max(0, Math.min(1, (sourceFrame - sourceStart) / sourceSpan));
+			const position = clampNumber((sourceFrame - sourceStart) / sourceSpan, 0, 1);
 			const timelineFrame = localStart + (localEnd - localStart) * position;
 			const scale = gain * fadeEnvelope(timelineFrame, clip.durationFrames,
 				fadeInFrames, fadeOutFrames, fadeInShape, fadeOutShape);

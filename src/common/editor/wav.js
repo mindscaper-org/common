@@ -6,6 +6,7 @@ import { createRiffMarkerChunks } from './riff-markers.ts';
 import { createRiffInfoChunk } from './riff-info.ts';
 import { createRiffIxmlChunk } from './ixml.ts';
 import { createRiffCartChunk } from './cart-metadata.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const UINT32_MAX = 0xffff_ffff;
 const MAX_SAFE_INTEGER_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
@@ -502,7 +503,7 @@ function safeIntegerFromBigInt(value, name) {
 
 function clampSample(value) {
 	if (!Number.isFinite(value)) return 0;
-	return Math.max(-1, Math.min(1, value));
+	return clampNumber(value, -1, 1);
 }
 
 function finiteSample(value) {

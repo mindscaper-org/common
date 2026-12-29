@@ -6,6 +6,7 @@ import type { MotionTrackingQuad } from './motion-tracking-homography.ts';
 import { motionCornerPinParameters, planMotionCornerPin } from './motion-corner-pin-plan.ts';
 import { createMotionSurface, motionSurfaceLength, validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import { assertMotionWorkingBudget, MOTION_DEFAULT_WORKING_BYTES } from './motion-render-budget.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Pixel-center projective resampling stays in premultiplied linear light, with transparent outside coverage. */
 export async function rasterMotionCornerPinEffect(effect: MotionEvaluatedEffect, source: MotionLocalRaster, signal?: AbortSignal): Promise<MotionLocalRaster> {
@@ -46,6 +47,6 @@ function sample(source: MotionSurface, output: MotionSurface, index: number, x: 
 		const weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy); const at = ((iy + dy) * source.width + ix + dx) * 4;
 		red += source.pixels[at]! * weight; green += source.pixels[at + 1]! * weight; blue += source.pixels[at + 2]! * weight; alpha += source.pixels[at + 3]! * weight;
 	}
-	alpha = Math.max(0, Math.min(1, alpha)); output.pixels[index * 4 + 3] = alpha;
+	alpha = clampNumber(alpha, 0, 1); output.pixels[index * 4 + 3] = alpha;
 	output.pixels[index * 4] = Math.max(0, Math.min(alpha, red)); output.pixels[index * 4 + 1] = Math.max(0, Math.min(alpha, green)); output.pixels[index * 4 + 2] = Math.max(0, Math.min(alpha, blue));
 }

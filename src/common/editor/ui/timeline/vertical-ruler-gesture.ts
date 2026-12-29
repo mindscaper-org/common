@@ -5,6 +5,7 @@ import {
 	spectrogramScaleValue,
 	type SpectrogramScale,
 } from './geometry.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface FrequencyRange {
 	readonly minimumFrequency: number;
@@ -23,8 +24,8 @@ export function frequencyRulerWheelRange(
 	const low = spectrogramScaleValue(range.minimumFrequency, scale);
 	const high = spectrogramScaleValue(range.maximumFrequency, scale);
 	const width = high - low;
-	const fraction = 1 - Math.max(0, Math.min(1, pointerFraction));
-	const nextWidth = zoom ? Math.min(maximum, Math.max(maximum / 65_536, width * 2 ** (Math.max(-480, Math.min(480, delta)) / 240))) : width;
+	const fraction = 1 - clampNumber(pointerFraction, 0, 1);
+	const nextWidth = zoom ? Math.min(maximum, Math.max(maximum / 65_536, width * 2 ** (clampNumber(delta, -480, 480) / 240))) : width;
 	const anchor = low + width * fraction;
 	const requestedLow = zoom ? anchor - nextWidth * fraction : low + delta / 1_200 * width;
 	const nextLow = Math.max(0, Math.min(maximum - nextWidth, requestedLow));

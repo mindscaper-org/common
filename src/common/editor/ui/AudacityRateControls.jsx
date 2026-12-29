@@ -6,6 +6,7 @@ import { canonicalCopyValue } from '../../i18n/canonical-extras.js';
 import ParameterNumber from './inspector/EffectParameterNumber.jsx';
 import { LabeledDropdown } from './inspector/inspector-controls.jsx';
 import { audacityVinylRateAvailable } from './audacity-derived-controls.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const VINYL_RATES = [100 / 3, 45, 78];
 const VINYL_OPTIONS = [{ value: 'n/a', label: 'n/a' }, ...VINYL_RATES.map(value => ({
@@ -32,7 +33,7 @@ export default function AudacityRateControls({ effectType, parameters, effectCon
 	const durationMap = effectContext.selectionDurationMap ?? projectMap;
 	const label = key => canonicalCopyValue(key, copy);
 	const commit = next => {
-		const value = Number(Math.min(100, Math.max(-50, next)).toFixed(3));
+		const value = Number(clampNumber(next, -50, 100).toFixed(3));
 		return control?.props?.onCommit?.(value, { controlValue: value });
 	};
 	const number = (key, value, range, onCommit, unit = null, locked = false, step = 0.001) => <ParameterNumber

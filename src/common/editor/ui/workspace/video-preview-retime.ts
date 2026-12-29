@@ -7,6 +7,7 @@ import {
 	createRegisteredVideoRetimeWebCorePreviewResolver,
 	type VideoRetimeWebCorePreviewResolver,
 } from '../../video-retime-web-core-preview.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface VideoPreviewRetimeResolution {
 	readonly resolver: VideoRetimeWebCorePreviewResolver | null;
@@ -59,10 +60,7 @@ export function synchronizeVideoPreviewMedia(
 	} catch {
 		// Metadata can still be loading; media readiness callbacks retry the seek.
 	}
-	if (!exact) video.playbackRate = Math.max(
-		0.0625,
-		Math.min(16, (Number(entry.playbackRate) || 1) * transportPlaybackRate),
-	);
+	if (!exact) video.playbackRate = clampNumber((Number(entry.playbackRate) || 1) * transportPlaybackRate, 0.0625, 16);
 	if (!exact && transportState === 'playing') {
 		if (video.paused !== false || video.ended === true) void video.play().catch(() => undefined);
 	} else if (video.paused !== true) video.pause();

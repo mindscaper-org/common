@@ -3,6 +3,7 @@
 import { errorDiagnosticMessage } from '../../error-diagnostic-message.ts';
 import { formatFileFailureMessage } from '../../format-file-failure.ts';
 import { freezePresentationMessage, localizedErrorMessage, setLocalizedStatus, type LocalizedPresentationMessage } from '../../../i18n/presentation-message.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface PresentationState {
 	status: { message: string; state: string; localization?: LocalizedPresentationMessage };
@@ -49,7 +50,7 @@ export function createControllerPresentationState(dependencies: {
 			publishDocument();
 		},
 		updateExportProgress(progress: unknown): void {
-			state.exportProgress = Math.max(0, Math.min(1, Number(progress) || 0));
+			state.exportProgress = clampNumber(Number(progress) || 0, 0, 1);
 			dependencies.updateTaskProgress(state.exportProgress);
 			publishTelemetry();
 		},

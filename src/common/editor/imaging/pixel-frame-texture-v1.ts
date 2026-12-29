@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { prepareTextureEffectV1, TEXTURE_BINOMIAL5_V1, textureLumaByteV1, textureAdjustmentV1 } from '../video-texture-v1.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface TexturePixelFrameV1{readonly descriptor:Readonly<PixelFrameDescriptorV1>;readonly pixels:Uint8Array<ArrayBuffer>}
 const CHECK=AbortSignal.prototype.throwIfAborted;
@@ -39,7 +40,7 @@ export async function withTexturePixelFrameV1<Result>(value:unknown,consume:(fra
 						if(row>0&&row<4&&column>0&&column<4){const w3=alpha*(row===2?2:1)*(column===2?2:1);weight3+=w3;sum3+=w3*luma;}
 					}
 					const delta=textureAdjustmentV1(effect,textureLumaByteV1(original[offset]!,original[offset+1]!,original[offset+2]!),sum3,weight3,sum5,weight5);
-					for(let c=0;c<3;c++)pixels[offset+c]=Math.max(0,Math.min(255,original[offset+c]!+delta));
+					for(let c=0;c<3;c++)pixels[offset+c]=clampNumber(original[offset+c]!+delta, 0, 255);
 				}
 				processed+=4;if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}
 			}

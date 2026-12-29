@@ -5,6 +5,7 @@ import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import {
 	audioEditorStereoChannelHeightRatioAtPointer,
 } from './stereo-channel-height-runtime.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface StereoChannelDividerProps {
 	readonly enabled: boolean;
@@ -90,7 +91,7 @@ export function StereoChannelDivider({
 		}
 		event.preventDefault();
 		event.stopPropagation();
-		onCommit(Math.max(minimumRatio, Math.min(maximumRatio, nextRatio)));
+		onCommit(clampNumber(nextRatio, minimumRatio, maximumRatio));
 	};
 	return (
 		<div

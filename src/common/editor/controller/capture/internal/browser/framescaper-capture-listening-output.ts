@@ -4,6 +4,7 @@ import type {
 	FramescaperWorkletRecordingController,
 	FramescaperWorkletRecordingControllerFactory,
 } from './framescaper-browser-audio-recorder.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 export interface FramescaperCaptureListeningGain {
 	getGain(): number;
@@ -35,7 +36,7 @@ export function withFramescaperCaptureListeningOutput(
 		const update = () => {
 			if (released) return;
 			const gain = listening.getGain();
-			output.gain.setValueAtTime(Number.isFinite(gain) ? Math.max(0, Math.min(1, gain)) : 1, context.currentTime);
+			output.gain.setValueAtTime(Number.isFinite(gain) ? clampNumber(gain, 0, 1) : 1, context.currentTime);
 		};
 		let recorder: FramescaperWorkletRecordingController;
 		try {

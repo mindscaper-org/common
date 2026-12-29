@@ -14,6 +14,7 @@ import {
 	normalizeRational,
 	secondsToSampleFrame,
 } from './timeline-time.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Convert structured legacy XML AUP output directly into the current project model. */
 export function convertLegacyAupToProject(structure, options = {}) {
@@ -106,7 +107,7 @@ export function convertLegacyAupToProject(structure, options = {}) {
 				envelope: convertEnvelope(inputClip.envelope, trackRate, sampleRate, speedRatio, durationFrames, sourceStartFrame),
 				groupId: inputClip.groupId || null,
 				color: String(inputClip.color || 'auto'),
-				pitchCents: Math.max(-1_200, Math.min(1_200, Number(inputClip.pitchCents) || 0)),
+				pitchCents: clampNumber(Number(inputClip.pitchCents) || 0, -1_200, 1_200),
 				speedRatio,
 				preserveFormants: Boolean(inputClip.preserveFormants),
 				opaqueExtensions: inputClip.opaqueExtensions || {},
@@ -205,7 +206,7 @@ function convertEnvelope(points = [], inputRate, projectRate, speedRatio, maximu
 			),
 			projectRate,
 		),
-		value: Math.max(0, Math.min(16, Number(point.value) || 0)),
+		value: clampNumber(Number(point.value) || 0, 0, 16),
 	})).sort((left, right) => left.frame - right.frame)
 		.filter((point, index, values) => values[index + 1]?.frame !== point.frame);
 	return convertAudacityEnvelopeInterpolation(converted, 0, maximumFrame, 'from-native');

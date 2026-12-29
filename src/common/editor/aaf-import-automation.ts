@@ -4,6 +4,7 @@ import { timelineImportIssue, type TimelineInterchangeClip, type TimelineInterch
 import type { DeliveryReportItem } from './delivery-report.ts';
 import { interchangeMissingEffect } from './interchange-effect-state.ts';
 import { addRationals, multiplyRationals, roundRational, type Rational } from './timeline-time.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const GAIN = new Set(['94a82e9d6809d3118a380050040ef7d2', '95a82e9d6809d3118a380050040ef7d2']);
 const PAN = '93a82e9d6809d3118a380050040ef7d2';
@@ -79,7 +80,7 @@ export function aafApplyClipGain(clip: TimelineInterchangeClip, curve: AafImport
 	const valueAt = (frame: number) => {
 		const local = (frame + offset) / extent;
 		const gain = local < 0 || local > 1 ? 1 : evaluate(curve, local);
-		const product = gain * (envelope ? evaluate(envelope, frame) : 1), bounded = Math.max(0, Math.min(16, product));
+		const product = gain * (envelope ? evaluate(envelope, frame) : 1), bounded = clampNumber(product, 0, 16);
 		if (bounded !== product) clamped = true; return bounded;
 	};
 	const sorted = [...positions].sort((a, b) => a - b), output = new Map(sorted.map(frame => [frame, valueAt(frame)]));

@@ -1,6 +1,7 @@
 import { LimiterLookaheadPeakWindow } from './limiter-lookahead-peak-window.ts';
 import { IdleEffectGate } from './idle-effect-processing.ts';
 import { idleEffectHoldFrames } from './idle-effect-policy.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const PROCESSOR_NAME = 'kw-audio-dynamics';
 
@@ -91,6 +92,6 @@ function coefficient(seconds) {
 	return seconds > 0 ? Math.exp(-1 / (seconds * globalThis.sampleRate)) : 0;
 }
 function dbToGain(value) { return 10 ** (Number(value) / 20); }
-function clamp(value, minimum, maximum) { return Math.max(minimum, Math.min(maximum, value)); }
+function clamp(value, minimum, maximum) { return clampNumber(value, minimum, maximum); }
 
 if (typeof globalThis.registerProcessor === 'function') globalThis.registerProcessor(PROCESSOR_NAME, DynamicsProcessor);

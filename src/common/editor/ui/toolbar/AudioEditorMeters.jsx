@@ -19,6 +19,7 @@ import {
 	playbackMeterTicks,
 } from '../meter-settings.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export function AudacityAudioMeter({
 	copy,
@@ -60,7 +61,7 @@ export function AudacityAudioMeter({
 	const displayedValue = isEbu
 		? settings.ebuUnit === 'relative' ? absoluteDisplayedValue + 23 : absoluteDisplayedValue
 		: settings.type === 'amplitude'
-			? Math.max(0, Math.min(1, Number(meter?.peak) || 0))
+			? clampNumber(Number(meter?.peak) || 0, 0, 1)
 			: Math.max(-range, Math.min(0, peakDb));
 	const ticks = useMemo(() => isEbu
 		? ebuMeterTicks(settings.ebuScale, settings.ebuUnit, meterSize)

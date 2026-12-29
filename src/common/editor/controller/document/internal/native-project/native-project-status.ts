@@ -7,9 +7,10 @@ import type {
 } from '../../native-project-types.ts';
 import { setLocalizedStatus, type LocalizedPresentationMessage } from '../../../../../i18n/presentation-message.ts';
 import { percentagePresentationMessage } from '../../../../../i18n/presentation-progress.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 export function nativeProjectProgressMessage(progress: NativeProgress, prefix: string): string {
-	const percentage = Math.round(Math.max(0, Math.min(1, Number(progress?.value) || 0)) * 100);
+	const percentage = Math.round(clampNumber(Number(progress?.value) || 0, 0, 1) * 100);
 	return `${prefix} ${percentage}%`;
 }
 

@@ -15,6 +15,7 @@ import type { LocalAssistanceGuidedHighlightVideoSignalsV1 } from
 import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
 import { readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 const MAXIMUM_INDEX_RECORDS = 64;
 const MAXIMUM_MULTIPLY_ADDS = 10_000_000;
@@ -143,7 +144,7 @@ function centroid(vectors: readonly Float32Array[]): Float32Array | null {
 function unitDot(left: Float32Array, right: Float32Array): number {
 	let result = 0;
 	for (let index = 0; index < left.length; index += 1) result += left[index]! * right[index]!;
-	return Math.min(1, Math.max(0, result));
+	return clampNumber(result, 0, 1);
 }
 
 function quantize(value: number): number {

@@ -3,6 +3,7 @@ import type { DedicatedAudioEncodeSession } from '../dedicated-audio-encode-sess
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../large-audio-policy.ts';
 import { amrProfile, type AmrFormat } from './amr-profile.ts';
 import { amrStorageFrameBytes, amrStorageHeader } from './amr-storage.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export const AMR_WASM_BYTES = 368_992;
 export const AMR_WASM_SHA256 = 'fddd1182ebd5c6eb21fc453d6bca44f189dec9979c340d0b92c8e1a4f76b2a78';
@@ -40,7 +41,7 @@ export function bindAmrCodec(exports: WebAssembly.Exports) {
 			for (let index = 0; index < samples; index += 1) {
 				const sample = input.getFloat32(index * 4, true);
 				if (!Number.isFinite(sample)) throw new RangeError('AMR PCM contains a non-finite value.');
-				pcm[index] = Math.max(-32_768, Math.min(32_767, Math.round(sample * 32_768)));
+				pcm[index] = clampNumber(Math.round(sample * 32_768), -32_768, 32_767);
 			}
 			const length = encode(mode);
 			if (length !== amrStorageFrameBytes(format, mode) || packet[0] !== (mode << 3 | 4)) {

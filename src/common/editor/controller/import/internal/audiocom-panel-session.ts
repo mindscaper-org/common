@@ -9,6 +9,7 @@ import { restoreMediaListeningGainOnMetadata } from '../../../media-listening-ga
 import { AudiocomApiError, createAudiocomApiClient } from './audiocom-api-client.ts';
 import { createAudiocomUploadQueue } from './audiocom-upload-queue.ts';
 import { prepareAudiocomPreview } from './audiocom-original-preview.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 const emptySearch = () => ({ query: '', page: 1, hasNext: false, results: [], status: 'idle' as const });
 
@@ -206,7 +207,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 			}
 		},
 		setListeningPreferences(value, deviceId): void {
-			gain = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
+			gain = Number.isFinite(value) ? clampNumber(value, 0, 1) : 1;
 			const requestedDeviceId = deviceId.startsWith('native:') ? '' : deviceId;
 			const outputChanged = requestedDeviceId !== outputDeviceId;
 			outputDeviceId = requestedDeviceId;

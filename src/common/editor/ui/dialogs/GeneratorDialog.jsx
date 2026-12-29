@@ -26,6 +26,7 @@ import EditorHelpTooltip from '../EditorHelpTooltip.tsx';
 import { runAwaitedAudioEditorOperation } from '../workspace/audio-editor-workspace-runner.ts';
 import { generatorSelectionRestriction } from '../../generator-selection-admission.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 // Real hand-sent Morse runs from a beginner's five words per minute to about
 // sixty; the generator itself accepts more for scripted use.
@@ -411,7 +412,7 @@ function generatorDtmfSymbolCount(sequence) {
 
 export function generatorDtmfDurations(totalSeconds, dutyPercent, symbolCount) {
 	const total = Number(totalSeconds);
-	const duty = Math.max(1, Math.min(100, Number(dutyPercent))) / 100;
+	const duty = clampNumber(Number(dutyPercent), 1, 100) / 100;
 	const gaps = Math.max(0, symbolCount - 1);
 	const denominator = symbolCount + gaps * (1 - duty) / duty;
 	const toneSeconds = total / denominator;

@@ -26,6 +26,7 @@ import { createSpectrogramCanvasOptions } from './spectrogram-canvas-options.ts'
 import { spectrogramPcmContextClip } from './spectrogram-pcm-context.ts';
 import { useSpectrogramPcmTiles } from './useSpectrogramPcmTiles.ts';
 import { readTimelineMidiNotes } from './timeline-midi-notes.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const WAVEFORM_PCM_PREFETCH_BUCKET_PIXELS = 0.25;
 
@@ -450,10 +451,8 @@ function audioTrackRulerChannelCount({ projectionClips, projectedClips, sourceLo
 	const measuredSource = measuredProjectionClip?.sourceId
 		? sourceLookup.get(measuredProjectionClip.sourceId)
 		: null;
-	return Math.max(1, Math.min(2,
-		measuredClip?.audacityWaveform?.channels?.length
+	return clampNumber(measuredClip?.audacityWaveform?.channels?.length
 			|| measuredClip?.channelCount
 			|| measuredSource?.channelCount
-			|| 1,
-	));
+			|| 1, 1, 2);
 }

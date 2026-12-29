@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createSpectrumPlotProjector, SPECTRUM_PLOT_COLUMN_WIDTH, SPECTRUM_PLOT_HEIGHT, SPECTRUM_PLOT_WIDTH } from './spectrum-plot-geometry.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 type Axis = 'frequency' | 'level';
 type Range = readonly [number, number];
@@ -8,7 +9,7 @@ export type SpectrumView = Readonly<Record<Axis, Range>>;
 export type ReadSpectrumDb = (index: number) => number;
 export const DEFAULT_SPECTRUM_VIEW: SpectrumView = { frequency: [0, 1], level: [0, 1] };
 
-const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
+const clamp = (value: number, min: number, max: number): number => clampNumber(value, min, max);
 const width = ([start, end]: Range): number => end - start;
 
 function fit(start: number, span: number): Range {

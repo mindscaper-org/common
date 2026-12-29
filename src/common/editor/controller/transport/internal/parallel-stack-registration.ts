@@ -4,6 +4,7 @@ import { registerParallelStackPlayback, parallelStackWorkerCount, type ParallelS
 import { publishParallelStackStatus, readParallelStackPreferences, parallelStackConfigurationRevision, type ParallelStackPreferences } from '../../../engine/parallel-stack-preferences.ts';
 import type { ProjectGraph } from '../../../engine/project-graph.ts';
 import { getParametricEqWasmModule } from '../../../engine/effect-worklets.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 export interface ParallelStackRegistrationResources {
 	readonly preferences: () => ParallelStackPreferences;
@@ -19,7 +20,7 @@ const resources: ParallelStackRegistrationResources = {
 		const [{ compileParallelStackPlan }, { createParallelStackSession }] = await Promise.all([
 			import('../../../engine/parallel-stack-plan.ts'), import('./parallel-stack-session.ts'),
 		]);
-		const hardwareLimit = Math.max(1, Math.min(8, (globalThis.navigator?.hardwareConcurrency || 4) - 2));
+		const hardwareLimit = clampNumber((globalThis.navigator?.hardwareConcurrency || 4) - 2, 1, 8);
 		const workerCount = preferences.workerLimit === 'auto' ? hardwareLimit : Math.min(hardwareLimit, preferences.workerLimit);
 		const plan = compileParallelStackPlan(request.project, {
 			sampleRate: request.context.sampleRate, workerCount,

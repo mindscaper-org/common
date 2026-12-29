@@ -11,6 +11,7 @@ import { feedbackFailure, usePresentationFeedback } from '../presentation-feedba
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface Props {
 	readonly controller: { readonly actions: { readonly trackPlaylists: ReturnType<typeof createTrackPlaylistActionFacade> } };
@@ -95,7 +96,7 @@ export default function TrackPlaylistsDialog({ controller, snapshot, copy, onClo
 			</div>
 			{playlists.length === 0 ? <p>{text.empty}</p> : <>
 				<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{text.list}</EditorControlLabel>
-					<select size={Math.min(8, Math.max(2, playlists.length))} value={selected?.id ?? ''} disabled={blocked}
+					<select size={clampNumber(playlists.length, 2, 8)} value={selected?.id ?? ''} disabled={blocked}
 						onChange={event => { const id = event.currentTarget.value; setSelectedId(id); setName(playlists.find(entry => entry.id === id)?.name ?? ''); }}>
 						{playlistOptions(playlists, collection?.activeId, text.active).map(entry => <option key={entry.id} value={entry.id}>
 							{entry.label}

@@ -2,6 +2,7 @@
 
 import { productionStripMeterIndex } from './production-strip-meter-index.ts';
 import type { StripMeterSnapshot } from '../production-audio/strip-meter-session.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface ScalarMeterSnapshot {
 	readonly dbfs?: number;
@@ -37,7 +38,7 @@ export function meterChannelReadings(meter: ChannelMeterSource): readonly Readon
 
 function channelReading(db: number, peak?: number): Readonly<{ level: number; clipped: boolean }> {
 	return {
-		level: Number.isFinite(db) ? Math.max(0, Math.min(100, (db + 60) / 60 * 100)) : 0,
+		level: Number.isFinite(db) ? clampNumber((db + 60) / 60 * 100, 0, 100) : 0,
 		clipped: peak === undefined ? Number.isFinite(db) && db >= 0 : peak >= 1,
 	};
 }

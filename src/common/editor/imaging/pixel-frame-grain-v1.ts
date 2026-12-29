@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { prepareGrainEffectV1, grainNoiseV1, grainOffsetV1 } from '../video-grain-v1.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface GrainPixelFrameV1{readonly descriptor:Readonly<PixelFrameDescriptorV1>;readonly pixels:Uint8Array<ArrayBuffer>}
 const CHECK=AbortSignal.prototype.throwIfAborted;
@@ -30,7 +31,7 @@ export async function withGrainPixelFrameV1<Result>(value:unknown,consume:(frame
 				check();const offset=4*(y*width+x);
 				if(pixels[offset+3]!==0){
 					const red=pixels[offset]!,green=pixels[offset+1]!,blue=pixels[offset+2]!,delta=grainOffsetV1(effect,red,green,blue,grainNoiseV1(effect,x,y));
-					pixels[offset]=Math.max(0,Math.min(255,red+delta));pixels[offset+1]=Math.max(0,Math.min(255,green+delta));pixels[offset+2]=Math.max(0,Math.min(255,blue+delta));
+					pixels[offset]=clampNumber(red+delta, 0, 255);pixels[offset+1]=clampNumber(green+delta, 0, 255);pixels[offset+2]=clampNumber(blue+delta, 0, 255);
 				}
 				processed+=4;if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}
 			}

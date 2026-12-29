@@ -4,6 +4,7 @@ import { compileInterpolationCurve, evaluateInterpolationCurveAtExactPosition, t
 import { compareRationals, type Rational } from './timeline-time.ts';
 import { normalizeMotionProperty, type MotionPath, type MotionPathProperty, type MotionProperty, type MotionScalarProperty, type MotionVector2, type MotionVector3, type MotionColor } from './motion-property.ts';
 import { freezeMotionValue } from './motion-values.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export type MotionStatePropertyResolver = (property: MotionProperty, path: string, position: Rational, base: (position: Rational) => MotionPropertyValue) => MotionPropertyValue;
 export type MotionPropertyValue = number | MotionVector2 | MotionVector3 | MotionColor | MotionPath;
@@ -24,7 +25,7 @@ export function compileMotionProperty(value: unknown): (position: Rational) => M
 		const channels = property.value.map((channel, index) => {
 			const curve = property.curves[index];
 			const result = curve == null ? channel : evaluateCurve(curve, position);
-			return property.kind === 'color' ? Math.min(1, Math.max(0, result)) : result;
+			return property.kind === 'color' ? clampNumber(result, 0, 1) : result;
 		});
 		return Object.freeze(channels) as unknown as MotionVector2 | MotionVector3 | MotionColor;
 	};

@@ -14,6 +14,7 @@ import { parallelChannelMatrix } from './parallel-stack-routing.ts';
 import type { EngineProject, EngineGainOwner } from './types.ts';
 import type { ParallelStackPlan, ParallelStackTask, ParallelStackTrack, ParallelStackTap,
 	ParallelStackOutput, ParallelStackEdge } from './parallel-stack-types.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface ParallelStackPlanOptions {
 	readonly parametricEqWasmModule?: WebAssembly.Module;
@@ -83,7 +84,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 		keys.set(key, tasks.length);
 		tasks.push({ kind: 'stack', key, worker: 0, dependencies: [], channels, inputPlanes, prePlanes, postPlanes,
 			inputDelayFrames: inputPlanes.length ? pdc.nodeInputLatencyFrames.get(key) ?? 0 : 0,
-			effects, edges: [], gain: finite(owner.gain, 1), pan: Math.max(-1, Math.min(1, finite(owner.pan, 0))),
+			effects, edges: [], gain: finite(owner.gain, 1), pan: clampNumber(finite(owner.pan, 0), -1, 1),
 			gate: !owner.mute && audible(key) ? 1 : 0, vca: controls.vcaGain(key), outputDelayFrames: 0 });
 		const scope = controls.scope(ref);
 		stripTaps.push({ key, ref, scope, planes: postPlanes, channels: postPlanes.length });
@@ -94,7 +95,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 		addStack({ kind: 'track', id: track.id }, track, widths.get(track.id) ?? 2);
 	}
 	for (const strip of mixerNodes) addStack({ kind: 'mixer-node', id: strip.id }, strip, strip.channelCount);
-	addStack({ kind: 'master' }, project.master ?? {}, Math.max(1, Math.min(32, Math.trunc(project.masterChannels ?? 2))));
+	addStack({ kind: 'master' }, project.master ?? {}, clampNumber(Math.trunc(project.masterChannels ?? 2), 1, 32));
 	for (const output of graph.outputs) {
 		const planes = reserve(output.channelCount);
 		const key = `output:${output.id}`;

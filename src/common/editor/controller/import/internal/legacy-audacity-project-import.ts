@@ -3,6 +3,7 @@
 import { formatPresentationMessage, setLocalizedStatus, type LocalizedPresentationMessage } from '../../../../i18n/presentation-message.ts';
 import { percentagePresentationMessage } from '../../../../i18n/presentation-progress.ts';
 import { isCurrentAssertion } from '../../shared/lifecycle.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 /** The runtime a legacy Audacity project import reads. */
 export interface LegacyAudacityImportRuntime {
@@ -59,7 +60,7 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 			if (!Number.isFinite(rawValue)) return;
 			const ratio = rawValue <= 1 ? rawValue : rawValue / 100;
 			options.reportProgress?.(ratio);
-			setStatus(`${copy.aupImporting} ${Math.max(0, Math.min(100, Math.round(ratio * 100)))}%`, undefined,
+			setStatus(`${copy.aupImporting} ${clampNumber(Math.round(ratio * 100), 0, 100)}%`, undefined,
 				percentagePresentationMessage(ratio, { key: 'aupImporting', fallback: copy.aupImporting }));
 		}
 		assertImportProjectCurrent();

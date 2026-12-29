@@ -9,6 +9,7 @@ export { findNearestAudioZeroCrossing } from './zero-crossing.js';
 export { ANALYSIS_FLOOR_DB, amplitudeToDb, calculateAudioSpectrum } from './audio-spectrum.ts';
 import { amplitudeToDb, validateAnalysisChannels } from './audio-spectrum.ts';
 import { createAcxNoiseFloorAnalyzer } from './acx-noise-floor.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /**
  * @typedef {Object} AudioAnalysisResult
@@ -161,7 +162,7 @@ export function createStreamingAudioAnalyzer(options = {}) {
 	function calculateCorrelation() {
 		if (channelCount < 2 || frameCount < 2) return null;
 		const denominator = Math.sqrt(Math.max(0, leftVariance) * Math.max(0, rightVariance));
-		return denominator > 0 ? Math.max(-1, Math.min(1, covariance / denominator)) : null;
+		return denominator > 0 ? clampNumber(covariance / denominator, -1, 1) : null;
 	}
 
 	const api = Object.freeze({ push, finish });

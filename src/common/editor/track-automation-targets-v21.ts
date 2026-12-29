@@ -12,6 +12,7 @@ import {
 	type ParameterDescriptor,
 } from './parameter-address.ts';
 import { projectStripPanAvailable } from './terminal-channel-widths.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -333,7 +334,7 @@ function humanize(value: string): string {
 }
 
 function unit(value: number): number {
-	return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+	return clampNumber(Number.isFinite(value) ? value : 0, 0, 1);
 }
 
 function record(value: unknown): DataRecord | null {

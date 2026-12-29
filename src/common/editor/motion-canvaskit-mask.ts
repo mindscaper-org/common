@@ -4,6 +4,7 @@ import { motionCanvasKitPath } from './motion-canvaskit-path.ts';
 import { rasterMotionCanvasKitSurface } from './motion-canvaskit-surface.ts';
 import { estimateMotionMaskWorkingBytes, motionMaskRasterWindow, type MotionEvaluatedMask, type MotionMaskRasterTarget } from './motion-mask-rendering.ts';
 import { assertMotionWorkingBudget, MOTION_DEFAULT_WORKING_BYTES } from './motion-render-budget.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Closed filled coverage, round expansion/contraction, then an anisotropic local Gaussian. */
 export function rasterMotionCanvasKitMask(kit: CanvasKit, mask: MotionEvaluatedMask, target: MotionMaskRasterTarget, signal?: AbortSignal): void {
@@ -32,7 +33,7 @@ export function rasterMotionCanvasKitMask(kit: CanvasKit, mask: MotionEvaluatedM
 		});
 		signal?.throwIfAborted();
 		for (let y = 0; y < target.height; y++) for (let x = 0; x < target.width; x++) {
-			target.coverage[y * target.width + x] = Math.max(0, Math.min(1, surface.pixels[((y + window.padding) * window.width + x + window.padding) * 4 + 3]!));
+			target.coverage[y * target.width + x] = clampNumber(surface.pixels[((y + window.padding) * window.width + x + window.padding) * 4 + 3]!, 0, 1);
 		}
 	} finally { blur?.delete(); layerBrush.delete(); brush.delete(); path.delete(); }
 }

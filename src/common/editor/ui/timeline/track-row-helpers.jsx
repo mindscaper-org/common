@@ -8,11 +8,12 @@ import {
 import { audioEditorStereoChannelGeometry } from './stereo-channel-height-runtime.ts';
 import { samplePointerAmplitude } from './sample-pointer-amplitude.ts';
 import { samplePointerSourceAmplitude } from './sample-pointer-source-amplitude.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 /** @param {number | null} [lockedChannel] */
 export function samplePointAtPointer(event, lane, clip, source, frameAtClientX, lockedChannel = null) {
 	const rect = lane.getBoundingClientRect();
-	const channelCount = Math.max(1, Math.min(2, Number(source.channelCount) || 1));
+	const channelCount = clampNumber(Number(source.channelCount) || 1, 1, 2);
 	const requestedBodyTop = Number(lane.dataset?.channelBodyTop);
 	const bodyTop = Number.isFinite(requestedBodyTop)
 		? Math.max(0, Math.min(rect.height, requestedBodyTop))
@@ -60,7 +61,7 @@ export function renderAmplitudeRulers(
 	zoom = DEFAULT_WAVEFORM_RULER_STATE.zoom,
 	channelHeightRatio = 0.5,
 ) {
-	const normalizedChannelCount = Math.max(1, Math.min(2, Number(channelCount) || 1));
+	const normalizedChannelCount = clampNumber(Number(channelCount) || 1, 1, 2);
 	const channelGeometry = normalizedChannelCount === 2
 		? audioEditorStereoChannelGeometry(height, channelHeightRatio)
 		: [{ top: 0, height }];
@@ -117,7 +118,7 @@ export function renderFrequencyRulers(
 	scale,
 	channelHeightRatio = 0.5,
 ) {
-	const normalizedChannelCount = Math.max(1, Math.min(2, Number(channelCount) || 1));
+	const normalizedChannelCount = clampNumber(Number(channelCount) || 1, 1, 2);
 	const channelGeometry = normalizedChannelCount === 2
 		? audioEditorStereoChannelGeometry(height, channelHeightRatio)
 		: [{ top: 0, height }];
@@ -134,5 +135,5 @@ export function renderFrequencyRulers(
 }
 
 export function clamp(value, minimum, maximum) {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

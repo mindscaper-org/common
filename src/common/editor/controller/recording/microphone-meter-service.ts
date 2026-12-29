@@ -8,6 +8,7 @@ export type { MicrophoneMeterInputReplacement } from './internal/microphone-mete
 import type { RoutedInputLoudnessMeter } from './recording-transaction-types.ts';
 
 import type { RecordingDeviceRoute, RecordingRouteLike, AudioNodePort, AnalyserNodePort, MeterAudioContext, NodeLoudnessMeter, MicrophoneMeterSession, MicrophoneMeterDependencies, MicrophoneMeterService } from './internal/microphone-meter-types.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 export type { RecordingDeviceRoute, MicrophoneMeterState, MeterMediaStream, InputLoudnessMeter, MicrophoneMeterSession, MicrophoneMeterDependencies, MicrophoneMeterService } from './internal/microphone-meter-types.ts';
 
 export function createMicrophoneMeterService(
@@ -469,7 +470,7 @@ export function createMicrophoneMeterService(
 		const dbfs = reading && typeof reading === 'object'
 			? Number((reading as Readonly<{ dbfs?: unknown }>).dbfs)
 			: Number.NaN;
-		state.inputMeterDb = Number.isFinite(dbfs) ? Math.max(-60, Math.min(0, dbfs)) : -60;
+		state.inputMeterDb = Number.isFinite(dbfs) ? clampNumber(dbfs, -60, 0) : -60;
 		dependencies.publishTelemetrySnapshot();
 	}
 

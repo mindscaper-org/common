@@ -4,6 +4,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { Knob, type KnobProps } from '@soundscaper/design-system/Knob';
 import { audacityKnobPosition, audacityKnobValue } from './audacity-knob-warp.ts';
 import './AudacityParameterKnob.css';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 interface AudacityParameterKnobProps extends KnobProps {
 	readonly defaultValue?: number;
@@ -14,7 +15,7 @@ export default function AudacityParameterKnob({
 	value = 0, min = 0, max = 1, step = 1, defaultValue, label,
 	disabled = false, onChange, onGestureStart, onGestureEnd, onGestureCancel,
 }: AudacityParameterKnobProps) {
-	const actual = Math.max(min, Math.min(max, value));
+	const actual = clampNumber(value, min, max);
 	const position = audacityKnobPosition(actual, min, max, defaultValue);
 	const keyboardGesture = useRef(false);
 	const keyboardValue = useRef(actual);
@@ -47,7 +48,7 @@ export default function AudacityParameterKnob({
 			event.preventDefault();
 			event.stopPropagation();
 			finishKeyboardGesture();
-			const next = Math.max(min, Math.min(max, defaultValue));
+			const next = clampNumber(defaultValue, min, max);
 			onGestureStart?.(actual);
 			onChange(next);
 			onGestureEnd?.(next);

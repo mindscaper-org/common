@@ -9,6 +9,7 @@ import { hindenburgTime, hindenburgRequired, hindenburgNumber, hindenburgGain, h
 import { timelineImportIssue, TIMELINE_INTERCHANGE_MAXIMUM_BYTES, TIMELINE_INTERCHANGE_MAXIMUM_DEPTH,
 	TIMELINE_INTERCHANGE_MAXIMUM_ITEMS, type TimelineInterchangeDocument, type TimelineInterchangeTrack,
 	type TimelineInterchangeClip, type TimelineInterchangeMedia } from './timeline-interchange-types.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const REGION_ATTRIBUTES = new Set(['Ref', 'Name', 'Start', 'Length', 'Offset', 'Gain', 'ClipGain', 'Muted', 'FadeIn', 'FadeOut', 'IsMusic', 'UseTranscription']);
 
@@ -85,7 +86,7 @@ export function parseHindenburgDocument(text: string): TimelineInterchangeDocume
 			report('track-gain-omitted', 'A track carrying both Volume and legacy Gain uses Volume; the additional gain control is not imported.');
 		}
 		tracks.push({ id: `track-${index}`, name: track.attributes.Name ?? '', kind: 'audio', clips,
-			gain: hindenburgGain(track.attributes.Volume ?? track.attributes.Gain), pan: -Math.max(-1, Math.min(1, pan)),
+			gain: hindenburgGain(track.attributes.Volume ?? track.attributes.Gain), pan: -clampNumber(pan, -1, 1),
 			mute: hindenburgFlag(track.attributes.Muted), solo: hindenburgFlag(track.attributes.Solo) });
 		if (hindenburgChild(track, 'Plugins')?.children.length) report('processing-omitted', 'Hindenburg plug-ins, voice profiles and other track processing are not imported.');
 		unknownChildren(track, ['Region', 'Plugins']);

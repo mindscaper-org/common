@@ -5,6 +5,7 @@
 
 import { createBitcrusherProcessor } from './first-party-effects/bitcrusher/dsp.js';
 import { EffectPlaybackRun, effectPlaybackRunParameter } from './effect-playback-run.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const PROCESSOR_NAME = 'kw-audio-bitcrusher';
 
@@ -16,7 +17,7 @@ export class BitcrusherProcessor extends (globalThis.AudioWorkletProcessor || cl
 		const settings = options.processorOptions || {};
 		this.processor = createBitcrusherProcessor({
 			sampleRate: globalThis.sampleRate,
-			channelCount: Math.min(32, Math.max(1, Number(settings.channelCount) || 2)),
+			channelCount: clampNumber(Number(settings.channelCount) || 2, 1, 32),
 			params: settings.params || {},
 			seed: settings.seed,
 		});

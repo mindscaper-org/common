@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { writeLinearKernelPixelV1 } from './linear-kernel-planes-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface LinearRepairSampleV1 { red: number; green: number; blue: number; alpha: number; }
 
@@ -27,7 +28,7 @@ export function sampleLinearRepairDonorV1(original: Float32Array<ArrayBuffer>, w
 export function blendLinearRepairSampleV1(output: Float32Array<ArrayBuffer>, offset: number,
 	sample: LinearRepairSampleV1, amount: number): void {
 	if (output[offset + 3] === 0 || sample.alpha === 0 || amount === 0) return;
-	const weight = Math.max(0, Math.min(1, amount * sample.alpha));
+	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;
 	const before = 1 - weight;
 	writeLinearKernelPixelV1(output, offset, weight === 1 ? sample.red : before * output[offset]! + weight * sample.red,

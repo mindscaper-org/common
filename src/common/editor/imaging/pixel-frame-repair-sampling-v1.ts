@@ -2,6 +2,7 @@
 
 import { createManagedSdrLinearByteEncoderV1 } from '../video-color-byte-encoding.ts';
 import type { ImageDevelopRepairSpotPlanV1 } from './image-develop-repair-plan-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface RepairLinearSampleV1 { red: number; green: number; blue: number; alpha: number; }
 export const encodeRepairLinearByteV1 = createManagedSdrLinearByteEncoderV1('srgb');
@@ -45,7 +46,7 @@ export function repairCoverageV1(plan: ImageDevelopRepairSpotPlanV1, x: number, 
 export function blendRepairSampleV1(output: Uint8Array<ArrayBuffer>, offset: number,
 	sample: RepairLinearSampleV1, amount: number): void {
 	if (output[offset + 3] === 0 || sample.alpha === 0 || amount === 0) return;
-	const weight = Math.max(0, Math.min(1, amount * sample.alpha));
+	const weight = clampNumber(amount * sample.alpha, 0, 1);
 	if (weight === 0) return;
 	const beforeRed = decodeRepairByteV1(output[offset]!);
 	const beforeGreen = decodeRepairByteV1(output[offset + 1]!);
@@ -55,4 +56,4 @@ export function blendRepairSampleV1(output: Uint8Array<ArrayBuffer>, offset: num
 	output[offset + 2] = encodeRepairLinearByteV1(clamp(beforeBlue + weight * (clamp(sample.blue) - beforeBlue)));
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

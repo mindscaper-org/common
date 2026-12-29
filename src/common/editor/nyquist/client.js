@@ -9,6 +9,7 @@ import {
 import { WorkerRequestBroker, normalizeWorkerRequestTimeout } from '../worker-request-broker.ts';
 import { createWorkerRequestId } from '../worker-protocol.ts';
 import { createWorkerAbortError, deserializeWorkerError } from '../worker-error-transport.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 let nextJobId = 1;
 
@@ -118,7 +119,7 @@ export class NyquistEvaluationClient {
 				return;
 			}
 			try {
-				job.onProgress?.(Math.max(0, Math.min(1, progress)));
+				job.onProgress?.(clampNumber(progress, 0, 1));
 			} catch (error) {
 				this.requests.reject(job.id, error);
 			}

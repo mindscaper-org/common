@@ -7,6 +7,7 @@ import {
 } from '../../foundation/closed-domain-value.ts';
 import { canonicalStripRefKey, normalizeStripRef } from '../parameter-address.ts';
 import type { StripRef } from '../parameter-address.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface StripChannelMeterSnapshot {
 	readonly label: string;
@@ -218,7 +219,7 @@ export function stereoCorrelation(channels: readonly Float32Array[]): number | n
 function correlationOf(cross: number, leftSquares: number, rightSquares: number): number | null {
 	const denominator = Math.sqrt(leftSquares * rightSquares);
 	if (denominator === 0) return null;
-	return Math.max(-1, Math.min(1, cross / denominator));
+	return clampNumber(cross / denominator, -1, 1);
 }
 
 function normalizedPhaseDegrees(correlation: number): number {

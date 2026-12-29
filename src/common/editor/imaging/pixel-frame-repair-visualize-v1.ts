@@ -6,6 +6,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameLimitsV1, type PixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { decodeRepairByteV1 } from './pixel-frame-repair-sampling-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Original edge contrast aid, not automatic dust detection. Partial alpha
  * establishes eligibility without a second attenuation; hidden RGB is ignored.
@@ -41,7 +42,7 @@ export async function withRepairSpotsVisualizePixelFrameV1<Result>(value: unknow
 					if (original[neighbor + 3] !== 0) contrast = Math.max(contrast, Math.abs(center - luma(neighbor)));
 				}
 			}
-			const intensity = Math.round(255 * Math.max(0, Math.min(1, 4 * (contrast - threshold))));
+			const intensity = Math.round(255 * clampNumber(4 * (contrast - threshold), 0, 1));
 			pixels[offset] = intensity; pixels[offset + 1] = intensity; pixels[offset + 2] = intensity; pixels[offset + 3] = 255;
 			if (budget.visit()) await budget.yield();
 		}

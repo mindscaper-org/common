@@ -22,6 +22,7 @@ import type { FramescaperNativeServicesBridge } from '../framescaper-native-serv
 import type { FramescaperNativeServicesCopy } from '../framescaper-native-services-copy.ts';
 import { canAppendOpenFxInteractEvent } from './openfx-interact-replay-admission.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 type OfxInteractModifier = 'alt' | 'control' | 'meta' | 'shift';
 type UnsequencedOfxInteractEvent =
@@ -326,4 +327,4 @@ function paint(canvas: HTMLCanvasElement | null, rgba: Uint8Array): void {
 	image.data.set(rgba); context.putImageData(image, 0, 0);
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

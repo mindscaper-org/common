@@ -11,6 +11,7 @@ import {
 	type SpectrogramScale,
 } from './geometry.ts';
 import type { TimelineClipVisualController, TimelineWaveformClip } from './waveform-view-model.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface FrequencyBand {
 	readonly minimumFrequency: number;
@@ -49,7 +50,7 @@ export function moveSpectralBandCenter<T extends FrequencyBand>(
 	}
 	const extent = spectrogramScaleValue(maximum, scale) - spectrogramScaleValue(minimum, scale);
 	const bandWidth = spectrogramScaleValue(band.maximumFrequency, scale) - spectrogramScaleValue(band.minimumFrequency, scale);
-	const width = Math.max(0, Math.min(1, bandWidth / extent));
+	const width = clampNumber(bandWidth / extent, 0, 1);
 	const center = spectrogramFrequencyFraction(requestedCenter, scale, minimum, maximum);
 	const start = Math.max(0, Math.min(1 - width, center - width / 2));
 	return {
@@ -95,7 +96,7 @@ export function spectralSelectionPeaks(channels: readonly Float32Array[], sample
 			const center = Math.log(value);
 			const right = Math.log(Math.max(1e-30, power[index + 1] ?? 0));
 			const curvature = left - 2 * center + right;
-			const offset = curvature === 0 ? 0 : Math.max(-0.5, Math.min(0.5, 0.5 * (left - right) / curvature));
+			const offset = curvature === 0 ? 0 : clampNumber(0.5 * (left - right) / curvature, -0.5, 0.5);
 			peaks.push((index + (Math.abs(offset) < 0.01 ? 0 : offset)) * sampleRate / size);
 		}
 	}

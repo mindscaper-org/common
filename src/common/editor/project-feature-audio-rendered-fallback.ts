@@ -32,6 +32,7 @@ import type {
 	ProjectFeatureAudioTrackRenderFallback,
 	ProjectFeatureRequirementsReport,
 } from './project-feature-requirements.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export const PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS = Object.freeze({
 	track: 'soundscaper:rendered-audio-fallback:track',
@@ -275,7 +276,7 @@ function renderedTrack(sampleRate: number): RecordValue {
 		color: '#4f87c8',
 		spectrogram: Object.freeze({
 			scale: 'logarithmic',
-			minimumFrequency: Math.min(20, Math.max(0, sampleRate / 4)),
+			minimumFrequency: clampNumber(sampleRate / 4, 0, 20),
 			maximumFrequency: Math.min(20_000, sampleRate / 2),
 			windowSize: 2_048,
 			windowType: 'hann',

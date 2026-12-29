@@ -3,6 +3,7 @@
 import { LARGE_AUDIO_DURATION_SECONDS, LARGE_AUDIO_PCM_CHUNK_FRAMES } from '../large-audio-policy.ts';
 import type { LegacyAudioEncoder } from './legacy-audio-codec.ts';
 import { validateLegacyAudioExportProfile, type G711WaveFormat } from './legacy-audio-profile.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCount, bitrateKbps }: Readonly<{
 	format: G711WaveFormat;
@@ -34,7 +35,7 @@ export function openG711WaveEncoder({ format, frameCount, sampleRate, channelCou
 			for (let index = 0; index < frames; index++) {
 				const sample = bytes.getFloat32(index * 4, true);
 				if (!Number.isFinite(sample)) throw new RangeError('The export includes non-finite PCM.');
-				result[prefix + index] = encode(Math.max(-32768, Math.min(32767, Math.round(sample * 32768))));
+				result[prefix + index] = encode(clampNumber(Math.round(sample * 32768), -32768, 32767));
 			}
 			written += frames;
 			return result;

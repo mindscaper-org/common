@@ -5,6 +5,7 @@ import type {
 	FramescaperCaptureLevelMonitor,
 	FramescaperCapturePreviewSurface,
 } from '../../framescaper-capture-session-types.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 interface BrowserCaptureAudioNode { disconnect(): void }
 
@@ -90,7 +91,7 @@ export async function createBrowserFramescaperCaptureLevelMonitor<Stream, Track>
 					analyser.getFloatTimeDomainData(samples);
 					for (const value of samples) sum += value * value;
 				}
-				level = Math.max(0, Math.min(1, Math.sqrt(sum / (samples.length * analysers.length))));
+				level = clampNumber(Math.sqrt(sum / (samples.length * analysers.length)), 0, 1);
 			} catch {
 				level = null;
 			}

@@ -5,6 +5,7 @@ import {
 	TimeCode,
 	type TimeCodeFormat,
 } from '@soundscaper/design-system/TimeCode';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export type AudioEditorTimeUnit = 'seconds' | 'milliseconds' | 'samples' | 'frames';
 
@@ -196,7 +197,7 @@ export function timeCodeSecondsToEditorValue(
 export function clampAudioEditorTimeValue(value: number, minimum: number, maximum: number): number {
 	finiteTimeValue(value);
 	if (minimum > maximum) throw new RangeError('A timecode input minimum cannot exceed its maximum.');
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }
 
 export function audioEditorProjectSampleRate(value: unknown): number {

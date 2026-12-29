@@ -13,6 +13,7 @@ import {
 } from './aup-legacy-block-budget.ts';
 import { legacyAupDataFileCustody } from './aup-legacy-file-custody.ts';
 import { indexLegacyAupFiles, normalizedPath } from './aup-legacy-file-index.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export {
 	decodeAuBlockFile,
@@ -423,4 +424,4 @@ function isBlockAdmissionError(error) { return /^(?:PROJECT_BLOCK_|PROJECT_PCM_L
 function finite(value) { const number = Number(value); return Number.isFinite(number) ? number : 0; }
 function nonNegative(value) { return Math.max(0, finite(value)); }
 function positive(value, fallback) { const number = Number(value); return Number.isFinite(number) && number > 0 ? number : fallback; }
-function clamp(value, minimum, maximum) { return Math.max(minimum, Math.min(maximum, value)); }
+function clamp(value, minimum, maximum) { return clampNumber(value, minimum, maximum); }

@@ -13,6 +13,7 @@ import type { UnifiedExactLinearSourceFrame } from './unified-exact-linear-sourc
 import type { UnifiedExactRenderRgbaFrameV13 } from './unified-exact-render-finishing-consumers-v13.ts';
 import { compositeNormalLinearPixels, encodeNormalLinearPixelsOverBackground } from './unified-exact-linear-normal-composition.ts';
 import { encodeLinearOutputPixels } from './unified-exact-linear-output-pixels.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export interface UnifiedExactLinearPremultipliedFrameV13 {
 	readonly width: number;
@@ -530,4 +531,4 @@ function unit(value: unknown, name: string): number {
 	return Object.is(value, -0) ? 0 : value;
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

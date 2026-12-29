@@ -9,6 +9,7 @@ import { runtimeTimelineAnnotationExtent } from '../runtime-timeline-annotation-
 import { takeCompPromotedEndFrame } from '../take-comp-content-range.ts';
 import { STAFFPAD_MINIMUM_RATIO, STAFFPAD_MAXIMUM_RATIO } from '../staffpad/parameters.js';
 import type { EngineClip, EngineProject } from './types.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 export const DEFAULT_SAMPLE_RATE = 48_000;
 export const MAX_EFFECT_TAIL_SECONDS = 10;
@@ -16,9 +17,7 @@ export const PLAY_AT_SPEED_MINIMUM_RATE = 0.01;
 export const PLAY_AT_SPEED_MAXIMUM_RATE = 3;
 export const PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES = AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES;
 
-export function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
-}
+export { clamp };
 
 export function finite(value: unknown, fallback: number): number {
 	return typeof value === 'number' && Number.isFinite(value) ? value : fallback;

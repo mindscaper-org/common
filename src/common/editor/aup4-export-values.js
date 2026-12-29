@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { scaleSampleFrame, secondsToSampleFrame } from './timeline-time.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 // Scalar guards, frame arithmetic and the error shape the AUP4 exporter
 // validates every snapshot value through. Split out of aup4-export.js to keep
@@ -36,7 +37,7 @@ export function finiteNonNegative(value, fallback) {
 
 export function boundedFrame(value, maximum) {
 	const number = Number(value);
-	return Number.isSafeInteger(number) ? Math.max(0, Math.min(maximum, number)) : 0;
+	return Number.isSafeInteger(number) ? clampNumber(number, 0, maximum) : 0;
 }
 
 export function nonNegativeFrame(value, name) {

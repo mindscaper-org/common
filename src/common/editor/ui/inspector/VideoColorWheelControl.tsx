@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../../foundation/closed-domain-value.ts';
 import VideoEffectNumberInput from './VideoEffectNumberInput.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface VideoColorWheelValueV1 { readonly hue: number; readonly saturation: number; readonly luminance: number }
 export interface VideoColorWheelControlCopy {
@@ -134,7 +135,7 @@ export default function VideoColorWheelControl(props: Readonly<VideoColorWheelCo
 				const step = event.shiftKey ? 10 : 1, next = { ...draft.current };
 				if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
 					const hue = next.hue + (event.key === 'ArrowLeft' ? -step : step); next.hue = ((hue + 540) % 360) - 180;
-				} else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') next.saturation = Math.max(0, Math.min(100, next.saturation + (event.key === 'ArrowUp' ? step : -step)));
+				} else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') next.saturation = clampNumber(next.saturation + (event.key === 'ArrowUp' ? step : -step), 0, 100);
 				else if (event.key === 'Home') next.saturation = 0;
 				else if (event.key === 'End') next.saturation = 100;
 				else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancel(); return; }

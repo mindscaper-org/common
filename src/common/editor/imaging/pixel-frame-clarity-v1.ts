@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { CLARITY_BINOMIAL_V1, clarityLumaByteV1, clarityAdjustmentV1, prepareClarityEffectV1 } from '../video-clarity-v1.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameDescriptorV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface ClarityPixelFrameV1 { readonly descriptor: Readonly<PixelFrameDescriptorV1>; readonly pixels: Uint8Array<ArrayBuffer> }
 const CHECK = AbortSignal.prototype.throwIfAborted;
@@ -39,7 +40,7 @@ export async function withClarityPixelFrameV1<Result>(value: unknown,
 						weight+=w;sum+=w*clarityLumaByteV1(original[n]!,original[n+1]!,original[n+2]!);
 					}
 					const adjustment=clarityAdjustmentV1(effect,clarityLumaByteV1(original[offset]!,original[offset+1]!,original[offset+2]!),sum,weight);
-					for(let channel=0;channel<3;channel++) pixels[offset+channel]=Math.max(0,Math.min(255,original[offset+channel]!+adjustment));
+					for(let channel=0;channel<3;channel++) pixels[offset+channel]=clampNumber(original[offset+channel]!+adjustment, 0, 255);
 				}
 				processed+=4;
 				if(processed>=256*1024){await new Promise<void>(resolve=>{setTimeout(resolve,0);});processed=0;check();}

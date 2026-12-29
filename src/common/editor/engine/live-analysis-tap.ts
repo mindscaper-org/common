@@ -2,6 +2,7 @@
 
 import { addNode, connect, getTransientNodes, releaseTransientNodes } from './audio-node-utils.ts';
 import type { ProjectGraph } from './project-graph.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface LiveAnalysisTap {
 	readonly spectrum: AnalyserNode | null;
@@ -41,7 +42,7 @@ export function ensureLiveAnalysisTap(
 			connect(source, spectrum);
 		}
 		if (typeof context.createChannelSplitter === 'function' && typeof context.createAnalyser === 'function') {
-			const width = Math.min(32, Math.max(1, graph.productionStripAnalysersV21?.get('master')?.analysers.length || 2));
+			const width = clampNumber(graph.productionStripAnalysersV21?.get('master')?.analysers.length || 2, 1, 32);
 			splitter = addNode(nodes, context.createChannelSplitter(width));
 			connect(source, splitter);
 			for (let channel = 0; channel < width; channel++) {

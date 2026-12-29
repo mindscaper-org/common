@@ -6,6 +6,7 @@ import {
 import { mountVideoFrameCaptureElement, releaseVideoFrameCaptureElement } from './video-frame-capture-element.ts';
 import { seekVideoFrameForCapture } from './video-frame-capture-seek.ts';
 import { createVideoThumbnailKeyframeSelector } from './video-thumbnail-keyframes.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export const AUDIO_EDITOR_VIDEO_FILE_ACCEPT = 'video/mp4,video/webm,video/matroska,video/x-matroska,.mp4,.m4v,.mkv,.mov,.webm';
 export const AUDIO_EDITOR_VIDEO_THUMBNAIL_INTERVAL_SECONDS = 5;
@@ -134,7 +135,7 @@ export async function createAudioEditorVideoFrameExtractor(file, options = {}) {
 			// report the canvas stays opaque rather than assuming transparency.
 			alpha: captureOptions.alpha === true,
 			mimeType: String(captureOptions.mimeType || 'image/webp'),
-			quality: Math.max(0, Math.min(1, Number(captureOptions.quality ?? 0.78))),
+			quality: clampNumber(Number(captureOptions.quality ?? 0.78), 0, 1),
 			signal: abortScope.signal,
 			timeoutMs: captureOptions.timeoutMs ?? options.timeoutMs ?? DEFAULT_METADATA_TIMEOUT_MS,
 			timestamp,

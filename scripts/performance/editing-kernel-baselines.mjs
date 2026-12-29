@@ -11,6 +11,7 @@ import {
 	applyAudacityLookaheadEnvelopeInPlace,
 	audacityDynamicsLookaheadFrames,
 } from '../../src/common/editor/audacity-effects/audacity-dynamics-lookahead.ts';
+import { clamp as clampNumber } from '../../src/common/foundation/number-clamp.ts';
 
 export function baselinePink(options) {
 	const sampleRate = options.sampleRate ?? 48_000;
@@ -31,7 +32,7 @@ export function baselinePink(options) {
 			let value = counter;
 			while ((value & 1) === 0 && zeroes < bins.length) { zeroes += 1; value >>= 1; }
 			if (zeroes < bins.length) bins[zeroes] = white;
-			output[frame] = Math.max(-1, Math.min(1, (bins.reduce((sum, bin) => sum + bin, 0) + white) / 4)) * amplitude;
+			output[frame] = clampNumber((bins.reduce((sum, bin) => sum + bin, 0) + white) / 4, -1, 1) * amplitude;
 		}
 		return output;
 	});

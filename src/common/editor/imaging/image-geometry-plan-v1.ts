@@ -2,6 +2,7 @@
 
 import { normalizeImageGeometryV1, imageGeometryDimensionV1, type ImageGeometryCropV1,
 	type ImageGeometryPointV1, type ImageGeometryPerspectiveV1 } from './image-geometry-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 type Matrix = readonly [number, number, number, number, number, number, number, number, number];
 type Affine = readonly [number, number, number, number, number, number];
@@ -60,7 +61,7 @@ export function writeImageGeometryPointV1(plan: ImageGeometryPlanV1, x: number, 
 	const a = plan.outputToAperture, m = plan.apertureToSource;
 	let u = a[0] * x + a[1] * y + a[2], v = a[3] * x + a[4] * y + a[5];
 	if (!Number.isFinite(u) || !Number.isFinite(v) || u < -1e-12 || v < -1e-12 || u > 1 + 1e-12 || v > 1 + 1e-12) return false;
-	u = Math.max(0, Math.min(1, u)); v = Math.max(0, Math.min(1, v));
+	u = clampNumber(u, 0, 1); v = clampNumber(v, 0, 1);
 	const denominator = m[6] * u + m[7] * v + m[8];
 	point.x = (m[0] * u + m[1] * v + m[2]) / denominator;
 	point.y = (m[3] * u + m[4] * v + m[5]) / denominator;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createAbortError } from './async-utils.ts';
 import type { EngineRuntimeHost } from './runtime-types.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Audio time can pause; retire a bounded audition only once its last sample is reached. */
 export function waitForPlaybackBoundary(engine: EngineRuntimeHost, frame: number, signal: AbortSignal, current: () => void): Promise<void> {
@@ -13,7 +14,7 @@ export function waitForPlaybackBoundary(engine: EngineRuntimeHost, frame: number
 				current();
 				const remaining = frame - engine.getPositionFrames();
 				if (remaining <= 0 || engine.state !== 'playing') { cleanup(); resolve(); return; }
-				timer = setTimeout(poll, Math.max(1, Math.min(50, remaining / (engine.sampleRate * engine.playbackRate) * 1000)));
+				timer = setTimeout(poll, clampNumber(remaining / (engine.sampleRate * engine.playbackRate) * 1000, 1, 50));
 			} catch (error) { cleanup(); reject(error); }
 		};
 		signal.addEventListener('abort', abort, { once: true });

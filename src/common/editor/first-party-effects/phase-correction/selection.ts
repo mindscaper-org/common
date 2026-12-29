@@ -5,6 +5,7 @@ import { initializePffft } from '../../pffft.js';
 import { normalizePhaseCorrectionParams, type PhaseCorrectionParams } from './definition.ts';
 import { phaseCorrectionPeakBytes } from './contract.ts';
 import { createPhaseWindowEstimator, maximumPhaseComparisonLag, type PhaseWindowEstimate } from './correlation.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface PhaseCorrectionAnalysis {
 	readonly status: 'correctable' | 'aligned' | 'uncertain';
@@ -49,7 +50,7 @@ async function analyzePhaseInput(input: readonly Float32Array[], sampleRate: num
 	assertCurrent(context);
 	let windowFrames = 256;
 	while (windowFrames * 2 <= Math.min(frames, sampleRate * .086)) windowFrames *= 2;
-	const count = Math.min(9, Math.max(1, Math.ceil(frames / windowFrames)));
+	const count = clampNumber(Math.ceil(frames / windowFrames), 1, 9);
 	const maximumShift = normalized.maximumShiftMs * sampleRate / 1000;
 	const maximumComparisonLag = maximumPhaseComparisonLag(windowFrames);
 	const uncertainResult = (windowsAnalyzed: number): PhaseCorrectionAnalysis => ({

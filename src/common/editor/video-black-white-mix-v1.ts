@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Straight UNORM8 sRGB. Enabled zero controls deliberately produces Rec709 gray;
  * disabled retains all bytes. Hue controls adjust gray by chroma, so grays remain
@@ -66,7 +67,7 @@ export function applyBlackWhiteMixPixelV1(prepared:PreparedBlackWhiteMixEffectV1
 		const width=CENTERS[left+1]!-CENTERS[left]!,distance=h-CENTERS[left]!;
 		const right=(left+1)%8,a=left<4?prepared.params0[left]!:prepared.params1[left-4]!,z=right<4?prepared.params0[right]!:prepared.params1[right-4]!;
 		const mix=a+Math.floor(((z-a)*distance+width/2)/width);
-		gray=Math.max(0,Math.min(255,gray+Math.floor((c*mix+Q/2)/Q)));
+		gray=clampNumber(gray+Math.floor((c*mix+Q/2)/Q), 0, 255);
 	}
 	pixels[offset]=gray;pixels[offset+1]=gray;pixels[offset+2]=gray;
 }

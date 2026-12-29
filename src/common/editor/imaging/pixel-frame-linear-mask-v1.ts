@@ -10,6 +10,7 @@ import { assertMaskRasterSourceScopeV1, maskRasterSourceScopeWorkingBytesV1, sco
 	withMaskRasterSourceScopeWorkV1 } from './mask-raster-source-scope-v1.ts';
 import type { BrushMaskResourceV1 } from './brush-mask-resource-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 /** Root's captured Float32 stage stays immutable until this graph joins. Only
  * coverage is quantized; range decisions never pass through display pixels. */
@@ -42,7 +43,7 @@ export function withLinearMaskCoverageV1<Result>(binding: Readonly<ImageDevelopM
 }
 
 function linearRanges(pixels: Float32Array<ArrayBuffer>): Readonly<VideoMaskMatteRangeSamplerV1> {
-	const ramp = (distance: number, falloff: number) => falloff === 0 ? 0 : Math.round(255 * Math.max(0, Math.min(1, 1 - distance / falloff)));
+	const ramp = (distance: number, falloff: number) => falloff === 0 ? 0 : Math.round(255 * clampNumber(1 - distance / falloff, 0, 1));
 	const decode = (value: number) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
 	return {
 		luminance(node, index) {

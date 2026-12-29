@@ -15,6 +15,7 @@ import {
 } from '../foundation/closed-domain-value.ts';
 import { applyLinearColorGradeChannels } from '../imaging/linear-color-grade.ts';
 import { requireCubeLutBody, sampleCubeLut, type ParsedCubeLutV1 } from '../imaging/cube-lut-v1.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 export { parseCubeLutV1, type ParsedCubeLutV1 } from '../imaging/cube-lut-v1.ts';
 export { VIDEO_COLOR_LIMITS_V1, type VideoCubeLutReferenceV1 } from '../imaging/cube-lut-reference-contract.ts';
@@ -524,5 +525,5 @@ function clamp(value: number): number {
 }
 
 function clampUnit(value: number): number {
-	return Math.max(0, Math.min(1, value));
+	return clampNumber(value, 0, 1);
 }

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { TaskProgressViewModel } from '../task-progress-ui-model.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export default function EditorTaskProgressBar({
 	progress,
@@ -12,7 +13,7 @@ export default function EditorTaskProgressBar({
 	cancelLabel: string;
 }>) {
 	const determinate = progress.value != null;
-	const width = Math.max(0, Math.min(1, Number(progress.value) || 0)) * 100;
+	const width = clampNumber(Number(progress.value) || 0, 0, 1) * 100;
 	const percentage = width === 100 ? 100 : Math.min(99, Math.round(width));
 	const label = progress.label;
 

@@ -11,6 +11,7 @@ import { ACX_COMPLIANCE_COPY } from '../../../i18n/editor-acx-compliance-copy.ts
 import { useTranslationScope } from '../use-translation-scope.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import AnalysisSpectrumPanel from './AnalysisSpectrumPanel.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const SPECTROGRAM_WIDTH = 320;
 const SPECTROGRAM_HEIGHT = 96;
@@ -114,5 +115,5 @@ function paintSpectrogramColumn(context, bins) {
 }
 
 function intensity(value) {
-	return Math.max(0, Math.min(1, (Number(value) + 90) / 90 || 0));
+	return clampNumber((Number(value) + 90) / 90 || 0, 0, 1);
 }

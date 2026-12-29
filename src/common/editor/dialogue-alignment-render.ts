@@ -2,6 +2,7 @@
 
 import { dialogueSourceAtOutput, validateDialoguePcm, type DialogueAlignment } from './dialogue-alignment.ts';
 import type { StaffPadWasmRuntime } from './staffpad/wasm-instance.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** One continuous pitch-preserving session keeps stereo channels on the same clock. */
 export function renderAlignedDialogue(channels: readonly Float32Array[], sampleRate: number,
@@ -15,7 +16,7 @@ export function renderAlignedDialogue(channels: readonly Float32Array[], sampleR
 	const timeRatioAt = (frame: number): number => {
 		const start = Math.max(0, frame - sampleRate * .01), end = Math.min(alignment.outputFrames, frame + sampleRate * .01);
 		const source = dialogueSourceAtOutput(alignment, end) - dialogueSourceAtOutput(alignment, start);
-		return Math.max(.5, Math.min(2, (end - start) / source));
+		return clampNumber((end - start) / source, .5, 2);
 	};
 	let cursor = 0, sourceOffset = 0;
 	try {

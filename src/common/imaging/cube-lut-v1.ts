@@ -10,6 +10,7 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { VIDEO_COLOR_LIMITS_V1, type VideoCubeLutReferenceV1 } from './cube-lut-reference-contract.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 type RgbTripletV1 = readonly [number, number, number];
 
@@ -203,5 +204,5 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, name: 
 }
 
 function clampUnit(value: number): number {
-	return Math.max(0, Math.min(1, value));
+	return clampNumber(value, 0, 1);
 }

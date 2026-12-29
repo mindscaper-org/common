@@ -4,6 +4,7 @@ import {
 	spectrogramFrequencyAtFraction,
 	type SpectrogramScale,
 } from './geometry.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const MINIMUM_BRUSH_RADIUS_PIXELS = 4;
 
@@ -117,5 +118,5 @@ function safeNonNegativeInteger(value: unknown, name: string): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, value));
+	return clampNumber(value, minimum, maximum);
 }

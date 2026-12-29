@@ -10,6 +10,7 @@ import {
 	type FrequencyWaveformProjection,
 } from './frequency-waveform-projection.ts';
 import { frequencyWaveformRmsColor, frequencyWaveformTheme, type FrequencyWaveformTheme } from './frequency-waveform-palette.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface FrequencyWaveformChannelDrawingOptions {
 	readonly amplitudeScale?: WaveformAmplitudeScale;
@@ -149,11 +150,11 @@ function drawSummaryCenterLine(
 
 function columnAt(x: number, width: number, columnCount: number): number {
 	if (!columnCount) return 0;
-	const normalized = Math.max(0, Math.min(1, Number(x) / Math.max(Number.EPSILON, width)));
+	const normalized = clampNumber(Number(x) / Math.max(Number.EPSILON, width), 0, 1);
 	return Math.min(columnCount - 1, Math.floor(normalized * columnCount));
 }
 
 function finiteOpacity(value: number): number {
 	if (!Number.isFinite(value)) return 1;
-	return Math.max(0, Math.min(1, value));
+	return clampNumber(value, 0, 1);
 }

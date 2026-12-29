@@ -1,12 +1,13 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { retainResizableSurfaceMouseLifecycle } from './resizable-surface-mouse-lifecycle.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const RESIZE_STEP = 16;
 
 function boundedSize(width, height, minWidth, minHeight, maxWidth, maxHeight) {
 	return {
-		width: Math.round(Math.max(minWidth, Math.min(maxWidth, width))),
-		height: Math.round(Math.max(minHeight, Math.min(maxHeight, height))),
+		width: Math.round(clampNumber(width, minWidth, maxWidth)),
+		height: Math.round(clampNumber(height, minHeight, maxHeight)),
 	};
 }
 

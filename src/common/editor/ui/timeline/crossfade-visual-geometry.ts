@@ -4,6 +4,7 @@ import { clipFadeShapeGain, type ClipFadeShape } from '../../clip-fade-shape.ts'
 import type { ClipCrossfadeRanges } from '../../audio-clip-overlap.ts';
 import { evaluateClipCrossfadeAt } from '../../audio-clip-transition-gain.ts';
 import type { ClipFadeEdge } from '../../audio-clip-transition-gain.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface CrossfadeVisualClip {
 	readonly timelineStartFrame: number;
@@ -47,12 +48,12 @@ interface CrossfadeKeyboardPosition {
 	readonly height: number;
 }
 
-const clampShape = (value: number): number => Math.max(0.15, Math.min(6, value));
+const clampShape = (value: number): number => clampNumber(value, 0.15, 6);
 const CROSSFADE_DRAG_THRESHOLD_PIXELS = 1;
 const CROSSFADE_SHAPE_EPSILON = 1e-9;
 
 function crossfadeGain(position: number, edge: ClipFadeEdge, shape: ClipFadeShape): number {
-	const progress = Math.max(0, Math.min(1, position));
+	const progress = clampNumber(position, 0, 1);
 	if (typeof shape !== 'number') return clipFadeShapeGain(edge === 'in' ? progress : 1 - progress, shape);
 	const base = edge === 'in'
 		? Math.sin(progress * Math.PI / 2)
@@ -93,10 +94,8 @@ export function crossfadeShapesAtPointer({
 	width,
 	height,
 }: CrossfadePointerPosition): Readonly<{ outShape: number; inShape: number }> {
-	const position = Math.max(0.02, Math.min(0.98,
-		initialPosition + (clientX - startX) / Math.max(1, width)));
-	const gain = Math.max(0.05, Math.min(0.95,
-		initialGain - (clientY - startY) / Math.max(1, height)));
+	const position = clampNumber(initialPosition + (clientX - startX) / Math.max(1, width), 0.02, 0.98);
+	const gain = clampNumber(initialGain - (clientY - startY) / Math.max(1, height), 0.05, 0.95);
 	return {
 		outShape: clampShape(Math.log(gain) / Math.log(Math.cos(position * Math.PI / 2))),
 		inShape: clampShape(Math.log(gain) / Math.log(Math.sin(position * Math.PI / 2))),
@@ -125,7 +124,7 @@ export function crossfadeShapeDragResult(
 
 /** Upstream's plain gesture bends vertically while holding the intersection time. */
 export function crossfadeDepthShapesAtPointer(input: CrossfadePointerPosition): Readonly<{ outShape: number; inShape: number }> {
-	const position = Math.max(0.02, Math.min(0.98, input.initialPosition));
+	const position = clampNumber(input.initialPosition, 0.02, 0.98);
 	const outBase = Math.cos(position * Math.PI / 2), inBase = Math.sin(position * Math.PI / 2);
 	const minimumGain = Math.max(0.05, outBase ** 6, inBase ** 6);
 	const maximumGain = Math.min(0.95, outBase ** 0.15, inBase ** 0.15);

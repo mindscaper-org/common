@@ -8,6 +8,7 @@ import type {
 	FramescaperCapturePreviewSurface,
 	FramescaperCaptureSourceSettings,
 } from '../framescaper-capture-session-types.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 const sourceSettingWrites = new WeakMap<object, Promise<void>>();
 
@@ -78,7 +79,7 @@ export function captureTrackLabel(track: unknown): string {
 
 export function captureLevel(value: number | null | undefined): number | null {
 	return typeof value === 'number' && Number.isFinite(value)
-		? Math.max(0, Math.min(1, value))
+		? clampNumber(value, 0, 1)
 		: null;
 }
 

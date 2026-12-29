@@ -21,6 +21,7 @@ import {
 import { reviewAssistanceSourceTimeRowsV1,
 	type AssistanceSourceTimeRowsInventoryV1,
 	type ReviewedAssistanceSourceTimeRowsV1 } from '../../../../assistance/source-time-rows-v1.ts';
+import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
 
 type HighlightSettings = Extract<AssistanceWorkflowSettingsV1,
 	{ readonly workflowId: 'make-highlights' }>;
@@ -247,7 +248,7 @@ function windowDynamics(
 		maximum = Math.max(maximum, envelope[block]!);
 	}
 	if (!Number.isFinite(minimum) || maximum <= 1e-12) return 0;
-	return quantize(Math.min(1, Math.max(0, (maximum - minimum) / maximum)));
+	return quantize(clampNumber((maximum - minimum) / maximum, 0, 1));
 }
 
 function reviewSourceTimeAuthority(value: unknown) {

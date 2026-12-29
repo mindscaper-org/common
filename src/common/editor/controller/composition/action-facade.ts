@@ -37,6 +37,7 @@ import {
 	createEffectMacroActions,
 	createEffectPresetActions,
 } from '../effects/effect-library-action-groups.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export type { EditorActionRuntime } from './action-facade-runtime.ts';
 
@@ -510,7 +511,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 			reorder: restricted('audioEffects', (scope: AudioEditorCommandPayloads['effect/remove']['scope'], trackId: string | null, effectId: string, toIndex: number) => commit({ type: 'effect/reorder', scope, trackId, busId: trackId, effectId, toIndex })),
 			copyStack: restricted('audioEffects', copyEffectStack),
 			pasteStack: restricted('audioEffects', pasteEffectStack),
-			setMasterGain: (gain: number) => commit({ type: 'master/update', changes: { gain: Math.max(0, Math.min(4, Number(gain))) } }),
+			setMasterGain: (gain: number) => commit({ type: 'master/update', changes: { gain: clampNumber(Number(gain), 0, 4) } }),
 			setSelectionType: restricted('audioEffects', (type: string) => { effectSnapshot.cancel(); return prepareAudacityEffectFromController(type, effectSnapshot.beforeRead()); }),
 			setSelectionParams: restricted('audioEffects', setAudacityEffectParamsFromController),
 			setControlTrack: restricted('audioEffects', setAudacityControlTrack),

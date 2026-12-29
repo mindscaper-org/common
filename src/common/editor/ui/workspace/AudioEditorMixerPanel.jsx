@@ -23,6 +23,7 @@ import {
 	resolveSoundscaperRoutingGraphCopy,
 	useTrackAutomationRuntime,
 } from '../soundscaper-workflow-product-runtime.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const SOUNDSCAPER_BUILD = typeof __SCAPE_PRODUCT__ === 'undefined'
 	|| __SCAPE_PRODUCT__ === 'soundscaper';
@@ -161,7 +162,7 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 			},
 			onPanChange: (value) => {
 				if (!routing.panAvailable(stripAddress('pan').strip)) return;
-				const pan = Math.max(-1, Math.min(1, Number(value) / 100));
+				const pan = clampNumber(Number(value) / 100, -1, 1);
 				updateContinuous(stripAddress('pan'), pan, { pan });
 			},
 			onMuteToggle: () => updateAtomic(
@@ -176,11 +177,11 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 				) || staticGestures.release(stripAddress('gain'), mixerDbToLinearGain(value)),
 			onVolumeGestureCancel: () => automationRouter.cancel(stripAddress('gain')) || staticGestures.cancel(stripAddress('gain')),
 			onPanGestureStart: (value) => automationRouter.begin(
-					stripAddress('pan'), Math.max(-1, Math.min(1, Number(value) / 100)),
+					stripAddress('pan'), clampNumber(Number(value) / 100, -1, 1),
 				) || staticGestures.begin(stripAddress('pan')),
 			onPanGestureEnd: (value) => automationRouter.release(
-					stripAddress('pan'), Math.max(-1, Math.min(1, Number(value) / 100)),
-				) || staticGestures.release(stripAddress('pan'), Math.max(-1, Math.min(1, Number(value) / 100))),
+					stripAddress('pan'), clampNumber(Number(value) / 100, -1, 1),
+				) || staticGestures.release(stripAddress('pan'), clampNumber(Number(value) / 100, -1, 1)),
 			onPanGestureCancel: () => automationRouter.cancel(stripAddress('pan')) || staticGestures.cancel(stripAddress('pan')),
 			...(isTrack ? {
 				onAddEffect: () => onOpenEffects(targetId, null, scope),

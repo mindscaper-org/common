@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Encoded straight UNORM8 sRGB. A replicated3×3 alpha-aware dark channel
  * estimates transmission against fixed white atmospheric light. Positive
@@ -60,7 +61,7 @@ export function dehazeOutputByteV1(prepared: PreparedDehazeEffectV1,original: nu
 	if (!PREPARED.has(prepared)) throw new TypeError('An owning prepared dehaze effect is required.');
 	if (!prepared.enabled || prepared.neutral) return original;
 	if (prepared.gainQ8 < 0) return original + Math.floor(((255 - original) * prepared.fogQ8 + 128) / 256);
-	return Math.max(0,Math.min(255,255 + Math.floor((2 * (original - 255) * 256 + transmissionQ8) / (2 * transmissionQ8))));
+	return clampNumber(255 + Math.floor((2 * (original - 255) * 256 + transmissionQ8) / (2 * transmissionQ8)), 0, 255);
 }
 
 export function dehazePreviewPassV1(value: unknown) {

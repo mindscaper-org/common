@@ -9,6 +9,7 @@ import { planImageExportSizeV1 } from './image-export-size-v1.ts';
 import { withExportResizedPixelFrameV1 } from './pixel-frame-export-resize-v1.ts';
 import type { GeometryPixelFrameV1 } from './pixel-frame-geometry-v1.ts';
 import { compositeLinearPremultipliedRgbaSpanV1 } from './linear-rgba-composite-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 export interface GraphicWatermarkPlacementV1 {
 	readonly anchor: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -92,7 +93,7 @@ export async function withGraphicWatermarkPixelFrameV1<Result>(value: unknown,
 					for (let index = 0; index < count; index++) {
 						const offset = index * 4; if (foreground[offset + 3] === 0) continue;
 						const pixel = start + index, target = ((originY + Math.floor(pixel / width)) * source.descriptor.width + originX + pixel % width) * 4, alpha = backdrop[offset + 3]!;
-						for (let channel = 0; channel < 3; channel++) pixels[target + channel] = encode(alpha > 1e-12 ? Math.max(0, Math.min(1, backdrop[offset + channel]! / alpha)) : 0);
+						for (let channel = 0; channel < 3; channel++) pixels[target + channel] = encode(alpha > 1e-12 ? clampNumber(backdrop[offset + channel]! / alpha, 0, 1) : 0);
 						pixels[target + 3] = Math.round(alpha * 255);
 					}
 					if (start + count < plan.pixelCount) { await yieldTask(); checkSource(); }

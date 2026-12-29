@@ -3,6 +3,7 @@ import type { MotionVideoHost } from '../motion-browser-video.ts';
 import { initializeBrowserMediaPlatform } from '../../../browser-media-initialization.ts';
 import { aggregateScapeErrors } from '../../../../scape/abort.ts';
 import { assertMotionBrowserVideoProbeSafe } from './motion-browser-video-admission.ts';
+import { clamp as clampNumber } from '../../../../foundation/number-clamp.ts';
 
 /** Use only browser-admitted codecs; the pinned muxer writes sequential fragmented containers. */
 export const motionBrowserVideoHost: MotionVideoHost = {
@@ -49,7 +50,7 @@ export const motionBrowserVideoHost: MotionVideoHost = {
 		}, addAudio: audioSource ? async (block, timestamp) => {
 			if (audioFailure) throw audioFailure;
 			// Compressed delivery has a finite full-scale range; keep float mix headroom until this boundary.
-			const sample = new AudioSample({ data: Float32Array.from(block.interleaved, (value) => Math.min(1, Math.max(-1, value))),
+			const sample = new AudioSample({ data: Float32Array.from(block.interleaved, (value) => clampNumber(value, -1, 1)),
 				format: 'f32', sampleRate: block.sampleRate, numberOfChannels: block.channels, timestamp });
 			try { await audioSource.add(sample); if (audioFailure) throw audioFailure; } finally { sample.close(); }
 		} : undefined,

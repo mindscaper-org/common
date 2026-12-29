@@ -25,6 +25,7 @@ import {
 	type AssistanceRuntimeFamilyWorkerExecutionContext,
 } from './assistance-runtime-family-worker-entry.ts';
 import type { AssistanceRuntimeFamilyModelGrantV1 } from './assistance-runtime-family-job-contract.ts';
+import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -295,7 +296,7 @@ function encodePcm16Samples(samples: Float32Array): Uint8Array {
 	const output = Buffer.alloc(samples.length * 2);
 	let offset = 0;
 	for (const value of samples) {
-		const clamped = Math.max(-1, Math.min(1, value));
+		const clamped = clampNumber(value, -1, 1);
 		output.writeInt16LE(Math.round(clamped < 0 ? clamped * 32_768 : clamped * 32_767), offset);
 		offset += 2;
 	}

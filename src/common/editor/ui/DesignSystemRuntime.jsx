@@ -9,6 +9,7 @@ import EditorMusicalTimeCodeProvider from './EditorMusicalTimeCodeProvider.tsx';
 import { EditorMenuTooltips } from './EditorMenuTooltips.tsx';
 
 import { useSiteTheme } from './editor-theme.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 export { useAudioEditorThemeVariables, useSiteTheme } from './editor-theme.ts';
 export { useElementSize, retainElementSize } from './use-element-size.ts';
 
@@ -148,7 +149,7 @@ function layoutDropdownPortals() {
 		const rect = trigger.getBoundingClientRect();
 		const margin = 8;
 		const gap = 4;
-		const naturalHeight = Math.min(240, Math.max(1, menu.scrollHeight));
+		const naturalHeight = clampNumber(menu.scrollHeight, 1, 240);
 		const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - gap - margin);
 		const spaceAbove = Math.max(0, rect.top - gap - margin);
 		const openAbove = spaceBelow < Math.min(120, naturalHeight) && spaceAbove > spaceBelow;

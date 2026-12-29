@@ -37,6 +37,7 @@ import {
 	coarseWarpPeakPreviewWidth,
 	usableWaveformPeakLevel,
 } from './waveform-peak-preview.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 // The clip header writes the pitch badge as semitones rounded to two decimals,
 // so anything finer than half a cent reads as a bare '+0'. A shift that small
@@ -417,7 +418,7 @@ export function createTimelineClipViewModel({
 			if (previewWidth) output.waveformPending = true;
 			return output;
 		}
-		const maximumSamples = Math.max(32, Math.min(4096, Math.ceil(pixelWidth) * 2));
+		const maximumSamples = clampNumber(Math.ceil(pixelWidth) * 2, 32, 4096);
 		const usesPcm = waveformSource === waveformBuffer || waveformSource === waveformPcmWindow;
 		const pcmChannels = waveformSource === waveformBuffer
 			? Array.from(
@@ -465,7 +466,7 @@ export function createTimelineClipViewModel({
 						endFrame: clip.waveformEndFrame,
 						maxSamples: maximumSamples,
 						pixelWidth: previewWidth ?? pixelWidth,
-						channelCount: Math.max(1, Math.min(2, Number(source?.channelCount) || 1)),
+						channelCount: clampNumber(Number(source?.channelCount) || 1, 1, 2),
 						sourceFrameCount: source?.frameCount,
 						sourceFrameOffset: waveformPeakSourceFrameOffset,
 					},
@@ -478,7 +479,7 @@ export function createTimelineClipViewModel({
 						endFrame: clip.waveformEndFrame,
 						maxSamples: maximumSamples,
 						pixelWidth: previewWidth ?? pixelWidth,
-						channelCount: Math.max(1, Math.min(2, Number(source?.channelCount) || 1)),
+						channelCount: clampNumber(Number(source?.channelCount) || 1, 1, 2),
 						sourceFrameCount: source?.frameCount,
 						sourceFrameOffset: waveformPeakSourceFrameOffset,
 					},

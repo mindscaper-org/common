@@ -3,6 +3,7 @@
 import { audioSpectrumSteps } from './audio-spectrum.ts';
 import { AUDIO_CLIPPING_FULL_SCALE_THRESHOLD, audioClippingRegionSteps } from './audio-clipping-regions.ts';
 import { finishAnalysisSteps } from './analysis-processing-steps.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 interface AnalysisRange { readonly startFrame: number; readonly endFrame: number }
 
 export function spectrumReport(
@@ -74,6 +75,6 @@ export function* clippingReportSteps(
 }
 
 export function normalizeSpectrumSize(value: unknown): number {
-	const requested = Math.max(32, Math.min(65_536, Math.round(Number(value) || 2_048)));
+	const requested = clampNumber(Math.round(Number(value) || 2_048), 32, 65_536);
 	return 2 ** Math.round(Math.log2(requested));
 }

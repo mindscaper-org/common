@@ -20,6 +20,7 @@ import { LENS_DISTORTION_EFFECT_TYPE_V1 } from '../../video-lens-distortion-v1.t
 import type { PhotoDevelopMaskOverlaySelectionV1 } from '../lightscaper/PhotoDevelopGradientDialogV1.tsx';
 import { paintPixelFrameCanvasV1, clearPixelFrameCanvasV1 } from '../../imaging/pixel-frame-canvas-presenter-v1.ts';
 import '../lightscaper/photo-develop-brush-mask.css';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface ImageBrushMaskEditorPropsV1<Receipt extends ImageBrushMaskResourceAcknowledgementV1> {
 	readonly port: Readonly<ImageBrushMaskResourcePortV1<Receipt>>;
@@ -197,7 +198,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 	const stamp = () => attempt(() => owner.append({ ...brush(form), points: [{ x: fraction(form.x), y: fraction(form.y) }] }));
 	const position = (event: PointerEvent<HTMLCanvasElement>) => { const box = event.currentTarget.getBoundingClientRect();
 		if (box.width <= 0 || box.height <= 0) throw new RangeError('Brush surface has no extent.');
-		return { x: Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)), y: Math.max(0, Math.min(1, (event.clientY - box.top) / box.height)) }; };
+		return { x: clampNumber((event.clientX - box.left) / box.width, 0, 1), y: clampNumber((event.clientY - box.top) / box.height, 0, 1) }; };
 	const down = (event: PointerEvent<HTMLCanvasElement>) => {
 		if (!interactive() || drag.current || event.button !== 0) return;
 		try { drag.current = { id: event.pointerId, stroke: brush(form), points: [position(event)] };

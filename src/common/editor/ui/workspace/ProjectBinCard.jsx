@@ -14,6 +14,7 @@ import { productVideoVisualPreviewRuntimeFor } from './product-video-visual-prev
 import { claimProjectBinVideoPreviewPosition, createProjectBinRetimePlayback } from '../../controller/import/project-bin-video-playback.ts';
 import { videoTimingRegistryToken } from '../../video-source-time.ts';
 import { useSourceMonitorPresentation } from './source-monitor-presentation.tsx';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 const EMPTY_THUMBNAIL = Object.freeze({ pending: false, value: null, error: null });
 const EMPTY_THUMBNAIL_INPUTS = Object.freeze([]);
@@ -154,7 +155,7 @@ const ProjectBinCardContent = memo(function ProjectBinCardContent({
 	}, [controller, previewActive, previewSession, retimeIdentity, retimeSampleRate, retimeDuration, mediaUrl]);
 
 	useEffect(() => {
-		if (videoRef.current) videoRef.current.volume = Math.max(0, Math.min(1, playbackGain));
+		if (videoRef.current) videoRef.current.volume = clampNumber(playbackGain, 0, 1);
 	}, [playbackGain, previewActive, mediaUrl]);
 
 	useEffect(() => {

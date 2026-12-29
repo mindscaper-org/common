@@ -13,6 +13,7 @@ import { withLinearPixelFrameDisplayV1 } from './pixel-frame-linear-display-v1.t
 import { withRepairSpotsPixelFrameV1 } from './pixel-frame-repair-spots-v1.ts';
 import { withRepairSpotsVisualizePixelFrameV1 } from './pixel-frame-repair-visualize-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 const WORKING_BYTES = 768 * 1024 * 1024;
 // The full Original canvas can remain visible during Apply's serial demand.
@@ -114,7 +115,7 @@ export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknow
 					if (samples[neighbor + 3] !== 0) contrast = Math.max(contrast, Math.abs(center - luma(neighbor)));
 				}
 			}
-			const intensity = Math.round(255 * Math.max(0, Math.min(1, 4 * (contrast - prepared.threshold))));
+			const intensity = Math.round(255 * clampNumber(4 * (contrast - prepared.threshold), 0, 1));
 			pixels[offset] = intensity; pixels[offset + 1] = intensity; pixels[offset + 2] = intensity; pixels[offset + 3] = 255;
 			if (budget.visit()) await budget.yield();
 		}
