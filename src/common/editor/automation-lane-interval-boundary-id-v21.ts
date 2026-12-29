@@ -25,7 +25,7 @@ export function createAutomationLaneBoundaryIdMinterV21(
 			if (index > taken.size + 1) {
 				throw new RangeError('An automation interval edit could not mint a unique boundary ID.');
 			}
-			candidate = `${base}-${String(index)}`;
+			candidate = `${base}-${index}`;
 		}
 		taken.add(candidate);
 		return candidate;

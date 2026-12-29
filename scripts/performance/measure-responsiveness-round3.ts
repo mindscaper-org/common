@@ -154,7 +154,7 @@ try {
 				times[index] = measured.ms;
 				captures[index] = operation.capture(measured.result);
 			}
-			assert.deepEqual(captures[1], captures[0], `${workload.name}: exact pair ${String(iteration)}`);
+			assert.deepEqual(captures[1], captures[0], `${workload.name}: exact pair ${iteration}`);
 			if (iteration >= warmups) rawAlternatingPairs.push({
 				order: order.map(index => index ? 'after' : 'before'), beforeMs: times[0]!, afterMs: times[1]!,
 				hostBefore, hostAfter: hostSnapshot(),
@@ -164,7 +164,7 @@ try {
 			beforeMedianMs: median(rawAlternatingPairs.map(pair => pair.beforeMs)),
 			afterMedianMs: median(rawAlternatingPairs.map(pair => pair.afterMs)),
 		});
-		process.stdout.write(`${workload.name}: ${String(results.at(-1)!.beforeMedianMs)} → ${String(results.at(-1)!.afterMedianMs)} ms median\n`);
+		process.stdout.write(`${workload.name}: ${results.at(-1)!.beforeMedianMs} → ${results.at(-1)!.afterMedianMs} ms median\n`);
 	}
 	const report = {
 		schemaVersion: 1, title: 'Round3 warmed V21 routing and editing command kernels', startedAt, completedAt: new Date().toISOString(),
@@ -193,5 +193,5 @@ try {
 	}
 	await mkdir(dirname(output), { recursive: true });
 	await writeFile(output, `${JSON.stringify(report, null, '\t')}\n`);
-	process.stdout.write(`Saved ${String(results.length)} exact-parity kernel pairs to ${output}\n`);
+	process.stdout.write(`Saved ${results.length} exact-parity kernel pairs to ${output}\n`);
 } finally { await rm(temporary, { recursive: true, force: true }); }

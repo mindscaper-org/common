@@ -73,8 +73,8 @@ export function serializeChromaDevelopEffectToFfmpegV1(value: unknown): Readonly
 	const first = rgb.map(c=>convert(c,initialY,String(prepared.params0[0])));
 	const retained = ['ld(0)','ld(1)','ld(2)'], secondY = y(retained);
 	const range = 'max(max(ld(0),ld(1)),ld(2))-min(min(ld(0),ld(1)),ld(2))';
-	const factor = `65536+floor((${String(prepared.params0[1])}*(255-(${range}))+127)/255)`;
-	const expressions = ['r','g','b'].map((name,index)=>`${name}='${first.map((c,i)=>`st(${String(i)},${c});`).join('')}st(3,${factor});${convert(retained[index]!,secondY,'ld(3)')}'`);
+	const factor = `65536+floor((${prepared.params0[1]}*(255-(${range}))+127)/255)`;
+	const expressions = ['r','g','b'].map((name,index)=>`${name}='${first.map((c,i)=>`st(${i},${c});`).join('')}st(3,${factor});${convert(retained[index]!,secondY,'ld(3)')}'`);
 	return Object.freeze({expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true});
 }
 

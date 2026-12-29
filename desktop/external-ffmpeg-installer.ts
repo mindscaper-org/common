@@ -465,7 +465,7 @@ function runnerOutcome(
 		status: 'installed', exitCode: 0, stdout: output.stdout, stderr: output.stderr,
 	});
 	if (Number.isInteger(result.exitCode)) return failed(
-		'nonzero-exit', `The package manager exited with code ${String(result.exitCode)}.`,
+		'nonzero-exit', `The package manager exited with code ${result.exitCode}.`,
 		output.stdout, output.stderr,
 	);
 	return failed('runner-failed', 'The package manager returned no valid exit status.', output.stdout, output.stderr);

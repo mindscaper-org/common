@@ -52,7 +52,7 @@ export function thinAutomationLaneCaptureV21(
 	const kept = protectedPointIndexes(capture);
 	if (kept.size > maximumPoints) {
 		throw new AutomationLaneCapacityError(
-			`Automation capture has ${String(kept.size)} irreducible discontinuity or shape points above its cap.`,
+			`Automation capture has ${kept.size} irreducible discontinuity or shape points above its cap.`,
 		);
 	}
 	const candidates = intervalCandidates(capture, [...kept].sort(numberOrder), metric);
@@ -190,7 +190,7 @@ function boundedMaximum(value: unknown): number {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_POINTS_V21 : value;
 	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {
-		throw new RangeError(`maximumPoints must be from 1 through ${String(AUTOMATION_LANE_MAXIMUM_POINTS_V21)}.`);
+		throw new RangeError(`maximumPoints must be from 1 through ${AUTOMATION_LANE_MAXIMUM_POINTS_V21}.`);
 	}
 	return Number(maximum);
 }

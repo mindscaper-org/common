@@ -181,7 +181,7 @@ function superviseProcess(
 				throw options.error('process-signalled', 'External FFmpeg video was terminated by a signal.');
 			}
 			if (code !== 0) {
-				throw options.error('process-failed', `External FFmpeg video exited with code ${String(code)}.`);
+				throw options.error('process-failed', `External FFmpeg video exited with code ${code}.`);
 			}
 		},
 	});

@@ -239,7 +239,7 @@ export class R2Client {
 			} catch (error) {
 				if (signal?.aborted) throw signal.reason ?? error;
 				if (attempt === this.maximumAttempts) {
-					fail(`R2 ${method} ${key} failed after ${String(attempt)} attempts: ${errorMessage(error)}`);
+					fail(`R2 ${method} ${key} failed after ${attempt} attempts: ${errorMessage(error)}`);
 				}
 				await delay(this.retryBaseDelayMs * (2 ** (attempt - 1)), signal);
 				continue;

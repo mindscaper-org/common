@@ -503,7 +503,7 @@ function enumValue<const Values extends readonly string[]>(
 
 function boundedText(value: unknown, maximumBytes: number, label: string): string {
 	if (typeof value !== 'string' || value.length === 0 || utf8ByteLength(value) > maximumBytes) {
-		unsafe(`A helper ${label} must be non-empty and no greater than ${String(maximumBytes)} bytes.`);
+		unsafe(`A helper ${label} must be non-empty and no greater than ${maximumBytes} bytes.`);
 	}
 	return value;
 }

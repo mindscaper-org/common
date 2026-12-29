@@ -329,7 +329,7 @@ function textParameter(type: OfxParameterDescriptorV1['type']): boolean {
 }
 
 function pluginLabel(plugin: ReturnType<typeof framescaperOpenFxPluginProjectionV1>): string {
-	return `${plugin.pluginId} ${String(plugin.version.major)}.${String(plugin.version.minor)}`;
+	return `${plugin.pluginId} ${plugin.version.major}.${plugin.version.minor}`;
 }
 
 function template(value: string, parameter: OfxParameterDescriptorV1): string {

@@ -343,7 +343,7 @@ function validateBinaryTag(
 		throw new RangeError('A Scape opaque binary descriptor ID must be a positive safe integer.');
 	}
 	const id = Number(candidate.id);
-	if (budget.ids.has(id)) throw new TypeError(`Duplicate Scape opaque binary descriptor ID: ${String(id)}.`);
+	if (budget.ids.has(id)) throw new TypeError(`Duplicate Scape opaque binary descriptor ID: ${id}.`);
 	if (candidate.type !== 'Uint8Array' && candidate.type !== 'ArrayBuffer') {
 		throw new TypeError('Unsupported Scape opaque binary descriptor type.');
 	}

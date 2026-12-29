@@ -106,7 +106,7 @@ function measureBinary(value: Uint8Array, state: AdmissionState): void {
 	}
 	state.binaryBytes += value.byteLength;
 	addControlBytes(state, utf8ByteLength(
-		`{"$binary":"Uint8Array","byteLength":${String(value.byteLength)}}`,
+		`{"$binary":"Uint8Array","byteLength":${value.byteLength}}`,
 	));
 }
 

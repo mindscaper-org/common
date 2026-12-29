@@ -361,8 +361,8 @@ export class PluginInstanceStateStore {
 			return this.#reject(reported, 'malformed', describeError(error));
 		}
 		return this.#reject(instanceId, 'oversize',
-			`A plug-in opaque state of ${String(declared)} bytes exceeds the `
-			+ `${String(PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES)}-byte ceiling.`);
+			`A plug-in opaque state of ${declared} bytes exceeds the `
+			+ `${PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES}-byte ceiling.`);
 	}
 
 	/** The retained bytes, copied, for persistence and project round trips. */
@@ -553,7 +553,7 @@ function ordinaryBytes(value: unknown, maximumBytes: number, label: string): Uin
 	}
 	if (value.byteLength > maximumBytes) {
 		throw new HelperContractViolationError('oversized',
-			`${label} exceeds its ${String(maximumBytes)}-byte bound.`);
+			`${label} exceeds its ${maximumBytes}-byte bound.`);
 	}
 	return value;
 }

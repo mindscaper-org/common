@@ -202,7 +202,7 @@ export function buildSignatureMap(document: DawprojectDocument, draft: Draft, be
 		}
 		if (bar <= previous.bar) continue;
 		previousBeat = previousBeat + (bar - previous.bar) * (previous.numerator * 4 / previous.denominator);
-		events.push({ id: `signature-${String(events.length + 1)}`, bar, numerator: point.numerator, denominator: point.denominator });
+		events.push({ id: `signature-${events.length + 1}`, bar, numerator: point.numerator, denominator: point.denominator });
 	}
 	if (offBar > 0) {
 		addDeliveryReportItem(draft, {

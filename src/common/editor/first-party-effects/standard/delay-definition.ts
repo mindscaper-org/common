@@ -31,7 +31,7 @@ export function normalizeStandardDelayParams(params: Readonly<Record<string, unk
 	for (const [name, [minimum, maximum, metadata]] of Object.entries(STANDARD_DELAY_EFFECT_DEFINITION.ranges)) {
 		const value = Number(params[name] ?? defaults[name]);
 		if (!Number.isFinite(value) || value < minimum || value > maximum) {
-			throw new RangeError(`multi-tap-delay.${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+			throw new RangeError(`multi-tap-delay.${name} must be between ${minimum} and ${maximum}.`);
 		}
 		result[name] = metadata.integer ? Math.round(value) : value;
 	}

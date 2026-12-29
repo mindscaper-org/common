@@ -64,7 +64,7 @@ function namespace(selected: readonly string[], operand: readonly string[], pref
 	let sequence = 0;
 	const allocate = () => {
 		let candidate: string;
-		do { sequence++; candidate = `${prefix}${String(sequence)}`; } while (reserved.has(candidate));
+		do { sequence++; candidate = `${prefix}${sequence}`; } while (reserved.has(candidate));
 		reserved.add(candidate); return candidate;
 	};
 	for (const original of operand) mapping.set(original, kept.has(original) ? allocate() : original);

@@ -89,7 +89,7 @@ export function assembleOwnedCaptionsV1(
 		: alignedCaptionWords(inputs['word-alignment'], transcript, settings);
 	const labels = transcriptToLabelDrafts(transcript);
 	const cues = labels.map((label, segmentIndex) => Object.freeze({
-		cueId: `caption:${String(segmentIndex)}`,
+		cueId: `caption:${segmentIndex}`,
 		startFrame: label.startFrame,
 		endFrame: label.endFrame,
 		text: label.title,
@@ -168,7 +168,7 @@ export function attributeOwnedSpeakersV1(
 	let priorRaw: Readonly<{ start: number; end: number; speakerId: number }> | null = null;
 	const turns = ownedArray(result.turns, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'speaker turns').map((candidate, index) => {
-		const label = `speaker turn ${String(index)}`;
+		const label = `speaker turn ${index}`;
 		const turn = ownedExactRecord(candidate, SPEAKER_TURN_FIELDS, label);
 		const start = ownedInteger(turn.startSample, 0, Number.MAX_SAFE_INTEGER, `${label} start`);
 		const count = ownedInteger(turn.sampleCount, 1, Number.MAX_SAFE_INTEGER, `${label} count`);
@@ -298,11 +298,11 @@ export function reviewOwnedTextChunksV1(value: unknown): AssistanceTextChunksV1 
 	const seen = new Set<string>();
 	const chunks = ownedArray(row.chunks, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'text chunks').map((candidate, index) => {
-		const label = `text chunk ${String(index)}`;
+		const label = `text chunk ${index}`;
 		const chunk = ownedExactRecord(candidate, TEXT_CHUNK_FIELDS, label);
 		exactV1(chunk.schemaVersion, label);
 		const chunkId = ownedText(chunk.chunkId, 256, `${label} ID`);
-		if (chunkId !== `transcript:${String(index)}` || seen.has(chunkId)) {
+		if (chunkId !== `transcript:${index}` || seen.has(chunkId)) {
 			throw new TypeError('Text chunk IDs must match stable chunk order and remain unique.');
 		}
 		seen.add(chunkId);
@@ -320,7 +320,7 @@ export function reviewOwnedTextChunksV1(value: unknown): AssistanceTextChunksV1 
 			segmentStartIndex + 1, Number.MAX_SAFE_INTEGER, `${label} final segment`);
 		const inputIds = ownedArray(chunk.inputIds, 256, `${label} token IDs`, 1).map(
 			(token, tokenIndex) => ownedInteger(token, 0, Number.MAX_SAFE_INTEGER,
-				`${label} token ${String(tokenIndex)}`));
+				`${label} token ${tokenIndex}`));
 		return Object.freeze({
 			schemaVersion: 1 as const, chunkId, sourceStartFrame, sourceEndFrame,
 			segmentStartIndex, segmentEndIndexExclusive, inputIds: Object.freeze(inputIds),
@@ -420,7 +420,7 @@ function cleanupVadProposals(
 		sourceSampleRate, ASSISTANCE_ALIGNMENT_SAMPLE_RATE, 'point'));
 	const segments = ownedArray(result.segments, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'voice-activity segments').map((candidate, index) => {
-		const label = `voice-activity segment ${String(index)}`;
+		const label = `voice-activity segment ${index}`;
 		const segment = ownedExactRecord(candidate, RANGE_FIELDS, label);
 		const startFrame = ownedInteger(segment.startSample, 0, selectionSamples, `${label} start`);
 		const count = ownedInteger(segment.sampleCount, 1, Number.MAX_SAFE_INTEGER, `${label} count`);
@@ -440,7 +440,7 @@ function cleanupVadProposals(
 			proposal.endFrame, ASSISTANCE_ALIGNMENT_SAMPLE_RATE, sourceSampleRate, 'enclosingStart')),
 		'cleanup silence end');
 		return endFrame <= startFrame ? [] : [Object.freeze({
-			...proposal, id: `vad-silence-${String(startFrame)}-${String(endFrame)}`,
+			...proposal, id: `vad-silence-${startFrame}-${endFrame}`,
 			startFrame, endFrame,
 		})];
 	});

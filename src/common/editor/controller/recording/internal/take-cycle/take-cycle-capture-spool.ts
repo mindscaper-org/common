@@ -163,7 +163,7 @@ export function createTakeCycleCaptureSourceSpool(
 			throw new Error('Committed take cycle spool already carries a capture draft manifest.');
 		}
 		const spans = denseArray(spoolValue.captureSpans, TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS).map((value, index) => {
-			const record = dataRecord(value, `take cycle committed capture span ${String(index)}`);
+			const record = dataRecord(value, `take cycle committed capture span ${index}`);
 			return Object.freeze({
 				startSample: nonNegativeInteger(record.startSample, 'take cycle span startSample'),
 				endSample: nonNegativeInteger(record.endSample, 'take cycle span endSample'),

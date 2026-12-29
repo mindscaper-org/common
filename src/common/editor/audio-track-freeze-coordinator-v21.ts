@@ -460,7 +460,7 @@ function exactSource(project: DataRecord, sourceId: string): DataRecord {
 }
 
 function exactRecordById(values: readonly unknown[], id: string, name: string): DataRecord {
-	const matches = values.map((candidate, index) => dataRecord(candidate, `${name} ${String(index)}`))
+	const matches = values.map((candidate, index) => dataRecord(candidate, `${name} ${index}`))
 		.filter((candidate) => candidate.id === id);
 	if (matches.length !== 1) throw new ReferenceError(`${name} ${id} must exist exactly once.`);
 	return matches[0]!;
@@ -473,7 +473,7 @@ function dataArray(value: unknown, name: string): readonly unknown[] {
 
 function stringArray(value: unknown, name: string, minimum: number): readonly string[] {
 	if (!Array.isArray(value) || value.length < minimum) throw new RangeError(`${name} is incomplete.`);
-	return value.map((candidate, index) => stableId(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => stableId(candidate, `${name}[${index}]`));
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {

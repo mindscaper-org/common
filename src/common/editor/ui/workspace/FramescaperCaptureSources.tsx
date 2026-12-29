@@ -146,9 +146,9 @@ function CaptureSourcePreview({
 		{settings && <p><span>{copy.captureSourceFormat}</span>: {settings}</p>}
 		{['microphone', 'system-audio'].includes(source.role) && <div
 			className="kw-framescaper-capture__meter" role="meter"
-			aria-label={`${title}: ${String(copy.captureInputLevel)}`}
+			aria-label={`${title}: ${copy.captureInputLevel}`}
 			aria-valuemin={0} aria-valuemax={1} aria-valuenow={level ?? undefined} aria-valuetext={levelText}
-		><span style={{ width: `${String((level ?? 0) * 100)}%` }} /></div>}
+		><span style={{ width: `${(level ?? 0) * 100}%` }} /></div>}
 	</article>;
 }
 
@@ -218,19 +218,19 @@ function SourceFormatSettings({ source, copy, disabled, onConfigure }: Readonly<
 	const channelCounts = numericOptions(capabilities.channelCount, AUDIO_CHANNEL_COUNTS, settings.channelCount);
 	return <div className="kw-framescaper-capture__format-controls">
 		{settings.width && settings.height && resolutions.length > 1 && <SettingSelect label={copy.captureResolution}
-			value={`${String(settings.width)}x${String(settings.height)}`} disabled={disabled}
-			options={resolutions.map(([width, height]) => ({ value: `${String(width)}x${String(height)}`, label: `${String(width)} × ${String(height)}` }))}
+			value={`${settings.width}x${settings.height}`} disabled={disabled}
+			options={resolutions.map(([width, height]) => ({ value: `${width}x${height}`, label: `${width} × ${height}` }))}
 			onChange={(value) => {
 				const [width, height] = value.split('x').map(Number);
 				if (width && height) onConfigure(source.sourceId, { width, height });
 			}} />}
 		{typeof settings.frameRate === 'number' && frameRates.length > 1 && <SettingSelect label={copy.captureFrameRate}
 			value={String(settings.frameRate)} disabled={disabled}
-			options={frameRates.map((value) => ({ value: String(value), label: `${String(value)} fps` }))}
+			options={frameRates.map((value) => ({ value: String(value), label: `${value} fps` }))}
 			onChange={(value) => onConfigure(source.sourceId, { frameRate: Number(value) })} />}
 		{typeof settings.sampleRate === 'number' && sampleRates.length > 1 && <SettingSelect label={copy.captureSampleRate}
 			value={String(settings.sampleRate)} disabled={disabled}
-			options={sampleRates.map((value) => ({ value: String(value), label: `${String(value)} Hz` }))}
+			options={sampleRates.map((value) => ({ value: String(value), label: `${value} Hz` }))}
 			onChange={(value) => onConfigure(source.sourceId, { sampleRate: Number(value) })} />}
 		{typeof settings.channelCount === 'number' && channelCounts.length > 1 && <SettingSelect label={copy.captureChannels}
 			value={String(settings.channelCount)} disabled={disabled}
@@ -299,10 +299,10 @@ function sourceSettingsText(source: FramescaperCaptureUiSource): string {
 	const settings = source.settings;
 	if (!settings) return '';
 	if (settings.width && settings.height) {
-		return `${String(settings.width)} × ${String(settings.height)}${settings.frameRate ? ` · ${String(settings.frameRate)} fps` : ''}`;
+		return `${settings.width} × ${settings.height}${settings.frameRate ? ` · ${settings.frameRate} fps` : ''}`;
 	}
 	if (settings.sampleRate) {
-		return `${String(settings.sampleRate)} Hz${settings.channelCount ? ` · ${String(settings.channelCount)}` : ''}`;
+		return `${settings.sampleRate} Hz${settings.channelCount ? ` · ${settings.channelCount}` : ''}`;
 	}
 	return '';
 }

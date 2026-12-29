@@ -48,4 +48,4 @@ console.log(`  payload    ${build.outputPath}`);
 console.log(`  byteLength ${build.payload.byteLength}`);
 console.log(`  sha256     ${build.payload.sha256}`);
 console.log(`  toolchain  ${build.toolchainIdentity}`);
-console.log(`  fixtures   ${String(fixtures.files.length)} benign format fixtures in ${fixtures.outputRoot}`);
+console.log(`  fixtures   ${fixtures.files.length} benign format fixtures in ${fixtures.outputRoot}`);

@@ -114,7 +114,7 @@ async function crashAtCheckpoint(scope, productId, action, projectId, commitRequ
 
 async function launch(scope, productId, action, projectId, commitRequest) {
 	const index = scope.childIndex++;
-	const controlRoot = join(scope.caseRoot, `control-${String(index)}`);
+	const controlRoot = join(scope.caseRoot, `control-${index}`);
 	await mkdir(controlRoot, { recursive: true });
 	const control = Object.freeze({
 		ready: join(controlRoot, 'ready.json'),
@@ -127,7 +127,7 @@ async function launch(scope, productId, action, projectId, commitRequest) {
 	});
 	const executable = await findExecutable(scope, productId);
 	const appArguments = [
-		`--user-data-dir=${join(scope.caseRoot, `profile-${productId}-${String(index)}`)}`,
+		`--user-data-dir=${join(scope.caseRoot, `profile-${productId}-${index}`)}`,
 		'--soundscaper-smoke',
 		`--soundscaper-smoke-mode=${DESKTOP_PROJECT_LIBRARY_LEASE_SMOKE_MODE}`,
 		`--soundscaper-smoke-plan=${Buffer.from(JSON.stringify(plan)).toString('base64url')}`,

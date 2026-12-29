@@ -104,8 +104,8 @@ export function initializeFramescaperNativeServicesDatabase(database: DatabaseSy
 		for (const migration of MIGRATIONS) {
 			if (migration.version > userVersion) migration.apply(database);
 		}
-		database.exec(`PRAGMA application_id = ${String(FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID)}`);
-		database.exec(`PRAGMA user_version = ${String(FRAMESCAPER_NATIVE_SERVICES_DATABASE_VERSION)}`);
+		database.exec(`PRAGMA application_id = ${FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID}`);
+		database.exec(`PRAGMA user_version = ${FRAMESCAPER_NATIVE_SERVICES_DATABASE_VERSION}`);
 		database.exec('COMMIT');
 	} catch (error) {
 		database.exec('ROLLBACK');

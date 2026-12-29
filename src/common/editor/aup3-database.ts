@@ -80,7 +80,7 @@ export function initializeAup3Database(database: unknown): Aup3DatabaseValidatio
 		)
 	`)) === 1;
 	if (!hasProjectTable) {
-		adapter.exec(`PRAGMA page_size = ${String(AUP3_PAGE_SIZE)}`);
+		adapter.exec(`PRAGMA page_size = ${AUP3_PAGE_SIZE}`);
 		adapter.exec('VACUUM');
 	}
 	adapter.exec(AUP3_SCHEMA_SQL);

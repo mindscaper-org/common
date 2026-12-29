@@ -82,7 +82,7 @@ export function parseSesDocument(
 		const body = trackTable.body;
 		const flags = u32(body, offset + 16);
 		tracks.push(Object.freeze({
-			id: String(index + 1), name: terminatedString(body.subarray(offset + 20, offset + 56)) || `Track ${String(index + 1)}`,
+			id: String(index + 1), name: terminatedString(body.subarray(offset + 20, offset + 56)) || `Track ${index + 1}`,
 			channelCount: 2, gain: stereoGain(body, offset, warn), pan: 0,
 			mute: Boolean(flags & 1), solo: Boolean(flags & 2), clips: Object.freeze(clips[index]!),
 		}));
@@ -136,7 +136,7 @@ function readTable(body: Uint8Array, sizes: readonly number[], maximum: number, 
 		return { body, count, stride: sizes[0]! };
 	}
 	const stride = (body.length - 4) / count;
-	if (!sizes.includes(stride)) throw new SyntaxError(`Unsupported SES ${name} record layout (${String(stride)} bytes).`);
+	if (!sizes.includes(stride)) throw new SyntaxError(`Unsupported SES ${name} record layout (${stride} bytes).`);
 	return { body, count, stride };
 }
 
@@ -180,7 +180,7 @@ function readClips(
 	for (let index = 0; index < table.count; index += 1) {
 		const offset = 4 + index * table.stride;
 		const handle = u32(body, offset + 40);
-		if (handles.has(handle)) throw new SyntaxError(`Duplicate SES clip handle: ${String(handle)}.`);
+		if (handles.has(handle)) throw new SyntaxError(`Duplicate SES clip handle: ${handle}.`);
 		handles.add(handle);
 		const fileId = String(u32(body, offset + 48));
 		const file = files.get(fileId);

@@ -55,7 +55,7 @@ export function reviewAssistanceShotBoundariesV1(value: unknown): AssistanceShot
 	let priorFrame = -1;
 	let priorTick = -1n;
 	const boundaries = candidates.map((candidate, index): AssistanceShotBoundaryReviewV1 => {
-		const label = `shot boundary ${String(index)}`;
+		const label = `shot boundary ${index}`;
 		const boundary = readClosedDomainRecord(candidate, label, BOUNDARY_FIELDS);
 		const sourceFrame = integer(readClosedDomainField(boundary, 'sourceFrame', label),
 			0, sourceFrameCount - 1, `${label} source frame`);

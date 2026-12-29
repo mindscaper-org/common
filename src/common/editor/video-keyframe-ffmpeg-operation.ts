@@ -192,7 +192,7 @@ function normalizeOptions(
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`Video keyframe encoder operation options.${String(key)} must be an own data property.`);
+			throw new TypeError(`Video keyframe encoder operation options.${key} must be an own data property.`);
 		}
 		if (key === 'signal') admitted.signal = descriptor.value as AbortSignal | undefined;
 		else if (key === 'assertCurrent') admitted.assertCurrent = descriptor.value as (() => void) | undefined;

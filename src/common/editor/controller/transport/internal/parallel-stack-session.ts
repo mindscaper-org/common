@@ -32,7 +32,7 @@ const worklet = createAudioWorkletLoadOnce(async (context) => {
 const browserResources: ParallelStackSessionResources = {
 	loadWorklet: (context) => worklet.ensure(context),
 	createWorker: (index) => new Worker(new URL('../../../engine/parallel-stack-worker.ts', import.meta.url), {
-		type: 'module', name: `soundscaper-parallel-stack-${String(index)}`,
+		type: 'module', name: `soundscaper-parallel-stack-${index}`,
 	}),
 	createNode: (context, options) => new AudioWorkletNode(context, PARALLEL_STACK_PROCESSOR_NAME, options),
 };

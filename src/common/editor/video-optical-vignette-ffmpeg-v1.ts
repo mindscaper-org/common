@@ -24,7 +24,7 @@ export function opticalVignetteVideoFfmpegFilterV1(value: unknown, width: number
 	if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 65_536 || height > 65_536
 		|| width * height > 33_554_432) throw new RangeError('Optical vignette requires bounded image dimensions.');
 	const radius = '((2*X+1-W)*(2*X+1-W)+(2*Y+1-H)*(2*Y+1-H))/(W*W+H*H)';
-	const gain = `pow(2,${String(2 * effect.amount / 100)}*${radius})`;
+	const gain = `pow(2,${2 * effect.amount / 100}*${radius})`;
 	const encode = 'if(lte(ld(1),0.0031308),12.92*ld(1),1.055*pow(ld(1),1/2.4)-0.055)';
 	const channel = (name: 'r' | 'g' | 'b') => {
 		const input = `${name}(X,Y)`; if (!effect.enabled || effect.neutral) return input;

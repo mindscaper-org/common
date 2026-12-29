@@ -66,10 +66,10 @@ export function serializeClarityEffectToFfmpegV1(value: unknown): Readonly<{ kin
 	const prepared = prepareClarityEffectV1(value); if (!prepared.enabled || prepared.neutral) return null;
 	const neighbors = Array.from({ length: 49 }, (_, n) => ({ x: n%7-3, y: Math.floor(n/7)-3,
 		weight: CLARITY_BINOMIAL_V1[n%7]! * CLARITY_BINOMIAL_V1[Math.floor(n/7)]! }));
-	const point = (name: string, x: number, y: number) => `${name}(clip(X${x<0?String(x):`+${String(x)}`},0,W-1),clip(Y${y<0?String(y):`+${String(y)}`},0,H-1))`;
+	const point = (name: string, x: number, y: number) => `${name}(clip(X${x<0?String(x):`+${x}`},0,W-1),clip(Y${y<0?String(y):`+${y}`},0,H-1))`;
 	const luma = (x: number, y: number) => `floor((54*${point('r',x,y)}+183*${point('g',x,y)}+19*${point('b',x,y)}+128)/256)`;
-	const center = luma(0,0), weight = neighbors.map(n => `${String(n.weight)}*${point('alpha',n.x,n.y)}`).join('+');
-	const sum = neighbors.map(n => `${String(n.weight)}*${point('alpha',n.x,n.y)}*${luma(n.x,n.y)}`).join('+');
-	const expressions = ['r','g','b'].map(name => `${name}='if(eq(alpha(X,Y),0),${name}(X,Y),st(0,${weight});st(1,${sum});st(2,floor((2*ld(1)+ld(0))/(2*max(ld(0),1))));st(3,${center}-ld(2));st(4,2*min(${center},255-${center}));clip(${name}(X,Y)+floor((ld(3)*${String(prepared.gainQ8)}*ld(4)+32512)/65024),0,255))'`);
+	const center = luma(0,0), weight = neighbors.map(n => `${n.weight}*${point('alpha',n.x,n.y)}`).join('+');
+	const sum = neighbors.map(n => `${n.weight}*${point('alpha',n.x,n.y)}*${luma(n.x,n.y)}`).join('+');
+	const expressions = ['r','g','b'].map(name => `${name}='if(eq(alpha(X,Y),0),${name}(X,Y),st(0,${weight});st(1,${sum});st(2,floor((2*ld(1)+ld(0))/(2*max(ld(0),1))));st(3,${center}-ld(2));st(4,2*min(${center},255-${center}));clip(${name}(X,Y)+floor((ld(3)*${prepared.gainQ8}*ld(4)+32512)/65024),0,255))'`);
 	return Object.freeze({ kind: 'clarity-v1', expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`, preserveAlpha: true });
 }

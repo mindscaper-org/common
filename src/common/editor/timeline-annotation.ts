@@ -134,7 +134,7 @@ export function createTimelineAnnotationsV11(
 	const annotations = Array.from(candidates, (candidate, index) => createAnnotation(
 		candidate,
 		context,
-		`project.timelineAnnotations[${String(index)}]`,
+		`project.timelineAnnotations[${index}]`,
 		resolveBeatFrame,
 		readCoordinate,
 	));
@@ -268,7 +268,7 @@ function checkAnnotationCollection(
 	const annotationIds = new Set<string>();
 	const batchSequences = new Map<string, string>();
 	for (const [index, value] of annotations.entries()) {
-		const itemName = `${name}[${String(index)}]`;
+		const itemName = `${name}[${index}]`;
 		validateRow?.(value, itemName);
 		const annotation = value as TimelineAnnotationV11;
 		if (annotationIds.has(annotation.id)) {
@@ -302,7 +302,7 @@ function assertClosedAnnotation(
 function annotationArray(value: unknown, name: string): readonly unknown[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	if (value.length > AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
-		throw new RangeError(`${name} cannot exceed ${String(AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations)} annotations.`);
+		throw new RangeError(`${name} cannot exceed ${AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations} annotations.`);
 	}
 	return value;
 }

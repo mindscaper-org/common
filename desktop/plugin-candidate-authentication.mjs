@@ -54,7 +54,7 @@ export async function authenticatePluginCandidate(pathValue) {
 	const hash = createHash('sha256');
 	hash.update(`${PLUGIN_BUNDLE_DIGEST_ALGORITHM}\0`);
 	for (const file of files) {
-		hash.update(`${file.path}\0${String(file.byteLength)}\0${file.sha256}\n`);
+		hash.update(`${file.path}\0${file.byteLength}\0${file.sha256}\n`);
 	}
 	return Object.freeze({
 		kind: 'bundle', byteLength, sha256: hash.digest('hex'), fileCount: files.length,

@@ -15,7 +15,7 @@ interface KeyRelease { readonly id: string; soundEndTick: number | null }
 interface NoteRelease { readonly tick: number; readonly velocity: number; readonly allSoundOff?: true; readonly allNotesOff?: KeyRelease }
 
 /** Stable within the parsed file, including messages on other synchronous tracks. */
-export function midiFileNoteReleaseId(track: number, order: number): string { return `midi-release-${String(track)}-${String(order)}`; }
+export function midiFileNoteReleaseId(track: number, order: number): string { return `midi-release-${track}-${order}`; }
 
 /** Synchronous SMF tracks can share a destination and release each other's keys. */
 export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonly TickMessage[] }>[],

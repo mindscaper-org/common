@@ -72,7 +72,7 @@ export function createVideoRetimeOutputCadence(
 	const outputFrameCountBig = sequenceGrid === null
 		? ceilingRatio(countNumerator, countDenominator) : BigInt(sequenceGrid.frameCount);
 	if (outputFrameCountBig < 1n || outputFrameCountBig > BigInt(MAXIMUM_OUTPUT_FRAMES)) {
-		throw new RangeError(`Video retime output frame count must be between 1 and ${String(MAXIMUM_OUTPUT_FRAMES)}.`);
+		throw new RangeError(`Video retime output frame count must be between 1 and ${MAXIMUM_OUTPUT_FRAMES}.`);
 	}
 	const outputFrameCount = Number(outputFrameCountBig);
 	let cachedIndex: number | null = null;

@@ -83,11 +83,11 @@ export function compileEnvelopeInterpolationCurve(
 	const duration = positiveSafeInteger(durationFrames, 'durationFrames');
 	if (!Array.isArray(points)) throw new TypeError('Envelope points must be an array.');
 	const normalized = points.map((point, index) => {
-		if (!point || typeof point !== 'object') throw new TypeError(`Envelope point ${String(index)} is invalid.`);
-		const frame = nonNegativeSafeInteger(point.frame, `Envelope point ${String(index)} frame`);
-		if (frame > duration) throw new RangeError(`Envelope point ${String(index)} is outside the clip.`);
-		const value = finiteNumber(point.value, `Envelope point ${String(index)} value`);
-		if (value < 0) throw new RangeError(`Envelope point ${String(index)} value must be non-negative.`);
+		if (!point || typeof point !== 'object') throw new TypeError(`Envelope point ${index} is invalid.`);
+		const frame = nonNegativeSafeInteger(point.frame, `Envelope point ${index} frame`);
+		if (frame > duration) throw new RangeError(`Envelope point ${index} is outside the clip.`);
+		const value = finiteNumber(point.value, `Envelope point ${index} value`);
+		if (value < 0) throw new RangeError(`Envelope point ${index} value must be non-negative.`);
 		if (index > 0 && frame <= nonNullable(points[index - 1]).frame) {
 			throw new RangeError('Envelope points must use strictly increasing frames.');
 		}

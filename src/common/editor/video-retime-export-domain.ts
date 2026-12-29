@@ -90,7 +90,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 		VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS,
 	).map((candidate, intervalIndex) => {
 		chargeTopology();
-		const interval = closedRecord(candidate, `video retime export topology[${String(intervalIndex)}]`, [
+		const interval = closedRecord(candidate, `video retime export topology[${intervalIndex}]`, [
 			'startSample', 'endSample', 'layers',
 		]);
 		const startSample = nonNegativeSafeInteger(interval.startSample, 'video retime export topology start');

@@ -88,7 +88,7 @@ export class HelperAdmissionGate {
 function capacityError(): HelperSupervisionError {
 	return new HelperSupervisionError(
 		'capacity',
-		`The helper admission gate holds at most ${String(HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS)} jobs.`,
+		`The helper admission gate holds at most ${HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS} jobs.`,
 	);
 }
 

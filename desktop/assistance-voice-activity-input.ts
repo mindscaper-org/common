@@ -48,7 +48,7 @@ export async function readAssistanceVoiceActivityInputV1(
 	const result = normalizeVoiceActivityResult(parsed);
 	for (const [index, segment] of result.segments.entries()) {
 		if (segment.startSample + segment.sampleCount > maximumSampleCount) {
-			throw new RangeError(`Voice-activity segment ${String(index)} exceeds the authenticated audio.`);
+			throw new RangeError(`Voice-activity segment ${index} exceeds the authenticated audio.`);
 		}
 	}
 	return result;

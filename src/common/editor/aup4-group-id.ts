@@ -42,7 +42,7 @@ export function createAup4GroupNumberMap(project: {
 }
 
 function compareGroupIds(left: GroupId, right: GroupId): number {
-	const leftKey = `${typeof left}:${String(left)}`;
-	const rightKey = `${typeof right}:${String(right)}`;
+	const leftKey = `${typeof left}:${left}`;
+	const rightKey = `${typeof right}:${right}`;
 	return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
 }

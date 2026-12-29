@@ -45,7 +45,7 @@ export function crossProductHandoffSourceAuthorityRefusals(
 				|| (item.availability === 'unknown' && item.fallback?.kind !== 'video')));
 		if (nonNativeUnmaterialized.length > 0) result.push({
 			root: 'featureRequirements',
-			reason: `The source activates ${String(nonNativeUnmaterialized.length)}`
+			reason: `The source activates ${nonNativeUnmaterialized.length}`
 				+ ' non-native audible or unclassified feature requirement(s)'
 				+ ' through bypass or rendered-fallback authority; no authenticated repository-owned'
 				+ ' materializer projected that authority, so featureRequirements cannot be dropped.',
@@ -71,7 +71,7 @@ export function crossProductHandoffDestinationAuthorityRefusals(
 		root: 'featureRequirements',
 		reason: compatibility === null
 			? `The constructed ${family} destination feature manifest could not be evaluated as editable.`
-			: `The constructed ${family} destination has ${String(count)} non-native feature requirement(s)`
+			: `The constructed ${family} destination has ${count} non-native feature requirement(s)`
 				+ ' and would be intrinsically read-only; no authenticated materializer produced editable authority.',
 	})]);
 }
@@ -88,14 +88,14 @@ function appendSoundscaperDestinationRefusals(
 	const timelineWarps = countAudioWarpMaps(records(source.clips, 'Soundscaper clips'));
 	if (timelineWarps > 0) result.push({
 		root: 'clips',
-		reason: `Framescaper cannot edit Soundscaper audio-warp authority on ${String(timelineWarps)}`
+		reason: `Framescaper cannot edit Soundscaper audio-warp authority on ${timelineWarps}`
 			+ ' timeline audio clip(s), and no authenticated ordinary-audio materializer is available.',
 	});
 	const projectBin = record(source.projectBin, 'Soundscaper Project Bin');
 	const binWarps = countAudioWarpMaps(records(projectBin.clips, 'Soundscaper Project Bin clips'));
 	if (binWarps > 0) result.push({
 		root: 'projectBin',
-		reason: `Framescaper cannot edit Soundscaper audio-warp authority on ${String(binWarps)}`
+		reason: `Framescaper cannot edit Soundscaper audio-warp authority on ${binWarps}`
 			+ ' Project Bin audio clip(s), and no authenticated ordinary-audio materializer is available.',
 	});
 	const freezes = records(source.tracks, 'Soundscaper tracks').filter((track) => (
@@ -103,7 +103,7 @@ function appendSoundscaperDestinationRefusals(
 	)).length;
 	if (freezes > 0) result.push({
 		root: 'tracks',
-		reason: `Framescaper cannot edit Soundscaper audio-freeze authority on ${String(freezes)}`
+		reason: `Framescaper cannot edit Soundscaper audio-freeze authority on ${freezes}`
 			+ ' audio track(s), and no authenticated ordinary-audio materializer is available.',
 	});
 }
@@ -114,7 +114,7 @@ function countAudioWarpMaps(clips: readonly Record<string, unknown>[]): number {
 
 function records(value: unknown, label: string): Record<string, unknown>[] {
 	if (!Array.isArray(value)) throw new TypeError(`${label} must be an array.`);
-	return value.map((item, index) => record(item, `${label}[${String(index)}]`));
+	return value.map((item, index) => record(item, `${label}[${index}]`));
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

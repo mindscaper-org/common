@@ -17,7 +17,7 @@ if (unknown.length > 0) {
 			console.error(`Stale local model documentation: ${result.stale.join(', ')}. Run node scripts/docs-local-models.mjs.`);
 			process.exitCode = 1;
 		} else {
-			console.log(`Local model documentation ${write ? 'generated' : 'current'} (${String(result.documentCount)} pages).`);
+			console.log(`Local model documentation ${write ? 'generated' : 'current'} (${result.documentCount} pages).`);
 		}
 	} catch (error) {
 		console.error(`Local model documentation failed: ${error.message}`);

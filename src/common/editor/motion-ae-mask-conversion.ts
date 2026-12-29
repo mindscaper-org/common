@@ -15,11 +15,11 @@ export function convertMotionAeMasks(layer: MotionAeLayer, rate: Rational, alloc
 	const result: MotionMask[] = [];
 	for (let root = 0; root < layer.properties.length; root++) {
 		const group = layer.properties[root]!; if (group.matchName !== 'ADBE Mask Parade') continue;
-		const path = `${String(root)}:ADBE Mask Parade`;
+		const path = `${root}:ADBE Mask Parade`;
 		const issue = (message: string, propertyPath = path) => report.push({ scopeId: layer.id, propertyPath, code: 'mask-mapping', status: 'unsupported', message });
 		if (group.kind !== 'group' || group.children.length > 256) { issue('The AE mask group exceeds the editable mask capability. Render it in AE.'); continue; }
 		for (let index = 0; index < group.children.length; index++) {
-			const entry = group.children[index]!, location = `${path}/${String(index)}:${entry.matchName}`;
+			const entry = group.children[index]!, location = `${path}/${index}:${entry.matchName}`;
 			if (entry.kind !== 'group' || entry.matchName !== 'ADBE Mask Atom' || !entry.mask) { issue('Captured mask metadata is required before editable conversion. Export again with the current bridge.', location); continue; }
 			const metadata = entry.mask;
 			if (metadata.mode === 'none') continue;

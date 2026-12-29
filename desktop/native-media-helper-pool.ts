@@ -115,7 +115,7 @@ export class NativeMediaHelperPool {
 		if (!(NATIVE_MEDIA_HELPER_POOL_JOB_KINDS as readonly string[]).includes(request.kind)) {
 			return Promise.reject(new NativeMediaHelperPoolError(
 				'unsupported-operation',
-				`Native media helper operation ${String(request.kind)} is outside the closed pool contract.`,
+				`Native media helper operation ${request.kind} is outside the closed pool contract.`,
 			));
 		}
 		if (request.signal?.aborted) return Promise.reject(cancelledError());
@@ -193,7 +193,7 @@ export class NativeMediaHelperPool {
 					slot.selfTest = 'quarantined';
 					throw new NativeMediaHelperPoolError(
 						'self-test-failed',
-						`Native media helper ${String(slot.index)} failed its build self-test: ${errorMessage(error)}`,
+						`Native media helper ${slot.index} failed its build self-test: ${errorMessage(error)}`,
 					);
 				}
 			}

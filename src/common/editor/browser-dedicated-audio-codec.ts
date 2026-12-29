@@ -117,7 +117,7 @@ const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => numb
 	'wasi_snapshot_preview1.fd_seek': () => 8,
 	'wasi_snapshot_preview1.fd_write': () => 8,
 	'wasi_snapshot_preview1.proc_exit': (code: number) => {
-		throw new DedicatedAudioCodecError(`The reviewed codec payload exited with code ${String(code)}.`);
+		throw new DedicatedAudioCodecError(`The reviewed codec payload exited with code ${code}.`);
 	},
 });
 
@@ -468,7 +468,7 @@ function importsFor(module: WebAssembly.Module): WebAssembly.Imports {
 
 async function fetchPayload(_format: BrowserDedicatedAudioFormat, url: URL): Promise<Uint8Array> {
 	const response = await fetch(url);
-	if (!response.ok) throw new DedicatedAudioCodecError(`Codec payload request failed (${String(response.status)}).`);
+	if (!response.ok) throw new DedicatedAudioCodecError(`Codec payload request failed (${response.status}).`);
 	return new Uint8Array(await response.arrayBuffer());
 }
 

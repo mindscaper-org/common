@@ -93,7 +93,7 @@ export async function startPagesSiteStaticServer({ root, host = '127.0.0.1', por
 	}
 	let closed = false;
 	return Object.freeze({
-		baseURL: `http://${host}:${String(address.port)}`,
+		baseURL: `http://${host}:${address.port}`,
 		async close() {
 			if (closed) return;
 			closed = true;

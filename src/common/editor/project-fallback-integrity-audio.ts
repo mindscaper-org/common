@@ -331,7 +331,7 @@ function createVerifiedAudioChunkProvider(
 				const expected = digestTable.subarray(chunkIndex * 32, (chunkIndex + 1) * 32);
 				if (!sameBytes(digest.digest(), expected)) {
 					throw new ProjectAudioFallbackIntegrityError(
-						`Stored rendered fallback chunk ${String(chunkIndex)} changed after integrity admission.`,
+						`Stored rendered fallback chunk ${chunkIndex} changed after integrity admission.`,
 					);
 				}
 			} catch (error) {
@@ -509,7 +509,7 @@ function ownChunkData(record: Record<PropertyKey, unknown>, key: PropertyKey, so
 
 function assertProviderChunkIndex(chunkIndex: number, chunkCount: number): void {
 	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= chunkCount) {
-		throw new RangeError(`Source storage chunk ${String(chunkIndex)} does not exist.`);
+		throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 	}
 }
 
@@ -530,7 +530,7 @@ function throwProviderIntegrity(error: unknown, chunkIndex: number): never {
 	if (isProjectAudioFallbackIntegrityError(error)
 		|| (error instanceof Error && error.name === 'AbortError')) throw error;
 	throw new ProjectAudioFallbackIntegrityError(
-		`Audio rendered fallback chunk ${String(chunkIndex)} failed operation-time integrity verification.`,
+		`Audio rendered fallback chunk ${chunkIndex} failed operation-time integrity verification.`,
 		error,
 	);
 }

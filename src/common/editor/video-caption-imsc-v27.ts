@@ -367,7 +367,7 @@ function fillAnonymousCueIdentities(state: ParseState): void {
 	for (const cue of state.cues) {
 		if (cue.id !== null) continue;
 		let id: string;
-		do { id = `cue-${String(++next)}`; } while (state.xmlIds.has(id) || id === state.trackId);
+		do { id = `cue-${++next}`; } while (state.xmlIds.has(id) || id === state.trackId);
 		cue.id = id;
 	}
 }

@@ -84,7 +84,7 @@ export const WORKER_RULES_MARKER = '# @product-worker-rules@';
 export function webBuildProductId(environment = process.env) {
 	const value = environment.SCAPE_PRODUCT;
 	if (value === undefined || value === '') return 'soundscaper';
-	if (!PRODUCT_IDS.includes(value)) throw new Error(`Unsupported web build product: ${String(value)}.`);
+	if (!PRODUCT_IDS.includes(value)) throw new Error(`Unsupported web build product: ${value}.`);
 	return value;
 }
 
@@ -138,7 +138,7 @@ export function webBuildRouting(environment = process.env) {
  * @returns {Readonly<{ basePath: string, scope: string, assetScope: string }>}
  */
 export function handbookPlan(productId) {
-	if (!PRODUCT_IDS.includes(productId)) throw new Error(`Unsupported web build product: ${String(productId)}.`);
+	if (!PRODUCT_IDS.includes(productId)) throw new Error(`Unsupported web build product: ${productId}.`);
 	return Object.freeze({
 		basePath: HANDBOOK_BASE_PATH,
 		scope: `${HANDBOOK_BASE_PATH}/`,
@@ -235,7 +235,7 @@ export function renderProductRedirects(routing, locales) {
 	return redirects.length === 0
 		? '# This product origin has no retired document routes.\n'
 		: `${redirects.map(({ source, destination, status }) => (
-			`${source} ${destination} ${String(status)}`
+			`${source} ${destination} ${status}`
 		)).join('\n')}\n`;
 }
 

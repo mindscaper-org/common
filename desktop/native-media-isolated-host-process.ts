@@ -202,7 +202,7 @@ async function uniqueGrants(
 			path, kind, identity: nativeChildFileIdentityFromStat(metadata),
 		});
 	}));
-	const identities = grants.map(({ identity }) => `${String(identity.dev)}:${String(identity.ino)}`);
+	const identities = grants.map(({ identity }) => `${identity.dev}:${identity.ino}`);
 	if (new Set(identities).size !== identities.length) {
 		throw new Error('Media-host isolation grants alias the same filesystem object.');
 	}

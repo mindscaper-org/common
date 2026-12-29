@@ -390,7 +390,7 @@ function targetIds(project: MutableTimelineAnnotationProject, value: unknown): R
 	if (!Array.isArray(value) || !value.length) throw new TypeError('Timeline annotation IDs must be a non-empty array.');
 	const ids = new Set<string>();
 	for (const [index, candidate] of value.entries()) {
-		const id = stableId(candidate, `timeline annotation IDs[${String(index)}]`);
+		const id = stableId(candidate, `timeline annotation IDs[${index}]`);
 		if (ids.has(id)) throw new RangeError(`Duplicate timeline annotation command target: ${id}.`);
 		ids.add(id);
 	}

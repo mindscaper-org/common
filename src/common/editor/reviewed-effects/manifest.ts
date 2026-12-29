@@ -173,12 +173,12 @@ function normalizeAbi(value: unknown): ReviewedEffectAbiManifest {
 
 function normalizeParameters(value: unknown): readonly ReviewedEffectParameterManifest[] {
 	if (!Array.isArray(value) || value.length > MAXIMUM_PARAMETERS) {
-		throw new RangeError(`Reviewed effects support at most ${String(MAXIMUM_PARAMETERS)} parameters.`);
+		throw new RangeError(`Reviewed effects support at most ${MAXIMUM_PARAMETERS} parameters.`);
 	}
 	const identifiers = new Set<string>();
 	const parameters = value.map((candidate, index) => {
-		const parameter = closedRecord(candidate, PARAMETER_KEYS, `reviewed effect parameter ${String(index)}`);
-		const id = boundedIdentifier(parameter.id, `parameter ${String(index)} id`, 64);
+		const parameter = closedRecord(candidate, PARAMETER_KEYS, `reviewed effect parameter ${index}`);
+		const id = boundedIdentifier(parameter.id, `parameter ${index} id`, 64);
 		if (identifiers.has(id)) throw new RangeError(`Duplicate reviewed effect parameter id: ${id}.`);
 		identifiers.add(id);
 		const parameterIndex = boundedInteger(parameter.index, `${id} index`, 0, MAXIMUM_PARAMETERS - 1);
@@ -261,7 +261,7 @@ function boundedText(value: unknown, name: string, maximumLength: number): strin
 
 function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
-		throw new RangeError(`Reviewed effect ${name} must be an integer from ${String(minimum)} to ${String(maximum)}.`);
+		throw new RangeError(`Reviewed effect ${name} must be an integer from ${minimum} to ${maximum}.`);
 	}
 	return value as number;
 }

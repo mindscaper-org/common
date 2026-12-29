@@ -161,7 +161,7 @@ function scapeFormats(value: unknown): readonly number[] {
 	const formats: number[] = [];
 	let previous = 0;
 	for (const [index, candidate] of values.entries()) {
-		const format = positiveSafeInteger(candidate, `scapeFormatVersions[${String(index)}]`);
+		const format = positiveSafeInteger(candidate, `scapeFormatVersions[${index}]`);
 		if (format <= previous) {
 			throw new TypeError('scapeFormatVersions must be strictly increasing and unique.');
 		}

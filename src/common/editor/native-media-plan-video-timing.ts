@@ -43,7 +43,7 @@ export function nativeMediaPlanVideoTimingAssetInputs(
 	const timingDigests = new Set<string>();
 	const result: NativeMediaPlanVideoTimingAssetInput[] = [];
 	for (const [inputIndex, candidate] of plan.sources.entries()) {
-		const source = record(candidate, `unified source ${String(inputIndex)}`);
+		const source = record(candidate, `unified source ${inputIndex}`);
 		if (source.inputIndex !== inputIndex || typeof source.sourceId !== 'string'
 			|| source.sourceId.length === 0 || sourceIds.has(source.sourceId)
 			|| typeof source.contentSha256 !== 'string' || !SHA256.test(source.contentSha256)) {

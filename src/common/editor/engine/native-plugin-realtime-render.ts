@@ -96,7 +96,7 @@ export async function renderNativePluginRealtimePcmIfRequired(
 		sampleRate: admission.sampleRate,
 		getChannelData(channel: number): Float32Array {
 			const output = channels[channel];
-			if (!output) throw new RangeError(`The native plug-in render has no channel ${String(channel)}.`);
+			if (!output) throw new RangeError(`The native plug-in render has no channel ${channel}.`);
 			return output;
 		},
 	});

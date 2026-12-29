@@ -254,7 +254,7 @@ async function readCentralEntries(
 		if (commentBytes) {
 			await readRange(context, cursor + CENTRAL_FIXED_BYTES + variableBytes, commentBytes);
 		}
-		const fields = parseExtraFields(variable.subarray(nameBytes), `central record ${String(index + 1)}`);
+		const fields = parseExtraFields(variable.subarray(nameBytes), `central record ${index + 1}`);
 		const resolved = resolveCentralZip64(fields, rawUncompressed, rawCompressed, rawLocalOffset, rawDisk);
 		if (method !== ZIP_STORE_METHOD || resolved.compressedSize !== resolved.uncompressedSize) {
 			throw new Error('Portable Scape entries must use STORE with exact size equality.');
@@ -286,7 +286,7 @@ async function validateLocalEntry(
 	centralOffset: number,
 	entry: CentralEntry,
 ): Promise<EntryRange> {
-	const label = `entry ${String(entry.index + 1)}`;
+	const label = `entry ${entry.index + 1}`;
 	if (entry.localOffset > centralOffset - LOCAL_FIXED_BYTES) throw new Error(`The Scape ${label} crosses the central directory.`);
 	const fixed = view(await readRange(context, entry.localOffset, LOCAL_FIXED_BYTES));
 	if (fixed.getUint32(0, true) !== LOCAL_SIGNATURE) throw new Error(`The Scape ${label} local record is invalid.`);

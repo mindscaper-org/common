@@ -50,7 +50,7 @@ function h264Descriptor(format: 'mp4' | 'mov'): VideoEncodingDescriptor {
 		) => {
 			const quality = resolveVideoDeliveryFfmpegQuality(format, tier);
 			return Object.freeze([
-				...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${String(audioPadSamples)}`]),
+				...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${audioPadSamples}`]),
 				'-map', '0:v:0', ...(audioPadSamples === null ? [] : ['-map', '1:a:0']),
 				'-map_metadata', '-1', '-map_chapters', '-1', '-sn', '-dn',
 				...videoArguments(videoEncoder, frameRate, [
@@ -58,7 +58,7 @@ function h264Descriptor(format: 'mp4' | 'mov'): VideoEncodingDescriptor {
 				]),
 				...(audioPadSamples === null
 					? ['-an']
-					: ['-c:a', 'aac', '-b:a', `${String(quality.audioBitRateKbps)}k`]),
+					: ['-c:a', 'aac', '-b:a', `${quality.audioBitRateKbps}k`]),
 				'-movflags', '+faststart', '-f', format,
 			]);
 		},
@@ -74,7 +74,7 @@ export const VIDEO_ENCODING_DESCRIPTORS: Readonly<Record<VideoKeyframeEncoderFor
 		cineform: Object.freeze({
 			extension: '.mov', mimeType: 'video/quicktime', audioFrameSamples: 1, elementaryFormat: 'h264',
 			arguments: (frameRate: string, audioPadSamples: number | null, quality: VideoDeliveryQuality) => Object.freeze([
-				...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${String(audioPadSamples)}`]),
+				...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${audioPadSamples}`]),
 				'-map', '0:v:0', ...(audioPadSamples === null ? [] : ['-map', '1:a:0']),
 				'-map_metadata', '-1', '-map_chapters', '-1', '-sn', '-dn',
 				'-c:v', 'cfhd', '-quality', CINEFORM_QUALITY[quality], '-pix_fmt', 'yuv422p10le', '-r', frameRate,
@@ -93,7 +93,7 @@ export const VIDEO_ENCODING_DESCRIPTORS: Readonly<Record<VideoKeyframeEncoderFor
 			) => {
 				const quality = resolveVideoDeliveryFfmpegQuality('webm', tier);
 				return Object.freeze([
-					...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${String(audioPadSamples)}`]),
+					...(audioPadSamples === null ? [] : ['-filter:a', `apad=whole_len=${audioPadSamples}`]),
 					'-map', '0:v:0', ...(audioPadSamples === null ? [] : ['-map', '1:a:0']),
 					'-map_metadata', '-1', '-map_chapters', '-1', '-sn', '-dn',
 					...videoArguments(videoEncoder, frameRate, [
@@ -102,7 +102,7 @@ export const VIDEO_ENCODING_DESCRIPTORS: Readonly<Record<VideoKeyframeEncoderFor
 					]),
 					...(audioPadSamples === null
 						? ['-an']
-						: ['-c:a', 'libopus', '-b:a', `${String(quality.audioBitRateKbps)}k`]),
+						: ['-c:a', 'libopus', '-b:a', `${quality.audioBitRateKbps}k`]),
 					'-f', 'webm',
 				]);
 			},

@@ -33,7 +33,7 @@ export function evaluateQualityBudget(thresholdsValue, metricsValue) {
 			? `Missing measurement ${threshold.metricId}.`
 			: typeof actual !== 'number' || !Number.isFinite(actual)
 				? `Measurement ${threshold.metricId} must be finite.`
-				: `Measurement ${threshold.metricId} was ${String(actual)} ${threshold.unit}; expected ${threshold.comparison} ${String(threshold.value)} ${threshold.unit}.`;
+				: `Measurement ${threshold.metricId} was ${actual} ${threshold.unit}; expected ${threshold.comparison} ${String(threshold.value)} ${threshold.unit}.`;
 		if (typeof actual !== 'number' || !Number.isFinite(actual) || threshold.behavior === 'blocking') failures.push(message);
 		else warnings.push(message);
 	}

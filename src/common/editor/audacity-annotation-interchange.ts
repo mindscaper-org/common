@@ -96,7 +96,7 @@ export function readAup4AnnotationTracks(
 				scope: { kind: 'label-track', trackIndex: index }, data: { labelCount: count } });
 		}
 		const track = {
-			name: String(xmlAttribute(labelNode, 'name', `Labels ${String(index + 1)}`)),
+			name: String(xmlAttribute(labelNode, 'name', `Labels ${index + 1}`)),
 			selected: Boolean(xmlAttribute(labelNode, 'isSelected', false)),
 			labels,
 			opaqueExtensions: { aup4LabelTrack: opaqueNode(labelNode) },
@@ -132,19 +132,19 @@ export function createAudacityAnnotationImport(
 	let sourceTrackCount = 0;
 	for (const [trackIndex, track] of tracks.entries()) {
 		if (!track || typeof track !== 'object') {
-			throw new TypeError(`Audacity annotation track ${String(trackIndex)} must be an object.`);
+			throw new TypeError(`Audacity annotation track ${trackIndex} must be an object.`);
 		}
 		const labels = track.labels ?? [];
-		if (!Array.isArray(labels)) throw new TypeError(`Audacity annotation track ${String(trackIndex)} labels must be an array.`);
+		if (!Array.isArray(labels)) throw new TypeError(`Audacity annotation track ${trackIndex} labels must be an array.`);
 		if (!labels.length) continue;
 		sourceTrackCount += 1;
 		const batchId = labels.length > 1
 			? canonicalId(context.idFactory('annotation-batch'), 'imported annotation batch ID')
 			: null;
-		const trackName = String(track.name ?? `Labels ${String(trackIndex + 1)}`);
+		const trackName = String(track.name ?? `Labels ${trackIndex + 1}`);
 		for (const [labelIndex, label] of labels.entries()) {
 			if (!label || typeof label !== 'object') {
-				throw new TypeError(`Audacity annotation label ${String(trackIndex)}:${String(labelIndex)} must be an object.`);
+				throw new TypeError(`Audacity annotation label ${trackIndex}:${labelIndex} must be an object.`);
 			}
 			const originalStart = finiteNumber(label.startSeconds, 'Audacity label startSeconds');
 			const endSeconds = finiteNumber(label.endSeconds ?? originalStart, 'Audacity label endSeconds');

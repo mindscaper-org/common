@@ -68,7 +68,7 @@ export function subscribeTimelineLabelFonts(listener: () => void): () => void {
 export function pointLabelWidth(title: string, metrics: TimelineLabelMetrics): number {
 	resolveDocument();
 	if (measureContext === undefined) measureContext = ownerDocument?.createElement('canvas').getContext?.('2d') ?? null;
-	const nextFont = `500 ${String(metrics.fontSizePx)}px Inter, sans-serif`;
+	const nextFont = `500 ${metrics.fontSizePx}px Inter, sans-serif`;
 	if (font !== nextFont) {
 		font = nextFont; widths.clear(); textCharacters = 0;
 		if (measureContext) measureContext.font = font;

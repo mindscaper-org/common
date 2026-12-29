@@ -41,7 +41,7 @@ export function installParallelStackPlayback(engine: object, ports: ParallelStac
 			publishParallelStackStatus(engine, { state: 'off' });
 			return null;
 		}
-		const signature = `${JSON.stringify(preferences)}:${String(parallelStackConfigurationRevision())}`;
+		const signature = `${JSON.stringify(preferences)}:${parallelStackConfigurationRevision()}`;
 		if (failedConfiguration === signature) return null;
 		let refusal = '';
 		if (!ports.supported()) refusal = 'Shared-memory audio workers are unavailable in this session.';

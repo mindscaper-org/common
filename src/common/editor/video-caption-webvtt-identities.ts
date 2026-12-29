@@ -21,7 +21,7 @@ export function createWebVttCueIdentities(
 			continue;
 		}
 		let identifier: string;
-		do { identifier = `soundscaper-cue-${String(++count)}`; } while (used.has(identifier));
+		do { identifier = `soundscaper-cue-${++count}`; } while (used.has(identifier));
 		used.add(identifier);
 		identities.set(cue.id, identifier);
 		const ffmpegOnly = !WEBVTT_RESERVED_CUE_ID.test(cue.id);

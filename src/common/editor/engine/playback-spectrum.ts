@@ -41,7 +41,7 @@ export function createPlaybackSpectrumSession(owner: {
 	return {
 		fftSize,
 		read(trackId, target) {
-			if (target.length !== fftSize / 2) throw new RangeError(`Playback spectra require ${String(fftSize / 2)} bins.`);
+			if (target.length !== fftSize / 2) throw new RangeError(`Playback spectra require ${fftSize / 2} bins.`);
 			target.fill(Number.NEGATIVE_INFINITY);
 			if (graph !== owner.graph) releaseGraph();
 			const current = owner.graph;

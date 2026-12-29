@@ -33,7 +33,7 @@ function run(command, args) {
 	return new Promise((resolvePromise, reject) => {
 		const child = spawn(command, args, { stdio: 'inherit' });
 		child.on('error', reject);
-		child.on('exit', (code) => (code === 0 ? resolvePromise() : reject(new Error(`${command} exited with ${String(code)}.`))));
+		child.on('exit', (code) => (code === 0 ? resolvePromise() : reject(new Error(`${command} exited with ${code}.`))));
 	});
 }
 
@@ -78,7 +78,7 @@ if (invokedDirectly) {
 					'--file', example.path, '--content-type', 'audio/wav', '--remote', '--jurisdiction', BUCKET_JURISDICTION,
 				]);
 			}
-			console.log(`Uploaded ${String(staged.length)} example recordings.`);
+			console.log(`Uploaded ${staged.length} example recordings.`);
 		}
 	}
 }

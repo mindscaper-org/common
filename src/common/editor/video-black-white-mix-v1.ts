@@ -85,8 +85,8 @@ export function serializeBlackWhiteMixEffectToFfmpegV1(value:unknown):Readonly<{
 	const prefix="st(0,r(X,Y));st(1,g(X,Y));st(2,b(X,Y));st(3,max(max(ld(0),ld(1)),ld(2)));st(4,ld(3)-min(min(ld(0),ld(1)),ld(2)));st(5,floor((54*ld(0)+183*ld(1)+19*ld(2)+128)/256));";
 	const hue="st(6,if(eq(ld(3),ld(0)),ld(1)-ld(2),if(eq(ld(3),ld(1)),ld(2)-ld(0)+2*ld(4),ld(0)-ld(1)+4*ld(4))));st(6,if(lt(ld(6),0),ld(6)+6*ld(4),ld(6)));st(6,mod(floor((ld(6)*512+ld(4))/(2*ld(4))),1536));";
 	let mix='';for(let i=7;i>=0;i--){const a=coefficients[i]!,z=coefficients[(i+1)%8]!,width=CENTERS[i+1]!-CENTERS[i]!;
-		const expression=`${String(a)}+floor((${String(z-a)}*(ld(6)-${String(CENTERS[i])})+${String(width/2)})/${String(width)})`;
-		mix=i===7?expression:`if(lt(ld(6),${String(CENTERS[i+1])}),${expression},${mix})`;
+		const expression=`${a}+floor((${z-a}*(ld(6)-${CENTERS[i]})+${width/2})/${width})`;
+		mix=i===7?expression:`if(lt(ld(6),${CENTERS[i+1]}),${expression},${mix})`;
 	}
 	const gray=`${prefix}if(eq(ld(4),0),ld(5),${hue}clip(ld(5)+floor((ld(4)*(${mix})+32768)/65536),0,255))`;
 	// The owning graph preserves the original alpha plane outside swscale's

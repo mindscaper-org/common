@@ -127,8 +127,8 @@ function assertExactCurveWire(value: unknown): void {
 	if (anchors.length !== segments.length + 1) {
 		throw new RangeError('A transferred video keyframe curve requires one more anchor than segment.');
 	}
-	for (const [index, value] of anchors.entries()) assertAnchor(value, `anchors[${String(index)}]`);
-	for (const [index, value] of segments.entries()) assertSegment(value, `segments[${String(index)}]`);
+	for (const [index, value] of anchors.entries()) assertAnchor(value, `anchors[${index}]`);
+	for (const [index, value] of segments.entries()) assertSegment(value, `segments[${index}]`);
 }
 
 function assertAnchor(value: unknown, name: string): void {

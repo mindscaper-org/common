@@ -160,7 +160,7 @@ function isQualifiedClipFallback(value: QualifiedFallback): value is QualifiedCl
 
 function fallbackSource(sources: readonly unknown[], sourceId: string): RecordValue {
 	const matches = sources.filter((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.sources[${String(index)}]`) === sourceId);
+		&& dataProperty(candidate, 'id', `project.sources[${index}]`) === sourceId);
 	if (matches.length !== 1) throw new ReferenceError(`Rendered fallback source ${sourceId} is missing or duplicated.`);
 	const source = matches[0]! as RecordValue;
 	if (dataProperty(source, 'kind', `project source ${sourceId}`) !== 'video') {
@@ -191,7 +191,7 @@ function videoFallbackGeometry(project: RecordValue, source: RecordValue): Reado
 	const sequenceId = canonicalString(dataProperty(project, 'primarySequenceId', 'project'), 'Primary sequence ID');
 	const sequences = arrayValue(dataProperty(project, 'sequences', 'project'), 'project.sequences');
 	const matching = sequences.filter((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.sequences[${String(index)}]`) === sequenceId);
+		&& dataProperty(candidate, 'id', `project.sequences[${index}]`) === sequenceId);
 	if (matching.length !== 1) throw new ReferenceError('The primary sequence is missing or duplicated.');
 	const sequenceRate = rationalRate(
 		dataProperty(matching[0] as RecordValue, 'rate', 'primary sequence'),
@@ -271,7 +271,7 @@ function projectedCollection(
 	for (let index = 0; index < values.length; index += 1) {
 		const candidate = values[index];
 		if (!isRecord(candidate)) continue;
-		if (dataProperty(candidate, discriminator, `${name}[${String(index)}]`) === target) {
+		if (dataProperty(candidate, discriminator, `${name}[${index}]`) === target) {
 			if (!inserted) output.push(fallback);
 			inserted = true;
 			continue;

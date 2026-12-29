@@ -294,7 +294,7 @@ function describeBackendInventory(addon, backend) {
 		status: PROFESSIONAL_AUDIO_INVENTORY_STATUSES.get(entry.status) ?? entry.status,
 		detail: devices.length === offered.length
 			? clampWireText(entry.detail ?? '', NATIVE_AUDIO_INVENTORY_BOUNDS.detailBytes)
-			: `Only ${String(devices.length)} of ${String(offered.length)} devices fit one inventory answer.`,
+			: `Only ${devices.length} of ${String(offered.length)} devices fit one inventory answer.`,
 		devices,
 	};
 }

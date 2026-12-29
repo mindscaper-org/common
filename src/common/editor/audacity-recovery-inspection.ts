@@ -42,7 +42,7 @@ export function inspectAudacityRecovery(database: unknown): AudacityRecoveryInsp
 	let canRepair = integrity === 'ok', tracks = 0, clips = 0;
 	for (const table of ['project', 'autosave', 'project_history']) {
 		let rows: unknown[][];
-		try { rows = sql.rows(table === 'project_history' ? `SELECT generation, dict, doc FROM project_history ORDER BY generation DESC LIMIT ${String(AUP4_HISTORY_DEPTH)}` : `SELECT id, dict, doc FROM ${table} WHERE id=1`); }
+		try { rows = sql.rows(table === 'project_history' ? `SELECT generation, dict, doc FROM project_history ORDER BY generation DESC LIMIT ${AUP4_HISTORY_DEPTH}` : `SELECT id, dict, doc FROM ${table} WHERE id=1`); }
 		catch { if (table === activeDocument) canRepair = false; continue; }
 		for (const [id, dictionary, document] of rows) {
 			const summary = { source: table === 'project_history' ? `history ${String(id)}` : table, readable: false, missingBlocks: 0 };

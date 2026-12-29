@@ -251,7 +251,7 @@ function snapshotDrawableLayers(layersValue: readonly unknown[]): readonly Offli
 			const entry = record(entryValue, 'offline video layer entry');
 			const sourceId = boundedEntryId(entry, 'sourceId');
 			const clipId = boundedEntryId(entry, 'clipId');
-			const occurrence = `${String(clipId.length)}:${clipId}${sourceId}`;
+			const occurrence = `${clipId.length}:${clipId}${sourceId}`;
 			if (occurrences.has(occurrence)) {
 				throw new Error('An offline video frame contains a duplicate source occurrence.');
 			}
@@ -351,7 +351,7 @@ function flipRowsInPlace(value: Uint8Array, scratch: Uint8Array, height: number)
 function assertGlReady(gl: WebGL2RenderingContext): void {
 	if (gl.isContextLost()) throw new Error('The offline WebGL video compositor context was lost.');
 	const error = gl.getError();
-	if (error !== gl.NO_ERROR) throw new Error(`The offline WebGL video compositor failed with ${String(error)}.`);
+	if (error !== gl.NO_ERROR) throw new Error(`The offline WebGL video compositor failed with ${error}.`);
 }
 
 function entryCount(layers: readonly Readonly<Record<string, unknown>>[]): number {

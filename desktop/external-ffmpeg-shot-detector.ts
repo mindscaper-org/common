@@ -269,7 +269,7 @@ async function runShotProcess(options: Readonly<{
 			}
 			if (!Number.isSafeInteger(exitCode) || exitCode !== 0) {
 				throw detectorError('process-failed',
-					`External FFmpeg shot detection exited with code ${String(exitCode)}.`);
+					`External FFmpeg shot detection exited with code ${exitCode}.`);
 			}
 			try { return parser.finish(); }
 			catch (error) { throw outputError(error); }

@@ -259,7 +259,7 @@ function projectNodeState(
 function canonicalTrackStates(value: unknown): readonly CanonicalTrackState[] {
 	const candidates = canonicalArray(value, 'track folder state context.tracks');
 	return candidates.map((value, index) => {
-		const name = `track folder state context.tracks[${String(index)}]`;
+		const name = `track folder state context.tracks[${index}]`;
 		if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
 		const id = requiredDataProperty(value, 'id', name);
 		const type = requiredDataProperty(value, 'type', name);
@@ -333,7 +333,7 @@ function canonicalArray(value: unknown, name: string): readonly unknown[] {
 		throw new TypeError(`${name} must be a canonical array.`);
 	}
 	if (value.length > TRACK_HIERARCHY_V12_LIMITS.maximumNodes) {
-		throw new RangeError(`${name} cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumNodes)} entries.`);
+		throw new RangeError(`${name} cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} entries.`);
 	}
 	const snapshot: unknown[] = [];
 	const allowed = new Set<string>(['length']);

@@ -16,7 +16,7 @@ export function convertMotionAeSeparatedPosition(properties: readonly MotionAePr
 	if (![2, 3].includes(dimensions) || followers.length !== dimensions) return unsupported('Separated Position requires every active axis exactly once; incomplete channels remain in the original exchange.');
 	const values: MotionScalarProperty[] = []; let sampled = false, quantizedClock = false;
 	for (let axis = 0; axis < dimensions; axis++) {
-		const candidates = followers.filter(property => property.matchName === `ADBE Position_${String(axis)}`), source = candidates[0];
+		const candidates = followers.filter(property => property.matchName === `ADBE Position_${axis}`), source = candidates[0];
 		if (candidates.length !== 1 || source?.kind !== 'numeric' || source.spatial || source.value.length !== 1) return unsupported('Separated Position requires unique numeric scalar axis channels.');
 		if (source.samples) {
 			const samples = source.samples, begin = samples.firstFrame / samples.frameRate, end = (samples.firstFrame + samples.values.length - 1) / samples.frameRate;

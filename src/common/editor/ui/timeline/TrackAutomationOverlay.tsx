@@ -426,7 +426,7 @@ export function TrackAutomationOverlay({
 				cy={point.y}
 				r={4}
 				role="slider"
-				aria-label={`${target.label}: ${String(point.value)}`}
+				aria-label={`${target.label}: ${point.value}`}
 				aria-valuemin={target.descriptor.minimum}
 				aria-valuemax={target.descriptor.maximum}
 				aria-valuenow={point.value}
@@ -451,7 +451,7 @@ export function TrackAutomationOverlay({
 				<circle
 					className="audio-editor-track-automation-bezier-handle"
 					data-track-automation-interactive={interactive ? '' : undefined}
-					data-automation-bezier-control={`${String(handle.segmentIndex)}:${handle.control}`}
+					data-automation-bezier-control={`${handle.segmentIndex}:${handle.control}`}
 					cx={handle.x}
 					cy={handle.y}
 					r={4}

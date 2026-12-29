@@ -400,7 +400,7 @@ function assertJsonSafeCommandValue(value: unknown, name: string, ancestors: Set
 	if (Array.isArray(value)) {
 		for (let index = 0; index < value.length; index += 1) {
 			if (!Object.hasOwn(value, index)) throw new TypeError(`${name} cannot contain a sparse array.`);
-			assertJsonSafeCommandValue(value[index], `${name}[${String(index)}]`, ancestors);
+			assertJsonSafeCommandValue(value[index], `${name}[${index}]`, ancestors);
 		}
 		for (const key of Reflect.ownKeys(value)) {
 			if (key === 'length') continue;

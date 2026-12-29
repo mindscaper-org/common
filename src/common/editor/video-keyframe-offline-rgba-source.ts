@@ -372,7 +372,7 @@ function assertCurrentRecord(record: SourceRecord, presentation: PresentationSna
 }
 
 function occurrenceIdentity(clipId: string, sourceId: string): string {
-	return `${String(clipId.length)}:${clipId}${sourceId}`;
+	return `${clipId.length}:${clipId}${sourceId}`;
 }
 
 async function failureWithRejectedCleanup(primary: unknown, value: unknown): Promise<unknown> {

@@ -195,7 +195,7 @@ function reviewCustody(
 	let prior = -1;
 	let priorIdentity = '';
 	const kinds = new Set(row.records.map((value, index) => {
-		const record = exactRecord(value, RECORD_FIELDS, `semantic-index custody record ${String(index)}`);
+		const record = exactRecord(value, RECORD_FIELDS, `semantic-index custody record ${index}`);
 		const kindIndex = RECORD_KINDS.indexOf(record.kind as typeof RECORD_KINDS[number]);
 		const identity = String(record.identitySha256);
 		if (kindIndex < 0 || kindIndex < prior || kindIndex === prior && identity <= priorIdentity || !SHA256.test(identity)

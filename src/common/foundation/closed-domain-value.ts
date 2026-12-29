@@ -45,13 +45,13 @@ export function readClosedDomainArray(
 		throw new TypeError(`${name} requires an own bounded integer length.`);
 	}
 	if (length < minimumLength || length > maximumLength) {
-		throw new RangeError(`${name} requires ${String(minimumLength)} through ${String(maximumLength)} entries.`);
+		throw new RangeError(`${name} requires ${minimumLength} through ${maximumLength} entries.`);
 	}
 	const result: unknown[] = [];
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor || !Object.hasOwn(descriptor, 'value') || descriptor.enumerable !== true) {
-			throw new TypeError(`${name}[${String(index)}] must be an enumerable own data property.`);
+			throw new TypeError(`${name}[${index}] must be an enumerable own data property.`);
 		}
 		result.push(descriptor.value);
 	}

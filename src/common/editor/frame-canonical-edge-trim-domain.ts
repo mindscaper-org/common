@@ -197,5 +197,5 @@ function uniqueRecords(
 
 function recordArray(value: unknown, name: string): FrameTrimDataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => frameTrimRecord(item, `${name}[${String(index)}]`));
+	return value.map((item, index) => frameTrimRecord(item, `${name}[${index}]`));
 }

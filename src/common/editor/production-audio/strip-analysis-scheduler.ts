@@ -112,7 +112,7 @@ function normalizeCandidates(value: unknown, maximumFrames: number): readonly St
 	const values = readClosedDomainArray(value, 'strip analysis candidates', 0, MAXIMUM_CANDIDATES);
 	const keys = new Set<string>();
 	return Object.freeze(values.map((candidateValue, index) => {
-		const name = `strip analysis candidates[${String(index)}]`;
+		const name = `strip analysis candidates[${index}]`;
 		const record = readClosedDomainRecord(candidateValue, name, CANDIDATE_FIELDS);
 		const strip = normalizeStripRef(readClosedDomainField(record, 'strip', name));
 		const key = canonicalStripRefKey(strip);
@@ -146,7 +146,7 @@ function emptyPlan(maximumStrips: number, maximumFrames: number): StripAnalysisP
 
 function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
-		throw new RangeError(`${name} must be an integer from ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}
 	return Number(value);
 }

@@ -88,7 +88,7 @@ export async function resolveDesktopOriginalExportSettings(
 			const bits = flacBitDepth(header);
 			if (bits !== 16 && bits !== 24) return null;
 			settings.bitDepth = bits;
-			settings.sampleFormat = `int${String(bits)}`;
+			settings.sampleFormat = `int${bits}`;
 		} else if (format === 'wavpack') {
 			if (header.length < 32) return null;
 			const flags = new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(24, true);
@@ -96,7 +96,7 @@ export async function resolveDesktopOriginalExportSettings(
 			const bits = ((flags & 3) + 1) * 8 - (flags >>> 13 & 0x1f);
 			if (![16, 24, 32].includes(bits)) return null;
 			settings.bitDepth = bits;
-			settings.sampleFormat = flags & 0x80 ? 'float32' : `int${String(bits)}`;
+			settings.sampleFormat = flags & 0x80 ? 'float32' : `int${bits}`;
 		} else if (format === 'mp3' || format === 'mp2') {
 			const mpeg = originalMpegExportSettings(header, format, await readDesktopOriginalAudioBitRate(file));
 			if (!mpeg || !BIT_RATES[format].includes(Number(mpeg.bitRate))
@@ -128,7 +128,7 @@ async function pcmSettings(format: string, file: NamedByteSource, header: Uint8A
 		// Original carries only the channel count, not custom speaker roles.
 		if (descriptor.channelMask !== 0 && descriptor.channelMask !== (descriptor.channelCount === 1 ? 4 : 3)) return null;
 		const bitDepth = descriptor.validBitsPerSample ?? descriptor.bitDepth;
-		const sampleFormat = descriptor.sampleFormat === 'float32' ? 'float32' : `int${String(bitDepth)}`;
+		const sampleFormat = descriptor.sampleFormat === 'float32' ? 'float32' : `int${bitDepth}`;
 		if (!['int16', 'int20', 'int24', 'float32'].includes(sampleFormat)) return null;
 		const deliveryFormat = format === 'wav' && (descriptor.bext || descriptor.cart) ? 'bwf' : format;
 		if (deliveryFormat !== 'wav' && sampleFormat === 'float32') return null;

@@ -80,7 +80,7 @@ export function admitProjectFoundation(
 		'project.sampleRate',
 	);
 	if (sampleRate > AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE) {
-		throw new RangeError(`project.sampleRate cannot exceed ${String(AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE)}.`);
+		throw new RangeError(`project.sampleRate cannot exceed ${AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE}.`);
 	}
 	const sequenceIdByTrackId = validateSequences(project, media.tracks, sampleRate);
 	validateTempoMap(project.tempoMap, sampleRate);
@@ -177,7 +177,7 @@ function validateSequences(
 		projectString(sequence.name, `${prefix}.name`);
 		const rate = boundedFrameRate(sequence.rate, `${prefix}.rate`, sampleRate);
 		const dropFrame = projectBoolean(sequence.dropFrame, `${prefix}.dropFrame`);
-		if (dropFrame && !DROP_FRAME_RATES.has(`${String(rate.num)}/${String(rate.den)}`)) {
+		if (dropFrame && !DROP_FRAME_RATES.has(`${rate.num}/${rate.den}`)) {
 			throw new RangeError(`${prefix} uses an illegal drop-frame rate combination.`);
 		}
 		validateStartTimecode(sequence.startTimecode, rate, dropFrame, prefix);
@@ -224,8 +224,8 @@ function validateTempoMap(value: unknown, sampleRate: number): void {
 	const events = boundedEvents(map.events, 'tempoMap.events');
 	projectUniqueIds(events, 'tempoMap.events');
 	for (const [index, event] of events.entries()) {
-		const beat = canonicalCoordinateRational(event.beat, `tempoMap.events[${String(index)}].beat`);
-		const bpm = canonicalRational(event.bpm, `tempoMap.events[${String(index)}].bpm`, true);
+		const beat = canonicalCoordinateRational(event.beat, `tempoMap.events[${index}].beat`);
+		const bpm = canonicalRational(event.bpm, `tempoMap.events[${index}].bpm`, true);
 		if (bpm.num > HOLD_TEMPO_MAXIMUM_BPM * bpm.den) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
 		if (index === 0 && beat.num !== 0) throw new RangeError('The first tempo event must begin at beat zero.');
 		if (map.mode === 'musical' && Object.hasOwn(event, 'samplePosition')) {
@@ -241,9 +241,9 @@ export function validateSignatureMap(value: unknown): void {
 	projectUniqueIds(events, 'signatureMap.events');
 	let previousBar = -1;
 	for (const [index, event] of events.entries()) {
-		const bar = projectSafeInteger(event.bar, 0, `signatureMap.events[${String(index)}].bar`);
-		const numerator = projectSafeInteger(event.numerator, 1, `signatureMap.events[${String(index)}].numerator`);
-		const denominator = projectSafeInteger(event.denominator, 1, `signatureMap.events[${String(index)}].denominator`);
+		const bar = projectSafeInteger(event.bar, 0, `signatureMap.events[${index}].bar`);
+		const numerator = projectSafeInteger(event.numerator, 1, `signatureMap.events[${index}].numerator`);
+		const denominator = projectSafeInteger(event.denominator, 1, `signatureMap.events[${index}].denominator`);
 		if (index === 0 && bar !== 0) throw new RangeError('The first signature event must begin at bar zero.');
 		if (bar <= previousBar && index > 0) throw new RangeError('Signature bars must increase.');
 		if (!isPowerOfTwo(denominator) || numerator > 1_000) {
@@ -443,9 +443,9 @@ function validateOptionalBreakpoint(value: unknown, feature: BreakpointMap['feat
 	validateBreakpointMap(map);
 	const points = projectArray(map.points, `${name}.points`);
 	for (const [index, value] of points.entries()) {
-		const point = projectRecord(value, `${name}.points[${String(index)}]`);
-		canonicalBreakpointCoordinate(point.outer, `${name}.points[${String(index)}].outer`);
-		canonicalBreakpointCoordinate(point.source, `${name}.points[${String(index)}].source`);
+		const point = projectRecord(value, `${name}.points[${index}]`);
+		canonicalBreakpointCoordinate(point.outer, `${name}.points[${index}].outer`);
+		canonicalBreakpointCoordinate(point.source, `${name}.points[${index}].source`);
 	}
 }
 
@@ -491,13 +491,13 @@ function isPowerOfTwo(value: number): boolean {
 function boundedEvents(value: unknown, name: string): readonly ProjectDataRecord[] {
 	const events = projectArray(value, name);
 	if (!events.length || events.length > AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS) {
-		throw new RangeError(`${name} must contain 1 through ${String(AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS)} events.`);
+		throw new RangeError(`${name} must contain 1 through ${AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS} events.`);
 	}
-	return events.map((item, index) => projectRecord(item, `${name}[${String(index)}]`));
+	return events.map((item, index) => projectRecord(item, `${name}[${index}]`));
 }
 
 function recordArray(value: unknown, name: string): readonly ProjectDataRecord[] {
-	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${String(index)}]`));
+	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${index}]`));
 }
 
 function forbidDerived(value: ProjectDataRecord, names: readonly string[], prefix: string): void {

@@ -111,9 +111,9 @@ function dataArray(value: unknown, name: string): DataRecord[] {
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an own enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an own enumerable data property.`);
 		}
-		result.push(dataRecord(descriptor.value, `${name}[${String(index)}]`));
+		result.push(dataRecord(descriptor.value, `${name}[${index}]`));
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		if (key === 'length') continue;

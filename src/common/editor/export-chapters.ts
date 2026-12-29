@@ -232,16 +232,16 @@ function labelTrackBoundaries(project: DataRecord, labelTrackId?: string): reado
  */
 function uniqueChapterName(name: string, index: number, used: Set<string>): string {
 	const trimmed = name.trim();
-	const base = trimmed || `chapter-${String(index + 1)}`;
+	const base = trimmed || `chapter-${index + 1}`;
 	if (!used.has(base)) {
 		used.add(base);
 		return base;
 	}
-	let candidate = `${base}-${String(index + 1)}`;
+	let candidate = `${base}-${index + 1}`;
 	let suffix = index + 1;
 	while (used.has(candidate)) {
 		suffix += 1;
-		candidate = `${base}-${String(suffix)}`;
+		candidate = `${base}-${suffix}`;
 	}
 	used.add(candidate);
 	return candidate;

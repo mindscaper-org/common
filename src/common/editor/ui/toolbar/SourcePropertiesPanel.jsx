@@ -74,14 +74,14 @@ export function SourcePropertiesPanel({ source, copy, onReprobe = null, disabled
 	const rows = [
 		[copy.sourceVideoCodec, view.videoCodec],
 		[copy.sourceAudioCodec, view.audioCodec],
-		[copy.sourcePresentedSize, `${String(view.presentedWidth)} × ${String(view.presentedHeight)}`],
-		[copy.sourceDisplaySize, `${String(geometry.displayWidth)} × ${String(geometry.displayHeight)}`],
+		[copy.sourcePresentedSize, `${view.presentedWidth} × ${view.presentedHeight}`],
+		[copy.sourceDisplaySize, `${geometry.displayWidth} × ${geometry.displayHeight}`],
 		[copy.sourceCodedSize, reported.codedWidth != null && reported.codedHeight != null
-			? `${String(reported.codedWidth)} × ${String(reported.codedHeight)}`
+			? `${reported.codedWidth} × ${reported.codedHeight}`
 			: null],
-		[copy.sourceRotation, reported.rotationDegrees == null ? null : `${String(reported.rotationDegrees)}°`],
+		[copy.sourceRotation, reported.rotationDegrees == null ? null : `${reported.rotationDegrees}°`],
 		[copy.sourcePixelAspect, reported.pixelAspectRatio
-			? `${String(reported.pixelAspectRatio.num)}:${String(reported.pixelAspectRatio.den)}`
+			? `${reported.pixelAspectRatio.num}:${reported.pixelAspectRatio.den}`
 			: null],
 		[copy.sourceFieldOrder, reported.fieldOrder],
 		[copy.sourceAlpha, reported.hasAlpha == null ? null : String(reported.hasAlpha)],
@@ -145,7 +145,7 @@ function ReprobeOutcome({ outcome, copy }) {
 	return <p role="status" data-source-reprobe-outcome={view.state}>
 		{copy[view.copyKey]}
 		{view.changedFields.length > 0 && ` ${view.changedFields.join(', ')}.`}
-		{view.clampedCount > 0 && ` ${copy.reprobeClamped} ${String(view.clampedCount)}`}
+		{view.clampedCount > 0 && ` ${copy.reprobeClamped} ${view.clampedCount}`}
 	</p>;
 }
 

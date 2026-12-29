@@ -180,7 +180,7 @@ export function planTakeMediaRecovery(
 		TAKE_MEDIA_RECOVERY_MAXIMUM_JOURNALS,
 	).map(normalizeTakeMediaPublicationJournal);
 	if (journals.length > 1) {
-		throw new Error(`Ambiguous take media recovery: ${String(journals.length)} active journals.`);
+		throw new Error(`Ambiguous take media recovery: ${journals.length} active journals.`);
 	}
 	if (journals.length === 0) {
 		if (request.mediaEvidence !== null || request.projectEvidence !== null) {
@@ -318,7 +318,7 @@ function assertCurrentGeneration(
 ): void {
 	if (journal.binding.generation !== currentGeneration) {
 		throw new Error(
-			`Stale take media journal generation ${String(journal.binding.generation)}; current generation is ${String(currentGeneration)}.`,
+			`Stale take media journal generation ${journal.binding.generation}; current generation is ${currentGeneration}.`,
 		);
 	}
 }
@@ -348,7 +348,7 @@ function stableId(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	if (value.length > TAKE_COMP_MAXIMUM_ID_CHARACTERS) {
-		throw new RangeError(`${name} cannot exceed ${String(TAKE_COMP_MAXIMUM_ID_CHARACTERS)} characters.`);
+		throw new RangeError(`${name} cannot exceed ${TAKE_COMP_MAXIMUM_ID_CHARACTERS} characters.`);
 	}
 	return value;
 }
@@ -398,7 +398,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
 		? lengthDescriptor.value : null;
 	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > maximumLength) {
-		throw new RangeError(`${name} exceeds its ${String(maximumLength)} item limit.`);
+		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);
 	}
 	if (Reflect.ownKeys(value).length !== Number(length) + 1) {
 		throw new TypeError(`${name} must be dense and carry no extra keys.`);

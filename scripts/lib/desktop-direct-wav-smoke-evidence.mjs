@@ -123,7 +123,7 @@ export async function verifyDesktopDirectWavFile(filePath, {
 			throw new Error('Completed direct-WAV output identity changed before validation');
 		}
 		if (metadata.size !== geometry.byteLength) {
-			throw new Error(`Completed direct-WAV byte length is ${String(metadata.size)}, expected ${String(geometry.byteLength)}`);
+			throw new Error(`Completed direct-WAV byte length is ${metadata.size}, expected ${geometry.byteLength}`);
 		}
 		const header = Buffer.alloc(44);
 		const { bytesRead } = await handle.read(header, 0, header.byteLength, 0);

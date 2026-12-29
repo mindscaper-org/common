@@ -113,7 +113,7 @@ function sanitizeClipCollection(
 	if (values === null) return { values: null, snapshots: [] };
 	const snapshots: unknown[] = [];
 	const sanitized = values.map((value, index) => {
-		const clip = dataRecord(value, `${name}[${String(index)}]`);
+		const clip = dataRecord(value, `${name}[${index}]`);
 		const descriptor = Object.getOwnPropertyDescriptor(clip, 'retimeMap');
 		if (!descriptor) {
 			snapshots.push(undefined);
@@ -121,7 +121,7 @@ function sanitizeClipCollection(
 		}
 		if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
 			throw new TypeError(
-				`${name}[${String(index)}].retimeMap must be an enumerable data property.`,
+				`${name}[${index}].retimeMap must be an enumerable data property.`,
 			);
 		}
 		const curve: unknown = descriptor.value;
@@ -142,20 +142,20 @@ function restoreCurveMaps(
 	for (const [index, curve] of snapshots.entries()) {
 		const clip = clips[index];
 		if (!clip || curve == null) continue;
-		if (dataValue(clip, 'kind', `${name}[${String(index)}]`) !== 'video') {
-			throw new TypeError(`${name}[${String(index)}] retime state requires a video clip.`);
+		if (dataValue(clip, 'kind', `${name}[${index}]`) !== 'video') {
+			throw new TypeError(`${name}[${index}] retime state requires a video clip.`);
 		}
 		const retimeMap = normalizeVideoRetimeCurveV16(curve, {
 			sequenceFrameCount: dataValue(
 				clip,
 				'sequenceFrameCount',
-				`${name}[${String(index)}]`,
+				`${name}[${index}]`,
 			),
-			sourceInFrame: dataValue(clip, 'sourceInFrame', `${name}[${String(index)}]`),
+			sourceInFrame: dataValue(clip, 'sourceInFrame', `${name}[${index}]`),
 			sourceFrameCount: dataValue(
 				clip,
 				'sourceFrameCount',
-				`${name}[${String(index)}]`,
+				`${name}[${index}]`,
 			),
 		});
 		clips[index] = { ...clip, retimeMap };
@@ -192,7 +192,7 @@ function optionalArray(value: DataRecord, key: string): readonly unknown[] | nul
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {

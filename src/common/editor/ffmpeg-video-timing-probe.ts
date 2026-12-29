@@ -74,7 +74,7 @@ export function parseFfmpegVideoTimingLogs(
 		const duration = durationValue == null || BigInt(durationValue) <= 0n ? null : BigInt(durationValue);
 		const previous = frames.get(index);
 		if (previous && (previous.pts !== pts || previous.duration !== duration)) {
-			throw new Error(`FFmpeg reported conflicting timing for frame ${String(index)}.`);
+			throw new Error(`FFmpeg reported conflicting timing for frame ${index}.`);
 		}
 		frames.set(index, Object.freeze({ pts, duration }));
 	}

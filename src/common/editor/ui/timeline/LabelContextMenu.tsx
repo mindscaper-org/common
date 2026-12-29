@@ -39,7 +39,7 @@ export function LabelContextMenu(props: LabelContextMenuProps) {
 		<ContextMenu isOpen x={position.x} y={position.y} onClose={onClose} className="audio-editor-label-context-menu">
 			<ContextMenuItem label={copy.editLabels} shortcut="F2" disabled={blocked} onClick={onEdit} onClose={onClose} />
 			{props.onFontSizeChange && <ContextMenuItem label={copy.labelTextSize || 'Label text size'} hasSubmenu onClose={onClose}>
-				{LABEL_TEXT_SIZES_PT.map(size => <ContextMenuItem key={size} label={`${String(size)} pt`}
+				{LABEL_TEXT_SIZES_PT.map(size => <ContextMenuItem key={size} label={`${size} pt`}
 					checked={size === (props.fontSizePt ?? 9)} onClick={() => props.onFontSizeChange?.(size)} onClose={onClose} />)}
 			</ContextMenuItem>}
 			<ContextMenuItem label={copy.deleteLabel} disabled={blocked} onClick={onRemove} onClose={onClose} />

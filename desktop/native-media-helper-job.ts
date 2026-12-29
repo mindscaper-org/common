@@ -135,7 +135,7 @@ export class NativeMediaHostOperationError extends Error {
 	readonly code: string;
 	readonly exitCode: number;
 	constructor(code: string, exitCode: number, kind: NativeMediaHelperPoolJobKind) {
-		super(`The native media host ${kind} operation failed with code ${String(exitCode)} (${code}).`);
+		super(`The native media host ${kind} operation failed with code ${exitCode} (${code}).`);
 		this.name = 'NativeMediaHostOperationError';
 		this.code = code;
 		this.exitCode = exitCode;
@@ -581,7 +581,7 @@ function hostFailureCode(stdout: string, exitCode: number): string {
 			return value.error;
 		}
 	} catch { /* A malformed host refusal stays fatal and retains only its exit identity. */ }
-	return `native-host-exit-${String(exitCode)}`;
+	return `native-host-exit-${exitCode}`;
 }
 
 function errorMessage(error: unknown): string {

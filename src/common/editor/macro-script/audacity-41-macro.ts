@@ -154,7 +154,7 @@ function nativeFields(codec: Codec, values: DataRecord, index: number): [string,
 		if (!name || !/^[A-Za-z_][A-Za-z0-9_.-]*$/u.test(name) || supplied.has(name) || !isScalar(value)
 			|| (codec.defaults && typeof value !== typeof codec.defaults[key])
 			|| ((key === 'trackIndex' || key === 'trackCount') && !Number.isSafeInteger(value))) {
-			throw new RangeError(`Invalid parameter in Audacity macro step ${String(index + 1)}.`);
+			throw new RangeError(`Invalid parameter in Audacity macro step ${index + 1}.`);
 		}
 		supplied.set(name, value);
 	}

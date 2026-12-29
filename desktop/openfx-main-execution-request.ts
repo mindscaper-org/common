@@ -108,7 +108,7 @@ export function framescaperOpenFxExecutionRequestV1(
 		});
 	if (inputs.some((input) => input.width !== plan.output.canvas.width
 		|| input.height !== plan.output.canvas.height)) {
-		throw new TypeError(`Each evaluated OpenFX input must match the exact V${String(plan.version)} output canvas.`);
+		throw new TypeError(`Each evaluated OpenFX input must match the exact V${plan.version} output canvas.`);
 	}
 	return Object.freeze({
 		pluginHandle: record.pluginHandle,

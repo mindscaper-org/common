@@ -122,7 +122,7 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 				this.#assertScope(scope);
 				const model = scope.grant.models.find((item) => item.path === modelPath);
 				if (!model) throw new Error('ONNX session creation requires a freshly authenticated model grant.');
-				const key = `${String(this.#scopeKey)}:${modelPath}:${JSON.stringify(settings)}`;
+				const key = `${this.#scopeKey}:${modelPath}:${JSON.stringify(settings)}`;
 				let entry = this.#entries.get(key);
 				if (!entry) {
 					let pending = this.#creations.get(key);

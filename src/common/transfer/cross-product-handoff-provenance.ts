@@ -86,7 +86,7 @@ export function crossProductHandoffReportClaimsSha256(value: unknown): string {
 		throw new TypeError('Conversion report roots must be a bounded ordinary array.');
 	}
 	const roots = report.roots.map((value, index) => {
-		const root = exactRecord(value, REPORT_ROOT_FIELDS, `Conversion report root ${String(index)}`);
+		const root = exactRecord(value, REPORT_ROOT_FIELDS, `Conversion report root ${index}`);
 		return Object.freeze({
 			root: root.root,
 			disposition: root.disposition,

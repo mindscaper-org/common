@@ -131,7 +131,7 @@ export function createAnnotationPasteGeometry(
 	const insertionSpanBySequenceId = new Map<string, Readonly<{ startFrame: number; endFrame: number }>>();
 	const sequences = Array.isArray(project.sequences) ? recordArray(project.sequences, 'project.sequences') : [];
 	for (const [index, sequence] of sequences.entries()) {
-		const sequenceId = requiredId(sequence.id, `project.sequences[${String(index)}].id`);
+		const sequenceId = requiredId(sequence.id, `project.sequences[${index}].id`);
 		const conformed = conformedAnchorBySequenceId.get(sequenceId);
 		placementFrameBySequenceId.set(sequenceId, conformed?.sampleFrame ?? atFrame);
 		const span = pasteSpanForSequence(
@@ -158,7 +158,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
-			throw new TypeError(`${name}[${String(index)}] must be an object.`);
+			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 		return candidate as DataRecord;
 	});

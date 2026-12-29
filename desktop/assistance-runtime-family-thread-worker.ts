@@ -110,7 +110,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 			if (terminal?.kind === 'result' && code === 0) resolveCompletion(terminal.value);
 			else if (terminal?.kind === 'error') rejectCompletion(terminal.error);
 			else rejectCompletion(new Error(
-				`The runtime-family thread exited without a valid result (code ${String(code)}).`,
+				`The runtime-family thread exited without a valid result (code ${code}).`,
 			));
 		});
 

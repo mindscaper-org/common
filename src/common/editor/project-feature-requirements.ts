@@ -426,7 +426,7 @@ export function normalizeProjectFeatureRequirements(
 	const tracks = fallbackTargetIndex(options.tracks ?? [], 'Project tracks', 'project track');
 	const ids = new Set<string>();
 	const requirements = Array.from(candidate.requirements, (value, index) => {
-		const requirement = objectValue(value, `project.featureRequirements.requirements[${String(index)}]`);
+		const requirement = objectValue(value, `project.featureRequirements.requirements[${index}]`);
 		assertClosedKeys(requirement, REQUIREMENT_KEYS, 'project feature requirement');
 		const id = normalizeRequirementId(requirement.id);
 		if (ids.has(id)) throw new RangeError(`Duplicate project feature requirement ID: ${id}.`);
@@ -507,7 +507,7 @@ function evaluationSources(value: unknown): readonly ProjectSourceReference[] {
 	}
 	const sources = new Map<string, ProjectSourceReference>();
 	Array.from(candidate.requirements, (value, index) => {
-		const requirement = objectValue(value, `project.featureRequirements.requirements[${String(index)}]`);
+		const requirement = objectValue(value, `project.featureRequirements.requirements[${index}]`);
 		if (requirement.fallback == null) return;
 		const fallback = objectValue(requirement.fallback, 'requirement.fallback');
 		if (typeof fallback.sourceId !== 'string' || sources.has(fallback.sourceId)) return;

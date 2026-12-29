@@ -349,7 +349,7 @@ function externalDocument(value: unknown): VideoExternalGeneratorDocumentV1 {
 	const candidates = readClosedDomainArray(field(record, 'inputs', 'external video generator'), 'external video generator inputs', 0, VIDEO_VISUAL_MODEL_LIMITS_V1.maximumExternalInputs);
 	const seen = new Set<string>();
 	const inputs = candidates.map((candidate, index) => {
-		const name = `external video generator inputs[${String(index)}]`;
+		const name = `external video generator inputs[${index}]`;
 		const input = readClosedDomainRecord(candidate, name, EXTERNAL_INPUT_FIELDS);
 		const normalizedName = inputName(field(input, 'name', name), `${name}.name`);
 		if (seen.has(normalizedName)) throw new RangeError(`The external generator contains duplicate input ${normalizedName}.`);
@@ -366,7 +366,7 @@ function externalDocument(value: unknown): VideoExternalGeneratorDocumentV1 {
 
 function exact(value: unknown, name: string, fields: readonly string[], schemaVersion: number, kind: string): ClosedDomainRecord {
 	const record = readClosedDomainRecord(value, name, fields);
-	if (field(record, 'schemaVersion', name) !== schemaVersion) throw new RangeError(`${name}.schemaVersion must be ${String(schemaVersion)}.`);
+	if (field(record, 'schemaVersion', name) !== schemaVersion) throw new RangeError(`${name}.schemaVersion must be ${schemaVersion}.`);
 	if (field(record, 'kind', name) !== kind) throw new RangeError(`${name}.kind must be ${kind}.`);
 	return record;
 }
@@ -391,7 +391,7 @@ function idCollection(value: unknown, name: string, minimum: number, maximum: nu
 	const candidates = readClosedDomainArray(value, name, minimum, maximum);
 	const seen = new Set<string>();
 	const result = candidates.map((candidate, index) => {
-		const id = stableId(candidate, `${name}[${String(index)}]`);
+		const id = stableId(candidate, `${name}[${index}]`);
 		if (seen.has(id)) throw new RangeError(`${name} contains duplicate ID ${id}.`);
 		seen.add(id);
 		return id;
@@ -444,12 +444,12 @@ function nonNegativeSafeInteger(value: unknown, name: string): number {
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
-	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) throw new RangeError(`${name} must be an integer from 1 through ${String(maximum)}.`);
+	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) throw new RangeError(`${name} must be an integer from 1 through ${maximum}.`);
 	return value as number;
 }
 
 function boundedFinite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite number from ${String(minimum)} through ${String(maximum)}.`);
+	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite number from ${minimum} through ${maximum}.`);
 	return value;
 }
 

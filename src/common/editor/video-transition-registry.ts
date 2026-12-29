@@ -101,7 +101,7 @@ export function videoTransitionFeatureRequirementsV1(
 	if (values.length === 0) return Object.freeze([]);
 	const types = new Set<string>();
 	for (const [index, value] of values.entries()) {
-		types.add(normalizeVideoTransitionV1(value, `video transitions[${String(index)}]`).type);
+		types.add(normalizeVideoTransitionV1(value, `video transitions[${index}]`).type);
 	}
 	const requirements = [...types].sort().map((type) => transitionTypeRequirement(type));
 	return Object.freeze([VIDEO_TRANSITIONS_PROJECT_REQUIREMENT_V1, ...requirements]);

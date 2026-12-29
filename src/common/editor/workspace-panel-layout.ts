@@ -367,7 +367,7 @@ export function placeWorkspacePanel<Panel extends WorkspacePanelPreference>(
 	detachPanel(canonical, groups, panelId);
 
 	if (placement.kind === 'dock') {
-		if (!DOCK_SET.has(placement.dock)) throw new RangeError(`Panel placement has an unsupported dock: ${String(placement.dock)}.`);
+		if (!DOCK_SET.has(placement.dock)) throw new RangeError(`Panel placement has an unsupported dock: ${placement.dock}.`);
 		const destinationGroups = groups.filter((group) => group.dock === placement.dock);
 		const visibleGroups = destinationGroups.filter((group) => group.memberIds.some((id) => canonical[id]?.visible));
 		const requestedIndex = Math.round(Number(placement.groupIndex) || 0);
@@ -511,7 +511,7 @@ export function setWorkspacePanelDockExtent<Panel extends WorkspacePanelPreferen
 	dock: WorkspacePanelDock,
 	changes: WorkspacePanelDockExtent,
 ): Record<string, Panel> {
-	if (!DOCK_SET.has(dock)) throw new RangeError(`Panel extent has an unsupported dock: ${String(dock)}.`);
+	if (!DOCK_SET.has(dock)) throw new RangeError(`Panel extent has an unsupported dock: ${dock}.`);
 	if (dock === 'floating') throw new RangeError('Floating panels do not share a dock extent.');
 	if (!changes || typeof changes !== 'object') throw new TypeError('Panel dock extent changes are required.');
 	const canonical = canonicalizeWorkspacePanelGroups(panels);

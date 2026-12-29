@@ -138,7 +138,7 @@ export function serializeLocalDiagnosticsReport(value: unknown): Readonly<Serial
 	const text = `${JSON.stringify(value, null, '\t')}\n`;
 	const byteLength = new TextEncoder().encode(text).byteLength;
 	if (byteLength > LOCAL_DIAGNOSTICS_MAX_BYTES) {
-		throw new RangeError(`A local diagnostic report cannot exceed ${String(LOCAL_DIAGNOSTICS_MAX_BYTES)} bytes.`);
+		throw new RangeError(`A local diagnostic report cannot exceed ${LOCAL_DIAGNOSTICS_MAX_BYTES} bytes.`);
 	}
 	return Object.freeze({
 		text,

@@ -56,7 +56,7 @@ export function readRecoveredAudacitySamples(
 	if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(frames) || frames < 1
 		|| frames > AUP4_IMPORT_CHUNK_FRAMES || offset + frames > block.frameCount) throw new RangeError('Invalid recovered Audacity sample range.');
 	const recovered = inventory.get(block.blockId);
-	if (!recovered) throw new Error(`Audacity sample block ${String(block.blockId)} was not inventoried for recovery.`);
+	if (!recovered) throw new Error(`Audacity sample block ${block.blockId} was not inventoried for recovery.`);
 	const output = new Float32Array(frames);
 	for (const { start, bytes } of readableSqlAudacityPcm(database, recovered, offset, offset + frames)) {
 		output.set(decodeAudacitySampleBlock(bytes, recovered.sampleFormat, { maxSamples: AUP4_IMPORT_CHUNK_FRAMES }), start - offset);

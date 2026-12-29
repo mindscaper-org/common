@@ -43,7 +43,7 @@ function validateEventInverseClosure(beat: ExactRational, beatsPerSample: ExactR
 		* beatsPerSample.denominator;
 	if (commonDenominator > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
 		throw new RangeError(
-			`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational denominator.`,
+			`tempoMap.events[${index}] cannot reconcile exact sample edits to a safe rational denominator.`,
 		);
 	}
 	const numerator = beat.numerator * (commonDenominator / beat.denominator)
@@ -52,7 +52,7 @@ function validateEventInverseClosure(beat: ExactRational, beatsPerSample: ExactR
 	if (magnitude > MAXIMUM_SAFE_RATIONAL_COMPONENT
 		&& magnitude / gcdBigInt(magnitude, commonDenominator) > MAXIMUM_SAFE_RATIONAL_COMPONENT) {
 		throw new RangeError(
-			`tempoMap.events[${String(index)}] cannot reconcile exact sample edits to a safe rational value.`,
+			`tempoMap.events[${index}] cannot reconcile exact sample edits to a safe rational value.`,
 		);
 	}
 }
@@ -84,7 +84,7 @@ export function validateSampleLockedTempoBeatAuthority(tempoMap: HoldTempoMap, s
 	visitSampleLockedTempoBeats(tempoMap.events, sampleRate, (event, beat, index, increment) => {
 		const authored = safeBigFraction(event.beat);
 		if (authored.numerator !== beat.numerator || authored.denominator !== beat.denominator) {
-			throw new RangeError(`tempoMap.events[${String(index)}].beat must equal its exact sample authority.`);
+			throw new RangeError(`tempoMap.events[${index}].beat must equal its exact sample authority.`);
 		}
 		if (withInverseClosure) validateEventInverseClosure(beat, increment, index);
 	});

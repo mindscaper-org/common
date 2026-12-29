@@ -405,21 +405,21 @@ function frameInput(
 	expectedPresentation: bigint,
 ): FramescaperImageFramePackFrameInputV1 {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		throw new FramescaperImageFramePackV1Error(`Image frame ${String(index)} must be an object.`);
+		throw new FramescaperImageFramePackV1Error(`Image frame ${index} must be an object.`);
 	}
 	const descriptors = Object.getOwnPropertyDescriptors(value);
 	if (Reflect.ownKeys(descriptors).length !== 3
 		|| !data(descriptors.presentationTicks) || !data(descriptors.durationTicks) || !data(descriptors.rgba)) {
-		throw new FramescaperImageFramePackV1Error(`Image frame ${String(index)} has unsupported fields.`);
+		throw new FramescaperImageFramePackV1Error(`Image frame ${index} has unsupported fields.`);
 	}
-	const presentationTicks = tick(descriptors.presentationTicks.value, false, `frame ${String(index)} presentation`);
-	const durationTicks = tick(descriptors.durationTicks.value, true, `frame ${String(index)} duration`);
+	const presentationTicks = tick(descriptors.presentationTicks.value, false, `frame ${index} presentation`);
+	const durationTicks = tick(descriptors.durationTicks.value, true, `frame ${index} duration`);
 	if (presentationTicks !== expectedPresentation) {
 		throw new FramescaperImageFramePackV1Error('Image frame timing must be continuous from zero.');
 	}
-	const rgba = bytes(descriptors.rgba.value, `Image frame ${String(index)} RGBA`);
+	const rgba = bytes(descriptors.rgba.value, `Image frame ${index} RGBA`);
 	if (rgba.byteLength !== rawByteLength) {
-		throw new FramescaperImageFramePackV1Error(`Image frame ${String(index)} has an invalid RGBA byte length.`);
+		throw new FramescaperImageFramePackV1Error(`Image frame ${index} has an invalid RGBA byte length.`);
 	}
 	return Object.freeze({ presentationTicks, durationTicks, rgba });
 }

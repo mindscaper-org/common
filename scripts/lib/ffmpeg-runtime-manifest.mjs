@@ -370,10 +370,10 @@ function validatePublicPolicy(policy, manifest) {
 	];
 	for (const [index, expected] of expectedRuntimeFiles.entries()) {
 		const file = policy.runtimeFiles[index];
-		assertPlainObject(file, `runtime publication file ${String(index)}`);
-		assertExactKeys(file, ['contentType', 'name'], `runtime publication file ${String(index)}`);
+		assertPlainObject(file, `runtime publication file ${index}`);
+		assertExactKeys(file, ['contentType', 'name'], `runtime publication file ${index}`);
 		assert(file.name === expected.name && file.contentType === expected.contentType,
-			`runtime publication file ${String(index)} is invalid`);
+			`runtime publication file ${index} is invalid`);
 		const manifestFile = manifest.runtime.files[index];
 		assert(manifestFile.name === file.name && manifestFile.contentType === file.contentType,
 			`runtime publication policy ${file.name} contentType disagrees with the manifest`);

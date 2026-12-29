@@ -21,10 +21,10 @@ const phaseLabels = Object.freeze([
 	'Local model tests',
 ]);
 const phaseProgress = phaseLabels.map((_label, index) => (
-	document.getElementById(`phase-progress-${String(index)}`)
+	document.getElementById(`phase-progress-${index}`)
 ));
 const phaseCounts = phaseLabels.map((_label, index) => (
-	document.getElementById(`phase-count-${String(index)}`)
+	document.getElementById(`phase-count-${index}`)
 ));
 const phaseItems = phaseLabels.map(() => null);
 if (!(status instanceof HTMLElement) || !(count instanceof HTMLElement)

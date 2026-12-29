@@ -77,7 +77,7 @@ function closedChoice(value: unknown): Readonly<Record<string, unknown>> {
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`Image-sequence companion audio choice.${String(key)} must be data.`);
+			throw new TypeError(`Image-sequence companion audio choice.${key} must be data.`);
 		}
 	}
 	if (!Object.hasOwn(record, 'formatId')) {

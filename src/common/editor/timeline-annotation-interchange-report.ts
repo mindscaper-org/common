@@ -99,7 +99,7 @@ function assertJsonValue(value: unknown, name: string, active: Set<object>): voi
 		for (let index = 0; index < value.length; index += 1) {
 			const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 			if (!descriptor) throw new TypeError(`${name} arrays cannot be sparse.`);
-			assertJsonValue(dataValue(descriptor, `${name}[${String(index)}]`), name, active);
+			assertJsonValue(dataValue(descriptor, `${name}[${index}]`), name, active);
 		}
 	} else {
 		const prototype = Object.getPrototypeOf(value);

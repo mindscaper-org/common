@@ -344,14 +344,14 @@ function remapRecognitionRange(
 		if (!Number.isFinite(segment.startSeconds) || !Number.isFinite(segment.endSeconds)
 			|| segment.startSeconds < 0 || segment.endSeconds <= segment.startSeconds
 			|| segment.endSeconds > durationSeconds) {
-			throw new RangeError(`Recognized VAD segment ${String(index)} exceeds its reviewed range.`);
+			throw new RangeError(`Recognized VAD segment ${index} exceeds its reviewed range.`);
 		}
 		const words = segment.words?.map((word, wordIndex) => {
 			if (!Number.isFinite(word.startSeconds) || !Number.isFinite(word.endSeconds)
 				|| word.startSeconds < segment.startSeconds || word.endSeconds < word.startSeconds
 				|| word.endSeconds > segment.endSeconds || word.endSeconds > durationSeconds) {
 				throw new RangeError(
-					`Recognized VAD word ${String(wordIndex)} exceeds its reviewed range.`,
+					`Recognized VAD word ${wordIndex} exceeds its reviewed range.`,
 				);
 			}
 			return Object.freeze({ ...word, startSeconds: word.startSeconds + offsetSeconds,

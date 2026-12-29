@@ -75,11 +75,11 @@ function writeComparisonText(digest: ComparisonDigest, type: string, value: stri
 	// JSON preserves lone UTF-16 surrogates; direct UTF-8 replaces them and can
 	// authenticate a different string or property name as the same CAS value.
 	const bytes = COMPARISON_UTF8.encode(JSON.stringify(value));
-	digest.update(COMPARISON_UTF8.encode(`${type}:${String(bytes.byteLength)}:`));
+	digest.update(COMPARISON_UTF8.encode(`${type}:${bytes.byteLength}:`));
 	digest.update(bytes);
 }
 
 function writeComparisonBytes(digest: ComparisonDigest, value: Uint8Array): void {
-	digest.update(COMPARISON_UTF8.encode(`binary:${String(value.byteLength)}:`));
+	digest.update(COMPARISON_UTF8.encode(`binary:${value.byteLength}:`));
 	digest.update(value);
 }

@@ -57,12 +57,12 @@ export async function conformFfmpegVideoToCfr(options: FfmpegCfrIngestOptions): 
 			const code = await instance.exec([
 				'-hide_banner', '-nostdin', '-i', input,
 				'-map', '0:v:0', '-map', '0:a?',
-				'-vf', `fps=fps=${String(rate.num)}/${String(rate.den)}`,
+				'-vf', `fps=fps=${rate.num}/${rate.den}`,
 				'-fps_mode', 'cfr', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
 				'-c:a', 'aac', '-movflags', '+faststart', output,
 			], -1, { signal: options.signal });
 			throwIfAborted(options.signal);
-			if (code !== 0) throw new Error(`FFmpeg CFR ingest exited with code ${String(code)}.`);
+			if (code !== 0) throw new Error(`FFmpeg CFR ingest exited with code ${code}.`);
 			const bytes = await instance.readFile(output, undefined, { signal: options.signal });
 			if (!(bytes instanceof Uint8Array) || !bytes.byteLength) {
 				throw new Error('FFmpeg CFR ingest returned no media bytes.');

@@ -45,11 +45,11 @@ export function createAssistanceVisualFramePackSetV1(
 	const bodyLengths = packChunks.map((chunks, index) => {
 		if (!Array.isArray(chunks) || chunks.length < 1
 			|| chunks.some((chunk) => !(chunk instanceof Uint8Array) || chunk.byteLength < 1)) {
-			throw new TypeError(`Visual frame-pack set member ${String(index)} has invalid chunks.`);
+			throw new TypeError(`Visual frame-pack set member ${index} has invalid chunks.`);
 		}
 		const byteLength = chunks.reduce((total, chunk) => safeAdd(total, chunk.byteLength), 0);
 		if (byteLength > ASSISTANCE_VISUAL_FRAME_PACK_SET_MAXIMUM_PACK_BYTES) {
-			throw new RangeError(`Visual frame-pack set member ${String(index)} exceeds its byte bound.`);
+			throw new RangeError(`Visual frame-pack set member ${index} exceeds its byte bound.`);
 		}
 		return byteLength;
 	});
@@ -110,7 +110,7 @@ function reviewAssistanceVisualFramePackSetMembers(bytes: Uint8Array) {
 		offset += PACK_HEADER_BYTES;
 		if (byteLength < 1 || byteLength > ASSISTANCE_VISUAL_FRAME_PACK_SET_MAXIMUM_PACK_BYTES
 			|| offset + byteLength > bytes.byteLength) {
-			throw new RangeError(`Visual frame-pack set member ${String(index)} is truncated or oversized.`);
+			throw new RangeError(`Visual frame-pack set member ${index} is truncated or oversized.`);
 		}
 		members.push(Object.freeze({ byteOffset: offset, byteLength,
 			pack: reviewAssistanceVisualFramePack(bytes.subarray(offset, offset + byteLength)) }));

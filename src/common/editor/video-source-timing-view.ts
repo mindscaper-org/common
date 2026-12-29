@@ -546,7 +546,7 @@ function assertExactBigInt(value: bigint): void {
 }
 
 function exactComplexityError(): RangeError {
-	return new RangeError(`Exact source-time complexity exceeds ${String(MAXIMUM_EXACT_BITS)} bits.`);
+	return new RangeError(`Exact source-time complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 }
 
 function bitLength(value: bigint): number {

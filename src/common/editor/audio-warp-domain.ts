@@ -203,7 +203,7 @@ export function quantizeAudioWarpTransients(
 }
 
 function normalizePoint(value: unknown, index: number): Readonly<AudioWarpPoint> {
-	const name = `audio warp point ${String(index)}`;
+	const name = `audio warp point ${index}`;
 	const record = readClosedDomainRecord(value, name, ['outer', 'source', 'mode']);
 	if (readClosedDomainField(record, 'mode', name) !== 'forward') {
 		throw new RangeError('Audio warp point mode must be forward.');
@@ -218,7 +218,7 @@ function normalizePoint(value: unknown, index: number): Readonly<AudioWarpPoint>
 function normalizeTransientSources(value: unknown, map: Readonly<AudioWarpMap>): readonly Rational[] {
 	const values = readClosedDomainArray(value, 'audio warp transient sources', 0, MAXIMUM_AUDIO_WARP_TRANSIENTS);
 	const sources = Object.freeze(values.map((source, index) => (
-		normalizeAudioWarpRational(source, `audio warp transient source ${String(index)}`)
+		normalizeAudioWarpRational(source, `audio warp transient source ${index}`)
 	)));
 	for (let index = 1; index < sources.length; index += 1) {
 		const previous = sources[index - 1];
@@ -264,7 +264,7 @@ function mergeTransientPoints(map: Readonly<AudioWarpMap>, transients: readonly 
 		transientIndex += 1;
 	}
 	if (result.length > MAXIMUM_AUDIO_WARP_POINTS) {
-		throw new RangeError(`Audio warp quantization exceeds ${String(MAXIMUM_AUDIO_WARP_POINTS)} points.`);
+		throw new RangeError(`Audio warp quantization exceeds ${MAXIMUM_AUDIO_WARP_POINTS} points.`);
 	}
 	return Object.freeze(result);
 }

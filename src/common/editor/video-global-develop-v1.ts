@@ -47,7 +47,7 @@ export function normalizeGlobalDevelopParamsV1(type: GlobalDevelopEffectTypeV1, 
 	for (const [key, descriptor] of Object.entries(definitions)) {
 		const candidate = Object.hasOwn(input, key) ? field(input, key, 'global develop parameters') : descriptor.default;
 		if (typeof candidate !== 'number' || !Number.isFinite(candidate) || candidate < descriptor.min || candidate > descriptor.max) {
-			throw new RangeError(`Global develop ${key} must be between ${String(descriptor.min)} and ${String(descriptor.max)}.`);
+			throw new RangeError(`Global develop ${key} must be between ${descriptor.min} and ${descriptor.max}.`);
 		}
 		params[key] = candidate;
 	}

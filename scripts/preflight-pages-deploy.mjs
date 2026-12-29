@@ -33,7 +33,7 @@ try {
 	console.log(pages.coldStart
 		? `Nothing answers ${origin} yet, so there is no live ${routing.productId} deployment to audit; `
 			+ 'this build is that origin\'s first.'
-		: `Verified ${String(pages.verifiedRouteCount)} live ${routing.productId} routes on ${origin} `
+		: `Verified ${pages.verifiedRouteCount} live ${routing.productId} routes on ${origin} `
 			+ `(immutable-asset rule sampled on ${pages.assetPath}).`);
 } catch (error) {
 	console.error(`Pages deploy preflight failed: ${error.message}`);

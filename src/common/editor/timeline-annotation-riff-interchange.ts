@@ -507,13 +507,13 @@ function frozenExport(
 }
 
 function riffMarker(value: RiffMarker, index: number): RiffMarker {
-	if (!value || typeof value !== 'object') throw new TypeError(`RIFF marker ${String(index)} must be an object.`);
+	if (!value || typeof value !== 'object') throw new TypeError(`RIFF marker ${index} must be an object.`);
 	return {
-		id: uint32(value.id, `RIFF marker ${String(index)} id`),
-		sampleOffset: uint32(value.sampleOffset, `RIFF marker ${String(index)} sampleOffset`),
-		sampleLength: uint32(value.sampleLength, `RIFF marker ${String(index)} sampleLength`),
-		label: text(value.label, `RIFF marker ${String(index)} label`),
-		note: text(value.note, `RIFF marker ${String(index)} note`),
+		id: uint32(value.id, `RIFF marker ${index} id`),
+		sampleOffset: uint32(value.sampleOffset, `RIFF marker ${index} sampleOffset`),
+		sampleLength: uint32(value.sampleLength, `RIFF marker ${index} sampleLength`),
+		label: text(value.label, `RIFF marker ${index} label`),
+		note: text(value.note, `RIFF marker ${index} note`),
 	};
 }
 

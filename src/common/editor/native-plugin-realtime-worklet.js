@@ -129,7 +129,7 @@ export class NativePluginRealtimeProcessor extends ProcessorBase {
 			slot.output = planes(this.outputChannelCount, frames);
 		}
 		copy(input, slot.input, frames);
-		const requestId = `p${String(slot.id)}-${String(sequence)}`;
+		const requestId = `p${slot.id}-${sequence}`;
 		this.busy.set(requestId, { slot, sequence });
 		this.#send({
 			protocolVersion: 1, kind: 'process', requestId, frameCount: frames,

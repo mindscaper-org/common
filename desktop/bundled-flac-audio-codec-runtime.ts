@@ -59,7 +59,7 @@ const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => numb
 	'wasi_snapshot_preview1.fd_seek': () => 8,
 	'wasi_snapshot_preview1.fd_write': () => 8,
 	'wasi_snapshot_preview1.proc_exit': (code: number) => {
-		throw new FlacRuntimeError(`The reviewed FLAC payload exited with code ${String(code)}.`);
+		throw new FlacRuntimeError(`The reviewed FLAC payload exited with code ${code}.`);
 	},
 });
 

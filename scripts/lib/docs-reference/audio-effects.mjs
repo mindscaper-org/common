@@ -177,7 +177,7 @@ function localParameterRows(type, definition, context) {
 		if (Object.hasOwn(ranges, name) || Object.hasOwn(choices, name)) continue;
 		const shape = STRUCTURED_LOCAL_PARAMETERS[`${type}.${name}`];
 		if (!shape) throw new Error(`No reviewed documentation shape exists for structured parameter ${type}.${name}.`);
-		const count = Array.isArray(value) ? `${String(value.length)} bands` : '—';
+		const count = Array.isArray(value) ? `${value.length} bands` : '—';
 		rows.push([parameterName(type, name, parameterLabel), count, shape, '—']);
 	}
 	return rows;

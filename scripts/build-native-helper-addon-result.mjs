@@ -114,7 +114,7 @@ function run(command, argv, cwd) {
 	});
 	if (result.error || result.signal || result.status !== 0) {
 		throw new Error(`Native helper ${command} step failed: ${result.error?.message
-			?? result.stderr ?? result.stdout ?? `status ${String(result.status)}`}`);
+			?? result.stderr ?? result.stdout ?? `status ${result.status}`}`);
 	}
 	return { stdout: String(result.stdout ?? ''), stderr: String(result.stderr ?? '') };
 }

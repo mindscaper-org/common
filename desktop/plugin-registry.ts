@@ -195,12 +195,12 @@ export class DesktopPluginRegistry {
 			return rejected('quarantined', 'That plug-in binary is quarantined and was not recorded.');
 		}
 		const entry = this.#entries.get(entryId) ?? this.#createEntry(entryId, admitted);
-		if (!entry) return rejected('capacity', `The registry holds at most ${String(MAXIMUM_PLUGIN_ENTRIES)} plug-ins.`);
+		if (!entry) return rejected('capacity', `The registry holds at most ${MAXIMUM_PLUGIN_ENTRIES} plug-ins.`);
 		const installationId = installationIdFor(admitted.binarySha256, admitted.stableId);
 		const existing = entry.installations.get(installationId);
 		if (!existing && entry.installations.size >= MAXIMUM_PLUGIN_INSTALLATIONS) {
 			return rejected('capacity',
-				`A plug-in identity holds at most ${String(MAXIMUM_PLUGIN_INSTALLATIONS)} installations.`);
+				`A plug-in identity holds at most ${MAXIMUM_PLUGIN_INSTALLATIONS} installations.`);
 		}
 		// A digest the user has never seen re-opens the choice: an earlier selection
 		// was made about a set of installations that no longer describes this machine.
@@ -529,7 +529,7 @@ function admitObservation(value: unknown): PluginScanObservation {
 
 function admitTopologies(value: unknown, unavailable: boolean): readonly PluginChannelTopology[] {
 	if (!Array.isArray(value) || !unavailable && value.length === 0 || value.length > MAXIMUM_PLUGIN_TOPOLOGIES) {
-		throw new TypeError(`A compatible plug-in must report between one and ${String(MAXIMUM_PLUGIN_TOPOLOGIES)} channel topologies.`);
+		throw new TypeError(`A compatible plug-in must report between one and ${MAXIMUM_PLUGIN_TOPOLOGIES} channel topologies.`);
 	}
 	return Object.freeze(value.map((entry) => {
 		const record = plainRecord(entry, 'A plug-in channel topology');

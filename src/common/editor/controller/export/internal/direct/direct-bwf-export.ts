@@ -121,7 +121,7 @@ function directBwfPlan(plan: DirectBwfPlan): plan is DirectBwfPlan & {
 		|| Number(plan.outputFileBytesPerRender) <= 0
 		|| (bitDepth !== 16 && bitDepth !== 20 && bitDepth !== 24)
 		|| encoding?.floatingPoint !== false
-		|| encoding.sampleFormat !== `int${String(bitDepth)}`
+		|| encoding.sampleFormat !== `int${bitDepth}`
 		|| !isCanonicalBextV2(plan.bext)
 		|| !isCanonicalBextV2(encoding.bext)
 		|| !sameCanonicalBext(plan.bext, encoding.bext)) return false;

@@ -9,7 +9,7 @@ export function installationIdFor(binarySha256: string, stableId: string): strin
 }
 
 export function offlineInstanceId(instanceId: string, sequence: number): string {
-	return `o${bytesToHex(sha256(TEXT_ENCODER.encode(`${instanceId}\0${String(sequence)}`))).slice(0, 31)}`;
+	return `o${bytesToHex(sha256(TEXT_ENCODER.encode(`${instanceId}\0${sequence}`))).slice(0, 31)}`;
 }
 
 export function assertOfflineIdentity(

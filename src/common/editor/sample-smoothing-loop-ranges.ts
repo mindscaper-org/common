@@ -40,7 +40,7 @@ export function sampleSmoothingSegments(
 			|| segment.endFrame > sourceFrames) throw new RangeError('Invalid sample smoothing source range.');
 		previousEnd = segment.endFrame;
 		frames += segment.endFrame - segment.startFrame;
-		if (frames > maximumFrames) throw new RangeError(`A sample smoothing selection cannot exceed ${String(maximumFrames)} source frames.`);
+		if (frames > maximumFrames) throw new RangeError(`A sample smoothing selection cannot exceed ${maximumFrames} source frames.`);
 	}
 	return segments;
 }

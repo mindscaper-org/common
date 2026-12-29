@@ -108,7 +108,7 @@ function requestedCompositionIds(value: unknown): readonly string[] {
 export function boundedOmissionSummary(effectIds: readonly string[]): string {
 	const visible = effectIds.slice(0, 5);
 	return effectIds.length > visible.length
-		? `${visible.join(', ')} +${String(effectIds.length - visible.length)}`
+		? `${visible.join(', ')} +${effectIds.length - visible.length}`
 		: visible.join(', ');
 }
 

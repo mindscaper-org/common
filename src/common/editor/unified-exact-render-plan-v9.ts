@@ -142,7 +142,7 @@ export function normalizeUnifiedExactRenderTracks(
 	const byId = new Map<string, UnifiedExactRenderTrackAuthorityV1>();
 	const orders = new Set<number>();
 	const tracks = candidates.map((candidate, index) => {
-		const name = `unified render tracks[${String(index)}]`;
+		const name = `unified render tracks[${index}]`;
 		const track = readClosedDomainRecord(candidate, name, TRACK_FIELDS);
 		const normalized = Object.freeze({
 			trackId: projectString(field(track, 'trackId', name), `${name}.trackId`),
@@ -170,7 +170,7 @@ export function normalizeUnifiedExactRenderSources(
 	const byNodeId = new Map<string, UnifiedExactRenderPlanSource>();
 	const bySourceId = new Map<string, UnifiedExactRenderPlanSource>();
 	const sources = candidates.map((candidate, index) => {
-		const name = `unified render sources[${String(index)}]`;
+		const name = `unified render sources[${index}]`;
 		const source = readClosedDomainRecord(candidate, name, SOURCE_FIELDS);
 		if (integer(field(source, 'inputIndex', name), `${name}.inputIndex`, 0) !== index) {
 			throw new RangeError('Unified render source inputIndex must equal its array position.');
@@ -347,7 +347,7 @@ function field(record: ClosedDomainRecord, key: string, name: string): unknown {
 
 function integer(value: unknown, name: string, minimum: number): number {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
-		throw new RangeError(`${name} must be a safe integer of at least ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}
 	return Number(value);
 }

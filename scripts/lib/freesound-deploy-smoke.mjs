@@ -68,7 +68,7 @@ export async function verifyLiveFreesoundSearch({
 	if (response.status !== 200) {
 		await discardResponse(response);
 		throw new FreesoundSmokeError(
-			`Live Freesound search on ${normalizedOrigin} received HTTP ${String(response.status)}.`,
+			`Live Freesound search on ${normalizedOrigin} received HTTP ${response.status}.`,
 			{ retryable: response.status === 429 || response.status >= 500 },
 		);
 	}

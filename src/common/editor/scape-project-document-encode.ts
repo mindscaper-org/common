@@ -147,7 +147,7 @@ function encodeArray(value: unknown[], depth: number, budget: EncodeBudget, emit
 				emit?.(null);
 				continue;
 			}
-			const child = dataPropertyValue(descriptor, `array index ${String(index)}`);
+			const child = dataPropertyValue(descriptor, `array index ${index}`);
 			const result = encodeValue(child, depth + 1, budget, emit);
 			encoded?.push(result === OMIT ? null : result);
 			if (result === OMIT) emit?.(null);

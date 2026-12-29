@@ -296,7 +296,7 @@ export class DesktopPluginConsent {
 			return {
 				status: 'refused',
 				refusal: refused(new PluginConsentError('root-capacity',
-					`At most ${String(MAXIMUM_CUSTOM_PLUGIN_ROOTS)} custom folders are kept per plug-in format.`)),
+					`At most ${MAXIMUM_CUSTOM_PLUGIN_ROOTS} custom folders are kept per plug-in format.`)),
 			};
 		}
 		return { status: 'ready', state };
@@ -400,7 +400,7 @@ export class DesktopPluginConsent {
 			// accept is refused rather than restored past the bound.
 			if (customRootCount({ granted: entry.granted, admitted }) > MAXIMUM_CUSTOM_PLUGIN_ROOTS) {
 				throw new PluginConsentError('root-capacity',
-					`A persisted format may hold at most ${String(MAXIMUM_CUSTOM_PLUGIN_ROOTS)} custom folders.`);
+					`A persisted format may hold at most ${MAXIMUM_CUSTOM_PLUGIN_ROOTS} custom folders.`);
 			}
 			this.#formats.set(format, { granted: entry.granted, admitted });
 		}

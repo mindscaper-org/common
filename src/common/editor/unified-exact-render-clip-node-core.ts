@@ -104,7 +104,7 @@ function sameRate(left: RationalRate, right: RationalRate): boolean {
 
 function integer(value: unknown, name: string, minimum: number): number {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
-		throw new RangeError(`${name} must be a safe integer of at least ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}
 	return Number(value);
 }

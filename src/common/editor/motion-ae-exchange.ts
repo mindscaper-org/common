@@ -96,7 +96,7 @@ function validateClosure(value: MotionAeExchange): void {
 }
 function validatePropertyReports(properties: readonly MotionAeProperty[], layerId: string, report: readonly MotionAeReportEntry[], prefix = ''): void {
 	for (let index = 0; index < properties.length; index++) {
-		const property = properties[index]!, path = `${prefix}${String(index)}:${property.matchName}`;
+		const property = properties[index]!, path = `${prefix}${index}:${property.matchName}`;
 		if (property.kind === 'group') { validatePropertyReports(property.children, layerId, report, `${path}/`); continue; }
 		if (property.kind === 'unsupported') {
 			if (!report.some((entry) => entry.scopeId === layerId && entry.propertyPath === path && entry.status === 'unsupported')) throw new Error('AE unsupported property requires a report.'); continue;

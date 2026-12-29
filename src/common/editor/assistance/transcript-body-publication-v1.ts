@@ -202,7 +202,7 @@ function normalizeReviewSegment(
 	value: unknown,
 	index: number,
 ): AssistanceSpeechRecognitionReviewSegmentV1 {
-	const name = `assistance transcript review segment ${String(index)}`;
+	const name = `assistance transcript review segment ${index}`;
 	const segment = readClosedDomainRecord(value, name, SEGMENT_FIELDS);
 	const startSeconds = seconds(field(segment, 'startSeconds', name), `${name} start`);
 	const endSeconds = seconds(field(segment, 'endSeconds', name), `${name} end`);
@@ -238,7 +238,7 @@ function normalizeReviewWord(
 	segmentIndex: number,
 	wordIndex: number,
 ): AssistanceSpeechRecognitionReviewWordV1 {
-	const name = `assistance transcript review segment ${String(segmentIndex)} word ${String(wordIndex)}`;
+	const name = `assistance transcript review segment ${segmentIndex} word ${wordIndex}`;
 	const word = readClosedDomainRecord(value, name, WORD_FIELDS);
 	const startSeconds = seconds(field(word, 'startSeconds', name), `${name} start`);
 	const endSeconds = seconds(field(word, 'endSeconds', name), `${name} end`);

@@ -109,7 +109,7 @@ function snapshotInertCommandGraph(value: unknown, name: string): unknown {
 			for (let index = items.length - 1; index >= 0; index -= 1) {
 				schedule({
 					kind: 'visit', source: items[index], target: clone, key: index,
-					name: `${work.name}[${String(index)}]`, depth: work.depth + 1,
+					name: `${work.name}[${index}]`, depth: work.depth + 1,
 				});
 			}
 			continue;
@@ -230,7 +230,7 @@ function arrayDataValues(value: unknown[], name: string): readonly unknown[] {
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an own enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an own enumerable data property.`);
 		}
 		values.push(descriptor.value);
 	}
@@ -267,7 +267,7 @@ function assertCommandTree(value: unknown, name: string): void {
 		const commands = ownDataValue(command, 'commands', commandName);
 		if (!Array.isArray(commands)) throw new TypeError(`${commandName}.commands must be an array.`);
 		for (let index = commands.length - 1; index >= 0; index -= 1) {
-			stack.push([commands[index], `${commandName}.commands[${String(index)}]`]);
+			stack.push([commands[index], `${commandName}.commands[${index}]`]);
 		}
 	}
 }

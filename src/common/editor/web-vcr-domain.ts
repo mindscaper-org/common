@@ -561,7 +561,7 @@ function positiveUnitInterval(value: unknown, name: string): number {
 
 function boundedFiniteNumber(value: unknown, name: string, minimum: number, maximum: number): number {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-		throw new RangeError(`${name} must be a finite number from ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be a finite number from ${minimum} through ${maximum}.`);
 	}
 	return canonicalNumber(value);
 }

@@ -335,7 +335,7 @@ function positiveSafeInteger(value: unknown, field: string): number {
 function boundedPositiveSafeInteger(value: unknown, maximum: number, field: string): number {
 	const normalized = positiveSafeInteger(value, field);
 	if (normalized > maximum) {
-		throw new RangeError(`${field} must be no greater than ${String(maximum)}.`);
+		throw new RangeError(`${field} must be no greater than ${maximum}.`);
 	}
 	return normalized;
 }

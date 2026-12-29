@@ -103,7 +103,7 @@ export function compileInterpolationCurve(value: unknown): CompiledInterpolation
 	const publicAnchors: InterpolationAnchor[] = [];
 	const anchors: InternalAnchor[] = [];
 	for (const [index, candidate] of anchorValues.entries()) {
-		const name = `interpolation curve anchors[${String(index)}]`;
+		const name = `interpolation curve anchors[${index}]`;
 		const record = readClosedDomainRecord(candidate, name, ['position', 'value']);
 		const position = inputPosition(readClosedDomainField(record, 'position', name), `${name}.position`);
 		const value = finiteValue(readClosedDomainField(record, 'value', name), `${name}.value`);
@@ -231,7 +231,7 @@ function inputShape(
 	start: InternalAnchor,
 	end: InternalAnchor,
 ): Readonly<{ public: InterpolationShape; internal: InternalShape }> {
-	const name = `interpolation curve segments[${String(index)}]`;
+	const name = `interpolation curve segments[${index}]`;
 	const base = readClosedDomainRecord(value, name, ['kind', 'control1', 'control2'], ['kind']);
 	const kind = readClosedDomainField(base, 'kind', name);
 	if (kind === 'hold' || kind === 'linear' || kind === 'eased') {

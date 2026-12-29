@@ -14,7 +14,7 @@ export function createOverwriteCutCatalog() {
 				trackCuts = new Map();
 				byTrack.set(trackId, trackCuts);
 			}
-			const key = `${String(cut[0])}:${String(cut[1])}`;
+			const key = `${cut[0]}:${cut[1]}`;
 			if (trackCuts.has(key)) return;
 			trackCuts.set(key, cut);
 			pending.push({ trackId, cut });

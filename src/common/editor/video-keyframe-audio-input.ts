@@ -244,7 +244,7 @@ function snapshotWav(value: Blob, maximumBytes: number): Blob {
 	const type = Reflect.apply(typeGetter, value, []) as unknown;
 	if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0 || size > maximumBytes) {
 		throw new RangeError(
-			`Video keyframe float32 WAV bytes must be 1 through ${String(maximumBytes)}.`,
+			`Video keyframe float32 WAV bytes must be 1 through ${maximumBytes}.`,
 		);
 	}
 	if (type !== 'audio/wav') {
@@ -267,7 +267,7 @@ function normalizeOptions(
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`Video keyframe audio input options.${String(key)} must be a data property.`);
+			throw new TypeError(`Video keyframe audio input options.${key} must be a data property.`);
 		}
 	}
 	const maximumBytes = Object.hasOwn(value, 'maximumBytes')

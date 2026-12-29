@@ -33,7 +33,7 @@ export function animatedVideoKeyframeClipIdsForExport(
 	const visited = new WeakSet<object>();
 	const animated: string[] = [];
 	for (const [index, value] of clips.entries()) {
-		const clip = dataRecord(value, `video export clip ${String(index)}`);
+		const clip = dataRecord(value, `video export clip ${index}`);
 		if (visited.has(clip)) continue;
 		visited.add(clip);
 		const descriptor = Object.getOwnPropertyDescriptor(clip, 'videoKeyframes');

@@ -13,7 +13,7 @@ export function normalizeOpenRequest(value: unknown): Readonly<NativeAudioOpenRe
 		throw new RangeError('A native audio open requires one through four ordered candidates.')
 	}
 	const candidates = record.candidates.map((value, index) => {
-		const candidate = closedRecord(value, ['backend', 'deviceHandle'], `audio candidate ${String(index)}`)
+		const candidate = closedRecord(value, ['backend', 'deviceHandle'], `audio candidate ${index}`)
 		const backend = enumValue(candidate.backend,
 			['coreaudio', 'wasapi', 'asio', 'pipewire', 'alsa', 'jack'] as const, 'audio backend')
 		if (typeof candidate.deviceHandle !== 'string' || !candidate.deviceHandle

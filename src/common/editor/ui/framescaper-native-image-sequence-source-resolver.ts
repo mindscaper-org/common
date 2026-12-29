@@ -406,7 +406,7 @@ function bindEntry(value: unknown, assets: ReadonlyMap<string, AssetSnapshot>) {
 		|| data(clip, 'sourceId', 'frame clip') !== sourceId) {
 		throw new Error('Frame entry changed native image-sequence source or clip identity.');
 	}
-	return Object.freeze({ asset, entry, key: `${String(sourceId.length)}:${sourceId}${clipId}` });
+	return Object.freeze({ asset, entry, key: `${sourceId.length}:${sourceId}${clipId}` });
 }
 
 function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImageSequenceDecodeClaim {

@@ -304,10 +304,10 @@ function assertReviewWithinSelection(
 	const frameCount = reviewFrameCount(authority);
 	for (const [index, window] of review.windows.entries()) {
 		if (window.startSample >= frameCount) {
-			throw new RangeError(`Audio-tag window ${String(index)} exceeds the selected media.`);
+			throw new RangeError(`Audio-tag window ${index} exceeds the selected media.`);
 		}
 		if (!Number.isSafeInteger(window.startSample + ASSISTANCE_AUDIO_TAG_WINDOW_SAMPLES)) {
-			throw new RangeError(`Audio-tag window ${String(index)} exceeds safe timing.`);
+			throw new RangeError(`Audio-tag window ${index} exceeds safe timing.`);
 		}
 	}
 }

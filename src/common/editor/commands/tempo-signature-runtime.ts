@@ -163,7 +163,7 @@ function addTempoEvent(
 ): void {
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.events.length >= MAXIMUM_TEMPO_EVENTS) {
-		throw new RangeError(`tempoMap.events cannot exceed ${String(MAXIMUM_TEMPO_EVENTS)} events.`);
+		throw new RangeError(`tempoMap.events cannot exceed ${MAXIMUM_TEMPO_EVENTS} events.`);
 	}
 	const input = commandRecord(value, 'tempo event');
 	assertOnlyKeys(input, ['id', 'beat', 'bpm', 'samplePosition'], 'tempo event');
@@ -235,7 +235,7 @@ function removeTempoEvent(
 function addSignatureEvent(project: DataRecord, value: SignatureEventCommandValue, eventIds: DraftEventIds): void {
 	const signatureMap = requireSignatureMap(project);
 	if (signatureMap.events.length >= MAXIMUM_TEMPO_EVENTS) {
-		throw new RangeError(`signatureMap.events cannot exceed ${String(MAXIMUM_TEMPO_EVENTS)} events.`);
+		throw new RangeError(`signatureMap.events cannot exceed ${MAXIMUM_TEMPO_EVENTS} events.`);
 	}
 	const input = commandRecord(value, 'signature event');
 	assertOnlyKeys(input, ['id', 'bar', 'numerator', 'denominator'], 'signature event');

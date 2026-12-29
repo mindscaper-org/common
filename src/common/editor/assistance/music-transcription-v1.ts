@@ -49,7 +49,7 @@ export function musicTranscriptionMidiDocument(value: MusicTranscriptionV1, samp
 	return { sampleRate, tempos: [], signatures: [], tracks: [{ name, durationFrames: frame(result.sampleCount),
 		notes: result.notes.map((note, index) => {
 			const startFrame = frame(note.startSample);
-			return { id: `transcribed-note-${String(index)}`, pitch: note.pitch, velocity: note.velocity, channel: 0,
+			return { id: `transcribed-note-${index}`, pitch: note.pitch, velocity: note.velocity, channel: 0,
 				startFrame, durationFrames: Math.max(1, frame(note.startSample + note.durationSamples) - startFrame) };
 		}) }] };
 }

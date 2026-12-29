@@ -138,7 +138,7 @@ export function createTakeCycleLiveCaptureSpool(
 				try {
 					throwIfAborted(signal);
 					if (intent.captureSpans.length >= TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS) {
-						throw new RangeError(`Cycle capture exceeds ${String(TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS)} spans.`);
+						throw new RangeError(`Cycle capture exceeds ${TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS} spans.`);
 					}
 					const expectedStart = intent.captureSpans.at(-1)?.endSample ?? intent.loopStartSample;
 					const span = snapshotSpan(spanValue, expectedStart, intent.source);
@@ -284,7 +284,7 @@ export function createTakeCycleLiveCaptureSpool(
 		const loopFrames = intent.loopEndSample - intent.loopStartSample;
 		const passCount = Math.ceil(capturedFrames / loopFrames);
 		if (passCount < 1 || passCount > TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES) {
-			throw new RangeError(`Cycle capture exceeds ${String(TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES)} passes.`);
+			throw new RangeError(`Cycle capture exceeds ${TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES} passes.`);
 		}
 		const identities = Array.from(
 			{ length: passCount },

@@ -192,7 +192,7 @@ function parseWhisperEnglishTranscript(
 	let totalWords = 0;
 	return Object.freeze(root.segments.map((candidate, segmentIndex): AlignmentSegment => {
 		const row = exactRecord(candidate, ['startSeconds', 'endSeconds', 'text'],
-			`English Whisper segment ${String(segmentIndex)}`);
+			`English Whisper segment ${segmentIndex}`);
 		const startSample = secondsToSample(row.startSeconds, 'segment start');
 		const endSample = secondsToSample(row.endSeconds, 'segment end');
 		const length = endSample - startSample;

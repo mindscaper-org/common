@@ -158,19 +158,19 @@ export default function FilterCurveEqEditor({
 			<rect className="audio-editor-filter-curve__border" x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height} />
 			{gridModel.frequencies.map(({ frequency, x, label }, index) => {
 				return <g key={frequency}>
-					{grid && <path className="audio-editor-filter-curve__grid" d={`M${String(x)} 16 V260`} />}
+					{grid && <path className="audio-editor-filter-curve__grid" d={`M${x} 16 V260`} />}
 					<text x={x} y={279} textAnchor={index === 0 ? 'start' : index === gridModel.frequencies.length - 1 ? 'end' : 'middle'}>{label}</text>
 				</g>;
 			})}
 			{gridModel.gains.map(({ gain, y }) => {
 				return <g key={gain}>
-					{grid && <path className="audio-editor-filter-curve__grid" d={`M56 ${String(y)} H624`} />}
+					{grid && <path className="audio-editor-filter-curve__grid" d={`M56 ${y} H624`} />}
 					<text x={46} y={y + 4} textAnchor="end">{Number(gain.toFixed(1))}</text>
 				</g>;
 			})}
 			<text x={24} y={12}>{'dB'}</text><text x={624} y={296} textAnchor="end">{'Hz'}</text>
 			<g clipPath={`url(#${id}-clip)`}>
-				<path className="audio-editor-filter-curve__zero" d={`M56 ${String(gridModel.zeroY)} H624`} />
+				<path className="audio-editor-filter-curve__zero" d={`M56 ${gridModel.zeroY} H624`} />
 				<polyline className="audio-editor-filter-curve__line" points={requestedPolyline} role="img" aria-label={text('effectCurveRequested')} />
 				{response.length > 0 && <polyline className="audio-editor-filter-curve__response" points={responsePolyline} role="img" aria-label={text('effectCurveResponse')} />}
 				{points.map((point, index) => {

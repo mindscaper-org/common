@@ -83,6 +83,6 @@ export function keyframeAtOrBefore(keyframes: readonly number[], frame: number):
 		if (keyframe > frame) break;
 		found = keyframe;
 	}
-	if (found < 0) throw new RangeError(`No keyframe precedes frame ${String(frame)}.`);
+	if (found < 0) throw new RangeError(`No keyframe precedes frame ${frame}.`);
 	return found;
 }

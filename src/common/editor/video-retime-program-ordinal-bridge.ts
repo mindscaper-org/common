@@ -147,7 +147,7 @@ function record(value: unknown, name: string): DataRecord {
 
 function records(value: unknown, name: string): readonly DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((entry, index) => record(entry, `${name}[${String(index)}]`));
+	return value.map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
 function data(value: object, key: string, name: string): unknown {

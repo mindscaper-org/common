@@ -15,7 +15,7 @@ export function validateProjectTrackLocks(
 	const candidate = dataRecord(project, 'project');
 	const tracks = dataArray(candidate, 'tracks', 'project');
 	for (const [index, value] of tracks.entries()) {
-		const name = `project.tracks[${String(index)}]`;
+		const name = `project.tracks[${index}]`;
 		const track = dataRecord(value, name);
 		const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {

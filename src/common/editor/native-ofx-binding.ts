@@ -344,7 +344,7 @@ function frozenRender(value: unknown): void {
 function numbers(value: unknown, count: number): void {
 	if (!Array.isArray(value) || value.length !== count
 		|| value.some((entry) => typeof entry !== 'number' || !Number.isFinite(entry))) {
-		throw new OfxBindingError(`An OFX parameter value must be ${String(count)} finite numbers.`);
+		throw new OfxBindingError(`An OFX parameter value must be ${count} finite numbers.`);
 	}
 }
 

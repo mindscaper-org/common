@@ -76,10 +76,10 @@ export function createDesktopDirectPcmSignalAnalyzer(geometry, options = {}) {
 		if (finished) throw new Error('Desktop direct-WAV PCM signal analysis is finished');
 		finished = true;
 		if (carry.byteLength) {
-			throw new Error(`Completed direct-WAV output ends with a ${String(carry.byteLength)}-byte partial PCM frame`);
+			throw new Error(`Completed direct-WAV output ends with a ${carry.byteLength}-byte partial PCM frame`);
 		}
 		if (frameCount !== expected.frameCount) {
-			throw new Error(`Completed direct-WAV signal frame count is ${String(frameCount)}, expected ${String(expected.frameCount)}`);
+			throw new Error(`Completed direct-WAV signal frame count is ${frameCount}, expected ${String(expected.frameCount)}`);
 		}
 		flushSquareSumBatch();
 		if (sampleSquareSum > MAXIMUM_SAFE_INTEGER_BIGINT) {

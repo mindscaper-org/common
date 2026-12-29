@@ -124,22 +124,22 @@ function streamBindings(inputs: readonly HelperNativeInputGrant[]): readonly (
 function transferRecord(value: unknown, index: number): HelperDataPlaneTransfer {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
-		return unsafe(`Helper data-plane transfer ${String(index)} must be a plain record.`);
+		return unsafe(`Helper data-plane transfer ${index} must be a plain record.`);
 	}
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== 2 || !keys.includes('streamId') || !keys.includes('port')) {
-		return unsafe(`Helper data-plane transfer ${String(index)} has an invalid closed shape.`);
+		return unsafe(`Helper data-plane transfer ${index} has an invalid closed shape.`);
 	}
 	const record = value as Record<string, unknown>;
 	const streamId = data(record, 'streamId', index);
 	const port = data(record, 'port', index);
 	if (typeof streamId !== 'string' || !/^[a-f\d]{40}$/u.test(streamId)) {
-		return unsafe(`Helper data-plane transfer ${String(index)} has an invalid stream identity.`);
+		return unsafe(`Helper data-plane transfer ${index} has an invalid stream identity.`);
 	}
 	if (!port || typeof port !== 'object'
 		|| typeof (port as Partial<HelperDataPlaneTransferPort>).postMessage !== 'function'
 		|| typeof (port as Partial<HelperDataPlaneTransferPort>).close !== 'function') {
-		return unsafe(`Helper data-plane transfer ${String(index)} requires one MessagePort.`);
+		return unsafe(`Helper data-plane transfer ${index} requires one MessagePort.`);
 	}
 	return Object.freeze({ streamId, port: port as HelperDataPlaneTransferPort });
 }
@@ -147,7 +147,7 @@ function transferRecord(value: unknown, index: number): HelperDataPlaneTransfer 
 function data(record: Record<string, unknown>, key: string, index: number): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
 	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-		return unsafe(`Helper data-plane transfer ${String(index)}.${key} must be a data field.`);
+		return unsafe(`Helper data-plane transfer ${index}.${key} must be a data field.`);
 	}
 	return descriptor.value;
 }

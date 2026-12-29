@@ -46,7 +46,7 @@ export function createAssistanceSpeechJobRunner({ WorkerImpl = Worker,
 			worker.once('exit', (code) => {
 				if (settled) return;
 				settled = true;
-				reject(new Error(`The speech-analysis worker exited before answering (code ${String(code)}).`));
+				reject(new Error(`The speech-analysis worker exited before answering (code ${code}).`));
 			});
 		});
 		return Object.freeze({

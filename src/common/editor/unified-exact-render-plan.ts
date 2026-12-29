@@ -238,6 +238,6 @@ export function fingerprintUnifiedExactRenderPlanWithTimingSidecars(
 
 function assertGeneration(value: unknown, version: UnifiedExactRenderPlanVersion): void {
 	assertUnifiedExactRenderPlan(value);
-	if (value.version !== version) throw new RangeError(`Expected unified exact render plan V${String(version)}.`);
+	if (value.version !== version) throw new RangeError(`Expected unified exact render plan V${version}.`);
 }
 

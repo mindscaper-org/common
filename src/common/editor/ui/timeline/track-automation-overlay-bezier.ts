@@ -30,7 +30,7 @@ export function trackAutomationPathData(
 	samples: readonly Readonly<{ x: number; y: number }>[],
 ): string {
 	return samples.map(({ x, y }, index) => (
-		`${index ? 'L' : 'M'} ${String(x)} ${String(y)}`
+		`${index ? 'L' : 'M'} ${x} ${y}`
 	)).join(' ');
 }
 
@@ -97,7 +97,7 @@ export function projectTrackAutomationBezierHandlesV21(options: Readonly<{
 			if (!containsFrame(frame)) continue;
 			const anchor = control === 'control1' ? points[segmentIndex]! : points[segmentIndex + 1]!;
 			result.push(Object.freeze({
-				key: `${String(segmentIndex)}:${control}`,
+				key: `${segmentIndex}:${control}`,
 				segmentIndex,
 				control,
 				frame,

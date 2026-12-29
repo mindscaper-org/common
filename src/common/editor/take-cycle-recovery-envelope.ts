@@ -171,7 +171,7 @@ export function createTakeCycleRecoveryEnvelope(
 		throw new RangeError('Take cycle envelope publications must exactly cover every cycle pass.');
 	}
 	const entries = publications.map((value, entryIndex): TakeCycleRecoveryEnvelopeEntry => {
-		const publication = closedRecord(value, `take cycle envelope publications[${String(entryIndex)}]`, [
+		const publication = closedRecord(value, `take cycle envelope publications[${entryIndex}]`, [
 			'journalId', 'laneId', 'mediaId', 'byteLength', 'sha256', 'stageReceipt',
 		]);
 		const journal = createTakeMediaPublicationJournal({
@@ -380,7 +380,7 @@ function normalizeCaptureRequest(value: unknown): Readonly<{
 	const plan = planExactTakeCycleCapture(request);
 	const spans = denseArray(request.captureSpans, 'take cycle envelope capture spans')
 		.map((span, index): TakeCycleCaptureSpan => {
-			const record = closedRecord(span, `take cycle envelope capture spans[${String(index)}]`, [
+			const record = closedRecord(span, `take cycle envelope capture spans[${index}]`, [
 				'startSample', 'endSample',
 			]);
 			return Object.freeze({
@@ -409,7 +409,7 @@ function normalizeEntry(
 	plan: ExactTakeCycleCapturePlan,
 	generation: number,
 ): TakeCycleRecoveryEnvelopeEntry {
-	const entry = closedRecord(value, `take cycle envelope entries[${String(entryIndex)}]`, [
+	const entry = closedRecord(value, `take cycle envelope entries[${entryIndex}]`, [
 		'journal', 'stageReceipt',
 	]);
 	const journal = normalizeTakeMediaPublicationJournal(entry.journal);
@@ -533,7 +533,7 @@ function assertCurrentGeneration(envelope: TakeCycleRecoveryEnvelope, value: unk
 	const current = positiveSafeInteger(value, 'take cycle recovery currentGeneration');
 	if (envelope.generation !== current) {
 		throw new Error(
-			`Stale take cycle envelope generation ${String(envelope.generation)}; current generation is ${String(current)}.`,
+			`Stale take cycle envelope generation ${envelope.generation}; current generation is ${current}.`,
 		);
 	}
 }

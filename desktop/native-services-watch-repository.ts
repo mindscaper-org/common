@@ -138,7 +138,7 @@ export class FramescaperNativeWatchRepository {
 
 	list(): readonly WatchRuleV1[] {
 		const rows = this.#database.prepare(`
-			SELECT * FROM watch_rules ORDER BY created_at_ms, rule_id LIMIT ${String(MAXIMUM_RULES + 1)}
+			SELECT * FROM watch_rules ORDER BY created_at_ms, rule_id LIMIT ${MAXIMUM_RULES + 1}
 		`).all() as Record<string, unknown>[];
 		if (rows.length > MAXIMUM_RULES) throw new RangeError('The native watch-rule registry exceeds its ceiling.');
 		return Object.freeze(rows.map(decodeRule));

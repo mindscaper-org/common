@@ -155,7 +155,7 @@ function createLabels(
 	}));
 	assertRangesWithinSelection(turns, outputFrames, false);
 	return Object.freeze(turns.map((turn, index) => label(
-		trackId, index, `Speaker ${String(turn.speakerId + 1)}`,
+		trackId, index, `Speaker ${turn.speakerId + 1}`,
 		turn.startFrame, turn.endFrame, authority,
 	)));
 }
@@ -177,7 +177,7 @@ function label(
 	)));
 	if (endOffset <= startOffset) throw new RangeError('An assistance range has no timeline extent.');
 	return Object.freeze({
-		id: `${trackId}:range:${String(index)}`,
+		id: `${trackId}:range:${index}`,
 		title,
 		startFrame: safeAdd(authority.timelineStartFrame, startOffset, 'range label start'),
 		endFrame: safeAdd(authority.timelineStartFrame, endOffset, 'range label end'),

@@ -34,14 +34,14 @@ export function defringeVideoFfmpegFilterV1(value: unknown, width: number, heigh
 		+ 'st(3,ld(0));st(4,ld(0));st(5,0);st(6,0);st(7,0);';
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		if (dx === 0 && dy === 0) continue;
-		const x = `clip(X+(${String(dx)}),0,W-1)`, y = `clip(Y+(${String(dy)}),0,H-1)`, neighbor = statistics(rgb(x, y));
+		const x = `clip(X+(${dx}),0,W-1)`, y = `clip(Y+(${dy}),0,H-1)`, neighbor = statistics(rgb(x, y));
 		preparation += `st(9,alpha(${x},${y}));st(3,if(gt(ld(9),0),min(ld(3),${neighbor.luma}),ld(3)));`
 			+ `st(4,if(gt(ld(9),0),max(ld(4),${neighbor.luma}),ld(4)));st(5,ld(5)+ld(9));`
 			+ `st(6,ld(6)+ld(9)*(ld(1)-(${neighbor.purple})));st(7,ld(7)+ld(9)*(ld(2)-(${neighbor.green})));`;
 	}
-	preparation += `st(8,clip(clip(4*((ld(4)-ld(3))-${String(effect.threshold)}),0,1)*`
-		+ `(${String(effect.purpleAmount)}*if(gt(ld(5),0),clip(4*ld(6)/ld(5),0,1),0)`
-		+ `+${String(effect.greenAmount)}*if(gt(ld(5),0),clip(4*ld(7)/ld(5),0,1),0)),0,1));`;
+	preparation += `st(8,clip(clip(4*((ld(4)-ld(3))-${effect.threshold}),0,1)*`
+		+ `(${effect.purpleAmount}*if(gt(ld(5),0),clip(4*ld(6)/ld(5),0,1),0)`
+		+ `+${effect.greenAmount}*if(gt(ld(5),0),clip(4*ld(7)/ld(5),0,1),0)),0,1));`;
 	const channel = (name: 'r' | 'g' | 'b') => !effect.enabled || effect.neutral ? `${name}(X,Y)`
 		: `if(eq(alpha(X,Y),0),${name}(X,Y),${preparation}if(eq(ld(8),0),${name}(X,Y),floor(${name}(X,Y)+ld(8)*(255*ld(0)-${name}(X,Y))+0.5)))`;
 	return `geq=r='${channel('r')}':g='${channel('g')}':b='${channel('b')}':a='alpha(X,Y)':interpolation=nearest`;

@@ -209,7 +209,7 @@ export class FramescaperNativeLiveRenderInputStaging {
 		port.close();
 		const request = nativeRenderInputReceiveRequest(value);
 		return Promise.reject(new Error(
-			`Live V14 stage ${request.stageId} refuses pre-staged input ${String(request.inputIndex)}.`,
+			`Live V14 stage ${request.stageId} refuses pre-staged input ${request.inputIndex}.`,
 		));
 	}
 

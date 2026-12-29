@@ -114,11 +114,11 @@ export function serializePostCropVignetteEffectToFfmpegV1(value:unknown):Readonl
 	const other=p.roundnessQ8<0?'st(3,max(ld(0)*ld(0),ld(1)*ld(1)));':
 		`st(0,clip(${q('X','W','min(W,H)')},-512,512));st(1,clip(${q('Y','H','min(W,H)')},-512,512));st(3,min(131072,ld(0)*ld(0)+ld(1)*ld(1)));`;
 	const r=Math.abs(p.roundnessQ8),strength=Math.abs(p.amountQ8),target=p.amountQ8<0?0:255;
-	const shape=`st(4,floor((ld(2)*${String(256-r)}+ld(3)*${String(r)}+128)/256));`
-		+`st(5,clip(floor((ld(4)-${String(p.midpointQ16)})*256/${String(Math.max(1,p.featherQ16))}),0,256));`
+	const shape=`st(4,floor((ld(2)*${256-r}+ld(3)*${r}+128)/256));`
+		+`st(5,clip(floor((ld(4)-${p.midpointQ16})*256/${Math.max(1,p.featherQ16)}),0,256));`
 		+'st(6,floor((ld(5)*ld(5)*(768-2*ld(5))+32768)/65536));st(7,max(r(X,Y),max(g(X,Y),b(X,Y))));'
-		+`st(8,${p.amountQ8<0?`floor((ld(7)*${String(p.highlightsQ8)}+127)/255)`:'0'});st(9,floor((ld(6)*(256-ld(8))+128)/256));`;
-	const expressions=['r','g','b'].map(name=>`${name}='if(eq(alpha(X,Y),0),${name}(X,Y),${rect}${other}${shape}clip(${name}(X,Y)+floor((${String(target)}-${name}(X,Y))*${String(strength)}*ld(9)/65536+0.5),0,255))'`);
+		+`st(8,${p.amountQ8<0?`floor((ld(7)*${p.highlightsQ8}+127)/255)`:'0'});st(9,floor((ld(6)*(256-ld(8))+128)/256));`;
+	const expressions=['r','g','b'].map(name=>`${name}='if(eq(alpha(X,Y),0),${name}(X,Y),${rect}${other}${shape}clip(${name}(X,Y)+floor((${target}-${name}(X,Y))*${strength}*ld(9)/65536+0.5),0,255))'`);
 	const operation=Object.freeze({kind:'post-crop-vignette-v1' as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
 	OPERATIONS.add(operation);return operation;
 }

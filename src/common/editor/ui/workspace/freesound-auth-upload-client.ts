@@ -354,7 +354,7 @@ async function responseData(response: Response): Promise<unknown> {
 
 async function assertSuccessful(response: Response): Promise<void> {
 	if (response.ok) return;
-	let message = `Freesound request failed (${String(response.status)}).`;
+	let message = `Freesound request failed (${response.status}).`;
 	let code = 'request_failed';
 	try {
 		const payload = record(await response.json());
@@ -418,7 +418,7 @@ function normalizePendingUploads(value: Readonly<Record<string, unknown>>): read
 			const sound = record(candidate);
 			const soundId = positiveInteger(sound.id, 'pending sound ID');
 			rows.push(Object.freeze({
-				uploadFilename: `sound-${String(soundId)}`,
+				uploadFilename: `sound-${soundId}`,
 				status,
 				soundId,
 				...(typeof sound.name === 'string' && sound.name ? { name: sound.name } : {}),

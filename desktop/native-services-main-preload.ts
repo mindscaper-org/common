@@ -396,7 +396,7 @@ function imageSequenceSelection(value: unknown): FramescaperNativeImageSequenceS
 	}
 	const fileIds = new Set<string>();
 	const files = result.files.map((value, index) => {
-		const file = closedRecord(value, ['fileId', 'name', 'byteLength'], `image-sequence file ${String(index)}`);
+		const file = closedRecord(value, ['fileId', 'name', 'byteLength'], `image-sequence file ${index}`);
 		const fileId = imageSequenceOpaqueId(file.fileId, 'file ID');
 		if (fileIds.has(fileId) || typeof file.name !== 'string' || file.name.length < 1
 			|| file.name.length > 512 || file.name.includes('/') || file.name.includes('\\')

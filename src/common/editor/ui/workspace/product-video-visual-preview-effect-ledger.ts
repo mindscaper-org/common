@@ -11,7 +11,7 @@ export function collectProductVideoVisualPreviewEffectIds(
 	frame: ProductVideoVisualPreviewFrame,
 ): readonly string[] {
 	if (!Array.isArray(mediaLayersValue)) throw new TypeError('Exact preview media layers must be an array.');
-	const layers = mediaLayersValue.map((value, index) => record(value, `exact media layer ${String(index)}`));
+	const layers = mediaLayersValue.map((value, index) => record(value, `exact media layer ${index}`));
 	const activeTrackIds = new Set(layers.map((layer) => stableId(layer.trackId, 'exact media track ID')));
 	const result = new Set<string>();
 	for (const layer of layers) {

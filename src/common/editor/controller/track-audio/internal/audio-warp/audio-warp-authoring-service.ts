@@ -195,7 +195,7 @@ export function createAudioWarpAuthoringService(
 			MAXIMUM_AUDIO_WARP_TRANSIENTS,
 		);
 		const transients = Object.freeze(transientValues.map((value, index) => (
-			normalizeAudioWarpRational(value, `audio warp transient source ${String(index)}`)
+			normalizeAudioWarpRational(value, `audio warp transient source ${index}`)
 		)));
 		const options = canonicalQuantizeOptions(optionsValue);
 		const quantized = quantizeAudioWarpTransients(map, transients, options);

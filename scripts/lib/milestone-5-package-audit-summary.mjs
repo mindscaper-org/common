@@ -40,11 +40,11 @@ export function summarizeMilestone5PackageAudits(values, productIdsValue) {
 	const productIds = milestone5ProductIds(productIdsValue);
 	const expectedAudits = milestone5PackageAuditIdentities(productIds);
 	if (!Array.isArray(values) || values.length !== expectedAudits.length) {
-		throw new Error(`Milestone 5 package summary must contain exactly ${String(expectedAudits.length)} audits.`);
+		throw new Error(`Milestone 5 package summary must contain exactly ${expectedAudits.length} audits.`);
 	}
 	const packageFilesRevalidated = values.every(isAssembledMilestone5PackageAudit);
 	const snapshots = values.map((value, index) => snapshotStrictJsonData(
-		value, `Milestone 5 package audit ${String(index)}`,
+		value, `Milestone 5 package audit ${index}`,
 	));
 	const audits = expectedAudits.map((identity) => {
 		const matches = snapshots.filter(({ assessmentScope }) => sameIdentity(assessmentScope, identity));

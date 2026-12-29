@@ -401,7 +401,7 @@ export class FramescaperNativeImageSequenceImportAuthority {
 			});
 			let characteristics: VideoSourceCharacteristicsV25 | null = null;
 			for (let index = 0; index < entries.length; index += 1) {
-				const probePath = join(transaction.directory, `probe-${String(index)}.frame`);
+				const probePath = join(transaction.directory, `probe-${index}.frame`);
 				const probe = await open(probePath, 'wx', 0o600);
 				try {
 					await reader.readFrame(index, async (chunk) => { await probe.write(chunk); });
@@ -568,4 +568,4 @@ function committedInventory(transaction: Transaction): NativeMediaImageSequenceI
 }
 
 function sameReference(left: Reference, right: Reference): boolean { return JSON.stringify(left) === JSON.stringify(right); }
-function transferKey(transactionId: string, asset: AssetKind, offset: number, streamId: string): string { return `${transactionId}:${asset}:${String(offset)}:${streamId}`; }
+function transferKey(transactionId: string, asset: AssetKind, offset: number, streamId: string): string { return `${transactionId}:${asset}:${offset}:${streamId}`; }

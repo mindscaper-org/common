@@ -322,7 +322,7 @@ function boundedMaximum(value: unknown, hardMaximum: number, name: string): numb
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)
 		|| value <= 0 || value > hardMaximum) {
 		throw new RangeError(
-			`Video keyframe video encoder ${name} must be positive and cannot exceed ${String(hardMaximum)}.`,
+			`Video keyframe video encoder ${name} must be positive and cannot exceed ${hardMaximum}.`,
 		);
 	}
 	return value;

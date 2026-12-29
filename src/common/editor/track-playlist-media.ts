@@ -23,8 +23,8 @@ export function preserveTrackPlaylistSource(projectValue: object, sourceId: stri
 	const project = projectValue as Record<string, unknown>, sources = project.sources as Record<string, unknown>[];
 	const source = sources.find(candidate => candidate.id === sourceId);
 	if (!source) throw new ReferenceError('Playlist media is missing.');
-	let index = 1, alias = `playlist-source-${String(index)}-${sourceId}`;
-	while (sources.some(candidate => candidate.id === alias)) alias = `playlist-source-${String(++index)}-${sourceId}`;
+	let index = 1, alias = `playlist-source-${index}-${sourceId}`;
+	while (sources.some(candidate => candidate.id === alias)) alias = `playlist-source-${++index}-${sourceId}`;
 	sources.push({ ...structuredClone(source), id: alias, storageKey: source.storageKey || sourceId });
 	remapTrackPlaylistSourceIds(project, new Map([[sourceId, alias]]));
 }

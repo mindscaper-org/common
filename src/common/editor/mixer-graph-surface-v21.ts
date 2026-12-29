@@ -352,8 +352,8 @@ function normalizeAddedStrip(
 		}
 	}
 	const label = kind === 'group' ? 'Group' : 'Send';
-	const name = optionalText(value, 'name', `${label} ${String(index + 1)}`).trim()
-		|| `${label} ${String(index + 1)}`;
+	const name = optionalText(value, 'name', `${label} ${index + 1}`).trim()
+		|| `${label} ${index + 1}`;
 	return {
 		id: stableId(value.id, 'mixer bus.id'), name,
 		color: optionalText(value, 'color', kind === 'send' ? '#8c6fd1' : '#4f87c8')

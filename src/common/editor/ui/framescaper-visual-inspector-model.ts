@@ -317,5 +317,5 @@ function record(value: unknown, name: string): Data {
 
 function records(value: unknown, name: string): Data[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => record(item, `${name}[${String(index)}]`));
+	return value.map((item, index) => record(item, `${name}[${index}]`));
 }

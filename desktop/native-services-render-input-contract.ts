@@ -223,7 +223,7 @@ export function nativeRenderInputDataBinding(
 		dataPlaneVersion: 1,
 		transport: 'message-port',
 		streamId: nativeRenderInputDigest(
-			`${id}:${String(index)}:${descriptor.role}:${descriptor.sha256}`,
+			`${id}:${index}:${descriptor.role}:${descriptor.sha256}`,
 		).slice(0, 40),
 		direction: 'host-to-helper',
 		byteLength: descriptor.byteLength,

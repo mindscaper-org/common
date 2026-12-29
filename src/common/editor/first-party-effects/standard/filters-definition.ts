@@ -86,12 +86,12 @@ export function normalizeStandardFilterParams(type: StandardFilterEffectType, sa
 	for (const [key, [minimum, maximum]] of Object.entries(definition.ranges)) {
 		const value = Number(params[key] ?? definition.defaults[key]);
 		if (!Number.isFinite(value) || value < minimum || value > maximum) {
-			throw new RangeError(`${type}.${key} must be between ${String(minimum)} and ${String(maximum)}.`);
+			throw new RangeError(`${type}.${key} must be between ${minimum} and ${maximum}.`);
 		}
 		result[key] = value;
 	}
 	if (Number(result.frequency) >= sampleRate / 2) {
-		throw new RangeError(`${type}.frequency must be less than the Nyquist frequency (${String(sampleRate / 2)} Hz).`);
+		throw new RangeError(`${type}.frequency must be less than the Nyquist frequency (${sampleRate / 2} Hz).`);
 	}
 	for (const [key, metadata] of Object.entries(definition.choices)) {
 		const value = params[key] ?? definition.defaults[key];

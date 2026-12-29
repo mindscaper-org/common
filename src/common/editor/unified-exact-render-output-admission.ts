@@ -58,7 +58,7 @@ export function assertUnifiedExactRenderOutputAdmission(value: UnifiedOutputAdmi
 		? professionalDescriptor(value.deliveryProfile)
 		: legacyDescriptor(value);
 	if (!descriptor || descriptor.container !== value.format.container) {
-		throw new RangeError(`Unified V${String(value.version)} container ${value.format.container} is unavailable.`);
+		throw new RangeError(`Unified V${value.version} container ${value.format.container} is unavailable.`);
 	}
 	const codecs = value.codecs;
 	const audioMatches = value.output.includeAudio
@@ -68,7 +68,7 @@ export function assertUnifiedExactRenderOutputAdmission(value: UnifiedOutputAdmi
 	if (codecs.video !== descriptor.video || codecs.videoEncoder !== descriptor.videoEncoder
 		|| !audioMatches || codecs.pixelFormat !== descriptor.pixelFormat
 		|| value.output.canvas.pixelFormat !== descriptor.pixelFormat) {
-		throw new RangeError(`Unified V${String(value.version)} codec tuple does not match its exact ${value.format.container} format.`);
+		throw new RangeError(`Unified V${value.version} codec tuple does not match its exact ${value.format.container} format.`);
 	}
 	if (value.output.includeAudio && descriptor.audioEncoder === 'mp2'
 		&& value.output.audioLayout !== 'mono' && value.output.audioLayout !== 'stereo') {

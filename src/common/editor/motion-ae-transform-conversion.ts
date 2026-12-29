@@ -11,7 +11,7 @@ export function convertMotionAeTransform(layer: MotionAeLayer, frameRate: Ration
 	const reportUnsupported = (path: string, message: string) => { report.push({ scopeId: layer.id, propertyPath: path, status: 'unsupported', code: 'property-mapping', message }); };
 	if (!layer.properties.some((property) => property.matchName === 'ADBE Transform Group')) reportUnsupported('', 'The exchange has no captured transform group. Default Motion transforms are used in this partial draft.');
 	for (let rootIndex = 0; rootIndex < layer.properties.length; rootIndex++) {
-		const group = layer.properties[rootIndex]!, root = `${String(rootIndex)}:${group.matchName}`;
+		const group = layer.properties[rootIndex]!, root = `${rootIndex}:${group.matchName}`;
 		if (group.kind === 'group' && group.children.length === 0) continue;
 		if (group.matchName === 'ADBE Root Vectors Group' && layer.kind === 'shape') continue; // Shape conversion owns its report.
 		if (group.matchName === 'ADBE Text Properties' && layer.kind === 'text') continue; // Text conversion owns its report.
@@ -28,7 +28,7 @@ export function convertMotionAeTransform(layer: MotionAeLayer, frameRate: Ration
 		}
 		const names = new Set<string>();
 		for (let index = 0; index < group.children.length; index++) {
-			const property = group.children[index]!, path = `${root}/${String(index)}:${property.matchName}`;
+			const property = group.children[index]!, path = `${root}/${index}:${property.matchName}`;
 			if (property.matchName.startsWith('ADBE Position_') || position && property.matchName === 'ADBE Position') continue;
 			if (names.has(property.matchName)) { reportUnsupported(path, 'Duplicate transform identity is not mapped.'); continue; }
 			names.add(property.matchName);

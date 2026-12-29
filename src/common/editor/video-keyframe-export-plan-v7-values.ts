@@ -102,7 +102,7 @@ export function projectSampleRate(value: unknown): number {
 	if (result < AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE
 		|| result > AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE) {
 		throw new RangeError(
-			`Video keyframe export sample rate must be ${String(AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE)} through ${String(AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE)}.`,
+			`Video keyframe export sample rate must be ${AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE} through ${AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE}.`,
 		);
 	}
 	return result;

@@ -173,7 +173,7 @@ function mergePieces(initial: readonly string[], ranks: ReadonlyMap<string, numb
 }
 
 function pairKey(left: string, right: string): string {
-	return `${String(left.length)}:${left}${right}`;
+	return `${left.length}:${left}${right}`;
 }
 
 function boundedText(value: unknown): string {

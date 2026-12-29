@@ -277,7 +277,7 @@ export async function persistFramescaperDesktopExactPublication(
 	const entryId = sha256(String(publication.project.id)).slice(0, 48);
 	const projectDirectory = join(paths.projectsRoot, entryId);
 	await mkdir(projectDirectory, { recursive: true, mode: 0o700 });
-	const documentFile = `${entryId}/${String(publication.project.revision)}-${contentDigest}.json`;
+	const documentFile = `${entryId}/${publication.project.revision}-${contentDigest}.json`;
 	const documentPath = join(paths.projectsRoot, documentFile);
 	const declaration: Readonly<FramescaperDesktopProjectLibraryExactPublicationDeclaration> = Object.freeze({
 		publicationId: publication.publicationId,

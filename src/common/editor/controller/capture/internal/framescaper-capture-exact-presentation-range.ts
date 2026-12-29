@@ -10,7 +10,7 @@ export function createFramescaperCaptureExactPresentationRange(
 	const first = nonNegativeInteger(firstMicroseconds, 'Capture first presentation microsecond');
 	const end = nonNegativeInteger(endMicroseconds, 'Capture presentation end microsecond');
 	if (end <= first) throw new RangeError('Capture exact presentation range must have positive duration.');
-	return `${String(first)}:${String(end)}` as FramescaperCaptureExactPresentationRange;
+	return `${first}:${end}` as FramescaperCaptureExactPresentationRange;
 }
 
 export function normalizeFramescaperCaptureExactPresentationRange(

@@ -115,7 +115,7 @@ export function projectFeatureAudioRenderedFallbackPlayback<Project extends obje
 		clip,
 		...arrayValue(dataProperty(projectRecord, 'clips', 'project'), 'project.clips')
 			.filter((candidate, index) => isRecord(candidate)
-				&& dataProperty(candidate, 'kind', `project.clips[${String(index)}]`) === 'video'),
+				&& dataProperty(candidate, 'kind', `project.clips[${index}]`) === 'video'),
 	]);
 	const tracks = projectedTracks(
 		arrayValue(dataProperty(projectRecord, 'tracks', 'project'), 'project.tracks'),
@@ -193,7 +193,7 @@ function isQualifiedTrackFallback(qualified: QualifiedFallback): qualified is Qu
 
 function fallbackSource(sources: readonly unknown[], sourceId: string): RecordValue {
 	const matches = sources.filter((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.sources[${String(index)}]`) === sourceId);
+		&& dataProperty(candidate, 'id', `project.sources[${index}]`) === sourceId);
 	if (matches.length !== 1) throw new ReferenceError(`Rendered fallback source ${sourceId} is missing or duplicated.`);
 	const source = matches[0]! as RecordValue;
 	if (dataProperty(source, 'kind', `project source ${sourceId}`) !== 'audio') {
@@ -299,7 +299,7 @@ function projectedTracks(values: readonly unknown[], fallback: RecordValue): rea
 	for (let index = 0; index < values.length; index += 1) {
 		const candidate = values[index];
 		if (!isRecord(candidate)) continue;
-		if (dataProperty(candidate, 'type', `project.tracks[${String(index)}]`) === 'audio') {
+		if (dataProperty(candidate, 'type', `project.tracks[${index}]`) === 'audio') {
 			if (!inserted) output.push(fallback);
 			inserted = true;
 			continue;

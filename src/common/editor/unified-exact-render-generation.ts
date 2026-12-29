@@ -2,7 +2,7 @@
 
 export function requireMinimumRenderGeneration(actual: number, minimum: number, kind: unknown): void {
 	if (actual < minimum) {
-		throw new RangeError(`${String(kind)} render node requires plan generation V${String(minimum)}.`);
+		throw new RangeError(`${String(kind)} render node requires plan generation V${minimum}.`);
 	}
 }
 
@@ -12,12 +12,12 @@ export function requireDormantRenderGeneration(
 	kind: unknown,
 ): void {
 	if (!allowed.includes(actual)) {
-		throw new RangeError(`Selected generation V${String(actual)} does not inherit dormant ${String(kind)} authority.`);
+		throw new RangeError(`Selected generation V${actual} does not inherit dormant ${String(kind)} authority.`);
 	}
 }
 
 export function requireSelectedRenderGeneration(actual: number, expected: number, kind: unknown): void {
 	if (actual !== expected) {
-		throw new RangeError(`${String(kind)} render node requires selected plan V${String(expected)}.`);
+		throw new RangeError(`${String(kind)} render node requires selected plan V${expected}.`);
 	}
 }

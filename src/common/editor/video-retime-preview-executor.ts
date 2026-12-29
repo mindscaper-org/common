@@ -346,7 +346,7 @@ function prepareFrame(value: unknown): PreparedFrame {
 		throw new RangeError('The exact video retime interval has no representable interior media time.');
 	}
 	return Object.freeze({
-		key: `${String(drawableSourceFrame)}:${String(intervalStart.numerator)}/${String(intervalStart.denominator)}:${String(intervalEnd.numerator)}/${String(intervalEnd.denominator)}`,
+		key: `${drawableSourceFrame}:${intervalStart.numerator}/${intervalStart.denominator}:${intervalEnd.numerator}/${intervalEnd.denominator}`,
 		descriptor,
 		intervalStart,
 		intervalEnd,
@@ -376,7 +376,7 @@ function exactValue(value: unknown, name: string, nonNegative: boolean): ExactVa
 		throw new RangeError(`${name} must have a positive denominator and non-negative value.`);
 	}
 	if (bitLength(record.numerator) > MAXIMUM_EXACT_BITS || bitLength(record.denominator) > MAXIMUM_EXACT_BITS) {
-		throw new RangeError(`${name} exact complexity exceeds ${String(MAXIMUM_EXACT_BITS)} bits.`);
+		throw new RangeError(`${name} exact complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 	}
 	const divisor = greatestCommonDivisor(absoluteBigInt(record.numerator), record.denominator);
 	if (divisor !== 1n) throw new RangeError(`${name} must be canonically reduced.`);
@@ -388,7 +388,7 @@ function normalizeExact(numerator: bigint, denominator: bigint, name: string): E
 	const divisor = greatestCommonDivisor(absoluteBigInt(numerator), denominator);
 	const result = Object.freeze({ numerator: numerator / divisor, denominator: denominator / divisor });
 	if (bitLength(result.numerator) > MAXIMUM_EXACT_BITS || bitLength(result.denominator) > MAXIMUM_EXACT_BITS) {
-		throw new RangeError(`${name} normalized exact complexity exceeds ${String(MAXIMUM_EXACT_BITS)} bits.`);
+		throw new RangeError(`${name} normalized exact complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 	}
 	return result;
 }

@@ -131,7 +131,7 @@ export function createTransientAnalysisPcmAccess(
 		const byteLength = BigInt(rangeFrames) * BigInt(source.channelCount) * 4n;
 		if (byteLength > BigInt(maximumRangePcmBytes)) {
 			throw new RangeError(
-				`Transient analysis PCM range exceeds the ${String(maximumRangePcmBytes)}-byte bound.`,
+				`Transient analysis PCM range exceeds the ${maximumRangePcmBytes}-byte bound.`,
 			);
 		}
 		const expected = await sourceMetadata(options.store, source, signal);
@@ -291,7 +291,7 @@ function canonicalChunk(
 		|| value.channels.some((channel) => (
 			!(channel instanceof Float32Array) || channel.length !== expectedFrames
 		))) {
-		throw new Error(`Stored PCM chunk ${String(chunkIndex)} for ${source.id} is invalid.`);
+		throw new Error(`Stored PCM chunk ${chunkIndex} for ${source.id} is invalid.`);
 	}
 	return value;
 }
@@ -344,7 +344,7 @@ function maximumPcmBytes(value: unknown): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 1
 		|| Number(value) > TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES) {
 		throw new RangeError(
-			`Transient analysis PCM bound must be from 1 through ${String(TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES)} bytes.`,
+			`Transient analysis PCM bound must be from 1 through ${TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES} bytes.`,
 		);
 	}
 	return Number(value);
@@ -370,7 +370,7 @@ function positiveSafeInteger(value: unknown, name: string): number {
 
 function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string): number {
 	const normalized = positiveSafeInteger(value, name);
-	if (normalized > maximum) throw new RangeError(`${name} cannot exceed ${String(maximum)}.`);
+	if (normalized > maximum) throw new RangeError(`${name} cannot exceed ${maximum}.`);
 	return normalized;
 }
 

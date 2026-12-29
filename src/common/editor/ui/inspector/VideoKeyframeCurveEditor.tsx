@@ -232,7 +232,7 @@ function ControlField({ hook, label: fieldLabel, value, onChange }: Readonly<{
 	return <label className="audio-editor-field"><EditorControlLabel>{fieldLabel}</EditorControlLabel><input type="text" data-video-keyframe-field={hook} value={value} onChange={(event) => onChange(event.currentTarget.value)} /></label>;
 }
 
-function rationalText(value: Rational): string { return value.den === 1 ? String(value.num) : `${String(value.num)}/${String(value.den)}`; }
+function rationalText(value: Rational): string { return value.den === 1 ? String(value.num) : `${value.num}/${value.den}`; }
 function optionalRationalText(value: Rational | null): string { return value ? rationalText(value) : ''; }
 function titleCase(value: string): string { return `${value[0]?.toUpperCase() ?? ''}${value.slice(1)}`; }
 function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string { return copy[key] || fallback; }

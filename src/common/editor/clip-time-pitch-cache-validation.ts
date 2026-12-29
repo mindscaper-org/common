@@ -17,7 +17,7 @@ export function positiveFinite(value: unknown, name: string): number {
 export function finiteRange(value: unknown, minimum: number, maximum: number, name: string): number {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) {
-		throw new RangeError(`${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return number;
 }
@@ -46,7 +46,7 @@ export function integerRange(
 ): number {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum || number > maximum) {
-		throw new RangeError(`${name} must be an integer between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer between ${minimum} and ${maximum}.`);
 	}
 	return number;
 }

@@ -106,7 +106,7 @@ function sourceOrdinals(value: unknown, frameCount: number): readonly number[] {
 	let prior = -1;
 	return Object.freeze(value.map((candidate, index) => {
 		const sourceFrame = integer(candidate, 0, MAXIMUM_SOURCE_FRAMES - 1,
-			`TransNetV2 source frame ${String(index)}`);
+			`TransNetV2 source frame ${index}`);
 		if (sourceFrame !== prior + 1 && index > 0) {
 			throw new RangeError('TransNetV2 source frames must be consecutive and strictly increasing.');
 		}
@@ -122,7 +122,7 @@ function timing(value: unknown): readonly string[] {
 	let prior = -1n;
 	return Object.freeze(value.map((candidate, index) => {
 		if (typeof candidate !== 'string' || !TICK.test(candidate)) {
-			throw new RangeError(`TransNetV2 presentation tick ${String(index)} is invalid.`);
+			throw new RangeError(`TransNetV2 presentation tick ${index} is invalid.`);
 		}
 		const tick = BigInt(candidate);
 		if (tick > MAXIMUM_TICK || tick <= prior) {

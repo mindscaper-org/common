@@ -187,7 +187,7 @@ export function normalizeVideoTransitionAllocationsV1(
 	const ids = new Set<string>();
 	const pairs = new Set<string>();
 	return Object.freeze(values.map((candidate, index) => {
-		const itemName = `${name}[${String(index)}]`;
+		const itemName = `${name}[${index}]`;
 		const item = readClosedDomainRecord(candidate, itemName, ALLOCATION_FIELDS);
 		const allocation = Object.freeze({
 			trackId: stableId(field(item, 'trackId', itemName), `${itemName}.trackId`),
@@ -239,7 +239,7 @@ function normalizeUnorderedCollection(
 	const ids = new Set<string>();
 	const pairs = new Set<string>();
 	return values.map((candidate, index) => {
-		const transition = normalizeVideoTransitionV1(candidate, `${name}[${String(index)}]`);
+		const transition = normalizeVideoTransitionV1(candidate, `${name}[${index}]`);
 		if (ids.has(transition.id)) {
 			throw new RangeError(`Duplicate video transition ID: ${transition.id}.`);
 		}
@@ -288,10 +288,10 @@ function normalizeTransitionCurve(
 		throw new RangeError(`${name} requires exactly one fewer segment than anchors.`);
 	}
 	for (const [index, candidate] of anchors.entries()) {
-		normalizeCurveAnchor(candidate, `${name}.anchors[${String(index)}]`);
+		normalizeCurveAnchor(candidate, `${name}.anchors[${index}]`);
 	}
 	for (const [index, candidate] of segments.entries()) {
-		normalizeCurveSegment(candidate, `${name}.segments[${String(index)}]`);
+		normalizeCurveSegment(candidate, `${name}.segments[${index}]`);
 	}
 	const curve = compileInterpolationCurve({ anchors, segments });
 	const first = curve.anchors[0];
@@ -364,7 +364,7 @@ function stableId(value: unknown, name: string): string {
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) <= 0
 		|| Number(value) > maximum) {
-		throw new RangeError(`${name} must be a positive safe integer at most ${String(maximum)}.`);
+		throw new RangeError(`${name} must be a positive safe integer at most ${maximum}.`);
 	}
 	return Number(value);
 }

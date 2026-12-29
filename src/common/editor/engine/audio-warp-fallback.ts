@@ -133,7 +133,7 @@ export function assertExactAudioWarpWindowGraph(
 		const unsupported = rack.effects.find((effect) => effect?.enabled !== false && effect?.bypassed !== true);
 		if (unsupported) {
 			throw new Error(
-				`Exact bounded audio warp fallback cannot reset the ${String(unsupported.type ?? 'unknown')} processor in the ${rack.scope} rack. Disable it or use realtime warp acceleration.`,
+				`Exact bounded audio warp fallback cannot reset the ${unsupported.type ?? 'unknown'} processor in the ${rack.scope} rack. Disable it or use realtime warp acceleration.`,
 			);
 		}
 	}
@@ -293,7 +293,7 @@ export async function renderExactAudioWarpToSink(
 	// A window plan that reaches endFrame without the tail budget would end the
 	// loop with the requested tail unrendered.
 	if (frameOffset !== expectedFrames) {
-		throw new Error(`Exact audio warp streaming rendered ${String(frameOffset)} frames where ${String(expectedFrames)} were requested.`);
+		throw new Error(`Exact audio warp streaming rendered ${frameOffset} frames where ${expectedFrames} were requested.`);
 	}
 	return Object.freeze({
 		sampleRate: engine.sampleRate,
@@ -414,7 +414,7 @@ function assertPlanarGeometry(
 	if (channels.length !== channelCount || frameCount < 1
 		|| channels.some((channel) => !(channel instanceof Float32Array)
 			|| channel.length !== frameCount)) {
-		throw new Error(`Exact audio warp returned invalid PCM geometry (${String(channels.length)} channels, expected ${String(channelCount)}; ${String(channels[0]?.length ?? 0)} frames, expected ${String(frameCount)}).`);
+		throw new Error(`Exact audio warp returned invalid PCM geometry (${channels.length} channels, expected ${channelCount}; ${channels[0]?.length ?? 0} frames, expected ${frameCount}).`);
 	}
 }
 
@@ -464,7 +464,7 @@ function booleanOption(value: unknown): boolean | undefined {
 function boundedChunkFrames(value: unknown): number {
 	const frames = positiveSafeInteger(value, 'Exact audio warp chunk size');
 	if (frames < AUDIO_WARP_EXACT_MIN_CHUNK_FRAMES || frames > AUDIO_WARP_EXACT_MAX_CHUNK_FRAMES) {
-		throw new RangeError(`Exact audio warp chunk size must be between ${String(AUDIO_WARP_EXACT_MIN_CHUNK_FRAMES)} and ${String(AUDIO_WARP_EXACT_MAX_CHUNK_FRAMES)} frames.`);
+		throw new RangeError(`Exact audio warp chunk size must be between ${AUDIO_WARP_EXACT_MIN_CHUNK_FRAMES} and ${AUDIO_WARP_EXACT_MAX_CHUNK_FRAMES} frames.`);
 	}
 	return frames;
 }

@@ -178,7 +178,7 @@ async function spawnFamily(
 		child.off('message', onMessage);
 		child.off('exit', onExit);
 		const error = protocolFailure ?? new Error(
-			`The ${familyId} utility process exited unexpectedly with code ${String(exitCode)}.`,
+			`The ${familyId} utility process exited unexpectedly with code ${exitCode}.`,
 		);
 		if (!ready) rejectHandshake(error);
 		if (active) settleJob(active, error);

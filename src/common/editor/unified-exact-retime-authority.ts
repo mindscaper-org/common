@@ -291,7 +291,7 @@ function assertExactRow(
 	index: number,
 ): void {
 	if (canonicalizeNativeMediaSummaryValue(actual) !== canonicalizeNativeMediaSummaryValue(expected)) {
-		throw new RangeError(`Unified retime intersection ${String(index)} is not its exact ordinal authority for ${clip.clipId}.`);
+		throw new RangeError(`Unified retime intersection ${index} is not its exact ordinal authority for ${clip.clipId}.`);
 	}
 }
 

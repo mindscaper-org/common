@@ -196,9 +196,9 @@ function captureSources(
 ): ReadonlyMap<string, SourceContext> {
 	const sources = new Map<string, SourceContext>();
 	for (const [index, value] of values.entries()) {
-		const source = record(value, `video keyframe export source ${String(index)}`);
-		if (data(source, 'kind', `video keyframe export source ${String(index)}`) !== 'video') continue;
-		const sourceId = id(data(source, 'id', `video keyframe export source ${String(index)}`), 'source.id');
+		const source = record(value, `video keyframe export source ${index}`);
+		if (data(source, 'kind', `video keyframe export source ${index}`) !== 'video') continue;
+		const sourceId = id(data(source, 'id', `video keyframe export source ${index}`), 'source.id');
 		if (sources.has(sourceId)) throw new RangeError(`Duplicate video source ID ${sourceId}.`);
 		const contentSha256 = digest(
 			data(source, 'contentSha256', `video keyframe export source ${sourceId}`),
@@ -233,9 +233,9 @@ function captureClips(
 ): ReadonlyMap<string, ClipContext> {
 	const clips = new Map<string, ClipContext>();
 	for (const [index, value] of values.entries()) {
-		const raw = record(value, `video keyframe export clip ${String(index)}`);
-		if (data(raw, 'kind', `video keyframe export clip ${String(index)}`) !== 'video') continue;
-		const persisted = persistedClip(raw, `video keyframe export clip ${String(index)}`);
+		const raw = record(value, `video keyframe export clip ${index}`);
+		if (data(raw, 'kind', `video keyframe export clip ${index}`) !== 'video') continue;
+		const persisted = persistedClip(raw, `video keyframe export clip ${index}`);
 		const snapshot = snapshotVideoRetimeFrameClip(persisted);
 		if (clips.has(snapshot.id)) throw new RangeError(`Duplicate video clip ID ${snapshot.id}.`);
 		const source = sources.get(snapshot.sourceId);
@@ -521,7 +521,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);
 	}

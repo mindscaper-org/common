@@ -60,7 +60,7 @@ export class ProjectReimportRequiredError extends RangeError {
 
 	constructor(schemaVersion: number) {
 		super(
-			`Project schema ${String(schemaVersion)} predates the family-qualified 1.0 baseline; re-import the source media.`,
+			`Project schema ${schemaVersion} predates the family-qualified 1.0 baseline; re-import the source media.`,
 		);
 		this.name = 'ProjectReimportRequiredError';
 		this.schemaVersion = schemaVersion;

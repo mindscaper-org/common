@@ -250,8 +250,8 @@ export function createDesktopAudioCodecResult(
 			frameCount: request.input.byteLength / (Float32Array.BYTES_PER_ELEMENT * request.channelCount),
 			...(request.format === 'flac' && {
 				sourceSampleFormat: 'f32le' as const,
-				encodedSampleFormat: `s${String(request.settings.bitDepth)}` as 's16' | 's24',
-				pcmConversion: `clamp-unit-range-to-signed-${String(request.settings.bitDepth)}` as
+				encodedSampleFormat: `s${request.settings.bitDepth}` as 's16' | 's24',
+				pcmConversion: `clamp-unit-range-to-signed-${request.settings.bitDepth}` as
 					'clamp-unit-range-to-signed-16' | 'clamp-unit-range-to-signed-24',
 			}),
 		}),

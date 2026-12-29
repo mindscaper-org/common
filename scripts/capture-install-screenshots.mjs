@@ -142,8 +142,8 @@ export async function checkInstallScreenshots({ repositoryRoot = REPOSITORY_ROOT
 			continue;
 		}
 		if (bytes.byteLength > MAXIMUM_SCREENSHOT_BYTES) {
-			failures.push(`${declaration.src} is ${String(bytes.byteLength)} bytes,`
-				+ ` above the ${String(MAXIMUM_SCREENSHOT_BYTES)}-byte install-core ceiling`);
+			failures.push(`${declaration.src} is ${bytes.byteLength} bytes,`
+				+ ` above the ${MAXIMUM_SCREENSHOT_BYTES}-byte install-core ceiling`);
 			continue;
 		}
 		records.push(Object.freeze({ ...declaration, byteLength: bytes.byteLength }));
@@ -428,7 +428,7 @@ async function main() {
 	if (requested.includes('--check')) {
 		const records = await checkInstallScreenshots({ productIds });
 		for (const record of records) {
-			stdout.write(`${record.src} ${String(record.width)}x${String(record.height)} ${String(record.byteLength)} bytes\n`);
+			stdout.write(`${record.src} ${record.width}x${record.height} ${record.byteLength} bytes\n`);
 		}
 		return;
 	}

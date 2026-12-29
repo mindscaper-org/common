@@ -74,7 +74,7 @@ export async function retryCorridorKeyAssetOperation(operation, wait = pause) {
 	for (let attempt = 0; ; attempt++) {
 		try { return await operation(); } catch (error) {
 			if (attempt >= 2 || !transient.has(error?.cause?.code ?? error?.code)) throw error;
-			console.warn(`CorridorKey asset connection interrupted; retry ${String(attempt + 2)}/3.`);
+			console.warn(`CorridorKey asset connection interrupted; retry ${attempt + 2}/3.`);
 			await wait(250 * 2 ** attempt);
 		}
 	}

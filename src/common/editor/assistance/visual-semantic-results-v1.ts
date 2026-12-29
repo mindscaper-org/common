@@ -122,8 +122,8 @@ export function reviewAssistanceOcrResultV1(
 	const frames = authority.frames.map((expected, index): AssistanceOcrFrameV1 => {
 		const row = boundFrame(record.frames[index], OCR_FRAME_FIELDS, expected, index, 'OCR');
 		const regions = boundedArray(row.regions, MAXIMUM_OCR_REGIONS_PER_FRAME,
-			`OCR frame ${String(index)} regions`).map((candidate, regionIndex) => {
-			const label = `OCR frame ${String(index)} region ${String(regionIndex)}`;
+			`OCR frame ${index} regions`).map((candidate, regionIndex) => {
+			const label = `OCR frame ${index} region ${regionIndex}`;
 			const region = exactRecord(candidate, OCR_REGION_FIELDS, label);
 			return Object.freeze({
 				text: boundedText(region.text, 2_048, `${label} text`),
@@ -144,8 +144,8 @@ export function reviewAssistanceSubjectResultV1(
 	const frames = authority.frames.map((expected, index): AssistanceSubjectFrameV1 => {
 		const row = boundFrame(record.frames[index], SUBJECT_FRAME_FIELDS, expected, index, 'subject');
 		const subjects = boundedArray(row.subjects, MAXIMUM_SUBJECTS_PER_FRAME,
-			`subject frame ${String(index)} inventory`).map((candidate, subjectIndex) => {
-			const label = `subject frame ${String(index)} detection ${String(subjectIndex)}`;
+			`subject frame ${index} inventory`).map((candidate, subjectIndex) => {
+			const label = `subject frame ${index} detection ${subjectIndex}`;
 			const subject = exactRecord(candidate, SUBJECT_FIELDS, label);
 			if (subject.kind !== 'face' && subject.kind !== 'person' && subject.kind !== 'object') {
 				throw new TypeError(`The ${label} kind is unsupported.`);
@@ -188,7 +188,7 @@ export function reviewAssistanceSaliencyResultV1(
 		const row = boundFrame(record.frames[index], SALIENCY_FRAME_FIELDS, expected, index, 'saliency');
 		let saliency: AssistanceSaliencyPointV1 | null = null;
 		if (row.saliency !== null) {
-			const label = `saliency frame ${String(index)}`;
+			const label = `saliency frame ${index}`;
 			const point = exactRecord(row.saliency, SALIENCY_FIELDS, label);
 			saliency = Object.freeze({
 				x: unit(point.x, `${label} x`),
@@ -222,7 +222,7 @@ export function reviewAssistanceReframePathResultV1(
 		throw new RangeError('A reframe path must bind every sampled frame in its authority.');
 	}
 	const keyframes = candidates.map((candidate, index): AssistanceReframePathKeyframeV1 => {
-		const label = `reframe keyframe ${String(index)}`;
+		const label = `reframe keyframe ${index}`;
 		const keyframe = exactRecord(candidate, KEYFRAME_FIELDS, label);
 		const expectedFrame = authority.frames[index]!.sourceFrame;
 		if (keyframe.sourceFrame !== expectedFrame) {
@@ -234,7 +234,7 @@ export function reviewAssistanceReframePathResultV1(
 		}
 		const trackValues = boundedArray(keyframe.trackIds, 256, `${label} track IDs`);
 		const trackIds = trackValues.map((trackId, trackIndex) =>
-			stableId(trackId, `${label} track ID ${String(trackIndex)}`));
+			stableId(trackId, `${label} track ID ${trackIndex}`));
 		if (trackIds.some((trackId, trackIndex) => trackIndex > 0
 			&& trackId <= trackIds[trackIndex - 1]!)) {
 			throw new TypeError(`${label} track IDs must be sorted and unique.`);
@@ -281,11 +281,11 @@ function visualAuthority(value: unknown): AssistanceVisualFrameAuthorityV1 {
 	let priorTick = -1n;
 	const frames = values.map((candidate, index) => {
 		const frame = exactRecord(candidate, AUTHORITY_FRAME_FIELDS,
-			`visual frame authority ${String(index)}`);
+			`visual frame authority ${index}`);
 		const sourceFrame = integer(frame.sourceFrame, 0, MAXIMUM_SOURCE_FRAME,
-			`visual frame authority ${String(index)} source frame`);
+			`visual frame authority ${index} source frame`);
 		const presentationTick = tick(frame.presentationTick,
-			`visual frame authority ${String(index)} presentation tick`);
+			`visual frame authority ${index} presentation tick`);
 		if (sourceFrame <= priorSourceFrame || BigInt(presentationTick) <= priorTick) {
 			throw new RangeError('Visual frame authority must be strictly ordered in both domains.');
 		}
@@ -303,7 +303,7 @@ function boundFrame(
 	index: number,
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	const row = exactRecord(value, fields, `${label} frame ${String(index)}`);
+	const row = exactRecord(value, fields, `${label} frame ${index}`);
 	if (row.sourceFrame !== expected.sourceFrame || row.presentationTick !== expected.presentationTick) {
 		throw new RangeError(`The ${label} frame timing disagrees with its exact authority.`);
 	}

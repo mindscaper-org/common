@@ -21,10 +21,10 @@ export function ordinaryVideoKeyframeUiRecords(
 	return Object.freeze(value.map((item, index) => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an own enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an own enumerable data property.`);
 		}
 		const record = ordinaryVideoKeyframeUiRecord(descriptor.value);
-		if (!record) throw new TypeError(`${name}[${String(index)}] must be an ordinary object.`);
+		if (!record) throw new TypeError(`${name}[${index}] must be an ordinary object.`);
 		return record;
 	}));
 }
@@ -52,7 +52,7 @@ export function requiredVideoKeyframeUiDataProperty(
 export function videoKeyframeUiStringArray(value: unknown, name: string): readonly string[] {
 	if (!Array.isArray(value) || value.length > 100_000) throw new TypeError(`${name} must be a bounded array.`);
 	return Object.freeze(value.map((item, index) => (
-		canonicalVideoKeyframeUiString(item, `${name}[${String(index)}]`)
+		canonicalVideoKeyframeUiString(item, `${name}[${index}]`)
 	)));
 }
 

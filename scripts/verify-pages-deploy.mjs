@@ -23,30 +23,30 @@ try {
 		? await verifyPublishedPagesArtifactIdentity({ expectedArtifactPath, origin }, {
 			onRetry: ({ attempt, error, intervalMs }) => console.log(
 				`Attempt ${String(attempt)} did not read the admitted offline shell (${error.message});`
-				+ ` waiting ${String(intervalMs / 1_000)}s for propagation.`,
+				+ ` waiting ${intervalMs / 1_000}s for propagation.`,
 			),
 		})
 		: null;
 	const pages = await verifyPublishedPagesCachePolicy({ routing, origin, includeRetired: true }, {
 		onRetry: ({ attempt, error, intervalMs }) => console.log(
 			`Attempt ${String(attempt)} read the previous deployment (${error.message});`
-			+ ` waiting ${String(intervalMs / 1_000)}s for propagation.`,
+			+ ` waiting ${intervalMs / 1_000}s for propagation.`,
 		),
 	});
 	console.log(
-		`Verified ${String(pages.verifiedRouteCount)} deployed ${routing.productId} routes on ${origin}`
+		`Verified ${pages.verifiedRouteCount} deployed ${routing.productId} routes on ${origin}`
 		+ ` (immutable-asset rule sampled on ${pages.assetPath}).`,
 	);
 	if (shouldVerifyLiveFreesoundSearch(routing.productId)) {
 		const freesound = await verifyPublishedFreesoundSearch({ origin }, {
 			onRetry: ({ attempt, error, intervalMs }) => console.log(
 				`Attempt ${String(attempt)} did not complete a live Freesound search (${error.message});`
-				+ ` waiting ${String(intervalMs / 1_000)}s before retrying.`,
+				+ ` waiting ${intervalMs / 1_000}s before retrying.`,
 			),
 		});
 		console.log(
 			`Verified a populated live Freesound search on ${freesound.origin}`
-			+ ` (${String(freesound.resultCount)} results; first sound ${String(freesound.firstResultId)}).`,
+			+ ` (${freesound.resultCount} results; first sound ${String(freesound.firstResultId)}).`,
 		);
 	}
 	if (identity && evidencePath) {

@@ -14,7 +14,7 @@ export function assertHoldTempoMapWireKeys(value: DataRecord): void {
 	if (!Array.isArray(value.events)) return;
 	for (const [index, candidate] of value.events.entries()) {
 		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
-		assertOnlyKeys(candidate as DataRecord, TEMPO_EVENT_KEYS, `tempoMap event ${String(index)}`);
+		assertOnlyKeys(candidate as DataRecord, TEMPO_EVENT_KEYS, `tempoMap event ${index}`);
 	}
 }
 

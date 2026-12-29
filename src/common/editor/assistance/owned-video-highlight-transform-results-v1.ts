@@ -118,7 +118,7 @@ function reviewRows(value: unknown) {
 function reviewRowArray(value: unknown, label: string) {
 	return Object.freeze(ownedArray(value, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		`${label} video-index rows`).map((candidate, index) => {
-		const row = ownedExactRecord(candidate, ROW_FIELDS, `${label} video-index row ${String(index)}`);
+		const row = ownedExactRecord(candidate, ROW_FIELDS, `${label} video-index row ${index}`);
 		return Object.freeze({ resultId: stableId(row.resultId, `${label} row result ID`),
 			timelineFrame: ownedInteger(row.timelineFrame, 0, Number.MAX_SAFE_INTEGER,
 				`${label} row timeline frame`),
@@ -154,7 +154,7 @@ export function reviewAssistanceOwnedReframePathV1(value: unknown) {
 	const frames = ownedArray(authorityRow.frames, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'reframe authority frames', 1).map((candidate, index) => {
 		const frame = ownedExactRecord(candidate, AUTHORITY_FRAME_FIELDS,
-			`reframe authority frame ${String(index)}`);
+			`reframe authority frame ${index}`);
 		const sourceFrame = ownedInteger(frame.sourceFrame, 0, 0xffff_ffff,
 			'reframe authority source frame');
 		const presentationTick = canonicalTick(frame.presentationTick,

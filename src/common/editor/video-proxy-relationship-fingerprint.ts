@@ -49,7 +49,7 @@ export function videoProxyTimelineOwnership(
 export function videoProxyTimingFingerprint(timing: BoundVideoSourceTimingView): string {
 	const info = boundVideoSourceTimingViewInfo(timing);
 	const digest = sha256.create();
-	digest.update(TEXT_ENCODER.encode(`${info.kind}:${String(info.frameCount)};`));
+	digest.update(TEXT_ENCODER.encode(`${info.kind}:${info.frameCount};`));
 	const last = info.kind === 'cfr' ? 1 : info.frameCount;
 	for (let boundary = 0; boundary <= last; boundary += 1) {
 		const exact = videoSourceFrameTime(timing, {

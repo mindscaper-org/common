@@ -123,7 +123,7 @@ export function reviewOwnedAssistanceTranscriptV1(value: unknown): AssistanceTra
 	const modelId = budgetedText(row.modelId, 160, 'transcript model ID', budget);
 	const candidates = ownedArray(row.segments, MAX_TRANSCRIPT_SEGMENTS, 'transcript segments');
 	const segments = candidates.map((candidate, segmentIndex) => {
-		const label = `transcript segment ${String(segmentIndex)}`;
+		const label = `transcript segment ${segmentIndex}`;
 		const segment = ownedExactRecord(candidate, [
 			'startFrame', 'endFrame', 'text', 'words', 'speaker',
 		], label);
@@ -133,7 +133,7 @@ export function reviewOwnedAssistanceTranscriptV1(value: unknown): AssistanceTra
 			`${label} end frame`);
 		const words = ownedArray(segment.words, MAX_TRANSCRIPT_WORDS_PER_SEGMENT,
 			`${label} words`).map((candidateWord, wordIndex) => {
-				const wordLabel = `${label} word ${String(wordIndex)}`;
+				const wordLabel = `${label} word ${wordIndex}`;
 				const word = ownedExactRecord(candidateWord, [
 					'text', 'startFrame', 'endFrame', 'confidence',
 				], wordLabel);

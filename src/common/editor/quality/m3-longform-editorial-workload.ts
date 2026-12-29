@@ -144,7 +144,7 @@ export function createM3LongformEditorialBaseProject(): SoundscaperProject {
 		sources.push({
 			id: sourceId,
 			storageKey: sourceId,
-			name: `Proxy video ${String(index + 1)}`,
+			name: `Proxy video ${index + 1}`,
 			kind: 'video',
 			sampleFrameCount: DURATION_SAMPLES,
 			frameRate: VIDEO_RATE,
@@ -158,7 +158,7 @@ export function createM3LongformEditorialBaseProject(): SoundscaperProject {
 		clips.push({
 			id: clipId,
 			sourceId,
-			title: `Editorial proxy ${String(index + 1)}`,
+			title: `Editorial proxy ${index + 1}`,
 			kind: 'video',
 			sequenceId: 'main-sequence',
 			sequenceStartFrame: 0,
@@ -168,7 +168,7 @@ export function createM3LongformEditorialBaseProject(): SoundscaperProject {
 		});
 		tracks.push({
 			id: videoTrackId(index),
-			name: `Proxy video ${String(index + 1)}`,
+			name: `Proxy video ${index + 1}`,
 			type: 'video',
 			clipIds: [clipId],
 		});

@@ -100,7 +100,7 @@ export async function fetchVerifiedDesktopBundledCodecSource(descriptor, {
 	const response = await fetchImpl(descriptor.url, {
 		redirect: 'follow', signal: AbortSignal.timeout(60_000),
 	});
-	if (!response?.ok) throw new Error(`Source request returned HTTP ${String(response?.status)}.`);
+	if (!response?.ok) throw new Error(`Source request returned HTTP ${response?.status}.`);
 	validateFinalSourceUrl(descriptor, response.url);
 	const declaredHeader = response.headers?.get?.('content-length');
 	const declaredLength = Number(declaredHeader);

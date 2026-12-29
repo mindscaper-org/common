@@ -106,7 +106,7 @@ function selected(effect: Readonly<{ type: string; id: string }>, selection: Ima
 
 export function allocateImageDevelopSettingsIdV1(reserved: Set<string>, prefix: string): string {
 	for (let index = 1; index <= IMAGE_DEVELOP_LIMITS_V1.maximumEffects + IMAGE_DEVELOP_LIMITS_V1.maximumMasks + 1; index++) {
-		const id = `${prefix}-${String(index)}`;
+		const id = `${prefix}-${index}`;
 		if (!reserved.has(id)) { reserved.add(id); return id; }
 	}
 	throw new RangeError('Develop settings ID allocation exceeded its bound.');

@@ -103,7 +103,7 @@ export function createCueProgramImportService(dependencies: CueProgramImportDepe
 			committed = true;
 			const count = cues.length;
 			if (isCurrentAssertion(() => dependencies.assertProject(projectToken))) {
-				if (destination === 'markers') setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${String(count)}` });
+				if (destination === 'markers') setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${count}` });
 				else {
 					const hasPerformers = Boolean(program.performer || cues.some(cue => cue.performer));
 					setLocalizedStatus(dependencies.setStatus, dependencies.copy, hasPerformers ? 'cueLabelsImportedWithoutPerformers' : 'labelsImported',

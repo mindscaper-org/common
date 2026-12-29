@@ -164,7 +164,7 @@ export function validateHelperPluginScanResult(value: unknown): HelperPluginScan
 	});
 	if (utf8ByteLength(JSON.stringify(result)) > MAXIMUM_PLUGIN_SCAN_RESULT_BYTES) {
 		throw new HelperContractViolationError('oversized',
-			`A plug-in scan result must fit the ${String(MAXIMUM_PLUGIN_SCAN_RESULT_BYTES)}-byte control envelope; `
+			`A plug-in scan result must fit the ${MAXIMUM_PLUGIN_SCAN_RESULT_BYTES}-byte control envelope; `
 			+ 'a root with more plug-ins than one answer carries is reported as root-oversized.');
 	}
 	return result;

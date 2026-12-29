@@ -63,7 +63,7 @@ function normalizeDocumentGroups(
 	if (!values.length) return Object.freeze([]);
 	const groups = values.map((candidate, index) => normalizeDocumentGroup(
 		candidate,
-		`project.takeGroups[${String(index)}]`,
+		`project.takeGroups[${index}]`,
 		context,
 	));
 	groups.sort((left, right) => compareGroups(left, right, context));
@@ -117,7 +117,7 @@ function normalizeDocumentGroup(
 	const takeValues = denseArray(input.takes, `${name}.takes`, 'document');
 	const enrichedById = new Map<string, TakeCompDocumentTake>();
 	const coreTakes = takeValues.map((candidate, index) => {
-		const takeName = `${name}.takes[${String(index)}]`;
+		const takeName = `${name}.takes[${index}]`;
 		const take = closedRecord(candidate, takeName, [
 			'id', 'laneId', 'sourceId', 'startSample', 'endSample', 'sourceStartSample',
 		]);
@@ -201,7 +201,7 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 		const ids = denseArray(dataValue(sequence, 'trackIds', `sequence ${sequenceId}`), `sequence ${sequenceId}.trackIds`, 'document');
 		for (const [rank, value] of ids.entries()) {
 			if (typeof value !== 'string' || !trackMap.has(value)) {
-				const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${String(rank)}]`);
+				const trackId = stableId(value, `sequence ${sequenceId}.trackIds[${rank}]`);
 				throw new ReferenceError(`Sequence ${sequenceId} references missing track ${trackId}.`);
 			}
 			if (indexTrackRanks) trackRanks.set(value, rank);
@@ -215,7 +215,7 @@ function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
 	const previousByTrack = new Map<string, TakeCompDocumentGroup>();
 	function admitIdentity(id: string): void {
 		if (identities.size === TAKE_COMP_MAXIMUM_ENTITIES) {
-			throw new RangeError(`Take comp document exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
+			throw new RangeError(`Take comp document exceeds ${TAKE_COMP_MAXIMUM_ENTITIES} identities.`);
 		}
 		if (identities.has(id)) throw new RangeError(`Duplicate take/comp identity ${id}.`);
 		identities.add(id);
@@ -262,7 +262,7 @@ function dataRecords(value: unknown, name: string): readonly DataRecord[] {
 	for (let index = 0; index < records.length; index += 1) {
 		const entry = records[index];
 		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-			throw new TypeError(`${name}[${String(index)}] must be an object.`);
+			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 	}
 	return records as readonly DataRecord[];
@@ -278,7 +278,7 @@ function dataValue(value: DataRecord, key: string, name: string): unknown {
 
 function safeInteger(value: unknown, minimum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
-		throw new RangeError(`${name} must be a safe integer of at least ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}
 	return Number(value);
 }

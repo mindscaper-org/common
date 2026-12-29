@@ -178,7 +178,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function assertCall(arguments_: readonly unknown[], count: number, action: string): void {
-	if (arguments_.length !== count) throw new TypeError(`Desktop video IPC ${action} requires ${String(count)} arguments.`);
+	if (arguments_.length !== count) throw new TypeError(`Desktop video IPC ${action} requires ${count} arguments.`);
 }
 
 function owned<Owner extends object>(value: Owner): Owner {

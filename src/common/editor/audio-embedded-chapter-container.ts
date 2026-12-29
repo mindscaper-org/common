@@ -34,7 +34,7 @@ export function createEmbeddedMp3ChapterTag(
 ): Uint8Array<ArrayBuffer> {
 	const chapters = normalizeEmbeddedExportChapters(value, sampleRate);
 	if (!chapters.length) return new Uint8Array(0);
-	const ids = chapters.map((_, index) => `chapter-${String(index + 1)}`);
+	const ids = chapters.map((_, index) => `chapter-${index + 1}`);
 	const frames = tableOfContents(ids);
 	for (const [index, chapter] of chapters.entries()) {
 		const times = new Uint8Array(16);
@@ -61,7 +61,7 @@ function tableOfContents(chapterIds: readonly string[]): Uint8Array<ArrayBuffer>
 	while (children.length > 255) {
 		const parents: string[] = [];
 		for (let offset = 0; offset < children.length; offset += 255) {
-			const id = `chapters-${String(++groupIndex)}`;
+			const id = `chapters-${++groupIndex}`;
 			groups.push(contentsFrame(id, children.slice(offset, offset + 255), false));
 			parents.push(id);
 		}

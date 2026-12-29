@@ -47,7 +47,7 @@ export function normalizeVideoCubeLutReferenceV1(value: unknown): VideoCubeLutRe
 function triplet(value: unknown, minimum: number, maximum: number, name: string): RgbTripletV1 {
 	const array = readClosedDomainArray(value, name, 3, 3);
 	return Object.freeze(array.map((item, index) => bounded(
-		item, minimum, maximum, `${name}[${String(index)}]`,
+		item, minimum, maximum, `${name}[${index}]`,
 	)) as unknown as [number, number, number]);
 }
 

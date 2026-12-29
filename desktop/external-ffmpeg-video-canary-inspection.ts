@@ -171,7 +171,7 @@ function successfulOutput(result: ExternalFfmpegProcessResult): string {
 		throw inspectionError('External FFprobe exceeded its bounded output limit.');
 	}
 	if (result.exitCode !== 0) {
-		throw inspectionError(`External FFprobe canary command exited with code ${String(result.exitCode)}.`);
+		throw inspectionError(`External FFprobe canary command exited with code ${result.exitCode}.`);
 	}
 	return result.stdout;
 }
@@ -197,7 +197,7 @@ function parseStreams(output: string): readonly InspectedStream[] {
 	}
 	const indices = new Set<number>();
 	return streamsValue.map((value, position) => {
-		const label = `FFprobe stream ${String(position)}`;
+		const label = `FFprobe stream ${position}`;
 		const index = dataProperty(value, 'index', label);
 		const codecType = dataProperty(value, 'codec_type', label);
 		const codecName = dataProperty(value, 'codec_name', label);

@@ -496,10 +496,10 @@ function normalizeWhisperJson(
 	}
 	let previousEnd = 0;
 	const segments = root.transcription.map((candidate, index) => {
-		const segment = record(candidate, `whisper.cpp segment ${String(index)}`);
-		const offsets = record(segment.offsets, `whisper.cpp segment ${String(index)} offsets`);
-		const start = milliseconds(offsets.from, `segment ${String(index)} start`);
-		const end = milliseconds(offsets.to, `segment ${String(index)} end`);
+		const segment = record(candidate, `whisper.cpp segment ${index}`);
+		const offsets = record(segment.offsets, `whisper.cpp segment ${index} offsets`);
+		const start = milliseconds(offsets.from, `segment ${index} start`);
+		const end = milliseconds(offsets.to, `segment ${index} end`);
 		if (end <= start || start < previousEnd
 			|| (maximumDurationSeconds !== undefined && end / 1_000 > maximumDurationSeconds)) {
 			throw new RangeError('The whisper.cpp transcript timing is empty, overlapping, or out of order.');

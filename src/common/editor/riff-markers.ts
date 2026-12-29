@@ -141,7 +141,7 @@ function markerText(payload: Uint8Array, codePage: number, cueId: number, field:
 	catch (error) {
 		if (!onWarning) throw error;
 		onWarning(Object.freeze({ code: 'riff-marker-text-invalid', cueId, field, codePage,
-			message: `The ${field} for WAV cue ${String(cueId)} was omitted: ${error instanceof Error ? error.message : String(error)}` }));
+			message: `The ${field} for WAV cue ${cueId} was omitted: ${error instanceof Error ? error.message : String(error)}` }));
 		return undefined;
 	}
 }

@@ -27,7 +27,7 @@ export function createMidiFileNoteOrderGuard() {
 			if (event.status === 255 && event.metaType === 9) device = JSON.stringify(event.data);
 			else if (event.status === 255 && event.metaType === 0x21 && event.data.length === 1) port = event.data[0]!;
 			const type = event.status & 240;
-			const destination = `${device}:${String(port)}:${String(event.status & 15)}`;
+			const destination = `${device}:${port}:${event.status & 15}`;
 			if (type === 176 && [120, 123, 124, 125, 126, 127].includes(event.data[0]!)) {
 				channels.delete(destination);
 				return;

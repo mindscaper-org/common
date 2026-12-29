@@ -42,7 +42,7 @@ export function createPackagedWebAssemblyAuthenticator({
 		}
 		const record = webAssemblyResources.find(({ path: name }) => name === packagedPath);
 		if (path === null || record === undefined) {
-			throw new Error(`Packaged coverage rejected unapproved WebAssembly URL ${String(url)}.`);
+			throw new Error(`Packaged coverage rejected unapproved WebAssembly URL ${url}.`);
 		}
 		const [canonicalRoot, canonicalPath, status, installed] = await Promise.all([
 			realpath(root), realpath(path), lstat(path), readFile(path),

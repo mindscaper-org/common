@@ -169,7 +169,7 @@ export function admitVideoKeyframeEncoderWorkload(
 	const aggregateRingCapacityBytes = ringCapacityBytes + (audioRingCapacityBytes ?? 0);
 	if (aggregateRingCapacityBytes > VIDEO_KEYFRAME_ENCODER_MAXIMUM_AGGREGATE_RING_BYTES) {
 		throw new RangeError(
-			`Video keyframe encoder aggregate ring capacity cannot exceed ${String(VIDEO_KEYFRAME_ENCODER_MAXIMUM_AGGREGATE_RING_BYTES)} bytes.`,
+			`Video keyframe encoder aggregate ring capacity cannot exceed ${VIDEO_KEYFRAME_ENCODER_MAXIMUM_AGGREGATE_RING_BYTES} bytes.`,
 		);
 	}
 	const frameRate = source.canvas.frameRate;
@@ -177,7 +177,7 @@ export function admitVideoKeyframeEncoderWorkload(
 		if (source.sampleRate < AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE
 			|| source.sampleRate > AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE) {
 			throw new RangeError(
-				`Video keyframe A/V sample rate must be ${String(AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE)} through ${String(AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE)}.`,
+				`Video keyframe A/V sample rate must be ${AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE} through ${AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE}.`,
 			);
 		}
 		const rateNum = BigInt(frameRate.num);
@@ -185,11 +185,11 @@ export function admitVideoKeyframeEncoderWorkload(
 		if (rateNum < rateDen
 			|| rateNum > BigInt(VIDEO_KEYFRAME_ENCODER_MAXIMUM_AUDIO_FRAME_RATE) * rateDen) {
 			throw new RangeError(
-				`Video keyframe A/V frame rate must be 1 through ${String(VIDEO_KEYFRAME_ENCODER_MAXIMUM_AUDIO_FRAME_RATE)} frames per second.`,
+				`Video keyframe A/V frame rate must be 1 through ${VIDEO_KEYFRAME_ENCODER_MAXIMUM_AUDIO_FRAME_RATE} frames per second.`,
 			);
 		}
 	}
-	const frameRateToken = `${String(frameRate.num)}/${String(frameRate.den)}`;
+	const frameRateToken = `${frameRate.num}/${frameRate.den}`;
 	const durationToken = ffmpegDuration(
 		BigInt(frameCount) * BigInt(frameRate.den), BigInt(frameRate.num),
 	);
@@ -218,7 +218,7 @@ export function admitVideoKeyframeEncoderWorkload(
 			? ['-f', descriptor.elementaryFormat, '-r', frameRateToken]
 			: [
 				'-f', 'rawvideo', '-pixel_format', 'rgba',
-				'-video_size', `${String(width)}x${String(height)}`,
+				'-video_size', `${width}x${height}`,
 				'-framerate', frameRateToken,
 			]),
 		'-i', inputPath,
@@ -357,7 +357,7 @@ export function admitVideoKeyframePictureExtent(
 	const totalRgbaBytesBig = frameBytesBig * BigInt(frameCount);
 	if (totalRgbaBytesBig > BigInt(maximumTotalRgbaBytes)) {
 		throw new RangeError(
-			`Video keyframe encoder logical RGBA work exceeds its configured maximum of ${String(maximumTotalRgbaBytes)} bytes.`,
+			`Video keyframe encoder logical RGBA work exceeds its configured maximum of ${maximumTotalRgbaBytes} bytes.`,
 		);
 	}
 	return Object.freeze({ width, height, frameCount, frameBytes, totalRgbaBytesBig });
@@ -366,20 +366,20 @@ export function admitVideoKeyframePictureExtent(
 function lowerMaximum(request: object, key: string, hardMaximum: number): number {
 	const value = optionalDataProperty(request, key, hardMaximum, 'video keyframe encoder workload');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > hardMaximum) {
-		throw new RangeError(`Video keyframe encoder ${key} must be positive and cannot exceed ${String(hardMaximum)}.`);
+		throw new RangeError(`Video keyframe encoder ${key} must be positive and cannot exceed ${hardMaximum}.`);
 	}
 	return value;
 }
 
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
 	const result = positiveSafeInteger(value, name);
-	if (result > maximum) throw new RangeError(`${name} must be 1 through ${String(maximum)}.`);
+	if (result > maximum) throw new RangeError(`${name} must be 1 through ${maximum}.`);
 	return result;
 }
 
 function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
-		throw new RangeError(`${name} must be ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be ${minimum} through ${maximum}.`);
 	}
 	return value;
 }
@@ -458,8 +458,8 @@ function ffmpegDuration(numerator: bigint, denominator: bigint): string {
 	const seconds = numerator / denominator;
 	const remainder = numerator % denominator;
 	const nanoseconds = (remainder * nanosecondsPerSecond + denominator - 1n) / denominator;
-	if (nanoseconds === nanosecondsPerSecond) return `${String(seconds + 1n)}.000000000`;
-	return `${String(seconds)}.${String(nanoseconds).padStart(9, '0')}`;
+	if (nanoseconds === nanosecondsPerSecond) return `${seconds + 1n}.000000000`;
+	return `${seconds}.${String(nanoseconds).padStart(9, '0')}`;
 }
 
 function ceilDivide(numerator: bigint, denominator: bigint): bigint {

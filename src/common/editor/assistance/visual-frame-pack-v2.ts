@@ -102,9 +102,9 @@ export function createAssistanceVisualFramePackV2(
 	let priorTick = -1n;
 	for (const [index, candidate] of draft.frames.entries()) {
 		const sourceFrame = integer(candidate?.sourceFrame, 0, MAXIMUM_UINT32,
-			`visual frame-pack frame ${String(index)} source ordinal`);
+			`visual frame-pack frame ${index} source ordinal`);
 		const tick = canonicalTick(candidate?.presentationTick,
-			`visual frame-pack frame ${String(index)}`);
+			`visual frame-pack frame ${index}`);
 		if (sourceFrame <= priorSourceFrame) {
 			throw new RangeError('Visual frame-pack source ordinals must be strictly increasing.');
 		}
@@ -113,7 +113,7 @@ export function createAssistanceVisualFramePackV2(
 		}
 		if (!(candidate?.rgba instanceof Uint8Array) || candidate.rgba.byteLength !== rgbaBytes) {
 			throw new RangeError(
-				`Visual frame-pack frame ${String(index)} has an invalid exact RGBA length.`,
+				`Visual frame-pack frame ${index} has an invalid exact RGBA length.`,
 			);
 		}
 		writer.writeUint32(sourceFrame);
@@ -161,9 +161,9 @@ export function reviewAssistanceVisualFramePackV2(
 	let priorSourceFrame = -1;
 	let priorTick = -1n;
 	for (let index = 0; index < frameCount; index += 1) {
-		const sourceFrame = cursor.uint32(`visual frame-pack frame ${String(index)} source ordinal`);
-		const tick = cursor.uint64(`visual frame-pack frame ${String(index)} presentation tick`);
-		const byteLength = cursor.uint32(`visual frame-pack frame ${String(index)} byte length`);
+		const sourceFrame = cursor.uint32(`visual frame-pack frame ${index} source ordinal`);
+		const tick = cursor.uint64(`visual frame-pack frame ${index} presentation tick`);
+		const byteLength = cursor.uint32(`visual frame-pack frame ${index} byte length`);
 		if (sourceFrame <= priorSourceFrame) {
 			throw new RangeError('Visual frame-pack source ordinals must be strictly increasing.');
 		}
@@ -172,11 +172,11 @@ export function reviewAssistanceVisualFramePackV2(
 		}
 		if (tick > MAXIMUM_TICK || byteLength !== rgbaBytes) {
 			throw new RangeError(
-				`Visual frame-pack frame ${String(index)} exceeds its timing or RGBA authority.`,
+				`Visual frame-pack frame ${index} exceeds its timing or RGBA authority.`,
 			);
 		}
 		frames.push(Object.freeze({ sourceFrame, presentationTick: tick.toString(),
-			rgba: cursor.read(rgbaBytes, `visual frame-pack frame ${String(index)} RGBA body`) }));
+			rgba: cursor.read(rgbaBytes, `visual frame-pack frame ${index} RGBA body`) }));
 		priorSourceFrame = sourceFrame;
 		priorTick = tick;
 	}

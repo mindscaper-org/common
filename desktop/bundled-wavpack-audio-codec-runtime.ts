@@ -335,7 +335,7 @@ function invokeCodec(
 		outputPointer = allocate(runtime, outputCapacity);
 		new Uint8Array(runtime.memory.buffer, inputPointer, input.byteLength).set(input);
 		const result = invoke(inputPointer, outputPointer);
-		if (result <= 0 || result > outputCapacity) throw new Error(`WavPack ABI failure ${String(result)}.`);
+		if (result <= 0 || result > outputCapacity) throw new Error(`WavPack ABI failure ${result}.`);
 		return Uint8Array.from(new Uint8Array(runtime.memory.buffer, outputPointer, result));
 	} finally {
 		if (outputPointer !== 0) runtime.exports.scwp_free(outputPointer);

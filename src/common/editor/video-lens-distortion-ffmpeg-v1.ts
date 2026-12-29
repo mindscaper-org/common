@@ -32,7 +32,7 @@ export function lensDistortionVideoFfmpegFilterV1(value: unknown, width: number,
 	const mapping = `st(0,W/2+(X+0.5-W/2)*(1+${k}*${radius})-0.5);st(1,H/2+(Y+0.5-H/2)*(1+${k}*${radius})-0.5);`
 		+ 'st(2,floor(ld(0)));st(3,floor(ld(1)));st(4,ld(0)-ld(2));st(5,ld(1)-ld(3));';
 	const sample = (channel: string, dx: number, dy: number) => {
-		const x = `ld(2)+${String(dx)}`, y = `ld(3)+${String(dy)}`;
+		const x = `ld(2)+${dx}`, y = `ld(3)+${dy}`;
 		return `if(between(${x},0,W-1)*between(${y},0,H-1),${channel}(clip(${x},0,W-1),clip(${y},0,H-1)),0)`;
 	};
 	const terms = (channel: string | null) => [0, 1].flatMap(dy => [0, 1].map(dx =>

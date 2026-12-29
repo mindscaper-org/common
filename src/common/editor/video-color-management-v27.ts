@@ -278,7 +278,7 @@ export function applyPreparedManagedSdrGradeStackLinearChannelsV1(
 	alphaValue: number,
 ): LinearRgbaV1 {
 	const channel = (value: number, index: number): number => bounded(
-		value, 0, 1, `managed SDR RGBA channel ${String(index)}`,
+		value, 0, 1, `managed SDR RGBA channel ${index}`,
 	);
 	const decode = (value: number): number => (prepared.decoding === 'linear' ? value : decodeTransfer(
 		prepared.limitedRange ? limitedToFull(value) : value, prepared.transfer,
@@ -383,7 +383,7 @@ export function encodeManagedSdrLinearChannelsV1(
 	outputSpace: VideoColorOutputSpaceV1,
 ): LinearRgbaV1 {
 	const channel = (value: number, index: number): number => bounded(
-		value, 0, 1, `managed SDR RGBA channel ${String(index)}`,
+		value, 0, 1, `managed SDR RGBA channel ${index}`,
 	);
 	return Object.freeze([
 		encodeOutput(channel(redValue, 0), outputSpace),
@@ -456,7 +456,7 @@ export function assertManagedVideoColorRenderAdmissionV1(
 function rgbaTuple(value: unknown): LinearRgbaV1 {
 	const array = readClosedDomainArray(value, 'managed SDR RGBA pixel', 4, 4);
 	return Object.freeze(array.map((channel, index) => bounded(
-		channel, 0, 1, `managed SDR RGBA channel ${String(index)}`,
+		channel, 0, 1, `managed SDR RGBA channel ${index}`,
 	)) as unknown as [number, number, number, number]);
 }
 
@@ -483,7 +483,7 @@ function limitedToFull(value: number): number {
 function triplet(value: unknown, minimum: number, maximum: number, name: string): RgbTripletV1 {
 	const array = readClosedDomainArray(value, name, 3, 3);
 	return Object.freeze(array.map((item, index) => bounded(
-		item, minimum, maximum, `${name}[${String(index)}]`,
+		item, minimum, maximum, `${name}[${index}]`,
 	)) as unknown as [number, number, number]);
 }
 

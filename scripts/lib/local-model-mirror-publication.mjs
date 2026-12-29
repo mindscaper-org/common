@@ -139,7 +139,7 @@ async function verifyRange({ url, artifact, fetchImpl, signal, requireRange }) {
 		bytes += chunk.byteLength;
 		assert(bytes <= 1, `${url} ranged GET served more than one byte`);
 	}
-	assert(bytes === 1, `${url} ranged GET served ${String(bytes)} bytes, not one`);
+	assert(bytes === 1, `${url} ranged GET served ${bytes} bytes, not one`);
 }
 
 async function verifyFullBody({ url, artifact, fetchImpl, signal }) {
@@ -160,7 +160,7 @@ async function verifyFullBody({ url, artifact, fetchImpl, signal }) {
 		hash.update(chunk);
 	}
 	assert(bytes === artifact.byteLength,
-		`${url} served ${String(bytes)} bytes, not the recorded ${String(artifact.byteLength)}`);
+		`${url} served ${bytes} bytes, not the recorded ${String(artifact.byteLength)}`);
 	const digest = hash.digest('hex');
 	assert(digest === artifact.sha256, `${url} served ${digest}, not the recorded ${artifact.sha256}`);
 	return Object.freeze({ url, byteLength: bytes, sha256: digest });

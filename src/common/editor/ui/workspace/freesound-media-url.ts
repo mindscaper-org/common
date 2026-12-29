@@ -17,7 +17,7 @@ export function freesoundPreviewUrl(
 	location: WebLocation | undefined = globalThis.location,
 ): string {
 	assertSoundId(soundId);
-	return new URL(`/api/freesound/sounds/${String(soundId)}/preview`, apiBaseUrl(location)).href;
+	return new URL(`/api/freesound/sounds/${soundId}/preview`, apiBaseUrl(location)).href;
 }
 
 export function freesoundWaveformUrl(
@@ -26,7 +26,7 @@ export function freesoundWaveformUrl(
 	location: WebLocation | undefined = globalThis.location,
 ): string {
 	assertSoundId(soundId);
-	const expectedPath = `/api/freesound/sounds/${String(soundId)}/waveform`;
+	const expectedPath = `/api/freesound/sounds/${soundId}/waveform`;
 	if (!path.startsWith(`${expectedPath}?`)) throw new TypeError('A valid Freesound waveform path is required.');
 	const url = new URL(path, apiBaseUrl(location));
 	if (url.pathname !== expectedPath || url.hash) throw new TypeError('A valid Freesound waveform path is required.');

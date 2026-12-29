@@ -96,7 +96,7 @@ export function admitImageImportGesture(value: unknown, sizes: ImageImportSizeAd
 	const request = closedRecord(value, GESTURE_KEYS, 'image import gesture');
 	const lengths = exactArray(dataProperty(request, 'fileByteLengths'), 'image import file byte lengths');
 	if (lengths.length < 1 || lengths.length > IMAGE_IMPORT_LIMITS.maximumFilesPerGesture) {
-		refuse('file-count', `An image import gesture requires 1 through ${String(IMAGE_IMPORT_LIMITS.maximumFilesPerGesture)} files.`);
+		refuse('file-count', `An image import gesture requires 1 through ${IMAGE_IMPORT_LIMITS.maximumFilesPerGesture} files.`);
 	}
 	let total = 0n;
 	const maximumFileBytes = positiveSafeInteger(sizes.maximumFileInputBytes ?? IMAGE_IMPORT_LIMITS.maximumFileInputBytes, 'file-input-bytes', 'Image input admission');
@@ -267,7 +267,7 @@ function boundedPositiveInteger(
 	label: string,
 ): number {
 	const normalized = positiveSafeInteger(value, code, label);
-	if (normalized > maximum) refuse(code, `${label} exceeds ${String(maximum)}.`);
+	if (normalized > maximum) refuse(code, `${label} exceeds ${maximum}.`);
 	return normalized;
 }
 
@@ -278,7 +278,7 @@ function boundedNonNegativeInteger(
 	label: string,
 ): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
-		refuse(code, `${label} must be a non-negative safe integer no greater than ${String(maximum)}.`);
+		refuse(code, `${label} must be a non-negative safe integer no greater than ${maximum}.`);
 	}
 	return value as number;
 }

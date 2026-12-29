@@ -59,7 +59,7 @@ function readFootage(item: AepChunk, id: number): AepFootage {
 		}
 	}
 	const sourceName = aepText(options.data.subarray(solid ? 26 : 58));
-	return { id, name: label(item, sourceName || fileName || `Source ${String(id)}`), width, height, fileName: sequence ? null : (fileName ?? sourceName) || null, sequence,
+	return { id, name: label(item, sourceName || fileName || `Source ${id}`), width, height, fileName: sequence ? null : (fileName ?? sourceName) || null, sequence,
 		color: solid ? [aepFinite(opt.getFloat32(14)), aepFinite(opt.getFloat32(18)), aepFinite(opt.getFloat32(22)), aepFinite(opt.getFloat32(10))] : null,
 		duration: ratio(view, 38, false), frameRate: source.data.length >= 60 ? view.getUint32(56) : 0, byteLength: source.data.length >= 212 ? view.getUint32(208) : null };
 }
@@ -90,7 +90,7 @@ function readComposition(item: AepChunk, id: number): AepComposition {
 	if (!Number.isInteger(durationFrames) || durationFrames > 100_000_000 || storedRate < 1 || storedRate > 1000) throw new RangeError('AEP composition exceeds the frame clock admission.');
 	const denominator = view.getUint32(148); if (!denominator) throw new RangeError('AEP pixel aspect is invalid.');
 	const begin = view.getUint32(28) / unit, end = view.getUint32(36) / unit;
-	return { id, name: label(item, `Composition ${String(id)}`), width: view.getUint16(140), height: view.getUint16(142), pixelAspect: view.getUint32(144) / denominator,
+	return { id, name: label(item, `Composition ${id}`), width: view.getUint16(140), height: view.getUint16(142), pixelAspect: view.getUint32(144) / denominator,
 		frameRate, storedRate, timescale, durationFrames, motionBlur: Boolean(header.data[139]! & 8),
 		workArea: end !== 0xffffffff / unit && begin >= 0 && end > begin && end <= durationFrames ? [begin, end] : null,
 		layers: (item.children ?? []).filter(child => child.type === 'Layr').map(readLayer) };
@@ -110,7 +110,7 @@ export function readNativeAep(input: Uint8Array, signal?: AbortSignal): NativeAe
 			if (kind === 1) { const children = aepChild(item, 'Sfdr'); if (children) folder(children); }
 			else if (kind === 4) { const comp = readComposition(item, id); compositions.push(comp); layers += comp.layers.length; }
 			else if (kind === 7) footage.push(readFootage(item, id));
-			else throw new TypeError(`AEP item type ${String(kind)} is not decoded.`);
+			else throw new TypeError(`AEP item type ${kind} is not decoded.`);
 			if (layers > AEP_LIMITS.layers) throw new RangeError('AEP project layer budget exceeded.');
 		}
 	}

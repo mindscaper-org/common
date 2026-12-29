@@ -62,7 +62,7 @@ export function stepVideoShuttleRate(
 	direction: VideoShuttleDirection,
 ): VideoShuttleRate {
 	const index = VIDEO_SHUTTLE_RATES.indexOf(current);
-	if (index < 0) throw new RangeError(`Unsupported video shuttle rate: ${String(current)}.`);
+	if (index < 0) throw new RangeError(`Unsupported video shuttle rate: ${current}.`);
 	if (direction !== -1 && direction !== 1) {
 		throw new RangeError('A video shuttle direction must be -1 or 1.');
 	}
@@ -271,7 +271,7 @@ function resolveSequenceContext(projectValue: unknown, requestedSequenceId?: str
 
 function assertShuttleRate(value: number, allowStop: boolean): asserts value is VideoShuttleRate {
 	if (!VIDEO_SHUTTLE_RATES.includes(value as VideoShuttleRate) || (!allowStop && value === 0)) {
-		throw new RangeError(`Unsupported video shuttle rate: ${String(value)}.`);
+		throw new RangeError(`Unsupported video shuttle rate: ${value}.`);
 	}
 }
 

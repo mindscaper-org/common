@@ -124,7 +124,7 @@ async function verifyAttempt({
 	assert(exact,
 		`Observed ${publishedPath} does not match admitted bytes: expected ${expected.sha256} `
 		+ `(${String(expected.bytes.byteLength)} bytes), received ${sha256(observed)} `
-		+ `(${String(observed.byteLength)} bytes).`);
+		+ `(${observed.byteLength} bytes).`);
 }
 
 function pagesOrigin(value) {

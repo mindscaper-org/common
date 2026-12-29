@@ -397,7 +397,7 @@ function normalizeArmOptions(value: unknown): Readonly<FramescaperCaptureArmOpti
 	if (!Number.isSafeInteger(countdownMs) || Number(countdownMs) < 0
 		|| Number(countdownMs) > FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS) {
 		throw new RangeError(
-			`Capture countdown must be a safe integer from 0 to ${String(FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS)} milliseconds.`,
+			`Capture countdown must be a safe integer from 0 to ${FRAMESCAPER_CAPTURE_MAXIMUM_COUNTDOWN_MS} milliseconds.`,
 		);
 	}
 	return Object.freeze({ destination, countdownMs: Number(countdownMs) });

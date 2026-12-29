@@ -43,6 +43,6 @@ export function nativeChildEnforcementFailure(
 	const diagnostic = NATIVE_FAILURE.exec(outcome.stderr);
 	const detail = diagnostic === null ? ''
 		: `; diagnostic=${diagnostic[1]} ${diagnostic[2]} ${diagnostic[3]}`;
-	return new Error(`${cause.message} Native launcher outcome: exit=${String(outcome.exitCode)}, `
+	return new Error(`${cause.message} Native launcher outcome: exit=${outcome.exitCode}, `
 		+ `signal=${outcome.signal ?? 'none'}${detail}.`, { cause });
 }

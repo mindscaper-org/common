@@ -88,7 +88,7 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 			external(offset, size, code === 8 || code === 26);
 		} else if (code === 9) segment(new Uint8Array(), false);
 		else if (code !== undefined && code >= 10 && code <= 14) { const p = take(4); segment(bytes.subarray(p, p + Math.min(4, code - 9)), code === 14); }
-		else throw new TypeError(`Unsupported OMF Bento TOC code ${String(code)}.`);
+		else throw new TypeError(`Unsupported OMF Bento TOC code ${code}.`);
 	}
 	if (continued) throw new TypeError('Unterminated OMF Bento continued value.');
 	for (const [entry, parts] of continuedParts) entry.bytes = join(parts.chunks);

@@ -200,7 +200,7 @@ export function planTransientAnalysisAdmission(
 	);
 	if (windowCount > TRANSIENT_ANALYSIS_LIMITS.maximumTransients) {
 		throw new RangeError(
-			`Transient analysis would inspect ${String(windowCount)} windows, exceeding the ${String(TRANSIENT_ANALYSIS_LIMITS.maximumTransients)}-window output bound.`,
+			`Transient analysis would inspect ${windowCount} windows, exceeding the ${TRANSIENT_ANALYSIS_LIMITS.maximumTransients}-window output bound.`,
 		);
 	}
 	const pcmBytes = checkedProduct(
@@ -225,7 +225,7 @@ export function planTransientAnalysisAdmission(
 	const workingSetBytes = checkedAdd(pcmResidentBytes, peakScratchBytes);
 	if (workingSetBytes > TRANSIENT_ANALYSIS_LIMITS.maximumWorkingSetBytes) {
 		throw new RangeError(
-			`Transient analysis needs ${String(workingSetBytes)} aggregate PCM and detector working-set bytes, exceeding the ${String(TRANSIENT_ANALYSIS_LIMITS.maximumWorkingSetBytes)}-byte bound.`,
+			`Transient analysis needs ${workingSetBytes} aggregate PCM and detector working-set bytes, exceeding the ${TRANSIENT_ANALYSIS_LIMITS.maximumWorkingSetBytes}-byte bound.`,
 		);
 	}
 	return Object.freeze({
@@ -337,7 +337,7 @@ function validatePcmChannels(channels: readonly Float32Array[]): number {
 	if (!Array.isArray(channels) || channels.length < 1
 		|| channels.length > TRANSIENT_ANALYSIS_LIMITS.maximumChannels) {
 		throw new RangeError(
-			`Transient analysis requires 1 to ${String(TRANSIENT_ANALYSIS_LIMITS.maximumChannels)} PCM channels.`,
+			`Transient analysis requires 1 to ${TRANSIENT_ANALYSIS_LIMITS.maximumChannels} PCM channels.`,
 		);
 	}
 	const frameCount = channels[0] instanceof Float32Array ? channels[0].length : -1;
@@ -406,14 +406,14 @@ function quantizedStrength(value: number): number {
 
 function boundedPositiveSafeInteger(value: unknown, field: string, maximum: number): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
-		throw new RangeError(`${field} must be a positive safe integer no greater than ${String(maximum)}.`);
+		throw new RangeError(`${field} must be a positive safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }
 
 function boundedNonNegativeSafeInteger(value: unknown, field: string, maximum: number): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
-		throw new RangeError(`${field} must be a non-negative safe integer no greater than ${String(maximum)}.`);
+		throw new RangeError(`${field} must be a non-negative safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }
@@ -427,7 +427,7 @@ function nonNegativeSafeInteger(value: unknown, field: string): number {
 
 function finiteInRange(value: unknown, minimum: number, maximum: number, field: string): number {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-		throw new RangeError(`${field} must be finite from ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${field} must be finite from ${minimum} through ${maximum}.`);
 	}
 	return value;
 }

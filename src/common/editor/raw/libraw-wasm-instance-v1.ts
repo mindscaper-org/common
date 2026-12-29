@@ -65,7 +65,7 @@ export function readLibRawEmbeddedPreviewWasmV1(module: WebAssembly.Module, byte
 		const code = native.calls.raw_preview(); boundedMemory(native.memory);
 		// Upstream's missing/unsupported embedded preview errors are nonfatal.
 		if (code === -5 || code === -6) return null;
-		if (code !== 0) throw new Error(`LibRaw embedded preview failed (${String(code)}).`);
+		if (code !== 0) throw new Error(`LibRaw embedded preview failed (${code}).`);
 		const type = integer(native, 'raw_preview_type'), length = integer(native, 'raw_preview_bytes');
 		const width = integer(native, 'raw_preview_width'), height = integer(native, 'raw_preview_height');
 		const channels = integer(native, 'raw_preview_channels'), bits = integer(native, 'raw_preview_bits'), rawFlip = integer(native, 'raw_flip');
@@ -170,5 +170,5 @@ function span(native: Native, pointer: number, length: number, alignment: number
 }
 function status(native: Native, name: FunctionName): void {
 	const code = native.calls[name](); boundedMemory(native.memory);
-	if (code !== 0) throw new Error(`LibRaw ${name} failed (${String(code)}).`);
+	if (code !== 0) throw new Error(`LibRaw ${name} failed (${code}).`);
 }

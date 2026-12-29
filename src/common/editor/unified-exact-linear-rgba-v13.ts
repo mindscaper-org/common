@@ -512,7 +512,7 @@ function assertSameGeometry(
 function tuple(value: readonly number[], name: string): readonly [number, number, number, number] {
 	if (!Array.isArray(value) || value.length !== 4) throw new TypeError(`${name} must have four channels.`);
 	return value.map((channel, index) => unit(
-		channel, `${name}[${String(index)}]`,
+		channel, `${name}[${index}]`,
 	)) as [number, number, number, number];
 }
 

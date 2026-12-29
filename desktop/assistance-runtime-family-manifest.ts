@@ -222,7 +222,7 @@ export async function describeAssistanceRuntimeFamilyAvailability(
 	if (!Number.isSafeInteger(options.totalMemoryBytes) || options.totalMemoryBytes < 1
 		|| options.totalMemoryBytes < minimumMemory) {
 		return unavailable('insufficient-system-memory',
-			`${manifest.familyId} requires at least ${String(minimumMemory)} bytes of system memory.`);
+			`${manifest.familyId} requires at least ${minimumMemory} bytes of system memory.`);
 	}
 	let root: string;
 	try {

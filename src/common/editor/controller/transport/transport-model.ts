@@ -246,11 +246,11 @@ function signatureEvents(value: unknown, legacySignature?: unknown): readonly Si
 	}
 	let previousBar = -1;
 	const events = rawEvents.map((candidate, index) => {
-		if (!isRecord(candidate)) throw new TypeError(`signatureMap.events[${String(index)}] must be an object.`);
+		if (!isRecord(candidate)) throw new TypeError(`signatureMap.events[${index}] must be an object.`);
 		const event = Object.freeze({
-			bar: nonNegativeSafeInteger(candidate.bar, `signatureMap.events[${String(index)}].bar`),
-			numerator: positiveSafeInteger(candidate.numerator, `signatureMap.events[${String(index)}].numerator`),
-			denominator: positiveSafeInteger(candidate.denominator, `signatureMap.events[${String(index)}].denominator`),
+			bar: nonNegativeSafeInteger(candidate.bar, `signatureMap.events[${index}].bar`),
+			numerator: positiveSafeInteger(candidate.numerator, `signatureMap.events[${index}].numerator`),
+			denominator: positiveSafeInteger(candidate.denominator, `signatureMap.events[${index}].denominator`),
 		});
 		if (!index && event.bar !== 0) throw new RangeError('The first signature event must begin at bar zero.');
 		if (index && event.bar <= previousBar) throw new RangeError('Signature event bars must be strictly increasing.');

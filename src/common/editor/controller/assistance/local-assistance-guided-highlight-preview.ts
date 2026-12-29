@@ -106,10 +106,10 @@ export function createLocalAssistanceGuidedHighlightPreviewPlanV1(
 		|| timelineStart.presentationTick !== sourceStart.presentationTick
 		|| timelineEnd.presentationTick !== sourceEnd.presentationTick) {
 		throw new RangeError(`Highlight preview has no exact admitted source interval (${
-			String(proposal.startFrame)}:${String(timelineStart?.sourceFrame ?? 'missing')}–${
-			String(proposal.endFrame)}:${String(timelineEnd?.sourceFrame ?? 'missing')} vs ${
-			String(proposal.sourceStartFrame)}:${String(sourceStart?.timelineFrame ?? 'missing')}–${
-			String(proposal.sourceEndFrame)}:${String(sourceEnd?.timelineFrame ?? 'missing')}).`);
+			proposal.startFrame}:${timelineStart?.sourceFrame ?? 'missing'}–${
+			proposal.endFrame}:${timelineEnd?.sourceFrame ?? 'missing'} vs ${
+			proposal.sourceStartFrame}:${sourceStart?.timelineFrame ?? 'missing'}–${
+			proposal.sourceEndFrame}:${sourceEnd?.timelineFrame ?? 'missing'}).`);
 	}
 	const crop = proposal.cropKeyframes.find(({ sourceFrame }) => (
 		sourceFrame === proposal.sourceStartFrame

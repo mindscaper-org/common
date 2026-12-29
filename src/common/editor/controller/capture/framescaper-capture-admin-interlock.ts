@@ -108,7 +108,7 @@ function createLease(
 		operation, projectId,
 		assertCurrent() {
 			if (released || !isCurrent()) {
-				throw new Error(`Framescaper ${operation} interlock lease ${String(generation)} is no longer current.`);
+				throw new Error(`Framescaper ${operation} interlock lease ${generation} is no longer current.`);
 			}
 		},
 		release() {

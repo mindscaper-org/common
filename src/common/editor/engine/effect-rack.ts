@@ -202,7 +202,7 @@ function buildEffect(
 	const nativePlugin = isNativePluginEffect(effect);
 	if (explicitSidechainInput && !explicitSidechainCapable) {
 		if (nativePlugin) throw new Error('Native plug-ins do not admit a sidechain in host contract v1.');
-		throw new Error(`Effect ${String(effect.id)} does not expose a sidechain input.`);
+		throw new Error(`Effect ${effect.id} does not expose a sidechain input.`);
 	}
 	if (type === 'ai-denoise') {
 		const processor = addNode(nodes, createAiDenoiseNode(context, effectGraphKey(options.scope, options.targetId, effect.id), positiveInteger(options.effectChannelCount, 2)));
@@ -337,7 +337,7 @@ function buildEffect(
 		}
 	}
 	if (explicitSidechainInput) {
-		throw new Error(`Effect ${String(effect.id)} cannot consume its authored sidechain in this runtime.`);
+		throw new Error(`Effect ${effect.id} cannot consume its authored sidechain in this runtime.`);
 	}
 	if (isParametricEqType(type)) {
 		if (!isParametricEqWorkletLoaded(context)) throw new Error('The parametric EQ processor was not loaded.');

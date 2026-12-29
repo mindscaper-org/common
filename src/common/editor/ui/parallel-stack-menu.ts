@@ -53,13 +53,13 @@ export function appendParallelStackProcessingMenu(
 	const processing: ParallelStackMenuItem = { id: 'parallel-stack-processing', label: copy.processing, items: [
 		entry('parallel-stack-enabled', copy.enabled, preferences.enabled, { enabled: !preferences.enabled }),
 		{ id: 'parallel-stack-workers', label: copy.workers, items: (['auto', 1, 2, 4, 8] as const).map((workerLimit) => ({
-			...entry(`parallel-stack-workers-${String(workerLimit)}`,
+			...entry(`parallel-stack-workers-${workerLimit}`,
 				workerLimit === 'auto' ? copy.auto : copy.workerCount.replace('{count}', String(workerLimit)),
 				preferences.workerLimit === workerLimit, { workerLimit }),
 			documentationId: 'parallel-stack-workers',
 		})) },
 		{ id: 'parallel-stack-buffering', label: copy.buffering, items: ([768, 1536] as const).map((pipelineFrames) => ({
-			...entry(`parallel-stack-buffering-${String(pipelineFrames)}`,
+			...entry(`parallel-stack-buffering-${pipelineFrames}`,
 				pipelineFrames === 768 ? copy.standard : copy.additional,
 				preferences.pipelineFrames === pipelineFrames, { pipelineFrames }),
 			documentationId: 'parallel-stack-buffering',

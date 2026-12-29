@@ -49,7 +49,7 @@ function clipCollections(project: DataRecord): DataRecord[] {
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((item, index) => dataRecord(item, `${name}[${String(index)}]`));
+	return value.map((item, index) => dataRecord(item, `${name}[${index}]`));
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {

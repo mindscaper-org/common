@@ -356,7 +356,7 @@ function normalizeVoiceActivity(value: unknown, fence: AssistanceSelectionFence)
 	}
 	const segments = review.segments.map((candidate, index) => {
 		const segment = exactRecord(candidate, VOICE_ACTIVITY_SEGMENT_FIELDS,
-			`cleanup voice-activity segment ${String(index)}`);
+			`cleanup voice-activity segment ${index}`);
 		const startFrame = frame(segment.startSample, 'voice-activity segment start');
 		const sampleCount = positiveInteger(segment.sampleCount, 'voice-activity segment count');
 		return Object.freeze({ startFrame, endFrame: safeAdd(startFrame, sampleCount) });
@@ -439,7 +439,7 @@ function voiceActivityProposals(
 		));
 		return endFrame > startFrame ? [Object.freeze({
 			...proposal,
-			id: `vad-silence-${String(startFrame)}-${String(endFrame)}`,
+			id: `vad-silence-${startFrame}-${endFrame}`,
 			startFrame,
 			endFrame,
 		})] : [];

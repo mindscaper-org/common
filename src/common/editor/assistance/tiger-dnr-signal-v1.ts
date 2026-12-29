@@ -148,12 +148,12 @@ export function mergeTigerDnrStemV1(value: unknown): readonly Float32Array[] {
 		() => new Float32Array(plan.sourceFrameCount));
 	for (let index = 0; index < chunks.length; index += 1) {
 		const record = exactRecord(chunks[index], MERGE_CHUNK_FIELDS,
-			`TIGER-DnR output chunk ${String(index)}`);
+			`TIGER-DnR output chunk ${index}`);
 		if (record.chunkIndex !== index) {
 			throw new TypeError('The TIGER-DnR output chunk inventory must be complete and ordered.');
 		}
 		const planes = channelPlanes(record.channels, ASSISTANCE_TIGER_DNR_CHUNK_FRAMES,
-			`TIGER-DnR output chunk ${String(index)}`);
+			`TIGER-DnR output chunk ${index}`);
 		if (planes.length !== channelCount) {
 			throw new RangeError('A TIGER-DnR output chunk changed channel geometry.');
 		}
@@ -232,7 +232,7 @@ function validatePlan(value: unknown): TigerDnrChunkPlanV1 {
 	const chunks = boundedArray(row.chunks, expected.chunks.length, expected.chunks.length,
 		'TIGER-DnR chunk plan inventory');
 	for (let index = 0; index < chunks.length; index += 1) {
-		const chunk = exactRecord(chunks[index], CHUNK_FIELDS, `TIGER-DnR chunk ${String(index)}`);
+		const chunk = exactRecord(chunks[index], CHUNK_FIELDS, `TIGER-DnR chunk ${index}`);
 		const canonical = expected.chunks[index]!;
 		if (chunk.chunkIndex !== canonical.chunkIndex
 			|| chunk.paddedStartFrame !== canonical.paddedStartFrame
@@ -264,7 +264,7 @@ function validateSpectrum(value: unknown, sourceFrameCount: number): TigerDnrSpe
 	const tensorLength = timeFrameCount * FREQUENCY_BIN_COUNT;
 	const channels = candidates.map((candidate, index) => {
 		const channel = exactRecord(candidate, SPECTRUM_CHANNEL_FIELDS,
-			`TIGER-DnR spectrum channel ${String(index)}`);
+			`TIGER-DnR spectrum channel ${index}`);
 		return Object.freeze({
 			real: finitePlane(channel.real, tensorLength, 'TIGER-DnR real spectrum'),
 			imaginary: finitePlane(channel.imaginary, tensorLength, 'TIGER-DnR imaginary spectrum'),
@@ -287,10 +287,10 @@ function channelPlanes(value: unknown, expectedFrames: number | null, label: str
 	let frameCount = expectedFrames;
 	const channels = candidates.map((candidate, index) => {
 		if (!(candidate instanceof Float32Array)) {
-			throw new TypeError(`${label} channel ${String(index)} must be Float32.`);
+			throw new TypeError(`${label} channel ${index} must be Float32.`);
 		}
 		frameCount ??= candidate.length;
-		return finitePlane(candidate, frameCount, `${label} channel ${String(index)}`);
+		return finitePlane(candidate, frameCount, `${label} channel ${index}`);
 	});
 	if (frameCount === null || frameCount < 1 || frameCount > MAXIMUM_SOURCE_FRAMES) {
 		throw new RangeError(`${label} frame geometry is invalid.`);

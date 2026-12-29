@@ -85,7 +85,7 @@ export function framescaperNativeServicesActionKey(
 	if (action.type === 'queue-regenerate-carrier') return `queue:${action.jobId}:regenerate-carrier`;
 	if (action.type === 'queue-reauthorize-root') return `queue:${action.jobId}:reauthorize-root`;
 	if (action.type === 'queue-remove') return `queue:${action.jobId}:remove`;
-	if (action.type === 'queue-reorder') return `queue:${action.jobId}:reorder:${String(action.index)}`;
+	if (action.type === 'queue-reorder') return `queue:${action.jobId}:reorder:${action.index}`;
 	if (action.type === 'queue-enqueue') return `queue:enqueue:${action.projectId}`;
 	if (action.type === 'root-select') return 'root:select';
 	if (action.type === 'root-revalidate') return `root:${action.grantId}:revalidate`;
@@ -99,7 +99,7 @@ export function framescaperNativeServicesActionKey(
 	if (action.type === 'scratch-cleanup') return 'scratch:cleanup';
 	if (action.type === 'scratch-settle') return `scratch:${action.jobId}:settle`;
 	if (action.type === 'set-preference') {
-		return `preference:${action.preference}:${String(action.enabled)}`;
+		return `preference:${action.preference}:${action.enabled}`;
 	}
 	return 'refresh';
 }

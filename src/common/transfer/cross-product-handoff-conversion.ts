@@ -524,7 +524,7 @@ function stringsOrEmpty(value: unknown): string[] {
 
 function records(value: unknown, label: string): Record<string, unknown>[] {
 	if (!Array.isArray(value)) throw new TypeError(`${label} must be an array.`);
-	return value.map((item, index) => record(item, `${label}[${String(index)}]`));
+	return value.map((item, index) => record(item, `${label}[${index}]`));
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {

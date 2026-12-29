@@ -174,8 +174,8 @@ function wholeSourceFrame(context: AudioWarpEditContext, value: Rational, timeli
 		const nearest = nearestWholeSourceFrame(context, timelineFrame);
 		throw new RangeError([
 			'Audio warp trims and splits require a whole source-sample boundary:',
-			` timeline frame ${String(timelineFrame)} resolves inside a source sample`,
-			nearest === null ? '.' : `; the nearest editable frame is ${String(nearest)}.`,
+			` timeline frame ${timelineFrame} resolves inside a source sample`,
+			nearest === null ? '.' : `; the nearest editable frame is ${nearest}.`,
 		].join(''));
 	}
 	const frame = value.num / value.den;

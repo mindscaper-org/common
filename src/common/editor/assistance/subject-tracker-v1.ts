@@ -199,7 +199,7 @@ function normalizeFrames(value: unknown): readonly NormalizedFrame[] {
 	let priorFrame = -1;
 	let priorTick = -1n;
 	return Object.freeze(value.map((candidate, frameIndex): NormalizedFrame => {
-		const label = `subject tracking frame ${String(frameIndex)}`;
+		const label = `subject tracking frame ${frameIndex}`;
 		const record = exactRecord(candidate, FRAME_FIELDS, label);
 		const sourceFrame = integer(record.sourceFrame, 0, MAXIMUM_SOURCE_FRAME,
 			`${label} source frame`);
@@ -228,7 +228,7 @@ function normalizeFrames(value: unknown): readonly NormalizedFrame[] {
 }
 
 function normalizeDetection(value: unknown, frameIndex: number, detectionIndex: number): NormalizedDetection {
-	const label = `subject tracking frame ${String(frameIndex)} detection ${String(detectionIndex)}`;
+	const label = `subject tracking frame ${frameIndex} detection ${detectionIndex}`;
 	const record = exactRecord(value, DETECTION_FIELDS, label);
 	if (record.kind !== 'face' && record.kind !== 'person' && record.kind !== 'object') {
 		throw new TypeError(`The ${label} kind is unsupported.`);
@@ -259,7 +259,7 @@ function normalizeShotAnchors(value: unknown, frames: readonly NormalizedFrame[]
 	let prior = -1;
 	const anchors = value.map((candidate, index) => {
 		const sourceFrame = integer(candidate, 0, MAXIMUM_SOURCE_FRAME,
-			`subject tracking shot anchor ${String(index)}`);
+			`subject tracking shot anchor ${index}`);
 		if (sourceFrame <= prior) throw new RangeError('Subject tracking shot anchors must be ordered.');
 		if (!admittedFrames.has(sourceFrame)) {
 			throw new RangeError('Every subject tracking shot anchor must name an exact sampled frame.');

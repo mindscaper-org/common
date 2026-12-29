@@ -7,7 +7,7 @@ import { motionRectanglePath } from './motion-shape-primitives.ts';
 import type { MotionMask } from './motion-composition.ts';
 export function convertAepMasks(layer: AepLayer, comp: AepComposition, size: readonly [number, number], context: AepConversionContext): readonly MotionMask[] {
 	const parade = aepNamed(layer.properties, 'ADBE Mask Parade'); if (!parade) return [];
-	const result: MotionMask[] = [], scope = `item-${String(comp.id)}-layer-${String(layer.id)}`;
+	const result: MotionMask[] = [], scope = `item-${comp.id}-layer-${layer.id}`;
 	let metadata: DataView | null = null;
 	for (const chunk of parade.children ?? []) {
 		if (chunk.id === 'mkif') { metadata = aepView(chunk.data, 8); continue; }

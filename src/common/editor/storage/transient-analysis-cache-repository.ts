@@ -100,7 +100,7 @@ export class TransientAnalysisCacheRepository {
 		);
 		if (this.#limits.maximumEntries > TRANSIENT_ANALYSIS_CACHE_MAXIMUM_ENTRIES) {
 			throw new RangeError(
-				`Transient analysis cache maximumEntries cannot exceed ${String(TRANSIENT_ANALYSIS_CACHE_MAXIMUM_ENTRIES)}.`,
+				`Transient analysis cache maximumEntries cannot exceed ${TRANSIENT_ANALYSIS_CACHE_MAXIMUM_ENTRIES}.`,
 			);
 		}
 		this.#now = options.now ?? Date.now;

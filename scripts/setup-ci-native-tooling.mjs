@@ -185,7 +185,7 @@ export async function prepareCiNativeTooling({
 } = {}) {
 	const runnerArch = env.RUNNER_ARCH?.toLowerCase();
 	if (!runnerArch || runnerArch !== arch) {
-		throw new Error(`CI requires native Node.js: runner=${String(runnerArch)}, node=${arch}.`);
+		throw new Error(`CI requires native Node.js: runner=${runnerArch}, node=${arch}.`);
 	}
 	if (platform !== 'win32' || arch !== 'arm64') return [];
 	for (const name of ['ProgramFiles', 'ProgramFiles(x86)', 'SystemRoot', 'RUNNER_TEMP', 'GITHUB_ENV', 'GITHUB_PATH']) {

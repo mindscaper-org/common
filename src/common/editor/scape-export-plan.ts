@@ -105,7 +105,7 @@ export async function prepareScapeExport(
 	const currentFamily = options.currentProjectSchemaFamily ?? admittedIdentity.schemaFamily;
 	if (options.currentProjectSchemaVersion !== undefined
 		&& options.currentProjectSchemaVersion !== PROJECT_SCHEMA_VERSION) {
-		throw new TypeError(`The Scape baseline project schema version must be ${String(PROJECT_SCHEMA_VERSION)}.`);
+		throw new TypeError(`The Scape baseline project schema version must be ${PROJECT_SCHEMA_VERSION}.`);
 	}
 	if (classifyProjectSchemaIdentity(projectInput, currentFamily).disposition !== 'current') {
 		throw new RangeError('Scape export requires a current-family baseline project.');
@@ -396,7 +396,7 @@ function snapshotScapeExportSource(
 	index: number,
 	additionalSourceKinds: ReadonlySet<string>,
 ): ScapeExportSource {
-	const label = `Project source ${String(index + 1)}`;
+	const label = `Project source ${index + 1}`;
 	if (!isRecord(value)) throw new TypeError(`${label} must be an object.`);
 	const snapshot = snapshotScapeExportRecord(
 		value,
@@ -443,26 +443,26 @@ function normalizeAdditionalAssets(
 	}
 	return Object.freeze(value.map((asset, index) => {
 		if (!isRecord(asset) || !isRecord(asset.source)) {
-			throw new TypeError(`Additional Scape asset ${String(index)} is invalid.`);
+			throw new TypeError(`Additional Scape asset ${index} is invalid.`);
 		}
-		const kind = nonEmptyString(asset.kind, `Additional Scape asset ${String(index)} kind`);
+		const kind = nonEmptyString(asset.kind, `Additional Scape asset ${index} kind`);
 		if (kind === 'audio' || kind === 'video' || kind === 'video-timing') {
 			throw new TypeError('Additional Scape assets cannot claim a canonical role.');
 		}
-		const entry = safeEntryName(asset.entry, `Additional Scape asset ${String(index)} entry`);
+		const entry = safeEntryName(asset.entry, `Additional Scape asset ${index} entry`);
 		const expectedSha256 = sha256Digest(
 			asset.expectedSha256,
-			`Additional Scape asset ${String(index)} digest`,
+			`Additional Scape asset ${index} digest`,
 		);
 		return Object.freeze({
 			source: Object.freeze({ ...asset.source }),
-			sourceId: nonEmptyString(asset.sourceId, `Additional Scape asset ${String(index)} ID`),
-			storageKey: nonEmptyString(asset.storageKey, `Additional Scape asset ${String(index)} storage key`),
+			sourceId: nonEmptyString(asset.sourceId, `Additional Scape asset ${index} ID`),
+			storageKey: nonEmptyString(asset.storageKey, `Additional Scape asset ${index} storage key`),
 			kind,
 			entry,
-			encoding: nonEmptyString(asset.encoding, `Additional Scape asset ${String(index)} encoding`),
+			encoding: nonEmptyString(asset.encoding, `Additional Scape asset ${index} encoding`),
 			mimeType: typeof asset.mimeType === 'string' ? asset.mimeType : '',
-			size: nonNegativeSafeInteger(asset.size, `Additional Scape asset ${String(index)} size`),
+			size: nonNegativeSafeInteger(asset.size, `Additional Scape asset ${index} size`),
 			expectedSha256,
 			...(asset.timingReference !== undefined && {
 				timingReference: normalizeVideoTimingAssetReference(asset.timingReference),

@@ -153,7 +153,7 @@ function run(command, arguments_, environment, description) {
 				return;
 			}
 			rejectRun(new Error(
-				`Could not ${description}: ${signal ? `terminated by ${signal}` : `exit ${String(code)}`}.`,
+				`Could not ${description}: ${signal ? `terminated by ${signal}` : `exit ${code}`}.`,
 			));
 		});
 	});

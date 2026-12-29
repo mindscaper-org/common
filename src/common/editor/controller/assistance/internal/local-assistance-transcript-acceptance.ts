@@ -120,7 +120,7 @@ export function createLocalAssistanceTranscriptAcceptance(
 			({ id }) => id === publication.reference.id,
 		) ?? null;
 		let ownedPublication: OwnedMediaAssetPublication | null = null;
-		const proposalIds = commands.map((_command, index) => `transcript-command:${String(index)}`);
+		const proposalIds = commands.map((_command, index) => `transcript-command:${index}`);
 		const session = createAssistanceProposalSession({
 			operation: 'speech-recognition',
 			fence: request.fence,
@@ -289,7 +289,7 @@ function createTranscriptLabelCommands(
 	}))));
 	const trackId = `${TRACK_ID_PREFIX}${digestValue}`;
 	const labels = transcript.segments.map((segment, index) => Object.freeze({
-		id: `${trackId}:segment:${String(index)}`,
+		id: `${trackId}:segment:${index}`,
 		title: segment.speaker ? `${segment.speaker}: ${segment.text}` : segment.text,
 		startFrame: projectFrame(segment.startFrame, authority),
 		endFrame: projectFrame(segment.endFrame, authority),

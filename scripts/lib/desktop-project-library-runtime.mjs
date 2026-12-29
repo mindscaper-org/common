@@ -229,7 +229,7 @@ function run(command, args, cwd) {
 		child.once('error', reject);
 		child.once('exit', (code, signal) => {
 			if (code === 0) resolvePromise();
-			else reject(new Error(`Desktop runtime compiler exited with ${signal ? `signal ${signal}` : `code ${String(code)}`}`));
+			else reject(new Error(`Desktop runtime compiler exited with ${signal ? `signal ${signal}` : `code ${code}`}`));
 		});
 	});
 }

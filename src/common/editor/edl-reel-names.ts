@@ -19,8 +19,8 @@ export function allocateEdlReelNames(
 ): readonly EdlReelName[] {
 	const normalized = requests.map((request, index) => {
 		const raw = String(request.reel ?? '').trim();
-		const name = raw.toUpperCase().replaceAll(/[^A-Z0-9_]+/gu, '_') || `REEL${String(index + 1)}`;
-		return { name, preferred: name.slice(0, maximumLength), identity: request.reelIdentity ?? (raw || `empty:${String(index)}`) };
+		const name = raw.toUpperCase().replaceAll(/[^A-Z0-9_]+/gu, '_') || `REEL${index + 1}`;
+		return { name, preferred: name.slice(0, maximumLength), identity: request.reelIdentity ?? (raw || `empty:${index}`) };
 	});
 	const reserved = new Set(normalized.map((entry) => entry.preferred));
 	// CMX readers interpret these names as generators rather than source reels.
@@ -32,7 +32,7 @@ export function allocateEdlReelNames(
 			name = entry.preferred;
 			let suffix = 1;
 			while (used.has(name)) {
-				const ending = `_${String(++suffix)}`;
+				const ending = `_${++suffix}`;
 				name = `${entry.preferred.slice(0, maximumLength - ending.length)}${ending}`;
 				if (reserved.has(name)) name = entry.preferred;
 			}

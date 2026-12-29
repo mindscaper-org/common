@@ -55,7 +55,7 @@ const PAYLOAD_HASHES = Object.freeze({
 const CHNA_ENTRIES = Object.freeze(Array.from({ length: 6 }, (_, index) => Object.freeze({
 	trackIndex: index + 1,
 	uid: `ATU_${String(index + 1).padStart(8, '0')}`,
-	trackRef: `AC_0001000${String(index + 1)}_00`,
+	trackRef: `AC_0001000${index + 1}_00`,
 	packRef: 'AP_00010003',
 })));
 
@@ -130,7 +130,7 @@ export async function verifyDesktopDirectBw64File(filePath, {
 		const metadata = await handle.stat();
 		assertStableIdentity(metadata, pathMetadata, 'before validation');
 		if (metadata.size !== geometry.byteLength) {
-			throw new Error(`Completed direct-BW64 byte length is ${String(metadata.size)}, expected ${String(geometry.byteLength)}`);
+			throw new Error(`Completed direct-BW64 byte length is ${metadata.size}, expected ${geometry.byteLength}`);
 		}
 		const header = await readExact(handle, 0, geometry.headerByteLength, 'header');
 		const { riff, bext, chna } = parseAndValidateHeader(header, geometry);
@@ -332,7 +332,7 @@ function parseAndValidateChna(payload) {
 	for (let index = 0; index < entries.length; index += 1) {
 		for (const key of Object.keys(CHNA_ENTRIES[index])) {
 			if (entries[index][key] !== CHNA_ENTRIES[index][key]) {
-				throw new Error(`Completed direct-BW64 CHNA entry ${String(index + 1)} ${key} is invalid`);
+				throw new Error(`Completed direct-BW64 CHNA entry ${index + 1} ${key} is invalid`);
 			}
 		}
 	}

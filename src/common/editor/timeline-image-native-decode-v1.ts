@@ -125,7 +125,7 @@ export async function decodeFramescaperBrowserNativeImageV1(
 		const timingMode: FramescaperImageTimingModeV1 = fallbackCount === 0
 			? 'embedded' : fallbackCount === metadata.frameCount ? 'fallback' : 'mixed';
 		if (fallbackCount > 0) notices.push(
-			`${String(fallbackCount)} image frame${fallbackCount === 1 ? '' : 's'} used the five-second timing fallback.`,
+			`${fallbackCount} image frame${fallbackCount === 1 ? '' : 's'} used the five-second timing fallback.`,
 		);
 		const publication = await createFramescaperImageFramePackWithWarningsV1({
 			original: request.bytes,
@@ -205,7 +205,7 @@ function normalizeMetadata(value: unknown): FramescaperBrowserNativeImageMetadat
 
 function normalizedRgba(value: unknown, width: number, height: number, index: number): Uint8Array {
 	if (!(value instanceof Uint8Array) || value.byteLength !== width * height * 4) {
-		throw new RangeError(`Browser-native image frame ${String(index)} has an invalid RGBA extent.`);
+		throw new RangeError(`Browser-native image frame ${index} has an invalid RGBA extent.`);
 	}
 	return snapshotCanonicalRgba8V1(value, width, height);
 }

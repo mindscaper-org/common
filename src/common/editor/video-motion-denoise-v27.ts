@@ -39,7 +39,7 @@ export async function processTemporalDenoiseV1(request: Readonly<{
 		throw new RangeError('Temporal denoise neighbors exceed their bound.');
 	}
 	const neighbors = request.neighbors.map((neighbor, index) => neighborValue(
-		neighbor, current, `temporal denoise neighbor ${String(index)}`,
+		neighbor, current, `temporal denoise neighbor ${index}`,
 	));
 	const strength = bounded(request?.strength, 0, 1, 'temporal denoise strength');
 	const processCpu = () => finishDenoiseRowsCooperatively(

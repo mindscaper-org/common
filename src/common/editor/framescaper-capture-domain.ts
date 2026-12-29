@@ -190,8 +190,8 @@ export function normalizeCaptureSelectedSources(
 	const sourceIds = new Set<string>();
 	const roles = new Set<CaptureSourceRole>();
 	const sources = values.map((sourceValue, index): Readonly<CaptureSelectedSource> => {
-		const source = dataRecord(sourceValue, `Capture selected sources[${String(index)}]`);
-		closedKeys(source, `Capture selected sources[${String(index)}]`, ['sourceId', 'role']);
+		const source = dataRecord(sourceValue, `Capture selected sources[${index}]`);
+		closedKeys(source, `Capture selected sources[${index}]`, ['sourceId', 'role']);
 		const sourceId = canonicalString(source.sourceId, 'Capture source ID', 256);
 		const role = enumValue(source.role, CAPTURE_SOURCE_ROLES, 'Capture source role');
 		if (sourceIds.has(sourceId)) throw new RangeError(`Duplicate capture source ID ${sourceId}.`);
@@ -253,7 +253,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 		throw new TypeError(`${name} must be a standard dense array.`);
 	}
 	if (value.length > maximumLength) {
-		throw new RangeError(`${name} exceeds the ${String(maximumLength)} item limit.`);
+		throw new RangeError(`${name} exceeds the ${maximumLength} item limit.`);
 	}
 	for (let index = 0; index < value.length; index += 1) {
 		if (!Object.hasOwn(value, index)) throw new TypeError(`${name} must be dense.`);

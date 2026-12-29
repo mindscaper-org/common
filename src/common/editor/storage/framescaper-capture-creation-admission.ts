@@ -220,7 +220,7 @@ function closedArray(value: unknown, name: string): readonly unknown[] {
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);
 	}

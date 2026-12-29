@@ -83,7 +83,7 @@ export function projectFeatureVideoEffectPlaybackBypass<Project extends object>(
 	const clipsValue = dataProperty(projectRecord, 'clips', 'project');
 	const clips = Array.isArray(clipsValue) ? clipsValue.map((clip, index) => {
 		if (!isRecord(clip)) return clip;
-		const clipName = `project.clips[${String(index)}]`;
+		const clipName = `project.clips[${index}]`;
 		if (dataProperty(clip, 'kind', clipName) !== 'video') return clip;
 		const projected = projectClip(
 			clip,
@@ -105,7 +105,7 @@ export function projectFeatureVideoEffectPlaybackBypass<Project extends object>(
 		if (Array.isArray(binClipsValue)) {
 			const binClips = binClipsValue.map((clip, index) => {
 				if (!isRecord(clip)) return clip;
-				const clipName = `project.projectBin.clips[${String(index)}]`;
+				const clipName = `project.projectBin.clips[${index}]`;
 				if (dataProperty(clip, 'kind', clipName) !== 'video') return clip;
 				const projected = projectClip(
 					clip,
@@ -154,7 +154,7 @@ function projectClip(
 	let clipId: string | null = null;
 	const effects = effectsValue.map((value, index) => {
 		if (!isRecord(value)) return value;
-		const effectName = `${clipName} effect ${String(index)}`;
+		const effectName = `${clipName} effect ${index}`;
 		const effectType = dataProperty(value, 'type', effectName);
 		if (typeof effectType !== 'string' || !VIDEO_EFFECT_TYPE_SET.has(effectType)) return value;
 		if (dataProperty(value, 'enabled', effectName) === false) return value;

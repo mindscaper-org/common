@@ -183,5 +183,5 @@ function projectRecord(value: unknown, name: string): DataRecord {
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => projectRecord(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => projectRecord(candidate, `${name}[${index}]`));
 }

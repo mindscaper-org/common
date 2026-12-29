@@ -326,12 +326,12 @@ function reportSubject(value: unknown): DeliveryReportSubject {
 }
 
 function reportItem(value: unknown, index: number): DeliveryReportItem {
-	const candidate = plainRecord(value, `Soundscaper delivery report item ${String(index)}`);
+	const candidate = plainRecord(value, `Soundscaper delivery report item ${index}`);
 	const hasMessage = Object.hasOwn(candidate, 'message');
 	const row = closedRecord(
 		candidate,
 		hasMessage ? ITEM_WITH_MESSAGE_FIELDS : ITEM_FIELDS,
-		`Soundscaper delivery report item ${String(index)}`,
+		`Soundscaper delivery report item ${index}`,
 	);
 	const disposition = member(row.disposition, DISPOSITIONS, 'report item disposition');
 	const message = hasMessage ? boundedText(row.message, 4_096, 'report item message') : null;

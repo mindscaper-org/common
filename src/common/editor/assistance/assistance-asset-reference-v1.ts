@@ -247,7 +247,7 @@ export function validateAssistanceAssetSourceBindingsV1(
 	sourcesValue: unknown,
 ): true {
 	if (!Array.isArray(sourcesValue)) throw new TypeError('project.sources must be an array.');
-	const sources = sourcesValue.map((value, index) => dataRecord(value, `project.sources[${String(index)}]`));
+	const sources = sourcesValue.map((value, index) => dataRecord(value, `project.sources[${index}]`));
 	const sourceById = new Map<unknown, Readonly<Record<string, unknown>>>();
 	for (const source of sources) {
 		const id = data(source, 'id', 'project source');

@@ -18,7 +18,7 @@ export function offsetAepTextAnchor(anchor: MotionVector3Property, offset: reado
 	return { ...anchor, value, curves };
 }
 export function convertAepText(layer: AepLayer, comp: AepComposition, fonts: readonly NativeAepFontBinding[], context: AepConversionContext): Readonly<{ content: MotionLayerContent; offset: readonly [number, number] }> {
-	const scope = `item-${String(comp.id)}-layer-${String(layer.id)}`;
+	const scope = `item-${comp.id}-layer-${layer.id}`;
 	try {
 		const text = readAepText(layer); if (!text) throw new TypeError('Native text document is missing.');
 		for (const message of text.limitations) context.note(scope, 'Source Text', 'text-layout', message);

@@ -90,7 +90,7 @@ export function resolveScapeCurrentProjectSchemaVersion(
 ): typeof PROJECT_SCHEMA_VERSION {
 	const value = options.currentProjectSchemaVersion ?? PROJECT_SCHEMA_VERSION;
 	if (value !== PROJECT_SCHEMA_VERSION) {
-		throw new TypeError(`The Scape baseline project schema version must be ${String(PROJECT_SCHEMA_VERSION)}.`);
+		throw new TypeError(`The Scape baseline project schema version must be ${PROJECT_SCHEMA_VERSION}.`);
 	}
 	return value;
 }

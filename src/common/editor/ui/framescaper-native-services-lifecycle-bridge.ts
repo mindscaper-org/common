@@ -237,7 +237,7 @@ function queueEnqueueRequest(value: unknown): FramescaperNativeQueueEnqueueRende
 	if (envelope.planVersion >= 9 && envelope.planVersion !== 14) {
 		if (derivedInputStageId !== null) {
 			throw new TypeError(
-				`Unified V${String(envelope.planVersion)} queue requests cannot name a derived-input stage.`,
+				`Unified V${envelope.planVersion} queue requests cannot name a derived-input stage.`,
 			);
 		}
 	} else {
@@ -246,7 +246,7 @@ function queueEnqueueRequest(value: unknown): FramescaperNativeQueueEnqueueRende
 			: envelope.planVersion === 7 || envelope.summary.includesAudio;
 		if ((derivedInputStageId !== null) !== stageRequired) {
 			throw new TypeError(stageRequired
-				? `This selected V${String(envelope.planVersion)} queue request requires one durable derived-input stage.`
+				? `This selected V${envelope.planVersion} queue request requires one durable derived-input stage.`
 				: taskKind === 'proxy-generation'
 					? 'Selected V14 proxy generation cannot name a derived-input stage.'
 					: 'A silent selected-V20 V8 queue request cannot name a derived-input stage.');

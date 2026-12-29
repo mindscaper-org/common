@@ -16,7 +16,7 @@ export function normalizeProjectSampleRate(value: unknown): number {
 	}
 	if (!isAudioEditorProjectSampleRate(value)) {
 		throw new RangeError(
-			`project.sampleRate must be between ${String(AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE)} and ${String(AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE)}.`,
+			`project.sampleRate must be between ${AUDIO_EDITOR_PROJECT_MINIMUM_SAMPLE_RATE} and ${AUDIO_EDITOR_PROJECT_MAXIMUM_SAMPLE_RATE}.`,
 		);
 	}
 	return Number(value);

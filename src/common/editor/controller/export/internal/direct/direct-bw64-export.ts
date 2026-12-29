@@ -178,7 +178,7 @@ function directBw64Plan(value: Readonly<Record<string, unknown>>): value is Read
 		|| Number(plan.outputFileBytesPerRender) <= 0
 		|| (bitDepth !== 16 && bitDepth !== 20 && bitDepth !== 24)
 		|| encoding?.floatingPoint !== false
-		|| encoding.sampleFormat !== `int${String(bitDepth)}`) {
+		|| encoding.sampleFormat !== `int${bitDepth}`) {
 		return false;
 	}
 	const adm = canonicalAuthoredAdmPlan(plan.adm);

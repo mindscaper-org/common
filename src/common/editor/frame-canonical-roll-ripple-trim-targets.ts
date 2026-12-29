@@ -139,7 +139,7 @@ function rippleSuffixClosure(
 			for (const item of frameCanonicalTrackSpans(index, trackId)) {
 				if (edgeIds.has(item.clipId)) continue;
 				if (item.timelineStart < cut && item.timelineEnd > cut) {
-					throw new RangeError(`Clip ${item.clipId} straddles ripple suffix cut ${String(cut)}.`);
+					throw new RangeError(`Clip ${item.clipId} straddles ripple suffix cut ${cut}.`);
 				}
 				if (item.timelineStart >= cut && !shiftedIds.has(item.clipId)) {
 					shiftedIds.add(item.clipId);

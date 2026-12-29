@@ -22,8 +22,8 @@ const results = [];
 for (const [index, shell] of shells.entries()) {
 	if (!existsSync(shell)) continue;
 	for (const explicit of [false, true]) {
-		const resultPath = join(directory, `result-${String(index)}-${String(explicit)}.txt`);
-		const makefile = join(directory, `probe-${String(index)}-${String(explicit)}.mk`);
+		const resultPath = join(directory, `result-${index}-${explicit}.txt`);
+		const makefile = join(directory, `probe-${index}-${explicit}.mk`);
 		const invocation = `${explicit ? `${quote(shell)} ` : ''}${quote(script)} ${quote(resultPath)} ${args.join(' ')}`;
 		writeFileSync(makefile, `all:\n\t@${invocation}\n`);
 		const run = spawnSync(make, ['-f', makefile, `SHELL=${forward(shell)}`, '.SHELLFLAGS=-e -c'], {

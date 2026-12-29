@@ -310,7 +310,7 @@ async function applyRuntimeCors({ bucket, jurisdiction, bytes, repositoryRoot })
 			...(jurisdiction ? ['--jurisdiction', jurisdiction] : []),
 		], { cwd: resolve(repositoryRoot), stdio: 'inherit' });
 		if (result.error) throw result.error;
-		assert(result.status === 0, `Applying runtime CORS failed with status ${String(result.status)}`);
+		assert(result.status === 0, `Applying runtime CORS failed with status ${result.status}`);
 	} finally {
 		await rm(temporaryRoot, { recursive: true, force: true });
 	}
@@ -329,7 +329,7 @@ async function purgeCloudflareUrls(urls) {
 		});
 		const result = await response.json().catch(() => null);
 		assert(response.ok && result?.success === true,
-			`Cloudflare runtime cache purge failed (${String(response.status)})`);
+			`Cloudflare runtime cache purge failed (${response.status})`);
 	}
 }
 

@@ -88,7 +88,7 @@ function sessionSnapshotLabels(snapshots: readonly SessionSnapshot[], locale: st
 		if (counts.get(name) === 1) return name;
 		const dateLabel = `${name} (${new Date(createdAt).toLocaleString(locale)})`;
 		let label = dateLabel;
-		for (let suffix = 2; used.has(label); suffix += 1) label = `${dateLabel} (${String(suffix)})`;
+		for (let suffix = 2; used.has(label); suffix += 1) label = `${dateLabel} (${suffix})`;
 		used.add(label);
 		return label;
 	});

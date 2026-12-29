@@ -107,7 +107,7 @@ export function addDeliveryReportItem(
 		throw new TypeError('Delivery report items require a code.');
 	}
 	if (!DELIVERY_DISPOSITIONS.includes(item.disposition)) {
-		throw new TypeError(`Unsupported delivery disposition: ${String(item.disposition)}.`);
+		throw new TypeError(`Unsupported delivery disposition: ${item.disposition}.`);
 	}
 	const normalized: DeliveryReportItem = Object.freeze({
 		code: item.code,

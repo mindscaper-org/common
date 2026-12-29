@@ -66,7 +66,7 @@ export function createGrayVideoFrameV1(value: Readonly<{
 	for (let index = 0; index < width * height; index += 1) {
 		const sample = sourceSamples[index];
 		if (typeof sample !== 'number' || !(sample >= 0 && sample <= 1)) {
-			throw new RangeError(`gray frame sample ${String(index)} is outside its finite bound.`);
+			throw new RangeError(`gray frame sample ${index} is outside its finite bound.`);
 		}
 		samples.push(sample === 0 ? 0 : sample);
 	}
@@ -139,7 +139,7 @@ function trackPyramidalLucasKanade(
 	if (!Array.isArray(featuresValue) || featuresValue.length > MAXIMUM_FEATURES) {
 		throw new RangeError('Lucas-Kanade features exceed their bound.');
 	}
-	const features = featuresValue.map((feature, index) => featureValue(feature, `Lucas-Kanade feature ${String(index)}`));
+	const features = featuresValue.map((feature, index) => featureValue(feature, `Lucas-Kanade feature ${index}`));
 	const windowRadius = boundedInteger(options?.windowRadius, 1, 32, 'Lucas-Kanade window radius');
 	const requestedLevels = boundedInteger(options?.pyramidLevels, 1, 8, 'Lucas-Kanade pyramid levels');
 	const maximumIterations = boundedInteger(options?.maximumIterations, 1, 64, 'Lucas-Kanade iteration count');
@@ -189,7 +189,7 @@ export function estimateSimilarityRansacV1(
 ): VideoSimilarityTransformV1 {
 	if (!Array.isArray(matchesValue) || matchesValue.length < 2
 		|| matchesValue.length > VIDEO_MOTION_MAXIMUM_RANSAC_MATCHES_V1) {
-		throw new RangeError(`Similarity RANSAC requires 2 through ${String(VIDEO_MOTION_MAXIMUM_RANSAC_MATCHES_V1)} matches.`);
+		throw new RangeError(`Similarity RANSAC requires 2 through ${VIDEO_MOTION_MAXIMUM_RANSAC_MATCHES_V1} matches.`);
 	}
 	const matches = matchesValue.map((match, index) => matchValue(match, index));
 	const threshold = bounded(options?.inlierThreshold, Number.EPSILON, 1_000_000, 'RANSAC inlier threshold');
@@ -477,12 +477,12 @@ function featureValue(value: unknown, name: string): ShiTomasiFeatureV1 {
 }
 
 function matchValue(value: unknown, index: number): VideoPointMatchV1 {
-	if (!value || typeof value !== 'object') throw new TypeError(`RANSAC match ${String(index)} must be an object.`);
+	if (!value || typeof value !== 'object') throw new TypeError(`RANSAC match ${index} must be an object.`);
 	const candidate = value as Partial<VideoPointMatchV1>;
 	return Object.freeze({
-		source: pointValueChecked(candidate.source, `RANSAC match ${String(index)} source`),
-		target: pointValueChecked(candidate.target, `RANSAC match ${String(index)} target`),
-		confidence: bounded(candidate.confidence, Number.EPSILON, 1, `RANSAC match ${String(index)} confidence`),
+		source: pointValueChecked(candidate.source, `RANSAC match ${index} source`),
+		target: pointValueChecked(candidate.target, `RANSAC match ${index} target`),
+		confidence: bounded(candidate.confidence, Number.EPSILON, 1, `RANSAC match ${index} confidence`),
 	});
 }
 

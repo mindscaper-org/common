@@ -193,11 +193,11 @@ function normalizeLane(
 		throw new RangeError(`${name}.segments must contain exactly one fewer entry than points.`);
 	}
 	const points = pointValues.map((candidate, index) => normalizePoint(
-		candidate, timebase, `${name}.points[${String(index)}]`,
+		candidate, timebase, `${name}.points[${index}]`,
 	));
 	assertOrderedUniquePoints(points, timebase, name);
 	for (const [index, candidate] of segmentValues.entries()) {
-		inspectSegment(candidate, `${name}.segments[${String(index)}]`);
+		inspectSegment(candidate, `${name}.segments[${index}]`);
 	}
 
 	const curve = points.length === 1 ? null : compileInterpolationCurve({
@@ -307,12 +307,12 @@ function validateDescriptor(
 		throw new RangeError('A discrete automation lane must use only hold segments.');
 	}
 	for (const [index, point] of points.entries()) {
-		assertValueInRange(point.value, minimum, maximum, `${name}.points[${String(index)}].value`);
+		assertValueInRange(point.value, minimum, maximum, `${name}.points[${index}].value`);
 	}
 	for (const [index, segment] of segments.entries()) {
 		if (segment.kind !== 'bezier') continue;
-		assertValueInRange(segment.control1.value, minimum, maximum, `${name}.segments[${String(index)}].control1.value`);
-		assertValueInRange(segment.control2.value, minimum, maximum, `${name}.segments[${String(index)}].control2.value`);
+		assertValueInRange(segment.control1.value, minimum, maximum, `${name}.segments[${index}].control1.value`);
+		assertValueInRange(segment.control2.value, minimum, maximum, `${name}.segments[${index}].control2.value`);
 	}
 }
 

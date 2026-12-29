@@ -28,7 +28,7 @@ export function normalizeHslMixerParamsV1(value:unknown):Readonly<Record<Key,num
 	const input=record(value===undefined?{}:value,'HSL parameters',KEYS,[]),output={} as Record<Key,number>;
 	for(const key of KEYS){
 		const value=Object.hasOwn(input,key)?field(input,key,'HSL parameters'):0,limit=key.endsWith('Hue')?180:100;
-		if(typeof value!=='number'||!Number.isFinite(value)||value < -limit||value > limit)throw new RangeError(`HSL ${key} requires -${String(limit)} through ${String(limit)}.`);
+		if(typeof value!=='number'||!Number.isFinite(value)||value < -limit||value > limit)throw new RangeError(`HSL ${key} requires -${limit} through ${limit}.`);
 		output[key]=Object.is(value,-0)?0:value;
 	}
 	return Object.freeze(output);
@@ -96,8 +96,8 @@ export function serializeHslMixerEffectToFfmpegV1(value:unknown):Readonly<{expre
 	const band=(a:Tuple,b:Tuple)=>{
 		const values=[...a,...b];let result='';
 		for(let i=7;i>=0;i--){const first=values[i]!,last=values[(i+1)%8]!,width=CENTERS[i+1]!-CENTERS[i]!;
-			const term=`${String(first)}+floor((${String(last-first)}*(ld(6)-${String(CENTERS[i])})+${String(width/2)})/${String(width)})`;
-			result=i===7?term:`if(lt(ld(6),${String(CENTERS[i+1])}),${term},${result})`;
+			const term=`${first}+floor((${last-first}*(ld(6)-${CENTERS[i]})+${width/2})/${width})`;
+			result=i===7?term:`if(lt(ld(6),${CENTERS[i+1]}),${term},${result})`;
 		}return result;
 	};
 	const prefix='st(0,r(X,Y));st(1,g(X,Y));st(2,b(X,Y));st(4,min(min(ld(0),ld(1)),ld(2)));st(3,max(max(ld(0),ld(1)),ld(2))-ld(4));';
@@ -110,7 +110,7 @@ export function serializeHslMixerEffectToFfmpegV1(value:unknown):Readonly<{expre
 	const channels=[`if(lt(${phase},65536),${top},if(lt(${phase},131072),${x},if(lt(${phase},262144),0,if(lt(${phase},327680),${x},${top}))))`,
 		`if(lt(${phase},65536),${x},if(lt(${phase},196608),${top},if(lt(${phase},262144),${x},0)))`,
 		`if(lt(${phase},131072),0,if(lt(${phase},196608),${x},if(lt(${phase},327680),${top},${x})))`];
-	const expressions=['r','g','b'].map((name,i)=>`${name}='${prefix}if(eq(ld(3),0),ld(${String(i)}),${body}clip(if(eq(ld(6),0),floor((ld(7)*ld(3)+2*ld(9)*(ld(${String(i)})-ld(4))+ld(3))/(2*ld(3))),floor((ld(7)*65536+2*(${channels[i]!})+65536)/131072)),0,255))'`);
+	const expressions=['r','g','b'].map((name,i)=>`${name}='${prefix}if(eq(ld(3),0),ld(${i}),${body}clip(if(eq(ld(6),0),floor((ld(7)*ld(3)+2*ld(9)*(ld(${i})-ld(4))+ld(3))/(2*ld(3))),floor((ld(7)*65536+2*(${channels[i]!})+65536)/131072)),0,255))'`);
 	return Object.freeze({expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true});
 }
 

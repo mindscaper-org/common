@@ -96,13 +96,13 @@ export function createAssistanceEmbeddingMatrixV1(
 	let offset = EMBEDDING_HEADER_BYTES;
 	for (const [rowIndex, vector] of draft.vectors.entries()) {
 		if (!vector || typeof vector.length !== 'number' || vector.length !== dimensions) {
-			throw new RangeError(`Embedding row ${String(rowIndex)} disagrees with its exact dimension.`);
+			throw new RangeError(`Embedding row ${rowIndex} disagrees with its exact dimension.`);
 		}
 		const row = new Float32Array(dimensions);
 		for (let column = 0; column < dimensions; column += 1) {
 			const value = vector[column];
 			if (typeof value !== 'number' || !Number.isFinite(value)) {
-				throw new RangeError(`Embedding row ${String(rowIndex)} contains a non-finite value.`);
+				throw new RangeError(`Embedding row ${rowIndex} contains a non-finite value.`);
 			}
 			const rounded = Math.fround(value);
 			row[column] = rounded === 0 ? 0 : rounded;
@@ -144,7 +144,7 @@ export function reviewAssistanceEmbeddingMatrixV1(
 		for (let column = 0; column < dimensions; column += 1) {
 			const item = view.getFloat32(offset, true);
 			if (!Number.isFinite(item) || Object.is(item, -0)) {
-				throw new RangeError(`Embedding row ${String(rowIndex)} is noncanonical or non-finite.`);
+				throw new RangeError(`Embedding row ${rowIndex} is noncanonical or non-finite.`);
 			}
 			row[column] = item;
 			offset += Float32Array.BYTES_PER_ELEMENT;
@@ -201,8 +201,8 @@ export function createAssistanceFramePackV1(
 	let priorTick = -1n;
 	for (const [index, candidate] of draft.frames.entries()) {
 		const sourceFrame = integer(candidate?.sourceFrame, 0, MAXIMUM_UINT32,
-			`frame-pack frame ${String(index)} source ordinal`);
-		const tick = canonicalTick(candidate?.presentationTick, `frame-pack frame ${String(index)}`);
+			`frame-pack frame ${index} source ordinal`);
+		const tick = canonicalTick(candidate?.presentationTick, `frame-pack frame ${index}`);
 		if (sourceFrame <= priorSourceFrame) {
 			throw new RangeError('Frame-pack source ordinals must be strictly increasing.');
 		}
@@ -210,7 +210,7 @@ export function createAssistanceFramePackV1(
 			throw new RangeError('Frame-pack presentation ticks must be strictly increasing.');
 		}
 		if (!(candidate?.rgba instanceof Uint8Array) || candidate.rgba.byteLength !== rgbaBytes) {
-			throw new RangeError(`Frame-pack frame ${String(index)} has an invalid exact RGBA length.`);
+			throw new RangeError(`Frame-pack frame ${index} has an invalid exact RGBA length.`);
 		}
 		writer.writeUint32(sourceFrame);
 		writer.writeUint64(tick);
@@ -254,9 +254,9 @@ export function reviewAssistanceFramePackV1(
 	let priorSourceFrame = -1;
 	let priorTick = -1n;
 	for (let index = 0; index < frameCount; index += 1) {
-		const sourceFrame = cursor.uint32(`frame-pack frame ${String(index)} source ordinal`);
-		const tick = cursor.uint64(`frame-pack frame ${String(index)} presentation tick`);
-		const byteLength = cursor.uint32(`frame-pack frame ${String(index)} byte length`);
+		const sourceFrame = cursor.uint32(`frame-pack frame ${index} source ordinal`);
+		const tick = cursor.uint64(`frame-pack frame ${index} presentation tick`);
+		const byteLength = cursor.uint32(`frame-pack frame ${index} byte length`);
 		if (sourceFrame <= priorSourceFrame) {
 			throw new RangeError('Frame-pack source ordinals must be strictly increasing.');
 		}
@@ -264,12 +264,12 @@ export function reviewAssistanceFramePackV1(
 			throw new RangeError('Frame-pack presentation ticks must be strictly increasing.');
 		}
 		if (tick > MAXIMUM_TICK || byteLength !== rgbaBytes) {
-			throw new RangeError(`Frame-pack frame ${String(index)} exceeds its timing or RGBA authority.`);
+			throw new RangeError(`Frame-pack frame ${index} exceeds its timing or RGBA authority.`);
 		}
 		frames.push(Object.freeze({
 			sourceFrame,
 			presentationTick: tick.toString(),
-			rgba: cursor.read(rgbaBytes, `frame-pack frame ${String(index)} RGBA body`),
+			rgba: cursor.read(rgbaBytes, `frame-pack frame ${index} RGBA body`),
 		}));
 		priorSourceFrame = sourceFrame;
 		priorTick = tick;
@@ -463,7 +463,7 @@ function assertNormalized(row: Float32Array, rowIndex: number): void {
 	let sum = 0;
 	for (const value of row) sum += value * value;
 	if (!Number.isFinite(sum) || Math.abs(Math.sqrt(sum) - 1) > UNIT_NORM_TOLERANCE) {
-		throw new RangeError(`Embedding row ${String(rowIndex)} is not L2-normalized.`);
+		throw new RangeError(`Embedding row ${rowIndex} is not L2-normalized.`);
 	}
 }
 

@@ -226,7 +226,7 @@ export function admitVampAnalyzerPcmChunk(
 	let frameCount: number | null = null;
 	const channels = record.channels.map((channel, channelIndex) => {
 		if (!(channel instanceof Float32Array)) {
-			throw new TypeError(`Vamp PCM channel ${String(channelIndex)} is not Float32 PCM.`);
+			throw new TypeError(`Vamp PCM channel ${channelIndex} is not Float32 PCM.`);
 		}
 		if (frameCount === null) frameCount = channel.length;
 		else if (frameCount !== channel.length) throw new RangeError('Vamp PCM channels have unequal frame counts.');

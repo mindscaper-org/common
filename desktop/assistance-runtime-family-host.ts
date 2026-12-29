@@ -407,7 +407,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 			}
 			slot.crashes.record();
 			settle(slot, active, failure('runtime-exit', active.request,
-				`${slot.familyId} exited unexpectedly with code ${String(code)}.`));
+				`${slot.familyId} exited unexpectedly with code ${code}.`));
 			return;
 		}
 		slot.crashes.record();

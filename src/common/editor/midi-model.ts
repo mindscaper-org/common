@@ -357,12 +357,12 @@ function record(value: unknown, name: string): Carrier {
 
 function integer(value: unknown, minimum: number, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
-		throw new RangeError(`${name} must be an integer from ${String(minimum)} to ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer from ${minimum} to ${maximum}.`);
 	}
 	return Number(value);
 }
 
 function boundedArray(value: unknown, maximum: number, name: string): readonly unknown[] {
-	if (!Array.isArray(value) || value.length > maximum) throw new RangeError(`${name} must be an array with at most ${String(maximum)} entries.`);
+	if (!Array.isArray(value) || value.length > maximum) throw new RangeError(`${name} must be an array with at most ${maximum} entries.`);
 	return value;
 }

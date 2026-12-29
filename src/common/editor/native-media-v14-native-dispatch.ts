@@ -230,7 +230,7 @@ export function nativeMediaV14DecodeDispatch(
 	profileId: NativeMediaV14DecodeProfileId,
 ): NativeMediaV14DecodeDispatchV1 {
 	const row = DECODERS.find(({ id }) => id === profileId);
-	if (!row) throw new RangeError(`Unknown selected V14 decode profile ${String(profileId)}.`);
+	if (!row) throw new RangeError(`Unknown selected V14 decode profile ${profileId}.`);
 	return row;
 }
 
@@ -238,7 +238,7 @@ export function nativeMediaV14EncodeDispatch(
 	profileId: NativeMediaV14EncodeProfileId,
 ): NativeMediaV14EncodeDispatchV1 {
 	const row = ENCODERS.find(({ id }) => id === profileId);
-	if (!row) throw new RangeError(`Unknown selected V14 encode profile ${String(profileId)}.`);
+	if (!row) throw new RangeError(`Unknown selected V14 encode profile ${profileId}.`);
 	return row;
 }
 

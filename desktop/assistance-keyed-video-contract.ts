@@ -51,8 +51,8 @@ export function keyedVideoEncodeArguments(
 ): readonly string[] {
 	return guardExternalFfmpegVideoArguments([
 		'-nostdin', '-y', '-f', 'rawvideo', '-pixel_format', 'rgba',
-		'-video_size', `${String(plan.width)}x${String(plan.height)}`,
-		'-framerate', `${String(plan.frameRate.num)}/${String(plan.frameRate.den)}`, '-i', 'pipe:3',
+		'-video_size', `${plan.width}x${plan.height}`,
+		'-framerate', `${plan.frameRate.num}/${plan.frameRate.den}`, '-i', 'pipe:3',
 		'-map', '0:v:0', '-an', '-sn', '-dn', '-map_metadata', '-1',
 		'-vf', 'split=2[c][a];[c]format=yuv420p[y];[a]alphaextract[alpha];[y][alpha]alphamerge',
 		'-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-lossless', '1', '-auto-alt-ref', '0',

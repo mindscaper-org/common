@@ -167,7 +167,7 @@ export function historyLimit<Command, Options extends EditorHistoryCommandOption
 		|| (maximum !== undefined && Number(value) > maximum)) {
 		throw new RangeError(maximum === undefined
 			? `A ${revision.label} history limit must be a positive safe integer.`
-			: `A ${revision.label} history limit must be from 1 through ${String(maximum)}.`);
+			: `A ${revision.label} history limit must be from 1 through ${maximum}.`);
 	}
 	return Number(value);
 }

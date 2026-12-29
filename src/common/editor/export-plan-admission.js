@@ -52,7 +52,7 @@ export function assertSoundscaperEffectChannelSafety(project, mode, outputs = []
 	if (!issues.length) return;
 	throw new Error(`Multichannel audio export cannot use effects that change terminal channel width: ${issues
 		.map(({ effectType, scope, targetId, channelCount }) => (
-			`${effectType} on ${scope}${targetId ? ` ${targetId}` : ''} (${String(channelCount)} channels)`
+			`${effectType} on ${scope}${targetId ? ` ${targetId}` : ''} (${channelCount} channels)`
 		))
 		.join(', ')}.`);
 }

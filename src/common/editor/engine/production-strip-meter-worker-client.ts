@@ -182,7 +182,7 @@ function prepareSamples(value: unknown): Readonly<{
 	const strips = new Set<string>();
 	const transfer: ArrayBuffer[] = [];
 	const samples = values.map((value, index) => {
-		const name = `production strip meter samples[${String(index)}]`;
+		const name = `production strip meter samples[${index}]`;
 		const sample = readClosedDomainRecord(value, name, ['strip', 'channelLabels', 'channels']);
 		const strip = normalizeStripRef(readClosedDomainField(sample, 'strip', name));
 		const key = canonicalStripRefKey(strip);
@@ -228,7 +228,7 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 		0, PRODUCTION_STRIP_METER_WORKER_MAXIMUM_STRIPS);
 	const seen = new Set<string>();
 	return Object.freeze(values.map((value, index) => {
-		const name = `production strip meter snapshot[${String(index)}]`;
+		const name = `production strip meter snapshot[${index}]`;
 		const entry = readClosedDomainRecord(value, name,
 			['strip', 'sequence', 'channelCount', 'channels', 'correlation', 'phaseDegrees']);
 		const strip = normalizeStripRef(readClosedDomainField(entry, 'strip', name));
@@ -244,7 +244,7 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 			`${name}.channels`, 1, 32);
 		if (channelCount !== rawChannels.length) throw new TypeError('The meter worker returned mismatched channels.');
 		const channels = rawChannels.map((raw, channelIndex) => {
-			const channelName = `${name}.channels[${String(channelIndex)}]`;
+			const channelName = `${name}.channels[${channelIndex}]`;
 			const channel = readClosedDomainRecord(raw, channelName, ['label', 'peak', 'rms']);
 			const label = readClosedDomainField(channel, 'label', channelName);
 			const peak = readClosedDomainField(channel, 'peak', channelName);

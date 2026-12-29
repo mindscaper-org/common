@@ -97,7 +97,7 @@ function auditArtifact(wasm, manifest, findings) {
 	if (wasm.includes(Buffer.from(root))) findings.push('Ogg Opus artifact embeds the local checkout path.');
 	try {
 		const memories = readDefinedMemoryLimits(wasm);
-		if (memories.length !== 1) findings.push(`Expected one Ogg Opus WASM memory, found ${String(memories.length)}.`);
+		if (memories.length !== 1) findings.push(`Expected one Ogg Opus WASM memory, found ${memories.length}.`);
 		else {
 			const [memory] = memories;
 			if (memory.memory64 || memory.shared) findings.push('Ogg Opus WASM memory is shared or memory64.');
@@ -238,6 +238,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 		process.stderr.write(`${result.findings.join('\n')}\n`);
 		process.exitCode = 1;
 	} else {
-		process.stdout.write(`Ogg Opus WASM audit passed (${String(result.wasmBytes)} bytes, ${result.wasmSha256}).\n`);
+		process.stdout.write(`Ogg Opus WASM audit passed (${result.wasmBytes} bytes, ${result.wasmSha256}).\n`);
 	}
 }

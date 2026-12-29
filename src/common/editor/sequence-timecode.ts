@@ -59,7 +59,7 @@ export function sequenceTimecodeFrameRate(rate: SequenceRationalRate): number {
 
 /** Whether a rational rate may carry the drop-frame flag. */
 export function isSequenceDropFrameRate(rate: SequenceRationalRate): boolean {
-	return DROP_FRAME_RATE_SET.has(`${String(rate?.num)}/${String(rate?.den)}`);
+	return DROP_FRAME_RATE_SET.has(`${rate?.num}/${rate?.den}`);
 }
 
 /** Resolve the label geometry of one rate, rejecting an illegal drop-frame pairing. */
@@ -178,7 +178,7 @@ export function parseSequenceTimecode(
 ): SequenceTimecode {
 	const { nominalRate, droppedLabels } = sequenceTimecodeGeometry(rate, dropFrame);
 	const match = TIMECODE_PATTERN.exec(String(value ?? '').trim());
-	if (!match) throw new RangeError(`Unsupported timecode: ${String(value)}.`);
+	if (!match) throw new RangeError(`Unsupported timecode: ${value}.`);
 	const timecode = Object.freeze({
 		negative: match[1] === '-',
 		hours: Number(match[2]),

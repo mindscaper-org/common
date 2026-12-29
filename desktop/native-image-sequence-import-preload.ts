@@ -73,7 +73,7 @@ export function createFramescaperNativeImageSequenceImportPreloadTransport(
 			const request = chunkRequest(value);
 			const digest = createHash('sha256').update(request.bytes).digest('hex');
 			const streamId = createHash('sha256').update(
-				`${request.transactionId}:${request.asset}:${String(request.offset)}:${digest}`,
+				`${request.transactionId}:${request.asset}:${request.offset}:${digest}`,
 			).digest('hex').slice(0, 40);
 			const binding = Object.freeze({
 				dataPlaneVersion: HELPER_DATA_PLANE_VERSION,

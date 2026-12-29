@@ -99,7 +99,7 @@ function assertNeutralAudio(item: FrameCanonicalTrimParticipant): void {
 	let priorFrame = -1;
 	for (const [index, value] of clip.envelope.entries()) {
 		if (!value || typeof value !== 'object' || Array.isArray(value)) {
-			throw new TypeError(`Audio clip ${item.clipId}.envelope[${String(index)}] must be an object.`);
+			throw new TypeError(`Audio clip ${item.clipId}.envelope[${index}] must be an object.`);
 		}
 		const point = value as FrameTrimDataRecord;
 		if (!Number.isSafeInteger(point.frame) || Number(point.frame) < 0

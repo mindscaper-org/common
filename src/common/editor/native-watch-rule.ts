@@ -167,7 +167,7 @@ function resolveDepth(value: number | undefined, recursive: boolean): number {
 	const depth = value ?? NATIVE_WATCH_DEFAULT_DEPTH;
 	if (!Number.isSafeInteger(depth) || depth < 1 || depth > NATIVE_WATCH_MAXIMUM_DEPTH) {
 		throw new NativeWatchRuleError(
-			`A recursive watch rule depth must be between 1 and ${String(NATIVE_WATCH_MAXIMUM_DEPTH)}.`,
+			`A recursive watch rule depth must be between 1 and ${NATIVE_WATCH_MAXIMUM_DEPTH}.`,
 		);
 	}
 	return depth;

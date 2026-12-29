@@ -55,7 +55,7 @@ export function convertMotionAeGaussianEffects(layer: MotionAeLayer, rate: Ratio
 		const issue = (propertyPath: string, message: string) => report.push({ scopeId: layer.id, propertyPath, code: 'effect-mapping', status: 'unsupported', message });
 		if (root.kind !== 'group' || root.children.length > 32) { issue('ADBE Effect Parade', 'Effect inventory exceeds the bounded editable capability. Use complete rendered fallback.'); continue; }
 		for (let index = 0; index < root.children.length; index++) {
-			const source = root.children[index]!, location = `ADBE Effect Parade/${String(index)}:${source.matchName}`;
+			const source = root.children[index]!, location = `ADBE Effect Parade/${index}:${source.matchName}`;
 			try {
 				if (!profile) throw new Error('Choose an explicitly reviewed Gaussian profile before editable effect conversion. Complete rendered fallback is available.');
 				if (typeof layer.effectsActive !== 'boolean' || layer.threeD || layer.adjustment || layer.compositing?.preserveTransparency !== false || layer.compositing.collapseTransformation !== false) throw new Error('Gaussian mapping requires captured effect switches and neutral 2D layer compositing.');

@@ -33,7 +33,7 @@ function numericMap(properties: readonly MotionAeProperty[], groupName: string):
 	} return values;
 }
 function required(values: Map<string, Numeric>, name: string, size: number): Numeric {
-	const value = values.get(name); if (!value || value.value.length !== size) throw new Error(`Captured ${name} requires ${String(size)} dimensions.`); return value;
+	const value = values.get(name); if (!value || value.value.length !== size) throw new Error(`Captured ${name} requires ${size} dimensions.`); return value;
 }
 function fixed(value: Numeric, expected?: readonly number[]): boolean {
 	return !value.keys.length && !value.samples && !value.expression?.enabled && (!expected || value.value.length === expected.length && value.value.every((number, axis) => number === expected[axis]));

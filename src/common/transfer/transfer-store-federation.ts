@@ -550,5 +550,5 @@ function projectSchemaIdentityKey(identity: ProjectSchemaIdentity): string {
 		|| !Number.isSafeInteger(identity.schemaVersion) || identity.schemaVersion < 1) {
 		throw new TypeError('A transfer home requires a valid project schema identity.');
 	}
-	return `${identity.schemaFamily}:${String(identity.schemaVersion)}`;
+	return `${identity.schemaFamily}:${identity.schemaVersion}`;
 }

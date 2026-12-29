@@ -151,7 +151,7 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 	options: XmlParseOptions = {}): XmlDocumentResult {
 	if (typeof text !== 'string') throw new TypeError('An XML document must be a string.');
 	if (utf8ByteLength(text) > limits.maximumBytes) {
-		return { error: new RangeError(`The XML document exceeds the ${String(limits.maximumBytes)}-byte limit.`) };
+		return { error: new RangeError(`The XML document exceeds the ${limits.maximumBytes}-byte limit.`) };
 	}
 	const parser = new SaxesParser({ xmlns: false, position: true });
 	const stack: OpenElement[] = [];
@@ -171,11 +171,11 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 		if (failure) return;
 		elements += 1;
 		if (elements > limits.maximumElements) {
-			fail(new RangeError(`The XML document exceeds ${String(limits.maximumElements)} elements.`));
+			fail(new RangeError(`The XML document exceeds ${limits.maximumElements} elements.`));
 			return;
 		}
 		if (stack.length >= limits.maximumDepth) {
-			fail(new RangeError(`The XML document nests deeper than ${String(limits.maximumDepth)} levels.`));
+			fail(new RangeError(`The XML document nests deeper than ${limits.maximumDepth} levels.`));
 			return;
 		}
 		if (root && stack.length === 0) {
@@ -192,7 +192,7 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 		if (!open) return;
 		open.textBytes += utf8ByteLength(value);
 		if (open.textBytes > limits.maximumTextBytes) {
-			fail(new RangeError(`An XML element carries more than ${String(limits.maximumTextBytes)} bytes of text.`));
+			fail(new RangeError(`An XML element carries more than ${limits.maximumTextBytes} bytes of text.`));
 			return;
 		}
 		open.text.push(value);

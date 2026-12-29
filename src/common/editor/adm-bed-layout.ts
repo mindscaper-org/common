@@ -170,7 +170,7 @@ export function isAdmBedLayout(value: unknown): value is AdmBedLayout {
 
 export function admBedLayoutDefinition(layoutName: AdmBedLayout): AdmBedLayoutDefinition {
 	const definition = ADM_BED_LAYOUT_DEFINITIONS[layoutName];
-	if (!definition) throw new RangeError(`Unsupported ADM bed layout: ${String(layoutName)}.`);
+	if (!definition) throw new RangeError(`Unsupported ADM bed layout: ${layoutName}.`);
 	return definition;
 }
 
@@ -180,7 +180,7 @@ export function admBedSpeakers(layoutName: AdmBedLayout): readonly AdmBedSpeaker
 
 export function admBedChannelOrder(layoutName: AdmBedLayout): readonly AdmBedChannel[] {
 	const order = CHANNEL_ORDER[layoutName];
-	if (!order) throw new RangeError(`Unsupported ADM bed layout: ${String(layoutName)}.`);
+	if (!order) throw new RangeError(`Unsupported ADM bed layout: ${layoutName}.`);
 	return order;
 }
 

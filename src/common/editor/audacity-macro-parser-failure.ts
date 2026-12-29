@@ -18,7 +18,7 @@ export function audacityMacroParserFailure<Failure extends Error>(error: Failure
 }
 export function macroSyntaxError(lineNumber: number, message: string, cause?: unknown,
 	reason: AudacityMacroFailureReason = 'PARAMETERS', parameter = ''): SyntaxError {
-	return audacityMacroParserFailure(new SyntaxError(`Invalid effect macro line ${String(lineNumber)}: ${message}`,
+	return audacityMacroParserFailure(new SyntaxError(`Invalid effect macro line ${lineNumber}: ${message}`,
 		cause ? { cause } : undefined), reason, lineNumber, parameter);
 }
 export function audacityMacroFileLimitError(): RangeError {

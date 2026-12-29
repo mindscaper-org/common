@@ -162,10 +162,10 @@ function createCommand(
 	if (orderedSources.length < 2) return null;
 	const existingIds = new Set(groups.map(({ id }) => id));
 	let suffix = 1;
-	let groupId = `multicamera-${clipId}-${String(suffix)}`;
-	while (existingIds.has(groupId)) { suffix += 1; groupId = `multicamera-${clipId}-${String(suffix)}`; }
+	let groupId = `multicamera-${clipId}-${suffix}`;
+	while (existingIds.has(groupId)) { suffix += 1; groupId = `multicamera-${clipId}-${suffix}`; }
 	const members = Object.freeze(orderedSources.map((source, index) => Object.freeze({
-		id: `${groupId}-camera-${String(index + 1)}`,
+		id: `${groupId}-camera-${index + 1}`,
 		groupId,
 		sourceId: String(source.id),
 		syncOffsetSamples: 0,

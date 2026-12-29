@@ -49,7 +49,7 @@ export function shiftAutomationLaneCurveV21(curve: EditableAutomationCurveV21, t
 		const beat = toBeat(position);
 		if (curve.points.some(point => compareFractions(point.position, beat) === 0)) continue;
 		if (curve.points.length >= AUTOMATION_LANE_MAXIMUM_POINTS_V21) throw new RangeError('An automation interval edit cannot exceed the 4096-point lane cap.');
-		curve = split(curve, frame, mint(`tempo-shift-${String(frame)}`));
+		curve = split(curve, frame, mint(`tempo-shift-${frame}`));
 	}
 	return mapCurve(curve, position => toBeat(addFractions(toFrame(position), delta)));
 }

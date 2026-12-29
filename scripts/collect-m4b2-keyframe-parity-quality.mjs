@@ -147,7 +147,7 @@ export function createPendingM4B2KeyframeParityResult(input, inputConfig) {
 	let renderedConsumerOperations = 0;
 	for (const [caseIndex, caseValue] of cases.entries()) {
 		const definition = CASE_DEFINITIONS[caseIndex];
-		const path = `diagnostic.cases[${String(caseIndex)}]`;
+		const path = `diagnostic.cases[${caseIndex}]`;
 		const candidate = exactRecord(caseValue, [
 			'clipId', 'curveKind', 'id', 'presentationClass', 'presentationIdentity', 'queries', 'targetId',
 		], path);
@@ -160,7 +160,7 @@ export function createPendingM4B2KeyframeParityResult(input, inputConfig) {
 		const queries = exactArray(candidate.queries, QUERY_DEFINITIONS.length, `${path}.queries`);
 		for (const [queryIndex, queryValue] of queries.entries()) {
 			const expectedQuery = definition.queries[queryIndex];
-			const queryPath = `${path}.queries[${String(queryIndex)}]`;
+			const queryPath = `${path}.queries[${queryIndex}]`;
 			const query = exactRecord(queryValue, [
 				'frameIndex', 'id', 'offline', 'offlineBase64', 'offlinePresentation',
 				'position', 'preview', 'previewBase64', 'previewPresentation',

@@ -311,7 +311,7 @@ export function nativeMediaImageSequenceDecodeRequestV25(
 	const source = normalizeNativeMediaImageSequenceSourceV25(sourceValue);
 	const pattern = `${source.stem}${source.frameNumberWidth === 0
 		? '%d'
-		: `%0${String(source.frameNumberWidth)}d`}.${source.extension}`;
+		: `%0${source.frameNumberWidth}d`}.${source.extension}`;
 	return Object.freeze({
 		kind: 'native-image-sequence-decode-v1',
 		profileId: decodeProfileId(source.extension),
@@ -376,7 +376,7 @@ export async function runFramescaperImageSequenceImportV25(
 }
 
 function normalizeInventoryEntry(value: unknown, index: number): NativeMediaImageSequenceInventoryEntryV25 {
-	const entry = closedRecord(value, ENTRY_KEYS, `image-sequence inventory entry ${String(index)}`);
+	const entry = closedRecord(value, ENTRY_KEYS, `image-sequence inventory entry ${index}`);
 	return Object.freeze({
 		fileName: plainFileName(entry.fileName),
 		frameNumber: nonNegativeInteger(entry.frameNumber, 'inventory frameNumber', 1_000_000_000),

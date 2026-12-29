@@ -127,7 +127,7 @@ export function normalizeTransientAnalysisAlgorithm(
 	const id = nonEmptyString(candidate.id, 'A transient analysis algorithm id is required.');
 	if (id.length > MAXIMUM_ALGORITHM_ID_CHARACTERS) {
 		throw new RangeError(
-			`A transient analysis algorithm id cannot exceed ${String(MAXIMUM_ALGORITHM_ID_CHARACTERS)} characters.`,
+			`A transient analysis algorithm id cannot exceed ${MAXIMUM_ALGORITHM_ID_CHARACTERS} characters.`,
 		);
 	}
 	const revision = positiveSafeInteger(candidate.revision, 'algorithm revision');
@@ -282,14 +282,14 @@ function normalizeTransients(
 	const normalized: Readonly<PcmTransient>[] = [];
 	let previousFrame = -1;
 	for (const [index, item] of values.entries()) {
-		const candidate = closedRecord(item, TRANSIENT_KEYS, `transient analysis point ${String(index)}`);
+		const candidate = closedRecord(item, TRANSIENT_KEYS, `transient analysis point ${index}`);
 		const sourceFrame = nonNegativeSafeInteger(
 			candidate.sourceFrame,
-			`transient analysis point ${String(index)} sourceFrame`,
+			`transient analysis point ${index} sourceFrame`,
 		);
 		const strength = finiteStrength(candidate.strength, index);
 		if (sourceFrame < range.startFrame || sourceFrame >= range.endFrame) {
-			throw new RangeError(`Transient analysis point ${String(index)} is outside its source range.`);
+			throw new RangeError(`Transient analysis point ${index} is outside its source range.`);
 		}
 		if (sourceFrame <= previousFrame) {
 			throw new RangeError('Transient analysis source frames must be strictly increasing.');
@@ -437,10 +437,10 @@ function denseArray(value: unknown, label: string): readonly unknown[] {
 
 function finiteStrength(value: unknown, index: number): number {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 1) {
-		throw new RangeError(`Transient analysis point ${String(index)} strength must be finite above zero through one.`);
+		throw new RangeError(`Transient analysis point ${index} strength must be finite above zero through one.`);
 	}
 	if (Math.round(value * 1_000_000) / 1_000_000 !== value) {
-		throw new RangeError(`Transient analysis point ${String(index)} strength is not canonically quantized.`);
+		throw new RangeError(`Transient analysis point ${index} strength is not canonically quantized.`);
 	}
 	return Object.is(value, -0) ? 0 : value;
 }

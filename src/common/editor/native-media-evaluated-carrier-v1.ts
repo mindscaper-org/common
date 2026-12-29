@@ -16,7 +16,7 @@ export function nativeMediaEvaluatedCarrierCadenceV1(
 ): NativeMediaEvaluatedCarrierCadenceV1 {
 	if (envelope.planVersion !== 7 && envelope.planVersion !== 8) {
 		throw new RangeError(
-			`Native render plan V${String(envelope.planVersion)} has no durable evaluated RGBA carrier.`,
+			`Native render plan V${envelope.planVersion} has no durable evaluated RGBA carrier.`,
 		);
 	}
 	const rate = envelope.summary.frameRate;
@@ -25,7 +25,7 @@ export function nativeMediaEvaluatedCarrierCadenceV1(
 		: exactPositiveDecimal(rate.value);
 	if (exact.numerator > UINT32_MAXIMUM || exact.denominator > UINT32_MAXIMUM) {
 		throw new RangeError(
-			`The exact V${String(envelope.planVersion)} cadence exceeds the evaluated RGBA carrier time-base domain.`,
+			`The exact V${envelope.planVersion} cadence exceeds the evaluated RGBA carrier time-base domain.`,
 		);
 	}
 	return Object.freeze({

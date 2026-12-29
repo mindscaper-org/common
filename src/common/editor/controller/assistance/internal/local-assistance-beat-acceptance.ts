@@ -292,13 +292,13 @@ function assertReviewWithinSelection(
 	));
 	for (const [index, point] of review.points.entries()) {
 		if (point.sample >= frameCount) {
-			throw new RangeError(`Beat point ${String(index)} exceeds the selected media.`);
+			throw new RangeError(`Beat point ${index} exceeds the selected media.`);
 		}
 	}
 	if (review.tempoProposal?.kind === 'piecewise-held') {
 		for (const [index, change] of review.tempoProposal.changes.entries()) {
 			if (change.startSample >= frameCount) {
-				throw new RangeError(`Tempo change ${String(index)} exceeds the selected media.`);
+				throw new RangeError(`Tempo change ${index} exceeds the selected media.`);
 			}
 		}
 	}
@@ -318,7 +318,7 @@ function createLabels(
 			authority.timelineEndFrame - 1,
 		);
 		return Object.freeze({
-			id: `${trackId}:${proposal.kind}:${String(proposal.sample)}`,
+			id: `${trackId}:${proposal.kind}:${proposal.sample}`,
 			title: proposal.label,
 			startFrame: position,
 			endFrame: position,

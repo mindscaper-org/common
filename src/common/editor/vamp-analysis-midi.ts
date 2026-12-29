@@ -28,7 +28,7 @@ export function midiDocumentFromVampNotes(
 		if (!Number.isSafeInteger(pitch) || pitch < 0 || pitch > 127) throw new RangeError('A Vamp note pitch is outside the MIDI range.');
 		const range = vampFeatureFrameRange(result.request, feature);
 		if (range.endFrame <= range.startFrame) throw new RangeError('A Vamp note duration must be positive.');
-		return { id: `vamp-note-${String(index)}`, pitch,
+		return { id: `vamp-note-${index}`, pitch,
 			startFrame: range.startFrame - result.request.startFrame,
 			durationFrames: range.endFrame - range.startFrame, velocity: 100, channel: 0 };
 	});

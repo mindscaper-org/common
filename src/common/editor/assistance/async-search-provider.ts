@@ -175,7 +175,7 @@ function normalizeEntries(value: unknown): readonly AssistanceAsyncSearchEntry[]
 	}
 	const seen = new Set<string>();
 	return Object.freeze(value.map((candidate, index): AssistanceAsyncSearchEntry => {
-		const label = `async Assistance search result ${String(index)}`;
+		const label = `async Assistance search result ${index}`;
 		const row = exactRecord(candidate, RESULT_FIELDS, label);
 		const resultId = stableId(row.resultId, `${label} ID`);
 		if (seen.has(resultId)) throw new TypeError('Async Assistance search repeats a result identity.');

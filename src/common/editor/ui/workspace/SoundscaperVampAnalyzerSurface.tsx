@@ -88,7 +88,7 @@ export default function SoundscaperVampAnalyzerSurface({
 	if (session === null) return null;
 	return <React.Suspense fallback={null}>
 		<VampAnalyzerDialog
-			key={`${owner}:${String(session.projectRevision)}`}
+			key={`${owner}:${session.projectRevision}`}
 			controller={input.controller} headerCopy={hostCopy}
 			catalog={catalog}
 			projectId={session.projectId}

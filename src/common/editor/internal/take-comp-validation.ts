@@ -12,7 +12,7 @@ export function stableId(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	if (value.length > TAKE_COMP_MAXIMUM_ID_CHARACTERS) {
-		throw new RangeError(`${name} cannot exceed ${String(TAKE_COMP_MAXIMUM_ID_CHARACTERS)} characters.`);
+		throw new RangeError(`${name} cannot exceed ${TAKE_COMP_MAXIMUM_ID_CHARACTERS} characters.`);
 	}
 	return value;
 }
@@ -55,7 +55,7 @@ export function denseArray(value: unknown, name: string, mode: 'domain' | 'docum
 	const length: unknown = Object.getOwnPropertyDescriptor(value, 'length')?.value;
 	if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 0 || length > TAKE_COMP_MAXIMUM_ENTITIES) {
 		if (mode === 'document') throw new TypeError(invalidArray);
-		throw new RangeError(`${name} must be an array with at most ${String(TAKE_COMP_MAXIMUM_ENTITIES)} items.`);
+		throw new RangeError(`${name} must be an array with at most ${TAKE_COMP_MAXIMUM_ENTITIES} items.`);
 	}
 	if (Reflect.ownKeys(value).length !== length + 1) {
 		throw new TypeError(mode === 'document' ? invalidArray : `${name} must be dense and carry no extra keys.`);

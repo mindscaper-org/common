@@ -301,18 +301,18 @@ function normalizedTimings(value: unknown): readonly FramescaperImageFrameTiming
 	let end = 0n;
 	const result = value.map((candidate, index) => {
 		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
-			throw new TypeError(`Framescaper image timing ${String(index)} must be an object.`);
+			throw new TypeError(`Framescaper image timing ${index} must be an object.`);
 		}
 		const timing = candidate as Record<string, unknown>;
 		if (Reflect.ownKeys(timing).length !== 2
 			|| !Object.hasOwn(timing, 'presentationTicks') || !Object.hasOwn(timing, 'durationTicks')) {
-			throw new TypeError(`Framescaper image timing ${String(index)} has unsupported fields.`);
+			throw new TypeError(`Framescaper image timing ${index} has unsupported fields.`);
 		}
 		const presentationTicks = boundedBigInt(
-			timing.presentationTicks, false, `Framescaper image timing ${String(index)} presentation`,
+			timing.presentationTicks, false, `Framescaper image timing ${index} presentation`,
 		);
 		const durationTicks = boundedBigInt(
-			timing.durationTicks, true, `Framescaper image timing ${String(index)} duration`,
+			timing.durationTicks, true, `Framescaper image timing ${index} duration`,
 		);
 		if (presentationTicks !== end) throw new RangeError('Framescaper image timings must be continuous from zero.');
 		end = presentationTicks + durationTicks;
@@ -387,7 +387,7 @@ function boundedBigInt(value: unknown, positive: boolean, name: string): bigint 
 
 function positiveInteger(value: unknown, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) {
-		throw new RangeError(`${name} must be an integer from 1 through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer from 1 through ${maximum}.`);
 	}
 	return value as number;
 }

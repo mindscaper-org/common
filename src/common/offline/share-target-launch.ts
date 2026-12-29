@@ -52,7 +52,7 @@ export function sharedFilesManifestUrl(token: string): string {
 
 /** Where one stashed file's bytes live. */
 export function sharedFilesBodyUrl(token: string, index: number): string {
-	return `/.soundscaper/share/${token}/${String(index)}`;
+	return `/.soundscaper/share/${token}/${index}`;
 }
 
 /** Only what this module asks of `caches`, so a test may stand in for it. */

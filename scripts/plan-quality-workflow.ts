@@ -129,7 +129,7 @@ export function writeQualityWorkflowPlan(root: string): void {
 	writeFileSync(resolve(directory, 'selection.json'), JSON.stringify(selection) + '\n');
 	if (selection.combined) writeFileSync(resolve(directory, 'coverage.json'), JSON.stringify(combined) + '\n');
 	if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT,
-		`combined=${String(selection.combined)}\nproducts=${JSON.stringify(products)}\nbootstrap=${String(bootstrap)}\nequivalent_pr=${equivalentPr ?? ''}\nshared=${String(plans.has('shared'))}\n`);
+		`combined=${selection.combined}\nproducts=${JSON.stringify(products)}\nbootstrap=${bootstrap}\nequivalent_pr=${equivalentPr ?? ''}\nshared=${plans.has('shared')}\n`);
 	if (equivalentPr) {
 		const url = `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${GITHUB_REPOSITORY}/actions/runs/${equivalentPr}`;
 		const summary = `Quality for this tree is covered by the [pull request run](${url}).\n`;

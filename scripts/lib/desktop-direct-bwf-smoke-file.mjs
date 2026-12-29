@@ -76,7 +76,7 @@ export async function verifyDesktopDirectBwfFile(filePath, {
 		const metadata = await handle.stat();
 		assertStableIdentity(metadata, pathMetadata, 'before validation');
 		if (metadata.size !== geometry.byteLength) {
-			throw new Error(`Completed direct-BWF byte length is ${String(metadata.size)}, expected ${String(geometry.byteLength)}`);
+			throw new Error(`Completed direct-BWF byte length is ${metadata.size}, expected ${geometry.byteLength}`);
 		}
 		const header = await readExactHeader(handle, geometry.headerByteLength);
 		const { riff, bext } = parseAndValidateHeader(header, geometry);

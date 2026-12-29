@@ -106,7 +106,7 @@ export function createVideoProxyOriginalObserver(
 		let blob = await store.loadMediaAsset(storageKey, signalOptions(request?.signal));
 		throwIfAborted(request?.signal);
 		let authority: 'owned' | 'linked' = 'owned';
-		let generationToken = `owned:${storageKey}:${String(source.contentSha256)}`;
+		let generationToken = `owned:${storageKey}:${source.contentSha256}`;
 		if (!blob && typeof store.resolveLinkedVideoOriginal === 'function') {
 			const linked = await store.resolveLinkedVideoOriginal(projectId, source, signalOptions(request?.signal));
 			throwIfAborted(request?.signal);

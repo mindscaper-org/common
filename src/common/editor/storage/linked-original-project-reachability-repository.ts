@@ -484,7 +484,7 @@ function projectRevisionKey(projectId: string, revisionValue: unknown): string {
 
 function boundedLimit(value: unknown, maximum: number, label: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
-		throw new RangeError(`${label} limit must be a positive safe integer no greater than ${String(maximum)}.`);
+		throw new RangeError(`${label} limit must be a positive safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }

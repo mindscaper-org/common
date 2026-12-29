@@ -220,14 +220,14 @@ function strictRecognition(value: unknown): unknown {
 	}
 	for (const [index, candidate] of row.segments.entries()) {
 		const segment = openRecord(candidate, ['startSeconds', 'endSeconds', 'text', 'words', 'speaker'],
-			`raw recognition segment ${String(index)}`, ['startSeconds', 'endSeconds']);
+			`raw recognition segment ${index}`, ['startSeconds', 'endSeconds']);
 		if (segment.words !== undefined) {
 			if (!Array.isArray(segment.words) || segment.words.length > 1_000) {
 				throw new RangeError('Raw recognition words exceed their bound.');
 			}
 			segment.words.forEach((word, wordIndex) => openRecord(word,
 				['text', 'startSeconds', 'endSeconds', 'confidence'],
-				`raw recognition word ${String(wordIndex)}`, ['text', 'startSeconds', 'endSeconds']));
+				`raw recognition word ${wordIndex}`, ['text', 'startSeconds', 'endSeconds']));
 		}
 	}
 	return row;

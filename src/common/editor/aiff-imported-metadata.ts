@@ -50,7 +50,7 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 			const maximumBytes = id === 'ID3 ' ? MAXIMUM_AIFF_ID3_CHUNK_BYTES : MAXIMUM_AIFF_METADATA_CHUNK_BYTES;
 			if (size > maximumBytes) {
 				warnings.push(
-					`AIFF ${id.trim()} metadata chunk exceeded ${String(maximumBytes)} bytes and was omitted.`,
+					`AIFF ${id.trim()} metadata chunk exceeded ${maximumBytes} bytes and was omitted.`,
 				);
 			} else if (size > MAXIMUM_AIFF_ID3_CHUNK_BYTES - metadataBytes) {
 				if (!aggregateLimitReported) warnings.push('AIFF optional metadata exceeded its aggregate 17 MiB byte limit; additional fields were omitted.');
@@ -59,7 +59,7 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 				metadataBytes += size;
 				const bytes = new Uint8Array(await file.slice(dataStart, dataEnd).arrayBuffer());
 				if (id === 'ID3 ') {
-					const rawKey = Object.hasOwn(raw, id) ? `${id}[${String(chunkCount)}]` : id;
+					const rawKey = Object.hasOwn(raw, id) ? `${id}[${chunkCount}]` : id;
 					raw[rawKey] = bytes;
 					try {
 						const parsed = dataRecord(await readImportedMetadataTags(aiffId3Wave(bytes), signal));
@@ -67,7 +67,7 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 							const id3Index = embeddedId3.length;
 							embeddedId3.push(parsed);
 							const parsedRaw = dataRecord(ownDataValue(parsed, 'raw'));
-							const parsedPrefix = id3Index === 0 ? 'ID3' : `ID3[${String(id3Index)}]`;
+							const parsedPrefix = id3Index === 0 ? 'ID3' : `ID3[${id3Index}]`;
 							for (const key of Object.keys(parsedRaw ?? {}).sort()) {
 								Object.defineProperty(raw, `${parsedPrefix}.${key}`, {
 									value: ownDataValue(parsedRaw, key),
@@ -84,7 +84,7 @@ export async function inspectAiffMetadata(file: Blob, signal?: AbortSignal): Pro
 				else if (id === 'COMT') comments.push(...parseAiffComments(bytes));
 				else {
 					const text = decodeAiffMetadataText(bytes, id !== 'ANNO');
-					const rawKey = Object.hasOwn(raw, id) ? `${id}[${String(chunkCount)}]` : id;
+					const rawKey = Object.hasOwn(raw, id) ? `${id}[${chunkCount}]` : id;
 					raw[rawKey] = text;
 					if (id === 'NAME' && title === undefined) title = text;
 					if (id === 'AUTH' && artist === undefined) artist = text;

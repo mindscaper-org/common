@@ -85,7 +85,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 			return;
 		}
 		const plan = await this.#opfs.planBlobWrite(
-			`${ENCODED_CAPTURE_OPFS_PATH_PREFIX}${record.sourceId}-${String(record.index)}`,
+			`${ENCODED_CAPTURE_OPFS_PATH_PREFIX}${record.sourceId}-${record.index}`,
 		);
 		if (!plan) throw new Error('The selected OPFS capture backend became unavailable.');
 		const metadata: Record<string, unknown> = { ...value };
@@ -138,7 +138,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 				storage: 'opfs',
 				path: reference.path,
 				mimeType: 'application/octet-stream',
-			}, `Encoded capture OPFS chunk ${String(index)} is missing.`);
+			}, `Encoded capture OPFS chunk ${index} is missing.`);
 			yield Object.freeze({
 				primaryKey: referenceKey(token, index),
 				value: Object.freeze({ ...reference.metadata, payload }),
@@ -288,7 +288,7 @@ function normalizeSelection(value: unknown, token: string): CaptureChunkStorageS
 }
 
 function normalizeReference(value: unknown, token: string, index: number): OpfsCaptureChunkReference {
-	const record = dataRecord(value, `encoded capture OPFS chunk ${String(index)}`);
+	const record = dataRecord(value, `encoded capture OPFS chunk ${index}`);
 	if (record.version !== 1 || record.token !== token || record.index !== index) {
 		throw new Error('Encoded capture OPFS chunk reference is invalid.');
 	}

@@ -167,7 +167,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 	if (laneValues.length === 0) throw new RangeError('A take comp group requires at least one take lane.');
 	const laneById = new Map<TakeLaneId, TakeCompLane>();
 	for (const [index, laneValue] of laneValues.entries()) {
-		const lane = closedRecord(laneValue, `take comp group lanes[${String(index)}]`, ['id']);
+		const lane = closedRecord(laneValue, `take comp group lanes[${index}]`, ['id']);
 		const laneId = normalizeTakeLaneId(lane.id);
 		if (laneById.has(laneId)) throw new RangeError(`Duplicate take lane ID ${laneId}.`);
 		laneById.set(laneId, Object.freeze({ id: laneId }));
@@ -197,7 +197,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 	if (takeValues.length === 0) throw new RangeError('A take comp group requires at least one take.');
 	const takeById = new Map<TakeId, TakeCompTake>();
 	const takes = takeValues.map((takeValue, index): TakeCompTake => {
-		const take = closedRecord(takeValue, `take comp group takes[${String(index)}]`, ['id', 'laneId']);
+		const take = closedRecord(takeValue, `take comp group takes[${index}]`, ['id', 'laneId']);
 		const takeId = normalizeTakeId(take.id);
 		if (takeById.has(takeId)) throw new RangeError(`Duplicate take ID ${takeId}.`);
 		const laneId = take.laneId as TakeLaneId;
@@ -214,7 +214,7 @@ export function normalizeTakeCompGroup(value: unknown): TakeCompGroup {
 	const extent = { id, startSample, endSample };
 	const compRegions: TakeCompRegion[] = [];
 	for (const [index, regionValue] of regionValues.entries()) {
-		const region = closedRecord(regionValue, `take comp group compRegions[${String(index)}]`, [
+		const region = closedRecord(regionValue, `take comp group compRegions[${index}]`, [
 			'id', 'takeId', 'startSample', 'endSample',
 		]);
 		const regionId = normalizeCompRegionId(region.id);
@@ -447,7 +447,7 @@ function groupWithRegions(group: TakeCompGroup, compRegions: readonly TakeCompRe
 
 function assertIdentityLimit(count: number): void {
 	if (count > TAKE_COMP_MAXIMUM_ENTITIES) {
-		throw new RangeError(`Take comp domain exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
+		throw new RangeError(`Take comp domain exceeds ${TAKE_COMP_MAXIMUM_ENTITIES} identities.`);
 	}
 }
 

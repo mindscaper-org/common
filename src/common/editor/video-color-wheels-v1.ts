@@ -19,8 +19,8 @@ export type ColorWheelsParamsV1 = Readonly<Record<Parameter, number>>;
 const FIELDS = COLOR_WHEEL_GROUPS_V1.flatMap(group => [`${group}Hue`, `${group}Saturation`, `${group}Luminance`] as const);
 const params = Object.fromEntries(COLOR_WHEEL_GROUPS_V1.flatMap(group => {
 	const title = group[0]!.toUpperCase() + group.slice(1);
-	return [['Hue', -180, 180], ['Saturation', 0, 100], ['Luminance', -100, 100]].map(([name, min, max]) => [`${group}${String(name)}`,
-		Object.freeze({ label: `${title} ${String(name).toLowerCase()}`, labelKey: `videoEffectWheel${title}${String(name)}`,
+	return [['Hue', -180, 180], ['Saturation', 0, 100], ['Luminance', -100, 100]].map(([name, min, max]) => [`${group}${name}`,
+		Object.freeze({ label: `${title} ${String(name).toLowerCase()}`, labelKey: `videoEffectWheel${title}${name}`,
 			default: 0, min, max, step: name === 'Hue' ? 1 : 0.1, integer: false, control: 'number' })]);
 }));
 export const COLOR_WHEELS_VIDEO_EFFECT_DEFINITION_V1 = Object.freeze({
@@ -161,7 +161,7 @@ export function serializeColorWheelsEffectToFfmpegV1(value: unknown): Readonly<{
 			const lookup = (first: number, last: number): string => {
 				if (first === last) return String(own[first * 4 + channel]!);
 				const middle = Math.floor((first + last) / 2);
-				return `if(lte(${sample},${String(middle)}),${lookup(first, middle)},${lookup(middle + 1, last)})`;
+				return `if(lte(${sample},${middle}),${lookup(first, middle)},${lookup(middle + 1, last)})`;
 			};
 			return `${name}='${lookup(0, 255)}'`;
 		});

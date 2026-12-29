@@ -199,7 +199,7 @@ function normalizeWords(
 	let priorWord = -1;
 	const tokenIds: number[] = [];
 	const words = value.map((candidate, wordOffset): AssistanceCtcWordV1 => {
-		const row = exactRecord(candidate, WORD_FIELDS, `CTC word ${String(wordOffset)}`);
+		const row = exactRecord(candidate, WORD_FIELDS, `CTC word ${wordOffset}`);
 		const segmentIndex = integer(row.segmentIndex, 0, Number.MAX_SAFE_INTEGER,
 			'CTC segment index');
 		const wordIndex = integer(row.wordIndex, 0, Number.MAX_SAFE_INTEGER, 'CTC word index');

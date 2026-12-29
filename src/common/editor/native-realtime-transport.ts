@@ -168,7 +168,7 @@ function createLease(slot: PoolSlot, channelCount: number, capacityFrames: numbe
 
 function slotForLease(state: PoolState, lease: NativeRealtimePacketLease, expected: PoolSlot['state']): PoolSlot {
 	const slot = state.slots[lease.packetId];
-	if (!slot || slot.lease !== lease || slot.state !== expected) throw fail('POOL_LEDGER', `Packet ${String(lease.packetId)} is not ${expected} in this pool.`);
+	if (!slot || slot.lease !== lease || slot.state !== expected) throw fail('POOL_LEDGER', `Packet ${lease.packetId} is not ${expected} in this pool.`);
 	return slot;
 }
 
@@ -465,7 +465,7 @@ export function createNativeRealtimeReceiver(options: NativeRealtimeReceiverOpti
 		consume(): NativeRealtimeAudioMessage | null { return queue.shift() ?? null; },
 		returnPacket(packet: NativeRealtimeAudioMessage): NativeRealtimeTransfer<NativeRealtimeReturnMessage> {
 			if (!issued.has(packet) || returned.has(packet)) {
-				throw fail('POOL_LEDGER', `Packet ${String(packet.packetId)} was not issued here or was already returned.`);
+				throw fail('POOL_LEDGER', `Packet ${packet.packetId} was not issued here or was already returned.`);
 			}
 			return returnTransfer(packet);
 		},

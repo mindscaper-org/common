@@ -515,7 +515,7 @@ export async function successfulResult(
 
 export function createOpenFxHostProcessFailure(result: OpenFxHostProcessResult, label: string): Error {
 	return (label === 'runtime host' && parseOfxRetryableNativeGpuErrorV1(result.stderr))
-		|| new Error(`The OpenFX ${label} process failed with code ${String(result.exitCode)}.`);
+		|| new Error(`The OpenFX ${label} process failed with code ${result.exitCode}.`);
 }
 
 function jsonRecord(text: string, label: string): Record<string, unknown> {

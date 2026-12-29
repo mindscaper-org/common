@@ -73,7 +73,7 @@ export function buildFixturePlugins({ repositoryRoot, targetId, compiler = proce
 				'-std=c11', '-O1', '-fPIC', '-fvisibility=hidden', '-fno-ident', '-D_POSIX_C_SOURCE=200809L',
 				`-DSOUNDSCAPER_FIXTURE_BEHAVIOUR=SOUNDSCAPER_FIXTURE_${variant.behaviour}`,
 				`-DSOUNDSCAPER_FIXTURE_CLASS=SOUNDSCAPER_FIXTURE_${variant.classification}`,
-				`-DSOUNDSCAPER_FIXTURE_LATENCY=${String(variant.latency)}`,
+				`-DSOUNDSCAPER_FIXTURE_LATENCY=${variant.latency}`,
 				`-DSOUNDSCAPER_FIXTURE_STABLE_ID="${variant.stableId}"`,
 				`-DSOUNDSCAPER_FIXTURE_NAME="${variant.label}"`,
 				'-shared', '-Wl,--build-id=none', '-o', outputPath, sourcePath,
@@ -97,7 +97,7 @@ export function auditFixturePlugins({ repositoryRoot, manifest, targetId }) {
 	const directory = fixturePluginDirectory(repositoryRoot, targetId);
 	const expected = new Map((record.files ?? []).map((file) => [file.name, file]));
 	if (expected.size !== FIXTURE_PLUGIN_VARIANTS.length) {
-		findings.push(`${targetId}: expected ${String(FIXTURE_PLUGIN_VARIANTS.length)} fixtures, found ${String(expected.size)}.`);
+		findings.push(`${targetId}: expected ${FIXTURE_PLUGIN_VARIANTS.length} fixtures, found ${expected.size}.`);
 	}
 	let present;
 	try {

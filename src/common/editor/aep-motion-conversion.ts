@@ -42,16 +42,16 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 	const fontNames = new Set<string>();
 	for (const binding of options.fonts ?? []) { if (used.has(binding.asset.id) || fontNames.has(binding.postScriptName)) throw new TypeError('Native AEP font identity is duplicated.'); used.add(binding.asset.id); fontNames.add(binding.postScriptName); }
 	for (const comp of document.compositions) ids.set(comp.id, context.allocateId());
-	context.note('native-source', '', 'native-aep', `Native ${document.format.toUpperCase()} import decoded ${String(document.compositions.length)} compositions. Original project bytes remain in this document.`, 'editable');
+	context.note('native-source', '', 'native-aep', `Native ${document.format.toUpperCase()} import decoded ${document.compositions.length} compositions. Original project bytes remain in this document.`, 'editable');
 	context.note('native-source', '', 'rendering', 'Motion renders in linear Rec.709/sRGB. After Effects color management, motion blur, plug-ins and some compositing features can differ. Review every unsupported entry.');
 	context.note('native-source', '', 'clock-precision', 'Fractional frame and second values are bounded to six decimal places; integer frame counts and recovered NTSC composition rates remain exact.', 'sampled');
 	for (const { sourceId, asset } of options.media) {
 		const source = footage.get(sourceId);
 		if (!source?.byteLength || source.byteLength === asset.byteLength) continue;
-		context.note(`item-${String(sourceId)}`, 'media', 'media-byte-count', `${aepCanonicalLabel(source.name, 'Original media')} is recorded as ${String(source.byteLength)} bytes. Selected file ${asset.name} contains ${String(asset.byteLength)} bytes; review this substitution.`);
+		context.note(`item-${sourceId}`, 'media', 'media-byte-count', `${aepCanonicalLabel(source.name, 'Original media')} is recorded as ${source.byteLength} bytes. Selected file ${asset.name} contains ${asset.byteLength} bytes; review this substitution.`);
 	}
 	const compositions = document.compositions.map(comp => {
-		const scope = `item-${String(comp.id)}`, layerIds = new Map<number, string>();
+		const scope = `item-${comp.id}`, layerIds = new Map<number, string>();
 		const name = aepCanonicalLabel(comp.name, 'Composition');
 		for (const layer of comp.layers) { if (layerIds.has(layer.id)) throw new TypeError('AEP layer identity is duplicated.'); layerIds.set(layer.id, context.allocateId()); }
 		if (comp.pixelAspect !== 1) context.note(scope, 'pixelAspect', 'pixel-aspect', 'Non-square-pixel source geometry is retained in the AEP; this composition uses square pixels.');
@@ -59,12 +59,12 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 		const hasSolo = comp.layers.some(layer => layer.solo);
 		if (hasSolo) {
 			const hidden = comp.layers.filter(layer => layer.enabled && !layer.solo);
-			const example = hidden.slice(0, 3).map(layer => aepCanonicalLabel(layer.name || footage.get(layer.sourceId)?.name || compositionsById.get(layer.sourceId)?.name || '', `Layer ${String(layer.id)}`)).join(', ');
-			const detail = example ? ` This hid ${String(hidden.length)} previously enabled ${hidden.length === 1 ? 'layer' : 'layers'}: ${example}${hidden.length > 3 ? ', …' : ''}.` : '';
+			const example = hidden.slice(0, 3).map(layer => aepCanonicalLabel(layer.name || footage.get(layer.sourceId)?.name || compositionsById.get(layer.sourceId)?.name || '', `Layer ${layer.id}`)).join(', ');
+			const detail = example ? ` This hid ${hidden.length} previously enabled ${hidden.length === 1 ? 'layer' : 'layers'}: ${example}${hidden.length > 3 ? ', …' : ''}.` : '';
 			context.note(scope, 'solo', 'solo-flattened', `${name}: Solo has been applied to the imported layer visibility.${detail} Adjust layer visibility individually in Timeline.`);
 		}
 		function content(layer: AepLayer): MotionLayerContent {
-			const owner = `${scope}-layer-${String(layer.id)}`, source = footage.get(layer.sourceId), asset = media.get(layer.sourceId);
+			const owner = `${scope}-layer-${layer.id}`, source = footage.get(layer.sourceId), asset = media.get(layer.sourceId);
 			if (layer.nullLayer) return { kind: 'null' };
 			const vectors = aepNamed(layer.properties, 'ADBE Root Vectors Group');
 			if (layer.kind === 4 && vectors) {
@@ -83,10 +83,10 @@ export function convertNativeAep(document: NativeAepDocument, options: NativeAep
 				}
 				context.note(owner, '', 'missing-media', source.sequence ? 'Image-sequence collection is not yet mapped. Every original source reference remains in the retained AEP.' : `Select the original media for ${aepCanonicalLabel(source.name, 'this source')} to replace this named null.`); return { kind: 'null' };
 			}
-			context.note(owner, '', 'layer-content', `AE layer type ${String(layer.kind)} has no editable content mapping in this import. Its original data is retained.`); return { kind: 'null' };
+			context.note(owner, '', 'layer-content', `AE layer type ${layer.kind} has no editable content mapping in this import. Its original data is retained.`); return { kind: 'null' };
 		}
 		const layers = comp.layers.map(layer => {
-			const owner = `${scope}-layer-${String(layer.id)}`, source = footage.get(layer.sourceId), nested = compositionsById.get(layer.sourceId);
+			const owner = `${scope}-layer-${layer.id}`, source = footage.get(layer.sourceId), nested = compositionsById.get(layer.sourceId);
 			const size: readonly [number, number] = [source?.width ?? nested?.width ?? comp.width, source?.height ?? nested?.height ?? comp.height];
 			const text = layer.kind === 3 ? convertAepText(layer, comp, options.fonts ?? [], context) : null;
 			const base = createMotionLayer({ id: layerIds.get(layer.id)!, name: aepCanonicalLabel(layer.name || source?.name || nested?.name || '', 'Layer'), durationFrames: comp.durationFrames, content: text?.content ?? content(layer) });

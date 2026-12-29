@@ -297,7 +297,7 @@ function manifestThemeColor() {
 		media: [],
 	});
 	if (!/^#[0-9a-f]{6}$/iu.test(String(color))) {
-		throw new Error(`The ${routing.productId} manifest theme colour is not a hex colour a head meta can carry: ${String(color)}.`);
+		throw new Error(`The ${routing.productId} manifest theme colour is not a hex colour a head meta can carry: ${color}.`);
 	}
 	return color;
 }

@@ -34,7 +34,7 @@ export function validatePersistedAudioEffects(value: unknown, name: string): tru
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const ids = new Set<string>();
 	for (const [index, item] of value.entries()) {
-		const effectName = `${name}[${String(index)}]`;
+		const effectName = `${name}[${index}]`;
 		assertCloneable(item, effectName);
 		const effect = objectValue(item, effectName);
 		const id = nonEmptyString(effect.id, `${effectName}.id`);
@@ -71,7 +71,7 @@ function validateParametricEq(
 	if (Object.hasOwn(params, 'bands')) {
 		if (!Array.isArray(params.bands) || params.bands.length > PARAMETRIC_EQ_MAXIMUM_BANDS) {
 			throw new RangeError(
-				`The parametric EQ supports between zero and ${String(PARAMETRIC_EQ_MAXIMUM_BANDS)} bands.`,
+				`The parametric EQ supports between zero and ${PARAMETRIC_EQ_MAXIMUM_BANDS} bands.`,
 			);
 		}
 		validateParametricEqBands(params.bands, String(effect.id));
@@ -83,7 +83,7 @@ function validateParametricEq(
 function validateParametricEqBands(bands: readonly unknown[], effectId: string): void {
 	const explicitIds = new Set<string>();
 	const sourceIds = bands.map((value, index) => {
-		const name = `eq.bands[${String(index)}]`;
+		const name = `eq.bands[${index}]`;
 		const band = objectValue(value, name);
 		let id: string | null = null;
 		if (band.id != null && band.id !== '') {
@@ -108,11 +108,11 @@ function validateParametricEqBands(bands: readonly unknown[], effectId: string):
 	const assignedIds = new Set(explicitIds);
 	for (const [index, id] of sourceIds.entries()) {
 		if (id) continue;
-		const base = `${effectId ? `${effectId}-` : ''}band-${String(index + 1)}`;
+		const base = `${effectId ? `${effectId}-` : ''}band-${index + 1}`;
 		let generated = base;
 		let suffix = 2;
 		while (assignedIds.has(generated)) {
-			generated = `${base}-${String(suffix)}`;
+			generated = `${base}-${suffix}`;
 			suffix += 1;
 		}
 		assignedIds.add(generated);
@@ -141,7 +141,7 @@ function validateJsonSafeValue(value: unknown, name: string, ancestors: Set<obje
 	ancestors.add(value);
 	if (Array.isArray(value)) {
 		for (const [index, item] of value.entries()) {
-			validateJsonSafeValue(item, `${name}[${String(index)}]`, ancestors);
+			validateJsonSafeValue(item, `${name}[${index}]`, ancestors);
 		}
 	} else {
 		for (const [key, item] of Object.entries(value)) {
@@ -207,7 +207,7 @@ function parametricEqSlope(value: unknown, name: string): number {
 
 function numberInRange(value: unknown, minimum: number, maximum: number, name: string): number {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-		throw new RangeError(`${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return value;
 }

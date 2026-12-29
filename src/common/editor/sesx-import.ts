@@ -167,7 +167,7 @@ function readTrack(element: XmlElement, index: number, sessionChannels: 1 | 2): 
 	const controls = staticControls(parameters, 'track');
 	return Object.freeze({
 		id: attribute(element, 'id'),
-		name: authoredName(childElement(childElement(element, 'trackParameters') ?? element, 'name')?.text) || `Track ${String(index + 1)}`,
+		name: authoredName(childElement(childElement(element, 'trackParameters') ?? element, 'name')?.text) || `Track ${index + 1}`,
 		channelCount: channelType(parameters, sessionChannels),
 		gain: controls.gain,
 		pan: controls.pan,
@@ -263,7 +263,7 @@ function channelType(element: XmlElement | null, fallback: 1 | 2 | null): 1 | 2 
 function requiredInteger(element: XmlElement, name: string, minimum: number): number {
 	const value = integerAttribute(element, name);
 	if (value === null || value < minimum) {
-		throw new RangeError(`<${element.name}> ${name} must be an integer at least ${String(minimum)}.`);
+		throw new RangeError(`<${element.name}> ${name} must be an integer at least ${minimum}.`);
 	}
 	return value;
 }

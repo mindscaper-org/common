@@ -22,7 +22,7 @@ export function assertProjectFeatureRenderedFallbackReservedIdsAvailable(
 	] as const) {
 		const values = accessors.arrayValue(accessors.dataProperty(project, collection, 'project'), `project.${collection}`);
 		if (values.some((candidate, index) => accessors.isRecord(candidate)
-			&& accessors.dataProperty(candidate, 'id', `project.${collection}[${String(index)}]`) === id)) {
+			&& accessors.dataProperty(candidate, 'id', `project.${collection}[${index}]`) === id)) {
 			throw new RangeError(`The reserved rendered-fallback ${kind} ID collides with project state.`);
 		}
 	}
@@ -33,7 +33,7 @@ export function assertProjectFeatureRenderedFallbackReservedIdsAvailable(
 		accessors.dataProperty(projectBin, 'clips', 'project.projectBin'), 'project.projectBin.clips',
 	);
 	if (binClips.some((candidate, index) => accessors.isRecord(candidate)
-		&& accessors.dataProperty(candidate, 'id', `project.projectBin.clips[${String(index)}]`) === ids.clip)) {
+		&& accessors.dataProperty(candidate, 'id', `project.projectBin.clips[${index}]`) === ids.clip)) {
 		throw new RangeError('The reserved rendered-fallback clip ID collides with Project Bin state.');
 	}
 }

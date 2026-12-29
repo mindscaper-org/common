@@ -178,7 +178,7 @@ export function createAup3ProjectDocument(
 	];
 	const projectTempo = documentProjectTempo(aup4Document);
 	const roots = aup4Document.roots.flatMap((entry, index) => {
-		const rewritten = rewriteEntry(entry, `$[${String(index)}]`, omissions, projectTempo, true);
+		const rewritten = rewriteEntry(entry, `$[${index}]`, omissions, projectTempo, true);
 		return rewritten === null ? [] : [rewritten];
 	});
 	const attributeCount = omissions.filter((entry) => entry.kind === 'attribute').length;
@@ -374,7 +374,7 @@ function rewriteNode(
 		const childIndex = childCounts.get(childName) ?? 0;
 		childCounts.set(childName, childIndex + 1);
 		const rewritten = rewriteEntry(
-			entry, `${path}/${childName}[${String(childIndex)}]`, omissions, projectTempo,
+			entry, `${path}/${childName}[${childIndex}]`, omissions, projectTempo,
 			childRackActive,
 		);
 		if (rewritten !== null) content.push(rewritten);

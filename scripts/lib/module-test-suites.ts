@@ -61,7 +61,7 @@ export function buildModuleTestSuites(options: SuiteOptions): ModuleTestSuite[] 
 		const fixtures = new Set<string>();
 		const visited = new Set<string>();
 		const visit = (path: string, infrastructure: boolean): void => {
-			const identity = `${String(infrastructure)}:${path}`;
+			const identity = `${infrastructure}:${path}`;
 			if (visited.has(identity)) return;
 			visited.add(identity);
 			if (path !== file && path.startsWith('tests/')) fixtures.add(path);

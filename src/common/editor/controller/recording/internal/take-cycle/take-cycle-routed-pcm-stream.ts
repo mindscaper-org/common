@@ -101,7 +101,7 @@ export function createTakeCycleRoutedPcmStream(
 				throw new RangeError('Take cycle recording exceeds the V17 take/comp identity capacity.');
 			}
 			if (spanCount >= TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS) {
-				throw new RangeError(`Cycle capture exceeds ${String(TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS)} spans.`);
+				throw new RangeError(`Cycle capture exceeds ${TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS} spans.`);
 			}
 			const gridEnd = nextGridBoundary(cursor, options.loopStartSample, options.loopEndSample);
 			const length = Math.min(frames - offset, options.chunkFrames, gridEnd - cursor);

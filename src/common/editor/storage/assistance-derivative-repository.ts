@@ -114,7 +114,7 @@ export class AssistanceDerivativeRepository {
 		this.#limits = normalizeDerivativeCacheLimits(options.limits ?? DEFAULT_LIMITS);
 		if (this.#limits.maximumEntries > ASSISTANCE_DERIVATIVE_MAXIMUM_ENTRIES) {
 			throw new RangeError(
-				`Assistance derivative maximumEntries cannot exceed ${String(ASSISTANCE_DERIVATIVE_MAXIMUM_ENTRIES)}.`,
+				`Assistance derivative maximumEntries cannot exceed ${ASSISTANCE_DERIVATIVE_MAXIMUM_ENTRIES}.`,
 			);
 		}
 		this.#now = options.now ?? Date.now;

@@ -54,12 +54,12 @@ export function normalizeTimedRawPcmSpoolChunk(
 ): TimedRawPcmSpoolChunk {
 	if (!value || value.sourceToken !== record.spoolToken || value.index !== index
 		|| !Array.isArray(value.channels) || value.channels.length !== record.channelCount) {
-		throw new Error(`Raw PCM spool chunk ${String(index)} is missing or invalid.`);
+		throw new Error(`Raw PCM spool chunk ${index} is missing or invalid.`);
 	}
 	const frames = boundedPositiveInteger(value.frames, record.chunkFrames, 'raw PCM spool chunk frames');
 	const channels = value.channels.map((buffer) => {
 		if (!(buffer instanceof ArrayBuffer) || buffer.byteLength !== frames * Float32Array.BYTES_PER_ELEMENT) {
-			throw new Error(`Raw PCM spool chunk ${String(index)} has invalid channel bytes.`);
+			throw new Error(`Raw PCM spool chunk ${index} has invalid channel bytes.`);
 		}
 		return new Float32Array(buffer);
 	});

@@ -61,12 +61,12 @@ export function sampleAssistanceShotsV1(
 	let priorEnd = 0;
 	const samples: AssistanceShotSampleV1[] = [];
 	for (const [index, value] of shotsValue.entries()) {
-		const record = exactRecord(value, SHOT_FIELDS, `shot ${String(index)}`);
+		const record = exactRecord(value, SHOT_FIELDS, `shot ${index}`);
 		const shotId = stableId(record.shotId, 'shot ID');
 		if (seen.has(shotId)) throw new TypeError('Assistance shot IDs must be unique.');
 		seen.add(shotId);
-		const startFrame = frame(record.startFrame, `shot ${String(index)} start`);
-		const endFrame = frame(record.endFrame, `shot ${String(index)} end`);
+		const startFrame = frame(record.startFrame, `shot ${index} start`);
+		const endFrame = frame(record.endFrame, `shot ${index} end`);
 		if (endFrame <= startFrame) throw new RangeError('An assistance shot must have positive duration.');
 		if (index > 0 && startFrame < priorEnd) {
 			throw new RangeError('Assistance shots must be ordered and disjoint.');
@@ -153,7 +153,7 @@ function normalizeProviderHit(
 	index: number,
 ): AssistanceProviderSearchHitV1 {
 	const record = exactRecord(value, SEARCH_HIT_FIELDS,
-		`${provider} assistance search result ${String(index)}`);
+		`${provider} assistance search result ${index}`);
 	return Object.freeze({
 		resultId: stableId(record.resultId, 'search result ID'),
 		timelineFrame: frame(record.timelineFrame, 'search result timeline frame'),

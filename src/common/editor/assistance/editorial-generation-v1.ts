@@ -161,7 +161,7 @@ function normalizeEvidence(value: unknown): readonly AssistanceEditorialEvidence
 		throw new TypeError('Editorial generation evidence must be a candidate inventory.');
 	}
 	const provisional = value.map((candidate, index): AssistanceEditorialEvidenceV1 => {
-		const label = `editorial evidence ${String(index)}`;
+		const label = `editorial evidence ${index}`;
 		const record = exactRecord(candidate, EVIDENCE_FIELDS, label);
 		if (record.evidenceMode !== 'transcript' && record.evidenceMode !== 'speechless') {
 			throw new TypeError(`${label} has an unsupported evidence mode.`);

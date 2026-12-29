@@ -54,5 +54,5 @@ export function channelLabels(channelCount: number): readonly string[] {
 		8: ['L', 'R', 'C', 'LFE', 'Lss', 'Rss', 'Lrs', 'Rrs'],
 	};
 	return Object.freeze([...(known[channelCount]
-		?? Array.from({ length: channelCount }, (_value, index) => `Ch ${String(index + 1)}`))]);
+		?? Array.from({ length: channelCount }, (_value, index) => `Ch ${index + 1}`))]);
 }

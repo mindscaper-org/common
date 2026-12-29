@@ -270,7 +270,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		if (carrierCount !== values.length) throw new RangeError(`${name} cannot join mixed keyframe carriers.`);
 		let current = dataRecord(values[0], `${name}[0]`);
 		for (let index = 1; index < values.length; index += 1) {
-			const right = dataRecord(values[index], `${name}[${String(index)}]`);
+			const right = dataRecord(values[index], `${name}[${index}]`);
 			const sequenceFrameCount = safeAdd(
 				positiveSafeInteger(dataProperty(current, 'sequenceFrameCount', name), `${name}.sequenceFrameCount`),
 				positiveSafeInteger(dataProperty(right, 'sequenceFrameCount', name), `${name}.sequenceFrameCount`),
@@ -279,7 +279,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 			const interim = { ...current, sequenceFrameCount };
 			current = {
 				...interim,
-				...joinVideoKeyframeCarrierFields(current, right, interim, `${name}[0..${String(index)}]`),
+				...joinVideoKeyframeCarrierFields(current, right, interim, `${name}[0..${index}]`),
 			};
 		}
 		const fields = cloneVideoKeyframeCarrierFields(current, name);
@@ -381,7 +381,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		const snapshot = structuredClone(value) as DataRecord;
 		const curves = dataArray(dataProperty(snapshot, 'curves', `${name}.videoKeyframes`), `${name}.videoKeyframes.curves`);
 		for (const [index, curve] of curves.entries()) {
-			const target = dataRecord(dataProperty(curve, 'target', `${name} curve ${String(index)}`), `${name} curve target`);
+			const target = dataRecord(dataProperty(curve, 'target', `${name} curve ${index}`), `${name} curve target`);
 			if (dataProperty(target, 'kind', `${name} curve target`) !== 'video-effect') continue;
 			const prior = nonEmptyString(dataProperty(target, 'effectId', `${name} curve target`), `${name} keyframe effect ID`);
 			const next = ids.get(prior);
@@ -405,13 +405,13 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		for (let index = 0; index < sourceEffects.length; index += 1) {
 			const before = sourceEffects[index]!;
 			const after = targetEffects[index]!;
-			if (dataProperty(before, 'type', `${name}.videoEffects[${String(index)}]`)
-				!== dataProperty(after, 'type', `${name} destination.videoEffects[${String(index)}]`)) {
+			if (dataProperty(before, 'type', `${name}.videoEffects[${index}]`)
+				!== dataProperty(after, 'type', `${name} destination.videoEffects[${index}]`)) {
 				throw new RangeError(`${name} keyframe effect rebinding requires equal stack types.`);
 			}
 			effectIds.set(
-				nonEmptyString(dataProperty(before, 'id', `${name}.videoEffects[${String(index)}]`), `${name} effect ID`),
-				nonEmptyString(dataProperty(after, 'id', `${name} destination.videoEffects[${String(index)}]`), `${name} destination effect ID`),
+				nonEmptyString(dataProperty(before, 'id', `${name}.videoEffects[${index}]`), `${name} effect ID`),
+				nonEmptyString(dataProperty(after, 'id', `${name} destination.videoEffects[${index}]`), `${name} destination effect ID`),
 			);
 		}
 		return cloneWithEffectIds(dataProperty(source, 'videoKeyframes', name), effectIds, name);
@@ -431,7 +431,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	}
 	function dataArray(value: unknown, name: string): DataRecord[] {
 		if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-		return value.map((item, index) => dataRecord(item, `${name}[${String(index)}]`));
+		return value.map((item, index) => dataRecord(item, `${name}[${index}]`));
 	}
 	function dataProperty(value: DataRecord, key: string, name: string): unknown {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);

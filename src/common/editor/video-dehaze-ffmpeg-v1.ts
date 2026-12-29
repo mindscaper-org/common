@@ -13,17 +13,17 @@ export function isCompiledDehazeOperationV1(value: unknown): value is Readonly<C
  * GEQ double arithmetic represents every bounded integer exactly. */
 export function serializeDehazeEffectToFfmpegV1(value: unknown): Readonly<CompiledDehazeOperationV1> | null {
 	const prepared = prepareDehazeEffectV1(value); if (!prepared.enabled || prepared.neutral) return null;
-	const point = (name: string,x: number,y: number) => `${name}(clip(X${x < 0 ? String(x) : `+${String(x)}`},0,W-1),clip(Y${y < 0 ? String(y) : `+${String(y)}`},0,H-1))`;
+	const point = (name: string,x: number,y: number) => `${name}(clip(X${x < 0 ? String(x) : `+${x}`},0,W-1),clip(Y${y < 0 ? String(y) : `+${y}`},0,H-1))`;
 	const statements = ['st(0,255)'];
 	if (prepared.gainQ8 > 0) {
 		for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
 			const dark = `min(min(${point('r',x,y)},${point('g',x,y)}),${point('b',x,y)})`,alpha = point('alpha',x,y);
 			statements.push(`st(0,min(ld(0),floor((${dark}*${alpha}+255*(255-${alpha})+127)/255)))`);
 		}
-		statements.push(`st(1,max(26,256-floor(ld(0)*${String(prepared.gainQ8)}*243/65280)))`);
+		statements.push(`st(1,max(26,256-floor(ld(0)*${prepared.gainQ8}*243/65280)))`);
 	}
 	const expressions = ['r','g','b'].map(name => {
-		const original = `${name}(X,Y)`,output = prepared.gainQ8 < 0 ? `${original}+floor(((255-${original})*${String(prepared.fogQ8)}+128)/256)` :
+		const original = `${name}(X,Y)`,output = prepared.gainQ8 < 0 ? `${original}+floor(((255-${original})*${prepared.fogQ8}+128)/256)` :
 			`${statements.join(';')};clip(255+floor((2*(${original}-255)*256+ld(1))/(2*ld(1))),0,255)`;
 		return `${name}='if(eq(alpha(X,Y),0),${original},${output})'`;
 	});

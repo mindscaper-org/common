@@ -176,7 +176,7 @@ async function resolveFrame(
 			const body = analysisBody(authority, source, stack, processor.analysisId,
 				request.analysisBodies, analysisCache);
 			if (sourceFrame < body.startFrame || sourceFrame >= body.endFrame) {
-				throw new RangeError(`Source frame ${String(sourceFrame)} is outside its motion analysis range [${String(body.startFrame)}, ${String(body.endFrame)}). Recompute motion for the required source range.`);
+				throw new RangeError(`Source frame ${sourceFrame} is outside its motion analysis range [${body.startFrame}, ${body.endFrame}). Recompute motion for the required source range.`);
 			}
 			if (processor.kind === 'similarity-stabilization') {
 				frame = warpApplied(frame, scaleMotionToFrame(
@@ -306,7 +306,7 @@ async function exactTemporalNeighbors(
 	const supplied = new Map<number, UnifiedExactRenderRgbaFrameV13>();
 	for (const neighbor of request.temporalNeighbors ?? []) {
 		const ordinal = nonNegativeInteger(neighbor.sourceFrame, 'V13 temporal neighbor source frame');
-		if (supplied.has(ordinal)) throw new RangeError(`V13 temporal neighbor ${String(ordinal)} is duplicated.`);
+		if (supplied.has(ordinal)) throw new RangeError(`V13 temporal neighbor ${ordinal} is duplicated.`);
 		supplied.set(ordinal, rgbaFrame(neighbor.frame, 'V13 temporal neighbor frame'));
 	}
 	const resolved: Array<Readonly<{
@@ -323,9 +323,9 @@ async function exactTemporalNeighbors(
 			: supplied.get(ordinal) ?? null;
 		throwIfAborted(request.signal);
 		if (candidate === null) {
-			throw new ReferenceError(`V13 temporal neighbor ${String(ordinal)} is unavailable.`);
+			throw new ReferenceError(`V13 temporal neighbor ${ordinal} is unavailable.`);
 		}
-		const checked = rgbaFrame(candidate, `V13 temporal neighbor ${String(ordinal)}`);
+		const checked = rgbaFrame(candidate, `V13 temporal neighbor ${ordinal}`);
 		if (checked.width !== frame.width || checked.height !== frame.height) {
 			throw new RangeError('V13 temporal neighbor dimensions changed.');
 		}

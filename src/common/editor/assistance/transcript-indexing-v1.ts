@@ -72,7 +72,7 @@ export function createAssistanceNomicDocumentChunksV1(
 	for (const [segmentIndex, segment] of transcript.segments.entries()) {
 		if (segmentIndex > 0) appendTokens(tokens, separatorIds, segmentIndex);
 		const ids = encodeTokenIds(tokenizer, segment.text,
-			`transcript segment ${String(segmentIndex)}`, MAXIMUM_SEGMENT_TOKENS);
+			`transcript segment ${segmentIndex}`, MAXIMUM_SEGMENT_TOKENS);
 		appendTokens(tokens, ids, segmentIndex);
 		if (tokens.length > MAXIMUM_DOCUMENT_TOKENS) {
 			throw new RangeError('The transcript index exceeds its token bound.');
@@ -92,7 +92,7 @@ export function createAssistanceNomicDocumentChunksV1(
 		]);
 		chunks.push(Object.freeze({
 			schemaVersion: ASSISTANCE_TRANSCRIPT_INDEX_SCHEMA_VERSION,
-			chunkId: `transcript:${String(chunks.length)}`,
+			chunkId: `transcript:${chunks.length}`,
 			sourceStartFrame: transcript.segments[firstSegmentIndex]!.startFrame,
 			sourceEndFrame: transcript.segments[lastSegmentIndex]!.endFrame,
 			segmentStartIndex: firstSegmentIndex,
@@ -156,7 +156,7 @@ function encodeTokenIds(
 	}
 	const ids = result.map((candidate, index) => {
 		if (!Number.isSafeInteger(candidate) || candidate < 0) {
-			throw new RangeError(`The assistance ${label} token ${String(index)} is invalid.`);
+			throw new RangeError(`The assistance ${label} token ${index} is invalid.`);
 		}
 		return candidate;
 	});

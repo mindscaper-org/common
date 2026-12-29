@@ -142,7 +142,7 @@ function requestRecord(value: unknown): VideoRetimeWebCoreOrdinalAuthorityReques
 
 function records(value: unknown, name: string): readonly Readonly<Record<string, unknown>>[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((entry, index) => record(entry, `${name}[${String(index)}]`));
+	return value.map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {

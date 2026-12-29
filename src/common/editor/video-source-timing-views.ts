@@ -27,9 +27,9 @@ export function resolveVideoSourceTimingViews(
 	const entries: Array<readonly [string, VideoSourceTimingView]> = [];
 	const sourceIds = new Set<string>();
 	for (const [index, sourceValue] of project.sources.entries()) {
-		const source = frameTrimRecord(sourceValue, `project.sources[${String(index)}]`);
+		const source = frameTrimRecord(sourceValue, `project.sources[${index}]`);
 		if (source.kind !== 'video') continue;
-		const sourceId = nonEmptyString(source.id, `project.sources[${String(index)}].id`);
+		const sourceId = nonEmptyString(source.id, `project.sources[${index}].id`);
 		if (sourceIds.has(sourceId)) throw new RangeError(`Duplicate video source ID ${sourceId}.`);
 		sourceIds.add(sourceId);
 		const view = timingView(source, sourceId);

@@ -20,7 +20,7 @@ export async function reloadPublishedVideoVisual<Source extends Readonly<{ id: s
 	runtime: VideoVisualReloadRuntime<Source, Visual>,
 ): Promise<Visual> {
 	const source = runtime.findSource(sourceId);
-	if (!source || source.kind !== 'video') throw new ReferenceError(`Video source ${String(sourceId)} is missing.`);
+	if (!source || source.kind !== 'video') throw new ReferenceError(`Video source ${sourceId} is missing.`);
 	const token = runtime.scope.captureCurrent();
 	const assertCurrent = () => runtime.scope.assertCurrent(token);
 	try {

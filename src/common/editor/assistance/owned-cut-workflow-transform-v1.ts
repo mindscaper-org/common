@@ -24,7 +24,7 @@ export function normalizeOwnedCutsV1(
 	const proposals = review.boundaries.flatMap((boundary) => boundary.sourceFrame === 0
 		? []
 		: [Object.freeze({
-			id: `cut:${String(boundary.sourceFrame)}:${boundary.presentationTick}`,
+			id: `cut:${boundary.sourceFrame}:${boundary.presentationTick}`,
 			sourceFrame: boundary.sourceFrame,
 			presentationTick: boundary.presentationTick,
 			score: boundary.score,

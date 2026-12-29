@@ -504,7 +504,7 @@ function assertLoudnessChannelAdmission(project: AnalysisProjectIdentity): void 
 	const channelCount = Number(project.masterChannels ?? 2);
 	if (Number.isSafeInteger(channelCount) && channelCount > EBU_R128_MAXIMUM_CHANNELS) {
 		throw new RangeError(
-			`This analysis supports at most ${String(EBU_R128_MAXIMUM_CHANNELS)} channels because it measures EBU R 128 loudness. Downmix the master to run this analysis.`,
+			`This analysis supports at most ${EBU_R128_MAXIMUM_CHANNELS} channels because it measures EBU R 128 loudness. Downmix the master to run this analysis.`,
 		);
 	}
 }

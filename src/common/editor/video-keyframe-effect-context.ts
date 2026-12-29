@@ -14,7 +14,7 @@ export function snapshotVideoKeyframeEffectContext(value: unknown, name: string,
 	definition: (type: string) => Readonly<{ params: Readonly<Record<string, unknown>> }>) {
 	const effects = readClosedDomainArray(value, name, 0, 4_096);
 	return effects.map((candidate, index) => {
-		const effectName = `${name}[${String(index)}]`;
+		const effectName = `${name}[${index}]`;
 		const effect = readClosedDomainRecord(candidate, effectName, ['id', 'type', 'enabled', 'params']);
 		const type = field(effect, 'type', effectName);
 		if (typeof type !== 'string' || !type.length) throw new TypeError(`${effectName}.type must be a non-empty string.`);
@@ -32,7 +32,7 @@ export function normalizeContextVideoEffects(value: unknown, name: string): read
 	return Object.freeze(normalizeVideoEffects(snapshots, name).map((effect, index): NormalizedContextVideoEffect => {
 		// Point values have already passed their closed owning registry admission.
 		const params = effect.type === 'point-curves-v1' ? effect.params : Object.fromEntries(Object.entries(effect.params).map(([key, value]) => {
-			if (typeof value !== 'number') throw new TypeError(`${name}[${String(index)}].params.${key} must be numeric.`);
+			if (typeof value !== 'number') throw new TypeError(`${name}[${index}].params.${key} must be numeric.`);
 			return [key, value] as const;
 		}));
 		return Object.freeze({ id: effect.id, type: effect.type, enabled: effect.enabled, params: Object.freeze(params) });

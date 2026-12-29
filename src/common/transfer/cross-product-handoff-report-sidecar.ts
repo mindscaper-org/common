@@ -398,7 +398,7 @@ function admittedDenseDataArray(
 	const length = lengthDescriptor?.value;
 	if (!lengthDescriptor || lengthDescriptor.enumerable || !Object.hasOwn(lengthDescriptor, 'value')
 		|| !Number.isSafeInteger(length) || length < minimumLength || length > maximumLength) {
-		throw new TypeError(`${label} must contain ${String(minimumLength)} to ${String(maximumLength)} rows.`);
+		throw new TypeError(`${label} must contain ${minimumLength} to ${maximumLength} rows.`);
 	}
 	if (Reflect.ownKeys(value).length !== length + 1) {
 		throw new TypeError(`${label} must be dense and cannot carry extra authority.`);

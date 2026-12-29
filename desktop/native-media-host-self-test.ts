@@ -174,7 +174,7 @@ export function runFramescaperMediaHostSelfTest(
 		);
 		assertBoundedControlResult(result);
 		if (result.exitCode !== 0) throw new Error(
-			`The media-host self-test failed (${String(result.exitCode)}): ${result.stderr}`,
+			`The media-host self-test failed (${result.exitCode}): ${result.stderr}`,
 		);
 		const value = parseSelfTestJson(result.stdout);
 		assertFramescaperMediaHostSelfTest(value);
@@ -195,7 +195,7 @@ export function runFramescaperMediaHostSelectedV20RenderSelfTest(
 		);
 		assertBoundedControlResult(result);
 		if (result.exitCode !== 0 && result.exitCode !== 78) throw new Error(
-			`The selected-V20 media-render self-test failed (${String(result.exitCode)}): ${result.stderr}`,
+			`The selected-V20 media-render self-test failed (${result.exitCode}): ${result.stderr}`,
 		);
 		const value = parseSelfTestJson(result.stdout);
 		assertFramescaperMediaHostSelectedV20RenderSelfTest(value);
@@ -217,7 +217,7 @@ export function runFramescaperMediaHostSelectedV28V14RenderSelfTest(
 		);
 		assertBoundedControlResult(result);
 		if (result.exitCode !== 0 && result.exitCode !== 78) throw new Error(
-			`The selected-V28/V14 media-render self-test failed (${String(result.exitCode)}): ${result.stderr}`,
+			`The selected-V28/V14 media-render self-test failed (${result.exitCode}): ${result.stderr}`,
 		);
 		const value = parseSelfTestJson(result.stdout);
 		assertFramescaperMediaHostSelectedV28V14RenderSelfTest(value);

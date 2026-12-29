@@ -47,7 +47,7 @@ export class VideoProxyGenerationError extends Error {
 
 	constructor(exitCode: number, logs: readonly string[]) {
 		const reported = logs.slice(-REPORTED_LOG_LINES).join('\n');
-		super(`Generating a video proxy failed with exit code ${String(exitCode)}.${
+		super(`Generating a video proxy failed with exit code ${exitCode}.${
 			reported ? `\n${reported}` : ''
 		}`);
 		this.name = 'VideoProxyGenerationError';

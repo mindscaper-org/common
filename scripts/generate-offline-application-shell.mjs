@@ -12,7 +12,7 @@ generateOfflineApplicationShell({ outputRoot, repositoryRoot }).then(({ assetCou
 	const shells = Object.entries(releaseIds).map(([productId, releaseId]) => `${productId} ${releaseId}`);
 	console.log(
 		`Generated offline application shells ${shells.join(' and ')} `
-		+ `with ${String(assetCount)} verified assets.`,
+		+ `with ${assetCount} verified assets.`,
 	);
 }).catch((error) => {
 	console.error(`Offline application shell generation failed: ${error.message}`);

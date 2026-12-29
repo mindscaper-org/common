@@ -100,18 +100,18 @@ export function createAssistanceVisualSearchSampleAuthorityV1(
 	let priorSourceFrame = -1;
 	let priorTimelineFrame = -1;
 	return Object.freeze(samples.map((candidate, index) => {
-		const row = exactRecord(candidate, SAMPLE_FIELDS, `visual sample ${String(index)}`);
-		const shotId = stableId(row.shotId, `visual sample ${String(index)} shot ID`);
-		const sourceFrame = frame(row.sourceFrame, `visual sample ${String(index)} source frame`);
+		const row = exactRecord(candidate, SAMPLE_FIELDS, `visual sample ${index}`);
+		const shotId = stableId(row.shotId, `visual sample ${index} shot ID`);
+		const sourceFrame = frame(row.sourceFrame, `visual sample ${index} source frame`);
 		const timelineFrame = frame(timelineFramesValue[index],
-			`visual sample ${String(index)} timeline jump`);
-		const anchor = enumValue(row.anchor, ANCHORS, `visual sample ${String(index)} anchor`);
+			`visual sample ${index} timeline jump`);
+		const anchor = enumValue(row.anchor, ANCHORS, `visual sample ${index} anchor`);
 		if (sourceFrame <= priorSourceFrame || timelineFrame < priorTimelineFrame) {
 			throw new RangeError('Visual search sample authority must be source-ordered and timeline-monotonic.');
 		}
 		priorSourceFrame = sourceFrame;
 		priorTimelineFrame = timelineFrame;
-		return Object.freeze({ resultId: `visual-sample:${String(index)}`,
+		return Object.freeze({ resultId: `visual-sample:${index}`,
 			shotId, anchor, sourceFrame, timelineFrame });
 	}));
 }
@@ -130,7 +130,7 @@ export function reviewAssistanceVisualSearchRecordsV1(
 		throw new RangeError('Visual search records must bind every exact sampled frame once.');
 	}
 	const visual = row.visual.map((candidate, index): AssistanceVisualSearchRecordV1 => {
-		const label = `visual search record ${String(index)}`;
+		const label = `visual search record ${index}`;
 		const record = exactRecord(candidate, VISUAL_FIELDS, label);
 		if (record.recordVersion !== ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION) {
 			throw new TypeError(`${label} has an unsupported record version.`);
@@ -150,7 +150,7 @@ export function reviewAssistanceVisualSearchRecordsV1(
 		Object.freeze({ sample, index })] as const));
 	let priorAuthorityIndex = -1;
 	const ocr = row.ocr.map((candidate, index): AssistanceOcrSearchRecordV1 => {
-		const label = `OCR search record ${String(index)}`;
+		const label = `OCR search record ${index}`;
 		const record = exactRecord(candidate, OCR_FIELDS, label);
 		if (record.recordVersion !== ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION) {
 			throw new TypeError(`${label} has an unsupported record version.`);
@@ -224,7 +224,7 @@ function reviewAuthority(
 	let priorTimelineFrame = -1;
 	const seen = new Set<string>();
 	return Object.freeze(value.map((candidate, index) => {
-		const label = `visual search sample authority ${String(index)}`;
+		const label = `visual search sample authority ${index}`;
 		const row = exactRecord(candidate, AUTHORITY_FIELDS, label);
 		const resultId = stableId(row.resultId, `${label} result ID`);
 		if (seen.has(resultId)) throw new TypeError('Visual search sample result IDs must be unique.');
@@ -249,7 +249,7 @@ function reviewTags(value: unknown, label: string): readonly AssistanceVisualSea
 	}
 	let prior = -1;
 	return Object.freeze(value.map((candidate, index) => {
-		const row = exactRecord(candidate, TAG_FIELDS, `${label} tag ${String(index)}`);
+		const row = exactRecord(candidate, TAG_FIELDS, `${label} tag ${index}`);
 		const taxonomyIndex = ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1.indexOf(
 			row.tag as AssistanceNonBiometricVisualTagV1,
 		);

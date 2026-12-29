@@ -174,7 +174,7 @@ async function readDawprojectArchiveInput(
 	try {
 		throwIfAborted(signal);
 		if (entries.length > maximumEntries) {
-			throw new RangeError(`The DAWproject archive holds more than ${String(maximumEntries)} entries.`);
+			throw new RangeError(`The DAWproject archive holds more than ${maximumEntries} entries.`);
 		}
 		const byPath = new Map<string, ArchiveEntry>();
 		const byLowerPath = new Map<string, ArchiveEntry | null>();

@@ -137,7 +137,7 @@ function validateSourceProvenanceEnvelope(value: unknown, name: string): void {
 			throw new RangeError(`${name}.extensions structure is invalid.`);
 		}
 		for (const [index, label] of labels.entries()) {
-			const normalized = projectString(label, `${name}.extensions.soundscaper.recordingDeviceLabels[${String(index)}]`);
+			const normalized = projectString(label, `${name}.extensions.soundscaper.recordingDeviceLabels[${index}]`);
 			if (!normalized.trim() || normalized.length > 512) throw new RangeError(`${name}.extensions label is invalid.`);
 		}
 	}
@@ -416,7 +416,7 @@ function validateBinItems(clips: readonly ProjectDataRecord[]): void {
 }
 
 function recordArray(value: unknown, name: string): readonly ProjectDataRecord[] {
-	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${String(index)}]`));
+	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${index}]`));
 }
 
 function optionalString(value: unknown, name: string): void {

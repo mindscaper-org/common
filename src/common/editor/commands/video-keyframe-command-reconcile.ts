@@ -97,5 +97,5 @@ function isRecord(value: unknown): value is DataRecord {
 
 function array(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => record(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => record(candidate, `${name}[${index}]`));
 }

@@ -83,7 +83,7 @@ export function createTrackFolderService(
 	const folderName = (name: RuntimeValue): string => {
 		if (typeof name === 'string' && name.trim()) return name;
 		const count = project().trackFolders?.length ?? 0;
-		return dependencies.defaultFolderName?.(count + 1) ?? `Folder ${String(count + 1)}`;
+		return dependencies.defaultFolderName?.(count + 1) ?? `Folder ${count + 1}`;
 	};
 
 	return Object.freeze({
@@ -141,7 +141,7 @@ export function createTrackFolderService(
 			if (trackIds.length === 0) return null;
 			const current = project();
 			const location = locateNode(current, String(trackIds[0]));
-			if (!location) throw new ReferenceError(`Unknown track: ${String(trackIds[0])}.`);
+			if (!location) throw new ReferenceError(`Unknown track: ${trackIds[0]}.`);
 			const folderId = dependencies.createId('track-folder');
 			dependencies.commit({
 				type: 'batch',

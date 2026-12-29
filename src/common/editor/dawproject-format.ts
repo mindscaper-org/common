@@ -43,7 +43,7 @@ export class DawprojectIdAllocator {
 		const key = JSON.stringify(parts);
 		let id = this.#ids.get(key);
 		if (id === undefined) {
-			id = `id${String(this.#ids.size)}`;
+			id = `id${this.#ids.size}`;
 			this.#ids.set(key, id);
 		}
 		return id;

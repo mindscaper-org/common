@@ -415,7 +415,7 @@ async function stateRequest(instanceId, type, bytes, fields = {}) {
 	await waitForNativePluginRuntime(instanceId);
 	const node = activeNodes.get(instanceId);
 	if (!node?.port?.postMessage) return Promise.reject(new Error('The native plug-in processor is unavailable.'));
-	const requestId = `s${String(++rpcSequence)}`;
+	const requestId = `s${++rpcSequence}`;
 	const key = `${instanceId}\0${requestId}`;
 	return new Promise((resolve, reject) => {
 		const timer = setTimeout(() => {

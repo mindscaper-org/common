@@ -27,7 +27,7 @@ export function movedBinItemIds<Clip extends BinMoveClip>(clips: readonly Clip[]
 		if (id === undefined) {
 			id = base;
 			let suffix = 0;
-			while (occupied.has(id)) id = `${base}:bin:${String(++suffix)}`;
+			while (occupied.has(id)) id = `${base}:bin:${++suffix}`;
 			occupied.add(id);
 			allocated.set(base, id);
 		}

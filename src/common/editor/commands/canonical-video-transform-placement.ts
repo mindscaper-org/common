@@ -101,7 +101,7 @@ function canonicalPlacement(value: unknown): CanonicalVideoPlacementCommandValue
 function uniqueTargetSequence(project: DataRecord, trackId: string): DataRecord {
 	if (!Array.isArray(project.sequences)) throw new TypeError('project.sequences must be an array.');
 	const matches = project.sequences
-		.map((value, index) => record(value, `project.sequences[${String(index)}]`))
+		.map((value, index) => record(value, `project.sequences[${index}]`))
 		.filter((sequence) => Array.isArray(sequence.trackIds) && sequence.trackIds.includes(trackId));
 	if (matches.length === 0) throw new ReferenceError(`Track ${trackId} does not belong to a sequence.`);
 	if (matches.length > 1) throw new RangeError(`Track ${trackId} belongs to multiple sequences.`);

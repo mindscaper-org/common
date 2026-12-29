@@ -148,9 +148,9 @@ function captureCanonicalSources(
 	const clips = denseArray(data(project, 'clips', 'offline video export project'), 'project.clips', MAXIMUM_CLIP_COUNT);
 	const clipIds = new Map<string, string[]>();
 	for (const [index, value] of clips.entries()) {
-		const clip = record(value, `offline video export clip ${String(index)}`);
-		if (data(clip, 'kind', `offline video export clip ${String(index)}`) !== 'video') continue;
-		const clipId = boundedId(data(clip, 'id', `offline video export clip ${String(index)}`), 'clip.id');
+		const clip = record(value, `offline video export clip ${index}`);
+		if (data(clip, 'kind', `offline video export clip ${index}`) !== 'video') continue;
+		const clipId = boundedId(data(clip, 'id', `offline video export clip ${index}`), 'clip.id');
 		const sourceId = boundedId(data(clip, 'sourceId', `offline video export clip ${clipId}`), 'clip.sourceId');
 		// The export inventory already admitted unique runtime clip identities.
 		const ids = clipIds.get(sourceId);
@@ -159,9 +159,9 @@ function captureCanonicalSources(
 	}
 	const result = new Map<string, CanonicalVideoSource>();
 	for (const [index, value] of sources.entries()) {
-		const source = record(value, `offline video export source ${String(index)}`);
-		if (data(source, 'kind', `offline video export source ${String(index)}`) !== 'video') continue;
-		const sourceId = boundedId(data(source, 'id', `offline video export source ${String(index)}`), 'source.id');
+		const source = record(value, `offline video export source ${index}`);
+		if (data(source, 'kind', `offline video export source ${index}`) !== 'video') continue;
+		const sourceId = boundedId(data(source, 'id', `offline video export source ${index}`), 'source.id');
 		if (result.has(sourceId)) throw new RangeError(`Duplicate video source ID ${sourceId}.`);
 		const ids = clipIds.get(sourceId);
 		if (!ids || ids.length < 1) continue;

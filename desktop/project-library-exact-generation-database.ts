@@ -54,13 +54,13 @@ export function initializeFramescaperDesktopProjectLibraryExactGenerationDatabas
 		BEGIN IMMEDIATE;
 		CREATE TABLE IF NOT EXISTS library_identity (
 			singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
-			schema_version INTEGER NOT NULL CHECK (schema_version = ${String(library)}),
+			schema_version INTEGER NOT NULL CHECK (schema_version = ${library}),
 			project_schema_family TEXT NOT NULL CHECK (project_schema_family = '${family}'),
-			project_schema_version INTEGER NOT NULL CHECK (project_schema_version = ${String(project)}),
+			project_schema_version INTEGER NOT NULL CHECK (project_schema_version = ${project}),
 			metadata_revision INTEGER NOT NULL CHECK (metadata_revision >= 0)
 		) STRICT;
 		INSERT OR IGNORE INTO library_identity VALUES (
-			1, ${String(library)}, '${family}', ${String(project)}, 0
+			1, ${library}, '${family}', ${project}, 0
 		);
 		CREATE TABLE IF NOT EXISTS projects (
 			entry_id TEXT NOT NULL,
@@ -73,8 +73,8 @@ export function initializeFramescaperDesktopProjectLibraryExactGenerationDatabas
 			sha256 TEXT NOT NULL,
 			bodies_json TEXT NOT NULL
 		) STRICT;
-		PRAGMA application_id = ${String(FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_APPLICATION_ID)};
-		PRAGMA user_version = ${String(version)};
+		PRAGMA application_id = ${FRAMESCAPER_DESKTOP_PROJECT_LIBRARY_APPLICATION_ID};
+		PRAGMA user_version = ${version};
 		COMMIT;
 		`);
 	} catch (error) {

@@ -52,5 +52,5 @@ export function createVideoSlipSlideResultReporter(
 }
 
 function signedFrames(value: number): string {
-	return value > 0 ? `+${String(value)}` : String(value);
+	return value > 0 ? `+${value}` : String(value);
 }

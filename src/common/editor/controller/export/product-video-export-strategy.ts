@@ -248,7 +248,7 @@ export function captureProductVideoExportActiveSourceIds(
 		}
 		const value = entry.value;
 		if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
-			throw new TypeError(`Product video export plan activeSourceIds[${String(index)}] must be a bounded ID.`);
+			throw new TypeError(`Product video export plan activeSourceIds[${index}] must be a bounded ID.`);
 		}
 		if (seen.has(value)) throw new RangeError(`Duplicate product video export active source ID ${value}.`);
 		seen.add(value);
@@ -274,7 +274,7 @@ function captureSourceIdArray(value: unknown, name: string): readonly string[] {
 		}
 		const sourceId = descriptor.value;
 		if (typeof sourceId !== 'string' || sourceId.length < 1 || sourceId.length > 256) {
-			throw new TypeError(`Product video export ${name}[${String(index)}] must be a bounded ID.`);
+			throw new TypeError(`Product video export ${name}[${index}] must be a bounded ID.`);
 		}
 		if (seen.has(sourceId)) {
 			throw new RangeError(`Duplicate product video export timing source ID ${sourceId}.`);

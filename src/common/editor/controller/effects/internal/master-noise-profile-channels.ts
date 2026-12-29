@@ -12,7 +12,7 @@ export function copyMasterNoiseProfileChannels(
 	expectedChannelCount: number,
 ): Float32Array[] {
 	if (!Array.isArray(channels) || channels.length !== expectedChannelCount) {
-		throw new RangeError(`The master noise profile expected ${String(expectedChannelCount)} rendered channels.`);
+		throw new RangeError(`The master noise profile expected ${expectedChannelCount} rendered channels.`);
 	}
 	const frameCount = channels[0]?.length;
 	if (!Number.isSafeInteger(frameCount) || channels.some((channel) => (

@@ -441,7 +441,7 @@ export class FramescaperNativeRenderInputStaging
 		if (recordValue.planVersion !== 7 && recordValue.planVersion !== 8
 			&& recordValue.planVersion !== 14) {
 			throw new Error(
-				`Native render plan V${String(recordValue.planVersion)} has no durable evaluated RGBA carrier.`,
+				`Native render plan V${recordValue.planVersion} has no durable evaluated RGBA carrier.`,
 			);
 		}
 		if (!nativeRenderInputStageRequired(exactRecordEnvelope(recordValue))) {

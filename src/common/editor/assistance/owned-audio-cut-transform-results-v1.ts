@@ -96,11 +96,11 @@ function reviewCaptions(value: unknown): AssistanceCaptionsV1 {
 	let priorEnd = -1;
 	const cues = ownedArray(row.cues, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS,
 		'caption cues').map((candidate, index) => {
-		const label = `caption cue ${String(index)}`;
+		const label = `caption cue ${index}`;
 		const cue = ownedExactRecord(candidate, [
 			'cueId', 'startFrame', 'endFrame', 'text', 'words',
 		], label);
-		if (cue.cueId !== `caption:${String(index)}`) {
+		if (cue.cueId !== `caption:${index}`) {
 			throw new TypeError('Caption cue identities must match stable cue order.');
 		}
 		const startFrame = ownedInteger(cue.startFrame, 0, Number.MAX_SAFE_INTEGER,
@@ -111,7 +111,7 @@ function reviewCaptions(value: unknown): AssistanceCaptionsV1 {
 		priorEnd = endFrame;
 		let priorWordEnd = startFrame;
 		const words = ownedArray(cue.words, 1_000, `${label} words`).map((wordValue, wordIndex) => {
-			const wordLabel = `${label} word ${String(wordIndex)}`;
+			const wordLabel = `${label} word ${wordIndex}`;
 			const word = ownedExactRecord(wordValue, [
 				'text', 'startFrame', 'endFrame', 'confidence',
 			], wordLabel);
@@ -147,7 +147,7 @@ function reviewCleanup(value: unknown): AssistanceCleanupProposalsV1 {
 	const ids = new Set<string>();
 	const proposals = ownedArray(row.proposals, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS,
 		'cleanup proposals').map((candidate, index) => {
-		const label = `cleanup proposal ${String(index)}`;
+		const label = `cleanup proposal ${index}`;
 		const proposal = ownedExactRecord(candidate, [
 			'id', 'kind', 'startFrame', 'endFrame', 'text', 'selected',
 		], label);
@@ -189,7 +189,7 @@ function reviewReactions(value: unknown): AssistanceReactionRangesV1 {
 	const ids = new Set<string>();
 	const ranges = ownedArray(row.ranges, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS,
 		'reaction ranges').map((candidate, index) => {
-		const label = `reaction range ${String(index)}`;
+		const label = `reaction range ${index}`;
 		const range = ownedExactRecord(candidate, [
 			'id', 'kind', 'label', 'startSample', 'endSample', 'score', 'selected',
 		], label);
@@ -203,7 +203,7 @@ function reviewReactions(value: unknown): AssistanceReactionRangesV1 {
 		if (startSample < priorStart) throw new RangeError('Reaction ranges must be ordered.');
 		priorStart = startSample;
 		const reactionLabel = range.label as 'Laughter' | 'Applause' | 'Cheering';
-		const id = `reaction:${reactionLabel.toLowerCase()}:${String(startSample)}:${String(endSample)}`;
+		const id = `reaction:${reactionLabel.toLowerCase()}:${startSample}:${endSample}`;
 		if (range.id !== id || ids.has(id)) throw new TypeError('Reaction range identities are invalid.');
 		ids.add(id);
 		if (range.selected !== false) throw new TypeError('Reaction ranges must start unselected.');
@@ -243,7 +243,7 @@ function reviewTranscriptIndex(value: unknown): AssistanceTranscriptIndexV1 {
 	const ids = new Set<string>();
 	const rows = ownedArray(row.rows, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'transcript-index rows').map((candidate, index) => {
-		const label = `transcript-index row ${String(index)}`;
+		const label = `transcript-index row ${index}`;
 		const item = ownedExactRecord(candidate, [
 			'resultId', 'timelineFrame', 'sourceEndFrame', 'segmentStartIndex',
 			'segmentEndIndexExclusive', 'label', 'embeddingRow',
@@ -311,7 +311,7 @@ function reviewBeatLabels(value: unknown): AssistanceBeatLabelsV1 {
 	let priorSample = -1;
 	const points = ownedArray(row.points, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'beat-label points').map((candidate, index) => {
-		const label = `beat-label point ${String(index)}`;
+		const label = `beat-label point ${index}`;
 		const point = ownedExactRecord(candidate, [
 			'id', 'kind', 'label', 'sample', 'confidence', 'selected',
 		], label);
@@ -322,7 +322,7 @@ function reviewBeatLabels(value: unknown): AssistanceBeatLabelsV1 {
 		if (sample <= priorSample) throw new RangeError('Beat-label points must be strictly ordered.');
 		priorSample = sample;
 		const expectedLabel = point.kind === 'downbeat' ? 'Downbeat' : 'Beat';
-		if (point.id !== `beat-grid:${point.kind}:${String(sample)}` || point.label !== expectedLabel
+		if (point.id !== `beat-grid:${point.kind}:${sample}` || point.label !== expectedLabel
 			|| point.selected !== false) throw new TypeError(`${label} identity or selection is invalid.`);
 		return Object.freeze({
 			id: point.id, kind: point.kind, label: expectedLabel, sample,
@@ -352,7 +352,7 @@ function reviewCuts(value: unknown): AssistanceCutProposalsV1 {
 	const candidates = ownedArray(row.proposals, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'cut proposals');
 	const boundaries = candidates.map((candidate, index) => {
-		const label = `cut proposal ${String(index)}`;
+		const label = `cut proposal ${index}`;
 		const proposal = ownedExactRecord(candidate, [
 			'id', 'sourceFrame', 'presentationTick', 'score', 'selected',
 		], label);
@@ -373,7 +373,7 @@ function reviewCuts(value: unknown): AssistanceCutProposalsV1 {
 	});
 	const proposals = review.boundaries.map((boundary, index) => {
 		if (boundary.sourceFrame === 0) throw new RangeError('The source start is not a cut proposal.');
-		const expectedId = `cut:${String(boundary.sourceFrame)}:${boundary.presentationTick}`;
+		const expectedId = `cut:${boundary.sourceFrame}:${boundary.presentationTick}`;
 		if (boundaries[index]!.id !== expectedId) throw new TypeError('A cut proposal ID is invalid.');
 		return Object.freeze({ ...boundary, id: expectedId, selected: false as const });
 	});

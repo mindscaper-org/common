@@ -6,7 +6,7 @@ import { filterCurvePointAt, filterCurvePosition, filterCurvePolyline, type Filt
 export function useGraphicEqGrid(minimum: number, maximum: number) {
 	return useMemo(() => {
 		const ticks = [];
-		for (let gain = Math.ceil(minimum / 6) * 6; gain <= maximum; gain += 6) ticks.push({ gain, top: `${String((maximum - gain) / (maximum - minimum) * 100)}%` });
+		for (let gain = Math.ceil(minimum / 6) * 6; gain <= maximum; gain += 6) ticks.push({ gain, top: `${(maximum - gain) / (maximum - minimum) * 100}%` });
 		return ticks;
 	}, [minimum, maximum]);
 }
@@ -23,7 +23,7 @@ export function useFilterEqGrid(viewport: FilterCurveViewport) {
 			return kept;
 		}, []);
 		const frequencies = ticks.map(frequency => ({ frequency, x: 56 + filterCurvePosition({ frequency, gain: 0 }, viewport).x * 568,
-			label: frequency >= 1000 ? `${String(Number((frequency / 1000).toFixed(1)))}k` : String(Math.round(frequency)) }));
+			label: frequency >= 1000 ? `${Number((frequency / 1000).toFixed(1))}k` : String(Math.round(frequency)) }));
 		const gains = Array.from({ length: 7 }, (_, index) => {
 			const gain = viewport.maximumDb - index * (viewport.maximumDb - viewport.minimumDb) / 6;
 			return { gain, y: 16 + filterCurvePosition({ frequency: 20, gain }, viewport).y * 244 };
@@ -35,7 +35,7 @@ export function useFilterEqGrid(viewport: FilterCurveViewport) {
 export function useFilterEqPolyline(points: readonly FilterCurvePoint[], viewport: FilterCurveViewport) {
 	return useMemo(() => filterCurvePolyline(points, viewport).split(' ').map(pair => {
 		const [x, y] = pair.split(',').map(Number);
-		return `${String(56 + x! * 568)},${String(16 + y! * 244)}`;
+		return `${56 + x! * 568},${16 + y! * 244}`;
 	}).join(' '), [points, viewport]);
 }
 

@@ -118,13 +118,13 @@ export function normalizeSourceProvenance(
 ): SourceProvenanceV1 {
 	const input = closedRecord(value, name, ['schemaVersion', 'classification', 'contributions', 'extensions']);
 	if (input.schemaVersion !== SOURCE_PROVENANCE_SCHEMA_VERSION) {
-		throw new RangeError(`${name}.schemaVersion must be ${String(SOURCE_PROVENANCE_SCHEMA_VERSION)}.`);
+		throw new RangeError(`${name}.schemaVersion must be ${SOURCE_PROVENANCE_SCHEMA_VERSION}.`);
 	}
 	const classification = enumeration(input.classification, CLASSIFICATIONS, `${name}.classification`);
 	const values = denseArray(input.contributions, `${name}.contributions`);
 	if (values.length > SOURCE_PROVENANCE_LIMITS.maximumContributions) {
 		throw new RangeError(
-			`${name}.contributions cannot exceed ${String(SOURCE_PROVENANCE_LIMITS.maximumContributions)} entries.`,
+			`${name}.contributions cannot exceed ${SOURCE_PROVENANCE_LIMITS.maximumContributions} entries.`,
 		);
 	}
 	if (classification === 'imported' && values.length === 0) {
@@ -134,7 +134,7 @@ export function normalizeSourceProvenance(
 		throw new RangeError(`${name} for ${classification} media cannot carry imported contributions.`);
 	}
 	const contributions = values.map((entry, index) => (
-		normalizeContribution(entry, `${name}.contributions[${String(index)}]`)
+		normalizeContribution(entry, `${name}.contributions[${index}]`)
 	));
 	const ids = new Set<string>();
 	for (const contribution of contributions) {
@@ -185,7 +185,7 @@ export function mergeSourceProvenance(
 	const contributionIndexById = new Map<string, number>();
 	for (const [index, value] of values.entries()) {
 		if (value == null) continue;
-		const provenance = normalizeSourceProvenance(value, `source provenance input[${String(index)}]`);
+		const provenance = normalizeSourceProvenance(value, `source provenance input[${index}]`);
 		for (const label of provenance.extensions?.soundscaper.recordingDeviceLabels ?? []) {
 			if (recordingDeviceLabelSet.has(label)) continue;
 			recordingDeviceLabelSet.add(label);
@@ -245,13 +245,13 @@ function normalizeContribution(value: unknown, name: string): SourceAttributionC
 	const attachmentValues = input.attachments == null ? [] : denseArray(input.attachments, `${name}.attachments`);
 	if (attachmentValues.length > SOURCE_PROVENANCE_LIMITS.maximumAttachments) {
 		throw new RangeError(
-			`${name}.attachments cannot exceed ${String(SOURCE_PROVENANCE_LIMITS.maximumAttachments)} entries.`,
+			`${name}.attachments cannot exceed ${SOURCE_PROVENANCE_LIMITS.maximumAttachments} entries.`,
 		);
 	}
 	const warningValues = input.warnings == null ? [] : denseArray(input.warnings, `${name}.warnings`);
 	if (warningValues.length > SOURCE_PROVENANCE_LIMITS.maximumWarnings) {
 		throw new RangeError(
-			`${name}.warnings cannot exceed ${String(SOURCE_PROVENANCE_LIMITS.maximumWarnings)} entries.`,
+			`${name}.warnings cannot exceed ${SOURCE_PROVENANCE_LIMITS.maximumWarnings} entries.`,
 		);
 	}
 	return Object.freeze({
@@ -259,11 +259,11 @@ function normalizeContribution(value: unknown, name: string): SourceAttributionC
 		origin: normalizeOrigin(input.origin, `${name}.origin`),
 		metadata,
 		attachments: Object.freeze(attachmentValues.map((entry, index) => (
-			normalizeAttachment(entry, `${name}.attachments[${String(index)}]`)
+			normalizeAttachment(entry, `${name}.attachments[${index}]`)
 		))),
 		warnings: Object.freeze(warningValues.map((entry, index) => boundedString(
 			entry,
-			`${name}.warnings[${String(index)}]`,
+			`${name}.warnings[${index}]`,
 			SOURCE_PROVENANCE_LIMITS.maximumStringCodeUnits,
 		))),
 	});
@@ -396,7 +396,7 @@ function metadataValue(
 	}
 	if (Array.isArray(value)) {
 		return Object.freeze(denseArray(value, name).map((entry, index) => (
-			metadataValue(entry, `${name}[${String(index)}]`, depth + 1, budget)
+			metadataValue(entry, `${name}[${index}]`, depth + 1, budget)
 		)));
 	}
 	const input = dataRecord(value, name);
@@ -487,7 +487,7 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 
 function boundedString(value: unknown, name: string, maximum: number): string {
 	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) {
-		throw new TypeError(`${name} must be a non-empty string of at most ${String(maximum)} code units.`);
+		throw new TypeError(`${name} must be a non-empty string of at most ${maximum} code units.`);
 	}
 	return value;
 }

@@ -216,7 +216,7 @@ function validatePlan(value) {
 }
 
 function atomicJsonSync(path, value) {
-	const temporary = `${path}.${String(process.pid)}.tmp`;
+	const temporary = `${path}.${process.pid}.tmp`;
 	writeFileSync(temporary, JSON.stringify(value), { flag: 'wx' });
 	renameSync(temporary, path);
 }
@@ -240,7 +240,7 @@ function parkFor(durationMs) {
 }
 
 async function atomicJson(path, value) {
-	const temporary = `${path}.${String(process.pid)}.tmp`;
+	const temporary = `${path}.${process.pid}.tmp`;
 	await writeFile(temporary, JSON.stringify(value), { flag: 'wx' });
 	await rename(temporary, path);
 }

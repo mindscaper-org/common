@@ -117,10 +117,10 @@ function normalizeUpdate(value: unknown, maximumFrames: number): StripMeterUpdat
 	let frameCount: number | null = null;
 	const channels = channelValues.map((channel, index) => {
 		if (!(channel instanceof Float32Array)) {
-			throw new TypeError(`strip meter channels[${String(index)}] must be Float32 PCM.`);
+			throw new TypeError(`strip meter channels[${index}] must be Float32 PCM.`);
 		}
 		if (channel.length < 1 || channel.length > maximumFrames) {
-			throw new RangeError(`strip meter channels may contain at most ${String(maximumFrames)} frames.`);
+			throw new RangeError(`strip meter channels may contain at most ${maximumFrames} frames.`);
 		}
 		if (frameCount === null) frameCount = channel.length;
 		else if (channel.length !== frameCount) throw new RangeError('Strip meter channels must be aligned.');
@@ -137,7 +137,7 @@ function normalizeUpdate(value: unknown, maximumFrames: number): StripMeterUpdat
 	);
 	const channelLabels = labelValues.map((value, index) => stableLabel(
 		value,
-		`strip meter channel label ${String(index + 1)}`,
+		`strip meter channel label ${index + 1}`,
 	));
 	if (new Set(channelLabels).size !== channelLabels.length) {
 		throw new RangeError('Strip meter channel labels must be unique.');
@@ -239,7 +239,7 @@ function optionalField(
 
 function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
-		throw new RangeError(`${name} must be an integer from ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}
 	return Number(value);
 }

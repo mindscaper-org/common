@@ -134,7 +134,7 @@ export default function ExportChannelMappingDialog({
 													.replace('{input}', String(input + 1))
 													.replace('{output}', String(output + 1))}
 												onChange={(next: boolean) => {
-													editedCells.current.add(`${String(input)}-${String(output)}`);
+													editedCells.current.add(`${input}-${output}`);
 													setMatrix(current => toggleExportChannelMatrix(current, input, output, next));
 												}}
 											/>

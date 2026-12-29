@@ -111,7 +111,7 @@ export function processReviewedEffectOffline(
 				processingStarted = true;
 				armTimer(
 					descriptor.manifest.resources.processingTimeoutMs,
-					`Reviewed effect exceeded its ${String(descriptor.manifest.resources.processingTimeoutMs)} ms processing deadline.`,
+					`Reviewed effect exceeded its ${descriptor.manifest.resources.processingTimeoutMs} ms processing deadline.`,
 				);
 				try {
 					worker.postMessage({
@@ -167,7 +167,7 @@ export function processReviewedEffectOffline(
 		options.signal?.addEventListener('abort', onAbort, { once: true });
 		armTimer(
 			WORKER_PREPARATION_TIMEOUT_MS,
-			`Reviewed effect worker preparation exceeded ${String(WORKER_PREPARATION_TIMEOUT_MS)} ms.`,
+			`Reviewed effect worker preparation exceeded ${WORKER_PREPARATION_TIMEOUT_MS} ms.`,
 		);
 		if (options.signal?.aborted) {
 			onAbort();

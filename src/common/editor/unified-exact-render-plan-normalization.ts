@@ -231,7 +231,7 @@ function normalizeNodes(
 ): readonly AnyNode[] {
 	const candidates = readClosedDomainArray(value, 'unified render nodes', 0, MAXIMUM_NODES);
 	const kinds = candidates.map((candidate, index) => {
-		const name = `unified render nodes[${String(index)}]`;
+		const name = `unified render nodes[${index}]`;
 		const record = readClosedDomainRecord(candidate, name, ALL_NODE_FIELDS, ['kind']);
 		return field(record, 'kind', name);
 	});

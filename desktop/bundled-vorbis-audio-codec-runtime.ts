@@ -57,7 +57,7 @@ const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => numb
 	'env.emscripten_notify_memory_growth': () => undefined,
 	'wasi_snapshot_preview1.fd_write': () => 8,
 	'wasi_snapshot_preview1.proc_exit': (code: number) => {
-		throw new VorbisRuntimeError(`The reviewed Vorbis payload exited with code ${String(code)}.`);
+		throw new VorbisRuntimeError(`The reviewed Vorbis payload exited with code ${code}.`);
 	},
 });
 

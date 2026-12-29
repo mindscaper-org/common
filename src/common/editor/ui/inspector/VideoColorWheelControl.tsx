@@ -102,7 +102,7 @@ export default function VideoColorWheelControl(props: Readonly<VideoColorWheelCo
 		<p id={instructionId} className="audio-editor-panel-hint">{messages.instructions}</p>
 		<div role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-disabled={disabled}
 			aria-valuemin={0} aria-valuemax={100} aria-valuenow={value.saturation}
-			aria-valuetext={`${messages.hue}: ${String(value.hue)}°, ${messages.saturation}: ${String(value.saturation)}%`}
+			aria-valuetext={`${messages.hue}: ${value.hue}°, ${messages.saturation}: ${value.saturation}%`}
 			aria-describedby={instructionId} data-video-color-wheel
 			style={{ position: 'relative', width: '160px', height: '160px', borderRadius: '50%', touchAction: 'none',
 				background: 'radial-gradient(circle closest-side, white, transparent), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)',
@@ -141,8 +141,8 @@ export default function VideoColorWheelControl(props: Readonly<VideoColorWheelCo
 				else return;
 				event.preventDefault(); event.stopPropagation(); discrete(next);
 			}}>
-			<span aria-hidden="true" style={{ position: 'absolute', left: `${String(50 + Math.cos(angle) * distance)}%`,
-				top: `${String(50 + Math.sin(angle) * distance)}%`, width: '10px', height: '10px', border: '2px solid black',
+			<span aria-hidden="true" style={{ position: 'absolute', left: `${50 + Math.cos(angle) * distance}%`,
+				top: `${50 + Math.sin(angle) * distance}%`, width: '10px', height: '10px', border: '2px solid black',
 				borderRadius: '50%', transform: 'translate(-50%, -50%)', background: 'white', pointerEvents: 'none' }} />
 		</div>
 		{AXES.map(name => <label key={name}>{messages[name]}

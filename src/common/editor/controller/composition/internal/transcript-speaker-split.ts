@@ -33,7 +33,7 @@ export function prepareTranscriptSpeakerSplit(project: Project, track: Project['
 	const commands: AudioEditorCommand[] = [];
 	for (const { speaker, segments } of groups.values()) {
 		let name = speaker;
-		for (let suffix = 2; names.has(name); suffix += 1) name = `${speaker} (${String(suffix)})`;
+		for (let suffix = 2; names.has(name); suffix += 1) name = `${speaker} (${suffix})`;
 		names.add(name);
 		const addTrack = createAddTrackCommand({ name, mute: true }, project.sampleRate);
 		commands.push(project.sequences && project.sequences.length > 1 ? { ...addTrack, sequenceId } : addTrack);

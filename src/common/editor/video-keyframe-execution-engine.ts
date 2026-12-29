@@ -74,7 +74,7 @@ export class VideoKeyframeEncoderExitError extends Error {
 	readonly exitCode: number;
 
 	constructor(exitCode: number) {
-		super(`FFmpeg keyframe video encoding exited with code ${String(exitCode)}.`);
+		super(`FFmpeg keyframe video encoding exited with code ${exitCode}.`);
 		this.name = 'VideoKeyframeEncoderExitError';
 		this.exitCode = exitCode;
 	}

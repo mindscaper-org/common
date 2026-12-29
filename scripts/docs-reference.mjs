@@ -16,12 +16,12 @@ if (unknownArguments.length > 0) {
 	try {
 		const { stale, documentCount } = await generateReferenceDocuments(repositoryRoot, { write: !checkOnly });
 		if (stale.length === 0) {
-			console.log(`Documentation references are current (${String(documentCount)} documents).`);
+			console.log(`Documentation references are current (${documentCount} documents).`);
 		} else if (checkOnly) {
 			console.error(`Stale documentation references: ${stale.join(', ')}. Run \`node scripts/docs-reference.mjs\`.`);
 			process.exitCode = 1;
 		} else {
-			console.log(`Generated ${String(stale.length)} changed documentation reference document(s): ${stale.join(', ')}.`);
+			console.log(`Generated ${stale.length} changed documentation reference document(s): ${stale.join(', ')}.`);
 		}
 	} catch (error) {
 		console.error(`Documentation reference generation failed: ${error.message}`);

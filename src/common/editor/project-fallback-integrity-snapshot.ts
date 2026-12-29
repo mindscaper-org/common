@@ -73,18 +73,18 @@ export function captureProjectFallbackIntegrity(project: unknown): CapturedProje
 	const clips = clipsValue === undefined
 		? Object.freeze([])
 		: snapshotArray(clipsValue, 'project.clips', (value, index) => (
-			freezeAuthority ? snapshotFreezeAuthority(value, `project.clips[${String(index)}]`) : snapshotClip(value, index)
+			freezeAuthority ? snapshotFreezeAuthority(value, `project.clips[${index}]`) : snapshotClip(value, index)
 		));
 	const tracksValue = optionalOwnDataValue(candidate, 'tracks', 'project');
 	const tracks = tracksValue === undefined
 		? Object.freeze([])
 		: snapshotArray(tracksValue, 'project.tracks', (value, index) => (
-			freezeAuthority ? snapshotFreezeAuthority(value, `project.tracks[${String(index)}]`) : snapshotTrack(value, index)
+			freezeAuthority ? snapshotFreezeAuthority(value, `project.tracks[${index}]`) : snapshotTrack(value, index)
 		));
 	const automationLanes = freezeAuthority ? snapshotArray(
 		ownDataValue(candidate, 'automationLanes', 'project'),
 		'project.automationLanes',
-		(value, index) => snapshotFreezeAuthority(value, `project.automationLanes[${String(index)}]`),
+		(value, index) => snapshotFreezeAuthority(value, `project.automationLanes[${index}]`),
 	) : Object.freeze([]);
 	const sampleRate = ownDataValue(candidate, 'sampleRate', 'project');
 	const primarySequenceId = ownDataValue(candidate, 'primarySequenceId', 'project');
@@ -154,8 +154,8 @@ export function sameCapturedProjectFallbackIntegrity(
 }
 
 function snapshotSource(value: unknown, index: number): ProjectFallbackIntegritySource {
-	const source = objectRecord(value, `project.sources[${String(index)}]`);
-	const id = ownDataValue(source, 'id', `project.sources[${String(index)}]`);
+	const source = objectRecord(value, `project.sources[${index}]`);
+	const id = ownDataValue(source, 'id', `project.sources[${index}]`);
 	if (typeof id !== 'string' || !id) {
 		throw new TypeError('A rendered fallback source must have an ID.');
 	}
@@ -179,7 +179,7 @@ function snapshotSource(value: unknown, index: number): ProjectFallbackIntegrity
 }
 
 function snapshotClip(value: unknown, index: number): Readonly<Record<PropertyKey, unknown>> {
-	const label = `project.clips[${String(index)}]`;
+	const label = `project.clips[${index}]`;
 	const clip = objectRecord(value, label);
 	const videoEffects = optionalOwnDataValue(clip, 'videoEffects', label);
 	return Object.freeze({
@@ -200,7 +200,7 @@ function snapshotClip(value: unknown, index: number): Readonly<Record<PropertyKe
 }
 
 function snapshotSequence(value: unknown, index: number): Readonly<Record<PropertyKey, unknown>> {
-	const label = `project.sequences[${String(index)}]`;
+	const label = `project.sequences[${index}]`;
 	const sequence = objectRecord(value, label);
 	return Object.freeze({
 		id: ownDataValue(sequence, 'id', label),
@@ -214,7 +214,7 @@ function snapshotSequence(value: unknown, index: number): Readonly<Record<Proper
  * admitted project is read-only, and the binding does not claim mix fidelity.
  */
 function snapshotTrack(value: unknown, index: number): Readonly<Record<PropertyKey, unknown>> {
-	const label = `project.tracks[${String(index)}]`;
+	const label = `project.tracks[${index}]`;
 	const track = objectRecord(value, label);
 	const effects = optionalOwnDataValue(track, 'effects', label);
 	const clipIds = optionalOwnDataValue(track, 'clipIds', label);
@@ -226,7 +226,7 @@ function snapshotTrack(value: unknown, index: number): Readonly<Record<PropertyK
 			effects,
 			`${label}.effects`,
 			(item, effectIndex) => {
-				const effectLabel = `${label}.effects[${String(effectIndex)}]`;
+				const effectLabel = `${label}.effects[${effectIndex}]`;
 				const effect = objectRecord(item, effectLabel);
 				return Object.freeze({
 					id: optionalOwnDataValue(effect, 'id', effectLabel),
@@ -258,7 +258,7 @@ function snapshotFeatureRequirements(value: unknown): Readonly<Record<string, un
 }
 
 function snapshotRequirement(value: unknown, index: number): Readonly<Record<string, unknown>> {
-	const label = `project.featureRequirements.requirements[${String(index)}]`;
+	const label = `project.featureRequirements.requirements[${index}]`;
 	const requirement = objectRecord(value, label);
 	const output = snapshotEnumerableDataRecord(requirement, label);
 	const fallback = optionalOwnDataValue(requirement, 'fallback', label);
@@ -313,7 +313,7 @@ function snapshotFreezeAuthority(
 
 function snapshotVideoEffects(value: unknown, label: string): readonly unknown[] {
 	return snapshotArray(value, label, (item, index) => {
-		const effectLabel = `${label}[${String(index)}]`;
+		const effectLabel = `${label}[${index}]`;
 		const effect = objectRecord(item, effectLabel);
 		const output = snapshotEnumerableDataRecord(effect, effectLabel);
 		for (const key of ['id', 'type', 'enabled'] as const) {
@@ -362,7 +362,7 @@ function snapshotArray<Value>(
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor || !('value' in descriptor)) {
-			throw new TypeError(`${label}[${String(index)}] must be an own data property.`);
+			throw new TypeError(`${label}[${index}] must be an own data property.`);
 		}
 		output.push(snapshot(descriptor.value, index));
 	}

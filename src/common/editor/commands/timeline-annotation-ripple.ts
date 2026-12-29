@@ -51,7 +51,7 @@ export function createTimelineAnnotationRippleOperations(
 	const tempoMap = dataRecord(project.tempoMap, 'project.tempoMap') as HoldTempoMap & DataRecord;
 	const tracks = recordArray(project.tracks, 'project.tracks');
 	const trackById = new Map(tracks.map((track, index) => [
-		stableId(track.id, `project.tracks[${String(index)}].id`),
+		stableId(track.id, `project.tracks[${index}].id`),
 		track,
 	]));
 	const targetClipIds = new Set(canonicalStringArray(targetClipIdsValue, 'targetClipIds'));
@@ -113,7 +113,7 @@ export function stageTimelineAnnotationRippleMutation(
 		sampleRate: project.sampleRate,
 		tempoMap: project.tempoMap,
 		sequenceIds: project.sequences.map((sequence, index) => (
-			stableId(sequence.id, `project.sequences[${String(index)}].id`)
+			stableId(sequence.id, `project.sequences[${index}].id`)
 		)),
 	});
 	const projected = resolveRuntimeTimelineAnnotationsInDocumentOrder({
@@ -198,7 +198,7 @@ function annotationRippleOperations(value: unknown): readonly TimelineAnnotation
 	const values = denseArray(value, 'annotation ripple operations', 1_024);
 	const sequenceIds = new Set<string>();
 	return Object.freeze(values.map((value, index) => {
-		const name = `annotation ripple operations[${String(index)}]`;
+		const name = `annotation ripple operations[${index}]`;
 		const operation = closedRecord(value, ['sequenceId', 'sampleRange', 'musicalRange'], name);
 		const sequenceId = stableId(operation.sequenceId, `${name}.sequenceId`);
 		if (sequenceIds.has(sequenceId)) throw new RangeError('Annotation ripple operations cannot repeat a sequence.');
@@ -296,14 +296,14 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Da
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
 function canonicalStringArray(value: unknown, name: string): string[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {
-		const result = stableId(candidate, `${name}[${String(index)}]`);
+		const result = stableId(candidate, `${name}[${index}]`);
 		if (seen.has(result)) throw new RangeError(`${name} cannot contain duplicate IDs.`);
 		seen.add(result);
 		return result;

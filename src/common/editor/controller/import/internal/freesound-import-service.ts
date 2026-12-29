@@ -134,7 +134,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 
 	const soundUrl = (soundId: number, suffix = ''): URL => {
 		const id = normalizeSoundId(soundId);
-		return new URL(`/api/freesound/sounds/${String(id)}${suffix}`, apiBaseUrl);
+		return new URL(`/api/freesound/sounds/${id}${suffix}`, apiBaseUrl);
 	};
 
 	async function search(request: FreesoundSearchRequest): Promise<FreesoundSearchPage> {
@@ -267,7 +267,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 		} catch {
 			// The status remains authoritative when an error body is absent or malformed.
 		}
-		return Object.assign(new Error(`${message} (${String(response.status)}).`), { status: response.status });
+		return Object.assign(new Error(`${message} (${response.status}).`), { status: response.status });
 	}
 }
 
@@ -375,7 +375,7 @@ function normalizeWaveform(value: unknown, soundId: number): FreesoundSound['wav
 	const asset = parsed.searchParams.get('asset');
 	const source = parsed.searchParams.get('source');
 	if (parsed.hash || url !== parsed.pathname + parsed.search
-		|| parsed.pathname !== `/api/freesound/sounds/${String(soundId)}/waveform`
+		|| parsed.pathname !== `/api/freesound/sounds/${soundId}/waveform`
 		|| parsed.searchParams.size !== 2 || !/^\d{1,20}$/u.test(asset ?? '')
 		|| (source !== 'cdn' && source !== 'site')) return UNAVAILABLE_WAVEFORM;
 	return Object.freeze({ available: true, url });

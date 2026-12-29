@@ -114,7 +114,7 @@ export function collectAssistanceReframeSampleFramesV1(
 	}
 	for (const [index, candidate] of anchors.entries()) {
 		const sourceFrame = integer(candidate, start, end - 1,
-			`reframe shot anchor ${String(index)}`);
+			`reframe shot anchor ${index}`);
 		frames.add(sourceFrame);
 	}
 	return Object.freeze([...frames].sort((left, right) => left - right));
@@ -138,9 +138,9 @@ export function planAssistanceReframePathV1(
 
 	let priorFrame = -1;
 	const keyframes = request.samples.map((candidate, index) => {
-		const sample = exactRecord(candidate, SAMPLE_FIELDS, `reframe sample ${String(index)}`);
+		const sample = exactRecord(candidate, SAMPLE_FIELDS, `reframe sample ${index}`);
 		const sourceFrame = integer(sample.sourceFrame, 0, Number.MAX_SAFE_INTEGER,
-			`reframe sample ${String(index)} source frame`);
+			`reframe sample ${index} source frame`);
 		if (sourceFrame <= priorFrame) throw new RangeError('Reframe samples must be strictly ordered.');
 		priorFrame = sourceFrame;
 		const subjects = normalizeSubjects(sample.subjects, index);
@@ -183,10 +183,10 @@ export function interpolateAssistanceReframeCropV1(
 	let priorFrame = -1;
 	const path = pathValue.map((candidate, index) => {
 		if (!candidate || candidate.schemaVersion !== ASSISTANCE_REFRAME_SCHEMA_VERSION) {
-			throw new RangeError(`Reframe keyframe ${String(index)} has an unsupported schema.`);
+			throw new RangeError(`Reframe keyframe ${index} has an unsupported schema.`);
 		}
 		const frame = integer(candidate.sourceFrame, 0, Number.MAX_SAFE_INTEGER,
-			`reframe keyframe ${String(index)} source frame`);
+			`reframe keyframe ${index} source frame`);
 		if (frame <= priorFrame) throw new RangeError('Reframe keyframes must be strictly ordered.');
 		priorFrame = frame;
 		return Object.freeze({ sourceFrame: frame, crop: normalizeCrop(candidate.crop, index) });
@@ -210,11 +210,11 @@ const CENTER = Object.freeze({ x: 0.5, y: 0.5 });
 
 function normalizeSubjects(value: unknown, sampleIndex: number): readonly AssistanceReframeSubjectV1[] {
 	if (!Array.isArray(value) || value.length > MAXIMUM_SUBJECTS_PER_SAMPLE) {
-		throw new RangeError(`Reframe sample ${String(sampleIndex)} has too many subjects.`);
+		throw new RangeError(`Reframe sample ${sampleIndex} has too many subjects.`);
 	}
 	const seen = new Set<string>();
 	return Object.freeze(value.map((candidate, subjectIndex) => {
-		const label = `reframe sample ${String(sampleIndex)} subject ${String(subjectIndex)}`;
+		const label = `reframe sample ${sampleIndex} subject ${subjectIndex}`;
 		const record = exactRecord(candidate, SUBJECT_FIELDS, label);
 		const trackId = stableId(record.trackId, `${label} track ID`);
 		if (seen.has(trackId)) throw new TypeError(`${label} duplicates a track ID.`);
@@ -233,7 +233,7 @@ function normalizeSubjects(value: unknown, sampleIndex: number): readonly Assist
 
 function normalizeSaliency(value: unknown, sampleIndex: number): AssistanceReframeSaliencyV1 | null {
 	if (value === null) return null;
-	const label = `reframe sample ${String(sampleIndex)} saliency`;
+	const label = `reframe sample ${sampleIndex} saliency`;
 	const record = exactRecord(value, SALIENCY_FIELDS, label);
 	return Object.freeze({
 		x: unit(record.x, `${label} x`),
@@ -277,7 +277,7 @@ function cropAtFocus(
 
 function normalizeCrop(value: unknown, index: number): VideoClipCompositionCrop {
 	const record = exactRecord(value, ['left', 'top', 'right', 'bottom'] as const,
-		`reframe keyframe ${String(index)} crop`);
+		`reframe keyframe ${index} crop`);
 	const crop = Object.freeze({
 		left: unit(record.left, 'reframe crop left'),
 		top: unit(record.top, 'reframe crop top'),

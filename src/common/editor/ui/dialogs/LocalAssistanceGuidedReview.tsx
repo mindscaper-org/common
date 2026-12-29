@@ -71,7 +71,7 @@ export default function LocalAssistanceGuidedReview({
 		aria-label={text(copy, 'localAssistanceGuidedReview', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceGuidedReview)}>
 		<h3>{text(copy, 'localAssistanceReview', 'Review result')}</h3>
 		<details><summary>{text(copy, 'assistanceTechnicalDetails', 'Technical details')}</summary><p>{review.outputs.map(({ slotId, byteLength }) => (
-			`${slotId} · ${String(byteLength)} bytes`
+			`${slotId} · ${byteLength} bytes`
 		)).join(' · ')}</p></details>
 		{auditionAudio === null ? null : <AudioAudition body={auditionAudio}
 			label={text(copy, 'localAssistanceOriginalSelection', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceOriginalSelection)}
@@ -270,11 +270,11 @@ function HighlightProposals({ copy, draft, authority, activeId, onPreview, onTit
 	return <div className="kw-local-assistance__highlight-proposals">
 		{editError === '' ? null : <p role="alert" aria-live="polite">{editError}</p>}
 		{draft.proposals.map((proposal, index) => <article key={proposal.id}
-			aria-label={`${text(copy, 'localAssistanceHighlightProposal', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightProposal)} ${String(index + 1)}`}>
+			aria-label={`${text(copy, 'localAssistanceHighlightProposal', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightProposal)} ${index + 1}`}>
 			<Button variant="secondary" aria-pressed={activeId === proposal.id}
 				onClick={() => { void onPreview(proposal.id); }}>
 				{`${text(copy, 'localAssistanceHighlightPreview', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightPreview)} ${
-					text(copy, 'localAssistanceHighlightChoice', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightChoice)} ${String(index + 1)}`}
+					text(copy, 'localAssistanceHighlightChoice', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightChoice)} ${index + 1}`}
 			</Button>
 			<label><EditorControlLabel>{text(copy, 'localAssistanceHighlightTitle', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightTitle)}</EditorControlLabel><input type="text"
 				key={proposal.title} defaultValue={proposal.title} minLength={1} maxLength={160} required
@@ -295,7 +295,7 @@ function HighlightProposals({ copy, draft, authority, activeId, onPreview, onTit
 				{proposal.explanation}</p>}
 			<div className="kw-local-assistance__highlight-trim">
 				<label><EditorControlLabel>{text(copy, 'localAssistanceHighlightStartFrame', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightStartFrame)}</EditorControlLabel>
-					<AudioEditorTimeCodeInput key={`start:${String(proposal.startFrame)}`}
+					<AudioEditorTimeCodeInput key={`start:${proposal.startFrame}`}
 						name={`highlight-${proposal.id}-startFrame`}
 						label={text(copy, 'localAssistanceHighlightStartFrame', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightStartFrame)}
 						value={proposal.startFrame} unit="samples" rate={authority.sampleRate}
@@ -303,7 +303,7 @@ function HighlightProposals({ copy, draft, authority, activeId, onPreview, onTit
 						minimum={proposal.startFrame} maximum={proposal.endFrame - 1}
 						onCommit={(value) => applyTrim(value, proposal, 'start')} /></label>
 				<label><EditorControlLabel>{text(copy, 'localAssistanceHighlightEndFrame', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightEndFrame)}</EditorControlLabel>
-					<AudioEditorTimeCodeInput key={`end:${String(proposal.endFrame)}`}
+					<AudioEditorTimeCodeInput key={`end:${proposal.endFrame}`}
 						name={`highlight-${proposal.id}-endFrame`}
 						label={text(copy, 'localAssistanceHighlightEndFrame', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceHighlightEndFrame)}
 						value={proposal.endFrame} unit="samples" rate={authority.sampleRate}
@@ -503,10 +503,10 @@ function HighlightVideoTransport({ body, label, cropLabel, plan }: Readonly<{
 				aria-label={cropLabel}
 				data-crop-left={plan.crop.left} data-crop-top={plan.crop.top}
 				data-crop-right={plan.crop.right} data-crop-bottom={plan.crop.bottom}
-				style={{ left: `${String(plan.crop.left * 100)}%`,
-					top: `${String(plan.crop.top * 100)}%`,
-					width: `${String((1 - plan.crop.left - plan.crop.right) * 100)}%`,
-					height: `${String((1 - plan.crop.top - plan.crop.bottom) * 100)}%` }} />
+				style={{ left: `${plan.crop.left * 100}%`,
+					top: `${plan.crop.top * 100}%`,
+					width: `${(1 - plan.crop.left - plan.crop.right) * 100}%`,
+					height: `${(1 - plan.crop.top - plan.crop.bottom) * 100}%` }} />
 		</div>
 	</div>;
 }

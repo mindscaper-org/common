@@ -231,7 +231,7 @@ function indexEntries(
 		validateEntrySize(entry.uncompressedSize, entry.filename, 'uncompressed');
 		if (entry.compressionMethod !== 0) {
 			throw new Error(
-				`The Scape entry ${entry.filename} uses unsupported ZIP compression method ${String(entry.compressionMethod)}; portable Scape entries must use STORE.`,
+				`The Scape entry ${entry.filename} uses unsupported ZIP compression method ${entry.compressionMethod}; portable Scape entries must use STORE.`,
 			);
 		}
 		if (entry.compressedSize !== entry.uncompressedSize) {

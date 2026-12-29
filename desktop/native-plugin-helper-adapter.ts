@@ -129,7 +129,7 @@ export async function openNativePersistentPluginSession(options: Readonly<{
 				throw new Error('The native plug-in state proof does not match fresh helper bytes.')
 			}
 			const expected = createHmac('sha256', stateAuthenticationKey)
-				.update(`${streamId}\0${options.grant.binarySha256}\0${requestId}\0${String(byteLength)}\0${sha256}`)
+				.update(`${streamId}\0${options.grant.binarySha256}\0${requestId}\0${byteLength}\0${sha256}`)
 				.digest()
 			if (!timingSafeEqual(expected, Buffer.from(mac, 'hex'))) {
 				throw new Error('The native plug-in state authentication failed.')

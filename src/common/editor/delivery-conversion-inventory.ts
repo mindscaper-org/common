@@ -226,7 +226,7 @@ export function inventoryDeliveryConversions(
 	if (shortenedNames > 0) conversions.push({
 		code: 'delivery.marker-names-truncated', disposition: 'converted', severity: 'warning',
 		data: { markers: shortenedNames, maximumNameBytes: AIFF_MARK_MAXIMUM_NAME_BYTES, format: 'aiff' },
-		message: `AIFF marker names longer than ${String(AIFF_MARK_MAXIMUM_NAME_BYTES)} UTF-8 bytes were shortened in the delivery.`,
+		message: `AIFF marker names longer than ${AIFF_MARK_MAXIMUM_NAME_BYTES} UTF-8 bytes were shortened in the delivery.`,
 	});
 
 	for (const conversion of masteringSequenceDeliveryConversions(plan.masteringSequence, carriesCues)) {

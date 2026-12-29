@@ -13,7 +13,7 @@ export function useClassicFilterPlot(parameters: Readonly<Record<string, unknown
 	const gains = useMemo(() => prepareAudacityClassicFilterResponse(parameters, sampleRate), [parameters, sampleRate]);
 	const response = useMemo(() => projectAudacityClassicFilterResponse(gains, { minimumDb, maximumDb }), [gains, maximumDb, minimumDb]);
 	const frequencies = useMemo(() => {
-		const label = (frequency: number) => frequency >= 1000 ? `${String(frequency / 1000)}k` : String(frequency);
+		const label = (frequency: number) => frequency >= 1000 ? `${frequency / 1000}k` : String(frequency);
 		const ticks: LegacyGraphTick[] = [{ position: 0, label: '20 Hz' }];
 		for (let decade = 10; decade < gains.maximumFrequency; decade *= 10) for (let multiplier = 1; multiplier < 10; multiplier++) {
 			const value = decade * multiplier;

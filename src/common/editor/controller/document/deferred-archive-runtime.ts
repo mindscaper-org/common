@@ -109,7 +109,7 @@ function createDeferredAup4Client(
 		const client = await loadClient();
 		const operation = client[method];
 		if (typeof operation !== 'function') {
-			throw new TypeError(`The deferred AUP4 client does not implement ${String(method)}.`);
+			throw new TypeError(`The deferred AUP4 client does not implement ${method}.`);
 		}
 		return Reflect.apply(operation, client, args);
 	};

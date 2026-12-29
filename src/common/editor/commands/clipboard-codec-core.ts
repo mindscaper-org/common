@@ -152,8 +152,8 @@ function validateTracks(tracks: unknown[], schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 
 	}>>();
 	const trackIds = new Set<string>();
 	for (const [trackIndex, trackValue] of tracks.entries()) {
-		const track = record(trackValue, `clipboard.tracks[${String(trackIndex)}]`);
-		const trackName = `clipboard.tracks[${String(trackIndex)}]`;
+		const track = record(trackValue, `clipboard.tracks[${trackIndex}]`);
+		const trackName = `clipboard.tracks[${trackIndex}]`;
 		if (schemaVersion >= 3) {
 			assertClosedRecord(track, TRACK_V3_KEYS, trackName);
 		}
@@ -179,8 +179,8 @@ function validateTracks(tracks: unknown[], schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 
 			laneGroups.set(laneGroupId, entries);
 		}
 		for (const [clipIndex, clipValue] of track.clips.entries()) {
-			const clip = record(clipValue, `${trackName}.clips[${String(clipIndex)}]`);
-			const clipName = `${trackName}.clips[${String(clipIndex)}]`;
+			const clip = record(clipValue, `${trackName}.clips[${clipIndex}]`);
+			const clipName = `${trackName}.clips[${clipIndex}]`;
 			if (schemaVersion >= 3) assertEnumerableDataProperties(clip, clipName);
 			if (schemaVersion < 7) {
 				const effects = Object.getOwnPropertyDescriptor(clip, 'videoEffects');
@@ -206,7 +206,7 @@ function validateTracks(tracks: unknown[], schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 
 			positiveInteger(clip.durationFrames, `${clipName}.durationFrames`);
 			if (schemaVersion < 2) continue;
 			if (clip.kind !== 'audio' && clip.kind !== 'video') throw new RangeError(`${clipName}.kind must be audio or video.`);
-			if (clip.kind !== sourceTrackType) throw new RangeError(`${trackName} cannot contain a ${String(clip.kind)} clip.`);
+			if (clip.kind !== sourceTrackType) throw new RangeError(`${trackName} cannot contain a ${clip.kind} clip.`);
 			if (schemaVersion === 7 && clip.kind === 'audio' && Object.hasOwn(clip, 'videoEffects')) {
 				throw new TypeError(`${clipName} is audio and must not carry videoEffects.`);
 			}
@@ -283,7 +283,7 @@ function normalizeAnnotations(values: unknown[]): readonly AudioEditorClipboardA
 	const keys = new Set<string>();
 	const batchSequences = new Map<string, string>();
 	return Object.freeze(values.map((value, index) => {
-		const name = `clipboard.annotations[${String(index)}]`;
+		const name = `clipboard.annotations[${index}]`;
 		const candidate = record(value, name);
 		const kind = ownDataValue(candidate, 'kind', name);
 		const anchor = ownDataValue(candidate, 'anchor', name);

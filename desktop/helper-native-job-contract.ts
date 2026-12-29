@@ -390,7 +390,7 @@ function executable(value: unknown, expectedRole: HelperExecutableRole): HelperE
 
 function inputs(value: unknown): readonly HelperNativeInputGrant[] {
 	if (!Array.isArray(value) || value.length === 0 || value.length > MAXIMUM_INPUTS) {
-		unsafe(`A helper native job requires between one and ${String(MAXIMUM_INPUTS)} inputs.`);
+		unsafe(`A helper native job requires between one and ${MAXIMUM_INPUTS} inputs.`);
 	}
 	return Object.freeze(value.map(input));
 }

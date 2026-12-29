@@ -208,7 +208,7 @@ export function verifyArchiveManifest(
 		for (const id of options.presentIds) {
 			if (listed.has(String(id))) continue;
 			mismatches.push(mismatch(String(id), 'unlisted', null, String(id),
-				`Archive member ${String(id)} is present but the manifest does not list it.`));
+				`Archive member ${id} is present but the manifest does not list it.`));
 		}
 	}
 

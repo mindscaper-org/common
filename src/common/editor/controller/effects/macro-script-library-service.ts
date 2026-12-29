@@ -85,7 +85,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 
 	function exportFile(scriptId: string): string {
 		const script = list().find((candidate) => candidate.id === String(scriptId ?? ''));
-		if (!script) throw new ReferenceError(`Macro program ${String(scriptId)} does not exist.`);
+		if (!script) throw new ReferenceError(`Macro program ${scriptId} does not exist.`);
 		return serializeMacroScriptEnvelope(script);
 	}
 
@@ -93,7 +93,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 		assertWritable();
 		commit(trustMacroScript(runtime.state.macroScripts, scriptId));
 		const script = list().find((candidate) => candidate.id === String(scriptId ?? ''));
-		if (!script) throw new ReferenceError(`Macro program ${String(scriptId)} does not exist.`);
+		if (!script) throw new ReferenceError(`Macro program ${scriptId} does not exist.`);
 		return script;
 	}
 

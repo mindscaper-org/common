@@ -66,7 +66,7 @@ export function curveTransferExpressionV1(bytes: Uint8Array, channel: 0 | 1 | 2,
 	const lookup = (first: number, last: number): string => {
 		if (first === last) return String(bytes[first * 4 + channel]!);
 		const middle = Math.floor((first + last) / 2);
-		return `if(lte(${sampleName},${String(middle)}),${lookup(first, middle)},${lookup(middle + 1, last)})`;
+		return `if(lte(${sampleName},${middle}),${lookup(first, middle)},${lookup(middle + 1, last)})`;
 	};
 	return lookup(0, 255);
 }

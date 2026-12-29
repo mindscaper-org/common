@@ -248,7 +248,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 				requestPresentedFrame();
 				seek.timer = setTimeout(() => {
 					if (seek.settled) return;
-					const error = new Error(`The retime preview seek timed out after ${String(timeoutMs)} ms.`);
+					const error = new Error(`The retime preview seek timed out after ${timeoutMs} ms.`);
 					if (seek.seekIssued && video.seeking && !seek.seekComplete) terminalError = error;
 					finishRejection(seek, error);
 				}, timeoutMs);
@@ -482,7 +482,7 @@ function sameVideoSourceIdentity(left: VideoSourceIdentity, right: VideoSourceId
 
 function boundedTimeout(value: unknown): number {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0 || Number(value) > MAXIMUM_TIMEOUT_MS) {
-		throw new RangeError(`Retime preview timeoutMs must be a positive safe integer no greater than ${String(MAXIMUM_TIMEOUT_MS)}.`);
+		throw new RangeError(`Retime preview timeoutMs must be a positive safe integer no greater than ${MAXIMUM_TIMEOUT_MS}.`);
 	}
 	return Number(value);
 }
@@ -505,7 +505,7 @@ function functionValue(value: unknown, name: string): () => void {
 function mediaElementError(video: HTMLVideoElement, fallback: string): Error {
 	return video.error === null
 		? new Error(fallback)
-		: new Error(`${fallback} MediaError code ${String(video.error.code)}.`);
+		: new Error(`${fallback} MediaError code ${video.error.code}.`);
 }
 
 function errorValue(value: unknown, fallback: string): Error {

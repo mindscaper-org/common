@@ -77,10 +77,10 @@ export function encodeVideoTimingAsset(input: VideoTimingAssetInput): Uint8Array
 	if (!Array.isArray(input?.presentationTicks)) throw new TypeError('Presentation ticks must be an array.');
 	const frameCount = input.presentationTicks.length;
 	if (frameCount < 1 || frameCount > VIDEO_TIMING_ASSET_MAXIMUM_FRAMES) {
-		throw new RangeError(`A timing asset requires 1 through ${String(VIDEO_TIMING_ASSET_MAXIMUM_FRAMES)} frames.`);
+		throw new RangeError(`A timing asset requires 1 through ${VIDEO_TIMING_ASSET_MAXIMUM_FRAMES} frames.`);
 	}
 	const finalDuration = positiveInt64(input.finalFrameDurationTicks, 'final frame duration');
-	const timestamps = input.presentationTicks.map((value, index) => int64(value, `presentationTicks[${String(index)}]`));
+	const timestamps = input.presentationTicks.map((value, index) => int64(value, `presentationTicks[${index}]`));
 	const firstTimestamp = timestamps[0];
 	if (firstTimestamp !== 0n) throw new RangeError('Canonical presentation ticks must begin at zero.');
 	for (let index = 1; index < timestamps.length; index += 1) {

@@ -93,7 +93,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 	if (spanValues.length === 0) throw new RangeError('Cycle capture requires at least one incoming capture span.');
 	let expectedStart = loopStartSample;
 	const captureSpans = spanValues.map((spanValue, spanIndex): TakeCycleCaptureSpan => {
-		const span = closedRecord(spanValue, `cycle capture spans[${String(spanIndex)}]`, [
+		const span = closedRecord(spanValue, `cycle capture spans[${spanIndex}]`, [
 			'startSample', 'endSample',
 		]);
 		const startSample = nonNegativeSafeInteger(span.startSample, 'cycle capture span startSample');
@@ -112,7 +112,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		BigInt(capturedSampleCount) + BigInt(loopSampleCount) - 1n
 	) / BigInt(loopSampleCount);
 	if (passCountBigInt > BigInt(TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES)) {
-		throw new RangeError(`Cycle capture exceeds ${String(TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES)} passes.`);
+		throw new RangeError(`Cycle capture exceeds ${TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES} passes.`);
 	}
 	const passCount = Number(passCountBigInt);
 	const hasPartialPass = capturedSampleCount % loopSampleCount !== 0;
@@ -126,7 +126,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES,
 	);
 	if (takeIdValues.length !== passCount) {
-		throw new RangeError(`Cycle capture requires exactly ${String(passCount)} caller-supplied take IDs.`);
+		throw new RangeError(`Cycle capture requires exactly ${passCount} caller-supplied take IDs.`);
 	}
 	const laneIdValues = denseArray(
 		request.laneIds,
@@ -134,7 +134,7 @@ export function planExactTakeCycleCapture(value: unknown): ExactTakeCycleCapture
 		TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES,
 	);
 	if (laneIdValues.length !== passCount) {
-		throw new RangeError(`Cycle capture requires exactly ${String(passCount)} caller-supplied lane IDs.`);
+		throw new RangeError(`Cycle capture requires exactly ${passCount} caller-supplied lane IDs.`);
 	}
 	const laneIdSet = new Set<string>();
 	const laneIds = laneIdValues.map((laneIdValue): TakeLaneId => {
@@ -259,7 +259,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
 		? lengthDescriptor.value : null;
 	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > maximumLength) {
-		throw new RangeError(`${name} exceeds its ${String(maximumLength)} item limit.`);
+		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);
 	}
 	if (Reflect.ownKeys(value).length !== Number(length) + 1) {
 		throw new TypeError(`${name} must be dense and carry no extra keys.`);

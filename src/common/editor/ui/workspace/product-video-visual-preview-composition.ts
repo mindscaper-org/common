@@ -18,14 +18,14 @@ export function composeProductVideoVisualPreviewLayers(
 	mediaLayersValue: readonly unknown[],
 	frame: ProductVideoVisualPreviewFrame | null,
 ): readonly ProductVideoVisualPreviewCompositorLayer[] {
-	const mediaLayers = mediaLayersValue.map((value, index) => layer(value, `media layer ${String(index)}`));
+	const mediaLayers = mediaLayersValue.map((value, index) => layer(value, `media layer ${index}`));
 	if (frame === null) return Object.freeze(mediaLayers);
 	assertExactLedger(frame);
 	const layers = [...mediaLayers];
 	const byTrackId = new Map<string, ProductVideoVisualPreviewCompositorLayer>();
 	for (const candidate of layers) claimTrack(byTrackId, candidate);
 	for (const [index, value] of frame.layers.entries()) {
-		const candidate = layer(value, `visual layer ${String(index)}`);
+		const candidate = layer(value, `visual layer ${index}`);
 		claimTrack(byTrackId, candidate);
 		layers.push(candidate);
 	}
@@ -51,7 +51,7 @@ export function composeProductVideoVisualPreviewLayers(
 			for (const { effect, effectIndex } of adjustmentEffects) {
 				effects.push(targetIndex === 0 ? effect : Object.freeze({
 					...effect,
-					previewLedgerId: `#visual-adjustment/${String(adjustmentIndex)}/${String(targetIndex)}/${String(effectIndex)}`,
+					previewLedgerId: `#visual-adjustment/${adjustmentIndex}/${targetIndex}/${effectIndex}`,
 				}));
 			}
 			const entries = target.entries.map((entry) => Object.freeze({
@@ -82,7 +82,7 @@ function layerOrder(layer: ProductVideoVisualPreviewCompositorLayer): number {
 function entryEffects(entry: Data): Data[] {
 	if (entry.effects === undefined) return [];
 	if (!Array.isArray(entry.effects)) throw new TypeError('Media clip effects must be an array.');
-	return entry.effects.map((effect, index) => record(effect, `media clip effect ${String(index)}`));
+	return entry.effects.map((effect, index) => record(effect, `media clip effect ${index}`));
 }
 
 function assertExactLedger(frame: ProductVideoVisualPreviewFrame): void {
@@ -112,7 +112,7 @@ function layer(value: unknown, name: string): ProductVideoVisualPreviewComposito
 		throw new RangeError(`${name} track index must be non-negative.`);
 	}
 	if (!Array.isArray(input.entries)) throw new TypeError(`${name} entries must be an array.`);
-	const entries = input.entries.map((entry, index) => record(entry, `${name} entry ${String(index)}`));
+	const entries = input.entries.map((entry, index) => record(entry, `${name} entry ${index}`));
 	const effects = input.effects;
 	if (effects !== undefined && !Array.isArray(effects)) throw new TypeError(`${name} effects must be an array.`);
 	return Object.freeze({

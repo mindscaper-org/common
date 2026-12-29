@@ -375,7 +375,7 @@ function operationFromRequest(request: DesktopAudioCodecRequest): DesktopCodecOp
 		sampleFormat: direction === 'decode'
 			? descriptor.decodeSampleFormat
 			: request.format === 'flac' && request.operation === 'audio-encode'
-				? `s${String(request.settings.bitDepth)}`
+				? `s${request.settings.bitDepth}`
 				: descriptor.encodeSampleFormat,
 		pixelFormat: null,
 		sampleRate: request.sampleRate,

@@ -105,6 +105,6 @@ function assertSameExactBoundary(
 	const proxyTime = videoSourceFrameTime(proxy, position);
 	if (originalTime.numerator !== proxyTime.numerator
 		|| originalTime.denominator !== proxyTime.denominator) {
-		throw new RangeError(`Video proxy timing boundary ${String(boundary)} does not conform exactly.`);
+		throw new RangeError(`Video proxy timing boundary ${boundary} does not conform exactly.`);
 	}
 }

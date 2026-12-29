@@ -55,7 +55,7 @@ export function createVideoElementaryStreamWriter(
 		});
 	}
 	if (request?.videoCodec !== 'vp9') {
-		throw new RangeError(`No elementary stream form is defined for ${String(request?.videoCodec)}.`);
+		throw new RangeError(`No elementary stream form is defined for ${request?.videoCodec}.`);
 	}
 	return Object.freeze({
 		header: () => {

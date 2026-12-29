@@ -487,7 +487,7 @@ export async function runDirectWavRendererSmoke(scope, plan) {
 		setValue(layout, '5.1');
 		const expectedRoutes = ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'];
 		const expectedRouteLabels = expectedRoutes.map((_, index) => (
-			`direct-bw64-smoke-${plan.token} — channel ${String(index + 1)}`
+			`direct-bw64-smoke-${plan.token} — channel ${index + 1}`
 		));
 		const readImportedRoutes = () => {
 			const rows = [...bw64Metadata.querySelectorAll('.audio-editor-adm-route')];
@@ -511,12 +511,12 @@ export async function runDirectWavRendererSmoke(scope, plan) {
 		for (const [index, channel] of expectedRoutes.entries()) {
 			const route = await waitFor(
 				() => readImportedRoutes()?.[index],
-				`BW64 ADM route ${String(index + 1)}`,
+				`BW64 ADM route ${index + 1}`,
 			);
 			setValue(route, channel);
 			await waitFor(
 				() => readImportedRoutes()?.[index]?.value === channel,
-				`BW64 ADM route ${String(index + 1)} assignment`,
+				`BW64 ADM route ${index + 1} assignment`,
 			);
 		}
 		const authoredAdm = {

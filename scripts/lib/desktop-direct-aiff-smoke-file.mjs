@@ -49,7 +49,7 @@ export async function verifyDesktopDirectAiffFile(filePath, {
 		const metadata = await handle.stat();
 		assertStableIdentity(metadata, pathMetadata, 'before validation');
 		if (metadata.size !== geometry.byteLength) {
-			throw new Error(`Completed direct-AIFF byte length is ${String(metadata.size)}, expected ${String(geometry.byteLength)}`);
+			throw new Error(`Completed direct-AIFF byte length is ${metadata.size}, expected ${geometry.byteLength}`);
 		}
 		const header = Buffer.alloc(AIFF_HEADER_BYTES);
 		const { bytesRead } = await handle.read(header, 0, header.byteLength, 0);

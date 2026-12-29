@@ -89,7 +89,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
 		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
-			throw new TypeError(`${name}[${String(index)}] must be an object.`);
+			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 		return candidate as DataRecord;
 	});

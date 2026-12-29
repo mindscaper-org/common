@@ -135,7 +135,7 @@ export function analyzeFreesoundUploadLicenses(
 	const attributions: string[] = [];
 	const seenSounds = new Set<number>();
 	for (const [index, value] of values.entries()) {
-		const provenance = normalizeSourceProvenance(value, `upload provenance[${String(index)}]`);
+		const provenance = normalizeSourceProvenance(value, `upload provenance[${index}]`);
 		for (const contribution of provenance.contributions) {
 			if (contribution.origin.kind === 'local-file') {
 				requiresRightsConfirmation = true;
@@ -198,7 +198,7 @@ export function validateFreesoundUploadMetadata(
 		analysis ?? { attributionText: '' },
 	);
 	if (!Array.isArray(record.tags)) throw failure(new TypeError('Freesound tags must be an array.'), 'tagsArray', {});
-	const tags = record.tags.map((tag, index) => requiredString(tag, `tag ${String(index + 1)}`, 64).trim());
+	const tags = record.tags.map((tag, index) => requiredString(tag, `tag ${index + 1}`, 64).trim());
 	if (tags.some((tag) => !/^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(tag))) {
 		throw failure(new RangeError('Freesound tags may contain letters, numbers, underscores, and hyphens.'), 'tagsInvalid', {});
 	}
@@ -314,7 +314,7 @@ function technicalLines(
 	const duration = positiveFinite(clip?.durationSeconds) ?? (frames && sampleRate ? frames / sampleRate : null);
 	const details = [
 		...(sampleRate ? [`${sampleRate.toLocaleString('en-US')} Hz`] : []),
-		...(channels ? [`${String(channels)} ${channels === 1 ? 'channel' : 'channels'}`] : []),
+		...(channels ? [`${channels} ${channels === 1 ? 'channel' : 'channels'}`] : []),
 		...(duration ? [`${duration.toFixed(3)} seconds`] : []),
 	];
 	return [
@@ -331,13 +331,13 @@ function recordingDeviceLines(provenance: SourceProvenanceV1 | undefined): strin
 function clipEditLines(clip: FreesoundUploadClipMetadata | undefined): string[] {
 	if (!clip) return [];
 	const edits = [
-		...(clip.gain !== undefined && clip.gain !== 1 ? [`Gain: ${String(clip.gain)}`] : []),
-		...(positiveInteger(clip.fadeInFrames) ? [`Fade in: ${String(clip.fadeInFrames)} frames`] : []),
-		...(positiveInteger(clip.fadeOutFrames) ? [`Fade out: ${String(clip.fadeOutFrames)} frames`] : []),
+		...(clip.gain !== undefined && clip.gain !== 1 ? [`Gain: ${clip.gain}`] : []),
+		...(positiveInteger(clip.fadeInFrames) ? [`Fade in: ${clip.fadeInFrames} frames`] : []),
+		...(positiveInteger(clip.fadeOutFrames) ? [`Fade out: ${clip.fadeOutFrames} frames`] : []),
 		...(clip.reversed ? ['Reversed'] : []),
 		...(clip.inverted ? ['Phase inverted'] : []),
-		...(clip.pitchCents ? [`Pitch: ${String(clip.pitchCents)} cents`] : []),
-		...(clip.speedRatio !== undefined && clip.speedRatio !== 1 ? [`Speed ratio: ${String(clip.speedRatio)}`] : []),
+		...(clip.pitchCents ? [`Pitch: ${clip.pitchCents} cents`] : []),
+		...(clip.speedRatio !== undefined && clip.speedRatio !== 1 ? [`Speed ratio: ${clip.speedRatio}`] : []),
 		...(clip.warpMap ? ['Warp map applied'] : []),
 	];
 	return edits.length ? ['', 'Applied clip edits:', ...edits.map((edit) => `- ${edit}`)] : [];
@@ -350,7 +350,7 @@ function freesoundAttribution(origin: Readonly<{
 	readonly soundUrl: string;
 	readonly license: Readonly<{ readonly family: FreesoundLicenseFamily; readonly name: string; readonly url: string }>;
 }>): string {
-	const title = origin.title ? `“${singleLine(origin.title)}”` : `Freesound sound ${String(origin.soundId)}`;
+	const title = origin.title ? `“${singleLine(origin.title)}”` : `Freesound sound ${origin.soundId}`;
 	return `- ${title} by ${singleLine(origin.creator)} (${origin.soundUrl}), licensed ${licenseLabel(origin.license.family, origin.license.name)} (${origin.license.url}).`;
 }
 
@@ -410,7 +410,7 @@ function closedMetadataRecord(value: FreesoundUploadMetadataInput): Readonly<Rec
 
 function requiredString(value: unknown, name: string, maximum: number): string {
 	if (typeof value !== 'string' || !value.trim()) throw failure(new TypeError(`Freesound ${name} is required.`), 'fieldRequired', fieldParameters(name));
-	if (value.length > maximum) throw failure(new RangeError(`Freesound ${name} exceeds ${String(maximum)} characters.`), 'fieldTooLong', { ...fieldParameters(name), maximum });
+	if (value.length > maximum) throw failure(new RangeError(`Freesound ${name} exceeds ${maximum} characters.`), 'fieldTooLong', { ...fieldParameters(name), maximum });
 	return value;
 }
 

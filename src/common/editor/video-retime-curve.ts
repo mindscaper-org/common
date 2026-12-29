@@ -72,7 +72,7 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 	const pointValues = denseArray(input.points, 'curve.points', MAXIMUM_SEGMENTS + 1);
 	const segmentValues = denseArray(input.segments, 'curve.segments', MAXIMUM_SEGMENTS);
 	if (segmentValues.length < 1 || segmentValues.length > MAXIMUM_SEGMENTS) {
-		throw new RangeError(`A curve requires 1 through ${String(MAXIMUM_SEGMENTS)} segments.`);
+		throw new RangeError(`A curve requires 1 through ${MAXIMUM_SEGMENTS} segments.`);
 	}
 	if (pointValues.length !== segmentValues.length + 1) {
 		throw new RangeError('curve.points must contain exactly one more item than curve.segments.');
@@ -80,12 +80,12 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 
 	const points: InternalPoint[] = [];
 	for (const [index, candidate] of pointValues.entries()) {
-		const point = dataRecord(candidate, `curve.points[${String(index)}]`, ['outerFrame', 'sourceFrame']);
-		const outerFrame = nonNegativeSafeInteger(point.outerFrame, `curve.points[${String(index)}].outerFrame`);
-		const sourceFrame = inputFraction(point.sourceFrame, `curve.points[${String(index)}].sourceFrame`);
+		const point = dataRecord(candidate, `curve.points[${index}]`, ['outerFrame', 'sourceFrame']);
+		const outerFrame = nonNegativeSafeInteger(point.outerFrame, `curve.points[${index}].outerFrame`);
+		const sourceFrame = inputFraction(point.sourceFrame, `curve.points[${index}].sourceFrame`);
 		if (compare(sourceFrame, integerFraction(sourceStartFrame)) < 0
 			|| compare(sourceFrame, integerFraction(sourceEndFrame)) > 0) {
-			throw new RangeError(`curve.points[${String(index)}].sourceFrame is outside the source range.`);
+			throw new RangeError(`curve.points[${index}].sourceFrame is outside the source range.`);
 		}
 		if (index > 0 && outerFrame <= nonNullable(points[index - 1]).outerFrame) {
 			throw new RangeError('Curve outer frames must be strictly increasing.');
@@ -101,16 +101,16 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 	const segments = segmentValues.map((candidate, index): InternalSegment => {
 		const start = nonNullable(points[index]);
 		const end = nonNullable(points[index + 1]);
-		const base = plainRecord(candidate, `curve.segments[${String(index)}]`);
-		const mode = dataProperty(base, 'mode', `curve.segments[${String(index)}]`);
-		if (typeof mode !== 'string') throw new TypeError(`curve.segments[${String(index)}].mode must be a string.`);
+		const base = plainRecord(candidate, `curve.segments[${index}]`);
+		const mode = dataProperty(base, 'mode', `curve.segments[${index}]`);
+		if (typeof mode !== 'string') throw new TypeError(`curve.segments[${index}].mode must be a string.`);
 		const span = integerFraction(end.outerFrame - start.outerFrame);
 		const sourceDelta = subtract(end.sourceFrame, start.sourceFrame);
 		let startVelocity: Fraction;
 		let endVelocity: Fraction;
 		let direction: -1 | 0 | 1;
 		if (mode === 'constant-forward' || mode === 'constant-reverse' || mode === 'freeze') {
-			assertKeys(base, ['mode'], `curve.segments[${String(index)}]`);
+			assertKeys(base, ['mode'], `curve.segments[${index}]`);
 			const sourceDirection = compare(sourceDelta, ZERO);
 			if (mode === 'constant-forward' && sourceDirection <= 0) {
 				throw new RangeError('A constant-forward segment must increase its source position.');
@@ -126,14 +126,14 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 			endVelocity = startVelocity;
 			publicSegments.push(Object.freeze({ mode }));
 		} else if (mode === 'ramp-forward' || mode === 'ramp-reverse') {
-			assertKeys(base, ['mode', 'startVelocity', 'endVelocity'], `curve.segments[${String(index)}]`);
+			assertKeys(base, ['mode', 'startVelocity', 'endVelocity'], `curve.segments[${index}]`);
 			startVelocity = inputFraction(
-				dataProperty(base, 'startVelocity', `curve.segments[${String(index)}]`),
-				`curve.segments[${String(index)}].startVelocity`,
+				dataProperty(base, 'startVelocity', `curve.segments[${index}]`),
+				`curve.segments[${index}].startVelocity`,
 			);
 			endVelocity = inputFraction(
-				dataProperty(base, 'endVelocity', `curve.segments[${String(index)}]`),
-				`curve.segments[${String(index)}].endVelocity`,
+				dataProperty(base, 'endVelocity', `curve.segments[${index}]`),
+				`curve.segments[${index}].endVelocity`,
 			);
 			if (compare(startVelocity, ZERO) < 0 || compare(endVelocity, ZERO) < 0) {
 				throw new RangeError('Ramp velocity magnitudes must be non-negative.');
@@ -156,7 +156,7 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 				endVelocity: publicInputRational(endVelocity),
 			}));
 		} else {
-			throw new RangeError(`curve.segments[${String(index)}].mode is unsupported.`);
+			throw new RangeError(`curve.segments[${index}].mode is unsupported.`);
 		}
 		return Object.freeze({
 			mode, startOuterFrame: start.outerFrame, endOuterFrame: end.outerFrame,
@@ -425,7 +425,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): unknow
 	if (typeof length !== 'number' || !Number.isSafeInteger(length) || length < 0) {
 		throw new TypeError(`${name}.length is invalid.`);
 	}
-	if (length > maximumLength) throw new RangeError(`${name} may contain at most ${String(maximumLength)} items.`);
+	if (length > maximumLength) throw new RangeError(`${name} may contain at most ${maximumLength} items.`);
 	for (const key of Reflect.ownKeys(value)) {
 		if (key === 'length') continue;
 		if (typeof key !== 'string' || !/^(?:0|[1-9]\d*)$/u.test(key)) throw new TypeError(`${name} has an unsupported field.`);
@@ -463,7 +463,7 @@ function queryFraction(value: unknown, name: string): Fraction {
 		}
 		if (bitLength(exact.numerator) > MAXIMUM_EXACT_BITS
 			|| bitLength(exact.denominator) > MAXIMUM_EXACT_BITS) {
-			throw new RangeError(`Exact rational complexity exceeds ${String(MAXIMUM_EXACT_BITS)} bits.`);
+			throw new RangeError(`Exact rational complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 		}
 		const normalized = normalize(exact.numerator, exact.denominator);
 		if (normalized.numerator !== exact.numerator || normalized.denominator !== exact.denominator) {
@@ -537,7 +537,7 @@ function isZero(value: Fraction): boolean { return value.numerator === 0n; }
 
 function assertExactBits(value: Fraction): void {
 	if (bitLength(value.numerator) > MAXIMUM_EXACT_BITS || bitLength(value.denominator) > MAXIMUM_EXACT_BITS) {
-		throw new RangeError(`Exact rational complexity exceeds ${String(MAXIMUM_EXACT_BITS)} bits.`);
+		throw new RangeError(`Exact rational complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 	}
 }
 

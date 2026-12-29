@@ -117,7 +117,7 @@ export function validateTrackNodeV12(value: unknown): value is TrackNodeV12 {
 export function validateTrackNodesV12(value: unknown): value is readonly TrackNodeV12[] {
 	const nodes = canonicalArray(value, 'sequence.trackNodes', TRACK_HIERARCHY_V12_LIMITS.maximumNodes);
 	for (const [index, node] of nodes.entries()) {
-		validateNamedNode(node, `sequence.trackNodes[${String(index)}]`);
+		validateNamedNode(node, `sequence.trackNodes[${index}]`);
 	}
 	return true;
 }
@@ -148,7 +148,7 @@ export function createTrackHierarchyV12(
 	const budget: HierarchyAdmissionBudget = { nodes: 0 };
 	const sequences = candidates.map((candidate, index) => createSequence(
 		candidate,
-		`project.sequences[${String(index)}]`,
+		`project.sequences[${index}]`,
 		budget,
 	));
 	const frozen = Object.freeze(sequences);
@@ -203,7 +203,7 @@ function exactSequences(value: unknown): readonly TrackHierarchySequenceV12[] {
 	const budget: HierarchyAdmissionBudget = { nodes: 0 };
 	const sequences: TrackHierarchySequenceV12[] = [];
 	for (const [index, value] of candidates.entries()) {
-		const name = `project.sequences[${String(index)}]`;
+		const name = `project.sequences[${index}]`;
 		const candidate = closedDataRecord(value, SEQUENCE_KEYS, SEQUENCE_KEYS, name);
 		hierarchyId(candidate.id, `${name}.id`);
 		admitTrackNodeCount(candidate.trackNodes, name, budget);
@@ -242,12 +242,12 @@ function admitTrackNodeCount(
 	}
 	if (value.length > TRACK_HIERARCHY_V12_LIMITS.maximumNodes) {
 		throw new RangeError(
-			`${sequenceName}.trackNodes cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumNodes)} entries.`,
+			`${sequenceName}.trackNodes cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} entries.`,
 		);
 	}
 	if (budget.nodes > TRACK_HIERARCHY_V12_LIMITS.maximumNodes - value.length) {
 		throw new RangeError(
-			`Track hierarchy cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumNodes)} total nodes.`,
+			`Track hierarchy cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} total nodes.`,
 		);
 	}
 	budget.nodes += value.length;
@@ -266,7 +266,7 @@ function analyzeHierarchy(sequences: readonly TrackHierarchySequenceV12[]): Hier
 		totalNodes += sequence.trackNodes.length;
 		if (totalNodes > TRACK_HIERARCHY_V12_LIMITS.maximumNodes) {
 			throw new RangeError(
-				`Track hierarchy cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumNodes)} total nodes.`,
+				`Track hierarchy cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} total nodes.`,
 			);
 		}
 		for (const [nodeIndex, node] of sequence.trackNodes.entries()) {
@@ -284,7 +284,7 @@ function analyzeHierarchy(sequences: readonly TrackHierarchySequenceV12[]): Hier
 	}
 	if (totalFolders > TRACK_HIERARCHY_V12_LIMITS.maximumFolders) {
 		throw new RangeError(
-			`Track hierarchy cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumFolders)} folders.`,
+			`Track hierarchy cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumFolders} folders.`,
 		);
 	}
 
@@ -324,7 +324,7 @@ function analyzeHierarchy(sequences: readonly TrackHierarchySequenceV12[]): Hier
 				const depth = activeFolders.length;
 				if (depth > TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth) {
 					throw new RangeError(
-						`Track folder ${node.id} exceeds maximum folder depth ${String(TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth)}.`,
+						`Track folder ${node.id} exceeds maximum folder depth ${TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth}.`,
 					);
 				}
 				activeFolders.push(node.id);
@@ -338,7 +338,7 @@ function analyzeHierarchy(sequences: readonly TrackHierarchySequenceV12[]): Hier
 		assertExactOrder(
 			sequence.trackIds,
 			sequenceTrackIds,
-			`project.sequences[${String(sequenceIndex)}].trackIds must equal its derived leaf order`,
+			`project.sequences[${sequenceIndex}].trackIds must equal its derived leaf order`,
 		);
 		sequenceOrders.push(Object.freeze({
 			sequenceId: sequence.id,
@@ -387,7 +387,7 @@ function canonicalTrackMetadata(value: unknown): readonly CanonicalTrackMetadata
 	const tracks: CanonicalTrackMetadata[] = [];
 	const ids = new Set<string>();
 	for (const [index, value] of candidates.entries()) {
-		const name = `track hierarchy context.tracks[${String(index)}]`;
+		const name = `track hierarchy context.tracks[${index}]`;
 		const candidate = closedDataRecord(
 			value,
 			TRACK_METADATA_KEYS,
@@ -450,7 +450,7 @@ function hierarchyIdArray(value: unknown, name: string): readonly string[] {
 	const ids: string[] = [];
 	const seen = new Set<string>();
 	for (const [index, value] of candidates.entries()) {
-		const id = hierarchyId(value, `${name}[${String(index)}]`);
+		const id = hierarchyId(value, `${name}[${index}]`);
 		if (seen.has(id)) throw new RangeError(`${name} contains duplicate ID: ${id}.`);
 		seen.add(id);
 		ids.push(id);
@@ -523,7 +523,7 @@ function canonicalArray(value: unknown, name: string, maximumLength?: number): r
 		throw new TypeError(`${name} must be a canonical array.`);
 	}
 	if (maximumLength !== undefined && value.length > maximumLength) {
-		throw new RangeError(`${name} cannot exceed ${String(maximumLength)} entries.`);
+		throw new RangeError(`${name} cannot exceed ${maximumLength} entries.`);
 	}
 	const allowed = new Set<string>(['length']);
 	const snapshot: unknown[] = [];

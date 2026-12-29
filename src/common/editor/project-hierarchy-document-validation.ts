@@ -210,7 +210,7 @@ function validateAnnotationSelection(value: unknown, annotations: readonly Timel
 
 function recordArray(value: unknown, name: string): readonly Record<string, unknown>[] {
 	return projectArray(value, name).map((entry, index) => (
-		projectRecord(entry, `${name}[${String(index)}]`)
+		projectRecord(entry, `${name}[${index}]`)
 	));
 }
 

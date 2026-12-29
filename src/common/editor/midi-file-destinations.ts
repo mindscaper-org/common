@@ -50,9 +50,9 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 			else if (event.status === 255 && event.metaType === 33 && event.data.length === 1) port = event.data[0]!;
 			const type = event.status & 240;
 			if (type !== 192 && type !== 176 && !(type === 144 && event.data[1])) continue;
-			const at = frame(event.tick), destination = `${device}:${String(type === 144 ? event.midiPort ?? port : port)}:${String(event.status & 15)}`;
+			const at = frame(event.tick), destination = `${device}:${type === 144 ? event.midiPort ?? port : port}:${event.status & 15}`;
 			if (type === 176 && event.data[0] !== 0 && event.data[0] !== 32) {
-				const key = `${String(at)}:${destination}`;
+				const key = `${at}:${destination}`;
 				if (event.data[0] === 120 && !panics.has(key)) panics.set(key, order);
 				else if ([123, 124, 125, 126, 127].includes(event.data[0]!)) keyReleases.set(`${event.releaseId ?? midiFileNoteReleaseId(track, order)}:${key}`, order);
 			} else local.push({ event, track, order, destination, frame: at });
@@ -61,7 +61,7 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 			const release = releases.get(entry.event);
 			let writeOrder = (entry.event.status & 240) === 144 ? Number.POSITIVE_INFINITY : entry.order;
 			if (release && frame(release.tick) === entry.frame) {
-				const key = `${String(entry.frame)}:${entry.destination}`;
+				const key = `${entry.frame}:${entry.destination}`;
 				const donor = release.allNotesOff ? keyReleases.get(`${release.allNotesOff.id}:${key}`)
 					: release.allSoundOff ? panics.get(key) : undefined;
 				// A foreign causal donor already requires native save at MIDI delivery.

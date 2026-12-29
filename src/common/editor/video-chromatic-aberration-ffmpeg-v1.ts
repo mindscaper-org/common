@@ -34,7 +34,7 @@ export function chromaticAberrationVideoFfmpegFilterV1(value: unknown, width: nu
 			+ 'st(2,X+ld(7)*floor(abs(ld(0))));st(3,Y+ld(8)*floor(abs(ld(1))));'
 			+ 'st(4,abs(ld(0))-floor(abs(ld(0))));st(5,abs(ld(1))-floor(abs(ld(1))));';
 		const sample = (name: string, dx: number, dy: number) => {
-			const x = `ld(2)+${String(dx)}*ld(7)`, y = `ld(3)+${String(dy)}*ld(8)`;
+			const x = `ld(2)+${dx}*ld(7)`, y = `ld(3)+${dy}*ld(8)`;
 			return `if(between(${x},0,W-1)*between(${y},0,H-1),${name}(clip(${x},0,W-1),clip(${y},0,H-1)),0)`;
 		};
 		const terms = (name: string | null) => [0, 1].flatMap(dy => [0, 1].map(dx =>

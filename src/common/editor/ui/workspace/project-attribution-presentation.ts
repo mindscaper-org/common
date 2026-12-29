@@ -105,7 +105,7 @@ function presentContribution(
 					attachment.name,
 					attachment.description,
 					attachment.mimeType,
-					`${String(attachment.byteLength)} bytes`,
+					`${attachment.byteLength} bytes`,
 					`SHA-256 ${attachment.sha256}`,
 				].filter(Boolean).join(' · '),
 			})),
@@ -177,7 +177,7 @@ function warningFields(
 	keyPrefix = 'warning',
 ): AttributionMetadataPresentation[] {
 	return warnings.map((warning, index) => Object.freeze({
-		key: `${keyPrefix}:${String(index)}`,
+		key: `${keyPrefix}:${index}`,
 		label: 'warning',
 		value: warning,
 	}));

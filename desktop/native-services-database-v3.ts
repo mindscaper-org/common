@@ -49,7 +49,7 @@ export function initializeFramescaperNativeServicesDatabaseV4(database: Database
 			const current = pragma(database, 'user_version');
 			if (current === FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION) {
 				applyFramescaperNativeServicesDatabaseVersionFour(database);
-				database.exec(`PRAGMA user_version = ${String(FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION)}`);
+				database.exec(`PRAGMA user_version = ${FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION}`);
 			} else if (current !== FRAMESCAPER_NATIVE_SERVICES_DATABASE_V4_VERSION) {
 				throw new Error('The native services database schema changed before its receipt migration.');
 			}
@@ -97,8 +97,8 @@ export function initializeFramescaperNativeServicesDatabaseV3(database: Database
 		database.exec('BEGIN IMMEDIATE');
 		try {
 			applyFramescaperNativeServicesDatabaseVersionThree(database);
-			database.exec(`PRAGMA application_id = ${String(FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID)}`);
-			database.exec(`PRAGMA user_version = ${String(FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION)}`);
+			database.exec(`PRAGMA application_id = ${FRAMESCAPER_NATIVE_SERVICES_APPLICATION_ID}`);
+			database.exec(`PRAGMA user_version = ${FRAMESCAPER_NATIVE_SERVICES_DATABASE_V3_VERSION}`);
 			database.exec('COMMIT');
 		} catch (error) {
 			database.exec('ROLLBACK');

@@ -262,14 +262,14 @@ function assertAdmUnsupported(project: RecordValue): void {
 
 function assertReservedClipIdAvailable(project: RecordValue, clips: readonly unknown[]): void {
 	if (clips.some((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.clips[${String(index)}]`)
+		&& dataProperty(candidate, 'id', `project.clips[${index}]`)
 			=== PROJECT_FEATURE_AUDIO_TRACK_RENDER_IDS.clip)) {
 		throw new RangeError('The reserved rendered-fallback clip ID collides with project state.');
 	}
 	const projectBin = recordValue(dataProperty(project, 'projectBin', 'project'), 'project.projectBin');
 	const binClips = arrayValue(dataProperty(projectBin, 'clips', 'project.projectBin'), 'project.projectBin.clips');
 	if (binClips.some((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.projectBin.clips[${String(index)}]`)
+		&& dataProperty(candidate, 'id', `project.projectBin.clips[${index}]`)
 			=== PROJECT_FEATURE_AUDIO_TRACK_RENDER_IDS.clip)) {
 		throw new RangeError('The reserved rendered-fallback clip ID collides with Project Bin state.');
 	}
@@ -321,10 +321,10 @@ function renderedLaneClip(
 function projectedAutomationLanes(project: RecordValue, targetTrackId: string): readonly unknown[] {
 	const lanes = arrayValue(dataProperty(project, 'automationLanes', 'project'), 'project.automationLanes');
 	return Object.freeze(lanes.filter((candidate, index) => {
-		const lane = recordValue(candidate, `project.automationLanes[${String(index)}]`);
+		const lane = recordValue(candidate, `project.automationLanes[${index}]`);
 		const address = recordValue(
-			dataProperty(lane, 'address', `project.automationLanes[${String(index)}]`),
-			`project.automationLanes[${String(index)}].address`,
+			dataProperty(lane, 'address', `project.automationLanes[${index}]`),
+			`project.automationLanes[${index}].address`,
 		);
 		if (dataProperty(address, 'kind', 'automation address') !== 'effect') return true;
 		const strip = recordValue(dataProperty(address, 'strip', 'automation address'), 'automation address.strip');
@@ -353,7 +353,7 @@ function exactRecordById(
 	const matches: Array<Readonly<{ value: RecordValue; index: number }>> = [];
 	for (let index = 0; index < values.length; index += 1) {
 		const candidate = values[index];
-		if (isRecord(candidate) && dataProperty(candidate, 'id', `${label}[${String(index)}]`) === id) {
+		if (isRecord(candidate) && dataProperty(candidate, 'id', `${label}[${index}]`) === id) {
 			matches.push({ value: candidate, index });
 		}
 	}

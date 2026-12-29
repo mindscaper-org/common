@@ -144,7 +144,7 @@ function decodeChunks(value: unknown[]): DecodedRows {
 	for (const [chunkIndex, chunk] of chunks.entries()) {
 		const bytes = decodeBase64(chunk.bodyBase64);
 		if (bytes.byteLength !== chunk.rowCount * ROW_BYTES) {
-			throw new RangeError(`Source-time chunk ${String(chunkIndex)} has invalid byte geometry.`);
+			throw new RangeError(`Source-time chunk ${chunkIndex} has invalid byte geometry.`);
 		}
 		const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 		for (let index = 0; index < chunk.rowCount; index += 1) {
@@ -156,7 +156,7 @@ function decodeChunks(value: unknown[]): DecodedRows {
 		}
 		if (sourceFrames[ordinal - chunk.rowCount] !== chunk.firstSourceFrame
 			|| sourceFrames[ordinal - 1] !== chunk.lastSourceFrame) {
-			throw new RangeError(`Source-time chunk ${String(chunkIndex)} summary disagrees with its body.`);
+			throw new RangeError(`Source-time chunk ${chunkIndex} summary disagrees with its body.`);
 		}
 	}
 	validateDecoded(sourceFrames, presentationTicks, timelineFrames);
@@ -172,7 +172,7 @@ function decodeLegacy(value: unknown[]): DecodedRows {
 	const presentationTicks = new BigUint64Array(value.length);
 	const timelineFrames = new BigUint64Array(value.length);
 	for (const [index, candidate] of value.entries()) {
-		const row = reviewRow(candidate, `source-time row ${String(index)}`);
+		const row = reviewRow(candidate, `source-time row ${index}`);
 		sourceFrames[index] = row.sourceFrame;
 		presentationTicks[index] = BigInt(row.presentationTick);
 		timelineFrames[index] = BigInt(row.timelineFrame);
@@ -247,21 +247,21 @@ function validateDecoded(
 }
 
 function reviewChunk(value: unknown, index: number): AssistanceSourceTimeRowsChunkV1 {
-	if (!isChunk(value)) throw new TypeError(`Source-time chunk ${String(index)} is invalid.`);
+	if (!isChunk(value)) throw new TypeError(`Source-time chunk ${index} is invalid.`);
 	const keys = Object.keys(value);
 	if (keys.length !== 6 || keys.some((key) => ![
 		'schemaVersion', 'kind', 'rowCount', 'firstSourceFrame', 'lastSourceFrame', 'bodyBase64',
-	].includes(key))) throw new TypeError(`Source-time chunk ${String(index)} has invalid fields.`);
+	].includes(key))) throw new TypeError(`Source-time chunk ${index} has invalid fields.`);
 	const rowCount = integer(value.rowCount, 1, ASSISTANCE_SOURCE_TIME_ROWS_PER_CHUNK,
-		`source-time chunk ${String(index)} row count`);
+		`source-time chunk ${index} row count`);
 	const firstSourceFrame = integer(value.firstSourceFrame, 0, MAXIMUM_SOURCE_FRAME,
-		`source-time chunk ${String(index)} first source frame`);
+		`source-time chunk ${index} first source frame`);
 	const lastSourceFrame = integer(value.lastSourceFrame, firstSourceFrame, MAXIMUM_SOURCE_FRAME,
-		`source-time chunk ${String(index)} last source frame`);
+		`source-time chunk ${index} last source frame`);
 	if (typeof value.bodyBase64 !== 'string' || value.bodyBase64.length < 1
 		|| value.bodyBase64.length > Math.ceil(rowCount * ROW_BYTES / 3) * 4
 		|| !BASE64.test(value.bodyBase64)) {
-		throw new TypeError(`Source-time chunk ${String(index)} base64 body is invalid.`);
+		throw new TypeError(`Source-time chunk ${index} base64 body is invalid.`);
 	}
 	return Object.freeze({ schemaVersion: 1, kind: 'source-time-rows', rowCount,
 		firstSourceFrame, lastSourceFrame, bodyBase64: value.bodyBase64 });

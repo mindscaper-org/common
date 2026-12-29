@@ -269,7 +269,7 @@ export function createFramescaperBrowserVideoRecorder<Recorder extends Framescap
 
 function positiveIntegerAtMost(value: number, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
-		throw new RangeError(`${name} must be between 1 and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be between 1 and ${maximum}.`);
 	}
 	return value;
 }

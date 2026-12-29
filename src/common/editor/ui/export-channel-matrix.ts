@@ -110,7 +110,7 @@ export function serializeExportChannelMatrix(
 			}
 			return { inputs: matrix.flatMap((row, input) => {
 				if (!row[output]) return [];
-				const retained = editedCells.has(`${String(input)}-${String(output)}`) ? []
+				const retained = editedCells.has(`${input}-${output}`) ? []
 					: originalInputs.get(input) ?? [];
 				return retained.length ? retained : [{ channel: input, gain: 1 }];
 			}) };

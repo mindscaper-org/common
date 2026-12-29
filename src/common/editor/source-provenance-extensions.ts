@@ -41,7 +41,7 @@ export function normalizeSourceProvenanceExtensions(
 	]);
 	if (soundscaper.schemaVersion !== SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION) {
 		throw new RangeError(
-			`${name}.soundscaper.schemaVersion must be ${String(SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION)}.`,
+			`${name}.soundscaper.schemaVersion must be ${SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION}.`,
 		);
 	}
 	if (!Array.isArray(soundscaper.recordingDeviceLabels)
@@ -51,7 +51,7 @@ export function normalizeSourceProvenanceExtensions(
 	}
 	const labels = soundscaper.recordingDeviceLabels.map((value, index) => {
 		const label = recordingDeviceProvenanceLabel(value);
-		if (!label) throw new RangeError(`${name}.soundscaper.recordingDeviceLabels[${String(index)}] is invalid.`);
+		if (!label) throw new RangeError(`${name}.soundscaper.recordingDeviceLabels[${index}] is invalid.`);
 		return label;
 	});
 	if (labels.some((label, index) => labels.indexOf(label) !== index)) {

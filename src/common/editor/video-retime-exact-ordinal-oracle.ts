@@ -329,7 +329,7 @@ function captureIntent(value: unknown): Readonly<{
 }
 
 function captureRow(value: unknown, index: number, outputFrameCount: number): CapturedRow {
-	const record = plainRecord(value, `intent.intersections[${String(index)}]`);
+	const record = plainRecord(value, `intent.intersections[${index}]`);
 	const mapping = ownData(record, 'mapping', 'retime intersection');
 	if (mapping === 'curve') return captureCurveRow(record, index, outputFrameCount);
 	if (mapping === 'uniform-wall-clock') return captureWallClockRow(record, index, outputFrameCount);

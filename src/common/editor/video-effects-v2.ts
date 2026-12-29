@@ -77,7 +77,7 @@ export function normalizeVideoEffectV2(value: unknown, name = 'videoEffect', opt
 }
 
 export function normalizeVideoEffectsV2(value: unknown, name = 'videoEffects', options: VideoEffectNormalizationOptionsV2 = {}): readonly Readonly<VideoEffectLeafV2>[] {
-	const effects = readClosedDomainArray(value, name, 0, 100_000).map((effect, index) => normalizeVideoEffectV2(effect, `${name}[${String(index)}]`, options));
+	const effects = readClosedDomainArray(value, name, 0, 100_000).map((effect, index) => normalizeVideoEffectV2(effect, `${name}[${index}]`, options));
 	const ids = new Set<string>();
 	for (const effect of effects) {
 		if (ids.has(effect.id)) throw new RangeError(`${name} cannot contain duplicate IDs.`);

@@ -73,13 +73,13 @@ async function normalizeStoredChunk(
 	digest: (payload: Blob) => Promise<string>,
 ): Promise<EncodedCaptureSpoolChunk> {
 	const base = mediaAssetChunkData(value);
-	const stored = dataRecord(value, `encoded capture chunk ${String(index)}`);
+	const stored = dataRecord(value, `encoded capture chunk ${index}`);
 	if (!base || base.key !== mediaAssetChunkKey(record.spoolToken, index)
 		|| base.mediaChunkToken !== record.spoolToken || base.sourceId !== record.sourceId
 		|| base.index !== index || base.byteLength < 1
 		|| base.byteLength > ENCODED_CAPTURE_APPEND_MAXIMUM_CHUNK_BYTES
 		|| stored.captureSpoolVersion !== 1 || stored.captureSpoolId !== record.spoolId) {
-		throw new Error(`Encoded capture chunk ${String(index)} ownership is invalid.`);
+		throw new Error(`Encoded capture chunk ${index} ownership is invalid.`);
 	}
 	const packetSequence = boundedNonNegativeInteger(stored.packetSequence, record.packetCount - 1, 'encoded capture packet sequence');
 	const packetChunkCount = boundedPositiveInteger(stored.packetChunkCount, MAXIMUM_ENCODED_CAPTURE_PACKET_CHUNKS, 'encoded capture packet chunkCount');
@@ -87,7 +87,7 @@ async function normalizeStoredChunk(
 	const sha256 = digestText(stored.payloadSha256);
 	const customPayload = digest === digestEncodedCaptureChunk ? undefined : mediaAssetChunkBlob(base.payload);
 	const actual = customPayload ? await digest(customPayload) : await digestEncodedCaptureChunk(base.payload);
-	if (actual !== sha256) throw new Error(`Encoded capture chunk ${String(index)} digest changed.`);
+	if (actual !== sha256) throw new Error(`Encoded capture chunk ${index} digest changed.`);
 	return Object.freeze({
 		index,
 		packetSequence,

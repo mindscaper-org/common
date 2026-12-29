@@ -61,7 +61,7 @@ function nonEmptyString(value: unknown, name: string): string {
 function safeInteger(value: unknown, minimum: number, name: string): number {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) {
-		throw new RangeError(`${name} must be a safe integer greater than or equal to ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
 	}
 	return number;
 }

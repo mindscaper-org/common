@@ -59,7 +59,7 @@ export function createAssistanceReactionProposals(
 		|| (LABEL_ORDER.get(left.label) ?? 0) - (LABEL_ORDER.get(right.label) ?? 0)
 		|| left.endSample - right.endSample);
 	return Object.freeze(ranges.map((range): AssistanceReactionProposal => Object.freeze({
-		id: `reaction:${range.label.toLowerCase()}:${String(range.startSample)}:${String(range.endSample)}`,
+		id: `reaction:${range.label.toLowerCase()}:${range.startSample}:${range.endSample}`,
 		kind: 'reaction',
 		label: range.label,
 		startSample: range.startSample,

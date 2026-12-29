@@ -201,7 +201,7 @@ function normalizeInputs(value: unknown): readonly VideoMaskMatteInputV1[] {
 	const values = readClosedDomainArray(value, 'video mask/matte graph inputs', 0, VIDEO_MASK_MATTE_LIMITS_V1.maximumInputs);
 	const seen = new Set<string>();
 	const inputs = values.map((candidate, index) => {
-		const name = `video mask/matte graph inputs[${String(index)}]`;
+		const name = `video mask/matte graph inputs[${index}]`;
 		const record = readClosedDomainRecord(candidate, name, INPUT_FIELDS);
 		const inputNameValue = namedInput(field(record, 'name', name), `${name}.name`);
 		if (seen.has(inputNameValue)) throw new RangeError(`The graph contains duplicate input ${inputNameValue}.`);
@@ -221,7 +221,7 @@ function normalizeNodes(value: unknown): readonly VideoMaskMatteNodeV1[] {
 	let pointCount = 0;
 	const pathIds = new Set<string>();
 	const nodes = candidates.map((candidate, index) => {
-		const name = `video mask/matte graph nodes[${String(index)}]`;
+		const name = `video mask/matte graph nodes[${index}]`;
 		const record = readClosedDomainRecord(candidate, name, ALL_NODE_FIELDS, ['id', 'kind']);
 		const id = stableId(field(record, 'id', name), `${name}.id`);
 		const kind = field(record, 'kind', name);
@@ -270,7 +270,7 @@ function vectorPath(
 	const candidates = readClosedDomainArray(field(record, 'paths', name), `${name}.paths`, 1, 4_096);
 	let pointCount = 0;
 	const paths = candidates.map((candidate, index) => {
-		const pathName = `${name}.paths[${String(index)}]`;
+		const pathName = `${name}.paths[${index}]`;
 		const path = readClosedDomainRecord(candidate, pathName, PATH_FIELDS);
 		const pathId = stableId(field(path, 'id', pathName), `${pathName}.id`);
 		if (pathIds.has(pathId)) throw new RangeError(`The graph contains duplicate path ID ${pathId}.`);
@@ -281,7 +281,7 @@ function vectorPath(
 		return Object.freeze({
 			id: pathId,
 			closed,
-			points: Object.freeze(pointValues.map((point, pointIndex) => normalizePoint(point, `${pathName}.points[${String(pointIndex)}]`))),
+			points: Object.freeze(pointValues.map((point, pointIndex) => normalizePoint(point, `${pathName}.points[${pointIndex}]`))),
 		});
 	});
 	return Object.freeze({
@@ -408,7 +408,7 @@ function booleanNode(value: unknown, name: string, id: string): VideoBooleanMask
 	const values = readClosedDomainArray(field(record, 'inputNodeIds', name), `${name}.inputNodeIds`, 2, VIDEO_MASK_MATTE_LIMITS_V1.maximumBooleanInputs);
 	const seen = new Set<string>();
 	const inputNodeIds = values.map((candidate, index) => {
-		const inputId = stableId(candidate, `${name}.inputNodeIds[${String(index)}]`);
+		const inputId = stableId(candidate, `${name}.inputNodeIds[${index}]`);
 		if (seen.has(inputId)) throw new RangeError(`${name} contains duplicate input node ID ${inputId}.`);
 		seen.add(inputId);
 		return inputId;

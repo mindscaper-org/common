@@ -167,7 +167,7 @@ export function createScapeAudioExportChunkBudget(
 
 export function scapeAudioSourceLayout(source: ScapeAudioSource): Readonly<ScapeAudioSourceLayout> {
 	if (!Number.isSafeInteger(source?.frameCount) || source.frameCount < 0) {
-		throw new RangeError(`Audio source ${String(source?.id)} has an invalid frame count.`);
+		throw new RangeError(`Audio source ${source?.id} has an invalid frame count.`);
 	}
 	const geometry = validatePcmGeometry(source.chunkFrames, source.channelCount);
 	const frames = BigInt(source.frameCount);

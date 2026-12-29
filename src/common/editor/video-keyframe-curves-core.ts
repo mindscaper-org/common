@@ -197,7 +197,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 			field(collection, 'curves', name), `${name}.curves`, 0, MAXIMUM_VIDEO_KEYFRAME_CURVES,
 		);
 		const entries = curveValues.map((candidate, index) => normalizeCurveEntry(
-			candidate, context, timeDomain, `${name}.curves[${String(index)}]`,
+			candidate, context, timeDomain, `${name}.curves[${index}]`,
 		));
 		entries.sort((left, right) => left.key < right.key ? -1 : left.key > right.key ? 1 : 0);
 		for (let index = 1; index < entries.length; index += 1) {

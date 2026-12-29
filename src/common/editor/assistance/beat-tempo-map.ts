@@ -114,7 +114,7 @@ function desiredTempoMap(
 	}));
 	const beats = deriveSampleLockedTempoEventBeats(sampleEvents, sampleRate);
 	const events = positions.map((samplePosition, index): TempoEvent => Object.freeze({
-		id: index === 0 ? current.events[0]!.id : `assistance-beat-tempo:${String(index)}`,
+		id: index === 0 ? current.events[0]!.id : `assistance-beat-tempo:${index}`,
 		beat: beats[index]!,
 		bpm: bpms[index]!,
 		...(current.mode === 'sampleLocked' && { samplePosition }),
@@ -150,12 +150,12 @@ function normalizeTempoMap(value: unknown, sampleRate: number): NormalizedTempoM
 	let priorBeat: Rational | null = null;
 	let priorSample = -1;
 	const events = map.events.map((candidate, index): TempoEvent => {
-		const event = record(candidate, `tempo event ${String(index)}`);
-		const id = stableId(event.id, `tempo event ${String(index)} id`);
+		const event = record(candidate, `tempo event ${index}`);
+		const id = stableId(event.id, `tempo event ${index} id`);
 		const beat = normalizeRationalValue(event.beat, Number.MAX_SAFE_INTEGER,
-			`tempo event ${String(index)} beat`);
+			`tempo event ${index} beat`);
 		const bpm = normalizeRationalValue(event.bpm, MAXIMUM_BPM_DENOMINATOR,
-			`tempo event ${String(index)} bpm`);
+			`tempo event ${index} bpm`);
 		if (bpm.num <= 0 || bpm.num / bpm.den > 1_000
 			|| (index === 0 && compareRationals(beat, 0) !== 0)
 			|| (priorBeat && compareRationals(priorBeat, beat) >= 0)) {
@@ -163,7 +163,7 @@ function normalizeTempoMap(value: unknown, sampleRate: number): NormalizedTempoM
 		}
 		let samplePosition: number | undefined;
 		if (map.mode === 'sampleLocked') {
-			samplePosition = integer(event.samplePosition, 0, `tempo event ${String(index)} sample`);
+			samplePosition = integer(event.samplePosition, 0, `tempo event ${index} sample`);
 			if ((index === 0 && samplePosition !== 0) || (index > 0 && samplePosition <= priorSample)) {
 				throw new RangeError('The sample-locked tempo events are invalid.');
 			}

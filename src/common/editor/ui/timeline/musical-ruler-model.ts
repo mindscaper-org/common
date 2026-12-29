@@ -109,7 +109,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 				const frame = projectBeat(position);
 				if (frame === null || frame < startFrame || frame <= previousFrame) continue;
 				if ((frame - previousFrame) * pixelsPerFrame < MINIMUM_MINOR_TICK_PIXELS) continue;
-				ticks.push(Object.freeze({ frame, bar, beat, major: false, label: `${String(bar + 1)}.${String(beat + 1)}` }));
+				ticks.push(Object.freeze({ frame, bar, beat, major: false, label: `${bar + 1}.${beat + 1}` }));
 				previousFrame = frame;
 			}
 		}

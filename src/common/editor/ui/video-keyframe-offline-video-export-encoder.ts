@@ -147,7 +147,7 @@ function webCodecsEncode(decision: VideoKeyframeOfflineWebCodecsDecision) {
 function preflightOutputMaximum(value: number | undefined, maximum: number, name: string): void {
 	if (value !== undefined && (!Number.isSafeInteger(value) || value < 1 || value > maximum)) {
 		throw new RangeError(
-			`Offline video export ${name} must be a positive safe integer no greater than ${String(maximum)}.`,
+			`Offline video export ${name} must be a positive safe integer no greater than ${maximum}.`,
 		);
 	}
 }

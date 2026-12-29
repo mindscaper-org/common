@@ -21,7 +21,7 @@ export function createAssistanceBeatProposals(
 ): readonly AssistanceBeatPointProposal[] {
 	const review = reviewAssistanceBeatGridV1(value);
 	return Object.freeze(review.points.map((point): AssistanceBeatPointProposal => Object.freeze({
-		id: `beat-grid:${point.kind}:${String(point.sample)}`,
+		id: `beat-grid:${point.kind}:${point.sample}`,
 		kind: point.kind,
 		label: point.kind === 'downbeat' ? 'Downbeat' : 'Beat',
 		sample: point.sample,

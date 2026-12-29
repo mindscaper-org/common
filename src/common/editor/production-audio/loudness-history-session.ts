@@ -164,10 +164,10 @@ function normalizePcm(value: unknown, channelCount: number): readonly Float32Arr
 	let frameCount: number | null = null;
 	return Object.freeze(values.map((channel, channelIndex) => {
 		if (!(channel instanceof Float32Array)) {
-			throw new TypeError(`loudness PCM channel ${String(channelIndex + 1)} must be Float32 PCM.`);
+			throw new TypeError(`loudness PCM channel ${channelIndex + 1} must be Float32 PCM.`);
 		}
 		if (channel.length < 1 || channel.length > MAXIMUM_PUSH_FRAMES) {
-			throw new RangeError(`loudness PCM pushes may contain at most ${String(MAXIMUM_PUSH_FRAMES)} frames.`);
+			throw new RangeError(`loudness PCM pushes may contain at most ${MAXIMUM_PUSH_FRAMES} frames.`);
 		}
 		if (frameCount === null) frameCount = channel.length;
 		else if (channel.length !== frameCount) throw new RangeError('Loudness PCM channels must be aligned.');
@@ -188,7 +188,7 @@ function optionalField(
 
 function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
-		throw new RangeError(`${name} must be an integer from ${String(minimum)} through ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}
 	return Number(value);
 }

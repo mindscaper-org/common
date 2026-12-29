@@ -39,7 +39,7 @@ export function createDesktopNightlyTestsProgressBar({ output = process.stdout, 
 		const itemDetail = progress.items && progress.completed < progress.total
 			? ` — ${String(progress.items.completed)}/${String(progress.items.total)} tests: ${progress.items.label}` : '';
 		const line = `[${'#'.repeat(filled)}${'-'.repeat(PROGRESS_BAR_WIDTH - filled)}] `
-			+ `${String(progress.completed)}/${String(progress.total)} ${String(percent)}% ${progress.label}${itemDetail}`;
+			+ `${String(progress.completed)}/${String(progress.total)} ${percent}% ${progress.label}${itemDetail}`;
 		try {
 			output.write(output.isTTY === true
 				? `\r${line}\u001B[K${final ? '\n' : ''}`
@@ -106,7 +106,7 @@ export function parseDesktopNightlyTestsSummary(output) {
 		matches.push(JSON.parse(line.slice(at + DESKTOP_NIGHTLY_TESTS_RESULT_MARKER.length)));
 	}
 	if (matches.length !== 1) {
-		throw new Error(`Expected exactly one nightly tests summary; received ${String(matches.length)}.`);
+		throw new Error(`Expected exactly one nightly tests summary; received ${matches.length}.`);
 	}
 	return Object.freeze(matches[0]);
 }

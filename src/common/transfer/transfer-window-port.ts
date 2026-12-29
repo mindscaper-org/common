@@ -136,7 +136,7 @@ function admitAllowedOriginSet(value: unknown): ReadonlySet<string> {
 	const origins = new Set<string>();
 	for (const [index, entry] of value.entries()) {
 		try {
-			origins.add(admitTransferOrigin(entry, `allowedOrigins[${String(index)}]`));
+			origins.add(admitTransferOrigin(entry, `allowedOrigins[${index}]`));
 		} catch {
 			throw new TypeError('Every allowed transfer origin must be one exact origin.');
 		}

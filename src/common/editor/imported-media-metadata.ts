@@ -108,7 +108,7 @@ export async function canonicalizeImportedMediaMetadata(
 	const normalized: Record<string, ImportedMediaMetadataValue> = {};
 	const normalizedKeys = Object.keys(tags).filter((key) => key !== 'raw' && key !== 'images').sort();
 	if (normalizedKeys.length > MAXIMUM_METADATA_RECORD_KEYS) {
-		pushWarning(context, `Normalized metadata exceeded ${String(MAXIMUM_METADATA_RECORD_KEYS)} entries and was truncated.`);
+		pushWarning(context, `Normalized metadata exceeded ${MAXIMUM_METADATA_RECORD_KEYS} entries and was truncated.`);
 	}
 	for (const key of normalizedKeys.slice(0, MAXIMUM_METADATA_RECORD_KEYS)) {
 		if (!validMetadataKey(key, 'normalized', context)) continue;
@@ -119,10 +119,10 @@ export async function canonicalizeImportedMediaMetadata(
 	}
 	const images = Array.isArray(ownDataValue(tags, 'images')) ? ownDataValue(tags, 'images') as unknown[] : [];
 	if (images.length > MAXIMUM_METADATA_ARRAY_LENGTH) {
-		pushWarning(context, `Metadata images exceeded ${String(MAXIMUM_METADATA_ARRAY_LENGTH)} entries and were truncated.`);
+		pushWarning(context, `Metadata images exceeded ${MAXIMUM_METADATA_ARRAY_LENGTH} entries and were truncated.`);
 	}
 	for (let index = 0; index < Math.min(images.length, MAXIMUM_METADATA_ARRAY_LENGTH); index += 1) {
-		await describeBinaryValue(images[index], `images[${String(index)}]`, context);
+		await describeBinaryValue(images[index], `images[${index}]`, context);
 	}
 	const raw = await canonicalizeRawTags(ownDataValue(tags, 'raw'), context);
 	const canonicalNamespaces = canonicalValue(namespaces, 'namespaces', context, 0);
@@ -161,7 +161,7 @@ async function canonicalizeRawTags(
 		if (canonical !== undefined) defineRecordValue(output, key, canonical);
 	}
 	if (Object.keys(record).length > MAXIMUM_METADATA_RECORD_KEYS) {
-		pushWarning(context, `Raw metadata exceeded ${String(MAXIMUM_METADATA_RECORD_KEYS)} entries and was truncated.`);
+		pushWarning(context, `Raw metadata exceeded ${MAXIMUM_METADATA_RECORD_KEYS} entries and was truncated.`);
 	}
 	return output;
 }
@@ -181,7 +181,7 @@ async function describeBinaryValue(
 	if (context.attachments.length >= MAXIMUM_METADATA_ATTACHMENTS) {
 		if (!context.attachmentLimitReported) {
 			context.attachmentLimitReported = true;
-			pushWarning(context, `Binary metadata exceeded ${String(MAXIMUM_METADATA_ATTACHMENTS)} attachments and was truncated.`);
+			pushWarning(context, `Binary metadata exceeded ${MAXIMUM_METADATA_ATTACHMENTS} attachments and was truncated.`);
 		}
 		return null;
 	}
@@ -191,7 +191,7 @@ async function describeBinaryValue(
 		: byteLength > MAXIMUM_TOTAL_METADATA_ATTACHMENT_BYTES - context.attachmentBytes
 			? ['aggregate', MAXIMUM_TOTAL_METADATA_ATTACHMENT_BYTES] as const : null;
 	if (exceededBudget) {
-		pushWarning(context, `${path} binary metadata attachment was ${String(byteLength)} bytes; the ${exceededBudget[0]} limit of ${String(exceededBudget[1])} bytes omitted it.`);
+		pushWarning(context, `${path} binary metadata attachment was ${byteLength} bytes; the ${exceededBudget[0]} limit of ${exceededBudget[1]} bytes omitted it.`);
 		return null;
 	}
 	const mimeType = boundedAttachmentText(
@@ -259,7 +259,7 @@ function canonicalValue(
 				pushWarning(context, `${path} exceeded the metadata array limit and was truncated.`);
 			}
 			return Object.freeze(value.slice(0, MAXIMUM_METADATA_ARRAY_LENGTH).flatMap((candidate, index) => {
-				const canonical = canonicalValue(candidate, `${path}[${String(index)}]`, context, depth + 1);
+				const canonical = canonicalValue(candidate, `${path}[${index}]`, context, depth + 1);
 				return canonical === undefined ? [] : [canonical];
 			}));
 		}
@@ -286,7 +286,7 @@ function reserveMetadataNodes(context: CanonicalizationContext, count: number): 
 	if (context.nodes <= MAXIMUM_METADATA_NODES) return true;
 	if (context.nodeLimitReported) return false;
 	context.nodeLimitReported = true;
-	pushWarning(context, `Metadata exceeded ${String(MAXIMUM_METADATA_NODES)} values and was truncated.`);
+	pushWarning(context, `Metadata exceeded ${MAXIMUM_METADATA_NODES} values and was truncated.`);
 	return false;
 }
 

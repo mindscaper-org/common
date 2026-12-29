@@ -180,7 +180,7 @@ function normalizeEntry(value: unknown): DesktopAudioCodecCapabilityEntry {
 }
 
 function tupleIdentity(tuple: DesktopAudioCodecCapabilityTuple): string {
-	return `${tuple.operation}:${tuple.format}:${String(tuple.sampleRate)}:${String(tuple.channelCount)}`
+	return `${tuple.operation}:${tuple.format}:${tuple.sampleRate}:${tuple.channelCount}`
 		+ `:${JSON.stringify(tuple.settings)}`;
 }
 

@@ -66,15 +66,15 @@ export interface TextureFfmpegOperationV1{readonly kind:'texture-v1';readonly ex
 const OPERATIONS=new WeakSet<object>();
 export function serializeTextureEffectToFfmpegV1(value:unknown):Readonly<TextureFfmpegOperationV1>|null{
 	const p=prepareTextureEffectV1(value);if(!p.enabled||p.neutral)return null;
-	const point=(name:string,x:number,y:number)=>`${name}(clip(X${x<0?String(x):`+${String(x)}`},0,W-1),clip(Y${y<0?String(y):`+${String(y)}`},0,H-1))`;
+	const point=(name:string,x:number,y:number)=>`${name}(clip(X${x<0?String(x):`+${x}`},0,W-1),clip(Y${y<0?String(y):`+${y}`},0,H-1))`;
 	const luma=(x:number,y:number)=>`floor((54*${point('r',x,y)}+183*${point('g',x,y)}+19*${point('b',x,y)}+128)/256)`;
 	const mean=(bins:readonly number[],start:number)=>{
 		const radius=Math.floor(bins.length/2),terms=Array.from({length:bins.length**2},(_,n)=>({x:n%bins.length-radius,y:Math.floor(n/bins.length)-radius,w:bins[n%bins.length]!*bins[Math.floor(n/bins.length)]!}));
-		const weight=terms.map(n=>`${String(n.w)}*${point('alpha',n.x,n.y)}`).join('+'),sum=terms.map(n=>`${String(n.w)}*${point('alpha',n.x,n.y)}*${luma(n.x,n.y)}`).join('+');
-		return `st(${String(start)},${weight});st(${String(start+1)},${sum});st(${String(start+2)},floor((2*ld(${String(start+1)})+ld(${String(start)}))/(2*max(ld(${String(start)}),1))));`;
+		const weight=terms.map(n=>`${n.w}*${point('alpha',n.x,n.y)}`).join('+'),sum=terms.map(n=>`${n.w}*${point('alpha',n.x,n.y)}*${luma(n.x,n.y)}`).join('+');
+		return `st(${start},${weight});st(${start+1},${sum});st(${start+2},floor((2*ld(${start+1})+ld(${start}))/(2*max(ld(${start}),1))));`;
 	};
 	const means=mean(TEXTURE_BINOMIAL3_V1,0)+mean(TEXTURE_BINOMIAL5_V1,3),center=luma(0,0);
-	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${means}st(6,${center});st(7,max(0,256-4*abs(ld(6)-ld(5))));clip(${c}(X,Y)+floor(((ld(2)-ld(5))*${String(p.gainQ8)}*ld(7)+32768)/65536),0,255))'`);
+	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${means}st(6,${center});st(7,max(0,256-4*abs(ld(6)-ld(5))));clip(${c}(X,Y)+floor(((ld(2)-ld(5))*${p.gainQ8}*ld(7)+32768)/65536),0,255))'`);
 	const operation=Object.freeze({kind:'texture-v1'as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
 	OPERATIONS.add(operation);return operation;
 }

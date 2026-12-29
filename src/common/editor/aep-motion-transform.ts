@@ -18,7 +18,7 @@ export function aepNumber(entries: readonly AepNamedNode[], name: string, contex
 }
 export function aepScalar(entries: readonly AepNamedNode[], name: string, fallback: number, units: number, axis: number,
 	layer: AepLayer, comp: AepComposition, context: AepConversionContext): MotionScalarProperty {
-	const scope = `item-${String(comp.id)}-layer-${String(layer.id)}`;
+	const scope = `item-${comp.id}-layer-${layer.id}`;
 	try {
 		const source = aepNumber(entries, name, context);
 		if (!source) return motionScalar(fallback);
@@ -44,8 +44,8 @@ export function convertAepTransform(layer: AepLayer, comp: AepComposition, sourc
 	const anchor = vector([read('ADBE Anchor Point', anchorDefault[0]!, hasSource ? sourceSize[0] : 1, 0), read('ADBE Anchor Point', anchorDefault[1]!, hasSource ? sourceSize[1] : 1, 1), read('ADBE Anchor Point', 0, 1, 2)]);
 	// AE also writes inactive default-state axis records beside ordinary combined Position.
 	const separated = ['ADBE Position_0', 'ADBE Position_1', 'ADBE Position_2'].some(name => aepNumber(entries, name, context) !== null);
-	const position = vector([0, 1, 2].map(axis => axis === 2 && !layer.threeD ? motionScalar(0) : read(separated ? `ADBE Position_${String(axis)}` : 'ADBE Position', axis === 0 ? comp.width / 2 : axis === 1 ? comp.height / 2 : 0, 1, separated ? 0 : axis)) as [MotionScalarProperty, MotionScalarProperty, MotionScalarProperty]);
-	const scope = `item-${String(comp.id)}-layer-${String(layer.id)}`;
+	const position = vector([0, 1, 2].map(axis => axis === 2 && !layer.threeD ? motionScalar(0) : read(separated ? `ADBE Position_${axis}` : 'ADBE Position', axis === 0 ? comp.width / 2 : axis === 1 ? comp.height / 2 : 0, 1, separated ? 0 : axis)) as [MotionScalarProperty, MotionScalarProperty, MotionScalarProperty]);
+	const scope = `item-${comp.id}-layer-${layer.id}`;
 	const known = new Set(['ADBE Anchor Point', 'ADBE Position', 'ADBE Position_0', 'ADBE Position_1', 'ADBE Position_2', 'ADBE Scale', 'ADBE Rotate X', 'ADBE Rotate Y', 'ADBE Rotate Z', 'ADBE Opacity']);
 	for (const entry of entries) if (!known.has(entry.name)) context.note(scope, entry.name, 'transform', 'This transform channel is retained in the original AEP and is not mapped.');
 	const rotationX = read('ADBE Rotate X', 0), rotationY = read('ADBE Rotate Y', 0);

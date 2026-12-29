@@ -117,7 +117,7 @@ export function StereoChannelDivider({
 				tabIndex={0}
 				style={{
 					position: 'absolute',
-					top: `${String(ratio * 100)}%`,
+					top: `${ratio * 100}%`,
 					left: 0,
 					width: '100%',
 					height: 5,

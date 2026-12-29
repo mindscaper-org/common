@@ -171,7 +171,7 @@ export function validateAssistanceRuntimeFamilyJobGrantV1(
 		throw new TypeError('A runtime-family grant requires input, model, and output files.');
 	}
 	const identities = [...inputs, ...models, ...outputs]
-		.map(({ identity }) => `${String(identity.dev)}:${String(identity.ino)}`);
+		.map(({ identity }) => `${identity.dev}:${identity.ino}`);
 	const paths = [...inputs, ...models, ...outputs].map(({ path }) => path);
 	if (new Set(identities).size !== identities.length || new Set(paths).size !== paths.length) {
 		throw new TypeError('Runtime-family grant paths and file identities must be unique.');

@@ -148,5 +148,5 @@ function span(native: Native, pointer: number, length: number, alignment: number
 }
 function status(native: Native, name: 'raw_open' | 'raw_decode', ...args: number[]): void {
 	const value = native.calls[name](...args); boundedMemory(native.memory);
-	if (value !== 0) throw new Error(`LibRaw recovery ${name} failed (${String(value)}).`);
+	if (value !== 0) throw new Error(`LibRaw recovery ${name} failed (${value}).`);
 }

@@ -88,7 +88,7 @@ export interface VideoProxyGenerationRequest {
 export function videoProxyGenerationFilter(): string {
 	// Resample the display aspect before removing SAR. Both coded dimensions
 	// must be positive even integers for H264/yuv420p, including a 2x1 source.
-	const height = `max(2\\,trunc(min(${String(VIDEO_PROXY_GENERATION_OUTPUT.maximumHeight)}\\,ih)/2)*2)`;
+	const height = `max(2\\,trunc(min(${VIDEO_PROXY_GENERATION_OUTPUT.maximumHeight}\\,ih)/2)*2)`;
 	return `scale=w=max(2\\,trunc(oh*dar/2+0.5)*2):h=${height},setsar=1`;
 }
 

@@ -385,7 +385,7 @@ function exactClipSelectionCommand(
 function selectionIds(value: unknown, name: string): string[] {
 	if (value === undefined) return [];
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => nonEmptyId(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => nonEmptyId(candidate, `${name}[${index}]`));
 }
 
 function frequencyRange(

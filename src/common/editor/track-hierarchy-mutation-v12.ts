@@ -269,7 +269,7 @@ export function orderByHierarchyPreorderV12<T extends { readonly id?: unknown }>
 	if (byId.size > 0) {
 		throw new TrackFolderEditError(
 			TRACK_FOLDER_EDIT_CODES.unknownNode,
-			`Hierarchy preorder omits ${String(byId.size)} record(s): ${[...byId.keys()].join(', ')}.`,
+			`Hierarchy preorder omits ${byId.size} record(s): ${[...byId.keys()].join(', ')}.`,
 		);
 	}
 	return ordered;
@@ -326,7 +326,7 @@ function childInsertionIndex(
 	if (!Number.isSafeInteger(index) || index < 0) {
 		throw new TrackFolderEditError(
 			TRACK_FOLDER_EDIT_CODES.invalidIndex,
-			`Track node index must be a non-negative integer; received ${String(index)}.`,
+			`Track node index must be a non-negative integer; received ${index}.`,
 		);
 	}
 	const stacks = ancestorStacks(nodes);
@@ -394,7 +394,7 @@ function assertDepthWithinLimit(nodes: readonly TrackNodeV12[]): void {
 		if (requiredAncestorStack(stacks, index).length > TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth) {
 			throw new TrackFolderEditError(
 				TRACK_FOLDER_EDIT_CODES.depthExceeded,
-				`Track folder ${node.id} exceeds maximum folder depth ${String(TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth)}.`,
+				`Track folder ${node.id} exceeds maximum folder depth ${TRACK_HIERARCHY_V12_LIMITS.maximumFolderDepth}.`,
 			);
 		}
 	}
@@ -437,13 +437,13 @@ function assertBudgets(
 	if (nodes > TRACK_HIERARCHY_V12_LIMITS.maximumNodes) {
 		throw new TrackFolderEditError(
 			TRACK_FOLDER_EDIT_CODES.nodeBudget,
-			`Track hierarchy cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumNodes)} total nodes.`,
+			`Track hierarchy cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumNodes} total nodes.`,
 		);
 	}
 	if (folders > TRACK_HIERARCHY_V12_LIMITS.maximumFolders) {
 		throw new TrackFolderEditError(
 			TRACK_FOLDER_EDIT_CODES.folderBudget,
-			`Track hierarchy cannot exceed ${String(TRACK_HIERARCHY_V12_LIMITS.maximumFolders)} folders.`,
+			`Track hierarchy cannot exceed ${TRACK_HIERARCHY_V12_LIMITS.maximumFolders} folders.`,
 		);
 	}
 }

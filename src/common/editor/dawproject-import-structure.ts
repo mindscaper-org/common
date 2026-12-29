@@ -156,7 +156,7 @@ export function walkTrack(track: DawprojectTrack, parentFolderId: string | null,
 	if (role === 'submix' || role === 'effect') {
 		const id = build.createStableId(role === 'submix' ? 'group-bus' : 'send-bus');
 		const strips = role === 'submix' ? build.groups : build.sends;
-		const fallbackName = `${role === 'submix' ? 'Group' : 'Send'} ${String(strips.length + 1)}`;
+		const fallbackName = `${role === 'submix' ? 'Group' : 'Send'} ${strips.length + 1}`;
 		strips.push(strip(id, track.name.trim() || fallbackName, channel!, build, track.loaded === false));
 		if (channel!.id) {
 			build.stripByChannelId.set(channel!.id, { kind: role === 'submix' ? 'group' : 'send', id });
@@ -212,7 +212,7 @@ function createAudioTrack(name: string, channel: DawprojectChannel | null, build
 	const color = dawprojectImportColor(rgb, build.draft, { kind: 'track', id });
 	const built: TrackBuild = {
 		id,
-		name: name.trim() ? name : `Track ${String(build.tracks.length + 1)}`,
+		name: name.trim() ? name : `Track ${build.tracks.length + 1}`,
 		...(color ? { color } : {}),
 		gain: dawprojectStaticGain(channel?.volume, build.draft, { kind: 'track', id }),
 		pan: panOf(channel?.pan),
@@ -275,7 +275,7 @@ export function resolveRouting(document: DawprojectDocument, build: Build): void
 			const target = build.stripByChannelId.get(send.destination);
 			if (target?.kind !== 'send') continue;
 			route.sends[target.id] = dawprojectStaticGain(send.volume, build.draft, { kind: 'track', id: built.id, sendId: target.id });
-			if (send.volume?.id) build.parameters.set(send.volume.id, { kind: 'track', id: built.id, parameter: 'volume', unit: send.volume.unit, address: { kind: 'edge', edgeId: `imported-track-send:${String(build.sendTaps.length)}`, parameterId: 'level' } });
+			if (send.volume?.id) build.parameters.set(send.volume.id, { kind: 'track', id: built.id, parameter: 'volume', unit: send.volume.unit, address: { kind: 'edge', edgeId: `imported-track-send:${build.sendTaps.length}`, parameterId: 'level' } });
 			build.sendTaps.push({ trackId: built.id, sendId: target.id, level: route.sends[target.id],
 				position: send.type === 'pre' ? 'pre-fader' : 'post-fader' });
 		}
@@ -301,7 +301,7 @@ function resolveBusRouting(channel: DawprojectChannel, build: Build): void {
 		if (!send.enabled || !send.destination) continue;
 		const target = build.stripByChannelId.get(send.destination);
 		if (target?.kind !== 'send') continue;
-		if (send.volume?.id) build.parameters.set(send.volume.id, { kind: 'group', id: busId, parameter: 'volume', unit: send.volume.unit, address: { kind: 'edge', edgeId: `imported-bus-send:${busId}:${String(sends.length)}`, parameterId: 'level' } });
+		if (send.volume?.id) build.parameters.set(send.volume.id, { kind: 'group', id: busId, parameter: 'volume', unit: send.volume.unit, address: { kind: 'edge', edgeId: `imported-bus-send:${busId}:${sends.length}`, parameterId: 'level' } });
 		sends.push({ sendId: target.id, level: dawprojectStaticGain(send.volume, build.draft, { kind: 'mixer-node', id: busId, sendId: target.id }),
 			position: send.type === 'pre' ? 'pre-fader' : 'post-fader' });
 	}
@@ -372,7 +372,7 @@ export function reportTrackChannelWidths(
 		addDeliveryReportItem(build.draft, {
 			code: 'dawproject.track-channel-width-converted', disposition: 'converted', severity: 'warning',
 			scope: { kind: 'track', id: imported.id }, data: { declaredChannels, importedChannels },
-			message: `Track "${imported.name}" declares a channel count of ${String(declaredChannels)}, but the imported count is ${String(importedChannels)}, derived from its retained audio sources. The authored mixer-channel width is not preserved.`,
+			message: `Track "${imported.name}" declares a channel count of ${declaredChannels}, but the imported count is ${importedChannels}, derived from its retained audio sources. The authored mixer-channel width is not preserved.`,
 		});
 	}
 }

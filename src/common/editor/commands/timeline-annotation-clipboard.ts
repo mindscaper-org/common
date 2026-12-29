@@ -248,7 +248,7 @@ function validateCurrentMaps(
 		'paste.annotationBatchIds',
 	);
 	const destinationSequenceIds = new Set(project.sequences.map((sequence, index) => (
-		canonicalId(sequence.id, `project.sequences[${String(index)}].id`)
+		canonicalId(sequence.id, `project.sequences[${index}].id`)
 	)));
 	for (const [sourceId, targetId] of Object.entries(sequenceMap)) {
 		if (!destinationSequenceIds.has(targetId)) throw new ReferenceError(`Paste sequence ${sourceId} maps to missing sequence ${targetId}.`);
@@ -430,7 +430,7 @@ function collectionContext(project: MutableClipboardAnnotationProject) {
 	return {
 		sampleRate: project.sampleRate,
 		tempoMap: project.tempoMap,
-		sequenceIds: project.sequences.map((sequence, index) => canonicalId(sequence.id, `project.sequences[${String(index)}].id`)),
+		sequenceIds: project.sequences.map((sequence, index) => canonicalId(sequence.id, `project.sequences[${index}].id`)),
 	};
 }
 
@@ -447,7 +447,7 @@ function canonicalIdArray(value: readonly unknown[], name: string): string[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {
-		const id = canonicalId(candidate, `${name}[${String(index)}]`);
+		const id = canonicalId(candidate, `${name}[${index}]`);
 		if (seen.has(id)) throw new RangeError(`${name} cannot contain duplicate IDs.`);
 		seen.add(id);
 		return id;

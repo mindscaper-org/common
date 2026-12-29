@@ -118,7 +118,7 @@ function classBindings(value: unknown): readonly AssistancePannsCnn10ClassBindin
 	const labels = new Set<string>();
 	const covered = new Set<AssistancePannsCnn10SignalV1>();
 	const result = value.map((candidate, bindingIndex): AssistancePannsCnn10ClassBindingV1 => {
-		const label = `PANNs Cnn10 class binding ${String(bindingIndex)}`;
+		const label = `PANNs Cnn10 class binding ${bindingIndex}`;
 		const row = exactRecord(candidate, BINDING_FIELDS, label);
 		const index = integer(row.index, 0, ASSISTANCE_PANNS_CNN10_AUDIOSET_CLASS_COUNT - 1,
 			`${label} index`);
@@ -157,7 +157,7 @@ function modelWindows(
 	}
 	let priorStart = -1;
 	const windows = value.map((candidate, windowIndex) => {
-		const label = `PANNs Cnn10 window ${String(windowIndex)}`;
+		const label = `PANNs Cnn10 window ${windowIndex}`;
 		const row = exactRecord(candidate, WINDOW_FIELDS, label);
 		const startSample = integer(row.startSample, 0, Number.MAX_SAFE_INTEGER,
 			`${label} start sample`);

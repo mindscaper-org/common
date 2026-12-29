@@ -335,8 +335,8 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 	const sources: Readonly<{ sourceId: string; blob: Blob }>[] = [];
 	const sourceIds = new Set<string>();
 	for (const [index, value_] of sourceValues.entries()) {
-		const source = closedRecord(value_, `offline video export sources[${String(index)}]`, ['sourceId', 'blob']);
-		const sourceId = boundedId(source.sourceId, `offline video export sources[${String(index)}].sourceId`);
+		const source = closedRecord(value_, `offline video export sources[${index}]`, ['sourceId', 'blob']);
+		const sourceId = boundedId(source.sourceId, `offline video export sources[${index}].sourceId`);
 		if (sourceIds.has(sourceId)) throw new RangeError(`Duplicate offline video source ID ${sourceId}.`);
 		sourceIds.add(sourceId);
 		const blob = Object.freeze(canonicalMediaContentBlob(source.blob));
@@ -538,6 +538,6 @@ function positiveSafeInteger(value: unknown, name: string): number {
 
 function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string): number {
 	const result = positiveSafeInteger(value, name);
-	if (result > maximum) throw new RangeError(`${name} cannot exceed ${String(maximum)}.`);
+	if (result > maximum) throw new RangeError(`${name} cannot exceed ${maximum}.`);
 	return result;
 }

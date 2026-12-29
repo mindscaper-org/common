@@ -183,9 +183,9 @@ async function scanVampLibraries({
 		await delay(0);
 	}
 	const detail = oversized
-		? `Only the first ${String(libraries.length)} admitted Vamp libraries fit one scan result.`
+		? `Only the first ${libraries.length} admitted Vamp libraries fit one scan result.`
 		: skipped === 0 ? ''
-			: `Skipped ${String(skipped)} ${skipped === 1 ? 'library' : 'libraries'} that did not expose an admitted Vamp descriptor set.`;
+			: `Skipped ${skipped} ${skipped === 1 ? 'library' : 'libraries'} that did not expose an admitted Vamp descriptor set.`;
 	return Object.freeze({
 		format: 'vamp', status: oversized ? 'root-oversized' : 'scanned', detail,
 		libraries: Object.freeze(libraries),

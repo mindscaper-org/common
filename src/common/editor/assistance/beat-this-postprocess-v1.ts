@@ -37,7 +37,7 @@ export function createAssistanceBeatThisGridV1(value: unknown): AssistanceBeatGr
 		throw new TypeError('The Beat This postprocess schema version is unsupported.');
 	}
 	if (row.sampleRate !== ASSISTANCE_BEAT_SAMPLE_RATE) {
-		throw new RangeError(`Beat This audio must be exactly ${String(ASSISTANCE_BEAT_SAMPLE_RATE)} Hz.`);
+		throw new RangeError(`Beat This audio must be exactly ${ASSISTANCE_BEAT_SAMPLE_RATE} Hz.`);
 	}
 	if (row.framesPerSecond !== ASSISTANCE_BEAT_THIS_FRAMES_PER_SECOND) {
 		throw new RangeError('Beat This logits must use exactly 50 frames per second.');

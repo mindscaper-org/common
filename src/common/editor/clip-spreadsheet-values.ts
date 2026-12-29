@@ -6,7 +6,7 @@ import { sampleFrameToSeconds, scaleSampleFrame, secondsToSampleFrame } from './
 export function spreadsheetNumber(raw: string, minimum: number, maximum: number, label: string): number {
 	const text = raw.trim();
 	const value = Number(text);
-	if (!text || !Number.isFinite(value) || value < minimum || value > maximum) throw new RangeError(`${label} must be between ${String(minimum)} and ${String(maximum)}.`);
+	if (!text || !Number.isFinite(value) || value < minimum || value > maximum) throw new RangeError(`${label} must be between ${minimum} and ${maximum}.`);
 	return value;
 }
 export function spreadsheetFrames(raw: string, rate: number, positive: boolean): number {

@@ -67,7 +67,7 @@ function framedControl(
 	refuse: (error: Error) => void,
 ) {
 	const binding = framedBinding(bindingValue);
-	const magic = Buffer.from(`${binding.protocolFamily}${String(binding.protocolVersion)}`, 'ascii');
+	const magic = Buffer.from(`${binding.protocolFamily}${binding.protocolVersion}`, 'ascii');
 	const input = child.stdin;
 	const output = child.stdout;
 	if (!input || !output) throw new Error('A framed isolated child requires stdin and stdout pipes.');

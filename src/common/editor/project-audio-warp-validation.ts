@@ -28,7 +28,7 @@ function validateClipCollection(
 	runtimeProject: Parameters<typeof normalizeAudioWarpMapForClip>[0],
 ): void {
 	for (const [index, value] of clips.entries()) {
-		const clip = dataRecord(value, `${name}[${String(index)}]`);
+		const clip = dataRecord(value, `${name}[${index}]`);
 		if (clip.kind !== 'audio' || clip.warpMap == null) continue;
 		try {
 			normalizeAudioWarpMapForClip(
@@ -38,7 +38,7 @@ function validateClipCollection(
 			);
 		} catch (error) {
 			throw new RangeError(
-				`${name}[${String(index)}].warpMap is not valid ${authority} runtime authority.`,
+				`${name}[${index}].warpMap is not valid ${authority} runtime authority.`,
 				{ cause: error },
 			);
 		}

@@ -60,7 +60,7 @@ function ownerFor(
 	if (identity.schemaVersion !== currentProjectSchemaVersion(identity.schemaFamily)) {
 		throw new RangeError(
 			`Family-owned transfer archive I/O requires family-v1, not ${identity.schemaFamily}`
-				+ ` schema ${String(identity.schemaVersion)}.`,
+				+ ` schema ${identity.schemaVersion}.`,
 		);
 	}
 	if (!isTimelineProjectSchemaFamily(identity.schemaFamily)) {

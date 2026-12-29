@@ -75,7 +75,7 @@ export function videoPreviewRenderGeometry(
 		'video preview sourceDisplayToCanvas',
 		6,
 		6,
-	).map((number, index) => finiteNumber(number, `sourceDisplayToCanvas[${String(index)}]`));
+	).map((number, index) => finiteNumber(number, `sourceDisplayToCanvas[${index}]`));
 	const opacityStart = unitNumber(
 		readClosedDomainField(description, 'opacityStart', 'video preview render description'),
 		'opacityStart',
@@ -320,7 +320,7 @@ function quadTransform(values: readonly number[] | undefined, name: string): rea
 	if (!Array.isArray(values) || values.length !== 8) {
 		throw new TypeError(`Video preview quad ${name} must contain four two-dimensional points.`);
 	}
-	const numbers = values.map((value, index) => finiteNumber(value, `${name}[${String(index)}]`));
+	const numbers = values.map((value, index) => finiteNumber(value, `${name}[${index}]`));
 	const [leftX, leftY, rightX, rightY, topX, topY] = numbers;
 	return Object.freeze([
 		rightX - leftX, rightY - leftY, 0,

@@ -176,7 +176,7 @@ function frameBatches(
 	for (let offset = 0; offset < frames.length; offset += maximumFrames) {
 		const batch = Object.freeze(frames.slice(offset, offset + maximumFrames));
 		const expression = batch.map(({ sourceFrame }) =>
-			`eq(n\\,${String(sourceFrame)})`).join('+');
+			`eq(n\\,${sourceFrame})`).join('+');
 		if (Buffer.byteLength(expression) > MAXIMUM_FILTER_BYTES) return Object.freeze([]);
 		result.push(batch);
 	}
@@ -224,12 +224,12 @@ function admittedSourcePath(value: unknown): string {
 }
 
 async function runDecode(request: AssistanceExternalFfmpegFrameDecodeRequestV1): Promise<Uint8Array> {
-	const expression = request.sourceFrames.map((sourceFrame) => `eq(n\\,${String(sourceFrame)})`).join('+');
+	const expression = request.sourceFrames.map((sourceFrame) => `eq(n\\,${sourceFrame})`).join('+');
 	if (expression.length < 1 || Buffer.byteLength(expression) > MAXIMUM_FILTER_BYTES) {
 		throw new DecodeError('output', 'The exact frame-selection expression exceeds its bound.');
 	}
-	const filter = `select=${expression},scale=${String(request.rasterWidth)}:${
-		String(request.rasterHeight)}:flags=bilinear,format=rgba`;
+	const filter = `select=${expression},scale=${request.rasterWidth}:${
+		request.rasterHeight}:flags=bilinear,format=rgba`;
 	const arguments_ = Object.freeze([
 		'-nostdin', '-hide_banner', '-nostats', '-loglevel', 'error', '-xerror',
 		'-protocol_whitelist', 'file,pipe,crypto,data', '-threads', '1', '-filter_threads', '1',

@@ -81,7 +81,7 @@ for (const [version, name] of [
 	[CANONICAL_VIDEO_EXPORT_PLAN_VERSION, 'canonical graph'],
 ] as const) {
 	if (!(NATIVE_MEDIA_PLAN_ACCEPTED_VERSIONS as readonly number[]).includes(version)) {
-		throw new RangeError(`The native media envelope does not admit the ${name} plan version ${String(version)}.`);
+		throw new RangeError(`The native media envelope does not admit the ${name} plan version ${version}.`);
 	}
 }
 

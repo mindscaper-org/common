@@ -230,7 +230,7 @@ function QueuePanel({ copy, snapshot, busy, perform, projectActions, projectId }
 			{job.rootGrantId && roots.has(job.rootGrantId) && (
 				<p>{copy.queueDestinationFolder} {roots.get(job.rootGrantId)?.displayName}</p>)}
 			<p>{`${copy.queueState}: ${nativeQueueStateLabel(job.state, copy)}`}</p>
-			{job.progress !== null && <p>{`${copy.queueProgress}: ${String(Math.round(job.progress * 100))}%`}</p>}
+			{job.progress !== null && <p>{`${copy.queueProgress}: ${Math.round(job.progress * 100)}%`}</p>}
 			{job.lastFailureCode !== null && <p>{job.lastFailureCode === 'web-core-required'
 				? copy.queueWebCoreRequired : job.lastFailureCode}</p>}
 			{runtimeUsable && job.state === 'paused' && job.lastFailureCode === 'awaiting-carrier-regeneration'

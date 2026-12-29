@@ -99,11 +99,11 @@ export function projectFeatureAudioEffectPlaybackBypass<
 	const tracksValue = dataProperty(projectRecord, 'tracks', 'project');
 	const tracks = Array.isArray(tracksValue) ? tracksValue.map((owner, index) => {
 		if (!isRecord(owner)) return owner;
-		const type = dataProperty(owner, 'type', `project.tracks[${String(index)}]`);
+		const type = dataProperty(owner, 'type', `project.tracks[${index}]`);
 		if (type === 'label' || type === 'video') return owner;
 		const ownerId = stableId(
-			dataProperty(owner, 'id', `project.tracks[${String(index)}]`),
-			`project.tracks[${String(index)}].id`,
+			dataProperty(owner, 'id', `project.tracks[${index}]`),
+			`project.tracks[${index}].id`,
 		);
 		const projected = projectRack(owner, 'track', ownerId, placeholders, maximumAffectedEffects);
 		tracksChanged ||= projected.changed;
@@ -123,8 +123,8 @@ export function projectFeatureAudioEffectPlaybackBypass<
 			const owners = ownersValue.map((owner, index) => {
 				if (!isRecord(owner)) return owner;
 				const ownerId = stableId(
-					dataProperty(owner, 'id', `project.mixer.${key}[${String(index)}]`),
-					`project.mixer.${key}[${String(index)}].id`,
+					dataProperty(owner, 'id', `project.mixer.${key}[${index}]`),
+					`project.mixer.${key}[${index}].id`,
 				);
 				const projected = projectRack(owner, scope, ownerId, placeholders, maximumAffectedEffects);
 				ownersChanged ||= projected.changed;
@@ -178,7 +178,7 @@ function projectRack(
 	let changed = false;
 	const effects = effectsValue.map((value, index) => {
 		if (!isRecord(value)) return value;
-		const effectName = `${scope} effect rack effect ${String(index)}`;
+		const effectName = `${scope} effect rack effect ${index}`;
 		const effectType = dataProperty(value, 'type', effectName);
 		if (typeof effectType !== 'string' || !AUDIO_EFFECT_TYPE_SET.has(effectType)) return value;
 		if (dataProperty(value, 'enabled', effectName) === false

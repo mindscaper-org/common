@@ -262,7 +262,7 @@ function nextUniqueId(
 }
 
 function intervalName(prefix: string, index: number): string {
-	return prefix ? `${prefix} ${String(index)}` : String(index);
+	return prefix ? `${prefix} ${index}` : String(index);
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
@@ -279,7 +279,5 @@ function positiveSafeInteger(value: unknown, name: string): number {
 }
 
 function capacityError(): RangeError {
-	return failure(new RangeError(`Regular interval annotations exceed the ${String(
-		AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations,
-	)} item capacity.`), 'labels', 'regular-capacity', 'annotationCapacity', { maximum: AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations });
+	return failure(new RangeError(`Regular interval annotations exceed the ${AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations} item capacity.`), 'labels', 'regular-capacity', 'annotationCapacity', { maximum: AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations });
 }

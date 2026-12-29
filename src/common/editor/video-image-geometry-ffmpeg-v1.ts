@@ -15,7 +15,7 @@ export function imageGeometryVideoFfmpegFilterV1(value: unknown, width: number, 
 		+ `st(2,(${token(m[0])}*ld(0)+${token(m[1])}*ld(1)+${token(m[2])})/(${token(m[6])}*ld(0)+${token(m[7])}*ld(1)+1)-0.5);`
 		+ `st(3,(${token(m[3])}*ld(0)+${token(m[4])}*ld(1)+${token(m[5])})/(${token(m[6])}*ld(0)+${token(m[7])}*ld(1)+1)-0.5);`
 		+ `st(4,floor(ld(2)));st(5,floor(ld(3)));st(6,ld(2)-ld(4));st(7,ld(3)-ld(5));`;
-	const sample = (channel: string, dx: number, dy: number) => `${channel}(clip(ld(4)+${String(dx)},${String(left)},${String(right)}),clip(ld(5)+${String(dy)},${String(top)},${String(bottom)}))`;
+	const sample = (channel: string, dx: number, dy: number) => `${channel}(clip(ld(4)+${dx},${left},${right}),clip(ld(5)+${dy},${top},${bottom}))`;
 	const terms = (channel: string | null) => [0, 1].flatMap(dy => [0, 1].map(dx =>
 		`${channel ? `${sample(channel, dx, dy)}*` : ''}${sample('alpha', dx, dy)}*${dx ? 'ld(6)' : '(1-ld(6))'}*${dy ? 'ld(7)' : '(1-ld(7))'}`)).join('+');
 	const valid = 'between(ld(0),-0.000000000001,1.000000000001)*between(ld(1),-0.000000000001,1.000000000001)';

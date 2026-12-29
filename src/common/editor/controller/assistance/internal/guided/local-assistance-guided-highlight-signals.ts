@@ -155,8 +155,8 @@ function createWindows(
 			start.timelineFrame + targetDuration, minimumFrames, maximumFrames);
 		if (endIndex === null) continue;
 		const end = authority.rows.row(endIndex);
-		const id = `highlight:${authority.sourceSha256.slice(0, 12)}:${String(start.sourceFrame)}:${
-			String(end.sourceFrame)}`;
+		const id = `highlight:${authority.sourceSha256.slice(0, 12)}:${start.sourceFrame}:${
+			end.sourceFrame}`;
 		if (seen.has(id)) continue;
 		seen.add(id);
 		windows.push(Object.freeze({ id, startFrame: start.timelineFrame,

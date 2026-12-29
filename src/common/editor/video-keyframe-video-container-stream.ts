@@ -48,7 +48,7 @@ export async function assertFiniteVideoKeyframeContainerFile(
 	assertReady(options);
 	if (!Number.isSafeInteger(stat.size) || stat.size <= 0 || stat.size > maximumBytes) {
 		throw new RangeError(
-			`Video keyframe export output must be 1 through ${String(maximumBytes)} bytes.`,
+			`Video keyframe export output must be 1 through ${maximumBytes} bytes.`,
 		);
 	}
 	const evidence = await captureFileEvidence(source, path, stat.size, options);

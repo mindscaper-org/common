@@ -175,9 +175,9 @@ function createMarkers(
 			sequenceFrame, authority.sequenceRate, authority.sampleRate,
 		);
 		return createTimelineAnnotationV11({
-			id: `assistance-shot:${digest}:${String(boundary.sourceFrame)}`,
+			id: `assistance-shot:${digest}:${boundary.sourceFrame}`,
 			sequenceId: request.fence.sequenceId,
-			name: `Shot ${String(index + 1)}`,
+			name: `Shot ${index + 1}`,
 			color: 'orange', batchId,
 			opaqueExtensions: {
 				[EXTENSION_KEY]: Object.freeze({
@@ -244,8 +244,8 @@ function normalizeReview(value: unknown): ShotReview {
 	let priorTick = -1n;
 	const boundaries = review.boundaries.map((candidate, index) => {
 		const boundary = exactRecord(candidate,
-			['sourceFrame', 'presentationTick', 'score'], `shot boundary ${String(index)}`);
-		const sourceFrame = integer(boundary.sourceFrame, 0, `shot boundary ${String(index)} frame`);
+			['sourceFrame', 'presentationTick', 'score'], `shot boundary ${index}`);
+		const sourceFrame = integer(boundary.sourceFrame, 0, `shot boundary ${index} frame`);
 		if (sourceFrame >= sourceFrameCount || sourceFrame <= priorFrame) {
 			throw new RangeError('Reviewed shot boundaries must be strictly ordered inside the source.');
 		}

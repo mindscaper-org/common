@@ -378,7 +378,7 @@ function normalizeEntries(
 		throw new NativeMediaImageSequenceSourcePackV25Error('Source-pack entries do not match inventory frame count.');
 	}
 	return Object.freeze(value.map((candidate, index) => {
-		const record = closedRecord(candidate, ENTRY_KEYS, `inventory entry ${String(index)}`);
+		const record = closedRecord(candidate, ENTRY_KEYS, `inventory entry ${index}`);
 		const frameNumber = nonNegativeInteger(record.frameNumber, 'frame number', 1_000_000_000);
 		if (frameNumber !== inventory.firstFrameNumber + index) {
 			throw new NativeMediaImageSequenceSourcePackV25Error('Source-pack inventory frame order is not continuous.');

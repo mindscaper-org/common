@@ -154,7 +154,7 @@ export function assertNativeMediaGraphPlan(value: unknown): asserts value is Nat
 	if (plan.version !== CANONICAL_VIDEO_EXPORT_PLAN_VERSION) {
 		nativeMediaPlanViolation(
 			'unsupported-version',
-			`A static composition plan must declare version ${String(CANONICAL_VIDEO_EXPORT_PLAN_VERSION)}.`,
+			`A static composition plan must declare version ${CANONICAL_VIDEO_EXPORT_PLAN_VERSION}.`,
 		);
 	}
 	const format = planFormat(plan.format);

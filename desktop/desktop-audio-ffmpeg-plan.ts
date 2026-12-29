@@ -236,7 +236,7 @@ function encodeSettingsArguments(request: DesktopAudioEncodeRequest): readonly s
 			return Object.freeze(['-q:a', String(request.settings.quality)]);
 		case 'opus':
 			return Object.freeze([
-				'-b:a', `${String(request.settings.bitrateKbps)}k`,
+				'-b:a', `${request.settings.bitrateKbps}k`,
 				'-vbr', OPUS_VBR_MODE_ARGUMENTS[request.settings.vbrMode]!, '-application', 'audio',
 			]);
 		case 'wavpack':
@@ -246,7 +246,7 @@ function encodeSettingsArguments(request: DesktopAudioEncodeRequest): readonly s
 		case 'amr-wb':
 		case 'mp2':
 		case 'aac-m4a':
-			return Object.freeze(['-b:a', `${String(request.settings.bitrateKbps)}k`]);
+			return Object.freeze(['-b:a', `${request.settings.bitrateKbps}k`]);
 		case 'wma':
 			throw new TypeError('WMA export requires the built-in encoder.');
 		case 'he-aac-m4a':
@@ -289,7 +289,7 @@ function mp3RateArguments(settings: DesktopAudioMp3EncodeSettings): readonly str
 		return Object.freeze(['-q:a', String(record.vbrQuality)]);
 	}
 	if (Object.hasOwn(record, 'averageBitrateKbps')) {
-		return Object.freeze(['-b:a', `${String(record.averageBitrateKbps)}k`, '-abr', '1']);
+		return Object.freeze(['-b:a', `${record.averageBitrateKbps}k`, '-abr', '1']);
 	}
-	return Object.freeze(['-b:a', `${String(record.bitrateKbps)}k`]);
+	return Object.freeze(['-b:a', `${record.bitrateKbps}k`]);
 }

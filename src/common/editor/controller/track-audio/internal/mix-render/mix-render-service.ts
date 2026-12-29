@@ -392,7 +392,7 @@ function assertMixRenderEffectChannelSafety(project: ControllerProject): void {
 	if (!issues.length) return;
 	throw new Error(`Multichannel Mix and Render cannot use effects that change channel width: ${issues
 		.map(({ effectType, scope, targetId, channelCount }) => (
-			`${effectType} on ${scope}${targetId ? ` ${targetId}` : ''} (${String(channelCount)} channels)`
+			`${effectType} on ${scope}${targetId ? ` ${targetId}` : ''} (${channelCount} channels)`
 		))
 		.join(', ')}.`);
 }

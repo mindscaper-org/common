@@ -32,7 +32,7 @@ const engineInstalled = () => {
 	catch { return false; }
 };
 if (operation === 'key') console.log(`key=${identity}`);
-if (operation === 'verify') console.log(`valid=${String(engineInstalled() && verifyInputTree(options))}`);
+if (operation === 'verify') console.log(`valid=${engineInstalled() && verifyInputTree(options)}`);
 if (operation === 'record') {
 	if (!engineInstalled()) throw new Error('The pinned Firefox executable was not installed.');
 	recordVerifiedInputTree(options);

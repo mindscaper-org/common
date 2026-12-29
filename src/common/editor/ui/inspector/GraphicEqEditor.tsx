@@ -42,7 +42,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 	const previous = useRef(values);
 	const latest = useRef(values);
 	latest.current = values;
-	const elementId = (index: number): string => `frequency:${String(descriptor.frequencies[index])}`;
+	const elementId = (index: number): string => `frequency:${descriptor.frequencies[index]}`;
 	const canRoute = (callbacks: BandGestures): boolean => Boolean(callbacks.onGestureBegin && callbacks.onGesturePreview && callbacks.onGestureCommit);
 	const cancel = (): void => {
 		draftFrame.cancel();
@@ -119,7 +119,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		onCommit(next, { controlValue: gain, elementId: elementId(index), parameterId: name });
 	};
 	const ticks = useGraphicEqGrid(descriptor.minimum, descriptor.maximum);
-	const frequencyText = (frequency: number): string => frequency >= 1_000 ? `${String(frequency / 1_000)}k` : String(frequency);
+	const frequencyText = (frequency: number): string => frequency >= 1_000 ? `${frequency / 1_000}k` : String(frequency);
 
 	return <div className="audio-editor-graphic-eq" role="group" aria-label={label} data-effect-param={name}>
 		<div className="audio-editor-graphic-eq__viewport">
@@ -148,7 +148,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 						style={{ top }}><span>{gain}</span></div>)}
 				</div>
 				{descriptor.frequencies.map((frequency, index) => <div key={frequency} ref={(element) => { elements.current[index] = element; }}
-					className="audio-editor-graphic-eq__fader" data-effect-param={`${name}.${String(index)}`}
+					className="audio-editor-graphic-eq__fader" data-effect-param={`${name}.${index}`}
 					title={(copy.effectCurvePoint || canonicalCopyValue('effectCurvePoint')).replace('{frequency}', String(frequency)).replace('{gain}', points[index]!.toFixed(1))}
 					onKeyDownCapture={(event) => {
 						if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -158,7 +158,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 					}}>
 					<span>{frequencyText(frequency)}</span>
 					<MixerFader value={points[index]} min={descriptor.minimum} max={descriptor.maximum} disabled={disabled}
-						ariaLabel={`${String(frequency)} Hz`} onChange={(gain) => atomic(index, gain)} />
+						ariaLabel={`${frequency} Hz`} onChange={(gain) => atomic(index, gain)} />
 					<output>{points[index]!.toFixed(1)}</output>
 				</div>)}
 			</div>

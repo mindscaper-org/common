@@ -100,14 +100,14 @@ export function installAudioTrackFreezeCandidateV21(
 	let nextSources = sources
 		.filter((_, index) => index !== existingSourceIndex)
 		.map((candidate, index) => {
-			const source = inspectDataRecord(candidate, `project source ${String(index)}`);
-			const contentSha256 = sourceContentIdentities.get(recordId(source, `project source ${String(index)}`));
+			const source = inspectDataRecord(candidate, `project source ${index}`);
+			const contentSha256 = sourceContentIdentities.get(recordId(source, `project source ${index}`));
 			return contentSha256 === undefined ? candidate : updateRecord(source, { contentSha256 });
 		});
 	if (currentDerivedId && currentDerivedId !== replacement.derivedSourceId
 		&& !sourceIdReferenced(project, currentDerivedId)
 		&& !freezeSourceReferenced(nextTracks, currentDerivedId)) {
-		nextSources = nextSources.filter((source, index) => recordId(source, `project source ${String(index)}`) !== currentDerivedId);
+		nextSources = nextSources.filter((source, index) => recordId(source, `project source ${index}`) !== currentDerivedId);
 	}
 	nextSources.push(derivedSource);
 	return updateRecord(project, {
@@ -142,7 +142,7 @@ function normalizeSourceContentIdentities(
 	for (const [index, candidate] of identities.entries()) {
 		const record = readClosedDomainRecord(
 			candidate,
-			`audio freeze source content identity ${String(index)}`,
+			`audio freeze source content identity ${index}`,
 			SOURCE_IDENTITY_FIELDS,
 		);
 		const sourceId = stableId(
@@ -189,7 +189,7 @@ export function removeAudioTrackFreezeCandidateV21(
 	if (!sourceIdReferenced(project, expected.derivedSourceId)
 		&& !freezeSourceReferenced(nextTracks, expected.derivedSourceId)) {
 		sources = sources.filter((source, index) => (
-			recordId(source, `project source ${String(index)}`) !== expected.derivedSourceId
+			recordId(source, `project source ${index}`) !== expected.derivedSourceId
 		));
 	}
 	return updateRecord(project, {
@@ -271,7 +271,7 @@ export function commitAudioTrackFreezeCandidateV21(
 	collectAlternativeSourceIds(project, retainedSourceIds);
 	for (const sourceId of projectBinClipSourceIds(project)) retainedSourceIds.add(sourceId);
 	const nextSources = Object.freeze(sources.filter((candidate, index) => {
-		const sourceId = recordId(candidate, `project source ${String(index)}`);
+		const sourceId = recordId(candidate, `project source ${index}`);
 		return !removedSourceIds.has(sourceId) || retainedSourceIds.has(sourceId)
 			|| sourceId === expected.derivedSourceId;
 	}));
@@ -343,7 +343,7 @@ function normalizeDerivedSource(
 	).tracks.get(trackId);
 	if (trackWidth !== undefined && source.channelCount !== trackWidth) {
 		throw new RangeError(
-			`The derived source must keep audio track ${trackId} at ${String(trackWidth)} channels.`,
+			`The derived source must keep audio track ${trackId} at ${trackWidth} channels.`,
 		);
 	}
 	return source;
@@ -378,7 +378,7 @@ function targetAudioTrack(project: DataRecord, trackId: string): { readonly trac
 	const tracks = projectArray(project, 'tracks');
 	const matches: { track: DataRecord; index: number }[] = [];
 	for (const [index, candidate] of tracks.entries()) {
-		const track = inspectDataRecord(candidate, `project track ${String(index)}`);
+		const track = inspectDataRecord(candidate, `project track ${index}`);
 		if (track.id === trackId) matches.push({ track, index });
 	}
 	if (matches.length !== 1) throw new ReferenceError(`Audio track ${trackId} must exist exactly once.`);
@@ -406,7 +406,7 @@ function sourceIdReferenced(project: DataRecord, sourceId: string): boolean {
 
 function freezeSourceReferenced(tracks: readonly unknown[], sourceId: string): boolean {
 	return tracks.some((candidate, index) => {
-		const track = inspectDataRecord(candidate, `project track ${String(index)}`);
+		const track = inspectDataRecord(candidate, `project track ${index}`);
 		return Object.hasOwn(track, 'audioFreeze') && currentFreeze(track)?.derivedSourceId === sourceId;
 	});
 }
@@ -414,8 +414,8 @@ function freezeSourceReferenced(tracks: readonly unknown[], sourceId: string): b
 function clipSourceIds(clips: readonly unknown[]): Set<string> {
 	const result = new Set<string>();
 	for (const [index, candidate] of clips.entries()) {
-		const clip = inspectDataRecord(candidate, `project clip ${String(index)}`);
-		result.add(stableId(clip.sourceId, `project clip ${String(index)} source`));
+		const clip = inspectDataRecord(candidate, `project clip ${index}`);
+		result.add(stableId(clip.sourceId, `project clip ${index} source`));
 	}
 	return result;
 }
@@ -436,7 +436,7 @@ function projectArray(project: DataRecord, name: string): unknown[] {
 function exactRecordIndexById(values: readonly unknown[], id: string, name: string): number {
 	let match = -1;
 	for (const [index, value] of values.entries()) {
-		if (recordId(value, `${name} ${String(index)}`) !== id) continue;
+		if (recordId(value, `${name} ${index}`) !== id) continue;
 		if (match !== -1) throw new RangeError(`${name} ID ${id} is duplicated.`);
 		match = index;
 	}
@@ -479,7 +479,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 		if (seen.has(value)) throw new TypeError(`${name} must not be cyclic.`);
 		seen.add(value);
 		const input = readClosedDomainArray(value, name, 0, MAXIMUM_COLLECTION_ENTRIES);
-		const output = input.map((entry, index) => snapshotJson(entry, `${name}[${String(index)}]`, budget, seen));
+		const output = input.map((entry, index) => snapshotJson(entry, `${name}[${index}]`, budget, seen));
 		seen.delete(value);
 		return Object.freeze(output);
 	}
@@ -500,7 +500,7 @@ function assertNoDocumentBodyFields(record: DataRecord, name: string): void {
 		const current = pending.pop()!;
 		if (Array.isArray(current.value)) {
 			for (const [index, entry] of current.value.entries()) {
-				pending.push({ value: entry, path: `${current.path}[${String(index)}]` });
+				pending.push({ value: entry, path: `${current.path}[${index}]` });
 			}
 			continue;
 		}
@@ -519,7 +519,7 @@ function uniqueIds(value: unknown, name: string, minimum: number): readonly stri
 	const output: string[] = [];
 	const seen = new Set<string>();
 	for (const [index, candidate] of input.entries()) {
-		const id = stableId(candidate, `${name}[${String(index)}]`);
+		const id = stableId(candidate, `${name}[${index}]`);
 		if (seen.has(id)) throw new RangeError(`${name} contains duplicate ID ${id}.`);
 		seen.add(id);
 		output.push(id);

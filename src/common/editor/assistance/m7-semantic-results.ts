@@ -128,7 +128,7 @@ export function reviewAssistanceWordAlignmentV1(value: unknown): AssistanceWordA
 	let priorSegment = -1;
 	let priorWord = -1;
 	const words = candidates.map((candidate, index): AssistanceAlignedWordV1 => {
-		const label = `word-alignment word ${String(index)}`;
+		const label = `word-alignment word ${index}`;
 		const row = exactRecord(candidate, ALIGNED_WORD_FIELDS, label);
 		const segmentIndex = safeInteger(row.segmentIndex, 0, Number.MAX_SAFE_INTEGER,
 			`${label} segment index`);
@@ -175,7 +175,7 @@ export function reviewAssistanceAudioTagsV1(value: unknown): AssistanceAudioTags
 		'audio-tag window inventory');
 	let priorStart = -1;
 	const windows = candidates.map((candidate, index): AssistanceAudioTagWindowV1 => {
-		const label = `audio-tag window ${String(index)}`;
+		const label = `audio-tag window ${index}`;
 		const row = exactRecord(candidate, AUDIO_TAG_WINDOW_FIELDS, label);
 		const startSample = safeInteger(row.startSample, 0, Number.MAX_SAFE_INTEGER,
 			`${label} start sample`);
@@ -210,7 +210,7 @@ export function reviewAssistanceBeatGridV1(value: unknown): AssistanceBeatGridV1
 		'beat-grid point inventory');
 	let priorSample = -1;
 	const points = candidates.map((candidate, index): AssistanceBeatPointV1 => {
-		const label = `beat-grid point ${String(index)}`;
+		const label = `beat-grid point ${index}`;
 		const row = exactRecord(candidate, BEAT_POINT_FIELDS, label);
 		const sample = safeInteger(row.sample, 0, Number.MAX_SAFE_INTEGER, `${label} sample`);
 		if (sample <= priorSample) throw new RangeError('Beat-grid points must be strictly ordered.');
@@ -252,7 +252,7 @@ export function reviewAssistanceEditorialProposalV1(
 	}
 	const seen = new Set<string>();
 	const candidates = candidatesValue.map((candidate, index): AssistanceEditorialCandidateV1 => {
-		const label = `editorial candidate ${String(index)}`;
+		const label = `editorial candidate ${index}`;
 		const row = exactRecord(candidate, EDITORIAL_CANDIDATE_FIELDS, label);
 		const id = candidateId(row.candidateId, `${label} id`);
 		if (!allowed.has(id)) throw new RangeError('Editorial output names an unknown candidate id.');
@@ -261,7 +261,7 @@ export function reviewAssistanceEditorialProposalV1(
 		const chaptersValue = boundedArray(row.chapters, MAXIMUM_ASSISTANCE_EDITORIAL_CHAPTERS,
 			`${label} chapter inventory`);
 		const chapters = chaptersValue.map((chapter, chapterIndex) => inertText(
-			chapter, 160, `${label} chapter ${String(chapterIndex)}`,
+			chapter, 160, `${label} chapter ${chapterIndex}`,
 		));
 		return Object.freeze({
 			candidateId: id,
@@ -287,7 +287,7 @@ export function reviewAssistanceEditorialCandidateAuthorityV1(value: unknown): r
 		throw new RangeError('Editorial candidate authority exceeds its exact bound.');
 	}
 	const reviewed = value.map((id, index) =>
-		candidateId(id, `editorial candidate authority ${String(index)}`));
+		candidateId(id, `editorial candidate authority ${index}`));
 	if (new Set(reviewed).size !== reviewed.length) {
 		throw new TypeError('Editorial candidate authority repeats an identity.');
 	}
@@ -308,7 +308,7 @@ function reviewTempoProposal(value: unknown): AssistanceTempoProposalV1 | null {
 	if (values.length < 1) throw new RangeError('A piecewise-held tempo proposal needs a change.');
 	let priorStart = -1;
 	const changes = values.map((candidate, index): AssistanceTempoChangeV1 => {
-		const label = `tempo change ${String(index)}`;
+		const label = `tempo change ${index}`;
 		const change = exactRecord(candidate, TEMPO_CHANGE_FIELDS, label);
 		const startSample = safeInteger(change.startSample, 0, Number.MAX_SAFE_INTEGER,
 			`${label} start sample`);
@@ -334,7 +334,7 @@ function exactVersion(value: unknown, expected: number, label: string): void {
 }
 
 function exactRate(value: unknown, expected: number, label: string): void {
-	if (value !== expected) throw new RangeError(`The ${label} sample rate must be exactly ${String(expected)}.`);
+	if (value !== expected) throw new RangeError(`The ${label} sample rate must be exactly ${expected}.`);
 }
 
 function nullableUnitInterval(value: unknown, label: string): number | null {

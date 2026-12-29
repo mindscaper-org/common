@@ -142,7 +142,7 @@ function selectActiveMedia(
 		&& optionalData(track, 'solo', false, 'video keyframe export track') === true
 	));
 	for (const [trackIndex, track] of project.tracks.entries()) {
-		const name = `video keyframe export track ${String(trackIndex)}`;
+		const name = `video keyframe export track ${trackIndex}`;
 		const trackId = id(data(track, 'id', name), 'track.id');
 		if (trackIds.has(trackId)) throw new RangeError(`Duplicate track ID ${trackId}.`);
 		trackIds.add(trackId);
@@ -224,7 +224,7 @@ function uniqueById(
 ): ReadonlyMap<string, Readonly<Record<string, unknown>>> {
 	const result = new Map<string, Readonly<Record<string, unknown>>>();
 	for (const [index, value] of values.entries()) {
-		const valueId = id(data(value, 'id', `${name} ${String(index)}`), `${name}.id`);
+		const valueId = id(data(value, 'id', `${name} ${index}`), `${name}.id`);
 		if (result.has(valueId)) throw new RangeError(`Duplicate ${name} ID ${valueId}.`);
 		result.set(valueId, value);
 	}
@@ -264,7 +264,7 @@ function deepFreeze<Value>(value: Value): Value {
 }
 
 function records(value: unknown, name: string, maximum: number): readonly Readonly<Record<string, unknown>>[] {
-	return denseArray(value, name, maximum).map((entry, index) => record(entry, `${name}[${String(index)}]`));
+	return denseArray(value, name, maximum).map((entry, index) => record(entry, `${name}[${index}]`));
 }
 
 function denseArray(value: unknown, name: string, maximum: number): readonly unknown[] {

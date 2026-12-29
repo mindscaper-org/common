@@ -220,5 +220,5 @@ function validateMixerBus(bus: ProjectDataRecord, type: 'group' | 'send'): void 
 }
 
 function recordArray(value: unknown, name: string): readonly ProjectDataRecord[] {
-	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${String(index)}]`));
+	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${index}]`));
 }

@@ -158,7 +158,7 @@ export class BlenderExportStore {
 			}
 			this.#assertSession(session);
 			const revision = session.revision + 1;
-			const revisionName = `revision-${String(revision)}-${publication.id}`;
+			const revisionName = `revision-${revision}-${publication.id}`;
 			const manifest: BlenderManifest = {
 				schemaVersion: 1, projectId: publication.request.projectId,
 				projectName: publication.request.projectName, revision,

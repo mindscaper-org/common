@@ -124,7 +124,7 @@ async function equivalentAsset(
 	const assets = await Promise.all(candidates.map((candidate) =>
 		asset(candidate, exactMediaType, signal)));
 	if (new Set(assets.map(({ mediaType, byteLength, sha256 }) =>
-		`${mediaType}:${String(byteLength)}:${sha256}`)).size !== 1) {
+		`${mediaType}:${byteLength}:${sha256}`)).size !== 1) {
 		throw new TypeError('Guided review media is ambiguous.');
 	}
 	return assets.find(({ stageId, slotId }) =>

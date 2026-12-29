@@ -59,7 +59,7 @@ export function planPasteMonoConversion(
 		const targetClipIds = stringArray(targetTrack.clipIds, `paste track ${targetTrackId}.clipIds`);
 		if (!targetClipIds.length || trackChannelCount(targetClipIds, clips, sources) !== 1) continue;
 		const sourceIds = clipboardTrack.clips.map((clip, index) => (
-			nonEmptyString(clip.sourceId, `clipboard track ${clipboardTrack.sourceTrackId} clip ${String(index)}.sourceId`)
+			nonEmptyString(clip.sourceId, `clipboard track ${clipboardTrack.sourceTrackId} clip ${index}.sourceId`)
 		));
 		const sourceWidth = maximumChannelCount(sourceIds, sources);
 		if (sourceWidth !== 2) continue;
@@ -127,8 +127,8 @@ function maximumChannelCount(
 function sourceChannelCounts(values: readonly unknown[]): ReadonlyMap<string, number> {
 	const result = new Map<string, number>();
 	for (const [index, value] of values.entries()) {
-		const source = record(value, `paste source ${String(index)}`);
-		const id = nonEmptyString(source.id, `paste source ${String(index)}.id`);
+		const source = record(value, `paste source ${index}`);
+		const id = nonEmptyString(source.id, `paste source ${index}.id`);
 		const channelCount = Number(source.channelCount);
 		if (!Number.isSafeInteger(channelCount) || channelCount < 0 || channelCount > 32) {
 			throw new RangeError(`Paste source ${id}.channelCount must be an integer from 0 through 32.`);
@@ -141,8 +141,8 @@ function sourceChannelCounts(values: readonly unknown[]): ReadonlyMap<string, nu
 function recordsById(values: readonly unknown[], label: string): ReadonlyMap<string, DataRecord> {
 	const result = new Map<string, DataRecord>();
 	for (const [index, value] of values.entries()) {
-		const entry = record(value, `${label} ${String(index)}`);
-		result.set(nonEmptyString(entry.id, `${label} ${String(index)}.id`), entry);
+		const entry = record(value, `${label} ${index}`);
+		result.set(nonEmptyString(entry.id, `${label} ${index}.id`), entry);
 	}
 	return result;
 }

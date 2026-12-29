@@ -152,12 +152,12 @@ export function mergeDereverbRoomChunksV1(value: unknown): Float32Array {
 	const weights = new Float64Array(plan.paddedFrameCount);
 	for (let index = 0; index < chunks.length; index += 1) {
 		const record = exactRecord(chunks[index], MERGE_CHUNK_FIELDS,
-			`dereverb-room output chunk ${String(index)}`);
+			`dereverb-room output chunk ${index}`);
 		if (record.chunkIndex !== index) {
 			throw new TypeError('The dereverb-room output chunk inventory must be complete and ordered.');
 		}
 		const plane = finitePlane(record.channel, ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES,
-			`dereverb-room output chunk ${String(index)}`);
+			`dereverb-room output chunk ${index}`);
 		const chunk = plan.chunks[index]!;
 		for (let frame = 0; frame < chunk.availableFrameCount; frame += 1) {
 			const weight = fadeWeight(frame, chunk.fadeIn, chunk.fadeOut);
@@ -240,7 +240,7 @@ function validatePlan(value: unknown): DereverbRoomChunkPlanV1 {
 		'dereverb-room chunk plan inventory');
 	for (let index = 0; index < chunks.length; index += 1) {
 		const chunk = exactRecord(chunks[index], CHUNK_FIELDS,
-			`dereverb-room chunk ${String(index)}`);
+			`dereverb-room chunk ${index}`);
 		const canonical = expected.chunks[index]!;
 		if (chunk.chunkIndex !== canonical.chunkIndex
 			|| chunk.paddedStartFrame !== canonical.paddedStartFrame

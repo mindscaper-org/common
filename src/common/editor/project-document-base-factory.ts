@@ -185,7 +185,7 @@ function createView(value: unknown): DataRecord {
 
 function uniqueStrings(value: unknown, name: string): string[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	const result = value.map((item, index) => nonEmptyString(item, `${name}[${String(index)}]`));
+	const result = value.map((item, index) => nonEmptyString(item, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} cannot contain duplicate IDs.`);
 	return result;
 }
@@ -198,7 +198,7 @@ function nonEmptyString(value: unknown, name: string): string {
 function safeInteger(value: unknown, minimum: number, name: string): number {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) {
-		throw new RangeError(`${name} must be a safe integer greater than or equal to ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
 	}
 	return number;
 }
@@ -206,7 +206,7 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 function finiteInRange(value: unknown, minimum: number, maximum: number, name: string): number {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) {
-		throw new RangeError(`${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return number;
 }

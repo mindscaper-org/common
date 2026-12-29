@@ -185,7 +185,7 @@ function normalizeAudioStreams(value: unknown): readonly VideoSourceAudioStream[
 	}
 	let previousIndex = -1;
 	const streams = value.map((entry, position) => {
-		const name = `characteristics.audioStreams[${String(position)}]`;
+		const name = `characteristics.audioStreams[${position}]`;
 		const candidate = record(entry, name);
 		rejectUnknownKeys(candidate, AUDIO_STREAM_KEYS, name);
 		const index = boundedInteger(candidate.index, `${name}.index`, VIDEO_SOURCE_MAXIMUM_AUDIO_STREAMS, 0);

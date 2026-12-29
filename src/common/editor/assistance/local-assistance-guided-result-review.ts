@@ -262,7 +262,7 @@ function reviewChoices(
 	switch (workflowId) {
 		case 'transcribe-captions': {
 			const count = array(value('captions').cues).length;
-			return Object.freeze([choice('captions', 'captions', `${String(count)} caption ${plural(count, 'cue')}`, true, count)]);
+			return Object.freeze([choice('captions', 'captions', `${count} caption ${plural(count, 'cue')}`, true, count)]);
 		}
 		case 'clean-filler-silence': return itemChoices(value('cleanup-proposals').proposals,
 			'cleanup', 'Cleanup edit');
@@ -282,7 +282,7 @@ function reviewChoices(
 		case 'mark-reactions': return itemChoices(value('reaction-ranges').ranges,
 			'reaction', 'Reaction range');
 		case 'index-transcript': return Object.freeze([choice(
-			'transcript-index', 'index', `${String(array(value('transcript-index').rows).length)} transcript index rows`, true, array(value('transcript-index').rows).length,
+			'transcript-index', 'index', `${array(value('transcript-index').rows).length} transcript index rows`, true, array(value('transcript-index').rows).length,
 		)]);
 		case 'detect-beats-tempo': {
 			const labels = value('beat-labels');
@@ -295,7 +295,7 @@ function reviewChoices(
 		}
 		case 'mark-cuts': return itemChoices(value('cut-proposals').proposals, 'cut', 'Cut');
 		case 'index-video': return Object.freeze([choice(
-			'video-index', 'index', `${String(array(value('video-index').sampleAuthority).length)} video index rows`, true, array(value('video-index').sampleAuthority).length,
+			'video-index', 'index', `${array(value('video-index').sampleAuthority).length} video index rows`, true, array(value('video-index').sampleAuthority).length,
 		)]);
 		case 'reframe': return Object.freeze([choice('reframe-path', 'reframe', 'Reframe crop path')]);
 		case 'make-highlights': return itemChoices(value('highlight-proposals').proposals,
@@ -315,7 +315,7 @@ function itemChoices(
 		const row = record(candidate, `${kind} choice`);
 		const id = row[idField];
 		if (typeof id !== 'string') throw new TypeError(`A reviewed ${kind} choice has no identity.`);
-		return Object.freeze({ id, kind, label: `${label} ${String(index + 1)}`,
+		return Object.freeze({ id, kind, label: `${label} ${index + 1}`,
 			presentation: Object.freeze({ kind, index: index + 1 }),
 			selected: false as const, enabled: true });
 	}));

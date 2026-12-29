@@ -341,7 +341,7 @@ function externalProvider(
 			capability: Object.freeze({
 				id: `external-audio-${operation.direction}-${request.format}`
 					+ (request.operation === 'audio-encode'
-						? `-${String(request.sampleRate)}-${String(request.channelCount)}` : '-source-geometry'),
+						? `-${request.sampleRate}-${request.channelCount}` : '-source-geometry'),
 				...capability,
 			}),
 			implementation: `ffmpeg-${selectedImplementation(tuple, admission.capabilities)}`,

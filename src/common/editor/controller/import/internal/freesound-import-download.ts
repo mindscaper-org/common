@@ -101,7 +101,7 @@ async function downloadAdmitted(options: Parameters<typeof downloadFreesoundImpo
 		? previewFileName(sound.name, sound.id)
 		: safeFileName(
 			contentDispositionFileName(response.headers.get('Content-Disposition')) || sound.name,
-			`freesound-${String(sound.id)}.${sound.originalFile.format}`,
+			`freesound-${sound.id}.${sound.originalFile.format}`,
 		);
 	return Object.freeze({ blob, fileName, mimeType, variant });
 }
@@ -198,7 +198,7 @@ function safeFileName(value: string, fallback: string): string {
 }
 
 function previewFileName(value: string, soundId: number): string {
-	const safeName = safeFileName(value, `freesound-${String(soundId)}`);
+	const safeName = safeFileName(value, `freesound-${soundId}`);
 	return sanitizeSuggestedFileName(safeName.toLowerCase().endsWith('.ogg') ? safeName : `${safeName}.ogg`);
 }
 
@@ -226,5 +226,5 @@ async function responseError(response: Response, fallback: string): Promise<Erro
 	} catch {
 		// The status remains authoritative when an error body is absent or malformed.
 	}
-	return onlineReadResponseError(response, new Error(`${message} (${String(response.status)}).`));
+	return onlineReadResponseError(response, new Error(`${message} (${response.status}).`));
 }

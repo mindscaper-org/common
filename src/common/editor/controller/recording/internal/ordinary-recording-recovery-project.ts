@@ -30,7 +30,7 @@ export function ordinaryRecordingRecoveryPunches(project: RecordingProject, jour
 				frameCount: segment.frameCount, channelCount: metadata.channelCount || 1,
 				provenance: createNonImportedSourceProvenance('recorded') });
 			lanePunches.push({ source, punch: { trackId: destination.trackId, ...placement,
-				sourceId: segment.sourceId, clipId: `${journal.id}-${lane.id}-${String(index)}` } });
+				sourceId: segment.sourceId, clipId: `${journal.id}-${lane.id}-${index}` } });
 		}
 		punches.push(...recordingPunchesWithTransitions(lanePunches, sampleRate));
 	}

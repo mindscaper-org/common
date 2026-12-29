@@ -89,5 +89,5 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
 	const repositoryRoot = resolve(import.meta.dirname, '..');
 	const files = await selectedFiles(repositoryRoot, process.argv.slice(2));
 	const values = { interchange: interchangeRequiredForTests(repositoryRoot, files), ...nativePrerequisitesForTests(repositoryRoot, files) };
-	for (const [key, value] of Object.entries(values)) console.log(`${key}=${String(value)}`);
+	for (const [key, value] of Object.entries(values)) console.log(`${key}=${value}`);
 }

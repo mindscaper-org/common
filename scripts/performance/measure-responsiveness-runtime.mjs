@@ -76,4 +76,4 @@ await writeFile(output, JSON.stringify({
 	method: 'Exact result parity outside timing; 32 alternating warmups and seven alternating measured trials per revision; fixture construction excluded. Shared-host local timings, not end-to-end latency.',
 	results,
 }, null, '\t') + '\n');
-process.stdout.write(`Saved ${String(results.length)} runtime kernel pairs to ${output}\n`);
+process.stdout.write(`Saved ${results.length} runtime kernel pairs to ${output}\n`);

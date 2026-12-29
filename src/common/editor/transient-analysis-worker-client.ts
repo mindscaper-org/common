@@ -106,7 +106,7 @@ function admitWorkerChannels(
 		|| value.length > TRANSIENT_ANALYSIS_LIMITS.maximumChannels
 		|| value.some((channel) => !(channel instanceof Float32Array))) {
 		throw new RangeError(
-			`Transient analysis worker PCM requires 1 to ${String(TRANSIENT_ANALYSIS_LIMITS.maximumChannels)} Float32Array channels.`,
+			`Transient analysis worker PCM requires 1 to ${TRANSIENT_ANALYSIS_LIMITS.maximumChannels} Float32Array channels.`,
 		);
 	}
 	const frameCount = value[0]!.length;

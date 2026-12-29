@@ -210,7 +210,7 @@ function admitArray(
 	enterContainer(stack, value, budget);
 	for (let index = value.length - 1; index >= 0; index -= 1) {
 		const descriptor = projectDataPropertyDescriptor(value, String(index));
-		const child = descriptor ? dataPropertyValue(descriptor, `array index ${String(index)}`) : undefined;
+		const child = descriptor ? dataPropertyValue(descriptor, `array index ${index}`) : undefined;
 		scheduleVisit(stack, child, depth + 1, budget);
 	}
 }

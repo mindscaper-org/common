@@ -61,7 +61,7 @@ export function normalizeAudioGrooveTemplate(value: unknown): Readonly<AudioGroo
 		MAXIMUM_AUDIO_GROOVE_STEPS,
 	);
 	const offsets = Object.freeze(values.map((offset, index) => (
-		normalizeAudioWarpRational(offset, `audio groove template offset ${String(index)}`)
+		normalizeAudioWarpRational(offset, `audio groove template offset ${index}`)
 	)));
 	for (let index = 1; index < offsets.length; index += 1) {
 		const previousOffset = offsets[index - 1];

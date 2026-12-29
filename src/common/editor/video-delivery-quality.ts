@@ -69,7 +69,7 @@ export function resolveVideoDeliveryFfmpegQuality(
 ): VideoDeliveryFfmpegQuality {
 	const codecFormat = formatId === 'mov' ? 'mp4' : formatId;
 	const tiers = Object.hasOwn(FFMPEG_QUALITY, codecFormat) ? FFMPEG_QUALITY[codecFormat] : undefined;
-	if (!tiers) throw new RangeError(`No delivery quality mapping for format: ${String(formatId)}.`);
+	if (!tiers) throw new RangeError(`No delivery quality mapping for format: ${formatId}.`);
 	if (!isVideoDeliveryQuality(quality)) {
 		throw new RangeError(`Unsupported video delivery quality: ${String(quality)}.`);
 	}
@@ -106,7 +106,7 @@ export function resolveVideoDeliveryWebCodecsBitrate(
 	const tiers = Object.hasOwn(WEBCODECS_BITS_PER_PIXEL, videoCodec)
 		? WEBCODECS_BITS_PER_PIXEL[videoCodec]
 		: undefined;
-	if (!tiers) throw new RangeError(`No delivery bitrate mapping for codec: ${String(videoCodec)}.`);
+	if (!tiers) throw new RangeError(`No delivery bitrate mapping for codec: ${videoCodec}.`);
 	if (!isVideoDeliveryQuality(quality)) {
 		throw new RangeError(`Unsupported video delivery quality: ${String(quality)}.`);
 	}

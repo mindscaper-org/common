@@ -93,7 +93,7 @@ function readCandidates(adapter: Adapter, tables: ReadonlySet<string>, failures:
 	for (const source of ['autosave', 'project', 'history'] as const) {
 		if (!tables.has(source === 'history' ? 'project_history' : source)) continue;
 		try {
-			const rows = source === 'history' ? adapter.rows(`SELECT generation, dict, doc FROM project_history ORDER BY generation DESC LIMIT ${String(AUP4_HISTORY_DEPTH)}`)
+			const rows = source === 'history' ? adapter.rows(`SELECT generation, dict, doc FROM project_history ORDER BY generation DESC LIMIT ${AUP4_HISTORY_DEPTH}`)
 				: adapter.rows(`SELECT id, dict, doc FROM ${source} WHERE id = 1 LIMIT 1`);
 			for (const [generation, dict, doc] of rows) {
 				if (!(dict instanceof Uint8Array) || !(doc instanceof Uint8Array) || !dict.byteLength || !doc.byteLength) {
@@ -146,7 +146,7 @@ function recoverDocument(database: unknown,
 	if (context.failures.length || selected.candidate.source === 'history') add({
 		code: 'RECOVERED_DOCUMENT', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { source: selected.candidate.source, generation: selected.candidate.generation, failures: context.failures },
-		message: `Used ${selected.candidate.source === 'history' ? `saved history generation ${String(selected.candidate.generation)}` : `the ${selected.candidate.source} document`}. Unreadable project documents and edits available only in them were not recovered.`,
+		message: `Used ${selected.candidate.source === 'history' ? `saved history generation ${selected.candidate.generation}` : `the ${selected.candidate.source} document`}. Unreadable project documents and edits available only in them were not recovered.`,
 	});
 	if (context.sqliteIssue) add({ code: 'SQLITE_PARTIAL_RECOVERY', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { diagnostic: context.sqliteIssue }, message: 'SQLite reported structural damage. Only readable project and audio rows were imported; inspect and back up this recovered copy.' });
@@ -179,7 +179,7 @@ function recoverDocument(database: unknown,
 							for (const removed of aggregate.removedBlocks) removedBlocks.add(removed);
 							losses.push({ code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
 								data: { blockIds: aggregate.blockIds, startFrame: start, originalFrames: count, silentFrames: aggregate.silentFrames, sampleRate },
-								message: `${String(aggregate.silentFrames)} unavailable audio samples were replaced with silence across blocks whose individual lengths could not be verified. Clip placement and duration were preserved.` });
+								message: `${aggregate.silentFrames} unavailable audio samples were replaced with silence across blocks whose individual lengths could not be verified. Clip placement and duration were preserved.` });
 							continue;
 						}
 						if (blockId === -count) continue;
@@ -210,7 +210,7 @@ function recoverDocument(database: unknown,
 				add({ code: 'RECOVERY_CLIP_OMITTED', severity: 'warning', disposition: 'omitted',
 					scope: { kind: 'clip', trackIndex, clipIndex, name: String(attribute(track, 'name', 'Audio')) },
 					data: { offsetSeconds: attribute(clip, 'offset', 0), reason: errorMessage(error) },
-					message: `Clip ${String(clipIndex + 1)} in track ${String(trackIndex + 1)} could not be reconstructed and was omitted. Other clips retain their original positions. ${errorMessage(error)}` });
+					message: `Clip ${clipIndex + 1} in track ${trackIndex + 1} could not be reconstructed and was omitted. Other clips retain their original positions. ${errorMessage(error)}` });
 			}
 		}
 	}
@@ -245,7 +245,7 @@ function blockLossItem({ scope, blockId, startFrame, originalFrames, sampleRate,
 	const silentFrames = Math.min(originalFrames, unavailableFrames + nonFinite);
 	return { code: 'RECOVERED_AUDIO_SILENCE', severity: 'warning', disposition: 'converted', scope,
 		data: { blockId, startFrame, originalFrames, silentFrames, sampleRate },
-		message: `Audio block ${String(blockId)}: ${String(silentFrames)} of ${String(originalFrames)} samples were replaced with silence. Clip placement and duration were preserved.` };
+		message: `Audio block ${blockId}: ${silentFrames} of ${originalFrames} samples were replaced with silence. Clip placement and duration were preserved.` };
 }
 
 function setAttribute(node: XmlNode, name: string, value: number): void {

@@ -141,7 +141,7 @@ function createOutputSink(
 	return Object.freeze({
 		async open(exactByteLength: number): Promise<void> {
 			if (!Number.isSafeInteger(exactByteLength) || exactByteLength < 0 || exactByteLength > maximumBytes) {
-				throw new RangeError(`Video keyframe export output exceeds its maximum of ${String(maximumBytes)} bytes.`);
+				throw new RangeError(`Video keyframe export output exceeds its maximum of ${maximumBytes} bytes.`);
 			}
 			if (exactByteLength === 0) {
 				throw new RangeError('Video keyframe export output must be non-empty.');
@@ -193,7 +193,7 @@ function normalizeMaximumChunkBytes(value: number | undefined): number {
 	if (!Number.isSafeInteger(maximum) || maximum <= 0
 		|| maximum > FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES) {
 		throw new RangeError(
-			`Video keyframe export maximumOutputChunkBytes must be a positive safe integer no greater than ${String(FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES)}.`,
+			`Video keyframe export maximumOutputChunkBytes must be a positive safe integer no greater than ${FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES}.`,
 		);
 	}
 	return maximum;

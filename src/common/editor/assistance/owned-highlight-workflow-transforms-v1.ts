@@ -228,7 +228,7 @@ export function assembleOwnedHighlightsV1(
 			candidates.sourceSize, candidates.targetAspect);
 		const authored = editorialById.get(candidate.id);
 		return Object.freeze({ ...candidate,
-			title: authored?.title ?? `Highlight ${String(index + 1)}`,
+			title: authored?.title ?? `Highlight ${index + 1}`,
 			hook: authored?.hook ?? null, chapters: authored?.chapters ?? Object.freeze([]),
 			explanation: authored?.explanation ?? null });
 	});
@@ -257,8 +257,8 @@ function reviewVideo(value: unknown): ReviewedVideo {
 	const seen = new Set<string>();
 	const windows = ownedArray(row.windows, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS,
 		'highlight source windows').map((candidate, index) => {
-		const item = ownedExactRecord(candidate, WINDOW_FIELDS, `highlight window ${String(index)}`);
-		const id = stableId(item.id, `highlight window ${String(index)} ID`);
+		const item = ownedExactRecord(candidate, WINDOW_FIELDS, `highlight window ${index}`);
+		const id = stableId(item.id, `highlight window ${index} ID`);
 		if (seen.has(id)) throw new TypeError('Highlight window identities must be unique.');
 		seen.add(id);
 		const startFrame = ownedInteger(item.startFrame, selectionStartFrame,
@@ -295,7 +295,7 @@ function reviewAudioSignals(value: unknown, known: ReadonlySet<string>): Readonl
 	const result = new Map<string, number>();
 	for (const [index, candidate] of ownedArray(row.signals, known.size, 'highlight audio scores').entries()) {
 		const item = ownedExactRecord(candidate, AUDIO_SIGNAL_FIELDS,
-			`highlight audio score ${String(index)}`);
+			`highlight audio score ${index}`);
 		const id = admittedCandidate(item.candidateId, known, result, 'audio');
 		result.set(id, ownedUnit(item.energyDynamics, `highlight audio score ${id} unit interval`));
 	}
@@ -329,7 +329,7 @@ function reviewTranscriptSignals(value: unknown, known: ReadonlySet<string>, vid
 	for (const [index, candidate] of ownedArray(row.signals, known.size,
 		'highlight transcript scores').entries()) {
 		const item = ownedExactRecord(candidate, TRANSCRIPT_SIGNAL_FIELDS,
-			`highlight transcript score ${String(index)}`);
+			`highlight transcript score ${index}`);
 		const id = admittedCandidate(item.candidateId, known, signals, 'transcript');
 		signals.set(id, Object.freeze({ hook: ownedUnit(item.hook, `highlight ${id} hook`),
 			conversationalStructure: ownedUnit(item.conversationalStructure,
@@ -376,8 +376,8 @@ function reviewReactionRanges(value: unknown, sampleRate: number): readonly Read
 	return Object.freeze(ownedArray(row.ranges, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS,
 		'highlight reaction ranges').map((candidate, index) => {
 		const item = ownedExactRecord(candidate, REACTION_FIELDS,
-			`highlight reaction range ${String(index)}`);
-		stableId(item.id, `highlight reaction range ${String(index)} ID`);
+			`highlight reaction range ${index}`);
+		stableId(item.id, `highlight reaction range ${index} ID`);
 		if (item.kind !== 'reaction' || typeof item.label !== 'string'
 			|| !['Laughter', 'Applause', 'Cheering'].includes(item.label)
 			|| item.selected !== false) throw new TypeError('A highlight reaction range is invalid.');

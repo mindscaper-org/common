@@ -50,7 +50,7 @@ export function admitVideoKeyframeOfflineHtmlVideoSourceAssets(
 	const assets = new Map<string, VideoKeyframeOfflineHtmlVideoSourceAssetSnapshot>();
 	let clipReferences = 0;
 	for (const [index, sourceValue] of values.entries()) {
-		const name = `offline HTML video sources[${String(index)}]`;
+		const name = `offline HTML video sources[${index}]`;
 		const source = closedRecord(sourceValue, name, [
 			'sourceId', 'identity', 'blob', 'clipIds', 'decodedWidth', 'decodedHeight',
 			'displayWidth', 'displayHeight', 'presentationForEntry',
@@ -85,7 +85,7 @@ export function admitVideoKeyframeOfflineHtmlVideoSourceAssets(
 		}
 		const clipIds = new Set<string>();
 		for (const [clipIndex, clipValue] of clipValues.entries()) {
-			const clipId = boundedId(clipValue, `${name}.clipIds[${String(clipIndex)}]`);
+			const clipId = boundedId(clipValue, `${name}.clipIds[${clipIndex}]`);
 			if (clipIds.has(clipId)) throw new RangeError(`${name}.clipIds contains a duplicate clip ID.`);
 			clipIds.add(clipId);
 		}
@@ -132,7 +132,7 @@ export function bindVideoKeyframeOfflineHtmlVideoEntry(
 		|| data(clip, 'sourceId', 'offline video frame clip') !== sourceId) {
 		throw new Error('The offline video frame clip identity does not match its admitted source.');
 	}
-	return Object.freeze({ asset, entry, occurrenceKey: `${String(sourceId.length)}:${sourceId}${clipId}` });
+	return Object.freeze({ asset, entry, occurrenceKey: `${sourceId.length}:${sourceId}${clipId}` });
 }
 
 function closedRecord(value: unknown, name: string, required: readonly string[], optional: readonly string[] = []): Readonly<Record<string, unknown>> {
@@ -169,7 +169,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);
 	}

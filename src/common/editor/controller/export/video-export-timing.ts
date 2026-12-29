@@ -197,7 +197,7 @@ function normalizeRequiredSourceIds(value: readonly string[] | undefined): reado
 	const result: string[] = [];
 	const seen = new Set<string>();
 	for (const [index, sourceIdValue] of value.entries()) {
-		const sourceId = stringId(sourceIdValue, `requiredSourceIds[${String(index)}]`);
+		const sourceId = stringId(sourceIdValue, `requiredSourceIds[${index}]`);
 		if (seen.has(sourceId)) throw new RangeError(`Duplicate required video source ID ${sourceId}.`);
 		seen.add(sourceId);
 		result.push(sourceId);

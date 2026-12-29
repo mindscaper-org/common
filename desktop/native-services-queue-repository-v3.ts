@@ -139,7 +139,7 @@ export class FramescaperNativeQueueRepository {
 	list(): readonly NativeQueueRecordV3[] {
 		const rows = this.#database.prepare(`
 			SELECT * FROM render_queue_jobs
-			ORDER BY position, created_at_ms, job_id LIMIT ${String(MAXIMUM_QUEUE_ROWS + 1)}
+			ORDER BY position, created_at_ms, job_id LIMIT ${MAXIMUM_QUEUE_ROWS + 1}
 		`).all() as Record<string, unknown>[];
 		if (rows.length > MAXIMUM_QUEUE_ROWS) throw new RangeError('The native render queue exceeds its row ceiling.');
 		return Object.freeze(rows.map(decodeRecord));
@@ -150,7 +150,7 @@ export class FramescaperNativeQueueRepository {
 	listStatusProjections(): readonly FramescaperNativeQueueProjection[] {
 		const rows = this.#database.prepare(`SELECT job_id,schema_family,schema_version,task_kind,project_id,
 			root_grant_id,relative_destination,state,position,progress,attempt,last_failure_code FROM render_queue_jobs
-			ORDER BY position,created_at_ms,job_id LIMIT ${String(MAXIMUM_QUEUE_ROWS + 1)}`).all() as Record<string, unknown>[];
+			ORDER BY position,created_at_ms,job_id LIMIT ${MAXIMUM_QUEUE_ROWS + 1}`).all() as Record<string, unknown>[];
 		if (rows.length > MAXIMUM_QUEUE_ROWS) throw new RangeError('The native render queue exceeds its row ceiling.');
 		return Object.freeze(rows.map(nativeQueueStatusProjection));
 	}

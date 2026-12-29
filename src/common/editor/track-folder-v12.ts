@@ -127,7 +127,7 @@ export function validateTrackFoldersV12(value: unknown): value is readonly Track
 		TRACK_FOLDER_V12_LIMITS.maximumFolders,
 	);
 	for (const [index, folder] of folders.entries()) {
-		validateNamedFolder(folder, `project.trackFolders[${String(index)}]`);
+		validateNamedFolder(folder, `project.trackFolders[${index}]`);
 	}
 	assertUniqueFolderIds(folders as readonly TrackFolderV12[], 'project.trackFolders');
 	return true;
@@ -158,7 +158,7 @@ function canonicalText(value: unknown, name: string, maximumCodeUnits: number): 
 	}
 	if (value !== value.trim()) throw new TypeError(`${name} must be a canonical string.`);
 	if (value.length > maximumCodeUnits) {
-		throw new RangeError(`${name} length exceeds its maximum of ${String(maximumCodeUnits)} UTF-16 code units.`);
+		throw new RangeError(`${name} length exceeds its maximum of ${maximumCodeUnits} UTF-16 code units.`);
 	}
 	if (INVALID_CANONICAL_TEXT.test(value)) {
 		throw new TypeError(`${name} must be single-line and contain no control or formatting characters.`);
@@ -177,8 +177,8 @@ function folderHeight(value: unknown, name: string): number {
 		|| Number(value) < TRACK_FOLDER_V12_LIMITS.minimumHeight
 		|| Number(value) > TRACK_FOLDER_V12_LIMITS.maximumHeight) {
 		throw new RangeError(
-			`${name} must be a safe integer between ${String(TRACK_FOLDER_V12_LIMITS.minimumHeight)}`
-			+ ` and ${String(TRACK_FOLDER_V12_LIMITS.maximumHeight)}.`,
+			`${name} must be a safe integer between ${TRACK_FOLDER_V12_LIMITS.minimumHeight}`
+			+ ` and ${TRACK_FOLDER_V12_LIMITS.maximumHeight}.`,
 		);
 	}
 	return Number(value);
@@ -215,7 +215,7 @@ function canonicalArray(value: unknown, name: string, maximumLength: number): re
 		throw new TypeError(`${name} must be a canonical array.`);
 	}
 	if (value.length > maximumLength) {
-		throw new RangeError(`${name} cannot exceed ${String(maximumLength)} entries.`);
+		throw new RangeError(`${name} cannot exceed ${maximumLength} entries.`);
 	}
 	const allowed = new Set<string>(['length']);
 	const snapshot: unknown[] = [];

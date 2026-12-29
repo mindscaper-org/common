@@ -60,7 +60,7 @@ export function resolveMixRenderOutputChannelCount(
 	if (requestedChannelCount !== null
 		&& !mixRenderOutputChannelChoices(project).includes(requestedChannelCount)) {
 		throw new RangeError(
-			`Mix and Render cannot mix this project down to ${String(requestedChannelCount)} channels.`,
+			`Mix and Render cannot mix this project down to ${requestedChannelCount} channels.`,
 		);
 	}
 	if (predicted === null || requestedChannelCount === null) return predicted;

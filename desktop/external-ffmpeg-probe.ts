@@ -203,7 +203,7 @@ export function parseExternalFfmpegVersionOutput(
 	return Object.freeze({
 		status: 'available',
 		version: Object.freeze({
-			raw, normalized: `${String(major)}.${String(minor)}.${String(patch)}`,
+			raw, normalized: `${major}.${minor}.${patch}`,
 			major, minor, patch,
 		}),
 	});

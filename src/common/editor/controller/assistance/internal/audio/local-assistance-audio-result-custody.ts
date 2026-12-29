@@ -184,7 +184,7 @@ function normalizeDescriptor(value: unknown): RequestDescriptor {
 		throw new RangeError('Assistance audio publication requires every exact output slot once.');
 	}
 	const outputs = request.outputs.map((candidate, index) => normalizeOutput(
-		candidate, operation, `assistance audio output ${String(index)}`,
+		candidate, operation, `assistance audio output ${index}`,
 	)).sort((left, right) => SLOT_ORDER.get(left.slotId)! - SLOT_ORDER.get(right.slotId)!);
 	if (outputs.some((output, index) => output.slotId !== profile.slots[index])) {
 		throw new RangeError('Assistance audio output slots must cover their closed recipe exactly once.');

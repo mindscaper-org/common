@@ -162,12 +162,12 @@ export function computeAudioTrackFreezeDigestsV1(value: AudioTrackFreezeDigestIn
 	if (typeof track.effectsActive !== 'boolean') throw new TypeError('audio track.effectsActive must be boolean.');
 	const snapshotNodeBudget = snapshotBudget();
 	const effectSnapshots = effectValues.map((effect, index) => snapshotJson(
-		effect, `audio track.effects[${String(index)}]`, snapshotNodeBudget, new Set<object>(),
+		effect, `audio track.effects[${index}]`, snapshotNodeBudget, new Set<object>(),
 	));
 	const effectIds = new Set<string>();
 	for (const [index, valueAtIndex] of effectSnapshots.entries()) {
-		const effect = inspectDataRecord(valueAtIndex, `audio track.effects[${String(index)}]`);
-		const effectId = stableId(effect.id, `audio track effect ${String(index)}`);
+		const effect = inspectDataRecord(valueAtIndex, `audio track.effects[${index}]`);
+		const effectId = stableId(effect.id, `audio track effect ${index}`);
 		if (effectIds.has(effectId)) throw new RangeError(`The audio track rack contains duplicate effect ID ${effectId}.`);
 		effectIds.add(effectId);
 	}
@@ -178,8 +178,8 @@ export function computeAudioTrackFreezeDigestsV1(value: AudioTrackFreezeDigestIn
 	);
 	const clipsById = new Map<string, unknown>();
 	for (const [index, candidate] of clipValues.entries()) {
-		const clip = inspectDataRecord(candidate, `audio track freeze clips[${String(index)}]`);
-		const id = stableId(clip.id, `clip ${String(index)}`);
+		const clip = inspectDataRecord(candidate, `audio track freeze clips[${index}]`);
+		const id = stableId(clip.id, `clip ${index}`);
 		if (clipsById.has(id)) throw new RangeError(`The freeze digest clips contain duplicate ID ${id}.`);
 		clipsById.set(id, candidate);
 	}
@@ -294,7 +294,7 @@ function sourceIdentities(value: unknown): ReadonlyMap<string, string> {
 	const entries = readClosedDomainArray(value, 'source content identities', 1, MAXIMUM_COLLECTION_ENTRIES);
 	const result = new Map<string, string>();
 	for (const [index, candidate] of entries.entries()) {
-		const name = `source content identities[${String(index)}]`;
+		const name = `source content identities[${index}]`;
 		const record = readClosedDomainRecord(candidate, name, SOURCE_IDENTITY_FIELDS);
 		const sourceId = stableId(field(record, 'sourceId', name), 'source content');
 		if (result.has(sourceId)) throw new RangeError(`Source content identities contain duplicate ID ${sourceId}.`);
@@ -375,7 +375,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 		if (seen.has(value)) throw new TypeError(`${name} must not be cyclic.`);
 		seen.add(value);
 		const values = readClosedDomainArray(value, name, 0, MAXIMUM_COLLECTION_ENTRIES);
-		const output = values.map((entry, index) => snapshotJson(entry, `${name}[${String(index)}]`, budget, seen));
+		const output = values.map((entry, index) => snapshotJson(entry, `${name}[${index}]`, budget, seen));
 		seen.delete(value);
 		return Object.freeze(output);
 	}
@@ -412,7 +412,7 @@ function uniqueIds(value: unknown, name: string, minimum: number, maximum: numbe
 	const result: string[] = [];
 	const seen = new Set<string>();
 	for (const [index, candidate] of input.entries()) {
-		const id = stableId(candidate, `${name}[${String(index)}]`);
+		const id = stableId(candidate, `${name}[${index}]`);
 		if (seen.has(id)) throw new RangeError(`${name} contains duplicate ID ${id}.`);
 		seen.add(id);
 		result.push(id);

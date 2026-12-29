@@ -78,12 +78,12 @@ export function normalizeVideoFfmpegCompositionIntervals(
 ): readonly DataRecord[] {
 	const plan = dataRecord(planValue, 'video export plan');
 	const version = positiveSafeInteger(plan.version, 'plan.version');
-	const inputs = inputsValue.map((value, index) => dataRecord(value, `plan.inputs[${String(index)}]`));
+	const inputs = inputsValue.map((value, index) => dataRecord(value, `plan.inputs[${index}]`));
 	if (!Array.isArray(plan.intervals) || plan.intervals.length === 0) {
 		throw new RangeError('Video export plan must contain at least one composition interval.');
 	}
 	const intervals = plan.intervals.map((value, intervalIndex) => {
-		const name = `plan.intervals[${String(intervalIndex)}]`;
+		const name = `plan.intervals[${intervalIndex}]`;
 		const interval = dataRecord(value, name);
 		const duration = positiveNumber(planNumber(interval.durationSeconds, version), `${name}.durationSeconds`);
 		if (!Array.isArray(interval.layers)) throw new TypeError(`${name}.layers must be an array.`);
@@ -102,7 +102,7 @@ export function normalizeVideoFfmpegCompositionIntervals(
 		const trackIds = new Set<string>();
 		const trackIndexes = new Set<number>();
 		const layers = interval.layers.map((trackValue, trackIndex) => {
-			const trackName = `${name}.layers[${String(trackIndex)}]`;
+			const trackName = `${name}.layers[${trackIndex}]`;
 			const track = dataRecord(trackValue, trackName);
 			const trackId = nonEmptyString(track.trackId, `${trackName}.trackId`);
 			if (trackIds.has(trackId)) throw new RangeError(`${name} contains duplicate track ${trackId}.`);
@@ -110,14 +110,14 @@ export function normalizeVideoFfmpegCompositionIntervals(
 			const projectTrackIndex = version < 6
 				? null : nonNegativeSafeInteger(track.trackIndex, `${trackName}.trackIndex`);
 			if (projectTrackIndex !== null && trackIndexes.has(projectTrackIndex))
-				throw new RangeError(`${name} contains duplicate track index ${String(projectTrackIndex)}.`);
+				throw new RangeError(`${name} contains duplicate track index ${projectTrackIndex}.`);
 			if (projectTrackIndex !== null) trackIndexes.add(projectTrackIndex);
 			if (!Array.isArray(track.clips) || track.clips.length < 1 || track.clips.length > 2) {
 				throw new RangeError(`${trackName}.clips must contain one or two video clips.`);
 			}
 			const clips = track.clips.map((clip, clipIndex) => normalizeCompositionClip(
 				clip,
-				`${trackName}.clips[${String(clipIndex)}]`,
+				`${trackName}.clips[${clipIndex}]`,
 				inputs,
 				version,
 				canvas,
@@ -244,7 +244,7 @@ export function normalizeVideoFfmpegRenderDescription(
 		`${name}.sourceDisplayToCanvas`,
 		6,
 		6,
-	).map((entry, index) => canonicalFinite(entry, `${name}.sourceDisplayToCanvas[${String(index)}]`));
+	).map((entry, index) => canonicalFinite(entry, `${name}.sourceDisplayToCanvas[${index}]`));
 	const opacityStart = unitNumber(field(description, 'opacityStart', name), `${name}.opacityStart`);
 	const opacityEnd = unitNumber(field(description, 'opacityEnd', name), `${name}.opacityEnd`);
 	const blendMode = field(description, 'blendMode', name);
@@ -272,7 +272,7 @@ export function normalizeVideoFfmpegRenderDescription(
 /** Return the exact delivery fit consumed before effects for one trusted V6 operation. */
 export function videoFfmpegV6FitFilter(description: VideoRenderDescription): string {
 	const internals = trusted(description);
-	return `scale=w=${String(internals.fittedWidth)}:h=${String(internals.fittedHeight)}:flags=bicubic`;
+	return `scale=w=${internals.fittedWidth}:h=${internals.fittedHeight}:flags=bicubic`;
 }
 
 export function videoFfmpegV6FittedSize(
@@ -312,8 +312,8 @@ export function appendVideoFfmpegV6ClipFilters(request: AppendVideoFfmpegV6ClipF
 		request.filters.push(
 			`[${request.inputLabel}]`
 			+ [
-				`pad=w=${String(width)}:h=${String(height)}`
-					+ `:x=${String(internals.fittedX)}:y=${String(internals.fittedY)}:color=black@0`,
+				`pad=w=${width}:h=${height}`
+					+ `:x=${internals.fittedX}:y=${internals.fittedY}:color=black@0`,
 				...alpha,
 				'premultiply=inplace=1',
 				'setsar=1',
@@ -348,7 +348,7 @@ export function appendVideoFfmpegV6ClipFilters(request: AppendVideoFfmpegV6ClipF
 	const base = `${request.outputLabel}_canvas`;
 	request.filters.push(`[${request.inputLabel}]${transformFilters.join(',')}[${transformed}]`);
 	request.filters.push(
-		`color=c=black@0:s=${String(width)}x${String(height)}:r=${frameRate}:d=${duration}`
+		`color=c=black@0:s=${width}x${height}:r=${frameRate}:d=${duration}`
 		+ `,format=pix_fmts=rgba,setsar=1[${base}]`,
 	);
 	request.filters.push(

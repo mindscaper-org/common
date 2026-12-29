@@ -196,7 +196,7 @@ function exactRecordById(
 	const matches: Array<Readonly<{ value: RecordValue; index: number }>> = [];
 	for (let index = 0; index < values.length; index += 1) {
 		const candidate = values[index];
-		if (isRecord(candidate) && dataProperty(candidate, 'id', `${label}[${String(index)}]`) === id) {
+		if (isRecord(candidate) && dataProperty(candidate, 'id', `${label}[${index}]`) === id) {
 			matches.push({ value: candidate, index });
 		}
 	}

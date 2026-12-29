@@ -27,7 +27,7 @@ export function normalizeNoiseGateParams(params: Readonly<Record<string, unknown
 	for (const [name, [minimum, maximum]] of Object.entries(NOISE_GATE_EFFECT_DEFINITION.ranges)) {
 		const value = Number(params[name] ?? (name === 'lookahead' ? params.attack ?? defaults.attack : defaults[name]));
 		if (!Number.isFinite(value) || value < minimum || value > maximum) {
-			throw new RangeError(`noise-gate.${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+			throw new RangeError(`noise-gate.${name} must be between ${minimum} and ${maximum}.`);
 		}
 		result[name] = value;
 	}

@@ -152,7 +152,7 @@ function normalizeSequences(
 ): readonly DataRecord[] {
 	const values = Array.isArray(value) && value.length ? value : [{ id: primarySequenceId }];
 	return values.map((item, index) => {
-		const sequence = dataRecord(item, `sequence[${String(index)}]`);
+		const sequence = dataRecord(item, `sequence[${index}]`);
 		const id = nonEmptyString(
 			sequence.id ?? (index ? createStableId('sequence') : primarySequenceId),
 			'sequence.id',
@@ -187,7 +187,7 @@ function normalizeTempoMap(
 	const inputEvents = map.events;
 	if (inputEvents !== undefined && !Array.isArray(inputEvents)) throw new TypeError('tempoMap.events must be an array.');
 	if (inputEvents && inputEvents.length > HOLD_TEMPO_MAXIMUM_EVENTS) {
-		throw new RangeError(`tempoMap.events cannot exceed ${String(HOLD_TEMPO_MAXIMUM_EVENTS)} events.`);
+		throw new RangeError(`tempoMap.events cannot exceed ${HOLD_TEMPO_MAXIMUM_EVENTS} events.`);
 	}
 	assertHoldTempoMapWireKeys(map);
 	const rawEvents = inputEvents?.length
@@ -195,13 +195,13 @@ function normalizeTempoMap(
 		: [{ id: 'tempo-1', beat: { num: 0, den: 1 }, bpm: legacyTempo.bpm }];
 	const ids = new Set<string>();
 	const events = rawEvents.map((item, index) => {
-		const event = dataRecord(item, `tempoMap.events[${String(index)}]`);
+		const event = dataRecord(item, `tempoMap.events[${index}]`);
 		const bpm = positiveRational(event.bpm ?? legacyTempo.bpm, 'tempo event bpm');
 		if (index === 0 && bpm.num < bpm.den) {
 			throw new RangeError('The root tempo event cannot be below 1 BPM.');
 		}
 		if (bpm.num > HOLD_TEMPO_MAXIMUM_BPM * bpm.den) throw new RangeError('Tempo values cannot exceed 1000 BPM.');
-		const id = nonEmptyString(event.id ?? `tempo-${String(index + 1)}`, 'tempo event ID');
+		const id = nonEmptyString(event.id ?? `tempo-${index + 1}`, 'tempo event ID');
 		if (ids.has(id)) throw new RangeError(`tempoMap.events cannot contain duplicate ID: ${id}.`);
 		ids.add(id);
 		const normalized: DataRecord = {
@@ -230,7 +230,7 @@ function normalizeSignatureMap(value: unknown, base: DataRecord): DataRecord {
 	const inputEvents = map.events;
 	if (inputEvents !== undefined && !Array.isArray(inputEvents)) throw new TypeError('signatureMap.events must be an array.');
 	if (inputEvents && inputEvents.length > AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS) {
-		throw new RangeError(`signatureMap.events cannot exceed ${String(AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS)} events.`);
+		throw new RangeError(`signatureMap.events cannot exceed ${AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS} events.`);
 	}
 	const rawEvents = inputEvents?.length ? inputEvents : [{
 		id: 'signature-1',
@@ -241,10 +241,10 @@ function normalizeSignatureMap(value: unknown, base: DataRecord): DataRecord {
 	return {
 		...cloneMusicalMapFields(map),
 		events: rawEvents.map((item, index) => {
-			const event = dataRecord(item, `signatureMap.events[${String(index)}]`);
+			const event = dataRecord(item, `signatureMap.events[${index}]`);
 			return {
 				...clone(event),
-				id: nonEmptyString(event.id ?? `signature-${String(index + 1)}`, 'signature event ID'),
+				id: nonEmptyString(event.id ?? `signature-${index + 1}`, 'signature event ID'),
 				bar: nonNegativeSafeInteger(event.bar ?? 0, 'signature event bar'),
 				numerator: positiveSafeInteger(event.numerator, 'signature event numerator'),
 				denominator: positiveSafeInteger(event.denominator, 'signature event denominator'),

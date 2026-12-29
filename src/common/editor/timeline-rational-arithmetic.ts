@@ -36,7 +36,7 @@ export function normalizeRational(
 		num = (numerator / divisor) * Math.sign(denominator) || 0;
 		den = Math.abs(denominator) / divisor;
 	}
-	if (den > maximumDenominator) throw new RangeError(`Rational denominator exceeds ${String(maximumDenominator)}.`);
+	if (den > maximumDenominator) throw new RangeError(`Rational denominator exceeds ${maximumDenominator}.`);
 	return Object.freeze({ num, den });
 }
 

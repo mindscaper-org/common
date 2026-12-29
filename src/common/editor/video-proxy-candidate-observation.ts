@@ -283,7 +283,7 @@ function captureProbes(value: unknown): readonly VideoTimingProbePort[] {
 		VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES,
 	);
 	return Object.freeze(entries.map((entry, index) => {
-		const name = `video proxy timing probe[${String(index)}]`;
+		const name = `video proxy timing probe[${index}]`;
 		const raw = closedDataRecord(entry, ['id', 'probe'], ['id', 'probe'], name);
 		if (typeof raw.probe !== 'function') throw new TypeError(`${name}.probe must be a function.`);
 		const probe = raw.probe as VideoTimingProbePort['probe'];
@@ -359,7 +359,7 @@ function denseDataArray(value: unknown, name: string, maximumLength: number): re
 	const length = lengthDescriptor?.value;
 	if (!Number.isSafeInteger(length) || Number(length) < 0) throw new TypeError(`${name} length is invalid.`);
 	if (Number(length) > maximumLength) {
-		throw new RangeError(`${name} exceed their maximum of ${String(maximumLength)}.`);
+		throw new RangeError(`${name} exceed their maximum of ${maximumLength}.`);
 	}
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== Number(length) + 1) throw new TypeError(`${name} must be dense without extra properties.`);
@@ -367,7 +367,7 @@ function denseDataArray(value: unknown, name: string, maximumLength: number): re
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
-			throw new TypeError(`${name}[${String(index)}] must be an enumerable data property.`);
+			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);
 	}

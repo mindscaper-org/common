@@ -7,11 +7,11 @@ export function validateAudacitySpectralChannels(channels: readonly Float32Array
 	let frameCount: number | null = null;
 	for (let channelIndex = 0; channelIndex < channels.length; channelIndex += 1) {
 		const channel = channels[channelIndex];
-		if (!(channel instanceof Float32Array)) throw new TypeError(`channels[${String(channelIndex)}] must be a Float32Array.`);
+		if (!(channel instanceof Float32Array)) throw new TypeError(`channels[${channelIndex}] must be a Float32Array.`);
 		if (frameCount === null) frameCount = channel.length;
 		else if (channel.length !== frameCount) throw new RangeError('All channels must have the same frame count.');
 		for (let frame = 0; frame < channel.length; frame += 1) {
-			if (!Number.isFinite(channel[frame])) throw new RangeError(`channels[${String(channelIndex)}][${String(frame)}] must be finite.`);
+			if (!Number.isFinite(channel[frame])) throw new RangeError(`channels[${channelIndex}][${frame}] must be finite.`);
 		}
 	}
 	if (!frameCount) throw new RangeError('The audio selection must contain at least one frame.');

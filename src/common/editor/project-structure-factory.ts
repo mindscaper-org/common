@@ -202,7 +202,7 @@ function createAnnotationSelection(
 	for (const [index, candidate] of value.entries()) {
 		if (typeof candidate !== 'string' || !candidate.length) {
 			throw new TypeError(
-				`selection.annotationIds[${String(index)}] must be a non-empty string.`,
+				`selection.annotationIds[${index}] must be a non-empty string.`,
 			);
 		}
 		if (seen.has(candidate)) {
@@ -223,7 +223,7 @@ function snapshotSequenceInputs(
 	if (value === undefined) return undefined;
 	if (!Array.isArray(value)) throw new TypeError('project.sequences must be an array.');
 	return value.map((entry, index) => (
-		snapshotSequence(entry, `project.sequences[${String(index)}]`)
+		snapshotSequence(entry, `project.sequences[${index}]`)
 	));
 }
 
@@ -275,7 +275,7 @@ function withoutKeys(value: Readonly<DataRecord>, keys: readonly string[]): Data
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {

@@ -131,9 +131,9 @@ export function serializeEmbeddedExportChapters(
 	for (const chapter of normalized) {
 		lines.push(
 			'[CHAPTER]',
-			`TIMEBASE=1/${String(outputSampleRate)}`,
-			`START=${String(chapter.startFrame)}`,
-			`END=${String(chapter.endFrame)}`,
+			`TIMEBASE=1/${outputSampleRate}`,
+			`START=${chapter.startFrame}`,
+			`END=${chapter.endFrame}`,
 		);
 		if (options.includeTitles !== false) {
 			lines.push(`title=${chapter.title.replace(/[\\=;#\r\n]/gu, (character) => `\\${character}`)}`);

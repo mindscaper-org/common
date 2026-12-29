@@ -63,11 +63,11 @@ export function serializeDetailSharpenEffectToFfmpegV1(value: unknown): Readonly
 	const prepared = prepareDetailSharpenEffectV1(value); if (!prepared.enabled || prepared.neutral) return null;
 	const neighbors = Array.from({ length: 9 }, (_, n) => ({ x: n % 3 - 1, y: Math.floor(n / 3) - 1,
 		weight: (n % 3 === 1 ? 2 : 1) * (Math.floor(n / 3) === 1 ? 2 : 1) }));
-	const point = (name: string, x: number, y: number) => `${name}(clip(X${x < 0 ? String(x) : `+${String(x)}`},0,W-1),clip(Y${y < 0 ? String(y) : `+${String(y)}`},0,H-1))`;
-	const weight = neighbors.map(n => `${String(n.weight)}*${point('alpha', n.x, n.y)}`).join('+');
+	const point = (name: string, x: number, y: number) => `${name}(clip(X${x < 0 ? String(x) : `+${x}`},0,W-1),clip(Y${y < 0 ? String(y) : `+${y}`},0,H-1))`;
+	const weight = neighbors.map(n => `${n.weight}*${point('alpha', n.x, n.y)}`).join('+');
 	const expressions = ['r', 'g', 'b'].map(name => {
-		const sum = neighbors.map(n => `${String(n.weight)}*${point('alpha', n.x, n.y)}*${point(name, n.x, n.y)}`).join('+');
-		return `${name}='if(eq(alpha(X,Y),0),${name}(X,Y),st(0,${weight});st(1,floor((2*(${sum})+ld(0))/(2*max(ld(0),1))));st(2,${name}(X,Y)-ld(1));if(lte(abs(ld(2)),${String(prepared.threshold)}),${name}(X,Y),clip(${name}(X,Y)+floor((ld(2)*${String(prepared.gainQ8)}+128)/256),0,255)))'`;
+		const sum = neighbors.map(n => `${n.weight}*${point('alpha', n.x, n.y)}*${point(name, n.x, n.y)}`).join('+');
+		return `${name}='if(eq(alpha(X,Y),0),${name}(X,Y),st(0,${weight});st(1,floor((2*(${sum})+ld(0))/(2*max(ld(0),1))));st(2,${name}(X,Y)-ld(1));if(lte(abs(ld(2)),${prepared.threshold}),${name}(X,Y),clip(${name}(X,Y)+floor((ld(2)*${prepared.gainQ8}+128)/256),0,255)))'`;
 	});
 	return Object.freeze({ kind: 'detail-sharpen-v1', expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`, preserveAlpha: true });
 }

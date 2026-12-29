@@ -443,7 +443,7 @@ function validatePcmChunk(
 
 function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-		throw new RangeError(`${name} must be an integer between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be an integer between ${minimum} and ${maximum}.`);
 	}
 	return Number(value);
 }

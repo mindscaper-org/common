@@ -104,7 +104,7 @@ export function sampleOwnedShotFramesV1(
 				end ? firstFrameIndexAtOrAfter(video.frames, end.sourceFrame) : video.frames.rowCount,
 				targetTick);
 			if (result.at(-1)?.sourceFrame === source.sourceFrame) continue;
-			result.push(Object.freeze({ resultId: `visual-sample:${String(result.length)}`,
+			result.push(Object.freeze({ resultId: `visual-sample:${result.length}`,
 				shotId, anchor: anchor.anchor, sourceFrame: source.sourceFrame,
 				presentationTick: source.presentationTick, timelineFrame: source.timelineFrame }));
 		}
@@ -152,7 +152,7 @@ export function publishOwnedVideoIndexV1(
 	const authority = sampleAuthority(framePack);
 	const tags = ownedArray(source.tags, framePack.frames.length, 'visual embedding tags',
 		framePack.frames.length).map((candidate, index) => {
-		const row = ownedExactRecord(candidate, TAG_SOURCE_FIELDS, `visual tag row ${String(index)}`);
+		const row = ownedExactRecord(candidate, TAG_SOURCE_FIELDS, `visual tag row ${index}`);
 		if (row.resultId !== authority[index]!.resultId) {
 			throw new RangeError('Visual tag rows disagree with sampled-frame authority.');
 		}
@@ -271,7 +271,7 @@ function boundedOcrSearchText(value: string, index: number): string {
 	if (boundary >= 0xD800 && boundary <= 0xDBFF
 		&& following >= 0xDC00 && following <= 0xDFFF) end -= 1;
 	return ownedText(value.slice(0, end).trim(), MAXIMUM_OCR_SEARCH_TEXT_UNITS,
-		`OCR search row ${String(index)} text`);
+		`OCR search row ${index} text`);
 }
 
 function binaryBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array {

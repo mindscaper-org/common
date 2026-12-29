@@ -330,7 +330,7 @@ function captureInputs(
 		throw new RangeError('Video keyframe export plan V7 inputs do not match active sources.');
 	}
 	for (const [index, sourceId] of activeSourceIds.entries()) {
-		const input = closedRecord(inputs[index], VIDEO_INPUT_FIELDS, `inputs[${String(index)}]`, true);
+		const input = closedRecord(inputs[index], VIDEO_INPUT_FIELDS, `inputs[${index}]`, true);
 		if (data(input, 'kind', 'video source input') !== 'video-source'
 			|| data(input, 'inputIndex', 'video source input') !== index
 			|| id(data(input, 'sourceId', 'video source input'), 'input.sourceId') !== sourceId) {
@@ -342,7 +342,7 @@ function captureInputs(
 	}
 	if (inputs.length === activeSourceIds.length) return false;
 	const index = activeSourceIds.length;
-	const audio = closedRecord(inputs[index], AUDIO_INPUT_FIELDS, `inputs[${String(index)}]`, true);
+	const audio = closedRecord(inputs[index], AUDIO_INPUT_FIELDS, `inputs[${index}]`, true);
 	if (data(audio, 'kind', 'audio input') !== 'staged-audio-mix'
 		|| data(audio, 'inputIndex', 'audio input') !== index
 		|| positiveInteger(data(audio, 'sampleRate', 'audio input'), 'audio input sampleRate') !== sampleRate
@@ -453,7 +453,7 @@ function captureSources(value: unknown, activeSourceIds: readonly string[]) {
 		sourceId: string; storageKey: string; mimeType: string; contentSha256: string;
 	}>>();
 	for (const [index, item] of values.entries()) {
-		const source = record(item, `sources[${String(index)}]`);
+		const source = record(item, `sources[${index}]`);
 		const sourceId = id(data(source, 'id', 'source'), 'source.id');
 		if (!active.has(sourceId)) continue;
 		if (result.has(sourceId)) throw new RangeError(`Duplicate canonical video source ${sourceId}.`);
@@ -473,7 +473,7 @@ function captureSources(value: unknown, activeSourceIds: readonly string[]) {
 
 function captureIds(value: unknown, name: string, maximum: number): readonly string[] {
 	const values = denseArray(value, name, maximum);
-	const result = values.map((value, index) => id(value, `${name}[${String(index)}]`));
+	const result = values.map((value, index) => id(value, `${name}[${index}]`));
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} must contain unique IDs.`);
 	return Object.freeze(result);
 }

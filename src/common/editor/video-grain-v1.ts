@@ -104,18 +104,18 @@ const OPERATIONS=new WeakSet<object>();
  * original channels determine the common RGB offset, and alpha stays original. */
 export function serializeGrainEffectToFfmpegV1(value:unknown):Readonly<GrainFfmpegOperationV1>|null{
 	const p=prepareGrainEffectV1(value);if(!p.enabled||p.neutral)return null;
-	const sample=(x:string,y:string)=>`st(6,mod((${x})*73+(${y})*151+${String(p.seed)}*199+101,65521));st(6,mod(ld(6)*ld(6)+31*ld(6)+17,65521));`
+	const sample=(x:string,y:string)=>`st(6,mod((${x})*73+(${y})*151+${p.seed}*199+101,65521));st(6,mod(ld(6)*ld(6)+31*ld(6)+17,65521));`
 		+'st(7,mod(ld(6),257));st(6,mod(ld(6)*ld(6)+31*ld(6)+17,65521));floor((ld(7)+mod(ld(6),257)-255)/2)';
-	const layer=(spacing:number)=>`st(0,floor((2*X+1)*32768/${String(spacing)}));st(1,floor((2*Y+1)*32768/${String(spacing)}));`
+	const layer=(spacing:number)=>`st(0,floor((2*X+1)*32768/${spacing}));st(1,floor((2*Y+1)*32768/${spacing}));`
 		+'st(2,floor(ld(0)/256));st(3,floor(ld(1)/256));st(4,mod(ld(0),256));st(5,mod(ld(1),256));'
 		+`st(8,(${sample('ld(2)','ld(3)')})*(256-ld(4))*(256-ld(5)));`
 		+`st(8,ld(8)+(${sample('ld(2)+1','ld(3)')})*ld(4)*(256-ld(5)));`
 		+`st(8,ld(8)+(${sample('ld(2)','ld(3)+1')})*(256-ld(4))*ld(5));`
 		+`st(8,ld(8)+(${sample('ld(2)+1','ld(3)+1')})*ld(4)*ld(5));floor((ld(8)+32768)/65536)`;
 	const noise=`st(9,(${layer(p.sizeQ8)}));st(8,(${layer(Math.floor(p.sizeQ8/2))}));`
-		+`st(9,floor((ld(9)*${String(256-p.roughnessQ8)}+ld(8)*${String(p.roughnessQ8)}+128)/256));`
+		+`st(9,floor((ld(9)*${256-p.roughnessQ8}+ld(8)*${p.roughnessQ8}+128)/256));`
 		+'st(8,floor((54*r(X,Y)+183*g(X,Y)+19*b(X,Y)+128)/256));st(8,2*min(ld(8),255-ld(8)));';
-	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${noise}clip(${c}(X,Y)+floor((ld(9)*${String(p.amountQ8)}*ld(8)+131072)/262144),0,255))'`);
+	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${noise}clip(${c}(X,Y)+floor((ld(9)*${p.amountQ8}*ld(8)+131072)/262144),0,255))'`);
 	const operation=Object.freeze({kind:'grain-v1' as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
 	OPERATIONS.add(operation);return operation;
 }

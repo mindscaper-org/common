@@ -146,7 +146,7 @@ export function createExternalFfmpegCandidateLocator(
 				ordinals.set(pendingCandidate.source, ordinal);
 				const id = pendingCandidate.source === 'user-selected' || pendingCandidate.source === 'managed-package'
 					? pendingCandidate.source
-					: `${pendingCandidate.source}-${String(ordinal)}`;
+					: `${pendingCandidate.source}-${ordinal}`;
 				result.push(Object.freeze({ id, source: pendingCandidate.source, ...pair }));
 			}
 			return Object.freeze(result);

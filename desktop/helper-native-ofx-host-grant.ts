@@ -158,7 +158,7 @@ function inputFrames(
 	validators: HelperOfxHostGrantValidators,
 ): readonly HelperOfxInputFrameGrant[] {
 	if (!Array.isArray(value) || value.length > MAXIMUM_INPUTS) {
-		unsafe(`An OpenFX host grant admits at most ${String(MAXIMUM_INPUTS)} named inputs.`);
+		unsafe(`An OpenFX host grant admits at most ${MAXIMUM_INPUTS} named inputs.`);
 	}
 	const names = new Set<string>();
 	return Object.freeze(value.map((candidate): HelperOfxInputFrameGrant => {

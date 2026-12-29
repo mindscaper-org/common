@@ -196,7 +196,7 @@ export async function verifyLivePagesCachePolicy({
 		}
 		const response = await fetchImpl(url.href, auditRequest());
 		assert(response instanceof Response && response.status === 200,
-			`Pages cache-policy audit received HTTP ${String(response?.status)} for ${descriptor.path}`);
+			`Pages cache-policy audit received HTTP ${response?.status} for ${descriptor.path}`);
 		const accepted = acceptableCacheControl(descriptor, auditOrigin.origin);
 		assert(accepted.includes(response.headers.get('cache-control')),
 			`Pages cache-policy Cache-Control is invalid for ${descriptor.path}: expected ${accepted.join(' or ')}, `

@@ -129,7 +129,7 @@ function reviewVideoSourceFrames(value: unknown): ReviewedAssistanceSourceTimeRo
 	let priorTimeline = -1;
 	const rows = ownedArray(value, VIDEO_TIMING_ASSET_MAXIMUM_FRAMES,
 		'video source-time frames', 1).map((candidate, index) => {
-		const label = `video source-time frame ${String(index)}`;
+		const label = `video source-time frame ${index}`;
 		const frame = ownedExactRecord(candidate, SOURCE_FRAME_FIELDS, label);
 		const sourceFrame = ownedInteger(frame.sourceFrame, 0, 0xffff_ffff,
 			`${label} source ordinal`);
@@ -196,10 +196,10 @@ export function reviewOwnedFramePackPlanV1(value: unknown): AssistanceOwnedFrame
 	let priorTimeline = -1;
 	const frames = ownedArray(row.frames, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'frame-pack plan frames').map((candidate, index) => {
-		const label = `frame-pack plan frame ${String(index)}`;
+		const label = `frame-pack plan frame ${index}`;
 		const frame = ownedExactRecord(candidate, PLAN_FRAME_FIELDS, label);
 		const resultId = stableId(frame.resultId, `${label} result ID`);
-		if (resultId !== `visual-sample:${String(index)}`) {
+		if (resultId !== `visual-sample:${index}`) {
 			throw new TypeError('Frame-pack plan result identities must match exact row order.');
 		}
 		const sourceFrame = ownedInteger(frame.sourceFrame, 0, 0xffff_ffff,
@@ -234,7 +234,7 @@ export function reviewOwnedTrackedSubjectsV1(value: unknown): AssistanceTrackedS
 	let priorTick = -1n;
 	const frames = ownedArray(row.frames, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'tracked-subject frames', 1).map((candidate, index) => {
-		const label = `tracked-subject frame ${String(index)}`;
+		const label = `tracked-subject frame ${index}`;
 		const frame = ownedExactRecord(candidate, TRACKED_FRAME_FIELDS, label);
 		const sourceFrame = ownedInteger(frame.sourceFrame, 0, 0xffff_ffff, `${label} source frame`);
 		const presentationTick = canonicalTick(frame.presentationTick, `${label} presentation tick`);
@@ -267,7 +267,7 @@ export function reviewOwnedHighlightSignalsV1(value: unknown): AssistanceOwnedHi
 	const seen = new Set<string>();
 	const candidates = ownedArray(row.candidates, ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS,
 		'highlight signal candidates').map((candidate, index) => {
-		const label = `highlight signal candidate ${String(index)}`;
+		const label = `highlight signal candidate ${index}`;
 		const item = ownedExactRecord(candidate, SIGNAL_FIELDS, label);
 		const id = uniqueId(item.id, seen, label);
 		const range = timingRange(item, label);
@@ -330,7 +330,7 @@ export function reviewOwnedHighlightProposalsV1(value: unknown): AssistanceOwned
 	const seen = new Set<string>();
 	const proposals = ownedArray(row.proposals, 20, 'owned highlight proposals').map(
 		(candidate, index) => {
-			const label = `owned highlight proposal ${String(index)}`;
+			const label = `owned highlight proposal ${index}`;
 			const item = ownedExactRecord(candidate, PROPOSAL_FIELDS, label);
 			const base = rankedCandidate(item, index, seen, true);
 			const title = ownedText(item.title, 160, `${label} title`);
@@ -342,7 +342,7 @@ export function reviewOwnedHighlightProposalsV1(value: unknown): AssistanceOwned
 			const chapters = ownedArray(item.chapters, MAXIMUM_ASSISTANCE_EDITORIAL_CHAPTERS,
 				`${label} chapters`).map((chapter, chapterIndex) => {
 				const reviewed = ownedText(chapter, 160,
-					`${label} chapter ${String(chapterIndex)}`);
+					`${label} chapter ${chapterIndex}`);
 				if (reviewed !== reviewed.trim() || INVALID_TITLE.test(reviewed)) {
 					throw new TypeError(`${label} chapters must be inert, non-executable plain text.`);
 				}
@@ -393,7 +393,7 @@ function rankedCandidate(
 	seen: Set<string>,
 	proposal = false,
 ): AssistanceOwnedRankedHighlightCandidateV1 {
-	const label = `${proposal ? 'proposal' : 'ranked'} highlight candidate ${String(index)}`;
+	const label = `${proposal ? 'proposal' : 'ranked'} highlight candidate ${index}`;
 	const item = proposal ? value as Record<typeof RANKED_FIELDS[number], unknown>
 		: ownedExactRecord(value, RANKED_FIELDS, label);
 	const id = uniqueId(item.id, seen, label);
@@ -424,7 +424,7 @@ function reviewCropKeyframes(
 	const cropKeyframes = ownedArray(value, 4_096, `${label} crop keyframes`, 2)
 		.map((candidate, index) => {
 			const keyframe = ownedExactRecord(candidate, CROP_KEYFRAME_FIELDS,
-				`${label} crop keyframe ${String(index)}`);
+				`${label} crop keyframe ${index}`);
 			const sourceFrame = ownedInteger(keyframe.sourceFrame, range.sourceStartFrame,
 				range.sourceEndFrame - 1, `${label} crop source frame`);
 			if (sourceFrame <= priorFrame) throw new RangeError(`${label} crops must be ordered.`);

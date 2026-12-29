@@ -34,7 +34,7 @@ export function createExactFreezeRecordIndex(values: readonly unknown[], name: s
 			if (!slots) {
 				const pending = new Map<string, { first: number; duplicate: boolean }>();
 				for (let index = 0; index < values.length; index++) {
-					const label = `${name} ${String(index)}`;
+					const label = `${name} ${index}`;
 					const record = inspectFreezeDataRecord(values[index], label);
 					const candidateId = freezeStableId(record.id, label);
 					records.push(record); ids.push(candidateId);

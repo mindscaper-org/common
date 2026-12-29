@@ -118,9 +118,9 @@ function createReferenceModel(project: DataRecord, sampleRate: number): Referenc
 	const vertices = new Map<string, ReferenceVertex>();
 	const trackKeys = new Map<string, string>();
 	for (const [index, value] of array(data(project, 'tracks'), 'V21 PDC reference tracks').entries()) {
-		const track = record(value, `V21 PDC reference tracks[${String(index)}]`);
+		const track = record(value, `V21 PDC reference tracks[${index}]`);
 		if (optionalData(track, 'type') !== 'audio') continue;
-		const id = identifier(data(track, 'id'), `V21 PDC reference track ${String(index)}`);
+		const id = identifier(data(track, 'id'), `V21 PDC reference track ${index}`);
 		const key = `track:${id}`;
 		addVertex(vertices, key, effectHost(track, key, sampleRate));
 		trackKeys.set(id, key);
@@ -131,8 +131,8 @@ function createReferenceModel(project: DataRecord, sampleRate: number): Referenc
 			data(mixer, collectionName),
 			`V21 PDC reference mixer.${collectionName}`,
 		).entries()) {
-			const strip = record(value, `V21 PDC reference mixer.${collectionName}[${String(index)}]`);
-			const id = identifier(data(strip, 'id'), `V21 PDC reference ${collectionName} ${String(index)}`);
+			const strip = record(value, `V21 PDC reference mixer.${collectionName}[${index}]`);
+			const id = identifier(data(strip, 'id'), `V21 PDC reference ${collectionName} ${index}`);
 			const key = `mixer-node:${id}`;
 			addVertex(vertices, key, effectHost(strip, key, sampleRate));
 		}
@@ -144,15 +144,15 @@ function createReferenceModel(project: DataRecord, sampleRate: number): Referenc
 	));
 	const outputs = array(data(mixer, 'outputs'), 'V21 PDC reference outputs');
 	const outputIds = outputs.map((value, index) => identifier(
-		data(record(value, `V21 PDC reference outputs[${String(index)}]`), 'id'),
-		`V21 PDC reference output ${String(index)}`,
+		data(record(value, `V21 PDC reference outputs[${index}]`), 'id'),
+		`V21 PDC reference output ${index}`,
 	));
 	if (new Set(outputIds).size !== outputIds.length) throw new RangeError('V21 PDC reference outputs must be unique.');
 	const outputSet = new Set(outputIds);
 	const edgeIds = new Set<string>();
 	const edges = array(data(mixer, 'edges'), 'V21 PDC reference edges').map((value, index) => {
-		const edge = record(value, `V21 PDC reference edges[${String(index)}]`);
-		const id = identifier(data(edge, 'id'), `V21 PDC reference edge ${String(index)}`);
+		const edge = record(value, `V21 PDC reference edges[${index}]`);
+		const id = identifier(data(edge, 'id'), `V21 PDC reference edge ${index}`);
 		if (edgeIds.has(id)) throw new RangeError(`Duplicate V21 PDC reference edge ${id}.`);
 		edgeIds.add(id);
 		const source = endpointKey(data(edge, 'source'), vertices, `V21 PDC reference edge ${id} source`);
@@ -178,7 +178,7 @@ function effectHost(host: DataRecord, key: string, sampleRate: number): Referenc
 	let latency = 0;
 	const prefixes = new Map<string, number>();
 	for (const [index, value] of effects.entries()) {
-		const effect = record(value, `${key} effects[${String(index)}]`);
+		const effect = record(value, `${key} effects[${index}]`);
 		const idValue = optionalData(effect, 'id');
 		if (typeof idValue === 'string' && idValue.length > 0) {
 			if (prefixes.has(idValue)) throw new RangeError(`${key} contains duplicate effect ${idValue}.`);

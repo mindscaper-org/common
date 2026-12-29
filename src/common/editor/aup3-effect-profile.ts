@@ -132,7 +132,7 @@ function projectEffectRack(
 		// then omits that whole node when it sees the blob and reports it once.
 		return createMissingEffect({
 			id: typeof effect.id === 'string' && effect.id
-				? effect.id : `aup3-opaque-${String(ownerIndex)}-${String(index)}`,
+				? effect.id : `aup3-opaque-${ownerIndex}-${index}`,
 			enabled: booleanValue(effect.enabled, true),
 			missing: {
 				name: String(

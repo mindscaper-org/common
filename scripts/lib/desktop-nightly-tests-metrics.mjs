@@ -107,7 +107,7 @@ export function parseM1VideoPreviewDiagnostic(output) {
 		catch (error) { throw new Error('M1 preview diagnostic marker has malformed JSON.', { cause: error }); }
 	}
 	if (matches.length !== 1) {
-		throw new Error(`Expected exactly one M1 video preview diagnostic; received ${String(matches.length)}.`);
+		throw new Error(`Expected exactly one M1 video preview diagnostic; received ${matches.length}.`);
 	}
 	return matches[0];
 }
@@ -155,7 +155,7 @@ export function createPendingM1VideoPreviewResult(diagnosticValue, configValue) 
 	const frameIntervals = [];
 	const retainedHeapDeltas = [];
 	for (let trialIndex = 0; trialIndex < diagnostic.trials.length; trialIndex += 1) {
-		const trial = requireRecord(diagnostic.trials[trialIndex], `M1 preview trial ${String(trialIndex + 1)}`);
+		const trial = requireRecord(diagnostic.trials[trialIndex], `M1 preview trial ${trialIndex + 1}`);
 		if (trial.trial !== trialIndex + 1) throw new Error('M1 preview trial ordinals are invalid.');
 		if (!Array.isArray(trial.frameTimestampsMs) || trial.frameTimestampsMs.length !== 121
 			|| trial.frameTimestampsMs.some((value) => typeof value !== 'number' || !Number.isFinite(value))) {

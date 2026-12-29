@@ -223,7 +223,7 @@ function reviewRows(value: unknown, label: string): readonly AssistanceSemanticD
 	const ids = new Set<string>();
 	let priorFrame = -1;
 	return Object.freeze(value.map((candidate, index) => {
-		const row = exactRecord(candidate, ROW_FIELDS, `${label} row ${String(index)}`);
+		const row = exactRecord(candidate, ROW_FIELDS, `${label} row ${index}`);
 		const resultId = id(row.resultId, `${label} result ID`);
 		if (ids.has(resultId)) throw new TypeError(`The ${label} result IDs must be unique.`);
 		ids.add(resultId);

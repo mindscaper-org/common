@@ -66,7 +66,7 @@ export class ProjectRecoveryRepository {
 		});
 		for (const [index, row] of snapshot.revisions.entries()) {
 			const value = record(row);
-			candidates.push({ key: typeof value?.key === 'string' ? value.key : `revision-row-${String(index)}`,
+			candidates.push({ key: typeof value?.key === 'string' ? value.key : `revision-row-${index}`,
 				kind: 'revision', revision: revision(value?.revision), project: cloneStorageValue(value?.project) });
 		}
 		return candidates.sort((left, right) => (right.revision ?? -1) - (left.revision ?? -1)

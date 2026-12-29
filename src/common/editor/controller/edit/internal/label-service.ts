@@ -228,7 +228,7 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 				return Object.freeze({ destination, count, trackId: prepared.trackId });
 			}
 			dependencies.commit({ type: 'batch', commands: prepared.commands });
-			setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${String(count)}` });
+			setLocalizedStatus(dependencies.setStatus, dependencies.copy, 'panelMarkers', undefined, 'success', { suffix: `: ${count}` });
 			return Object.freeze({ destination, count });
 		} finally {
 			ownership.task.finish();

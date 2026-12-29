@@ -59,6 +59,6 @@ function assertReadable(record: RawPcmSpoolRecord): void {
 }
 function checkedIndex(record: RawPcmSpoolRecord, value: number): number {
 	const index = normalizeRawPcmSpoolChunkIndex(value);
-	if (index >= record.chunkCount) throw new RangeError(`Raw PCM spool chunk ${String(index)} is outside its prefix.`);
+	if (index >= record.chunkCount) throw new RangeError(`Raw PCM spool chunk ${index} is outside its prefix.`);
 	return index;
 }

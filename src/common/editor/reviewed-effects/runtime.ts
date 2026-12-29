@@ -156,7 +156,7 @@ export class ReviewedEffectWasmRuntime {
 			throw reviewedEffectError('PROCESSING_FAILED', 'Reviewed effect WASM trapped while processing audio.', error);
 		}
 		if (status !== 0) {
-			throw reviewedEffectError('PROCESSING_FAILED', `Reviewed effect WASM returned status ${String(status)}.`);
+			throw reviewedEffectError('PROCESSING_FAILED', `Reviewed effect WASM returned status ${status}.`);
 		}
 		if (memory.buffer.byteLength > this.package.manifest.resources.maximumMemoryPages * WASM_PAGE_BYTES) {
 			throw reviewedEffectError('WASM_LIMIT', 'Reviewed effect WASM exceeded its memory page limit.');

@@ -116,7 +116,7 @@ export function validateM4B2KeyframeConsumerLedger(value, expected, path) {
 	const expectedRenderedEntryCount = outcome === 'rendered' || outcome === 'substituted' ? 1 : 0;
 	if (ledger.renderReport.renderedEntryCount !== expectedRenderedEntryCount) {
 		throw new Error(
-			`${path}.renderReport.renderedEntryCount must be exactly ${String(expectedRenderedEntryCount)} for its keyed outcome.`,
+			`${path}.renderReport.renderedEntryCount must be exactly ${expectedRenderedEntryCount} for its keyed outcome.`,
 		);
 	}
 	if (outcome === 'fallback' && ledger.renderReport.status !== 'fallback') {

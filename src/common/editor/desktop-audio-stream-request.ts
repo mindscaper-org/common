@@ -60,7 +60,7 @@ export async function stagedDesktopWavPcm(file: Blob, format: DesktopAudioCodecF
 	const byteLength = descriptor.frameCount * media.channelCount * Float32Array.BYTES_PER_ELEMENT;
 	if (!Number.isSafeInteger(byteLength) || byteLength < 1) {
 		throw unsupported(
-			`The staged WAV requires an invalid interleaved PCM byte count: ${String(byteLength)}.`,
+			`The staged WAV requires an invalid interleaved PCM byte count: ${byteLength}.`,
 		);
 	}
 	const input = new Uint8Array(byteLength);

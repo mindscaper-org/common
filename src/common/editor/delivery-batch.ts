@@ -149,7 +149,7 @@ function resolveTarget(
 	mode: DeliveryBatchMode,
 ): ResolvedTarget {
 	if (!target || !DELIVERY_BATCH_TARGET_KINDS.includes(target.kind)) {
-		throw new DeliveryBatchError(`Unsupported delivery batch target: ${String(target?.kind)}.`);
+		throw new DeliveryBatchError(`Unsupported delivery batch target: ${target?.kind}.`);
 	}
 	if (target.kind === 'region') {
 		const id = requiredId(target, 'region');

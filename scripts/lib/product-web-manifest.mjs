@@ -111,7 +111,7 @@ export function productInstallScreenshots(productId) {
 	if (!productInstallFeatures(productId).screenshots) return [];
 	return INSTALL_SCREENSHOTS.map(({ formFactor, width, height, label }) => ({
 		src: `${INSTALL_SCREENSHOT_DIRECTORY}/${productId}-${formFactor}.png`,
-		sizes: `${String(width)}x${String(height)}`,
+		sizes: `${width}x${height}`,
 		type: 'image/png',
 		form_factor: formFactor,
 		label,

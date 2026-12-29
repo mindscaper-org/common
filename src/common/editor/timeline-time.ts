@@ -236,7 +236,7 @@ export function validateBreakpointMap(map: BreakpointMap): true {
 		throw new TypeError('A breakpoint map with a supported feature is required.');
 	}
 	if (!Array.isArray(map.points) || map.points.length < 2 || map.points.length > MAX_BREAKPOINTS) {
-		throw new RangeError(`A breakpoint map requires 2 through ${String(MAX_BREAKPOINTS)} points.`);
+		throw new RangeError(`A breakpoint map requires 2 through ${MAX_BREAKPOINTS} points.`);
 	}
 	const points = map.points.map((point, index) => normalizeBreakpoint(point, index));
 	for (let index = 0; index < points.length - 1; index += 1) {
@@ -304,7 +304,7 @@ export function validatedHoldTempoEvents(
 	for (const [index, event] of events.entries()) {
 		const beat = bigFraction(event.beat);
 		const bpm = readTempo(event.bpm);
-		if (bpm.numerator <= 0n) throw new RangeError(`tempoMap.events[${String(index)}].bpm must be positive.`);
+		if (bpm.numerator <= 0n) throw new RangeError(`tempoMap.events[${index}].bpm must be positive.`);
 		if (index === 0 && beat.numerator !== 0n) throw new RangeError('The first tempo event must begin at beat zero.');
 		if (previous && compareFractions(previous, beat) >= 0) {
 			throw new RangeError('Tempo event beats must be strictly increasing.');
@@ -325,7 +325,7 @@ export function validatedHoldTempoEvents(
 }
 function normalizeBreakpoint(point: Breakpoint, index: number): Readonly<{ outer: BigFraction; source: BigFraction; mode: BreakpointMode }> {
 	if (!point || typeof point !== 'object' || !['forward', 'freeze', 'reverse'].includes(point.mode)) {
-		throw new TypeError(`breakpoint[${String(index)}] is invalid.`);
+		throw new TypeError(`breakpoint[${index}] is invalid.`);
 	}
 	return Object.freeze({
 		outer: bigFraction(point.outer),
@@ -346,8 +346,8 @@ function evaluateIntegerRatio(
 	policy: TimeRoundingPolicy,
 	direction?: TimeRoundingDirection,
 ): number {
-	const numerators = numeratorFactors.map((factor, index) => safeInteger(factor, `numeratorFactors[${String(index)}]`));
-	const denominators = denominatorFactors.map((factor, index) => positiveSafeInteger(factor, `denominatorFactors[${String(index)}]`));
+	const numerators = numeratorFactors.map((factor, index) => safeInteger(factor, `numeratorFactors[${index}]`));
+	const denominators = denominatorFactors.map((factor, index) => positiveSafeInteger(factor, `denominatorFactors[${index}]`));
 	let sign = 1;
 	for (const [index, numerator] of numerators.entries()) {
 		if (numerator < 0) sign *= -1;

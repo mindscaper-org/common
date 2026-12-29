@@ -158,7 +158,7 @@ function nullableBurn(
 	const name = 'unified V15 caption burn plan';
 	const row = readClosedDomainRecord(value, name, BURN_FIELDS);
 	const ids = readClosedDomainArray(field(row, 'fontSubsetIds', name), `${name}.fontSubsetIds`, 0, 256)
-		.map((id, index) => stableId(id, `${name}.fontSubsetIds[${String(index)}]`));
+		.map((id, index) => stableId(id, `${name}.fontSubsetIds[${index}]`));
 	// Code-unit order, matching the adapter's own Array#sort: an admission
 	// contract must not depend on the validator's ICU locale, and the producer
 	// and validator must agree the day a case-diverging subset ID exists.

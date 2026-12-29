@@ -225,9 +225,9 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 				&& decodedHeight === asset.presentedHeight;
 			if (!matchesDecoded && !matchesDisplay && !matchesPresented) {
 				throw new RangeError(
-					`Offline video decoded geometry ${String(decodedWidth)}x${String(decodedHeight)} `
-					+ `does not match admitted decoded ${String(asset.decodedWidth)}x${String(asset.decodedHeight)} `
-					+ `or display ${String(asset.displayWidth)}x${String(asset.displayHeight)} dimensions.`,
+					`Offline video decoded geometry ${decodedWidth}x${decodedHeight} `
+					+ `does not match admitted decoded ${asset.decodedWidth}x${asset.decodedHeight} `
+					+ `or display ${asset.displayWidth}x${asset.displayHeight} dimensions.`,
 				);
 			}
 			if (!Number.isFinite(video.duration) || video.duration <= 0) {
@@ -496,7 +496,7 @@ function data(value: object, key: string, name: string): unknown {
 
 function boundedTimeout(value: unknown): number {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > MAXIMUM_TIMEOUT_MS) {
-		throw new RangeError(`Offline video timeoutMs must be between 1 and ${String(MAXIMUM_TIMEOUT_MS)}.`);
+		throw new RangeError(`Offline video timeoutMs must be between 1 and ${MAXIMUM_TIMEOUT_MS}.`);
 	}
 	return Number(value);
 }

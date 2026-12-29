@@ -44,15 +44,15 @@ export function resolveRangeSequenceGeometry(
 	const sampleRate = positiveSafeInteger(project.sampleRate, 'project.sampleRate');
 	const tracks = recordArray(project.tracks, 'project.tracks');
 	const trackById = new Map(tracks.map((track, index) => [
-		stableId(track.id, `project.tracks[${String(index)}].id`),
+		stableId(track.id, `project.tracks[${index}].id`),
 		track,
 	]));
 	const targetSet = new Set(targetTrackIds);
 	const sequences = recordArray(project.sequences, 'project.sequences').flatMap((sequence, index) => {
-		const sequenceId = stableId(sequence.id, `project.sequences[${String(index)}].id`);
+		const sequenceId = stableId(sequence.id, `project.sequences[${index}].id`);
 		const sequenceTrackIds = canonicalStringArray(
 			sequence.trackIds,
-			`project.sequences[${String(index)}].trackIds`,
+			`project.sequences[${index}].trackIds`,
 		);
 		const mediaTrackIds = sequenceTrackIds.filter((trackId) => {
 			const track = trackById.get(trackId);
@@ -109,14 +109,14 @@ function rationalRate(value: unknown, name: string): RationalRate {
 
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	return value.map((candidate, index) => dataRecord(candidate, `${name}[${String(index)}]`));
+	return value.map((candidate, index) => dataRecord(candidate, `${name}[${index}]`));
 }
 
 function canonicalStringArray(value: unknown, name: string): string[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	const seen = new Set<string>();
 	return value.map((candidate, index) => {
-		const result = stableId(candidate, `${name}[${String(index)}]`);
+		const result = stableId(candidate, `${name}[${index}]`);
 		if (seen.has(result)) throw new RangeError(`${name} cannot contain duplicate IDs.`);
 		seen.add(result);
 		return result;

@@ -151,7 +151,7 @@ function speakersForSegments(
 		}
 	}
 	return Object.freeze(selectedIds.map((speakerId) => speakerId === null
-		? null : `Speaker ${String(speakerId + 1)}`));
+		? null : `Speaker ${speakerId + 1}`));
 }
 
 function firstIntervalEndingAfter(intervals: readonly ScaledInterval[], start: bigint): number {

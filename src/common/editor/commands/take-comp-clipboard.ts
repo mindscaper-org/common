@@ -91,7 +91,7 @@ export function createTakeCompClipboardGroups(
 	const startFrame = nonNegativeInteger(options.startFrame, 'clipboard startFrame');
 	const endFrame = nonNegativeInteger(options.endFrame, 'clipboard endFrame');
 	if (endFrame <= startFrame) throw new RangeError('Clipboard take range must have positive extent.');
-	const trackIds = new Set(options.trackIds.map((id, index) => stableId(id, `trackIds[${String(index)}]`)));
+	const trackIds = new Set(options.trackIds.map((id, index) => stableId(id, `trackIds[${index}]`)));
 	const groups = createTakeCompDocumentGroupsV17(project.takeGroups, project);
 	return normalizeTakeCompClipboardGroups(groups.flatMap((group) => {
 		if (!trackIds.has(group.trackId)) return [];
@@ -145,7 +145,7 @@ export function normalizeTakeCompClipboardGroups(value: unknown): readonly Clipb
 	const groups = values.map((entry, index) => normalizeGroup(entry, index, identities, () => {
 		identityCount += 1;
 		if (identityCount > TAKE_COMP_MAXIMUM_ENTITIES) {
-			throw new RangeError(`Clipboard take graph exceeds ${String(TAKE_COMP_MAXIMUM_ENTITIES)} identities.`);
+			throw new RangeError(`Clipboard take graph exceeds ${TAKE_COMP_MAXIMUM_ENTITIES} identities.`);
 		}
 	}));
 	groups.sort((left, right) => compareText(left.sourceSequenceId, right.sourceSequenceId)
@@ -170,7 +170,7 @@ export function assertTakeCompClipboardTrackOwnership(
 	tracksValue: unknown,
 ): void {
 	const tracks = denseArray(tracksValue, 'clipboard.tracks', 100_000).map((value, index) => (
-		record(value, `clipboard.tracks[${String(index)}]`)
+		record(value, `clipboard.tracks[${index}]`)
 	));
 	const bySource = new Map<unknown, DataRecord | null>();
 	for (const track of tracks) {
@@ -290,7 +290,7 @@ function normalizeGroup(
 	identities: Set<string>,
 	countIdentity: () => void,
 ): ClipboardTakeGroup {
-	const name = `clipboard.takeGroups[${String(index)}]`;
+	const name = `clipboard.takeGroups[${index}]`;
 	const group = closedRecord(value, name, GROUP_KEYS);
 	const key = identity(group.key, `${name}.key`, identities, countIdentity);
 	const sourceSequenceId = stableId(group.sourceSequenceId, `${name}.sourceSequenceId`);
@@ -299,14 +299,14 @@ function normalizeGroup(
 	const endOffsetFrame = nonNegativeInteger(group.endOffsetFrame, `${name}.endOffsetFrame`);
 	if (endOffsetFrame <= startOffsetFrame) throw new RangeError(`${name} must have positive extent.`);
 	const lanes = denseArray(group.lanes, `${name}.lanes`, TAKE_COMP_MAXIMUM_ENTITIES).map((entry, laneIndex) => {
-		const lane = closedRecord(entry, `${name}.lanes[${String(laneIndex)}]`, LANE_KEYS);
-		return { key: identity(lane.key, `${name}.lanes[${String(laneIndex)}].key`, identities, countIdentity) };
+		const lane = closedRecord(entry, `${name}.lanes[${laneIndex}]`, LANE_KEYS);
+		return { key: identity(lane.key, `${name}.lanes[${laneIndex}].key`, identities, countIdentity) };
 	});
 	const laneOrder = denseArray(group.laneOrder, `${name}.laneOrder`, TAKE_COMP_MAXIMUM_ENTITIES)
-		.map((laneKey, laneIndex) => stableId(laneKey, `${name}.laneOrder[${String(laneIndex)}]`));
+		.map((laneKey, laneIndex) => stableId(laneKey, `${name}.laneOrder[${laneIndex}]`));
 	const takesByKey = new Map<string, ClipboardTake>();
 	const takes = denseArray(group.takes, `${name}.takes`, TAKE_COMP_MAXIMUM_ENTITIES).map((entry, takeIndex) => {
-		const takeName = `${name}.takes[${String(takeIndex)}]`;
+		const takeName = `${name}.takes[${takeIndex}]`;
 		const take = closedRecord(entry, takeName, TAKE_KEYS);
 		const normalized = {
 			key: identity(take.key, `${takeName}.key`, identities, countIdentity),
@@ -325,7 +325,7 @@ function normalizeGroup(
 		return normalized;
 	});
 	const regions = denseArray(group.compRegions, `${name}.compRegions`, TAKE_COMP_MAXIMUM_ENTITIES).map((entry, regionIndex) => {
-		const regionName = `${name}.compRegions[${String(regionIndex)}]`;
+		const regionName = `${name}.compRegions[${regionIndex}]`;
 		const region = closedRecord(entry, regionName, REGION_KEYS);
 		const normalized = {
 			key: identity(region.key, `${regionName}.key`, identities, countIdentity),

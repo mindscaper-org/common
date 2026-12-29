@@ -40,7 +40,7 @@ export function compileAutomationLaneEventsV21(
 	const events: ScheduledParameterEvent[] = [];
 	visitAutomationLaneEvents(value, options, event => {
 		if (events.length >= maximumEvents) {
-			throw new RangeError(`Automation scheduling exceeds its ${String(maximumEvents)}-event ceiling.`);
+			throw new RangeError(`Automation scheduling exceeds its ${maximumEvents}-event ceiling.`);
 		}
 		events.push(event);
 	});
@@ -262,7 +262,7 @@ function boundedMaximumEvents(value: unknown): number {
 	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21) {
 		throw new RangeError(
-			`maximumEvents must be from 1 through ${String(AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21)}.`,
+			`maximumEvents must be from 1 through ${AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21}.`,
 		);
 	}
 	return Number(maximum);

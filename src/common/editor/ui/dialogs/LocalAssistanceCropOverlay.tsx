@@ -42,9 +42,9 @@ export default function DraggableCropOverlay({ crop, label, onCrop }: Readonly<{
 		onLostPointerCapture={(event) => {
 			if (activePointer.current === event.pointerId) activePointer.current = null;
 		}}
-		><span style={{ left: `${String(crop.left * 100)}%`, top: `${String(crop.top * 100)}%`,
-			width: `${String((1 - crop.left - crop.right) * 100)}%`,
-			height: `${String((1 - crop.top - crop.bottom) * 100)}%` }} /></div>;
+		><span style={{ left: `${crop.left * 100}%`, top: `${crop.top * 100}%`,
+			width: `${(1 - crop.left - crop.right) * 100}%`,
+			height: `${(1 - crop.top - crop.bottom) * 100}%` }} /></div>;
 }
 
 function boundedPosition(value: number, extent: number): number {

@@ -426,7 +426,7 @@ function currentPlayheadFrame(controller: FreesoundPanelController): number {
 function durationLabel(value: number): string {
 	const seconds = Math.max(0, Math.round(value));
 	const minutes = Math.floor(seconds / 60);
-	return `${String(minutes)}:${String(seconds % 60).padStart(2, '0')}`;
+	return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {

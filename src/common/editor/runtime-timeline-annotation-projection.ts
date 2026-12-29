@@ -111,7 +111,7 @@ function collectionProjectionContext(
 	}
 	if (annotations.length > AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations) {
 		throw new RangeError(
-			`project.timelineAnnotations cannot exceed ${String(AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations)} annotations.`,
+			`project.timelineAnnotations cannot exceed ${AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations} annotations.`,
 		);
 	}
 	const sequenceOrder = projectSequenceOrder(project);
@@ -324,7 +324,7 @@ function projectSequenceOrder(project: RuntimeTimelineAnnotationProject): Readon
 	if (!Array.isArray(project.sequences)) throw new TypeError('project.sequences must be an array.');
 	const order = new Map<string, number>();
 	for (const [index, sequence] of project.sequences.entries()) {
-		const id = stableId(sequence?.id, `project.sequences[${String(index)}].id`);
+		const id = stableId(sequence?.id, `project.sequences[${index}].id`);
 		if (order.has(id)) throw new RangeError(`project.sequences contains duplicate sequence ID: ${id}.`);
 		order.set(id, index);
 	}

@@ -50,7 +50,7 @@ export function projectBoolean(value: unknown, name: string): boolean {
 
 export function projectSafeInteger(value: unknown, minimum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
-		throw new RangeError(`${name} must be a safe integer greater than or equal to ${String(minimum)}.`);
+		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
 	}
 	return Number(value);
 }
@@ -62,7 +62,7 @@ export function projectFiniteInRange(
 	name: string,
 ): number {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
-		throw new RangeError(`${name} must be between ${String(minimum)} and ${String(maximum)}.`);
+		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return value;
 }
@@ -85,7 +85,7 @@ export function projectTimestamp(value: unknown, name: string): string {
 
 export function projectUniqueStrings(value: unknown, name: string): readonly string[] {
 	const values = projectArray(value, name).map((item, index) => (
-		projectString(item, `${name}[${String(index)}]`)
+		projectString(item, `${name}[${index}]`)
 	));
 	if (new Set(values).size !== values.length) {
 		throw new RangeError(`${name} cannot contain duplicate IDs.`);
@@ -96,8 +96,8 @@ export function projectUniqueStrings(value: unknown, name: string): readonly str
 export function projectUniqueIds(values: readonly unknown[], name: string): void {
 	const ids = new Set<string>();
 	for (const [index, value] of values.entries()) {
-		const item = projectRecord(value, `${name}[${String(index)}]`);
-		const id = projectString(item.id, `${name}[${String(index)}].id`);
+		const item = projectRecord(value, `${name}[${index}]`);
+		const id = projectString(item.id, `${name}[${index}].id`);
 		if (ids.has(id)) throw new RangeError(`${name} cannot contain duplicate ID: ${id}.`);
 		ids.add(id);
 	}
@@ -107,9 +107,9 @@ export function validateProjectEnvelope(value: unknown, name: string): void {
 	const points = projectArray(value, name);
 	let previousFrame = -1;
 	for (const [index, value] of points.entries()) {
-		const point = projectRecord(value, `${name}[${String(index)}]`);
-		const frame = projectSafeInteger(point.frame, 0, `${name}[${String(index)}].frame`);
-		projectFiniteInRange(point.value, 0, 16, `${name}[${String(index)}].value`);
+		const point = projectRecord(value, `${name}[${index}]`);
+		const frame = projectSafeInteger(point.frame, 0, `${name}[${index}].frame`);
+		projectFiniteInRange(point.value, 0, 16, `${name}[${index}].value`);
 		if (frame <= previousFrame) throw new RangeError(`${name} points must use strictly increasing frames.`);
 		previousFrame = frame;
 	}

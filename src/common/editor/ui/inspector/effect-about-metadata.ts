@@ -93,7 +93,7 @@ export function effectAboutMetadata(
 		add('identifier', effect.context?.stablePluginId);
 		add('compatibility', descriptor?.compatibility);
 		if (Number.isSafeInteger(descriptor?.latencyFrames) && (descriptor?.latencyFrames ?? -1) >= 0) {
-			fields.push({ key: 'latency', value: `${String(descriptor!.latencyFrames)} frames` });
+			fields.push({ key: 'latency', value: `${descriptor!.latencyFrames} frames` });
 		}
 	} else if (type === 'missing') {
 		add('identifier', effect.missing?.nativeId);

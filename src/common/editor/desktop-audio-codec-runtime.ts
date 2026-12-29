@@ -389,7 +389,7 @@ async function boundedInputBytes(value: Blob | ArrayBuffer | ArrayBufferView, si
 	throwIfAborted(signal);
 	const byteLength = value instanceof Blob ? value.size : value.byteLength;
 	const limit = DESKTOP_AUDIO_CODEC_IPC_MAXIMUM_ACTIVE_INPUT_BYTES;
-	if (byteLength > limit) throw new RangeError(`The desktop audio decode input exceeds ${String(limit / 1024 ** 2)} MiB.`);
+	if (byteLength > limit) throw new RangeError(`The desktop audio decode input exceeds ${limit / 1024 ** 2} MiB.`);
 	if (value instanceof Blob) {
 		if (!Number.isSafeInteger(value.size) || value.size < 1) {
 			throw new RangeError('The desktop audio decode input must have a positive safe byte count.');

@@ -210,10 +210,10 @@ async function launchTargetChild(options: Readonly<{
 		const brokerFd = 6;
 		const executableFd = 7;
 		const arguments_ = [
-			'--enforcement-fd=3', `--profile-fd=${String(profileFd)}`,
-			`--broker-policy-fd=${String(brokerFd)}`, `--executable-fd=${String(executableFd)}`,
-			`--maximum-duration-ms=${String(request.resourcePolicy.maximumJobDurationMs)}`,
-			`--maximum-rss-bytes=${String(request.resourcePolicy.maximumRssBytes)}`,
+			'--enforcement-fd=3', `--profile-fd=${profileFd}`,
+			`--broker-policy-fd=${brokerFd}`, `--executable-fd=${executableFd}`,
+			`--maximum-duration-ms=${request.resourcePolicy.maximumJobDurationMs}`,
+			`--maximum-rss-bytes=${request.resourcePolicy.maximumRssBytes}`,
 		];
 		if (options.target.startsWith('win-')) {
 			arguments_.push(`--authority-profile=${windowsAuthorityProfile(
@@ -221,20 +221,20 @@ async function launchTargetChild(options: Readonly<{
 			)}`);
 		}
 		let inheritedFd = 8;
-		if (separateWorkloadPayload) arguments_.push(`--read-execute-fd=${String(inheritedFd++)}`);
-		for (const _artifact of request.runtimeClosure) arguments_.push(`--read-execute-fd=${String(inheritedFd++)}`);
+		if (separateWorkloadPayload) arguments_.push(`--read-execute-fd=${inheritedFd++}`);
+		for (const _artifact of request.runtimeClosure) arguments_.push(`--read-execute-fd=${inheritedFd++}`);
 		for (const [kind, grants] of [
 			['read-only', request.readOnly], ['read-execute', request.readExecute], ['write-only', request.writeOnly],
-		] as const) for (const _grant of grants) arguments_.push(`--${kind}-fd=${String(inheritedFd++)}`);
+		] as const) for (const _grant of grants) arguments_.push(`--${kind}-fd=${inheritedFd++}`);
 		const extraInputSourceFd = request.extraInput === null ? null : 4 + artifactHandles.length;
-		if (extraInputSourceFd !== null) arguments_.push(`--extra-input-fd=${String(extraInputSourceFd)}`);
+		if (extraInputSourceFd !== null) arguments_.push(`--extra-input-fd=${extraInputSourceFd}`);
 		arguments_.push('--', 'native-isolated-child', ...request.arguments);
 		const stdio = [
 			request.framedControl === null ? request.stdin : 'pipe', 'pipe', 'pipe', 'pipe',
 			...artifactHandles.map(({ fd }) => fd), ...(extraInputSourceFd === null ? [] : ['pipe']),
 		] as SpawnOptions['stdio'];
 		const command = options.target.startsWith('linux-')
-			? `/proc/self/fd/${String(launcherFd)}` : options.artifacts.launcher.path;
+			? `/proc/self/fd/${launcherFd}` : options.artifacts.launcher.path;
 		child = options.spawn(command, arguments_, {
 			stdio, shell: false, windowsHide: true,
 			// Node injects its ambient coverage path unless the option owns this key.

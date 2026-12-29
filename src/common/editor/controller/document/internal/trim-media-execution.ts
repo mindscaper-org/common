@@ -74,7 +74,7 @@ export async function executeTrimMediaCopy(
 		written.push(inputPath);
 		const probe = await runtime.exec(buildFfmpegVideoTimingProbeArgs(inputPath), signalOptions);
 		if (probe.exitCode !== 0) {
-			throw new Error(`Reading the source's keyframes exited with ${String(probe.exitCode)}.`);
+			throw new Error(`Reading the source's keyframes exited with ${probe.exitCode}.`);
 		}
 		const keyframes = parseFfmpegVideoKeyframeLogs(probe.logs);
 		const sourcePictures = ffmpegVideoHasBPictures(probe.logs) ? ffmpegVideoPictureChecksums(probe.logs) : null;
@@ -82,7 +82,7 @@ export async function executeTrimMediaCopy(
 
 		const parts: string[] = [];
 		for (const [index, run] of runs.entries()) {
-			const partPath = `${inputPath}.part-${String(index)}.${request.extension}`;
+			const partPath = `${inputPath}.part-${index}.${request.extension}`;
 			written.push(partPath);
 			const cut = await runtime.exec(buildTrimMediaCutArgs({
 				inputPath,
@@ -93,7 +93,7 @@ export async function executeTrimMediaCopy(
 				outputPath: partPath,
 			}), signalOptions);
 			if (cut.exitCode !== 0) {
-				throw new Error(`Copying a retained run exited with ${String(cut.exitCode)}.`);
+				throw new Error(`Copying a retained run exited with ${cut.exitCode}.`);
 			}
 			parts.push(partPath);
 		}
@@ -107,13 +107,13 @@ export async function executeTrimMediaCopy(
 			listPath, container: request.container, outputPath,
 		}), signalOptions);
 		if (joined.exitCode !== 0) {
-			throw new Error(`Joining the retained runs exited with ${String(joined.exitCode)}.`);
+			throw new Error(`Joining the retained runs exited with ${joined.exitCode}.`);
 		}
 		const frameCount = runs.reduce((sum, run) => sum + (run.endFrame - run.startFrame), 0);
 		if (sourcePictures) {
 			const verified = await runtime.exec(buildFfmpegVideoTimingProbeArgs(outputPath), signalOptions);
 			if (verified.exitCode !== 0) {
-				throw new Error(`Verifying the trimmed video exited with ${String(verified.exitCode)}.`);
+				throw new Error(`Verifying the trimmed video exited with ${verified.exitCode}.`);
 			}
 			verifyCopiedPictures(sourcePictures, ffmpegVideoPictureChecksums(verified.logs), runs, frameCount);
 		}
@@ -159,13 +159,13 @@ function verifyCopiedPictures(
 	frameCount: number,
 ): void {
 	if (output.length !== frameCount) {
-		throw new Error(`The trimmed video contains ${String(output.length)} of ${String(frameCount)} expected pictures.`);
+		throw new Error(`The trimmed video contains ${output.length} of ${frameCount} expected pictures.`);
 	}
 	let outputOrdinal = 0;
 	for (const { startFrame, endFrame } of runs) {
 		for (let sourceOrdinal = startFrame; sourceOrdinal < endFrame; sourceOrdinal += 1, outputOrdinal += 1) {
 			if (source[sourceOrdinal] !== output[outputOrdinal]) {
-				throw new Error(`The trimmed video picture ${String(outputOrdinal)} differs from source picture ${String(sourceOrdinal)}.`);
+				throw new Error(`The trimmed video picture ${outputOrdinal} differs from source picture ${sourceOrdinal}.`);
 			}
 		}
 	}

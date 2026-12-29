@@ -75,7 +75,7 @@ export async function passEvidenceFromStoredCapture(
 		while (sample < span.endSample) {
 			const passIndex = Math.floor((sample - seed.loopStartSample) / seed.loopSampleCount);
 			if (passIndex >= TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES) {
-				throw new RangeError(`Cycle capture exceeds ${String(TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES)} passes.`);
+				throw new RangeError(`Cycle capture exceeds ${TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES} passes.`);
 			}
 			if (!accumulator) accumulator = new PcmEvidenceAccumulator(seed.source.channelCount, seed.source.chunkFrames);
 			if (passIndex !== evidence.length) throw new Error('Committed capture pass evidence lost sequential ownership.');

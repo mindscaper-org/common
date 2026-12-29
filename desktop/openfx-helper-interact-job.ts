@@ -256,7 +256,7 @@ async function successfulResult(
 		throw new Error('The OpenFX host exceeded its 16 MiB control-output bound.');
 	}
 	if (result.exitCode !== 0) {
-		throw new Error(`The OpenFX ${label} process failed with code ${String(result.exitCode)}.`);
+		throw new Error(`The OpenFX ${label} process failed with code ${result.exitCode}.`);
 	}
 	return result;
 }

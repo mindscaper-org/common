@@ -209,7 +209,7 @@ function reviewRows(value: unknown, label: string): readonly AssistanceSemanticI
 	}
 	const seen = new Set<string>();
 	return Object.freeze(value.map((candidate, index) => {
-		const row = exactRecord(candidate, ROW_FIELDS, `${label} semantic row ${String(index)}`);
+		const row = exactRecord(candidate, ROW_FIELDS, `${label} semantic row ${index}`);
 		const resultId = stableId(row.resultId, `${label} result ID`);
 		if (seen.has(resultId)) throw new TypeError(`The ${label} semantic index repeats a result ID.`);
 		seen.add(resultId);

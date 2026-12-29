@@ -86,7 +86,7 @@ export async function recoverAudacityProjectWithPages(database: unknown, file: R
 		const blocks = validation.recovery.usedPageBlocks;
 		if (blocks) addAup4CompatibilityItem(validation.compatibilityReport, { code: 'RECOVERED_SQLITE_PAGE_AUDIO', severity: 'warning', disposition: 'converted',
 			scope: { kind: 'project' }, data: { blocks },
-			message: `Readable audio prefixes in ${String(blocks)} damaged SQLite blocks were recovered from live database pages. Unreadable tails remain silence; the original file is unchanged.` });
+			message: `Readable audio prefixes in ${blocks} damaged SQLite blocks were recovered from live database pages. Unreadable tails remain silence; the original file is unchanged.` });
 	}
 	context.checkCancelled();
 	return { validation, readSamples };

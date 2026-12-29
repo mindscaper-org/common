@@ -60,18 +60,18 @@ export function projectTrackFolderMediaStateV12<Project extends object>(project:
 		'track folder media project.sequences',
 		TRACK_HIERARCHY_V12_LIMITS.maximumSequences,
 	).map((value, index) => {
-		const sequence = dataRecord(value, `track folder media project.sequences[${String(index)}]`);
+		const sequence = dataRecord(value, `track folder media project.sequences[${index}]`);
 		return {
-			id: requiredOwnData(sequence, 'id', `track folder media project.sequences[${String(index)}]`),
+			id: requiredOwnData(sequence, 'id', `track folder media project.sequences[${index}]`),
 			trackNodes: requiredOwnData(
 				sequence,
 				'trackNodes',
-				`track folder media project.sequences[${String(index)}]`,
+				`track folder media project.sequences[${index}]`,
 			),
 			trackIds: requiredOwnData(
 				sequence,
 				'trackIds',
-				`track folder media project.sequences[${String(index)}]`,
+				`track folder media project.sequences[${index}]`,
 			),
 		};
 	});
@@ -84,8 +84,8 @@ export function projectTrackFolderMediaStateV12<Project extends object>(project:
 	}
 	const inheritedMuteTracks = new Set<string>();
 	const projectedTracks = tracks.map((value, index) => {
-		const track = dataRecord(value, `track folder media project.tracks[${String(index)}]`);
-		const id = requiredOwnData(track, 'id', `track folder media project.tracks[${String(index)}]`);
+		const track = dataRecord(value, `track folder media project.tracks[${index}]`);
+		const id = requiredOwnData(track, 'id', `track folder media project.tracks[${index}]`);
 		if (typeof id !== 'string') throw new TypeError('A projected track ID must be a string.');
 		const state = stateByTrackId.get(id);
 		if (!state || state.kind !== 'track') throw new ReferenceError(`Missing projected track state for ${id}.`);
@@ -167,7 +167,7 @@ function mediaProjectionLineage(project: DataRecord): string {
 		'track folder media projection lineage.trackFolders',
 		TRACK_FOLDER_V12_LIMITS.maximumFolders,
 	).map((value, index) => {
-		const name = `track folder media projection lineage.trackFolders[${String(index)}]`;
+		const name = `track folder media projection lineage.trackFolders[${index}]`;
 		const folder = dataRecord(value, name);
 		return ['id', 'name', 'collapsed', 'height', 'hidden', 'mute', 'solo']
 			.map((key) => lineagePrimitive(requiredOwnData(folder, key, name), `${name}.${key}`));
@@ -178,14 +178,14 @@ function mediaProjectionLineage(project: DataRecord): string {
 		'track folder media projection lineage.sequences',
 		TRACK_HIERARCHY_V12_LIMITS.maximumSequences,
 	).map((value, index) => {
-		const name = `track folder media projection lineage.sequences[${String(index)}]`;
+		const name = `track folder media projection lineage.sequences[${index}]`;
 		const sequence = dataRecord(value, name);
 		const nodes = canonicalArray(
 			requiredOwnData(sequence, 'trackNodes', name),
 			`${name}.trackNodes`,
 			TRACK_HIERARCHY_V12_LIMITS.maximumNodes - nodeCount,
 		).map((nodeValue, nodeIndex) => {
-			const nodeName = `${name}.trackNodes[${String(nodeIndex)}]`;
+			const nodeName = `${name}.trackNodes[${nodeIndex}]`;
 			const node = dataRecord(nodeValue, nodeName);
 			return ['kind', 'id', 'parentFolderId']
 				.map((key) => lineagePrimitive(requiredOwnData(node, key, nodeName), `${nodeName}.${key}`));
@@ -195,7 +195,7 @@ function mediaProjectionLineage(project: DataRecord): string {
 			requiredOwnData(sequence, 'trackIds', name),
 			`${name}.trackIds`,
 			TRACK_HIERARCHY_V12_LIMITS.maximumNodes,
-		).map((id, trackIndex) => lineagePrimitive(id, `${name}.trackIds[${String(trackIndex)}]`));
+		).map((id, trackIndex) => lineagePrimitive(id, `${name}.trackIds[${trackIndex}]`));
 		return [
 			lineagePrimitive(requiredOwnData(sequence, 'id', name), `${name}.id`),
 			nodes,
@@ -215,9 +215,9 @@ function mediaProjectionLineage(project: DataRecord): string {
 
 function trackAudibilityFingerprint(tracks: readonly unknown[]): string {
 	return JSON.stringify(tracks.map((value, index) => {
-		const track = dataRecord(value, `track folder media cache.tracks[${String(index)}]`);
+		const track = dataRecord(value, `track folder media cache.tracks[${index}]`);
 		return ['id', 'type', 'mute', 'solo', 'hidden', 'laneGroupId'].map((key) => {
-			const entry = optionalOwnData(track, key, `track folder media cache.tracks[${String(index)}]`);
+			const entry = optionalOwnData(track, key, `track folder media cache.tracks[${index}]`);
 			return entry === undefined || entry === null || typeof entry === 'string'
 				|| typeof entry === 'boolean' || typeof entry === 'number'
 				? entry ?? null

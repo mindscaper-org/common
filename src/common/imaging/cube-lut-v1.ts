@@ -77,7 +77,7 @@ export function parseCubeLutV1(value: string): ParsedCubeLutV1 {
 	}
 	const expected = size ** 3 * 3;
 	if (values.length !== expected) {
-		throw new RangeError(`The cube LUT entry count must be exactly ${String(expected)} scalars.`);
+		throw new RangeError(`The cube LUT entry count must be exactly ${expected} scalars.`);
 	}
 	const parsed = Object.freeze({
 		title,
@@ -173,7 +173,7 @@ function numericLine(line: string, directive: string | null, name: string): RgbT
 	const payload = directive === null ? line : line.slice(directive.length).trim();
 	const parts = payload.split(/\s+/u);
 	if (parts.length !== 3) throw new TypeError(`${name} requires exactly three scalars.`);
-	return Object.freeze(parts.map((part, index) => cubeNumber(part, `${name}[${String(index)}]`)) as [number, number, number]);
+	return Object.freeze(parts.map((part, index) => cubeNumber(part, `${name}[${index}]`)) as [number, number, number]);
 }
 
 function token(line: string, directive: string): string {

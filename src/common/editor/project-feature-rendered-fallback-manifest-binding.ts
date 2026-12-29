@@ -51,7 +51,7 @@ export function assertProjectFeatureRenderedFallbackManifestBinding(
 		'project.featureRequirements.requirements',
 	);
 	const matches = requirements.filter((candidate, index) => isRecord(candidate)
-		&& dataProperty(candidate, 'id', `project.featureRequirements.requirements[${String(index)}]`)
+		&& dataProperty(candidate, 'id', `project.featureRequirements.requirements[${index}]`)
 			=== descriptor.requirementId);
 	if (matches.length !== 1) {
 		throw new Error('The rendered fallback descriptor does not match one project manifest requirement.');

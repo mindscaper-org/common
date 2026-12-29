@@ -138,14 +138,14 @@ async function detectFaces(
 	const candidates: AssistanceSubjectDetectionV1[] = [];
 	for (const stride of [8, 16, 32] as const) {
 		const rows = (SIZE / stride) ** 2;
-		const cls = exactAssistanceFloatTensorV1(outputs[`cls_${String(stride)}`],
-			[1, rows, 1], `YuNet cls ${String(stride)}`);
-		const objectness = exactAssistanceFloatTensorV1(outputs[`obj_${String(stride)}`],
-			[1, rows, 1], `YuNet objectness ${String(stride)}`);
-		const boxes = exactAssistanceFloatTensorV1(outputs[`bbox_${String(stride)}`],
-			[1, rows, 4], `YuNet boxes ${String(stride)}`);
-		exactAssistanceFloatTensorV1(outputs[`kps_${String(stride)}`],
-			[1, rows, 10], `YuNet keypoints ${String(stride)}`);
+		const cls = exactAssistanceFloatTensorV1(outputs[`cls_${stride}`],
+			[1, rows, 1], `YuNet cls ${stride}`);
+		const objectness = exactAssistanceFloatTensorV1(outputs[`obj_${stride}`],
+			[1, rows, 1], `YuNet objectness ${stride}`);
+		const boxes = exactAssistanceFloatTensorV1(outputs[`bbox_${stride}`],
+			[1, rows, 4], `YuNet boxes ${stride}`);
+		exactAssistanceFloatTensorV1(outputs[`kps_${stride}`],
+			[1, rows, 10], `YuNet keypoints ${stride}`);
 		const columns = SIZE / stride;
 		for (let index = 0; index < rows; index += 1) {
 			const score = Math.sqrt(clampUnit(cls[index]!) * clampUnit(objectness[index]!));

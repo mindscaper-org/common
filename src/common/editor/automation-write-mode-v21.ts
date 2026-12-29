@@ -90,16 +90,16 @@ export function commitAutomationWriteModeV21(
 	const captured: CapturedEntry[] = [];
 	for (const [index, sample] of samplesValue.entries()) {
 		if (!sample || typeof sample !== 'object') {
-			throw new TypeError(`Automation capture sample ${String(index)} must be an object.`);
+			throw new TypeError(`Automation capture sample ${index} must be an object.`);
 		}
 		const decision = resolveAutomationWriteModeV21(mode, sample.phase);
 		if (!decision.capture) continue;
-		const laneSample = finite(sample.laneValue, `automation capture sample ${String(index)} laneValue`);
-		const control = finite(sample.controlValue, `automation capture sample ${String(index)} controlValue`);
-		const trimDelta = finite(sample.trimDelta, `automation capture sample ${String(index)} trimDelta`);
+		const laneSample = finite(sample.laneValue, `automation capture sample ${index} laneValue`);
+		const control = finite(sample.controlValue, `automation capture sample ${index} controlValue`);
+		const trimDelta = finite(sample.trimDelta, `automation capture sample ${index} trimDelta`);
 		const value = decision.owner === 'control'
 			? control
-			: finite(laneSample + trimDelta, `automation capture sample ${String(index)} trimmed value`);
+			: finite(laneSample + trimDelta, `automation capture sample ${index} trimmed value`);
 		appendCaptured(captured, Object.freeze({
 			point: Object.freeze({ id: sample.id, position: sample.position, value }),
 			changed: value !== laneSample,
@@ -192,7 +192,7 @@ function persistedMaximumPoints(value: unknown): number {
 	if (!Number.isSafeInteger(maximum) || Number(maximum) < 1
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {
 		throw new RangeError(
-			`maximumPoints must be from 1 through ${String(AUTOMATION_LANE_MAXIMUM_POINTS_V21)}.`,
+			`maximumPoints must be from 1 through ${AUTOMATION_LANE_MAXIMUM_POINTS_V21}.`,
 		);
 	}
 	return Number(maximum);

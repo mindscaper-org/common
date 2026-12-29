@@ -126,7 +126,7 @@ export function normalizeVampAnalyzerCatalog(value: unknown): readonly Readonly<
 	const rows = denseArray(value, 'Vamp analyzer catalog', MAXIMUM_ANALYZERS);
 	const analyzerIds = new Set<string>();
 	return Object.freeze(rows.map((row, index) => {
-		const candidate = closedRecord(row, ANALYZER_KEYS, `Vamp analyzer ${String(index)}`);
+		const candidate = closedRecord(row, ANALYZER_KEYS, `Vamp analyzer ${index}`);
 		const analyzerId = identifier(candidate.analyzerId, 'Vamp analyzer id');
 		if (analyzerIds.has(analyzerId)) throw new RangeError(`Duplicate Vamp analyzer id: ${analyzerId}.`);
 		analyzerIds.add(analyzerId);
@@ -279,8 +279,8 @@ function normalizeParameterDescriptors(value: unknown): readonly Readonly<VampPa
 	const rows = denseArray(value, 'Vamp parameter descriptors', MAXIMUM_PARAMETERS);
 	const ids = new Set<string>();
 	return Object.freeze(rows.map((row, index) => {
-		const candidate = closedRecord(row, PARAMETER_DESCRIPTOR_KEYS, `Vamp parameter ${String(index)}`);
-		const id = identifier(candidate.id, `Vamp parameter ${String(index)} id`);
+		const candidate = closedRecord(row, PARAMETER_DESCRIPTOR_KEYS, `Vamp parameter ${index}`);
+		const id = identifier(candidate.id, `Vamp parameter ${index} id`);
 		if (ids.has(id)) throw new RangeError(`Duplicate Vamp parameter id: ${id}.`);
 		ids.add(id);
 		const minValue = finite(candidate.minValue, `Vamp parameter ${id} minimum`);
@@ -309,8 +309,8 @@ function normalizeOutputDescriptors(value: unknown): readonly Readonly<VampOutpu
 	const rows = denseArray(value, 'Vamp output descriptors', MAXIMUM_OUTPUTS);
 	const ids = new Set<string>();
 	return Object.freeze(rows.map((row, index) => {
-		const candidate = closedRecord(row, OUTPUT_DESCRIPTOR_KEYS, `Vamp output ${String(index)}`);
-		const id = identifier(candidate.id, `Vamp output ${String(index)} id`);
+		const candidate = closedRecord(row, OUTPUT_DESCRIPTOR_KEYS, `Vamp output ${index}`);
+		const id = identifier(candidate.id, `Vamp output ${index} id`);
 		if (ids.has(id)) throw new RangeError(`Duplicate Vamp output id: ${id}.`);
 		ids.add(id);
 		const sampleType = outputSampleType(candidate.sampleType);
@@ -338,8 +338,8 @@ function normalizeParameterValues(value: unknown): readonly Readonly<VampParamet
 	const rows = denseArray(value, 'Vamp parameter values', MAXIMUM_PARAMETERS);
 	const ids = new Set<string>();
 	const values = rows.map((row, index) => {
-		const candidate = closedRecord(row, PARAMETER_VALUE_KEYS, `Vamp parameter value ${String(index)}`);
-		const id = identifier(candidate.id, `Vamp parameter value ${String(index)} id`);
+		const candidate = closedRecord(row, PARAMETER_VALUE_KEYS, `Vamp parameter value ${index}`);
+		const id = identifier(candidate.id, `Vamp parameter value ${index} id`);
 		if (ids.has(id)) throw new RangeError(`Duplicate Vamp parameter value id: ${id}.`);
 		ids.add(id);
 		return Object.freeze({ id, value: canonicalZero(finite(candidate.value, `Vamp parameter ${id} value`)) });
@@ -353,21 +353,21 @@ function normalizeFeature(
 	request: Readonly<VampAnalysisRequest>,
 	index: number,
 ): Readonly<VampAnalysisFeature> {
-	const candidate = closedRecord(value, FEATURE_KEYS, `Vamp feature ${String(index)}`);
-	const timestamp = normalizeTimestamp(candidate.timestamp, `Vamp feature ${String(index)} timestamp`, false);
+	const candidate = closedRecord(value, FEATURE_KEYS, `Vamp feature ${index}`);
+	const timestamp = normalizeTimestamp(candidate.timestamp, `Vamp feature ${index} timestamp`, false);
 	const duration = candidate.duration === null ? null
-		: normalizeTimestamp(candidate.duration, `Vamp feature ${String(index)} duration`, true);
-	const values = denseArray(candidate.values, `Vamp feature ${String(index)} values`, MAXIMUM_FEATURE_VALUES)
+		: normalizeTimestamp(candidate.duration, `Vamp feature ${index} duration`, true);
+	const values = denseArray(candidate.values, `Vamp feature ${index} values`, MAXIMUM_FEATURE_VALUES)
 		.map((item, valueIndex) => canonicalZero(finite(
 			item,
-			`Vamp feature ${String(index)} value ${String(valueIndex)}`,
+			`Vamp feature ${index} value ${valueIndex}`,
 		)));
 	assertFeatureInsideRange(timestamp, duration, request, index);
 	return Object.freeze({
 		timestamp,
 		duration,
 		values: Object.freeze(values),
-		label: text(candidate.label, `Vamp feature ${String(index)} label`, true),
+		label: text(candidate.label, `Vamp feature ${index} label`, true),
 	});
 }
 
@@ -395,7 +395,7 @@ function assertFeatureInsideRange(
 	if (start < 0n || end < start
 		|| start * rate > frameCount * NANOSECONDS_PER_SECOND
 		|| end * rate > frameCount * NANOSECONDS_PER_SECOND) {
-		throw new RangeError(`Vamp feature ${String(index)} is outside its analysis range.`);
+		throw new RangeError(`Vamp feature ${index} is outside its analysis range.`);
 	}
 }
 
@@ -426,7 +426,7 @@ function uniqueStrings(value: unknown, name: string, maximum: number): readonly 
 	const rows = denseArray(value, name, maximum);
 	const seen = new Set<string>();
 	return Object.freeze(rows.map((row, index) => {
-		const item = text(row, `${name} ${String(index)}`, false, MAXIMUM_ID_CHARACTERS);
+		const item = text(row, `${name} ${index}`, false, MAXIMUM_ID_CHARACTERS);
 		if (seen.has(item)) throw new RangeError(`Duplicate ${name} entry: ${item}.`);
 		seen.add(item);
 		return item;
@@ -450,7 +450,7 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): 
 
 function denseArray(value: unknown, name: string, maximum: number): readonly unknown[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
-	if (value.length > maximum) throw new RangeError(`${name} exceeds its ${String(maximum)}-entry limit.`);
+	if (value.length > maximum) throw new RangeError(`${name} exceeds its ${maximum}-entry limit.`);
 	for (let index = 0; index < value.length; index += 1) {
 		if (!Object.hasOwn(value, index)) throw new TypeError(`${name} must be dense.`);
 	}

@@ -111,7 +111,7 @@ function runCommand(command, args, { cwd, environment }) {
 		child.once('error', reject);
 		child.once('exit', (code, signal) => {
 			if (code === 0 && signal === null) resolvePromise();
-			else reject(new Error(`Desktop product packaging exited with code ${String(code)} and signal ${String(signal)}.`));
+			else reject(new Error(`Desktop product packaging exited with code ${code} and signal ${signal}.`));
 		});
 	});
 }

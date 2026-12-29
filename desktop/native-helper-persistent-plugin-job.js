@@ -139,7 +139,7 @@ export function createNativePersistentPluginJobRunner({
 					const requestIdValue = requestId(message.requestId);
 					const sha256 = createHash('sha256').update(bytes).digest('hex');
 					const mac = createHmac('sha256', configuration.stateAuthenticationKey)
-						.update(`${grant.persistentPort.streamId}\0${grant.binarySha256}\0${requestIdValue}\0${String(bytes.byteLength)}\0${sha256}`)
+						.update(`${grant.persistentPort.streamId}\0${grant.binarySha256}\0${requestIdValue}\0${bytes.byteLength}\0${sha256}`)
 						.digest('hex');
 					post(port, {
 						protocolVersion: PROTOCOL_VERSION,

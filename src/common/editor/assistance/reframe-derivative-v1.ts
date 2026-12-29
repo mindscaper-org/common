@@ -211,7 +211,7 @@ function modelBindings(value: unknown): readonly AssistanceWorkflowModelBindingV
 	const seen = new Set<string>();
 	const models = value.map((candidate, index) => {
 		const row = exactRecord(candidate, MODEL_FIELDS,
-			`accepted Reframe model binding ${String(index)}`);
+			`accepted Reframe model binding ${index}`);
 		if (row.bindingVersion !== 1 || typeof row.stageId !== 'string'
 			|| typeof row.slotId !== 'string') {
 			throw new TypeError('Accepted Reframe model binding identity is unsupported.');

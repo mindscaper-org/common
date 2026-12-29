@@ -453,7 +453,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function constraintId(value: DesktopCodecIntegerConstraint): string {
-	return typeof value === 'number' ? String(value) : `${String(value.minimum)}-${String(value.maximum)}`;
+	return typeof value === 'number' ? String(value) : `${value.minimum}-${value.maximum}`;
 }
 
 function unsupported(reason: string): DesktopCodecPreflightResult {

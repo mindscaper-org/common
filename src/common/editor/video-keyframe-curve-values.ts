@@ -14,8 +14,8 @@ export function normalizeCurve(value: unknown, name: string): CompiledInterpolat
 	if (anchors.length !== segments.length + 1) {
 		throw new RangeError(`${name}.anchors must contain exactly one more item than segments.`);
 	}
-	for (const [index, candidate] of anchors.entries()) inspectAnchor(candidate, `${name}.anchors[${String(index)}]`);
-	for (const [index, candidate] of segments.entries()) inspectSegment(candidate, `${name}.segments[${String(index)}]`);
+	for (const [index, candidate] of anchors.entries()) inspectAnchor(candidate, `${name}.anchors[${index}]`);
+	for (const [index, candidate] of segments.entries()) inspectSegment(candidate, `${name}.segments[${index}]`);
 	return compileInterpolationCurve(record);
 }
 
@@ -34,11 +34,11 @@ function inspectSegment(value: unknown, name: string): void {
 }
 
 export function validateCurveDomain(curve: CompiledInterpolationCurve, duration: Rational, name: string): void {
-	for (const [index, anchor] of curve.anchors.entries()) assertInAuthoredDomain(anchor.position, duration, `${name}.anchors[${String(index)}].position`);
+	for (const [index, anchor] of curve.anchors.entries()) assertInAuthoredDomain(anchor.position, duration, `${name}.anchors[${index}].position`);
 	for (const [index, segment] of curve.segments.entries()) {
 		if (segment.kind !== 'bezier') continue;
-		assertInAuthoredDomain(segment.control1.position, duration, `${name}.segments[${String(index)}].control1.position`);
-		assertInAuthoredDomain(segment.control2.position, duration, `${name}.segments[${String(index)}].control2.position`);
+		assertInAuthoredDomain(segment.control1.position, duration, `${name}.segments[${index}].control1.position`);
+		assertInAuthoredDomain(segment.control2.position, duration, `${name}.segments[${index}].control2.position`);
 	}
 }
 
@@ -52,11 +52,11 @@ export function validateCurveValues(curve: CompiledInterpolationCurve, owned: Nu
 	if (owned.integer && curve.segments.some(({ kind }) => kind !== 'hold')) {
 		throw new RangeError(`${name} must use hold segments for an integer target.`);
 	}
-	for (const [index, anchor] of curve.anchors.entries()) validateParameterValue(anchor.value, owned, `${name}.anchors[${String(index)}].value`);
+	for (const [index, anchor] of curve.anchors.entries()) validateParameterValue(anchor.value, owned, `${name}.anchors[${index}].value`);
 	for (const [index, segment] of curve.segments.entries()) {
 		if (segment.kind !== 'bezier') continue;
-		validateParameterValue(segment.control1.value, owned, `${name}.segments[${String(index)}].control1.value`);
-		validateParameterValue(segment.control2.value, owned, `${name}.segments[${String(index)}].control2.value`);
+		validateParameterValue(segment.control1.value, owned, `${name}.segments[${index}].control1.value`);
+		validateParameterValue(segment.control2.value, owned, `${name}.segments[${index}].control2.value`);
 	}
 }
 
