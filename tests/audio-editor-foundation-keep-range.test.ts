@@ -18,7 +18,6 @@ import {
 	validateCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 
 const NOW = '2026-08-09T12:00:00.000Z';
 const SAMPLE_RATE = 44_100;
@@ -30,7 +29,7 @@ test('keeping a linked video range conforms both media lanes to the video frame 
 		projectForCommand(project as unknown as Record<string, unknown>),
 		{ startFrame: 1_000, endFrame: 4_500, trackIds: ['video-track'] },
 	);
-	const edited = applyEditorCommand(project, command as AudioEditorCommand, { now: NOW });
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const resolved = resolveRuntimeProjectProjection(edited);
 	assert.deepEqual(
 		resolved.clips.map((clip) => [clip.id, clip.timelineStartFrame, clip.timelineEndFrame]),

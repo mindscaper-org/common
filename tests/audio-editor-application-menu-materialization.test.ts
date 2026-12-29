@@ -63,5 +63,5 @@ test('live menu refresh retains deferred resolutions by id while updating ordina
 	assert.equal(planned?.disabled, false);
 	assert.equal(planned?.label, 'Current');
 	assert.equal(planned?.onClick, action);
-	assert.equal(Object.hasOwn(planned!, 'disabledReason'), false);
+	assert.equal(Object.hasOwn(planned, 'disabledReason'), false);
 });

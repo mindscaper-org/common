@@ -17,7 +17,7 @@ import { createAbsentAudioGeneratorService } from './internal/absent-audio-gener
 import { saveLabelExport } from '../shared/app-helpers.ts';
 import { createClipboardEditService } from './internal/clipboard-edit-service.ts';
 import type { EditCompositionDependencies, EditCompositionProject } from './edit-composition-types.ts';
-import { createEditorEditService } from './internal/edit-service.ts';
+import { createEditorEditService, type HandleEditorEdit } from './internal/edit-service.ts';
 import { createAudioGeneratorService, type AudioGeneratorService } from './generator-service.ts';
 import { createLabelService } from './internal/label-service.ts';
 export type { OpenLabelProject } from './internal/label-service.ts';
@@ -37,7 +37,6 @@ import { preserveProductionTrackRouting } from '../../derived-track-routing.ts';
 import { prepareFrozenTrackEditCommand } from '../shared/frozen-track-edit-command.ts';
 import { createSelectedLabelClipboardService } from './internal/selected-label-clipboard.ts';
 import { createFolderEditService, FOLDER_EDIT_ACTIONS, type FolderEditAction } from './internal/folder-edit-service.ts';
-import type { HandleEditorEdit } from './internal/edit-service.ts';
 
 export type {
 	EditCommandProject,

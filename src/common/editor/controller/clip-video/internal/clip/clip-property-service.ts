@@ -13,8 +13,7 @@ import {
 	prepareTransformClipsCommand as prepareLegacyTransformClipsCommand,
 } from '../../../../commands/clip-transform-runtime.js';
 import type { AudioEditorCommand, CommandObject } from '../../../../commands/protocol.ts';
-import { scaleClipEnvelope } from '../../../source/source-audio.ts';
-import type { AudioBufferLike } from '../../../source/source-audio.ts';
+import { scaleClipEnvelope, type AudioBufferLike } from '../../../source/source-audio.ts';
 import type {
 	ClipTransformClip,
 	ClipTransformProject,

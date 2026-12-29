@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { lazy, Suspense, useMemo, useState } from 'react';
-import type { ComponentProps } from 'react';
+import { lazy, Suspense, useMemo, useState, type ComponentProps } from 'react';
 import type { AudioEditorEffectsOverlay } from './AudioEditorEffectsOverlay.jsx';
 import { createAudioEditorFileService } from '../../file-service.js';
 

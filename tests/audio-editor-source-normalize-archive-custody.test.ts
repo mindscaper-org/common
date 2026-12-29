@@ -40,7 +40,7 @@ test('ordinary source Normalize publishes independently expected CPU PCM through
 			// allow only the single-precision arithmetic of the shipping CPU effect.
 			const target = 10 ** (-1 / 20); let maximumError = 0;
 			for (let frame = 0; frame < 48_000; frame++) maximumError = Math.max(maximumError,
-				Math.abs(channels[0]![frame]! - target * Math.sin(2 * Math.PI * 500 * frame / 48_000)));
+				Math.abs(channels[0][frame]! - target * Math.sin(2 * Math.PI * 500 * frame / 48_000)));
 			assert.ok(maximumError < 1e-6, `independent Normalize PCM error ${maximumError}`);
 		}
 	});

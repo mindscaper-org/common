@@ -6,8 +6,7 @@ import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
-import { sendHelperDataPlaneFile } from '../desktop/helper-data-plane-io.ts';
+import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import { framescaperNativeQueueEnqueueRequest } from '../desktop/native-services-lifecycle-contracts.ts';
 import {
 	FRAMESCAPER_NATIVE_RENDER_INPUT_MAXIMUM_PENDING_STAGES,

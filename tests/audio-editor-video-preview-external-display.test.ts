@@ -3,11 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import type {
-	FramescaperNativeServicesBridge,
-} from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import {
 	framescaperNativeServicesStoreFor,
+	type FramescaperNativeServicesBridge,
 } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import {
 	publishEvaluatedVideoPreviewFrame,

@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { test as base } from '@playwright/test';
-import type { Browser } from '@playwright/test';
-import { createBrowserStorageContextOwner } from './browser-storage-context-owner.ts';
-import type { CreateBrowserContext } from './browser-storage-context-owner.ts';
+import { test as base, type Browser } from '@playwright/test';
+import { createBrowserStorageContextOwner, type CreateBrowserContext } from './browser-storage-context-owner.ts';
 
 interface SuiteBrowserOwner { get(): Promise<Browser>; allocateContextOrdinal(): number }
 

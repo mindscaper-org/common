@@ -236,7 +236,7 @@ export function createFramescaperNativeServicesMainPreloadBridge(
 					FRAMESCAPER_NATIVE_SERVICES_MAIN_CHANNELS.createWatch, request,
 				));
 				assertFramescaperNativeWatchProjection(result);
-				return result as FramescaperNativeServicesSnapshot['watchRules'][number];
+				return result;
 			},
 			async setWatchEnabled(requestValue: FramescaperNativeWatchEnabledRequest): Promise<FramescaperNativeServicesSnapshot['watchRules'][number]> {
 				const request = framescaperNativeWatchEnabledRequest(requestValue);
@@ -244,7 +244,7 @@ export function createFramescaperNativeServicesMainPreloadBridge(
 					FRAMESCAPER_NATIVE_SERVICES_MAIN_CHANNELS.setWatchEnabled, request,
 				));
 				assertFramescaperNativeWatchProjection(result);
-				return result as FramescaperNativeServicesSnapshot['watchRules'][number];
+				return result;
 			},
 			async removeWatch(requestValue: Readonly<{ ruleId: string }>): Promise<boolean> {
 				const request = framescaperNativeLifecycleIdRequest(requestValue, 'ruleId');
@@ -500,7 +500,7 @@ function externalDisplayProjection(value: unknown): FramescaperNativeExternalDis
 	}
 	return Object.freeze({
 		displays: Object.freeze(displays),
-		activeDisplayId: result.activeDisplayId as string | null,
+		activeDisplayId: result.activeDisplayId,
 	});
 }
 

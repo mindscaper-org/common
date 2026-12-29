@@ -64,7 +64,7 @@ test('ordinary local SelectAll still selects from zero after a native file and a
 	controller.actions.timeline.selectAll();
 	assert.deepEqual([controller.project?.selection.startFrame, controller.project?.selection.endFrame], [0, 48_000]);
 	await controller.actions.project.flush();
-	const persisted = await store.loadProject(controller.project!.id);
+	const persisted = await store.loadProject(controller.project.id);
 	assert.ok(persisted);
 });
 

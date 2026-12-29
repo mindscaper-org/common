@@ -15,9 +15,9 @@ void test('freeze install shares exact clip/source proofs instead of inspecting 
 	finally { work.restore(); }
 	context.diagnostic(`120 inputs / 120 sources: ${work.reads()} original record ID descriptor reads`);
 	assert.ok(work.reads() <= 600, String(work.reads()));
-	assert.equal((after!.sources as unknown[]).length, 121);
+	assert.equal((after.sources as unknown[]).length, 121);
 	assert.equal(Object.hasOwn(project.tracks[0]!, 'audioFreeze'), false);
-	assert.ok(Object.isFrozen(after!));
+	assert.ok(Object.isFrozen(after));
 });
 
 for (const operation of ['install', 'remove', 'commit'] as const) void test(`freeze ${operation} snapshots its target track collection once`, context => {
@@ -43,8 +43,8 @@ void test('freeze commit reuses the proven editable clip records and IDs when re
 	finally { work.restore(); }
 	context.diagnostic(`120-clip commit: ${work.reads()} original clip record ID inspections`);
 	assert.ok(work.reads() <= 240, String(work.reads()));
-	assert.equal((after!.clips as unknown[]).length, 1);
-	assert.equal((after!.sources as unknown[]).length, 1);
+	assert.equal((after.clips as unknown[]).length, 1);
+	assert.equal((after.sources as unknown[]).length, 1);
 	assert.equal(project.clips.length, 120);
 });
 

@@ -10,10 +10,10 @@ import test from 'node:test';
 
 import type { FramescaperMediaHostDescriptor } from '../desktop/framescaper-media-host-payload.ts';
 import { executeNativeMediaPlanV14 } from '../desktop/native-media-v14-executor.ts';
-import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import {
 	receiveHelperDataPlaneFile,
 	receiveHelperDataPlaneInputStream,
+	type HelperDataPlaneIoPort,
 } from '../desktop/helper-data-plane-io.ts';
 import type {
 	HelperMediaEncodeJobGrant,

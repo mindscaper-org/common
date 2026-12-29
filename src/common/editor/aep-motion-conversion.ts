@@ -10,8 +10,7 @@ import type { MotionComposition, MotionLayer, MotionLayerContent } from './motio
 import type { MotionNativeImportEntry } from './motion-native-import-custody.ts';
 import { motionAeBoundedClock } from './motion-bounded-clock.ts';
 import { decodeMotionChannel } from './motion-surface.ts';
-import { motionColor, motionScalar, motionVector } from './motion-property.ts';
-import type { MotionScalarProperty } from './motion-property.ts';
+import { motionColor, motionScalar, motionVector, type MotionScalarProperty } from './motion-property.ts';
 import { motionId } from './motion-values.ts';
 import { convertAepShapes } from './aep-motion-shapes.ts';
 import { convertAepText, offsetAepTextAnchor, type NativeAepFontBinding } from './aep-motion-text.ts';

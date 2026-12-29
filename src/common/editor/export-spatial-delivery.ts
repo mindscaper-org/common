@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { resolveBinauralDelivery } from './binaural-delivery.ts';
-import { resolveEarDelivery } from './ear-delivery.ts';
+import { resolveEarDelivery, type EarDeliveryPlan } from './ear-delivery.ts';
 import { resolveBw64Adm } from './export-bw64-adm.js';
-import type { EarDeliveryPlan } from './ear-delivery.ts';
 
 export function resolveSpatialDelivery(
 	project: Readonly<{ metadata?: Readonly<{ adm?: unknown }> }>,

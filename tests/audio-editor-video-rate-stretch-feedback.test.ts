@@ -66,7 +66,7 @@ test('clamped feedback appends its localized outcome exactly once', () => {
 	assert.deepEqual(localization, { key: 'rateStretchRightEdgeApplied',
 		parameters: { rate: '0.06', timecode: '01:00:10:00' }, append: [' ', { key: 'rateStretchBoundaryClamped' }] });
 	assert.equal(formatPresentationMessage({ ...COPY, rateStretchRightEdgeApplied: 'Rechts {rate} {timecode}',
-		rateStretchBoundaryClamped: '[begrenzt]' }, localization!), 'Rechts 0.06 01:00:10:00 [begrenzt]');
+		rateStretchBoundaryClamped: '[begrenzt]' }, localization), 'Rechts 0.06 01:00:10:00 [begrenzt]');
 });
 
 test('no-op is a distinct informational outcome and formats no unavailable values', () => {

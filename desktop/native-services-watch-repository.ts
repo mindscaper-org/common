@@ -14,10 +14,7 @@ import {
 	watchImportKey,
 	type WatchCandidateStateV1,
 } from '../src/common/editor/native-watch-reconciliation.ts';
-import type {
-	FramescaperNativeRootGrant,
-} from './native-services-root-repository.ts';
-import { FramescaperNativeRootRepository } from './native-services-root-repository.ts';
+import { FramescaperNativeRootRepository, type FramescaperNativeRootGrant } from './native-services-root-repository.ts';
 import {
 	FramescaperNativeServicesDatabaseError,
 	type FramescaperNativeServicesLease,

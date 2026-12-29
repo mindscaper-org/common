@@ -2,8 +2,7 @@
 
 import { createMotionPreviewRenderSession, type MotionPreviewSessionOptions } from './controller/composition/motion-preview-render-session.ts';
 import type { MotionPreviewBackend } from './controller/composition/motion-preview-types.ts';
-import type { MotionSurface } from './motion-surface.ts';
-import { validateMotionSurface } from './motion-surface.ts';
+import { validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import type { Rational } from './timeline-time.ts';
 import type { MotionPreviewWorkerRequest, MotionPreviewWorkerScope } from './motion-preview-worker-protocol.ts';
 import { MOTION_PREVIEW_PROGRESS_PERIOD_MS } from './motion-preview-worker-protocol.ts';

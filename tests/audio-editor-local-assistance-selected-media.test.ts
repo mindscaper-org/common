@@ -170,7 +170,7 @@ test('speech preparation reads only the selected occurrence and emits bounded 16
 	assert.equal(result.inputs[0]?.role, 'audio');
 	assert.equal(result.inputs[0]?.mediaType, 'audio/wav');
 	assert.equal(result.inputs[0]?.bytes.type, 'audio/wav');
-	const bytes = new Uint8Array(await result.inputs[0]!.bytes.arrayBuffer());
+	const bytes = new Uint8Array(await result.inputs[0].bytes.arrayBuffer());
 	assert.equal(new TextDecoder().decode(bytes.slice(0, 4)), 'RIFF');
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	assert.equal(view.getUint16(22, true), 1);

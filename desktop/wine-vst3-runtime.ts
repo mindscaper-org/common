@@ -5,10 +5,9 @@ import { join } from 'node:path';
 import { authenticateYabridgePayload } from './yabridge-payload.ts';
 import { createWinePluginLauncher } from './wine-plugin-launcher.ts';
 import { createSoundscaperProfessionalPluginPeer } from './soundscaper-professional-plugin-peer.ts';
-import { createWineVst3Router, prepareWineVst3Bundle } from './wine-vst3-candidate.ts';
+import { createWineVst3Router, prepareWineVst3Bundle, type WineVst3Context } from './wine-vst3-candidate.ts';
 import type { WineVst3RuntimeConfiguration } from './wine-vst3-preferences.ts';
 import type { NativeChildIsolationArtifactDescriptor } from './native-child-isolation-contract.ts';
-import type { WineVst3Context } from './wine-vst3-candidate.ts';
 import type { HelperPluginFormat } from './helper-job-grant.ts';
 
 /** Called only inside a dedicated plugin helper with main-owned runtime configuration. */

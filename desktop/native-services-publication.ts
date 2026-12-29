@@ -173,7 +173,7 @@ function exactPublicationFence(
 	const descriptors = Object.fromEntries(fields.map((field) => [field,
 		Object.getOwnPropertyDescriptor(row, field)])) as Record<typeof fields[number], PropertyDescriptor>;
 	if (fields.some((field) => !descriptors[field]?.enumerable
-		|| !Object.hasOwn(descriptors[field]!, 'value'))) {
+		|| !Object.hasOwn(descriptors[field], 'value'))) {
 		throw new TypeError('Native publication fence fields must be own enumerable data properties.');
 	}
 	const projectId = descriptors.projectId.value as unknown;

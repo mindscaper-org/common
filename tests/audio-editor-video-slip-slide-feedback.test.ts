@@ -87,7 +87,7 @@ test('a clamp marker is appended once to either changed mode', () => {
 	assert.deepEqual(localizations.map(({ key }) => key), ['slipApplied', 'slideApplied']);
 	assert.deepEqual(localizations[1]?.parameters, { frames: '+2', programStartTimecode: 'start', programEndTimecode: 'end' });
 	assert.equal(formatPresentationMessage({ ...COPY, slideApplied: 'Verschoben {frames} {programStartTimecode} {programEndTimecode}',
-		trimBoundaryClamped: '[begrenzt]' }, localizations[1]!), 'Verschoben +2 start end [begrenzt]');
+		trimBoundaryClamped: '[begrenzt]' }, localizations[1]), 'Verschoben +2 start end [begrenzt]');
 });
 
 test('no-op is informational and never formats unavailable coordinates', () => {

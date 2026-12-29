@@ -12,8 +12,7 @@ import {
 	type VideoKeyframeEncoderResult,
 	type VideoKeyframeVideoEncoderTier,
 } from './video-keyframe-encoder-stream.ts';
-import type { VideoDeliveryQuality } from './video-delivery-quality.ts';
-import { resolveVideoDeliveryFfmpegQuality } from './video-delivery-quality.ts';
+import { resolveVideoDeliveryFfmpegQuality, type VideoDeliveryQuality } from './video-delivery-quality.ts';
 import type {
 	VideoKeyframeExportFrame,
 	VideoKeyframeExportFrameSource,

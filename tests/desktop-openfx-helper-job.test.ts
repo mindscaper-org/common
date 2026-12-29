@@ -23,8 +23,8 @@ import {
 import {
 	receiveHelperDataPlaneReservedFile,
 	sendHelperDataPlaneFile,
+	type HelperDataPlaneIoPort,
 } from '../desktop/helper-data-plane-io.ts';
-import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import type {
 	HelperDataPlaneOutputReservation,
 } from '../desktop/helper-data-plane-output-reservation.ts';

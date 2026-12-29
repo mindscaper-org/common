@@ -7,13 +7,13 @@ import {
 	type AutomationLanePointV21,
 	type AutomationLanePositionV21,
 	type AutomationLaneV21,
+	type AutomationLaneFrameOptionsV21,
 } from './automation-lane-v21.ts';
 import {
 	thinAutomationLaneCaptureV21,
 	type AutomationLaneThinningOptionsV21,
 } from './automation-lane-thinning-v21.ts';
 import { guardAutomationCaptureBoundariesV21 } from './automation-capture-boundaries-v21.ts';
-import type { AutomationLaneFrameOptionsV21 } from './automation-lane-v21.ts';
 import type { InterpolationShape } from './interpolation-curve.ts';
 import { compareRationals } from './timeline-time.ts';
 

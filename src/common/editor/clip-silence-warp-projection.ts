@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { evaluateAudioWarpMapAtSource } from './audio-warp-domain.ts';
-import { createAudioWarpRuntimeEvaluator } from './audio-warp-runtime.ts';
+import { createAudioWarpRuntimeEvaluator, type AudioWarpRuntimeClip } from './audio-warp-runtime.ts';
 import { resolveAudioWarpEditFrame } from './audio-warp-clip-edit.ts';
 import type { AudioWarpAuthorityProject } from './audio-warp-clip-authority.ts';
 import type { RuntimeClipProject } from './runtime-clip-projection.ts';
 import { addRationals, beatToSampleFrame } from './timeline-time.ts';
-import type { AudioWarpRuntimeClip } from './audio-warp-runtime.ts';
 import type { ClipSilenceRegion, ClipSilenceScanBounds, ClipSilenceScanClip } from './clip-silence-regions.ts';
 
 /** Scan immutable source samples, then carry the result back through the authored map. */

@@ -283,7 +283,7 @@ export function mapOperatingSystemAudioCodecOperationResult(
 	if (value.status !== 'unavailable' || Reflect.ownKeys(value).length !== 3
 		|| typeof value.reason !== 'string' || typeof value.detail !== 'string'
 		|| value.detail.trim() === '' || value.detail.length > 512) return invalidRunnerResult();
-	const reason = FAILURE_REASON[value.reason as OperatingSystemAudioCodecUnavailableReason];
+	const reason = FAILURE_REASON[value.reason];
 	return reason === undefined
 		? invalidRunnerResult()
 		: failed(reason, value.detail);

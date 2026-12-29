@@ -55,7 +55,7 @@ export function requiredLocatorOwner(value: unknown): object {
 	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
 		throw new TypeError('A linked-video locator owner is required.');
 	}
-	return value as object;
+	return value;
 }
 
 export function absoluteLinkedOriginalPath(value: unknown): string {

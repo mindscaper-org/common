@@ -14,9 +14,7 @@ import { reviewAssistanceSemanticDerivativeBundleV1 } from
 	'../src/common/editor/assistance/semantic-derivative-bundle-v1.ts';
 import { publishLocalAssistanceGuidedIndex } from
 	'../src/common/editor/controller/assistance/internal/guided/local-assistance-guided-index-publication.ts';
-import { AssistanceDerivativeRepository } from
-	'../src/common/editor/storage/assistance-derivative-repository.ts';
-import type { AssistanceDerivativeKeyValuePort } from
+import { AssistanceDerivativeRepository, type AssistanceDerivativeKeyValuePort } from
 	'../src/common/editor/storage/assistance-derivative-repository.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';

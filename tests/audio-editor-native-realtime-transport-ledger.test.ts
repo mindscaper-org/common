@@ -8,12 +8,10 @@ import {
 	createNativeRealtimePacketPool,
 	createNativeRealtimeReceiver,
 	createNativeRealtimeSender,
-} from '../src/common/editor/native-realtime-transport.ts';
-import type {
-	NativeRealtimeAudioMessage,
-	NativeRealtimeCloseEvent,
-	NativeRealtimeErrorCode,
-	NativeRealtimePacketDispatch,
+	type NativeRealtimeAudioMessage,
+	type NativeRealtimeCloseEvent,
+	type NativeRealtimeErrorCode,
+	type NativeRealtimePacketDispatch,
 } from '../src/common/editor/native-realtime-transport.ts';
 
 const FRAMES = 8;

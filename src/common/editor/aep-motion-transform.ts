@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { aepNamed, aepNamedNodes, type AepComposition, type AepLayer, type AepNamedNode } from './aep-project-reader.ts';
-import { readAepNumeric, aepNumericCurve, type AepReadBudget } from './aep-property-reader.ts';
+import { readAepNumeric, aepNumericCurve, type AepReadBudget, type AepNumeric } from './aep-property-reader.ts';
 import type { AepChunk } from './aep-container.ts';
-import type { AepNumeric } from './aep-property-reader.ts';
 import type { MotionNativeImportEntry } from './motion-native-import-custody.ts';
 import type { MotionTransform } from './motion-composition.ts';
 import { motionScalar, type MotionScalarProperty } from './motion-property.ts';

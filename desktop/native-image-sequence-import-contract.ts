@@ -115,7 +115,7 @@ export function normalizeFramescaperNativeImageSequenceReference(
 	if (asset === 'pack') {
 		return Object.freeze({
 			kind: 'image-sequence-source-pack',
-			storageKey: record.storageKey as string,
+			storageKey: record.storageKey,
 			sha256: digest,
 			byteLength,
 		});
@@ -134,7 +134,7 @@ export function normalizeFramescaperNativeImageSequenceReference(
 	return Object.freeze({
 		kind: 'image-sequence-inventory',
 		version: 1,
-		storageKey: record.storageKey as string,
+		storageKey: record.storageKey,
 		sha256: digest,
 		byteLength,
 		frameCount,

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { useEffect, useMemo } from 'react';
-import type { MouseEvent, PointerEvent } from 'react';
+import { useEffect, useMemo, type MouseEvent, type PointerEvent } from 'react';
 
 import { createMouseShortcutGesture } from '../../controller/preferences/mouse-shortcut-gesture.ts';
 import { mouseShortcutKey } from '../../mouse-shortcut.ts';

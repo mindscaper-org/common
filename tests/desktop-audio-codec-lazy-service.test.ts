@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLazyDesktopAudioCodecService } from '../desktop/desktop-audio-codec-lazy-service.ts';
-import { registerDesktopAudioCodecMainIpc } from '../desktop/desktop-audio-codec-main-ipc.ts';
-import type { DesktopAudioCodecMainIpcService } from '../desktop/desktop-audio-codec-main-ipc.ts';
+import { registerDesktopAudioCodecMainIpc, type DesktopAudioCodecMainIpcService } from '../desktop/desktop-audio-codec-main-ipc.ts';
 import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-codec-capability-contract.ts';
 import type { DesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';

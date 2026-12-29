@@ -70,7 +70,7 @@ test('canvas-readback pixels decode as sRGB full-range under any admitted file i
 		grades: [],
 	});
 	assert.deepEqual(readback, srgbFull, 'the file range and transfer are not re-applied');
-	assert.ok(readback[0]! > 0, 'the limited-range floor is not crushed to black twice');
+	assert.ok(readback[0] > 0, 'the limited-range floor is not crushed to black twice');
 
 	// The file interpretation still gates admission: HDR identity refuses.
 	assert.throws(() => applyManagedSdrCanvasReadbackGradeStackLinearPixelV1({
@@ -88,7 +88,7 @@ test('canvas-readback pixels decode as sRGB full-range under any admitted file i
 			saturation: 1, lut: null,
 		}],
 	});
-	close(graded[0]!, srgbFull[1]! * 2, 1e-9);
+	close(graded[0], srgbFull[1] * 2, 1e-9);
 });
 
 test('the color context fixes one linear Rec.709 working and deterministic output space', () => {

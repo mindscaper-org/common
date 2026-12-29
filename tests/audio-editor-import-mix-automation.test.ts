@@ -5,9 +5,8 @@ import { parseDawprojectDocument } from '../src/common/editor/dawproject-import.
 import { buildDawprojectProject } from '../src/common/editor/dawproject-import-project.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
-import { evaluateAutomationLaneAtFrameV21 } from '../src/common/editor/automation-lane-v21.ts';
+import { evaluateAutomationLaneAtFrameV21, type AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import type { AudioTrackLeaf } from '../src/common/editor/project-media-types.ts';
-import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 
 function imported(points: string, controls = '<Volume id="v" value=".7" unit="linear"/><Pan id="p" value=".5"/><Mute id="m" value="false"/>') {

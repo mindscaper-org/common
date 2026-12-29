@@ -2,8 +2,7 @@
 
 import { clipFadeShapeGain, type ClipFadeShape } from '../../clip-fade-shape.ts';
 import type { ClipCrossfadeRanges } from '../../audio-clip-overlap.ts';
-import { evaluateClipCrossfadeAt } from '../../audio-clip-transition-gain.ts';
-import type { ClipFadeEdge } from '../../audio-clip-transition-gain.ts';
+import { evaluateClipCrossfadeAt, type ClipFadeEdge } from '../../audio-clip-transition-gain.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 export interface CrossfadeVisualClip {

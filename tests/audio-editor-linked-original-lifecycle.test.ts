@@ -11,8 +11,7 @@ import {
 	LinkedOriginalLifecycleCoordinator,
 	type LocalStoreClearAdmission,
 } from '../src/common/editor/storage/linked-original-lifecycle-coordinator.ts';
-import { LinkedOriginalRepository } from '../src/common/editor/storage/linked-original-repository.ts';
-import type { LinkedOriginalLocatorReference } from '../src/common/editor/storage/linked-original-repository.ts';
+import { LinkedOriginalRepository, type LinkedOriginalLocatorReference } from '../src/common/editor/storage/linked-original-repository.ts';
 import { LinkedOriginalResolver } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';

@@ -50,7 +50,7 @@ test('Audacity click removal preserves its first-window center offset and return
 	samples[4_500] = 1;
 	samples[4_501] = -0.8;
 	assert.equal(removeAudacityClicksFromWindowInPlace(samples, 200, 20, 2_049), 4_096);
-	assert.ok(Math.abs(samples[4_500]! - 0.01) < 1e-6);
-	assert.ok(Math.abs(samples[4_501]! - 0.01) < 1e-6);
+	assert.ok(Math.abs(samples[4_500] - 0.01) < 1e-6);
+	assert.ok(Math.abs(samples[4_501] - 0.01) < 1e-6);
 	assert.equal(removeAudacityClicksFromWindowInPlace(samples, 200, 20, 4_096), 4_096);
 });

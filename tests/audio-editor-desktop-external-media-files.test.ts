@@ -27,7 +27,7 @@ test('desktop selected files carry their reference through read cleanup and impo
 	const options = await prepareAttributedImportOptions(file, normalizeProjectImportOptions({}, 'Invalid timeline position.'), () => 'attribution');
 	assert.equal(options.externalMedia?.reference, token);
 	assert.equal(options.externalMedia?.byteLength, 8);
-	assert.match(options.externalMedia!.sha256, /^[a-f0-9]{64}$/u);
+	assert.match(options.externalMedia.sha256, /^[a-f0-9]{64}$/u);
 });
 
 test('desktop drops capture the actual File while browser and generated files remain unreferenced', async () => {

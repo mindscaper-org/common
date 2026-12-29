@@ -22,8 +22,7 @@ import {
 	type FramescaperNativeImageSequenceRecoveryManifest as Manifest,
 	type FramescaperNativeImageSequenceReference as Reference,
 } from './native-image-sequence-import-contract.ts';
-import type { HelperDataPlaneBinding } from './helper-data-plane.ts';
-import { validateHelperDataPlaneBinding } from './helper-data-plane.ts';
+import { validateHelperDataPlaneBinding, type HelperDataPlaneBinding } from './helper-data-plane.ts';
 import {
 	receiveHelperDataPlaneFile,
 	type HelperDataPlaneIoPort,

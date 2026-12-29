@@ -48,7 +48,7 @@ test('generated proxies preserve anamorphic display geometry, VFR boundaries and
 		const anamorphic = await generate(core, new Blob([Uint8Array.from(core.FS.readFile('anamorphic.mp4'))]));
 		const geometry = await readContainerVideoSourceCharacteristics(anamorphic);
 		assert.equal(geometry.codedHeight, 480);
-		assert.ok(Math.abs(geometry.codedWidth! / geometry.codedHeight! - 720 / 480 * 40 / 33) < 0.005, 'square pixels must retain the original display aspect');
+		assert.ok(Math.abs(geometry.codedWidth! / geometry.codedHeight - 720 / 480 * 40 / 33) < 0.005, 'square pixels must retain the original display aspect');
 		assert.deepEqual(geometry.pixelAspectRatio, { num: 1, den: 1 });
 
 		const original = new Blob([videoRetimePreviewMedia.file.buffer]);

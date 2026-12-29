@@ -3,8 +3,7 @@
 /** Full-source alpha-video derivatives published through the existing clip/source history. */
 
 import { createLocalAssistanceSelectionFence } from '../local-assistance-selected-media.ts';
-import type { AssistanceSelectionFence } from '../../../../assistance/proposal-session.ts';
-import { AssistanceProposalStaleError } from '../../../../assistance/proposal-session.ts';
+import { AssistanceProposalStaleError, type AssistanceSelectionFence } from '../../../../assistance/proposal-session.ts';
 import { createAddSourceCommand, createReplaceClipSourceCommand } from '../../../../commands/factories.ts';
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { createVideoSource } from '../../../../project-media-factory.ts';

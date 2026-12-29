@@ -252,7 +252,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 
 	function runSelection(step: Pick<MacroCommandStep, 'command' | 'params'>, native = false) {
 		const project = runtime.getProject();
-		const params = step.params as Readonly<Record<string, unknown>>;
+		const params = step.params;
 		const wantsTime = step.command === 'Select' || step.command === 'SelectTime';
 		const wantsFrequencies = step.command === 'Select' || step.command === 'SelectFrequencies';
 		const wantsTracks = step.command === 'Select' || step.command === 'SelectTracks';

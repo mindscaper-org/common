@@ -20,7 +20,7 @@ test('Advanced visual review authority is derived from exact frame-pack source g
 	const authority = await deriveLocalAssistanceReviewAuthority(prepared(
 		'optical-character-recognition', 'frame-pack',
 		'application/vnd.soundscaper.frame-pack', new Blob(
-			chunks.map((chunk) => chunk.slice().buffer as ArrayBuffer),
+			chunks.map((chunk) => chunk.slice().buffer),
 		),
 	));
 	assert.deepEqual(authority, { visualFrames: { width: 1_920, height: 1_080, timescale: 90_000,

@@ -6,8 +6,7 @@ import React, { act, StrictMode } from 'react';
 
 import { ShortcutEditorRow } from '../src/common/editor/ui/dialogs/ShortcutEditorRow.tsx';
 import { useWorkspaceMouseShortcuts } from '../src/common/editor/ui/workspace/useWorkspaceMouseShortcuts.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import type { ReactTestDom } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps, type ReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface HarnessProps {

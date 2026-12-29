@@ -42,5 +42,5 @@ export function EditorStartupProgress({ copy, locale, store = editorStartupProgr
 }
 
 function siteText(copy: Readonly<Record<string, unknown>> | undefined, key: string, fallback: string): string {
-	return typeof copy?.[key] === 'string' ? copy[key] as string : fallback;
+	return typeof copy?.[key] === 'string' ? copy[key] : fallback;
 }

@@ -14,12 +14,10 @@ import {
 import {
 	createAssistanceOnnxEnhancementSeparationWorkerAdapterV1,
 } from '../desktop/assistance-onnx-enhancement-separation-worker.ts';
-import type {
-	AssistanceFloat32WaveGeometryV1,
-} from '../desktop/assistance-streaming-float32-wave.ts';
 import {
 	ASSISTANCE_WAVE_RANGE_IO_MAXIMUM_BYTES,
 	createNodeAssistanceFloat32WaveStorageV1,
+	type AssistanceFloat32WaveGeometryV1,
 } from '../desktop/assistance-streaming-float32-wave.ts';
 import { captureAssistanceRuntimeFamilyJobGrantV1 } from
 	'../desktop/assistance-runtime-family-file-grants.ts';

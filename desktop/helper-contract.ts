@@ -339,7 +339,7 @@ export function validateHelperProcessMessage(value: unknown): HelperProcessMessa
 			contractVersion: HELPER_CONTRACT_VERSION,
 			type,
 			jobId: assertHelperJobId(record.jobId),
-			value: value_ as number | null,
+			value: value_,
 		});
 	}
 	if (type === 'cancelled') {

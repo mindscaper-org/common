@@ -10,7 +10,7 @@ import {
 	createVideoSource,
 } from '../src/common/editor/project-media-factory.ts';
 import { ProjectPublicationQuotaError } from '../src/common/editor/project-publication-admission.ts';
-import { createProjectStore, type AudioEditorProjectStore } from '../src/common/editor/storage.js';
+import { createProjectStore } from '../src/common/editor/storage.js';
 import type { LinkedVideoOriginalBinding } from '../src/common/editor/storage/linked-video-original-binding.ts';
 import type { LinkedVideoOriginalLocatorReference } from '../src/common/editor/storage/linked-video-original-repository.ts';
 import type {
@@ -257,7 +257,7 @@ async function duplicationFixture(
 	});
 	context.after(async () => { await store.close(); });
 	await store.ready();
-	return { store: store as AudioEditorProjectStore, loads, releases };
+	return { store: store, loads, releases };
 }
 
 function duplicateSaveFailureFactory(

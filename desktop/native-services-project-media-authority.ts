@@ -178,7 +178,7 @@ export class FramescaperNativeProjectMediaAuthority {
 			if (body !== null) scratchBytes = safeAdd(scratchBytes, body.byteLength);
 		}
 		for (const input of nativeMediaPlanVideoTimingAssetInputs(plan)) scratchBytes = safeAdd(scratchBytes,
-			onlyBody(project!.bodies, (body) => body.kind === 'video-timing'
+			onlyBody(project.bodies, (body) => body.kind === 'video-timing'
 				&& body.storageKey === input.storageKey && body.sha256 === input.sha256, 'timing').byteLength);
 		scratchBytes = safeAdd(scratchBytes, fingerprintNativeMediaPlan(plan).byteLength);
 		scratchBytes = safeAdd(scratchBytes, request.taskKind === 'proxy-generation'

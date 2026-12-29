@@ -262,7 +262,7 @@ test('the baseline runs its carrier-free legacy-unmanaged full-frame family on n
 	assert.equal((result as { outcome: string }).outcome, 'native');
 	assert.deepEqual(requests.map(({ attempt }) => attempt.backend), [NATIVE_MEDIA_CPU_BACKEND]);
 	assert.equal(requests[0]?.derivedInputs, null);
-	await prepared.publish!(result);
+	await prepared.publish(result);
 	assert.equal(publication.events.includes('rename'), true);
 	await prepared.cleanup?.('succeeded');
 	const recovery = await authority.revalidate(Object.freeze({
@@ -435,14 +435,14 @@ test('the baseline prepares one exact original as a native ProRes Proxy MOV job'
 	});
 	assert.equal(requests[0]?.sourceBody.sourceId, 'video-source');
 	assert.equal(requests[0]?.timingBodies.length, 0);
-	await prepared.publish!(result);
+	await prepared.publish(result);
 	assert.equal(publication.events.includes('rename'), true);
 	assert.equal(recordedProxyOutput, true);
 	await prepared.cleanup?.('succeeded');
 	proxyOutputBytes = 512 * 1024 ** 2 + 1; publication.events.length = 0; recordedProxyOutput = false;
 	const oversized = await authority.prepare(record, ROOT);
 	const oversizedResult = await oversized.execute!({ signal: new AbortController().signal, onProgress: () => undefined });
-	await assert.rejects(oversized.publish!(oversizedResult), /ceiling/iu);
+	await assert.rejects(oversized.publish(oversizedResult), /ceiling/iu);
 	assert.deepEqual(publication.events, []); assert.equal(recordedProxyOutput, false);
 	await oversized.cleanup?.('failed');
 });

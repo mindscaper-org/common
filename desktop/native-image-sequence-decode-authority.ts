@@ -11,7 +11,6 @@ import { join, resolve } from 'node:path';
 import {
 	fingerprintNativeMediaPlan,
 } from '../src/common/editor/native-media-plan-canonical-form.ts';
-import type { HelperDataPlaneIoPort } from './helper-data-plane-io.ts';
 import {
 	HELPER_DATA_CHUNK_MAXIMUM_BYTES,
 	HELPER_DATA_PLANE_MAXIMUM_BYTES,
@@ -19,6 +18,7 @@ import {
 import {
 	receiveHelperDataPlaneReservedFile,
 	sendHelperDataPlaneFile,
+	type HelperDataPlaneIoPort,
 } from './helper-data-plane-io.ts';
 import type { HelperDataPlaneTransferPort } from './helper-data-plane-transfer.ts';
 import type { HelperNativeFileIdentity } from './helper-native-job-contract.ts';

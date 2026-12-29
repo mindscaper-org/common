@@ -15,6 +15,7 @@ import {
 	DesktopAudioCodecProviderError,
 	createDesktopAudioCodecBroker,
 	type DesktopAudioCodecProviderRuntime,
+	type DesktopAudioCodecProviderExecutionResult,
 } from '../desktop/desktop-audio-codec-broker.ts';
 import {
 	assembleBundledWavPackChunks,
@@ -22,16 +23,13 @@ import {
 	parseBundledWavPackStream,
 } from '../desktop/bundled-wavpack-stream.ts';
 import type {
-	DesktopAudioCodecProviderExecutionResult,
-} from '../desktop/desktop-audio-codec-broker.ts';
-import type {
 	DesktopAudioCodecRequest,
 } from '../desktop/desktop-audio-codec-operation-contract.ts';
-import type { DesktopCodecOperation } from '../src/common/editor/desktop-codec-coordinator.ts';
 import {
 	DesktopCodecOperationError,
 	type DesktopCodecPreflightResult,
 	type DesktopCodecProviderKind,
+	type DesktopCodecOperation,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import { loadWavPackWasm } from '../src/common/editor/wavpack/runtime.js';
 

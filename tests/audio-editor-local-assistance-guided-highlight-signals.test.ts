@@ -11,9 +11,7 @@ import { createAssistanceSourceTimeRowChunksV1 } from
 	'../src/common/editor/assistance/source-time-rows-v1.ts';
 import { gatherOwnedHighlightSignalsV1 } from
 	'../src/common/editor/assistance/owned-highlight-workflow-transforms-v1.ts';
-import { defaultAssistanceWorkflowSettingsV1 } from
-	'../src/common/editor/assistance/workflow-settings-v1.ts';
-import type { AssistanceWorkflowSettingsV1 } from
+import { defaultAssistanceWorkflowSettingsV1, type AssistanceWorkflowSettingsV1 } from
 	'../src/common/editor/assistance/workflow-settings-v1.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 

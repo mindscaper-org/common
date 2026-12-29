@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
-import type { launchMotionSustainedApplication } from './motionscaper-sustained-launch.ts';
-import { waitMotionSustainedGone } from './motionscaper-sustained-launch.ts';
+import { waitMotionSustainedGone, type launchMotionSustainedApplication } from './motionscaper-sustained-launch.ts';
 import { startMotionSustainedSampler } from './motionscaper-sustained-sampler.ts';
 import { finishMotionSustainedRender, motionSustainedRenderProgress, openMotionSustainedRender, removeMotionSustainedJob } from './motionscaper-sustained-ui.ts';
 import { assertMotionSustainedNativeClean } from './motionscaper-sustained-cancel.ts';

@@ -21,20 +21,16 @@ import type {
 } from './local-model-catalog.ts';
 import { LocalModelCapacity } from './local-model-capacity.ts';
 import { downloadLocalModelArtifact } from './local-model-download.ts';
-import { collectLocalModelGarbage } from './local-model-garbage-collection.ts';
-import type { LocalModelGarbageCollectionReport } from './local-model-garbage-collection.ts';
+import { collectLocalModelGarbage, type LocalModelGarbageCollectionReport } from './local-model-garbage-collection.ts';
 import { planLocalModelTransfers } from './local-model-install-plan.ts';
-import { createInstalledLocalModelNotices } from './local-model-notices.ts';
-import type { InstalledLocalModelNotice } from './local-model-notices.ts';
+import { createInstalledLocalModelNotices, type InstalledLocalModelNotice } from './local-model-notices.ts';
 import {
 	installPreseededLocalModel,
 	reconcilePreseededLocalModels,
+	type PreseededLocalModelReconciliation,
 } from './local-model-preseed.ts';
-import type { PreseededLocalModelReconciliation } from './local-model-preseed.ts';
-import { relocateLocalModelStore } from './local-model-relocation.ts';
-import type { LocalModelRelocationResult } from './local-model-relocation.ts';
-import { FileLocalModelStore, resolveLocalModelRoot } from './local-model-store.ts';
-import type { InstalledLocalModel } from './local-model-store.ts';
+import { relocateLocalModelStore, type LocalModelRelocationResult } from './local-model-relocation.ts';
+import { FileLocalModelStore, resolveLocalModelRoot, type InstalledLocalModel } from './local-model-store.ts';
 import type { SpeechRuntimeAdapter } from './assistance-speech-runtime.ts';
 
 /** What the renderer is told about one model. Paths are deliberately absent. */

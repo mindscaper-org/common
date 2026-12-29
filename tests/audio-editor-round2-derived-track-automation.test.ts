@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
-import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
-import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
+import { normalizeAutomationLaneV21, type AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { copyDerivedTrackStripAutomation } from '../src/common/editor/derived-track-strip-automation.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 

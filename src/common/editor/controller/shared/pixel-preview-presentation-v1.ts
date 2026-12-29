@@ -4,8 +4,7 @@ import { readClosedDomainArray as array, readClosedDomainField as field, readClo
 import type { PhotoLibraryPreviewOutcomeV1, PhotoLibraryPreviewTierV1 } from '../../photo-library-session-port-v1.ts';
 import { withPixelFrameBodyV1 } from '../../imaging/pixel-frame-body-v1.ts';
 import { clearPixelFrameCanvasV1, paintPixelFrameCanvasV1 } from '../../imaging/pixel-frame-canvas-presenter-v1.ts';
-import type { PixelFrameLimitsV1, PixelFrameV1 } from '../../imaging/pixel-frame-contract-v1.ts';
-import { readPixelFrameV1 } from '../../imaging/pixel-frame-contract-v1.ts';
+import { readPixelFrameV1, type PixelFrameLimitsV1, type PixelFrameV1 } from '../../imaging/pixel-frame-contract-v1.ts';
 
 export type PixelPreviewPresentationReaderV1 = (photoId: string, tier: PhotoLibraryPreviewTierV1,
 	options: Readonly<{ signal: AbortSignal }>) => Promise<PhotoLibraryPreviewOutcomeV1>;

@@ -9,11 +9,7 @@ import {
 } from '../src/common/editor/engine/buffer-math.ts';
 import { effectRackLatencyFrames } from '../src/common/editor/engine/effect-rack.ts';
 import { activeRackEffects } from '../src/common/editor/engine/project-effects.ts';
-import { projectGraphLatencyFrames } from '../src/common/editor/engine/project-graph.ts';
-import type {
-	ProjectGainParams,
-	ScheduledGainParam,
-} from '../src/common/editor/engine/project-graph.ts';
+import { projectGraphLatencyFrames, type ProjectGainParams, type ScheduledGainParam } from '../src/common/editor/engine/project-graph.ts';
 import type {
 	EngineGainOwner,
 	EngineProject,

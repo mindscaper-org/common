@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createClipSourceRulerTicks } from '../src/common/editor/ui/inspector/clip-source-ruler-model.ts';
-import type { ClipSourceRulerTickOptions } from '../src/common/editor/ui/inspector/clip-source-ruler-model.ts';
+import { createClipSourceRulerTicks, type ClipSourceRulerTickOptions } from '../src/common/editor/ui/inspector/clip-source-ruler-model.ts';
 
 const options: ClipSourceRulerTickOptions = {
 	tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] },

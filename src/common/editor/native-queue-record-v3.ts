@@ -7,20 +7,18 @@ import {
 	fingerprintNativeMediaPlan,
 } from './native-media-plan-canonical-form.ts';
 import { createNativeMediaPlanEnvelopeV2, createNativeMediaPlanEnvelopeWithDeferredTimingReferencesV2, type NativeMediaPlanEnvelopeV2 } from './native-media-plan-envelope-v2.ts';
-import type {
-	NativeQueueInputFingerprintV1,
-	NativeQueueRecordV1,
-	NativeQueueRecordV2,
-	NativeQueueRecoveryClass,
-	NativeQueueReservationsV1,
-	NativeQueueTaskKind,
-} from './native-queue-record.ts';
 import {
 	NATIVE_QUEUE_CHECKPOINTABLE_TASK_KINDS,
 	NATIVE_QUEUE_RECOVERY_CLASSES,
 	NATIVE_QUEUE_STATES,
 	NATIVE_QUEUE_TASK_KINDS,
 	assertNativeQueueRecordV2,
+	type NativeQueueInputFingerprintV1,
+	type NativeQueueRecordV1,
+	type NativeQueueRecordV2,
+	type NativeQueueRecoveryClass,
+	type NativeQueueReservationsV1,
+	type NativeQueueTaskKind,
 } from './native-queue-record.ts';
 import { assertUnifiedExactRenderPlanWithDeferredTimingReferences, type UnifiedExactRenderTimingSidecars } from './unified-exact-render-plan.ts';
 import {

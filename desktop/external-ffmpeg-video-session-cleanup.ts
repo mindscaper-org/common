@@ -2,8 +2,7 @@
 
 /** Close retained output authority and remove private video-operation scratch. */
 
-import { rm } from 'node:fs/promises';
-import type { FileHandle } from 'node:fs/promises';
+import { rm, type FileHandle } from 'node:fs/promises';
 
 export async function cleanupExternalFfmpegVideoSessionFiles(target: {
 	output: FileHandle | null;

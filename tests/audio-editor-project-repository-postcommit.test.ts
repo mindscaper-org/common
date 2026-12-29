@@ -6,7 +6,6 @@ import test from 'node:test';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { ProjectCommittedMaintenanceError } from '../src/common/editor/storage/project-committed-maintenance-error.ts';
-import type { ProjectRepositoryPort } from '../src/common/editor/storage/project-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
@@ -16,7 +15,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			preferOpfs: false,
 			databaseName: `project-postcommit-${backend}-${crypto.randomUUID()}`,
 		});
-		const projects = store.projectRepository as ProjectRepositoryPort;
+		const projects = store.projectRepository;
 		const project = createAudioEditorProjectV17({
 			id: 'project-postcommit', title: 'Committed', now: '2026-09-29T00:00:00.000Z',
 		});

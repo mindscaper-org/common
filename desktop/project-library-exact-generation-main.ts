@@ -395,7 +395,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 			throw new Error(`${this.#configuration.label} publication chunks must be sequential`);
 		}
 		const nextOffset = offset + bytes.byteLength;
-		if (nextOffset > publication.bodies[bodyIndex]!.byteLength) {
+		if (nextOffset > publication.bodies[bodyIndex].byteLength) {
 			throw new RangeError(`${this.#configuration.label} publication exceeds its declared body`);
 		}
 		publication.chunks[bodyIndex]!.push(bytes);
@@ -403,7 +403,7 @@ class ExactGenerationSession implements FramescaperDesktopProjectLibraryExactGen
 		return Object.freeze({
 			bodyIndex,
 			nextOffset,
-			complete: nextOffset === publication.bodies[bodyIndex]!.byteLength,
+			complete: nextOffset === publication.bodies[bodyIndex].byteLength,
 		});
 	}
 

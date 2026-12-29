@@ -33,9 +33,7 @@ import { resolveNativeMediaImageSequence } from '../src/common/editor/native-med
 import { normalizeVideoSourceCharacteristicsV25 } from '../src/common/editor/video-source-professional-characteristics-v25.ts';
 import {
 	createFramescaperImageSequenceProductionPortsProfessionalMedia,
-} from '../src/framescaper/editor-native-image-sequence-import-production-ports.ts';
-import type {
-	FramescaperImageSequenceNativeAdmissionRequest,
+	type FramescaperImageSequenceNativeAdmissionRequest,
 } from '../src/framescaper/editor-native-image-sequence-import-production-ports.ts';
 import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
 

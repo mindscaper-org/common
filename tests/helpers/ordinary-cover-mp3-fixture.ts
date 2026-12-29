@@ -133,7 +133,7 @@ export async function crcOffsetMp3Fixture(layout: 'unprotected' | 'lame-crc' | '
 	const tag = Buffer.from(bytes).indexOf('LAME'); assert.equal(tag, 141);
 	assert.equal(new DataView(bytes.buffer).getUint16(tag + 34), reflectedCrc(bytes.subarray(0, tag + 34)));
 	if (layout !== 'unprotected') {
-		bytes[1] = bytes[1]! & ~1;
+		bytes[1] = bytes[1] & ~1;
 		if (layout === 'crc-offset') { bytes.copyWithin(xing + 2, xing, frameBytes - 2); bytes.fill(0, xing, xing + 2); }
 		// LAME bitstream.c CRC_writeheader: protected header bits and17-byte side information.
 		let crc = 0xffff;

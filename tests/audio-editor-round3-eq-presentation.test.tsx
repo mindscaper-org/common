@@ -70,9 +70,9 @@ void test('EQ drafts publish once per frame and cancellation retires pending pre
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<Harness />)); const initial = renders;
-		await act(async () => { frame!.publish(1); frame!.publish(2); frame!.publish(3); }); assert.equal(renders, initial); assert.equal(callbacks.size, 1);
+		await act(async () => { frame.publish(1); frame.publish(2); frame.publish(3); }); assert.equal(renders, initial); assert.equal(callbacks.size, 1);
 		await act(async () => { for (const callback of callbacks.values()) callback(0); callbacks.clear(); }); assert.equal(output, 3); assert.equal(renders, initial + 1);
-		await act(async () => { frame!.publish(4); frame!.cancel(); }); assert.equal(callbacks.size, 0); assert.equal(output, 3);
+		await act(async () => { frame.publish(4); frame.cancel(); }); assert.equal(callbacks.size, 0); assert.equal(output, 3);
 	} finally { await act(async () => root.unmount()); globals.requestAnimationFrame = raf; globals.cancelAnimationFrame = caf; globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });
 

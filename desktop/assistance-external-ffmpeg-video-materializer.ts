@@ -146,7 +146,7 @@ export function createExternalFfmpegAssistanceVideoMaterializer(
 					sourceHeight: plan.height, rasterWidth: raster.width, rasterHeight: raster.height,
 					timescale: plan.timescale, frames: frames.map((frame, index) => Object.freeze({
 						sourceFrame: frame.sourceFrame, presentationTick: frame.presentationTick,
-						rgba: rgba!.slice(index * frameBytes, (index + 1) * frameBytes),
+						rgba: rgba.slice(index * frameBytes, (index + 1) * frameBytes),
 					})) }));
 			}
 			if (!await matchesIdentity(inspected.pair, digestExecutable)) {

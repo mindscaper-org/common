@@ -12,10 +12,9 @@ import { buildDesktopAudioFfmpegPlan, deriveDesktopAudioFfmpegCapabilityTuple } 
 import { createDesktopAudioCodecRuntimeComposition } from '../desktop/desktop-audio-codec-runtime-composition.ts';
 import { resolveExternalFfmpegTarget } from '../desktop/external-ffmpeg-node-runtime.ts';
 import { createExternalFfmpegPreferenceNodeProbe } from '../desktop/external-ffmpeg-preference-node-probe.ts';
-import type { DesktopAudioCodecRendererBridge } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { readProfileForSelectedPath } from '../desktop/read-selection-service.js';
 import { acceptsFile, mimeTypeForPath, validateFileChoice } from '../desktop/validation.js';
-import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
+import { createDesktopAudioCodecRuntime, type DesktopAudioCodecRendererBridge } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { identifyDesktopAudioInput } from '../src/common/editor/desktop-audio-input-format.ts';
 import { isImportFileName } from '../src/common/editor/import-file-extensions.ts';
 import { desktopCodecPreloadContext } from './helpers/desktop-codec-preload-context.ts';

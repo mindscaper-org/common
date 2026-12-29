@@ -182,7 +182,7 @@ export function validateAssistanceSpeechJobGrant(value: unknown): AssistanceSpee
 			joiner: validateFileGrant(model.joiner, 'joiner'),
 			tokens: validateFileGrant(model.tokens, 'tokens'),
 		}),
-		language: language as string | null,
+		language: language,
 		threads: record.threads as number,
 	});
 }
@@ -218,7 +218,7 @@ export function validateAssistanceSpeechJobResult(
 	}
 	return Object.freeze({
 		available: record.available,
-		reason: record.reason as string | null,
+		reason: record.reason,
 		moduleId: SPEECH_RUNTIME_MODULE_ID,
 	});
 }

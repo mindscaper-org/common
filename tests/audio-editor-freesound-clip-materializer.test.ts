@@ -80,7 +80,7 @@ test('Freesound clip materialization renders one isolated range into 24-bit WAV'
 	const materializer = createFreesoundClipUploadMaterializer({
 		getProject: () => project,
 		renderClip: async (renderProject, range) => {
-			renderCalls.push({ project: renderProject as ReturnType<typeof projectFixture>, ...range });
+			renderCalls.push({ project: renderProject, ...range });
 			return {
 				length: 4, numberOfChannels: 2, sampleRate: 48_000,
 				getChannelData: (channel: number) => channel === 0

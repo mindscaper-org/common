@@ -2,16 +2,14 @@
 import { editableClipFadeExponent, type ClipFadeShape } from '../../clip-fade-shape.ts';
 import { selectedEndFadeShapePreset } from '../../clip-fade-presets.ts';
 import { endFadeShapeLabel } from './ClipFadePresetItems.tsx';
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import type { KeyboardEvent, RefObject } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState, type KeyboardEvent, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { TrackFadeHandle } from '@soundscaper/design-system/Track/TrackFadeHandle';
 import { TrackFadeShapeHandle } from '@soundscaper/design-system/Track/TrackFadeShapeHandle';
 import { fadeField, fadeShapeAtKey, fadeShapeField, placeFadeShapeHandles } from './clip-fade-geometry.ts';
 import type { ClipFadeEdge, FadeClip } from './clip-fade-geometry.ts';
 import { ClipFadeMenu } from './ClipFadeMenu.tsx';
-import { isFadeShapeMenuKey, keyboardFadeShapeMenuPosition } from './FadeShapeMenu.tsx';
-import type { FadeShapeMenuCopy, FadeShapeMenuPosition } from './FadeShapeMenu.tsx';
+import { isFadeShapeMenuKey, keyboardFadeShapeMenuPosition, type FadeShapeMenuCopy, type FadeShapeMenuPosition } from './FadeShapeMenu.tsx';
 import { createClipFadeGeometryReader } from './clip-overlay-presentation.ts';
 import { routeClipHandleKeyboard } from './clip-handle-keyboard.ts';
 import { ClipFadeCornerZone } from './ClipFadeCornerZone.tsx';

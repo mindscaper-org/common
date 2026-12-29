@@ -133,7 +133,7 @@ test('tempo and signature batches preserve retimed video without rebuilding its 
 	assert.equal(edited.tempoMap.events.length, 17);
 	assert.deepEqual(edited.clips, base.clips);
 	assert.throws(() => applyEditorCommand(base, { type: 'batch', commands: [
-		commands[0]!,
+		commands[0],
 		{ type: 'sequence/update', sequenceId: 'main', changes: { rate: { num: 25, den: 1 } } },
 		{ type: 'sequence/update', sequenceId: 'main', changes: { rate: { num: 24, den: 1 } } },
 	] }, { now: NOW }), /retime.*protected/iu);

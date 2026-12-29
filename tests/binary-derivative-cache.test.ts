@@ -9,10 +9,9 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { freshVerifiedMediaContentDigest } from '../src/common/editor/storage/media-content-provenance.ts';
 import { MediaAssetLifecycleCoordinator } from '../src/common/editor/storage/media-asset-lifecycle-coordinator.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
-import type { OpfsBinaryWriterPlan } from '../src/common/editor/storage/opfs-repository.ts';
 import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
 import { VideoDerivativeRepository } from '../src/common/editor/storage/video-derivative-repository.ts';
-import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
+import { OpfsRepository, type OpfsBinaryWriterPlan } from '../src/common/editor/storage/opfs-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { deferred } from './helpers/async-test-control.ts';
 

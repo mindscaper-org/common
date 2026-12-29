@@ -71,6 +71,6 @@ for (const removeAudio of [false, true]) test(`actual Opus AV import and FCPXML 
 	assert.equal(components.filter(component => component.video).length, 1);
 	assert.equal(components.filter(component => component.audio).length, removeAudio ? 0 : 1);
 	assert.equal(clips[0]?.attributes.srcEnable, 'video');
-	assert.equal(assets.get(clips[0]!.attributes.ref)?.hasAudio, '1');
+	assert.equal(assets.get(clips[0].attributes.ref)?.hasAudio, '1');
 	if (!removeAudio) assert.equal(clips[1]?.attributes.srcEnable, 'audio');
 });

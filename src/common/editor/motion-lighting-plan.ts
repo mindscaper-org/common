@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionCompositionFrame } from './motion-composition-evaluation.ts';
-import type { MotionDepthPlan } from './motion-depth-plan.ts';
-import { MOTION_MAXIMUM_DEPTH_RAYS } from './motion-depth-plan.ts';
+import { MOTION_MAXIMUM_DEPTH_RAYS, type MotionDepthPlan } from './motion-depth-plan.ts';
 import type { MotionVector3 } from './motion-property.ts';
 import { motionNumber } from './motion-values.ts';
 

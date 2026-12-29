@@ -28,7 +28,7 @@ for (const [owner, list] of [
 		const names = createFixtureArray(514, (index) => `candidate-${String(index).padStart(3, '0')}.so`);
 		names[0] = 'ä.so'; names[1] = 'Z.so'; names[2] = 'a.so';
 		await Promise.all(names.map((name) => writeFile(join(root, name), 'candidate')));
-		await symlink(join(root, names[0]!), join(root, '00-link.so'));
+		await symlink(join(root, names[0]), join(root, '00-link.so'));
 		const ordered = names.slice().sort((left, right) => left.localeCompare(right, 'en'));
 		assert.deepEqual(await list(root, '.so'), ordered.map((name) => join(root, name)));
 	});

@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { withMaskNativeCurrentV1 } from './pixel-frame-webgl2-mask-context-native-current-v1.ts';
-import type { MaskNativeCurrentV1 } from './pixel-frame-webgl2-mask-context-native-current-v1.ts';
+import { withMaskNativeCurrentV1, type MaskNativeCurrentV1 } from './pixel-frame-webgl2-mask-context-native-current-v1.ts';
 import type { MaskProgramsCurrentV1 } from './pixel-frame-webgl2-mask-context-programs-current-v1.ts';
 
 export async function probeMaskContextCurrentV1(parent: Readonly<MaskNativeCurrentV1>, programs: Readonly<MaskProgramsCurrentV1>): Promise<void> {

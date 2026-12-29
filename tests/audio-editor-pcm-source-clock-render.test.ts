@@ -2,12 +2,11 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createProjectStore } from '../src/common/editor/storage.js';
+import { createProjectStore, type AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import type { SoundscaperProject } from '../src/soundscaper/editor-project.ts';
-import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { pcmSourceClockCases } from './helpers/pcm-source-clock-cases.ts';

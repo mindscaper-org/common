@@ -3,8 +3,7 @@
 import { createPortal } from 'react-dom';
 import { ContextMenu } from '@soundscaper/design-system/ContextMenu';
 import { ContextMenuItem } from '@soundscaper/design-system/ContextMenuItem';
-import { isContextMenuKey } from './context-menu-keyboard.ts';
-import type { ContextMenuKeyboardEvent } from './context-menu-keyboard.ts';
+import { isContextMenuKey, type ContextMenuKeyboardEvent } from './context-menu-keyboard.ts';
 
 export interface FadeShapeMenuPosition {
 	readonly x: number;

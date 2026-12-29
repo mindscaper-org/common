@@ -40,7 +40,7 @@ test('strict English G2P binds observed native MatMul kernels to the pronunciati
 	const actual = await withAssistanceGpuValidationJob(job, () => runAssistanceKokoroGpuValidationV1(
 		'a', 'linux-x64', files, async environment => {
 			assert.equal(environment?.SCAPE_KOKORO_REQUIRE_GPU, '1');
-			await writeFile(`${environment!.SCAPE_KOKORO_GPU_PROFILE_PREFIX}_trace.json`, JSON.stringify([
+			await writeFile(`${environment.SCAPE_KOKORO_GPU_PROFILE_PREFIX}_trace.json`, JSON.stringify([
 				{ cat: 'Node', ph: 'X', name: 'g2p-gemm_kernel_time', dur: 50, pid: 12345,
 					args: { provider: 'WebGpuExecutionProvider' } },
 			]));

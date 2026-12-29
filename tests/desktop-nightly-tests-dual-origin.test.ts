@@ -10,8 +10,7 @@ import {
 	createDesktopNightlyTestsDualOriginPlan,
 	runDesktopNightlyTestsDualOriginPhase,
 } from '../scripts/lib/desktop-nightly-tests-dual-origin.mjs';
-import { runDesktopNightlyTests } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
-import type { DesktopNightlyTestsPlaywrightPlan } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
+import { runDesktopNightlyTests, type DesktopNightlyTestsPlaywrightPlan } from '../scripts/lib/desktop-nightly-tests-runtime.mjs';
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
 
 const SOUNDSCAPER_ORIGIN = 'http://127.0.0.1:4332';

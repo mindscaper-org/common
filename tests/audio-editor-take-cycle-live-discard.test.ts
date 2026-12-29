@@ -137,7 +137,7 @@ test('raw spool discard refuses stale, sealed, and contradictory ownership', asy
 
 test('live lane discard is session-owned, restart-invisible, and refuses a sealed lane', async () => {
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: uniqueName('live-discard') });
-	const raw = store.rawPcmSpoolRepository as RawPcmSpoolRepository;
+	const raw = store.rawPcmSpoolRepository;
 	const spool = createTakeCycleCaptureSourceSpool(
 		store.sourceRepository,
 		createTakeCycleLiveCaptureSpool(raw),

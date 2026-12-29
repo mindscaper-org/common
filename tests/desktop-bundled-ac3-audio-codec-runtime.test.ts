@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadBundledAc3AudioCodecRuntime } from '../desktop/bundled-ac3-audio-codec-runtime.ts';
-import type { DesktopAudioCodecProviderExecutionResult } from '../desktop/desktop-audio-codec-broker.ts';
-import { deriveDesktopAudioCodecOperation } from '../desktop/desktop-audio-codec-broker.ts';
+import { deriveDesktopAudioCodecOperation, type DesktopAudioCodecProviderExecutionResult } from '../desktop/desktop-audio-codec-broker.ts';
 import { inspectAc3Stream } from '../src/common/editor/ac3/ac3-syncframes.ts';
 import { nativeDolbyFixture } from './helpers/dolby-native-audio-fixture.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';

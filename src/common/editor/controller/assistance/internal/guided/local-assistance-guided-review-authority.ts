@@ -6,14 +6,13 @@ import {
 	createEmptyAssistanceWorkflowReviewAuthorityV1,
 	validateAssistanceWorkflowReviewAuthorityV1,
 	type AssistanceWorkflowReviewAuthorityV1,
+	type AssistanceWorkflowReviewMediaAssetV1,
 } from '../../../../assistance/workflow-review-authority-v1.ts';
 import {
 	ASSISTANCE_EDITORIAL_GENERATION_MAXIMUM_PROMPT_BYTES,
 	reviewAssistanceEditorialGenerationPlanV1,
 } from '../../../../assistance/editorial-generation-v1.ts';
 import type { AssistanceGuidedWorkflowId } from '../../../../assistance/workflow.ts';
-import type { AssistanceWorkflowReviewMediaAssetV1 } from
-	'../../../../assistance/workflow-review-authority-v1.ts';
 import { digestMediaContent } from '../../../../../media/content-digest.ts';
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 

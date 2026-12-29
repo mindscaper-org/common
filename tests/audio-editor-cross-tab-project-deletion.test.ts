@@ -150,12 +150,12 @@ test('durable locator release fails closed without browser locks', async () => {
 		else Reflect.deleteProperty(navigator, 'locks');
 	}
 	try {
-		await store!.ready();
-		assert.equal(await store!.releaseLinkedVideoOriginalLocator({
+		await store.ready();
+		assert.equal(await store.releaseLinkedVideoOriginalLocator({
 			locatorId: LOCATOR_ID, locatorRevision: LOCATOR_REVISION,
 		}), false);
 		assert.equal(releases, 0);
-	} finally { await store!.close(); }
+	} finally { await store.close(); }
 });
 
 test('startup locator reconciliation waits for a foreign session to close', async () => {

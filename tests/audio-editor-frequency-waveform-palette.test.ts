@@ -12,7 +12,7 @@ import { wcagContrastRatio } from '../src/common/editor/ui/theme-contrast.ts';
 function hex(color: string): string {
 	const channels = color.match(/\d+/gu);
 	assert.equal(channels?.length, 3);
-	return `#${channels!.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`;
+	return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`;
 }
 
 test('every interpolated spectral color contrasts with neutral and selected skin surfaces', () => {

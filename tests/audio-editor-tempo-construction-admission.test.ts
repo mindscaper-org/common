@@ -6,8 +6,7 @@ import { createProjectFoundation } from '../src/common/editor/project-foundation
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { validateTempoMapGeometry } from '../src/common/editor/timeline-tempo-inverse.ts';
-import { normalizeRational } from '../src/common/editor/timeline-time.ts';
-import type { SampleFrame } from '../src/common/editor/timeline-time.ts';
+import { normalizeRational, type SampleFrame } from '../src/common/editor/timeline-time.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const NOW = '2026-08-14T11:00:00.000Z';

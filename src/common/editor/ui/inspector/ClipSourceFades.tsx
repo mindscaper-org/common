@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
-import { ClipFadeOverlays } from '../timeline/ClipFadeOverlays.tsx';
-import type { ClipFadeChanges } from '../timeline/ClipFadeOverlays.tsx';
+import { ClipFadeOverlays, type ClipFadeChanges } from '../timeline/ClipFadeOverlays.tsx';
 import type { FadeClip } from '../timeline/clip-fade-geometry.ts';
 import { clipFadeEditIntent, planSelectedClipFadeEdits } from '../timeline/selected-clip-fades.ts';
 

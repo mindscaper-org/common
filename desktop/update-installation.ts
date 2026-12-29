@@ -57,7 +57,7 @@ function validateInstaller(value: unknown): UpdateInstaller {
 		|| !tags.some(tag => item.url === `${DOWNLOAD_ROOT}${tag}/${item.name}`)) {
 		throw new Error('Invalid update installer.');
 	}
-	return Object.freeze({ version: item.version as string, name: item.name as string,
+	return Object.freeze({ version: item.version, name: item.name as string,
 		url: item.url as string, size: item.size, sha256: item.sha256 });
 }
 

@@ -73,7 +73,7 @@ function measure(value: unknown, state: AdmissionState, depth: number): void {
 	if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
 		malformed('Only Uint8Array bulk values are admitted on the helper wire.');
 	}
-	const object = value as object;
+	const object = value;
 	if (state.ancestors.has(object)) malformed('A helper wire message must not contain cycles.');
 	state.ancestors.add(object);
 	try {

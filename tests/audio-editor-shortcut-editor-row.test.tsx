@@ -12,8 +12,7 @@ import {
 	shortcutEditorDraft,
 	shortcutFocusTargetAfterRemove,
 } from '../src/common/editor/ui/dialogs/ShortcutEditorRow.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import type { ReactTestDom } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps, type ReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const ACTION_ID = 'delete-all-tracks-ripple';

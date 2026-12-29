@@ -5,13 +5,12 @@ import { createAnalysisRenderer, type AnalysisRenderDependencies, type AnalysisR
 import type { AnalysisDependencies, AnalysisState } from './analysis-service.ts';
 import { createEditorAnalysisVisuals } from './internal/analysis-visuals.ts';
 import { createDeferredAudioAnalysisService } from './internal/deferred-analysis-service.ts';
-import type { EditorProjectGeneration } from '../shared/lifecycle.ts';
 import type { EditorTaskProgressCoordinator } from '../shared/task-progress.ts';
 import { resolveSelectionRange } from '../../selection-range.ts';
 import { calculateAudioAnalysisReportInWorker } from '../../audio-analysis-report-worker-client.ts';
 import type { RepeatedSoundOptions, RepeatedSoundResult } from '../../repeated-sound.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
-import { EditorProjectChangedError } from '../shared/lifecycle.ts';
+import { EditorProjectChangedError, type EditorProjectGeneration } from '../shared/lifecycle.ts';
 import type { MacroAudioInput } from '../../macro-audio-input.ts';
 
 interface AnalysisWorkerCopy {

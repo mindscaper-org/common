@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { loadStaffPadWasm, renderStaffPad } from '../../staffpad/runtime.js';
-import type { StaffPadWasmRuntime } from '../../staffpad/runtime.js';
+import { loadStaffPadWasm, renderStaffPad, type StaffPadWasmRuntime } from '../../staffpad/runtime.js';
 import { createStaffPadChangeSpeedTransform } from '../../staffpad/parameters.js';
 import { createStaffPadRuntimeLoader } from '../../staffpad/runtime-loader.js';
 import { applyStandardEffect } from './dsp.ts';

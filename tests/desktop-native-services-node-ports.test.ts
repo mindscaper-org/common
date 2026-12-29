@@ -259,7 +259,7 @@ test('watch locator registration keeps the path main-private and rejects post-re
 	assert.ok(entry);
 	tamper = true;
 	await assert.rejects(
-		() => ports.watchRegisterLocator(entry!, digest, Object.freeze({ owner: 2 })),
+		() => ports.watchRegisterLocator(entry, digest, Object.freeze({ owner: 2 })),
 		/changed during locator registration/iu,
 	);
 	assert.deepEqual(released, ['a'.repeat(32)]);

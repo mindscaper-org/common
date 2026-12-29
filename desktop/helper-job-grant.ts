@@ -280,7 +280,7 @@ export function validateHelperJobGrant<Kind extends HelperJobKind>(
 	if (kind === 'plugin-analyze') return validatePluginAnalyzeGrant(value) as HelperJobGrant<Kind>;
 	if (kind === 'assistance-speech') return validateAssistanceSpeechJobGrant(value) as HelperJobGrant<Kind>;
 	return validateHelperNativeJobGrant(
-		kind as HelperNativeJobKind,
+		kind,
 		value,
 	) as HelperJobGrant<Kind>;
 }

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createMappedTimelineTicks } from '../src/common/editor/ui/timeline/timeline-grid-model.ts';
-import type { TimelineRulerScale } from '../src/common/editor/ui/timeline/timeline-grid-model.ts';
+import { createMappedTimelineTicks, type TimelineRulerScale } from '../src/common/editor/ui/timeline/timeline-grid-model.ts';
 
 const compound: TimelineRulerScale = {
 	kind: 'musical-map',

@@ -8,8 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
-import { sendHelperDataPlaneFile } from '../desktop/helper-data-plane-io.ts';
+import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import { FramescaperNativeRenderInputRouter } from '../desktop/native-services-render-input-router.ts';
 import { createNativeMediaPlanEnvelopeV1 } from '../src/common/editor/native-media-plan-envelope.ts';
 import { createNativeMediaPlanEnvelopeV2 } from '../src/common/editor/native-media-plan-envelope-v2.ts';

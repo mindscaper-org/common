@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { useCallback, useEffect, useRef } from 'react';
-import type { RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { createExactPreviewRenderCoordinator } from '../../controller/clip-video/exact-preview-render-coordinator.ts';
 import { createVideoPreviewHardEpochOwner } from '../../controller/clip-video/video-preview-hard-epoch-owner.ts';
 import { subscribeEnginePlayheadDiscontinuity } from '../../engine/playhead-discontinuity.ts';

@@ -68,6 +68,6 @@ test('preview and generated export use prepared gain, alpha-aware neighborhood a
 	assert.equal(detailSharpenPreviewPassV1(effect({ amount: 0 })), null);
 	assert.equal(detailSharpenPreviewPassV1(effect({}, false)), null);
 	const operation = serializeDetailSharpenEffectToFfmpegV1(effect({ amount: 37.125, threshold: 3 }));
-	assert.equal(operation?.preserveAlpha, true); assert.match(operation!.expression, /alpha\(clip\(X-1,0,W-1\),clip\(Y-1,0,H-1\)\)/u);
-	assert.match(operation!.expression, /95/u); assert.match(operation!.expression, /interpolation=nearest/u);
+	assert.equal(operation?.preserveAlpha, true); assert.match(operation.expression, /alpha\(clip\(X-1,0,W-1\),clip\(Y-1,0,H-1\)\)/u);
+	assert.match(operation.expression, /95/u); assert.match(operation.expression, /interpolation=nearest/u);
 });

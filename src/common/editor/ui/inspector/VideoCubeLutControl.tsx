@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { VideoCubeLutReferenceV1 } from '../../../imaging/cube-lut-reference-contract.ts';
 import { takeSelectedFile } from '../file-input-selection.ts';
 

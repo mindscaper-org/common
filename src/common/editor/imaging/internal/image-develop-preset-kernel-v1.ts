@@ -2,11 +2,10 @@
 
 import { fingerprintNativeMediaPlan } from '../../native-media-plan-canonical-form.ts';
 import { normalizeVideoVisualPresetV1 } from '../../video-visual-preset-v24.ts';
-import type { ImageDevelopStateV1 } from '../image-develop-contract-v1.ts';
 import type { ImageDevelopStateV2 } from '../image-develop-state-v2.ts';
 import type { ImageDevelopStateThroughV3 } from '../image-develop-state-through-v3.ts';
 import type { ImageDevelopStateThroughV4 } from '../image-develop-state-v4.ts';
-import { IMAGE_DEVELOP_LIMITS_V1 } from '../image-develop-contract-v1.ts';
+import { IMAGE_DEVELOP_LIMITS_V1, type ImageDevelopStateV1 } from '../image-develop-contract-v1.ts';
 import { normalizeImageDevelopPresetV1, type ImageDevelopPresetV1 } from '../image-develop-preset-v1.ts';
 import type { ImageDevelopPresetV2 } from '../image-develop-preset-v2.ts';
 import type { ImageDevelopPresetV3 } from '../image-develop-preset-v3.ts';

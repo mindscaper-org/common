@@ -3,8 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TrackFadeHandle } from '@soundscaper/design-system/Track/TrackFadeHandle';
 
 import { createSetVideoKeyframesCommand } from '../../commands/factories.ts';
-import { createVideoFadeKeyframes, readVideoFadeEnvelope } from './video-fade-envelope.ts';
-import type { VideoFadeClip, VideoFadeEnvelope } from './video-fade-envelope.ts';
+import { createVideoFadeKeyframes, readVideoFadeEnvelope, type VideoFadeClip, type VideoFadeEnvelope } from './video-fade-envelope.ts';
 
 interface ProjectClip extends VideoFadeClip { readonly id: string }
 interface DisplayClip { readonly id: string; readonly durationFrames: number; readonly timelineStartFrame: number; readonly kind?: string }

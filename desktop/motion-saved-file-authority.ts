@@ -38,7 +38,7 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 		const entry = watches.get(id); if (!entry) throw new Error('Unknown Motion saved file watch.');
 		entry.closed = true; entry.watcher?.close(); entry.watcher = null;
 		const failures: unknown[] = [];
-		if (entry.polling) { const result = (await Promise.allSettled([entry.polling]))[0]!; if (result.status === 'rejected' && result.reason instanceof AggregateError) failures.push(result.reason); }
+		if (entry.polling) { const result = (await Promise.allSettled([entry.polling]))[0]; if (result.status === 'rejected' && result.reason instanceof AggregateError) failures.push(result.reason); }
 		for (const [token, snapshot] of snapshots) if (snapshot.watchId === id) try { await release(token); } catch (error) { failures.push(error); }
 		if (failures.length) throw new AggregateError(failures, 'Motion watch cancellation could not close every pinned file.');
 		// Keep a closed watch addressable until every handle closes, so failed cancellation can be retried.

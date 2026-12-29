@@ -53,6 +53,6 @@ test('an Ogg container MIME without a filename suffix retains actual decoded ste
 		new File([input.buffer], 'downloaded-original', { type: 'application/ogg' }), { codecRuntime: createReviewedAudioCodecRuntime() });
 	assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
 	assert.equal(channels[0]?.length, source.frameCount);
-	assert.ok(channels[0]!.some(value => value > .2));
+	assert.ok(channels[0].some(value => value > .2));
 	assert.ok(channels[1]!.some(value => value > .05));
 });

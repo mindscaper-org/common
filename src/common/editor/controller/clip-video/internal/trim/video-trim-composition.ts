@@ -5,20 +5,16 @@ import { sourceMonitorTimecodeLabel } from '../../../../source-monitor-model.ts'
 import type { VideoSourceTimingView } from '../../../../video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from '../../../../video-source-timing-views.ts';
 import type { EditorControllerLifetime } from '../../../shared/lifecycle.ts';
-import type { VideoEdgeTrimFeedbackCopy } from './video-edge-trim-feedback.ts';
-import { createVideoEdgeTrimResultReporter } from './video-edge-trim-feedback.ts';
+import { createVideoEdgeTrimResultReporter, type VideoEdgeTrimFeedbackCopy } from './video-edge-trim-feedback.ts';
 import { createVideoEdgeTrimService, type VideoEdgeTrimService } from './video-edge-trim-service.ts';
-import type { VideoRollRippleTrimFeedbackCopy } from './video-roll-ripple-trim-feedback.ts';
-import { createVideoRollRippleTrimResultReporter } from './video-roll-ripple-trim-feedback.ts';
+import { createVideoRollRippleTrimResultReporter, type VideoRollRippleTrimFeedbackCopy } from './video-roll-ripple-trim-feedback.ts';
 import {
 	createVideoRollRippleTrimService,
 	type VideoRollRippleTrimService,
 } from './video-roll-ripple-trim-service.ts';
-import type { VideoRateStretchFeedbackCopy } from './video-rate-stretch-feedback.ts';
-import { createVideoRateStretchResultReporter } from './video-rate-stretch-feedback.ts';
+import { createVideoRateStretchResultReporter, type VideoRateStretchFeedbackCopy } from './video-rate-stretch-feedback.ts';
 import { createVideoRateStretchService, type VideoRateStretchService } from './video-rate-stretch-service.ts';
-import type { VideoSlipSlideFeedbackCopy } from './video-slip-slide-feedback.ts';
-import { createVideoSlipSlideResultReporter } from './video-slip-slide-feedback.ts';
+import { createVideoSlipSlideResultReporter, type VideoSlipSlideFeedbackCopy } from './video-slip-slide-feedback.ts';
 import { createVideoSlipSlideService, type VideoSlipSlideService } from './video-slip-slide-service.ts';
 
 export interface VideoTrimCompositionCopy

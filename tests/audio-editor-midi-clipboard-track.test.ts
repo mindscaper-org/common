@@ -29,10 +29,10 @@ test('copying MIDI into another project retains an instrument owner and editable
 	assert.equal(pasted.tracks[0]?.opaqueExtensions.own, true);
 	assert.equal(readMidiClip(pasted.clips[0])?.notes[0]?.pitch, 60);
 	assert.equal(pasted.clips[0]?.opaqueExtensions.unrelated, 'preserved');
-	assert.deepEqual(Object.keys(pasted.clips[0]!.opaqueExtensions).sort(), ['soundscaper.midi', 'unrelated']);
+	assert.deepEqual(Object.keys(pasted.clips[0].opaqueExtensions).sort(), ['soundscaper.midi', 'unrelated']);
 	assert.ok(midiDocumentFromProject(pasted).tracks.some(track => track.notes.length === 1));
 	assert.equal(readMidiTrack(destination.tracks[0]), null);
-	const edited = applyEditorCommand(pasted, { type: 'midi/clip-set', clipId: pasted.clips[0]!.id, sourceId: 'source',
+	const edited = applyEditorCommand(pasted, { type: 'midi/clip-set', clipId: pasted.clips[0].id, sourceId: 'source',
 		sourceDurationFrames: 48_000, data: { version: 1, notes: [] } });
 	assert.equal(readMidiClip(edited.clips[0])?.notes.length, 0);
 });

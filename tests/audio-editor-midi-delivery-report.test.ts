@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { DeliveryReport } from '../src/common/editor/delivery-report.ts';
-import { createDeliveryReport, sealDeliveryReport } from '../src/common/editor/delivery-report.ts';
+import { createDeliveryReport, sealDeliveryReport, type DeliveryReport } from '../src/common/editor/delivery-report.ts';
 import { createMidiService } from '../src/common/editor/controller/track-audio/midi-service.ts';
 import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts';
 import { parseAllegroFile } from '../src/common/editor/allegro-file.ts';

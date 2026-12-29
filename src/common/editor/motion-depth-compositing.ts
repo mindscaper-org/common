@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionCamera } from './motion-camera.ts';
-import type { MotionDepthPlanePlan } from './motion-depth-plan.ts';
-import { MOTION_MAXIMUM_DEPTH_PLANES, MOTION_MAXIMUM_DEPTH_RAYS } from './motion-depth-plan.ts';
+import { MOTION_MAXIMUM_DEPTH_PLANES, MOTION_MAXIMUM_DEPTH_RAYS, type MotionDepthPlanePlan } from './motion-depth-plan.ts';
 import type { MotionLocalRaster } from './motion-local-raster.ts';
 import { createMotionSurface, motionBlendChannel, validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import { motionPlaneMatteWeight, sampleMotionPlaneSurface, type MotionPlaneMatte } from './motion-plane-sampling.ts';

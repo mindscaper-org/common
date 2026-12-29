@@ -9,7 +9,7 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
 for (const [name, clocks, thirtySeconds] of [['metronome click', 36, 8], ['notation clock', 24, 12]] as const) {
 	test(`a compound-meter MIDI roundtrip retains the declared ${name}`, async () => {
-		const events = [0, 0xff, 0x58, 4, 6, 3, clocks!, thirtySeconds!, 0, 0x90, 60, 90,
+		const events = [0, 0xff, 0x58, 4, 6, 3, clocks, thirtySeconds, 0, 0x90, 60, 90,
 			0x83, 0x60, 0x80, 60, 0, 0, 0xff, 0x2f, 0];
 		const bytes = Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224,
 			77, 84, 114, 107, 0, 0, 0, events.length, ...events]);

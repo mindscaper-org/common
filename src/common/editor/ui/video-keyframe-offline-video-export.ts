@@ -37,8 +37,7 @@ import {
 	type VideoKeyframeVideoSinkEncoderResult,
 } from '../video-keyframe-video-encoder.ts';
 import { manageVideoKeyframeOutputSink } from '../video-keyframe-video-sink.ts';
-import type { BoundVideoSourceTimingView } from '../video-source-timing-view.ts';
-import { boundVideoSourceTimingViewInfo } from '../video-source-timing-view.ts';
+import { boundVideoSourceTimingViewInfo, type BoundVideoSourceTimingView } from '../video-source-timing-view.ts';
 import {
 	isVideoExportTimingMap,
 	videoExportTimingMapEntries,

@@ -1,11 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { clipSourceDisplayRange } from '../../clip-source-timing.ts';
-import type { ClipSourceTimingProject } from '../../clip-source-timing.ts';
+import { clipSourceDisplayRange, type ClipSourceTimingProject } from '../../clip-source-timing.ts';
 import { clipSourceStretchMemory } from '../../clip-source-stretch-memory.ts';
 import { evaluateAudioWarpMapAtSource } from '../../audio-warp-domain.ts';
 import { subtractRationals } from '../../timeline-time.ts';
-import { readClipLoop, withoutClipLoop } from '../../audio-clip-loop.ts';
-import type { ClipLoopCarrier } from '../../audio-clip-loop.ts';
+import { readClipLoop, withoutClipLoop, type ClipLoopCarrier } from '../../audio-clip-loop.ts';
 import type { AudioWarpRuntimeClip } from '../../audio-warp-runtime.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 

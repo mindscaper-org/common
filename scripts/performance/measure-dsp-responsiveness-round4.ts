@@ -146,7 +146,7 @@ async function main(): Promise<void> {
 				for (const label of order) {
 					const start = performance.now(); job.run(label === 'baseline' ? baseline.kernels : current.kernels, false);
 					times[label] = performance.now() - start;
-					(label === 'baseline' ? baselineMs : currentMs).push(times[label]!);
+					(label === 'baseline' ? baselineMs : currentMs).push(times[label]);
 				}
 				pairs.push({ pair, order, ...times });
 			}

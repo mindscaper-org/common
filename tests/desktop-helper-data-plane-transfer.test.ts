@@ -33,7 +33,7 @@ test('a native job transfers exactly the ports named by its admitted data-plane 
 	const channel = harness.latest();
 	assert.equal(channel.posted[0]?.type, 'job');
 	assert.deepEqual(channel.transfers[0], [port]);
-	const job = channel.posted[0]!;
+	const job = channel.posted[0];
 	channel.receive({
 		contractVersion: 1,
 		type: 'result',

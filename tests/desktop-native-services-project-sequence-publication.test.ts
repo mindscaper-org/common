@@ -135,7 +135,7 @@ test('baseline image-sequence jobs publish their authenticated tree through the 
 
 	const prepared = await authority.prepare(record, ROOT);
 	const result = await prepared.execute!({ signal: new AbortController().signal, onProgress: () => undefined });
-	await prepared.publish!(result);
+	await prepared.publish(result);
 	assert.equal(requests.length, 1);
 	assert.equal(requests[0]?.attempt.jobId, JOB_ID);
 	assert.equal(requests[0]?.attempt.envelope.plan.deliveryProfile, 'encode-png-sequence');

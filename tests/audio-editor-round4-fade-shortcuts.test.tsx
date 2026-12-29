@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ClipFadeOverlays } from '../src/common/editor/ui/timeline/ClipFadeOverlays.tsx';
-import type { ClipFadeChanges } from '../src/common/editor/ui/timeline/ClipFadeOverlays.tsx';
+import { ClipFadeOverlays, type ClipFadeChanges } from '../src/common/editor/ui/timeline/ClipFadeOverlays.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 

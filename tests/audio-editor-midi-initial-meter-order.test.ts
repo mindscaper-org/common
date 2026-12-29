@@ -20,7 +20,7 @@ test('File Import adopts the final initial MIDI meter and retains it through pro
 	await controller.actions.project.importFiles([new File([initialMeterMidi()], 'Initial meters.mid')]);
 	assert.deepEqual(controller.project?.tempo.timeSignature, { numerator: 4, denominator: 4 });
 	await controller.actions.project.save();
-	const saved: unknown = await store.loadProject(controller.project!.id);
+	const saved: unknown = await store.loadProject(controller.project.id);
 	assert.ok(validateAudioEditorProjectV17(saved));
 	assert.deepEqual(midiDocumentFromProject(saved).signatures, expectedSignatures(saved.sampleRate));
 });

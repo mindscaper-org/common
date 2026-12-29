@@ -12,8 +12,7 @@ import {
 	type AssistanceOutputClaim,
 	type AssistanceStagedInputClaim,
 } from './assistance-data-claims.ts';
-import { ASSISTANCE_OPERATION_BRIDGE_VERSION } from './assistance-operation-service.ts';
-import type { createAssistanceOperationService } from './assistance-operation-service.ts';
+import { ASSISTANCE_OPERATION_BRIDGE_VERSION, type createAssistanceOperationService } from './assistance-operation-service.ts';
 import {
 	receiveHelperDataPlaneInputStream,
 	sendHelperDataPlaneFile,

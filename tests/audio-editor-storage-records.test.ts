@@ -26,7 +26,7 @@ test('legacy PCM copies a bounded view directly into independent planar samples'
 	assert.ok(channels[0]!.buffer instanceof ArrayBuffer);
 	assert.deepEqual(channels[0], Float32Array.of(0.25, -0.5));
 	samples[1] = 0.75;
-	assert.equal(channels[0]![0], 0.25);
+	assert.equal(channels[0][0], 0.25);
 });
 
 test('media record identity and metadata normalization preserve wire-safe fields', () => {

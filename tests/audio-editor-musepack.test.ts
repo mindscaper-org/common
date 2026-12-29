@@ -102,7 +102,7 @@ for (const version of [7, 8]) {
 				let squaredError = 0;
 				for (let frame = 0; frame < 4410; frame++) {
 					const expected = 12000 / 32768 * Math.sin(2 * Math.PI * frequency * frame / 44_100);
-					squaredError += (pcm![frame * 2 + channel]! - expected) ** 2;
+					squaredError += (pcm[frame * 2 + channel]! - expected) ** 2;
 				}
 				assert.ok(squaredError / 4410 < 0.006);
 			}

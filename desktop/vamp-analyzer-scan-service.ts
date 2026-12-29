@@ -3,8 +3,7 @@
 /** Main-owned, pathless discovery for Vamp analyzers. */
 
 import type { NativeAddonAvailability } from './native-addon-payload.ts';
-import type { HelperJobRequest } from './helper-supervisor.ts';
-import { HelperSupervisionError } from './helper-supervisor.ts';
+import { HelperSupervisionError, type HelperJobRequest } from './helper-supervisor.ts';
 import {
 	assertHelperWireEnvelope,
 	HelperContractViolationError,

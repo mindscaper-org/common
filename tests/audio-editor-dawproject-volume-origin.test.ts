@@ -10,7 +10,7 @@ test('the legacy volume envelope interpolates the origin in the declared decibel
 		{ frame: 48_000, value: 0, interpolation: 'hold' },
 	], 'decibel', 4);
 	assert.equal(points[0]?.frame, 0);
-	assert.ok(Math.abs(points[0]!.value - 10 ** (-10 / 20)) < 1e-12);
+	assert.ok(Math.abs(points[0].value - 10 ** (-10 / 20)) < 1e-12);
 	assert.deepEqual(points.at(-1), { frame: 48_000, value: 1 });
 });
 

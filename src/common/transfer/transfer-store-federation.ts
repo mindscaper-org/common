@@ -387,7 +387,7 @@ export function createTransferStoreFederation(
 		return (remove as (value: unknown) => PromiseLike<unknown> | unknown)
 			.call(home.store, project);
 	};
-	const store = new Proxy(writer as object, {
+	const store = new Proxy(writer, {
 		get(target, property) {
 			if (property === 'listProjects') return listProjects;
 			if (property === 'listTransferInventory') return listTransferInventory;

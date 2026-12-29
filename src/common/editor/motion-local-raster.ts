@@ -2,8 +2,7 @@
 import type { MotionAsset } from './motion-asset.ts';
 import type { MotionLayer } from './motion-composition.ts';
 import type { EvaluatedMotionState } from './motion-property-evaluation.ts';
-import type { MotionSurface } from './motion-surface.ts';
-import { motionSurfaceLength } from './motion-surface.ts';
+import { motionSurfaceLength, type MotionSurface } from './motion-surface.ts';
 import { multiplyMotionMatrices, type MotionMatrix4 } from './motion-transform.ts';
 import { motionTextAnimationBounds } from './motion-text-animation.ts';
 import { planMotionShapeOperators } from './motion-shape-operator-plan.ts';

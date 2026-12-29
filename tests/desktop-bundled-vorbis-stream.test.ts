@@ -9,8 +9,7 @@ import {
 	BundledVorbisStreamUnsupportedError,
 	parseBundledVorbisStream,
 } from '../desktop/bundled-vorbis-stream.ts';
-import { deriveDesktopAudioCodecOperation } from '../desktop/desktop-audio-codec-broker.ts';
-import type { DesktopAudioCodecProviderExecutionResult } from '../desktop/desktop-audio-codec-broker.ts';
+import { deriveDesktopAudioCodecOperation, type DesktopAudioCodecProviderExecutionResult } from '../desktop/desktop-audio-codec-broker.ts';
 import type { DesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 

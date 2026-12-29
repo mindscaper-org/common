@@ -124,7 +124,7 @@ test('legacy removal of one lane member removes the pair and their nodes togethe
 		}],
 	});
 	const removed = applyEditorCommand(project, { type: 'track/remove', trackId: 'cam-audio' }, { now: NOW });
-	assert.deepEqual(hierarchyOf(removed as AudioEditorProjectCurrent), [
+	assert.deepEqual(hierarchyOf(removed), [
 		{ id: 'picture', parentFolderId: null },
 		{ id: 'vocals', parentFolderId: null },
 	]);

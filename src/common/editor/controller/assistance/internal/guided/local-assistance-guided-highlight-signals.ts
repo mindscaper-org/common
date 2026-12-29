@@ -12,11 +12,10 @@ import {
 	validateAssistanceWorkflowSettingsV1,
 	type AssistanceWorkflowSettingsV1,
 } from '../../../../assistance/workflow-settings-v1.ts';
-import type { LocalAssistanceSelectedVideoSourceTimeDescriptorV1 } from
-	'../../local-assistance-selected-video-source-time.ts';
 import {
 	localAssistanceSelectedVideoSourceTimeRowsV1,
 	reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1,
+	type LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 } from '../../local-assistance-selected-video-source-time.ts';
 import { reviewAssistanceSourceTimeRowsV1,
 	type AssistanceSourceTimeRowsInventoryV1,

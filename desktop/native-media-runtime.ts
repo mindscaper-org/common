@@ -12,8 +12,7 @@ import {
 	type FramescaperMediaHostPayloadLocation,
 	type FramescaperMediaHostPayloadPorts,
 } from './framescaper-media-host-payload.ts';
-import type { HelperChannel, HelperJobRequest } from './helper-supervisor.ts';
-import { HelperSupervisor } from './helper-supervisor.ts';
+import { HelperSupervisor, type HelperChannel, type HelperJobRequest } from './helper-supervisor.ts';
 import {
 	NativeMediaHelperPool,
 	type NativeMediaHelperPoolJobKind,

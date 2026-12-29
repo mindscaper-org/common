@@ -130,7 +130,7 @@ export function validateAssistanceRuntimeDistribution(
 			throw new TypeError('The runtime distribution file paths overlap.');
 		}
 		return Object.freeze({ familyId, runtimeVersion: version, runtimePrefix: prefix, installPath,
-			archive: Object.freeze({ url: archive.url as string,
+			archive: Object.freeze({ url: archive.url,
 				byteLength: archive.byteLength as number, sha256: archive.sha256 }),
 			files: Object.freeze(files) });
 	});

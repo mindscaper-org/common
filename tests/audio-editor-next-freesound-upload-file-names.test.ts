@@ -55,7 +55,7 @@ for (const [name, expectedName] of [
 	assert.equal(transferred.length, 1);
 	assert.equal(transferred[0]?.name, expectedName);
 	assert.equal(queue.getSnapshot().items[0]?.fileName, name, 'queue retains the original disk name');
-	assert.ok(Buffer.from(transferred[0]!.bytes).includes(Buffer.from(await original.arrayBuffer())), 'multipart retains exact PCM WAV bytes');
+	assert.ok(Buffer.from(transferred[0].bytes).includes(Buffer.from(await original.arrayBuffer())), 'multipart retains exact PCM WAV bytes');
 	assert.equal(original.name, name);
 	assert.equal(original.lastModified, 123);
 });

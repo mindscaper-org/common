@@ -74,7 +74,7 @@ test('negative applied frames retain their sign and a clamp marker is appended o
 		parameters: { frames: '-2', sourceTimecode: 'source', programTimecode: 'program' },
 		append: [' ', { key: 'trimBoundaryClamped' }] });
 	assert.equal(formatPresentationMessage({ ...COPY, rippleLeftEdgeApplied: 'Links {frames} {sourceTimecode} {programTimecode}',
-		trimBoundaryClamped: '[begrenzt]' }, localization!), 'Links -2 source program [begrenzt]');
+		trimBoundaryClamped: '[begrenzt]' }, localization), 'Links -2 source program [begrenzt]');
 });
 
 test('no-op uses existing informational copy without formatting unavailable coordinates', () => {

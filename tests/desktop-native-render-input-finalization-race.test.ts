@@ -8,8 +8,7 @@ import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
-import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
-import { sendHelperDataPlaneFile } from '../desktop/helper-data-plane-io.ts';
+import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import { FramescaperNativeRenderInputStaging } from
 	'../desktop/native-services-render-input-staging.ts';
 import { createNativeMediaPlanEnvelopeV1 } from

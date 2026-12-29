@@ -5,8 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
-import type { TrackAutomationOverlayProps } from '../src/common/editor/ui/timeline/TrackAutomationOverlay.tsx';
-import { TrackAutomationOverlay } from '../src/common/editor/ui/timeline/TrackAutomationOverlay.tsx';
+import { TrackAutomationOverlay, type TrackAutomationOverlayProps } from '../src/common/editor/ui/timeline/TrackAutomationOverlay.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 const address = { kind: 'strip', strip: { kind: 'track', id: 'track' }, parameterId: 'gain' } as const;

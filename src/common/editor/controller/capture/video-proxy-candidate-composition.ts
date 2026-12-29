@@ -26,8 +26,7 @@ import { createVideoProxyCandidateObserver } from '../../video-proxy-candidate-o
 import { createFfmpegVideoProxyGenerator } from '../../video-proxy-ffmpeg-generator.ts';
 import { createContainerVideoTimingProbe } from '../../video-timing-demux.ts';
 import { VIDEO_PROXY_GENERATION_RECIPE } from '../../video-proxy-generation.ts';
-import { createFfmpegVideoTimingProbe } from '../../video-timing-probe.ts';
-import type { VideoTimingProbePort } from '../../video-timing-probe.ts';
+import { createFfmpegVideoTimingProbe, type VideoTimingProbePort } from '../../video-timing-probe.ts';
 import type { FfmpegMediaFileLease } from '../../ffmpeg-media-file-operation.ts';
 type FileSizeWarningConfirmation = NonNullable<VideoProxyCandidateObserverDependencies['confirmFileSizeWarning']>;
 

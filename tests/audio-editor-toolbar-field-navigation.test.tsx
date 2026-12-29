@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import React, { act } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import React, { act, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { controlOwnsNavigationKeys } from '../vendor/audacity-design-system/components/src/hooks/control-navigation-ownership.ts';
 import { handleEditorToolbarKeyDown } from '../src/common/editor/ui/workspace-shortcuts.ts';

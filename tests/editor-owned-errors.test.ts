@@ -10,5 +10,5 @@ test('an optional host copy fallback keeps Error behavior and an owned identity 
 	assert.equal(error.message, 'Original host fallback');
 	const identity = localizedErrorMessage(error);
 	assert.equal(identity?.key, 'ownedKey');
-	assert.equal(formatPresentationMessage({ ownedKey: 'Geänderte Meldung' }, identity!), 'Geänderte Meldung');
+	assert.equal(formatPresentationMessage({ ownedKey: 'Geänderte Meldung' }, identity), 'Geänderte Meldung');
 });

@@ -237,7 +237,7 @@ test('cancellation as a video writer is acquired aborts staging before extractio
 					},
 					async commitOwned(...commitArgs: Parameters<NonNullable<typeof writer.commitOwned>>) {
 						commits += 1;
-						return writer.commitOwned!(...commitArgs);
+						return writer.commitOwned(...commitArgs);
 					},
 					async abort() { aborts += 1; await writer.abort(); },
 				};
@@ -286,7 +286,7 @@ test('cancellation during video publication deletes the provisional asset and pr
 					},
 					async commitOwned(...commitArgs: Parameters<NonNullable<typeof writer.commitOwned>>) {
 						mediaWrites += 1;
-						const publication = await writer.commitOwned!(...commitArgs);
+						const publication = await writer.commitOwned(...commitArgs);
 						controller.abort(abortReason('cancel during video write'));
 						return publication;
 					},

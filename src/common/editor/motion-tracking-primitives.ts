@@ -3,8 +3,7 @@ import { createGrayVideoFrameV1, detectShiTomasiFeaturesV1, trackPyramidalLucasK
 	type GrayVideoFrameV1, type ShiTomasiFeatureV1, type VideoSimilarityTransformV1 } from './video-motion-processing-v27.ts';
 import { validateMotionSurface, type MotionSurface } from './motion-surface.ts';
 import type { MotionVector2 } from './motion-property.ts';
-import type { MotionTrackingSettings } from './motion-tracking-contract.ts';
-import { MOTION_TRACKING_LIMITS } from './motion-tracking-contract.ts';
+import { MOTION_TRACKING_LIMITS, type MotionTrackingSettings } from './motion-tracking-contract.ts';
 import type { MotionTrackingMatch } from './motion-tracking-homography.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 export interface MotionTrackingGrayFrame { readonly gray: GrayVideoFrameV1; readonly scaleX: number; readonly scaleY: number }

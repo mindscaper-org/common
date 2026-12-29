@@ -573,7 +573,7 @@ function requiredOwner(value: unknown): object {
 	if ((typeof value !== 'object' || value === null) && typeof value !== 'function') {
 		throw new TypeError('Native render-input staging requires its authenticated renderer owner.');
 	}
-	return value as object;
+	return value;
 }
 
 function absolutePath(value: unknown): string {

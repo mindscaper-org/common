@@ -61,7 +61,7 @@ for (const generation of ['aup3', 'aup4']) {
 			const blocks = clips.map((clip) => children(children(clip, 'sequence')[0], 'waveblock')
 				.map((block) => audacityXmlAttribute(block, 'blockid')));
 			assert.equal(blocks[0]?.length, 2);
-			assert.deepEqual(blocks[1], [...blocks[0]!].reverse());
+			assert.deepEqual(blocks[1], [...blocks[0]].reverse());
 			const repeated = snapshots.begin({ projectId: entry.projectId, project, autosave: false }, { ...context, id: 'repeat' });
 			for (const [index, source] of sources.entries()) snapshots.appendSource({ projectId: entry.projectId,
 				snapshotId: repeated.snapshotId, source: { sourceId: source.id, sampleRate: 48_000,
