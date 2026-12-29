@@ -48,11 +48,17 @@ export const PROJECT_OWNED_FEATURE_REQUIREMENT_IDS = Object.freeze({
 } as const);
 
 type RecordValue = Readonly<Record<string, unknown>>;
+type ClipKind = 'audio' | 'video';
+
+interface ProjectClipInventory {
+	readonly all: readonly unknown[];
+	ofKind(kind: ClipKind): readonly RecordValue[];
+}
 
 interface OwnedFeatureRequirement {
 	readonly requirement: ProjectFeatureRequirement;
 	readonly conflictMessage: string;
-	readonly projectNeedsRequirement: (project: Readonly<Record<string, unknown>>) => boolean;
+	readonly projectNeedsRequirement: (project: RecordValue, clips: ProjectClipInventory) => boolean;
 	readonly refusesPublisherSubstitution?: (project: Readonly<Record<string, unknown>>) => boolean;
 }
 
@@ -97,7 +103,8 @@ const OWNED_ASSISTANCE_FEATURE_REQUIREMENT = foundationOwned(
 	() => true,
 );
 const OWNED_FEATURE_REQUIREMENTS: readonly OwnedFeatureRequirement[] = Object.freeze([
-	foundationOwned(FOUNDATION_REQUIREMENTS.audioClipEffects, project => audioClips(project).some(clip => isRecord(clip) && dataArray(clip, 'effects').length > 0)),
+	foundationOwned(FOUNDATION_REQUIREMENTS.audioClipEffects,
+		(_project, clips) => clips.ofKind('audio').some(clip => dataArray(clip, 'effects').length > 0)),
 	foundationOwned(Object.freeze({ id: PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.literalJsonKeys,
 		featureId: PROJECT_FEATURE_CAPABILITY_IDS.literalJsonKeys, displayName: 'Literal JSON metadata keys',
 		disposition: 'bypass', fallback: null }), projectHasScapeLiteralKeys, () => true),
@@ -112,7 +119,8 @@ const OWNED_FEATURE_REQUIREMENTS: readonly OwnedFeatureRequirement[] = Object.fr
 	Object.freeze({
 		requirement: OWNED_VIDEO_EFFECT_REQUIREMENT,
 		conflictMessage: 'The reserved owned video-effects requirement conflicts with publisher data.',
-		projectNeedsRequirement: projectHasMaintainedVideoEffects,
+		projectNeedsRequirement: (_project: RecordValue, clips: ProjectClipInventory) =>
+			clipCollectionHasMaintainedVideoEffects(clips.ofKind('video')),
 	}),
 	OWNED_ASSISTANCE_FEATURE_REQUIREMENT,
 	foundationOwned(FOUNDATION_REQUIREMENTS.subprojects, projectHasSubprojectLinks, () => true),
@@ -132,8 +140,8 @@ const OWNED_FEATURE_REQUIREMENTS: readonly OwnedFeatureRequirement[] = Object.fr
 	),
 	foundationOwned(
 		FOUNDATION_REQUIREMENTS.audioWarp,
-		(project) => projectHasClipField(project, 'audio', 'warpMap'),
-		(project) => projectHasClipField(project, 'audio', 'warpMap'),
+		(_project, clips) => projectHasClipField(clips, 'audio', 'warpMap'),
+		() => true,
 	),
 	foundationOwned(
 		FOUNDATION_REQUIREMENTS.audioAutomation,
@@ -148,7 +156,7 @@ const OWNED_FEATURE_REQUIREMENTS: readonly OwnedFeatureRequirement[] = Object.fr
 	foundationOwned(FOUNDATION_REQUIREMENTS.sequenceTiming, projectHasNonDefaultSequenceTiming),
 	foundationOwned(
 		FOUNDATION_REQUIREMENTS.videoRetime,
-		(project) => projectHasClipField(project, 'video', 'retimeMap'),
+		(_project, clips) => projectHasClipField(clips, 'video', 'retimeMap'),
 		(project) => isVideoRetimeCurveProjectSchema(project),
 	),
 	foundationOwned(FOUNDATION_REQUIREMENTS.masteringSequences, projectHoldsMasteringSequence),
@@ -197,9 +205,10 @@ export function reconcileProjectOwnedFeatureRequirements(
 	project: Readonly<Record<string, unknown>>,
 	manifest: ProjectFeatureRequirementsManifest,
 ): ProjectFeatureRequirementsManifest {
+	const clips = projectClipInventory(project);
 	let reconciled = manifest;
 	for (const owned of OWNED_FEATURE_REQUIREMENTS) {
-		reconciled = reconcileOwnedFeatureRequirement(project, reconciled, owned);
+		reconciled = reconcileOwnedFeatureRequirement(project, reconciled, owned, clips);
 	}
 	return reconciled;
 }
@@ -209,13 +218,14 @@ export function reconcileProjectOwnedAssistanceRequirement(
 	project: Readonly<Record<string, unknown>>,
 	manifest: ProjectFeatureRequirementsManifest,
 ): ProjectFeatureRequirementsManifest {
-	return reconcileOwnedFeatureRequirement(project, manifest, OWNED_ASSISTANCE_FEATURE_REQUIREMENT);
+	return reconcileOwnedFeatureRequirement(project, manifest, OWNED_ASSISTANCE_FEATURE_REQUIREMENT, projectClipInventory(project));
 }
 
 function reconcileOwnedFeatureRequirement(
 	project: Readonly<Record<string, unknown>>,
 	manifest: ProjectFeatureRequirementsManifest,
 	owned: OwnedFeatureRequirement,
+	clips: ProjectClipInventory,
 ): ProjectFeatureRequirementsManifest {
 	const requirement = owned.requirement;
 	const ownedIndex = manifest.requirements.findIndex(
@@ -228,7 +238,7 @@ function reconcileOwnedFeatureRequirement(
 		candidate.id !== requirement.id
 		&& candidate.featureId === requirement.featureId
 	));
-	const projectNeedsRequirement = owned.projectNeedsRequirement(project);
+	const projectNeedsRequirement = owned.projectNeedsRequirement(project, clips);
 	const refusesPublisherSubstitution = projectNeedsRequirement
 		&& (owned.refusesPublisherSubstitution?.(project) ?? false);
 	if (explicitRequirement && refusesPublisherSubstitution) throw new TypeError(owned.conflictMessage);
@@ -265,8 +275,8 @@ function ownedRequirementMatches(
 	);
 }
 
-function projectHasMaintainedAudioEffects(project: Readonly<Record<string, unknown>>): boolean {
-	if (audioClips(project).some(clip => isRecord(clip) && rackHasMaintainedAudioEffect(clip))) return true;
+function projectHasMaintainedAudioEffects(project: RecordValue, clips: ProjectClipInventory): boolean {
+	if (clips.ofKind('audio').some(rackHasMaintainedAudioEffect)) return true;
 	const tracks = dataArray(project, 'tracks');
 	for (const track of tracks) {
 		if (!isRecord(track)) continue;
@@ -295,20 +305,7 @@ function rackHasMaintainedAudioEffect(owner: RecordValue): boolean {
 	return false;
 }
 
-function audioClips(project: RecordValue): readonly unknown[] {
-	const bin = dataProperty(project, 'projectBin');
-	return [...dataArray(project, 'clips'), ...(isRecord(bin) ? dataArray(bin, 'clips') : [])]
-		.filter(clip => isRecord(clip) && dataProperty(clip, 'kind') === 'audio');
-}
-
-function projectHasMaintainedVideoEffects(project: Readonly<Record<string, unknown>>): boolean {
-	if (clipCollectionHasMaintainedVideoEffects(dataArray(project, 'clips'))) return true;
-	const projectBin = dataProperty(project, 'projectBin');
-	return isRecord(projectBin)
-		&& clipCollectionHasMaintainedVideoEffects(dataArray(projectBin, 'clips'));
-}
-
-function projectHasMusicalTimeline(project: Readonly<Record<string, unknown>>): boolean {
+function projectHasMusicalTimeline(project: RecordValue, clips: ProjectClipInventory): boolean {
 	const tempoMap = dataProperty(project, 'tempoMap');
 	if (isRecord(tempoMap)) {
 		const events = dataArray(tempoMap, 'events');
@@ -319,8 +316,8 @@ function projectHasMusicalTimeline(project: Readonly<Record<string, unknown>>): 
 		const events = dataArray(signatureMap, 'events');
 		if (events.length !== 1 || !isDefaultSignature(events[0])) return true;
 	}
-	for (const clip of projectClips(project)) {
-		if (isRecord(clip) && dataProperty(clip, 'kind') === 'audio' && dataProperty(clip, 'anchor') === 'musical') return true;
+	for (const clip of clips.ofKind('audio')) {
+		if (dataProperty(clip, 'anchor') === 'musical') return true;
 	}
 	for (const track of dataArray(project, 'tracks')) {
 		if (!isRecord(track) || dataProperty(track, 'type') !== 'label') continue;
@@ -330,13 +327,11 @@ function projectHasMusicalTimeline(project: Readonly<Record<string, unknown>>): 
 }
 
 function projectHasClipField(
-	project: Readonly<Record<string, unknown>>,
-	kind: 'audio' | 'video',
+	clips: ProjectClipInventory,
+	kind: ClipKind,
 	field: 'warpMap' | 'retimeMap',
 ): boolean {
-	return projectClips(project).some((clip) => isRecord(clip)
-		&& dataProperty(clip, 'kind') === kind
-		&& dataProperty(clip, field) != null);
+	return clips.ofKind(kind).some(clip => dataProperty(clip, field) != null);
 }
 
 function projectHasNonDefaultSequenceTiming(project: Readonly<Record<string, unknown>>): boolean {
@@ -411,8 +406,28 @@ function projectClips(project: Readonly<Record<string, unknown>>): readonly unkn
 	return [...dataArray(project, 'clips'), ...(isRecord(bin) ? dataArray(bin, 'clips') : [])];
 }
 
-function projectHasCompactMidi(project: RecordValue): boolean {
-	if (documentHasCompactMidi(project)) return true;
+function projectClipInventory(project: RecordValue): ProjectClipInventory {
+	let all: readonly unknown[] | undefined;
+	let byKind: Record<ClipKind, RecordValue[]> | undefined;
+	const readAll = () => all ??= projectClips(project);
+	return {
+		get all() { return readAll(); },
+		ofKind(kind) {
+			if (!byKind) {
+				byKind = { audio: [], video: [] };
+				for (const clip of readAll()) {
+					if (!isRecord(clip)) continue;
+					const clipKind = dataProperty(clip, 'kind');
+					if (clipKind === 'audio' || clipKind === 'video') byKind[clipKind].push(clip);
+				}
+			}
+			return byKind[kind];
+		},
+	};
+}
+
+function projectHasCompactMidi(project: RecordValue, clips: ProjectClipInventory): boolean {
+	if (documentHasCompactMidi(project, clips.all)) return true;
 	const metadata = dataProperty(project, 'metadata');
 	return isRecord(metadata) && dataArray(metadata, 'sessionSnapshots').some(snapshot => {
 		const state = isRecord(snapshot) && dataProperty(snapshot, 'state');
@@ -420,8 +435,8 @@ function projectHasCompactMidi(project: RecordValue): boolean {
 	});
 }
 
-function documentHasCompactMidi(project: RecordValue): boolean {
-	if (projectClips(project).some(hasCompactMidi)) return true;
+function documentHasCompactMidi(project: RecordValue, clips = projectClips(project)): boolean {
+	if (clips.some(hasCompactMidi)) return true;
 	const metadata = dataProperty(project, 'metadata');
 	return isRecord(metadata) && dataArray(metadata, 'trackPlaylists').some(collection => isRecord(collection)
 		&& dataArray(collection, 'playlists').some(playlist => {
@@ -449,9 +464,8 @@ function isRational(value: unknown, num: number, den: number): boolean {
 	return isRecord(value) && dataProperty(value, 'num') === num && dataProperty(value, 'den') === den;
 }
 
-function clipCollectionHasMaintainedVideoEffects(clips: readonly unknown[]): boolean {
+function clipCollectionHasMaintainedVideoEffects(clips: readonly RecordValue[]): boolean {
 	for (const clip of clips) {
-		if (!isRecord(clip) || dataProperty(clip, 'kind') !== 'video') continue;
 		for (const effect of dataArray(clip, 'videoEffects')) {
 			if (!isRecord(effect)) continue;
 			const type = dataProperty(effect, 'type');
