@@ -391,7 +391,7 @@ function executed(
 }>> {
 	return Promise.resolve({
 		status: 'executed', output: Uint8Array.from(bytes),
-		...(decodedGeometry === undefined ? {} : { decodedGeometry }),
+		...(decodedGeometry !== undefined && { decodedGeometry }),
 	});
 }
 

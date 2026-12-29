@@ -102,7 +102,7 @@ export function admitVideoKeyframeOfflineHtmlVideoSourceAssets(
 			displayWidth,
 			displayHeight,
 			...presented,
-			...(postRotationAspectWidth === undefined ? {} : { postRotationAspectWidth }),
+			...(postRotationAspectWidth !== undefined && { postRotationAspectWidth }),
 			presentationForEntry: source.presentationForEntry as VideoKeyframeOfflineHtmlVideoSourceAssetSnapshot['presentationForEntry'],
 		}));
 	}

@@ -77,7 +77,7 @@ for (const finalVolume of [0, 127]) test(`independent second clip after CC7=${fi
 	const note = { id: 'n', pitch: 69, channel: 0, velocity: 100, startFrame: 0, durationFrames: 24_000 };
 	const input = (name: string, volume: number | null) => writeMidiFile({ sampleRate: 48_000, tempos: [], signatures: [], tracks: [{ name,
 		notes: [note], durationFrames: name === 'First' ? 48_000 : 24_000,
-		...(volume === null ? {} : { events: [{ frame: 0, status: 176, data: [7, 127] }, { frame: 36_000, status: 176, data: [7, volume] }] }),
+		...(volume !== null && { events: [{ frame: 0, status: 176, data: [7, 127] }, { frame: 36_000, status: 176, data: [7, volume] }] }),
 	}] });
 	const runtime = await midiImportArchiveCustody(context);
 	await runtime.controller.actions.project.importFiles([new File([input('First', finalVolume)], 'First.mid'), new File([input('Second', null)], 'Second.mid')]);

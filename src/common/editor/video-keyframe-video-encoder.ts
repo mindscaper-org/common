@@ -414,13 +414,13 @@ function resultMetadata<Output>(
 	return Object.freeze({
 		byteLength: delivered.byteLength,
 		videoEncoder: encoded.videoEncoder,
-		...(encoded.codec === undefined ? {} : { codec: encoded.codec }),
+		...(encoded.codec !== undefined && { codec: encoded.codec }),
 		format: encoded.format,
 		extension: encoded.extension,
 		mimeType: encoded.mimeType,
 		frameCount: encoded.frameCount,
 		rgbaChunkCount: encoded.chunkCount,
-		...(encoded.audioByteLength === undefined ? {} : {
+		...(encoded.audioByteLength !== undefined && {
 			audioByteLength: encoded.audioByteLength,
 			audioChunkCount: encoded.audioChunkCount,
 		}),

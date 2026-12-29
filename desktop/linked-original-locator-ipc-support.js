@@ -116,7 +116,7 @@ export async function rollbackLocator(store, locator, owner, cause, kind = 'vide
 	try {
 		if (await store.release(reference.locatorId, {
 			owner, expectedRevision: reference.locatorRevision,
-			...(kind === 'video' ? {} : { expectedKind: kind }),
+			...(kind !== 'video' && { expectedKind: kind }),
 		}) !== true) throw new Error('Linked-original locator cleanup was not acknowledged.');
 	} catch (cleanupError) {
 		throw new AggregateError(

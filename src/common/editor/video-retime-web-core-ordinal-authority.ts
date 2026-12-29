@@ -95,7 +95,7 @@ export function createVideoRetimeWebCoreOrdinalAuthority(
 		sampleRate,
 		sequenceBinding: Object.freeze({ id: primarySequenceId, rate: sequenceRate }),
 		outputRate,
-		...(pictureCadence === undefined ? {} : { pictureCadence }),
+		...(pictureCadence !== undefined && { pictureCadence }),
 		topology: Object.freeze(topology),
 		canonicalClips: Object.freeze(canonicalClips),
 	}, timing);

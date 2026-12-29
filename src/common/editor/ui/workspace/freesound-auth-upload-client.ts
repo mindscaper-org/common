@@ -377,7 +377,7 @@ function normalizeSession(value: unknown): FreesoundSessionResponse {
 		user: Object.freeze({
 			...(Number.isSafeInteger(user.id) && Number(user.id) > 0 ? { id: Number(user.id) } : {}),
 			username,
-			...(typeof user.profileUrl === 'string' ? { profileUrl: user.profileUrl } : {}),
+			...(typeof user.profileUrl === 'string' && { profileUrl: user.profileUrl }),
 		}),
 	});
 }
@@ -422,8 +422,8 @@ function normalizePendingUploads(value: Readonly<Record<string, unknown>>): read
 				status,
 				soundId,
 				...(typeof sound.name === 'string' && sound.name ? { name: sound.name } : {}),
-				...(typeof sound.description === 'string' ? { description: sound.description } : {}),
-				...(typeof sound.license === 'string' ? { license: sound.license } : {}),
+				...(typeof sound.description === 'string' && { description: sound.description }),
+				...(typeof sound.license === 'string' && { license: sound.license }),
 				...(Array.isArray(sound.tags) ? {
 					tags: Object.freeze(sound.tags.filter((tag): tag is string => typeof tag === 'string')),
 				} : {}),

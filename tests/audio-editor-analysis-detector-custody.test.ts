@@ -12,9 +12,8 @@ import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane
 function fixture(mode: 'track' | 'group' | 'send' | 'recursive' | 'master' | 'programme-bus' = 'track', muted = false) {
 	const source = createAudioSource({ id: 'audio', frameCount: 48000, channelCount: 1 });
 	const tracks = ['programme', 'key', 'other'].map(id => createAudioTrack({ id, name: id, clipIds: [`${id}-clip`],
-		...(id === 'programme' || mode === 'recursive' && id === 'key'
-			? { effectsActive: true, effects: [createEffect('gate', { id: `${id}-gate` })] } : {}),
-		...(id === 'key' ? { mute: muted, gain: .25, pan: -.25 } : {}),
+		...((id === 'programme' || mode === 'recursive' && id === 'key') && { effectsActive: true, effects: [createEffect('gate', { id: `${id}-gate` })] }),
+		...(id === 'key' && { mute: muted, gain: .25, pan: -.25 }),
 	}));
 	const base = createSoundscaperProject({ id: `analysis-key-${mode}`, sources: [source], tracks,
 		clips: tracks.map(track => createAudioClip({ id: `${track.id}-clip`, sourceId: source.id, durationFrames: 48000 })),

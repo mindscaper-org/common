@@ -386,7 +386,7 @@ function validateAudioDeviceGrant(value: unknown): HelperAudioDeviceJobGrant {
 		deviceHandle,
 		direction,
 		mode,
-		...(record.persistentPort === undefined ? {} : {
+		...(record.persistentPort !== undefined && {
 			persistentPort: validateHelperPersistentPortBinding(record.persistentPort, 'audio-realtime'),
 		}),
 	});
@@ -401,7 +401,7 @@ function validatePluginScanGrant(value: unknown): HelperPluginScanJobGrant {
 		...winePluginBridgeGrant(record.linuxWineVst3, record.format),
 		format: pluginFormat(record.format),
 		identity: portableNativeChildFileIdentity(record.identity),
-		...(record.cursor === undefined ? {} : { cursor: validatePluginScanCursor(record.cursor) }),
+		...(record.cursor !== undefined && { cursor: validatePluginScanCursor(record.cursor) }),
 	});
 }
 
@@ -420,7 +420,7 @@ function validatePluginHostGrant(value: unknown): HelperPluginHostJobGrant {
 		format: effectPluginFormat(record.format),
 		stableId: stablePluginId(record.stableId),
 		identity: portableNativeChildFileIdentity(record.identity),
-		...(record.persistentPort === undefined ? {} : {
+		...(record.persistentPort !== undefined && {
 			persistentPort: validateHelperPersistentPortBinding(record.persistentPort, 'plugin-rpc'),
 		}),
 	});
@@ -439,7 +439,7 @@ function validatePluginAnalyzeGrant(value: unknown): HelperPluginAnalyzeJobGrant
 		format: analyzerPluginFormat(record.format),
 		stableId: stablePluginId(record.stableId),
 		identity: fileIdentity(record.identity),
-		...(record.persistentPort === undefined ? {} : {
+		...(record.persistentPort !== undefined && {
 			persistentPort: validateHelperPersistentPortBinding(record.persistentPort, 'plugin-analyzer-rpc'),
 		}),
 	});

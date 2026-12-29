@@ -82,7 +82,7 @@ export function normalizeLocalAssistancePreparedMedia(
 		throw new TypeError('Prepared selected media does not echo its exact Mark Cuts mode.');
 	}
 	return Object.freeze({ sourceId, operation,
-		...(shotDetectionMode === undefined ? {} : { shotDetectionMode }),
+		...(shotDetectionMode !== undefined && { shotDetectionMode }),
 		selectionFence: validateAssistanceSelectionFence(record.selectionFence), inputs, outputs });
 }
 

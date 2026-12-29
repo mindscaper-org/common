@@ -116,7 +116,7 @@ export function normalizeRequest(value: VideoKeyframeVideoEncoderRequest, deskto
 		frameSource,
 		producer,
 		format,
-		...(webCodecs === undefined ? {} : { webCodecs }),
+		...(webCodecs !== undefined && { webCodecs }),
 		quality: normalizeVideoDeliveryQuality(
 			optional(record, 'quality', undefined),
 			'video keyframe video encoder request.quality',
@@ -275,7 +275,7 @@ export function operationOptions(
 	return Object.freeze({
 		...(request.signal ? { signal: request.signal } : {}),
 		...(request.assertCurrent ? { assertCurrent: request.assertCurrent } : {}),
-		...(workload.videoEncoder !== 'ffmpeg' ? {} : {
+		...(workload.videoEncoder === 'ffmpeg' && {
 			desktopExternalFfmpeg: Object.freeze({
 				plan: Object.freeze({
 					schemaVersion: 1 as const,

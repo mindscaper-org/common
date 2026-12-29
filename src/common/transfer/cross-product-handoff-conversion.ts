@@ -267,7 +267,7 @@ function framescaperSoundProjection(source: Record<string, unknown>): Record<str
 		.filter(({ type }) => type === 'audio' || type === 'label')
 		.map((track) => ({
 			...clone(track),
-			...(track.type === 'audio' ? { laneGroupId: null } : {}),
+			...(track.type === 'audio' && { laneGroupId: null }),
 			clipIds: stringsOrEmpty(track.clipIds).filter((id) => retainedClipIds.has(id)),
 		} as Record<string, unknown>));
 	const retainedTrackIds = new Set(retainedTracks.map(({ id }) => String(id)));
@@ -322,7 +322,7 @@ function sharedConstructorOptions(
 		clips: clone(source.clips),
 		tracks: clone(source.tracks),
 		master: clone(source.master),
-		...(source.mixer === undefined ? {} : { mixer: clone(source.mixer) }),
+		...(source.mixer !== undefined && { mixer: clone(source.mixer) }),
 		opaqueExtensions: {
 			[CROSS_PRODUCT_HANDOFF_PROVENANCE_KEY]: createCrossProductHandoffProvenance({
 				invocationId: intent.invocationId,

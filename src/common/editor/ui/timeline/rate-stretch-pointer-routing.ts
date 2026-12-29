@@ -122,7 +122,7 @@ function adaptPreview(
 	return Object.freeze({
 		...preview,
 		rateStretchPreview: true as const,
-		...(kind === 'audio' ? { waveformPreviewKind: 'rate-stretch' as const } : {}),
+		...(kind === 'audio' && { waveformPreviewKind: 'rate-stretch' as const }),
 	});
 }
 

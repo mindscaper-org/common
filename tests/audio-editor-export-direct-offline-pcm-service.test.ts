@@ -55,7 +55,7 @@ test('actual offline WAV, AIFF, BWF, and BW64 plans stream without Blob assembly
 			frameCount: 40_000,
 			settings: {
 				...(converted ? { sampleRate: 44_100, channelMapping: 'mono' } : {}),
-				...((format === 'bwf' || format === 'bw64') ? { measureLoudness: true } : {}),
+				...((format === 'bwf' || format === 'bw64') && { measureLoudness: true }),
 			},
 		});
 		assert.equal(fixture.plan.render.strategy, 'offline', format);

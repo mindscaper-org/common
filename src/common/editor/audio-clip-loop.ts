@@ -128,12 +128,12 @@ export function clipLoopUpdateFields(clip: LoopAudioClip, change: unknown): {
 	const fades = record(clip);
 	return { durationFrames, sourceStartFrame, sourceDurationFrames, opaqueExtensions,
 		// Period edits use source samples for hidden media, including reversed loops.
-		...(sourceStartFrame !== clip.sourceStartFrame || sourceDurationFrames !== clip.sourceDurationFrames ? {
+		...((sourceStartFrame !== clip.sourceStartFrame || sourceDurationFrames !== clip.sourceDurationFrames) && {
 			trimStartFrames: Math.max(0, (clip.trimStartFrames ?? 0) + (sourceStartFrame - clip.sourceStartFrame)),
 			trimEndFrames: Math.max(0, (clip.trimEndFrames ?? 0) + (clip.sourceStartFrame + clip.sourceDurationFrames - (sourceStartFrame + sourceDurationFrames))),
-		} : {}),
-		...(typeof fades.fadeInFrames === 'number' ? { fadeInFrames: Math.min(fades.fadeInFrames, durationFrames) } : {}),
-		...(typeof fades.fadeOutFrames === 'number' ? { fadeOutFrames: Math.min(fades.fadeOutFrames, durationFrames) } : {}),
+		}),
+		...(typeof fades.fadeInFrames === 'number' && { fadeInFrames: Math.min(fades.fadeInFrames, durationFrames) }),
+		...(typeof fades.fadeOutFrames === 'number' && { fadeOutFrames: Math.min(fades.fadeOutFrames, durationFrames) }),
 	};
 }
 

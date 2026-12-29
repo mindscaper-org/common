@@ -38,7 +38,7 @@ test('FCPXML source formats share equal coded geometry and preserve a reported a
 		storageKey: `media/${id}.mp4`, mimeType: 'video/mp4', contentSha256: 'ab'.repeat(32),
 		sampleFrameCount: 48_000, sourceFrameCount: 25, frameRate: { num: 25, den: 1 },
 		width: id === 'anamorphic' ? 204 : 192, height: 144,
-		...(id === 'anamorphic' ? { characteristics: { codedWidth: 192, codedHeight: 144, pixelAspectRatio: { num: 16, den: 15 } } } : {}),
+		...(id === 'anamorphic' && { characteristics: { codedWidth: 192, codedHeight: 144, pixelAspectRatio: { num: 16, den: 15 } } }),
 	}));
 	const project = createFramescaperProject(PROFILE, { id: 'programme', sources,
 		clips: sources.map((source, index) => ({ kind: 'video', id: `picture-${index}`, title: source.name,

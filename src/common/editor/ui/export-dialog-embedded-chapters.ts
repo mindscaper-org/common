@@ -99,8 +99,8 @@ export function exportDialogEmbeddedChapterRequest(settings: Data, project: unkn
 			&& (project === undefined || exportDialogHasDeliveredChapterLabels(project, settings)) ? { embedLabelChapters: true } : {};
 	}
 	if (project === undefined) return {
-		...(enabled === undefined ? {} : { embedChapters: enabled }),
-		...(enabled === true && track !== undefined ? { embeddedChapterTrack: track } : {}),
+		...(enabled !== undefined && { embedChapters: enabled }),
+		...(enabled === true && track !== undefined && { embeddedChapterTrack: track }),
 	};
 	const model = exportDialogEmbeddedChapterModel(project, settings);
 	return model.checked ? { embedChapters: true, embeddedChapterTrack: model.track } : { embedChapters: false };

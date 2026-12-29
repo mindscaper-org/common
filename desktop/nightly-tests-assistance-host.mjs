@@ -29,7 +29,7 @@ export function summarizeNightlyAssistanceError(error) {
 			? current.code : undefined;
 		const cause = name === 'AssistanceJobError' && SPEECH_HELPER_FAILURE_CAUSES.has(current.cause)
 			? current.cause : undefined;
-		summary.push({ name, ...(code === undefined ? {} : { code }), ...(cause === undefined ? {} : { cause }) });
+		summary.push({ name, ...(code !== undefined && { code }), ...(cause !== undefined && { cause }) });
 		current = current.cause;
 	}
 	return summary;

@@ -254,7 +254,7 @@ export function createFramescaperCaptureAppComposition(
 			schemaFamily: options.schemaFamily, schemaVersion: options.schemaVersion,
 			embedded: options.embedded, desktop, MediaRecorder, TrackProcessor, getAudioContext: options.getAudioContext,
 			...(options.recordingControllerFactory ? { recordingControllerFactory: options.recordingControllerFactory } : {}),
-			...(options.AudioWorkletNode !== undefined ? { AudioWorkletNode: options.AudioWorkletNode } : {}),
+			...(options.AudioWorkletNode !== undefined && { AudioWorkletNode: options.AudioWorkletNode }),
 			...(options.captureSpoolLockAvailable ? { captureSpoolLockAvailable: options.captureSpoolLockAvailable } : {}),
 			durable: Boolean(durable), canonical: Boolean(canonical), videoProbe: Boolean(videoProbe),
 		}),

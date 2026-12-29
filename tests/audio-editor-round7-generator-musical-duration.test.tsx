@@ -87,9 +87,9 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`relative duration
 		sampleRate: 48_000,
 		tempoMap: { mode, events: [
 			{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 },
-				...(mode === 'sampleLocked' ? { samplePosition: secondsToSampleFrame(0, 48_000) } : {}) },
+				...(mode === 'sampleLocked' && { samplePosition: secondsToSampleFrame(0, 48_000) }) },
 			{ beat: { num: 4, den: 1 }, bpm: { num: 120, den: 1 },
-				...(mode === 'sampleLocked' ? { samplePosition: secondsToSampleFrame(4, 48_000) } : {}) },
+				...(mode === 'sampleLocked' && { samplePosition: secondsToSampleFrame(4, 48_000) }) },
 		] },
 		signatureMap: { events: [{ bar: 0, numerator: 4, denominator: 4 }, { bar: 2, numerator: 3, denominator: 8 }] },
 	};

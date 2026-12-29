@@ -55,7 +55,7 @@ export function createStandardEffectNode(context: BaseAudioContext, WorkletNode:
 		numberOfInputs: 1, numberOfOutputs: 1,
 		// Tremolo has only oscillator state: retain native mono/stereo pan geometry
 		// instead of widening a mono passage to the strip's largest source layout.
-		...(type === 'tremolo' ? {} : { outputChannelCount: [channelCount] }),
+		...(type !== 'tremolo' && { outputChannelCount: [channelCount] }),
 		channelCount, channelCountMode: type === 'tremolo' ? 'max' : 'explicit', channelInterpretation: 'discrete',
 		processorOptions: { type, params, channelCount,
 			...(type === 'multi-tap-delay' && staffPadModules.has(context) ? { staffPadWasmModule: staffPadModules.get(context) } : {}) },

@@ -408,7 +408,7 @@ function normalizeDescriptor(value: ParameterDescriptor): ParameterDescriptor {
 		taper,
 		automationTolerance,
 		automatable: descriptor.automatable,
-		...(automationBlockReason === undefined ? {} : { automationBlockReason }),
+		...(automationBlockReason !== undefined && { automationBlockReason }),
 		latencyFrames,
 		tailFrames,
 	});

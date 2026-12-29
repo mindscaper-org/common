@@ -96,7 +96,7 @@ export async function prepareVideoVisual(input: Readonly<{
 			mediaUrl, posterUrl: derivatives.posterUrl ?? derivatives.thumbnails[0]?.url ?? null,
 			thumbnails: Object.freeze(derivatives.thumbnails),
 			...(productMedia ? { mediaKind: productMedia.mediaKind } : {}),
-			...(originalAvailable === undefined ? {} : { originalAvailable }),
+			...(originalAvailable !== undefined && { originalAvailable }),
 		}),
 		...(picturePlaybackUrl ? { picturePlaybackUrl } : !productMedia && mediaBlob instanceof Blob ? { sourceMonitorBlob: mediaBlob } : {}),
 		timingIndex: timing?.index,

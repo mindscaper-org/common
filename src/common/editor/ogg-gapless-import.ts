@@ -65,7 +65,7 @@ function endPageGeometry(page: Uint8Array, preSkip: number, sampleRate: number, 
 	if (granule > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('The Ogg source granule exceeds the safe range.');
 	const sourceFrames = Number(granule) - origin - preSkip;
 	if (sourceFrames < 1 || sampleRate < 1) throw new Error('The Ogg source declares empty gapless geometry.');
-	return Object.freeze({ sampleRate, sourceFrames, ...(minimumEncodedFrames === undefined ? {} : { minimumEncodedFrames }) });
+	return Object.freeze({ sampleRate, sourceFrames, ...(minimumEncodedFrames !== undefined && { minimumEncodedFrames }) });
 }
 
 async function findEarlierEndPage(file: Blob, serial: number, signal?: AbortSignal): Promise<Readonly<{ page: Uint8Array; endOffset: number }> | null> {

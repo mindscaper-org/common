@@ -24,7 +24,7 @@ test('a supported project that loses its write lock can copy audio into a new pr
 		acquireProjectLock: async projectId => {
 			if (!lockedProject) lockedProject = projectId;
 			return { projectId, readOnly: hasLost && projectId === lockedProject, method: 'test',
-				...(projectId === lockedProject && !hasLost ? { lost } : {}), retryAt: Date.now() + 60_000, release() {} };
+				...(projectId === lockedProject && !hasLost && { lost }), retryAt: Date.now() + 60_000, release() {} };
 		} });
 	context.after(async () => { lose(); await controller.dispose(); });
 	await controller.ready;

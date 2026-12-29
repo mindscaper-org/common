@@ -111,7 +111,7 @@ function cleanBuildEnvironment(site) {
 		SCAPE_BUILD_SOURCE_MAPS: '1',
 		SCAPE_PRODUCT: site.productId,
 		[`${site.productId.toUpperCase()}_SITE`]: site.origin,
-		...(site.productId === 'lightscaper' ? {} : { PUBLIC_TRANSFER_PEER_ORIGIN: site.peerOrigin }),
+		...(site.productId !== 'lightscaper' && { PUBLIC_TRANSFER_PEER_ORIGIN: site.peerOrigin }),
 	};
 }
 

@@ -37,14 +37,14 @@ for (const mode of ['constant', 'musical', 'sampleLocked'] as const) for (const 
 		const clip = withMidiClipData(createAudioClip({ id: 'clip', sourceId: source.id,
 			timelineStartFrame: placement === 'moved' ? 480_000 : 0, sourceStartFrame: 0,
 			durationFrames: placement === 'stretched' ? 1_152_000 : 576_000, sourceDurationFrames: rate * 12,
-			reversed: placement === 'reversed' }), { version: 1, notes: [], ...(placement === 'imported carrier' ? {
+			reversed: placement === 'reversed' }), { version: 1, notes: [], ...(placement === 'imported carrier' && {
 				interchange: { tempos: [{ frame: 0, bpm: 90 }, { frame: rate * 3, bpm: 180 }], signatures: [], events: [] },
-			} : {}) });
+			}) });
 		const track = withMidiTrackData(createAudioTrack({ id: 'track', clipIds: [clip.id], locked: false }), { version: 1, instrument: 'sine' });
 		const admitted = createCurrentAudioEditorProject({ id: 'musical-grid', sampleRate: 48_000, sources: [source], clips: [clip], tracks: [track],
 			tempoMap: { mode: mode === 'sampleLocked' ? mode : 'musical', events: [
-				{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 }, ...(mode === 'sampleLocked' ? { samplePosition: 0 } : {}) },
-				...(changing ? [{ beat: { num: 8, den: 1 }, bpm: { num: 60, den: 1 }, ...(mode === 'sampleLocked' ? { samplePosition: 192_000 } : {}) }] : [])] } });
+				{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 }, ...(mode === 'sampleLocked' && { samplePosition: 0 }) },
+				...(changing ? [{ beat: { num: 8, den: 1 }, bpm: { num: 60, den: 1 }, ...(mode === 'sampleLocked' && { samplePosition: 192_000 }) }] : [])] } });
 		const view = projectForRuntimeConsumers({ ...admitted, clips: [clip] });
 		const zero = secondsToSampleFrame(0, admitted.sampleRate);
 		const project = { ...admitted, sources: [source], clips: view.clips, tracks: [track], projectBin: { ...admitted.projectBin, clips: [] },

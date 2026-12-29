@@ -407,7 +407,7 @@ export function preparePunchCommand(project, options = {}, idFactory = createSta
 		startFrame: options.startFrame,
 		endFrame: options.endFrame,
 		...punchClipSource(options),
-		...(options.tapeSpeedRatio == null ? {} : { tapeSpeedRatio: options.tapeSpeedRatio }),
+		...(options.tapeSpeedRatio != null && { tapeSpeedRatio: options.tapeSpeedRatio }),
 		...(options.transitionInFrames ? { transitionInFrames: options.transitionInFrames } : {}),
 		...(options.transitionOutFrames ? { transitionOutFrames: options.transitionOutFrames } : {}),
 		clipId: options.clipId || idFactory('clip'),
@@ -451,8 +451,8 @@ export function prepareRangeReplacementCommand(project, options = {}, idFactory 
 		...range,
 		source,
 		clipId,
-		...(options.preserveClipBoundaries === true ? { replacementSplitClipIds: effectReplacementBoundaries(
-			clips, range, source.frameCount).map(() => requireStableCommandId(idFactory('clip'), 'replacement split clip')) } : {}),
+		...(options.preserveClipBoundaries === true && { replacementSplitClipIds: effectReplacementBoundaries(
+			clips, range, source.frameCount).map(() => requireStableCommandId(idFactory('clip'), 'replacement split clip')) }),
 		splitClipIds,
 		videoEffectIds,
 	};
@@ -538,7 +538,7 @@ export function punchReplace(project, command) {
 		id: command.clipId,
 		...punchClipSource(command),
 		timelineStartFrame: range.startFrame,
-		...(command.tapeSpeedRatio == null ? {} : { speedRatio: command.tapeSpeedRatio, linkPitchAndTempo: true }),
+		...(command.tapeSpeedRatio != null && { speedRatio: command.tapeSpeedRatio, linkPitchAndTempo: true }),
 		durationFrames: range.durationFrames,
 	});
 }

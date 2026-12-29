@@ -42,12 +42,12 @@ for (const stage of ['proxy', 'derivatives'] as const) {
 				},
 				loadVideoDerivative: async () => null,
 			},
-			...(stage === 'proxy' ? { async resolveProductVideoPreviewMedia({ hasOriginal }) {
+			...(stage === 'proxy' && { async resolveProductVideoPreviewMedia({ hasOriginal }) {
 				assert.equal(await hasOriginal(), true);
 				entered.resolve();
 				await unblock.promise;
 				return null;
-			} } : {}),
+			} }),
 		});
 		const activation = service.activateVideoSource(source);
 		try {
@@ -145,7 +145,7 @@ for (const mode of ['original', 'proxy'] as const) {
 				async listVideoDerivatives() { listed += 1; return []; },
 				loadVideoDerivative: async () => null,
 			},
-			...(mode === 'proxy' ? { resolveProductVideoPreviewMedia: async () => ({ mediaKind: 'proxy', body: new Blob(['proxy']) }) } : {}),
+			...(mode === 'proxy' && { resolveProductVideoPreviewMedia: async () => ({ mediaKind: 'proxy', body: new Blob(['proxy']) }) }),
 			url: { createObjectURL: () => null, revokeObjectURL() {} },
 		});
 		context.after(() => service.dispose());
@@ -278,10 +278,10 @@ for (const transport of ['managed', 'linked'] as const) {
 			const load = async () => { entered.resolve(); return blocked.promise; };
 			const { service, revoked } = fixture({ store: {
 				loadMediaAsset: async () => transport === 'managed' ? new Blob(['video']) : null,
-				...(transport === 'linked' ? {
+				...(transport === 'linked' && {
 					leaseLinkedVideoOriginalPlayback: async () => ({ binding: {}, mediaUrl: 'linked:camera', release() { leaseReleases += 1; } }),
 					listLinkedVideoDerivatives: list, loadLinkedVideoDerivative: load,
-				} : {}),
+				}),
 				listVideoDerivatives: list, loadVideoDerivative: load,
 			} });
 			const outcome = assert.rejects(service.activateVideoSource(source, { signal: controller.signal }), (error: unknown) => error === reason)

@@ -96,9 +96,9 @@ test('chapter sidecars are removed after partial writes, encoding failures, and 
 	for (const failure of ['write', 'exec', 'code']) {
 		const error = new Error(`${failure} failed`);
 		const harness = createInstance({
-			...(failure === 'write' ? { writeFailure: error } : {}),
-			...(failure === 'exec' ? { execFailure: error } : {}),
-			...(failure === 'code' ? { execCode: 1 } : {}),
+			...(failure === 'write' && { writeFailure: error }),
+			...(failure === 'exec' && { execFailure: error }),
+			...(failure === 'code' && { execCode: 1 }),
 		});
 		const operation = execFfmpegAudioWithChapters(harness.instance, args, settings);
 		if (failure === 'code') assert.equal(await operation, 1);
@@ -114,8 +114,8 @@ test('cancellation preserves the caller’s reason and cleans sidecars without t
 		const reason = new DOMException('chapter export cancelled', 'AbortError');
 		if (phase === 'before') controller.abort(reason);
 		const harness = createInstance({
-			...(phase === 'write' ? { onWrite: () => controller.abort(reason) } : {}),
-			...(phase === 'exec' ? { onExec: () => controller.abort(reason), execFailure: new Error('worker terminated') } : {}),
+			...(phase === 'write' && { onWrite: () => controller.abort(reason) }),
+			...(phase === 'exec' && { onExec: () => controller.abort(reason), execFailure: new Error('worker terminated') }),
 		});
 		await assert.rejects(
 			execFfmpegAudioWithChapters(harness.instance, args, settings, { signal: controller.signal }),

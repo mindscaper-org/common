@@ -387,7 +387,7 @@ export function AudioEditorWebBootstrap<Runtime extends Readonly<{
 		locale,
 		copy: ready.copy,
 		fallbackCopy,
-		...(initialSurface === undefined ? {} : { initialSurface }),
+		...(initialSurface !== undefined && { initialSurface }),
 		runtime: ready.runtime,
 	});
 }

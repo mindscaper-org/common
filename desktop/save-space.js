@@ -59,7 +59,7 @@ export async function committedSaveReceipt(session, published, registerScapeRead
 	let committed;
 	try { committed = await session.afterCommit?.(published); }
 	catch { committed = false; }
-	const receipt = { byteLength: session.reservation.written, ...(committed === false ? { originalFile: null } : {}) };
+	const receipt = { byteLength: session.reservation.written, ...(committed === false && { originalFile: null }) };
 	if (!registerScapeReadback || session.purpose !== 'project' || session.exactSize) return Object.freeze(receipt);
 	let scapeReadback = null;
 	if (committed && typeof committed === 'object') {

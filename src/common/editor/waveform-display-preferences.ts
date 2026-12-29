@@ -50,7 +50,7 @@ export function normalizeWaveformDisplayPreferences(
 	if (renderer !== undefined && renderer !== 'canvas' && renderer !== 'gpu') {
 		throw new RangeError('waveformDisplay.renderer must be canvas or gpu.');
 	}
-	return Object.freeze({ rulerFormat, halfWave, ...(renderer === undefined ? {} : { renderer }) });
+	return Object.freeze({ rulerFormat, halfWave, ...(renderer !== undefined && { renderer }) });
 }
 
 function preferenceDataValue(

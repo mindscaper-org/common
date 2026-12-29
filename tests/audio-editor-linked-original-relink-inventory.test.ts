@@ -17,7 +17,7 @@ test('durable relink pairs a large root inventory during the existing alias scan
 	for (let index = 0; index < 15; index++) {
 		assert.ok(await repository.putIfCurrent(audioInput({
 			projectId: `copy-${index}`,
-			...(index < 3 ? {} : { storageKey: `storage-${index}` }),
+			...(!(index < 3) && { storageKey: `storage-${index}` }),
 		}), null));
 	}
 	indexedDB.stats.getRequests.length = 0;

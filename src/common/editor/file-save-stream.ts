@@ -147,7 +147,7 @@ export function createDesktopPreparedSave(options: Readonly<{
 						throw new Error('The desktop save completed with an unexpected size.');
 					}
 					return {
-						...(result.originalFile === null ? { originalFile: null } : {}),
+						...(result.originalFile === null && { originalFile: null }),
 						...(options?.scapeReadback && result.scapeReadback !== undefined ? { scapeReadback: result.scapeReadback } : {}),
 					};
 				},

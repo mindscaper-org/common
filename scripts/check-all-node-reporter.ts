@@ -20,9 +20,9 @@ export default async function* checkAllNodeReporter(source: AsyncIterable<TestEv
 			const data = event.data;
 			yield progressRecord({
 				type: 'end', id: JSON.stringify([data.file, data.testId]),
-				...(!data.details.passed && !data.skip && !data.todo ? {
+				...(!data.details.passed && !data.skip && !data.todo && {
 					failure: `${data.name} (${data.file ?? ''}:${data.line ?? ''})\n${inspect(data.details.error, { depth: 8, colors: false })}`,
-				} : {}),
+				}),
 			});
 		} else if (event.type === 'test:stdout' || event.type === 'test:stderr') {
 			// Keep test diagnostics in the shard log, without a per-result report.

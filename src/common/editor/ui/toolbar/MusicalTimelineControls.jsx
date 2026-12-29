@@ -253,7 +253,7 @@ function SignatureEventForm({ event, index, disabled, controller, copy, run }) {
 			submitEvent.preventDefault();
 			const fields = new FormData(submitEvent.currentTarget);
 			run(() => controller.actions.project.updateSignatureEvent(event.id, {
-				...(index === 0 ? {} : { bar: integerField(fields, 'bar') }),
+				...(index !== 0 && { bar: integerField(fields, 'bar') }),
 				numerator: integerField(fields, 'numerator'),
 				denominator: integerField(fields, 'denominator'),
 			}));

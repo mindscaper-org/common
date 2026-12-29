@@ -44,7 +44,7 @@ function jpeg(...extra: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	return concat(Uint8Array.of(255, 216), JFIF, ICC, ...extra, SOF, SOS, Uint8Array.of(7, 255, 0, 31, 255, 208, 37, 255, 217));
 }
 function request(format: 'png' | 'jpeg', bytes = format === 'png' ? png() : jpeg(), scope?: string, exif: unknown = EMPTY) {
-	return { format, bytes, exif, width: 2, height: 2, ...(scope === undefined ? {} : { scope }) };
+	return { format, bytes, exif, width: 2, height: 2, ...(scope !== undefined && { scope }) };
 }
 async function compose(value: unknown, options: unknown = OPTIONS): Promise<Uint8Array<ArrayBuffer>> {
 	return withImageExifContainerV1(value, bytes => bytes.slice(), options);

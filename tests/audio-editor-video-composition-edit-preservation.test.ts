@@ -236,18 +236,18 @@ test('clipboard V5 and V6 require composition only on video while V1 through V4 
 			schemaVersion, sampleRate: 48_000, durationFrames: 1,
 			tracks: [{
 				sourceTrackId: 'audio-track',
-				...(schemaVersion >= 2 ? { sourceTrackType: 'audio', sourceLaneGroupId: null } : {}),
-				...(schemaVersion >= 3 ? {
+				...(schemaVersion >= 2 && { sourceTrackType: 'audio', sourceLaneGroupId: null }),
+				...(schemaVersion >= 3 && {
 					sourceTrackName: 'Audio', sourceSequenceId: 'main-sequence',
-				} : {}),
+				}),
 				clips: [{
 					key: 'audio:0:1', sourceId: 'audio-source', offsetFrame: 0,
 					sourceStartFrame: 0, durationFrames: 1,
-					...(schemaVersion >= 2 ? { kind: 'audio' } : {}),
+					...(schemaVersion >= 2 && { kind: 'audio' }),
 				}],
 			}],
-			...(schemaVersion >= 3 ? { annotations: [] } : {}),
-			...(schemaVersion === 4 ? { takeGroups: [] } : {}),
+			...(schemaVersion >= 3 && { annotations: [] }),
+			...(schemaVersion === 4 && { takeGroups: [] }),
 		};
 		assert.equal(normalizeAudioEditorClipboardDescriptor(legacy).schemaVersion, schemaVersion);
 	}

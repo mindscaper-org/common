@@ -48,13 +48,13 @@ export function prepareGroupedLoopTrimCommand(
 			changes: { loop: trimClipLoopPeriod(clip, sourceCount(clip), edge, delta) } };
 		const durationFrames = clip.durationFrames + (edge === 'left' ? -delta : delta);
 		if (clip.warpMap != null) return trimCommand(clip.id, {
-			...(edge === 'left' ? { timelineStartFrame: clip.timelineStartFrame + delta } : {}), durationFrames,
+			...(edge === 'left' && { timelineStartFrame: clip.timelineStartFrame + delta }), durationFrames,
 		});
 		const sourceDurationFrames = Math.max(1, Math.round(clip.sourceDurationFrames * durationFrames / clip.durationFrames));
 		const removed = clip.sourceDurationFrames - sourceDurationFrames;
 		const trimsSourceStart = (edge === 'left') !== Boolean(clip.reversed);
 		return trimCommand(clip.id, {
-			...(edge === 'left' ? { timelineStartFrame: clip.timelineStartFrame + delta } : {}), durationFrames,
+			...(edge === 'left' && { timelineStartFrame: clip.timelineStartFrame + delta }), durationFrames,
 			sourceStartFrame: clip.sourceStartFrame + (trimsSourceStart ? removed : 0), sourceDurationFrames,
 			trimStartFrames: Math.max(0, (clip.trimStartFrames ?? 0) + (trimsSourceStart ? removed : 0)),
 			trimEndFrames: Math.max(0, (clip.trimEndFrames ?? 0) + (trimsSourceStart ? 0 : removed)),

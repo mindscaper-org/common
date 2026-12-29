@@ -107,8 +107,7 @@ export class FramescaperNativeScratchRepository {
 				totalBytes: request.volume.totalBytes,
 				freeBytes: request.volume.freeBytes,
 				managedBytes,
-				...(request.volume.userCapBytes === undefined
-					? {} : { userCapBytes: request.volume.userCapBytes }),
+				...(request.volume.userCapBytes !== undefined && { userCapBytes: request.volume.userCapBytes }),
 			});
 			if (!nativeScratchReservationFits(quota, requestedBytes)) {
 				throw new RangeError('A native scratch request exceeds the current volume quota.');

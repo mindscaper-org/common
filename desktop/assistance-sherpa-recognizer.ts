@@ -360,7 +360,7 @@ function remapRecognitionRange(
 		return Object.freeze({ ...segment,
 			startSeconds: segment.startSeconds + offsetSeconds,
 			endSeconds: segment.endSeconds + offsetSeconds,
-			...(words === undefined ? {} : { words: Object.freeze(words) }),
+			...(words !== undefined && { words: Object.freeze(words) }),
 		});
 	}));
 }

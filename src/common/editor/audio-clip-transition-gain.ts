@@ -28,9 +28,9 @@ export function shapesForNewClipFades(
 ): Readonly<{ fadeInShape?: 2; fadeOutShape?: 2 }> {
 	return {
 		...((before.fadeInFrames ?? 0) === 0 && (changes.fadeInFrames ?? 0) > 0
-			&& before.fadeInShape === undefined && changes.fadeInShape === undefined ? { fadeInShape: 2 as const } : {}),
+			&& before.fadeInShape === undefined && changes.fadeInShape === undefined && { fadeInShape: 2 as const }),
 		...((before.fadeOutFrames ?? 0) === 0 && (changes.fadeOutFrames ?? 0) > 0
-			&& before.fadeOutShape === undefined && changes.fadeOutShape === undefined ? { fadeOutShape: 2 as const } : {}),
+			&& before.fadeOutShape === undefined && changes.fadeOutShape === undefined && { fadeOutShape: 2 as const }),
 	};
 }
 

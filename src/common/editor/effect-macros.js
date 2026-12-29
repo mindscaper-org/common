@@ -308,7 +308,7 @@ function createParsedAudacityEffect(type, params) {
 	return createEffectMacroStep(type, {
 		id: 'macro-parse-validation',
 		params: { ...audacityMacroEffectDefaults(type), ...params },
-		...(type === 'audacity-auto-duck' ? { context: AUDACITY_AUTO_DUCK_NATIVE_CONTEXT } : {}),
+		...(type === 'audacity-auto-duck' && { context: AUDACITY_AUTO_DUCK_NATIVE_CONTEXT }),
 	});
 }
 

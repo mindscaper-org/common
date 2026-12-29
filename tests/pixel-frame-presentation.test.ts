@@ -96,7 +96,7 @@ test('wrong hashes, wrong native read extents and consumer failure all wipe the 
 		const buffer = Uint8Array.from(mode === 'extent' ? PIXELS.subarray(0, 20) : PIXELS).buffer;
 		heldRead = async () => buffer;
 		try {
-			await assert.rejects(withPixelFrameBodyV1({ ...request(), ...(mode === 'hash' ? { outputSha256: '0'.repeat(64) } : {}) }, () => {
+			await assert.rejects(withPixelFrameBodyV1({ ...request(), ...(mode === 'hash' && { outputSha256: '0'.repeat(64) }) }, () => {
 				assert.equal(mode, 'consumer'); throw new Error('consumer failed');
 			}, { limits: LIMITS }), mode === 'consumer' ? /consumer failed/u : /digest|length|extent|sample count/iu);
 			assert.ok(new Uint8Array(buffer).every(value => value === 0), mode);

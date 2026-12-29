@@ -92,7 +92,7 @@ function fixture(mode: 'ordinary' | 'initial' | 'switched', options: { opacity?:
 				sequenceStartFrame: 25, sequenceFrameCount: 25, sourceInFrame: 0, sourceFrameCount: 25 }] : [])],
 		tracks: [{ type: 'video', id: 'picture', name: 'Picture', clipIds: ['take', ...(options.unsupported ? ['bars'] : [])], hidden: options.hidden ?? false }],
 		sequences: [{ id: 'main', name: 'Main', rate: { num: 25, den: 1 }, trackIds: ['picture'] }], primarySequenceId: 'main',
-		...(mode === 'ordinary' ? {} : { multicameraGroups: [{ id: 'group', projectId: 'programme', sequenceId: 'main', outputClipId: 'take', activeMemberId: 'a',
+		...(mode !== 'ordinary' && { multicameraGroups: [{ id: 'group', projectId: 'programme', sequenceId: 'main', outputClipId: 'take', activeMemberId: 'a',
 			members: [{ id: 'a', groupId: 'group', sourceId: 'camera-a', syncOffsetSamples: 0 },
 				{ id: 'b', groupId: 'group', sourceId: 'camera-b', syncOffsetSamples: 0 }] }] }),
 	});

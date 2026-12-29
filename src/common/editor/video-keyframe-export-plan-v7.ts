@@ -257,7 +257,7 @@ export function createVideoKeyframeExportPlanV7(
 		activeClipIds,
 		activeSourceIds,
 		inputs,
-		...(pictureCadence === undefined ? {} : { pictureCadence }),
+		...(pictureCadence !== undefined && { pictureCadence }),
 	});
 	assertVideoKeyframeExportPlanV7(plan);
 	return plan;

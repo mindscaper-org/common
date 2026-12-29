@@ -517,7 +517,7 @@ async function readSourceMap(chunk, { repositoryRoot, productId }) {
 	const sourceMap = productId === undefined ? parsed : await portableE2ESourceMap(parsed, repositoryRoot);
 	return {
 		path: chunk.path,
-		...(productId === undefined ? {} : { coverageUrl: portableCoverageUrl(chunk, productId) }),
+		...(productId !== undefined && { coverageUrl: portableCoverageUrl(chunk, productId) }),
 		sourceMap,
 	};
 }

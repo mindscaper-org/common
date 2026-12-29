@@ -384,7 +384,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 			selection: state.recordingSelection,
 			resampler: state.recordingResampler,
 			sampleRate: state.recordingSampleRate,
-			...(state.recordingTransportRate === undefined ? {} : { transportRate: state.recordingTransportRate }),
+			...(state.recordingTransportRate !== undefined && { transportRate: state.recordingTransportRate }),
 			preview: state.recordingPreview,
 			discardRequested: state.recordingDiscardRequested,
 			fatalError: state.recordingFatalError,

@@ -78,8 +78,8 @@ export async function recordAssistanceGpuValidation(work: AssistanceGpuValidatio
 	}
 	const record = { schemaVersion: 1, ...job, provider: work.provider, proof: work.proof,
 		gpuWorkCount: work.gpuWorkCount, cpuWorkCount: work.cpuWorkCount,
-		...(work.processIds === undefined ? {} : { processIds: [...work.processIds] }),
-		...(work.deviceName === undefined ? {} : { deviceName: work.deviceName }) };
+		...(work.processIds !== undefined && { processIds: [...work.processIds] }),
+		...(work.deviceName !== undefined && { deviceName: work.deviceName }) };
 	await writeFile(join(root, `${job.jobId}-${randomUUID()}.json`), JSON.stringify(record),
 		{ flag: 'wx', mode: 0o600 });
 }

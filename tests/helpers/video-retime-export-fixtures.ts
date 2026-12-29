@@ -138,7 +138,7 @@ export function curveRow(
 		segmentEndOuterCell: end,
 		sourceStart: decimal(sourceStart),
 		sourceEnd: decimal(sourceEnd),
-		...(velocities === undefined ? {} : {
+		...(velocities !== undefined && {
 			startVelocity: decimal(velocities[0]),
 			endVelocity: decimal(velocities[1]),
 		}),

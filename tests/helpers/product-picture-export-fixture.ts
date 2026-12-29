@@ -59,7 +59,7 @@ export function createPictureOnlyFixture(kind: 'still' | 'generator', withAudio:
 	const strategy: ProductVideoExportStrategy = Object.freeze({
 		createExportProject: () => project,
 		hasPicture: (candidate: Readonly<Record<string, unknown>>) => candidate === project,
-		...(reportedAudio === undefined ? {} : { hasAudio: () => reportedAudio }),
+		...(reportedAudio !== undefined && { hasAudio: () => reportedAudio }),
 		createPlan(request: ProductVideoExportStrategyPlanRequest) {
 			capture.includeAudio = request.includeAudio;
 			return plan;

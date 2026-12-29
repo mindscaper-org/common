@@ -121,7 +121,7 @@ export function normalizeLocalModelManagerModel(value: unknown): LocalModelManag
 		task: boundedText(value.task, 64, 'task'),
 		availability: availability as LocalModelAvailability,
 		downloadBytes: optionalBytes(value.downloadBytes),
-		...(value.runtimeDownloadBytes === undefined ? {} : {
+		...(value.runtimeDownloadBytes !== undefined && {
 			runtimeDownloadBytes: optionalBytes(value.runtimeDownloadBytes, 'runtime download bytes'),
 		}),
 		installedBytes: optionalBytes(value.installedBytes),

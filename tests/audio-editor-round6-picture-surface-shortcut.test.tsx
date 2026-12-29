@@ -46,7 +46,7 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 			for (const [key, shiftKey] of [['ArrowDown', false], ['ArrowUp', false], ['Tab', false], ['Tab', true]] as const) {
 				let prevented = false;
 				await act(async () => { reactProps(surface).onKeyDown?.({ key, shiftKey,
-					...(ownership === 'plain' ? {} : { [ownership]: true }), currentTarget: surface, target: surface,
+					...(ownership !== 'plain' && { [ownership]: true }), currentTarget: surface, target: surface,
 					preventDefault: () => { prevented = true; },
 				}); });
 				assert.equal(prevented, ownership === 'plain', key);

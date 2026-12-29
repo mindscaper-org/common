@@ -183,7 +183,7 @@ function normalizePlanCore(
 		sampleRate: timebase.sampleRate,
 		sequenceId: timebase.sequenceId,
 		sequenceRate: timebase.sequenceRate,
-		...(timebase.pictureCadence === undefined ? {} : { pictureCadence: timebase.pictureCadence }),
+		...(timebase.pictureCadence !== undefined && { pictureCadence: timebase.pictureCadence }),
 		outputRate: output.frameRate,
 		outputFrameCount: output.frameCount,
 	});
@@ -208,7 +208,7 @@ function normalizePlanCore(
 		strategy: 'framescaper-unified-exact-v1',
 		project,
 		format,
-		...(deliveryProfile === undefined ? {} : { deliveryProfile }),
+		...(deliveryProfile !== undefined && { deliveryProfile }),
 		...(delivery === null ? {} : delivery),
 		codecs,
 		timebase,
@@ -417,7 +417,7 @@ function normalizeTimebase(value: unknown): UnifiedExactRenderPlan['timebase'] {
 		sampleRate: integer(field(record, 'sampleRate', 'unified render timebase'), 'sampleRate', 1),
 		sequenceId: stableId(field(record, 'sequenceId', 'unified render timebase'), 'sequenceId'),
 		sequenceRate: rational(field(record, 'sequenceRate', 'unified render timebase'), 'sequenceRate'),
-		...(pictureCadence === undefined ? {} : { pictureCadence }),
+		...(pictureCadence !== undefined && { pictureCadence }),
 	});
 }
 

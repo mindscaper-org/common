@@ -256,7 +256,7 @@ function reviewChoices(
 	semantics: ReadonlyMap<string, unknown>,
 ): readonly LocalAssistanceGuidedReviewChoice[] {
 	const choice = (id: string, kind: string, label: string, enabled = true, count?: number) => Object.freeze({
-		id, kind, label, presentation: Object.freeze({ kind: id, ...(count === undefined ? {} : { count }) }), selected: false as const, enabled,
+		id, kind, label, presentation: Object.freeze({ kind: id, ...(count !== undefined && { count }) }), selected: false as const, enabled,
 	});
 	const value = (slotId: string) => record(semantics.get(slotId), `${slotId} semantic result`);
 	switch (workflowId) {

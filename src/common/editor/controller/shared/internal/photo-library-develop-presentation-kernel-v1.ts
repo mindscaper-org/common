@@ -238,7 +238,7 @@ export class PhotoLibraryDevelopPresentationKernelV1 {
 	}
 	async #preview(view: Readonly<PhotoDevelopPresentationViewKernelV1>, signal: AbortSignal): Promise<void> {
 		if (!this.#ports.readPreview) throw new Error('Cached Develop preview input is unavailable.');
-		const options = { signal, ...(this.#profile === 'current4' ? { expectedRevision: view.revision! } : {}) };
+		const options = { signal, ...(this.#profile === 'current4' && { expectedRevision: view.revision! }) };
 		const result = await this.#ports.readPreview(view.photoId, 'fit-screen', options); check(signal);
 		if (result.outcome !== 'ready') { if (this.#view === view) this.#publish({ status: 'missing' }); return; }
 		if (result.preview.photoId !== view.photoId || result.preview.tier !== 'fit-screen') throw new Error('Develop source changed its requested identity.');

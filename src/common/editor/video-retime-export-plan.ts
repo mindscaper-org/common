@@ -141,7 +141,7 @@ export function createVideoRetimeExportIntentV6(
 		sampleRate: input.sampleRate,
 		sequenceRate: input.sequenceBinding.rate,
 		...(input.outputRate ? { outputRate: input.outputRate } : {}),
-		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
+		...(input.pictureCadence !== undefined && { pictureCadence: input.pictureCadence }),
 	});
 	const zeroCountEnvelopeBytes = intentEnvelopeBytes(input, cadence);
 	if (zeroCountEnvelopeBytes > VIDEO_RETIME_EXPORT_MAXIMUM_JSON_BYTES) {
@@ -249,7 +249,7 @@ export function createVideoRetimeExportIntentV6(
 			serializedIntersectionCount: intersections.length,
 			decimalByteCount,
 		}),
-		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
+		...(input.pictureCadence !== undefined && { pictureCadence: input.pictureCadence }),
 	});
 	const exactBytes = videoRetimeCanonicalJsonByteLength(intent);
 	const incrementallyChargedBytes = fixedEnvelopeBytes + dynamicCountByteDelta({
@@ -499,7 +499,7 @@ function intentEnvelopeBytes(
 		kind: 'video-retime-export-intent', version: 6,
 		sampleStart: input.sampleStart, sampleDuration: input.sampleDuration, sampleRate: input.sampleRate,
 		sequenceBinding: input.sequenceBinding, outputRate: cadence.outputRate,
-		...(input.pictureCadence === undefined ? {} : { pictureCadence: input.pictureCadence }),
+		...(input.pictureCadence !== undefined && { pictureCadence: input.pictureCadence }),
 		outputFrameCount: cadence.outputFrameCount, intersections: [],
 		limits: {
 			topologyRecordCount: input.topologyRecordCount,

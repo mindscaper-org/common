@@ -135,12 +135,12 @@ for (const cause of ['opening abort', 'stream abort', 'native error'] as const) 
 	const controller = new AbortController(); const current = fixture(48);
 	const entered = deferred<void>(); const storage = deferred<void>();
 	const prepared = await prepareStreamedAudioImport(new Blob(['aac']), {
-		...(cause === 'opening abort' ? { signal: controller.signal } : {}),
+		...(cause === 'opening abort' && { signal: controller.signal }),
 		openSession: async () => ({ sampleRate: 48000, channelCount: 1, timelineOrigin: 0, durationSeconds: 48 * 1024 / 48000,
 			samples: current.session.samples, dispose: current.session.dispose, failureSignal: current.session.failureSignal }),
 	});
 	let settled = false;
-	const pending = prepared.stream({ chunkFrames: 1024, ...(cause === 'stream abort' ? { signal: controller.signal } : {}),
+	const pending = prepared.stream({ chunkFrames: 1024, ...(cause === 'stream abort' && { signal: controller.signal }),
 		onChunk() { entered.resolve(); return storage.promise; },
 	}).then(() => { settled = true; assert.fail('Interrupted storage must reject.'); }, (error: unknown) => { settled = true; return error; });
 	await entered.promise;

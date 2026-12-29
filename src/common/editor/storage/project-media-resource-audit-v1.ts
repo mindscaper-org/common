@@ -106,5 +106,5 @@ function state(audit: Readonly<ProjectMediaResourceAuditV1>): State { const valu
 function canonical(value: ProjectDocument): string { return serializeScapeProjectDocument(compactProjectSourceMetadata(structuredClone(value))); }
 function rowIdentity(value: Record<string, unknown>): Readonly<Record<string, unknown>> {
 	const { blob, ...identity } = value;
-	return { ...identity, ...(blob === undefined ? {} : { blob: { size: canonicalMediaContentBlob(blob).size, type: canonicalMediaContentBlob(blob).type } }) };
+	return { ...identity, ...(blob !== undefined && { blob: { size: canonicalMediaContentBlob(blob).size, type: canonicalMediaContentBlob(blob).type } }) };
 }

@@ -103,7 +103,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 				.map((candidate) => ({
 					...candidate,
 					...(clipIdSet ? { clipIds: candidate.clipIds.filter((clipId) => clipIdSet.has(clipId)) } : {}),
-					...(processing === 'authored' ? {} : {
+					...(processing !== 'authored' && {
 						gain: 1, pan: 0, mute: false, solo: false, effects: [], envelope: [],
 					}),
 				}));
@@ -281,8 +281,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			runtime.state.audacityNoiseProfile = result.profile;
 			const target = scope === 'master'
 				? { scope: 'master' as const }
-				: { scope, trackId: requireTrackId(requestedTrackId), ...(scope === 'group' || scope === 'send'
-					? { busId: requireTrackId(requestedTrackId) } : {}) };
+				: { scope, trackId: requireTrackId(requestedTrackId), ...((scope === 'group' || scope === 'send') && { busId: requireTrackId(requestedTrackId) }) };
 			runtime.commit({
 				type: 'effect/update',
 				...target,

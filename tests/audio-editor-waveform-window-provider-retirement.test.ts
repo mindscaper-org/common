@@ -154,7 +154,7 @@ for (const kind of ['PCM', 'peak'] as const) {
 		const controller = new AbortController();
 		const reason = new DOMException('Cancel waveform provider preparation.', 'AbortError');
 		const terminal = fixture.service.requestWaveformPcmWindow('clip', {
-			startFrame: 0, endFrame: 80, pixelWidth: 8, ...(kind === 'PCM' ? { signal: controller.signal } : {}),
+			startFrame: 0, endFrame: 80, pixelWidth: 8, ...(kind === 'PCM' && { signal: controller.signal }),
 		}).then(result => result, (error: unknown) => error);
 		await entered.promise;
 		if (kind === 'PCM') controller.abort(reason);

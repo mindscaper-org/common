@@ -249,7 +249,7 @@ function canonicalQuantizeOptions(value: AudioWarpQuantizeOptions): Readonly<Aud
 	return Object.freeze({
 		grid: normalizeAudioWarpGrid(readClosedDomainField(record, 'grid', name)),
 		strength: normalizeAudioWarpStrength(readClosedDomainField(record, 'strength', name)),
-		...(grooveValue == null ? {} : {
+		...(grooveValue != null && {
 			groove: normalizeAudioGrooveTemplate(grooveValue),
 			grooveStrength: normalizeAudioWarpStrength(Object.hasOwn(record, 'grooveStrength')
 				? readClosedDomainField(record, 'grooveStrength', name)

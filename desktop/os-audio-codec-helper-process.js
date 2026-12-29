@@ -64,11 +64,11 @@ export async function runOperatingSystemAudioCodecJob(value, ports = {}) {
 		outputPath: request.outputPath,
 		inputBytes: request.inputBytes,
 		maximumOutputBytes: request.maximumOutputBytes,
-		...(request.operation === 'audio-encode' ? {
+		...(request.operation === 'audio-encode' && {
 			sampleRate: request.sampleRate,
 			channelCount: request.channelCount,
 			bitrateKbps: request.bitrateKbps,
-		} : {}),
+		}),
 	})), request);
 	if (nativeResult.status !== expectedNativeSuccess(request.operation)) {
 		await assertAbsent(request.outputPath, operations.lstat);
@@ -217,11 +217,11 @@ function codecRequest(value) {
 		maximumOutputBytes: integer(
 			record.maximumOutputBytes, 1, MAXIMUM_OUTPUT_BYTES, 'maximum output byte length',
 		),
-		...(operation === 'audio-encode' ? {
+		...(operation === 'audio-encode' && {
 			sampleRate: integer(record.sampleRate, 48_000, 48_000, 'encode sample rate'),
 			channelCount: integer(record.channelCount, 2, 2, 'encode channel count'),
 			bitrateKbps: integer(record.bitrateKbps, bitrateKbps, bitrateKbps, 'encode bitrate'),
-		} : {}),
+		}),
 	});
 }
 

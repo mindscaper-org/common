@@ -117,7 +117,7 @@ function desiredTempoMap(
 		id: index === 0 ? current.events[0]!.id : `assistance-beat-tempo:${String(index)}`,
 		beat: beats[index]!,
 		bpm: bpms[index]!,
-		...(current.mode === 'sampleLocked' ? { samplePosition } : {}),
+		...(current.mode === 'sampleLocked' && { samplePosition }),
 	}));
 	const result = Object.freeze({ mode: current.mode, events: Object.freeze(events) });
 	validateTempoInverseRationalClosure(result as HoldTempoMap, sampleRate);
@@ -171,7 +171,7 @@ function normalizeTempoMap(value: unknown, sampleRate: number): NormalizedTempoM
 		}
 		priorBeat = beat;
 		return Object.freeze({ id, beat, bpm,
-			...(samplePosition === undefined ? {} : { samplePosition }) });
+			...(samplePosition !== undefined && { samplePosition }) });
 	});
 	const result = Object.freeze({ mode: map.mode, events: Object.freeze(events) });
 	validateTempoInverseRationalClosure(result as HoldTempoMap, sampleRate);

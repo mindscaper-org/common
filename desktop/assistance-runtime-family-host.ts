@@ -285,8 +285,8 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		const outcome = await awaitAssistancePowerAdmission({
 			port,
 			holdBudgetMs: powerHoldBudgetMs,
-			...(runOptions.signal === undefined ? {} : { signal: runOptions.signal }),
-			...(runOptions.onPowerHold === undefined ? {} : { onHold: runOptions.onPowerHold }),
+			...(runOptions.signal !== undefined && { signal: runOptions.signal }),
+			...(runOptions.onPowerHold !== undefined && { onHold: runOptions.onPowerHold }),
 			setTimeoutImpl, clearTimeoutImpl,
 		});
 		if (outcome.outcome === 'admitted') return;

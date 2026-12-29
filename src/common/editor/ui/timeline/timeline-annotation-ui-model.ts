@@ -490,9 +490,7 @@ export function timelineAnnotationConversionRequest(
 	return Object.freeze({
 		kind: changes.kind,
 		anchor: changes.anchor,
-		...(annotation.kind === 'marker' && changes.kind === 'region'
-			? { regionEndFrame: safeAdd(annotation.timelineStartFrame, sampleRate) }
-			: {}),
+		...(annotation.kind === 'marker' && changes.kind === 'region' && { regionEndFrame: safeAdd(annotation.timelineStartFrame, sampleRate) }),
 	});
 }
 

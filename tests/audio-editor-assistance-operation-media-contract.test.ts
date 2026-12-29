@@ -176,9 +176,9 @@ function desktopRequest(
 		jobId: JOB_ID,
 		operation: entry.operation,
 		selectionFence: entry.operation === 'text-to-speech' ? null : SELECTION_FENCE,
-		...(entry.operation === 'text-to-speech' ? { settings: {
+		...(entry.operation === 'text-to-speech' && { settings: {
 			settingsVersion: 1, language: 'a', voice: 'af_heart', speed: 1,
-		} } : {}),
+		} }),
 		models: [model(operationIndex)],
 		inputs: route.map((role, index) => ({
 			claimVersion: 1,
@@ -221,7 +221,7 @@ function preparedOutputs(
 	role: LocalAssistanceOutputRole,
 ): readonly unknown[] {
 	const output = (slotId?: string) => ({
-		...(slotId === undefined ? {} : { slotId }),
+		...(slotId !== undefined && { slotId }),
 		role,
 		mediaType: LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES[role][0],
 		maximumByteLength: 1_024,
@@ -245,9 +245,9 @@ function rendererRequest(
 		jobId: JOB_ID,
 		operation: entry.operation,
 		selectionFence: entry.operation === 'text-to-speech' ? null : SELECTION_FENCE,
-		...(entry.operation === 'text-to-speech' ? { settings: {
+		...(entry.operation === 'text-to-speech' && { settings: {
 			settingsVersion: 1, language: 'a', voice: 'af_heart', speed: 1,
-		} } : {}),
+		} }),
 		models: [model(operationIndex)],
 		inputs: route.map((role, index) => ({
 			claimVersion: 1,

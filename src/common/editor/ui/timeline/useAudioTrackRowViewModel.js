@@ -230,7 +230,7 @@ export function useAudioTrackRowViewModel({
 			run(() => requestWindow(clip.id, {
 				startFrame: clip.waveformStartFrame,
 				endFrame: clip.waveformEndFrame,
-				...(pixelWidth === undefined ? {} : { pixelWidth }),
+				...(pixelWidth !== undefined && { pixelWidth }),
 			}));
 		}
 	}, [controller, run, waveformWindowRequests]);

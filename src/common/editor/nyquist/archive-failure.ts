@@ -4,7 +4,7 @@ export interface NyquistArchiveFailure { readonly reason: NyquistArchiveFailureR
 const failures = new WeakMap<Error, NyquistArchiveFailure>();
 export function withNyquistArchiveFailure(error: unknown, reason: NyquistArchiveFailureReason, status?: number): Error {
 	const diagnostic = error instanceof Error ? error : new Error(String(error));
-	if (!failures.has(diagnostic)) failures.set(diagnostic, Object.freeze({ reason, ...(status === undefined ? {} : { status }) }));
+	if (!failures.has(diagnostic)) failures.set(diagnostic, Object.freeze({ reason, ...(status !== undefined && { status }) }));
 	return diagnostic;
 }
 export function nyquistArchiveFailure(error: unknown): NyquistArchiveFailure | undefined { return error instanceof Error ? failures.get(error) : undefined; }

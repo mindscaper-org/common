@@ -40,8 +40,8 @@ for (const backend of ['memory', 'indexeddb'] as const) for (const mode of ['cha
 		}
 		const operation = store.relinkLinkedAudioOriginal(copy.id, source, 'replacement_locator_00001', {
 			expectedBindingToken: oldCopyBinding.bindingToken, expectedSnapshot: replacement,
-			...(mode === 'changed' ? { admission: 'changed-content' as const } : {}),
-			...(mode === 'refused' ? { assertCanPublish() { throw refusal; } } : {}),
+			...(mode === 'changed' && { admission: 'changed-content' as const }),
+			...(mode === 'refused' && { assertCanPublish() { throw refusal; } }),
 		});
 		if (mode === 'changed') await assert.rejects(operation, /shared.*Import.*new media/u);
 		else if ((mode === 'refused' || mode === 'write-failed')) await assert.rejects(operation, error => error === refusal);

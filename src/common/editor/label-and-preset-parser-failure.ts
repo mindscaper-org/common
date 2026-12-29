@@ -13,7 +13,7 @@ export function annotateLabelParserFailure(error: Error, code: string, details: 
 	const line = typeof details.line === 'number' && Number.isSafeInteger(details.line) ? details.line : null;
 	withFormatFileFailure(error, { family: 'labels', reason: code, message: {
 		key: `ui.formatFileFailure.${key}`, fallback: FORMAT_FILE_FAILURE_COPY[key],
-		...(line === null ? {} : { append: [' ', { key: 'ui.formatFileFailure.lineLocation', parameters: { line }, fallback: FORMAT_FILE_FAILURE_COPY.lineLocation }] }),
+		...(line !== null && { append: [' ', { key: 'ui.formatFileFailure.lineLocation', parameters: { line }, fallback: FORMAT_FILE_FAILURE_COPY.lineLocation }] }),
 	} });
 }
 export function effectPresetImportFailure<Failure>(error: Failure, reason: 'JSON' | 'SCHEMA' | 'RECORD' | 'EMPTY'): Failure {

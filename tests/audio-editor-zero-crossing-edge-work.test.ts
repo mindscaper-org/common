@@ -20,11 +20,11 @@ async function fixture(context: TestContext, samples: Float32Array, unrelatedRac
 	const clip = { id: 'clip', sourceId: 'source', durationFrames: samples.length, sourceDurationFrames: samples.length };
 	const project = createSoundscaperProject({ sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: samples.length }],
 		clips: [clip, ...(unrelatedRack === 'track' || unrelatedRack === 'clip'
-			? [{ ...clip, id: 'other-clip', ...(unrelatedRack === 'clip' ? { effects: [delay], effectsActive: true } : {}) }] : [])],
+			? [{ ...clip, id: 'other-clip', ...(unrelatedRack === 'clip' && { effects: [delay], effectsActive: true }) }] : [])],
 		tracks: [{ id: 'track', clipIds: ['clip'], effects: [], effectsActive: false },
 			...(unrelatedRack === 'track' || unrelatedRack === 'clip' ? [{ id: 'other-track', clipIds: ['other-clip'],
-				...(unrelatedRack === 'track' ? { effects: [delay], effectsActive: true } : {}) }] : [])],
-		...(unrelatedRack === 'master' ? { master: { effects: [delay], effectsActive: true } } : {}) });
+				...(unrelatedRack === 'track' && { effects: [delay], effectsActive: true }) }] : [])],
+		...(unrelatedRack === 'master' && { master: { effects: [delay], effectsActive: true } }) });
 	const ranges: Array<{ startFrame: number; endFrame: number }> = [];
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store: store as unknown as Options['store'],

@@ -148,7 +148,7 @@ function parseLines(lines: readonly string[], sampleRate: number, knownTempos: r
 				if (name === 'tempor') {
 					const bpm = allegroNumber(value, 'tempo');
 					if (bpm <= 0 || bpm > 60_000_000) throw new RangeError('Invalid Allegro tempo.');
-					declarations.push({ frame: currentFrame, bpm, order: declarationOrder++, ...(currentBeat === null ? {} : { beat: currentBeat }) });
+					declarations.push({ frame: currentFrame, bpm, order: declarationOrder++, ...(currentBeat !== null && { beat: currentBeat }) });
 					if (!knownTempos.length) timingDirty = true;
 				} else if (name === 'beatr') {
 					const beat = allegroNumber(value, 'beat anchor');

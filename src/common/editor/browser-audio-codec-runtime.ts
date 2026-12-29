@@ -207,9 +207,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 				sampleRate: staged.media.sampleRate,
 				bitrate: requiredInteger(staged.media.bitRate, 'bitrate') * 1_000,
 				maximumOutputBytes: outputBound,
-				...(Object.keys(staged.media.metadata).length > 0
-					? { metadata: staged.media.metadata }
-					: {}),
+				...(Object.keys(staged.media.metadata).length > 0 && { metadata: staged.media.metadata }),
 				signal,
 			})
 			: await client.encode({

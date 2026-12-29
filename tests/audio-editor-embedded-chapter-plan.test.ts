@@ -73,7 +73,7 @@ test('the chosen chapter track feeds both chapter metadata and PCM cue writers',
 			stripKind: 'track', stripId: 'audio', sourceChannel, bedChannel,
 		})) } };
 	for (const format of ['wav', 'bwf', 'bw64', 'aiff']) {
-		const options = { format, range, ...(format === 'bw64' ? { adm } : {}) };
+		const options = { format, range, ...(format === 'bw64' && { adm }) };
 		const cuePlan = createExportPlan(project, { ...options, embedChapters: true, embeddedChapterTrack: 'label:labels-b' });
 		assert.deepEqual(cuePlan.markers.map(cue => [cue.label, cue.sampleOffset, cue.sampleLength]), [['Label B', 24_000, 12_000]]);
 		const all = createExportPlan(project, { ...options, embedChapters: true, embeddedChapterTrack: 'all-label-tracks' });

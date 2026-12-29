@@ -30,7 +30,7 @@ export const JUCE_EFFECTS: readonly Readonly<JuceEffectDefinition>[] = Object.fr
 	menuId: `juce-effect-${effect.id}`,
 	pluginName: `JUCE ${effect.label}`,
 	parameters: Object.freeze(effect.parameters.map(parameter => Object.freeze({ ...parameter,
-		...('choices' in parameter ? { choices: Object.freeze([...(parameter.choices ?? [])]) } : {}),
+		...('choices' in parameter && { choices: Object.freeze([...(parameter.choices ?? [])]) }),
 	}))),
 })));
 

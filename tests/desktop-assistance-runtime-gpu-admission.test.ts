@@ -27,7 +27,7 @@ function manifest(familyId: AssistanceRuntimeFamilyId, targetId: string, executi
 		...template,
 		targets: template.targets.map((target) => target.id !== targetId ? target : {
 			id: targetId, status: 'authenticated', entrypoint: 'runtime',
-			...(executionProviders === undefined ? {} : { executionProviders }),
+			...(executionProviders !== undefined && { executionProviders }),
 			files: [{ path: 'runtime', byteLength: BYTES.byteLength, sha256: SHA,
 				executable: familyId !== 'onnxruntime-node' }],
 			...(gpu ? { entrypoint: gpu.entrypoint, files: gpu.files } : {}),

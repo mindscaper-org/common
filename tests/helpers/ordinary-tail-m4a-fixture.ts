@@ -97,7 +97,7 @@ function mergeM4aCoverValues(bytes: Buffer): Buffer {
 export async function iTunesGenreM4aFixture(genre: number | string, textGenre?: string): Promise<File> {
 	const raw = typeof genre === 'number' ? { gnre: Uint8Array.of(genre >>> 8, genre & 255) } : undefined;
 	const { file } = await multiValueM4aArtworkFixture(false, { ...(raw ? { raw } : { genre: String(genre) }),
-		...(textGenre === undefined ? {} : { genre: textGenre }) });
+		...(textGenre !== undefined && { genre: textGenre }) });
 	if (typeof genre !== 'number') return file;
 	const bytes = Buffer.from(await file.arrayBuffer());
 	const position = bytes.indexOf(Buffer.from('gnre'));

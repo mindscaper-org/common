@@ -32,8 +32,8 @@ function originalFixture(keyMuted: boolean, pairMuted: boolean, position: Positi
 	const base = createSoundscaperProject({ id: `merge-key-${keyMuted}-${pairMuted}-${position}`, sampleRate: RATE, sources, clips,
 		tracks: sources.map(source => createAudioTrack({ id: source.id, name: source.name, clipIds: [`${source.id}-clip`],
 			mute: source.id === 'key' ? keyMuted : pairMuted,
-			...(source.id === 'programme' ? { effectsActive: true, effects: [createEffect('gate', { id: 'gate',
-				params: { threshold: -30, attack: 0, hold: .1, release: .01, rangeDb: -80 } })] } : {}),
+			...(source.id === 'programme' && { effectsActive: true, effects: [createEffect('gate', { id: 'gate',
+				params: { threshold: -30, attack: 0, hold: .1, release: .01, rangeDb: -80 } })] }),
 		})), selection: { startFrame: 0, endFrame: FRAMES, trackIds: ['programme'], clipIds: ['programme-clip'] } });
 	const project = createSoundscaperProject({ ...base, mixer: { ...base.mixer, edges: [...base.mixer.edges,
 		{ id: 'key-feed', kind: 'sidechain', source: { kind: 'track', id: 'key' },

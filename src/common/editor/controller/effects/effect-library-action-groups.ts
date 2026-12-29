@@ -278,7 +278,7 @@ function readScriptRequest(
 	if (!source.trim()) throw new RangeError('A macro program needs source to run.');
 	const name = String(value.name ?? '').trim() || publishedCopyFor(scope.copy).untitledMacro || 'Untitled macro';
 	if (value.scriptId !== undefined && (typeof value.scriptId !== 'string' || !value.scriptId)) throw new TypeError('A saved program needs a stable ID.');
-	return Object.freeze({ name, source, ...(typeof value.scriptId === 'string' ? { scriptId: value.scriptId } : {}), ...(typeof value.resolveAudioInput === 'function' ? { resolveAudioInput: value.resolveAudioInput as MacroAudioInputResolver } : {}) });
+	return Object.freeze({ name, source, ...(typeof value.scriptId === 'string' && { scriptId: value.scriptId }), ...(typeof value.resolveAudioInput === 'function' && { resolveAudioInput: value.resolveAudioInput as MacroAudioInputResolver }) });
 }
 
 /** A library edit queued before reset admission must not repopulate its deleted settings. */

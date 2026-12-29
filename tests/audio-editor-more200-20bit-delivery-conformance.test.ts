@@ -9,7 +9,7 @@ const channels = [Float32Array.of(0, .25, -.5), Float32Array.of(.125, -.25, .5)]
 const inspect = async (source: DeliveredByteSource) => await inspectWavBlobPcm(source);
 
 for (const format of ['wav', 'bwf']) test(`${format}20bit delivery reopens its20valid bits in a24bit container`, async () => {
-	const bytes = encodeWav(channels, { bitDepth: 20, dither: false, ...(format === 'bwf' ? { bext: { description: '20-bit master' } } : {}) });
+	const bytes = encodeWav(channels, { bitDepth: 20, dither: false, ...(format === 'bwf' && { bext: { description: '20-bit master' } }) });
 	const blob = new Blob([new Uint8Array(bytes)]); const descriptor = await inspectWavBlobPcm(blob);
 	assert.equal(descriptor.bitDepth, 24); assert.equal(descriptor.validBitsPerSample, 20);
 	const findings = await conformDeliveredAudio({ format, outputFrames: 3, sampleRate: 48_000, channelCount: 2,

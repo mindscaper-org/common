@@ -39,7 +39,7 @@ export function createEditorNotificationSession() {
 			const previous = snapshot.history.find(entry => entry.key === input.key);
 			if (previous?.title === input.title && previous.description === input.description && previous.type === input.type) return;
 			const record = Object.freeze({ key: input.key, title: input.title, type: input.type,
-				...(input.description === undefined ? {} : { description: input.description }) });
+				...(input.description !== undefined && { description: input.description }) });
 			publish({ ...snapshot, history: Object.freeze([record, ...snapshot.history.filter(entry => entry.key !== input.key)].slice(0, 100)) });
 		},
 		clear() { if (snapshot.history.length) publish({ ...snapshot, history: Object.freeze([]) }); },

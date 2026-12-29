@@ -40,7 +40,7 @@ function originalProject([position, gain, mixDown, width, control]: Profile) {
 	const base = createSoundscaperProject({ id: `print-taps-${position}-${gain}-${mixDown}-${width}-${control}`,
 		sources: extra ? [source, extra] : [source],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', gain, pan: control === 'sibling' ? .4 : 0,
-			...(control === 'reverb' ? { effects: [{ id: 'verb', type: 'reverb', enabled: true, params: { mix: .3, decay: .1, preDelay: 0 } }] } : {}),
+			...(control === 'reverb' && { effects: [{ id: 'verb', type: 'reverb', enabled: true, params: { mix: .3, decay: .1, preDelay: 0 } }] }),
 			clipIds: extra ? ['clip', 'mono-clip'] : ['clip'] })],
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, sourceDurationFrames: FRAMES, durationFrames: FRAMES }),
 			...(extra ? [createAudioClip({ id: 'mono-clip', sourceId: extra.id, timelineStartFrame: FRAMES,
@@ -53,12 +53,12 @@ function originalProject([position, gain, mixDown, width, control]: Profile) {
 				position, level: .2, enabled: true, channelMap: width === 1 ? [0, 0] : [0, 1] },
 			{ id: 'aux-return', kind: 'assignment', source: { kind: 'mixer-node', id: 'aux' }, destination: { kind: 'master' },
 				position: 'post-fader', level: 1, enabled: true, channelMap: [0, 1] }],
-	}, ...(control === 'automation' ? { automationLanes: [
+	}, ...(control === 'automation' && { automationLanes: [
 		{ id: 'gain', address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' },
 			timebase: 'absolute-samples', points: [{ id: 'gain-start', position: 0, value: .25 }], segments: [] },
 		{ id: 'pan', address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'pan' },
 			timebase: 'absolute-samples', points: [{ id: 'pan-start', position: 0, value: .4 }], segments: [] },
-	] } : {}) });
+	] }) });
 }
 
 function closeProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[], scale = 1, label = 'programme'): void {

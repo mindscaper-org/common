@@ -38,7 +38,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 		const target = Object.freeze({ projectId: project.id, startFrame,
 			selection: selection ? Object.freeze({ ...selection }) : null, trackIds: Object.freeze([...trackIds]),
 			...(requiresAssignedInputs ? { requiresAssignedInputs } : {}),
-			...(transportRate === undefined ? {} : { transportRate }) });
+			...(transportRate !== undefined && { transportRate }) });
 		remembered = { target, token: runtime.captureCurrent() };
 		state.lastRecordingPunch = target;
 	}
@@ -66,7 +66,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 			runtime.seek(startFrame);
 			const started = runtime.startRecording({ ...(trackIds.length === 1 ? { trackId: trackIds[0] } : { multitrack: true }),
 				punch: { startFrame, selection, trackIds, ...(requiresAssignedInputs ? { requiresAssignedInputs } : {}) },
-				...(transportRate === undefined ? {} : { transportRate }) });
+				...(transportRate !== undefined && { transportRate }) });
 			if (!started) return false;
 			await started;
 			return true;

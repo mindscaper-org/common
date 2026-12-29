@@ -210,7 +210,7 @@ export function createVideoExportPlan(project, options = {}) {
 	const canvasOptions = {
 		...(options.canvas || {}),
 		range,
-		...(options.isTrackVisible === undefined ? {} : { isTrackVisible: options.isTrackVisible }),
+		...(options.isTrackVisible !== undefined && { isTrackVisible: options.isTrackVisible }),
 	};
 	const exactCanvas = exactVideoExportCanvas(runtimeProject, canvasOptions);
 	const canvas = Object.freeze({
@@ -288,7 +288,7 @@ export function createVideoExportPlan(project, options = {}) {
 		outputStartFrame: interval.timelineStartFrame - range.startFrame,
 		durationFrames: interval.durationFrames,
 		durationSeconds: interval.durationFrames / projectSampleRate,
-		...(interval.kind === 'black' ? { color: interval.color } : {}),
+		...(interval.kind === 'black' && { color: interval.color }),
 		layers: interval.layers.map((layer) => Object.freeze({
 			trackId: layer.trackId,
 			trackIndex: layer.trackIndex,

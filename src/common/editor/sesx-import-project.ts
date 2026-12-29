@@ -219,7 +219,7 @@ function clipMedia(
 	if (sourceId === undefined && (options.stagedChannelSources || !identity)) return unavailable(Boolean(clip.channelMap));
 	return {
 		info: { ...decoded, channelCount: selection.length }, channelMapOmitted: false, sourceId,
-		layoutKey: JSON.stringify([clip.fileId, key]), ...(!identity ? { projectedChannels: selection } : {}),
+		layoutKey: JSON.stringify([clip.fileId, key]), ...(!identity && { projectedChannels: selection }),
 	};
 }
 

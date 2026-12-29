@@ -192,7 +192,7 @@ function preparedFor(operation: AssistanceOperation, fixture: Fixture) {
 	const inputs = fixture.inputs.map((role) => preparedInput(role, operation));
 	const outputs = fixture.outputs.map((slotId) => preparedOutput(operation, slotId));
 	return Object.freeze({ sourceId: 'source-a', operation,
-		...(operation === 'shot-detection' ? { shotDetectionMode: 'fast' as const } : {}),
+		...(operation === 'shot-detection' && { shotDetectionMode: 'fast' as const }),
 		selectionFence: selectionFence(fixture.mediaKind),
 		inputs: Object.freeze(inputs), outputs: Object.freeze(outputs) });
 }
@@ -269,10 +269,10 @@ function projectFor(kind: 'audio' | 'video') {
 		clips: Object.freeze([{ id: 'clip-a', kind, sourceId: 'source-a',
 			sequenceId: 'sequence-main', avLinkId: null, reversed: false, speedRatio: 1,
 			stretchToTempo: false, warpMap: null, retimeMap: null,
-			...(kind === 'audio' ? {
+			...(kind === 'audio' && {
 				timelineStartFrame: 0, durationFrames: 100,
 				sourceStartFrame: 0, sourceDurationFrames: 100,
-			} : {}) }]),
+			}) }]),
 		sources: Object.freeze([{ id: 'source-a', kind, contentSha256: SOURCE_SHA256,
 			sampleRate: 48_000 }]),
 	});

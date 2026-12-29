@@ -259,8 +259,8 @@ export function createClipPropertyService(
 			changes: {
 				pitchCents,
 				speedRatio,
-				...(changes.linkPitchAndTempo == null ? {} : { linkPitchAndTempo: linked }),
-				...(changes.preserveFormants == null ? {} : {
+				...(changes.linkPitchAndTempo != null && { linkPitchAndTempo: linked }),
+				...(changes.preserveFormants != null && {
 					preserveFormants: Boolean(changes.preserveFormants),
 				}),
 				durationFrames,

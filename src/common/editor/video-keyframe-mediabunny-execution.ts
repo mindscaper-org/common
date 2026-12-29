@@ -156,7 +156,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 				videoCodec: workload.format === 'mp4' ? 'h264' : 'vp9',
 				codec: webCodecs.codec,
 				bitrate: webCodecs.bitrate,
-				...(webCodecs.rgbaColorSpace === undefined ? {} : { rgbaColorSpace: webCodecs.rgbaColorSpace }),
+				...(webCodecs.rgbaColorSpace !== undefined && { rgbaColorSpace: webCodecs.rgbaColorSpace }),
 				...(webCodecs.hardwareAcceleration ? { hardwareAcceleration: webCodecs.hardwareAcceleration } : {}),
 				encoderClass: webCodecs.encoderClass as never,
 				videoFrameClass: webCodecs.videoFrameClass as never,

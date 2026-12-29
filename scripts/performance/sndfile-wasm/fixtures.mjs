@@ -26,7 +26,7 @@ export function writeFixture(path, profile, seconds) {
 	));
 	try {
 		const encoder = create({ sampleRate, totalFrames, channelCount, bitDepth, float,
-			...(container === 'wav' ? { container: profile.bw64 ? 'bw64' : 'auto' } : {}), dither: 'none', collect: false,
+			...(container === 'wav' && { container: profile.bw64 ? 'bw64' : 'auto' }), dither: 'none', collect: false,
 			onChunk(bytes) {
 				if (writeSync(file, bytes) !== bytes.byteLength) throw new Error('The PCM fixture write was incomplete.');
 			},

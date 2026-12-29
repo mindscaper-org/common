@@ -22,8 +22,7 @@ export function createProjectArchives(options: AudiocomProjectArchiveOptions): A
 	};
 	const cancel = (): void => {
 		++generation; abort?.abort(); abort = null;
-		emit({ status: snapshot.supported ? 'ready' : 'idle', ...(snapshot.status === 'uploading'
-			? { requestFailure: onlineMediaFailure('archive-cancelled'), errorMessage: 'The upload was cancelled. The server may retain an unfinished project. Refresh the archive list before trying again.' } : {}) });
+		emit({ status: snapshot.supported ? 'ready' : 'idle', ...(snapshot.status === 'uploading' && { requestFailure: onlineMediaFailure('archive-cancelled'), errorMessage: 'The upload was cancelled. The server may retain an unfinished project. Refresh the archive list before trying again.' }) });
 	};
 	const operation = async (status: AudiocomArchiveSnapshot['status'], task: (signal: AbortSignal) => Promise<Partial<AudiocomArchiveSnapshot>>): Promise<void> => {
 		if (!connected || disposed) return;

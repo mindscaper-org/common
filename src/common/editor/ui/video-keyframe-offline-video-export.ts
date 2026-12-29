@@ -242,10 +242,10 @@ async function executeOfflineVideo<Result>(
 	const exactOrdinalAuthority = createVideoRetimeWebCoreOrdinalAuthority({
 		project: runtimeProject,
 		timingBySourceId: request.timingBySourceId,
-		...(request.startFrame === undefined ? {} : { startFrame: request.startFrame }),
-		...(request.endFrame === undefined ? {} : { endFrame: request.endFrame }),
+		...(request.startFrame !== undefined && { startFrame: request.startFrame }),
+		...(request.endFrame !== undefined && { endFrame: request.endFrame }),
 		outputRate: request.canvas.frameRate,
-		...(request.pictureCadence === undefined ? {} : { pictureCadence: request.pictureCadence }),
+		...(request.pictureCadence !== undefined && { pictureCadence: request.pictureCadence }),
 	});
 	const authority = createVideoKeyframeExportPresentationAuthority({
 		project: sourcePlan.project,
@@ -255,10 +255,10 @@ async function executeOfflineVideo<Result>(
 	const frameSource = createVideoKeyframeExportFrameSource({
 		project: runtimeProject,
 		canvas: request.canvas,
-		...(request.startFrame === undefined ? {} : { startFrame: request.startFrame }),
-		...(request.endFrame === undefined ? {} : { endFrame: request.endFrame }),
+		...(request.startFrame !== undefined && { startFrame: request.startFrame }),
+		...(request.endFrame !== undefined && { endFrame: request.endFrame }),
 		resolvePresentationDescriptor: authority.resolvePresentationDescriptor,
-		...(request.pictureCadence === undefined ? {} : { pictureCadence: request.pictureCadence }),
+		...(request.pictureCadence !== undefined && { pictureCadence: request.pictureCadence }),
 	});
 	if (frameSource.frameCount !== exactOrdinalAuthority.outputFrameCount) {
 		throw new RangeError('The browser video frame source disagrees with its exact ordinal authority.');
@@ -274,7 +274,7 @@ async function executeOfflineVideo<Result>(
 		() => assets.length === 0 ? EMPTY_ENCODED_RESOLVER : dependencies.createResolver(Object.freeze({
 			sources: assets,
 			prepareDecoderSource: createOfflinePicturePlayback(request.timingBySourceId),
-			...(request.sourceTimeoutMs === undefined ? {} : { timeoutMs: request.sourceTimeoutMs }),
+			...(request.sourceTimeoutMs !== undefined && { timeoutMs: request.sourceTimeoutMs }),
 		})),
 		(resolver) => {
 			const canvas = dependencies.createCanvas();
@@ -284,10 +284,10 @@ async function executeOfflineVideo<Result>(
 				frameSource,
 				canvas,
 				resolveSource: sourcePlan.resolveSource(resolver.resolveSource),
-				...(request.rgbaPostprocessor === undefined ? {} : {
+				...(request.rgbaPostprocessor !== undefined && {
 					postprocess: request.rgbaPostprocessor,
 				}),
-				...(request.rgbaCompositor === undefined ? {} : { compose: request.rgbaCompositor }),
+				...(request.rgbaCompositor !== undefined && { compose: request.rgbaCompositor }),
 			}));
 			return Object.freeze({
 				renderer,
@@ -363,24 +363,24 @@ function normalizeRequest(value: unknown, rawFrames = false): NormalizedRequest 
 		timingBySourceId,
 		sources: Object.freeze(sources),
 		canvas: snapshotCanvas(request.canvas),
-		...(startFrame === undefined ? {} : { startFrame }),
-		...(endFrame === undefined ? {} : { endFrame }),
-		...(pictureCadence === undefined ? {} : { pictureCadence }),
+		...(startFrame !== undefined && { startFrame }),
+		...(endFrame !== undefined && { endFrame }),
+		...(pictureCadence !== undefined && { pictureCadence }),
 		format: request.format,
 		quality: normalizeVideoDeliveryQuality(request.quality, 'offline video export quality'),
 		...(editorFfmpeg ? { editorFfmpeg } : {}),
 		...(webCodecs ? { webCodecs } : {}),
-		...(request.audioMix === undefined ? {} : {
+		...(request.audioMix !== undefined && {
 			audioMix: canonicalMediaContentBlob(request.audioMix),
 		}),
 		encoderOptions: Object.freeze(encoderOptions),
 		rgbaOutput: normalizeVideoRgbaOutput(request.rgbaOutput),
-		...(request.confirmFileSizeWarning === undefined ? {} : { confirmFileSizeWarning: request.confirmFileSizeWarning as FileSizeWarningConfirmation }),
-		...(sourceTimeoutMs === undefined ? {} : { sourceTimeoutMs }),
-		...(request.rgbaPostprocessor === undefined ? {} : {
+		...(request.confirmFileSizeWarning !== undefined && { confirmFileSizeWarning: request.confirmFileSizeWarning as FileSizeWarningConfirmation }),
+		...(sourceTimeoutMs !== undefined && { sourceTimeoutMs }),
+		...(request.rgbaPostprocessor !== undefined && {
 			rgbaPostprocessor: request.rgbaPostprocessor as VideoKeyframeOfflineRgbaPostprocessor,
 		}),
-		...(request.rgbaCompositor === undefined ? {} : {
+		...(request.rgbaCompositor !== undefined && {
 			rgbaCompositor: request.rgbaCompositor as import('./video-keyframe-offline-rgba-renderer.ts').VideoKeyframeOfflineRgbaCompositor,
 		}),
 		signal: request.signal,
@@ -431,10 +431,10 @@ function snapshotCanvas(value: unknown): VideoKeyframeExportFrameRequest['canvas
 		width: canvas.width as number,
 		height: canvas.height as number,
 		frameRate: frameRate as VideoKeyframeExportFrameRequest['canvas']['frameRate'],
-		...(canvas.backgroundColor === undefined ? {} : {
+		...(canvas.backgroundColor !== undefined && {
 			backgroundColor: canvas.backgroundColor as string,
 		}),
-		...(canvas.fit === undefined ? {} : {
+		...(canvas.fit !== undefined && {
 			fit: canvas.fit as NonNullable<VideoKeyframeExportFrameRequest['canvas']['fit']>,
 		}),
 	});
@@ -454,7 +454,7 @@ function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecisio
 	if (decision.hardwareAcceleration !== undefined && decision.hardwareAcceleration !== 'prefer-hardware') {
 		throw new TypeError('offline video export webCodecs.hardwareAcceleration must be prefer-hardware.');
 	}
-	return Object.freeze({ codec, bitrate, ...(rgbaColorSpace === undefined ? {} : { rgbaColorSpace }), ...(decision.hardwareAcceleration ? { hardwareAcceleration: decision.hardwareAcceleration } : {}) });
+	return Object.freeze({ codec, bitrate, ...(rgbaColorSpace !== undefined && { rgbaColorSpace }), ...(decision.hardwareAcceleration ? { hardwareAcceleration: decision.hardwareAcceleration } : {}) });
 }
 
 function snapshotEditorFfmpeg(value: unknown): VideoKeyframeVideoEditorFfmpeg {

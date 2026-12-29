@@ -167,6 +167,6 @@ function renderCanvas(canvas: VideoRenderCanvas): VideoRenderCanvas {
 	return Object.freeze({
 		width: record?.width,
 		height: record?.height,
-		...(fit === undefined ? {} : { fit }),
+		...(fit !== undefined && { fit }),
 	}) as VideoRenderCanvas;
 }

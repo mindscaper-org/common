@@ -262,13 +262,13 @@ function assertPublishedCreation(
 		streams: manifest.streams.map((stream) => creationStreamContract({
 			...stream,
 			...stream.storage,
-			...(stream.storage.kind === 'raw-pcm' ? {
+			...(stream.storage.kind === 'raw-pcm' && {
 				chunkFrames: creation.streams.find(({ streamId }) => streamId === stream.streamId)?.kind === 'raw-pcm'
 					? (creation.streams.find(({ streamId }) => streamId === stream.streamId) as Extract<
 						FramescaperCaptureCreationStreamV1, { readonly kind: 'raw-pcm' }
 					>).chunkFrames
 					: null,
-			} : {}),
+			}),
 		} as FramescaperCaptureCreationStreamV1)),
 	};
 	if (JSON.stringify(contract) !== JSON.stringify(observed)) {

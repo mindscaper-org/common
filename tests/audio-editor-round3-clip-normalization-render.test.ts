@@ -44,9 +44,9 @@ function fixture(mode: 'plain' | 'reverse' | 'loop' | 'warp', fail = false) {
 		envelope: [{ frame: 0, value: 0.5 }, { frame: 120, value: 0.25 }],
 	}), timelineStartFrame: 400, durationFrames: 240, sourceStartFrame: 100, sourceDurationFrames: 240 };
 	const clip = { ...original, ...(mode === 'loop' ? clipLoopUpdateFields(original, { periodFrames: 240, durationFrames: 480 }) : {}),
-		...(mode === 'warp' ? { warpMap: { feature: 'audio-warp', points: [
+		...(mode === 'warp' && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 100, mode: 'forward' }, { outer: 120, source: 280, mode: 'forward' }, { outer: 240, source: 340, mode: 'forward' },
-		] } } : {}) };
+		] } }) };
 	const project = { id: 'project', schemaVersion: 23, title: 'Recording', sampleRate: 48_000, sources: [source], clips: [clip], tracks: [],
 		tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } } as ClipTransformProject;
 	const buffer = { sampleRate: 24_000, numberOfChannels: 1, length: 1000, getChannelData: () => new Float32Array(1000).fill(0.5) } as unknown as AudioBuffer;

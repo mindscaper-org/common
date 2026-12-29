@@ -285,7 +285,7 @@ async function importOneEntry(
 			admitted.toArchiveInput(entry.bytes), store, {
 				confirmFileSizeWarning: admitted.confirmFileSizeWarning,
 				...(signal ? { signal } : {}),
-				...(entry.conversionReportSidecar === null ? {} : { canonicalProjectDigest: true }),
+				...(entry.conversionReportSidecar !== null && { canonicalProjectDigest: true }),
 			},
 		));
 	} catch (error) {

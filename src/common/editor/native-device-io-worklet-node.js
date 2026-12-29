@@ -28,9 +28,9 @@ export async function createNativeDeviceIoWorkletNode(context, options) {
 		outputChannelCount,
 		// Only the programme input folds speakers. Native capture comes from
 		// the port at the separate output and keeps its physical plane count.
-		...(direction !== 'input' && channelCount === 1 ? {
+		...(direction !== 'input' && channelCount === 1 && {
 			channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers',
-		} : {}),
+		}),
 		processorOptions: {
 			direction, channelCount, periodFrames: options.periodFrames, queueCapacity: options.queueCapacity,
 		},

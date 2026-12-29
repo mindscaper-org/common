@@ -39,7 +39,7 @@ export function buildStripAutomation(key: string, strip: DataRecord, context: Da
 		const points = lanePoints(muteLane, context);
 		if (points) {
 			result.push(xmlElement('Points', { id: context.ids.id('points', key, 'mute'),
-				...(points[0]?.beat === undefined ? {} : { timeUnit: 'beats' }) }, [
+				...(points[0]?.beat !== undefined && { timeUnit: 'beats' }) }, [
 				xmlElement('Target', { parameter: parameterIdFor(context, key, 'mute') }),
 				...points.map((point) => xmlElement('BoolPoint', {
 					time: point.beat ?? point.frame / context.sampleRate, value: point.value >= 0.5,
@@ -145,14 +145,14 @@ function lanePoints(lane: DataRecord, context: DawprojectExportContext): readonl
 		if (kind !== 'hold' && kind !== 'linear') approximated += 1;
 		const position = normalized.points[index]!.position;
 		return { frame: point.frame, value: point.value,
-			...(normalized.timebase === 'musical-beats' && typeof position !== 'number' ? { beat: rationalToNumber(position) } : {}),
+			...(normalized.timebase === 'musical-beats' && typeof position !== 'number' && { beat: rationalToNumber(position) }),
 			interpolation: kind === 'hold' ? 'hold' as const : 'linear' as const };
 	});
 	const first = points[0];
 	// Native lanes hold their first value before their first anchor. State that
 	// interval explicitly rather than relying on the receiver's parameter default.
 	if (first && (first.beat ?? first.frame) > 0) {
-		points.unshift({ ...first, frame: 0, ...(first.beat === undefined ? {} : { beat: 0 }), interpolation: 'hold' });
+		points.unshift({ ...first, frame: 0, ...(first.beat !== undefined && { beat: 0 }), interpolation: 'hold' });
 	}
 	if (approximated > 0) {
 		addDeliveryReportItem(context.draft, {
@@ -176,7 +176,7 @@ function pointsElement(
 	convert: (value: number) => number,
 ): XmlElement {
 	return xmlElement('Points', { unit, id: context.ids.id('points', key, parameter),
-		...(points[0]?.beat === undefined ? {} : { timeUnit: 'beats' }) }, [
+		...(points[0]?.beat !== undefined && { timeUnit: 'beats' }) }, [
 		xmlElement('Target', { parameter: parameterIdFor(context, key, parameter) }),
 		...points.map((point) => xmlElement('RealPoint', {
 			time: point.beat ?? point.frame / context.sampleRate,

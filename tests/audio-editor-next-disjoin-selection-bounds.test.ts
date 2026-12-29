@@ -24,9 +24,9 @@ for (const mode of ['forward', 'reversed', 'warped'] as const) test(`NP005: Deta
 	await controller.actions.project.open(createSoundscaperProject({ id: context.name, sources: [source],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['take'] })],
 		clips: [createAudioClip({ id: 'take', sourceId: source.id, timelineStartFrame: 0, durationFrames: 15_000,
-			sourceDurationFrames: 5000, reversed, ...(mode === 'warped' ? { warpMap: { feature: 'audio-warp', points: [
+			sourceDurationFrames: 5000, reversed, ...(mode === 'warped' && { warpMap: { feature: 'audio-warp', points: [
 				{ outer: 0, source: 0, mode: 'forward' }, { outer: 15_000, source: 5000, mode: 'forward' },
-			] } } : {}) })] }));
+			] } }) })] }));
 	controller.actions.timeline.setSelection(3001, 8999, { trackIds: ['voice'] });
 	await controller.actions.edit.disjoin();
 	const project = controller.project; assert.ok(project);

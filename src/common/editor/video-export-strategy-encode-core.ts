@@ -78,18 +78,18 @@ export function createVideoExportOfflineRequest(
 		}),
 		startFrame: plan.range.startFrame,
 		endFrame: plan.range.endFrame,
-		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
+		...(plan.pictureCadence !== undefined && { pictureCadence: plan.pictureCadence }),
 		format: plan.format,
 		quality: plan.quality,
 		...(Object.hasOwn(backend, 'webCodecs') ? { webCodecs: backend.webCodecs } : {}),
 		...(Object.hasOwn(backend, 'editorFfmpeg') ? { editorFfmpeg: backend.editorFfmpeg } : {}),
-		...(request.audioMix instanceof Blob ? { audioMix: request.audioMix } : {}),
-		...(request.maximumOutputBytes === undefined ? {} : {
+		...(request.audioMix instanceof Blob && { audioMix: request.audioMix }),
+		...(request.maximumOutputBytes !== undefined && {
 			maximumOutputBytes: request.maximumOutputBytes as number,
 		}),
-		...(request.rgbaPostprocessor === undefined ? {} : { rgbaPostprocessor: request.rgbaPostprocessor }),
-		...(request.rgbaOutput === undefined ? {} : { rgbaOutput: request.rgbaOutput }),
-		...(request.rgbaCompositor === undefined ? {} : { rgbaCompositor: request.rgbaCompositor }),
+		...(request.rgbaPostprocessor !== undefined && { rgbaPostprocessor: request.rgbaPostprocessor }),
+		...(request.rgbaOutput !== undefined && { rgbaOutput: request.rgbaOutput }),
+		...(request.rgbaCompositor !== undefined && { rgbaCompositor: request.rgbaCompositor }),
 		signal: request.signal,
 		assertCurrent: request.assertCurrent, confirmFileSizeWarning: request.confirmFileSizeWarning,
 	});
@@ -121,7 +121,7 @@ export function projectVideoExportBrowserResult(
 	}
 	return Object.freeze({
 		bytes: encoded.bytes, byteLength: encoded.byteLength, videoEncoder: encoded.videoEncoder,
-		...(encoded.codec === undefined ? {} : { codec: encoded.codec }),
+		...(encoded.codec !== undefined && { codec: encoded.codec }),
 		extension: encoded.extension, mimeType: encoded.mimeType,
 	});
 }
@@ -139,7 +139,7 @@ export function projectVideoExportSinkResult<Output>(
 	return Object.freeze({
 		output: encoded.output, byteLength: encoded.byteLength, chunkCount: encoded.outputChunkCount,
 		videoEncoder: encoded.videoEncoder,
-		...(encoded.codec === undefined ? {} : { codec: encoded.codec }),
+		...(encoded.codec !== undefined && { codec: encoded.codec }),
 		extension: encoded.extension, mimeType: encoded.mimeType,
 	});
 }

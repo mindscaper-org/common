@@ -447,8 +447,8 @@ function observedResponse(options: Readonly<{
 		ok: status >= 200 && status < 300,
 		status,
 		headers: new Headers({
-			...(options.contentLength === undefined ? {} : { 'Content-Length': options.contentLength }),
-			...(options.contentRange === undefined ? {} : { 'Content-Range': options.contentRange }),
+			...(options.contentLength !== undefined && { 'Content-Length': options.contentLength }),
+			...(options.contentRange !== undefined && { 'Content-Range': options.contentRange }),
 		}),
 		body,
 	};

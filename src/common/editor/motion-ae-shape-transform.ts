@@ -21,7 +21,7 @@ export function shapeGroup(value: MotionAeProperty | undefined, name: string): S
 	if (value?.kind !== 'group' || value.matchName !== name || value.enabled === false) throw new UnsupportedAeShape(`Captured active ${name} group is required.`); return value;
 }
 export const shapeNumeric = (matchName: string, value: readonly number[]): ShapeNumeric => ({ kind: 'numeric', matchName, name: matchName, value, spatial: false, keys: [], expression: null });
-export const shapeGroupRecord = (matchName: string, children: readonly MotionAeProperty[], enabled?: boolean): ShapeGroup => ({ kind: 'group', matchName, name: matchName, children, ...(enabled === undefined ? {} : { enabled }) });
+export const shapeGroupRecord = (matchName: string, children: readonly MotionAeProperty[], enabled?: boolean): ShapeGroup => ({ kind: 'group', matchName, name: matchName, children, ...(enabled !== undefined && { enabled }) });
 const transformNames = ['ADBE Vector Anchor', 'ADBE Vector Position', 'ADBE Vector Scale', 'ADBE Vector Rotation', 'ADBE Vector Skew', 'ADBE Vector Skew Axis', 'ADBE Vector Group Opacity'];
 export function identityAeShapeTransform(): ShapeGroup {
 	return shapeGroupRecord('ADBE Vector Transform Group', transformNames.map((name, index) => shapeNumeric(name, index < 2 ? [0, 0] : index === 2 ? [100, 100] : [index === 6 ? 100 : 0])));

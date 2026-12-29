@@ -91,8 +91,8 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			const name = mobName || path.split(/[\\/]/u).at(-1) || `Audio${body?.extension ?? '.wav'}`;
 			media.set(id, { id, name, path: locator, kind: 'audio', rate: sourceRate, duration, ...(channelIndices ? { channelIndices } : {}),
 				...(locator ? {} : { noAuthoredLocator: true }),
-				...(sourceRate.den === 1 ? { sampleRate: sourceRate.num } : {}),
-				...(channels !== undefined && channels > 0 && channels <= 64 ? { channelCount: channels } : {}),
+				...(sourceRate.den === 1 && { sampleRate: sourceRate.num }),
+				...(channels !== undefined && channels > 0 && channels <= 64 && { channelCount: channels }),
 				...(body ? { blob: new Blob([new Uint8Array(body.bytes)], { type: body.mime }) } : {}) });
 		}
 		return { mediaId: id, start, name: mobName };

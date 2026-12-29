@@ -140,8 +140,8 @@ export function normalizeMidiNote(value: unknown): MidiNote {
 		startFrame,
 		durationFrames,
 		velocity: integer(input.velocity, 0, 127, 'MIDI note.velocity'),
-		...(input.releaseVelocity === undefined ? {} : { releaseVelocity: integer(input.releaseVelocity, 0, 127, 'MIDI note.releaseVelocity') }),
-		...(input.midiPort === undefined ? {} : { midiPort: integer(input.midiPort, 0, 255, 'MIDI note.midiPort') }),
+		...(input.releaseVelocity !== undefined && { releaseVelocity: integer(input.releaseVelocity, 0, 127, 'MIDI note.releaseVelocity') }),
+		...(input.midiPort !== undefined && { midiPort: integer(input.midiPort, 0, 255, 'MIDI note.midiPort') }),
 		channel, ...(onsetStop ? { onsetStop } : {}),
 	};
 }
@@ -184,7 +184,7 @@ export function normalizeMidiClipData(value: unknown): MidiClipData {
 	return {
 		version: 1,
 		notes: normalizeMidiNotes(input.notes),
-		...(input.interchange === undefined ? {} : { interchange: normalizeInterchange(input.interchange) }),
+		...(input.interchange !== undefined && { interchange: normalizeInterchange(input.interchange) }),
 	};
 }
 
@@ -197,8 +197,8 @@ export function normalizeMidiTrackData(value: unknown): MidiTrackData {
 	return {
 		version: 1,
 		instrument: instrument as MidiInstrument,
-		...(input.channel === undefined ? {} : { channel: integer(input.channel, 0, 15, 'MIDI track.channel') }),
-		...(input.program === undefined ? {} : { program: integer(input.program, 0, 127, 'MIDI track.program') }),
+		...(input.channel !== undefined && { channel: integer(input.channel, 0, 15, 'MIDI track.channel') }),
+		...(input.program !== undefined && { program: integer(input.program, 0, 127, 'MIDI track.program') }),
 	};
 }
 
@@ -313,10 +313,10 @@ function normalizeInterchange(value: unknown): MidiClipInterchange {
 			frame: integer(event.frame, 0, Number.MAX_SAFE_INTEGER, 'MIDI event.frame'),
 			status,
 			data,
-			...(event.metaType === undefined ? {} : { metaType: integer(event.metaType, 0, 127, 'MIDI event.metaType') }),
-			...(conductor === undefined ? {} : { conductor }),
-			...(textChannel === undefined ? {} : { textChannel }),
-			...(event.releaseId === undefined ? {} : { releaseId: midiReleaseId(event.releaseId) }),
+			...(event.metaType !== undefined && { metaType: integer(event.metaType, 0, 127, 'MIDI event.metaType') }),
+			...(conductor !== undefined && { conductor }),
+			...(textChannel !== undefined && { textChannel }),
+			...(event.releaseId !== undefined && { releaseId: midiReleaseId(event.releaseId) }),
 		};
 	});
 	const tempos = boundedArray(input.tempos, 100_000, 'MIDI interchange.tempos').map(value => {
@@ -333,10 +333,10 @@ function normalizeInterchange(value: unknown): MidiClipInterchange {
 			frame: integer(signature.frame, 0, Number.MAX_SAFE_INTEGER, 'MIDI signature.frame'),
 			numerator: integer(signature.numerator, 1, 255, 'MIDI signature.numerator'),
 			denominator,
-			...(signature.clocksPerMetronomeClick === undefined ? {} : {
+			...(signature.clocksPerMetronomeClick !== undefined && {
 				clocksPerMetronomeClick: integer(signature.clocksPerMetronomeClick, 0, 255, 'MIDI signature.clocksPerMetronomeClick'),
 			}),
-			...(signature.notated32ndNotesPerQuarter === undefined ? {} : {
+			...(signature.notated32ndNotesPerQuarter !== undefined && {
 				notated32ndNotesPerQuarter: integer(signature.notated32ndNotesPerQuarter, 0, 255, 'MIDI signature.notated32ndNotesPerQuarter'),
 			}),
 		};

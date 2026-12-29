@@ -68,8 +68,8 @@ export function createAssistanceRuntimeFamilyDesktopStartup(
 			manifest: await options.installedManifest?.(familyId) ?? manifests[familyId],
 			runtimeRoot: options.runtimeRoot,
 			totalMemoryBytes: options.totalMemoryBytes(),
-			...(options.platform === undefined ? {} : { platform: options.platform }),
-			...(options.architecture === undefined ? {} : { architecture: options.architecture }),
+			...(options.platform !== undefined && { platform: options.platform }),
+			...(options.architecture !== undefined && { architecture: options.architecture }),
 		});
 		const current = await check();
 		if (current.status === 'available' || options.ensureRuntime === undefined
@@ -82,26 +82,25 @@ export function createAssistanceRuntimeFamilyDesktopStartup(
 		helperPath: options.helperPath,
 		runtimeRoot: options.runtimeRoot,
 		fork: options.fork,
-		...(options.sampleRss === undefined ? {} : { sampleRss: options.sampleRss }),
-		...(options.applyBackgroundPriority === undefined
-			? {} : { applyBackgroundPriority: options.applyBackgroundPriority }),
+		...(options.sampleRss !== undefined && { sampleRss: options.sampleRss }),
+		...(options.applyBackgroundPriority !== undefined && { applyBackgroundPriority: options.applyBackgroundPriority }),
 	});
 	const router = createAssistanceRuntimeFamilyRouter({
 		availability,
 		spawns,
 		totalMemoryBytes: options.totalMemoryBytes,
 		availableMemoryBytes: options.availableMemoryBytes,
-		...(options.powerEtiquette === undefined ? {} : { powerEtiquette: options.powerEtiquette }),
+		...(options.powerEtiquette !== undefined && { powerEtiquette: options.powerEtiquette }),
 	});
 	return Object.freeze({
 		operations: createAssistanceRuntimeFamilyOperationAdapter({
 			router,
-			...(process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS === '1' ? {
+			...(process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS === '1' && {
 				onRuntimeFailure: (diagnostic: AssistanceRuntimeFamilyFailureDiagnostic) => {
 					console.error(`[local-assistance-runtime-family] ${JSON.stringify(diagnostic)}`);
 				},
-			} : {}),
-			...(options.ensureKokoroRuntime === undefined ? {} : {
+			}),
+			...(options.ensureKokoroRuntime !== undefined && {
 				beforeRun: async (request) => {
 					if (request.task === 'text-to-speech') await options.ensureKokoroRuntime?.(request.signal);
 				},

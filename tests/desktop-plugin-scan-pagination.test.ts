@@ -10,7 +10,7 @@ test('large plugin scans follow bounded pages without truncating their inventory
 	const { service, requests } = createService({ run: async (request) => {
 		const page = request.grant.cursor?.candidateIndex ?? 0;
 		return { ...SCAN, entries: [{ ...ENTRY, stableId: `effect-${page}` }],
-			...(page < 649 ? { status: 'root-oversized', next: { candidateIndex: page + 1, descriptorIndex: 0 } } : {}) };
+			...(page < 649 && { status: 'root-oversized', next: { candidateIndex: page + 1, descriptorIndex: 0 } }) };
 	} });
 	const result = await service.scanRoot({ owner: {}, rootId: 'root-1', format: 'vst3' });
 	assert.equal(result.status, 'described');

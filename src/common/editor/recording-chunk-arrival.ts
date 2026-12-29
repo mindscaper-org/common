@@ -13,5 +13,5 @@ export function recordingChunkAtArrival(message: RecorderChunkMessage, receiptTi
 	}
 	return { frameStart: message.frameStart, frames: message.frames,
 		channels: (message.channels ?? []).map(channel => channel instanceof Float32Array ? channel : new Float32Array(channel)),
-		...(receiptTimeMs === undefined ? {} : { receiptTimeMs }) };
+		...(receiptTimeMs !== undefined && { receiptTimeMs }) };
 }

@@ -71,5 +71,5 @@ export function clipStretchPointerPreview(session: Session, clientX: number, pix
 	};
 	const previews = originals.map(({ clipId, clip }) => previewFor(clipId, clip));
 	const active = previews.find(preview => preview.clipId === session.clipId) ?? previewFor(session.clipId, session.original);
-	return { ...active, ...(previews.length > 1 ? { previews } : {}) };
+	return { ...active, ...(previews.length > 1 && { previews }) };
 }

@@ -101,7 +101,7 @@ test('every Audacity effect with a macro command round-trips through concrete ma
 		name: 'Every command',
 		effects: types.map((type) => type === 'audacity-auto-duck'
 			? parseAudacityEffectMacro('AutoDuck:').effects[0]
-			: ({ type, ...(type === 'audacity-amplify' ? { params: { allowClipping: true } } : {}) })),
+			: ({ type, ...(type === 'audacity-amplify' && { params: { allowClipping: true } }) })),
 		idFactory: (prefix, index) => `source-${prefix}-${index}`,
 	});
 	const exported = serializeAudacityEffectMacro(draft.effects);

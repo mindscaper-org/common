@@ -29,7 +29,7 @@ export function canonicalOpenFxV12NativeGrant(input: Readonly<{
 		},
 		invocation: grant.invocation,
 		plan: { path: input.planPath, byteLength: grant.plan.byteLength, sha256: grant.plan.sha256 },
-		...(input.timingAssets.length === 0 ? {} : {
+		...(input.timingAssets.length !== 0 && {
 			videoTimingAssets: input.timingAssets.map((asset) => ({ ...asset })),
 		}),
 		inputs: grant.inputs.map((frame, index) => ({

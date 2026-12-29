@@ -91,10 +91,10 @@ export function designSystemMidiClip(
 
 export function midiNoteChanges(updates: Partial<DesignSystemMidiNote>, sampleRate: number): Partial<MidiNote> {
 	return {
-		...(updates.pitch === undefined ? {} : { pitch: updates.pitch }),
-		...(updates.velocity === undefined ? {} : { velocity: updates.velocity }),
-		...(updates.startTime === undefined ? {} : { startFrame: Math.max(0, Math.round(updates.startTime * sampleRate)) }),
-		...(updates.duration === undefined ? {} : { durationFrames: Math.max(1, Math.round(updates.duration * sampleRate)) }),
+		...(updates.pitch !== undefined && { pitch: updates.pitch }),
+		...(updates.velocity !== undefined && { velocity: updates.velocity }),
+		...(updates.startTime !== undefined && { startFrame: Math.max(0, Math.round(updates.startTime * sampleRate)) }),
+		...(updates.duration !== undefined && { durationFrames: Math.max(1, Math.round(updates.duration * sampleRate)) }),
 	};
 }
 

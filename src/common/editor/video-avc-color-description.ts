@@ -219,7 +219,7 @@ export function createVideoAvcColorNormalizer(width: number, height: number) {
 		output.set(bytes.subarray(source), target);
 		return { metadata: result, chunk: {
 			byteLength: output.byteLength, type: chunk.type, timestamp: chunk.timestamp,
-			...(chunk.duration === undefined ? {} : { duration: chunk.duration }),
+			...(chunk.duration !== undefined && { duration: chunk.duration }),
 			copyTo(destination: Uint8Array) { destination.set(output); },
 		} satisfies VideoWebCodecsEncodedChunk };
 	};

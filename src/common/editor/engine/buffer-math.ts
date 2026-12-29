@@ -109,7 +109,7 @@ export function normalizePlayRange(
 	const candidate = value as { startFrame?: unknown; endFrame?: unknown; overrideLoop?: unknown };
 	const startFrame = clampFrame(candidate.startFrame, 0, durationFrames);
 	const endFrame = clampFrame(candidate.endFrame, 0, durationFrames);
-	return endFrame > startFrame ? { startFrame, endFrame, ...(candidate.overrideLoop === true ? { overrideLoop: true } : {}) } : null;
+	return endFrame > startFrame ? { startFrame, endFrame, ...(candidate.overrideLoop === true && { overrideLoop: true }) } : null;
 }
 
 /**

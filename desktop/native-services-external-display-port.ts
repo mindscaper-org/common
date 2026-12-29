@@ -35,7 +35,7 @@ export function createFramescaperNativeExternalDisplayPort(
 	let inventoryNeedsRefresh = false;
 	const controller = new FramescaperExternalDisplayController({
 		platform: options.platform,
-		...(options.linuxSessionType === undefined ? {} : { linuxSessionType: options.linuxSessionType }),
+		...(options.linuxSessionType !== undefined && { linuxSessionType: options.linuxSessionType }),
 		isEnabled: options.isEnabled,
 		createWindow: options.createWindow,
 		onLoss: (reason) => onError(new Error(

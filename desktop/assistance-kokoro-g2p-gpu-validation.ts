@@ -34,7 +34,7 @@ export async function runAssistanceKokoroGpuValidationV1(
 		await withAssistanceGpuValidationJob({ ...job, familyId: 'kokoro-g2p' },
 			() => recordAssistanceGpuValidation({ provider: 'webgpu', proof: 'onnx-profile',
 				gpuWorkCount: proof.gpuKernelCount, cpuWorkCount: proof.cpuKernelCount,
-				...(proof.processIds === undefined ? {} : { processIds: proof.processIds }) }));
+				...(proof.processIds !== undefined && { processIds: proof.processIds }) }));
 		return output;
 	} finally { await profile.dispose(); }
 }

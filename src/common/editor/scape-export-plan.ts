@@ -464,7 +464,7 @@ function normalizeAdditionalAssets(
 			mimeType: typeof asset.mimeType === 'string' ? asset.mimeType : '',
 			size: nonNegativeSafeInteger(asset.size, `Additional Scape asset ${String(index)} size`),
 			expectedSha256,
-			...(asset.timingReference === undefined ? {} : {
+			...(asset.timingReference !== undefined && {
 				timingReference: normalizeVideoTimingAssetReference(asset.timingReference),
 			}),
 		});

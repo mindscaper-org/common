@@ -42,7 +42,7 @@ export async function auditDesktopPackageArtifactContent({
 		if (extension === '.pkg') {
 			const payloadRoot = await extractPkgApplication({
 				artifact, extractedRoot: join(temporaryRoot, 'content'), productId, targetId,
-				...(process.platform === 'darwin' ? {} : { sevenZip: await sevenZipExecutable(root) }),
+				...(process.platform !== 'darwin' && { sevenZip: await sevenZipExecutable(root) }),
 			});
 			return await auditExtractedDesktopPackageContent({
 				extractedRoot: payloadRoot, packageFormat: extension,

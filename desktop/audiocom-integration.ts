@@ -222,7 +222,7 @@ async function requestOptions(request: Request, route: ProxyRoute, appOrigin: st
 		headers.set('X-Audiocom-Filename', filename);
 		body = request.body;
 	}
-	return { method: request.method, headers, ...(body === undefined ? {} : { body, duplex: 'half' }), redirect: 'error', signal: request.signal };
+	return { method: request.method, headers, ...(body !== undefined && { body, duplex: 'half' }), redirect: 'error', signal: request.signal };
 }
 
 async function providerFromResponse(response: Response, selected: string, backendOrigin: string): Promise<AudiocomExternalProvider | null> {

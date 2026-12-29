@@ -67,15 +67,15 @@ export function normalizeProjectImportOptions(
 		),
 		...(typeof candidate.trackIndex === 'number' && Number.isSafeInteger(candidate.trackIndex)
 			? { trackIndex: candidate.trackIndex } : {}),
-		...(candidate.fileIndexOffset === undefined ? {} : { fileIndexOffset: Number(candidate.fileIndexOffset) }),
-		...(candidate.legacyCompanionsOnly === true ? { legacyCompanionsOnly: true } : {}),
+		...(candidate.fileIndexOffset !== undefined && { fileIndexOffset: Number(candidate.fileIndexOffset) }),
+		...(candidate.legacyCompanionsOnly === true && { legacyCompanionsOnly: true }),
 		...normalizeLinkedOriginalImportLocator(candidate),
 		...(candidate.sourceProvenance == null ? {} : {
 			// The import's already-deferred attribution admission validates and
 			// canonicalizes this value before any project mutation.
 			sourceProvenance: candidate.sourceProvenance as SourceProvenanceV1,
 		}),
-		...(candidate.signal instanceof AbortSignal ? { signal: candidate.signal } : {}),
+		...(candidate.signal instanceof AbortSignal && { signal: candidate.signal }),
 	}, timelineStartExplicit);
 }
 

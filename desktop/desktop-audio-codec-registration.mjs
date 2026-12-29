@@ -80,11 +80,10 @@ export async function registerDesktopAudioCodecs(options) {
 			? await (await import('./project-library-runtime/desktop/wbplus-core-runtime.js')).loadWbPlusCoreRuntime({ executable, scratchRoot }) : null;
 		return modules.createDesktopAudioCodecRuntimeComposition({
 			target, scratchRoot, externalFfmpegPreferences: options.externalFfmpegPreferences,
-			...(aac === null ? {} : { bundledAacRuntime: aac.runtime }),
-			...(wbplus === null ? {} : { bundledWbPlusRuntime: wbplus }),
-			...(bundledRuntime === null ? {} : { createBundledRuntime: () => bundledRuntime }),
-			...(operatingSystemRuntime === null
-				? {} : { createOperatingSystemRuntime: () => operatingSystemRuntime }),
+			...(aac !== null && { bundledAacRuntime: aac.runtime }),
+			...(wbplus !== null && { bundledWbPlusRuntime: wbplus }),
+			...(bundledRuntime !== null && { createBundledRuntime: () => bundledRuntime }),
+			...(operatingSystemRuntime !== null && { createOperatingSystemRuntime: () => operatingSystemRuntime }),
 			onReceipt: (observation) => { receipts.record(observation); },
 		});
 	});

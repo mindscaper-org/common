@@ -173,7 +173,7 @@ export function createAudacityAnnotationImport(
 						labelIndex,
 						originalTitle,
 						label: cloneOpaque(label.opaqueExtensions),
-						...(labelIndex === 0 ? { track: cloneOpaque(track.opaqueExtensions) } : {}),
+						...(labelIndex === 0 && { track: cloneOpaque(track.opaqueExtensions) }),
 					},
 				}, label.groupId ?? null),
 			};

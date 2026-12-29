@@ -263,7 +263,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 						chunkFrames: runtime.sourceChunkFrames,
 					}, { trackId: track.id, startFrame: session.recordingStartFrame,
 						sourceOffsetFrames: persistedSourceOffsetFrames, sampleRate: captureSampleRate,
-						...(transportRate === 1 ? {} : { transportRate }),
+						...(transportRate !== 1 && { transportRate }),
 						selection: alignment.selection });
 					scope.assertCurrent();
 					const preview = runtime.createPreview({
@@ -283,7 +283,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 						previewResampler: runtime.createPreviewResampler(captureSampleRate, sampleRate * transportRate, route.channelCount),
 						preview,
 						sampleRate: captureSampleRate,
-						...(transportRate === 1 ? {} : { transportRate }),
+						...(transportRate !== 1 && { transportRate }),
 						selection: alignment.selection,
 						recordingStartFrame: session.recordingStartFrame,
 						sourceOffsetFrames: persistedSourceOffsetFrames,

@@ -219,7 +219,7 @@ async function resolveDrawableLayers(
 				opacity: entry.opacity,
 				displayWidth: video.displayWidth,
 				displayHeight: video.displayHeight,
-				...(entry.renderDescription == null ? {} : {
+				...(entry.renderDescription != null && {
 					renderDescription: entry.renderDescription,
 					intervalProgress: 0,
 				}),
@@ -228,9 +228,9 @@ async function resolveDrawableLayers(
 		}
 		layers.push(Object.freeze({
 			trackId: layer.trackId,
-			...(layer.trackIndex === undefined ? {} : { trackIndex: layer.trackIndex }),
+			...(layer.trackIndex !== undefined && { trackIndex: layer.trackIndex }),
 			entries: Object.freeze(entries),
-			...(entries[0]?.renderDescription == null ? {} : {
+			...(entries[0]?.renderDescription != null && {
 				blendMode: (entries[0].renderDescription as Readonly<Record<string, unknown>>).blendMode,
 			}),
 		}));
@@ -310,8 +310,8 @@ function snapshotOptions(value: unknown): NormalizedVideoKeyframeOfflineRgbaRend
 		canvas: canvas as OfflineCanvas,
 		resolveSource: resolveSource as VideoKeyframeOfflineSourceResolver,
 		createCompositor: createCompositor as (canvas: OfflineCanvas) => OfflineVideoPreviewCompositor,
-		...(compose === undefined ? {} : { compose: compose as VideoKeyframeOfflineRgbaCompositor }),
-		...(postprocess === undefined ? {} : {
+		...(compose !== undefined && { compose: compose as VideoKeyframeOfflineRgbaCompositor }),
+		...(postprocess !== undefined && {
 			postprocess: postprocess as VideoKeyframeOfflineRgbaPostprocessor,
 		}),
 	});

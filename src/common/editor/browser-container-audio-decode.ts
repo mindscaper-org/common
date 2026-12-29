@@ -172,7 +172,7 @@ export async function decodeBrowserContainerAudio(
 			channels: Object.freeze(frameCount === targetFrameCount ? channels : channels.map(channel => channel.subarray(0, frameCount))),
 			sampleRate: session.sampleRate,
 			frameCount,
-			...(frameCount > pictureFrameCount ? { programmeFrameCount: frameCount } : {}),
+			...(frameCount > pictureFrameCount && { programmeFrameCount: frameCount }),
 		});
 	} catch (error) {
 		throwIfAborted(options.signal);

@@ -78,7 +78,7 @@ export function createDesktopNightlyTestsMetricsPlan({
 			ELECTRON_RUN_AS_NODE: '1',
 			PLAYWRIGHT_BROWSERS_PATH: join(payloadRoot, '.local-browsers'),
 			PLAYWRIGHT_HTML_OPEN: 'never',
-			...(esbuildBinaryPath === null ? {} : { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
+			...(esbuildBinaryPath !== null && { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
 			SOUNDSCAPER_NIGHTLY_TESTS_BASE_URL: baseURL,
 			SOUNDSCAPER_NIGHTLY_TESTS_PAYLOAD_ROOT: payloadRoot,
 			SOUNDSCAPER_NIGHTLY_TESTS_RUN_ROOT: runRoot,

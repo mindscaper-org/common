@@ -305,7 +305,7 @@ function validateMediaStreamGrant(value: unknown): HelperMediaDecodeJobGrant {
 		executable: executable(record.executable, 'ffmpeg'),
 		plan: dataBinding(record.plan, 'host-to-helper', 'plan'),
 		sources: sourceValues,
-		...(timing === null ? {} : { videoTimingAssets: timing }),
+		...(timing !== null && { videoTimingAssets: timing }),
 		scratch: scratch(record.scratch),
 	};
 	return sequenceValue === null
@@ -337,7 +337,7 @@ function validateMediaFileGrant(value: unknown): HelperMediaEncodeJobGrant {
 		backend: validateHelperNativeMediaEncodeBackend(record.backend),
 		plan,
 		sources: sourceValues,
-		...(timing === null ? {} : { videoTimingAssets: timing }),
+		...(timing !== null && { videoTimingAssets: timing }),
 		output,
 		scratch: scratch(record.scratch),
 	});
@@ -355,7 +355,7 @@ function validateMediaProxyGrant(value: unknown): HelperMediaProxyJobGrant {
 		executable: executable(record.executable, 'ffmpeg'),
 		plan: dataBinding(record.plan, 'host-to-helper', 'plan'),
 		source: sourceValue,
-		...(timing === null ? {} : { videoTimingAssets: timing }),
+		...(timing !== null && { videoTimingAssets: timing }),
 		proxyRecipe: validateHelperMediaProxyRecipeGrant(record.proxyRecipe),
 		output,
 		scratch: scratch(record.scratch),

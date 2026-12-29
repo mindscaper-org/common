@@ -48,7 +48,7 @@ export function normalizeRecordingRoute(route, track = null) {
 	if (route.kind === 'display') {
 		return Object.freeze({
 			kind: 'display',
-			...(route.followsPreferences === true ? { followsPreferences: true } : {}),
+			...(route.followsPreferences === true && { followsPreferences: true }),
 			channelStart: 0,
 			channelCount,
 			label: String(route.label || RECORDING_DISPLAY_ROUTE_LABEL),
@@ -63,7 +63,7 @@ export function normalizeRecordingRoute(route, track = null) {
 	}
 	return Object.freeze({
 		kind: 'device',
-		...(route.followsPreferences === true ? { followsPreferences: true } : {}),
+		...(route.followsPreferences === true && { followsPreferences: true }),
 		deviceId,
 		deviceLabel: String(route.deviceLabel || ''),
 		channelStart,

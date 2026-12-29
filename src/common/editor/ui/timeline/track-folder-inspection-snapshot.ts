@@ -19,7 +19,7 @@ export function inspectTrackFolderSnapshot(
 			...sequence,
 			rows: sequence.rows.map(row => ({
 				...row,
-				...(row.kind === 'folder' ? { collapsed: collapsedById.get(row.id) === true } : {}),
+				...(row.kind === 'folder' && { collapsed: collapsedById.get(row.id) === true }),
 				rowHidden: row.ancestorFolderIds.some(id => collapsedById.get(id) === true),
 			})),
 		})),

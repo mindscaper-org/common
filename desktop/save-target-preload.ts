@@ -17,7 +17,7 @@ export function createSaveTargetPreload(options: Options) {
 			}
 			return options.invoke(options.channel, {
 				purpose: options.text(request?.purpose, 24), suggestedName: options.text(request?.suggestedName, 220),
-				...(request?.projectCopySourceId === undefined ? {} : { projectCopySourceId: id(request.projectCopySourceId) }),
+				...(request?.projectCopySourceId !== undefined && { projectCopySourceId: id(request.projectCopySourceId) }),
 			});
 		},
 		chooseBatchSaveDirectory: async (request: { suggestedNames?: unknown } = {}) => {

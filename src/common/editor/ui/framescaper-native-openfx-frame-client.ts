@@ -326,7 +326,7 @@ function resultMessage(value: unknown, sessionId: string): WireResult {
 	return Object.freeze({
 		mode: result.mode, availability: result.availability as never,
 		reportsDegradation: result.reportsDegradation,
-		...(result.mode === 'frozen' ? { frozenFallback: frozenFallback(result.frozenFallback) } : {}),
+		...(result.mode === 'frozen' && { frozenFallback: frozenFallback(result.frozenFallback) }),
 	}) as WireResult;
 }
 

@@ -123,7 +123,7 @@ export function editingParityCases(): ParityCase[] {
 	}
 	for (const kind of ['audio', 'video', 'label']) for (const variant of ['valid', 'forbidden', 'missing', 'invalid']) {
 		const project = commandFixture(1);
-		Object.assign(project.tracks[0]!, { type: kind, ...(kind === 'label' ? { labels: [] } : {}) });
+		Object.assign(project.tracks[0]!, { type: kind, ...(kind === 'label' && { labels: [] }) });
 		capture(`track-update-${kind}-${variant}`, project, () => mixer['track/update'](project, { trackId: variant === 'missing' ? 'absent' : 'track-0', changes: variant === 'forbidden' ? { unsupported: 1 } : { name: variant === 'invalid' ? {} : 'renamed' } }));
 	}
 	for (const changes of [{ gain: 0.5 }, { unsupported: 1 }, { gain: Infinity }, { gain: -1 }, {}]) {

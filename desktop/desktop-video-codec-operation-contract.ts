@@ -213,7 +213,7 @@ function admittedWorkload(plan: Omit<DesktopVideoCodecOperationPlan, 'schemaVers
 		sampleRate: plan.sampleRate,
 		startFrame: plan.sampleStart ?? 0,
 		endFrame: (plan.sampleStart ?? 0) + plan.durationFrames,
-		...(plan.pictureCadence === undefined ? {} : { pictureCadence: plan.pictureCadence }),
+		...(plan.pictureCadence !== undefined && { pictureCadence: plan.pictureCadence }),
 		canvas: Object.freeze({
 			width: plan.width,
 			height: plan.height,
@@ -228,7 +228,7 @@ function admittedWorkload(plan: Omit<DesktopVideoCodecOperationPlan, 'schemaVers
 		quality: plan.quality,
 		videoEncoder: 'ffmpeg',
 		inputPath: VIDEO_SENTINEL,
-		...(plan.audioInputBytes === null ? {} : {
+		...(plan.audioInputBytes !== null && {
 			audioInputPath: AUDIO_SENTINEL,
 			audioRingCapacityBytes: plan.audioRingCapacityBytes!,
 		}),

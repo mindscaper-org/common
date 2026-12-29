@@ -234,7 +234,7 @@ function normalizeDesktopContext(
 	return Object.freeze({
 		plan: ownDataValue(context, 'plan', 'Desktop external FFmpeg video context') as DesktopVideoCodecOperationPlan,
 		videoInputPath,
-		...(audioInputPath === undefined ? {} : { audioInputPath }),
+		...(audioInputPath !== undefined && { audioInputPath }),
 		outputPath,
 		ffmpegArguments: Object.freeze([...ffmpegArguments] as string[]),
 	});

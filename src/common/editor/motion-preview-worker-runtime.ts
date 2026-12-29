@@ -36,7 +36,7 @@ export function createMotionPreviewWorkerRuntime(scope: MotionPreviewWorkerScope
 		if (message.type === 'project') {
 			session?.dispose();
 			session = sessionFactory({ backend: 'worker-cpu', maximumAssetBytes: message.maximumAssetBytes, maximumWorkingBytes: message.maximumWorkingBytes,
-				...(typeof OffscreenCanvas === 'function' ? { createCanvas: () => new OffscreenCanvas(1, 1) } : {}) });
+				...(typeof OffscreenCanvas === 'function' && { createCanvas: () => new OffscreenCanvas(1, 1) }) });
 			const backend = await session.setProject(message.project, async (asset) => {
 				const value = await demand('asset', asset.id); if (!(value instanceof Uint8Array)) throw new TypeError('Motion worker received invalid asset bytes.'); return value;
 			}, new AbortController().signal, message.hasFootageDecoder ? async (asset, time) => {

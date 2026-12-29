@@ -291,8 +291,8 @@ export function SelectionEffectsDialog({ isOpen, controller, snapshot, copy, fil
 										type: selectionType,
 										params: selectionParams,
 										controlTrackId: eligibleControlTrackId || null,
-										...(selectionType === 'automatic-phase-correction' ? { phaseCorrection: phaseAudition } : {}),
-										...(selectionType === 'match-eq' ? { matchEq: { source: matchEq.source } } : {}),
+										...(selectionType === 'automatic-phase-correction' && { phaseCorrection: phaseAudition }),
+										...(selectionType === 'match-eq' && { matchEq: { source: matchEq.source } }),
 									}), (result) => { rememberPhaseAnalysis(result); matchEq.remember(result); })}
 							>{snapshot.effects?.previewing ? copy.stopPreview : copy.previewEffect}</Button>
 						</span>

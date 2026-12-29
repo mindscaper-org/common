@@ -85,7 +85,7 @@ function desktopAudioCodecBridge(options: unknown): DesktopAudioCodecRendererBri
 	const stream = callable(fileService, 'runDesktopAudioCodecStreamCommand');
 	if (execute === null || cancel === null || capabilities === null) return null;
 	return Object.freeze({
-		...(stream === null ? {} : { stream: (command: Parameters<NonNullable<DesktopAudioCodecRendererBridge['stream']>>[0]) => Reflect.apply(stream, fileService, [command]) }),
+		...(stream !== null && { stream: (command: Parameters<NonNullable<DesktopAudioCodecRendererBridge['stream']>>[0]) => Reflect.apply(stream, fileService, [command]) }),
 		capabilities(query: Parameters<DesktopAudioCodecRendererBridge['capabilities']>[0]) {
 			return Reflect.apply(capabilities, fileService, [query]);
 		},

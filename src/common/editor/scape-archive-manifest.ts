@@ -49,7 +49,7 @@ export async function createScapeArchiveManifest(
 	options: ScapeArchiveManifestOptions,
 ): Promise<ArchiveManifest> {
 	const context: ArchiveManifestContext = {
-		...(options.projectTitle === undefined ? {} : { projectTitle: options.projectTitle }),
+		...(options.projectTitle !== undefined && { projectTitle: options.projectTitle }),
 	};
 	const committed = options.committed;
 	if (committed && archive.size !== committed.byteLength) {

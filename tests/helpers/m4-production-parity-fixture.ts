@@ -103,7 +103,7 @@ export function makeM4ProductionParityDiagnostic(omittedEffectId: string | null 
 						fallbackRendered: [] as string[],
 						omitted,
 					},
-					...(compositionBlendModes === null ? {} : {
+					...(compositionBlendModes !== null && {
 						composition: {
 							requested: compositionClipIds.map((clipId, compositionIndex) => ({
 								clipId,

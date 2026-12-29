@@ -49,7 +49,7 @@ export function createClipDragMenuItems(input: ClipDragMenuInput): readonly Clip
 			id: `clip-move-preserve-time-${encodeURIComponent(track.id)}`,
 			label: track.name,
 			disabled,
-			...(!disabled ? { onClick: () => input.move(clip.id, track.id) } : {}),
+			...(!disabled && { onClick: () => input.move(clip.id, track.id) }),
 		}];
 	});
 	return [{

@@ -168,7 +168,7 @@ async function execute(
 		return Object.freeze({
 			planFingerprint: request.attempt.envelope.fingerprint,
 			byteLength: output.byteLength, sha256: output.sha256, publication: 'verified-temporary',
-			...('tree' in output ? { tree: output.tree } : {}),
+			...('tree' in output && { tree: output.tree }),
 		});
 	} finally {
 		transferAbort.abort();
@@ -258,7 +258,7 @@ async function prepare(
 		}),
 		backend: helperEncodeBackend(request.attempt.backend),
 		plan: planBinding, sources: Object.freeze(sources),
-		...(timing.length === 0 ? {} : { videoTimingAssets: Object.freeze(timing) }),
+		...(timing.length !== 0 && { videoTimingAssets: Object.freeze(timing) }),
 		output: Object.freeze({ ...destination, maximumBytes: maximumOutputBytes }),
 		scratch: Object.freeze({
 			rootPath: stagingRoot, rootIdentity: scratchIdentity,
@@ -320,7 +320,7 @@ async function prepareProxy(
 			sha256: descriptor.sha256, identity: descriptor.identity,
 		}),
 		plan: planBinding, source: sourceGrant,
-		...(timing.length === 0 ? {} : { videoTimingAssets: Object.freeze(timing) }),
+		...(timing.length !== 0 && { videoTimingAssets: Object.freeze(timing) }),
 		proxyRecipe: request.recipe,
 		output: Object.freeze({ ...destination,
 			maximumBytes: framescaperNativeMediaV14ProxyOutputCeiling(request.envelope) }),

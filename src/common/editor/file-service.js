@@ -258,7 +258,7 @@ export function createAudioEditorFileService(options = {}) {
 			return bridge.chooseSaveTarget({
 				purpose,
 				suggestedName,
-				...(request.projectCopySourceId === undefined ? {} : { projectCopySourceId: request.projectCopySourceId }),
+				...(request.projectCopySourceId !== undefined && { projectCopySourceId: request.projectCopySourceId }),
 				...(request.mimeType ? { mimeType: String(request.mimeType) } : {}),
 			});
 		}
@@ -365,7 +365,7 @@ export function createAudioEditorFileService(options = {}) {
 			if (Number(result?.byteLength) !== blob.size) throw new Error('The desktop save completed with an unexpected size.');
 			onProgress?.(1);
 			return { method: 'desktop', fileName: saveTarget.name || fileName, size: blob.size,
-				...(result.originalFile === null ? { originalFile: null } : {}) };
+				...(result.originalFile === null && { originalFile: null }) };
 		} catch (error) {
 			await Promise.resolve(saveBridge.abortWrite?.(session.writeId)).catch(() => undefined);
 			throw error;
@@ -378,9 +378,7 @@ function createLinkedVideoOriginalPortCompatibility(videoPort, linkedOriginalPor
 	if (!videoPort || !linkedOriginalPort) return videoPort;
 	return Object.freeze({
 		load: (...args) => videoPort.load(...args),
-		...(typeof videoPort.leasePlayback === 'function'
-			? { leasePlayback: (...args) => videoPort.leasePlayback(...args) }
-			: {}),
+		...(typeof videoPort.leasePlayback === 'function' && { leasePlayback: (...args) => videoPort.leasePlayback(...args) }),
 		reconcile: (references) => linkedOriginalPort.reconcile(
 			legacyLinkedVideoReferences(references).map((reference) => ({ kind: 'video', ...reference })),
 		),

@@ -392,10 +392,10 @@ function normalizeOptions(value: unknown): DisfluencyOptions {
 	}
 	return Object.freeze({
 		fillerLexicon: Object.freeze(fillerLexicon),
-		...(minSilenceFrames === undefined ? {} : { minSilenceFrames }),
-		...(silencePaddingFrames === undefined ? {} : { silencePaddingFrames }),
-		...(minConfidence === undefined ? {} : { minConfidence }),
-		...(options.detectRepetitions === undefined ? {} : {
+		...(minSilenceFrames !== undefined && { minSilenceFrames }),
+		...(silencePaddingFrames !== undefined && { silencePaddingFrames }),
+		...(minConfidence !== undefined && { minConfidence }),
+		...(options.detectRepetitions !== undefined && {
 			detectRepetitions: options.detectRepetitions,
 		}),
 	});

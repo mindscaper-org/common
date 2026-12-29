@@ -422,7 +422,7 @@ function customRootCount(state: FormatState): number {
 
 function projectRoot(root: PluginRoot, admitted: boolean): PluginRootView {
 	return Object.freeze({ rootId: root.rootId, origin: root.origin, name: root.name, admitted,
-		...(root.origin === 'custom' ? { displayPath: root.path } : {}) });
+		...(root.origin === 'custom' && { displayPath: root.path }) });
 }
 
 function customRoot(format: PluginFormat, picked: string): PluginRoot {

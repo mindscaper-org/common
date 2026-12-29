@@ -50,9 +50,7 @@ export async function executeVideoKeyframeEncoder(
 		videoStream: request.videoStream,
 		...(request.audioStream ? { audioStream: request.audioStream } : {}),
 		...(request.audioSource ? { audioSource: request.audioSource } : {}),
-		...(workload.audioRingCapacityBytes === undefined
-			? {}
-			: { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
+		...(workload.audioRingCapacityBytes !== undefined && { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
 		ffmpegArguments: workload.ffmpegArguments,
 		expectedVideoBytes: workload.totalRgbaBytes,
 		incompleteMessages: Object.freeze({

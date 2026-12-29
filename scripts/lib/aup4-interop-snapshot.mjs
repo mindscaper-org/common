@@ -324,10 +324,10 @@ export function portableEffectState(effect) {
 		type: effect.type,
 		enabled: effect.enabled !== false,
 		params: effect.params || {},
-		...(effect.type === 'missing' ? {
+		...(effect.type === 'missing' && {
 			missing: effect.missing,
 			opaqueAudacityNodeSha256: sha256(UTF8.encode(stableStringify(effect.opaqueAudacityNode))),
-		} : {}),
+		}),
 	};
 }
 

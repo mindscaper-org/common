@@ -55,7 +55,7 @@ export function createDesktopNightlyTestsPackagedCoveragePlan({
 			PLAYWRIGHT_BROWSERS_PATH: join(payloadRoot, '.local-browsers'),
 			PLAYWRIGHT_HTML_OPEN: 'never',
 			SCAPE_BROWSER_COVERAGE: '1',
-			...(esbuildBinaryPath === null ? {} : { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
+			...(esbuildBinaryPath !== null && { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
 			SOUNDSCAPER_NIGHTLY_TESTS_PAYLOAD_ROOT: payloadRoot,
 			SOUNDSCAPER_NIGHTLY_TESTS_RUN_ROOT: runRoot,
 			SOUNDSCAPER_PACKAGED_PRODUCT_ROOT: join(payloadRoot, 'products'),

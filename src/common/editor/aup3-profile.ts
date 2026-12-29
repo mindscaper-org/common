@@ -435,7 +435,7 @@ function cloneAttribute(entry: Aup3XmlAttribute): Aup3XmlAttribute {
 		name: entry.name,
 		type: entry.type,
 		value: entry.value,
-		...(entry.digits === undefined ? {} : { digits: entry.digits }),
+		...(entry.digits !== undefined && { digits: entry.digits }),
 	};
 }
 

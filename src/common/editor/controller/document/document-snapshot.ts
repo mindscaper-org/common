@@ -299,19 +299,19 @@ export function createEditorDocumentSnapshot<Project extends SnapshotProject>(
 			? Object.freeze({
 				startTimeMs: state.timedRecording.startTimeMs,
 				startTime: new Date(state.timedRecording.startTimeMs).toISOString(),
-				...(state.timedRecording.options.endTimeMs !== undefined ? {
+				...(state.timedRecording.options.endTimeMs !== undefined && {
 					endTimeMs: state.timedRecording.options.endTimeMs,
 					endTime: new Date(state.timedRecording.options.endTimeMs).toISOString(),
-				} : {}),
+				}),
 				trackId: state.timedRecording.options.trackId || null,
 			})
 			: null,
 		activeTimedRecording: state.activeTimedRecording
 			? Object.freeze({
 				startTimeMs: state.activeTimedRecording.startTimeMs,
-				...(state.activeTimedRecording.options.endTimeMs !== undefined ? {
+				...(state.activeTimedRecording.options.endTimeMs !== undefined && {
 					endTimeMs: state.activeTimedRecording.options.endTimeMs,
-				} : {}),
+				}),
 			})
 			: null,
 		recording: Boolean(state.recorder && !state.timedRecording && !state.timedRecordingCancelling),

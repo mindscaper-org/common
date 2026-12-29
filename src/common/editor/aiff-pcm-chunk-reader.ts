@@ -291,7 +291,7 @@ export async function streamAiffBlobPcm(
 		: options.descriptor;
 	const reader = createAiffBlobPcmChunkReader(source, {
 		descriptor,
-		...(options.chunkFrames === undefined ? {} : { chunkFrames: options.chunkFrames }),
+		...(options.chunkFrames !== undefined && { chunkFrames: options.chunkFrames }),
 	});
 	throwIfAborted(options.signal);
 	if (options.onFormat) {
@@ -382,7 +382,7 @@ function validateAiffPcmDescriptor(
 		sourceByteLength,
 		...(markers ? { markers } : {}),
 		...(compression ? { aifcCompression: compression.aifcCompression } : {}),
-		...(candidate.littleEndian === true ? { littleEndian: true } : {}),
+		...(candidate.littleEndian === true && { littleEndian: true }),
 	}, candidate.container === 'aifc');
 }
 

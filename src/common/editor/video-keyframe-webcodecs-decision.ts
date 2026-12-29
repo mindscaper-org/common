@@ -41,7 +41,7 @@ export function validateVideoKeyframeWebCodecsDecision(value: unknown): VideoKey
 	const rgbaColorSpace = captureVideoWebCodecsRgbaColorSpace(value);
 	return Object.freeze({
 		codec, bitrate, encoderClass, videoFrameClass,
-		...(rgbaColorSpace === undefined ? {} : { rgbaColorSpace }),
+		...(rgbaColorSpace !== undefined && { rgbaColorSpace }),
 		...(hasHardwarePreference ? { hardwareAcceleration: 'prefer-hardware' as const } : {}),
 	});
 }

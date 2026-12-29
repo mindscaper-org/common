@@ -173,7 +173,7 @@ function prepare(value: ImageDevelopDraftPresentationViewV1): Readonly<ImageDeve
 	if ((raw === undefined) !== (overlay === undefined) || raw === undefined && Object.hasOwn(input, 'maskOverlayMode')) throw new TypeError('Image mask display requires a selection and its target.');
 	const mode = preparePhotoDevelopMaskDisplayModeV1(Object.hasOwn(input, 'maskOverlayMode') ? field(input, 'maskOverlayMode', 'image draft presentation') : undefined);
 	return Object.freeze({ develop: normalizeImageDevelopStateCurrentV1(field(input, 'develop', 'image draft presentation')), after: after as HTMLCanvasElement,
-		...(raw === undefined ? {} : { maskOverlay: prepareImageDevelopMaskOverlaySelectionV1(raw), maskOverlayMode: mode, overlay: overlay as HTMLCanvasElement }) });
+		...(raw !== undefined && { maskOverlay: prepareImageDevelopMaskOverlaySelectionV1(raw), maskOverlayMode: mode, overlay: overlay as HTMLCanvasElement }) });
 }
 function diagnostic(error: unknown): string {
 	try { const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;

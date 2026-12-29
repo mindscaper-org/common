@@ -91,9 +91,9 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 		const missingSamples: unknown = structure.missingAudioSamples;
 		const noticeLocalization: LocalizedPresentationMessage = {
 			key: 'aupImported', fallback: copy.aupImported, ...(detail ? { suffix: ` ${detail}` } : {}),
-			...(typeof missingSamples === 'number' && missingSamples > 0 ? {
+			...(typeof missingSamples === 'number' && missingSamples > 0 && {
 				append: [' ', { key: 'aupRecoveredMissingAudio', parameters: { count: missingSamples } }],
-			} : {}),
+			}),
 		};
 		return {
 			project: importedProject,

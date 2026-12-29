@@ -110,7 +110,7 @@ export function useAudioTrackRowNavigation({
 		const deltaFrames = secondsDeltaToFrames(deltaSeconds, sampleRate);
 		if (!clip || !source || !deltaFrames) return;
 		if (clipHasLoopRepeats(clip)) {
-			run(() => controller.actions.clip.trim(clip.id, { ...(edge === 'left' ? { timelineStartFrame: clip.timelineStartFrame + deltaFrames } : {}), durationFrames: clip.durationFrames - deltaFrames }));
+			run(() => controller.actions.clip.trim(clip.id, { ...(edge === 'left' && { timelineStartFrame: clip.timelineStartFrame + deltaFrames }), durationFrames: clip.durationFrames - deltaFrames }));
 			return;
 		}
 		const sourceDurationFrames = clip.sourceDurationFrames || clip.durationFrames;

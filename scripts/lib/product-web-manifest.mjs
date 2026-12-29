@@ -188,7 +188,7 @@ export function productWebManifest(product) {
 		launch_handler: { client_mode: ['navigate-existing', 'auto'] },
 		...(features.projectWorkflows ? {
 			file_handlers: product.id === 'motionscaper' ? productFileHandlers(product).slice(0, 1) : productFileHandlers(product),
-			...(product.id === 'motionscaper' ? {} : { share_target: productShareTarget(product) }),
+			...(product.id !== 'motionscaper' && { share_target: productShareTarget(product) }),
 			shortcuts: productShortcuts(product),
 		} : {}),
 	};

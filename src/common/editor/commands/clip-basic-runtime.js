@@ -129,8 +129,7 @@ export function updateClip(project, clipId, changes = {}) {
 		...shapesForNewClipFades(clip, changes),
 		...fields,
 		...loopFields,
-		...(loopFields.durationFrames !== undefined && loopFields.durationFrames !== clip.durationFrames
-			? { envelope: envelopeForTrimmedBounds(clip, clip.timelineStartFrame, loopFields.durationFrames) } : {}),
+		...(loopFields.durationFrames !== undefined && loopFields.durationFrames !== clip.durationFrames && { envelope: envelopeForTrimmedBounds(clip, clip.timelineStartFrame, loopFields.durationFrames) }),
 		...(Object.hasOwn(changes, 'preserveFormants') ? {
 			opaqueExtensions: withoutImportedPitchPreset(loopFields.opaqueExtensions ?? clip.opaqueExtensions),
 		} : {}),

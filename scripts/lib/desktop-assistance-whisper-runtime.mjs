@@ -195,8 +195,8 @@ export function desktopWhisperCppBuildPlan({ targetId, platform, architecture })
 	if (platform === 'linux') configureArgs.push('-DCMAKE_EXE_LINKER_FLAGS=-static-libgcc -static-libstdc++');
 	const executable = platform === 'win32' ? 'whisper-cli.exe' : 'whisper-cli';
 	return { targetId, executionProviders, executable, configureArgs,
-		...(platform !== 'darwin' ? { accelerationEntrypoints: { vulkan: `gpu/${executable}` },
-			vulkanConfigureArgs: configureArgs.map((flag) => flag === '-DGGML_VULKAN=OFF' ? '-DGGML_VULKAN=ON' : flag) } : {}) };
+		...(platform !== 'darwin' && { accelerationEntrypoints: { vulkan: `gpu/${executable}` },
+			vulkanConfigureArgs: configureArgs.map((flag) => flag === '-DGGML_VULKAN=OFF' ? '-DGGML_VULKAN=ON' : flag) }) };
 }
 
 async function authenticatedArchive(cache) {

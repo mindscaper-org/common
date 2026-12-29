@@ -71,7 +71,7 @@ function result() {
 
 function message(type: string, current = admittedJob()) {
 	return { protocolVersion: 1, type, jobId: current.jobId, familyId: current.familyId, task: current.task,
-		...(type === 'result' ? { result: { ...result(), jobId: current.jobId } } : {}) };
+		...(type === 'result' && { result: { ...result(), jobId: current.jobId } }) };
 }
 function idle(thread: FakeThread, current = admittedJob(), reusable = true): void {
 	thread.emit('message', { type: 'resident-idle', jobId: current.jobId, reusable });

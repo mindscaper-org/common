@@ -244,8 +244,8 @@ export async function prepareLiveChunkPlan({
 		node = reuseWorklet ? await acquireClipStreamWorklet(context, chunkAudioNodeFactory, provider.channelCount)
 			: await chunkAudioNodeFactory(context, {
 			channelCount: provider.channelCount,
-			...(streamQueuePackets === null ? {} : { maxQueuePackets: streamQueuePackets }),
-			...(streamPrebufferPackets === null ? {} : { prebufferPackets: streamPrebufferPackets }),
+			...(streamQueuePackets !== null && { maxQueuePackets: streamQueuePackets }),
+			...(streamPrebufferPackets !== null && { prebufferPackets: streamPrebufferPackets }),
 		});
 		addNode(transientNodes, node);
 		throwIfAborted(signal);
@@ -255,7 +255,7 @@ export async function prepareLiveChunkPlan({
 			...streamRange,
 			outputPort: node.port,
 			signal,
-			...(streamQueuePackets === null ? {} : { highWaterMark: streamQueuePackets }),
+			...(streamQueuePackets !== null && { highWaterMark: streamQueuePackets }),
 			onUnderrun: onStreamUnderrun ? (details) => onStreamUnderrun({
 				clipId: String(plan.clip.id),
 				sourceId: String(plan.clip.sourceId),

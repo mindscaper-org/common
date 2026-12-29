@@ -56,7 +56,7 @@ export async function executeModelOperation(page, request) {
 			const started = performance.now();
 			const outcome = await bridge.run({ contractVersion: 1, jobId, operation: value.operation,
 				selectionFence: value.selectionFence,
-				...(value.operation === 'text-to-speech' ? { settings: value.settings } : {}),
+				...(value.operation === 'text-to-speech' && { settings: value.settings }),
 				models, inputs, outputs });
 			const elapsedMs = performance.now() - started;
 			if (outcome.outcome !== 'completed') return { jobId, outcome, elapsedMs, progress, models, outputs: [] };

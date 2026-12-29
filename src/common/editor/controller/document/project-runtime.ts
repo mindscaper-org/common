@@ -360,13 +360,13 @@ export function bindControllerEditClipboardRuntime(
 	const createClipboard = runtime.createEditSessionClipboard;
 	const preparePaste = runtime.prepareEditClipboardPasteCommand;
 	return Object.freeze({
-		...(runtime.stageEditClipboardPasteCommand === undefined ? {} : { stageEditClipboardPasteCommand: runtime.stageEditClipboardPasteCommand }),
-		...(createClipboard === undefined ? {} : {
+		...(runtime.stageEditClipboardPasteCommand !== undefined && { stageEditClipboardPasteCommand: runtime.stageEditClipboardPasteCommand }),
+		...(createClipboard !== undefined && {
 			createEditSessionClipboard: (_project: unknown, descriptor: CurrentAudioEditorClipboardDescriptor) => (
 				Reflect.apply(createClipboard, runtime, [getProject(), descriptor]) as ControllerEditSessionClipboardCarrier
 			),
 		}),
-		...(preparePaste === undefined ? {} : {
+		...(preparePaste !== undefined && {
 			prepareEditClipboardPasteCommand: (
 				_project: unknown,
 				clipboard: ControllerEditSessionClipboardCarrier,

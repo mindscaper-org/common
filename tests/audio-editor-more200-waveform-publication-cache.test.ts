@@ -19,10 +19,10 @@ for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failC
 		const source = createAudioSource({ id: 'original', name: 'Original.wav', frameCount: 4800, sampleRate: 48_000, channelCount: 1 });
 		const writer = await archiveStore.beginSourceWrite(source.storageKey, source);
 		await writer.write([new Float32Array(4800).fill(.25)]); await writer.commit();
-		const original = createSoundscaperProject({ id: context.name, ...(operation === 'invert' ? {
+		const original = createSoundscaperProject({ id: context.name, ...(operation === 'invert' && {
 			sources: [source], clips: [createAudioClip({ id: 'clip', sourceId: source.id, title: 'Voice', durationFrames: 4800, sourceDurationFrames: 4800 })],
 			tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })],
-		} : {}) });
+		}) });
 		const archive = await exportScapeProject(original, archiveStore); assert.ok(archive.blob instanceof Blob);
 		await archiveStore.close();
 		const runtime = createSoundscaperProjectRuntimeSelection();

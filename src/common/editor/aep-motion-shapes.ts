@@ -70,7 +70,7 @@ export function convertAepShapes(root: AepChunk, scope: string, context: AepConv
 			} else if (entry.name === 'ADBE Vector Shape - Star') {
 				const pos = read(values, 'ADBE Vector Star Position', [0, 0]);
 				path = motionPolygonPath({ center: [pos[0]!, pos[1]!], radius: scalar(values, 'ADBE Vector Star Outer Radius', 100), points: scalar(values, 'ADBE Vector Star Points', 5), rotationDegrees: scalar(values, 'ADBE Vector Star Rotation', 0) - 90,
-					...(scalar(values, 'ADBE Vector Star Type', 1) === 2 ? {} : { innerRadius: scalar(values, 'ADBE Vector Star Inner Radius', 50) }) });
+					...(scalar(values, 'ADBE Vector Star Type', 1) !== 2 && { innerRadius: scalar(values, 'ADBE Vector Star Inner Radius', 50) }) });
 				if (scalar(values, 'ADBE Vector Star Outer Roundess', 0) || scalar(values, 'ADBE Vector Star Inner Roundess', 0)) note(entry.name, 'Polystar roundness remains in the source AEP.');
 			} else if (entry.name === 'ADBE Vector Shape - Group') {
 				const property = aepNamed(values, 'ADBE Vector Shape'); if (property) try { path = readAepShapePath(property); } catch (error) { note(entry.name, String(error)); }

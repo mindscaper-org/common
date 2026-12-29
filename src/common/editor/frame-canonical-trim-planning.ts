@@ -386,7 +386,7 @@ function planVideoParticipant(
 	const timelineEnd = videoFrameToSampleFrame(sequenceEnd, video.sequenceRate, index.sampleRate, 'point');
 	if (timelineEnd <= timelineStart) return null;
 	const changes: Record<string, unknown> = {
-		...(edge === 'left' ? { timelineStartFrame: timelineStart } : {}),
+		...(edge === 'left' && { timelineStartFrame: timelineStart }),
 		durationFrames: timelineEnd - timelineStart,
 		sourceStartFrame: sourceStart,
 		sourceDurationFrames: sourceEnd - sourceStart,
@@ -444,7 +444,7 @@ function planAudioParticipant(
 			clipId: item.clipId,
 			trackId: item.trackId,
 			changes: {
-				...(edge === 'left' ? { timelineStartFrame: timelineStart } : {}),
+				...(edge === 'left' && { timelineStartFrame: timelineStart }),
 				durationFrames: duration,
 				sourceStartFrame: sourceStart,
 				sourceDurationFrames: sourceDuration,

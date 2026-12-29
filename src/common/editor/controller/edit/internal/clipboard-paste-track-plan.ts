@@ -68,7 +68,7 @@ export function prepareClipboardPasteTrackPlan(project: ClipboardEditProject, se
 					|| `${publishedCopyFor(copy).track} ${project.tracks.length + addedTrackCount}`,
 				laneGroupId,
 			}, project.sampleRate),
-			...(placement === null ? {} : {
+			...(placement !== null && {
 				...(placement.sequenceId === project.primarySequenceId ? {} : { sequenceId: placement.sequenceId }),
 				...(project.trackFolders?.length ? { parentFolderId: placement.parentFolderId } : {}),
 			}),

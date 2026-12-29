@@ -40,7 +40,7 @@ for (const graph of ['legacy', 'v21'] as const) test(`${graph}: graph setup reus
 	const track = { id: 'track', type: 'audio', clipIds: clips.map(clip => clip.id) };
 	const runtime: EngineProject = {
 		sampleRate: 48_000, clips, tracks: [track], masterChannels: 2,
-		...(graph === 'v21' ? { mixer: createDefaultMixerGraphV21([track]), automationLanes: [] } : {}),
+		...(graph === 'v21' && { mixer: createDefaultMixerGraphV21([track]), automationLanes: [] }),
 	};
 	const context = new OfflineAudioContext(2, 128, 48_000);
 	const built = buildProjectGraph(context as unknown as BaseAudioContext, context.destination as unknown as AudioNode, runtime, {
@@ -69,7 +69,7 @@ for (const graph of ['legacy', 'v21'] as const) test(`${graph}: the shared clip 
 	const runtime = {
 		...projectForRuntimeConsumers(document),
 		master: { effects: [createEffect('compressor', { id: 'master-compressor' })] },
-		...(graph === 'v21' ? { mixer: createDefaultMixerGraphV21([{ id: 'track', channelCount: 1 }]), automationLanes: [] } : {}),
+		...(graph === 'v21' && { mixer: createDefaultMixerGraphV21([{ id: 'track', channelCount: 1 }]), automationLanes: [] }),
 	} as EngineProject;
 	const sampleRate = 44_100;
 	const context = new OfflineAudioContext(2, 512, sampleRate);

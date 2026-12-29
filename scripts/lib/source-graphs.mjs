@@ -399,7 +399,7 @@ function audioOverviewGraph(graph) {
 	}
 	const edges = [...edgeCounts.values()].map(({ count, ...edge }) => ({
 		...edge,
-		...(count > 1 ? { label: `${count} call sites` } : {}),
+		...(count > 1 && { label: `${count} call sites` }),
 	}));
 	const nodeIds = new Set(edges.flatMap(({ from, to }) => [from, to]));
 	return {

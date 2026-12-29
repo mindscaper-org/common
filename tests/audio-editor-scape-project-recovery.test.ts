@@ -394,7 +394,7 @@ for (const variant of ['unchanged descriptor', 'changed descriptor', 'desktop by
 	) : damaged;
 	let resolutions = 0;
 	const result = await runtime.importScapeProject(input, recipient, { recover: true,
-		...(variant === 'desktop byte source' ? { archiveLimits: { maximumExpandedBytes: Number.MAX_SAFE_INTEGER } } : {}),
+		...(variant === 'desktop byte source' && { archiveLimits: { maximumExpandedBytes: Number.MAX_SAFE_INTEGER } }),
 		resolveExternalMedia: async () => { resolutions += 1; return new Blob([body], { type: 'audio/mpeg' }); },
 		decodeExternalAudio: async () => [Float32Array.of(0.25, -0.5)],
 	});

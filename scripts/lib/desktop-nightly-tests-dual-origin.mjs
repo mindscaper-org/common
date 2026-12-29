@@ -54,7 +54,7 @@ export function createDesktopNightlyTestsDualOriginPlan({
 			SCAPE_BROWSER_COVERAGE_DIRECTORY: join(runRoot, 'coverage/v8-browser'),
 			SCAPE_BROWSER_COVERAGE_SITES: JSON.stringify(coverageSites),
 			SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS: JSON.stringify(admittedOrigins),
-			...(esbuildBinaryPath === null ? {} : { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
+			...(esbuildBinaryPath !== null && { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
 			SOUNDSCAPER_NIGHTLY_TESTS_PAYLOAD_ROOT: payloadRoot,
 			SOUNDSCAPER_NIGHTLY_TESTS_RUN_ROOT: runRoot,
 		}),

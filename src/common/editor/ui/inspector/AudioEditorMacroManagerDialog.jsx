@@ -278,14 +278,14 @@ export function AudioEditorMacroManagerDialog({
 		if (effect.id !== effectId) return effect;
 		const type = changes.type || effect.type;
 		const preservedMetadata = changes.type ? {} : {
-			...(effect.context !== undefined ? { context: effect.context } : {}),
-			...(effect.state !== undefined ? { state: effect.state } : {}),
+			...(effect.context !== undefined && { context: effect.context }),
+			...(effect.state !== undefined && { state: effect.state }),
 		};
 		return createEffectMacroStep(type, {
 			id: effect.id,
 			enabled: true,
 			...preservedMetadata,
-			...(changes.context !== undefined ? { context: changes.context } : {}),
+			...(changes.context !== undefined && { context: changes.context }),
 			params: changes.type
 				? changes.params
 				: { ...effect.params, ...(changes.params || {}) },

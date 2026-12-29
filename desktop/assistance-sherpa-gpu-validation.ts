@@ -57,7 +57,7 @@ export function createValidatedSherpaSpeechJob(options: Options) {
 				await withAssistanceGpuValidationJob({ jobId: options.jobId, familyId: 'sherpa-onnx-node', modelIds: [modelId] },
 					async () => await recordAssistanceGpuValidation({ provider, proof: 'onnx-profile',
 						gpuWorkCount: work.gpuKernelCount, cpuWorkCount: work.cpuKernelCount,
-						...(work.processIds === undefined ? {} : { processIds: work.processIds }) }));
+						...(work.processIds !== undefined && { processIds: work.processIds }) }));
 			}
 			return result;
 		} finally {

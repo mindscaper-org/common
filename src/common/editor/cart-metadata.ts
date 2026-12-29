@@ -35,7 +35,7 @@ export function normalizeCartMetadata(input: CartMetadataInput = {}): CartMetada
 	return Object.freeze({
 		...values,
 		levelReference: int32(input.levelReference ?? 0, 'CART levelReference'),
-		...(input.levelReferenceScale == null ? {} : { levelReferenceScale: referenceScale(input.levelReferenceScale) }),
+		...(input.levelReferenceScale != null && { levelReferenceScale: referenceScale(input.levelReferenceScale) }),
 		postTimers: Object.freeze(timers),
 		url: ascii(input.url ?? '', CART_URL_BYTES, 'CART URL'),
 		tagText: cartTagText(input.tagText ?? '', MAX_CART_TEXT_BYTES, 'CART tag text'),

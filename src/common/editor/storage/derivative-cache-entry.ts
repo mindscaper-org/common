@@ -40,7 +40,7 @@ export function projectDerivativeCacheInventoryRecord(
 		size: optionalFiniteNumber(record.size),
 		committedAt: optionalString(record.committedAt),
 		cacheToken: optionalString(record.cacheToken),
-		...(derivativeBindingVersion === undefined ? {} : {
+		...(derivativeBindingVersion !== undefined && {
 			derivativeBindingVersion,
 			originalSha256: optionalString(record.originalSha256),
 			originalMediaContentToken: optionalString(record.originalMediaContentToken),

@@ -272,7 +272,7 @@ function effectOptions(
 	effectId?: string,
 ): Readonly<Record<string, unknown>> {
 	return Object.freeze({
-		...(effectId === undefined ? {} : { id: effectId }),
+		...(effectId !== undefined && { id: effectId }),
 		enabled: instance.enabled,
 		bypassed: instance.bypassed,
 		params: Object.freeze({

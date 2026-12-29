@@ -21,7 +21,7 @@ export function readDawprojectMidiClipComment(comment: string | null, sampleRate
 	return normalizeMidiClipData({ ...data, notes: data.notes.map(note => ({ ...note,
 		startFrame: scale(note.startFrame), durationFrames: Math.max(1, scale(note.startFrame + note.durationFrames) - scale(note.startFrame)),
 		...(note.onsetStop ? { onsetStop: { ...note.onsetStop, frame: scale(note.onsetStop.frame),
-			...(note.onsetStop.kind === 'all-notes-off' ? { soundEndFrame: note.onsetStop.soundEndFrame === null ? null : scale(note.onsetStop.soundEndFrame) } : {}) } } : {}),
+			...(note.onsetStop.kind === 'all-notes-off' && { soundEndFrame: note.onsetStop.soundEndFrame === null ? null : scale(note.onsetStop.soundEndFrame) }) } } : {}),
 	})), ...(data.interchange ? { interchange: { events: data.interchange.events.map(event => ({ ...event, frame: scale(event.frame) })),
 		tempos: data.interchange.tempos.map(event => ({ ...event, frame: scale(event.frame) })),
 		signatures: data.interchange.signatures.map(event => ({ ...event, frame: scale(event.frame) })) } } : {}) });

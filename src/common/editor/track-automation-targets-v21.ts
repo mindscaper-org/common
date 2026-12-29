@@ -63,10 +63,10 @@ export function createTrackAutomationTargetInventoryV21(
 	] as const) {
 		const descriptor = {
 			...stripParameterDescriptor({ kind: 'strip', strip, parameterId }),
-			...(parameterId === 'pan' && !projectStripPanAvailable(projectValue, strip) ? {
+			...(parameterId === 'pan' && !projectStripPanAvailable(projectValue, strip) && {
 				automatable: false,
 				automationBlockReason: 'Pan is unavailable while preserving multichannel or ADM channels.',
-			} : {}),
+			}),
 		};
 		result.push(target({
 			descriptor,

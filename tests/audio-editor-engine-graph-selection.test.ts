@@ -65,7 +65,7 @@ function buildInto(project: EngineProject, graph?: 'v21' | 'legacy'): RecordingC
 		context as unknown as BaseAudioContext,
 		context.destination as unknown as AudioNode,
 		project,
-		{ metering: false, ...(graph === undefined ? {} : { graph }) },
+		{ metering: false, ...(graph !== undefined && { graph }) },
 	);
 	return context as unknown as RecordingContext;
 }

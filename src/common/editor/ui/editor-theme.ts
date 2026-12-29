@@ -58,7 +58,7 @@ export function useAudioEditorThemeVariables() {
 		// every dialog footer light regardless of theme.
 		'--background-surface-bg-surface-primary-idle': theme.background.surface.default,
 		'--stroke-main-stroke-primary': theme.border.default,
-		...(skin === 'high-contrast' ? { '--meter-track-bg': theme.background.control.meter.background } : {}),
+		...(skin === 'high-contrast' && { '--meter-track-bg': theme.background.control.meter.background }),
 		colorScheme: mode,
 	}), [theme, mode, skin]);
 }

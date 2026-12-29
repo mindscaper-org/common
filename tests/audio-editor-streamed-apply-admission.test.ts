@@ -12,8 +12,8 @@ for (const frames of [140003, 129600000]) for (const scope of ['range', 'clip', 
 	const state = { audacityEffectType: 'audacity-normalize', audacityEffectProcessing: false, lastAudacityEffect: null };
 	const calls: (readonly StreamedEffectPlan[])[] = [];
 	const target = { track: { id: 'track', name: 'Track', type: 'audio' }, startFrame: 17, endFrame: 17 + frames, durationFrames: frames,
-		channelCount: 2, hasAudio: true, ...(scope === 'source' ? { sourceId: 'original', sourceFrameCount: frames + 40, sourceSampleRate: 48000 } : {}),
-		...(scope === 'clip' ? { clipId: 'clip' } : {}) };
+		channelCount: 2, hasAudio: true, ...(scope === 'source' && { sourceId: 'original', sourceFrameCount: frames + 40, sourceSampleRate: 48000 }),
+		...(scope === 'clip' && { clipId: 'clip' }) };
 	const service = createSelectionEffectExecutionService({ lifetime, state, AUDIO_SELECTION_EFFECT_DEFINITIONS,
 		AUDACITY_EFFECT_PEAK_MEMORY_LIMIT_BYTES: 256 * 1024 ** 2,
 		captureProject: () => generation.capture(), assertProject: generation.assertCurrent.bind(generation),

@@ -132,7 +132,7 @@ function validateSourceRange(
 		occurrenceIds: Object.freeze(occurrences),
 		sourceStartFrame,
 		sourceEndFrame,
-		...(record.timelinePlacementOffsetFrames === undefined ? {} : {
+		...(record.timelinePlacementOffsetFrames !== undefined && {
 			timelinePlacementOffsetFrames: boundedInteger(
 				record.timelinePlacementOffsetFrames, Number.MIN_SAFE_INTEGER,
 				Number.MAX_SAFE_INTEGER, 'timeline placement offset',

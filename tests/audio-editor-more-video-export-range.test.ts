@@ -21,8 +21,7 @@ for (const missing of ['original', 'timing'] as const) {
 		const sources = ['healthy', 'offline'].map(id => createVideoSource({ id, name: `${id}.mp4`, storageKey: `${id}.mp4`,
 			contentSha256: digest, sampleFrameCount: 48_000, sourceFrameCount: 30,
 			frameRate: { num: 30, den: 1 }, width: 320, height: 180,
-			...(id === 'offline' && missing === 'timing'
-				? { timingAsset: timing.reference, timingDecision: { mode: 'exact', rate: { num: 30, den: 1 } } } : {}) }));
+			...(id === 'offline' && missing === 'timing' && { timingAsset: timing.reference, timingDecision: { mode: 'exact', rate: { num: 30, den: 1 } } }) }));
 		const project = createSoundscaperProject({ id: 'selection-movie', sampleRate: 48_000, sources,
 			primarySequenceId: 'main', sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['picture'] }],
 			tracks: [{ id: 'picture', type: 'video', clipIds: ['healthy-clip', 'offline-clip'] }],

@@ -96,7 +96,7 @@ export function collectCustomToolbarButtonActions(
 					actions.set(actionId, Object.freeze({
 						actionId, label: item.label, path: Object.freeze([...path]), disabled: stateDisabled,
 						...(stateDisabled && reason ? { disabledReason: reason } : {}),
-						...(!stateDisabled ? { onClick: item.onClick } : {}),
+						...(!stateDisabled && { onClick: item.onClick }),
 					}));
 				}
 			}
@@ -123,7 +123,7 @@ export function collectCustomToolbarButtonActions(
 			actionId, label,
 			path: Object.freeze([...location.map((segment) => localizedLabel(segment, localization)), label]),
 			disabled,
-			...(!disabled ? { onClick: handler as () => unknown } : {}),
+			...(!disabled && { onClick: handler as () => unknown }),
 		}));
 	}
 	return Object.freeze([...actions.values()]);

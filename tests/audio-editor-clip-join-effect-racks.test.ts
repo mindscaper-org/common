@@ -22,7 +22,7 @@ test('Join refuses to discard different clip rack processing or bypass', () => {
 			effect: createEffect('delay', { id: 'left-delay', params: { time: 0.1 } }) });
 		if (variant !== 'missing') document = applyEditorCommand(document, { type: 'effect/add', scope: 'clip', trackId: 'right',
 			effect: createEffect('delay', { id: 'right-delay', params: { time: variant === 'parameters' ? 0.2 : 0.1 },
-				...(variant === 'enabled' ? { enabled: false } : {}),
+				...(variant === 'enabled' && { enabled: false }),
 				}) });
 		if (variant === 'rack-bypass') document = applyEditorCommand(document, { type: 'clip/update', clipId: 'right', changes: { effectsActive: false } });
 		assert.equal(canJoinClips(document, ['left', 'right']), false, variant);

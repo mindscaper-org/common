@@ -289,7 +289,7 @@ function planVideo(
 	);
 	if (timelineEnd <= timelineStart) return null;
 	const changes = omitUnchanged(item.clip, {
-		...(context.edge === 'left' ? { timelineStartFrame: timelineStart } : {}),
+		...(context.edge === 'left' && { timelineStartFrame: timelineStart }),
 		durationFrames: timelineEnd - timelineStart,
 	});
 	return {
@@ -339,7 +339,7 @@ function planAudio(
 		item.timelineEnd - item.timelineStart,
 	);
 	const changes = omitUnchanged(item.clip, {
-		...(context.edge === 'left' ? { timelineStartFrame: timelineStart } : {}),
+		...(context.edge === 'left' && { timelineStartFrame: timelineStart }),
 		durationFrames: duration,
 		fadeInFrames: fadeIn,
 		fadeOutFrames: fadeOut,

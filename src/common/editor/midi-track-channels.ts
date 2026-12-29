@@ -32,7 +32,7 @@ export function splitMidiTrackChannels<Track extends MidiFileTrack>(track: Track
 			return typeof event.textChannel === 'number' && channels.includes(event.textChannel)
 				? event.textChannel === channel : index === 0;
 		}),
-		...(index === 0 ? {} : { program: undefined }),
+		...(index !== 0 && { program: undefined }),
 	}));
 }
 

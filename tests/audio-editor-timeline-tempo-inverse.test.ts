@@ -29,7 +29,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`inverse ${mode} b
 	let reads = 0;
 	const tempoMap: HoldTempoMap = { mode, events: createFixtureArray(128, (index) => ({
 		get beat() { reads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
-		...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
+		...(mode === 'sampleLocked' && { samplePosition: (24_000 * index) as SampleFrame }),
 	})) };
 	assert.deepEqual(sampleFrameRangeToBeats(12_000, 3_060_000, tempoMap, 48_000), [{ num: 1, den: 2 }, { num: 255, den: 2 }]);
 	assert.equal(reads, 128);

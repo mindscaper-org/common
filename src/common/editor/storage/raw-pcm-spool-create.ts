@@ -33,10 +33,10 @@ export function normalizeRawPcmSpoolCreateRequest(
 	const request = {
 		projectId: projectString(value?.projectId, 'raw PCM spool projectId'),
 		spoolId: stableId(value?.spoolId, 'raw PCM spool ID'),
-		...(value?.spoolToken === undefined ? {} : {
+		...(value?.spoolToken !== undefined && {
 			spoolToken: stableId(value.spoolToken, 'raw PCM spool token'),
 		}),
-		...(creationFence === undefined ? {} : { creationFence }),
+		...(creationFence !== undefined && { creationFence }),
 		sampleRate: boundedPositiveInteger(value?.sampleRate, 768_000, 'raw PCM spool sampleRate'),
 		channelCount: boundedPositiveInteger(value?.channelCount, 64, 'raw PCM spool channelCount'),
 		chunkFrames: boundedPositiveInteger(value?.chunkFrames, 65_536, 'raw PCM spool chunkFrames'),

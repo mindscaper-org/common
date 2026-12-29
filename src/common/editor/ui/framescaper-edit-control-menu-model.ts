@@ -232,7 +232,7 @@ function applicationMenuItem<Operation>(
 ): Readonly<FramescaperApplicationMenuItem> {
 	return Object.freeze({
 		id: item.id,
-		...(documentationId === undefined ? {} : { documentationId }),
+		...(documentationId !== undefined && { documentationId }),
 		label: item.label,
 		disabled: item.disabled,
 		onClick,

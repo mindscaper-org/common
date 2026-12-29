@@ -30,7 +30,7 @@ for (const authenticated of [false, true]) for (const edit of ['none', 'pencil',
 		{ reference: 'selected-desktop-original', byteLength: original.size, sha256: digestScapeBytes(wav) }, 'audio');
 	const writer = await seed.beginSourceWrite(source.storageKey, source); await writer.write([pcm]); await writer.commit();
 	const project = createSoundscaperProject({ id: 'external-pencil', sources: [source], clips: [createAudioClip({
-		id: 'clip', sourceId: source.id, sourceDurationFrames: pcm.length, durationFrames: pcm.length, ...(edit === 'render' ? { pitchCents: 1200 } : {}),
+		id: 'clip', sourceId: source.id, sourceDurationFrames: pcm.length, durationFrames: pcm.length, ...(edit === 'render' && { pitchCents: 1200 }),
 	})], tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] })] });
 	const archive = await exportScapeProject(project, seed, { externalMedia: true }); assert.ok(archive.blob);
 	assert.equal(archive.manifest.assets[0]?.encoding, 'external-file-v1');

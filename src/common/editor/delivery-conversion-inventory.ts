@@ -305,7 +305,7 @@ export function addDeliveryLoudnessItem(draft: Parameters<typeof addDeliveryRepo
 		measuredTruePeakDb: loudness.measuredTruePeakDb,
 		projectedLoudnessLufs: loudness.projectedLoudnessLufs,
 		projectedTruePeakDb: loudness.projectedTruePeakDb,
-		...(loudness.deliveredLoudnessLufs === null && loudness.deliveredTruePeakDb === null ? {} : {
+		...(!(loudness.deliveredLoudnessLufs === null && loudness.deliveredTruePeakDb === null) && {
 			deliveredLoudnessLufs: loudness.deliveredLoudnessLufs,
 			deliveredTruePeakDb: loudness.deliveredTruePeakDb,
 			loudnessErrorLu: error.loudnessErrorLu,

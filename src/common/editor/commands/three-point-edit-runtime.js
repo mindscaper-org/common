@@ -72,7 +72,7 @@ export function prepareThreePointEditCommand(project, options = {}, idFactory = 
 			kind: source.kind === 'video' ? 'video' : 'audio',
 			sourceIn: placement?.sourceIn ?? 0,
 			sourceCount: placement?.sourceCount,
-			...(placement?.title == null ? {} : { title: String(placement.title) }),
+			...(placement?.title != null && { title: String(placement.title) }),
 		};
 	});
 	if (!placements.length) throw new RangeError('A three-point edit needs at least one targeted lane.');
@@ -100,7 +100,7 @@ export function prepareThreePointEditCommand(project, options = {}, idFactory = 
 		...range,
 		trackIds,
 		placements,
-		...(placements.length > 1 ? { avLinkId: options.avLinkId || idFactory('av-link') } : {}),
+		...(placements.length > 1 && { avLinkId: options.avLinkId || idFactory('av-link') }),
 		splitClipIds,
 		splitAvLinkIds,
 		videoEffectIds,
@@ -284,13 +284,13 @@ function placeEditedClips(project, command, range) {
 			...(video
 				? {
 					sourceInFrame: placement.sourceIn ?? 0,
-					...(placement.sourceCount == null ? {} : { sourceFrameCount: placement.sourceCount }),
+					...(placement.sourceCount != null && { sourceFrameCount: placement.sourceCount }),
 				}
 				: {
 					sourceStartFrame: placement.sourceIn ?? 0,
-					...(placement.sourceCount == null ? {} : { sourceDurationFrames: placement.sourceCount }),
+					...(placement.sourceCount != null && { sourceDurationFrames: placement.sourceCount }),
 				}),
-			...(placement.title == null ? {} : { title: placement.title }),
+			...(placement.title != null && { title: placement.title }),
 			...(avLinkId ? { avLinkId } : {}),
 		});
 	}

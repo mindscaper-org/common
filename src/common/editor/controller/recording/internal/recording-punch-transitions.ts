@@ -15,8 +15,8 @@ export function recordingPunchesWithTransitions(
 		...entry,
 		punch: {
 			...entry.punch,
-			...(index === 0 ? { transitionInFrames: transitionFrames } : {}),
-			...(index === punches.length - 1 ? { transitionOutFrames: transitionFrames } : {}),
+			...(index === 0 && { transitionInFrames: transitionFrames }),
+			...(index === punches.length - 1 && { transitionOutFrames: transitionFrames }),
 		},
 	}));
 }

@@ -223,7 +223,7 @@ function nudgeCommands(project: DataRecord, clip: DataRecord, group: DataRecord)
 		if (!Number.isSafeInteger(syncOffsetSamples) || !fitsOutputRange(outputRange, playable, syncOffsetSamples)) return null;
 		const snapshotMembers = members.map(member => Object.freeze({
 			...member,
-			...(member === active ? { syncOffsetSamples } : {}),
+			...(member === active && { syncOffsetSamples }),
 		}));
 		const replacement = Object.freeze({ ...group, members: Object.freeze(snapshotMembers) });
 		return Object.freeze({ type: 'multicamera/update', ...fence, group: replacement as MulticameraGroup });

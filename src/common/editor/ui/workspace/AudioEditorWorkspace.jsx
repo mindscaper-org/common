@@ -202,7 +202,7 @@ const DEFERRED_WEB_VCR_PANEL_ID = 'web-vcr'; export default function AudioEditor
 	const startRecording = useCallback((transportRate) => {
 		const trackId = focusedRecordingTrackId(project, snapshot.selectedTrackId, showArmControls);
 		return run(() => controller.actions.recording.start({ trackId, multitrack: showArmControls,
-			...(transportRate === undefined ? {} : { transportRate }) }));
+			...(transportRate !== undefined && { transportRate }) }));
 	}, [controller, project, run, showArmControls, snapshot.selectedTrackId]);
 	const toggleRecording = useCallback(() => {
 		if (snapshot.recording) return run(() => snapshot.recordingKind === 'take-cycle'

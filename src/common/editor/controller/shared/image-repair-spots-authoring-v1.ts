@@ -35,5 +35,5 @@ function captureOptions(options: Readonly<ImageRepairSpotsAuthoringOptionsV1>) {
 	return { withOriginalFrame: <Result>(consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, requestOptions?: Readonly<{ signal?: AbortSignal }>) =>
 		Reflect.apply(read, options, [consume, requestOptions]) as Promise<Result>, frame: (frame: Readonly<PixelFrameV1>) => frame,
 		develop: field(input, 'develop', 'repair authoring options') as ImageDevelopStateCurrentV1,
-		isCurrent: () => Reflect.apply(current, options, []) === true, ...(signal === undefined ? {} : { signal }) };
+		isCurrent: () => Reflect.apply(current, options, []) === true, ...(signal !== undefined && { signal }) };
 }

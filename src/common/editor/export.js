@@ -331,7 +331,7 @@ export function createExportPlan(project, options = {}) {
 				trackIndex: spanIndex, trackName: span.name,
 			}),
 			trackId: 'trackId' in span ? span.trackId : null,
-			...(mode === 'clips' ? { clipId: 'clipId' in span ? span.clipId : undefined } : {}),
+			...(mode === 'clips' && { clipId: 'clipId' in span ? span.clipId : undefined }),
 			includeMaster: mode !== 'clips',
 			respectMuteSolo: mode !== 'clips',
 			range: Object.freeze({

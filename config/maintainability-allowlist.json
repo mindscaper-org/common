@@ -62,7 +62,6 @@
 		"src/common/editor/ui/audio-editor-design-system/08-timeline-clips-effects.css": 564,
 		"src/common/editor/ui/local-assistance-guided-session-store.ts": 563,
 		"src/common/editor/ui/soundscaper-native-renderer-bridge.ts": 552,
-		"src/common/editor/ui/timeline/timeline-annotation-ui-model.ts": 550,
 		"src/common/editor/ui/video-keyframe-dialog-model.ts": 576,
 		"src/common/editor/video-keyframe-export-presentation-authority.ts": 557,
 		"src/common/editor/video-proxy-relationship.ts": 587,

@@ -263,9 +263,9 @@ function buildClipTransformState(project, transforms) {
 			...(Object.hasOwn(changes, 'preserveFormants') ? {
 				opaqueExtensions: withoutImportedPitchPreset(loopFields?.opaqueExtensions ?? clip.opaqueExtensions),
 			} : {}),
-			...(!Object.hasOwn(changes, 'envelope') && durationFrames !== clip.durationFrames ? {
+			...(!Object.hasOwn(changes, 'envelope') && durationFrames !== clip.durationFrames && {
 				envelope: envelopeForTrimmedBounds(clip, timelineStartFrame, durationFrames),
-			} : {}),
+			}),
 			id: clip.id,
 		});
 		const sequencePlacement = applyCanonicalVideoKeyframeTransform(
@@ -321,9 +321,9 @@ export function overwriteClip(project, command) {
 		...shapesForNewClipFades(clip, command),
 		...requestedChanges,
 		...(warpSegment ? warpSegmentFields(warpSegment) : {}),
-		...(!Object.hasOwn(requestedChanges, 'envelope') && durationFrames !== clip.durationFrames ? {
+		...(!Object.hasOwn(requestedChanges, 'envelope') && durationFrames !== clip.durationFrames && {
 			envelope: envelopeForTrimmedBounds(clip, timelineStartFrame, durationFrames),
-		} : {}),
+		}),
 		id: clip.id,
 	});
 	updated = transformVideoKeyframeCarrierForOverwrite(project, updated, clip, requestedChanges, `Overwritten clip ${clip.id}`);

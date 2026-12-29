@@ -142,8 +142,8 @@ export function validateDeliveryPreset(value: unknown): DeliveryPreset {
 		fallbackPresetId: value.fallbackPresetId == null
 			? null
 			: requireNonEmptyString(value.fallbackPresetId, 'fallbackPresetId'),
-		...(value.createdAt == null ? {} : { createdAt: String(value.createdAt) }),
-		...(value.updatedAt == null ? {} : { updatedAt: String(value.updatedAt) }),
+		...(value.createdAt != null && { createdAt: String(value.createdAt) }),
+		...(value.updatedAt != null && { updatedAt: String(value.updatedAt) }),
 	});
 }
 

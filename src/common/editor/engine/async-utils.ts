@@ -51,7 +51,7 @@ export function parametricEqProcessingError(value: unknown): ParametricEqProcess
 			: 'The parametric EQ processor failed during rendering.'),
 		{
 			name: 'ParametricEqProcessingError',
-			...(details.status != null ? { status: details.status } : {}),
+			...(details.status != null && { status: details.status }),
 			...(details.effectId ? { effectId: details.effectId } : {}),
 		},
 	);

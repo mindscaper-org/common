@@ -70,7 +70,7 @@ const summary = auditDirectory !== null
 		repositoryRoot: resolve(import.meta.dirname, '..'),
 		packageDirectory: resolve(packageDirectory),
 		sourceRevision: process.env.SOUNDSCAPER_SOURCE_REVISION,
-		...(productId === null ? {} : { productIds: [productId] }),
+		...(productId !== null && { productIds: [productId] }),
 	});
 const bytes = `${JSON.stringify(summary, null, '\t')}\n`;
 if (outputPath) writeFileSync(resolve(outputPath), bytes, { flag: 'wx' });

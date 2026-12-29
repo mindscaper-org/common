@@ -28,7 +28,7 @@ export class PhotoLibraryRepairSpotsAuthoringV1 extends ImageRepairSpotsAuthorin
 		const binding = captureBinding(field(input, 'original', 'repair authoring options'), field(input, 'photoId', 'repair authoring options'), field(input, 'expectedRevision', 'repair authoring options'));
 		super({ withOriginalFrame: binding.read, frame: binding.frame,
 			develop: field(input, 'develop', 'repair authoring options') as ImageDevelopStateCurrentV1,
-			isCurrent: () => Reflect.apply(current, options, []) === true, ...(signal === undefined ? {} : { signal }) });
+			isCurrent: () => Reflect.apply(current, options, []) === true, ...(signal !== undefined && { signal }) });
 	}
 }
 /** Selected Photo authority adapter for the neutral editor; the returned

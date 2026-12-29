@@ -135,7 +135,7 @@ function readComposition(comp: AeComposition, report: MotionAeReportEntry[], bud
 		}
 		const scene = sceneMetadata(source, kind);
 		const compositing = !scene && typeof source.preserveTransparency === 'boolean' && typeof source.collapseTransformation === 'boolean' ? { preserveTransparency: source.preserveTransparency, collapseTransformation: source.collapseTransformation } : undefined;
-		layers.push({ ...(typeof source.effectsActive === 'boolean' ? { effectsActive: source.effectsActive } : {}), ...(compositing ? { compositing } : {}), ...(scene ? { scene } : {}), id: layerId, name: source.name, kind, sourceId: kind === 'composition' ? 'comp-' + String(source.source!.id) : kind === 'footage' ? 'footage-' + String(source.source!.id) : null,
+		layers.push({ ...(typeof source.effectsActive === 'boolean' && { effectsActive: source.effectsActive }), ...(compositing ? { compositing } : {}), ...(scene ? { scene } : {}), id: layerId, name: source.name, kind, sourceId: kind === 'composition' ? 'comp-' + String(source.source!.id) : kind === 'footage' ? 'footage-' + String(source.source!.id) : null,
 			parentId: source.parent ? id + '-layer-' + String(source.parent.index) : null, matte,
 			startTime: source.startTime, inPoint: source.inPoint, outPoint: source.outPoint, stretch: source.stretch,
 			enabled: source.enabled, threeD: source.threeDLayer === true || kind === 'camera' || kind === 'light', adjustment: source.adjustmentLayer === true,

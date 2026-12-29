@@ -14,9 +14,9 @@ export default class CheckAllBrowserReporter implements Reporter {
 	onTestEnd(test: TestCase, result: TestResult): void {
 		process.stdout.write(progressRecord({
 			type: 'end', id: test.id,
-			...(result.status !== test.expectedStatus && result.status !== 'skipped' ? {
+			...(result.status !== test.expectedStatus && result.status !== 'skipped' && {
 				failure: `${test.titlePath().filter(Boolean).join(' > ')}\n${result.errors.map(formatError).join('\n')}`,
-			} : {}),
+			}),
 		}));
 	}
 

@@ -70,7 +70,7 @@ export class PhotoLibraryDevelopWorkflowKernelV1<Profile extends PhotoDevelopPro
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
 	open(photoId: string, versionId?: string): Promise<null> {
-		return this.#run(() => ({ photoId: stableId(photoId), ...(versionId === undefined ? {} : { versionId: stableId(versionId) }) }), async (context, request) => {
+		return this.#run(() => ({ photoId: stableId(photoId), ...(versionId !== undefined && { versionId: stableId(versionId) }) }), async (context, request) => {
 			this.#publish({ visible: true, document: null, draft: null, dirty: false, receipt: null, notice: null });
 			const port = await this.#acquire(context); if (!port) return null;
 			const document = await (Reflect.apply(port.read, port, [{ schemaVersion: this.#schema, ...request }, { signal: context.signal }]) as Promise<PhotoDevelopDocumentForProfileV1<Profile>>); check(context.signal);

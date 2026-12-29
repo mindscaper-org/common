@@ -151,7 +151,7 @@ export function createDesktopNightlyTestsPlaywrightPlan({
 		PLAYWRIGHT_HTML_OPEN: 'never',
 		SCAPE_BROWSER_COVERAGE: '1',
 		SCAPE_BROWSER_COVERAGE_DIRECTORY: join(runRoot, 'coverage/v8-browser'),
-		...(esbuildBinaryPath === null ? {} : { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
+		...(esbuildBinaryPath !== null && { ESBUILD_BINARY_PATH: esbuildBinaryPath }),
 		SOUNDSCAPER_NIGHTLY_TESTS_BASE_URL: baseURL,
 		SOUNDSCAPER_NIGHTLY_TESTS_PAYLOAD_ROOT: payloadRoot,
 		SOUNDSCAPER_NIGHTLY_TESTS_RUN_ROOT: runRoot,
@@ -339,7 +339,7 @@ async function serveStaticRequest({ request, response, staticRoot }) {
 			'Content-Length': String(file.size),
 			'Content-Type': staticSiteContentType(extension),
 			'X-Content-Type-Options': 'nosniff',
-			...(file.relativePath === 'service-worker.js' ? { 'Service-Worker-Allowed': '/' } : {}),
+			...(file.relativePath === 'service-worker.js' && { 'Service-Worker-Allowed': '/' }),
 		};
 		response.writeHead(200, headers);
 		if (request.method === 'HEAD') {

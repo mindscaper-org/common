@@ -89,7 +89,7 @@ export function publishEvaluatedVideoPreviewFrame(
 				kind: 'framescaper-evaluated-video-preview-frame',
 				projectId: project.id,
 				projectRevision: project.revision,
-				...(project.primarySequenceId === undefined ? {} : { sequenceId: project.primarySequenceId }),
+				...(project.primarySequenceId !== undefined && { sequenceId: project.primarySequenceId }),
 				timelineFrame,
 				width: evaluated.width,
 				height: evaluated.height,

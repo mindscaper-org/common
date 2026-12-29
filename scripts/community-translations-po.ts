@@ -28,7 +28,7 @@ export function importTranslationPo(poContents: string | Buffer, manifestContent
 			const author: unknown = attribution ? JSON.parse(attribution.slice('Soundscaper-Contributor: '.length)) : undefined;
 			if (author !== undefined && typeof author !== 'string') throw new TypeError('PO entry contributor must be a string.');
 			entries.push({ ...baseline, translation, ...(entry.comments?.translator ? { note: entry.comments.translator } : {}),
-				...(typeof author === 'string' ? { contributor: author } : {}) });
+				...(typeof author === 'string' && { contributor: author }) });
 		}
 	}
 	return parseTranslationContribution({ version: 1, locale: snapshot.locale, snapshotId: snapshot.snapshotId,

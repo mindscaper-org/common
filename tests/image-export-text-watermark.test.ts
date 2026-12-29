@@ -17,7 +17,7 @@ import { restoreTestProperty } from './helpers/test-property-override.ts';
 const FONT = new Uint8Array(await readFile(new URL('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2', import.meta.url)));
 const TEXT = { schemaVersion: 1, text: 'Grüße © 2026', font: 'inter-600-latin', color: '#ffffff',
 	anchor: 'bottom-right', widthFraction: .5, marginFraction: .1, opacity: 1 } as const;
-const request = (text: unknown = TEXT, signal?: AbortSignal) => ({ text, width: 20, height: 10, ...(signal === undefined ? {} : { signal }) });
+const request = (text: unknown = TEXT, signal?: AbortSignal) => ({ text, width: 20, height: 10, ...(signal !== undefined && { signal }) });
 
 function harness() {
 	const calls: string[] = [], transports: Uint8Array<ArrayBuffer>[] = [], masks: Uint8ClampedArray<ArrayBuffer>[] = [];

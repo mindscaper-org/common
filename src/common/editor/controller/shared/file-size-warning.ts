@@ -53,7 +53,7 @@ export async function confirmFileSizeWarning(
 	if (!options.confirmFileSizeWarning) throw new FileSizeWarningRequiredError(warning);
 	const accepted = await options.confirmFileSizeWarning(warning, {
 		signal: options.signal,
-		...(options.approvalScope === undefined ? {} : { approvalScope: options.approvalScope }),
+		...(options.approvalScope !== undefined && { approvalScope: options.approvalScope }),
 	});
 	assertReady(options);
 	if (accepted !== true) {

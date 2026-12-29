@@ -361,7 +361,7 @@ export function createTimedRecordingService<TimerHandle>(
 		}
 		const recordingOptions: Readonly<TimedRecordingOptions> = Object.freeze({
 			...(options.trackId ? { trackId: String(options.trackId) } : {}),
-			...(endTimeMs !== undefined ? { endTimeMs } : {}),
+			...(endTimeMs !== undefined && { endTimeMs }),
 		});
 		if (state.timedRecording) cancelTimedRecording({ releaseInputs: false, status: false });
 		const generation = ++state.timedRecordingGeneration;
@@ -390,7 +390,7 @@ export function createTimedRecordingService<TimerHandle>(
 			await runtime.startRecording({
 				...(recordingOptions.trackId ? { trackId: recordingOptions.trackId } : {}),
 				timedStartTimeMs: startTimeMs,
-				...(endTimeMs !== undefined ? { timedEndTimeMs: endTimeMs } : {}),
+				...(endTimeMs !== undefined && { timedEndTimeMs: endTimeMs }),
 				timedGeneration: generation,
 				reusePreparedInputsOnly: true,
 			});
@@ -402,10 +402,10 @@ export function createTimedRecordingService<TimerHandle>(
 			return Object.freeze({
 				startTimeMs,
 				startTime: new Date(startTimeMs).toISOString(),
-				...(endTimeMs !== undefined ? {
+				...(endTimeMs !== undefined && {
 					endTimeMs,
 					endTime: new Date(endTimeMs).toISOString(),
-				} : {}),
+				}),
 				trackId: recordingOptions.trackId || null,
 			});
 		} catch (error) {

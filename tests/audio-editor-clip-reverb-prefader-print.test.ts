@@ -57,7 +57,7 @@ for (const state of ['wet', 'dry', 'disabled', 'effect-bypassed', 'rack-bypassed
 		const base = createSoundscaperProject({ sampleRate, sources: [mono, stereo],
 			clips: [{ id: 'mono-clip', sourceId: mono.id, durationFrames: monoFrames, effectsActive: state !== 'rack-bypassed',
 				effects: [{ ...createEffect('reverb', { enabled: state !== 'disabled', params: { duration: .05, mix: state === 'dry' ? 0 : .8 } }),
-					...(state === 'effect-bypassed' ? { bypassed: true } : {}) }] },
+					...(state === 'effect-bypassed' && { bypassed: true }) }] },
 				{ id: 'stereo-clip', sourceId: stereo.id, timelineStartFrame: stereoStart, durationFrames: stereoFrames }],
 			tracks: [{ id: 'voice', clipIds: ['mono-clip', 'stereo-clip'], gain: .5, pan: .3 }],
 		});

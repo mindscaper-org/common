@@ -315,7 +315,7 @@ export class FramescaperNativeProjectMediaAuthority {
 					plan: publication, currentPlanFingerprint: record.planFingerprint, finalized: true,
 					declaredByteLength: execution.receipt.byteLength,
 					declaredSha256: execution.receipt.sha256,
-					...('tree' in execution.receipt ? { tree: execution.receipt.tree } : {}),
+					...('tree' in execution.receipt && { tree: execution.receipt.tree }),
 				}, this.#options.publicationPortFor(root), this.#options.publicationFenceFor(record, root),
 				proxy ? (output) => this.#options.recordProxyOutput!(record, root, execution.receipt, output.identity) : undefined);
 			},

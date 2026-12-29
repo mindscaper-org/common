@@ -182,7 +182,7 @@ export function projectPluginScanForRenderer(result: HelperPluginScanResult): Re
 		detail: result.detail,
 		entries: Object.freeze(result.entries.map((entry) => Object.freeze({
 			stableId: entry.stableId,
-			...(entry.binaryArchitecture === undefined ? {} : { binaryArchitecture: entry.binaryArchitecture }),
+			...(entry.binaryArchitecture !== undefined && { binaryArchitecture: entry.binaryArchitecture }),
 			name: entry.name,
 			vendor: entry.vendor,
 			version: entry.version,
@@ -222,7 +222,7 @@ function validatePluginScanEntry(value: unknown, stableIds: Set<string>): Plugin
 	}
 	return Object.freeze({
 		stableId,
-		...(record.binaryArchitecture === undefined ? {} : { binaryArchitecture: enumValue(record.binaryArchitecture, ['ia32', 'x64', 'arm64'] as const, 'binary architecture') }),
+		...(record.binaryArchitecture !== undefined && { binaryArchitecture: enumValue(record.binaryArchitecture, ['ia32', 'x64', 'arm64'] as const, 'binary architecture') }),
 		name: boundedText(record.name, 'plug-in name'),
 		vendor: boundedText(record.vendor, 'plug-in vendor'),
 		version: boundedText(record.version, 'plug-in version'),

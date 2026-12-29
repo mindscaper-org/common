@@ -15,7 +15,7 @@ function projectDraft(mode: 'musical' | 'sampleLocked', size = 128) {
 		sampleRate: 48_000,
 		tempoMap: { mode, events: createFixtureArray(size, (index) => ({
 			id: `tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
-			...(mode === 'sampleLocked' ? { samplePosition: 24_000 * index } : {}),
+			...(mode === 'sampleLocked' && { samplePosition: 24_000 * index }),
 		})) },
 		signatureMap: { events: [{ id: 'signature-root', bar: 0, numerator: 4, denominator: 4 }] },
 	};

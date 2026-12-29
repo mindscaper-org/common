@@ -251,8 +251,8 @@ export async function checkLocales(options) {
 				orphaned: assessment.orphaned.length,
 				outdated: assessment.outdated,
 				invalid: null,
-				...(options.englishCopy === undefined ? { coverage: editorTranslationCoverage(assessment, englishCopy,
-					options.excludedKeys ?? MACHINE_TRANSLATION_EXCLUDED_KEYS) } : {}),
+				...(options.englishCopy === undefined && { coverage: editorTranslationCoverage(assessment, englishCopy,
+					options.excludedKeys ?? MACHINE_TRANSLATION_EXCLUDED_KEYS) }),
 			});
 		} catch (error) {
 			reports.push({ locale, present: true, model: null, current: 0, origins: { machine: 0, audacity: 0, human: 0 }, stale: 0, missing: 0, orphaned: 0, outdated: false, invalid: error.message });

@@ -168,7 +168,7 @@ function poolHarness(
 ) {
 	const workers: FakeWorker[] = [];
 	const pool = new NativeMediaHelperPool({
-		...(size === undefined ? {} : { size }),
+		...(size !== undefined && { size }),
 		createWorker(index) {
 			const worker = new FakeWorker(index);
 			workers.push(worker);

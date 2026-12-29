@@ -80,7 +80,7 @@ export function normalizeParameterAddress(value: unknown): ParameterAddress {
 			kind,
 			strip: normalizeStripRef(address.strip),
 			effectId: stableId(address.effectId, 'effect'),
-			...(elementId === undefined ? {} : { elementId }),
+			...(elementId !== undefined && { elementId }),
 			parameterId: stableId(address.parameterId, 'effect parameter'),
 		});
 	}

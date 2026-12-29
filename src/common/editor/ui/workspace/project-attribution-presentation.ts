@@ -86,14 +86,14 @@ function presentContribution(
 		name: origin.kind === 'freesound'
 			? origin.title ?? origin.originalFileName ?? source.sourceName
 			: origin.originalFileName ?? source.sourceName,
-		...(source.classification === 'derived' ? { modified: true } : {}),
-		...(origin.kind === 'freesound' ? {
+		...(source.classification === 'derived' && { modified: true }),
+		...(origin.kind === 'freesound' && {
 			url: origin.soundUrl,
 			creator: origin.creator,
 			creatorUrl: origin.creatorUrl,
 			licenseName: origin.license.name,
 			licenseUrl: origin.license.url,
-		} : {}),
+		}),
 		metadata: Object.freeze([
 			...presentOriginMetadata(origin),
 			...presentMetadata(contribution.metadata),

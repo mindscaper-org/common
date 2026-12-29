@@ -294,8 +294,8 @@ function buildTree(tokens, maxDepth) {
 		if (['attribute', 'data', 'blob'].includes(token.kind)) {
 			if (!nodes.length) throw new AudacityBinaryXmlError(`${token.kind} appears outside the root element.`, 'INVALID_DOCUMENT');
 			if (token.kind === 'attribute') nodes.at(-1).content.push({
-				kind: 'attribute', name: token.name, type: token.type, value: token.value, ...(token.digits == null ? {} : { digits: token.digits }),
-				...(token.valueOffset == null ? {} : { valueOffset: token.valueOffset }),
+				kind: 'attribute', name: token.name, type: token.type, value: token.value, ...(token.digits != null && { digits: token.digits }),
+				...(token.valueOffset != null && { valueOffset: token.valueOffset }),
 			});
 			else nodes.at(-1).content.push({ kind: token.kind, ...(token.name ? { name: token.name } : {}), value: cloneValue(token.value) });
 		}
@@ -380,7 +380,7 @@ function normalizeAttribute(value) {
 	if (field === FIELD.BOOL && typeof value.value !== 'boolean') {
 		throw new AudacityBinaryXmlError(`Audacity bool attribute ${value.name} must be boolean.`, 'INVALID_ATTRIBUTE_VALUE');
 	}
-	return { kind: 'attribute', name: requireName(value.name), type, value: value.value, ...(value.digits == null ? {} : { digits: value.digits }) };
+	return { kind: 'attribute', name: requireName(value.name), type, value: value.value, ...(value.digits != null && { digits: value.digits }) };
 }
 
 function normalizeContent(value) {

@@ -28,8 +28,8 @@ function project(edge: 'in' | 'out', shape: number | undefined) {
 		sources: [{ id: 'source', name: 'Voice.wav', storageKey: 'source', frameCount: 8000, channelCount: 1, sampleRate: 8000, originalSampleRate: 8000, sampleFormat: 'float32', chunkFrames: 8000 }],
 		tracks: [{ type: 'audio', id: 'voice', name: 'Voice', clipIds: ['clip'] }],
 		clips: [{ id: 'clip', sourceId: 'source', title: 'Voice', timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 8000, durationFrames: 8000,
-			...(edge === 'in' ? { fadeInFrames: 3200, ...(shape === undefined ? {} : { fadeInShape: shape }) }
-				: { fadeOutFrames: 3200, ...(shape === undefined ? {} : { fadeOutShape: shape }) }) }] });
+			...(edge === 'in' ? { fadeInFrames: 3200, ...(shape !== undefined && { fadeInShape: shape }) }
+				: { fadeOutFrames: 3200, ...(shape !== undefined && { fadeOutShape: shape }) }) }] });
 }
 
 for (const edge of ['in', 'out'] as const) test(`DAWproject discloses a constant-power fade-${edge} that reimports as linear`, async context => {

@@ -10,7 +10,7 @@ export function canonicalAudacityMusicalRoot(
 	return {
 		tempo: {
 			bpm,
-			...(timeSignature === undefined ? {} : { timeSignature: structuredClone(timeSignature) }),
+			...(timeSignature !== undefined && { timeSignature: structuredClone(timeSignature) }),
 		},
 		tempoMap: { mode: 'musical', events: [{
 			id: 'tempo-1', beat: { num: 0, den: 1 },

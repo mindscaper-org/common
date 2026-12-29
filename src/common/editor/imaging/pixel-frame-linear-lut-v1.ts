@@ -51,6 +51,6 @@ export async function writeLinearManagedGradeV1(gradeValue: unknown, descriptorV
 		check();
 	};
 	if (grade.lut === null) await write(null);
-	else await withCubeLutResourceV1({ reference: grade.lut, bytes, ...(signal === undefined ? {} : { signal }) }, async resource => { await write(resource.body); });
+	else await withCubeLutResourceV1({ reference: grade.lut, bytes, ...(signal !== undefined && { signal }) }, async resource => { await write(resource.body); });
 	check();
 }

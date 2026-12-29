@@ -120,7 +120,7 @@ function layer(value: unknown, name: string): ProductVideoVisualPreviewComposito
 		trackId,
 		trackIndex: Number(input.trackIndex),
 		entries: Object.freeze(entries),
-		...(effects === undefined ? {} : { effects: Object.freeze([...effects]) }),
+		...(effects !== undefined && { effects: Object.freeze([...effects]) }),
 	});
 }
 

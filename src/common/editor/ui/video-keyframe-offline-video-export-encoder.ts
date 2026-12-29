@@ -102,8 +102,7 @@ export async function preflightVideoKeyframeOfflineEncoder(
 	);
 	if (!request.audioMix) return;
 	const audio = await admitVideoKeyframeAudioInput(request.audioMix, {
-		...(request.encoderOptions.maximumAudioBytes === undefined
-			? {} : { maximumBytes: request.encoderOptions.maximumAudioBytes }),
+		...(request.encoderOptions.maximumAudioBytes !== undefined && { maximumBytes: request.encoderOptions.maximumAudioBytes }),
 		signal: request.signal,
 		assertCurrent: request.assertCurrent, confirmFileSizeWarning: request.confirmFileSizeWarning,
 	});
@@ -138,7 +137,7 @@ function webCodecsEncode(decision: VideoKeyframeOfflineWebCodecsDecision) {
 	return Object.freeze({
 		codec: decision.codec,
 		bitrate: decision.bitrate,
-		...(rgbaColorSpace === undefined ? {} : { rgbaColorSpace }),
+		...(rgbaColorSpace !== undefined && { rgbaColorSpace }),
 		...(decision.hardwareAcceleration ? { hardwareAcceleration: decision.hardwareAcceleration } : {}),
 		encoderClass,
 		videoFrameClass,

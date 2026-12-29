@@ -14,7 +14,7 @@ interface TestNode {
 }
 function graphContext() {
 	const param = (value: number): TestParam => ({ value, setValueAtTime(next) { this.value = next; } });
-	const node = (gain?: number): TestNode => ({ ...(gain === undefined ? {} : { gain: param(gain) }),
+	const node = (gain?: number): TestNode => ({ ...(gain !== undefined && { gain: param(gain) }),
 		connections: [], connect(to) { this.connections.push(to); return to; }, disconnect() {} });
 	return { sampleRate: 48_000, currentTime: 0, createGain: () => node(1),
 		createDelay: () => ({ ...node(), delayTime: param(0) }), createChannelSplitter: () => node(),

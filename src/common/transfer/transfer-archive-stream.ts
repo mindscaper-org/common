@@ -390,7 +390,7 @@ function downloadRecord(
 		byteLength: entry.byteLength,
 		outcome,
 		reason,
-		...(conversionReportFileName === undefined ? {} : { conversionReportFileName }),
+		...(conversionReportFileName !== undefined && { conversionReportFileName }),
 	});
 }
 

@@ -319,7 +319,7 @@ export function normalizeExportDialogAudioSettings(
 		const outputChannels = mapping === 'mono' ? 1 : mapping === 'stereo' ? 2 : channels ?? 2;
 		const rate = Number(constrainExportDialogSampleRate(projected.sampleRate, format, desktop));
 		return Object.freeze({ ...projected, channelMapping: mapping, dither: 'none',
-			...(channels !== null && channels > maximumChannels ? { binaural: false, earLayout: '' } : {}),
+			...(channels !== null && channels > maximumChannels && { binaural: false, earLayout: '' }),
 			sampleRate: String(fixedRate ?? sndfileRepresentableRate(format, rate, sampleFormat, outputChannels)),
 		});
 	}
@@ -337,8 +337,8 @@ export function normalizeExportDialogAudioSettings(
 		return Object.freeze({
 			...settings, channelMapping: mapping, dither: 'none',
 			sampleRate: constrainExportDialogSampleRate(settings.sampleRate, format, desktop),
-			...((format === 'aac-adts' || format === 'mp2-lsf') ? { bitRate: closestOption(settings.bitRate,
-				exportDialogBitRateOptions(format, desktop), Number(mediaExportDefaultBitRate(format))) } : {}),
+			...((format === 'aac-adts' || format === 'mp2-lsf') && { bitRate: closestOption(settings.bitRate,
+				exportDialogBitRateOptions(format, desktop), Number(mediaExportDefaultBitRate(format))) }),
 			...(spatial ? {} : { binaural: false, earLayout: '' }),
 		});
 	}

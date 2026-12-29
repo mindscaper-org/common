@@ -53,10 +53,9 @@ export function bindSoundscaperPersistentDeliverySave(
 			if (request.targetId !== target.claimId) throw new Error('Persistent delivery save target changed.');
 			return writer.beginWrite({
 				fileName,
-				...(request.size === undefined ? {} : { size: request.size }),
-				...(request.maximumSize === undefined ? {} : { maximumSize: request.maximumSize }),
-				...(request.finalPrefixByteLength === undefined ? {}
-					: { finalPrefixByteLength: request.finalPrefixByteLength }),
+				...(request.size !== undefined && { size: request.size }),
+				...(request.maximumSize !== undefined && { maximumSize: request.maximumSize }),
+				...(request.finalPrefixByteLength !== undefined && { finalPrefixByteLength: request.finalPrefixByteLength }),
 			});
 		},
 		writeChunk: (request: unknown) => writer.writeChunk(request),

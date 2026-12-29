@@ -306,7 +306,7 @@ function buildTrack(
 		metadata: {
 			[OTIO_METADATA_NAMESPACE]: {
 				trackId: walk.id,
-				...(laneCount > 1 ? { overlapLane: lane } : {}),
+				...(laneCount > 1 && { overlapLane: lane }),
 			},
 		},
 	};
@@ -394,7 +394,7 @@ function buildClip(
 				metadata: { [OTIO_METADATA_NAMESPACE]: {
 					sourceId, sourceName: String(source.name ?? ''), addressing: 'managed-storage-key',
 					...(cameraTimecode ? { sourceDropFrame: cameraTimecode.dropFrame } : {}),
-					...(extent?.kind === 'audio' ? { audioGeometry: { sampleRate: extent.rate.num, channelCount: extent.channelCount } } : {}),
+					...(extent?.kind === 'audio' && { audioGeometry: { sampleRate: extent.rate.num, channelCount: extent.channelCount } }),
 				} },
 			}
 			: { OTIO_SCHEMA: 'MissingReference.1', name: sourceId, metadata: {} },

@@ -27,7 +27,7 @@ export async function tryPrepareCoalescedEffectContext(target: ContextTarget, be
 		channels: channels.map((channel) => channel.slice(start, end)),
 		context: {
 			beforeChannels: channels.map((channel) => channel.slice(0, start)),
-			...(afterFrames > 0 ? { afterChannels: channels.map((channel) => channel.slice(end)) } : {}),
+			...(afterFrames > 0 && { afterChannels: channels.map((channel) => channel.slice(end)) }),
 		},
 	};
 }

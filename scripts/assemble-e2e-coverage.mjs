@@ -11,7 +11,7 @@ const result = assembleE2ECoverageCapture({
 	repositoryRoot,
 	runRoots: runRoots.map((path) => resolve(path)),
 	nodeEvidenceRoots: nodeEvidenceRoots.map((path) => resolve(path)),
-	...(output === null ? {} : { outputRoot: resolve(output) }),
+	...(output !== null && { outputRoot: resolve(output) }),
 });
 
 process.stdout.write(

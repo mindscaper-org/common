@@ -120,11 +120,11 @@ export function createTrackDuplicationService(dependencies: TrackDuplicationServ
 				id: nextClipId,
 				avLinkId: null,
 				groupId,
-				...(clip.kind === 'video' ? {
+				...(clip.kind === 'video' && {
 					videoEffects: dependencies.cloneVideoEffects(clip.videoEffects || [], {
 						regenerateIds: true,
 					}),
-				} : {}),
+				}),
 			}));
 		}
 		commands.push(...duplicateTrackTakeGroupCommands(project, track.id, trackId, dependencies.createId));

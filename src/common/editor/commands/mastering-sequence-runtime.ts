@@ -89,9 +89,9 @@ export function createMasteringSequenceRuntimeHandlers(): Readonly<MasteringSequ
 		'mastering-sequence/entry-timing': (projectValue, command) => editSequence(
 			projectValue, command.sequenceId,
 			(sequence) => setMasteringSequenceEntryTiming(sequence, nonEmptyString(command.entryId, 'entry ID'), {
-				...(command.gapBeforeFrames === undefined ? {} : { gapBeforeFrames: command.gapBeforeFrames }),
-				...(command.fadeInFrames === undefined ? {} : { fadeInFrames: command.fadeInFrames }),
-				...(command.fadeOutFrames === undefined ? {} : { fadeOutFrames: command.fadeOutFrames }),
+				...(command.gapBeforeFrames !== undefined && { gapBeforeFrames: command.gapBeforeFrames }),
+				...(command.fadeInFrames !== undefined && { fadeInFrames: command.fadeInFrames }),
+				...(command.fadeOutFrames !== undefined && { fadeOutFrames: command.fadeOutFrames }),
 			}),
 		),
 	});

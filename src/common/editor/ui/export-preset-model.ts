@@ -419,7 +419,7 @@ export function dialogSettingsFromPreset(
 	const patch: Record<string, unknown> = {
 		format: dialogFormatFromPreset(preset),
 		...(preset.kind === 'video' ? VIDEO_PRESET_DIALOG_DEFAULTS : AUDIO_PRESET_DIALOG_DEFAULTS),
-		...(preset.kind === 'video' ? {} : { bitRateMode: impliedBitRateMode(preset.settings) }),
+		...(preset.kind !== 'video' && { bitRateMode: impliedBitRateMode(preset.settings) }),
 	};
 	if (preset.kind === 'audio') {
 		const descriptor = getMediaExportFormat(preset.format) as Readonly<{ defaults?: Readonly<Record<string, unknown>> }>;

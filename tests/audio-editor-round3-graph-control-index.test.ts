@@ -69,9 +69,9 @@ test('prepared edge geometry matches direct lookup semantics for every destinati
 	];
 	for (const destination of destinations) {
 		const edge: MixerEdgeV21 = { ...graph.edges[0]!, destination,
-			...(destination.kind === 'effect-sidechain' ? {
+			...(destination.kind === 'effect-sidechain' && {
 				kind: 'sidechain', source: { kind: 'track', id: 'two' },
-			} : {}),
+			}),
 		};
 		assert.equal(prepared.destinationWidth(edge), edgeDestinationWidth(edge, project.mixer, project.tracks, widths, project.masterChannels));
 	}

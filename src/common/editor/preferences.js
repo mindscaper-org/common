@@ -368,7 +368,7 @@ export function updateCustomAudioEditorWorkspace(preferences, workspaceId, chang
 	const custom = clone(preferences.workspace.custom);
 	custom[index] = {
 		...custom[index],
-		...(changes.name === undefined ? {} : { name: nonEmptyString(changes.name, 'custom workspace name') }),
+		...(changes.name !== undefined && { name: nonEmptyString(changes.name, 'custom workspace name') }),
 		layout: clone(changes.layout || {
 			toolbars: preferences.workspace.toolbars,
 			toolbarButtons: preferences.workspace.toolbarButtons,

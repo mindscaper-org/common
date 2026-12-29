@@ -156,7 +156,7 @@ async function startActiveFramescaperNativeMediaRuntime(
 	}
 	const workers: RuntimeWorker[] = [];
 	const pool = new NativeMediaHelperPool({
-		...(options.size === undefined ? {} : { size: options.size }),
+		...(options.size !== undefined && { size: options.size }),
 		createWorker(index) {
 			let currentDescriptor = availability.descriptor;
 			const supervisor = new HelperSupervisor({

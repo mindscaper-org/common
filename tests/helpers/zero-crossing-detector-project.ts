@@ -19,11 +19,11 @@ export function zeroCrossingDetectorProject(position: 'pre-fader' | 'post-fader'
 	const key = createAudioTrack({ id: 'key', name: 'Key', clipIds: ['key-clip'], mute: mode === 'leaf' });
 	let authored = createSoundscaperProject({ id: `zero-key-${position}-${mode}`, sampleRate, sources, clips,
 		tracks: mode === 'folder' ? [key, programme] : [programme, key],
-		...(mode === 'folder' ? { trackFolders: [{ id: 'key-folder', name: 'Key folder', mute: true }],
+		...(mode === 'folder' && { trackFolders: [{ id: 'key-folder', name: 'Key folder', mute: true }],
 			primarySequenceId: 'main', sequences: [{ id: 'main', trackNodes: [
 				{ kind: 'folder', id: 'key-folder' }, { kind: 'track', id: 'key', parentFolderId: 'key-folder' },
 				{ kind: 'track', id: 'programme' },
-			] }] } : {}),
+			] }] }),
 	});
 	authored = createSoundscaperProject({ ...authored, mixer: { ...authored.mixer,
 		vcas: mode === 'vca' ? [{ id: 'shared-vca', name: 'Shared VCA', gain: .5, mute: true,

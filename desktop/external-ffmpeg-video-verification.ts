@@ -196,9 +196,8 @@ async function verifyFormat(
 			workingDirectory: scratchDirectory,
 			environment: options.environment ?? processEnvironment(),
 			signal: controller.signal,
-			...(options.terminationGraceMs === undefined
-				? {} : { terminationGraceMs: options.terminationGraceMs }),
-			...(options.killWaitMs === undefined ? {} : { killWaitMs: options.killWaitMs }),
+			...(options.terminationGraceMs !== undefined && { terminationGraceMs: options.terminationGraceMs }),
+			...(options.killWaitMs !== undefined && { killWaitMs: options.killWaitMs }),
 		}));
 		throwIfAborted(options.signal);
 	} finally {

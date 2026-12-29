@@ -131,7 +131,7 @@ export function createVideoRetimeOutputCadence(
 		sequenceRate,
 		outputRate,
 		outputFrameCount,
-		...(sequenceGrid === null ? {} : { sequenceGrid }),
+		...(sequenceGrid !== null && { sequenceGrid }),
 		frameAt,
 		localCellAt,
 	});

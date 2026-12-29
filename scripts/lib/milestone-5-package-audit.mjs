@@ -86,7 +86,7 @@ export function assessMilestone5PackageAudit(inputs, productIdsValue = MILESTONE
 			kind: 'package',
 			productId: inputs.packageAudit.productId,
 			targetId: inputs.packageAudit.targetId,
-			...(inputs.nightly === true ? { channel: 'nightly' } : {}),
+			...(inputs.nightly === true && { channel: 'nightly' }),
 		} : { kind: 'engineering-inputs' },
 		repositoryInputsVerified,
 		sourceInputsVerified: sourceInputsAudited,

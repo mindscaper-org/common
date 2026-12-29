@@ -50,8 +50,8 @@ export function portableLimit(args, opfs, boundedMemory = false) {
 		opfs,
 		mobile: args.mobile,
 		deviceMemory: args.deviceMemory,
-		...(args.quota == null ? {} : { quota: args.quota }),
-		...(args.usage == null ? {} : { usage: args.usage }),
+		...(args.quota != null && { quota: args.quota }),
+		...(args.usage != null && { usage: args.usage }),
 		workingBytes: args.workingBytes,
 	});
 	if (!boundedMemory && args.fileSizeWarningApproved === true && Number.isSafeInteger(args.maxBytes) && args.maxBytes > 0) {
@@ -250,7 +250,7 @@ export function projectDescriptor(entry) {
 		sourceGeneration: entry.sourceGeneration || null,
 		targetGeneration: entry.targetGeneration || 'aup4',
 		backend: entry.backend,
-		...(entry.boundedMemory === true ? { boundedMemory: true } : {}),
+		...(entry.boundedMemory === true && { boundedMemory: true }),
 		readOnly: Boolean(entry.readOnly),
 		...(Number.isFinite(entry.portableLimit) ? { portableLimit: entry.portableLimit } : {}),
 	};

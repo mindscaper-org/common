@@ -283,7 +283,7 @@ function describeBackendInventory(addon, backend) {
 			handle,
 			label: clampWireText(label, NATIVE_AUDIO_INVENTORY_BOUNDS.textBytes),
 			direction: device.direction,
-			...(typeof isDefault === 'boolean' ? { isDefault } : {}),
+			...(typeof isDefault === 'boolean' && { isDefault }),
 		};
 		devices.push(Number.isSafeInteger(device.channelCount) && device.channelCount > 0
 			? { ...described, channelCount: device.channelCount }

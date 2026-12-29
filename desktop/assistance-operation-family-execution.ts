@@ -131,9 +131,7 @@ export async function executeAssistanceOperationWithRuntimeFamily(
 		settings: Object.freeze({
 			schemaVersion: 1,
 			operation: options.request.operation,
-			...(options.request.operation === 'speech-recognition'
-				? { language: options.request.settings?.language ?? 'auto' }
-				: {}),
+			...(options.request.operation === 'speech-recognition' && { language: options.request.settings?.language ?? 'auto' }),
 			...(options.request.operation === 'text-to-speech'
 				? { language: options.request.settings.language,
 					voice: options.request.settings.voice, speed: options.request.settings.speed }

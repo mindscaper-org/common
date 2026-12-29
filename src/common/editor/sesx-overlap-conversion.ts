@@ -70,8 +70,7 @@ function fragmentClip(original: SesxImportedClip, start: number, end: number, id
 	return {
 		...original, id, timelineStartFrame: start, sourceStartFrame: original.sourceStartFrame + offset,
 		sourceDurationFrames: duration, durationFrames: duration, fadeInFrames: 0, fadeOutFrames: 0,
-		...(original.fadeInFrames > 0 || original.fadeOutFrames > 0
-			? { envelope: fragmentEnvelope(original, offset, duration) } : {}),
+		...((original.fadeInFrames > 0 || original.fadeOutFrames > 0) && { envelope: fragmentEnvelope(original, offset, duration) }),
 	};
 }
 

@@ -15,8 +15,8 @@ for (const scope of ['track', 'master'] as const) {
 		const envelope = [{ frame: 12_000, value: 1 }, { frame: 24_000, value: 0.2 }];
 		const decoded = createAudioEditorProjectV17({
 			id: 'native-envelope', tracks: [createAudioTrack({ id: 'voice', gain: 0.5,
-				...(scope === 'track' ? { envelope } : {}) })],
-			master: { gain: 0.25, ...(scope === 'master' ? { envelope } : {}) },
+				...(scope === 'track' && { envelope }) })],
+			master: { gain: 0.25, ...(scope === 'master' && { envelope }) },
 		});
 		const original = structuredClone(decoded);
 		const imported = importSoundscaperAudacityProject(decoded);

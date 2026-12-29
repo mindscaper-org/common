@@ -41,7 +41,7 @@ export function readMotionAeHostProperty(
 		if (matchName === 'ADBE Mask Atom' && host.mask) return { kind, name, matchName, children, mask: host.mask(property) };
 		if (matchName.indexOf('ADBE Vector ') === 0 || matchName === 'ADBE Gaussian Blur 2') {
 			const style = matchName.indexOf('ADBE Vector ') === 0 ? host.vector?.(property) : undefined;
-			return { kind, name, matchName, children, ...(property.canSetEnabled === true && typeof property.enabled === 'boolean' ? { enabled: property.enabled } : {}), ...(style ? { vectorStyle: style } : {}) };
+			return { kind, name, matchName, children, ...(property.canSetEnabled === true && typeof property.enabled === 'boolean' && { enabled: property.enabled }), ...(style ? { vectorStyle: style } : {}) };
 		}
 		return { kind, name, matchName, children };
 	}
@@ -72,7 +72,7 @@ export function readMotionAeHostProperty(
 	const base = property.valueAtTime(0, true);
 	if (kind === 'numeric') {
 		const authored: Extract<MotionAeProperty, { kind: 'numeric' }> = { kind, name, matchName, value: copyNumbers(base), spatial, keys: readKeys(copyNumbers), expression,
-			...(matchName === 'ADBE Position' && property.isSeparationLeader === true && typeof property.dimensionsSeparated === 'boolean' ? { dimensionsSeparated: property.dimensionsSeparated } : {}) };
+			...(matchName === 'ADBE Position' && property.isSeparationLeader === true && typeof property.dimensionsSeparated === 'boolean' && { dimensionsSeparated: property.dimensionsSeparated }) };
 		if (host.sampling && authored.dimensionsSeparated !== true && (count > 0 || expression?.enabled)) {
 			try { return sampleMotionAeNumericProperty(authored, property, host.sampling, host.checkCancelled, layerId, path, report, budget); }
 			catch (error) {

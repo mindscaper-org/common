@@ -30,7 +30,7 @@ export function createMidiTrack(options: MidiTrackOptions = {}, projectSampleRat
 	return withMidiTrackData(createAudioTrack({ height: 142, ...audioOptions }, projectSampleRate), {
 		version: 1,
 		instrument, channel,
-		...(program === undefined ? {} : { program }),
+		...(program !== undefined && { program }),
 	});
 }
 
@@ -40,6 +40,6 @@ export function createMidiClip(options: MidiClipOptions): AudioClipLeaf {
 	return withMidiClipData(createAudioClip(audioOptions), {
 		version: 1,
 		notes,
-		...(interchange === undefined ? {} : { interchange }),
+		...(interchange !== undefined && { interchange }),
 	}, compactScore);
 }

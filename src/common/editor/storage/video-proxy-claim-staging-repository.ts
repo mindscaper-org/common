@@ -280,7 +280,7 @@ export class VideoProxyClaimStagingRepository {
 				if (state.claim.expiresAt <= now) throw new Error('The video proxy claim generation expired.');
 				const next = normalizeVideoProxyClaimRecord({
 					...state.claim,
-					...(status === null ? {} : { status }),
+					...(status !== null && { status }),
 					updatedAt: Math.max(state.claim.updatedAt, now),
 					expiresAt: videoProxyClaimExpiry(now),
 				});

@@ -99,7 +99,7 @@ export function effectParameterInventory(
 		elementId?: string,
 	): void => {
 		const address = normalizeParameterAddress({
-			kind: 'effect', strip, effectId, ...(elementId === undefined ? {} : { elementId }), parameterId,
+			kind: 'effect', strip, effectId, ...(elementId !== undefined && { elementId }), parameterId,
 		});
 		const latencyChanging = elementId === undefined && definition.taper !== 'discrete' && parameterChangesLatency(
 			type, effect.params, parameterId, minimum, maximum, rate,

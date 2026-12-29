@@ -22,11 +22,11 @@ for (const [source, microphone] of [['display', 'missing'], ['display', 'denied'
 		let deviceInventories = 0;
 		let displayRequests = 0;
 		const mediaDevices = {
-			...(microphone !== 'missing' ? { async getUserMedia() {
+			...(microphone !== 'missing' && { async getUserMedia() {
 				hardwareRequests += 1;
 				if (microphone === 'denied') throw new DOMException('Permission denied.', 'NotAllowedError');
 				return createMockStream([createMockTrack('audio', { channelCount: 1 })]);
-			} } : {}),
+			} }),
 			async getDisplayMedia() {
 				displayRequests += 1;
 				return createMockStream([createMockTrack('audio', { channelCount: 1 }), createMockTrack('video')]);

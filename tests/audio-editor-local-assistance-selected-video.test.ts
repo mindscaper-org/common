@@ -478,7 +478,7 @@ function videoFixture(
 				type: 'application/vnd.soundscaper.frame-pack',
 			});
 		},
-		...(maximumInputBytes === undefined ? {} : { maximumInputBytes }),
+		...(maximumInputBytes !== undefined && { maximumInputBytes }),
 	});
 	return { accurateRequests, visualRequests, events, preparation };
 }

@@ -441,7 +441,7 @@ export function validateFramescaperDesktopExactBody(
 	}
 	const result: FramescaperDesktopExactBodyDescriptor = {
 		kind, encoding,
-		...(kind === 'video-proxy' ? { bindingId: text(record.bindingId, 'binding id') } : {}),
+		...(kind === 'video-proxy' && { bindingId: text(record.bindingId, 'binding id') }),
 		sourceId: text(record.sourceId, 'source id'), storageKey: text(record.storageKey, 'storage key'),
 		mimeType: text(record.mimeType, 'MIME type'), byteLength: positive(record.byteLength, 'body length'),
 		sha256: digest(record.sha256, 'body'),

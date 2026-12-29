@@ -325,7 +325,7 @@ export default function FramescaperFinishingDialog({
 			try { chain = createFramescaperDialogueChain({
 				id: createStableId('dialogue'),
 				sampleRate: projectSampleRate(project),
-				...(profile === null ? {} : { noiseReduction: { profile } }),
+				...(profile !== null && { noiseReduction: { profile } }),
 			}); } catch (cause) { throw noiseProfileFailure(cause); }
 			return controller.actions.edit.commit(createFramescaperDialogueChainAddCommand(
 				{ scope: 'track', trackId: selectedTrackId }, chain,

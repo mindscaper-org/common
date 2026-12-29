@@ -212,7 +212,7 @@ test('each fit states the operation that reaches the canvas, and contain states 
 	const operations = (fit) => createVideoExportPlan(project(), {
 		includeAudio: false,
 		range: { startFrame: 0, endFrame: 1_000 },
-		canvas: { size: { width: 1_080, height: 1_920 }, ...(fit === undefined ? {} : { fit }) },
+		canvas: { size: { width: 1_080, height: 1_920 }, ...(fit !== undefined && { fit }) },
 	}).filterPlan.intervals[0].layers[0].clips[0].operations.filter(
 		({ name }) => name === 'scale' || name === 'pad' || name === 'crop',
 	);

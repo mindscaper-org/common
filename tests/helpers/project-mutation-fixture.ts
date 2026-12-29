@@ -112,7 +112,7 @@ export function mutationFixture(overrides: FixtureOverrides = {}) {
 		setHistory,
 		executeEditorCommand: (value, command, options) => overrides.executeHistory?.(value, snapshotInertEditorCommand(command), options) ?? value,
 		applyEditorCommand: overrides.applyCommand || ((value) => value),
-		...(overrides.macroHistory === false ? {} : {
+		...(overrides.macroHistory !== false && {
 			collapseEditorHistory: overrides.collapseHistory
 				|| ((value: TestHistory, depth: number) => ({ ...value, undo: value.undo.slice(0, depth).concat('macro') })),
 			rollbackEditorHistory: overrides.rollbackHistory

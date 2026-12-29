@@ -105,7 +105,7 @@ export function createExportDialogRequest(settings, options = {}) {
 			...(audioLayout ? { audioLayout } : {}),
 			...(settings.videoAudioCodec === 'ac3' && (format === 'mp4' || format === 'mov') && includeAudio
 				? { audioCodec: 'ac3' } : {}),
-			...(!includeAudio ? { includeAudio: false } : {}),
+			...(!includeAudio && { includeAudio: false }),
 			...(captions ? { captions } : {}),
 		};
 	}
@@ -115,7 +115,7 @@ export function createExportDialogRequest(settings, options = {}) {
 		? withoutSynthesizedBextReference(bext) : bext;
 	return {
 		mode: settings.format === 'bw64' ? 'mix' : settings.mode,
-		...(settings.mode === 'chapters' ? { chapterSource: settings.chapterSource === 'markers' ? 'markers' : 'labels' } : {}),
+		...(settings.mode === 'chapters' && { chapterSource: settings.chapterSource === 'markers' ? 'markers' : 'labels' }),
 		...(settings.mode === 'chapters' && settings.chapterSource !== 'markers' && settings.chapterLabelTrackId
 			? { chapterLabelTrackId: settings.chapterLabelTrackId } : {}),
 		range,
@@ -123,18 +123,18 @@ export function createExportDialogRequest(settings, options = {}) {
 		...(['bwf', 'bw64'].includes(settings.format) ? { bext: masteringBext } : {}),
 		...(settings.format === 'bw64' || settings.earLayout ? { adm: options.adm ?? settings.adm } : {}),
 		sampleFormat: settings.sampleFormat,
-		...(settings.format === 'raw' ? { byteOrder: settings.byteOrder } : {}),
+		...(settings.format === 'raw' && { byteOrder: settings.byteOrder }),
 		bitDepth: Number(settings.sampleFormat.replace(/\D/g, '')) || undefined,
 		floatingPoint,
 		bitRate: mediaExportDefaultBitRate(settings.format) !== undefined ? Number(settings.bitRate) : undefined,
 		/* MP3 states every mode's own value so the encoder can pick the named one. */
-		...(settings.format === 'mp3' ? {
+		...(settings.format === 'mp3' && {
 			bitRateMode: settings.bitRateMode || 'preset',
 			bitRatePreset: statedNumber(settings.bitRatePreset, 2),
 			vbrQuality: statedNumber(settings.vbrQuality, 2),
 			averageBitRate: statedNumber(settings.averageBitRate, 192),
-		} : {}),
-		...(settings.format === 'opus' ? { vbrMode: settings.vbrMode || 'on' } : {}),
+		}),
+		...(settings.format === 'opus' && { vbrMode: settings.vbrMode || 'on' }),
 		quality: settings.format === 'ogg-vorbis' ? Number(settings.quality) : undefined,
 		compressionLevel: ['flac', 'wavpack'].includes(settings.format) ? Number(settings.compressionLevel) : undefined,
 		sampleRate: Number(settings.sampleRate),
@@ -145,7 +145,7 @@ export function createExportDialogRequest(settings, options = {}) {
 		mimeType: settings.customMimeType,
 		customArguments: settings.customArguments.split(/\r?\n/).map((argument) => argument.trim()).filter(Boolean),
 		includeTail: settings.mode === 'clips' || (settings.range === 'loop' && settings.renderAsLoop) ? false : settings.includeTail,
-		...(settings.range === 'loop' && settings.mode === 'mix' && settings.renderAsLoop === true ? { renderAsLoop: true } : {}),
+		...(settings.range === 'loop' && settings.mode === 'mix' && settings.renderAsLoop === true && { renderAsLoop: true }),
 		...exportDialogEmbeddedChapterRequest(settings, options.project),
 		// Stated only when a target was chosen: there is no default target, and an
 		// untouched dialog must keep producing the request it always produced.

@@ -301,7 +301,7 @@ export function applyManagedSdrGradeStackLinearPixelV1(request: Readonly<{
 	return applyPreparedManagedSdrGradeStackLinearPixelV1(prepareManagedSdrGradeStackV1({
 		interpretation: request?.interpretation,
 		grades: request?.grades,
-		...(request?.luts === undefined ? {} : { luts: request.luts }),
+		...(request?.luts !== undefined && { luts: request.luts }),
 	}), request?.rgba);
 }
 
@@ -329,7 +329,7 @@ export function applyManagedSdrCanvasReadbackGradeStackLinearPixelV1(request: Re
 		decoding: 'canvas-readback',
 		interpretation: request?.interpretation,
 		grades: request?.grades,
-		...(request?.luts === undefined ? {} : { luts: request.luts }),
+		...(request?.luts !== undefined && { luts: request.luts }),
 	}), request?.rgba);
 }
 
@@ -342,7 +342,7 @@ export function applyManagedSdrLinearGradeStackPixelV1(request: Readonly<{
 	return applyPreparedManagedSdrGradeStackLinearPixelV1(prepareManagedSdrGradeStackV1({
 		decoding: 'linear',
 		grades: request?.grades,
-		...(request?.luts === undefined ? {} : { luts: request.luts }),
+		...(request?.luts !== undefined && { luts: request.luts }),
 	}), request?.rgba);
 }
 

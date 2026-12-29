@@ -31,7 +31,7 @@ export function createElectronEditingFailureReport(
 function failureDetails(error: unknown): FailureDetails {
 	if (error instanceof Error) {
 		const { name, message, stack } = error;
-		return { name, message, ...(typeof stack === 'string' ? { stack } : {}) };
+		return { name, message, ...(typeof stack === 'string' && { stack }) };
 	}
 	let message: string;
 	try { message = String(error); }

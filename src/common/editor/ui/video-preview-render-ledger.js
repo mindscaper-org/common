@@ -127,7 +127,7 @@ export function completeVideoPreviewRenderLedger(
 		rendererStatus,
 		renderedEntryCount,
 		effects,
-		...(composition == null ? {} : { composition }),
+		...(composition != null && { composition }),
 	});
 }
 

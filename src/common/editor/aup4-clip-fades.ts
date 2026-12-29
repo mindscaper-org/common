@@ -23,8 +23,8 @@ export function readAup4ClipFades(node: unknown, sampleRate: number, duration: n
 	const inShape = readShape('fadeInType');
 	const outShape = readShape('fadeOutType');
 	return {
-		...(incoming > 0 ? { fadeInFrames: incoming, ...(inShape === undefined ? {} : { fadeInShape: inShape }) } : {}),
-		...(outgoing > 0 ? { fadeOutFrames: outgoing, ...(outShape === undefined ? {} : { fadeOutShape: outShape }) } : {}),
+		...(incoming > 0 && { fadeInFrames: incoming, ...(inShape === undefined ? {} : { fadeInShape: inShape }) }),
+		...(outgoing > 0 && { fadeOutFrames: outgoing, ...(outShape === undefined ? {} : { fadeOutShape: outShape }) }),
 	};
 
 	function readLength(name: string, limit: number): number {

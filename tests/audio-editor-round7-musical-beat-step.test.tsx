@@ -14,7 +14,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 for (const mode of ['musical', 'sampleLocked'] as const) test(`native beat stepping crosses back through a ${mode} bar with a changed meter`, async () => {
 	const project: MusicalTimeCodeProject = { sampleRate: 48000,
 		tempoMap: { mode, events: [{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 },
-			...(mode === 'sampleLocked' ? { samplePosition: secondsToSampleFrame(0, 48000) } : {}) }] },
+			...(mode === 'sampleLocked' && { samplePosition: secondsToSampleFrame(0, 48000) }) }] },
 		signatureMap: { events: [{ bar: 0, numerator: 4, denominator: 4 }, { bar: 1, numerator: 3, denominator: 8 }] },
 	};
 	const dom = installReactTestDom();

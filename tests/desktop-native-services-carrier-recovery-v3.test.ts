@@ -65,8 +65,7 @@ function record(taskKind: 'encoded-export' | 'image-sequence-export' | 'proxy-ge
 			? 'renders/output-png' : 'renders/output.mov',
 		reservations: { cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 1024,
 			minimumFreeBytes: 0, hardwareBackend: null },
-		...(taskKind === 'image-sequence-export'
-			? { recoveryClass: 'verified-frame-checkpoint' as const } : {}),
+		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' as const }),
 		position: 0, createdAtMs: 1,
 	});
 }

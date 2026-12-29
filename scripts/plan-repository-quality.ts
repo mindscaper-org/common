@@ -28,10 +28,10 @@ export function repositoryProductPlan(root: string, product: string): Repository
 	return {
 		...plan,
 		productGate: true,
-		...(product === 'soundscaper' ? {
+		...(product === 'soundscaper' && {
 			products: [product],
 			browserTests: plan.browserTests.filter(file => !usesPeerBrowserSite(root, file)),
-		} : {}),
+		}),
 	};
 }
 

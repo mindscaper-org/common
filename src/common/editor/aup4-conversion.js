@@ -290,7 +290,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 		const name = String(audacityXmlAttribute(group[0], 'name', `Track ${trackIndex + 1}`));
 		const faderGroup = usesMixerGain && clipIds.length ? {
 			id: idFactory('group-bus'), name: name.trim() || `Track ${trackIndex + 1}`, gain: groupGain,
-			...(outputLevel > 1 ? { envelope: [{ frame: 0, value: outputLevel }] } : {}),
+			...(outputLevel > 1 && { envelope: [{ frame: 0, value: outputLevel }] }),
 		} : null;
 		const followingGroupId = faderGroup && outputLevel > AUP4_EDITOR_TRACK_GAIN_LIMIT ? idFactory('group-bus') : null;
 		if (faderGroup) {
@@ -304,7 +304,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			addAup4CompatibilityItem(compatibilityReport, {
 				code: 'TRACK_FADER_GAIN_CONVERTED', severity: 'warning', disposition: 'converted',
 				scope: { kind: 'track', trackId, trackIndex }, data: { authoredGain: importedGain, trackGain,
-					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain, ...(outputLevel > 1 ? { outputLevel } : {}) } : { clipGain }) },
+					...(retainEmptyTrackGain ? {} : faderGroup ? { groupGain, ...(outputLevel > 1 && { outputLevel }) } : { clipGain }) },
 				message: retainEmptyTrackGain ? 'The empty track uses the editor fader limit. Its original fader is retained in project metadata.'
 					: faderGroup ? 'Track gain above the editor fader range is preserved after the track fader and any track effects through gain-only mixer routing.'
 					: 'Track gain above the native fader range is preserved by combining track and clip gains.',
@@ -342,7 +342,7 @@ export async function decodeAudacityProjectTree(root, loadBlock, options = {}) {
 			opaqueExtensions: {
 				...(retainEmptyTrackGain ? { aup4EmptyTrackGain: importedGain } : {}),
 				...(faderGroup ? { aup4PostRackFader: { ownerTrackId: trackId, groupId: faderGroup.id, groupName: faderGroup.name,
-					...(outputLevel > 1 ? { outputLevel } : {}), ...(followingGroupId ? { followingGroupId } : {}) } } : {}),
+					...(outputLevel > 1 && { outputLevel }), ...(followingGroupId ? { followingGroupId } : {}) } } : {}),
 				aup4WaveTracks: group.map(opaqueWaveTrackNode),
 				aup4TrackColor: {
 					value: integerInRange(audacityXmlAttribute(group[0], 'colorindex', 0), 0, 0x7fff_ffff, 0),

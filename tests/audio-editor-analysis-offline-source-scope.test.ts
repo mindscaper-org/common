@@ -32,7 +32,7 @@ async function openAnalysisProject(context: TestContext, {
 		})),
 		tracks: inputs.filter(({ id }) => id !== 'other' || !laterOnProgramme).map(({ id }) => ({
 			id, name: id, clipIds: id === 'programme' && laterOnProgramme ? ['programme-clip', 'other-clip'] : [`${id}-clip`],
-			...(id === 'programme' ? { color: 'orange' } : {}),
+			...(id === 'programme' && { color: 'orange' }),
 			...(withDetector && id === 'programme' ? { effectsActive: true, effects: [createEffect('gate', {
 				id: 'gate', params: { threshold: -35, attack: 0, hold: 1, release: .01, rangeDb: -80 },
 			})] } : {}),

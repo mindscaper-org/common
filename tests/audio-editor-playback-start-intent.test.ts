@@ -30,7 +30,7 @@ for (const action of ['stop', 'pause', 'seek', 'load'] as const) test(`${action}
 	f.context.resume = async () => { entered.resolve(); await ready.promise; f.context.state = 'running'; };
 	t.after(() => { ready.resolve(); });
 	const pending = f.engine.play(); await entered.promise;
-	const next = { ...f.project, master: { ...f.project.master, gain: .9 }, ...(action === 'load' ? { id: 'replacement' } : {}) };
+	const next = { ...f.project, master: { ...f.project.master, gain: .9 }, ...(action === 'load' && { id: 'replacement' }) };
 	if (action === 'load') f.engine.loadProject(next, f.buffers);
 	else if (action === 'seek') f.engine.seek(24_000);
 	else f.engine[action]();

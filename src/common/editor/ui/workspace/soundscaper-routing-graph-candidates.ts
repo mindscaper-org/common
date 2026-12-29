@@ -209,8 +209,7 @@ export function updateSoundscaperRoutingOutput(
 	const outputs = graph.outputs.map((output) => ({
 		...output,
 		...(output.id === id ? update : {}),
-		...(update.role === 'main' && output.id !== id && output.role === 'main'
-			? { role: 'auxiliary' as const } : {}),
+		...(update.role === 'main' && output.id !== id && output.role === 'main' && { role: 'auxiliary' as const }),
 	}));
 	if (previous.role === 'main' && update.role !== 'main'
 		&& !outputs.some((output) => output.role === 'main')) {

@@ -290,7 +290,7 @@ export function createProjectBinService(
 			binClipId: binClip.id,
 			timelineStartFrame,
 			placements,
-			...(itemClips.length === 2 ? { avLinkId: dependencies.createId('av-link') } : {}),
+			...(itemClips.length === 2 && { avLinkId: dependencies.createId('av-link') }),
 		});
 		const selectedTrack = videoClip ? videoTrack : audioTrack;
 		if (!selectedTrack) throw createLocalizedError(Error, dependencies.copy, 'audioClipNotFound');

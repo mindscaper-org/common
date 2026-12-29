@@ -190,7 +190,7 @@ async function upstreamRequestOptions(request, route, { appOrigin, token }) {
 	return {
 		method: request.method,
 		headers,
-		...(body === undefined ? {} : { body, duplex: 'half' }),
+		...(body !== undefined && { body, duplex: 'half' }),
 		redirect: 'error',
 		signal: request.signal,
 	};

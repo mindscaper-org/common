@@ -29,7 +29,7 @@ export function createMotionSavePublication(input: Input): MotionSavePublication
 	let stopped = false;
 	const receipt = (publication: 'prepared' | 'published' | 'rolled-back', cleanupError?: string): MotionSaveFileReceipt => Object.freeze({
 		name: basename(input.path), byteLength: input.byteLength, sha256: input.sha256, publication, transactionId: input.transactionId,
-		...(cleanupError === undefined ? {} : { cleanupError }),
+		...(cleanupError !== undefined && { cleanupError }),
 	});
 	async function owned(): Promise<MotionReadSaveJournal> {
 		await assertMotionSaveDirectory(input.path, input.parent);

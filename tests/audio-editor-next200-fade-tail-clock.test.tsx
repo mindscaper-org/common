@@ -44,8 +44,8 @@ for (const [endingSeconds, tempoChange, expected] of [[6, true, 2], [6, false, 4
 for (const mode of ['musical', 'sampleLocked'] as const) test(`ending durations retain ${mode} tempo and preceding signatures`, () => {
 	const project: MusicalTimeCodeProject = { sampleRate: 48_000,
 		tempoMap: { mode, events: [
-			{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 }, ...mode === 'sampleLocked' ? { samplePosition: secondsToSampleFrame(0, 48_000) } : {} },
-			{ beat: { num: 4, den: 1 }, bpm: { num: 120, den: 1 }, ...mode === 'sampleLocked' ? { samplePosition: secondsToSampleFrame(4, 48_000) } : {} },
+			{ beat: { num: 0, den: 1 }, bpm: { num: 60, den: 1 }, ...(mode === 'sampleLocked' && { samplePosition: secondsToSampleFrame(0, 48_000) }) },
+			{ beat: { num: 4, den: 1 }, bpm: { num: 120, den: 1 }, ...(mode === 'sampleLocked' && { samplePosition: secondsToSampleFrame(4, 48_000) }) },
 		] }, signatureMap: { events: [{ bar: 0, numerator: 4, denominator: 4 }, { bar: 2, numerator: 3, denominator: 8 }] } };
 	for (const [end, expected] of [[4, 4], [5, 3], [6, 2], [6.25, .75]] as const) {
 		const clock = createMusicalEndingDurationTimeCodeMap(project, end * 48_000);

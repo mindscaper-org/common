@@ -22,9 +22,7 @@ export async function registerExternalFfmpegPreferences(options) {
 	const abort = new AbortController();
 	const plannedInstall = modules.planExternalFfmpegInstall({
 		platform: options.platform, architecture: options.architecture,
-		...(options.platform === 'win32'
-			? { packageManagerExecutable: windowsPackageManagerExecutable(options.environment) }
-			: {}),
+		...(options.platform === 'win32' && { packageManagerExecutable: windowsPackageManagerExecutable(options.environment) }),
 	});
 	const installPlan = await admittedInstallPlan(
 		plannedInstall, options.platform,

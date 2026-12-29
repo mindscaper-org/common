@@ -98,7 +98,7 @@ test('mono stereo-reverb refusal is limited to operative pre-fader processing', 
 		const base = fixture(1, mode !== 'no-pre');
 		const project = createSoundscaperProject({ ...base, tracks: base.tracks.map(value => ({ ...value,
 			effectsActive: mode !== 'rack-disabled', effects: [{ id: 'verb', type: 'reverb', enabled: mode !== 'disabled',
-				...(mode === 'bypassed' ? { bypassed: true as const } : {}), params: { mix: mode === 'dry' ? 0 : .2 } }],
+				...(mode === 'bypassed' && { bypassed: true as const }), params: { mix: mode === 'dry' ? 0 : .2 } }],
 		})) });
 		const capture = () => createMixRenderSnapshot(native(project), [track(project)], { mixDown: false });
 		if (mode === 'active') assert.throws(capture, /mono track with stereo reverb/u);

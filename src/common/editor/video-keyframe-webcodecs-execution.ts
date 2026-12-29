@@ -79,9 +79,7 @@ export async function executeVideoKeyframeWebCodecsEncoder(
 		videoStream: request.videoStream,
 		...(request.audioStream ? { audioStream: request.audioStream } : {}),
 		...(request.audioSource ? { audioSource: request.audioSource } : {}),
-		...(workload.audioRingCapacityBytes === undefined
-			? {}
-			: { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
+		...(workload.audioRingCapacityBytes !== undefined && { audioRingCapacityBytes: workload.audioRingCapacityBytes }),
 		ffmpegArguments: workload.ffmpegArguments,
 		// The encoder decides how large a compressed stream is, so completion
 		// is the producer having finished rather than a byte total known ahead.
@@ -128,7 +126,7 @@ async function writeEncodedStream(
 		videoCodec: workload.elementaryFormat === 'ivf' ? 'vp9' : 'h264',
 		codec: webCodecs.codec,
 		bitrate: webCodecs.bitrate,
-		...(webCodecs.rgbaColorSpace === undefined ? {} : { rgbaColorSpace: webCodecs.rgbaColorSpace }),
+		...(webCodecs.rgbaColorSpace !== undefined && { rgbaColorSpace: webCodecs.rgbaColorSpace }),
 		...(webCodecs.hardwareAcceleration ? { hardwareAcceleration: webCodecs.hardwareAcceleration } : {}),
 		encoderClass: webCodecs.encoderClass as never,
 		videoFrameClass: webCodecs.videoFrameClass as never,

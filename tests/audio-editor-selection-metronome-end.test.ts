@@ -38,7 +38,7 @@ function fixture(t: TestContext, options: Readonly<{ endFrame?: number; rate?: n
 		engine: { ...base.runtime.engine, getPositionFrames: position, getPlaybackAudibleStartTime: () => origin,
 			getState: () => ({ state: options.recording && position() >= endFrame ? 'stopped' : 'playing', positionFrame: position(), durationFrames,
 				playbackStartFrame: fromFrame,
-				...(options.reportedEnd === 'missing' ? {} : { playbackEndFrame: options.reportedEnd === 'null' ? null
+				...(options.reportedEnd !== 'missing' && { playbackEndFrame: options.reportedEnd === 'null' ? null
 					: options.reportedEnd === 'zero' ? 0 : endFrame }), playbackRate: rate,
 				playbackMode: rate === 1 ? 'normal' as const : 'naive' as const, loop }),
 		},

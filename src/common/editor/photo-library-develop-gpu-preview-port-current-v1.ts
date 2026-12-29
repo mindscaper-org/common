@@ -23,5 +23,5 @@ export function preparePhotoDevelopPreviewExecutionCurrentV1(value: unknown): Re
 	if (backend !== 'webgl2' && backend !== 'cpu') throw new RangeError('Unknown Current preview execution backend.');
 	const reason = Object.hasOwn(input, 'reason') ? field(input, 'reason', 'Current preview execution') : undefined;
 	if (reason !== undefined && (typeof reason !== 'string' || reason.length === 0 || reason.length > 256)) throw new TypeError('Preview fallback requires a bounded reason.');
-	return Object.freeze({ backend, ...(reason === undefined ? {} : { reason }) });
+	return Object.freeze({ backend, ...(reason !== undefined && { reason }) });
 }

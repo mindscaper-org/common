@@ -66,7 +66,7 @@ function binding(overrides: { evidenceIds?: string[]; refusedIds?: string[] } = 
 	return {
 		licensingEvidence: ids.map((id) => evidenceFor(id)),
 		refusedIds: ['crisperwhisper'],
-		...(overrides.refusedIds === undefined ? {} : { refusedIds: overrides.refusedIds }),
+		...(overrides.refusedIds !== undefined && { refusedIds: overrides.refusedIds }),
 	};
 }
 

@@ -175,7 +175,7 @@ function normalizeEntry(value: unknown): DesktopAudioCodecCapabilityEntry {
 		available: record.available,
 		provider: provider as DesktopAudioCodecCapabilityProvider | null,
 		reason: reason as DesktopAudioCodecCapabilityReason | null,
-		...(missingCapabilities === undefined ? {} : { missingCapabilities: Object.freeze([...missingCapabilities as string[]]) }),
+		...(missingCapabilities !== undefined && { missingCapabilities: Object.freeze([...missingCapabilities as string[]]) }),
 	});
 }
 

@@ -356,7 +356,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 					effect.params,
 					{
 						channelCount: target.channelCount,
-						...(effect.type === 'audacity-auto-duck' ? { controlChannelCount: 2 } : {}),
+						...(effect.type === 'audacity-auto-duck' && { controlChannelCount: 2 }),
 						sampleRate,
 					},
 				));

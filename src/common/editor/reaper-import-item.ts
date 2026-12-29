@@ -64,7 +64,7 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 	// Paths cannot contain the separator, so raw media and derived channel views have distinct identities.
 	const mediaId = channel === undefined ? path : `${path}\u0000${channel}`;
 	if (!media.has(mediaId)) media.set(mediaId, { id: mediaId, path, name: path.split(/[\\/]/u).at(-1)!, kind: 'audio',
-		...(channel === undefined ? {} : { channelIndices: [channel] }) });
+		...(channel !== undefined && { channelIndices: [channel] }) });
 	const trim = reaperNumber(common('VOLPAN')?.[0], 1);
 	const takeControl = selected === 0 ? values('VOLPAN') : values('TAKEVOLPAN');
 	const takeGain = reaperNumber(takeControl?.[selected === 0 ? 2 : 1], 1);
@@ -78,7 +78,7 @@ export function reaperItem(item: ReaperChunk, id: string, media: Map<string, Tim
 	}
 	if (reaperNumber(common('MUTE')?.[1]) !== 0) report('item-solo-omitted', 'REAPER item solo overrides are omitted; stored item mute is retained.');
 	return { id, name: values('NAME')?.[0] ?? '', mediaId, start, duration, sourceStart,
-		gain: trim * Math.abs(takeGain), ...(takeGain < 0 ? { inverted: true } : {}), ...(audioPlayback ? { audioPlayback } : {}),
+		gain: trim * Math.abs(takeGain), ...(takeGain < 0 && { inverted: true }), ...(audioPlayback ? { audioPlayback } : {}),
 		muted: reaperNumber(common('MUTE')?.[0]) !== 0, fadeIn, fadeOut };
 }
 

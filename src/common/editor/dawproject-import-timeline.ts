@@ -377,7 +377,7 @@ function visitWarps(
 	visitAudio(content, { ...scope, window: { start: window.start, end } }, clip, state, resolver, {
 		sourceOffsetSeconds: contentStart,
 		contentSpanSeconds: contentEnd - contentStart,
-		...(retainedStart !== localStart ? { sourceAtProgrammeOriginSeconds: contentSeconds(warpValue(warps, retainedStart)) } : {}),
+		...(retainedStart !== localStart && { sourceAtProgrammeOriginSeconds: contentSeconds(warpValue(warps, retainedStart)) }),
 		warpPoints: interior ? warps.length : 2,
 		warpAnchors,
 		contentInBeats: contentUnit === 'beats',
@@ -443,7 +443,7 @@ function visitAudio(
 		mediaName: attribute(element, 'name'),
 		sourceOffsetSeconds,
 		contentSpanSeconds,
-		...(warped?.sourceAtProgrammeOriginSeconds === undefined ? {} : { sourceAtProgrammeOriginSeconds: warped.sourceAtProgrammeOriginSeconds }),
+		...(warped?.sourceAtProgrammeOriginSeconds !== undefined && { sourceAtProgrammeOriginSeconds: warped.sourceAtProgrammeOriginSeconds }),
 		contentStopFrame: clip.contentStopFrame,
 		fadeInFrames: clip.fadeInFrames,
 		fadeOutFrames: clip.fadeOutFrames,

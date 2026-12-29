@@ -86,7 +86,7 @@ export function videoTransition(track, outgoing, incoming) {
 	return {
 		startFrame: incoming.timelineStartFrame,
 		endFrame: videoClipEndFrame(outgoing),
-		...(authored?.curve == null ? {} : { curve: authored.curve }),
+		...(authored?.curve != null && { curve: authored.curve }),
 	};
 }
 

@@ -229,7 +229,7 @@ function describeEntry(path, digest, inspection) {
 		binaryPath: path,
 		binaryBytes: digest.byteLength,
 		binarySha256: digest.sha256,
-		...(inspection.binaryArchitecture === undefined ? {} : { binaryArchitecture: inspection.binaryArchitecture }),
+		...(inspection.binaryArchitecture !== undefined && { binaryArchitecture: inspection.binaryArchitecture }),
 		classification: usable ? inspection.classification : 'unknown',
 		channelSupport: usable
 			? Object.freeze([Object.freeze({ inputs: inspection.inputChannels, outputs: inspection.outputChannels })])

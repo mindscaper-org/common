@@ -13,7 +13,7 @@ export function soundcraftMetadata(root: Readonly<Record<string, unknown>>, issu
 		const marker = dawRecord(value);
 		if (marker.start === undefined) { issues.push(timelineImportIssue('soundcraft', 'markers-omitted', 'A marker without a sample position is omitted.')); continue; }
 		const frame = dawInteger(marker.start, 'marker position'), endFrame = dawInteger(marker.end ?? frame, 'marker end');
-		markers.push({ frame, name: dawText(marker.name), ...(endFrame > frame ? { endFrame } : {}) });
+		markers.push({ frame, name: dawText(marker.name), ...(endFrame > frame && { endFrame }) });
 	}
 	const tempos = root.tempo === undefined ? [] : dawArray(dawRecord(root.tempo).tempos).map(value => {
 		const tempo = dawRecord(value); return { beat: dawInteger(tempo.tick, 'tempo tick') / 960, bpm: dawNumber(tempo.bpm, NaN) };
@@ -30,7 +30,7 @@ export function ardourMetadata(root: XmlElement, time: ArdourSessionTime, sample
 	for (const location of childElements(childElement(root, 'Locations') ?? root, 'Location')) {
 		try {
 			const start = frame(location.attributes.start), end = frame(location.attributes.end ?? location.attributes.start);
-			markers.push({ frame: start, name: location.attributes.name ?? '', ...(end > start ? { endFrame: end } : {}) });
+			markers.push({ frame: start, name: location.attributes.name ?? '', ...(end > start && { endFrame: end }) });
 		} catch { issues.push(timelineImportIssue('ardour', 'location-clock-omitted', 'A location with an unsupported clock is omitted.')); }
 	}
 	const map = childElement(root, 'TempoMap');

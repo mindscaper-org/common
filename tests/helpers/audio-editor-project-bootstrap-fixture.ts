@@ -91,7 +91,7 @@ export function createFixture(options: Readonly<{
 		lifetimeSignal: lifetime.signal,
 		store: {
 			ready: () => ready(),
-			...(options.genericReconciliation === false ? {} : {
+			...(options.genericReconciliation !== false && {
 				reconcileLinkedOriginalLocators: () => {
 					events.push('reconcile-linked-originals');
 					return reconcileLinkedVideoOriginalLocators();

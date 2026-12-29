@@ -71,9 +71,7 @@ export function normalizeRawPcmSpoolRecord(value: unknown): RawPcmSpoolRecord {
 		frameCount: nonNegativeInteger(record.frameCount, 'raw PCM spool frameCount'),
 		chunkCount: nonNegativeInteger(record.chunkCount, 'raw PCM spool chunkCount'),
 		data: snapshotRawPcmData(record.data),
-		...(record.appendProtocol === undefined
-			? {}
-			: { appendProtocol: framescaperAppendProtocol(record.appendProtocol) }),
+		...(record.appendProtocol !== undefined && { appendProtocol: framescaperAppendProtocol(record.appendProtocol) }),
 	});
 }
 

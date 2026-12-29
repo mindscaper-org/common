@@ -345,7 +345,7 @@ function available(overrides: Readonly<{
 	});
 	const capabilities = Object.freeze({
 		...CAPABILITIES,
-		...(overrides.capabilityDigest === undefined ? {} : { digest: overrides.capabilityDigest }),
+		...(overrides.capabilityDigest !== undefined && { digest: overrides.capabilityDigest }),
 	});
 	return {
 		status: 'available',

@@ -128,7 +128,7 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 					displayWidth: pixelCrop.width,
 					displayHeight: pixelCrop.height,
 					timestamp: frame.timestamp,
-					...(frame.duration === null || frame.duration === undefined ? {} : { duration: frame.duration }),
+					...(!(frame.duration === null || frame.duration === undefined) && { duration: frame.duration }),
 				});
 				await writer.write(output);
 				controller.signal.throwIfAborted();

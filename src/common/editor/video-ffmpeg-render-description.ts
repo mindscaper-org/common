@@ -139,7 +139,7 @@ export function normalizeVideoFfmpegCompositionIntervals(
 						!== clips[1]!.renderDescription?.compositingOrder
 				)) throw new RangeError(`${trackName} transition render descriptions must share blend and order.`);
 			}
-			return { trackId, ...(projectTrackIndex === null ? {} : { trackIndex: projectTrackIndex }), clips };
+			return { trackId, ...(projectTrackIndex !== null && { trackIndex: projectTrackIndex }), clips };
 		});
 		if (version >= 6) for (let layerIndex = 1; layerIndex < layers.length; layerIndex += 1) {
 			const previous = layers[layerIndex - 1]!.clips[0]!.renderDescription!;

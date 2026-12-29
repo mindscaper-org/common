@@ -65,5 +65,5 @@ export function recordingSegmentPlacement(
 				+ sourceOffsetFrames - visibleStart))
 		: availableFrames;
 	return { startFrame, endFrame, sourceStartFrame, sourceDurationFrames,
-		...(transportRate === 1 ? {} : { tapeSpeedRatio: 1 / transportRate }) };
+		...(transportRate !== 1 && { tapeSpeedRatio: 1 / transportRate }) };
 }

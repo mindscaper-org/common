@@ -72,14 +72,14 @@ function definition(value: unknown): ModuleDefinition {
 	return Object.freeze({
 		id: row.id,
 		sourcePrefixes: strings(row.sourcePrefixes, `${row.id}.sourcePrefixes`, true),
-		...(row.sourceFiles === undefined ? {} : { sourceFiles: strings(row.sourceFiles, `${row.id}.sourceFiles`, true) }),
-		...(row.publicFiles === undefined ? {} : { publicFiles: strings(row.publicFiles, `${row.id}.publicFiles`, true) }),
-		...(row.dependencies === undefined ? {} : { dependencies: strings(row.dependencies, `${row.id}.dependencies`) }),
+		...(row.sourceFiles !== undefined && { sourceFiles: strings(row.sourceFiles, `${row.id}.sourceFiles`, true) }),
+		...(row.publicFiles !== undefined && { publicFiles: strings(row.publicFiles, `${row.id}.publicFiles`, true) }),
+		...(row.dependencies !== undefined && { dependencies: strings(row.dependencies, `${row.id}.dependencies`) }),
 		nodeTests: strings(row.nodeTests ?? [], `${row.id}.nodeTests`, true),
-		...(row.browserTests === undefined ? {} : { browserTests: strings(row.browserTests, `${row.id}.browserTests`, true) }),
+		...(row.browserTests !== undefined && { browserTests: strings(row.browserTests, `${row.id}.browserTests`, true) }),
 		products: strings(row.products ?? [], `${row.id}.products`),
 		independent: row.independent === true,
-		...(row.coverageScope === undefined ? {} : { coverageScope: row.coverageScope as string }),
+		...(row.coverageScope !== undefined && { coverageScope: row.coverageScope as string }),
 	});
 }
 
@@ -112,12 +112,12 @@ export function parseModulePolicy(value: unknown): ModulePolicy {
 		const products = strings(target.products, 'browser target products');
 		const qualityProducts = target.qualityProducts === undefined ? undefined : strings(target.qualityProducts, 'browser Quality products');
 		if (qualityProducts?.some(id => !products.includes(id))) throw new TypeError('Browser Quality products must have declared origins.');
-		return Object.freeze({ ...(target.fallbackOrigins === true ? { fallbackOrigins: true } : {}),
+		return Object.freeze({ ...(target.fallbackOrigins === true && { fallbackOrigins: true }),
 			...(qualityProducts ? { qualityProducts } : {}), files: strings(target.files, 'browser target files', true), modules: targetModules, products });
 	});
 	return Object.freeze({ schemaVersion: 1, modules, globalInputs: strings(row.globalInputs ?? [], 'globalInputs', true),
-		...(runtimeInputs === undefined ? {} : { runtimeInputs: Object.freeze(runtimeInputs) }),
-		...(browserTests === undefined ? {} : { browserTests: Object.freeze(browserTests) }),
+		...(runtimeInputs !== undefined && { runtimeInputs: Object.freeze(runtimeInputs) }),
+		...(browserTests !== undefined && { browserTests: Object.freeze(browserTests) }),
 	});
 }
 

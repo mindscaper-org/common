@@ -80,7 +80,7 @@ export function createAddVideoEffectCommand(
 		type: 'video-effect/add',
 		clipId: requireStableCommandId(clipId, 'video clip'),
 		effect: createVideoEffect(effectType, options),
-		...(options.index == null ? {} : { index: options.index }),
+		...(options.index != null && { index: options.index }),
 	};
 }
 
@@ -177,7 +177,7 @@ export function createAddTrackFolderCommand(
 		},
 		sequenceId,
 		parentFolderId,
-		...(index === undefined ? {} : { index }),
+		...(index !== undefined && { index }),
 	};
 }
 

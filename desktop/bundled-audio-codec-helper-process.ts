@@ -201,8 +201,7 @@ export async function runBundledAudioCodecHelperJob(options: Readonly<{
 	return Object.freeze({
 		contractVersion: 1, status: 'executed', outputBytes: execution.output.byteLength,
 		outputSha256: digest(execution.output),
-		...(execution.decodedGeometry === undefined
-			? {} : { decodedGeometry: execution.decodedGeometry }),
+		...(execution.decodedGeometry !== undefined && { decodedGeometry: execution.decodedGeometry }),
 	});
 }
 

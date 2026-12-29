@@ -403,7 +403,7 @@ export function createClipTransformService(
 						trimEndFrames: Math.max(0, (item.trimEndFrames ?? 0) + (trimsSourceStart ? 0 : removedSourceFrames)),
 					}),
 					durationFrames,
-					...(item.kind === 'video' || item.kind === 'image' ? {} : {
+					...(!(item.kind === 'video' || item.kind === 'image') && {
 						fadeInFrames: Math.min(item.fadeInFrames ?? 0, durationFrames),
 						fadeOutFrames: Math.min(item.fadeOutFrames ?? 0, durationFrames),
 					}),

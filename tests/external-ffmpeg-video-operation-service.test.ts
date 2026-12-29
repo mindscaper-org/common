@@ -550,14 +550,14 @@ function serviceFixture(
 		spawn,
 		digestExecutable: overrides.digest ?? (async (path) => path.endsWith('ffmpeg') ? HASH_A : HASH_B),
 		mintOperationId: () => `desktop-video-${'1'.repeat(32)}`,
-		...(overrides.verify === null ? {} : {
+		...(overrides.verify !== null && {
 			verifyAdmission: overrides.verify
 				?? (async (value) => createDesktopExternalFfmpegVideoCapabilities(value)),
 		}),
 		maximumDurationMs: 5_000,
 		terminationGraceMs: 10,
 		killWaitMs: 10,
-		...(overrides.maximumIdleMs === undefined ? {} : { maximumIdleMs: overrides.maximumIdleMs }),
+		...(overrides.maximumIdleMs !== undefined && { maximumIdleMs: overrides.maximumIdleMs }),
 	});
 	return {
 		service, owner, invalidations, admission,

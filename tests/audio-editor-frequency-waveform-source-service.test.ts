@@ -322,7 +322,7 @@ function createResidentFixture(
 		getProject: () => project,
 		sourceBuffers: new Map(),
 		sourceFrequencyAnalyses: resident,
-		...(options.maximumResidentAnalysisBytes === undefined ? {} : {
+		...(options.maximumResidentAnalysisBytes !== undefined && {
 			maximumResidentAnalysisBytes: options.maximumResidentAnalysisBytes,
 		}),
 		store: {

@@ -117,8 +117,8 @@ export function createProjectVisualService(
 			posterUrl: video?.posterUrl ?? null,
 			thumbnails: video?.thumbnails ?? Object.freeze([]),
 			...(video?.mediaKind ? { mediaKind: video.mediaKind } : {}),
-			...(pcmWindow === undefined ? {} : { pcmWindow }),
-			...(peakWindow === undefined ? {} : { peakWindow }),
+			...(pcmWindow !== undefined && { pcmWindow }),
+			...(peakWindow !== undefined && { peakWindow }),
 		});
 	}
 

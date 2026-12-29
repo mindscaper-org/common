@@ -79,7 +79,7 @@ export function createVideoProxyCandidateObserverForRuntime(
 		recipe: VIDEO_PROXY_GENERATION_RECIPE,
 		probes,
 		confirmFileSizeWarning: options.confirmFileSizeWarning ?? runtime.options?.confirmFileSizeWarning,
-		...(options.maximumBytes === undefined ? {} : { maximumBytes: options.maximumBytes }),
+		...(options.maximumBytes !== undefined && { maximumBytes: options.maximumBytes }),
 	});
 }
 
@@ -117,7 +117,7 @@ export function createVideoProxyExistingCandidateObserverForRuntime(
 		recipe: EXISTING_PROXY_RECIPE,
 		probes,
 		confirmFileSizeWarning: options.confirmFileSizeWarning ?? runtime?.options?.confirmFileSizeWarning,
-		...(options.maximumBytes === undefined ? {} : { maximumBytes: options.maximumBytes }),
+		...(options.maximumBytes !== undefined && { maximumBytes: options.maximumBytes }),
 	});
 }
 

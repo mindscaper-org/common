@@ -127,9 +127,9 @@ export function prepareHeadlessMacroLaunch(options: Readonly<{
 				const row = value as Record<string, unknown>;
 				if (typeof row.name !== 'string' || typeof row.status !== 'string' || !ROW_STATUSES.has(row.status)) return;
 				writeLine(1, JSON.stringify({ name: row.name.slice(0, 500), status: row.status,
-					...(typeof row.output === 'string' ? { output: row.output.slice(0, 500) } : {}),
-					...(typeof row.message === 'string' ? { message: errorText(row.message) } : {}),
-					...(typeof row.cleanupMessage === 'string' ? { cleanupMessage: errorText(row.cleanupMessage) } : {}) }));
+					...(typeof row.output === 'string' && { output: row.output.slice(0, 500) }),
+					...(typeof row.message === 'string' && { message: errorText(row.message) }),
+					...(typeof row.cleanupMessage === 'string' && { cleanupMessage: errorText(row.cleanupMessage) }) }));
 			});
 			on(HEADLESS_MACRO_CHANNELS.finish, (_event, value) => {
 				if (settled || !value || typeof value !== 'object') return;

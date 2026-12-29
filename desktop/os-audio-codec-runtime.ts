@@ -184,9 +184,8 @@ export async function loadOperatingSystemAudioCodecRuntime(
 			return descriptor;
 		},
 		spawn: options.spawn,
-		...(options.maximumOperationDurationMs === undefined
-			? {} : { maximumDurationMs: options.maximumOperationDurationMs }),
-		...(options.killWaitMs === undefined ? {} : { killWaitMs: options.killWaitMs }),
+		...(options.maximumOperationDurationMs !== undefined && { maximumDurationMs: options.maximumOperationDurationMs }),
+		...(options.killWaitMs !== undefined && { killWaitMs: options.killWaitMs }),
 	});
 	const adapter = createOperatingSystemAudioCodecCanaryAdapter({ target, runner });
 	const canaryRunner = createOperatingSystemCodecNativeCanaryRunner(Object.freeze({
@@ -202,9 +201,8 @@ export async function loadOperatingSystemAudioCodecRuntime(
 		osVersion: options.osVersion,
 		candidates,
 		runner: canaryRunner,
-		...(options.maximumCanaryDurationMs === undefined
-			? {} : { maximumDurationMs: options.maximumCanaryDurationMs }),
-		...(options.signal === undefined ? {} : { signal: options.signal }),
+		...(options.maximumCanaryDurationMs !== undefined && { maximumDurationMs: options.maximumCanaryDurationMs }),
+		...(options.signal !== undefined && { signal: options.signal }),
 	});
 	if (verification.status !== 'available') return null;
 	const provider = createOperatingSystemDesktopCodecProvider(verification.providerOptions);

@@ -25,7 +25,7 @@ function fixture(folder = false, vca = false) {
 		durationFrames: 48000 }), timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 48000, durationFrames: 48000 }));
 	const tracks = ['programme', 'key'].map(id => ({ ...createAudioTrack({ id, name: id, clipIds: [`${id}-clip`],
 		mute: !folder, gain: id === 'programme' ? .5 : .25, solo: id === 'programme',
-		...(id === 'programme' ? { effects: [{ id: 'gate', type: 'gate', params: {} }] } : {}) }) }));
+		...(id === 'programme' && { effects: [{ id: 'gate', type: 'gate', params: {} }] }) }) }));
 	const base = createSoundscaperProject({ id: 'muted-key-print', sources: [source], clips, tracks,
 		...(folder ? { trackFolders: [{ id: 'folder', name: 'Muted', mute: true }], sequences: [{ id: 'main',
 			trackNodes: [{ kind: 'folder', id: 'folder' }, { kind: 'track', id: 'programme', parentFolderId: 'folder' },

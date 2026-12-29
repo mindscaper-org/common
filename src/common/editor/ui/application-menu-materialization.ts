@@ -60,9 +60,7 @@ function resolveMenuItem(input: Readonly<Record<string, unknown>>): Readonly<App
 		if (!isMenuResolution(resolution)) return FAILED_RESOLUTION;
 		return Object.freeze({
 			disabled: resolution.disabled,
-			...(resolution.disabledReason === undefined
-				? {}
-				: { disabledReason: resolution.disabledReason }),
+			...(resolution.disabledReason !== undefined && { disabledReason: resolution.disabledReason }),
 		});
 	} catch {
 		return FAILED_RESOLUTION;

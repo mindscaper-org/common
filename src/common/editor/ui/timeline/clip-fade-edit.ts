@@ -12,7 +12,7 @@ export function clipFadeLengthChange(clip: FadeClip, edge: ClipFadeEdge, request
 	const length = sampleRate > 0 && value < sampleRate * 0.02 ? 0 : value;
 	const opposite = edge === 'in' ? 'out' : 'in';
 	const other = clip[fadeField(opposite)] ?? 0;
-	return { [fadeField(edge)]: length, ...(other + length > clip.durationFrames ? { [fadeField(opposite)]: clip.durationFrames - length } : {}) };
+	return { [fadeField(edge)]: length, ...(other + length > clip.durationFrames && { [fadeField(opposite)]: clip.durationFrames - length }) };
 }
 
 interface FadePointerInput {

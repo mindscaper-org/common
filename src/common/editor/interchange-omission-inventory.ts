@@ -32,8 +32,8 @@ export function interchangeClipTimeEffect(clip: DataRecord): InterchangeTimeEffe
 	}
 	const speed = clip.speedRatio == null ? 1 : Number(clip.speedRatio);
 	if (clip.reversed === true) return { kind: 'reverse', data: Object.freeze({ reversed: true,
-		...(speed !== 1 ? { speedRatio: speed } : {}),
-		...(breakpointCount(clip.warpMap) > 0 ? { warpPoints: breakpointCount(clip.warpMap) } : {}),
+		...(speed !== 1 && { speedRatio: speed }),
+		...(breakpointCount(clip.warpMap) > 0 && { warpPoints: breakpointCount(clip.warpMap) }),
 	}) };
 	if (speed !== 1) return { kind: 'speed', data: Object.freeze({ speedRatio: speed }) };
 	if (breakpointCount(clip.warpMap) > 0) {

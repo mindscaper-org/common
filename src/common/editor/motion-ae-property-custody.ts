@@ -28,7 +28,7 @@ function shape(value: unknown): MotionAeShape {
 		const values = (input: unknown) => motionArray(input, segmentLocations.length, 'AE feather values', segmentLocations.length).map(v => motionNumber(v, 'AE feather value'));
 		feather = { segmentLocations, relativeLocations: values(f.relativeLocations), radii: values(f.radii), interpolations: values(f.interpolations), tensions: values(f.tensions), types: values(f.types), cornerAngles: values(f.cornerAngles) };
 	}
-	return { closed: motionBoolean(r.closed, 'AE shape closed'), vertices, inTangents: tangents(r.inTangents), outTangents: tangents(r.outTangents), ...(feather === undefined ? {} : { feather }) };
+	return { closed: motionBoolean(r.closed, 'AE shape closed'), vertices, inTangents: tangents(r.inTangents), outTangents: tangents(r.outTangents), ...(feather !== undefined && { feather }) };
 }
 function text(value: unknown): MotionAeText {
 	const fields = ['text', 'font', 'fontSize', 'fillColor', 'applyFill', 'applyStroke', 'strokeColor', 'strokeWidth', 'tracking', 'leading', 'autoLeading', 'justification'];
@@ -38,9 +38,9 @@ function text(value: unknown): MotionAeText {
 		applyStroke: motionBoolean(r.applyStroke, 'AE apply stroke'), strokeColor: motionAeVector(r.strokeColor, 'AE stroke color', 3, true) as readonly [number, number, number],
 		strokeWidth: motionNumber(r.strokeWidth, 'AE stroke width', 0, 1e6), tracking: motionNumber(r.tracking, 'AE tracking'), leading: motionNumber(r.leading, 'AE leading', 0, 1e6),
 		autoLeading: motionBoolean(r.autoLeading, 'AE auto leading'), justification: motionEnum(r.justification, ['left', 'center', 'right'], 'AE text justification'),
-		...(r.styleScope === undefined ? {} : { styleScope: motionEnum(r.styleScope, ['uniform', 'mixed', 'unavailable'], 'AE text style scope') }),
-		...(r.styleSupport === undefined ? {} : { styleSupport: motionEnum(r.styleSupport, ['basic', 'unsupported', 'unavailable'], 'AE text style support') }),
-		...(r.layout === undefined ? {} : { layout: normalizeMotionAeTextLayout(r.layout) }) };
+		...(r.styleScope !== undefined && { styleScope: motionEnum(r.styleScope, ['uniform', 'mixed', 'unavailable'], 'AE text style scope') }),
+		...(r.styleSupport !== undefined && { styleSupport: motionEnum(r.styleSupport, ['basic', 'unsupported', 'unavailable'], 'AE text style support') }),
+		...(r.layout !== undefined && { layout: normalizeMotionAeTextLayout(r.layout) }) };
 }
 function expression(value: unknown): MotionAeExpression | null {
 	if (value === null) return null;
@@ -80,8 +80,8 @@ export function normalizeMotionAeProperties(input: unknown, budget: MotionAeCust
 			if (r.vectorStyle !== undefined && !base.matchName.startsWith('ADBE Vector ')) throw new TypeError('AE vector style metadata requires a vector group.');
 			if (r.enabled !== undefined && !base.matchName.startsWith('ADBE Vector ') && base.matchName !== 'ADBE Gaussian Blur 2') throw new TypeError('AE enabled metadata requires a vector or admitted Gaussian effect group.');
 			if (r.mask !== undefined && base.matchName !== 'ADBE Mask Atom') throw new TypeError('AE mask metadata requires a mask atom group.');
-			return { ...base, kind, children: normalizeMotionAeProperties(r.children, budget, depth + 1), ...(r.mask === undefined ? {} : { mask: mask(r.mask) }), ...(r.enabled === undefined ? {} : { enabled: motionBoolean(r.enabled, 'AE group enabled') }),
-				...(r.vectorStyle === undefined ? {} : { vectorStyle: normalizeMotionAeVectorStyle(r.vectorStyle) }) };
+			return { ...base, kind, children: normalizeMotionAeProperties(r.children, budget, depth + 1), ...(r.mask !== undefined && { mask: mask(r.mask) }), ...(r.enabled !== undefined && { enabled: motionBoolean(r.enabled, 'AE group enabled') }),
+				...(r.vectorStyle !== undefined && { vectorStyle: normalizeMotionAeVectorStyle(r.vectorStyle) }) };
 		}
 		if (kind === 'unsupported') return { ...base, kind, reason: motionString(r.reason, 'AE unsupported reason', 2048) };
 		const expr = expression(r.expression);
@@ -92,7 +92,7 @@ export function normalizeMotionAeProperties(input: unknown, budget: MotionAeCust
 			if (spatial && numeric.length !== 2 && numeric.length !== 3) throw new TypeError('AE spatial value must have two or three dimensions.');
 			const authored = keys(r.keys, (v) => motionAeVector(v, 'AE key value', numeric.length), numeric.length, spatial, budget);
 			const samples = r.samples === undefined ? undefined : numericSamples(r.samples, numeric.length, budget);
-			return { ...base, kind, value: numeric, spatial, keys: authored, expression: expr, ...(samples === undefined ? {} : { samples }), ...(dimensionsSeparated === undefined ? {} : { dimensionsSeparated }) };
+			return { ...base, kind, value: numeric, spatial, keys: authored, expression: expr, ...(samples !== undefined && { samples }), ...(dimensionsSeparated !== undefined && { dimensionsSeparated }) };
 		}
 		if (kind === 'shape') return { ...base, kind, value: shape(r.value), keys: keys(r.keys, shape, 1, false, budget), expression: expr };
 		return { ...base, kind, value: text(r.value), keys: keys(r.keys, text, 1, false, budget), expression: expr };

@@ -61,7 +61,7 @@ export function saveOwnedEffectMacro(state, options = {}) {
 
 function saveInLibrary(current, options) {
 	const macro = normalizeEffectMacroDraft(options.macro ?? options, {
-		...(typeof options.idFactory === 'function' ? { idFactory: options.idFactory } : {}),
+		...(typeof options.idFactory === 'function' && { idFactory: options.idFactory }),
 	});
 	const index = current.macros.findIndex((candidate) => candidate.id === macro.id);
 	if (index < 0 && current.macros.length >= MAX_LIBRARY_MACROS) {

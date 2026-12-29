@@ -63,7 +63,7 @@ test('master range bounds only source admission and cache preparation, retaining
 		sources: ids.map(id => ({ id, storageKey: id, name: id, sampleRate: rate, channelCount: 1, frameCount: rate })),
 		clips: ids.map(id => ({ id, sourceId: id, timelineStartFrame: id === 'earlier' ? 0 : endFrame,
 			durationFrames: rate, sourceDurationFrames: rate,
-			...(id === 'later' ? { effectsActive: true, effects: [createEffect('delay', { params: { time: 2, feedback: .8, mix: .5 } })] } : {}),
+			...(id === 'later' && { effectsActive: true, effects: [createEffect('delay', { params: { time: 2, feedback: .8, mix: .5 } })] }),
 		})),
 		tracks: [{ id: 'track', clipIds: ids }],
 	});

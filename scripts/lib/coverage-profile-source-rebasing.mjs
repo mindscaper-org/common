@@ -64,7 +64,7 @@ function rebaseMapSources(map, root) {
 		sources[index] = actualPath;
 		if (content) content[index] = text;
 	}
-	return { ...map, sources, ...(content === undefined ? {} : { sourcesContent: content }) };
+	return { ...map, sources, ...(content !== undefined && { sourcesContent: content }) };
 }
 
 function ownedSourcePath(source, root) {

@@ -126,11 +126,11 @@ export function prepareDuplicateSelectionCommand(
 				laneGroupId: laneGroupId ? laneGroups.get(laneGroupId) : null,
 			}),
 			...duplicatePlacement(project, track.id, hasOwnDataValue(project, 'sequences', placementSequences) ? placements : null),
-			...(track.type === 'audio' ? {
+			...(track.type === 'audio' && {
 				productionDuplicate: runtime.prepareTrackDuplicateCarrier?.(project, request) ?? {
 					sourceTrackId: request.sourceTrackId, effectIds: request.effectIds,
 				},
-			} : {}),
+			}),
 		});
 	}
 	const pasteOptions = { atFrame: range.startFrame, trackMap, mode: 'overlap' as const };
@@ -172,12 +172,12 @@ function duplicateLabels(runtime: DuplicateSelectionRuntime, project: DuplicateP
 		}
 		return [{ ...structuredClone(label), id: runtime.createStableId('label'),
 			startFrame: clippedStart, endFrame: clippedEnd,
-			...(label.anchor === 'musical' ? {
+			...(label.anchor === 'musical' && {
 				...(clippedStart !== startFrame
 					? { startBeat: sampleFrameToBeat(clippedStart, project.tempoMap!, project.sampleRate!) } : {}),
 				...(clippedEnd !== endFrame
 					? { endBeat: sampleFrameToBeat(clippedEnd, project.tempoMap!, project.sampleRate!) } : {}),
-			} : {}),
+			}),
 		}];
 	});
 }

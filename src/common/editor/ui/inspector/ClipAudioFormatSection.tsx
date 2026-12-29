@@ -28,7 +28,7 @@ export default function ClipAudioFormatSection({ source, copy, disabled, onReint
 	const unchanged = sampleRate === source.sampleRate && sampleFormat === initialFormat;
 	const blocked = disabled || sampleRate === null || unchanged;
 	const apply = (action: Props['onResample']) => {
-		if (!blocked && sampleRate !== null) action({ sampleRate, ...(sampleFormat === 'source' ? {} : { sampleFormat }) });
+		if (!blocked && sampleRate !== null) action({ sampleRate, ...(sampleFormat !== 'source' && { sampleFormat }) });
 	};
 	return <div className="clip-properties__group" data-group="format" data-clip-source-sample-rate={source.sampleRate}>
 		<h3 className="clip-properties__section">{copy.format}</h3>

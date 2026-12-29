@@ -429,8 +429,8 @@ async function preserveFile({
 	await mkdir(dirname(target), { recursive: true });
 	await writeFile(target, contents, { flag: 'wx' });
 	return Object.freeze({
-		...(realm === undefined ? {} : { realm }),
-		...(packagedPath === undefined ? {} : { packagedPath }),
+		...(realm !== undefined && { realm }),
+		...(packagedPath !== undefined && { packagedPath }),
 		artifactPath,
 		...fileRecord(contents),
 	});

@@ -168,7 +168,7 @@ async function prepareAt(
 		retimerSourceTime: request.retimerSourceTime,
 		plan: { binding: planBinding,
 			transfer: { streamId: planBinding.streamId, port: planChannel.helperPort } },
-		...(timingResources.length === 0 ? {} : {
+		...(timingResources.length !== 0 && {
 			videoTimingAssets: Object.freeze(timingResources),
 		}),
 		inputs: Object.freeze(inputResources),

@@ -51,7 +51,7 @@ export class PhotoLibraryDevelopWorkflowV1 {
 		this.#listener = listener; listener(this.#view); return () => { if (this.#listener === listener) this.#listener = null; };
 	}
 	open(photoId: string, versionId?: string): Promise<null> {
-		return this.#run(() => ({ photoId: stableId(photoId), ...(versionId === undefined ? {} : { versionId: stableId(versionId) }) }), async (context, request) => {
+		return this.#run(() => ({ photoId: stableId(photoId), ...(versionId !== undefined && { versionId: stableId(versionId) }) }), async (context, request) => {
 			this.#publish({ visible: true, document: null, draft: null, dirty: false, receipt: null, notice: null });
 			const port = await context.acquire(); check(context.signal); if (!this.#current(context)) return null;
 			const document = await port.read({ schemaVersion: 1, ...request }, { signal: context.signal }); check(context.signal);

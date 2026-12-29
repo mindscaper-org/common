@@ -365,7 +365,7 @@ function authorize(
 	return {
 		record: next(record, {
 			state: 'queued', lastFailureCode: null, updatedAtMs: atMs,
-			...(rootGrantId === undefined ? {} : { rootGrantId }),
+			...(rootGrantId !== undefined && { rootGrantId }),
 		}),
 		discardedPartialOutput: false,
 		idempotent: false,

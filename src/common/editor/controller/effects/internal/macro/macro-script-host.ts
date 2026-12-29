@@ -250,7 +250,7 @@ const MUTATORS: Readonly<Record<string, Handler>> = Object.freeze({
 		return runCommand(runtime, 'SelectTime', {
 			start: numberOf(args[0]),
 			end: numberOf(args[1]),
-			...(typeof options.relativeTo === 'string' ? { relativeTo: options.relativeTo } : {}),
+			...(typeof options.relativeTo === 'string' && { relativeTo: options.relativeTo }),
 		});
 	},
 	'select.tracks': (runtime, args) => runCommand(runtime, 'SelectTracks', numericParams(

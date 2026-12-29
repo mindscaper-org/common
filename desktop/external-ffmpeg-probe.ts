@@ -486,7 +486,7 @@ function probeUnavailable(
 ): Extract<ExternalFfmpegProbeResult, { status: 'unavailable' }> {
 	return Object.freeze({
 		status: 'unavailable', candidate, reason: failure.reason, command,
-		...(failure.exitCode === undefined ? {} : { exitCode: failure.exitCode }),
+		...(failure.exitCode !== undefined && { exitCode: failure.exitCode }),
 	});
 }
 

@@ -308,7 +308,7 @@ function captureIntent(value: unknown): Readonly<{
 	const outputFrameCount = positiveInteger(intent.outputFrameCount, 'intent.outputFrameCount');
 	const cadence = createVideoRetimeOutputCadence({
 		sampleStart, sampleDuration, sampleRate, sequenceRate, outputRate,
-		...(pictureCadence === undefined ? {} : { pictureCadence }),
+		...(pictureCadence !== undefined && { pictureCadence }),
 	});
 	if (outputFrameCount !== cadence.outputFrameCount) {
 		throw new RangeError('Video retime intent output count disagrees with its exact cadence.');

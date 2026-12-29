@@ -161,5 +161,5 @@ export async function stageDesktopAssistanceEnginePart(
 		await chmod(output, file.executable ? 0o755 : 0o644);
 	}
 	await authenticate({ manifest }, options, options.runtimeRoot);
-	return { manifest, ...('summary' in result ? { summary: result.summary } : {}) };
+	return { manifest, ...('summary' in result && { summary: result.summary }) };
 }

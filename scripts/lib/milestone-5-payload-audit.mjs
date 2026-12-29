@@ -94,28 +94,28 @@ export async function auditMilestone5Payloads(repositoryRootValue, productIdsVal
 		}))),
 	];
 	const inputDigests = {
-		...(nativeManifestBytes === null ? {} : {
+		...(nativeManifestBytes !== null && {
 			[NATIVE_ADDON_PAYLOAD_MANIFEST_PATH]: descriptor(nativeManifestBytes),
 		}),
-		...(professionalManifestBytes === null ? {} : {
+		...(professionalManifestBytes !== null && {
 			[PROFESSIONAL_NATIVE_MANIFEST_PATH]: descriptor(professionalManifestBytes),
 		}),
-		...(mediaManifestBytes === null ? {} : {
+		...(mediaManifestBytes !== null && {
 			[FRAMESCAPER_MEDIA_HOST_PAYLOAD_MANIFEST]: descriptor(mediaManifestBytes),
 		}),
-		...(openFxManifestBytes === null ? {} : {
+		...(openFxManifestBytes !== null && {
 			[FRAMESCAPER_OPENFX_PAYLOAD_MANIFEST]: descriptor(openFxManifestBytes),
 		}),
 	};
 	const audit = deepFreeze({
 		schemaVersion: 3,
 		manifests: {
-			...(nativeReleases.length === 0 ? {} : { nativeAddon: nativeReleases[0].manifest }),
-			...(professionalReleases.length === 0 ? {} : {
+			...(nativeReleases.length !== 0 && { nativeAddon: nativeReleases[0].manifest }),
+			...(professionalReleases.length !== 0 && {
 				soundscaperProfessional: professionalReleases[0].manifest,
 			}),
-			...(media === null ? {} : { mediaHost: media.payload }),
-			...(openFx === null ? {} : { openFxHost: openFx.payload }),
+			...(media !== null && { mediaHost: media.payload }),
+			...(openFx !== null && { openFxHost: openFx.payload }),
 		},
 		rows,
 		inputDigests,

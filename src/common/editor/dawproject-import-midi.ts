@@ -53,7 +53,7 @@ export function readDawprojectNotes(element: XmlElement, scope: MidiScope): Dawp
 		// Validate even notes outside the containing window before discarding them.
 		const note = normalizeMidiNote({ id: `dawproject-note-${index}`, pitch, channel,
 			startFrame: Math.max(0, from - start), durationFrames: Math.max(1, to - from), velocity,
-			...(release === null ? {} : { releaseVelocity: normalizedVelocity(child, 'rel', 0) }) });
+			...(release !== null && { releaseVelocity: normalizedVelocity(child, 'rel', 0) }) });
 		expressionsOmitted += child.children.length;
 		const clippedStart = Math.max(start, from), clippedEnd = Math.min(end ?? Infinity, scope.contentStopFrame ?? Infinity, to);
 		if (clippedEnd <= clippedStart) continue;

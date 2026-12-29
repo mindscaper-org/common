@@ -201,7 +201,7 @@ export function createUnifiedExactOfxHostAttemptV1(
 		pluginBinary: resources.pluginBinary,
 		invocation,
 		plan: resources.plan.binding,
-		...(videoTimingAssets.length === 0 ? {} : {
+		...(videoTimingAssets.length !== 0 && {
 			videoTimingAssets: videoTimingAssets.map(({ role, binding }) => ({ role, binding })),
 		}),
 		inputs,

@@ -129,7 +129,7 @@ export interface TrimMediaProjectResult {
 export function planProjectTrim(request: TrimMediaProjectRequest): TrimMediaPlan {
 	return createTrimMediaPlan({
 		project: request.project,
-		...(request.handleFrames === undefined ? {} : { handleFrames: request.handleFrames }),
+		...(request.handleFrames !== undefined && { handleFrames: request.handleFrames }),
 	});
 }
 

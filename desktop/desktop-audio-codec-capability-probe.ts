@@ -12,7 +12,7 @@ export function capabilityRequest(tuple: DesktopAudioCodecCapabilityTuple): Desk
 		: Uint8Array.of(0);
 	return normalizeDesktopAudioCodecRequest({
 		...tuple, input,
-		...(tuple.operation === 'audio-decode' ? { sampleRate: null, channelCount: null } : {}),
+		...(tuple.operation === 'audio-decode' && { sampleRate: null, channelCount: null }),
 		settings: tuple.settings, maximumOutputBytes: 1_024,
 	});
 }

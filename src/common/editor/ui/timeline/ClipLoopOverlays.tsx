@@ -73,7 +73,7 @@ export function ClipLoopOverlays({ rootRef, clips, startFrame, endFrame, pixelsP
 					event.preventDefault(); event.stopPropagation();
 					const delta = (event.key === 'ArrowRight' ? 1 : -1) * (event.shiftKey ? Math.max(1, Math.round(sampleRate / 100)) : loop.periodFrames);
 					onChange(clip.id, { loop: { periodFrames: loop.periodFrames, durationFrames: Math.max(1, normalized.durationFrames + delta),
-						...(normalized === clip ? {} : { offsetFrames: 0, sourceStartFrame: normalized.sourceStartFrame, sourceDurationFrames: normalized.sourceDurationFrames }) } });
+						...(normalized !== clip && { offsetFrames: 0, sourceStartFrame: normalized.sourceStartFrame, sourceDurationFrames: normalized.sourceDurationFrames }) } });
 				}}>
 				<Icon name="loop" size={14} />
 			</button>}

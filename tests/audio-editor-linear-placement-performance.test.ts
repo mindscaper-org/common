@@ -110,7 +110,7 @@ function fixture(variant: number): Parameters<typeof placeUnifiedExactLinearRgba
 			opacityEnd: 0.3, blendMode: 'normal', compositingOrder: 0,
 		},
 		intervalProgress: (variant % 7) / 7, opacity: (variant % 5) / 4,
-		...(variant % 3 === 0 ? {} : {
+		...(variant % 3 !== 0 && {
 			mask: createFixtureBytes(19 * 13, (index) => (index * 29) % 256),
 		}),
 	};

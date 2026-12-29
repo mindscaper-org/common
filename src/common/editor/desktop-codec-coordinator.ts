@@ -332,7 +332,7 @@ function validateExecutionResult<Value>(
 		: validateResolvedOperation(requestedOperation, value.resolvedOperation);
 	return Object.freeze({
 		value: value.value, outputDigest, timing,
-		...(resolvedOperation === undefined ? {} : { resolvedOperation }),
+		...(resolvedOperation !== undefined && { resolvedOperation }),
 	});
 }
 

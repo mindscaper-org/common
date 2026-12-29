@@ -237,10 +237,9 @@ function writeDeclaration(value: unknown): Readonly<Record<string, unknown>> {
 	);
 	return Object.freeze({
 		fileName: leaf(row.fileName),
-		...(row.size === undefined ? {} : { size: safeInteger(row.size, 'write size') }),
-		...(row.maximumSize === undefined ? {} : { maximumSize: safeInteger(row.maximumSize, 'maximum write size') }),
-		...(row.finalPrefixByteLength === undefined ? {}
-			: { finalPrefixByteLength: safeInteger(row.finalPrefixByteLength, 'final prefix size') }),
+		...(row.size !== undefined && { size: safeInteger(row.size, 'write size') }),
+		...(row.maximumSize !== undefined && { maximumSize: safeInteger(row.maximumSize, 'maximum write size') }),
+		...(row.finalPrefixByteLength !== undefined && { finalPrefixByteLength: safeInteger(row.finalPrefixByteLength, 'final prefix size') }),
 	});
 }
 

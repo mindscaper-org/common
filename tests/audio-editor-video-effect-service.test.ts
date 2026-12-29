@@ -66,9 +66,7 @@ function createHarness() {
 					if (effect.id !== command.effectId) return effect;
 					return {
 						...effect,
-						...(typeof command.changes.enabled === 'boolean'
-							? { enabled: command.changes.enabled }
-							: {}),
+						...(typeof command.changes.enabled === 'boolean' && { enabled: command.changes.enabled }),
 						...(command.changes.params
 							? { params: command.changes.params as Readonly<Record<string, number>> }
 							: {}),

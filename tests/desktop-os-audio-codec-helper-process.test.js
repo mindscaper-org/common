@@ -38,9 +38,7 @@ async function fixture(context, format = 'mp3', operation = 'audio-decode') {
 		request: {
 			contractVersion: 1, operation, format, inputPath, outputPath, inputBytes: input.byteLength,
 			inputSha256: sha256(input), maximumOutputBytes: 1024,
-			...(operation === 'audio-encode'
-				? { sampleRate: 48_000, channelCount: 2, bitrateKbps: format === 'mp3' ? 192 : 160 }
-				: {}),
+			...(operation === 'audio-encode' && { sampleRate: 48_000, channelCount: 2, bitrateKbps: format === 'mp3' ? 192 : 160 }),
 		},
 	};
 }

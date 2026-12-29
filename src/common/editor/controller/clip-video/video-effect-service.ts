@@ -102,7 +102,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 			type: 'video-effect/add',
 			clipId: clip.id,
 			effect: effect as unknown as CommandObject,
-			...(options.index == null ? {} : { index: options.index }),
+			...(options.index != null && { index: options.index }),
 		}, { selectClipId: clip.id });
 		return effect.id;
 	}

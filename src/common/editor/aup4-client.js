@@ -46,17 +46,15 @@ export class Aup4WorkerClient {
 	create(projectId, options = {}) {
 		return this.call('create', {
 			projectId,
-			...(options.targetGeneration == null
-				? {}
-				: { targetGeneration: audacityProjectGeneration(options.targetGeneration) }),
-			...(options.allowMemoryFallback === true ? { allowMemoryFallback: true } : {}),
-			...(options.boundedMemory === true ? { boundedMemory: true } : {}),
+			...(options.targetGeneration != null && { targetGeneration: audacityProjectGeneration(options.targetGeneration) }),
+			...(options.allowMemoryFallback === true && { allowMemoryFallback: true }),
+			...(options.boundedMemory === true && { boundedMemory: true }),
 		}, options);
 	}
 	openFile(projectId, file, options = {}) {
 		const desktopRange = file instanceof Blob ? selectedRangeDescriptorForBlob(file) : null;
 		return this.call('open-file', { projectId, ...(desktopRange ? { desktopRange } : { file }),
-			...deviceOptions(options), ...(options.recover === true ? { recover: true } : {}) }, options);
+			...deviceOptions(options), ...(options.recover === true && { recover: true }) }, options);
 	}
 	planImport(projectId, options = {}) {
 		return this.call('plan-import', { projectId, title: options.title, preserveSampleBlocks: options.preserveSampleBlocks === true }, options);
@@ -75,7 +73,7 @@ export class Aup4WorkerClient {
 				projectId,
 				project,
 				autosave: options.autosave !== false,
-				...(options.editableFades === true ? { editableFades: true } : {}),
+				...(options.editableFades === true && { editableFades: true }),
 				...(options.renderClipInvertFadeEdges && { renderClipInvertFades: true }),
 				...deviceOptions(options),
 			}, options);
@@ -257,16 +255,16 @@ function deviceOptions(options) {
 	return {
 		mobile: Boolean(mobile),
 		...(Number.isFinite(Number(deviceMemory)) ? { deviceMemory: Number(deviceMemory) } : {}),
-		...(options.quota == null ? {} : { quota: Number(options.quota) }),
-		...(options.usage == null ? {} : { usage: Number(options.usage) }),
+		...(options.quota != null && { quota: Number(options.quota) }),
+		...(options.usage != null && { usage: Number(options.usage) }),
 		workingBytes: Math.max(0, Number(options.workingBytes) || 0),
 		fileSizeWarningApproved: options.fileSizeWarningApproved === true,
 		maxBytes: options.maxBytes == null ? effectiveAup4SaveLimit({
 			opfs: options.opfs !== false,
 			mobile,
 			deviceMemory,
-			...(options.quota == null ? {} : { quota: options.quota }),
-			...(options.usage == null ? {} : { usage: options.usage }),
+			...(options.quota != null && { quota: options.quota }),
+			...(options.usage != null && { usage: options.usage }),
 			workingBytes: options.workingBytes,
 		}) : Math.max(0, Number(options.maxBytes) || 0),
 	};

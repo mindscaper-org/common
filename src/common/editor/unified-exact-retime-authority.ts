@@ -106,7 +106,7 @@ function assertRetimeAuthority(
 		sampleRate: context.sampleRate,
 		sequenceRate: context.sequenceRate,
 		outputRate: context.outputRate,
-		...(context.pictureCadence === undefined ? {} : { pictureCadence: context.pictureCadence }),
+		...(context.pictureCadence !== undefined && { pictureCadence: context.pictureCadence }),
 	});
 	const clipStartSample = sequenceFrameBoundarySample(
 		clip.sequenceStartFrame, context.sequenceRate, context.sampleRate,
@@ -268,10 +268,10 @@ function curveRows(
 			mapping: 'curve', segmentIndex, mode: segment.mode,
 			segmentStartOuterCell: point.outerFrame, segmentEndOuterCell: next.outerFrame,
 			sourceStart: rationalDecimal(point.sourceFrame), sourceEnd: rationalDecimal(next.sourceFrame),
-			...('startVelocity' in segment ? {
+			...('startVelocity' in segment && {
 				startVelocity: rationalDecimal(segment.startVelocity),
 				endVelocity: rationalDecimal(segment.endVelocity),
-			} : {}),
+			}),
 			startOuterCell, endOuterCell,
 			clippedSourceStart: exactDecimal(evaluateVideoRetimeCurve(compiled, startOuterCell)),
 			clippedSourceEnd: exactDecimal(evaluateVideoRetimeCurve(compiled, endOuterCell)),

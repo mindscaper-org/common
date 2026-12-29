@@ -45,8 +45,8 @@ export function createVideoVisualDerivativePublisher(
 			const next = thumbnails.slice();
 			next.splice(first, replaced === undefined ? 0 : 1, Object.freeze({
 				sourceTimeSeconds: timestamp, timestampSeconds: timestamp, url: objectUrl,
-				...(typeof derivative.metadata?.width === 'number' ? { width: derivative.metadata.width } : {}),
-				...(typeof derivative.metadata?.height === 'number' ? { height: derivative.metadata.height } : {}),
+				...(typeof derivative.metadata?.width === 'number' && { width: derivative.metadata.width }),
+				...(typeof derivative.metadata?.height === 'number' && { height: derivative.metadata.height }),
 			}));
 			thumbnails = Object.freeze(next);
 		}

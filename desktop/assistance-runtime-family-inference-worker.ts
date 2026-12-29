@@ -55,9 +55,9 @@ export async function runAssistanceRuntimeFamilyInferenceWorkerV1(
 	const execute = options.execute ?? (job.familyId === 'onnxruntime-node'
 		? createAssistanceOnnxRuntimeWorkerAdapterV1({
 			sessionCache: options.sessionCache,
-			...(job.task === 'text-to-speech' ? {
+			...(job.task === 'text-to-speech' && {
 				phonemizeKokoro: options.phonemizeKokoro ?? packagedKokoroPhonemizer(),
-			} : {}),
+			}),
 		})
 		: unavailableAssistanceRuntimeFamilyWorkerAdapter);
 	let sequence = 0;
@@ -72,7 +72,7 @@ export async function runAssistanceRuntimeFamilyInferenceWorkerV1(
 		const result = await runJob({
 			job,
 			execute,
-			...(options.signal === undefined ? {} : { signal: options.signal }),
+			...(options.signal !== undefined && { signal: options.signal }),
 			onProgress: (value) => {
 				send({
 					protocolVersion: 1, type: 'progress', jobId: request.jobId,
@@ -150,7 +150,7 @@ if (parentPort !== null) {
 			? bindAssistanceRuntimeFamilyCancellationV1(port, job.jobId) : null;
 		void runAssistanceRuntimeFamilyInferenceWorkerV1({
 			job, post: (message) => port.postMessage(message),
-			...(cancellation === null ? {} : { signal: cancellation.signal }),
+			...(cancellation !== null && { signal: cancellation.signal }),
 		}).catch(() => { process.exitCode = 1; }).finally(() => { cancellation?.dispose(); });
 	}
 }

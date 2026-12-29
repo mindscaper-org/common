@@ -27,10 +27,10 @@ export function normalizeEncodedCaptureSpoolCreateRequest(
 		sessionId: stableText(value?.sessionId, 'encoded capture sessionId', 256),
 		streamId: stableText(value?.streamId, 'encoded capture streamId', 256),
 		spoolId: stableText(value?.spoolId, 'encoded capture spoolId', 256),
-		...(value?.spoolToken === undefined ? {} : {
+		...(value?.spoolToken !== undefined && {
 			spoolToken: stableText(value.spoolToken, 'encoded capture spool token', 512),
 		}),
-		...(creationFence === undefined ? {} : { creationFence }),
+		...(creationFence !== undefined && { creationFence }),
 		sourceId: stableText(value?.sourceId, 'encoded capture sourceId', 256),
 		mimeType: stableText(value?.mimeType, 'encoded capture MIME type', 255),
 	});

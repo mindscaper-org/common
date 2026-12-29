@@ -126,8 +126,8 @@ export async function createCaptureSpool(
 			sessionId: identity.sessionId,
 			streamId: registration.streamId,
 			spoolId: registration.spoolId,
-			...(spoolToken === undefined ? {} : { spoolToken }),
-			...(creationFence === undefined ? {} : { creationFence }),
+			...(spoolToken !== undefined && { spoolToken }),
+			...(creationFence !== undefined && { creationFence }),
 			sourceId: registration.sourceId,
 			mimeType: registration.mimeType,
 		});
@@ -141,8 +141,8 @@ export async function createCaptureSpool(
 	const record = await createFramescaper.call(repositories.rawPcmSpools, {
 		projectId: identity.projectId,
 		spoolId: registration.spoolId,
-		...(spoolToken === undefined ? {} : { spoolToken }),
-		...(creationFence === undefined ? {} : { creationFence }),
+		...(spoolToken !== undefined && { spoolToken }),
+		...(creationFence !== undefined && { creationFence }),
 		sampleRate: registration.sampleRate,
 		channelCount: registration.channelCount,
 		chunkFrames: registration.chunkFrames,

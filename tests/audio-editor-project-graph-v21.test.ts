@@ -50,7 +50,7 @@ class FakeNode {
 	constructor(kind: string) { this.kind = kind; }
 
 	connect(target: FakeNode, output?: number, input?: number): FakeNode {
-		this.connections.push({ target, ...(output === undefined ? {} : { output, input }) });
+		this.connections.push({ target, ...(output !== undefined && { output, input }) });
 		return target;
 	}
 

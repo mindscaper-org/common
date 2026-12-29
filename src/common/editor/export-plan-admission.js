@@ -110,7 +110,7 @@ export function selectExportOfflineRenderAdmission({
 				project: renderProject,
 				rangeStartFrame: renderRange.startFrame,
 				requestedRenderFrames: Math.max(1, renderRange.durationFrames + tailFrames),
-				...(channelCount == null ? {} : { channelCount }),
+				...(channelCount != null && { channelCount }),
 				...target,
 			});
 			return selected == null || candidate.peakUsefulBinaryBytes > selected.peakUsefulBinaryBytes

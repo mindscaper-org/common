@@ -86,18 +86,18 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 			if (event.metaType === 88) {
 				if (event.data.length !== 4 || event.data[1]! > 30 || !event.data[0]) throw new RangeError('Invalid MIDI time signature.');
 				signatures.push({ frame: tickToFrame(event.tick), numerator: event.data[0], denominator: 2 ** event.data[1]!,
-					...(event.data[2] === 24 ? {} : { clocksPerMetronomeClick: event.data[2]! }),
-					...(event.data[3] === 8 ? {} : { notated32ndNotesPerQuarter: event.data[3]! }) });
+					...(event.data[2] !== 24 && { clocksPerMetronomeClick: event.data[2]! }),
+					...(event.data[3] !== 8 && { notated32ndNotesPerQuarter: event.data[3]! }) });
 			} else if (type === 128 || type === 144) {
 				if (type === 144 && event.data[1]) {
 					const release = releases.get(event);
 					finish(event, release?.tick ?? track.endTick, release?.velocity ?? 0, release?.allSoundOff, release?.allNotesOff);
 				}
 			} else {
-				events.push({ frame: tickToFrame(event.tick), status: event.status, data: event.data, ...(event.metaType === undefined ? {} : { metaType: event.metaType }),
+				events.push({ frame: tickToFrame(event.tick), status: event.status, data: event.data, ...(event.metaType !== undefined && { metaType: event.metaType }),
 					...(type === 176 && [123, 124, 125, 126, 127].includes(event.data[0]!) ? { releaseId: midiFileNoteReleaseId(trackIndex, order) } : {}),
 					...(hasTextChannels && event.status === 255 && [1, 2, 4, 5, 6, 7, 8, 9].includes(event.metaType ?? -1) ? { textChannel } : {}),
-					...(event.metaType === 0x54 ? { conductor: format === 0 || trackIndex === 0 } : {}) });
+					...(event.metaType === 0x54 && { conductor: format === 0 || trackIndex === 0 }) });
 			}
 		}
 		notes.sort((a, b) => a.startFrame - b.startFrame || a.pitch - b.pitch);
@@ -215,11 +215,11 @@ export function writeMidiFile(document: MidiFileDocument): Uint8Array<ArrayBuffe
 			const stopOrder = note.onsetStop?.kind === 'all-notes-off' ? keyReleases.get(`${note.onsetStop.releaseId}:${identity}`)
 				: note.onsetStop ? stops.get(identity) : undefined;
 			if (note.onsetStop && (stopOrder === undefined || !Number.isFinite(stopOrder))) throw new RangeError('MIDI export cannot preserve a same-frame panic without its unambiguous local causal event. Save the native project.');
-			const on = { tick: tick(note.startFrame), frame: note.startFrame, status: 144 | note.channel, data: [note.pitch, note.velocity], midiPort: note.midiPort, ...(stopOrder === undefined ? {} : { order: stopOrder }) };
+			const on = { tick: tick(note.startFrame), frame: note.startFrame, status: 144 | note.channel, data: [note.pitch, note.velocity], midiPort: note.midiPort, ...(stopOrder !== undefined && { order: stopOrder }) };
 			const end = note.onsetStop ? on.tick : Math.max(on.tick, tick(note.startFrame + note.durationFrames));
 			// Coincident ordinary pairs retain insertion order; old key releases still precede retriggers.
 			const off = { tick: end, frame: note.onsetStop ? note.startFrame : note.startFrame + note.durationFrames, status: 128 | note.channel, data: [note.pitch, note.releaseVelocity ?? 0], midiPort: note.midiPort,
-				...(!note.onsetStop && end === on.tick ? { order: eventOrder(on) } : {}) };
+				...(!note.onsetStop && end === on.tick && { order: eventOrder(on) }) };
 			noteOrder.register(on, off);
 			events.push(on, off);
 		}

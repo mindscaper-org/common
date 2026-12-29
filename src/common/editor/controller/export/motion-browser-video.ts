@@ -44,7 +44,7 @@ export async function createMotionBrowserVideoSink(options: MotionBrowserVideoOp
 	let config: VideoEncoderConfig | undefined;
 	for (const codec of codecs) {
 		const candidate: VideoEncoderConfig = { codec, width: plan.width, height: plan.height, framerate: plan.frameRate.num / plan.frameRate.den,
-			bitrate: delivery.bitrate, latencyMode: 'quality', alpha: 'discard', ...(delivery.format === 'mp4' ? { avc: { format: 'avc' } as const } : {}) };
+			bitrate: delivery.bitrate, latencyMode: 'quality', alpha: 'discard', ...(delivery.format === 'mp4' && { avc: { format: 'avc' } as const }) };
 		if (await host.supported(candidate)) { config = candidate; break; }
 		throwIfScapeAborted(options.signal);
 	}

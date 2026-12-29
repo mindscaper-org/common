@@ -32,8 +32,7 @@ export function framescaperNativeProjectBody(value: unknown): Readonly<Framescap
 	}
 	return Object.freeze({
 		kind: row.kind as FramescaperNativeProjectMediaBody['kind'], encoding: row.encoding,
-		...(row.kind === 'video-proxy' && typeof row.bindingId === 'string'
-			? { bindingId: row.bindingId } : {}),
+		...(row.kind === 'video-proxy' && typeof row.bindingId === 'string' && { bindingId: row.bindingId }),
 		sourceId: row.sourceId, storageKey: row.sourceId, mimeType: row.mimeType,
 		byteLength: Number(row.byteLength), sha256: row.sha256,
 	});

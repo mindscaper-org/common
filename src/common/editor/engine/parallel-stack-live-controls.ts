@@ -47,7 +47,7 @@ export function registerParallelStackLiveControls(
 							|| (transitionFrames as number) < 0)) return false;
 						if (!publishParallelStackEffectUpdate(mailbox, index, {
 							params: candidate.params,
-							...(transitionFrames === undefined ? {} : { transitionFrames: transitionFrames as number }),
+							...(transitionFrames !== undefined && { transitionFrames: transitionFrames as number }),
 						})) return false;
 						budget.used += growth;
 						retainedStateBytes = Math.max(retainedStateBytes, candidate.stateBytes);

@@ -333,7 +333,7 @@ export class DesktopPluginRegistry {
 			stableId: observation.stableId,
 			identity: observation.identity,
 			...(observation.platform === 'win32' && observation.architecture === 'ia32'
-				&& observation.format === 'vst2' ? { windowsX86Vst2: true as const } : {}),
+				&& observation.format === 'vst2' && { windowsX86Vst2: true as const }),
 		});
 	}
 

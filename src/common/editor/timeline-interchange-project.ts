@@ -129,7 +129,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 					sampleFrameCount: Math.max(1, ticks(observedDuration ?? extent, { num: sourceRate, den: 1 }, 'enclosingEnd')),
 					sourceFrameCount: Math.max(1, ticks(observedDuration ?? extent, frameRate, 'enclosingEnd')) }
 				: { mimeType: 'audio/wav', frameCount: Math.max(1, secondsToSampleFrame(extent, sourceRate, 'enclosingEnd')), channelCount: shortGeometry?.channelCount ?? declaredChannels ?? 2, sampleFormat: 'float32' }),
-			...info, id: sourceId, ...(item.kind === 'video' ? { frameRate } : {}),
+			...info, id: sourceId, ...(item.kind === 'video' && { frameRate }),
 		};
 		const characteristics = source.characteristics as VideoSourceCharacteristics | undefined;
 		if (item.kind === 'video' && item.startTimecode && item.rate && info?.frameRate != null
@@ -258,7 +258,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	const project: Record<string, unknown> = {
 		id: options.createStableId('project'), title, sampleRate, metadata: { title }, sources, clips, tracks,
 		...(production.unadmittedAutomation ? { opaqueExtensions: { 'soundscaper.interchange-automation': production.unadmittedAutomation } } : {}),
-		...(document.masterChannels === undefined ? {} : { masterChannels: document.masterChannels }),
+		...(document.masterChannels !== undefined && { masterChannels: document.masterChannels }),
 		master: { ...interchangeTrackControls({ ...document.master, id: 'master', name: 'Master', kind: 'audio', clips: [] }, document.format, draft), effects: document.master?.effects ?? [] },
 		...(tempoMap ? { tempoMap } : {}),
 		...(document.signatureMap ? { signatureMap: document.signatureMap } : {}),

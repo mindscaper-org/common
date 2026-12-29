@@ -39,7 +39,7 @@ async function fixture(context: TestContext, mode: Mode, options: { video?: bool
 				const unavailable = !state.installed || (state.mode === 'unsupported' && tuple.format === 'flac');
 				return { ...tuple, available: !unavailable, provider: unavailable ? null : 'bundled',
 					reason: !unavailable ? null : state.installed ? 'unsupported-by-configured-ffmpeg' : 'configure-external-ffmpeg',
-					...(state.mode === 'unsupported' && tuple.format === 'flac' ? { missingCapabilities: ['encoder:flac'] } : {}),
+					...(state.mode === 'unsupported' && tuple.format === 'flac' && { missingCapabilities: ['encoder:flac'] }),
 				};
 			}) };
 		},

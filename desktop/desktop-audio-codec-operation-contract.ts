@@ -200,7 +200,7 @@ export function normalizeDesktopAudioCodecRequest(value: unknown): DesktopAudioC
 		channelCount: value.channelCount,
 		settings: Object.freeze({ ...value.settings }),
 		maximumOutputBytes: value.maximumOutputBytes,
-		...(value.requestId === undefined ? {} : { requestId: value.requestId }),
+		...(value.requestId !== undefined && { requestId: value.requestId }),
 	}) as DesktopAudioCodecRequest;
 }
 
@@ -237,7 +237,7 @@ export function createDesktopAudioCodecResult(
 				kind: 'decoded-audio', sourceFormat: request.format, sampleFormat: 'f32le',
 				interleaving: 'interleaved', ...geometry,
 			}),
-			...(request.requestId === undefined ? {} : { requestId: request.requestId }),
+			...(request.requestId !== undefined && { requestId: request.requestId }),
 		});
 	}
 	const descriptor = FORMAT_DESCRIPTORS[request.format];
@@ -248,14 +248,14 @@ export function createDesktopAudioCodecResult(
 			fileExtension: descriptor.fileExtension, sampleRate: request.sampleRate,
 			channelCount: request.channelCount,
 			frameCount: request.input.byteLength / (Float32Array.BYTES_PER_ELEMENT * request.channelCount),
-			...(request.format === 'flac' ? {
+			...(request.format === 'flac' && {
 				sourceSampleFormat: 'f32le' as const,
 				encodedSampleFormat: `s${String(request.settings.bitDepth)}` as 's16' | 's24',
 				pcmConversion: `clamp-unit-range-to-signed-${String(request.settings.bitDepth)}` as
 					'clamp-unit-range-to-signed-16' | 'clamp-unit-range-to-signed-24',
-			} : {}),
+			}),
 		}),
-		...(request.requestId === undefined ? {} : { requestId: request.requestId }),
+		...(request.requestId !== undefined && { requestId: request.requestId }),
 	});
 }
 
@@ -307,7 +307,7 @@ export function normalizeDesktopAudioCodecResult(
 	return Object.freeze({
 		operation: value.operation, bytes: new Uint8Array(value.bytes),
 		metadata: Object.freeze({ ...value.metadata }),
-		...(value.requestId === undefined ? {} : { requestId: value.requestId }),
+		...(value.requestId !== undefined && { requestId: value.requestId }),
 	}) as DesktopAudioCodecResult;
 }
 

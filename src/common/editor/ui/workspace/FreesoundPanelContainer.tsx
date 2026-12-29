@@ -338,10 +338,10 @@ export function FreesoundPanelContainer({
 			soundId,
 			destination,
 			variant: accountSnapshot.auth.status === 'connected' ? 'original' as const : 'preview-hq-ogg' as const,
-			...(destination === 'timeline' ? {
+			...(destination === 'timeline' && {
 				timelineStartFrame: currentPlayheadFrame(controller),
 				...selectedAudioTrack(snapshot),
-			} : {}),
+			}),
 		};
 		executeImport(request);
 	}, [accountSnapshot.auth.status, controller, executeImport, pendingSoundId, snapshot]);

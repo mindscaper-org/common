@@ -27,7 +27,7 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 		} else if (script === 'typecheck') tasks.push(...npmSteps(scripts.typecheck, 'typecheck').map(id => npm(id)));
 		else tasks.push({
 			...npm(script, script === 'build' ? 'pretest:browser' : script),
-			...(script === 'build' ? { env: { SCAPE_BROWSER_PRODUCTS_PREPARED: '', SCAPE_BROWSER_COVERAGE: '' } } : {}),
+			...(script === 'build' && { env: { SCAPE_BROWSER_PRODUCTS_PREPARED: '', SCAPE_BROWSER_COVERAGE: '' } }),
 		});
 	}
 	if (!tasks.some(task => task.id === 'build')) throw new Error('check:static must include the browser prerequisite build.');

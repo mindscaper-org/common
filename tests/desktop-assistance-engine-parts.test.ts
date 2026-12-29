@@ -42,7 +42,7 @@ async function fixture(context: { after: (cleanup: () => Promise<void>) => void 
 		}
 		return { manifest: { ...manifest, targets: manifest.targets.map(target => target.id !== targetId ? target : {
 			id: targetId, status: 'authenticated', entrypoint, files,
-			...(familyId === 'onnxruntime-node' ? {} : {
+			...(familyId !== 'onnxruntime-node' && {
 				executionProviders: ['vulkan', 'cpu'], accelerationEntrypoints: { vulkan: `gpu/${entrypoint}` },
 			}),
 		}) }, summary: { familyId, compiler: 'fixture', notices: 'retained' } };

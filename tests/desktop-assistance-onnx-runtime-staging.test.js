@@ -45,7 +45,7 @@ async function fixtureBuildWebGpu({ outputRoot, targetId }) {
 	for (const [path, bytes] of Object.entries(contents)) await writeFile(join(outputRoot, path), bytes);
 	return {
 		files: Object.entries(contents).map(([path, bytes]) => ({
-			...descriptor(path, bytes), ...(path === probeName ? { executable: true } : {}),
+			...descriptor(path, bytes), ...(path === probeName && { executable: true }),
 		})), provenance: { targetId },
 	};
 }
@@ -158,7 +158,7 @@ test('Linux ARM64 publishes GPU capability only after its plugin bridge build an
 		for (const [path, bytes] of Object.entries(builtFiles)) await writeFile(join(outputRoot, path), bytes);
 		const files = new Map(base.files.map((file) => [file.path, file]));
 		for (const [path, bytes] of Object.entries(builtFiles)) files.set(path, {
-			...descriptor(path, bytes), ...(path === 'onnx-webgpu-device-probe' ? { executable: true } : {}),
+			...descriptor(path, bytes), ...(path === 'onnx-webgpu-device-probe' && { executable: true }),
 		});
 		return { files: [...files.values()], provenance: { targetId } };
 	};

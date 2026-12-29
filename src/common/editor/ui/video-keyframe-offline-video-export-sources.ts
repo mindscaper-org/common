@@ -122,7 +122,7 @@ export function planVideoKeyframeOfflineVideoSources(requestValue: Readonly<{
 					displayHeight: expected.displayHeight,
 					presentedWidth: expected.presentedWidth,
 					presentedHeight: expected.presentedHeight,
-					...(expected.postRotationAspectWidth === undefined ? {} : { postRotationAspectWidth: expected.postRotationAspectWidth }),
+					...(expected.postRotationAspectWidth !== undefined && { postRotationAspectWidth: expected.postRotationAspectWidth }),
 					presentationForEntry,
 				}));
 			}
@@ -192,8 +192,7 @@ function captureCanonicalSources(
 			displayHeight: dimension(display.height, 'source display height'),
 			presentedWidth: persistedWidth,
 			presentedHeight: persistedHeight,
-			...(postRotationAspectWidth !== null && postRotationAspectWidth <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION
-				? { postRotationAspectWidth } : {}),
+			...(postRotationAspectWidth !== null && postRotationAspectWidth <= VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION && { postRotationAspectWidth }),
 		}));
 	}
 	return result;

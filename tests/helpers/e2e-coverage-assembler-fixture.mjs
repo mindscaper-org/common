@@ -382,8 +382,8 @@ function resourceUrl(layout, product, path) {
 function productFile(realm, packagedPath, artifactPath, value) {
 	const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
 	return {
-		...(realm === undefined ? {} : { realm }),
-		...(packagedPath === undefined ? {} : { packagedPath }),
+		...(realm !== undefined && { realm }),
+		...(packagedPath !== undefined && { packagedPath }),
 		artifactPath,
 		byteLength: bytes.byteLength,
 		sha256: hash(bytes),

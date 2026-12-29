@@ -92,7 +92,7 @@ async function spawnFamily(
 	}
 	const child = inspectChild(options.fork(options.helperPath, [], {
 		serviceName: `soundscaper-assistance-${familyId}`,
-		...(options.runtimeRoot === undefined ? {} : {
+		...(options.runtimeRoot !== undefined && {
 			env: { ...process.env, SOUNDSCAPER_ASSISTANCE_RUNTIME_ROOT: options.runtimeRoot },
 		}),
 	}));

@@ -139,7 +139,7 @@ export function createOsAudioCodecHostBuildPlan(options) {
 	validateHeaderSource(headerSource);
 	const headerAuthentication = authenticateMilestone5NativeSourceInput({
 		repositoryRoot,
-		...(manifestPath === undefined ? {} : { manifestPath }),
+		...(manifestPath !== undefined && { manifestPath }),
 		sourceId: HEADER_SOURCE_ID,
 		archivePath: options?.electronHeadersArchivePath,
 		sourceRoot: options?.electronHeadersRoot,

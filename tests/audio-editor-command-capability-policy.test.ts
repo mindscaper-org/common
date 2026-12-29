@@ -288,8 +288,8 @@ test('capability policy inspects clipboard clip warp maps across every supported
 				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'audio' as const,
 				sourceSequenceId: 'main', clips: [{ id: 'clip', warpMap: authoredWarpMap }],
 			}],
-			...(schemaVersion >= 3 ? { annotations: [] } : {}),
-			...(schemaVersion >= 4 ? { takeGroups: [] } : {}),
+			...(schemaVersion >= 3 && { annotations: [] }),
+			...(schemaVersion >= 4 && { takeGroups: [] }),
 		} as unknown as AudioEditorClipboard;
 		assert.throws(
 			() => assertEditorCommandCapabilities(
@@ -315,8 +315,8 @@ test('capability policy inspects clipboard video composition across every suppor
 					id: 'clip', kind: 'video', videoComposition: authoredVideoComposition,
 				}],
 			}],
-			...(schemaVersion >= 3 ? { annotations: [] } : {}),
-			...(schemaVersion >= 4 ? { takeGroups: [] } : {}),
+			...(schemaVersion >= 3 && { annotations: [] }),
+			...(schemaVersion >= 4 && { takeGroups: [] }),
 		} as unknown as AudioEditorClipboard;
 		assert.throws(
 			() => assertEditorCommandCapabilities(

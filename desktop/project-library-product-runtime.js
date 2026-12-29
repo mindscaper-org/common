@@ -96,7 +96,7 @@ export async function startLoadedDesktopProjectLibraryProductRuntime({
 		handshake: createHandshake(),
 		onLeaseLost,
 		testControl: projectLibraryTestControl(leaseTestControl),
-		...(productId === 'soundscaper' && confirmFileSizeWarning !== undefined ? { confirmFileSizeWarning } : {}),
+		...(productId === 'soundscaper' && confirmFileSizeWarning !== undefined && { confirmFileSizeWarning }),
 	});
 	return new DesktopProjectLibraryProductRuntime({
 		productId,

@@ -101,13 +101,13 @@ export function createFramescaperCaptureCanonicalPublicationService(
 				context.signal,
 				context.publicationMode,
 			),
-			...(manifest.state === 'sealed' ? {
+			...(manifest.state === 'sealed' && {
 				prepareCommit: async () => {
 					publicationManifest = requiresValidatedImport(manifest, request.recoveryProvenance)
 						? await lifecycle.beginValidatedImport(manifest)
 						: await lifecycle.begin(manifest, request.recoveryProvenance);
 				},
-			} : {}),
+			}),
 		});
 		const { manifest: _manifest, ...publication } = request;
 		const result = await service.publish({

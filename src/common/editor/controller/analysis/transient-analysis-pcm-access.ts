@@ -252,13 +252,13 @@ function canonicalSource(value: TransientAnalysisPcmSource): TransientAnalysisPc
 	const source = Object.freeze({
 		...value,
 		id: stableId(value.id, 'A source id is required for transient analysis.'),
-		...(value.storageKey == null ? {} : {
+		...(value.storageKey != null && {
 			storageKey: stableId(value.storageKey, 'A source storage key must be non-empty.'),
 		}),
 		frameCount: positiveSafeInteger(value.frameCount, 'source frame count'),
 		channelCount: boundedPositiveSafeInteger(value.channelCount, 32, 'source channel count'),
 		chunkFrames: positiveSafeInteger(value.chunkFrames, 'source chunk frames'),
-		...(value.sampleRate == null ? {} : {
+		...(value.sampleRate != null && {
 			sampleRate: positiveSafeInteger(value.sampleRate, 'source sample rate'),
 		}),
 	});

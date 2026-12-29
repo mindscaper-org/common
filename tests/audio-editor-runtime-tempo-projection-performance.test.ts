@@ -73,7 +73,7 @@ test('runtime clips and annotations share the same validated tempo projection', 
 			let tempoReads = 0;
 			const tempoMap: HoldTempoMap = { mode, events: createFixtureArray(128, (index) => ({
 				get beat() { tempoReads++; return { num: index, den: 1 }; }, bpm: { num: 120, den: 1 },
-				...(mode === 'sampleLocked' ? { samplePosition: (24_000 * index) as SampleFrame } : {}),
+				...(mode === 'sampleLocked' && { samplePosition: (24_000 * index) as SampleFrame }),
 			})) };
 			const positionBeat = { num: 3, den: 2 };
 			const marker = { id: 'marker', sequenceId: 'sequence', kind: 'marker', anchor,

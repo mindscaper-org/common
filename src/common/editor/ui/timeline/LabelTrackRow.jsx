@@ -77,7 +77,7 @@ function LabelTrackRowSession({
 			: null;
 		const labelId = run(() => controller.actions.labels.add(track.id, {
 			title: '',
-			...(pointerFrame != null ? { startFrame: pointerFrame, endFrame: pointerFrame } : {}),
+			...(pointerFrame != null && { startFrame: pointerFrame, endFrame: pointerFrame }),
 		}));
 		if (labelId) {
 			setSelectedLabelId(labelId);

@@ -65,6 +65,6 @@ export function buildDawprojectMidiClip(clip: DataRecord, context: DawprojectExp
 		comment: dawprojectMidiComment({ sampleRate: context.sampleRate, data }) }, notes.map(note => xmlElement('Note', {
 		time: note.startFrame / context.sampleRate, duration: note.durationFrames / context.sampleRate,
 		channel: note.channel, key: note.pitch, vel: note.velocity / 127,
-		...(note.releaseVelocity === undefined ? {} : { rel: note.releaseVelocity / 127 }),
+		...(note.releaseVelocity !== undefined && { rel: note.releaseVelocity / 127 }),
 	}))) ]);
 }

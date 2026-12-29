@@ -83,7 +83,7 @@ export function projectBinItems(clips: readonly ProjectBinClip[] = []): ProjectB
 			item.clips.push(clip);
 			if (!item.firstVideo && clip.kind === 'video') item.firstVideo = clip;
 		} else {
-			grouped.set(id, { clips: [clip], ...(clip.kind === 'video' ? { firstVideo: clip } : {}) });
+			grouped.set(id, { clips: [clip], ...(clip.kind === 'video' && { firstVideo: clip }) });
 		}
 	}
 	const items: ProjectBinItem[] = [];

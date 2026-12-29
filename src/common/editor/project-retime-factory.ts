@@ -90,8 +90,8 @@ function sanitizeProjectRetimeOptions(
 	return {
 		options: {
 			...input,
-			...(timeline.values === null ? {} : { clips: timeline.values }),
-			...(projectBin === null ? {} : {
+			...(timeline.values !== null && { clips: timeline.values }),
+			...(projectBin !== null && {
 				projectBin: {
 					...projectBin,
 					...(bin.values === null ? {} : { clips: bin.values }),

@@ -173,9 +173,7 @@ export async function createSparseEightGiBScapeFixture(
 				clips: [],
 				tracks: [],
 			}),
-			...(options.projectSchemaVersion === undefined
-				? {}
-				: { schemaVersion: options.projectSchemaVersion }),
+			...(options.projectSchemaVersion !== undefined && { schemaVersion: options.projectSchemaVersion }),
 		};
 		const candidateBytes = TEXT_ENCODER.encode(JSON.stringify(project));
 		const candidateSha256 = createHash('sha256').update(candidateBytes).digest('hex');

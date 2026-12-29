@@ -68,12 +68,12 @@ async function mount(placement: Placement) {
 			anchor: 'musical', musicalStartBeat: 2,
 			...(placement === 'fixed samples' ? { musicalExtent: 'fixedSamples', durationFrames } : { musicalExtent: 'beat', musicalDurationBeats: durationFrames / 24_000 }),
 		}), reversed: placement === 'reversed',
-		...(placement === 'looped' ? { opaqueExtensions: { 'org.soundscaper.clip-loop/v1': { periodFrames: 48_000, offsetFrames: 0 } } } : {}),
-		...(placement === 'warped' ? { warpMap: { feature: 'audio-warp', points: [
+		...(placement === 'looped' && { opaqueExtensions: { 'org.soundscaper.clip-loop/v1': { periodFrames: 48_000, offsetFrames: 0 } } }),
+		...(placement === 'warped' && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: { num: 0, den: 1 }, source: { num: 0, den: 1 }, mode: 'forward' },
 			{ outer: { num: 1, den: 1 }, source: { num: 36_000, den: 1 }, mode: 'forward' },
 			{ outer: { num: 2, den: 1 }, source: { num: 48_000, den: 1 }, mode: 'forward' },
-		] } } : {}),
+		] } }),
 	}, { projectSampleRate: 48_000, tempoMap }), { version: 1, notes: [{ id: 'note', startFrame: 0, durationFrames: sourceRate / 2, pitch: 60, velocity: 100, channel: 0 }] });
 	const track = withMidiTrackData(createAudioTrack({ id: 'track', clipIds: [clip.id], locked: false }), { version: 1, instrument: 'sine' });
 	const admitted = createCurrentAudioEditorProject({ id: 'canonical-midi', sampleRate: 48_000, tempoMap, sources: [source], clips: [clip], tracks: [track] });

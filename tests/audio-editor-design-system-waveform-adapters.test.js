@@ -16,12 +16,12 @@ function clip(options = {}) {
 		timelineStartFrame: options.timelineStartFrame ?? 0,
 		sourceStartFrame: options.sourceStartFrame ?? 0,
 		durationFrames: options.durationFrames ?? 48_000,
-		...(options.sourceDurationFrames == null ? {} : { sourceDurationFrames: options.sourceDurationFrames }),
+		...(options.sourceDurationFrames != null && { sourceDurationFrames: options.sourceDurationFrames }),
 		gain: options.gain ?? 1,
 		fadeInFrames: options.fadeInFrames ?? 0,
 		fadeOutFrames: options.fadeOutFrames ?? 0,
-		...(options.fadeInShape === undefined ? {} : { fadeInShape: options.fadeInShape }),
-		...(options.fadeOutShape === undefined ? {} : { fadeOutShape: options.fadeOutShape }),
+		...(options.fadeInShape !== undefined && { fadeInShape: options.fadeInShape }),
+		...(options.fadeOutShape !== undefined && { fadeOutShape: options.fadeOutShape }),
 		reversed: options.reversed ?? false,
 	};
 }

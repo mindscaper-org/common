@@ -19,7 +19,7 @@ const audio = { id: AUDIO_ID, title: 'Recording', username: 'owner', slug: 'reco
 async function connected(official = false) {
 	const env: AudiocomOAuthEnv = { AUDIOCOM_LOCAL_DEVELOPMENT: '1', AUDIOCOM_CLIENT_ID: 'registered-client',
 		AUDIOCOM_OAUTH_MASTER_KEY: `v1:${Buffer.alloc(32, 11).toString('base64url')}`,
-		...(!official ? { AUDIOCOM_PROVIDER: 'audiocity', AUDIOCOM_API_ORIGIN: PROVIDER } : {}) };
+		...(!official && { AUDIOCOM_PROVIDER: 'audiocity', AUDIOCOM_API_ORIGIN: PROVIDER }) };
 	const context = (request: Request): AudiocomOAuthFunctionContext => ({ request, env, params: {} });
 	const post = (path: string, body: unknown) => new Request(`${EDITOR}/api/audiocom/${path}`, {
 		method: 'POST', headers: { Origin: 'soundscaper-app://bundle', 'Content-Type': 'application/json' }, body: JSON.stringify(body),

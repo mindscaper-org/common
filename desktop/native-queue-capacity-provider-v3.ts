@@ -84,8 +84,7 @@ export function createFramescaperNativeQueueCapacityProviderV3(
 			managedBytes: committedScratch,
 		});
 		const snapshot = {
-			...(options.configuredConcurrency === undefined
-				? {} : { configuredConcurrency: options.configuredConcurrency() }),
+			...(options.configuredConcurrency !== undefined && { configuredConcurrency: options.configuredConcurrency() }),
 			availableCpuCores: Math.max(0, cpuCores - sum(
 				running.map(({ reservations }) => reservations.cpuCores), 'running CPU reservations',
 			)),

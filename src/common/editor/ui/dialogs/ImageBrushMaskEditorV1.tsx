@@ -143,7 +143,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 			// starts only after the whole predecessor retirement has joined.
 			if (owner.snapshot().closed) { setLifecycle(value => value + 1); return; }
 			return owner.open({ width: generation.request.width, height: generation.request.height,
-				...(generation.request.reference === undefined ? {} : { reference: generation.request.reference }) });
+				...(generation.request.reference !== undefined && { reference: generation.request.reference }) });
 		});
 		void opening.work.catch(() => { if (mounted && ownerCurrent()) setFailure(true); });
 		return () => { mounted = false; drag.current = null; unsubscribe(); predecessor.current = retire(); void predecessor.current.catch(() => undefined); unregister?.(); };

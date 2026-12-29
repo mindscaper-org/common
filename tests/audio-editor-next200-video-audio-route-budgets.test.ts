@@ -12,7 +12,7 @@ async function exercise(file: File, containerAvailable: boolean, rate = 48_000, 
 	let failure: unknown;
 	const result = await decodeImportedVideoAudio({
 		file, durationSeconds: 2, projectSampleRate: rate, nativeContextSampleRate: rate, hasAudio: true,
-		...(mode === 'legacy' ? { audioProgramme: 'legacy' as const } : {}),
+		...(mode === 'legacy' && { audioProgramme: 'legacy' as const }),
 		inspectEncodedSampleRate: () => null,
 		decodeNative: async () => { calls.native++; throw new Error('Unsafe whole-file native allocation requested'); },
 		decodeContainerAudio: async (_file, options) => {

@@ -21,7 +21,7 @@ for (const key of ['ContextMenu', 'F10']) test(`Source waveform ${key} opens its
 
 for (const owned of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'nested'] as const) test(`Source waveform keeps ${owned} menu keys with their owner`, async context => {
 	const fixture = await mount(context);
-	assert.equal(await fixture.key({ key: 'F10', shiftKey: true, ...(owned === 'nested' ? {} : { [owned]: true }) }, owned === 'nested'), false);
+	assert.equal(await fixture.key({ key: 'F10', shiftKey: true, ...(owned !== 'nested' && { [owned]: true }) }, owned === 'nested'), false);
 	assert.equal(fixture.dom.container.querySelectorAll('[role="menu"]').length, 0);
 });
 

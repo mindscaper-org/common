@@ -136,7 +136,7 @@ if (!isMainThread && threadPort && workerData) {
 			ok: false,
 			name: error instanceof Error && error.name ? error.name : 'Error',
 			message: error instanceof Error ? error.message : String(error),
-			...(typeof error?.code === 'string' ? { code: error.code } : {}),
+			...(typeof error?.code === 'string' && { code: error.code }),
 		});
 	}
 }

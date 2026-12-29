@@ -236,7 +236,7 @@ export function createProjectMutationService<
 		const history = requireHistory();
 		const nextHistory = dependencies.executeEditorCommand(history, command, {
 			...commandMoment(),
-			...(options.microfadeNewClips === undefined ? {} : { microfadeNewClips: options.microfadeNewClips }),
+			...(options.microfadeNewClips !== undefined && { microfadeNewClips: options.microfadeNewClips }),
 		});
 		dependencies.setHistory(nextHistory);
 		dependencies.state.history = nextHistory;
@@ -407,7 +407,7 @@ export function createProjectMutationService<
 			allowFileSizeWarning: true,
 			prepareCurrentSnapshot: true,
 			preparationPurpose: 'project-save',
-			...(options.skipUnchangedPreparedSnapshot === true ? { skipUnchangedPreparedSnapshot: true } : {}),
+			...(options.skipUnchangedPreparedSnapshot === true && { skipUnchangedPreparedSnapshot: true }),
 		});
 	}
 

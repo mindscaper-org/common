@@ -31,7 +31,7 @@ test('the bundled preload preserves signed timeline placement and agrees with wo
 	for (const offset of [undefined, 0, 24_000, -12_000, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]) {
 		const { timelinePlacementOffsetFrames: _oldOffset, ...range } = workflow.fence.sourceRanges[0]!;
 		const fence = { ...workflow.fence, sourceRanges: [{ ...range,
-			...(offset === undefined ? {} : { timelinePlacementOffsetFrames: offset }) }] };
+			...(offset !== undefined && { timelinePlacementOffsetFrames: offset }) }] };
 		await bridge.localAssistance.workflow.run({ ...workflow, fence });
 		assert.deepEqual((invocations.at(-1) as { fence: unknown }).fence,
 			validateAssistanceWorkflowFenceV1(fence));

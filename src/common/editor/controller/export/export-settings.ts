@@ -130,21 +130,21 @@ export function normalizeEditorExportSettings(
 		...(typeof value.outputFileName === 'string' && value.outputFileName.trim() ? { outputFileName: value.outputFileName } : {}),
 		bitDepth,
 		sampleFormat,
-		...(format === 'raw' ? { byteOrder: sndfileByteOrder(value.byteOrder) } : {}),
+		...(format === 'raw' && { byteOrder: sndfileByteOrder(value.byteOrder) }),
 		dither: value.dither ?? 'none',
 		bitRate: legacy ? (value.bitRate == null ? defaultBitRate : Number(value.bitRate))
 			: defaultBitRate ? Number(value.bitRate) || defaultBitRate : undefined,
-		...(format === 'mp3' ? {
+		...(format === 'mp3' && {
 			bitRateMode: typeof value.bitRateMode === 'string' && value.bitRateMode
 				? value.bitRateMode
 				: value.bitRate == null ? 'preset' : 'constant',
 			bitRatePreset: numberOrDefault(value.bitRatePreset, 2),
 			vbrQuality: numberOrDefault(value.vbrQuality, 2),
 			averageBitRate: numberOrDefault(value.averageBitRate, 192),
-		} : {}),
-		...(format === 'opus' ? {
+		}),
+		...(format === 'opus' && {
 			vbrMode: typeof value.vbrMode === 'string' && value.vbrMode ? value.vbrMode : 'on',
-		} : {}),
+		}),
 		quality: format === 'ogg-vorbis' ? quality : undefined,
 		compressionLevel: format === 'flac' || format === 'wavpack' ? compressionLevel : undefined,
 		sampleRate: value.sampleRate == null || value.sampleRate === ''
@@ -153,9 +153,9 @@ export function normalizeEditorExportSettings(
 			: Number(value.sampleRate),
 		channelMapping: value.channelMapping || (amr ? 'mono' : legacy || sndfile || musepack ? undefined : 'preserve'),
 		metadata: value.metadata || projectMetadata,
-		...((format === 'bwf' || format === 'bw64') ? {
+		...((format === 'bwf' || format === 'bw64') && {
 			bext: value.bext as BextMetadataInput | null | undefined,
-		} : {}),
+		}),
 		...(format === 'bw64' || value.earLayout ? { adm: value.adm } : {}),
 		extension: value.extension,
 		mimeType: value.mimeType,
@@ -163,11 +163,11 @@ export function normalizeEditorExportSettings(
 		includeTail: value.includeTail === true,
 		renderAsLoop: value.renderAsLoop === true,
 		embedLabelChapters: value.embedLabelChapters === true,
-		...(embedChapters === undefined ? {} : { embedChapters }),
-		...(embeddedChapterTrack === undefined ? {} : { embeddedChapterTrack }),
+		...(embedChapters !== undefined && { embedChapters }),
+		...(embeddedChapterTrack !== undefined && { embeddedChapterTrack }),
 		measureLoudness: value.measureLoudness === true,
 		binaural: value.binaural === true,
-		...(value.earLayout == null || value.earLayout === '' ? {} : { earLayout: normalizeEarLayout(value.earLayout) }),
+		...(!(value.earLayout == null || value.earLayout === '') && { earLayout: normalizeEarLayout(value.earLayout) }),
 		loudnessNormalization: normalizeLoudnessNormalizationTarget(value.loudnessNormalization),
 		masteringSequenceId: typeof value.masteringSequenceId === 'string' && value.masteringSequenceId !== ''
 			? value.masteringSequenceId

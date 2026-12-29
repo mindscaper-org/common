@@ -331,7 +331,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 				trackId: target.track.id,
 				startFrame: target.startFrame,
 				endFrame: target.endFrame,
-				source, ...(options.preserveClipBoundaries === true ? { preserveClipBoundaries: true } : {}),
+				source, ...(options.preserveClipBoundaries === true && { preserveClipBoundaries: true }),
 			});
 			entries.push({
 				target,

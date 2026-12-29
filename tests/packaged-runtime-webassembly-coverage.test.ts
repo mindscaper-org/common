@@ -359,8 +359,8 @@ function emitChildParsed(emitter: EventEmitter, scripts: readonly ParsedScript[]
 
 function parsedEvent(entry: ParsedScript) {
 	return { scriptId: entry.scriptId, url: entry.url,
-		...(entry.hasSourceURL === true ? { hasSourceURL: true } : {}),
-		...(entry.bytes === undefined ? {} : { scriptLanguage: 'WebAssembly' }) };
+		...(entry.hasSourceURL === true && { hasSourceURL: true }),
+		...(entry.bytes !== undefined && { scriptLanguage: 'WebAssembly' }) };
 }
 
 function sourceReply(scripts: readonly ParsedScript[], scriptId: string) {

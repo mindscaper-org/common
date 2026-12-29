@@ -55,7 +55,7 @@ async function execute(message: WorkerRequest): Promise<void> {
 			status: 'error',
 			name: failure.name,
 			message: failure.message,
-			...(typeof code === 'string' ? { code } : {}),
+			...(typeof code === 'string' && { code }),
 		}, []);
 	}
 }

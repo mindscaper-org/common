@@ -99,7 +99,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} tempo ind
 	let reads = 0;
 	const events = new Proxy(createFixtureArray(128, (index) => ({
 		beat: { num: index, den: 1 }, bpm: { num: 120, den: 1 },
-		...(mode === 'sampleLocked' ? { samplePosition: (index * 24_000) as SampleFrame } : {}),
+		...(mode === 'sampleLocked' && { samplePosition: (index * 24_000) as SampleFrame }),
 	})), { get(target, key, receiver) {
 		if (typeof key === 'string' && /^\d+$/u.test(key)) reads += 1;
 		return Reflect.get(target, key, receiver);
@@ -119,7 +119,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} single-be
 	const events = createFixtureArray(128, (index) => ({
 		get beat() { reads++; return { num: index, den: 1 }; },
 		bpm: { num: index < 64 ? 120 : 60, den: 1 },
-		...(mode === 'sampleLocked' ? { samplePosition: ((Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000) as SampleFrame } : {}),
+		...(mode === 'sampleLocked' && { samplePosition: ((Math.min(index, 64) + Math.max(0, index - 64) * 2) * 24_000) as SampleFrame }),
 	}));
 	const tempoMap = { mode, events };
 	assert.equal(beatToSampleFrame(128, tempoMap, 48_000), 4_608_000);

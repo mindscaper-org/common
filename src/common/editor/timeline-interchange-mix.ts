@@ -85,7 +85,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 				? effect && effect.type !== 'missing' ? effectParameterInventory(owner, effect, { sampleRate }).descriptors.find(value => value.id === canonicalParameterAddressKey(address)) : undefined
 				: stripParameterDescriptor(address);
 			if (!descriptor?.automatable) { issues.push(timelineImportIssue(document.format, 'automation-target-unavailable', 'Automation for an unavailable effect parameter is retained in its opaque effect state.')); continue; }
-			const points = curve.points.map(point => ({ ...point, ...(parameter === 'mute' ? { interpolation: 'hold' as const } : {}), frame: scaleSampleFrame(point.frame, document.sampleRate, sampleRate, 'point') }));
+			const points = curve.points.map(point => ({ ...point, ...(parameter === 'mute' && { interpolation: 'hold' as const }), frame: scaleSampleFrame(point.frame, document.sampleRate, sampleRate, 'point') }));
 			let lane: AutomationLaneV21 | null;
 			try {
 				lane = interchangeAutomationLane(points, address, createId, value => bounded(curve.unit === 'decibel' ? 10 ** (value / 20)

@@ -188,7 +188,7 @@ function planVideoSlide(
 				sequenceStartFrame: sequenceStart,
 				sequenceFrameCount: sequenceEnd - sequenceStart,
 			},
-			...(role === 'center' ? {} : { sequenceTrimRange: {
+			...(role !== 'center' && { sequenceTrimRange: {
 				startFrame: sequenceStart - video.sequenceStart,
 				endFrame: sequenceEnd - video.sequenceStart,
 			} }),

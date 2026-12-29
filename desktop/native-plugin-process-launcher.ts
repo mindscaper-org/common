@@ -76,7 +76,7 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 	};
 	return Object.freeze({
 		pluginFilesystemAccess: 'user' as const,
-		...(target === 'win-x64' && !options.peerArchitecture ? { vst2LowAddressHeap: true as const } : {}),
+		...(target === 'win-x64' && !options.peerArchitecture && { vst2LowAddressHeap: true as const }),
 		machineReady: async () => {
 			try { await verify(); return Object.freeze({ status: 'ready' as const, target }); }
 			catch (error) { return Object.freeze({ status: 'unavailable' as const, target,

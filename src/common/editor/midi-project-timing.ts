@@ -17,7 +17,7 @@ export function midiProjectTiming(project: TimingProject) {
 		mode: rawMap.mode === 'sampleLocked' ? 'sampleLocked' : 'musical',
 		events: rawEvents.length ? rawEvents.map(event => ({
 			beat: rational(event.beat), bpm: rational(event.bpm),
-			...(event.samplePosition === undefined ? {} : { samplePosition: integer(event.samplePosition) as SampleFrame }),
+			...(event.samplePosition !== undefined && { samplePosition: integer(event.samplePosition) as SampleFrame }),
 		})) : [{ beat: { num: 0, den: 1 }, bpm: rational(project.tempo?.bpm ?? 120) }],
 	};
 	const projectFrame = createIndexedBeatFrameProjector(tempoMap, project.sampleRate);

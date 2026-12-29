@@ -50,7 +50,7 @@ export class AafObjectWriter {
 	constructor() {
 		const compressed = Uint8Array.from(atob(seed.data), character => character.charCodeAt(0));
 		const serialized = JSON.parse(strFromU8(unzlibSync(compressed))) as [string, string, string | null][];
-		const entries: CompoundEntry[] = serialized.map(([path, cls, data]) => ({ path, classId: aafUnhex(cls), ...(data !== null ? { data: Uint8Array.from(atob(data), c => c.charCodeAt(0)) } : {}) }));
+		const entries: CompoundEntry[] = serialized.map(([path, cls, data]) => ({ path, classId: aafUnhex(cls), ...(data !== null && { data: Uint8Array.from(atob(data), c => c.charCodeAt(0)) }) }));
 		const table = new AafObjectTable(entries), header = table.ref(table.object('/'), 2)!;
 		const identification = table.refs(header, 0x3b06)[0]!;
 		const changed = new Map([[header.path, new Map(header.properties)], [identification.path, new Map(identification.properties)]]);

@@ -58,9 +58,9 @@ for (const action of ['bin', 'import', 'generate', 'move', 'duplicate-move', 'ny
 	await writer.write([new Float32Array(24_000).fill(.25)]); await writer.commit();
 	const nyquist = action === 'nyquist' ? await loadNyquistWasm(readFileSync(new URL('../src/common/editor/nyquist/nyquist.wasm', import.meta.url))) : null;
 	const project = createSoundscaperProject({ id: `low-rate-${action}`, sampleRate: 24_000,
-		...((action === 'move' || action === 'duplicate-move') ? { sources: [source], clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 24_000, sourceDurationFrames: 24_000 })], tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] }, 24_000)] } : {}),
-		...(action === 'bin' ? { sources: [source], projectBin: { clips: [createAudioClip({ id: 'bin-clip', binItemId: 'recording',
-			sourceId: source.id, durationFrames: 24_000, sourceDurationFrames: 24_000 })] } } : {}) });
+		...((action === 'move' || action === 'duplicate-move') && { sources: [source], clips: [createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 24_000, sourceDurationFrames: 24_000 })], tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'] }, 24_000)] }),
+		...(action === 'bin' && { sources: [source], projectBin: { clips: [createAudioClip({ id: 'bin-clip', binItemId: 'recording',
+			sourceId: source.id, durationFrames: 24_000, sourceDurationFrames: 24_000 })] } }) });
 	const archive = await exportScapeProject(project, archiveStore); assert.ok(archive.blob instanceof Blob); await archiveStore.close();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),

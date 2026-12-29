@@ -115,12 +115,12 @@ export function resolveTimelineSlipSlidePointerPreview(
 	return Object.freeze({
 		...active,
 		previews,
-		...(plan.mode === 'slide' ? {
+		...(plan.mode === 'slide' && {
 			guideSamples: Object.freeze({
 				start: plan.appliedStartSample,
 				end: plan.appliedEndSample,
 			}),
-		} : {}),
+		}),
 	});
 }
 
@@ -182,7 +182,7 @@ function adaptPreview(
 	return Object.freeze({
 		...preview,
 		slipSlideMode: mode,
-		...(preview.changeKind === 'source-slip' ? { sourceSlipPreview: true as const } : {}),
+		...(preview.changeKind === 'source-slip' && { sourceSlipPreview: true as const }),
 		...(kind === 'audio' && sourceChanging ? { waveformPreviewKind: 'trim' as const } : {}),
 	});
 }

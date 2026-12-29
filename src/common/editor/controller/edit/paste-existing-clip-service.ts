@@ -413,7 +413,7 @@ function rewritePasteWithRenderedReplacements(
 			...paste.clipboard,
 			tracks: Object.freeze(remainingTracks),
 		}),
-		...(paste.sequenceMap === undefined ? {} : { sequenceMap: Object.freeze(Object.fromEntries(
+		...(paste.sequenceMap !== undefined && { sequenceMap: Object.freeze(Object.fromEntries(
 			Object.entries(paste.sequenceMap).filter(([sourceId]) => remainingSequenceIds.has(sourceId)),
 		)) }),
 		collisionClipIds: Object.freeze((paste.collisionClipIds ?? []).filter((clipId) => !targetClipIds.has(clipId))),
@@ -432,7 +432,7 @@ function rewritePasteWithRenderedReplacements(
 		entries: Object.freeze(replacements.map(({ target, source }) => Object.freeze({
 			clipId: target.existingClip.id,
 			source,
-			...(paste.mode === 'insert-track' ? { insertionFrame: paste.atFrame } : {}),
+			...(paste.mode === 'insert-track' && { insertionFrame: paste.atFrame }),
 		}))),
 		rippleMode: paste.mode === 'overlap' ? 'none' : 'track',
 	});

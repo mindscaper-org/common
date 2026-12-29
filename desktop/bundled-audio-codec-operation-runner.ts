@@ -287,7 +287,7 @@ async function runStaged(options: Readonly<{
 	}
 	return Object.freeze({
 		status: 'executed', output: output.bytes,
-		...(helper.decodedGeometry === undefined ? {} : { decodedGeometry: helper.decodedGeometry }),
+		...(helper.decodedGeometry !== undefined && { decodedGeometry: helper.decodedGeometry }),
 	});
 }
 

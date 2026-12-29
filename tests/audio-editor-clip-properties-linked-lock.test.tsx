@@ -23,8 +23,8 @@ for (const audioPanel of [false, true]) for (const mode of ['linked-locked', 'un
 		const audio = createAudioClip({ id: 'audio', sourceId: audioSource.id,
 			durationFrames: 48_000, sourceDurationFrames: 48_000, avLinkId: mode === 'unrelated-locked' ? null : 'camera' });
 		const admitted = createSoundscaperProject({ id: 'clip-properties-lock', sources: [source, audioSource], clips: [video, audio],
-			tracks: [createVideoTrack({ id: 'picture-track', clipIds: [video.id], locked: audioPanel && mode !== 'linked-unlocked', ...(mode === 'unrelated-locked' ? {} : { laneGroupId: 'camera-lanes' }) }),
-				createAudioTrack({ id: 'audio-track', clipIds: [audio.id], locked: !audioPanel && mode !== 'linked-unlocked', ...(mode === 'unrelated-locked' ? {} : { laneGroupId: 'camera-lanes' }) })] });
+			tracks: [createVideoTrack({ id: 'picture-track', clipIds: [video.id], locked: audioPanel && mode !== 'linked-unlocked', ...(mode !== 'unrelated-locked' && { laneGroupId: 'camera-lanes' }) }),
+				createAudioTrack({ id: 'audio-track', clipIds: [audio.id], locked: !audioPanel && mode !== 'linked-unlocked', ...(mode !== 'unrelated-locked' && { laneGroupId: 'camera-lanes' }) })] });
 		const project = projectForRuntimeConsumers(admitted);
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

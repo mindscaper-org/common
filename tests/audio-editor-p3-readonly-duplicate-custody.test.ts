@@ -27,7 +27,7 @@ for (const changed of [false, true]) test(`Duplicate protects ${changed ? 'dirty
 		acquireProjectLock: async projectId => {
 			if (!firstId) firstId = projectId;
 			return { projectId, readOnly: hasLost && projectId === firstId, method: 'test',
-				...(projectId === firstId && !hasLost ? { lost } : {}), retryAt: Date.now() + 60_000, release() {} };
+				...(projectId === firstId && !hasLost && { lost }), retryAt: Date.now() + 60_000, release() {} };
 		} });
 	context.after(async () => { lose(); try { await controller.dispose(); } catch (error) { assert.equal(error, quota); } }); await controller.ready;
 	await controller.actions.project.save();

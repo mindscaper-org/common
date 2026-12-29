@@ -39,7 +39,7 @@ for (const mode of ['changed', 'exact', 'read-failed', 'unconsolidated'] as cons
 	if (mode === 'read-failed') indexedDB.failNextGetKeyForStore('sources', failure);
 	const operation = store.relinkLinkedAudioOriginal(project.id, source, 'replacement_locator_00001', {
 		expectedBindingToken: before.bindingToken, expectedSnapshot: replacement,
-		...(mode === 'changed' || mode === 'unconsolidated' ? { admission: 'changed-content' as const } : {}),
+		...((mode === 'changed' || mode === 'unconsolidated') && { admission: 'changed-content' as const }),
 	});
 	if (mode === 'changed') await assert.rejects(operation, /managed audio.*Import.*new media/u);
 	else if (mode === 'read-failed') await assert.rejects(operation, error => error === failure);

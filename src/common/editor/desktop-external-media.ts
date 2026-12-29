@@ -53,7 +53,7 @@ export function normalizeExternalMedia(value: unknown): Readonly<ExternalMedia> 
 		contentSha256: value.contentSha256, frameCount: Number(value.frameCount),
 		sampleRate: value.sampleRate as number | null, channelCount: value.channelCount as number | null,
 		chunkFrames: value.chunkFrames as number | null,
-		...(value.decodeSampleRate === undefined ? {} : { decodeSampleRate: Number(value.decodeSampleRate) }) });
+		...(value.decodeSampleRate !== undefined && { decodeSampleRate: Number(value.decodeSampleRate) }) });
 }
 
 export function externalMediaForSource(value: unknown): Readonly<ExternalMedia> | null {

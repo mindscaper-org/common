@@ -35,10 +35,10 @@ function layer(value: unknown, budget: MotionAeCustodyBudget): MotionAeLayer {
 		startTime: motionNumber(r.startTime, 'AE layer start time', -1e6, 1e6), inPoint, outPoint, stretch,
 		enabled: motionBoolean(r.enabled, 'AE layer enabled'), threeD: motionBoolean(r.threeD, 'AE layer 3D'), adjustment: motionBoolean(r.adjustment, 'AE layer adjustment'),
 		blendMode: motionString(r.blendMode, 'AE blend mode', 128), properties: normalizeMotionAeProperties(r.properties, budget),
-		...(r.effectsActive === undefined ? {} : { effectsActive: motionBoolean(r.effectsActive, 'AE effects active') }),
+		...(r.effectsActive !== undefined && { effectsActive: motionBoolean(r.effectsActive, 'AE effects active') }),
 		...(compositing ? { compositing: { preserveTransparency: motionBoolean(compositing.preserveTransparency, 'AE preserve transparency'), collapseTransformation: motionBoolean(compositing.collapseTransformation, 'AE collapse transformation') } } : {}),
 		...(scene ? { scene: { autoOrient: motionEnum(scene.autoOrient, ['none', 'point-of-interest', 'along-path', 'characters', 'unavailable'], 'AE automatic orientation'),
-			...(scene.lightType === undefined ? {} : { lightType: motionEnum(scene.lightType, ['ambient', 'point', 'spot', 'parallel', 'environment', 'unavailable'], 'AE light type') }) } } : {}) };
+			...(scene.lightType !== undefined && { lightType: motionEnum(scene.lightType, ['ambient', 'point', 'spot', 'parallel', 'environment', 'unavailable'], 'AE light type') }) } } : {}) };
 }
 function composition(value: unknown, budget: MotionAeCustodyBudget): MotionAeComposition {
 	const r = motionRecord(value, ['id', 'name', 'width', 'height', 'pixelAspect', 'frameRate', 'duration', 'displayStartTime', 'background', 'layers'], 'AE composition');
@@ -51,7 +51,7 @@ function report(value: unknown): MotionAeReportEntry {
 	const r = motionRecord(value, ['scopeId', 'propertyPath', 'status', 'code', 'message', 'mediaId'], 'AE report', ['scopeId', 'propertyPath', 'status', 'code', 'message']);
 	return { scopeId: motionId(r.scopeId), propertyPath: motionString(r.propertyPath, 'AE report property path', 2048, true),
 		status: motionEnum(r.status, ['editable', 'sampled', 'rendered', 'unsupported'], 'AE transfer status'), code: motionId(r.code), message: motionString(r.message, 'AE report message', 4096),
-		...(r.mediaId === undefined ? {} : { mediaId: motionId(r.mediaId) }) };
+		...(r.mediaId !== undefined && { mediaId: motionId(r.mediaId) }) };
 }
 function acyclic(ids: readonly string[], edges: (id: string) => readonly string[], name: string): void {
 	const pending = new Set<string>(), done = new Set<string>();
@@ -123,7 +123,7 @@ export function normalizeMotionAeExchange(value: unknown): MotionAeExchange {
 		color: { workingSpace: motionString(color.workingSpace, 'AE working space', 256, true), linearBlending: motionBoolean(color.linearBlending, 'AE linear blending'), bitsPerChannel: color.bitsPerChannel },
 		footage: motionArray(r.footage, limits.footage, 'AE footage').map(footage), compositions: motionArray(r.compositions, limits.compositions, 'AE compositions', 1).map((v) => composition(v, budget)),
 		report: motionArray(r.report, limits.reportEntries, 'AE report').map(report),
-		...(r.gaussianProfile === undefined ? {} : { gaussianProfile: normalizeMotionAeGaussianProfile(r.gaussianProfile) }) };
+		...(r.gaussianProfile !== undefined && { gaussianProfile: normalizeMotionAeGaussianProfile(r.gaussianProfile) }) };
 	validateClosure(result); requireByteBudget(JSON.stringify(result)); return freezeMotionValue(result);
 }
 /** Bound direct unknown-object callers too, before copying property values or serializing them. */

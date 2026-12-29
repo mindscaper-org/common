@@ -15,7 +15,7 @@ function harness(sampleRate?: number) {
 	}
 	const options = {
 		role: 'microphone' as const,
-		track: { kind: 'audio', getSettings: () => ({ channelCount: 1, ...(sampleRate === undefined ? {} : { sampleRate }) }) },
+		track: { kind: 'audio', getSettings: () => ({ channelCount: 1, ...(sampleRate !== undefined && { sampleRate }) }) },
 		stream: {}, context, MediaStreamTrackProcessor: Processor,
 		recordingControllerFactory: (input: Parameters<FramescaperWorkletRecordingControllerFactory>[0]) => {
 			assert.equal(input.context, context);

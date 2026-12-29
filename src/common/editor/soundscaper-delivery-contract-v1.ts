@@ -341,7 +341,7 @@ function reportItem(value: unknown, index: number): DeliveryReportItem {
 		disposition,
 		scope: jsonRecord(row.scope, 'report item scope'),
 		data: jsonRecord(row.data, 'report item data'),
-		...(message === null ? {} : { message }),
+		...(message !== null && { message }),
 	});
 }
 

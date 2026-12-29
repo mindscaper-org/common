@@ -5,7 +5,7 @@ import { DAWPROJECT_MARKER_METADATA_KEY } from './timeline-annotation.ts';
 /** Native annotations retain the source format's comment and any RGB outside the editor palette. */
 export function dawprojectMarkerExtensions(comment: string | null, color: string | null): Readonly<Record<string, unknown>> {
 	if (comment === null && color === null) return {};
-	return { [DAWPROJECT_MARKER_METADATA_KEY]: { ...(comment === null ? {} : { comment }), ...(color === null ? {} : { color }) } };
+	return { [DAWPROJECT_MARKER_METADATA_KEY]: { ...(comment !== null && { comment }), ...(color !== null && { color }) } };
 }
 
 export function dawprojectMarkerComment(annotation: Readonly<Record<string, unknown>>): string | null {

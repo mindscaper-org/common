@@ -30,7 +30,7 @@ export function remapMotionLayerLinks(layer: MotionLayer, identities: ReadonlyMa
 	const map = (id: string) => identities.get(id) ?? id;
 	let result = normalizeMotionLayer({ ...layer, parentId: layer.parentId === null ? null : map(layer.parentId),
 		matte: layer.matte === null ? null : { ...layer.matte, layerId: map(layer.matte.layerId) },
-		...(layer.kind === 'adjustment' ? { targetLayerIds: layer.targetLayerIds.map(map) } : {}) });
+		...(layer.kind === 'adjustment' && { targetLayerIds: layer.targetLayerIds.map(map) }) });
 	for (const { path, property } of motionLayerProperties(result)) {
 		const expression = property.expression;
 		if (!expression?.references.some(({ layerId }) => map(layerId) !== layerId)) continue;

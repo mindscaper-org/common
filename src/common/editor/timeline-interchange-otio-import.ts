@@ -91,9 +91,9 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 					...(path || companionName ? {} : { noAuthoredLocator: true }),
 					...(sourceRate ? { rate: sourceRate } : {}), ...(startTimecode ? { startTimecode } : {}),
 					...(isAudioEditorProjectSampleRate(sampleRate) ? { sampleRate } : {}),
-					...(kind === 'audio' && !declaresNativeSampleRate ? { nativeSampleRateUndeclared: true } : {}),
+					...(kind === 'audio' && !declaresNativeSampleRate && { nativeSampleRateUndeclared: true }),
 					...(Number.isSafeInteger(channelCount) && channelCount > 0 && channelCount <= 64 ? { channelCount } : {}),
-					...(kind === 'audio' && !declaresNativeChannelCount ? { nativeChannelCountUndeclared: true } : {}),
+					...(kind === 'audio' && !declaresNativeChannelCount && { nativeChannelCountUndeclared: true }),
 					...(available.duration ? { duration: time(record(available.duration)) } : {}) };
 				media.set(key, entry);
 			} else if ((entry.nativeSampleRateUndeclared && declaresNativeSampleRate) || (entry.nativeChannelCountUndeclared && declaresNativeChannelCount)) {

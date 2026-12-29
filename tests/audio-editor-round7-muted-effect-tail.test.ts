@@ -28,9 +28,9 @@ for (const control of ['mute', 'gain', 'solo', 'vca'] as const) {
 		const project = fixture();
 		const muted = { ...project,
 			tracks: project.tracks.map(track => ({ ...track,
-				...(track.id === 'delayed' && control === 'mute' ? { mute: true } : {}),
-				...(track.id === 'delayed' && control === 'gain' ? { gain: 0 } : {}),
-				...(track.id === 'dry' && control === 'solo' ? { solo: true } : {}),
+				...(track.id === 'delayed' && control === 'mute' && { mute: true }),
+				...(track.id === 'delayed' && control === 'gain' && { gain: 0 }),
+				...(track.id === 'dry' && control === 'solo' && { solo: true }),
 			})),
 			mixer: { ...project.mixer, vcas: control === 'vca'
 				? [{ id: 'control', name: 'Control', gain: 1, mute: true, members: [{ kind: 'track' as const, id: 'delayed' }] }]

@@ -169,9 +169,7 @@ export function createVideoWebCodecsEncoderConfiguration(
 		framerate: num / den,
 		bitrate: positiveInteger(request.bitrate, 'bitrate'),
 		...(request.hardwareAcceleration ? { hardwareAcceleration: request.hardwareAcceleration } : {}),
-		...(request.videoCodec === 'h264'
-			? { avc: Object.freeze({ format: request.h264Format ?? 'annexb' }) }
-			: {}),
+		...(request.videoCodec === 'h264' && { avc: Object.freeze({ format: request.h264Format ?? 'annexb' }) }),
 	});
 }
 
@@ -187,7 +185,7 @@ export async function produceVideoWebCodecsStream(
 	request: VideoWebCodecsProduceRequest,
 ): Promise<VideoWebCodecsProduceResult> {
 	const rgbaColorSpace = captureVideoWebCodecsRgbaColorSpace(request);
-	const forwardingRequest = Object.freeze({ ...request, ...(rgbaColorSpace === undefined ? {} : { rgbaColorSpace }) });
+	const forwardingRequest = Object.freeze({ ...request, ...(rgbaColorSpace !== undefined && { rgbaColorSpace }) });
 	assertReady(forwardingRequest, null);
 	const { frameSource } = request;
 	const { width, height, frameRate } = frameSource.canvas;
@@ -241,7 +239,7 @@ export async function produceVideoWebCodecsChunks(
 	let failure: unknown = null;
 	const encoder = new request.encoderClass({
 		output: (chunk, metadata) => {
-			pending.push({ chunk, ...(metadata === undefined ? {} : { metadata }) });
+			pending.push({ chunk, ...(metadata !== undefined && { metadata }) });
 		},
 		error: (error) => { failure ??= error; },
 	});

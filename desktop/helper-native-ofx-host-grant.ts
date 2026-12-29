@@ -136,7 +136,7 @@ export function validateHelperOfxHostGrantBody<
 		pluginBinary,
 		invocation,
 		plan,
-		...(videoTimingAssets === null ? {} : { videoTimingAssets }),
+		...(videoTimingAssets !== null && { videoTimingAssets }),
 		inputs,
 		output,
 		scratch: validators.scratch(record.scratch),

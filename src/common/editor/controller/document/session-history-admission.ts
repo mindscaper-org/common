@@ -58,7 +58,7 @@ export function admitControllerSessionHistory<Project extends ControllerRuntimeP
 	return {
 		...history, limit, present,
 		undoStack: entries(history.undoStack), redoStack: entries(history.redoStack),
-		...(playheadFrame === undefined ? {} : { playheadFrame }),
+		...(playheadFrame !== undefined && { playheadFrame }),
 	};
 }
 

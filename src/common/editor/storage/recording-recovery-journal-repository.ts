@@ -93,7 +93,7 @@ export function normalizeRecordingRecoveryJournal(value: unknown): RecordingReco
 		const destination = Object.freeze({ trackId: identifier(destinationValue.trackId, 'trackId'),
 			startFrame: integer(destinationValue.startFrame, 'startFrame'), sourceOffsetFrames: integer(destinationValue.sourceOffsetFrames, 'sourceOffsetFrames'),
 			sampleRate: integer(destinationValue.sampleRate, 'sampleRate', 1), selection: selection(destinationValue.selection),
-			...(destinationValue.transportRate === undefined ? {} : { transportRate: normalizePlayAtSpeedRate(destinationValue.transportRate) }) });
+			...(destinationValue.transportRate !== undefined && { transportRate: normalizePlayAtSpeedRate(destinationValue.transportRate) }) });
 		if (!Array.isArray(lane.segments) || lane.segments.length > 86_400) throw new TypeError('Recording recovery segments are invalid.');
 		let end = 0;
 		const segments = lane.segments.map((value: unknown): RecordingSourceSegment => {

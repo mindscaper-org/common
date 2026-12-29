@@ -109,7 +109,7 @@ export function midiDocumentFromProject(project: MidiExportProject,
 		}
 		const name = String(track.name);
 		if (omittedNotes > 0) onSilentNotesOmitted?.({ name, noteCount: omittedNotes });
-		return [{ name, notes, events, durationFrames, ...(metadata.channel === undefined ? {} : { channel: metadata.channel }), ...(metadata.program === undefined ? {} : { program: metadata.program }) }];
+		return [{ name, notes, events, durationFrames, ...(metadata.channel !== undefined && { channel: metadata.channel }), ...(metadata.program !== undefined && { program: metadata.program }) }];
 	});
 	if (!tracks.length) throw new RangeError('The project has no MIDI tracks to export.');
 	tempos.set(0, timing.tempos[0]!);

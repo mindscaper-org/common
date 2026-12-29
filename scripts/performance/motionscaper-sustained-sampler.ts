@@ -94,7 +94,7 @@ interface MemoryViolation {
 function ceilingViolations(value: MotionSustainedMemorySample): readonly MemoryViolation[] {
 	const violations: MemoryViolation[] = [];
 	const check = (cap: MemoryCeiling, actualBytes: number, index?: number): void => {
-		if (actualBytes > plan[cap]) violations.push({ cap, actualBytes, maximumBytes: plan[cap], ...(index === undefined ? {} : { index }) });
+		if (actualBytes > plan[cap]) violations.push({ cap, actualBytes, maximumBytes: plan[cap], ...(index !== undefined && { index }) });
 	};
 	check('maximumRssBytes', value.rssBytes); check('maximumPssBytes', value.pssBytes);
 	value.isolateUsedHeapBytes.forEach((bytes, index) => check('maximumIsolateHeapBytes', bytes, index));

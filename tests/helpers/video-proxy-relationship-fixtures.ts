@@ -143,9 +143,7 @@ export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) 
 		}),
 		recipe: Object.freeze({ id: 'fixture-proxy-recipe', version: 7 }),
 		probes: Object.freeze(probes),
-		...(options.candidateMaximumBytes === undefined
-			? {}
-			: { maximumBytes: options.candidateMaximumBytes }),
+		...(options.candidateMaximumBytes !== undefined && { maximumBytes: options.candidateMaximumBytes }),
 	};
 	const candidateObserver = createVideoProxyCandidateObserver(candidateDependencies);
 	const relationshipDependencies: VideoProxyRelationshipAuthorityDependencies = {

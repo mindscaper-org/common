@@ -42,7 +42,7 @@ function startup(manifests?: Readonly<Partial<Record<AssistanceRuntimeFamilyId, 
 	const runtime = createAssistanceRuntimeFamilyDesktopStartup({
 		runtimeRoot: resolve('fixture-runtime'),
 		helperPath: resolve('fixture-runtime-family-helper.js'),
-		...(manifests === undefined ? {} : { manifests }),
+		...(manifests !== undefined && { manifests }),
 		platform: 'linux', architecture: 'x64',
 		fork: () => { forks += 1; throw new Error('No unpackaged runtime may fork.'); },
 		totalMemoryBytes: () => 32 * GIB,

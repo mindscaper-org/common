@@ -70,7 +70,7 @@ async function save(kind: 'cue' | 'output' | 'vca', name: string, edited?: strin
 	const base = createSoundscaperProject({ id: 'routing-form-name' });
 	const added = addSoundscaperRoutingItem(base, base.mixer, kind);
 	const collection = kind === 'cue' ? 'cues' : kind === 'output' ? 'outputs' : 'vcas';
-	const graph = { ...added.graph, [collection]: added.graph[collection].map(item => ({ ...item, ...(item.id === added.selection.id ? { name } : {}) })) };
+	const graph = { ...added.graph, [collection]: added.graph[collection].map(item => ({ ...item, ...(item.id === added.selection.id && { name }) })) };
 	const project = createSoundscaperProject({ ...base, mixer: graph });
 	const priorFormData = globalThis.FormData;
 	class NativeFormData extends FormData {

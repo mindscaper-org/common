@@ -38,7 +38,7 @@ export function createBw64RenderProject<Project extends object>(
 		...source,
 		masterChannels: channelCount,
 		metadata: { ...metadata, adm: options.metadata },
-		...(mixer === undefined ? {} : { mixer }),
+		...(mixer !== undefined && { mixer }),
 	};
 }
 

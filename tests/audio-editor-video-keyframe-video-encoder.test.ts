@@ -106,7 +106,7 @@ test('desktop and browser FFmpeg video accept valid caller warning thresholds', 
 		const port = { ...fake.port, [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true as const };
 		const result = await encodeVideoKeyframeVideo(port, {
 			frameSource, producer: exactProducer(frameSource).value, format: 'mp4',
-			...(maximumOutputBytes === undefined ? {} : { maximumOutputBytes }),
+			...(maximumOutputBytes !== undefined && { maximumOutputBytes }),
 		}, { createJobToken: () => TOKEN });
 		assert.deepEqual(result.bytes, MP4);
 	}
@@ -170,8 +170,7 @@ test('stats before bounded exact ranges and refuses short, oversized, or invalid
 					frameSource,
 					producer: producer.value,
 					format: 'mp4',
-					...(scenario.maximumOutputBytes === undefined
-						? {} : { maximumOutputBytes: scenario.maximumOutputBytes }),
+					...(scenario.maximumOutputBytes !== undefined && { maximumOutputBytes: scenario.maximumOutputBytes }),
 					maximumOutputChunkBytes: 5,
 				}, { createJobToken: () => TOKEN }),
 				scenario.match,

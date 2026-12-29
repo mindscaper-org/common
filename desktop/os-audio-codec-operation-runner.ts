@@ -349,11 +349,11 @@ function superviseChild(options: Readonly<{
 				inputBytes: options.input.byteLength,
 				inputSha256: digest(options.input),
 				maximumOutputBytes: options.maximumOutputBytes,
-				...(options.operation === 'audio-encode' ? {
+				...(options.operation === 'audio-encode' && {
 					sampleRate: options.sampleRate,
 					channelCount: options.channelCount,
 					bitrateKbps: options.bitrateKbps,
-				} : {}),
+				}),
 			}),
 		}),
 		inspectTerminal: (value) => inspectTerminal(value, options.operation),

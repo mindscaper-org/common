@@ -385,7 +385,7 @@ function applyClipJoinRun(project, { clips, track, loopFields }) {
 			trimEndFrames: Math.min(last.trimEndFrames, sourceFrames - retainedSourceEnd),
 		} : { trimEndFrames: last.trimEndFrames }),
 		...(Number.isSafeInteger(last.fadeOutFrames) ? { fadeOutFrames: last.fadeOutFrames } : {}),
-		...(first.kind === 'audio' ? { fadeOutShape: last.fadeOutShape } : {}),
+		...(first.kind === 'audio' && { fadeOutShape: last.fadeOutShape }),
 		envelope: joinClipEnvelopes(clips),
 		id: first.id,
 	});

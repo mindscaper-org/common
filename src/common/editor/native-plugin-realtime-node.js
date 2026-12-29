@@ -297,7 +297,7 @@ export function setNativePluginBypassed(instanceId, bypassed, contextTime = null
 			: null;
 		node.port.postMessage({
 			type: NATIVE_PLUGIN_CONTROL.bypass, bypassed,
-			...(atContextFrame === null ? {} : { atContextFrame }),
+			...(atContextFrame !== null && { atContextFrame }),
 		});
 	});
 	notify(instanceId, reportedLatencies.get(instanceId) ?? null, bypassed ? 'bypass' : 'active');

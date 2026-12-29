@@ -215,7 +215,7 @@ async function main() {
 		nativeTarget, productMetadata, soundscaperProfessionalNativeRelease,
 	});
 	await generateDesktopIcon({
-		...(PRODUCT_ID === 'framescaper' ? { sourcePath: resolve(ROOT, 'public/logo/framescaper.svg') } : {}),
+		...(PRODUCT_ID === 'framescaper' && { sourcePath: resolve(ROOT, 'public/logo/framescaper.svg') }),
 	});
 	await buildRenderer();
 	const desktopRuntime = await stageApplication(

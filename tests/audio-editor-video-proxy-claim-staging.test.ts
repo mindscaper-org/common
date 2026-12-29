@@ -317,7 +317,7 @@ function bodyRow(
 	return {
 		sourceId: bodyKey,
 		kind: bodyKind === 'proxy' ? 'video-proxy' : 'video-timing',
-		...(bodyKind === 'proxy' ? { encoding: 'video-proxy-v1' } : {}),
+		...(bodyKind === 'proxy' && { encoding: 'video-proxy-v1' }),
 		...physical,
 		mediaContentDigestVersion: 1,
 		mediaContentToken: `media-content-${bodyKind}-0000000000000001`,

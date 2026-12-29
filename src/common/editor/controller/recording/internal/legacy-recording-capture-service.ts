@@ -137,7 +137,7 @@ export function createLegacyRecordingCaptureService(runtime: RecordingCaptureCom
 				chunkFrames: runtime.sourceChunkFrames,
 			}, { trackId: track.id, startFrame: recordingStartFrame,
 				sourceOffsetFrames: persistedSourceOffsetFrames, sampleRate: captureSampleRate,
-				...(transportRate === 1 ? {} : { transportRate }),
+				...(transportRate !== 1 && { transportRate }),
 				selection: alignment.selection });
 			scope.assertCurrent();
 			const openedWriter = writer;

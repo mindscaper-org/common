@@ -231,7 +231,7 @@ function aiff(sampleFormat: 'float32' | 'int16'): Uint8Array {
 	const encoded = encodeAiff([
 		Float32Array.of(-1, -0.5, 0, 0.5, 0.75),
 		Float32Array.of(0.25, -0.25, 0.75, -0.75, 0),
-	], { sampleRate: 48_000, sampleFormat, ...(sampleFormat === 'int16' ? { dither: 'none' as const } : {}) });
+	], { sampleRate: 48_000, sampleFormat, ...(sampleFormat === 'int16' && { dither: 'none' as const }) });
 	assert.ok(encoded instanceof Uint8Array);
 	return Uint8Array.from(encoded);
 }

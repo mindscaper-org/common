@@ -125,7 +125,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 			media.set(id, { id, name, path: path || name, kind: 'audio', rate: sourceRate, duration: divideRationals(frames, file.rate(descriptor, 0x3001)),
 				...(aliases.length ? { aliases } : {}),
 				...(Number.isSafeInteger(sampleRate) ? { sampleRate } : {}),
-				...(channels !== undefined && channels > 0 && channels <= 64 ? { channelCount: channels } : {}),
+				...(channels !== undefined && channels > 0 && channels <= 64 && { channelCount: channels }),
 				...(blob ? { blob } : {}) });
 			if (!blob && !path) issue('media-missing', 'An audio source has no usable locator or supported essence.', 'missing', { mediaId: id });
 		}

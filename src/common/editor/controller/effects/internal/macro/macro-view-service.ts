@@ -54,8 +54,8 @@ export function createMacroViewService(runtime: Runtime) {
 			...(viewport?.projectId === current.id ? viewport.port.read() : {}),
 			tracks: current.tracks.map(track => ({
 				id: track.id, height: track.height ?? 114,
-				...(track.type === 'video' ? { hidden: track.hidden === true } : {}),
-				...(track.type === 'audio' ? { displayMode: track.displayMode ?? runtime.state.timelineView ?? 'waveform' } : {}),
+				...(track.type === 'video' && { hidden: track.hidden === true }),
+				...(track.type === 'audio' && { displayMode: track.displayMode ?? runtime.state.timelineView ?? 'waveform' }),
 			})),
 		};
 	}

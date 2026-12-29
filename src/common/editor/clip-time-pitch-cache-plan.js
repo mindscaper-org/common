@@ -189,7 +189,7 @@ export async function deriveClipTimePitchCachePlan(clip, source, options = {}) {
 					source: description.sourceIdentity,
 					range: description.sourceRange,
 					direction: description.direction,
-					...(description.resampledInputFrames === undefined ? {} : { resampling: {
+					...(description.resampledInputFrames !== undefined && { resampling: {
 						revision: CLIP_TIME_PITCH_RESAMPLER_REVISION, inputSampleRate: description.sourceSampleRate,
 						outputFrames: description.resampledInputFrames,
 					} }),

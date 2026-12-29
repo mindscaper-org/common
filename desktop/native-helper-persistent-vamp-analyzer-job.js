@@ -56,7 +56,7 @@ export function createNativePersistentVampAnalyzerJobRunner({
 		const finishWithFault = async (code, detail) => {
 			try {
 				post(port, { protocolVersion: PROTOCOL_VERSION, kind: 'fault', code,
-					...(detail === undefined ? {} : { detail }) });
+					...(detail !== undefined && { detail }) });
 			} catch { /* The disconnected peer cannot receive fault telemetry. */ }
 			await finish(code, true);
 		};

@@ -222,7 +222,7 @@ function fakeEncoder(format: 'mp4' | 'webm') {
 					codec: format === 'mp4' ? 'avc1.4d001e' : 'vp09.00.10.08',
 					codedWidth: 4,
 					codedHeight: 2,
-					...(format === 'mp4' ? { description: avcc, colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } as const } : {}),
+					...(format === 'mp4' && { description: avcc, colorSpace: { primaries: 'bt709', transfer: 'bt709', matrix: 'bt709', fullRange: false } as const }),
 				},
 			});
 		}

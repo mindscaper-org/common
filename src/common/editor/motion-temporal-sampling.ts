@@ -16,7 +16,7 @@ type MotionSampleQualitySource = Pick<MotionComposition, 'temporal' | 'depthOfFi
 /** Frame queues need quality limits before the renderer plans the actual shutter times. */
 export function resolveMotionPreviewQuality(composition: MotionSampleQualitySource, quality: MotionPreviewQuality = {}): MotionPreviewQuality {
 	const { count, depthOfFieldSamples } = sampleQuality(composition, quality);
-	return Object.freeze({ temporalSamples: count, ...(quality.depthOfFieldSamples === undefined ? {} : { depthOfFieldSamples }) });
+	return Object.freeze({ temporalSamples: count, ...(quality.depthOfFieldSamples !== undefined && { depthOfFieldSamples }) });
 }
 
 /** Exact deterministic strata; only the requested composition's shutter samples its whole nested scene. */
@@ -28,7 +28,7 @@ export function planMotionTemporalSamples(composition: Pick<MotionComposition, '
 		const offset = temporal ? addRationals(temporal.shutterOpenFrames, multiplyRationals(subtractRationals(temporal.shutterCloseFrames, temporal.shutterOpenFrames), { num: 2 * index + 1, den: 2 * count })) : { num: 0, den: 1 };
 		return { index, time: addRationals(time, divideRationals(offset, frameRate)), weight: { num: 1, den: count } };
 	});
-	const plan = freezeMotionValue({ compositionId: motionId(composition.id), time, frameRate, width: motionInteger(composition.width, 'temporal width', 1, 65536), height: motionInteger(composition.height, 'temporal height', 1, 65536), depthOfFieldSamples, ...(quality.depthOfFieldSamples === undefined ? {} : { depthOfFieldSampleLimit: depthOfFieldSamples }), samples });
+	const plan = freezeMotionValue({ compositionId: motionId(composition.id), time, frameRate, width: motionInteger(composition.width, 'temporal width', 1, 65536), height: motionInteger(composition.height, 'temporal height', 1, 65536), depthOfFieldSamples, ...(quality.depthOfFieldSamples !== undefined && { depthOfFieldSampleLimit: depthOfFieldSamples }), samples });
 	PLANS.add(plan); return plan;
 }
 export function assertMotionTemporalSamplePlan(value: MotionTemporalSamplePlan): void {

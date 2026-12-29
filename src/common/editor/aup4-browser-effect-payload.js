@@ -60,8 +60,8 @@ export function createBrowserEffectNode(effect, opaqueNode = null, rackIndex = 0
 		normalized = {
 			...executable,
 			params: effect.params,
-			...(effect.context === undefined ? {} : { context: effect.context }),
-			...(effect.state === undefined ? {} : { state: effect.state }),
+			...(effect.context !== undefined && { context: effect.context }),
+			...(effect.state !== undefined && { state: effect.state }),
 		};
 	} catch {
 		// A future bounded Soundscaper type is still a valid interchange
@@ -76,8 +76,8 @@ export function createBrowserEffectNode(effect, opaqueNode = null, rackIndex = 0
 		type,
 		name: canonicalName,
 		params: effect.params,
-		...(normalized.context === undefined ? {} : { context: normalized.context }),
-		...(normalized.state === undefined ? {} : { state: normalized.state }),
+		...(normalized.context !== undefined && { context: normalized.context }),
+		...(normalized.state !== undefined && { state: normalized.state }),
 	};
 	assertPortableJson(payload, 'browser effect payload');
 	const payloadBytes = UTF8.encode(JSON.stringify(payload));
@@ -224,8 +224,8 @@ function legacyBrowserEffectId(effect, rackIndex) {
 	const identity = {
 		type: effect?.type,
 		params: effect?.params,
-		...(effect?.context === undefined ? {} : { context: effect.context }),
-		...(effect?.state === undefined ? {} : { state: effect.state }),
+		...(effect?.context !== undefined && { context: effect.context }),
+		...(effect?.state !== undefined && { state: effect.state }),
 	};
 	assertPortableJson(identity, 'legacy browser effect');
 	const source = canonicalJson(identity);

@@ -218,8 +218,8 @@ export function loudnessErrors(artifact) {
 				- finiteNumber(data.projectedTruePeakDb, `${artifact.artifactId} projectedTruePeakDb`);
 		if (loudnessLu === null && truePeakDb === null) continue;
 		rows.push({
-			...(loudnessLu === null ? {} : { loudnessLu }),
-			...(truePeakDb === null ? {} : { truePeakDb }),
+			...(loudnessLu !== null && { loudnessLu }),
+			...(truePeakDb !== null && { truePeakDb }),
 		});
 	}
 	return rows;
@@ -338,14 +338,14 @@ function artifactList(value, fields, label) {
 			publishedByteLength: nonNegativeInteger(
 				artifact.publishedByteLength, `${label}[${index}].publishedByteLength`,
 			),
-			...(fields === VIDEO_ARTIFACT_FIELDS ? {
+			...(fields === VIDEO_ARTIFACT_FIELDS && {
 				canvas: artifactCanvas(artifact.canvas, `${label}[${index}]`),
 				frameCountError: finiteNumber(artifact.frameCountError, `${label}[${index}].frameCountError`),
 				avDriftMs: finiteNumber(artifact.avDriftMs, `${label}[${index}].avDriftMs`),
 				captionCueErrorFrames: finiteNumber(
 					artifact.captionCueErrorFrames, `${label}[${index}].captionCueErrorFrames`,
 				),
-			} : {}),
+			}),
 		});
 	}));
 }

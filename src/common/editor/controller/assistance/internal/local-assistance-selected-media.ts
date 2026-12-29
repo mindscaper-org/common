@@ -230,7 +230,7 @@ export function createLocalAssistanceSelectedMediaPreparation(
 	return Object.freeze({
 		listSelectedMedia,
 		prepareSelectedMedia,
-		...(dependencies.acceptValidatedResult === undefined ? {} : {
+		...(dependencies.acceptValidatedResult !== undefined && {
 			acceptValidatedResult: (request: unknown) => dependencies.acceptValidatedResult!(request),
 		}),
 	});
@@ -347,7 +347,7 @@ function outputsFor(operation: AudioOperation, audioWaveByteLength: number): rea
 		: operation === 'dereverberation' ? ['dereverberated-audio'] as const
 			: operation === 'source-separation' ? ['dialogue', 'music', 'effects'] as const : null;
 	return Object.freeze((slots ?? [null]).map((slotId) => Object.freeze({
-		...(slotId === null ? {} : { slotId }), role, mediaType,
+		...(slotId !== null && { slotId }), role, mediaType,
 		maximumByteLength: mediaType === 'audio/wav' ? audioWaveByteLength : MAXIMUM_OUTPUT_BYTES,
 	})));
 }

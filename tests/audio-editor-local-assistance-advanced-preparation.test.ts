@@ -139,7 +139,7 @@ function preparationFixture(operation: 'speech-enhancement' | 'source-separation
 	const outputs = operation === 'source-separation'
 		? ['dialogue', 'music', 'effects'].map((slotId) => ({ slotId,
 			role: 'separated-audio', mediaType: 'audio/wav', maximumByteLength: 68 }))
-		: [{ ...(operation === 'speech-enhancement' ? { slotId: 'enhanced-audio' } : {}),
+		: [{ ...(operation === 'speech-enhancement' && { slotId: 'enhanced-audio' }),
 			role: operation === 'speech-enhancement' ? 'enhanced-audio' : 'speaker-turns',
 			mediaType: operation === 'speech-enhancement' ? 'audio/wav' : 'application/json',
 			maximumByteLength: 68 }];

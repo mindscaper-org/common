@@ -29,7 +29,7 @@ export function midiFileNoteDestinations(events: readonly Message[]): readonly M
 			if (channels.has(channel)) continue;
 			channels.add(channel);
 			const key = JSON.stringify([channel, port, device ?? null]);
-			if (!destinations.has(key)) destinations.set(key, { channel, port, ...(device === undefined ? {} : { device }) });
+			if (!destinations.has(key)) destinations.set(key, { channel, port, ...(device !== undefined && { device }) });
 		}
 	}
 	return [...destinations.values()];

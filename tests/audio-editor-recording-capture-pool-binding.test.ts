@@ -29,7 +29,7 @@ test('capture binding requests the controller host with default or explicit hard
 		assert.deepEqual(requests[0]?.audio, {
 			channelCount: { ideal: 4, max: 4 },
 			echoCancellation: false, noiseSuppression: false, autoGainControl: false,
-			...(deviceId === RECORDING_DEFAULT_DEVICE_ID ? {} : { deviceId: { exact: deviceId } }),
+			...(deviceId !== RECORDING_DEFAULT_DEVICE_ID && { deviceId: { exact: deviceId } }),
 		});
 		pool.dispose();
 	}

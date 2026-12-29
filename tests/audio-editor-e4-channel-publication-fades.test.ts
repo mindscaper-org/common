@@ -15,7 +15,7 @@ for (const operation of ['merge', 'split', 'track-resample', 'clip-resample', 's
 			channelCount: operation === 'merge' ? 1 : 2 });
 		const clips = (operation === 'merge' ? ['left', 'right'] : ['left']).map(id => createAudioClip({
 			id: `${id}-clip`, sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800,
-			...(operation === 'render' ? { sourceStartFrame: 2400, durationFrames: 2400, speedRatio: 2, linkPitchAndTempo: true } : {}),
+			...(operation === 'render' && { sourceStartFrame: 2400, durationFrames: 2400, speedRatio: 2, linkPitchAndTempo: true }),
 			fadeInFrames: fade, fadeOutFrames: fade }));
 		const project = createSoundscaperProject({ id: `channel-fades-${operation}-${fade}`, sources: [source], clips,
 			tracks: clips.map((clip, index) => createAudioTrack({ id: index ? 'right' : 'left',

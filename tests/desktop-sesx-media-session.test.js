@@ -41,7 +41,7 @@ async function fixture(context, { maxScanEntries, extension = 'sesx' } = {}) {
 			? { canceled: true, filePaths: [] }
 			: { canceled: false, filePaths: [folderChoice] }; } },
 		windowFor: () => null,
-		...(maxScanEntries === undefined ? {} : { maxScanEntries }),
+		...(maxScanEntries !== undefined && { maxScanEntries }),
 	});
 	await store.registerSelection(SESSION_ID, sessionPath, { owner });
 	return { temporary, sessionFolder, selectedFolder, store, owner, granted, chooseFolder: (path) => { folderChoice = path; } };

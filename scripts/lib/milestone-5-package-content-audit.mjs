@@ -334,7 +334,7 @@ async function readAndDescribeRegularFile({
 		return {
 			byteLength,
 			sha256: hash.digest('hex'),
-			...(bytes === null ? {} : { bytes }),
+			...(bytes !== null && { bytes }),
 		};
 	} finally {
 		await snapshotHandle?.close();

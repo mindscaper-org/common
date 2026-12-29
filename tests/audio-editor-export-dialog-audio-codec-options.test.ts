@@ -235,7 +235,7 @@ test('browser export preserves every admitted low Opus and MP2 bitrate through r
 			assert.equal(bitRate, Number(value));
 			validateProfile(format, { frameCount: 1024, channelCount, sampleRate: 48_000 }, {
 				bitrateKbps: bitRate,
-				...(format === 'opus' ? { vbrMode: 1 } : {}),
+				...(format === 'opus' && { vbrMode: 1 }),
 			});
 		}
 	}

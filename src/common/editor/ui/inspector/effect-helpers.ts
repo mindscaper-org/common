@@ -19,7 +19,7 @@ type CopyOrLocale = Copy | string | undefined;
 export function defaultRackEffectReplacement(type: string) {
 	const effect = createEffect(type);
 	return { type, params: effect.params, context: effect.context ?? null, state: effect.state ?? null,
-		...(type === 'audacity-noise-reduction' ? { enabled: false } : {}) };
+		...(type === 'audacity-noise-reduction' && { enabled: false }) };
 }
 const resolveAudioEffectLabel = audioSelectionEffectLabel as unknown as (
 	type: string | null | undefined,

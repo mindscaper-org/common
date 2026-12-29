@@ -169,7 +169,7 @@ function rewriteChanges(
 		: { frameCount };
 	return Object.freeze({
 		storageKey: result.storageKey,
-		...(result.byteLength === null ? {} : { byteLength: result.byteLength }),
+		...(result.byteLength !== null && { byteLength: result.byteLength }),
 		...(contentSha256 ? { contentSha256 } : {}),
 		...lengths,
 	});

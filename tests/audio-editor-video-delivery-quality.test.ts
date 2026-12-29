@@ -91,7 +91,7 @@ function stagedInputs() {
 
 /** The encoder knobs a tier actually reaches FFmpeg with, in argument order. */
 function encoderArguments(format: string, quality?: string) {
-	const plan = exportPlan({ format, ...(quality === undefined ? {} : { quality }) });
+	const plan = exportPlan({ format, ...(quality !== undefined && { quality }) });
 	const args = buildVideoFfmpegArgs(plan, stagedInputs(), `/out.${format}`);
 	return knobs(args);
 }
@@ -109,7 +109,7 @@ function keyedEncoderArguments(quality?: string) {
 	const workload = admitVideoKeyframeEncoderWorkload({
 		frameSource,
 		format: 'webm',
-		...(quality === undefined ? {} : { quality }),
+		...(quality !== undefined && { quality }),
 		inputPath: '/frames.rgba',
 		outputPath: '/encoded.webm',
 	} as never);

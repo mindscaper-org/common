@@ -137,7 +137,7 @@ export function createLocalAssistanceTranscriptCleanupStore(
 			if (options.disposed() || currentEpoch !== epoch) return;
 			if (decision === 'accept') options.clearAcceptance();
 			options.update({
-				...(decision === 'accept' ? { phase: 'accepted' as const } : {}),
+				...(decision === 'accept' && { phase: 'accepted' as const }),
 				cleanup: createLocalAssistanceTranscriptCleanupState(
 					decision === 'accept' ? 'accepted' : 'rejected', cleanup.proposals,
 					cleanup.selectedProposalIds, cleanup.usesVoiceActivity, null, cleanup.preset,

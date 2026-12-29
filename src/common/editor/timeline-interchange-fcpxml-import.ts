@@ -129,13 +129,13 @@ export function parseFcpxmlTimeline(text: string): TimelineInterchangeDocument {
 							...(asset.attributes.duration ? { duration: xmlTime(asset.attributes.duration) } : {}),
 							...(kind === 'audio' && isAudioEditorProjectSampleRate(assetSampleRate) ? { sampleRate: assetSampleRate } : {}),
 							...(kind === 'audio' && Number.isSafeInteger(assetChannels) && assetChannels > 0 ? { channelCount: assetChannels } : {}),
-							...(width !== undefined ? { width } : {}), ...(height !== undefined ? { height } : {}) });
+							...(width !== undefined && { width }), ...(height !== undefined && { height }) });
 					}
 					const trackKey = `${kind}:${lane}`;
 					let track = tracks.get(trackKey);
 					if (!track) { track = { id: trackKey, name: `${kind === 'video' ? 'Video' : 'Audio'} ${lane}`, kind, clips: [] }; tracks.set(trackKey, track); }
 					track.clips.push({ id: `clip-${visited}-${kind}`, name: node.attributes.name ?? asset.attributes.name ?? '', mediaId, ...visible,
-						...(kind === 'audio' && audioState === 'muted' ? { muted: true } : {}) });
+						...(kind === 'audio' && audioState === 'muted' && { muted: true }) });
 				}
 			} else if (!['clip', 'sync-clip', 'gap'].includes(node.name)) {
 				issues.push(timelineImportIssue('fcpxml', 'item-omitted', `FCPXML ${node.name} is omitted; its duration remains a gap.`));

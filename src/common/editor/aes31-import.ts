@@ -30,7 +30,7 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 		const name = timelineInterchangeMediaName(path.replace(/^file:/iu, ''), values[4] || 'Audio.wav');
 		const alias = values[4] === '_' ? '' : values[4]!;
 		sources.set(id, { path, name, alias, origin: sourceTime(values[2]!, clock),
-			...(values[3] !== '_' ? { duration: sourceTime(values[3]!, clock) } : {}) });
+			...(values[3] !== '_' && { duration: sourceTime(values[3]!, clock) }) });
 	}
 	const media = new Map<string, TimelineInterchangeMedia>();
 	const tracks = new Map<string, { id: string; name: string; kind: 'audio'; clips: TimelineInterchangeClip[] }>();

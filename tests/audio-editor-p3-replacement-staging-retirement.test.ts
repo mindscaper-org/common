@@ -30,7 +30,7 @@ for (const mode of ['success', 'locked', 'read-only'] as const) for (const short
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store: controllerStore,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), engine: createMemoryEngine() as unknown as Options['engine'],
 		acquireProjectLock: async projectId => ({ projectId, readOnly: projectId === 'replacement' && readOnly,
-			method: 'test', ...(projectId === 'replacement' && !readOnly ? { lost } : {}), retryAt: Date.now() + 60_000, release() {} }) });
+			method: 'test', ...(projectId === 'replacement' && !readOnly && { lost }), retryAt: Date.now() + 60_000, release() {} }) });
 	context.after(async () => { releaseDeletion(); lose(); await controller.dispose(); }); await controller.ready;
 	await controller.actions.project.open(createSoundscaperProject({ id: 'replacement', sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id], locked })],

@@ -141,7 +141,7 @@ function validateOptions(options: Readonly<{
 }
 
 function signalOptions(signal?: AbortSignal): Readonly<{ readonly signal?: AbortSignal }> {
-	return Object.freeze({ ...(signal === undefined ? {} : { signal }) });
+	return Object.freeze({ ...(signal !== undefined && { signal }) });
 }
 
 function abortReason(signal: AbortSignal): Error {

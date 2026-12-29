@@ -41,12 +41,12 @@ export function scaleClipboardClip(
 		durationFrames: timelineDurationFrames,
 		...clipLoopTransformFields(descriptor, { durationFrames: timelineDurationFrames }, scale),
 		...(descriptor.anchor !== 'musical' && descriptor.warpMap?.feature === 'audio-warp'
-			&& timelineDurationFrames !== descriptor.durationFrames ? {
+			&& timelineDurationFrames !== descriptor.durationFrames && {
 				warpMap: { ...descriptor.warpMap, points: normalizeAudioWarpMap(descriptor.warpMap).points.map((point) => ({
 					...point,
 					outer: multiplyDivideRationals(point.outer, timelineDurationFrames, descriptor.durationFrames),
 				})) },
-			} : {}),
+			}),
 		...(videoPlacement || {}),
 		fadeInFrames: Math.min(timelineDurationFrames, Math.round((descriptor.fadeInFrames || 0) * scale)),
 		fadeOutFrames: Math.min(timelineDurationFrames, Math.round((descriptor.fadeOutFrames || 0) * scale)),

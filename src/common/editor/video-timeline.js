@@ -211,10 +211,9 @@ function resolvePreparedVideoLayers(project, timelineFrame, options, prepared) {
 					? videoClipPlaybackRate(clip, sampleRate, sourceCoordinateRate, source) : 0,
 				exactPresentation: presentationDescriptor != null,
 				opacity: renderDescription?.opacityStart ?? transitionOpacity,
-				...(keyframeState?.videoEffects == null ? {} : { videoEffects: keyframeState.videoEffects }),
-				...(keyframeState?.presentationDescriptor == null && presentationDescriptor == null
-					? {} : { presentationDescriptor: keyframeState?.presentationDescriptor ?? presentationDescriptor }),
-				...(renderDescription == null ? {} : { renderDescription }),
+				...(keyframeState?.videoEffects != null && { videoEffects: keyframeState.videoEffects }),
+				...(!(keyframeState?.presentationDescriptor == null && presentationDescriptor == null) && { presentationDescriptor: keyframeState?.presentationDescriptor ?? presentationDescriptor }),
+				...(renderDescription != null && { renderDescription }),
 			});
 		});
 		layers.push(Object.freeze({
@@ -329,7 +328,7 @@ function resolvePreparedCompositionIntervals(project, options, prepared) {
 					playbackRate: activeClip.playbackRate,
 					opacityStart: renderDescription?.opacityStart ?? transitionOpacityStart,
 					opacityEnd: renderDescription?.opacityEnd ?? transitionOpacityEnd,
-					...(renderDescription == null ? {} : { renderDescription }),
+					...(renderDescription != null && { renderDescription }),
 				});
 			})),
 		}));

@@ -103,8 +103,8 @@ function createMetadata(value: unknown, projectTitle: string): DataRecord & { ad
 		...(Object.hasOwn(input, 'recordingNotes') ? { recordingNotes: recordingNotesValue(input.recordingNotes) } : {}),
 		tags: normalizedTags,
 		bext: input.bext == null ? null : normalizeProjectBextMetadata(input.bext),
-		...(input.ixml == null ? {} : { ixml: normalizeIxmlMetadata(input.ixml) }),
-		...(input.cart == null ? {} : { cart: normalizeCartMetadata(input.cart) }),
+		...(input.ixml != null && { ixml: normalizeIxmlMetadata(input.ixml) }),
+		...(input.cart != null && { cart: normalizeCartMetadata(input.cart) }),
 		adm,
 	};
 }

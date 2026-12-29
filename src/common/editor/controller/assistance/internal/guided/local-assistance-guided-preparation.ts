@@ -321,9 +321,7 @@ async function prepareExternalInputs(
 		const options = Object.freeze({ project, inventory,
 			fence: primitiveFence(dependencies.currentSelectionFence()),
 			loadTranscriptBody: dependencies.loadTranscriptBody,
-			...(slotId === 'editorial-context' && settings.workflowId === 'generate-editorial-text'
-				? { editorialFields: settings.fields }
-				: {}),
+			...(slotId === 'editorial-context' && settings.workflowId === 'generate-editorial-text' && { editorialFields: settings.fields }),
 			signal });
 		const prepared = await (slotId === 'transcript'
 			? prepareLocalAssistanceGuidedTranscriptInput(options)
@@ -356,7 +354,7 @@ async function prepareExternalInputs(
 		? slotId as 'video' | 'frame-pack' : undefined;
 	const value = await dependencies.selected.prepareSelectedMedia({
 		sourceId: source[0]!.sourceId, operation, ...(mode ? { shotDetectionMode: mode } : {}),
-		...(inputRole ? { inputRole } : {}), ...(settings.workflowId === 'reframe' ? { publicationTarget: 'reframe' as const } : {}), signal,
+		...(inputRole ? { inputRole } : {}), ...(settings.workflowId === 'reframe' && { publicationTarget: 'reframe' as const }), signal,
 	});
 	const prepared = primitivePrepared(value, source[0]!.sourceId, operation, mode);
 	const matches = prepared.inputs.filter((candidate) => candidate.role === slotId);

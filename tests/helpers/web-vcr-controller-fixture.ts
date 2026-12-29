@@ -121,7 +121,7 @@ export function harness(options: Readonly<{
 			displaySelectionMode: 'owned-source', displaySources: [], selectedDisplaySourceToken: null,
 			monitoring: false, inputGain: 1, elapsedTimeMs: 0, metrics: [], sources: state.sources.map((source) => ({
 			...source,
-			...(source.role === 'display' ? { previewStream } : {}),
+			...(source.role === 'display' && { previewStream }),
 		})) }; },
 		actions: {
 			async release() {

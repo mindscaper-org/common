@@ -155,7 +155,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 			}
 		}
 		return freezeMotionValue({ compositionId: id, time, frame, samplePosition: multiplyRationals(time, sampleRate), width: composition.width, height: composition.height,
-			background: inRange ? composition.background : [0, 0, 0, 0] as const, color: composition.color, layers, audio, requiredOperationIds, ...(composition.depthOfFieldSamples === undefined ? {} : { depthOfFieldSamples: composition.depthOfFieldSamples }) });
+			background: inRange ? composition.background : [0, 0, 0, 0] as const, color: composition.color, layers, audio, requiredOperationIds, ...(composition.depthOfFieldSamples !== undefined && { depthOfFieldSamples: composition.depthOfFieldSamples }) });
 	}
 }
 

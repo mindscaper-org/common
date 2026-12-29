@@ -65,7 +65,7 @@ export function createFramescaperWebVcrUiSnapshot(
 		target: selected ? Object.freeze({ id: selected.targetId, generation: selected.generation }) : null,
 		lowerResolutionWarning: Boolean(intrinsic && host?.captureSurface
 			&& (intrinsic.width < host.captureSurface.width || intrinsic.height < host.captureSurface.height)),
-		...(options.previewStream === undefined ? {} : { previewStream: options.previewStream }),
+		...(options.previewStream !== undefined && { previewStream: options.previewStream }),
 		error: options.failure,
 	});
 }

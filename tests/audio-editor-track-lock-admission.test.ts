@@ -326,10 +326,10 @@ function audioProject(options: {
 }): AudioEditorProjectCurrent {
 	const lockedSource = createAudioSource({
 		id: 'locked-source', name: 'Locked source', frameCount: 48_000, channelCount: 1, sampleRate: 48_000,
-		...(options.binaryOpaque === true ? { opaqueExtensions: {
+		...(options.binaryOpaque === true && { opaqueExtensions: {
 			bytes: Uint8Array.of(0, 1, 254, 255),
 			buffer: Uint8Array.of(4, 3, 2, 1).buffer,
-		} } : {}),
+		} }),
 	});
 	const otherSource = createAudioSource({
 		id: 'other-source', name: 'Other source', frameCount: 48_000, channelCount: 1, sampleRate: 48_000,

@@ -100,7 +100,7 @@ export function createTrackFolderService(
 				parentFolderId: placement.parentFolderId !== undefined
 					? placement.parentFolderId
 					: (selectedFolderId !== null && placement.sequenceId === undefined ? selectedFolderId : null),
-				...(placement.index === undefined ? {} : { index: placement.index }),
+				...(placement.index !== undefined && { index: placement.index }),
 			}));
 			selectedFolderId = folderId;
 			dependencies.publishProjectState();

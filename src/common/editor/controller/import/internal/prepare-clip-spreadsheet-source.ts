@@ -75,7 +75,7 @@ function preparedSource(source: CommandObject): ClipSpreadsheetInsertSource {
 		|| (kind !== undefined && kind !== 'audio')) {
 		throw new RangeError('Audio source preparation requires exactly one valid audio source.');
 	}
-	return { ...source, id, name, sampleRate, frameCount, channelCount, ...(kind === 'audio' ? { kind } : {}) };
+	return { ...source, id, name, sampleRate, frameCount, channelCount, ...(kind === 'audio' && { kind }) };
 }
 
 function positiveInteger(value: unknown): value is number {

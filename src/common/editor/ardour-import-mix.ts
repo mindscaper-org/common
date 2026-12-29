@@ -147,7 +147,7 @@ export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampl
 		pan: panBypassed ? 0 : control(pannable ?? route, 'pan-azimuth', oldPanners.length === 1 ? finite(oldPanners[0]!.attributes.x ?? '.5') : .5) * 2 - 1,
 		mute: nativeMute || routeInactive,
 		solo: control(route, 'solo', 0) !== 0 || flag(route.attributes['self-solo'] ?? route.attributes.soloed),
-		effects, automation, sends, opaqueExtensions: { 'soundscaper.interchange-mix': { format: 'ardour', route } }, ...(output === undefined ? {} : { output }), ...(outputPortMap ? { outputPortMap } : {}) };
+		effects, automation, sends, opaqueExtensions: { 'soundscaper.interchange-mix': { format: 'ardour', route } }, ...(output !== undefined && { output }), ...(outputPortMap ? { outputPortMap } : {}) };
 	if (mutePoint !== undefined && (nativeMute || muteAutomation.length)) issues.push(timelineImportIssue('ardour', 'mute-points-converted',
 		'The saved main and send mute points become destination gates; an independent main gate uses an auxiliary strip when needed.', 'converted'));
 	return projectArdourMuteRouting(strip, routeId, route.attributes.name ?? '', mutePoint, nativeMute, muteAutomation, routeInactive, ardourRouteHasFlag(route, 'MasterOut'));

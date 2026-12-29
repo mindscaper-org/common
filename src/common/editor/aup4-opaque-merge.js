@@ -16,7 +16,7 @@ import { rehydrateAup4OpaqueInt64Attribute } from './aup4-opaque-persistence.ts'
 export const OMIT_OPAQUE_CHILD = Symbol('omit opaque AUP4 child');
 
 export function attribute(name, type, value, digits) {
-	return { kind: 'attribute', name, type, value, ...(digits == null ? {} : { digits }) };
+	return { kind: 'attribute', name, type, value, ...(digits != null && { digits }) };
 }
 
 export function mergeAttributes(generated, opaqueContent) {

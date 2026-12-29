@@ -124,7 +124,7 @@ function memberData(
 		label: member.label,
 		presetId: member.presetId,
 		targetKind: member.target.kind,
-		...(member.target.id === undefined ? {} : { targetId: member.target.id }),
+		...(member.target.id !== undefined && { targetId: member.target.id }),
 		mode: member.mode,
 		format: member.settings.format ?? null,
 		fileName: outcome.fileName ?? null,

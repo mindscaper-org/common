@@ -291,7 +291,7 @@ export function normalizeMediaExportSettings(format, options = {}) {
 		sampleFormat,
 		bitDepth: sndfile && !/^(?:u?int|float)\d+$/u.test(sampleFormat) ? null : sampleFormat ? Number(sampleFormat.replace(/\D/g, '')) : null,
 		floatingPoint: isFloatingPointExportSampleFormat(sampleFormat),
-		...(sndfile === 'raw' ? { byteOrder: sndfileByteOrder(options.byteOrder) } : {}),
+		...(sndfile === 'raw' && { byteOrder: sndfileByteOrder(options.byteOrder) }),
 		dither,
 		metadata,
 		...embeddedChapterEncodingFields(descriptor.id, options.embeddedChapters, sampleRate),

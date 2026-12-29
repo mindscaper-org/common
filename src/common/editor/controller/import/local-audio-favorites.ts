@@ -11,7 +11,7 @@ export interface LocalAudioFavorite {
 const STORE = 'favorites';
 
 export function buildLocalAudioFavorite(folder: LocalAudioFolder): LocalAudioFavorite {
-	return { id: crypto.randomUUID(), path: folder.path, ...(folder.kind === 'handle' ? { handle: folder.handle } : {}) };
+	return { id: crypto.randomUUID(), path: folder.path, ...(folder.kind === 'handle' && { handle: folder.handle }) };
 }
 
 export async function findLocalAudioFavorite(favorites: readonly LocalAudioFavorite[], folder: LocalAudioFolder): Promise<LocalAudioFavorite | undefined> {

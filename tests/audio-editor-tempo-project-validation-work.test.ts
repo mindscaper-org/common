@@ -15,7 +15,7 @@ const MEDIA = { sources: [], clips: [], tracks: [], binClips: [] };
 function fixture(mode: 'musical' | 'sampleLocked', size = 128) {
 	const events = createFixtureArray(size, (index) => ({
 		id: `validation-tempo-${index}`, beat: { num: index, den: 1 }, bpm: BPM,
-		...(mode === 'sampleLocked' ? { samplePosition: 24_000 * index } : {}),
+		...(mode === 'sampleLocked' && { samplePosition: 24_000 * index }),
 	}));
 	const signatureMap = { events: createFixtureArray(size, (index) => ({
 		id: `validation-signature-${index}`, bar: index, numerator: 4, denominator: 4,

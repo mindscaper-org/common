@@ -182,7 +182,7 @@ export function validateHelperAudioDeviceInventoryResult(value: unknown): Helper
 			handle,
 			label: boundedText(entry.label, MAXIMUM_NATIVE_AUDIO_DEVICE_TEXT_BYTES, 'audio device label'),
 			direction: direction as NativeAudioDeviceDirection,
-			...(isDefault === undefined ? {} : { isDefault }),
+			...(isDefault !== undefined && { isDefault }),
 		};
 		return Object.freeze(entry.channelCount === undefined ? described : {
 			...described,

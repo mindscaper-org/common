@@ -29,7 +29,7 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 				let prevented = false;
 				let stopped = false;
 				await act(async () => { reactProps(brush).onKeyDown?.({ key,
-					...(ownership === 'plain' ? {} : { [ownership]: true }),
+					...(ownership !== 'plain' && { [ownership]: true }),
 					preventDefault: () => { prevented = true; }, stopPropagation: () => { stopped = true; },
 				}); });
 				const owned = ownership === 'plain' || ownership === 'shiftKey';

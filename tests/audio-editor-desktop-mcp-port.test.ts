@@ -92,7 +92,7 @@ test('desktop MCP pages large Unicode metadata within the byte bound', async () 
 	const chunks: string[] = [];
 	do {
 		const response = await f.request('read_project_document', {
-			projectId: 'project-1', expectedRevision: 2, ...(cursor === undefined ? {} : { cursor }),
+			projectId: 'project-1', expectedRevision: 2, ...(cursor !== undefined && { cursor }),
 		});
 		assert.equal(response?.success, true);
 		const page = response?.result as { content: string; nextCursor: string | null };

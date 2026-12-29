@@ -226,7 +226,7 @@ export function validateFreesoundUploadMetadata(
 		tags: Object.freeze(tags),
 		categoryId,
 		license,
-		...(record.rightsConfirmed === true ? { rightsConfirmed: true } : {}),
+		...(record.rightsConfirmed === true && { rightsConfirmed: true }),
 	});
 }
 

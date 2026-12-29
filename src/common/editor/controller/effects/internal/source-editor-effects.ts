@@ -217,5 +217,5 @@ function findSource(project: EffectSelectionProject, sourceId: string): SourceEd
 		|| typeof source.channelCount !== 'number' || !Number.isSafeInteger(source.channelCount) || source.channelCount < 1) return null;
 	return { id: sourceId, frameCount: source.frameCount, channelCount: source.channelCount,
 		sampleRate: typeof source.sampleRate === 'number' ? source.sampleRate : project.sampleRate,
-		...(typeof source.storageKey === 'string' ? { storageKey: source.storageKey } : {}) };
+		...(typeof source.storageKey === 'string' && { storageKey: source.storageKey }) };
 }

@@ -69,7 +69,7 @@ export function selectedModuleBrowserReport(value: unknown, selectedFiles: reado
 		});
 		const suites = rows(suite.suites ?? [], 'suites').flatMap(selectSuite);
 		return specs.length || suites.length ? [{ ...suite,
-			...(suite.specs !== undefined ? { specs } : {}), ...(suite.suites !== undefined ? { suites } : {}) }] : [];
+			...(suite.specs !== undefined && { specs }), ...(suite.suites !== undefined && { suites }) }] : [];
 	};
 	return { ...report, suites: rows(report.suites, 'suites').flatMap(selectSuite) };
 }

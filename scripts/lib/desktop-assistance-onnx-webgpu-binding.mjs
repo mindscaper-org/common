@@ -129,7 +129,7 @@ export async function prepareDesktopAssistanceOnnxWebGpuBinding({
 			'NODE-LICENSE', 'onnx-webgpu-build-provenance.json', ...(targetId.startsWith('win-') ? ['NODE-GYP-LICENSE'] : [])]) {
 			const bytes = await readFile(join(outputRoot, path));
 			files.push({ path, byteLength: bytes.byteLength, sha256: hash(bytes),
-				...(path === probeName ? { executable: true } : {}) });
+				...(path === probeName && { executable: true }) });
 		}
 		return { files, provenance };
 	} finally { await rm(work, { recursive: true, force: true }); }

@@ -154,12 +154,12 @@ function soundcraftMovies(value: unknown, issues: TimelineInterchangeDocument['i
 			const rate = rationalFromDouble(dawNumber(movie.frame_rate, 0));
 			const duration = rationalFromDouble(dawNumber(movie.duration, 0));
 			movies.set(id, { id, kind: 'video', path, name, ...(path || name ? {} : { noAuthoredLocator: true }),
-				...(width && height ? { width, height } : {}), ...(rate.num > 0 ? { rate } : {}),
-				...(duration.num > 0 ? { duration } : {}) });
+				...(width && height ? { width, height } : {}), ...(rate.num > 0 && { rate }),
+				...(duration.num > 0 && { duration }) });
 		} catch (error) {
 			if (!(error instanceof TypeError || error instanceof RangeError)) throw error;
 			omit('A SoundCraft movie record is unreadable. Any cuts using that record retain their timing offline.',
-				{ ...(movieId === undefined ? {} : { movieId }), movieIndex, reason: 'invalid-record', detail: error.message });
+				{ ...(movieId !== undefined && { movieId }), movieIndex, reason: 'invalid-record', detail: error.message });
 		}
 	}
 	return [...movies.values()];

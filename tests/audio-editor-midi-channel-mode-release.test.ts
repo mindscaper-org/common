@@ -41,7 +41,7 @@ for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true
 for (const mode of [124, 125, 126, 127]) for (const namespace of ['channel', 'port'] as const) {
 	test(`mode ${String(mode)} cannot release another MIDI ${namespace}`, () => {
 		const note: MidiNote = { id: 'note', pitch: 60, velocity: 100, startFrame: 0, durationFrames: 48_000,
-			channel: namespace === 'channel' ? 1 : 0, ...(namespace === 'port' ? { midiPort: 1 } : {}) };
+			channel: namespace === 'channel' ? 1 : 0, ...(namespace === 'port' && { midiPort: 1 }) };
 		const events = [...(namespace === 'port' ? [{ frame: 0, status: 255, metaType: 0x21, data: [2] }] : []),
 			{ frame: 24_000, status: 176, data: [mode, 0] }];
 		assert.deepEqual(renderMidiFrames([note], 'triangle', 48_000, 0, 48_000, events),

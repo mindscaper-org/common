@@ -249,7 +249,7 @@ export function createStoredChunkProvider(
 				if (disposed) throw disposedError;
 				if (!session) return store.readSourceChunk(sourceId, chunkIndex, context);
 				return await session.chunk(chunkIndex, { ...(signal ? { signal } : {}),
-					...(typeof context.renderStartFrame === 'number' ? { renderStartFrame: context.renderStartFrame } : {}) });
+					...(typeof context.renderStartFrame === 'number' && { renderStartFrame: context.renderStartFrame }) });
 			} catch (error) {
 				if (attempt > 0 || disposed || signal?.aborted
 					|| !isSourcePcmReadSessionReleasedError(error)) throw error;

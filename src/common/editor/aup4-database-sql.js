@@ -49,7 +49,7 @@ export function queryRows(database, sql, bind) {
 			statement.free();
 		}
 	}
-	return database.exec({ sql, ...(bind == null ? {} : { bind }), rowMode: 'array', returnValue: 'resultRows' }) || [];
+	return database.exec({ sql, ...(bind != null && { bind }), rowMode: 'array', returnValue: 'resultRows' }) || [];
 }
 
 export function transaction(database, callback) {

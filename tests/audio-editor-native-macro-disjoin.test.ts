@@ -49,10 +49,10 @@ test('native detection retains exact selected timeline boundaries', () => {
 for (const mode of ['reversed', 'warped', 'looped'] as const) test(`native classification survives ${mode} source projection`, () => {
 	const fixture = recording(.0005);
 	const clip = { ...fixture.clip, kind: 'audio' as const,
-		...(mode === 'reversed' ? { reversed: true } : {}),
-		...(mode === 'warped' ? { warpMap: { feature: 'audio-warp', points: [
+		...(mode === 'reversed' && { reversed: true }),
+		...(mode === 'warped' && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' }, { outer: 48_000, source: 48_000, mode: 'forward' },
-		] } } : {}),
+		] } }),
 	};
 	const projected = mode === 'looped' ? { ...clip, ...clipLoopUpdateFields(clip, { periodFrames: 48_000, durationFrames: 96_000 }) } : clip;
 	assert.deepEqual(findClipSilenceRegions(projected, fixture.buffer, null, { ...fixture.project }, { absoluteSilence: true }), []);

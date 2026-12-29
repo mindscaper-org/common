@@ -93,7 +93,7 @@ export function createAup3ProjectData(options = {}) {
 				const samples = Array.from(configured.samples || []);
 				const length = id <= 0 ? -id : samples.length;
 				const node = xmlNode('waveblock', {
-					...(configured.omitStart === true ? {} : { start: configured.start ?? cumulative }),
+					...(configured.omitStart !== true && { start: configured.start ?? cumulative }),
 					blockid: id,
 				});
 				if (id > 0) sampleBlocks.push({
@@ -120,21 +120,21 @@ export function createAup3ProjectData(options = {}) {
 				]));
 			}
 			return xmlNode('waveclip', {
-				...(clip.name == null ? {} : { name: clip.name }),
+				...(clip.name != null && { name: clip.name }),
 				offset: clip.offset || 0,
 				trimLeft: clip.trimLeft || 0,
 				trimRight: clip.trimRight || 0,
-				...(clip.stretchRatio == null ? {} : { clipStretchRatio: clip.stretchRatio }),
-				...(clip.clipTempo == null ? {} : { clipTempo: clip.clipTempo }),
-				...(clip.rawAudioTempo == null ? {} : { rawAudioTempo: clip.rawAudioTempo }),
-				...(clip.stretchToTempo == null ? {} : { clipStretchToMatchTempo: clip.stretchToTempo }),
-				...(clip.centShift == null ? {} : { centShift: clip.centShift }),
+				...(clip.stretchRatio != null && { clipStretchRatio: clip.stretchRatio }),
+				...(clip.clipTempo != null && { clipTempo: clip.clipTempo }),
+				...(clip.rawAudioTempo != null && { rawAudioTempo: clip.rawAudioTempo }),
+				...(clip.stretchToTempo != null && { clipStretchToMatchTempo: clip.stretchToTempo }),
+				...(clip.centShift != null && { centShift: clip.centShift }),
 			}, children);
 		});
 		return xmlNode('wavetrack', {
 			name: track.name || `Track ${trackIndex + 1}`,
-			...(track.height == null ? {} : { height: track.height }),
-			...(track.minimized == null ? {} : { minimized: track.minimized }),
+			...(track.height != null && { height: track.height }),
+			...(track.minimized != null && { minimized: track.minimized }),
 			channel: track.channel ?? 0,
 			linked: track.linked || false,
 			mute: track.mute || false,
@@ -150,7 +150,7 @@ export function createAup3ProjectData(options = {}) {
 		audacityversion: '3.7.0',
 		rate: projectRate,
 		projname: options.projectName || 'fixture.aup3',
-		...(options.projectTempo == null ? {} : { time_signature_tempo: options.projectTempo }),
+		...(options.projectTempo != null && { time_signature_tempo: options.projectTempo }),
 	}, trackNodes);
 	const { dictionary, document } = serializeAup3Xml(project);
 	return { dictionary, document, sampleBlocks, project };

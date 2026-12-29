@@ -434,7 +434,7 @@ test('legacy V1/V2 media clipboards remain readable in the current project and c
 		const clipboard = {
 			schemaVersion, sampleRate: 48_000, durationFrames: 1, tracks: [{
 				sourceTrackId: 'track', sourceTrackName: 'Track',
-				...(schemaVersion === 2 ? { sourceTrackType: 'audio' as const, sourceLaneGroupId: null } : {}),
+				...(schemaVersion === 2 && { sourceTrackType: 'audio' as const, sourceLaneGroupId: null }),
 				clips: [],
 			}],
 		};

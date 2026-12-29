@@ -54,7 +54,7 @@ async function analyzePhaseInput(input: readonly Float32Array[], sampleRate: num
 	const maximumComparisonLag = maximumPhaseComparisonLag(windowFrames);
 	const uncertainResult = (windowsAnalyzed: number): PhaseCorrectionAnalysis => ({
 		...uncertain, windowsAnalyzed,
-		...(maximumComparisonLag < maximumShift ? { searchedMaximumSamples: maximumComparisonLag } : {}),
+		...(maximumComparisonLag < maximumShift && { searchedMaximumSamples: maximumComparisonLag }),
 	});
 	const estimateWindow = createPhaseWindowEstimator(windowFrames, Math.ceil(maximumShift));
 	const confidenceFloor = normalized.minimumConfidence / 100;

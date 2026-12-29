@@ -218,9 +218,9 @@ function parseTrack(element: XmlElement): DawprojectTrack {
 	return Object.freeze({
 		id: attribute(element, 'id'),
 		name: attribute(element, 'name') ?? '',
-		...(attribute(element, 'comment') === null ? {} : { comment: attribute(element, 'comment') }),
+		...(attribute(element, 'comment') !== null && { comment: attribute(element, 'comment') }),
 		color: attribute(element, 'color'),
-		...(loaded === null ? {} : { loaded }),
+		...(loaded !== null && { loaded }),
 		contentTypes: Object.freeze((attribute(element, 'contentType') ?? '').split(/\s+/u).filter(Boolean)),
 		channel: channel ? parseChannel(channel) : null,
 		children: Object.freeze(childElements(element, 'Track').map(parseTrack)),

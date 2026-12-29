@@ -49,16 +49,14 @@ export function createVideoPreviewFallbackLedgerLayers(
 				return Object.freeze({
 					clipId: clip.clipId,
 					effects: effectsFor(clip.clipId, clip.videoEffects ?? clip.clip?.videoEffects ?? []),
-					...(clip.renderDescription == null
-						? {}
-						: { renderDescription: clip.renderDescription }),
+					...(clip.renderDescription != null && { renderDescription: clip.renderDescription }),
 				});
 			}));
 		const blendMode = entries
 			.map((entry) => renderDescriptionBlendMode(entry.renderDescription))
 			.find((value) => value != null);
 		return Object.freeze({
-			...(blendMode == null ? {} : { blendMode }),
+			...(blendMode != null && { blendMode }),
 			entries,
 		});
 	}));

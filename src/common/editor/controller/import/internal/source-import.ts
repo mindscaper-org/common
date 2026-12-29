@@ -123,7 +123,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 			requirePreparationProject();
 			extractor = await createAudioEditorVideoFrameExtractor(canonicalVideoFile, {
 				signal: importOptions.signal,
-				...(timingProbe.decision === 'timing-asset' ? { timing: timingProbe.timing } : {}),
+				...(timingProbe.decision === 'timing-asset' && { timing: timingProbe.timing }),
 			});
 			const trackName = stripExtension(file.name) || `Video ${startingVideoTrackCount + 1}`;
 			prepared = {
@@ -352,7 +352,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 				contentSha256: audioContentIdentity.contentSha256,
 				byteLength: audioContentIdentity.byteLength,
 				opaqueExtensions: { originVideoSourceId: videoSourceId,
-					...(selectedAudioStreamIndex === undefined ? {} : { videoAudioProgramme: {
+					...(selectedAudioStreamIndex !== undefined && { videoAudioProgramme: {
 						streamIndex: selectedAudioStreamIndex, pictureFrameCount: timelineDurationFrames,
 					} }) },
 				...(importOptions.sourceProvenance ? { provenance: importOptions.sourceProvenance } : {}),

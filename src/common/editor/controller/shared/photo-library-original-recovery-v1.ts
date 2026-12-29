@@ -114,7 +114,7 @@ export class PhotoLibraryOriginalRecoveryV1 {
 			Reflect.apply(addListener, signal, ['abort', onAbort, { once: true }]);
 			if (Reflect.apply(signalAborted, signal, [])) onAbort();
 		}
-		this.#publish({ phase, error: null, ...(phase === 'restoring' ? { receipt: null } : {}) });
+		this.#publish({ phase, error: null, ...(phase === 'restoring' && { receipt: null }) });
 		// Register before invoking borrowed code or observers; no canceled work races native settlement.
 		return Promise.resolve().then(() => run(active)).catch((error: unknown) => {
 			if (Reflect.apply(signalAborted, active.stop.signal, []) && error === Reflect.apply(abortReason, active.stop.signal, [])) return cancelled;

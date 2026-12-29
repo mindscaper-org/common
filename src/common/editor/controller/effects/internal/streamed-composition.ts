@@ -30,7 +30,7 @@ export function createStreamedEffectsComposition(dependencies: EffectsCompositio
 			},
 			process: async (request, ports, signal) => {
 				const wasmModule = request.effects.some(effect => effect.type === 'eq') ? await deferredEffectRuntime.loadParametricEqWasmModule() : undefined;
-				await runStreamedEffectWorker({ ...request, ...(wasmModule instanceof WebAssembly.Module ? { wasmModule } : {}) }, ports, signal, dependencies.composition.selectionEffectWorkers ? undefined : null);
+				await runStreamedEffectWorker({ ...request, ...(wasmModule instanceof WebAssembly.Module && { wasmModule }) }, ports, signal, dependencies.composition.selectionEffectWorkers ? undefined : null);
 			},
 			activateSource: (source, signal, peaks) => dependencies.activateStoredSource(createAudioSource(source), signal, peaks), releaseSource: dependencies.releaseStoredSource,
 			prepareReplacement: (target, source) => prepareRangeReplacementCommand(dependencies.getProject()!, {

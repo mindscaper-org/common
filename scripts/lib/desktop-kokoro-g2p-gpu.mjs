@@ -110,7 +110,7 @@ export async function prepareDesktopKokoroG2pGpu({
 			assertTargetBinary(bytes, plan.payloadTargetId);
 			await copyFile(built, join(outputRoot, path));
 			if (path === plan.probe) await chmod(join(outputRoot, path), 0o755);
-			files.push({ path, byteLength: bytes.byteLength, sha256: hash(bytes), ...(path === plan.probe ? { executable: true } : {}) });
+			files.push({ path, byteLength: bytes.byteLength, sha256: hash(bytes), ...(path === plan.probe && { executable: true }) });
 		}
 		const provenance = {
 			schemaVersion: 1, recipeId: recipe.recipeId, targetId, payloadTargetId: plan.payloadTargetId,

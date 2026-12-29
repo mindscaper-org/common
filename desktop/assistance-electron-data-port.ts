@@ -20,9 +20,9 @@ export function assistanceElectronEventPort(event: unknown): HelperDataPlaneIoPo
 	return Object.freeze({
 		postMessage: (message: unknown): void => { postMessage(message); },
 		on: port.on.bind(port),
-		...(typeof port.off === 'function' ? { off: port.off.bind(port) } : {}),
-		...(typeof port.removeListener === 'function' ? { removeListener: port.removeListener.bind(port) } : {}),
-		...(typeof port.start === 'function' ? { start: port.start.bind(port) } : {}),
+		...(typeof port.off === 'function' && { off: port.off.bind(port) }),
+		...(typeof port.removeListener === 'function' && { removeListener: port.removeListener.bind(port) }),
+		...(typeof port.start === 'function' && { start: port.start.bind(port) }),
 		close: port.close.bind(port),
 	});
 }

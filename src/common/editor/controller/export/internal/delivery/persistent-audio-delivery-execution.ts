@@ -24,7 +24,7 @@ export function exactPersistentAudioDeliveryExecution(
 		settings: canonicalPersistentJsonRecord(request.settings, 'claimed normalized export settings'),
 		exportPlan: canonicalPersistentJsonRecord(request.exportPlan, 'claimed exact export plan'),
 		destination: request.destination,
-		...(request.onProgress === undefined ? {} : { onProgress: request.onProgress as (progress: number) => unknown }),
+		...(request.onProgress !== undefined && { onProgress: request.onProgress as (progress: number) => unknown }),
 	});
 }
 

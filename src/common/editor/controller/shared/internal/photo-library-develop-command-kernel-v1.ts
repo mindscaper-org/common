@@ -94,10 +94,10 @@ export function capturePhotoDevelopPortForProfileV1<Profile extends PhotoDevelop
 		const legacy = port as PhotoLibraryDevelopPortV2;
 		const read = legacy.read, apply = legacy.apply, settings = legacy.settings, presets = legacy.presets, maskRasters = legacy.maskRasters;
 		return Object.freeze({ schemaVersion: 2, read: pin(read, port), apply: pin(apply, port),
-			...(maskRasters === undefined ? {} : { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
-			...(settings === undefined ? {} : { settings: Object.freeze({ copy: pin(settings.copy, settings), merge: pin(settings.merge, settings),
+			...(maskRasters !== undefined && { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
+			...(settings !== undefined && { settings: Object.freeze({ copy: pin(settings.copy, settings), merge: pin(settings.merge, settings),
 				adjust: pin(settings.adjust, settings), applyBatch: pin(settings.applyBatch, settings) }) }),
-			...(presets === undefined ? {} : { presets: Object.freeze({ create: pin(presets.create, presets), parse: pin(presets.parse, presets),
+			...(presets !== undefined && { presets: Object.freeze({ create: pin(presets.create, presets), parse: pin(presets.parse, presets),
 				serialize: pin(presets.serialize, presets), list: pin(presets.list, presets), read: pin(presets.read, presets), write: pin(presets.write, presets) }) }),
 		}) as Readonly<PhotoDevelopPortForProfileV1<Profile>>;
 	}
@@ -109,10 +109,10 @@ export function capturePhotoDevelopPortForProfileV1<Profile extends PhotoDevelop
 	const settingsCurrent = Object.hasOwn(current, 'settingsCurrent') ? captureSettingsCurrent(profile, field(current, 'settingsCurrent', 'current Develop capability')) : undefined;
 	const presetsCurrent = Object.hasOwn(current, 'presetsCurrent') ? capturePresetsCurrent(profile, field(current, 'presetsCurrent', 'current Develop capability')) : undefined;
 	return Object.freeze({ schemaVersion: 3, read: pin(read, port), apply: pin(apply, port),
-		...(original === undefined ? {} : { original }),
-		...(maskRasters === undefined ? {} : { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
-		...(settingsCurrent === undefined ? {} : { settingsCurrent }),
-		...(presetsCurrent === undefined ? {} : { presetsCurrent }),
+		...(original !== undefined && { original }),
+		...(maskRasters !== undefined && { maskRasters: capturePhotoLibraryDevelopMaskRasterPortV1(maskRasters) }),
+		...(settingsCurrent !== undefined && { settingsCurrent }),
+		...(presetsCurrent !== undefined && { presetsCurrent }),
 	}) as Readonly<PhotoDevelopPortForProfileV1<Profile>>;
 }
 type Presets<Profile extends PhotoDevelopProfileV1> = Profile extends 'current4' ? PhotoLibraryDevelopPresetsPortCurrentV1 : PhotoLibraryDevelopPresetsPortV3;
@@ -141,7 +141,7 @@ function captureOriginal(value: unknown, derived: boolean): Readonly<PhotoLibrar
 	const input = record(value, 'Develop Original capability', derived ? ['withFrame', 'withDerivedFrame'] : ['withFrame'], ['withFrame']);
 	const withDerivedFrame = derived && Object.hasOwn(input, 'withDerivedFrame') ? field(input, 'withDerivedFrame', 'Develop Original capability') : undefined;
 	return Object.freeze({ withFrame: pin(field(input, 'withFrame', 'Develop Original capability') as PhotoLibraryDevelopOriginalPortV1['withFrame'], value),
-		...(withDerivedFrame === undefined ? {} : { withDerivedFrame: pin(withDerivedFrame as NonNullable<PhotoLibraryDevelopOriginalCapabilityCurrentV1['withDerivedFrame']>, value) }) });
+		...(withDerivedFrame !== undefined && { withDerivedFrame: pin(withDerivedFrame as NonNullable<PhotoLibraryDevelopOriginalCapabilityCurrentV1['withDerivedFrame']>, value) }) });
 }
 function pin<Method extends (...args: never[]) => unknown>(method: Method, receiver: unknown): Method {
 	if (typeof method !== 'function') throw new TypeError('Current Develop requires callable capabilities.');

@@ -23,7 +23,7 @@ export function exportChapterCueOptions(
 		return { markerSource: 'none' };
 	}
 	return {
-		...(options.markerSource == null ? {} : { markerSource: options.markerSource as CueSource['markerSource'] }),
-		...(options.markerTrackId == null ? {} : { markerTrackId: options.markerTrackId as string }),
+		...(options.markerSource != null && { markerSource: options.markerSource as CueSource['markerSource'] }),
+		...(options.markerTrackId != null && { markerTrackId: options.markerTrackId as string }),
 	};
 }

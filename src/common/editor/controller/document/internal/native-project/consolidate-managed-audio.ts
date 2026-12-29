@@ -85,7 +85,7 @@ export async function prepareManagedAudioConsolidation(
 				const replacementId = createStableId('consolidated-audio');
 				const writer = await store.beginSourceWrite(replacementId, {
 					sampleRate: source.sampleRate, channelCount: source.channelCount,
-					...(metadata.chunkFrames == null ? {} : { chunkFrames: metadata.chunkFrames }),
+					...(metadata.chunkFrames != null && { chunkFrames: metadata.chunkFrames }),
 					pcmEncodingPolicy: 'wavpack-required', requirePersistentPcm: true,
 				});
 				let copiedFrames = 0;

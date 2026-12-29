@@ -201,7 +201,7 @@ async function verifyQuarantineStorage(t, separateStateDirectory) {
 		},
 		describePayload: async () => ({ status: 'available' }),
 		userDataPath,
-		...(stateDataPath === undefined ? {} : { stateDataPath }),
+		...(stateDataPath !== undefined && { stateDataPath }),
 		parentWindow: () => null,
 		desktopRoot: userDataPath,
 		packaged: false,

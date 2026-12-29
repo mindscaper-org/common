@@ -241,7 +241,7 @@ function request(overrides: RequestOverrides = {}) {
 		activeSourceIds,
 		sources,
 		includeAudio: overrides.includeAudio ?? true,
-		...(overrides.includeAudio === false ? {} : { audioFileName: 'audio-mix.wav' }),
+		...(overrides.includeAudio !== false && { audioFileName: 'audio-mix.wav' }),
 	};
 }
 

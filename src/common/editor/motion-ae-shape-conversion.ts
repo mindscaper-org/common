@@ -79,7 +79,7 @@ export function exportMotionAeShapes(layer: MotionLayer, rate: Rational, report:
 	const frequency = rateNumber(rate);
 	try {
 		if (layer.kind !== 'shapes') throw new UnsupportedAeShape('Only a Motion shape layer can produce editable AE vector groups.');
-		const content = normalizeMotionLayerContent({ kind: 'shapes', shapes: layer.shapes, ...(layer.operators === undefined ? {} : { operators: layer.operators }) });
+		const content = normalizeMotionLayerContent({ kind: 'shapes', shapes: layer.shapes, ...(layer.operators !== undefined && { operators: layer.operators }) });
 		if (content.kind !== 'shapes') throw new TypeError('Expected shapes.');
 		if (content.operators?.some(operator => operator.enabled)) throw new UnsupportedAeShape('Active shape operators require their own ordered AE mapping; none are silently omitted.');
 		const groups: ShapeGroup[] = [];

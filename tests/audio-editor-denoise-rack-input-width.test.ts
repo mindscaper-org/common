@@ -38,8 +38,8 @@ for (const scope of ['clip', 'track', 'group'] as const) test(`AI denoising prep
 	for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
 	const effects = [createEffect('ai-denoise', { id: 'before' }), createEffect('reverb', { id: 'stereo' }), createEffect('ai-denoise', { id: 'after' })];
 	const project = createSoundscaperProject({ sampleRate: 48000, sources: [{ id: 'source', frameCount: 512, sampleRate: 48000, channelCount: 1 }],
-		clips: [{ id: 'clip', sourceId: 'source', durationFrames: 512, ...(scope === 'clip' ? { effects } : {}) }],
-		tracks: [{ id: 'voice', type: 'audio', clipIds: ['clip'], ...(scope === 'track' ? { effects } : {}) }],
+		clips: [{ id: 'clip', sourceId: 'source', durationFrames: 512, ...(scope === 'clip' && { effects }) }],
+		tracks: [{ id: 'voice', type: 'audio', clipIds: ['clip'], ...(scope === 'track' && { effects }) }],
 	});
 	const rendered = scope === 'group' ? { ...project, mixer: { ...project.mixer, groups: [{ id: 'bus', channelCount: 1, effects }] } } : project;
 	await prepareAiDenoise(ctx, rendered);

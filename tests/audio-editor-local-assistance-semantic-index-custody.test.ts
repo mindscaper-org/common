@@ -131,11 +131,11 @@ function payload(
 ) {
 	const clock = timelineSampleRate === undefined ? {} : { timelineSampleRate };
 	return { mediaType: ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE, ...clock,
-		...(projectSha256 === undefined ? {} : { projectSha256 }),
+		...(projectSha256 !== undefined && { projectSha256 }),
 		bytes: createAssistanceSemanticDerivativeBundleV1({
 			provider, ...PROJECT_IDENTITY,
 			projectId: 'project-a', projectRevision: 8, sequenceId: 'sequence-a',
-			...(projectSha256 === undefined ? {} : { projectSha256 }), ...clock,
+			...(projectSha256 !== undefined && { projectSha256 }), ...clock,
 			sourceId, matrix: createAssistanceEmbeddingMatrixV1({ dimensions: 2, vectors }),
 			rows, ocr,
 		}) };

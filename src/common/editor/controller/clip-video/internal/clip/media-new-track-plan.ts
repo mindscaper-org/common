@@ -45,8 +45,8 @@ export function prepareMediaNewTrackPlan(project: ClipTransformProject, clips: r
 			const laneGroupId = hasVideo ? createId('media-lane') : undefined;
 			const videoTrackId = createId('video-track');
 			commands.push({ ...createAddTrackCommand({ type: 'video', id: videoTrackId, name: track.name,
-				...(track.height === undefined ? {} : { height: track.height }),
-				...(track.color === undefined ? {} : { color: track.color }), ...(laneGroupId ? { laneGroupId } : {}) }),
+				...(track.height !== undefined && { height: track.height }),
+				...(track.color !== undefined && { color: track.color }), ...(laneGroupId ? { laneGroupId } : {}) }),
 				...sequencePlacement(track.id) });
 			destinationTrackIds.set(track.id, videoTrackId);
 			if (hasVideo) {
@@ -61,8 +61,8 @@ export function prepareMediaNewTrackPlan(project: ClipTransformProject, clips: r
 			const trackId = createId('track');
 			commands.push({ ...createAddTrackCommand({ type: 'audio', id: trackId,
 				name: `${trackName} ${project.tracks.length + commands.length + 1}`,
-				...(track.channelCount === undefined ? {} : { channelCount: track.channelCount }),
-				...(track.color === undefined ? {} : { color: track.color }), armed: false }, project.sampleRate),
+				...(track.channelCount !== undefined && { channelCount: track.channelCount }),
+				...(track.color !== undefined && { color: track.color }), armed: false }, project.sampleRate),
 				...sequencePlacement(track.id) });
 			destinationTrackIds.set(track.id, trackId);
 		}

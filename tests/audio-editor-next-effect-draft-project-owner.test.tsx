@@ -68,7 +68,7 @@ async function fixture(owner: 'selection' | 'rack' = 'selection') {
 function createProject(id: string, mix?: number) {
 	return createSoundscaperProject({ id, sources: [createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 })],
 		clips: [createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 48_000, sourceDurationFrames: 48_000 })],
-		tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'], ...(mix === undefined ? {} : { effects: [{ id: 'effect', type: 'delay', enabled: true, params: { time: .1, feedback: .2, mix } }] }) })] });
+		tracks: [createAudioTrack({ id: 'voice', clipIds: ['clip'], ...(mix !== undefined && { effects: [{ id: 'effect', type: 'delay', enabled: true, params: { time: .1, feedback: .2, mix } }] }) })] });
 }
 
 for (const sameId of [false, true]) test(`numeric effect drafts retire with ${sameId ? 'reactivated' : 'different'} project ownership`, async () => {

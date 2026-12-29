@@ -278,7 +278,7 @@ function trimSession(clip: CrossfadeRollClip): Readonly<ClipTrimPreviewSession> 
 function freezePreview(preview: LegacyClipTrimPreview): Readonly<CrossfadeRollPreview> {
 	return Object.freeze({
 		clipId: preview.clipId,
-		...(preview.trackId === undefined ? {} : { trackId: preview.trackId }),
+		...(preview.trackId !== undefined && { trackId: preview.trackId }),
 		waveformPreviewKind: 'trim',
 		timelineStartFrame: preview.timelineStartFrame,
 		sourceStartFrame: preview.sourceStartFrame,
@@ -288,8 +288,8 @@ function freezePreview(preview: LegacyClipTrimPreview): Readonly<CrossfadeRollPr
 		trimEndFrames: preview.trimEndFrames,
 		fadeInFrames: preview.fadeInFrames,
 		fadeOutFrames: preview.fadeOutFrames,
-		...(preview.fadeInShape === undefined ? {} : { fadeInShape: preview.fadeInShape }),
-		...(preview.fadeOutShape === undefined ? {} : { fadeOutShape: preview.fadeOutShape }),
+		...(preview.fadeInShape !== undefined && { fadeInShape: preview.fadeInShape }),
+		...(preview.fadeOutShape !== undefined && { fadeOutShape: preview.fadeOutShape }),
 	});
 }
 
@@ -317,22 +317,14 @@ function trimCommand(
 	preview: CrossfadeRollPreview,
 ): Readonly<ClipTrimCommand> {
 	const changes: Omit<ClipTrimCommand, 'type' | 'clipId'> = {
-		...(preview.timelineStartFrame === original.timelineStartFrame
-			? {} : { timelineStartFrame: preview.timelineStartFrame }),
-		...(preview.sourceStartFrame === original.sourceStartFrame
-			? {} : { sourceStartFrame: preview.sourceStartFrame }),
-		...(preview.sourceDurationFrames === (original.sourceDurationFrames ?? original.durationFrames)
-			? {} : { sourceDurationFrames: preview.sourceDurationFrames }),
-		...(preview.durationFrames === original.durationFrames
-			? {} : { durationFrames: preview.durationFrames }),
-		...(preview.trimStartFrames === (original.trimStartFrames ?? 0)
-			? {} : { trimStartFrames: preview.trimStartFrames }),
-		...(preview.trimEndFrames === (original.trimEndFrames ?? 0)
-			? {} : { trimEndFrames: preview.trimEndFrames }),
-		...(preview.fadeInFrames === (original.fadeInFrames ?? 0)
-			? {} : { fadeInFrames: preview.fadeInFrames }),
-		...(preview.fadeOutFrames === (original.fadeOutFrames ?? 0)
-			? {} : { fadeOutFrames: preview.fadeOutFrames }),
+		...(preview.timelineStartFrame !== original.timelineStartFrame && { timelineStartFrame: preview.timelineStartFrame }),
+		...(preview.sourceStartFrame !== original.sourceStartFrame && { sourceStartFrame: preview.sourceStartFrame }),
+		...(preview.sourceDurationFrames !== (original.sourceDurationFrames ?? original.durationFrames) && { sourceDurationFrames: preview.sourceDurationFrames }),
+		...(preview.durationFrames !== original.durationFrames && { durationFrames: preview.durationFrames }),
+		...(preview.trimStartFrames !== (original.trimStartFrames ?? 0) && { trimStartFrames: preview.trimStartFrames }),
+		...(preview.trimEndFrames !== (original.trimEndFrames ?? 0) && { trimEndFrames: preview.trimEndFrames }),
+		...(preview.fadeInFrames !== (original.fadeInFrames ?? 0) && { fadeInFrames: preview.fadeInFrames }),
+		...(preview.fadeOutFrames !== (original.fadeOutFrames ?? 0) && { fadeOutFrames: preview.fadeOutFrames }),
 	};
 	return Object.freeze({ type: 'clip/trim', clipId: original.id, ...changes });
 }

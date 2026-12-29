@@ -389,7 +389,7 @@ function FreezeFields({ text, model, frameRate, sampleRate, blocked, values, set
 function requestFor(operation: string, model: Model, values: Values) {
 	const base = { fence: model.fence, operation, clipId: model.selectedClipId ?? undefined };
 	if (model.surface === 'video-transition' || model.surface === 'video-transition-dissolve') {
-		return { ...base, pairId: values.pairId, ...(operation === 'apply' ? { durationFrames: values.durationFrames } : {}) };
+		return { ...base, pairId: values.pairId, ...(operation === 'apply' && { durationFrames: values.durationFrames }) };
 	}
 	if (model.surface === 'video-adjustment-layer') return { ...base,
 		adjustmentLayerId: values.adjustmentLayerId, brightness: numericDraft(values.brightness) };

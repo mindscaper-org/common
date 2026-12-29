@@ -359,7 +359,7 @@ async function runSelectedRuntime(
 		value: result,
 		outputDigest: sha256(result.bytes),
 		timing: null,
-		...(resolvedOperation === undefined ? {} : { resolvedOperation }),
+		...(resolvedOperation !== undefined && { resolvedOperation }),
 	});
 }
 

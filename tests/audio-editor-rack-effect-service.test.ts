@@ -90,9 +90,7 @@ function createHarness() {
 						...(command.changes.params
 							? { params: command.changes.params as EffectParameters }
 							: {}),
-						...(typeof command.changes.enabled === 'boolean'
-							? { enabled: command.changes.enabled }
-							: {}),
+						...(typeof command.changes.enabled === 'boolean' && { enabled: command.changes.enabled }),
 					}),
 			}),
 		};
@@ -109,7 +107,7 @@ function createHarness() {
 			configureParametricEq: (scope, targetId, effectId, params, options) => {
 				eqConfigurations.push({
 					scope, targetId, effectId, params: structuredClone(params),
-					...(options?.transitionFrames == null ? {} : { transitionFrames: options.transitionFrames }),
+					...(options?.transitionFrames != null && { transitionFrames: options.transitionFrames }),
 				});
 				return eqConfigurations.length;
 			},

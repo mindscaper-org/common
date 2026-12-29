@@ -194,9 +194,7 @@ export function normalizeAup4CompatibilityReport(report: unknown, direction: unk
 		...value,
 		schemaVersion: 1,
 		format: value.format === 'audacity-project' ? 'audacity-project' : 'aup4',
-		...(value.sourceGeneration === 'aup3' || value.sourceGeneration === 'aup4'
-			? { sourceGeneration: value.sourceGeneration }
-			: {}),
+		...((value.sourceGeneration === 'aup3' || value.sourceGeneration === 'aup4') && { sourceGeneration: value.sourceGeneration }),
 		direction: direction === 'open' ? 'open' : 'save',
 		items: Object.freeze(items),
 		counts: Object.freeze({

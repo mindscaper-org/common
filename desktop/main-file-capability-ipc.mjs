@@ -130,7 +130,7 @@ export function registerFileCapabilityIpc({
 			if (choice.purpose === 'audacity-recovery') await readCapabilities.assertRecoveryOutputPath(path, { owner });
 			return originalFiles && choice.purpose === 'project' && acceptedProjectSuffix(path)
 				? originalFiles.registerProjectSave(path, { owner }) : saveTargets.registerPath(path, { owner, purpose: choice.purpose,
-					...(choice.purpose === 'audacity-recovery' ? { beforeCommit: () => readCapabilities.assertRecoveryOutputPath(path, { owner }) } : {}) });
+					...(choice.purpose === 'audacity-recovery' && { beforeCommit: () => readCapabilities.assertRecoveryOutputPath(path, { owner }) }) });
 		};
 		const smokeFilePath = await desktopSmokeProbe.resolveSavePath(choice);
 		if (smokeFilePath !== null) {
@@ -180,8 +180,8 @@ export function registerFileCapabilityIpc({
 		handle(channels.sesxResolveMedia, (event, value) => sesxMediaSessions.resolve({
 			owner: ownerFor(event), sessionReadId: opaqueId(value?.sessionReadId, 64),
 			relativePath: value?.relativePath,
-			...(value?.mediaRootId === undefined ? {} : { mediaRootId: opaqueId(value.mediaRootId, 48) }),
-			...(value?.selectedMediaRootOnly === undefined ? {} : { selectedMediaRootOnly: value.selectedMediaRootOnly }),
+			...(value?.mediaRootId !== undefined && { mediaRootId: opaqueId(value.mediaRootId, 48) }),
+			...(value?.selectedMediaRootOnly !== undefined && { selectedMediaRootOnly: value.selectedMediaRootOnly }),
 		}));
 		handle(channels.sesxChooseFolder, (event, value) => sesxMediaSessions.chooseFolder({
 			owner: ownerFor(event), sessionReadId: opaqueId(value?.sessionReadId, 64),

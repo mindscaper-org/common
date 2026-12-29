@@ -60,7 +60,7 @@ async function encodedFixture(sourceFrames: number, options: { metadata?: string
 		assert.ok(packet && config);
 		const target = new BufferTarget();
 		const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'fragmented',
-			...(options.metadata === null ? { minimumFragmentDuration: 0 } : {}),
+			...(options.metadata === null && { minimumFragmentDuration: 0 }),
 		}), target });
 		const source = new EncodedAudioPacketSource('aac');
 		output.addAudioTrack(source);

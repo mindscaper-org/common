@@ -61,7 +61,7 @@ export function connectBiquad(
 	setParam(filter.gain, finite(params.gain, 0), context.currentTime);
 	registerEffectAudioParam(effect, 'frequency', filter.frequency, options);
 	registerEffectAudioParam(effect, 'q', filter.Q, { ...options, transformValue: nativeQ,
-		...(filter.type === 'lowpass' || filter.type === 'highpass' ? { transformLinearRamp: qualityFactorLinearRamp } : {}) });
+		...((filter.type === 'lowpass' || filter.type === 'highpass') && { transformLinearRamp: qualityFactorLinearRamp }) });
 	registerEffectAudioParam(effect, 'gain', filter.gain, options);
 	connect(input, filter);
 	return filter;

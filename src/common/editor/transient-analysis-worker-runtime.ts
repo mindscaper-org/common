@@ -59,11 +59,11 @@ export function executeTransientAnalysisWorkerRequest(
 function normalizeOptions(value: unknown): Readonly<DetectPcmTransientsOptions> {
 	const candidate = closedRecord(value ?? {}, OPTION_KEYS, 'transient analysis worker options');
 	return Object.freeze({
-		...(candidate.sourceStartFrame === undefined ? {} : { sourceStartFrame: candidate.sourceStartFrame as number }),
-		...(candidate.channelPolicy === undefined ? {} : {
+		...(candidate.sourceStartFrame !== undefined && { sourceStartFrame: candidate.sourceStartFrame as number }),
+		...(candidate.channelPolicy !== undefined && {
 			channelPolicy: candidate.channelPolicy as DetectPcmTransientsOptions['channelPolicy'],
 		}),
-		...(candidate.parameters === undefined ? {} : {
+		...(candidate.parameters !== undefined && {
 			parameters: candidate.parameters as DetectPcmTransientsOptions['parameters'],
 		}),
 	});

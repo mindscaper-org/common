@@ -151,7 +151,7 @@ export async function resolveVideoWebCodecsSupport(
 			canvas: { width, height, frameRate },
 			bitrate,
 			...(hardwareAcceleration ? { hardwareAcceleration } : {}),
-			...(videoCodec === 'h264' ? { h264Format: 'avc' as const } : {}),
+			...(videoCodec === 'h264' && { h264Format: 'avc' as const }),
 		}));
 	} catch (error) {
 		return fallback(`This browser refused the ${codec} configuration: ${errorText(error)}`);

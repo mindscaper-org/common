@@ -127,7 +127,7 @@ function parseAdtl(payload: Uint8Array, markers: Map<number, RiffMarker>, codePa
 			if (marker) {
 				const label = marker.label || markerText(payload.subarray(start + 20, end), item.getUint16(18, littleEndian) || codePage, cueId, 'label', onTextWarning);
 				markers.set(cueId, Object.freeze({ ...marker, sampleLength: item.getUint32(4, littleEndian),
-					...(label === undefined ? {} : { label }) }));
+					...(label !== undefined && { label }) }));
 			}
 		}
 		offset = end + (size & 1);
