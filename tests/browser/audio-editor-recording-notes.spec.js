@@ -169,10 +169,10 @@ test.describe('optional project recording notes', () => {
 		expect(download.suggestedFilename()).toMatch(/\.sscape$/u);
 		const archive = await downloadBytes(download);
 		await download.delete();
+		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		const changedNotes = 'Changes made after the archive was saved.';
 		await notes.fill(changedNotes);
 		await expect(notes).toHaveValue(changedNotes);
-		await renameProject(page, editor, 'Edited recording plan');
 		await expect(editor.locator('[data-save-state]')).toHaveAttribute('data-state', 'saved');
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForEditor(page);
