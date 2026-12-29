@@ -9,6 +9,7 @@ import type { AudioSourceStageReceipt } from '../src/common/editor/storage/sourc
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 	test(`${backend} cannot reopen a receipt while a source still owns its published generation`, async () => {
@@ -170,12 +171,9 @@ test('a stage receipt can never delete committed or replacement source ownership
 });
 
 test('opaque origins can stage memory PCM when shared Web Locks are unavailable', async (context) => {
-	const origin = Object.getOwnPropertyDescriptor(globalThis, 'origin');
+	const restoreOrigin = captureTestProperty(globalThis, 'origin');
 	Object.defineProperty(globalThis, 'origin', { configurable: true, value: 'null' });
-	context.after(() => {
-		if (origin) Object.defineProperty(globalThis, 'origin', origin);
-		else Reflect.deleteProperty(globalThis, 'origin');
-	});
+	context.after(restoreOrigin);
 	const request = context.mock.method(navigator.locks, 'request', () => {
 		throw new DOMException('The opaque origin cannot access shared Web Locks.', 'SecurityError');
 	});

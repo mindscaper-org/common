@@ -23,6 +23,7 @@ import {
 	writeBuffer,
 	type AudioBufferLike,
 } from '../src/common/editor/controller/source/source-audio.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const copy = {
 	decodedAudioEmpty: 'Audio is empty.',
@@ -492,8 +493,7 @@ test('clip envelopes and noise profiles normalize optional data', () => {
 });
 
 function restoreProperty(name: string, descriptor: PropertyDescriptor | undefined): void {
-	if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-	else Reflect.deleteProperty(globalThis, name);
+	restoreTestProperty(globalThis, name, descriptor);
 }
 
 test('a stored chunk provider reopens a read session that storage maintenance released', async () => {

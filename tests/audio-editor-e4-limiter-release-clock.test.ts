@@ -5,12 +5,13 @@ import { DynamicsProcessor } from '../src/common/editor/dynamics-worklet.js';
 import { LimiterLookaheadPeakWindow, limiterLookaheadPeakWindowBytes } from '../src/common/editor/limiter-lookahead-peak-window.ts';
 import { compileParallelStackEffect } from '../src/common/editor/engine/parallel-stack-effects.ts';
 import { createParallelDynamics } from '../src/common/editor/engine/parallel-stack-effects-dynamics.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const RATE = 48_000;
 const CEILING = 20 * Math.log10(.5);
 
 function render(lookahead: number, parallel: boolean): Float32Array {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'sampleRate');
+	const restoreSampleRate = captureTestProperty(globalThis, 'sampleRate');
 	Object.defineProperty(globalThis, 'sampleRate', { configurable: true, value: RATE });
 	try {
 		const params = { ceiling: CEILING, lookahead, release: .01 };
@@ -28,8 +29,7 @@ function render(lookahead: number, parallel: boolean): Float32Array {
 		}
 		return output.subarray(delay);
 	} finally {
-		if (previous) Object.defineProperty(globalThis, 'sampleRate', previous);
-		else Reflect.deleteProperty(globalThis, 'sampleRate');
+		restoreSampleRate();
 	}
 }
 

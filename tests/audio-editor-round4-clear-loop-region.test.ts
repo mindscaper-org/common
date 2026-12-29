@@ -21,6 +21,7 @@ import { projectDurationFrames } from '../src/common/editor/project.js';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('canonical loop command honors a cleared range while bare disable retains it', () => {
 	const project = createSoundscaperProject({ id: 'clear-loop' });
@@ -123,7 +124,7 @@ test('actual loop menu and subscribed controls clear boundaries before using a n
 	const track = original.tracks.find(row => Array.isArray(row.clipIds) && row.clipIds.includes(clip.id)); assert.ok(track);
 	const fixture = mountControllerDataDom(), uiController = createAudioEditorUiActionController();
 	const parity = createAudacityActionRuntime(controller, { uiController, productId: 'soundscaper', locale: 'en', copy: ENGLISH_COPY });
-	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	try {
 		await fixture.render(React.createElement(Controls, { controller, fixture }));
@@ -166,6 +167,6 @@ test('actual loop menu and subscribed controls clear boundaries before using a n
 		assert.deepEqual(clipboardDocument(reopened), clipboardDocument(final)); assert.equal(nativeAccesses, 0);
 	} finally {
 		await fixture.dispose(); parity.dispose(); uiController.dispose();
-		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 	}
 });

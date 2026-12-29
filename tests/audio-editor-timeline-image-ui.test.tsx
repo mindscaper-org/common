@@ -15,6 +15,7 @@ import {
 	bindProductVideoVisualPreviewRuntime,
 	createProductVideoVisualPreviewRuntime,
 } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('image filmstrips sample product-owned timeline frames without video source geometry', () => {
 	const points = selectProductVisualThumbnailPoints({
@@ -38,7 +39,7 @@ test('image filmstrips sample product-owned timeline frames without video source
 });
 
 test('timeline routes image clips through product visual thumbnails', () => {
-	const reactDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const controller = {
 		actions: { video: { getClipVisualData: () => null } },
@@ -74,8 +75,7 @@ test('timeline routes image clips through product visual thumbnails', () => {
 				onRenameFinished={() => undefined}
 			/>);
 	} finally {
-		if (reactDescriptor) Object.defineProperty(globalThis, 'React', reactDescriptor);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 	assert.match(markup, /data-clip-kind="image"/u);
 	assert.match(markup, /aria-label="Image clip: Poster"/u);
@@ -85,7 +85,7 @@ test('timeline routes image clips through product visual thumbnails', () => {
 });
 
 test('video track keeps an image clip visible at its drag-preview position', () => {
-	const reactDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReactDescriptor = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const controller = {
 		actions: {
@@ -147,8 +147,7 @@ test('video track keeps an image clip visible at its drag-preview position', () 
 			onFocusSelectionToolbar={() => undefined}
 		/>);
 	} finally {
-		if (reactDescriptor) Object.defineProperty(globalThis, 'React', reactDescriptor);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReactDescriptor();
 	}
 	assert.match(markup, /data-clip-kind="image"/u);
 	assert.match(markup, /data-clip-id="image-clip"[^>]*style="left:112px/u);

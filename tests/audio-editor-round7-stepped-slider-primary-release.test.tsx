@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { SteppedSlider } from '../src/common/editor/ui/inspector/SteppedSlider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface Pointer {
 	readonly pointerId: number;
@@ -29,7 +30,7 @@ async function mounted(run: (props: Props, calls: string[]) => void): Promise<vo
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -46,8 +47,7 @@ async function mounted(run: (props: Props, calls: string[]) => void): Promise<vo
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 }

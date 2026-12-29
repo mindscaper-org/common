@@ -8,6 +8,7 @@ import type { ClipSourceController, ClipSourceProject } from '../src/common/edit
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of ['ContextMenu', 'F10']) test(`Source waveform ${key} opens its existing menu at the current source playhead`, async context => {
 	const fixture = await mount(context);
@@ -49,7 +50,7 @@ async function mount(context: TestContext, blocked = false) {
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	context.after(async () => { await act(async () => { root.unmount(); }); globals.IS_REACT_ACT_ENVIRONMENT = prior;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore(); });
+		restoreTestProperty(globalThis, 'React', priorReact); dom.restore(); });
 	const source = createAudioSource({ id: 'source', sampleRate: 24_000, channelCount: 1, frameCount: 24_000 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 24_000, durationFrames: 48_000 });
 	const track = createAudioTrack({ id: 'track', clipIds: [clip.id], locked: blocked });

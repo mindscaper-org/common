@@ -7,10 +7,11 @@ import { createRoot } from 'react-dom/client';
 import MacroScriptEditor from '../src/common/editor/ui/inspector/MacroScriptEditor.jsx';
 import { resolveMacroManagerCopy } from '../src/common/editor/ui/inspector/macro-manager-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of ['Enter', 'Escape'] as const) test(`program name preserves its composing ${key} draft without publication`, async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -46,8 +47,7 @@ for (const key of ['Enter', 'Escape'] as const) test(`program name preserves its
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

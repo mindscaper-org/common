@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { createAudioBuffer, type AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import { isUnsupportedNativeAudioBuffer } from '../src/common/editor/source-pcm-contract.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const copy = {
 	decodedAudioEmpty: 'Audio is empty.',
@@ -30,8 +31,7 @@ function installTemporaryContext(
 		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, { configurable: true, value: name === property ? TemporaryContext : undefined });
 		testContext.after(() => {
-			if (previous) Object.defineProperty(globalThis, name, previous);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, previous);
 		});
 	}
 }

@@ -8,6 +8,7 @@ import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor
 import type { ClipSourceController, ClipSourceProject, SourceSelection } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const blocked of [false, true]) test(`source listening selection remains available with mutationBlocked=${blocked}`, async () => {
 	const f = await fixture(blocked, false);
@@ -63,7 +64,7 @@ async function fixture(blocked: boolean, previewBlocked: boolean) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const project: ClipSourceProject = {
@@ -110,7 +111,7 @@ async function fixture(blocked: boolean, previewBlocked: boolean) {
 		cleanup: async () => {
 			await act(async () => { root.unmount(); });
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

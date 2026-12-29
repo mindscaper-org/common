@@ -10,6 +10,7 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import AudioEditorEffectsOverlay from '../src/common/editor/ui/inspector/AudioEditorEffectsOverlay.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Effect = ReturnType<typeof createEffect> | ReturnType<typeof createNativePluginEffect>;
 const native = (enabled = true): Effect => createNativePluginEffect({
@@ -122,7 +123,7 @@ async function mountStack(effects: readonly Effect[], scope: 'track' | 'master')
 		cleanup: async () => {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of [['React', priorReact], ['IS_REACT_ACT_ENVIRONMENT', priorAct]] as const) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			for (const [key, descriptor] of [['classList', priorClassList], ['getBoundingClientRect', priorBox]] as const) {
 				if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor); else Reflect.deleteProperty(ReactTestElement.prototype, key);

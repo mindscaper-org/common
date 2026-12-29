@@ -2,6 +2,7 @@
 
 import type { TestContext } from 'node:test';
 import { Worker as NodeWorker } from 'node:worker_threads';
+import { captureTestProperty } from './test-property-override.ts';
 
 const bootstrap = `const { parentPort, workerData } = require('node:worker_threads');
 const listeners = new Map();
@@ -25,7 +26,7 @@ void import('tsx/esm/api').then(({ register }) => { register(); return import(wo
 
 /** Real editor workers, with browser messaging adapted to Node and owned cleanup. */
 export function installNodeEditorWorkers(context: TestContext): void {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	const workers = new Set<NodeWorker>();
 	class EditorWorker {
 		readonly #worker: NodeWorker;
@@ -54,8 +55,7 @@ export function installNodeEditorWorkers(context: TestContext): void {
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, writable: true, value: EditorWorker });
 	context.after(async () => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
+		restoreWorker();
 		await Promise.all([...workers].map(worker => worker.terminate()));
 	});
 }

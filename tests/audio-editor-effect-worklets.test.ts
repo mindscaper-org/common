@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { warmAudacityWorklet } from '../src/common/editor/engine/effect-worklets.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('Audacity worklet warm-up rejects and disconnects when readiness never arrives', async () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	let disconnected = false;
 	class SilentAudioWorkletNode {
 		readonly port = { onmessage: null, start() {} };
@@ -25,7 +26,6 @@ test('Audacity worklet warm-up rejects and disconnects when readiness never arri
 		);
 		assert.equal(disconnected, true);
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	}
 });

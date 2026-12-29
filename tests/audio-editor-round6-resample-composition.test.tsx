@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ClipResampleDialog from '../src/common/editor/ui/inspector/ClipResampleDialog.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of ['Enter', 'ArrowUp', 'Escape']) {
 	test(`the clip resample form releases native composing ${key} before its application handlers`, async () => {
@@ -14,7 +15,7 @@ for (const key of ['Enter', 'ArrowUp', 'Escape']) {
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const applied: unknown[] = [];
@@ -40,8 +41,7 @@ for (const key of ['Enter', 'ArrowUp', 'Escape']) {
 			assert.deepEqual(applied, [{ sampleRate: 32000 }], 'completed Enter still applies the authored rate');
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		}
 	});

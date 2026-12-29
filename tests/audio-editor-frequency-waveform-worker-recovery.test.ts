@@ -6,6 +6,7 @@ import { generateFrequencyWaveformAnalysisWithFft, generateFrequencyWaveformWind
 import { generateFrequencyWaveformWindowInWorker, generateStoredFrequencyWaveformAnalysis } from '../src/common/editor/frequency-waveform-worker-client.ts';
 import type { FrequencyWaveformWorkerRequest, FrequencyWaveformWorkerResponse } from '../src/common/editor/frequency-waveform-worker-protocol.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 await initializePffft();
 
@@ -120,7 +121,7 @@ function installFailingFrequencyWorker(
 	t: import('node:test').TestContext,
 	post: (worker: FrequencyWorkerFailurePort, request: FrequencyWaveformWorkerRequest) => void,
 ): () => number {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let terminated = 0;
 	class FailingWorker {
 		onmessage: ((event: MessageEvent<FrequencyWaveformWorkerResponse>) => void) | null = null;
@@ -130,9 +131,6 @@ function installFailingFrequencyWorker(
 		terminate(): void { terminated += 1; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: FailingWorker });
-	t.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	t.after(restoreWorker);
 	return () => terminated;
 }

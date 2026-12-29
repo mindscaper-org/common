@@ -7,11 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { AudacityLabelMarker } from '../src/common/editor/ui/timeline/LabelTrackRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of ['Enter', 'Escape']) test(`timeline label keeps native composing ${key}`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
@@ -51,7 +52,7 @@ for (const key of ['Enter', 'Escape']) test(`timeline label keeps native composi
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect); else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 		dom.restore();
 	}

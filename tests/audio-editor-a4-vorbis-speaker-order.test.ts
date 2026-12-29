@@ -5,15 +5,15 @@ import { normalizeNativeContainerAudio, isNativeContainerAudioView } from '../sr
 import { canonicalVorbisSamples } from '../src/common/editor/browser-vorbis-decoder.ts';
 import type { BrowserContainerAudioSample } from '../src/common/editor/browser-container-audio-decode.ts';
 import { surroundVorbisFixture } from './helpers/surround-vorbis-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const CANONICAL = [0, 2, 1, 5, 3, 4];
 async function backend<Value>(userAgent: string, operation: () => Promise<Value>): Promise<Value> {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent } });
 	try { return await operation(); } finally {
-		if (previous) Object.defineProperty(globalThis, 'navigator', previous);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 }
 function nativeBuffer(channelCount = 6): AudioBuffer {

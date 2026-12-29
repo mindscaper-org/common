@@ -9,6 +9,7 @@ import type { AudioEncodeStreamRequest, AudioEncodeStreamResponse } from '../src
 import type { FileSizeWarning } from '../src/common/editor/controller/shared/file-size-warning.ts';
 import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-codec-capability-contract.ts';
 import type { DesktopAudioStreamCommand } from '../desktop/desktop-audio-stream-contract.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const frames = 40_000;
 const output = new Uint8Array(Math.ceil(frames / 1152) * 576);
@@ -19,7 +20,7 @@ const callbacks = { copy: { staffPadRangeWarning: '{stageCount} stages', ffmpegL
 	onPosition() {}, onMeter() {}, onState() {}, setStatus() {}, updateExportProgress() {} };
 
 test('production browser controller resources retain the warning port through incremental encoding', async () => {
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: EncoderWorker });
 	try {
 		for (const accepted of [true, false]) {
@@ -52,8 +53,7 @@ test('production browser controller resources retain the warning port through in
 			}
 		}
 	} finally {
-		if (original) Object.defineProperty(globalThis, 'Worker', original);
-		else Reflect.deleteProperty(globalThis, 'Worker');
+		restoreWorker();
 	}
 });
 

@@ -7,13 +7,14 @@ import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ProjectMetadataPanel from '../src/common/editor/ui/workspace/ProjectMetadataPanel.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('project comments preserve paragraph drafts and commit them on blur', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const updates: Readonly<Record<string, unknown>>[] = [];
 	const { createRoot } = await import('react-dom/client');
@@ -40,8 +41,7 @@ test('project comments preserve paragraph drafts and commit them on blur', async
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

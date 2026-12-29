@@ -12,13 +12,14 @@ import { acceptNativePluginPortOffer, createNativePluginEffectNode, registerNati
 	releaseNativePluginRuntime } from '../src/common/editor/native-plugin-realtime-node.js';
 import { NATIVE_PLUGIN_CONTROL as CONTROL } from '../src/common/editor/native-plugin-realtime-contract.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('closing a vendor window refreshes generated controls from the edited native instance', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	const priorNode = globalThis.AudioWorkletNode;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let nativeValue = .25;
@@ -79,8 +80,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 		releaseNativePluginRuntime(instanceId);
 		globalThis.AudioWorkletNode = priorNode;
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

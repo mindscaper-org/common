@@ -7,12 +7,13 @@ import AnalysisDialog from '../src/common/editor/ui/dialogs/AnalysisDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Contrast restores the current saved report without recapture and clears it on a project switch', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const project = {
@@ -43,8 +44,7 @@ test('Contrast restores the current saved report without recapture and clears it
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });
@@ -57,7 +57,7 @@ for (const [previousFailed, description] of [
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restorePreviousReact = captureTestProperty(globalThis, 'React');
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const previousCapture = deferred<{ type: 'contrast'; foreground: { rmsDb: number } }>();
@@ -99,7 +99,7 @@ for (const [previousFailed, description] of [
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+			restorePreviousReact();
 			dom.restore();
 		}
 	});
@@ -145,8 +145,7 @@ test('Contrast separates an uncaptured role from silence and preserves an infini
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 		dom.restore();
 	}
 });

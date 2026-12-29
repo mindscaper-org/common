@@ -10,6 +10,7 @@ import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import type { FrequencyWaveformProjection } from '../src/common/editor/ui/timeline/frequency-waveform-projection.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createTestAnimationFrames } from './helpers/animation-frame-driver.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type DisplayMode = 'waveform' | 'waveform-three-band' | 'waveform-rainbow';
 type Point = readonly [number, number];
@@ -160,8 +161,7 @@ async function createFixture(mode: DisplayMode, theme: 'light' | 'dark') {
 		async dispose() {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of restoredGlobals) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		},

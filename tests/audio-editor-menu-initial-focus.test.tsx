@@ -8,6 +8,7 @@ import AudioEditorMenuBar from '../src/common/editor/ui/AudioEditorMenuBar.jsx';
 import { DIRECT_ENABLED_MENU_ITEM_SELECTOR, DIRECT_MENU_ITEM_SELECTOR } from '../src/common/editor/ui/application-menu-items.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('keyboard opening still focuses the first enabled item on its initial frame', async () => {
 	const menu = await mountMenu();
@@ -125,7 +126,7 @@ async function mountMenu() {
 		async dispose() {
 			await act(async () => { root.unmount(); });
 			for (const [name, descriptor] of previous) {
-				if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name);
+				restoreTestProperty(globalThis, name, descriptor);
 			}
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();

@@ -10,6 +10,7 @@ import { serializePostCropVignetteEffectToFfmpegV1 } from '../src/common/editor/
 import { appendPostCropVignetteFfmpegOperationV1 } from '../src/common/editor/video-post-crop-vignette-ffmpeg-v1.ts';
 import { POST_CROP_VIGNETTE_GLSL_V1 } from '../src/common/editor/ui/video-preview-post-crop-vignette-v1.ts';
 import { withPostCropVignettePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-post-crop-vignette-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core {FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(callback:(entry:{message:string})=>void):void}
 let core:Core;
@@ -17,7 +18,7 @@ test.before(async()=>{
 	const require=createRequire(import.meta.url),previous=Object.getOwnPropertyDescriptor(globalThis,'self');
 	Object.defineProperty(globalThis,'self',{configurable:true,value:{location:{href:'file:///ffmpeg-core.js'}}});
 	try {const create=require('@ffmpeg/core') as (options:{wasmBinary:Uint8Array})=>Promise<Core>;core=await create({wasmBinary:await readFile(require.resolve('@ffmpeg/core/wasm'))});}
-	finally {if(previous)Object.defineProperty(globalThis,'self',previous);else Reflect.deleteProperty(globalThis,'self');}
+	finally {restoreTestProperty(globalThis, 'self', previous);}
 });
 const effect=(params:unknown)=>({id:'post-crop',type:'post-crop-vignette-v1',enabled:true,params});
 

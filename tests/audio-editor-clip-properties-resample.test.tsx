@@ -14,6 +14,7 @@ import ClipPropertiesPanel from '../src/common/editor/ui/inspector/ClipPropertie
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('clip properties report the rate of the clip that is selected', async () => {
 	const fixture = await mountedFixture();
@@ -61,7 +62,7 @@ async function mountedFixture(capabilities: Readonly<Record<string, boolean>> = 
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const currentProject = project();
@@ -114,8 +115,7 @@ async function mountedFixture(capabilities: Readonly<Record<string, boolean>> = 
 		cleanup: async () => {
 			await act(async () => root.unmount());
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { registerMockModuleUrls } from './helpers/mock-module-urls.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('late visible recording rows share one first-match preview index per publication', async context => {
 	const rowUrl = `data:text/javascript,${encodeURIComponent('export const seen = new Map(); export function MemoizedAudioTrackRow({track, recordingPreview}) { seen.set(track.id, recordingPreview); return null; }')}`;
@@ -16,7 +17,7 @@ void test('late visible recording rows share one first-match preview index per p
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
+	const restoreIntersectionObserver = captureTestProperty(globalThis, 'IntersectionObserver');
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: class {
 		observe() {} unobserve() {} disconnect() {}
@@ -27,8 +28,7 @@ void test('late visible recording rows share one first-match preview index per p
 	});
 	context.after(async () => {
 		await act(async () => root.unmount()); dom.restore(); hook.deregister();
-		if (previousObserver) Object.defineProperty(globalThis, 'IntersectionObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+		restoreIntersectionObserver();
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	});
 	let reads = 0;

@@ -19,6 +19,7 @@ import { createFramescaperScapeNativeRuntime } from '../src/framescaper/editor-s
 import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { nativeVideoAudioTailFixture } from './helpers/native-video-audio-tail-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const AVAILABLE = { usage: 0, quota: 4 * 1024 ** 3 };
 const INSUFFICIENT = { usage: 0, quota: 1 };
@@ -47,17 +48,15 @@ for (const { name, switchTab, estimate } of [
 	const controller = createFramescaperAudioEditorController(environment, { locale: 'en' });
 	context.after(async () => { await controller.dispose(); await environment.close(); });
 	// Node needs the WebCodecs capability reply to reach the browser storage gate.
-	const previousFrame = Object.getOwnPropertyDescriptor(globalThis, 'VideoFrame');
-	const previousEncoder = Object.getOwnPropertyDescriptor(globalThis, 'VideoEncoder');
+	const restoreVideoFrame = captureTestProperty(globalThis, 'VideoFrame');
+	const restoreVideoEncoder = captureTestProperty(globalThis, 'VideoEncoder');
 	Object.defineProperty(globalThis, 'VideoFrame', { configurable: true, value: class VideoFrame {} });
 	Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: class VideoEncoder {
 		static async isConfigSupported() { return { supported: true }; }
 	} });
 	context.after(() => {
-		if (previousFrame) Object.defineProperty(globalThis, 'VideoFrame', previousFrame);
-		else Reflect.deleteProperty(globalThis, 'VideoFrame');
-		if (previousEncoder) Object.defineProperty(globalThis, 'VideoEncoder', previousEncoder);
-		else Reflect.deleteProperty(globalThis, 'VideoEncoder');
+		restoreVideoFrame();
+		restoreVideoEncoder();
 	});
 	const other = await writeArchive(directory, 'other-cut', 2);
 	const first = await writeArchive(directory, 'first-cut', 1);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generateStoredWaveformPeaks, generateStoredWaveformPeaksFallback } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const source = { id: 'source', frameCount: 4, channelCount: 1 };
 const copy = { audioAnalysisWorkerFailed: 'worker failed', audioAnalysisFailed: 'analysis failed' };
@@ -69,7 +70,7 @@ test('stored waveform progress follows processed chunks and preserves exact geom
 });
 
 test('a late waveform worker failure rereads the immutable PCM without rewinding progress', async context => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let chunksSent = 0;
 	let terminated = 0;
 	class WorkerProbe {
@@ -81,10 +82,7 @@ test('a late waveform worker failure rereads the immutable PCM without rewinding
 		terminate(): void { terminated++; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: WorkerProbe });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	const progress: number[] = [];
 	const chunks = [new Float32Array(16_384).fill(-.25), new Float32Array(16_384).fill(.5)];
 	let reads = 0;

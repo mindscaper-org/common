@@ -6,9 +6,10 @@ import { BandDynamicsProcessor } from '../src/common/editor/first-party-effects/
 import { applyDeesser } from '../src/common/editor/first-party-effects/deesser/dsp.ts';
 import { applyMultibandCompressor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
 import { ensureBandDynamicsWorklet, isBandDynamicsWorkletLoaded, createBandDynamicsNode } from '../src/common/editor/engine/band-dynamics-node.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the actual AudioWorklet host renders the same samples as selection processing', () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sampleRate');
+	const restoreSampleRate = captureTestProperty(globalThis, 'sampleRate');
 	Object.defineProperty(globalThis, 'sampleRate', { configurable: true, value: 48000 });
 	try {
 		const input = [Float32Array.from({ length: 2048 }, (_, frame) => 0.7 * Math.sin(frame * 1.2))];
@@ -23,13 +24,12 @@ test('the actual AudioWorklet host renders the same samples as selection process
 			assert.deepEqual(output, apply(input, 48000));
 		}
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'sampleRate', descriptor);
-		else Reflect.deleteProperty(globalThis, 'sampleRate');
+		restoreSampleRate();
 	}
 });
 
 test('the multiband worklet emits bounded analysis windows without adding de-esser traffic', () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sampleRate');
+	const restoreDescriptor = captureTestProperty(globalThis, 'sampleRate');
 	Object.defineProperty(globalThis, 'sampleRate', { configurable: true, value: 48_000 });
 	try {
 		for (const type of ['deesser', 'multiband-compressor']) {
@@ -71,8 +71,7 @@ test('the multiband worklet emits bounded analysis windows without adding de-ess
 			assert.ok((messages[0] as { reductionDb: number }).reductionDb < -12);
 		}
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'sampleRate', descriptor);
-		else Reflect.deleteProperty(globalThis, 'sampleRate');
+		restoreDescriptor();
 	}
 });
 

@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { OutputTrackRow } from '../src/common/editor/ui/timeline/OutputTrackRows.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const scope of ['master', 'group', 'send'] as const) for (const release of ['mouseup', 'blur', 'lost primary'] as const) {
 	test(`${scope} envelope publishes its last held level once after ${release}`, async context => {
@@ -88,7 +89,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const release of 
 			await act(async () => { root.unmount(); context.mock.timers.runAll(); });
 			if (canvas) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvas); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		}

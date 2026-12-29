@@ -9,6 +9,7 @@ import { createSourceEditorEffects } from '../src/common/editor/controller/effec
 import type { EffectSelectionProject } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const sampleRate of [48_000, 24_000]) for (const reversed of [false, true]) {
 	test(`Source monitor retains a length-changing effect result at ${sampleRate} Hz, reversed=${reversed}`, async () => {
@@ -49,7 +50,7 @@ test('same-length source replacement keeps the selected samples', async () => {
 
 async function fixture(sampleRate: number, reversed: boolean) {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
@@ -102,8 +103,7 @@ async function fixture(sampleRate: number, reversed: boolean) {
 		cleanup: async () => {
 			await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

@@ -8,6 +8,7 @@ import GraphicEqEditor from '../src/common/editor/ui/inspector/GraphicEqEditor.t
 import { createGraphicEqGesture } from '../src/common/editor/controller/effects/graphic-eq-gesture.ts';
 import { useEqDraftFrame, useGraphicEqGrid, useFilterEqGrid, useFilterEqPolyline, useFilterResponseFrequencies } from '../src/common/editor/ui/inspector/useEqPresentation.ts';
 import { filterCurvePolyline, filterCurvePointAt } from '../src/common/editor/audacity-effects/filter-curve.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('EQ grids and projected paths retain exact geometry; gain view changes preserve analysis frequencies', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -34,7 +35,7 @@ void test('EQ grids and projected paths retain exact geometry; gain view changes
 
 void test('graphic EQ keeps every raw sweep sample, owner release and cancellation while drafts await a frame', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; requestAnimationFrame?: (callback: FrameRequestCallback) => number; cancelAnimationFrame?: (id: number) => void };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
+	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT, raf = globals.requestAnimationFrame, caf = globals.cancelAnimationFrame;
 	globals.IS_REACT_ACT_ENVIRONMENT = true; const callbacks = new Map<number, FrameRequestCallback>(); let frameId = 0;
 	globals.requestAnimationFrame = callback => { callbacks.set(++frameId, callback); return frameId; }; globals.cancelAnimationFrame = id => { callbacks.delete(id); };
@@ -55,7 +56,7 @@ void test('graphic EQ keeps every raw sweep sample, owner release and cancellati
 		await invoke('onPointerUpCapture', { clientX: 72, clientY: 100 }); assert.deepEqual(committed, expected); assert.equal(callbacks.size, 0); assert.equal(commits, 1);
 		await invoke('onPointerDownCapture'); await invoke('onPointerMoveCapture', { clientX: 40, clientY: 75 }); assert.equal(callbacks.size, 1);
 		await invoke('onKeyDown', { key: 'Escape' }); assert.equal(callbacks.size, 0); assert.equal(commits, 1);
-	} finally { await act(async () => root.unmount()); globals.requestAnimationFrame = raf; globals.cancelAnimationFrame = caf; if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); globals.requestAnimationFrame = raf; globals.cancelAnimationFrame = caf; restoreReact(); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });
 
 void test('EQ drafts publish once per frame and cancellation retires pending previews', async () => {
@@ -76,7 +77,7 @@ void test('EQ drafts publish once per frame and cancellation retires pending pre
 
 void test('a filter-curve pointer press reads its rectangle once and release commits the final position', async () => {
 	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
+	const restorePriorReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	let reads = 0; let committed: readonly { frequency: number; gain: number }[] = [];
@@ -89,5 +90,5 @@ void test('a filter-curve pointer press reads its rectangle once and release com
 		await act(async () => { (reactProps(svg).onPointerUp as (event: unknown) => void)({ ...event, clientX: 300, clientY: 120 }); });
 		assert.equal(committed.length, 1);
 		assert.ok(Math.abs(committed[0]!.gain - (30 - (120 - 16) / 244 * 60)) < 1e-9);
-	} finally { await act(async () => root.unmount()); if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restorePriorReact(); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });

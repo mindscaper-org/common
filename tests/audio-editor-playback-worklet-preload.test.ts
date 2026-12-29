@@ -9,6 +9,7 @@ import type { EngineEffect } from '../src/common/editor/engine/types.ts';
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 import { createRackProject, MockAudioWorkletNode } from './helpers/audio-editor-runtime-harness.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const tremolo = { id: 'pulse', type: 'tremolo', params: { depth: 40 } };
 const bitcrusher = { id: 'crush', type: 'bitcrusher', params: {} };
@@ -16,12 +17,9 @@ const isTremoloWorklet = (url: string): boolean => url.endsWith('/standard/workl
 const isLoudnessWorklet = (url: string): boolean => url.endsWith('/ebu-r128-worklet.js');
 
 function fixture(t: TestContext) {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
-	t.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
-	});
+	t.after(restoreAudioWorkletNode);
 	const context = new MockAudioContext();
 	context.state = 'suspended';
 	const engine = createAudioEditorEngine({

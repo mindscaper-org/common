@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ParametricEqOutputRange } from '../src/common/editor/ui/ParametricEqOutputRange.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Fixture {
 	send(handler: string, event?: Readonly<Record<string, unknown>>): Promise<void>;
@@ -177,7 +178,7 @@ async function withRange(run: (fixture: Fixture) => Promise<void>): Promise<void
 			if (descriptor) Object.defineProperty(document, key, descriptor); else Reflect.deleteProperty(document, key);
 		}
 		for (const [key, descriptor] of saved) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		dom.restore();
 	}

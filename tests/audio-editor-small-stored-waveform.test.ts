@@ -3,19 +3,17 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { generateStoredWaveformPeaks, generateWaveformPeaks } from '../src/common/editor/controller/source/waveform-analysis.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const copy = { audioAnalysisWorkerFailed: 'worker failed', audioAnalysisFailed: 'analysis failed' };
 
 function rejectWorkerStartup(context: TestContext): () => number {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let starts = 0;
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: class {
 		constructor() { starts++; throw new Error('worker unavailable'); }
 	} });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	return () => starts;
 }
 

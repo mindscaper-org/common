@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEqEditor.tsx';
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const direction of ['ArrowRight', 'ArrowUp'] as const) {
 	test(`EQ ${direction} edits the requested coordinate without snapping an offscreen gain`, async () => {
@@ -48,7 +49,7 @@ async function withCurve(points: readonly FilterCurvePoint[], commit: (points: r
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	try {
@@ -58,8 +59,7 @@ async function withCurve(points: readonly FilterCurvePoint[], commit: (points: r
 		await check(dom);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	}
 }

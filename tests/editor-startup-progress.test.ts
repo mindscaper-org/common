@@ -10,6 +10,7 @@ import {
 } from '../src/common/site/editor-startup-progress.ts';
 import { EditorStartupProgress } from '../src/common/site/EditorStartupProgress.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const INVENTORY = {
 	schemaVersion: 1,
@@ -128,8 +129,7 @@ function installStartupGlobal(context: TestContext, key: 'document' | 'location'
 	const previous = Object.getOwnPropertyDescriptor(globalThis, key);
 	Object.defineProperty(globalThis, key, { configurable: true, value });
 	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, key, previous);
-		else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, previous);
 	});
 }
 

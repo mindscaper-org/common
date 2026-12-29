@@ -11,6 +11,7 @@ import {
 	type VideoKeyframeOfflineHtmlVideoSourceResolverOptions,
 } from '../src/common/editor/ui/video-keyframe-offline-html-video-source-resolver.ts';
 import type { VideoRetimePreviewMediaPort } from '../src/common/editor/video-retime-preview-executor.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const SOURCE_ID = 'video-source';
 const SOURCE_SHA256 = '12'.repeat(32);
@@ -74,11 +75,10 @@ for (const packetDecoder of [false, true]) test(`browser delivery joins held dec
 });
 
 function providePacketDecoderCapability(available = true) {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'VideoDecoder');
+	const restoreVideoDecoder = captureTestProperty(globalThis, 'VideoDecoder');
 	Object.defineProperty(globalThis, 'VideoDecoder', { configurable: true, value: available ? class TestVideoDecoder {} : undefined });
 	return () => {
-		if (prior) Object.defineProperty(globalThis, 'VideoDecoder', prior);
-		else Reflect.deleteProperty(globalThis, 'VideoDecoder');
+		restoreVideoDecoder();
 	};
 }
 

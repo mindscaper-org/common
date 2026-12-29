@@ -13,6 +13,7 @@ import {
 	unpackOwnedPlanarFloat32, unpackPlanarFloat32,
 } from '../src/common/editor/wavpack/pcm.js';
 import { loadWavPackWasm } from '../src/common/editor/wavpack/runtime.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const geometry = { frames: 1, channelCount: 1, sampleRate: 48_000 };
 const rawOptions = { ...geometry, priority: 'foreground', allowRawOnFailure: false };
@@ -220,17 +221,14 @@ test('PCM repository falls back from an oversized checksum reply without copying
 test('the checksum worker copies a direct view only after admitting its geometry and CRC', async (context) => {
 	let receive: (event: { data: unknown }) => void = impossibleCodecUse;
 	let reply: (result: { type: string; error?: { code: string }; result?: { payload: ArrayBuffer } }) => void = impossibleCodecUse;
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	Reflect.set(globalThis, 'self', {
 		addEventListener(_type: string, handler: typeof receive) { receive = handler; },
 		postMessage(message: Parameters<typeof reply>[0], transfer: ArrayBuffer[] = []) {
 			reply(structuredClone(message, { transfer }));
 		},
 	});
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'self', previous);
-		else Reflect.deleteProperty(globalThis, 'self');
-	});
+	context.after(restoreSelf);
 	await import('../src/common/editor/wavpack/worker.js');
 	const request = (payload: ArrayBufferView<ArrayBuffer>, pcmCrc32: number) => (
 		new Promise<Parameters<typeof reply>[0]>((resolve) => {

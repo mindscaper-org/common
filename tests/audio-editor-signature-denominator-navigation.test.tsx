@@ -8,6 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { MUSICAL_TIMELINE_COPY_BY_LOCALE } from '../src/common/i18n/musical-timeline-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface Harness {
 	readonly dom: ReturnType<typeof installReactTestDom>;
@@ -18,7 +19,7 @@ interface Harness {
 
 async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = false): Promise<void> {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -37,7 +38,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 		return element;
 	};
 	const nativeFormData = globalThis.FormData;
-	const previousFormData = Object.getOwnPropertyDescriptor(globalThis, 'FormData');
+	const restoreFormData = captureTestProperty(globalThis, 'FormData');
 	Object.defineProperty(globalThis, 'FormData', { configurable: true, value: class extends nativeFormData {
 		constructor(form?: HTMLFormElement) {
 			super();
@@ -86,12 +87,10 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 	finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		if (previousReset) Object.defineProperty(elementPrototype, 'reset', previousReset);
 		else Reflect.deleteProperty(elementPrototype, 'reset');
-		if (previousFormData) Object.defineProperty(globalThis, 'FormData', previousFormData);
-		else Reflect.deleteProperty(globalThis, 'FormData');
+		restoreFormData();
 		dom.restore();
 	}
 }

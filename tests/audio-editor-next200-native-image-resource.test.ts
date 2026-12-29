@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-native-decode-v1.ts';
 import { ordinaryImageResourceFixture } from './helpers/ordinary-image-resource-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const format of ['png', 'jpeg', 'gif', 'webp', 'bmp'] as const) test(`ordinary ${format} is refused before opening an allocating decoder`, async () => {
 	let opened = false;
@@ -42,7 +43,7 @@ test('encoded admission retains the authoritative native output extent check', a
 });
 
 test('ImageDecoder track admission happens before its first native raster decode', async context => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
+	const restoreImageDecoder = captureTestProperty(globalThis, 'ImageDecoder');
 	let decoded = false, closed = false;
 	class Decoder {
 		static async isTypeSupported(): Promise<boolean> { return true; }
@@ -51,10 +52,7 @@ test('ImageDecoder track admission happens before its first native raster decode
 		close(): void { closed = true; }
 	}
 	Object.defineProperty(globalThis, 'ImageDecoder', { configurable: true, value: Decoder });
-	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'ImageDecoder', descriptor);
-		else Reflect.deleteProperty(globalThis, 'ImageDecoder');
-	});
+	context.after(restoreImageDecoder);
 	const { openFramescaperBrowserNativeImageV1 } = await import('../src/common/editor/timeline-image-browser-native-port.ts');
 	await assert.rejects(openFramescaperBrowserNativeImageV1({ bytes: ordinaryImageResourceFixture('gif-small'),
 		format: 'gif', mimeType: 'image/gif' }), /frame count.*4096/iu);

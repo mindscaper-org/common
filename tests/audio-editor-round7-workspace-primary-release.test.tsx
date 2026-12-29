@@ -5,13 +5,14 @@ import test from 'node:test';
 import React, { act } from 'react';
 import WorkspacePanelDock from '../src/common/editor/ui/workspace/WorkspacePanelDock.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const buttons of [2, 4]) test(`the mounted workspace resize completes its primary release with buttons ${buttons} remaining`, async () => {
 	const dom = installReactTestDom();
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
 	environment.IS_REACT_ACT_ENVIRONMENT = true;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const events = new EventTarget();
 	window.addEventListener = events.addEventListener.bind(events);
@@ -74,8 +75,7 @@ for (const buttons of [2, 4]) test(`the mounted workspace resize completes its p
 		assert.equal(saved[2]!.geometry.width, 392, 'a subsequent ordinary touch resize still publishes once');
 	} finally {
 		await act(async () => root.unmount());
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

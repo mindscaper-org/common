@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('requesting a recording rate creates and replaces idle contexts at that exact rate', async () => {
 	const contexts: Array<{ sampleRate: number; state: string; closeCalls: number }> = [];
@@ -57,7 +58,7 @@ test('concurrent context consumers see the new rate while the previous context c
 
 test('changing sample rate cannot orphan an active native plug-in instance', async (context) => {
 	const { createNativePluginEffectNode, releaseNativePluginRuntime } = await import('../src/common/editor/native-plugin-realtime-node.js');
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	class FakeNode {
 		port = { start() {}, postMessage() {}, close() {} };
 		disconnect() {}
@@ -65,8 +66,7 @@ test('changing sample rate cannot orphan an active native plug-in instance', asy
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: FakeNode });
 	context.after(() => {
 		releaseNativePluginRuntime('rate-change-test');
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	});
 	let closeCalls = 0;
 	const engine = createAudioEditorEngine({ audioContextFactory: () => ({

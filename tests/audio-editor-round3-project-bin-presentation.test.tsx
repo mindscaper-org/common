@@ -9,6 +9,7 @@ import { projectBinWaveformPath, projectBinTransformBadges, formatProjectBinDura
 import ProjectBinCard from '../src/common/editor/ui/workspace/ProjectBinCard.jsx';
 import { useProjectBinSourceProperties } from '../src/common/editor/ui/workspace/use-project-bin-source-properties.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('bin grouping, source joins, PCM paths, badges, durations and instance scans survive preview publications', async () => {
 	const dom = installReactTestDom();
@@ -55,7 +56,7 @@ void test('preview publications keep settled card content while polling current 
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
-	const react = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -84,8 +85,7 @@ void test('preview publications keep settled card content while polling current 
 		assert.equal(dom.one('[data-project-bin-item="clip"]').getAttribute('data-unavailable'), 'true');
 	} finally {
 		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
-		if (react) Object.defineProperty(globalThis, 'React', react);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 });
 

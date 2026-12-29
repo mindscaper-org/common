@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import type { CommunityTranslationPresentationPort } from '../src/common/editor/ui/community-translations/community-translation-presentation.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return {
@@ -26,7 +27,7 @@ test('translation surface releases composing Escape and retains ordinary dismiss
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	const priorStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+	const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 	const values = new Map<string, string>();
 	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 		getItem: (key: string) => values.get(key) ?? null,
@@ -62,7 +63,6 @@ test('translation surface releases composing Escape and retains ordinary dismiss
 	} finally {
 		await act(async () => root.unmount());
 		dom.restore(); environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorStorage) Object.defineProperty(globalThis, 'localStorage', priorStorage);
-		else Reflect.deleteProperty(globalThis, 'localStorage');
+		restoreLocalStorage();
 	}
 });

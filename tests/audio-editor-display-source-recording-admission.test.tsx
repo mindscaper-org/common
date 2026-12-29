@@ -7,12 +7,13 @@ import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { AudioDevicesFlyout } from '../src/common/editor/ui/toolbar/AudioDevicesFlyout.jsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the display source chooser shares the device controls recording admission', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -40,8 +41,7 @@ test('the display source chooser shares the device controls recording admission'
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

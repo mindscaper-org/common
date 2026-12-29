@@ -6,6 +6,7 @@ import { installParallelStackPlayback } from '../src/common/editor/controller/tr
 import { prepareParallelStackPlayback, type ParallelStackPlaybackRequest } from '../src/common/editor/engine/parallel-stack-playback.ts';
 import { readParallelStackPreferences, readParallelStackStatus, writeParallelStackPreferences, type ParallelStackPreferences } from '../src/common/editor/engine/parallel-stack-preferences.ts';
 import type { ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const request: ParallelStackPlaybackRequest = {
 	context: { sampleRate: 48000 } as AudioContext, destination: {} as AudioNode,
@@ -60,8 +61,7 @@ test('shared audio workers require isolation, shared memory, workers and worklet
 	} finally {
 		for (const key of Object.keys(capabilities)) {
 			const descriptor = prior.get(key);
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		writeParallelStackPreferences(preferences);
 	}

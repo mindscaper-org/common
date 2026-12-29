@@ -9,6 +9,7 @@ import { createDocumentTrackFolderSnapshot } from '../src/common/editor/controll
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, altKey: true }]) {
 	void test(`folder tree releases configured command keys ${JSON.stringify(modifiers)}`, async () => {
@@ -55,7 +56,7 @@ for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { ctrlKey: true, 
 		} finally {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of [['React', oldReact], ['IS_REACT_ACT_ENVIRONMENT', oldAct]] as const) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		}

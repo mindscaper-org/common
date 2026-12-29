@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import MacroScriptEditor from '../src/common/editor/ui/inspector/MacroScriptEditor.jsx';
 import { resolveMacroManagerCopy } from '../src/common/editor/ui/inspector/macro-manager-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const original of ['Opening\nRoom tone', 'Single line']) test(`macro program name preserves ${JSON.stringify(original)} through native editing and program switching`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const names: string[] = [];
@@ -61,8 +62,7 @@ for (const original of ['Opening\nRoom tone', 'Single line']) test(`macro progra
 		assert.equal(dom.container.ownerDocument.activeElement === switcher, true, 'switching programs retains the later selected focus');
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

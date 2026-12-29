@@ -10,6 +10,7 @@ import type { CommunityTranslationPresentationPort } from '../src/common/editor/
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { useTranslationRemovalFocus } from '../src/common/editor/ui/community-translations/useTranslationRemovalFocus.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return {
@@ -27,7 +28,7 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+	const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 	const values = new Map<string, string>();
 	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 		getItem: (key: string) => values.get(key) ?? null,
@@ -67,7 +68,7 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 		assert.equal(search.ownerDocument.activeElement, mode === 'moved' ? contributor : search);
 	} finally {
 		await act(async () => { root.unmount(); }); dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage); else Reflect.deleteProperty(globalThis, 'localStorage');
+		restoreLocalStorage();
 	}
 });
 

@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Band { readonly id: string; readonly enabled: boolean; readonly type: string;
 	readonly gain: number; readonly frequency: number; readonly q: number; readonly slope: number }
@@ -131,7 +132,7 @@ async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promi
 		retiring = true;
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of saved) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		for (const [key, descriptor] of [['getContext', context], ['getBoundingClientRect', rect]] as const) {
 			if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor);

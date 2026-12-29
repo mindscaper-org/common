@@ -6,12 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SpectralBrushOverlay } from '../src/common/editor/ui/timeline/SpectralBrushOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain', 'shiftKey'] as const) {
 	test(`spectral brush activation preserves ${ownership} ownership`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.React = React;
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,7 +40,7 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

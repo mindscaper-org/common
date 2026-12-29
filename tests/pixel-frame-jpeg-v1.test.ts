@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { encodePixelFrameJpegV1 } from '../src/common/editor/imaging/pixel-frame-jpeg-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const RGBA = [9, 81, 173, 255, 231, 42, 19, 255, 56, 199, 103, 255, 145, 7, 224, 255];
 const descriptor = { schemaVersion: 1, width: 2, height: 2, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' };
@@ -48,7 +49,7 @@ function nativeFixture(context: TestContext, mode: 'offscreen' | 'html' = 'offsc
 		ImageData: Data, document: { createElement: (tag: string) => { assert.equal(tag, 'canvas'); return new Canvas(); } } })) {
 		const original = Object.getOwnPropertyDescriptor(globalThis, key);
 		Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
-		context.after(() => { if (original) Object.defineProperty(globalThis, key, original); else Reflect.deleteProperty(globalThis, key); });
+		context.after(() => { restoreTestProperty(globalThis, key, original); });
 	}
 	return { calls, imageData, canvases, copied, setCodec: (value: () => Promise<Blob | null>) => { codec = value; } };
 }

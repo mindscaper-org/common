@@ -10,6 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { TRACK_COPY_BY_LOCALE } from '../src/common/i18n/track-copy.js';
 import { createRecordingCaptureFixture, createScope } from './fixtures/recording-capture-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [fromWidth, toWidth, start, occupied, expected] of [
 	[1, 2, 2, false, 2], [2, 1, 2, false, 2], [1, 2, 2, true, 0], [1, 2, 1, false, 0],
@@ -17,7 +18,7 @@ for (const [fromWidth, toWidth, start, occupied, expected] of [
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const oldReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -25,7 +26,7 @@ for (const [fromWidth, toWidth, start, occupied, expected] of [
 	context.after(async () => {
 		await act(async () => { root.unmount(); });
 		globals.IS_REACT_ACT_ENVIRONMENT = oldAct;
-		if (oldReact) Object.defineProperty(globalThis, 'React', oldReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	});
 	const capture = createRecordingCaptureFixture({ streamChannelCount: 4 });

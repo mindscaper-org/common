@@ -9,12 +9,13 @@ import { validateDeliveryPreset } from '../src/common/editor/delivery-preset.ts'
 import type { DeliveryBatch } from '../src/common/editor/delivery-batch.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('queueing another batch during destination preflight keeps separate batch and member identities', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let release!: () => void;
@@ -55,8 +56,7 @@ test('queueing another batch during destination preflight keeps separate batch a
 	} finally {
 		await act(async () => { release(); await Promise.allSettled(pending); await Promise.resolve(); root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

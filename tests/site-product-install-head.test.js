@@ -18,6 +18,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // The bundler replaces this identifier with a literal, so a bare `import` of
 // the module would throw on a reference no build step has substituted here.
@@ -236,8 +237,7 @@ function installDocument(context, tags = []) {
 		});
 	context.after(() => {
 		for (const [name, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	});
 	return document;

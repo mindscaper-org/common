@@ -19,6 +19,7 @@ import {
 	SOUNDSCAPER_MASTERING_SEQUENCE_COPY,
 } from '../src/common/editor/ui/soundscaper-mastering-sequence-copy.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const NOW = '2026-08-18T00:00:00.000Z';
 function albumProject(entries: readonly unknown[] = [{ id: 'e1', annotationId: 'r-one' }]) {
@@ -149,7 +150,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const formDataDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'FormData');
+	const restoreFormData = captureTestProperty(globalThis, 'FormData');
 	const operations: unknown[] = [];
 	const snapshot = createDocumentMasteringSequenceSnapshot(albumProject());
 	const { createRoot } = await import('react-dom/client');
@@ -183,8 +184,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 		assert.match(dom.container.textContent, /whole non-negative frame counts/iu);
 	} finally {
 		await act(async () => root.unmount());
-		if (formDataDescriptor) Object.defineProperty(globalThis, 'FormData', formDataDescriptor);
-		else Reflect.deleteProperty(globalThis, 'FormData');
+		restoreFormData();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

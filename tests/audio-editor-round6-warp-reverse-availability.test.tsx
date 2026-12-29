@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const warped of [false, true]) test(`media Reverse availability matches the canonical ${warped ? 'warped' : 'ordinary'} clip`, async () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
@@ -27,7 +28,7 @@ for (const warped of [false, true]) test(`media Reverse availability matches the
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
@@ -43,8 +44,7 @@ for (const warped of [false, true]) test(`media Reverse availability matches the
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

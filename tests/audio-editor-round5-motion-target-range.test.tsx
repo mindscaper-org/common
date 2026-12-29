@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import FramescaperFinishingDialog from '../src/common/editor/ui/dialogs/FramescaperFinishingDialog.tsx';
 import { bindFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a tracking target appearing in the mounted finishing dialog initializes its native range', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const source = { id: 'camera', kind: 'video', frameRate: { num: 15, den: 1 }, sourceFrameCount: 32,
@@ -48,8 +49,7 @@ test('a tracking target appearing in the mounted finishing dialog initializes it
 		assert.deepEqual(inputs.map(input => input.value), ['0', '12']);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
 	}
 });

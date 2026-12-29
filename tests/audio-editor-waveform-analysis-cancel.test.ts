@@ -3,14 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { generateWaveformPeaks } from '../src/common/editor/controller/source/waveform-analysis.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const phase of ['start', 'chunk', 'finish']) {
 	test(`background waveform cancellation terminates a worker waiting at ${phase}`, async context => {
-		const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
-		context.after(() => {
-			if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-			else Reflect.deleteProperty(globalThis, 'Worker');
-		});
+		const restoreWorker = captureTestProperty(globalThis, 'Worker');
+		context.after(restoreWorker);
 		let entered!: () => void;
 		const waiting = new Promise<void>(resolve => { entered = resolve; });
 		let terminated = 0;

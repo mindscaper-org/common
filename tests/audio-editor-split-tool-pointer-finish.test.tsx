@@ -6,6 +6,7 @@ import React, { act } from 'react';
 
 import { useTimelinePointerFinish } from '../src/common/editor/ui/timeline/useTimelinePointerFinish.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('Split Tool resolves Shift independently when a drag creates its release split', async () => {
 	const fixture = await mountPointerFinish();
@@ -205,16 +206,14 @@ async function mountPointerFinish(options: Readonly<{
 }
 
 function installGlobalEventTarget() {
-	const addDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
-	const removeDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
+	const restoreAddEventListener = captureTestProperty(globalThis, 'addEventListener');
+	const restoreRemoveEventListener = captureTestProperty(globalThis, 'removeEventListener');
 	Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: () => undefined });
 	Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: () => undefined });
 	return {
 		restore() {
-			if (addDescriptor) Object.defineProperty(globalThis, 'addEventListener', addDescriptor);
-			else Reflect.deleteProperty(globalThis, 'addEventListener');
-			if (removeDescriptor) Object.defineProperty(globalThis, 'removeEventListener', removeDescriptor);
-			else Reflect.deleteProperty(globalThis, 'removeEventListener');
+			restoreAddEventListener();
+			restoreRemoveEventListener();
 		},
 	};
 }

@@ -7,11 +7,12 @@ import { createRoot } from 'react-dom/client';
 import EditorDialog from '../src/common/editor/ui/dialogs/EditorDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const type of ['rename', 'track-rename', 'resample', 'track-rate']) {
 	test(`the ${type} dialog keeps writable admission current without losing its cancellation`, async () => {
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
@@ -66,8 +67,7 @@ for (const type of ['rename', 'track-rename', 'resample', 'track-rate']) {
 		} finally {
 			await act(async () => root.unmount());
 			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

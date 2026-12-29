@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
 import { createVideoRetimeHtmlVideoSeekPort, VideoRetimeFrameIntervalMismatch } from '../src/common/editor/video-retime-html-video-seek-port.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 class PausedVideo extends EventTarget {
 	static readonly HAVE_CURRENT_DATA = 2;
@@ -53,8 +54,7 @@ function fixture(context: TestContext, intervalStartSeconds = .04, intervalEndSe
 		const original = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, { configurable: true, value: PausedVideo });
 		context.after(() => {
-			if (original) Object.defineProperty(globalThis, name, original);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, original);
 		});
 	}
 	const video = new PausedVideo();

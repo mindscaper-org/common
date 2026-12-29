@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { TestContext } from 'node:test';
 import type { LegacyAudioImportRequest } from '../../src/common/editor/legacy-audio/legacy-audio-import-protocol.ts';
+import { captureTestProperty } from './test-property-override.ts';
 
 export function installLegacyAudioTestWorker(context: TestContext, receive: (request: LegacyAudioImportRequest) => unknown,
 	options: Readonly<{ restoreOnTerminate?: boolean }> = {},
 ) {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	const restore = () => {
-		if (descriptor) Object.defineProperty(globalThis, 'Worker', descriptor);
-		else Reflect.deleteProperty(globalThis, 'Worker');
+		restoreWorker();
 	};
 	let terminations = 0;
 	class ImportWorker extends EventTarget {

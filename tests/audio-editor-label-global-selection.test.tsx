@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { LabelTrackRow } from '../src/common/editor/ui/timeline/LabelTrackRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface SelectedLabel { readonly trackId: string; readonly labelId: string; }
 
@@ -13,7 +14,7 @@ test('label banners use native global selection and preserve Shift selections th
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -89,7 +90,7 @@ test('label banners use native global selection and preserve Shift selections th
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 		dom.restore();

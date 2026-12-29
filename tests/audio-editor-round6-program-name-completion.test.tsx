@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import MacroScriptEditor from '../src/common/editor/ui/inspector/MacroScriptEditor.jsx';
 import { resolveMacroManagerCopy } from '../src/common/editor/ui/inspector/macro-manager-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface Script { id: string; name: string; source: string; trust: string }
 
 for (const completion of ['Enter', 'Escape', 'blur'] as const) {
 	test(`program name ${completion} preserves its owned focus and draft lifecycle`, async () => {
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -73,8 +74,7 @@ for (const completion of ['Enter', 'Escape', 'blur'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

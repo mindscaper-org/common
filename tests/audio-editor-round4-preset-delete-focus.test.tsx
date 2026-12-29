@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import EffectPresetBar from '../src/common/editor/ui/inspector/EffectPresetBar.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const destination of ['picker', 'other-control', 'new-effect', 'pending'] as const) {
 	test(`effect preset deletion preserves the ${destination} focus destination`, async () => {
@@ -14,7 +15,7 @@ for (const destination of ['picker', 'other-control', 'new-effect', 'pending'] a
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let deletions = 0;
@@ -44,8 +45,7 @@ for (const destination of ['picker', 'other-control', 'new-effect', 'pending'] a
 				: destination === 'new-effect' ? remove : dom.one('.dropdown__trigger'));
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		}
 	});

@@ -7,6 +7,7 @@ import { AudioSample, BufferSource, BufferTarget, EncodedAudioPacketSource,
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { aacSourceMetadata } from '../src/common/editor/aac-source-geometry.ts';
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function withNativeAacFixture(body: (seen: { packets: number; constructors: number; closedData: number; closedDecoders: number; flushes: number }) => Promise<void>, supported = true): Promise<void> {
 	const seen = { packets: 0, constructors: 0, closedData: 0, closedDecoders: 0, flushes: 0 };
@@ -44,7 +45,7 @@ async function withNativeAacFixture(body: (seen: { packets: number; constructors
 	Object.defineProperty(globalThis, 'EncodedAudioChunk', { configurable: true, writable: true, value: FixtureChunk });
 	Object.defineProperty(globalThis, 'AudioDecoder', { configurable: true, writable: true, value: FixtureDecoder });
 	try { await body(seen); } finally {
-		for (const [name, descriptor] of previous) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name); }
+		for (const [name, descriptor] of previous) { restoreTestProperty(globalThis, name, descriptor); }
 	}
 }
 

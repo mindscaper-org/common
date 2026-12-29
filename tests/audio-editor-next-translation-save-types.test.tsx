@@ -12,6 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { COMMUNITY_TRANSLATIONS_COPY_BY_LOCALE } from '../src/common/i18n/community-translations-copy.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 // Preserve the shipping notice bytes while admitting its existing Vite raw-text import in Node.
 const raw = registerHooks({ load(url, context, nextLoad) {
@@ -71,6 +72,6 @@ test('real translation buttons and desktop file IPC offer JSON/ZIP save types an
 		}
 	} finally {
 		await fixture.dispose(); localization.dispose();
-		if (priorStorage) Object.defineProperty(globalThis, 'localStorage', priorStorage); else Reflect.deleteProperty(globalThis, 'localStorage');
+		restoreTestProperty(globalThis, 'localStorage', priorStorage);
 	}
 });

@@ -7,6 +7,7 @@ import React, { act, useState } from 'react';
 import { SplitToolGuideline } from '../src/common/editor/ui/timeline/TimelineOverlayComponents.jsx';
 import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTimelinePointerMove.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('active Split Tool publishes its snapped hover guideline and follows live Shift state', async () => {
 	const fixture = await mountPointerMove();
@@ -77,7 +78,7 @@ test('Split Tool guideline renders its snapped frame over one track or the compl
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client');
@@ -123,8 +124,7 @@ test('Split Tool guideline renders its snapped frame over one track or the compl
 		assert.equal(style.height, '240px');
 	} finally {
 		await act(async () => root.unmount());
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}
@@ -284,8 +284,8 @@ function timelineLane(trackId: string, row: Readonly<{ getBoundingClientRect(): 
 
 function installGlobalEventTarget() {
 	const listeners = new Map<string, Set<(event: { key?: string; type: string }) => void>>();
-	const addDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
-	const removeDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
+	const restoreAddEventListener = captureTestProperty(globalThis, 'addEventListener');
+	const restoreRemoveEventListener = captureTestProperty(globalThis, 'removeEventListener');
 	Object.defineProperty(globalThis, 'addEventListener', {
 		configurable: true,
 		value: (type: string, listener: (event: { key?: string; type: string }) => void) => {
@@ -303,10 +303,8 @@ function installGlobalEventTarget() {
 			for (const listener of listeners.get(type) ?? []) listener({ ...event, type });
 		},
 		restore() {
-			if (addDescriptor) Object.defineProperty(globalThis, 'addEventListener', addDescriptor);
-			else Reflect.deleteProperty(globalThis, 'addEventListener');
-			if (removeDescriptor) Object.defineProperty(globalThis, 'removeEventListener', removeDescriptor);
-			else Reflect.deleteProperty(globalThis, 'removeEventListener');
+			restoreAddEventListener();
+			restoreRemoveEventListener();
 		},
 	};
 }

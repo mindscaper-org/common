@@ -6,6 +6,7 @@ import React, { act } from 'react';
 
 import SkinCarousel from '../src/common/editor/ui/skins/SkinCarousel.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('terminal skin carousel actions stay focusable and suppress unavailable browsing', async () => {
 	const dom = installReactTestDom();
@@ -54,8 +55,7 @@ test('terminal skin carousel actions stay focusable and suppress unavailable bro
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		for (const [key, descriptor] of globals) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		for (const [key, descriptor] of geometry) {
 			if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor);

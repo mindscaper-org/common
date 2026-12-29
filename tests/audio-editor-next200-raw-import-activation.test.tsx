@@ -9,6 +9,7 @@ import { RawPcmImportDialog } from '../src/common/editor/ui/dialogs/ImportAnalys
 import { createFixture, createAudioEditorController, createMemoryEngine, ENGLISH_COPY } from './helpers/audio-editor-nyquist-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('returning to the same saved project retires raw PCM preparation from the outgoing activation', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -30,7 +31,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 	}
 	const file = new HeldRawFile([Int16Array.of(8192, -8192).buffer], 'outgoing.raw');
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -70,7 +71,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 		await act(async () => root.unmount());
 		await controller.dispose();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

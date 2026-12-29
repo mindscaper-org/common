@@ -10,6 +10,7 @@ import type { SpectralBrushSelectionRequest } from '../src/common/editor/ui/time
 import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/SpectralSelectionOverlay.jsx';
 import { spectrogramFrequencyAtFraction } from '../src/common/editor/ui/timeline/geometry.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('spectral brush normalizes the persisted log scale before mapping frequency', async () => {
 	const commits: Array<{ centerFrequency: number }> = [];
@@ -17,7 +18,7 @@ test('spectral brush normalizes the persisted log scale before mapping frequency
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	const runtimeGlobal = globalThis as typeof globalThis & { React?: typeof React };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	runtimeGlobal.React = React;
 	const { createRoot } = await import('react-dom/client');
@@ -54,15 +55,14 @@ test('spectral brush normalizes the persisted log scale before mapping frequency
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });
 
 test('spectral selection covers the clip body below its header', () => {
 	const runtimeGlobal = globalThis as typeof globalThis & { React?: typeof React };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restorePriorReact = captureTestProperty(globalThis, 'React');
 	runtimeGlobal.React = React;
 	try {
 		const markup = renderToStaticMarkup(<SpectralSelectionOverlay
@@ -86,8 +86,7 @@ test('spectral selection covers the clip body below its header', () => {
 
 		assert.match(markup, /data-spectral-selection="true" style="[^"]*top:20px;[^"]*height:100px/);
 	} finally {
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restorePriorReact();
 	}
 });
 
@@ -125,7 +124,6 @@ test('spectral overlays cover the full body when the design-system clip header t
 		assert.match(brush, /data-spectral-brush="true"[^>]*style="top:0;height:40px"/u);
 		assert.match(selection, /data-spectral-selection="true" style="[^"]*top:0;[^"]*height:40px/u);
 	} finally {
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', priorReact);
 	}
 });

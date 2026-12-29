@@ -7,15 +7,13 @@ import { deferred, settle } from './helpers/async-test-control.ts';
 import { MockNode } from './helpers/mock-audio-context.js';
 import { createMockAudioWorkletNodeClass } from './helpers/mock-audio-worklet-node.js';
 import { installNodeEditorWorkers } from './helpers/node-editor-workers.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function fixture(t: TestContext) {
 	installNodeEditorWorkers(t);
-	const previousWorklet = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: createMockAudioWorkletNodeClass(MockNode) });
-	t.after(() => {
-		if (previousWorklet) Object.defineProperty(globalThis, 'AudioWorkletNode', previousWorklet);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
-	});
+	t.after(restoreAudioWorkletNode);
 	const context = new MidiPreviewContext(), engine = midiPreviewEngine(context);
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: t.name });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, engine, store });

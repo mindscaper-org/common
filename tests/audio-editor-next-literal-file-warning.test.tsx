@@ -8,10 +8,11 @@ import { createFileSizeWarningConfirmation } from '../src/common/editor/controll
 import { confirmFileSizeWarning } from '../src/common/editor/controller/shared/file-size-warning.ts';
 import FileSizeWarningDialog from '../src/common/editor/ui/dialogs/FileSizeWarningDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the file warning displays literal filename replacement tokens and template placeholders', async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
@@ -30,7 +31,7 @@ test('the file warning displays literal filename replacement tokens and template
 	} finally {
 		await act(async () => { confirmation.dispose(); root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

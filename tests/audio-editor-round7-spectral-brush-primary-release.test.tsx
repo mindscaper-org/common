@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { SpectralBrushOverlay } from '../src/common/editor/ui/timeline/SpectralBrushOverlay.jsx';
 import type { SpectralBrushSelectionRequest } from '../src/common/editor/ui/timeline/spectral-brush-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'foreign', 'pen'] as const) {
 	test(`spectral brush preserves ${phase} ownership with buttons ${String(buttons)}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const root = createRoot(dom.container as unknown as Element);
@@ -49,8 +50,7 @@ for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'fore
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

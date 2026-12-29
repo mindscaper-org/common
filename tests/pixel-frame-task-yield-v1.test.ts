@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { yieldPixelFrameTaskV1 } from '../src/common/editor/imaging/pixel-frame-task-yield-v1.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const OPTIONS = { concurrency: false, timeout: 10_000 };
 
@@ -17,8 +18,7 @@ async function withScheduler(value: unknown, run: (timerCalls: () => number) => 
 	try { await run(() => calls); }
 	finally {
 		globalThis.setTimeout = nativeTimer;
-		if (scheduler) Object.defineProperty(globalThis, 'scheduler', scheduler);
-		else Reflect.deleteProperty(globalThis, 'scheduler');
+		restoreTestProperty(globalThis, 'scheduler', scheduler);
 	}
 }
 

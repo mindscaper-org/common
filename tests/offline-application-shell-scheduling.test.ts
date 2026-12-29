@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
 import { scheduleOfflineApplicationShellRegistration } from '../src/common/offline/application-shell.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function installGlobals(context: TestContext, values: Readonly<Record<string, unknown>>): void {
 	for (const [key, value] of Object.entries(values)) {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, key);
 		context.after(() => {
-			if (previous) Object.defineProperty(globalThis, key, previous);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, previous);
 		});
 		Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
 	}

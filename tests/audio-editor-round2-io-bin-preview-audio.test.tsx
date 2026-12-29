@@ -8,9 +8,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ProjectBinCard from '../src/common/editor/ui/workspace/ProjectBinCard.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a video-only Project Bin item cannot play deleted original audio, while a paired item retains it', () => {
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		const video = { id: 'video', kind: 'video', sourceId: 'video-source', title: 'Take', binItemId: 'item', sequenceId: 'main', sequenceStartFrame: 0, sequenceFrameCount: 60, sourceInFrame: 0, sourceFrameCount: 60 };
@@ -31,14 +32,13 @@ test('a video-only Project Bin item cannot play deleted original audio, while a 
 		assert.match(paired, /With audio/u);
 		assert.doesNotMatch(paired, /<video\b[^>]*\bmuted=""/u);
 	} finally {
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 });
 
 test('a decoder failure after a Project Bin video starts retires its companion audio and allows Play again', async t => {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restorePreviousReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -57,8 +57,7 @@ test('a decoder failure after a Project Bin video starts retires its companion a
 	t.after(async () => {
 		await act(async () => root.unmount());
 		dom.restore();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restorePreviousReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	});
 	const video = { id: 'video', kind: 'video', sourceId: 'video-source', title: 'Take', binItemId: 'item',

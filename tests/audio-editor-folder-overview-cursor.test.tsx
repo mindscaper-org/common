@@ -10,6 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { folderEditProject } from './helpers/folder-edit-project.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const interruption of [null, 'onPointerCancel', 'onLostPointerCapture', 'onPointerDown'] as const) test(interruption
 	? `the collapsed folder overview keeps the original pointer after unrelated ${interruption}`
@@ -24,12 +25,12 @@ for (const interruption of [null, 'onPointerCancel', 'onLostPointerCapture', 'on
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const oldReact = globals.React, oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const oldStyle = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle');
+	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ getPropertyValue: () => '0' }) });
 	context.after(async () => {
 		await act(async () => root.unmount()); dom.restore(); globals.React = oldReact; globals.IS_REACT_ACT_ENVIRONMENT = oldAct;
-		if (oldStyle) Object.defineProperty(globalThis, 'getComputedStyle', oldStyle); else Reflect.deleteProperty(globalThis, 'getComputedStyle');
+		restoreGetComputedStyle();
 	});
 	await act(async () => root.render(<FolderContentOverview project={projected} folderId="dialogue" name="Dialogue"
 		copy={ENGLISH_COPY} selection={projected.selection} controller={controller} pixelsPerSecond={100}

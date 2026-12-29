@@ -12,12 +12,13 @@ import EditorMusicalTimeCodeProvider from '../src/common/editor/ui/EditorMusical
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { RECORDING_COPY_BY_LOCALE } from '../src/common/i18n/recording-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const owner of ['fields', 'dialog']) for (const originSeconds of [0, 4, 2]) {
 	test(`Timed recording ${owner} measures an elapsed bar at programme insertion ${originSeconds}s`, async () => {
 		const dom = installReactTestDom();
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-		const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+		const restoreReact = captureTestProperty(globalThis, 'React');
+		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -67,8 +68,8 @@ for (const owner of ['fields', 'dialog']) for (const originSeconds of [0, 4, 2])
 
 		} finally {
 			await act(async () => { root.unmount(); }); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
-			if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver'); dom.restore();
+			restoreReact();
+			restoreMutationObserver(); dom.restore();
 		}
 		async function enter(field: ReactTestElement, digits: string): Promise<void> {
 			const first = field.querySelector('.timecode-digit'); assert.ok(first); first.focus();

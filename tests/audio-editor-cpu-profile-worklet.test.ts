@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('profiling boundaries preserve distinct channels, zero missing inputs and stop emitting on close', async () => {
 	type Boundary = { process(inputs: Float32Array[][], outputs: Float32Array[][]): boolean };
@@ -36,7 +37,7 @@ test('profiling boundaries preserve distinct channels, zero missing inputs and s
 		console.timeStamp = originalStamp;
 		for (const [index, name] of names.entries()) {
 			const descriptor = prior[index];
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	}
 });

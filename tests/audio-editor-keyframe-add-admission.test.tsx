@@ -15,6 +15,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Parameter = 'opacity' | 'transform.scaleX';
 const targetKey = (parameterId: Parameter) => videoKeyframeTargetKey({ kind: 'composition', parameterId });
@@ -63,7 +64,7 @@ async function fixture(seeded = true, videoEffects?: readonly unknown[]) {
 		release: async () => act(async () => { gate?.resolve(); gate = null; }),
 		restore: async (existing: boolean) => act(async () => { project = existing ? seededProject : original; render(); }),
 		dispose: async () => { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore(); },
+			restoreTestProperty(globalThis, 'React', priorReact); dom.restore(); },
 	};
 }
 

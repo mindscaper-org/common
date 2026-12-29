@@ -7,6 +7,7 @@ import { analyzeChannelsInWorker } from '../src/common/editor/controller/source/
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const sampleRate = 48_000;
 const frameCount = 4_096;
@@ -35,11 +36,8 @@ async function openAnalysisProject(context: TestContext, id: string, native: Ret
 }
 
 for (const mode of ['levels', 'contrast'] as const) test(`regular ${mode} can analyze verified audio if its worker cannot start`, async context => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
+	context.after(restoreWorker);
 	Reflect.deleteProperty(globalThis, 'Worker');
 	const native = createNodeWebAudioEngineFactory(context);
 	const control = await openAnalysisProject(context, `control-${mode}`, native);
@@ -85,12 +83,9 @@ for (const failure of ['messageerror', 'processor error', 'cancel during recover
 		}
 		terminate(): void { terminated++; }
 	}
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restorePrevious = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: ProbeWorker });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restorePrevious);
 	const channels = [new Float32Array(24_576).fill(.25), new Float32Array(24_576).fill(-.5)];
 	channels[0]![10_000] = 1.25;
 	const original = channels.map(channel => channel.slice());

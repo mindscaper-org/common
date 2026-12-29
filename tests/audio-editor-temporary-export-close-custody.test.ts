@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createStreamingZipArchive } from '../src/common/editor/controller/export/temporary-export.ts';
 import { recoverAbandonedTemporaryExports } from '../src/common/editor/storage/temporary-export-recovery.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('cancelling a finishing ZIP keeps its temporary file owned until the OPFS writer closes', async t => {
 	const enteredClose = deferred<void>();
@@ -32,13 +33,10 @@ test('cancelling a finishing ZIP keeps its temporary file owned until the OPFS w
 			cleanup.present = false;
 		},
 	};
-	const old = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true,
 		value: { storage: { getDirectory: async () => ({ getDirectoryHandle: async () => directory }) } } });
-	t.after(() => {
-		if (old) Object.defineProperty(globalThis, 'navigator', old);
-		else Reflect.deleteProperty(globalThis, 'navigator');
-	});
+	t.after(restoreNavigator);
 	const archive = await createStreamingZipArchive('stems.zip', 0, {
 		stemArchiveClosed: 'archive closed', temporaryExportClosed: 'export closed', largeStemsStorageRequired: 'file staging required',
 	});

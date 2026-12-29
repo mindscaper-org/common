@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { hasDurableMediaStorageCapability } from './browser/helpers/durable-media-storage-capability.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('the original durable-media probe retains its OPFS fast path', async () => {
 	let opens = 0;
@@ -35,7 +36,6 @@ function install(context: TestContext, key: 'navigator' | 'indexedDB', value: un
 	const original = Object.getOwnPropertyDescriptor(globalThis, key);
 	Object.defineProperty(globalThis, key, { configurable: true, value });
 	context.after(() => {
-		if (original) Object.defineProperty(globalThis, key, original);
-		else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, original);
 	});
 }

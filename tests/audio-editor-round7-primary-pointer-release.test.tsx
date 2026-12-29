@@ -11,6 +11,7 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand } fro
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const cases = [
 	{ name: 'primary releases with middle held', pointerType: 'mouse', pointerId: 1, button: 0, buttons: 4, complete: true },
@@ -84,7 +85,7 @@ for (const scenario of cases) test(`native clip movement ownership: ${scenario.n
 	} finally {
 		await act(async () => { root.unmount(); });
 		for (const [key, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		dom.restore();
 	}

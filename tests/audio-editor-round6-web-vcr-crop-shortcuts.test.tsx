@@ -8,6 +8,7 @@ import WebVcrPreview from '../src/common/editor/ui/workspace/WebVcrPreview.tsx';
 import type { WebVcrCrop, WebVcrUiSnapshot } from '../src/common/editor/ui/web-vcr-ui-model.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented'] as const) {
 	for (const handle of ['move', 'top-left'] as const) {
@@ -41,7 +42,7 @@ async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, 
 	const dom = installReactTestDom();
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	environment.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
@@ -59,8 +60,7 @@ async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, 
 		await check(dom, crops);
 	} finally {
 		await act(async () => root.unmount());
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

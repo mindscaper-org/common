@@ -9,6 +9,7 @@ import type { ClipSourceController, ClipSourceProject } from '../src/common/edit
 import type { TimelineClipVisualData } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const samples = new Float32Array(1_000).fill(0.25);
 const buffered: TimelineClipVisualData = { available: true, buffer: { numberOfChannels: 1, getChannelData: () => samples } };
@@ -61,7 +62,7 @@ async function fixture(visual: TimelineClipVisualData | null, blocked = false, p
 	});
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const project: ClipSourceProject = {
@@ -91,7 +92,7 @@ async function fixture(visual: TimelineClipVisualData | null, blocked = false, p
 		cleanup: async () => {
 			await act(async () => { root.unmount(); });
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

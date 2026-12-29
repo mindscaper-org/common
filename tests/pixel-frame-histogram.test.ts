@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { createPixelFrameHistogramV1 } from '../src/common/editor/imaging/pixel-frame-histogram-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const LIMITS = { maximumSidePixels: 1024, maximumPixels: 1024 * 1024, maximumBytes: 4 * 1024 * 1024 };
 function frame(bytes: readonly number[]) {
@@ -141,7 +142,6 @@ test('histogram joins native scheduler yield at every unchanged chunk boundary b
 		assert.equal(source.pixels.every(value => value === 128), true);
 	} finally {
 		held.resolve(); await work;
-		if (descriptor) Object.defineProperty(globalThis, 'scheduler', descriptor);
-		else Reflect.deleteProperty(globalThis, 'scheduler');
+		restoreTestProperty(globalThis, 'scheduler', descriptor);
 	}
 });

@@ -7,6 +7,7 @@ import { prepareMeasuredPcmDecoder } from '../src/common/editor/audio-import/mea
 import { openBrowserWmaImport } from '../src/common/editor/wma/wma-browser-import.ts';
 import { readPcmWorkerInput } from '../src/common/editor/audio-import/pcm-worker-input.ts';
 import { installLegacyAudioTestWorker } from './helpers/legacy-audio-test-worker.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('ordinary files reach the worker as Blobs, with exact PCM extent and channel order', async context => {
 	const file = new File([Uint8Array.of(1, 2, 3)], 'Voice.g722');
@@ -169,7 +170,7 @@ test('WMA import transfers a custom source and rejects a replay shorter than its
 });
 
 test('worker rejects a duplicate opened response before handing out a session', async context => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let terminated = 0;
 	class DoubleReply extends EventTarget {
 		postMessage(): void {
@@ -180,10 +181,7 @@ test('worker rejects a duplicate opened response before handing out a session', 
 		terminate(): void { terminated += 1; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: DoubleReply });
-	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'Worker', descriptor);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	await assert.rejects(openLegacyAudioImport(new Blob([Uint8Array.of(1)]), 'g722'), /without a request/u);
 	assert.equal(terminated, 1);
 });
@@ -201,12 +199,9 @@ test('Blob-backed worker reads reuse a bounded window and validate addresses', c
 		}
 	}
 	class TestReader { readAsArrayBuffer(blob: Blob): ArrayBuffer { return ranges.get(blob)!; } }
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'FileReaderSync');
+	const restoreFileReaderSync = captureTestProperty(globalThis, 'FileReaderSync');
 	Object.defineProperty(globalThis, 'FileReaderSync', { configurable: true, value: TestReader });
-	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'FileReaderSync', descriptor);
-		else Reflect.deleteProperty(globalThis, 'FileReaderSync');
-	});
+	context.after(restoreFileReaderSync);
 	const file = readPcmWorkerInput(new SynchronousFileView([bytes]));
 	assert.deepEqual(file.read(0, 20), bytes.subarray(0, 20));
 	assert.deepEqual(file.read(200, 30), bytes.subarray(200, 230));

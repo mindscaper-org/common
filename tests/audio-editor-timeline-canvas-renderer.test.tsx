@@ -9,13 +9,14 @@ import { AudacityWaveformCanvases } from '../src/common/editor/ui/timeline/Timel
 import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createTestAnimationFrames } from './helpers/animation-frame-driver.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('scale changes repaint cached waveforms and pending zoom aligns changed viewport ranges', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const priorComputedStyle = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'getComputedStyle', {
@@ -221,10 +222,8 @@ test('scale changes repaint cached waveforms and pending zoom aligns changed vie
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-		if (priorComputedStyle) Object.defineProperty(globalThis, 'getComputedStyle', priorComputedStyle);
-		else Reflect.deleteProperty(globalThis, 'getComputedStyle');
+		restoreReact();
+		restoreGetComputedStyle();
 		dom.restore();
 	}
 });

@@ -7,6 +7,7 @@ import { createAudioTrack } from '../src/common/editor/project-media-factory.ts'
 import { normalizeRecordingRouting, setRecordingTrackRoute, type RecordingRoute } from '../src/common/editor/recording-routing.js';
 import RecordingInputSelectors from '../src/common/editor/ui/RecordingInputSelectors.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const track = createAudioTrack({ id: 'track', name: 'Voice' });
 const peer = createAudioTrack({ id: 'peer', name: 'Other microphone' });
@@ -77,7 +78,7 @@ async function mount(context: TestContext, channels: number, occupied: readonly 
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const oldReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -85,7 +86,7 @@ async function mount(context: TestContext, channels: number, occupied: readonly 
 	context.after(async () => {
 		await act(async () => { root.unmount(); });
 		globals.IS_REACT_ACT_ENVIRONMENT = oldAct;
-		if (oldReact) Object.defineProperty(globalThis, 'React', oldReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	});
 	const tracks = [track, ...occupied.map((_, index) => ({ ...peer, id: `peer-${index}` }))];

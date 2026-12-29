@@ -13,6 +13,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 import { createClipboardCustody, clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { installReactTestDom, reactProps, type ReactTestDom, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const format of ['frames', 'samples'] as const) test(`timed recording uses its project ${format} clock`, async () => {
 	let value: TimedRecordingDialogValue = { startTime: '2030-10-22T12:00', endTime: '2030-10-22T12:01', durationSeconds: 3, endMode: 'duration' };
@@ -116,12 +117,12 @@ async function withDom(operation: (dom: ReactTestDom, root: Root) => Promise<voi
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	try { await operation(dom, root); } finally {
 		await act(async () => root.unmount()); dom.restore(); globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 	}
 }

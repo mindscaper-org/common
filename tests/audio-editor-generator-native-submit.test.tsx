@@ -8,6 +8,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import type { AudioEditorEditBlockingSnapshot } from '../src/common/editor/edit-blocking.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const type of ['morse', 'dtmf'] as const) test(`${type} text entry has its existing Generate button as a native form submitter`, async context => {
 	const f = await mount(context, { type });
@@ -70,8 +71,8 @@ async function mount(context: TestContext, options: Readonly<{
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
@@ -82,8 +83,8 @@ async function mount(context: TestContext, options: Readonly<{
 	let closes = 0;
 	context.after(async () => {
 		release(); await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreReact();
+		restoreMutationObserver();
 		dom.restore();
 	});
 	const controller = { project: createSoundscaperProject({ id: 'native-generator-form', sampleRate: 8000 }), actions: {

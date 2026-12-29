@@ -15,6 +15,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { framescaperNativeServicesStoreFor } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-external-display-native-fixture.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const frame = { layers: [], adjustments: [], activeFreezeNodeIds: [], availablePresetIds: [],
 	ledger: { requestedNodeIds: [], consumedNodeIds: [], omittedNodeIds: [] } };
@@ -48,7 +49,7 @@ async function mountedHeldPanel(create?: ProductVideoVisualPreviewRuntime['creat
 			return key === 'getShaderParameter' || key === 'getProgramParameter' ? true : {};
 		};
 	} }); } });
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
+	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const queued = new Map<number, FrameRequestCallback>(); let nextId = 0;
 	let installed = false;
 	function View() {
@@ -68,7 +69,7 @@ async function mountedHeldPanel(create?: ProductVideoVisualPreviewRuntime['creat
 		async restore() {
 			held.resolve(); cleanup.resolve(); await mounted.dispose(); await settle();
 			if (priorContext) Object.defineProperty(prototype, 'getContext', priorContext); else Reflect.deleteProperty(prototype, 'getContext');
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 		} };
 }
 
@@ -80,7 +81,7 @@ test('the actual playing Panel passes its native coordinator signal to the resou
 
 test('the clean display receives no readback for a failed preview draw', async () => {
 	const native = createRound7ExternalDisplayNativeFixture();
-	const priorBridge = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');
+	const restoreFramescaperDesktop = captureTestProperty(globalThis, 'framescaperDesktop');
 	Object.defineProperty(globalThis, 'framescaperDesktop', { configurable: true, value: { v1: { nativeServices: native.bridge } } });
 	let fixture: Awaited<ReturnType<typeof mountedHeldPanel>> | undefined;
 	let failDraw = false;
@@ -101,7 +102,7 @@ test('the clean display receives no readback for a failed preview draw', async (
 		assert.equal(native.frames.length, 1);
 	} finally {
 		await fixture?.restore();
-		if (priorBridge) Object.defineProperty(globalThis, 'framescaperDesktop', priorBridge); else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreFramescaperDesktop();
 		await native.dispose();
 	}
 });
@@ -113,7 +114,7 @@ function freezeProject(id: string, revision: number) {
 }
 
 function installPngCapture(context: import('node:test').TestContext) {
-	const priorImageData = Object.getOwnPropertyDescriptor(globalThis, 'ImageData');
+	const restoreImageData = captureTestProperty(globalThis, 'ImageData');
 	const prototype = ReactTestElement.prototype;
 	const priorToBlob = Object.getOwnPropertyDescriptor(prototype, 'toBlob');
 	let pixels: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray();
@@ -123,7 +124,7 @@ function installPngCapture(context: import('node:test').TestContext) {
 	Object.defineProperty(prototype, 'toBlob', { configurable: true,
 		value(callback: (blob: Blob) => void) { callback(new Blob([pixels], { type: 'image/png' })); } });
 	context.after(() => {
-		if (priorImageData) Object.defineProperty(globalThis, 'ImageData', priorImageData); else Reflect.deleteProperty(globalThis, 'ImageData');
+		restoreImageData();
 		if (priorToBlob) Object.defineProperty(prototype, 'toBlob', priorToBlob); else Reflect.deleteProperty(prototype, 'toBlob');
 	});
 }

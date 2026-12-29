@@ -7,12 +7,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 
 import AudacityDynamicsEffectLayout from '../src/common/editor/ui/AudacityDynamicsEffectLayout.jsx';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const compressorNames = ['attackMs', 'releaseMs', 'lookaheadMs', 'thresholdDb', 'ratio', 'kneeWidthDb', 'makeupGainDb'];
 const limiterNames = ['thresholdDb', 'makeupTargetDb', 'lookaheadMs', 'kneeWidthDb', 'releaseMs', 'limitTruePeaks'];
 
 function render(effectType: string, live: boolean): string {
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const names = effectType === 'audacity-compressor' ? compressorNames : limiterNames;
 	try { return renderToStaticMarkup(<AudacityDynamicsEffectLayout
@@ -22,8 +23,7 @@ function render(effectType: string, live: boolean): string {
 		copy={{}}
 		readDynamicsAnalysis={live ? () => null : null}
 	/>); } finally {
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }
 

@@ -12,6 +12,7 @@ import { createClipboardCustody, clipboardDocument, clipboardProject } from './h
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('real Split, history and Scape preserve two distinct colon-bearing crossfade pairs', async context => {
 	const fixture = await createClipboardCustody(context);
@@ -30,7 +31,7 @@ test('real Split, history and Scape preserve two distinct colon-bearing crossfad
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const render = async (project: typeof before, firstId: string) => {
@@ -73,7 +74,7 @@ test('real Split, history and Scape preserve two distinct colon-bearing crossfad
 		await render(reopened, right.id);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 	}
 });

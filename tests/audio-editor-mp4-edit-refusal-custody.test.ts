@@ -12,6 +12,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { prepareFreesoundUploadFile } from '../src/common/editor/ui/workspace/freesound-upload-file-preparation.ts';
 import { createFreesoundApiClient } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { createFreesoundPanelSession } from '../src/common/editor/ui/workspace/freesound-panel-session.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const mode of ['multiple', 'rate', 'all-empty'] as const) {
 	test(`File Import refuses ${mode} edits before decoding and recovers into actual PCM custody`, async context => {
@@ -79,7 +80,7 @@ function forbidNativeAllocation(context: TestContext) {
 	})) {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, name);
 		Object.defineProperty(globalThis, name, { configurable: true, value: implementation });
-		context.after(() => { if (previous) Object.defineProperty(globalThis, name, previous); else Reflect.deleteProperty(globalThis, name); });
+		context.after(() => { restoreTestProperty(globalThis, name, previous); });
 	}
 	return stats;
 }

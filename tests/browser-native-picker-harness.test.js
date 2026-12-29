@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { disableNativeSavePicker } from './browser/audio-editor-test-helpers.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const CASES = Object.freeze({
 	'audio-editor-bext-metadata.spec.js': [
@@ -33,7 +34,7 @@ test('disableNativeSavePicker removes the native save picker before navigation',
 	});
 	assert.equal(typeof initScript, 'function');
 
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'showSaveFilePicker');
+	const restoreShowSaveFilePicker = captureTestProperty(globalThis, 'showSaveFilePicker');
 	try {
 		Object.defineProperty(globalThis, 'showSaveFilePicker', {
 			configurable: true,
@@ -44,8 +45,7 @@ test('disableNativeSavePicker removes the native save picker before navigation',
 		assert.equal(disabled?.value, undefined);
 		assert.equal(disabled?.configurable, true);
 	} finally {
-		if (original) Object.defineProperty(globalThis, 'showSaveFilePicker', original);
-		else Reflect.deleteProperty(globalThis, 'showSaveFilePicker');
+		restoreShowSaveFilePicker();
 	}
 });
 

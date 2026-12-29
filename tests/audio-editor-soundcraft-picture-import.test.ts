@@ -10,6 +10,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project.ts
 import { framescaperLifetimeController } from './helpers/framescaper-lifetime-controller-fixture.tsx';
 import { soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function documentFixture(version: number, movies?: unknown) {
 	const audio = soundcraftSession();
@@ -136,14 +137,13 @@ for (const family of ['framescaper', 'soundscaper'] as const) test(`File Import 
 		readonly duration = 2;
 		set src(_: string) { this.dispatchEvent(new Event('loadedmetadata')); }
 	}();
-	const document = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const restoreDocument = captureTestProperty(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: {
 		createElement: (tag: string) => { assert.equal(tag, 'video'); return video; },
 	} });
 	try { await controller.actions.project.importFiles([input, companion]); }
 	finally {
-		if (document) Object.defineProperty(globalThis, 'document', document);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreDocument();
 	}
 	await controller.actions.project.flush();
 	const project = controller.project;

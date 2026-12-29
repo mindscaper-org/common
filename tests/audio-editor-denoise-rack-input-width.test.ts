@@ -7,6 +7,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createEffect } from '../src/common/editor/effects.js';
 import { createAiDenoiseNode, prepareAiDenoise } from '../src/common/editor/engine/ai-denoise-runtime.ts';
 import { effectGraphKey } from '../src/common/editor/engine/effect-rack-node-registry.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const scope of ['clip', 'track', 'group'] as const) test(`AI denoising prepares the input before and after a ${scope} reverb`, async context => {
 	// Isolate the authenticated stream transport, without substituting any DSP or
@@ -31,7 +32,7 @@ for (const scope of ['clip', 'track', 'group'] as const) test(`AI denoising prep
 		Reflect.set(ctx, 'state', 'closed'); ctx.dispatchEvent(new Event('statechange'));
 		for (const port of ports) port.close();
 		for (const [key, descriptor] of descriptors) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });

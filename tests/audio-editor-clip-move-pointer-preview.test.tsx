@@ -8,6 +8,7 @@ import { createTimelineProjectIndex } from '../src/common/editor/design-system-a
 import { NEW_AUDIO_TRACK_DROP_TARGET } from '../src/common/editor/ui/timeline/constants.ts';
 import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTimelinePointerMove.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const capturedSelection of [false, true]) {
 	test(`new-track drag previews the whole ${capturedSelection ? 'captured selection' : 'group'} below existing tracks when its lower clip is grabbed`, async () => {
@@ -191,8 +192,7 @@ async function mountMovePreview({ capturedSelection = false, linkedAv = false, r
 		async cleanup() {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of priorGlobals) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();

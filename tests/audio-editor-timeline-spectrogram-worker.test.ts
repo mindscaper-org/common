@@ -7,6 +7,7 @@ import { createSpectrogramSampleViews } from '../src/common/editor/spectrogram-s
 import { pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../src/common/editor/pffft-spectrogram.js';
 import { analyzeTimelineSpectrogramTileInWorker } from '../src/common/editor/timeline-spectrogram-worker-client.ts';
 import type { OneShotWorkerPort } from '../src/common/editor/one-shot-worker-task.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('timeline spectrum worker preserves exact spectral columns and FFT context', async () => {
 	const channel = Float32Array.from({ length: 4_000 }, (_, index) => Math.sin(index / 8));
@@ -157,16 +158,13 @@ class TestSpectrumWorker implements OneShotWorkerPort {
 function installWorkers(context: TestContext): TestSpectrumWorker[] {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const workers: TestSpectrumWorker[] = [];
-	const workerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: class extends TestSpectrumWorker {
 		constructor() {
 			super();
 			workers.push(this);
 		}
 	} });
-	context.after(() => {
-		if (workerDescriptor) Object.defineProperty(globalThis, 'Worker', workerDescriptor);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	return workers;
 }

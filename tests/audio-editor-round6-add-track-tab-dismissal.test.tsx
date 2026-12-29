@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { ContainerAddTrackFlyout } from '../src/common/editor/ui/timeline/TimelineFlyouts.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const target of ['inside', 'outside'] as const) for (const shiftKey of [false, true]) {
 	test(`Add track Tab preserves the browser origin: ${target}, Shift ${shiftKey}`, async context => {
 		context.mock.timers.enable({ apis: ['setTimeout'] });
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -58,8 +59,7 @@ for (const target of ['inside', 'outside'] as const) for (const shiftKey of [fal
 			await act(async () => { root.unmount(); });
 			context.mock.timers.reset();
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

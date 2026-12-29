@@ -13,6 +13,7 @@ import {
 	installStaleBuildDetection,
 	staleBuildSnapshot,
 } from '../src/common/offline/stale-build-runtime.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const RUNNING_MODULE = 'https://soundscaper.org/assets/index-D6uVhEs0.js';
 const RETIRED_CHUNK = new TypeError(
@@ -37,7 +38,7 @@ function harness() {
 	const actEnvironment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
 	// The dialog is a .jsx module, which compiles to the classic runtime here.
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
 	const reloads: number[] = [];
@@ -65,8 +66,7 @@ function harness() {
 		async close(): Promise<void> {
 			if (root) await act(async () => { root?.unmount(); });
 			actEnvironment.IS_REACT_ACT_ENVIRONMENT = priorActEnvironment;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			teardown();
 			dom.restore();
 		},

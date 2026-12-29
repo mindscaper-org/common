@@ -17,6 +17,7 @@ import { normalizeVideoVisualPresetV1 } from '../src/common/editor/video-visual-
 import { reviewedVideoProjectCustody, currentReviewedVideoProject } from './helpers/reviewed-video-project-custody.ts';
 import { reopenVisualAuthoringArchive } from './helpers/framescaper-visual-authoring-archive-custody.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['body', 'retained', 'deliberate'] as const) {
 	test(`production ${kind} preset removal ${focusMode === 'deliberate' ? 'preserves deliberate focus' : `recovers its picker from ${focusMode}`}`, async () => {
@@ -24,7 +25,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['b
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let project: Record<string, unknown> = {
@@ -74,8 +75,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['b
 			assert.equal(picker.ownerDocument.activeElement === (focusMode === 'deliberate' ? other : picker), true);
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();
 		}

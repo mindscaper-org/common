@@ -8,6 +8,7 @@ import ClipEffectRack from '../src/common/editor/ui/inspector/ClipEffectRack.tsx
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createEffect } from '../src/common/editor/effects.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('the embedded clip rack exports its macro through the desktop save service', async context => {
 	const dom = new JSDOM('<div id="editor"></div>', { pretendToBeVisual: true });
@@ -33,7 +34,7 @@ test('the embedded clip rack exports its macro through the desktop save service'
 	context.after(async () => {
 		await act(async () => root.unmount()); dom.window.close();
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	const project = createCurrentAudioEditorProject({

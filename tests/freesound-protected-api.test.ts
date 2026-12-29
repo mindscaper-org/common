@@ -24,6 +24,7 @@ import {
 	MAX_FREESOUND_UPLOAD_BYTES,
 } from '../functions/api/freesound/_shared/protected-handlers.ts';
 import { MemoryFreesoundOAuthRepository } from './helpers/freesound-oauth-memory-repository.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const NOW = Date.UTC(2026, 8, 22, 12, 0, 0);
 const SESSION_TOKEN = 's'.repeat(43);
@@ -283,7 +284,7 @@ test('raw uploads use a canonical encoded filename and become one server-owned m
 	let multipart = '';
 	let upstreamHeaders = new Headers();
 	let fixedLength = 0;
-	const priorFixedLength = Object.getOwnPropertyDescriptor(globalThis, 'FixedLengthStream');
+	const restoreFixedLengthStream = captureTestProperty(globalThis, 'FixedLengthStream');
 	class TestFixedLengthStream {
 		readonly readable: ReadableStream<Uint8Array>;
 		readonly writable: WritableStream<Uint8Array>;
@@ -317,8 +318,7 @@ test('raw uploads use a canonical encoded filename and become one server-owned m
 			},
 		});
 	} finally {
-		if (priorFixedLength) Object.defineProperty(globalThis, 'FixedLengthStream', priorFixedLength);
-		else Reflect.deleteProperty(globalThis, 'FixedLengthStream');
+		restoreFixedLengthStream();
 	}
 
 	assert.equal(response.status, 201);

@@ -12,6 +12,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/AudioEditorMacroManagerDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('an actual full macro library retains its import refusal instead of announcing success', async () => {
 	const initial = createInitialEffectMacroLibrary({ schemaVersion: 1, defaultsInitialized: true,
@@ -25,7 +26,7 @@ test('an actual full macro library retains its import refusal instead of announc
 	Object.assign(globalThis.window, { getComputedStyle: () => ({ display: '', visibility: '' }) });
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
@@ -49,6 +50,6 @@ test('an actual full macro library retains its import refusal instead of announc
 	} finally {
 		await library.flush(); await act(async () => root.unmount()); dom.restore();
 		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 });

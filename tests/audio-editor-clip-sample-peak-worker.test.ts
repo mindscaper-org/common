@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Worker as NodeWorker } from 'node:worker_threads';
 import { analyzeClipNormalizationChannels } from '../src/common/editor/controller/clip-video/internal/clip-normalization-analysis.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type WorkerEvent = { data?: unknown; error?: unknown; message?: string };
 type Listener = (event: WorkerEvent) => void;
@@ -42,12 +43,12 @@ class StreamingWorker {
 }
 
 async function withWorker(operation: () => Promise<void>) {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	StreamingWorker.instances = []; StreamingWorker.afterChunk = null;
 	Reflect.set(globalThis, 'Worker', StreamingWorker);
 	try { await operation(); }
 	finally {
-		if (descriptor) Object.defineProperty(globalThis, 'Worker', descriptor); else Reflect.deleteProperty(globalThis, 'Worker');
+		restoreWorker();
 		for (const worker of StreamingWorker.instances) worker.terminate();
 		await Promise.all(StreamingWorker.instances.map(worker => worker.termination));
 		StreamingWorker.afterChunk = null;

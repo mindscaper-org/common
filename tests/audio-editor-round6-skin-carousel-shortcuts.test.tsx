@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import SkinCarousel from '../src/common/editor/ui/skins/SkinCarousel.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const variant of [
 	{ key: 'End', ctrlKey: true }, { key: 'Home', metaKey: true },
@@ -41,8 +42,7 @@ for (const variant of [
 	} finally {
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of globals) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		dom.restore();
 	}

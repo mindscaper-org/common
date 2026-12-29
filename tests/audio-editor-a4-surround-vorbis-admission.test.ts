@@ -9,16 +9,16 @@ import { oggPageCrc } from '../src/common/editor/ogg-page-crc.ts';
 import { surroundVorbisFixture, surroundVorbisReference } from './helpers/surround-vorbis-fixture.ts';
 import { prepareStreamedAudioImport, type PreparedStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const WEBKIT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15';
 
 async function withBackend<Value>(userAgent: string, operation: () => Promise<Value>): Promise<Value> {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent } });
 	try { return await operation();
 	} finally {
-		if (previous) Object.defineProperty(globalThis, 'navigator', previous);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 }
 

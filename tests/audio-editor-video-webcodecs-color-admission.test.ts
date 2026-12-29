@@ -8,14 +8,15 @@ import { createVideoExactPictureExportFrameSource } from '../src/common/editor/v
 import { executeVideoKeyframeMediabunnyEncoder, type VideoKeyframeMediabunnyExecutionDependencies } from '../src/common/editor/video-keyframe-mediabunny-execution.ts';
 import { encodeVideoKeyframeOfflineVideo } from '../src/common/editor/ui/video-keyframe-offline-video-export.ts';
 import { exportFixture, harnessDependencies, encodedResult, RATE, SOURCE_ID } from './helpers/video-keyframe-offline-export-harness.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const space of ['srgb', 'rec709'] as const) {
 	test(`offline keyed admission carries ${space} through the actual encoder request`, async () => {
 		const fixture = await exportFixture();
 		const events: string[] = [];
 		const base = harnessDependencies(events);
-		const encoder = Object.getOwnPropertyDescriptor(globalThis, 'VideoEncoder');
-		const frame = Object.getOwnPropertyDescriptor(globalThis, 'VideoFrame');
+		const restoreVideoEncoder = captureTestProperty(globalThis, 'VideoEncoder');
+		const restoreVideoFrame = captureTestProperty(globalThis, 'VideoFrame');
 		Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: class {} });
 		Object.defineProperty(globalThis, 'VideoFrame', { configurable: true, value: class {} });
 		try {
@@ -29,8 +30,8 @@ for (const space of ['srgb', 'rec709'] as const) {
 				return encodedResult();
 			} });
 		} finally {
-			if (encoder) Object.defineProperty(globalThis, 'VideoEncoder', encoder); else Reflect.deleteProperty(globalThis, 'VideoEncoder');
-			if (frame) Object.defineProperty(globalThis, 'VideoFrame', frame); else Reflect.deleteProperty(globalThis, 'VideoFrame');
+			restoreVideoEncoder();
+			restoreVideoFrame();
 		}
 	});
 }

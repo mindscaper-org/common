@@ -7,6 +7,7 @@ import { NativePluginRealtimeProcessor } from '../../src/common/editor/native-pl
 import { acceptNativePluginPortOffer, createNativePluginEffectNode, registerNativePluginRuntimeIdentity,
 	releaseNativePluginRuntime } from '../../src/common/editor/native-plugin-realtime-node.js';
 import type { NativePluginParameterDescriptor } from '../../src/common/editor/ui/dialogs/native-plugin-parameter-runtime.ts';
+import { captureTestProperty } from './test-property-override.ts';
 
 interface Message { readonly data: unknown }
 class Port {
@@ -46,7 +47,7 @@ export async function nativeParameterHostCustody(context: TestContext, options: 
 	renderer.on('message', ({ data }) => {
 		if (data && typeof data === 'object' && 'kind' in data && data.kind === 'configured') configuredResolve?.();
 	});
-	const previousNode = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	let processor: Processor | undefined;
 	class RuntimeNode {
 		readonly processor: Processor;
@@ -104,8 +105,7 @@ export async function nativeParameterHostCustody(context: TestContext, options: 
 			renderer.postMessage({ protocolVersion: 1, kind: 'close', reason: 'editor-shutdown' });
 			await handle.completion;
 		} finally {
-			if (previousNode) Object.defineProperty(globalThis, 'AudioWorkletNode', previousNode);
-			else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+			restoreAudioWorkletNode();
 		}
 	};
 	context.after(dispose);

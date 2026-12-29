@@ -8,6 +8,7 @@ import { AudioDevicesFlyout } from '../src/common/editor/ui/toolbar/AudioDevices
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperAudioHostRuntime, type SoundscaperAudioHostController } from '../src/common/editor/ui/soundscaper-audio-host-runtime.ts';
 import type { SoundscaperNativeServicesBridge } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const uiController = { actions: { audioDevices: {}, recording: {} } };
 test('privacy-redacted device names remain empty in the domain and receive translated fallback labels in Audio setup', async () => {
@@ -49,9 +50,9 @@ test('a real native session device-loss event has localized primary guidance and
 });
 
 function render(element: React.ReactNode): string {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try { return renderToStaticMarkup(element); } finally {
-		if (previous) Object.defineProperty(globalThis, 'React', previous); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }

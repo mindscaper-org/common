@@ -6,9 +6,10 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MixerTelemetryMeters } from '../src/common/editor/ui/workspace/MixerTelemetryMeters.tsx';
 import type { StripMeterSnapshot } from '../src/common/editor/production-audio/strip-meter-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function renderedMeter(peaks: readonly number[], strip: StripMeterSnapshot['strip'] = { kind: 'track', id: 'track' }) {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		const dbfs = 20 * Math.log10(Math.max(...peaks));
@@ -22,8 +23,7 @@ function renderedMeter(peaks: readonly number[], strip: StripMeterSnapshot['stri
 			targetId: strip.kind === 'master' ? '' : strip.id,
 		}));
 	} finally {
-		if (prior) Object.defineProperty(globalThis, 'React', prior);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }
 

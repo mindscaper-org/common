@@ -12,6 +12,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const sampleRate = 1000;
 const pcm = Float32Array.from({ length: 6500 }, (_, frame) =>
@@ -35,8 +36,8 @@ async function nativeResponse(source: Float32Array, auditionBandId: string | nul
 }
 
 test('EQ worker renders a preview-only band at the source rate without changing Apply', async () => {
-	const previousHandler = Object.getOwnPropertyDescriptor(globalThis, 'onmessage');
-	const previousPost = Object.getOwnPropertyDescriptor(globalThis, 'postMessage');
+	const restoreOnmessage = captureTestProperty(globalThis, 'onmessage');
+	const restorePostMessage = captureTestProperty(globalThis, 'postMessage');
 	const received: Array<Readonly<{ type?: string; channels?: Float32Array[] }>> = [];
 	Object.defineProperty(globalThis, 'postMessage', { configurable: true, value: (data: typeof received[number]) => { received.push(data); } });
 	try {
@@ -55,10 +56,8 @@ test('EQ worker renders a preview-only band at the source rate without changing 
 		equalPcm(received[0]?.channels?.[0], (await nativeResponse(pcm.subarray(0, 3000), 'outside')).subarray(500));
 		equalPcm(received[1]?.channels?.[0], (await nativeResponse(pcm.subarray(0, 3000), null)).subarray(500));
 	} finally {
-		if (previousHandler) Object.defineProperty(globalThis, 'onmessage', previousHandler);
-		else Reflect.deleteProperty(globalThis, 'onmessage');
-		if (previousPost) Object.defineProperty(globalThis, 'postMessage', previousPost);
-		else Reflect.deleteProperty(globalThis, 'postMessage');
+		restoreOnmessage();
+		restorePostMessage();
 	}
 });
 

@@ -7,14 +7,12 @@ import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts'
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('prefix inventory seeks across IndexedDB pages and delivers only keys in the exact prefix', async (context) => {
-	const previousRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+	const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	context.after(() => {
-		if (previousRange) Object.defineProperty(globalThis, 'IDBKeyRange', previousRange);
-		else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-	});
+	context.after(restoreIDBKeyRange);
 	const raw = createInstrumentedIndexedDB();
 	const databaseName = context.name;
 	const database = await openDatabase(raw as unknown as IDBFactory, databaseName);

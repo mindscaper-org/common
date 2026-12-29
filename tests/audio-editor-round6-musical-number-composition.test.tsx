@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import { MusicalTimelineControls } from '../src/common/editor/ui/toolbar/MusicalTimelineControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const field of [
 	{ name: 'tempo', selector: '[data-action-id="playback-bpm"]', saved: '120', draft: '130', next: '140', change: { bpm: { num: 130, den: 1 } } },
 	{ name: 'signature numerator', selector: '[data-action-id="playback-time-signature"]', saved: '4', draft: '5', next: '7', change: { numerator: 5 } },
 ] as const) for (const key of ['Enter', 'Escape']) test(`musical ${field.name} drafts retain native composing ${key}`, async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -53,8 +54,7 @@ for (const field of [
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

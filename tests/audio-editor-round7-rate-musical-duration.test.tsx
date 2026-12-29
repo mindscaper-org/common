@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const effect of [
 	{ type: 'audacity-change-tempo', parameter: 'tempoPercent' },
@@ -17,8 +18,8 @@ for (const effect of [
 ] as const) for (const originSeconds of [0, 4, 2]) {
 	test(`${effect.type} desired musical duration measures from its ${originSeconds}s selected interval`, async () => {
 		const dom = installReactTestDom();
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-		const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+		const restoreReact = captureTestProperty(globalThis, 'React');
+		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -69,8 +70,8 @@ for (const effect of [
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
-			if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreReact();
+			restoreMutationObserver();
 			dom.restore();
 		}
 

@@ -11,6 +11,7 @@ import { SourceReadRepository } from '../src/common/editor/storage/source-read-r
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 /** These fixtures exercise real worker checksums; encode/decode are outside their admitted route. */
 class ChecksumOnlyCodec extends WavPackCodecClient {
@@ -46,7 +47,7 @@ test('actual WavPack checksum worker cancellation stays local at the client boun
 	const work = new Set<Promise<void>>();
 	const workers: Transport[] = [], clients: WavPackCodecClient[] = [];
 	const slots = new Map<WavPackCodecClient, { ready: ReturnType<typeof deferred>; worker?: Transport }>();
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	class Transport extends EventTarget {
 		readonly held = deferred();
 		hold = false;
@@ -82,7 +83,7 @@ test('actual WavPack checksum worker cancellation stays local at the client boun
 		for (const client of clients) client.close();
 		for (const worker of workers) worker.release();
 		await Promise.all([...work]);
-		if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self');
+		restoreSelf();
 	});
 	await import('../src/common/editor/wavpack/worker.js');
 	function client(hold = false) {

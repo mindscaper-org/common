@@ -7,10 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { TrackFolderRow } from '../src/common/editor/ui/timeline/TrackFolderRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('folder rename retains the native text context menu and its draft', async () => {
 	const dom = installReactTestDom();
-	const oldAct = Object.getOwnPropertyDescriptor(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+	const restoreIS_REACT_ACT_ENVIRONMENT = captureTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
 	Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { configurable: true, value: true });
 	const root = createRoot(dom.container as unknown as Element);
 	const row = { id: 'folder', name: 'Folder', domId: 'folder-row', level: 1, posInSet: 1,
@@ -37,8 +38,7 @@ void test('folder rename retains the native text context menu and its draft', as
 		assert.deepEqual(menus, [['folder', { x: 20, y: 40 }]]);
 	} finally {
 		await act(async () => root.unmount());
-		if (oldAct) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', oldAct);
-		else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+		restoreIS_REACT_ACT_ENVIRONMENT();
 		dom.restore();
 	}
 });

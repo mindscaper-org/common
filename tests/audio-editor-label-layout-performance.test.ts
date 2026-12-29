@@ -8,9 +8,10 @@ import {
 	type TimelineLabelRange,
 } from '../src/common/editor/ui/timeline/label-design-geometry.ts';
 import { createTimelineLabelTrackHeightReader } from '../src/common/editor/ui/timeline/label-track-height-reader.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function installMeasurementDocument() {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const restoreDocument = captureTestProperty(globalThis, 'document');
 	const fonts = new EventTarget();
 	let measurements = 0;
 	let width = 20;
@@ -21,8 +22,7 @@ function installMeasurementDocument() {
 	return {
 		fonts, count: () => measurements, setWidth(value: number) { width = value; },
 		restore() {
-			if (prior) Object.defineProperty(globalThis, 'document', prior);
-			else Reflect.deleteProperty(globalThis, 'document');
+			restoreDocument();
 		},
 	};
 }

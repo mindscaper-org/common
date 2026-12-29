@@ -8,6 +8,7 @@ import { enablePlaybackMeterDemand, readPlaybackMeterDemand } from '../src/commo
 import { observePlaybackMeterVisibility } from '../src/common/editor/ui/usePlaybackMeterVisibility.ts';
 import { MixerTelemetryMeters } from '../src/common/editor/ui/workspace/MixerTelemetryMeters.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const strip = { kind: 'track', id: 'track' } as const;
 const key = canonicalStripRefKey(strip);
@@ -127,6 +128,5 @@ class FakeObserver {
 }
 
 function restore(key: string, descriptor: PropertyDescriptor | undefined): void {
-	if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-	else Reflect.deleteProperty(globalThis, key);
+	restoreTestProperty(globalThis, key, descriptor);
 }

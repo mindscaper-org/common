@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { TelemetryPlayhead } from '../src/common/editor/ui/timeline/TimelineOverlayComponents.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const pointerType of ['pen', 'mouse']) test(`a primary ${pointerType} cannot replace an active touch playhead scrub`, async () => {
 	const dom = installReactTestDom();
@@ -69,8 +70,7 @@ for (const pointerType of ['pen', 'mouse']) test(`a primary ${pointerType} canno
 	} finally {
 		await act(async () => { root.unmount(); });
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		dom.restore();
 	}

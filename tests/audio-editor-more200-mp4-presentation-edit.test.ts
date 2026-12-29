@@ -4,14 +4,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { editedM4aFixture } from './helpers/ordinary-tail-m4a-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function withNativeCapability(body: () => Promise<void>): Promise<void> {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'AudioDecoder');
+	const restoreAudioDecoder = captureTestProperty(globalThis, 'AudioDecoder');
 	Object.defineProperty(globalThis, 'AudioDecoder', { configurable: true, value: class {
 		static isConfigSupported(config: AudioDecoderConfig) { return Promise.resolve({ supported: true, config }); }
 	} });
 	try { await body(); } finally {
-		if (previous) Object.defineProperty(globalThis, 'AudioDecoder', previous); else Reflect.deleteProperty(globalThis, 'AudioDecoder');
+		restoreAudioDecoder();
 	}
 }
 

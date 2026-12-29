@@ -8,14 +8,15 @@ import AudioEditorMenuBar from '../src/common/editor/ui/AudioEditorMenuBar.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { DIRECT_ENABLED_MENU_ITEM_SELECTOR, DIRECT_MENU_ITEM_SELECTOR } from '../src/common/editor/ui/application-menu-items.jsx';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const keyboard of [false, true]) test(`an already-open Edit menu reflects an import completing after ${keyboard ? 'keyboard' : 'pointer'} opening`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const frames = new Map<number, FrameRequestCallback>();
 	let frameId = 0;
@@ -64,10 +65,8 @@ for (const keyboard of [false, true]) test(`an already-open Edit menu reflects a
 	} finally {
 		await act(async () => { root.unmount(); });
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-		if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreReact();
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

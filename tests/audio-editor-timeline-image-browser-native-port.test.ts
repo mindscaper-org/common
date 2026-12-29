@@ -7,10 +7,11 @@ import { deferred } from './helpers/async-test-control.ts';
 import {
 	openFramescaperBrowserNativeImageV1,
 } from '../src/common/editor/timeline-image-browser-native-port.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('ImageDecoder reuses the dimensions probe when frame zero is cached', async (context) => {
-	const decoderDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
-	const canvasDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
+	const restoreImageDecoder = captureTestProperty(globalThis, 'ImageDecoder');
+	const restoreOffscreenCanvas = captureTestProperty(globalThis, 'OffscreenCanvas');
 	let decodeCalls = 0;
 	let closedFrames = 0;
 	class FakeImageDecoder {
@@ -54,10 +55,8 @@ test('ImageDecoder reuses the dimensions probe when frame zero is cached', async
 		configurable: true, value: FakeOffscreenCanvas,
 	});
 	context.after(() => {
-		if (decoderDescriptor) Object.defineProperty(globalThis, 'ImageDecoder', decoderDescriptor);
-		else Reflect.deleteProperty(globalThis, 'ImageDecoder');
-		if (canvasDescriptor) Object.defineProperty(globalThis, 'OffscreenCanvas', canvasDescriptor);
-		else Reflect.deleteProperty(globalThis, 'OffscreenCanvas');
+		restoreImageDecoder();
+		restoreOffscreenCanvas();
 	});
 
 	const session = await openFramescaperBrowserNativeImageV1({
@@ -90,7 +89,7 @@ test('ImageDecoder reuses the dimensions probe when frame zero is cached', async
  */
 test('a decode cancelled after the bitmap resolves still closes it', async (context) => {
 	const decoderDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
-	const bitmapDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+	const restoreCreateImageBitmap = captureTestProperty(globalThis, 'createImageBitmap');
 	let closedBitmaps = 0;
 	const controller = new AbortController();
 	Reflect.deleteProperty(globalThis, 'ImageDecoder');
@@ -108,8 +107,7 @@ test('a decode cancelled after the bitmap resolves still closes it', async (cont
 	});
 	context.after(() => {
 		if (decoderDescriptor) Object.defineProperty(globalThis, 'ImageDecoder', decoderDescriptor);
-		if (bitmapDescriptor) Object.defineProperty(globalThis, 'createImageBitmap', bitmapDescriptor);
-		else Reflect.deleteProperty(globalThis, 'createImageBitmap');
+		restoreCreateImageBitmap();
 	});
 
 	await assert.rejects(openFramescaperBrowserNativeImageV1({

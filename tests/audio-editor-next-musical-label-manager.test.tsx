@@ -14,6 +14,7 @@ import { createClipboardCustody, clipboardDocument, clipboardProject } from './h
 import { assertEditedAudioArchiveCustody } from './helpers/edited-audio-archive-custody.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Controller = Awaited<ReturnType<typeof createClipboardCustody>>['controller'];
 type Fixture = ReturnType<typeof mountControllerDataDom>;
@@ -47,7 +48,7 @@ for (const projected of [false, true]) test(`Manage labels resolves authored mus
 	const before = clipboardProject(controller.project), history = structuredClone(controller.getSnapshot().history);
 	assert.deepEqual(clipboardDocument(before), clipboardDocument(original), 'the exact musical document survives actual Scape admission');
 	const fixture = mountControllerDataDom();
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	try {
 		await fixture.render(<Manager controller={controller} fixture={fixture} projected={projected} />);
@@ -70,7 +71,7 @@ for (const projected of [false, true]) test(`Manage labels resolves authored mus
 		}
 	} finally {
 		try { await fixture.dispose(); } finally {
-			if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreMutationObserver();
 		}
 	}
 });

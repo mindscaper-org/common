@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import TranscriptEditingPanel from '../src/common/editor/ui/workspace/TranscriptEditingPanel.tsx';
 import type { TranscriptEditingWord } from '../src/common/editor/transcript-editing.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function mountPanel(context: TestContext, text: readonly string[]) {
 	const dom = new JSDOM('<div id="editor"></div>', { pretendToBeVisual: true });
@@ -21,7 +22,7 @@ async function mountPanel(context: TestContext, text: readonly string[]) {
 	context.after(async () => {
 		await act(async () => root.unmount()); dom.window.close();
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	const project = { id: 'transcript-focus', revision: 0, sampleRate: 48_000 };

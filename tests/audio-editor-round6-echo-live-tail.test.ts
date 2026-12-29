@@ -10,6 +10,7 @@ import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-type
 import { nativeRackEffectCommit, supportsLiveRackEffectGesture } from '../src/common/editor/ui/inspector/live-rack-effect-gesture.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface EchoProcessor {
 	readonly tailFrames: number;
@@ -79,7 +80,7 @@ test('an ordinary committed Echo field uses one gesture with all current paramet
 });
 
 test('the real rack engine adopts Echo Decay with the existing worklet message and keeps geometry rebuilds', async () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, writable: true, value: MockAudioWorkletNode });
 	const context = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as AudioContext, meterInterval: 1000 });
@@ -110,7 +111,6 @@ test('the real rack engine adopts Echo Decay with the existing worklet message a
 		assert.equal(node.messages.length, 1);
 	} finally {
 		await engine.dispose();
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	}
 });

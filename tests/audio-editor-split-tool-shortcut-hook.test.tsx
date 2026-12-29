@@ -6,6 +6,7 @@ import React, { act, useRef } from 'react';
 
 import { useSplitToolShortcut } from '../src/common/editor/ui/timeline/useSplitToolShortcut.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type ShortcutEvent = KeyboardEvent & { readonly relatedTarget?: EventTarget | null };
 type Listener = EventListenerOrEventListenerObject;
@@ -182,8 +183,8 @@ test('Split Tool requires an open project and deactivates persistent and momenta
 
 function captureGlobalEvents() {
 	const listeners = new Map<string, Set<Listener>>();
-	const addDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
-	const removeDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
+	const restoreAddEventListener = captureTestProperty(globalThis, 'addEventListener');
+	const restoreRemoveEventListener = captureTestProperty(globalThis, 'removeEventListener');
 	Object.defineProperty(globalThis, 'addEventListener', {
 		configurable: true,
 		value: (type: string, listener: Listener) => {
@@ -204,10 +205,8 @@ function captureGlobalEvents() {
 			}
 		},
 		restore() {
-			if (addDescriptor) Object.defineProperty(globalThis, 'addEventListener', addDescriptor);
-			else Reflect.deleteProperty(globalThis, 'addEventListener');
-			if (removeDescriptor) Object.defineProperty(globalThis, 'removeEventListener', removeDescriptor);
-			else Reflect.deleteProperty(globalThis, 'removeEventListener');
+			restoreAddEventListener();
+			restoreRemoveEventListener();
 		},
 	};
 }

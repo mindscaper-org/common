@@ -11,6 +11,7 @@ import {
 	type DesktopNativeTierControls,
 } from '../src/common/editor/ui/desktop-host-menu.ts';
 import { organizeNativePreferences } from '../src/common/editor/ui/local-processing-menus.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function snapshot(overrides: Partial<DesktopNativeTierControls> = {}): DesktopNativeTierControls {
 	return Object.freeze({
@@ -142,8 +143,7 @@ test('a browser renderer build omits the desktop MCP menu row', () => {
 		});
 		assert.equal(menus.tools[0]?.items?.some(({ id }) => id === 'desktop-mcp-connection'), false);
 	} finally {
-		if (previous) Object.defineProperty(globalThis, key, previous);
-		else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, previous);
 	}
 });
 

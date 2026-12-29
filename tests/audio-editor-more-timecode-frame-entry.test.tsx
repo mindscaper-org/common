@@ -8,14 +8,15 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { COMPONENT_COPY } from '../vendor/audacity-design-system/components/src/component-copy.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 for (const [format, value, expected] of [
 	['film frames (24fps)', '24', 48_000], ['PAL frames (25 fps)', '25', 48_000],
 	['CDDA frames (75 fps)', '75', 48_000], ['NTSC frames (29.97 fps)', '30', 48_048],
 	['hh:mm:ss + frames (24fps)', '00:00:01:12', 72_000],
 ] as const) test(`MP61: Generate Tone interprets ${value} in ${format}`, async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -46,8 +47,8 @@ for (const [format, value, expected] of [
 		assert.equal(frames, expected);
 	} finally {
 		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
-		if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreReact();
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

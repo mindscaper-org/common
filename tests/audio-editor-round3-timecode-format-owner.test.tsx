@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
 import TimeCodeFormatControl from '../src/common/editor/ui/toolbar/TimeCodeFormatControl.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const scenario of ['format', 'search', 'delegated-format'] as const) test(scenario === 'format'
 	? 'a pointer-opened time format popup retires digit editing before its arrows can change the value'
@@ -15,7 +16,7 @@ for (const scenario of ['format', 'search', 'delegated-format'] as const) test(s
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
 	} });
@@ -76,8 +77,7 @@ for (const scenario of ['format', 'search', 'delegated-format'] as const) test(s
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

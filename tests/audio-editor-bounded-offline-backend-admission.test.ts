@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { admitsBoundedOfflineBackend } from '../src/common/editor/engine/bounded-offline-backend-admission.ts';
 import { createAudioEditorEngine } from '../src/common/editor/engine/runtime-class.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const chromium = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36';
 const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0';
@@ -35,7 +36,7 @@ test('WebKit, iOS wrappers, contradictory and unknown identities retain realtime
 });
 
 test('the owning render method gates offline windows without changing pure graph admission', async () => {
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	try {
 		for (const [identity, admitted] of [[chromium, true], [firefox, true], [safari, false], ['unknown', false]] as const) {
 			Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: identity } });
@@ -58,7 +59,6 @@ test('the owning render method gates offline windows without changing pure graph
 			} finally { await engine.dispose(); }
 		}
 	} finally {
-		if (original) Object.defineProperty(globalThis, 'navigator', original);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 });

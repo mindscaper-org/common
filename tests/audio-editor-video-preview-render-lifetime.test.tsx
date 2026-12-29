@@ -7,6 +7,7 @@ import { useVideoPreviewRenderLifetime } from '../src/common/editor/ui/workspace
 import { invalidateEnginePlayhead } from '../src/common/editor/engine/playhead-discontinuity.ts';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
 import { deferred, settle } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('mounted compositor replacement joins the actual held exact frame and Session before disposing GPU resources or opening a new generation', async () => {
 	const held = deferred<void>(), session = deferred<void>(); let engine = {}, creates = 0, disposes = 0, signal!: AbortSignal;
@@ -110,7 +111,7 @@ test('a mounted generation captures its own Session retirement method before the
 test('an observer setup failure retires the captured generation before asynchronous GPU creation and uses only the fixed failure callback', async () => {
 	let creates = 0, failures = 0, disconnects = 0, traps = 0;
 	const reason = new Proxy({}, { get() { traps++; throw Error('get'); }, getPrototypeOf() { traps++; throw Error('prototype'); }, getOwnPropertyDescriptor() { traps++; throw Error('descriptor'); } });
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class {
 		observe() { throw reason; } disconnect() { disconnects++; }
 	} });
@@ -127,5 +128,5 @@ test('an observer setup failure retires the captured generation before asynchron
 	try { mounted = await mountPhotoImportUi(() => <Boundary><View /></Boundary>); await act(async () => { await settle(); });
 		assert.equal(creates, 0); assert.equal(disconnects, 1); assert.equal(failures, 1); assert.equal(traps, 0);
 	} finally { if (mounted) await mounted.dispose(); await settle();
-		if (prior) Object.defineProperty(globalThis, 'ResizeObserver', prior); else Reflect.deleteProperty(globalThis, 'ResizeObserver'); }
+		restoreResizeObserver(); }
 });

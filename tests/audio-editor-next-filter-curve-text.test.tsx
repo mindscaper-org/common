@@ -8,13 +8,14 @@ import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEq
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { installResponsivenessTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const draft of ['100:', '100:6:9']) {
 	test(`an incomplete or extra EQ coordinate ${draft} leaves the authored curve intact`, async () => {
 		const original = [{ frequency: 100, gain: 6 }];
 		let authored: readonly FilterCurvePoint[] = original;
 		const dom = installResponsivenessTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const root = createRoot(dom.container as unknown as Element);
 		try {
@@ -32,7 +33,7 @@ for (const draft of ['100:', '100:6:9']) {
 			assert.deepEqual(authored, [{ frequency: 100, gain: 3 }, { frequency: 1000, gain: -6 }]);
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

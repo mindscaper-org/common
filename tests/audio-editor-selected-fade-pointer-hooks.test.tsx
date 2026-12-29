@@ -12,6 +12,7 @@ import { useTimelinePointerFinish } from '../src/common/editor/ui/timeline/useTi
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Kind = 'length' | 'shape';
 type Preview = { readonly previews: readonly { readonly clipId: string; readonly trackId: string; readonly fadeInFrames?: number; readonly fadeOutFrames?: number; readonly fadeInShape?: number }[] } | null;
@@ -217,7 +218,7 @@ async function mountTimeline(kind: Kind, locked = false) {
 		cleanup: async () => {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of previous) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		},

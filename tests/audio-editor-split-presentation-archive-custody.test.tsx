@@ -17,6 +17,7 @@ import { validateFramescaperProject, type FramescaperProject } from '../src/fram
 import { framescaperPublishedProject } from './helpers/framescaper-controller-project-fixture.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function authored(project: FramescaperProject) {
 	const { revision: _revision, updatedAt: _updatedAt, selection: _selection, ...document } = project;
@@ -47,7 +48,7 @@ test('real visual Inspector opacity survives half-Title Split, history and fresh
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const root = createRoot(dom.container as unknown as Element);
 	let pending: Promise<unknown> | undefined;
@@ -116,7 +117,6 @@ test('real visual Inspector opacity survives half-Title Split, history and fresh
 	} finally {
 		await act(async () => { await pending; root.unmount(); });
 		dom.restore(); globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 	}
 });

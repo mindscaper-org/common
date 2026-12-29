@@ -10,6 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, undoSoundscaperProjectCommand, redoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 import { createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const change of ['none', 'rename', 'undo', 'undo-and-redo'] as const) {
 	test(`track height finish respects native ${change} during its held resize`, async () => {
@@ -76,7 +77,7 @@ for (const change of ['none', 'rename', 'undo', 'undo-and-redo'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		}

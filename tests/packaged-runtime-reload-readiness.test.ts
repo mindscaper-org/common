@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
 	waitForPackagedRuntimeProductPage,
 } from './browser/helpers/packaged-runtime-coverage.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('packaged coverage discovers its product only after the initial save releases beforeunload', async () => {
 	let releaseReadiness!: () => void;
@@ -15,8 +16,8 @@ test('packaged coverage discovers its product only after the initial save releas
 		url: () => 'soundscaper-app://bundle/',
 		async waitForFunction(predicate: () => boolean, _argument: undefined, options: { timeout: number }) {
 			readinessTimeout = options.timeout;
-			const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-			const previousDispatch = Object.getOwnPropertyDescriptor(globalThis, 'dispatchEvent');
+			const restoreDocument = captureTestProperty(globalThis, 'document');
+			const restoreDispatchEvent = captureTestProperty(globalThis, 'dispatchEvent');
 			let blockUnload = false;
 			try {
 				Object.defineProperty(globalThis, 'document', {
@@ -45,10 +46,8 @@ test('packaged coverage discovers its product only after the initial save releas
 				blockUnload = false;
 				assert.equal(predicate(), true, 'a completed save may be reloaded');
 			} finally {
-				if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
-				else Reflect.deleteProperty(globalThis, 'document');
-				if (previousDispatch) Object.defineProperty(globalThis, 'dispatchEvent', previousDispatch);
-				else Reflect.deleteProperty(globalThis, 'dispatchEvent');
+				restoreDocument();
+				restoreDispatchEvent();
 			}
 			await readiness;
 		},

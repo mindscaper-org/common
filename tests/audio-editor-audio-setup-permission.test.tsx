@@ -10,6 +10,7 @@ import { workspaceErrorMessage } from '../src/common/editor/ui/workspace/workspa
 import { createAudioEditorController, createMockStream, createMockTrack, createProjectStore,
 	createRecordingEngine, createFfmpegStub } from './helpers/audio-editor-recording-controller-harness.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -78,7 +79,7 @@ async function withAudioSetup(name: string, options: OptionsUnderTest, verify: (
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let hardwareRequests = 0;
@@ -168,8 +169,7 @@ async function withAudioSetup(name: string, options: OptionsUnderTest, verify: (
 	} finally {
 		await act(async () => root.unmount());
 		await controller.dispose();
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

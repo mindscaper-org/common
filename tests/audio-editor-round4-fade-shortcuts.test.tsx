@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import { ClipFadeOverlays } from '../src/common/editor/ui/timeline/ClipFadeOverlays.tsx';
 import type { ClipFadeChanges } from '../src/common/editor/ui/timeline/ClipFadeOverlays.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const shape of [false, true]) {
 	test(`${shape ? 'shape' : 'duration'} fade handles claim only their own keyboard commands`, async context => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		const priorKeyboardEvent = Object.getOwnPropertyDescriptor(globalThis, 'KeyboardEvent');
+		const restoreKeyboardEvent = captureTestProperty(globalThis, 'KeyboardEvent');
 		Object.defineProperty(globalThis, 'KeyboardEvent', { configurable: true, value: class {
 			constructor(readonly type: string, readonly init: KeyboardEventInit) {}
 		} });
@@ -22,8 +23,7 @@ for (const shape of [false, true]) {
 		context.after(async () => {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorKeyboardEvent) Object.defineProperty(globalThis, 'KeyboardEvent', priorKeyboardEvent);
-			else Reflect.deleteProperty(globalThis, 'KeyboardEvent');
+			restoreKeyboardEvent();
 			dom.restore();
 		});
 		const changes: ClipFadeChanges[] = [];

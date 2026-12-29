@@ -9,9 +9,10 @@ import { SidePlaybackMeter, PlaybackMeterToolbarGroup } from '../src/common/edit
 import { DEFAULT_PLAYBACK_METER_SETTINGS, type MeterSettings } from '../src/common/editor/ui/meter-settings.ts';
 import type { EngineMeterReading } from '../src/common/editor/engine/public-api.ts';
 import type { StripMeterSnapshot } from '../src/common/editor/production-audio/strip-meter-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function renderMeter(settings: MeterSettings, productionMeters?: readonly StripMeterSnapshot[], toolbar = false): string {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const master: EngineMeterReading = { peak: 0.8, rms: 0.4, dbfs: 20 * Math.log10(0.8),
 		loudness: { momentaryLufs: -23, shortTermLufs: -24, integratedLufs: -25 } };
@@ -22,8 +23,7 @@ function renderMeter(settings: MeterSettings, productionMeters?: readonly StripM
 			onSettingsChange: () => undefined, run: () => undefined, clippingEnabled: true, isCompact: false,
 		}));
 	} finally {
-		if (prior) Object.defineProperty(globalThis, 'React', prior);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }
 

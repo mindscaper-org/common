@@ -11,6 +11,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('clearing a clip name in either Properties surface or the spreadsheet restores its source name in one Undo', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -35,14 +36,14 @@ test('clearing a clip name in either Properties surface or the spreadsheet resto
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const oldAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const oldReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	context.after(async () => {
 		await act(async () => { root.unmount(); });
 		globals.IS_REACT_ACT_ENVIRONMENT = oldAct;
-		if (oldReact) Object.defineProperty(globalThis, 'React', oldReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	});
 	const errors: unknown[] = [];

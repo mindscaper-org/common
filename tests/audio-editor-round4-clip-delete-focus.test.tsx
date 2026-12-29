@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act, useRef } from 'react';
 import { useTrackRowFocusNavigation } from '../src/common/editor/ui/timeline/useTrackRowFocusNavigation.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function Track({ ids }: { readonly ids: readonly string[] }) {
 	const root = useRef<HTMLDivElement>(null);
@@ -29,7 +30,7 @@ for (const scenario of ['survivor', 'empty', 'new-focus'] as const) {
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-		const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 			observe() {} disconnect() {}
 		} });
@@ -38,8 +39,7 @@ for (const scenario of ['survivor', 'empty', 'new-focus'] as const) {
 		context.after(async () => {
 			await act(async () => root.unmount());
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver);
-			else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreMutationObserver();
 			dom.restore();
 		});
 		await act(async () => root.render(<Track ids={['first', 'second']} />));

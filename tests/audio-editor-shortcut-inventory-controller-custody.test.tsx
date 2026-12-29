@@ -10,6 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 type Dom = ReturnType<typeof mountControllerDataDom>;
@@ -67,7 +68,7 @@ test('the actual full menu/controller inventory exposes implemented shortcut row
 	const uiController = createAudioEditorUiActionController();
 	const parity = createAudacityActionRuntime(controller, { uiController, productId: 'soundscaper', locale: 'en', copy: ENGLISH_COPY });
 	const fixture = mountControllerDataDom();
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	try {
 		await fixture.render(<Preferences controller={controller} fixture={fixture} parity={parity} />);
@@ -90,6 +91,6 @@ test('the actual full menu/controller inventory exposes implemented shortcut row
 		assert.deepEqual(controller.project, project); assert.deepEqual(controller.getSnapshot().history, history);
 	} finally {
 		await fixture.dispose(); parity.dispose(); uiController.dispose();
-		if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 	}
 });

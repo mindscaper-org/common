@@ -9,13 +9,14 @@ import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmount']) {
 	test(`native video mouse custody retains own ${terminal} without capturing its thumb`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const root = createRoot(dom.container as unknown as Element);
@@ -87,8 +88,7 @@ for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmo
 			}
 		} finally {
 			if (!unmounted) await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();
 		}

@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor.tsx';
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('source Select All honors uppercase Caps Lock key spelling and selects all native-rate samples', async () => {
 	const dom = installReactTestDom();
@@ -48,8 +49,7 @@ test('source Select All honors uppercase Caps Lock key spelling and selects all 
 	} finally {
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of constructors) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();

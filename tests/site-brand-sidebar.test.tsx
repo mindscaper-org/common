@@ -22,6 +22,7 @@ import { TRANSLATION_CATALOG_LOCALES } from '../src/common/i18n/translations/ind
 import BrandSidebar from '../src/common/site/BrandSidebar.jsx';
 import { PRIVACY_POLICY_REQUEST_EVENT } from '../src/common/site/privacy-policy-links.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface ManifestLocale { readonly eligible?: boolean; readonly name?: string }
 
@@ -126,8 +127,7 @@ function harness(options: HarnessOptions = {}) {
 			for (const [key, descriptor] of [
 				['React', priorReact], ['localStorage', priorStorage], ['fetch', priorFetch],
 			] as const) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		},

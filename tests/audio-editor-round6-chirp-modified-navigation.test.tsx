@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 
 import { GeneratorRadioGroup } from '../src/common/editor/ui/dialogs/GeneratorDialogFields.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as const) {
 	test(`Chirp radio navigation respects ${ownership} ownership`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -48,8 +49,7 @@ for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as 
 		} finally {
 			await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

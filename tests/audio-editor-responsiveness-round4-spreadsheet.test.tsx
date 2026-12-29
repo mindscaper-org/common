@@ -7,6 +7,7 @@ import { SpreadsheetRow, type SpreadsheetRowActions } from '../src/common/editor
 import { createSpreadsheetCellIndex, useSpreadsheetRowIdentity, useSpreadsheetRows } from '../src/common/editor/ui/clip-spreadsheet/row-presentation.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { installResponsivenessTestDom as installReactTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function labels() { return Object.fromEntries([...CLIP_SPREADSHEET_COLUMNS.map(column => [column.id, column.id]), ['selectRow', 'Select row {row}'], ['readOnly', 'Read only'], ['linkedPitchReadOnly', 'Linked pitch']]); }
 
@@ -83,7 +84,7 @@ test('the production spreadsheet uses direct cell focus and dispatches retained 
 	} finally {
 		await act(async () => root.unmount());
 		if (priorSelect) Object.defineProperty(inputPrototype, 'select', priorSelect); else Reflect.deleteProperty(inputPrototype, 'select');
-		for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+		for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); }
 		dom.restore();
 	}
 });

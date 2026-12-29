@@ -15,6 +15,7 @@ import { resolveEditingSelection } from '../src/common/editor/commands/editing-s
 import { normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function fixture() {
 	const source = createAudioSource({ id: 'source', channelCount: 1, frameCount: 48_000, sampleRate: 48_000 });
@@ -118,7 +119,7 @@ test('locked Apply is disabled without losing Preview, presets, Cancel or a late
 		f.set(['a']); await render(); await click(ENGLISH_COPY.cancel); assert.equal(closes, 2);
 	} finally {
 		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore();
+		restoreTestProperty(globalThis, 'React', priorReact); dom.restore();
 	}
 });
 

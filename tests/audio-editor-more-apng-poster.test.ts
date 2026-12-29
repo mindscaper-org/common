@@ -5,11 +5,12 @@ import test from 'node:test';
 import { openFramescaperBrowserNativeImageV1 as open } from '../src/common/editor/timeline-image-browser-native-port.ts';
 import { decodeFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-native-decode-v1.ts';
 import { singleFramePosterApng, twoFramePosterApng } from './helpers/single-frame-poster-apng.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('a static bitmap fallback cannot substitute the poster for a one-frame APNG animation', async context => {
 	const saved = ['ImageDecoder', 'createImageBitmap'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	context.after(() => { for (const [key, descriptor] of saved) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	Reflect.deleteProperty(globalThis, 'ImageDecoder');
 	let opened = 0;
@@ -23,7 +24,7 @@ test('a static bitmap fallback cannot substitute the poster for a one-frame APNG
 for (const [frameCount, nativeFrameCount] of [[1, 1], [1, 2], [2, 3]] as const) test(`APNG retains ${frameCount} authored frames with ${nativeFrameCount} reported native frames`, async context => {
 	const saved = ['ImageDecoder', 'OffscreenCanvas'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	context.after(() => { for (const [key, descriptor] of saved) {
-		if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+		restoreTestProperty(globalThis, key, descriptor);
 	} });
 	class Decoder {
 		static async isTypeSupported() { return true; }

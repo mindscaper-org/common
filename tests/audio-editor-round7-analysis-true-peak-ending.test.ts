@@ -7,6 +7,7 @@ import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { applyAudacityFadeIn } from '../src/common/editor/audacity-effects/basic.js';
 import { createEbuR128Meter } from '../src/common/editor/ebu-r128.js';
 import { measureBextLoudness } from '../src/common/editor/broadcast-loudness.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const RATE = 48_000;
 function fadingTone(durationSeconds: number): Float32Array[] {
@@ -109,7 +110,7 @@ test('the actual analysis worker completes a normal interior Fade In selection',
 	padded.set(programme);
 	const reference = analyzeAudioChannels([padded], RATE);
 	assert.equal(reference.truePeakDbtp.toFixed(1), '-11.4');
-	const previousSelf = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	const messages: unknown[] = [];
 	const worker = { onmessage: null as ((event: MessageEvent<unknown>) => void) | null,
 		postMessage: (message: unknown): void => { messages.push(message); } };
@@ -127,7 +128,6 @@ test('the actual analysis worker completes a normal interior Fade In selection',
 		assert.ok(typeof result.truePeakDbtp === 'number' && Math.abs(result.truePeakDbtp - reference.truePeakDbtp) < 1e-12);
 		assert.equal(result.frameCount, 36_000);
 	} finally {
-		if (previousSelf) Object.defineProperty(globalThis, 'self', previousSelf);
-		else Reflect.deleteProperty(globalThis, 'self');
+		restoreSelf();
 	}
 });

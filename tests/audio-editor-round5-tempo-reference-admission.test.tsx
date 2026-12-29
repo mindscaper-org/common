@@ -6,6 +6,7 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudacityRateControls from '../src/common/editor/ui/AudacityRateControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function ParameterControl(_props: Readonly<{ onCommit(value: number): void }>) { return null; }
 
@@ -17,7 +18,7 @@ for (const [destination, rejected, valid, expectedPercent] of [
 		const root = createRoot(dom.container as unknown as Element);
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const commits: number[] = [];
@@ -48,8 +49,7 @@ for (const [destination, rejected, valid, expectedPercent] of [
 			assert.equal(commits.at(-1), expectedPercent);
 		} finally {
 			await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 		}
 	});
 }

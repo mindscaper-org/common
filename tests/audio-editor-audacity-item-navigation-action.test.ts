@@ -9,6 +9,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { handleWorkspaceKeyboard } from '../src/common/editor/ui/workspace-shortcuts.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const ACTION = Object.freeze({
 	left: 'track-view-item-move-left',
@@ -66,14 +67,13 @@ test('a focused label takes item priority and moves atomically between label tra
 		dataset: { labelId: 'label-a' },
 		closest: (selector: string) => selector === '[data-label-id]' ? marker : row,
 	};
-	const documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const restoreDocument = captureTestProperty(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: { activeElement: marker } });
 	try {
 		applyAudacityItemNavigationAction(ACTION.left, controller);
 		applyAudacityItemNavigationAction(ACTION.down, controller);
 	} finally {
-		if (documentDescriptor) Object.defineProperty(globalThis, 'document', documentDescriptor);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreDocument();
 	}
 
 	assert.deepEqual(calls.labelUpdates, [

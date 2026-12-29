@@ -6,12 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import SkinPreferences from '../src/common/editor/ui/skins/SkinPreferences.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers disabled-control focus and preserves later choices=${chooseLaterFocus}`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
-	const observer = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	let finish = () => {};
 	const pending = new Promise<void>(resolve => { finish = resolve; });
@@ -33,7 +34,7 @@ for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers di
 			'completed persistence retains the chosen carousel focus or a later user focus choice');
 	} finally {
 		await act(async () => root.unmount());
-		if (observer) Object.defineProperty(globalThis, 'ResizeObserver', observer); else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreResizeObserver();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
 	}
 });

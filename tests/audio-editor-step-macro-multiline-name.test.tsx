@@ -11,6 +11,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the macro palette preserves valid multiline step names and keyed switching focus', async () => {
 	const original = 'Opening\nRoom tone';
@@ -25,7 +26,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const controller = { project, actions: { macros: { library, scripts: {} } } };
@@ -67,8 +68,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 	} finally {
 		await library.flush();
 		await act(async () => { root.unmount(); });
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

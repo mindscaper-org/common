@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import DynamicsActivityPanel from '../src/common/editor/ui/DynamicsActivityPanel.jsx';
 import { useParametricEqSpectrum } from '../src/common/editor/ui/useParametricEqSpectrum.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function canvasFixture() {
 	const dom = installReactTestDom();
@@ -52,7 +53,7 @@ async function canvasFixture() {
 			await act(async () => root.unmount());
 			assert.equal(frames.size, 0);
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			for (const [key, descriptor] of [['getContext', priorContext], ['getBoundingClientRect', priorRect]] as const) {
 				if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor); else Reflect.deleteProperty(ReactTestElement.prototype, key);

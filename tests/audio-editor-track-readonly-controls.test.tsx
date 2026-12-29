@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { TrackControls } from '../src/common/editor/ui/timeline/TrackControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const trackHeight of [60, 180]) {
 	for (const readOnly of [false, true]) test(`${trackHeight}px track parameters reflect read-only=${readOnly} independently of other busy state`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -45,8 +46,7 @@ for (const trackHeight of [60, 180]) {
 			assert.equal(dom.one('[aria-label="Track menu"]').hasAttribute('disabled'), false);
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();
 		}

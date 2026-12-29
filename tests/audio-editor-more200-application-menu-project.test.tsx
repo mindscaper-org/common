@@ -6,13 +6,14 @@ import { createRoot } from 'react-dom/client';
 import AudioEditorMenuBar from '../src/common/editor/ui/AudioEditorMenuBar.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const changed of [true, false]) test(`materialized menu ${changed ? 'retires on activation' : 'survives ordinary project updates'}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const render = async (session: string) => {
@@ -30,7 +31,7 @@ for (const changed of [true, false]) test(`materialized menu ${changed ? 'retire
 		assert.equal(trigger.getAttribute('aria-expanded'), String(!changed));
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 	}
 });

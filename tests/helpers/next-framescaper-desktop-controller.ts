@@ -16,6 +16,7 @@ import { createFramescaperScapeNativeRuntime } from '../../src/framescaper/edito
 import { createInstrumentedIndexedDB } from './instrumented-indexeddb.js';
 import { createMemoryFfmpeg } from './audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine } from './audio-editor-controller-harness.js';
+import { captureTestProperty } from './test-property-override.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -31,7 +32,7 @@ export async function nextFramescaperDesktopController(context: TestContext) {
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
 			persisted: async () => true, persist: async () => true } as unknown as StorageManager });
 	await local.ready();
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'framescaperDesktop');
+	const restoreFramescaperDesktop = captureTestProperty(globalThis, 'framescaperDesktop');
 	const bridge = Object.freeze({ connect: async () => handshake, handshakeState: () => 'admitted',
 		listProjects: () => session.listProjects(), readProjectBundle: (id: string) => session.readProjectBundle(id),
 		readBodyChunk: (request: unknown) => session.readBodyChunk(request),
@@ -55,8 +56,7 @@ export async function nextFramescaperDesktopController(context: TestContext) {
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => {
 		await controller.dispose(); await session.close(); await main.close(); await rm(path, { recursive: true, force: true });
-		if (previous) Object.defineProperty(globalThis, 'framescaperDesktop', previous);
-		else Reflect.deleteProperty(globalThis, 'framescaperDesktop');
+		restoreFramescaperDesktop();
 	});
 	await controller.ready;
 	return { controller, store, local, archive, session, renderer };

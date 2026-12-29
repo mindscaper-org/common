@@ -6,6 +6,7 @@ import React, { useRef } from 'react';
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { useTimelineNavigation } from '../src/common/editor/ui/workspace/useTimelineNavigation.js';
 import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture.tsx';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const reopen of [false, true]) test(`Jump to End cannot scroll ${reopen ? 'a reopened activation' : 'a different project'} before paint`, async context => {
 	const generation = new EditorProjectGeneration();
@@ -20,10 +21,8 @@ for (const reopen of [false, true]) test(`Jump to End cannot scroll ${reopen ? '
 		actions: { transport: { jumpEnd() { positionFrame = 480_000; } } },
 	};
 	const animationFrames: FrameRequestCallback[] = [];
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
-	context.after(() => {
-		if (prior) Object.defineProperty(globalThis, 'requestAnimationFrame', prior); else Reflect.deleteProperty(globalThis, 'requestAnimationFrame');
-	});
+	const restoreRequestAnimationFrame = captureTestProperty(globalThis, 'requestAnimationFrame');
+	context.after(restoreRequestAnimationFrame);
 	function View() {
 		const workspace = useRef<HTMLElement>(null);
 		const { jumpToEnd } = useTimelineNavigation({ controller, editorRef: workspace, workspaceRef: workspace, project, snapshot,

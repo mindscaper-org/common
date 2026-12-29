@@ -7,9 +7,10 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [pitchShift, mix] of [[0, 1], [2, 0], [2, 1]] as const) test(`native delay ${pitchShift} semitones, mix${mix} loads only its required runtime`, async () => {
-	const originalNode = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	const originalFetch = globalThis.fetch;
 	let wasmRequests = 0;
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
@@ -43,13 +44,12 @@ for (const [pitchShift, mix] of [[0, 1], [2, 0], [2, 1]] as const) test(`native 
 		}
 	} finally {
 		await engine.dispose(); globalThis.fetch = originalFetch;
-		if (originalNode) Object.defineProperty(globalThis, 'AudioWorkletNode', originalNode);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	}
 });
 
 for (const scope of ['track', 'group', 'send', 'cue', 'master'] as const) test(`pitched runtime admission respects active ${scope} racks`, async () => {
-	const originalNode = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreOriginalNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	const originalFetch = globalThis.fetch;
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
 	let requests = 0;
@@ -71,7 +71,6 @@ for (const scope of ['track', 'group', 'send', 'cue', 'master'] as const) test(`
 		}
 	} finally {
 		globalThis.fetch = originalFetch;
-		if (originalNode) Object.defineProperty(globalThis, 'AudioWorkletNode', originalNode);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreOriginalNode();
 	}
 });

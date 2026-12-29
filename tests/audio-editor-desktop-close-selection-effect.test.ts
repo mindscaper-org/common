@@ -12,6 +12,7 @@ import { useDesktopEditorBridge } from '../src/common/editor/ui/workspace/useDes
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const phase of ['worker', 'source staging', 'source cleanup failure'] as const) test(`Stop and Quit settles the owned selection effect during ${phase}`, async () => {
 	const lifetime = new EditorControllerLifetime();
@@ -83,7 +84,7 @@ for (const phase of ['worker', 'source staging', 'source cleanup failure'] as co
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousConfirm = Object.getOwnPropertyDescriptor(globalThis, 'confirm');
+	const restoreConfirm = captureTestProperty(globalThis, 'confirm');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let confirm = false;
 	const prompts: string[] = [];
@@ -185,8 +186,7 @@ for (const phase of ['worker', 'source staging', 'source cleanup failure'] as co
 		finishCleanup.resolve();
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousConfirm) Object.defineProperty(globalThis, 'confirm', previousConfirm);
-		else Reflect.deleteProperty(globalThis, 'confirm');
+		restoreConfirm();
 		dom.restore();
 		lifetime.beginDisposal();
 		lifetime.finishDisposal();

@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import ProjectTabs from '../src/common/editor/ui/workspace/ProjectTabs.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const modified of [true, false]) {
 	test(`project tab navigation ${modified ? 'preserves command chords' : 'keeps its plain arrow and endpoint contract'}`, async () => {
@@ -18,7 +19,7 @@ for (const modified of [true, false]) {
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		const selected: string[] = [];
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		try {
 			await act(async () => { root.render(<ProjectTabs
@@ -37,8 +38,7 @@ for (const modified of [true, false]) {
 			assert.deepEqual(selected, modified ? [] : ['second', 'second', 'second']);
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		}
 	});

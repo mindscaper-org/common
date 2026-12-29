@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { VideoTrackRow } from '../src/common/editor/ui/timeline/VideoTrackRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'] as const) {
 	test(`native picture-surface traversal preserves ${ownership} ownership`, async () => {
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-		const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+		const restoreReact = captureTestProperty(globalThis, 'React');
+		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -58,8 +59,8 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
-			if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreReact();
+			restoreMutationObserver();
 			dom.restore();
 		}
 	});

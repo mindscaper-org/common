@@ -7,6 +7,7 @@ import {
 	createTrackRowFocusRouter,
 	routeTrackRowClipKeyDown,
 } from '../src/common/editor/ui/timeline/useTrackRowFocusNavigation.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('audio and video rows share routing while retaining their ruler difference', () => {
 	const audio = fixture({ trackIndex: 1, trackCount: 3, hasTrackRuler: true });
@@ -50,7 +51,7 @@ test('shared row routing preserves boundaries, successful short-circuiting and v
 });
 
 test('shared clip routing owns selection and leaves horizontal arrows with the playhead', () => {
-	const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+	const restoreDocument = captureTestProperty(globalThis, 'document');
 	const document = { activeElement: null as ClipElement | null };
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: document });
 	const first = clip('first', document);
@@ -72,8 +73,7 @@ test('shared clip routing owns selection and leaves horizontal arrows with the p
 		assert.equal(right.stopped, false);
 		assert.equal(document.activeElement, null);
 	} finally {
-		if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
-		else Reflect.deleteProperty(globalThis, 'document');
+		restoreDocument();
 	}
 });
 

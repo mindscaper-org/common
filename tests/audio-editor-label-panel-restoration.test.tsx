@@ -6,14 +6,12 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import WorkspacePanelContent from '../src/common/editor/ui/workspace/WorkspacePanelContent.jsx';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a restored labels panel waits for its project and then uses the real project sample rate', (context) => {
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	context.after(() => {
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-	});
+	context.after(restoreReact);
 	let actions = 0;
 	const project = { id: 'restored-project', sampleRate: 96_000,
 		tracks: [{ id: 'labels-track', type: 'label', name: 'Captions', labels: [{ id: 'cue', title: 'Caption', startFrame: 24_000, endFrame: 168_000 }] }] };

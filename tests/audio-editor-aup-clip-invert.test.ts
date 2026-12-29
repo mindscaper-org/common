@@ -20,6 +20,7 @@ import { SQL } from './helpers/aup4-database-harness.js';
 import { MockOfflineAudioContext, mockParamValueAtTime } from './helpers/audio-editor-runtime-harness.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const sampleRate = 48_000;
 const pcm = [
@@ -232,12 +233,9 @@ test('ordinary WAV import fades and live Invert survive native Audacity export',
 			return output;
 		}
 	}
-	const originalContext = Object.getOwnPropertyDescriptor(globalThis, 'OfflineAudioContext');
+	const restoreOfflineAudioContext = captureTestProperty(globalThis, 'OfflineAudioContext');
 	Object.defineProperty(globalThis, 'OfflineAudioContext', { value: FadeContext, configurable: true });
-	t.after(() => {
-		if (originalContext) Object.defineProperty(globalThis, 'OfflineAudioContext', originalContext);
-		else Reflect.deleteProperty(globalThis, 'OfflineAudioContext');
-	});
+	t.after(restoreOfflineAudioContext);
 	for (const generation of ['aup3', 'aup4'] as const) {
 		fades.length = 0;
 		const result = await saveAndReadNative(snapshot, generation, [input], store);

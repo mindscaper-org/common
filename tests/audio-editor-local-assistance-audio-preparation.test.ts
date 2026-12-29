@@ -9,6 +9,7 @@ import {
 	type LocalAssistanceAudioWaveSpoolV1,
 } from '../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-preparation.ts';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [operation, modelRate, mono] of [
 	['speech-enhancement', 48000, false], ['dereverberation', 44100, false], ['source-separation', 44100, false],
@@ -94,7 +95,7 @@ test('assistance preparation aborts its disposable spool on inexact or cancelled
 });
 
 test('desktop OPFS spill is capacity-checked, disk-backed, and removed after custody', async () => {
-	const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	const parts: ArrayBuffer[] = [];
 	let removed = 0;
 	const directory = {
@@ -129,7 +130,6 @@ test('desktop OPFS spill is capacity-checked, disk-backed, and removed after cus
 		await releaseLocalAssistancePreparedAudioWave(body);
 		assert.equal(removed, 1);
 	} finally {
-		if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 });

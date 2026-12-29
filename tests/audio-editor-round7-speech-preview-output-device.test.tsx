@@ -7,12 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { AudioEditorListeningGainContext, AudioEditorListeningOutputDeviceContext,
 	AudioEditorListeningPreview } from '../src/common/editor/ui/audio-editor-listening-preview.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const initialOutput of ['', 'speakers-a', 'native:asio']) test(`mounted listening media routes initial/live output ${initialOutput || 'default'} while preserving gain and paused transport`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorMedia = Object.getOwnPropertyDescriptor(globalThis, 'HTMLMediaElement');
+	const restoreHTMLMediaElement = captureTestProperty(globalThis, 'HTMLMediaElement');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const routes: string[] = [];
 	const priorSetSink = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'setSinkId');
@@ -44,8 +45,7 @@ for (const initialOutput of ['', 'speakers-a', 'native:asio']) test(`mounted lis
 		await act(async () => root.unmount());
 		if (priorSetSink) Object.defineProperty(ReactTestElement.prototype, 'setSinkId', priorSetSink);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'setSinkId');
-		if (priorMedia) Object.defineProperty(globalThis, 'HTMLMediaElement', priorMedia);
-		else Reflect.deleteProperty(globalThis, 'HTMLMediaElement');
+		restoreHTMLMediaElement();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}
@@ -55,7 +55,7 @@ test('mounted native speech controls wait for the latest speaker allocation and 
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorMedia = Object.getOwnPropertyDescriptor(globalThis, 'HTMLMediaElement');
+	const restorePriorMedia = captureTestProperty(globalThis, 'HTMLMediaElement');
 	const priorSink = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'setSinkId');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	let releaseFirst: (() => void) | undefined;
@@ -98,8 +98,7 @@ test('mounted native speech controls wait for the latest speaker allocation and 
 		if (!unmounted) await act(async () => root.unmount());
 		if (priorSink) Object.defineProperty(ReactTestElement.prototype, 'setSinkId', priorSink);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'setSinkId');
-		if (priorMedia) Object.defineProperty(globalThis, 'HTMLMediaElement', priorMedia);
-		else Reflect.deleteProperty(globalThis, 'HTMLMediaElement');
+		restorePriorMedia();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

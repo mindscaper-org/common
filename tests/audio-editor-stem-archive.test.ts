@@ -21,6 +21,7 @@ import {
 	SEVEN_ZIP_COPY_GOLDEN_BASE64,
 	SEVEN_ZIP_COPY_GOLDEN_SHA256,
 } from './fixtures/seven-zip-copy-golden.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 const copy = {
 	temporaryExportClosed: 'temporary export closed',
@@ -29,13 +30,12 @@ const copy = {
 };
 
 async function withMemoryStorage<Value>(callback: () => Promise<Value>): Promise<Value> {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { storage: {} } });
 	try {
 		return await callback();
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 }
 
@@ -225,7 +225,7 @@ test('planned archives enforce ordered names, exact sizes, completion, and cance
 
 test('7z startup write failures abort and remove partial OPFS files', async () => {
 	const events: string[] = [];
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreDescriptor = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', {
 		configurable: true,
 		value: {
@@ -252,8 +252,7 @@ test('7z startup write failures abort and remove partial OPFS files', async () =
 		await assert.rejects(() => createStreamingStemArchive(plan, copy), /OPFS write failed/u);
 		assert.deepEqual(events, ['write', 'abort', 'remove']);
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreDescriptor();
 	}
 });
 
@@ -315,8 +314,7 @@ test('ZIP stem failures retain the write error when disposable sink cleanup also
 		await assert.rejects(() => archive.finish(),
 			(error: unknown) => error === primary);
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreTestProperty(globalThis, 'navigator', descriptor);
 	}
 });
 

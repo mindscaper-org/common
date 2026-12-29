@@ -7,9 +7,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { AudacityAudioMeter } from '../src/common/editor/ui/toolbar/AudioEditorMeters.jsx';
 import { DEFAULT_PLAYBACK_METER_SETTINGS, type MeterSettings } from '../src/common/editor/ui/meter-settings.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function renderMeter(type: MeterSettings['type'], maximumTruePeakDbtp: number, clipped = false): string {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		return renderToStaticMarkup(React.createElement(AudacityAudioMeter, {
@@ -19,8 +20,7 @@ function renderMeter(type: MeterSettings['type'], maximumTruePeakDbtp: number, c
 			clipped, slider: null, meterLabel: undefined, dataMeterAttribute: undefined,
 		}));
 	} finally {
-		if (prior) Object.defineProperty(globalThis, 'React', prior);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }
 

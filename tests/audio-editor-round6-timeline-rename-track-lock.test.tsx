@@ -12,6 +12,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { bindProductVideoVisualPreviewRuntime, createProductVideoVisualPreviewRuntime } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['audio', 'video'] as const) {
 	for (const lockTiming of ['before rename', 'during rename', 'global block'] as const) {
@@ -43,8 +44,8 @@ for (const kind of ['audio', 'video'] as const) {
 			});
 			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 			const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-			const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-			const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+			const restoreReact = captureTestProperty(globalThis, 'React');
+			const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 			globals.IS_REACT_ACT_ENVIRONMENT = true;
 			Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 			Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
@@ -109,8 +110,8 @@ for (const kind of ['audio', 'video'] as const) {
 			} finally {
 				await act(async () => root.unmount());
 				globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-				if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
-				if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+				restoreReact();
+				restoreMutationObserver();
 				Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 				dom.restore();
 			}

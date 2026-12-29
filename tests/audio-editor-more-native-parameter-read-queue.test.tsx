@@ -7,10 +7,11 @@ import { createRoot } from 'react-dom/client';
 import NativePluginParameterControls from '../src/common/editor/ui/dialogs/NativePluginParameterControls.tsx';
 import { nativeParameterHostCustody } from './helpers/native-parameter-host-custody.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} generated native controls leaves room for audio in the production host queue`, async context => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const reactGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = reactGlobal.IS_REACT_ACT_ENVIRONMENT;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -45,7 +46,7 @@ for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} gene
 		if (mounted) await act(async () => { root.unmount(); });
 		await fixture?.dispose();
 		reactGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

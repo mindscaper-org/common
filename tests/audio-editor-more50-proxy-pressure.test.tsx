@@ -6,12 +6,13 @@ import React, { act } from 'react';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { useFramescaperVideoProxyPreviewPressure } from '../src/common/editor/ui/workspace/framescaper-video-proxy-pressure.ts';
 import { resolveFramescaperVideoProxyUseRetime, type FramescaperVideoProxyPressureRetime } from '../src/framescaper/editor-video-proxy-use-policy-retime.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 Reflect.set(globalThis, 'React', React);
 
 test('automatic proxy demand follows physical Retina pixels and chosen preview resolution', async () => {
 	const dom = installReactTestDom();
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'devicePixelRatio');
+	const restoreDevicePixelRatio = captureTestProperty(globalThis, 'devicePixelRatio');
 	Object.defineProperty(globalThis, 'devicePixelRatio', { configurable: true, value: 2 });
 	const previousAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
 	Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
@@ -39,7 +40,7 @@ test('automatic proxy demand follows physical Retina pixels and chosen preview r
 	} finally {
 		await act(async () => { root.unmount(); }); dom.restore();
 		Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
-		if (prior) Object.defineProperty(globalThis, 'devicePixelRatio', prior); else Reflect.deleteProperty(globalThis, 'devicePixelRatio');
+		restoreDevicePixelRatio();
 	}
 });
 
@@ -72,7 +73,7 @@ test('a paused preview reports pressure for a changed clip and source whose IDs 
 test('proxy pressure does not measure or observe a preview without a reporter or visible video', async () => {
 	const dom = installReactTestDom();
 	const previousAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
 	let observers = 0;
 	let disconnected = 0;
@@ -105,7 +106,6 @@ test('proxy pressure does not measure or observe a preview without a reporter or
 	} finally {
 		await act(async () => { root.unmount(); }); dom.restore();
 		Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
-		if (priorObserver) Object.defineProperty(globalThis, 'ResizeObserver', priorObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreResizeObserver();
 	}
 });

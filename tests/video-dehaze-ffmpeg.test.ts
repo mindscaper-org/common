@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { serializeDehazeEffectToFfmpegV1,isCompiledDehazeOperationV1,appendDehazeFfmpegOperationV1 } from '../src/common/editor/video-dehaze-ffmpeg-v1.ts';
 import { withDehazePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-dehaze-v1.ts';
 import { DEHAZE_SOURCE_V1,DEHAZE_GOLDENS_V1,dehazeReferenceV1 } from './helpers/video-dehaze-reference.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core { FS: { writeFile(name: string,bytes: Uint8Array): void;readFile(name: string): Uint8Array;unlink(name: string): void };
 	exec(...args: string[]): number;reset(): void;setLogger(listener: (entry: { message: string }) => void): void }
@@ -16,7 +17,7 @@ test.before(async () => {
 	Object.defineProperty(globalThis,'self',{ configurable: true,value: { location: { href: 'file:///ffmpeg-core.js' } } });
 	try { const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis,'self',previous); else Reflect.deleteProperty(globalThis,'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 });
 const effect = (amount = 100) => ({ id: 'dehaze',type: 'dehaze-v1',enabled: true,params: { amount } });
 

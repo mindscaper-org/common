@@ -22,6 +22,7 @@ import {
 	createSoundscaperProject,
 	validateSoundscaperProject,
 } from '../src/soundscaper/editor-project.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const copy = {
 	temporaryExportClosed: 'temporary export closed',
@@ -33,7 +34,7 @@ async function withNavigator<Value>(
 	navigatorValue: unknown,
 	callback: () => Promise<Value>,
 ): Promise<Value> {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', {
 		configurable: true,
 		value: navigatorValue,
@@ -41,8 +42,7 @@ async function withNavigator<Value>(
 	try {
 		return await callback();
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'navigator', descriptor);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 }
 

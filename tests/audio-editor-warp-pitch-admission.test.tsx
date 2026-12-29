@@ -14,6 +14,7 @@ import { resolveRuntimeClipProjection } from '../src/common/editor/runtime-clip-
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const reason = 'Independent pitch editing is unavailable while an audio warp map controls playback.';
 
@@ -82,7 +83,7 @@ for (const mode of ['plain', 'warped', 'linked-warp', 'mixed'] as const) {
 	test(`the shipped properties panel exposes truthful Pitch admission for ${mode}`, async () => {
 		const project = projectFixture({ warped: mode !== 'plain', linked: mode === 'linked-warp', ordinaryPeer: mode === 'mixed' });
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -100,7 +101,7 @@ for (const mode of ['plain', 'warped', 'linked-warp', 'mixed'] as const) {
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

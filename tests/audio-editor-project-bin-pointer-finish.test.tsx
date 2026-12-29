@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { useTimelinePointerFinish } from '../src/common/editor/ui/timeline/useTimelinePointerFinish.js';
 import { clipFixture, createHarness, projectFixture } from './helpers/project-bin-service-harness.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Project Bin pointer drop retains its captured clips after selection clears and Escape cancels', async () => {
 	const fixture = await mountProjectBinDrop();
@@ -125,8 +126,7 @@ async function mountProjectBinDrop() {
 		async cleanup() {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of eventDescriptors) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();

@@ -8,10 +8,11 @@ import ClipPropertiesPanel from '../src/common/editor/ui/inspector/ClipSourceMon
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [readOnly, recording, previewDisabled] of [[true, false, false], [true, true, true], [false, false, false]] as const) {
 	test(`source audition admission separates readOnly=${String(readOnly)} from recording=${String(recording)}`, () => {
-		const previous = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		try {
 			const source = createAudioSource({ id: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 48_000 });
@@ -32,8 +33,7 @@ for (const [readOnly, recording, previewDisabled] of [[true, false, false], [tru
 				assert.equal(trim.includes('disabled'), readOnly || recording, 'persistent source editing keeps its original admission');
 			}
 		} finally {
-			if (previous) Object.defineProperty(globalThis, 'React', previous);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 		}
 	});
 }

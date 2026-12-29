@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import MacroManagerLibraryList from '../src/common/editor/ui/inspector/MacroManagerLibraryList.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 	test(`macro deletion preserves the ${destination} keyboard destination`, async () => {
@@ -14,7 +15,7 @@ for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let deletions = 0;
@@ -43,8 +44,7 @@ for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 				: destination === 'other-control' ? other : dom.one('[aria-label="New program"]'));
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		}
 	});

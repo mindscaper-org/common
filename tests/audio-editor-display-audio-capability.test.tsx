@@ -13,6 +13,7 @@ import { AudioDevicesFlyout } from '../src/common/editor/ui/toolbar/AudioDevices
 import { EditorActionBar } from '../src/common/editor/ui/toolbar/AudioEditorTransportControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
@@ -82,15 +83,12 @@ test('Firefox disables desktop audio in track routing, including an existing dis
 });
 
 function installFirefoxNavigator(context: TestContext): void {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
 		userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0',
 		mediaDevices: { getDisplayMedia: () => Promise.resolve({}) },
 	} });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'navigator', previous);
-		else Reflect.deleteProperty(globalThis, 'navigator');
-	});
+	context.after(restoreNavigator);
 }
 
 test('the workspace model forwards display-audio support to both Audio setup entry points', async () => {

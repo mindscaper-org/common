@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act, StrictMode, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useRetainedCanvasFrame } from '../src/common/editor/ui/timeline/useRetainedCanvasFrame.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('a child acquires its canvas root after host attachment and retains the latest scheduled draw', async () => {
 	const dom = installReactTestDom();
@@ -15,7 +16,7 @@ void test('a child acquires its canvas root after host attachment and retains th
 	let nextFrame = 0;
 	const previousRequest = window.requestAnimationFrame;
 	const previousCancel = window.cancelAnimationFrame;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	const observedRoots: Element[] = [];
 	let disconnects = 0;
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class {
@@ -59,8 +60,7 @@ void test('a child acquires its canvas root after host attachment and retains th
 		await act(async () => root.unmount());
 		window.requestAnimationFrame = previousRequest;
 		window.cancelAnimationFrame = previousCancel;
-		if (previousObserver) Object.defineProperty(globalThis, 'ResizeObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreResizeObserver();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}
@@ -75,7 +75,7 @@ void test('missing roots retain one cancellable retry and replaced roots release
 	let nextFrame = 0;
 	const previousRequest = window.requestAnimationFrame;
 	const previousCancel = window.cancelAnimationFrame;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restorePreviousObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	const observedRoots: Element[] = [];
 	const resizeCallbacks: Array<() => void> = [];
 	let disconnects = 0;
@@ -137,8 +137,7 @@ void test('missing roots retain one cancellable retry and replaced roots release
 		await act(async () => root.unmount());
 		window.requestAnimationFrame = previousRequest;
 		window.cancelAnimationFrame = previousCancel;
-		if (previousObserver) Object.defineProperty(globalThis, 'ResizeObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restorePreviousObserver();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}
@@ -224,8 +223,7 @@ void test('strict effect cleanup cancels attachment retries and reacquires the m
 		assert.equal(disconnects, 1);
 	} finally {
 		await act(async () => root.unmount());
-		if (previousObserver) Object.defineProperty(globalThis, 'ResizeObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreTestProperty(globalThis, 'ResizeObserver', previousObserver);
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

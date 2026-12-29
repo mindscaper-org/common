@@ -5,13 +5,14 @@ import test from 'node:test';
 import React, { act } from 'react';
 import WorkspacePanelDock from '../src/common/editor/ui/workspace/WorkspacePanelDock.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const secondary of [false, true]) test(`the mounted resize retains ${secondary ? 'its first of two pointers' : 'one pointer'}`, async () => {
 	const dom = installReactTestDom();
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
 	environment.IS_REACT_ACT_ENVIRONMENT = true;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const events = new EventTarget();
 	window.addEventListener = events.addEventListener.bind(events);
@@ -72,8 +73,7 @@ for (const secondary of [false, true]) test(`the mounted resize retains ${second
 		assert.equal(saved[1]!.geometry.width, 382, 'a subsequent ordinary resize still completes');
 	} finally {
 		await act(async () => root.unmount());
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

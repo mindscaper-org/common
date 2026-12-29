@@ -11,6 +11,7 @@ import {
 	resolveOfflineApplicationShellTarget,
 	scheduleOfflineApplicationShellRegistration,
 } from '../src/common/offline/application-shell.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const repositoryRoot = new URL('../', import.meta.url);
 
@@ -163,8 +164,7 @@ test('registration observes readiness when an existing editor node changes only 
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: dom.window.MutationObserver });
 	context.after(() => {
 		for (const [key, descriptor] of [['document', documentDescriptor], ['MutationObserver', observerDescriptor]] as const) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	});
 	const scheduled = scheduleOfflineApplicationShellRegistration({

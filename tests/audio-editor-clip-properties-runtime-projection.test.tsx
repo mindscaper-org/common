@@ -9,9 +9,10 @@ import ClipSourceMonitorPanel from '../src/common/editor/ui/inspector/ClipSource
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('clip properties projects persisted beat extents for the source overlay and numeric fields', () => {
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		for (const [bpm, start, duration, left, width] of [
@@ -38,8 +39,7 @@ test('clip properties projects persisted beat extents for the source overlay and
 			assert.equal(Object.hasOwn(project.clips[0]!, 'durationFrames'), false);
 		}
 	} finally {
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 });
 

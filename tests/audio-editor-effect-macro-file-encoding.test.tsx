@@ -15,6 +15,7 @@ import { SelectionEffectsDialog } from '../src/common/editor/ui/inspector/Select
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const encoding of ['utf-8', 'utf-16le', 'utf-16be'] as const) {
 	test(`the plug-in preset picker stores an exact ${encoding} preset through the real library`, async context => {
@@ -133,14 +134,13 @@ function mount() {
 	const root = createRoot(dom.container as unknown as Element);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	return { dom, root, cleanup: async () => {
 		await act(async () => root.unmount());
 		dom.restore();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	} };
 }

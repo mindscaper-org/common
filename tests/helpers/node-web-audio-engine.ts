@@ -4,6 +4,7 @@ import type { TestContext } from 'node:test';
 import * as nativeAudio from 'node-web-audio-api';
 import { createAudioEditorEngine, type WebAudioEditorEngine } from '../../src/common/editor/engine/runtime-class.ts';
 import type { EngineRuntimeOptions } from '../../src/common/editor/engine/lifecycle.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 type MessageScalar = string | number | boolean | null;
 export type NodeWebAudioWorkletMessage = Readonly<Record<string, MessageScalar>>;
@@ -104,8 +105,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 	const restoreGlobals = (): void => {
 		Object.defineProperty(bufferPrototype, 'getChannelData', channelDescriptor);
 		for (const [name, descriptor] of [...previous].reverse()) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 		if (activeFactory === owner) activeFactory = null;
 	};

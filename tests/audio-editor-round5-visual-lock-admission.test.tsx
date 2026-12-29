@@ -9,13 +9,14 @@ import { bindFramescaperSelectedAuthoringController } from '../src/framescaper/e
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the production adjustment dialog refuses a locked owner and resumes after unlocking', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let project = {
@@ -59,8 +60,7 @@ test('the production adjustment dialog refuses a locked owner and resumes after 
 		assert.equal(reactProps(dom.container.querySelectorAll('fieldset')[1]!).disabled, false, 'preset-library operations retain their existing admission');
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

@@ -12,11 +12,12 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createMusicalDurationTimeCodeMap, createMusicalTimeCodeMap,
 	type MusicalTimeCodeProject } from '../src/common/editor/ui/time-code-musical-map.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('native generator Duration bar editing measures from the insertion playhead after a tempo change', async () => {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -75,8 +76,8 @@ test('native generator Duration bar editing measures from the insertion playhead
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreReact();
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

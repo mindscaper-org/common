@@ -10,6 +10,7 @@ import {
 import {
 	localAssistanceAudioWaveGeometry,
 } from '../src/common/editor/controller/assistance/internal/audio/local-assistance-audio-geometry.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const SOURCE_SHA256 = 'ab'.repeat(32);
 
@@ -75,7 +76,7 @@ test('a cancelled or stale selected audio preparation releases its finalized OPF
 		sources: [{ ...project().sources[0], frameCount: frames }], clips: [{ ...project().clips[0],
 			timelineStartFrame: 0, durationFrames: frames, sourceStartFrame: 0, sourceDurationFrames: frames }],
 	});
-	const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	try {
 		for (const reason of ['Cancelled while finalizing audio', 'Project changed while finalizing audio']) {
 			const cancellation = new AbortController();
@@ -112,8 +113,7 @@ test('a cancelled or stale selected audio preparation releases its finalized OPF
 			assert.equal(removed, 1, reason);
 		}
 	} finally {
-		if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 });
 
@@ -271,7 +271,7 @@ test('long stereo enhancement and separation geometry exceeds the old cap withou
 });
 
 test('long preparation renders bounded ranges and remains promptly cancellable', async () => {
-	const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreOriginalNavigator = captureTestProperty(globalThis, 'navigator');
 	const writable = Object.freeze({
 		async write() { /* The cancellation path never needs retained test bytes. */ },
 		async close() { /* The cancellation path never completes the spool. */ },
@@ -318,8 +318,7 @@ test('long preparation renders bounded ranges and remains promptly cancellable',
 		assert.equal(ranges.length, 2);
 		assert.ok(ranges.every(([start, end]) => end - start <= 65_536));
 	} finally {
-		if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreOriginalNavigator();
 	}
 });
 

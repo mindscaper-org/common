@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../src/common/editor/video-effects.js';
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface Core {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
@@ -14,12 +15,12 @@ interface Core {
 const require = createRequire(import.meta.url);
 let core: Core;
 test.before(async () => {
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	Object.defineProperty(globalThis, 'self', { configurable: true, value: { location: { href: 'file:///ffmpeg-core.js' } } });
 	try {
 		const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (original) Object.defineProperty(globalThis, 'self', original); else Reflect.deleteProperty(globalThis, 'self'); }
+	} finally { restoreSelf(); }
 });
 
 function pixels(values: number[]) { return new Uint8Array(values.flatMap(value => value === 0 ? [0, 0, 0, 0] : [value, value + 10, value + 20, 255])); }

@@ -8,6 +8,7 @@ import MacroFileBatchDialog from '../src/common/editor/ui/dialogs/MacroFileBatch
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/macro-manager-fixture.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Props = ComponentProps<typeof MacroFileBatchDialog>;
 type Request = Parameters<NonNullable<Props['controller']['actions']['macros']['applyToFiles']>>[0];
@@ -18,7 +19,7 @@ type Rows = Awaited<ReturnType<NonNullable<Props['controller']['actions']['macro
 
 async function fixture(reported?: Rows) {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -64,8 +65,7 @@ async function fixture(reported?: Rows) {
 		async cleanup() {
 			await unmount();
 			environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

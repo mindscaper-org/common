@@ -7,13 +7,14 @@ import { createRoot } from 'react-dom/client';
 import FramescaperVisualInspectorDialog from '../src/common/editor/ui/dialogs/FramescaperVisualInspectorDialog.tsx';
 import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const initiallyLocked of [false, true]) {
 	test(`generator source fields follow a live owning track lock from ${initiallyLocked}`, async () => {
 		const dom = installReactTestDom();
 		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		environment.IS_REACT_ACT_ENVIRONMENT = true;
 		const root = createRoot(dom.container as unknown as Element);
@@ -37,8 +38,7 @@ for (const initiallyLocked of [false, true]) {
 			assert.equal(commits, 3);
 		} finally {
 			await act(async () => root.unmount());
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();
 		}

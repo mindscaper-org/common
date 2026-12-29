@@ -10,6 +10,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const store of ['sourceChunks', MEDIA_ASSET_CHUNK_STORE_NAME] as const) {
 	test(`cleanup of ${store} consults ownership before reading retained payloads`, async (context) => {
@@ -84,12 +85,9 @@ test('cleanup consults an encoded spool root once for all of its chunks in each 
 });
 
 async function storageFixture(context: TestContext, store: 'sourceChunks' | typeof MEDIA_ASSET_CHUNK_STORE_NAME, supportsContinuePrimaryKey = true) {
-	const originalRange = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+	const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	context.after(() => {
-		if (originalRange) Object.defineProperty(globalThis, 'IDBKeyRange', originalRange);
-		else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-	});
+	context.after(restoreIDBKeyRange);
 	const name = `stale-chunk-query-${crypto.randomUUID()}`;
 	const indexedDB = createInstrumentedIndexedDB({ supportsContinuePrimaryKey });
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);

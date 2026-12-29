@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { OutputTrackRow } from '../src/common/editor/ui/timeline/OutputTrackRows.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const scope of ['master', 'group', 'send'] as const) for (const button of [0, 1, 2]) {
 	test(`${scope} envelope commits only its primary release after auxiliary ${String(button)}`, async () => {
@@ -90,7 +91,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const button of [
 			if (canvas) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvas);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		}

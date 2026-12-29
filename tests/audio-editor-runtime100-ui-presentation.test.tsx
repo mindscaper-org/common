@@ -14,6 +14,7 @@ import { createCommunityTranslationDraftReader } from '../src/common/editor/ui/c
 import { createTranslationDraft, createContributionSnapshot } from '../src/common/i18n/community-translations.ts';
 import AudacityDynamicsEffectLayout from '../src/common/editor/ui/AudacityDynamicsEffectLayout.jsx';
 import { createAdmBedAssignmentReader } from '../src/common/editor/ui/adm-bed-assignment-reader.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('U17 custom toolbar rendering resolves action identities once for the whole button group', t => {
 	let reads = 0;
@@ -31,7 +32,7 @@ void test('U18 keyboard-map keys and context detail use one current visible bind
 	t.diagnostic(`binding key reads ${reads}`); assert.ok(reads <= 400);
 });
 void test('U19 keyboard-map modifier changes reuse the owned extra-key rows', async t => {
-	const dom = installReactTestDom(); const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
+	const dom = installReactTestDom(); const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	let flats = 0; const original = Array.prototype.flat;
@@ -41,7 +42,7 @@ void test('U19 keyboard-map modifier changes reuse the owned extra-key rows', as
 		const initial = flats; const modifier = dom.one('[data-state="Ctrl"]');
 		await act(async () => { reactProps(modifier).onClick(); });
 		t.diagnostic(`layout flatten passes initial ${initial}, modifier ${flats - initial}`); assert.equal(flats - initial, 0);
-	} finally { Array.prototype.flat = original; await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore(); }
+	} finally { Array.prototype.flat = original; await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; restoreReact(); dom.restore(); }
 });
 void test('U20 custom action search reuses bounded frozen action text over repeated search edits', t => {
 	let reads = 0; const actions = Object.freeze(Array.from({ length: 200 }, (_, i) => { const path = Object.freeze(['Edit', `Action ${i}`]); return new Proxy(Object.freeze({ actionId: `a${i}`, path, label: `Action ${i}`, disabled: false }), { get(target, key, receiver) { if (key === 'path') reads++; return Reflect.get(target, key, receiver) as unknown; } }); }));
@@ -63,8 +64,8 @@ void test('U22 translation option-source presentation shares the current draft r
 void test('U25 dynamics parameter presentation uses constant-time parameter membership', t => {
 	let reads = 0; const original = Array.prototype.includes; Array.prototype.includes = function(this: unknown[], search: unknown, from?: number): boolean { if (this.length > 100 && this[0] === 'lowCrossover') reads += this.length; return original.call(this, search, from); };
 	const names = ['lowCrossover', 'highCrossover', 'attack', 'release', 'lowThreshold', 'lowRatio', 'lowGain', 'midThreshold', 'midRatio', 'midGain', 'highThreshold', 'highRatio', 'highGain', ...Array.from({ length: 200 }, (_, i) => `p${i}`)];
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	try { const markup = renderToStaticMarkup(<AudacityDynamicsEffectLayout effectType="multiband-compressor" definition={{ params: Object.fromEntries(names.map(name => [name, {}])) }} renderParameter={(name: string) => <span>{name}</span>} copy={{}} />); assert.match(markup, /data-audacity-parameter="p199"/u); } finally { Array.prototype.includes = original; if (prior) Object.defineProperty(globalThis, 'React', prior); else Reflect.deleteProperty(globalThis, 'React'); }
+	const restorePrior = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
+	try { const markup = renderToStaticMarkup(<AudacityDynamicsEffectLayout effectType="multiband-compressor" definition={{ params: Object.fromEntries(names.map(name => [name, {}])) }} renderParameter={(name: string) => <span>{name}</span>} copy={{}} />); assert.match(markup, /data-audacity-parameter="p199"/u); } finally { Array.prototype.includes = original; restorePrior(); }
 	t.diagnostic(`parameter list membership work ${reads}`); assert.equal(reads, 0);
 });
 void test('U26 ADM bed rows share assignment lookup and preserve first duplicate authority', t => {

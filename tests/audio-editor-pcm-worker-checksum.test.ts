@@ -6,6 +6,7 @@ import test from 'node:test';
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, packPlanarFloat32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
 import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 class ChecksumOnlyCodec extends WavPackCodecClient {
 	async encode(): Promise<never> { throw new Error('This test must only use the checksum operation.'); }
@@ -16,17 +17,14 @@ test('the PCM worker checks raw data without loading WASM and keeps returned pay
 	let receive!: (event: { data: Record<string, unknown> }) => void;
 	const listeners = new Map<string, (event: { data: unknown }) => void>();
 	let failNextPost = false;
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	Reflect.set(globalThis, 'self', {
 		addEventListener(_type: string, callback: typeof receive) { receive = callback; },
 		postMessage(message: unknown, transfer: ArrayBuffer[]) {
 			listeners.get('message')?.({ data: structuredClone(message, { transfer }) });
 		},
 	});
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'self', previous);
-		else Reflect.deleteProperty(globalThis, 'self');
-	});
+	context.after(restoreSelf);
 	const fetch = context.mock.method(globalThis, 'fetch', async () => { throw new Error('Checksums must not initialize WASM.'); });
 	await import('../src/common/editor/wavpack/worker.js');
 	const client = new ChecksumOnlyCodec({ workerFactory: () => ({

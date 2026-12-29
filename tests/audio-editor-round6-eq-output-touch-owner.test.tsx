@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const variant of ['secondary-down', 'foreign-up', 'foreign-cancel', 'own-completion'] as const) {
 	test(`the output EQ fader keeps its own gesture through ${variant}`, async () => {
@@ -66,8 +67,7 @@ for (const variant of ['secondary-down', 'foreign-up', 'foreign-cancel', 'own-co
 			if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		}

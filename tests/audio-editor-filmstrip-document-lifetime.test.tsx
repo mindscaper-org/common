@@ -9,6 +9,7 @@ import { bindProductVideoVisualPreviewRuntime, createProductVideoVisualPreviewRu
 	type ProductVideoTimelineFilmstripRequest } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function installNativeEvents(target: Window) {
 	const events = new EventTarget(), listeners = new Set<EventListenerOrEventListenerObject>();
@@ -43,7 +44,7 @@ for (const retirement of ['pagehide', 'unmount', 'pagehide-rerender', 'pagehide-
 		},
 	));
 	const dom = installReactTestDom(), { events, listeners } = installNativeEvents(window);
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }, priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React }); globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
@@ -94,7 +95,7 @@ for (const retirement of ['pagehide', 'unmount', 'pagehide-rerender', 'pagehide-
 			} finally { held.resolve(); await Promise.all(batches); }
 		} finally {
 			dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 		}
 	}
 });

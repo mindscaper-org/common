@@ -9,6 +9,7 @@ import SoundscaperRoutingGraphInspector from '../src/common/editor/ui/workspace/
 import type { SoundscaperRoutingParameterGesture } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-gesture.ts';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const savedLevel = 10 ** (-12 / 20);
 const graph: MixerGraphV21 = {
@@ -37,7 +38,7 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
 	environment.IS_REACT_ACT_ENVIRONMENT = true;
-	const priorFormData = Object.getOwnPropertyDescriptor(globalThis, 'FormData');
+	const restoreFormData = captureTestProperty(globalThis, 'FormData');
 	const NativeFormData = globalThis.FormData;
 	const root = createRoot(dom.container as unknown as Element);
 	const gestures: SoundscaperRoutingParameterGesture[] = [];
@@ -75,8 +76,7 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 		assert.deepEqual(errors, [], 'valid native routing fields must reach the real commit owner');
 	} finally {
 		await act(async () => root.unmount());
-		if (priorFormData) Object.defineProperty(globalThis, 'FormData', priorFormData);
-		else Reflect.deleteProperty(globalThis, 'FormData');
+		restoreFormData();
 		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

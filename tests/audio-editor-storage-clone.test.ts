@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { cloneStorageValue } from '../src/common/editor/storage/storage-clone.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('storage cloning falls back to a nullable-safe detached JSON snapshot', () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'structuredClone');
+	const restoreStructuredClone = captureTestProperty(globalThis, 'structuredClone');
 	Object.defineProperty(globalThis, 'structuredClone', {
 		configurable: true,
 		value: undefined,
@@ -22,7 +23,6 @@ test('storage cloning falls back to a nullable-safe detached JSON snapshot', () 
 		assert.equal(cloneStorageValue(null), null);
 		assert.equal(cloneStorageValue(undefined), undefined);
 	} finally {
-		if (descriptor) Object.defineProperty(globalThis, 'structuredClone', descriptor);
-		else Reflect.deleteProperty(globalThis, 'structuredClone');
+		restoreStructuredClone();
 	}
 });

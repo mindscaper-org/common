@@ -10,6 +10,7 @@ import type { NativePluginAvailability } from '../src/common/editor/ui/soundscap
 import type { NativePluginRegistryView } from '../src/common/editor/native-plugin-host-contract.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Bridge = ComponentProps<typeof AraClipEditorDialog>['bridge'];
 const existingRoot = { rootId: 'existing', origin: 'standard', name: 'Standard folder', admitted: true };
@@ -91,7 +92,7 @@ function registry(name: string): NativePluginRegistryView {
 
 async function mount(context: TestContext, overrides: Partial<Bridge>) {
 	const dom = installReactTestDom();
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -101,8 +102,7 @@ async function mount(context: TestContext, overrides: Partial<Bridge>) {
 		await act(async () => root.unmount());
 		dom.restore();
 		environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	});
 	const bridge: Bridge = {
 		ara: { start: async () => ({ sessionId: 'session' }), write: async () => true, bind: async () => true,

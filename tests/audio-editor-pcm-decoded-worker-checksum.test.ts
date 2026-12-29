@@ -4,15 +4,16 @@ import test from 'node:test';
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, packPlanarFloat32, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/pcm.js';
 import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('decoded PCM gets a separate worker CRC fence and private owned channel views with safe fallback', async (t) => {
 	const input = packPlanarFloat32([new Float32Array(8_192).fill(0.25), new Float32Array(8_192).fill(-0.5)]) as ArrayBuffer;
 	let receive!: (event: { data: unknown }) => void, reply!: (event: { data: unknown }) => void;
 	let checks = 0, fail = false, corrupt = false;
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	Reflect.set(globalThis, 'self', { addEventListener(_type: string, listener: typeof receive) { receive = listener; },
 		postMessage(value: unknown, transfer: ArrayBuffer[]) { reply({ data: structuredClone(value, { transfer }) }); } });
-	t.after(() => { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); });
+	t.after(restoreSelf);
 	await import('../src/common/editor/wavpack/worker.js');
 	class DecodedFixtureCodec extends WavPackCodecClient {
 		async encode(): Promise<never> { throw new Error('Encoding is outside this fixture.'); }

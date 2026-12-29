@@ -8,6 +8,7 @@ import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-type
 import { nativeRackEffectCommit, supportsLiveRackEffectGesture } from '../src/common/editor/ui/inspector/live-rack-effect-gesture.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const type of ['audacity-compressor', 'audacity-limiter']) {
 	test(`${type} ordinary controls admit a live release edit and preserve bypass admission`, async () => {
@@ -26,7 +27,7 @@ for (const type of ['audacity-compressor', 'audacity-limiter']) {
 	});
 
 	test(`${type} sends same-geometry dynamics to the held worklet and leaves changed lookahead geometry to rebuild`, async () => {
-		const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+		const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 		Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, writable: true, value: MockAudioWorkletNode });
 		const context = new MockAudioContext();
 		const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as AudioContext, meterInterval: 1000 });
@@ -52,8 +53,7 @@ for (const type of ['audacity-compressor', 'audacity-limiter']) {
 			assert.equal(runtime.project, previousProject);
 		} finally {
 			await engine.dispose();
-			if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-			else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+			restoreAudioWorkletNode();
 		}
 	});
 }

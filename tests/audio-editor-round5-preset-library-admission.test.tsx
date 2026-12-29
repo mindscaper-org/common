@@ -11,6 +11,7 @@ import { applyFramescaperOwnedFinishingCommandFinishing, snapshotFramescaperOwne
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['visual', 'finishing'] as const) for (const selected of [false, true]) {
 	test(`production ${kind} library removes a saved preset ${selected ? 'with' : 'without'} a selected generator`, async () => {
@@ -108,7 +109,7 @@ async function mountPresets(options: Readonly<{
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const generator = { schemaVersion: 1, id: 'source', kind: 'generator', name: 'Solid', width: 128, height: 72,
@@ -153,8 +154,7 @@ async function mountPresets(options: Readonly<{
 	await act(async () => { render(); });
 	return { dom, project: () => project, commits: () => commits, cleanup: async () => {
 		await act(async () => root.unmount());
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	} };

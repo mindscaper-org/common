@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
+import { restoreTestProperty } from './test-property-override.ts';
 
 export interface ReactTestDom {
 	readonly container: ReactTestElement;
@@ -48,8 +49,7 @@ export function installReactTestDom(): ReactTestDom {
 		},
 		restore() {
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		},
 	});

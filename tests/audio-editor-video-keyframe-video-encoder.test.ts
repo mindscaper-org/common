@@ -20,6 +20,7 @@ import { FRAMESCAPER_RETIME_PROJECT_MODEL_PROFILE } from '../src/framescaper/edi
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER } from '../src/common/editor/desktop-main-audio-codec-runtime-marker.ts';
 import type { BundledVideoWorkerRequest, BundledVideoWorkerResponse } from '../src/common/editor/wmv/wmv-worker.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 const MP4 = Uint8Array.of(
@@ -48,7 +49,7 @@ test('bundled video applies caller picture-work limits before opening the encode
 });
 
 test('bundled MP4 replaces the muxer’s reserved prefix across packet boundaries', async context => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	class VideoWorker extends EventTarget {
 		postMessage({ id, request }: { id: number; request: BundledVideoWorkerRequest }): void {
 			let result: BundledVideoWorkerResponse;
@@ -68,10 +69,7 @@ test('bundled MP4 replaces the muxer’s reserved prefix across packet boundarie
 		terminate() {}
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: VideoWorker });
-	context.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'Worker', descriptor);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	const frameSource = source();
 	const result = await encodeVideoKeyframeVideo(null, {
 		frameSource, producer: exactProducer(frameSource).value, format: 'mpeg4-visual',

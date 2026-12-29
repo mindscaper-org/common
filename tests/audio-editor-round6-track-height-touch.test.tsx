@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTimelinePointerMove.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const mode of ['mouse', 'touch', 'pinch', 'selection'] as const) {
 	void test(`header resize movement preserves ${mode} pointer ownership`, async () => {
@@ -60,8 +61,7 @@ for (const mode of ['mouse', 'touch', 'pinch', 'selection'] as const) {
 		} finally {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of globals) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();

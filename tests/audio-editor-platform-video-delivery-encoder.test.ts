@@ -7,6 +7,7 @@ import {
 	resolveDesktopRendererVideoExportCapabilities,
 } from '../src/common/editor/platform-video-delivery-encoder.ts';
 import { BrowserVideoEncoderUnavailableError } from '../src/common/editor/video-delivery-encoder-tier.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const REQUEST = Object.freeze({
 	format: 'mp4', canvas: { width: 640, height: 360, frameRate: { num: 30, den: 1 } },
@@ -108,8 +109,7 @@ async function withEncoder(
 	finally {
 		keys.forEach((key, index) => {
 			const descriptor = descriptors[index];
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		});
 	}
 }

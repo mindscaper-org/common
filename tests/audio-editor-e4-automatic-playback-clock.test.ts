@@ -8,6 +8,7 @@ import { createAudioSource, createAudioClip, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 function project(sampleRate: number, filter = false) {
 	const source = createAudioSource({ id: 'recording', sampleRate, frameCount: 4800, channelCount: 2 });
@@ -161,12 +162,12 @@ test('disposal during automatic context retirement cannot construct a replacemen
 
 test('automatic context reconciliation never orphans an attached native plug-in', async context => {
 	const { createNativePluginEffectNode, releaseNativePluginRuntime } = await import('../src/common/editor/native-plugin-realtime-node.js');
-	const saved = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
 	const f = fixture();
 	context.after(async () => {
 		releaseNativePluginRuntime('automatic-rate-native'); await f.engine.dispose();
-		if (saved) Object.defineProperty(globalThis, 'AudioWorkletNode', saved); else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	});
 	const original = await f.engine.getAudioContext({ resume: false });
 	createNativePluginEffectNode(original, { params: { instanceId: 'automatic-rate-native' } });
@@ -177,12 +178,12 @@ test('automatic context reconciliation never orphans an attached native plug-in'
 });
 
 for (const pinned of [false, true]) test(`public Play honors a valid project filter with explicit clock=${pinned}`, async context => {
-	const saved = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreSaved = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
 	const f = fixture();
 	context.after(async () => {
 		await f.engine.dispose();
-		if (saved) Object.defineProperty(globalThis, 'AudioWorkletNode', saved); else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreSaved();
 	});
 	await f.engine.getAudioContext({ resume: false, ...(pinned ? { sampleRate: 44_100 } : {}) });
 	f.engine.loadProject(project(96_000, true), new Map([['recording', new MockAudioBuffer(2, 4800, 96_000) as unknown as AudioBuffer]]));
@@ -204,7 +205,7 @@ for (const action of ['play', 'scrub'] as const) test(`Stop retires ${action} ow
 	const f = fixture();
 	context.after(async () => {
 		await f.engine.dispose();
-		if (saved) Object.defineProperty(globalThis, 'AudioWorkletNode', saved); else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreTestProperty(globalThis, 'AudioWorkletNode', saved);
 	});
 	await f.engine.getAudioContext({ resume: false });
 	let finish!: () => void;

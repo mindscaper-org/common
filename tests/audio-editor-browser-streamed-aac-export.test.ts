@@ -5,6 +5,7 @@ import { BlobSource, BufferSource, EncodedPacketSink, Input, MP4 } from 'mediabu
 import { encodeBrowserAacStreamed } from '../src/common/editor/browser-webcodecs-aac-stream.ts';
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
 import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('continuous native AAC export binds its exact source frames to the padded MP4 packets', async () => {
 	await withNativeAacFixture(1_024, async (seen) => {
@@ -51,7 +52,7 @@ test('native AAC export gives each WebKit access unit its own complete PCM timin
 });
 
 test('native streamed AAC cancellation settles while its capability probe is pending', async () => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'AudioEncoder');
+	const restoreAudioEncoder = captureTestProperty(globalThis, 'AudioEncoder');
 	Object.defineProperty(globalThis, 'AudioEncoder', { configurable: true, value: {
 		isConfigSupported: () => new Promise(() => undefined),
 	} });
@@ -62,8 +63,7 @@ test('native streamed AAC cancellation settles while its capability probe is pen
 		controller.abort(reason);
 		assert.equal(await outcomeBeforeDeadline(encoding), reason);
 	} finally {
-		if (previous) Object.defineProperty(globalThis, 'AudioEncoder', previous);
-		else Reflect.deleteProperty(globalThis, 'AudioEncoder');
+		restoreAudioEncoder();
 	}
 });
 
@@ -231,8 +231,7 @@ async function withNativeAacFixture(primingFrames: number, body: (seen: { encode
 	try { await body(seen); } finally {
 		canary.dispose();
 		for (const [name, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	}
 }

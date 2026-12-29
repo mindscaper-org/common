@@ -9,6 +9,7 @@ import { MediaRepository } from '../src/common/editor/storage/media-repository.t
 import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import type { OpfsSyncStoragePort } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import { createRepairFixture, assertNoRepairLease, deferred, REPAIR_BYTES, type RepairFixture } from './helpers/media-catalog-original-repair-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a changed existing locator refuses after close without touching either retained body', async context => {
 	const f = await createRepairFixture(context, 'opfs'), close = f.opfs.hold('close');
@@ -280,14 +281,11 @@ for (const route of ['best-effort Blob', 'durable Blob', 'durable admission refu
 		// The modeled handle is serializable through the in-memory IndexedDB port.
 		const root = { async getDirectoryHandle() { return directory; } } as unknown as FileSystemDirectoryHandle;
 		const directory = Object.create(f.opfs.directory) as FileSystemDirectoryHandle;
-		const saved = Object.getOwnPropertyDescriptor(globalThis, 'FileSystemHandle');
+		const restoreFileSystemHandle = captureTestProperty(globalThis, 'FileSystemHandle');
 		Object.defineProperty(globalThis, 'FileSystemHandle', { configurable: true, value: class {
 			async isSameEntry(candidate: unknown) { return Object.is(candidate, this); }
 		} });
-		context.after(() => {
-			if (saved) Object.defineProperty(globalThis, 'FileSystemHandle', saved);
-			else Reflect.deleteProperty(globalThis, 'FileSystemHandle');
-		});
+		context.after(restoreFileSystemHandle);
 		const storage = new OpfsRepository({ preferOpfs: true, opfsRoot: root, syncWorkerClient: sync });
 		const media = new MediaRepository(f.port, storage);
 		context.after(async () => { await media.beginAssetMaintenance({ permanent: true }).abortActive(); storage.close(); });

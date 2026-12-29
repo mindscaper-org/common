@@ -8,6 +8,7 @@ import { createVideoEffect,serializeVideoEffectsToFfmpegOperations } from '../sr
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { dehazeReferenceV1 } from './helpers/video-dehaze-reference.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core { FS: { writeFile(name: string,bytes: Uint8Array): void;readFile(name: string): Uint8Array;unlink(name: string): void };
 	exec(...args: string[]): number;reset(): void;setLogger(listener: (entry: { message: string }) => void): void }
@@ -17,7 +18,7 @@ test.before(async () => {
 	Object.defineProperty(globalThis,'self',{ configurable: true,value: { location: { href: 'file:///ffmpeg-core.js' } } });
 	try { const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis,'self',previous); else Reflect.deleteProperty(globalThis,'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 });
 const dehaze = (amount: number,id: string) => createVideoEffect('dehaze-v1',{ id,params: { amount } });
 

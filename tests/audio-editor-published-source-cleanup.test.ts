@@ -11,6 +11,7 @@ import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 import { compositionFixture, createComposition, request } from './helpers/take-cycle-repository-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a refused published-source unlink leaves restart-safe cleanup for the old receipt', async () => {
 	const fixture = opfsFixture();
@@ -392,12 +393,9 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 }
 
 test('IndexedDB source retirement loads journal rows without materializing unrelated analysis bodies', async (context) => {
-	const range = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+	const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	context.after(() => {
-		if (range) Object.defineProperty(globalThis, 'IDBKeyRange', range);
-		else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-	});
+	context.after(restoreIDBKeyRange);
 	const indexedDB = createInstrumentedIndexedDB();
 	const store = createProjectStore({ indexedDB, databaseName: `retention-roots-${crypto.randomUUID()}`, preferOpfs: false });
 	try {

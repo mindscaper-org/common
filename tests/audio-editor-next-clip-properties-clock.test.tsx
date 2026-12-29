@@ -16,6 +16,7 @@ import { createEditorProjectRuntimeSelection } from '../src/framescaper/editor-p
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { COPY } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['audio', 'generator'] as const) test(`${kind} Properties video-frame format preserves native sixty-fps geometry`, async () => {
 	const source = createAudioSource({ id: 'source', sampleRate: 48_000, frameCount: 144_000, channelCount: 1 });
@@ -37,7 +38,7 @@ for (const kind of ['audio', 'generator'] as const) test(`${kind} Properties vid
 	const runtime = createEditorProjectRuntimeSelection(PROFILE);
 	const dom = installReactTestDom();
 	window.getComputedStyle = () => ({ display: 'block', visibility: 'visible' }) as CSSStyleDeclaration;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -70,8 +71,7 @@ for (const kind of ['audio', 'generator'] as const) test(`${kind} Properties vid
 	} finally {
 		await act(async () => root.unmount()); dom.restore();
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 	}
 });
 

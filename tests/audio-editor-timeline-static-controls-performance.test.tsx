@@ -9,11 +9,12 @@ import { TrackAutomationSelectors } from '../src/common/editor/ui/timeline/Track
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { createAudioTrackRowClipViewModels } from '../src/common/editor/ui/timeline/audio-track-row-view-model.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('ruler child elements and automation target groups stay retained when controls receive unrelated updates', async () => {
 	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let groupReads = 0; let children: unknown;
 	const descriptor = stripParameterDescriptor({ kind: 'strip', strip: { kind: 'track', id: 'track' }, parameterId: 'gain' });
@@ -37,7 +38,7 @@ void test('ruler child elements and automation target groups stay retained when 
 		assert.equal(groupReads, reads, 'target grouping performs zero repeated group-label reads');
 	} finally {
 		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

@@ -9,13 +9,13 @@ import { ensureProjectWorklets } from '../src/common/editor/engine/effect-workle
 import { supportsLiveRackEffectGesture } from '../src/common/editor/ui/inspector/live-rack-effect-gesture.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function installGlobal(name: string, value: unknown): () => void {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	return () => {
-		if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-		else Reflect.deleteProperty(globalThis, name);
+		restoreTestProperty(globalThis, name, descriptor);
 	};
 }
 

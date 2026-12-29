@@ -13,6 +13,7 @@ import { SourceWriteRepository } from '../src/common/editor/storage/source-write
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
 import { sourceRecord } from './helpers/owned-source-read-session-fixture.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const CHUNK_COUNT = 19;
 const TOP_INDICES = [0, 2, 4, 7, 8, 11];
@@ -224,12 +225,9 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 	const name = `ordered-pcm-${crypto.randomUUID()}`;
 	const indexedDB = createInstrumentedIndexedDB();
 	if (backend === 'indexeddb') {
-		const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+		const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
 		Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-		context.after(() => {
-			if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous);
-			else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-		});
+		context.after(restoreIDBKeyRange);
 	}
 	const database = backend === 'indexeddb' ? await openDatabase(indexedDB as unknown as IDBFactory, name) : null;
 	context.after(() => { database?.close(); });

@@ -7,6 +7,7 @@ import { createEffect } from '../src/common/editor/effects.js';
 import type { EngineRuntimeHost } from '../src/common/editor/engine/runtime-types.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const [type, change, topology] of [
 	['audacity-bass-treble', { volumeDb: -1 }, null],
@@ -16,7 +17,7 @@ for (const [type, change, topology] of [
 	['audacity-classic-filters', { cutoffHz: 1100 }, { order: 4 }],
 ] as const) {
 	test(`${type} commits compatible fields into its existing worklet and rebuilds topology edits`, async () => {
-		const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+		const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 		Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, writable: true, value: MockAudioWorkletNode });
 		const context = new MockAudioContext();
 		const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as AudioContext, meterInterval: 1000 });
@@ -41,8 +42,7 @@ for (const [type, change, topology] of [
 			}
 		} finally {
 			await engine.dispose();
-			if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-			else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+			restoreAudioWorkletNode();
 		}
 	});
 }

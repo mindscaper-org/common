@@ -11,6 +11,7 @@ import { createAudioClip, createAudioSource, createAudioTrack, createVideoClip, 
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const audioPanel of [false, true]) for (const mode of ['linked-locked', 'unrelated-locked', 'linked-unlocked'] as const) {
 	test(`${audioPanel ? 'audio panel' : 'video body'} admits only editable timing participants: ${mode}`, async () => {
@@ -28,7 +29,7 @@ for (const audioPanel of [false, true]) for (const mode of ['linked-locked', 'un
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const root = createRoot(dom.container as unknown as Element);
@@ -52,8 +53,7 @@ for (const audioPanel of [false, true]) for (const mode of ['linked-locked', 'un
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = prior;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

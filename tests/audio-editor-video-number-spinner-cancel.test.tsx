@@ -5,13 +5,14 @@ import React, { act, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import VideoEffectNumberInput from '../src/common/editor/ui/inspector/VideoEffectNumberInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('video exact-number Escape retires native repeats until the owned pointer is released', async () => {
 	const dom=installReactTestDom();
 	const root=createRoot(dom.container as unknown as HTMLElement);
 	const globals=globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct=globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact=Object.getOwnPropertyDescriptor(globalThis,'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT=true;
 	Object.defineProperty(globalThis,'React',{configurable:true,value:React});
 	const previews:number[]=[];
@@ -48,7 +49,7 @@ test('video exact-number Escape retires native repeats until the owned pointer i
 		assert.deepEqual(commits,[.01]);
 	} finally {
 		await act(async()=>{root.unmount();});
-		if(previousReact)Object.defineProperty(globalThis,'React',previousReact);else Reflect.deleteProperty(globalThis,'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT=previousAct;
 		dom.restore();
 	}

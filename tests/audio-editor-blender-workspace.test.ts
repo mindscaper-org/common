@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBlenderWorkspaceMenuPort, disposeBlenderWorkspaceSession } from '../src/common/editor/ui/workspace/blender-workspace-menu.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('workspace teardown prevents a pending Blender module load from opening the export picker', async () => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'soundscaperDesktop');
+	const restoreSoundscaperDesktop = captureTestProperty(globalThis, 'soundscaperDesktop');
 	let selections = 0;
 	Object.defineProperty(globalThis, 'soundscaperDesktop', { configurable: true,
 		value: { v1: { blender: { select: async () => { selections += 1; return null; } } } } });
@@ -23,7 +24,6 @@ test('workspace teardown prevents a pending Blender module load from opening the
 		await pending;
 		assert.equal(selections, 0);
 	} finally {
-		if (previous) Object.defineProperty(globalThis, 'soundscaperDesktop', previous);
-		else Reflect.deleteProperty(globalThis, 'soundscaperDesktop');
+		restoreSoundscaperDesktop();
 	}
 });

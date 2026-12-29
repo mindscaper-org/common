@@ -10,6 +10,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createAudioTrack, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const member of ['video', 'audio', 'both'] as const) test(`MP47: Wrap Selected Tracks keeps a linked A/V block intact (${member})`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -31,9 +32,9 @@ for (const member of ['video', 'audio', 'both'] as const) test(`MP47: Wrap Selec
 	assert.deepEqual(controller.project?.selection.trackIds, [
 		...(member === 'audio' ? ['camera-audio'] : member === 'video' ? ['camera-video'] : ['camera-video', 'camera-audio']), 'voice',
 	]);
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	context.after(() => { if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React'); });
+	context.after(restoreReact);
 	const { createTimelineMenuModel } = await import('../src/common/editor/ui/timeline/timeline-menu-model.js');
 	const snapshot = controller.getSnapshot();
 	const menu = createTimelineMenuModel({ controller, snapshot, copy: ENGLISH_COPY, locale: 'en', mutationsBlocked: false,

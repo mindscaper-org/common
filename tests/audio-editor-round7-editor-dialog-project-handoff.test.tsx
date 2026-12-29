@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import EditorDialog from '../src/common/editor/ui/dialogs/EditorDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type DialogType = 'clear' | 'delete' | 'projects' | 'resample';
 
@@ -15,7 +16,7 @@ function fixture(type: DialogType) {
 	const root = createRoot(dom.container as unknown as Element);
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	environment.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let held = false;
@@ -53,8 +54,7 @@ function fixture(type: DialogType) {
 			await Promise.allSettled(operations);
 			await act(async () => root.unmount());
 			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

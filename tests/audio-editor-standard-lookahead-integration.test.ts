@@ -12,6 +12,7 @@ import { createNoiseGateProcessor } from '../src/common/editor/first-party-effec
 import { standardDelayLatencyFrames } from '../src/common/editor/first-party-effects/standard/delay-definition.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('old gate settings derive a missing preview from their saved attack and retain explicit zero', () => {
 	const params = { attack: .04, hold: .2, release: .3, stereoLink: 'independent', rangeDb: -48 };
@@ -59,7 +60,7 @@ test('pitched delays declare the same StaffPad latency as their processor contra
 });
 
 test('live gate preview edits request graph rebuild without posting or consuming a revision', async () => {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, writable: true, value: MockAudioWorkletNode });
 	const context = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as AudioContext, meterInterval: 1000 });
@@ -85,7 +86,6 @@ test('live gate preview edits request graph rebuild without posting or consuming
 		assert.equal(runtime.graph?.latencyFrames, 480);
 	} finally {
 		await engine.dispose();
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
+		restoreAudioWorkletNode();
 	}
 });

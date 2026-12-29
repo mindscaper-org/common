@@ -7,13 +7,14 @@ import RealtimeAnalysisPanel from '../src/common/editor/ui/inspector/RealtimeAna
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_PLAYBACK_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const bucket of [95, 127, 94, -1]) {
 	test(`live Spectrogram paints ${bucket < 0 ? 'silence without a peak' : `frequency bucket ${bucket}`}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const previousContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -51,8 +52,7 @@ for (const bucket of [95, 127, 94, -1]) {
 			await act(async () => root.unmount());
 			if (previousContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', previousContext);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();
 		}

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import type { PixelFrameDescriptorV1, PixelFrameLimitsV1, PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-contract-v1.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 const nativeRead = Blob.prototype.arrayBuffer;
 let readCalls = 0, heldRead: ((body: Blob) => Promise<ArrayBuffer>) | null = null;
@@ -50,12 +51,12 @@ test('body ignores genuine Blob method overrides and hashes without WebCrypto', 
 	for (const key of ['arrayBuffer', 'slice', 'size', 'stream', 'text', 'bytes']) Object.defineProperty(input.body, key, {
 		get() { getters++; throw new Error('Blob override ran'); },
 	});
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	const restoreCrypto = captureTestProperty(globalThis, 'crypto');
 	Object.defineProperty(globalThis, 'crypto', { configurable: true, value: { subtle: {
 		digest() { throw new Error('WebCrypto would copy the payload'); },
 	} } });
 	try { await withPixelFrameBodyV1(input, frame => assert.deepEqual([...frame.pixels], [...PIXELS]), { limits: LIMITS }); }
-	finally { if (prior) Object.defineProperty(globalThis, 'crypto', prior); else Reflect.deleteProperty(globalThis, 'crypto'); }
+	finally { restoreCrypto(); }
 	assert.equal(getters, 0);
 });
 
@@ -290,6 +291,6 @@ function canvasFixture(options: Readonly<{ copyImageData?: boolean; alpha?: bool
 	const native = new FakeCanvas();
 	return { canvas: native as unknown as HTMLCanvasElement, native, events: () => events, painted: () => painted,
 		image: () => image, view: () => view, scratch: () => scratch,
-		restore() { for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } },
+		restore() { for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); } },
 	};
 }

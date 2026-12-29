@@ -7,13 +7,14 @@ import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { AudacityWaveformCanvases } from '../src/common/editor/ui/timeline/TimelineCanvasRenderer.jsx';
 import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 void test('cached waveform rows paint on attachment and virtualized remount without media publications', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const previousStyle = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ getPropertyValue: () => '' }) });
@@ -70,10 +71,8 @@ void test('cached waveform rows paint on attachment and virtualized remount with
 	} finally {
 		await act(async () => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-		if (previousStyle) Object.defineProperty(globalThis, 'getComputedStyle', previousStyle);
-		else Reflect.deleteProperty(globalThis, 'getComputedStyle');
+		restoreReact();
+		restoreGetComputedStyle();
 		dom.restore();
 	}
 });

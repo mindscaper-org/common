@@ -8,6 +8,7 @@ import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTime
 import { useTimelinePointerFinish } from '../src/common/editor/ui/timeline/useTimelinePointerFinish.js';
 import { clipStretchPointerPreview } from '../src/common/editor/ui/timeline/clip-loop-pointer.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('repeated sub-sample stretches keep integer edges at sample-level zoom', () => {
 	const original = { id: 'clip', kind: 'audio' as const, sourceId: 'source', timelineStartFrame: 48_000,
@@ -210,8 +211,7 @@ async function mountTimeline() {
 		cleanup: async () => {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of globals) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		},

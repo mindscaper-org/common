@@ -8,6 +8,7 @@ import type { ClipSourceController, ClipSourceProject } from '../src/common/edit
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const copy = { waveformView: 'Waveform', spectrogramView: 'Spectrogram', multiview: 'Multi-view', halfWave: 'Half-wave',
 	threeBandWaveformView: 'Three-band waveform', rainbowWaveformView: 'Rainbow waveform', zoomIn: 'Zoom in', zoomOut: 'Zoom out' };
@@ -55,7 +56,7 @@ async function mount(context: TestContext, blocked = false) {
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	context.after(async () => { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore(); });
+		restoreTestProperty(globalThis, 'React', previousReact); dom.restore(); });
 	const source = createAudioSource({ id: 'source', sampleRate: 48000, frameCount: 48000, channelCount: 1 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 48000, durationFrames: 48000 });
 	const track = createAudioTrack({ id: 'track', clipIds: [clip.id], locked: blocked });

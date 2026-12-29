@@ -7,9 +7,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { SideRecordingMeter, RecordingMeterToolbarGroup } from '../src/common/editor/ui/toolbar/AudioEditorMeterControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_RECORDING_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boolean): string {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const inputMeter = channelCount === null ? null : {
 		peak: .8, rms: .4, dbfs: 20 * Math.log10(.8),
@@ -26,8 +27,7 @@ function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boole
 			onSettingsChange: () => undefined, run: () => undefined,
 		}));
 	} finally {
-		if (prior) Object.defineProperty(globalThis, 'React', prior);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 	}
 }
 

@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 // Mirror Vite's raw notice asset import; the message picker never reads its content.
 const assets = registerHooks({ load(url, context, nextLoad) {
@@ -21,7 +22,7 @@ assets.deregister();
 for (const nativeState of [{ isComposing: true, keyCode: 27 }, { isComposing: false, keyCode: 229 }]) {
 	test(`the mounted translation picker releases native Escape (${nativeState.isComposing ? 'composition' : '229'})`, async () => {
 		const dom = installReactTestDom();
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
@@ -33,7 +34,7 @@ for (const nativeState of [{ isComposing: true, keyCode: 27 }, { isComposing: fa
 		document.removeEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => {
 			if (kind === 'keydown' && listener) listeners.delete(listener);
 		};
-		const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+		const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 		const storage = new Map<string, string>();
 		Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 			getItem: (key: string) => storage.get(key) ?? null,
@@ -83,10 +84,8 @@ for (const nativeState of [{ isComposing: true, keyCode: 27 }, { isComposing: fa
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
-			if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage);
-			else Reflect.deleteProperty(globalThis, 'localStorage');
+			restoreReact();
+			restoreLocalStorage();
 			dom.restore();
 		}
 	});

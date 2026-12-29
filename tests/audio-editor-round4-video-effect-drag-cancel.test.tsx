@@ -9,13 +9,14 @@ import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('mounted video ranges retain Escape cancellation until release, then permit a new edit', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const seeded = createVideoEffect('color-adjust', { id: 'color' });
@@ -60,8 +61,7 @@ test('mounted video ranges retain Escape cancellation until release, then permit
 		assert.deepEqual(errors, []);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	}
 });

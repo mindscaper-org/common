@@ -9,6 +9,7 @@ import { createFramescaperVisualInspectorModel } from '../src/common/editor/ui/f
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { normalizeVideoGeneratorSourceV1, normalizeVideoGeneratorClipV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function projectFor() {
 	const common = { schemaVersion: 1, kind: 'generator', width: 1920, height: 1080,
@@ -48,7 +49,7 @@ test('the mounted preset draft retains real audio choices before applying its ge
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let commits = 0;
@@ -67,8 +68,7 @@ test('the mounted preset draft retains real audio choices before applying its ge
 		assert.equal(commits, 0, 'preset input remains a draft until ordinary Apply');
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

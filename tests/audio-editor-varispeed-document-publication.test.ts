@@ -7,14 +7,12 @@ import { COPY, createAudioEditorController, createProjectStore } from './helpers
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { waitFor } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('play and pause at the chosen speed publish only actual document changes', async context => {
-	const originalAudioContext = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
+	const restoreAudioContext = captureTestProperty(globalThis, 'AudioContext');
 	Object.defineProperty(globalThis, 'AudioContext', { value: MockAudioContext, configurable: true });
-	context.after(() => {
-		if (originalAudioContext) Object.defineProperty(globalThis, 'AudioContext', originalAudioContext);
-		else Reflect.deleteProperty(globalThis, 'AudioContext');
-	});
+	context.after(restoreAudioContext);
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, {
 		headless: true, locale: 'en', copy: COPY, projectRuntime: runtime,

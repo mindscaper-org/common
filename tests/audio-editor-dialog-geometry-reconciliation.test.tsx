@@ -6,6 +6,7 @@ import React, { act, type MouseEvent as ReactMouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface GeometryFixture {
 	readonly header: ReactTestElement;
@@ -24,7 +25,7 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const originalBounds = ReactTestElement.prototype.getBoundingClientRect;
-	const originalObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	const windowEvents = new EventTarget(), documentEvents = new EventTarget();
 	window.addEventListener = windowEvents.addEventListener.bind(windowEvents);
 	window.removeEventListener = windowEvents.removeEventListener.bind(windowEvents);
@@ -77,8 +78,7 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 	} finally {
 		await act(async () => { root.unmount(); });
 		ReactTestElement.prototype.getBoundingClientRect = originalBounds;
-		if (originalObserver) Object.defineProperty(globalThis, 'ResizeObserver', originalObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreResizeObserver();
 		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 	}
 }

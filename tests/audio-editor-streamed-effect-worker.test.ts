@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runStreamedEffectWorker } from '../src/common/editor/controller/effects/internal/streamed/worker-client.ts';
 import { createNodeShippingWorkers } from './helpers/node-shipping-worker.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('shipping effect worker overlaps one normalization read while awaiting each output write', async context => {
 	const workers = createNodeShippingWorkers(context), frames = 140003;
@@ -56,9 +57,9 @@ test('shipping streams overlap one source read with a backpressured sink while b
 });
 
 test('an omitted worker subsystem retains bounded inline processing even when the browser offers Workers', async context => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: class { constructor() { throw new Error('The omitted worker subsystem must not start.'); } } });
-	context.after(() => { if (previous) Object.defineProperty(globalThis, 'Worker', previous); else Reflect.deleteProperty(globalThis, 'Worker'); });
+	context.after(restoreWorker);
 	let output: Float32Array[] | undefined;
 	await runStreamedEffectWorker({ effects: [{ type: 'audacity-invert', params: {} }], sampleRate: 48000, channelCount: 1, frameCount: 2 }, {
 		assertCurrent: () => undefined, read: async () => [Float32Array.of(.5, -.25)], write: async channels => { output = channels; },

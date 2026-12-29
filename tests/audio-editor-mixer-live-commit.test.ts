@@ -12,6 +12,7 @@ import { settle } from './helpers/async-test-control.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { ScheduledParameterRegistry } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 import { normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 class MixerParam extends MockParam {
 	cancelScheduledValues(time: number): void {
@@ -30,9 +31,9 @@ class MixerContext extends MidiPreviewContext {
 }
 
 async function fixture(t: TestContext, channelCount = 1, native = true) {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: createMockAudioWorkletNodeClass(MockNode) });
-	t.after(() => { if (previous) Object.defineProperty(globalThis, 'AudioWorkletNode', previous); else Reflect.deleteProperty(globalThis, 'AudioWorkletNode'); });
+	t.after(restoreAudioWorkletNode);
 	const context = new MixerContext(), chunkStreamClient = new MockChunkStreamClient();
 	let renderedGain: unknown;
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext,

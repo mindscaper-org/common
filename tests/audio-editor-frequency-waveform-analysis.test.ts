@@ -33,6 +33,7 @@ import {
 	generateStoredFrequencyWaveformAnalysisFallback,
 } from '../src/common/editor/frequency-waveform-worker-client.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 await initializePffft();
 
@@ -447,7 +448,7 @@ interface FrequencyWorkerTransport {
 }
 
 function installInProcessFrequencyWorker(transports: FrequencyWorkerTransport[]): () => void {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restorePrevious = captureTestProperty(globalThis, 'Worker');
 	class InProcessFrequencyWorker {
 		onmessage: ((event: MessageEvent<FrequencyWaveformWorkerResponse>) => void) | null = null;
 		onerror: ((event: ErrorEvent) => void) | null = null;
@@ -488,7 +489,6 @@ function installInProcessFrequencyWorker(transports: FrequencyWorkerTransport[])
 		value: InProcessFrequencyWorker,
 	});
 	return () => {
-		if (previous) Object.defineProperty(globalThis, 'Worker', previous);
-		else Reflect.deleteProperty(globalThis, 'Worker');
+		restorePrevious();
 	};
 }

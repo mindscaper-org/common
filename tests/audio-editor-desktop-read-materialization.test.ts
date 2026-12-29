@@ -11,6 +11,7 @@ import {
 	type DesktopReadResponse,
 } from '../src/common/editor/desktop-read-materialization.ts';
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../src/common/editor/platform/bounded-transfer.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('desktop read materialization streams an exact response and forwards its AbortSignal', async () => {
 	const controller = new AbortController();
@@ -199,7 +200,7 @@ test('retained parts are copied and split at the platform media chunk limit', as
 	backing.fill(7);
 	const source = backing.subarray(4, maximumChunkBytes + 7);
 	const stream = sequenceReader([source]);
-	const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Blob');
+	const restoreBlob = captureTestProperty(globalThis, 'Blob');
 	const OriginalBlob = globalThis.Blob;
 	const observedParts: BlobPart[][] = [];
 	class InspectingBlob extends OriginalBlob {
@@ -220,8 +221,7 @@ test('retained parts are copied and split at the platform media chunk limit', as
 		);
 		assert.equal(blob.size, source.byteLength);
 	} finally {
-		if (originalDescriptor) Object.defineProperty(globalThis, 'Blob', originalDescriptor);
-		else Reflect.deleteProperty(globalThis, 'Blob');
+		restoreBlob();
 	}
 
 	assert.equal(observedParts.length, 1);

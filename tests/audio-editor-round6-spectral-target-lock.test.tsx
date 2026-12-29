@@ -8,6 +8,7 @@ import SpectralSelectionDialog from '../src/common/editor/ui/dialogs/SpectralSel
 import { spectralSelectionTargetLocked } from '../src/common/editor/ui/dialogs/spectral-selection-target-lock.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('checking an editable spectral selection does not read unrelated timeline clip geometry', () => {
 	let clipInventoryReads = 0;
@@ -24,7 +25,7 @@ test('checking an editable spectral selection does not read unrelated timeline c
 
 for (const selectedLocked of [false, true]) test(`spectral mutation admission follows ${selectedLocked ? 'an unfocused selected' : 'the focused'} locked audio target`, async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -87,8 +88,7 @@ for (const selectedLocked of [false, true]) test(`spectral mutation admission fo
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });

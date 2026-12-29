@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createLegacyRecordingCaptureService } from '../src/common/editor/controller/recording/internal/legacy-recording-capture-service.ts';
 import type { RecordingCaptureCommonRuntime } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import { createRecordingCaptureFixture, createScope, deferred } from './fixtures/recording-capture-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function nativeInput(options: Readonly<{ settingsWidth?: number; observedWidth: number; deferred?: boolean }>) {
 	const descriptors = new Map(['AudioContext', 'AudioWorkletNode', 'MediaStream']
@@ -67,8 +68,7 @@ function nativeInput(options: Readonly<{ settingsWidth?: number; observedWidth: 
 		context: new NativeContext(), stream: new NativeStream(), sources, nodes, probeRequested,
 		restore() {
 			for (const [key, descriptor] of descriptors) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		},
 	};

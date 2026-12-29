@@ -9,6 +9,7 @@ import { appendTextureFfmpegOperationV1 } from '../src/common/editor/video-textu
 import { withTexturePixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-texture-v1.ts';
 import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../src/common/editor/video-effects.js';
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core{FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void}
 let core:Core;
@@ -16,7 +17,7 @@ test.before(async()=>{
 	const require=createRequire(import.meta.url),previous=Object.getOwnPropertyDescriptor(globalThis,'self');
 	Object.defineProperty(globalThis,'self',{configurable:true,value:{location:{href:'file:///ffmpeg-core.js'}}});
 	try{const create=require('@ffmpeg/core')as(options:{wasmBinary:Uint8Array})=>Promise<Core>;core=await create({wasmBinary:await readFile(require.resolve('@ffmpeg/core/wasm'))});}
-	finally{if(previous)Object.defineProperty(globalThis,'self',previous);else Reflect.deleteProperty(globalThis,'self');}
+	finally{restoreTestProperty(globalThis, 'self', previous);}
 });
 const effect=(amount=100)=>({id:'texture',type:'texture-v1',enabled:true,params:{amount}});
 type Stage=Readonly<{texture:number}>|Readonly<{legacy:unknown}>;

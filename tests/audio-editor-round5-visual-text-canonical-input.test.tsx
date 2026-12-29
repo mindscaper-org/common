@@ -9,6 +9,7 @@ import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '
 import { applyFramescaperOwnedVisualCommandVisual, snapshotFramescaperOwnedVisualCommandVisual } from '../src/framescaper/editor-project-visual-visual-command.ts';
 import { applyFramescaperOwnedFinishingCommandFinishing, snapshotFramescaperOwnedFinishingCommandFinishing } from '../src/framescaper/editor-project-finishing-finishing-command.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['title', 'text'] as const) {
 	test(`the mounted ${kind} editor canonicalizes completed text without changing its live draft`, async () => {
@@ -17,7 +18,7 @@ for (const kind of ['title', 'text'] as const) {
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let commits = 0;
@@ -50,8 +51,7 @@ for (const kind of ['title', 'text'] as const) {
 			assert.equal(source.id, 'title-source');
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
 			dom.restore();
 		}

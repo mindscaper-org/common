@@ -9,22 +9,20 @@ import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts'
 import { gappedOpusMp4Fixture } from './helpers/gapped-opus-mp4-fixture.ts';
 import { nativeOpusMp4Fixture } from './helpers/native-opus-mp4-fixture.ts';
 import { createReviewedAudioCodecRuntime, useLocalAudioCodecPayloads } from './helpers/reviewed-audio-codec-runtime.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const kind of ['origin', 'ordinary', 'subpacket'] as const) test(`real Opus MP4 ${kind} retains independent programme PCM through import and Scape`, async context => {
 	useLocalAudioCodecPayloads(context);
 	context.after(() => { disableReviewedAudioImportDecoders(); });
 	const { file, reference } = kind === 'origin' ? nativeOpusMp4Fixture() : gappedOpusMp4Fixture(kind);
-	const originalDecoder = Object.getOwnPropertyDescriptor(globalThis, 'AudioDecoder');
+	const restoreAudioDecoder = captureTestProperty(globalThis, 'AudioDecoder');
 	let nativeConstructions = 0;
 	class AdvertisedNativeDecoder {
 		static async isConfigSupported(config: AudioDecoderConfig) { return { supported: true, config }; }
 		constructor() { nativeConstructions++; assert.fail('This exact Opus profile must select the shipping reviewed decoder before native WebCodecs'); }
 	}
 	Object.defineProperty(globalThis, 'AudioDecoder', { configurable: true, value: AdvertisedNativeDecoder });
-	context.after(() => {
-		if (originalDecoder) Object.defineProperty(globalThis, 'AudioDecoder', originalDecoder);
-		else Reflect.deleteProperty(globalThis, 'AudioDecoder');
-	});
+	context.after(restoreAudioDecoder);
 	const input = new Input({ source: new BlobSource(file), formats: [MP4] });
 	try {
 		const track = await input.getPrimaryAudioTrack(); assert.ok(track);

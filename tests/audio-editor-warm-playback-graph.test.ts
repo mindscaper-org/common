@@ -11,14 +11,12 @@ import type { EngineProject, EngineTrack } from '../src/common/editor/engine/typ
 import { createRackProject, MockAudioWorkletNode } from './helpers/audio-editor-runtime-harness.js';
 import { MockAudioBuffer, MockAudioContext, MockChunkStreamClient } from './helpers/mock-audio-context.js';
 import { waitFor } from './helpers/async-test-control.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function fixture(t: TestContext, options: EngineRuntimeOptions = {}) {
-	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'AudioWorkletNode');
+	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, value: MockAudioWorkletNode });
-	t.after(() => {
-		if (descriptor) Object.defineProperty(globalThis, 'AudioWorkletNode', descriptor);
-		else Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
-	});
+	t.after(restoreAudioWorkletNode);
 	const context = new MockAudioContext();
 	const engine = createAudioEditorEngine({ ...options, audioContextFactory: () => context as unknown as EngineAudioContext,
 		monotonicNow: () => context.currentTime * 1000 });

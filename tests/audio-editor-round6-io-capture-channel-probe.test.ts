@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { probeCaptureAudioInputChannelCount } from '../src/common/editor/capture-audio-input-channel-probe.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function nativeGraph(width: number, failConstruction = false) {
 	const descriptors = new Map(['AudioContext', 'AudioWorkletNode', 'MediaStream'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -42,8 +43,7 @@ function nativeGraph(width: number, failConstruction = false) {
 	}
 	return { context: new FakeContext(), stream: new FakeStream(), source, nodes, restore() {
 		for (const [key, descriptor] of descriptors) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	} };
 }

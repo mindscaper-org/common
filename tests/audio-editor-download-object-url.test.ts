@@ -14,6 +14,7 @@ import { saveLabelExport } from '../src/common/editor/controller/shared/app-help
 import {
 	OBJECT_URL_REVOKE_DELAY_MS,
 } from '../src/common/editor/object-url-revoke.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface BrowserDownloadStub {
 	readonly created: string[];
@@ -77,8 +78,7 @@ function installBrowserDownloadStub(): BrowserDownloadStub {
 			for (const [key, descriptor] of [
 				['document', priorDocument], ['URL', priorUrl], ['setTimeout', priorTimeout],
 			] as const) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		},
 	};

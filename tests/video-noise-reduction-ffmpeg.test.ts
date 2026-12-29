@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { serializeNoiseReductionEffectToFfmpegV1, appendNoiseReductionFfmpegOperationV1 } from '../src/common/editor/video-noise-reduction-ffmpeg-v1.ts';
 import { withNoiseReductionPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-noise-reduction-v1.ts';
 import { noiseReductionReferenceV1 } from './helpers/video-noise-reduction-reference.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core { FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array; unlink(name: string): void };
 	exec(...args: string[]): number; reset(): void; setLogger(listener: (entry: { message: string }) => void): void }
@@ -16,7 +17,7 @@ test.before(async () => {
 	Object.defineProperty(globalThis, 'self', { configurable: true, value: { location: { href: 'file:///ffmpeg-core.js' } } });
 	try { const create = require('@ffmpeg/core') as (options: { wasmBinary: Uint8Array }) => Promise<Core>;
 		core = await create({ wasmBinary: await readFile(require.resolve('@ffmpeg/core/wasm')) });
-	} finally { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); }
+	} finally { restoreTestProperty(globalThis, 'self', previous); }
 });
 const effect = (params: unknown) => ({ id: 'noise', type: 'noise-reduction-v1', enabled: true, params });
 const defaults = Object.freeze({ luminance: 0, luminanceDetail: 50, luminanceContrast: 0, color: 0, colorDetail: 50, colorSmoothness: 50 });

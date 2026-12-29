@@ -5,6 +5,7 @@ import test from 'node:test';
 import React from 'react';
 import { createTrackSelectionContextMenuItems } from '../src/common/editor/ui/timeline/track-selection-context-menu.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface Track { id: string; type: string; locked: boolean; clipIds: string[]; laneGroupId: string | null }
 interface Item { id?: string; disabled?: boolean; label?: unknown; items?: Item[]; onClick?: () => unknown }
@@ -37,7 +38,7 @@ test('ordinary unlocked channel operations stay enabled beside an unrelated lock
 });
 for (const pairedLock of [false, true]) {
 	test(`${pairedLock ? 'paired member' : 'own'} lock disables structural menus and preserves copying`, async () => {
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		try {
 			const primary = track('recording', !pairedLock, pairedLock ? 'camera' : null);
@@ -61,8 +62,7 @@ for (const pairedLock of [false, true]) {
 			assert.equal(itemFor('duplicate-track').disabled, false);
 			assert.equal(trackMenuItems.find(item => item.id === 'track-lock-toggle')!.disabled, false);
 		} finally {
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 		}
 	});
 }

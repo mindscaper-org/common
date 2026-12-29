@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/SpectralSelectionOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const initial = { startFrame: 4_800, endFrame: 24_000, minimumFrequency: 2_000, maximumFrequency: 12_000 };
 const handles = [
@@ -20,7 +21,7 @@ for (const [kind, expected] of handles) for (const interrupted of [true, false])
 	test(`${kind} ${interrupted ? 'retains its first touch owner' : 'completes a primary drag'}`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const commits: unknown[] = [], captures: number[] = [];
@@ -51,8 +52,7 @@ for (const [kind, expected] of handles) for (const interrupted of [true, false])
 		} finally {
 			await act(async () => root.unmount());
 			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

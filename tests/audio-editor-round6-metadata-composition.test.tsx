@@ -11,6 +11,7 @@ import { createDefaultAdmMetadata } from '../src/common/editor/ui/adm-metadata-e
 import { createBextMetadataEditorValue } from '../src/common/editor/ui/bext-metadata-editor-model.ts';
 import { MetadataEditorField } from '../src/common/editor/ui/workspace/LabelManagerRows.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const project = { title: 'Programme', masterChannels: 1, metadata: {}, mixer: { groups: [], sends: [], routes: {} },
 	sources: [], clips: [], tracks: [] };
@@ -18,7 +19,7 @@ const project = { title: 'Programme', masterChannels: 1, metadata: {}, mixer: { 
 for (const kind of ['general', 'bext', 'adm'] as const) for (const key of ['Enter', 'Escape'] as const) {
 	test(`${kind} metadata releases composing ${key} without publishing its unfinished text`, async () => {
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -58,8 +59,7 @@ for (const kind of ['general', 'bext', 'adm'] as const) for (const key of ['Ente
 		} finally {
 			await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});

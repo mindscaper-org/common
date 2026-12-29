@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { LabeledRadio } from '../vendor/audacity-design-system/components/src/LabeledRadio/LabeledRadio.tsx';
 import { GeneratorRadioGroup } from '../src/common/editor/ui/dialogs/GeneratorDialogFields.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const target of ['label', 'description', 'circle', 'checked', 'disabled'] as const) {
 	test(`labeled radio pointer activation preserves one choice callback: ${target}`, async () => {
@@ -64,7 +65,7 @@ async function mounted(run: (dom: ReturnType<typeof installReactTestDom> & {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
@@ -73,8 +74,7 @@ async function mounted(run: (dom: ReturnType<typeof installReactTestDom> & {
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = prior;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 }

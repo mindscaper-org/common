@@ -9,6 +9,7 @@ import { RetentionSessionGuard } from '../src/common/editor/storage/retention-se
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('another open editor cannot prune PCM held only by this editor undo history', async () => {
 	const indexedDB = createInstrumentedIndexedDB() as unknown as IDBFactory;
@@ -311,13 +312,12 @@ async function withBrowserLocks(
 	locks: FakeBrowserLocks | null,
 	operation: () => Promise<void>,
 ): Promise<void> {
-	const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', {
 		configurable: true, value: locks ? { locks } : {},
 	});
 	try { await operation(); }
 	finally {
-		if (original) Object.defineProperty(globalThis, 'navigator', original);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 	}
 }

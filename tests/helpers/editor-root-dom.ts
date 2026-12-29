@@ -5,6 +5,7 @@ import type { TestContext } from 'node:test';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 import { createNodeWebAudioEngineFactory } from './node-web-audio-engine.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 type ReactRuntime = typeof import('react');
 
@@ -41,8 +42,7 @@ export async function createEditorRootDom(context: TestContext) {
 		try { await audio?.dispose(); } catch (error) { failures.push(error); }
 		try { window.close(); } catch (error) { failures.push(error); }
 		for (const [name, descriptor] of [...descriptors].reverse()) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 		if (failures.length) throw new AggregateError(failures, 'Editor DOM owner cleanup failed.');
 	})();

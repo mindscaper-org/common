@@ -12,10 +12,11 @@ import {
 	type ProductVideoTimelineFilmstripRequest,
 } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function fixture(t: TestContext) {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -71,8 +72,7 @@ async function fixture(t: TestContext) {
 		await unmount();
 		release();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	});
 	const render = async (): Promise<void> => {

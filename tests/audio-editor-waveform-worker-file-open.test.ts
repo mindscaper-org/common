@@ -10,6 +10,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { peakCacheKey, waveformPeaksHaveRms } from '../src/common/editor/controller/source/waveform-analysis.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 test('File Open keeps verified PCM and computes waveform peaks when the worker cannot load', { timeout: 10_000 }, async context => {
@@ -35,12 +36,9 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 		}
 		terminate(): void { terminated++; }
 	}
-	const globalWorker = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: UnavailablePeaksWorker });
-	context.after(() => {
-		if (globalWorker) Object.defineProperty(globalThis, 'Worker', globalWorker);
-		else Reflect.deleteProperty(globalThis, 'Worker');
-	});
+	context.after(restoreWorker);
 	const store = rawStore;
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,

@@ -8,6 +8,7 @@ import { createVideoEffect, serializeVideoEffectsToFfmpegOperations } from '../s
 import { appendVideoEffectOperation } from '../src/common/editor/video-effect-ffmpeg.ts';
 import { applyVideoExactBrowserEffectsFinishing } from '../src/framescaper/editor-video-exact-browser-effects-finishing.ts';
 import { grainReferenceV1 } from './helpers/video-grain-reference.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Core { FS:{writeFile(name:string,bytes:Uint8Array):void;readFile(name:string):Uint8Array;unlink(name:string):void};
 	exec(...args:string[]):number;reset():void;setLogger(listener:(entry:{message:string})=>void):void }
@@ -16,7 +17,7 @@ test.before(async()=>{
 	const require=createRequire(import.meta.url),previous=Object.getOwnPropertyDescriptor(globalThis,'self');
 	Object.defineProperty(globalThis,'self',{configurable:true,value:{location:{href:'file:///ffmpeg-core.js'}}});
 	try{const create=require('@ffmpeg/core')as(options:{wasmBinary:Uint8Array})=>Promise<Core>;core=await create({wasmBinary:await readFile(require.resolve('@ffmpeg/core/wasm'))});}
-	finally{if(previous)Object.defineProperty(globalThis,'self',previous);else Reflect.deleteProperty(globalThis,'self');}
+	finally{restoreTestProperty(globalThis, 'self', previous);}
 });
 
 test('registered Grain export dispatcher matches BigInt CPU goldens through all alpha, repeated stages and an ordered invert curve',async()=>{

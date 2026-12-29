@@ -11,6 +11,7 @@ import { applyEditorCommand } from '../src/common/editor/commands.js';
 import type { ClipSpreadsheetEdit } from '../src/common/editor/clip-spreadsheet.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const operation of ['paste paragraph', 'insert line break']) test(`multiline clip-name drafts retain native editing for ${operation}`, async () => {
 	const dom = installReactTestDom();
@@ -64,7 +65,7 @@ for (const operation of ['paste paragraph', 'insert line break']) test(`multilin
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		for (const [name, descriptor] of descriptors) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 		if (select) Object.defineProperty(prototype, 'select', select); else Reflect.deleteProperty(prototype, 'select');
 		dom.restore();

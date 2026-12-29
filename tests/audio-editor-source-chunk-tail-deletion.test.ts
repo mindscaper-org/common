@@ -8,6 +8,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { InstrumentedKeyRange } from './helpers/instrumented-indexeddb-keys.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('IndexedDB tail deletion reads no PCM payloads from the retained prefix or tail', async (context) => {
 	const fixture = await storageFixture(context, 32, 65_536);
@@ -53,12 +54,9 @@ test('IndexedDB tail deletion remains retryable after a failed delete request', 
 });
 
 async function storageFixture(context: TestContext, count: number, frames: number) {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'IDBKeyRange');
+	const restoreIDBKeyRange = captureTestProperty(globalThis, 'IDBKeyRange');
 	Object.defineProperty(globalThis, 'IDBKeyRange', { configurable: true, value: InstrumentedKeyRange });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'IDBKeyRange', previous);
-		else Reflect.deleteProperty(globalThis, 'IDBKeyRange');
-	});
+	context.after(restoreIDBKeyRange);
 	const indexedDB = createInstrumentedIndexedDB();
 	const name = `pcm-tail-deletion-${crypto.randomUUID()}`;
 	const database = await openDatabase(indexedDB as unknown as IDBFactory, name);

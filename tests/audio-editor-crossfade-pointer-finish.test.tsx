@@ -7,6 +7,7 @@ import React, { act } from 'react';
 import { crossfadeIntersection } from '../src/common/editor/ui/timeline/crossfade-visual-geometry.ts';
 import { useTimelinePointerFinish } from '../src/common/editor/ui/timeline/useTimelinePointerFinish.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('crossfade pointer release ignores clicks, tremor and sideways travel but commits vertical depth atomically', async () => {
 	const initialOutShape = 0.37;
@@ -165,16 +166,14 @@ async function mountPointerFinish(clips: ReadonlyArray<Readonly<Record<string, u
 }
 
 function installGlobalEventTarget() {
-	const addDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
-	const removeDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
+	const restoreAddEventListener = captureTestProperty(globalThis, 'addEventListener');
+	const restoreRemoveEventListener = captureTestProperty(globalThis, 'removeEventListener');
 	Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: () => undefined });
 	Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: () => undefined });
 	return {
 		restore() {
-			if (addDescriptor) Object.defineProperty(globalThis, 'addEventListener', addDescriptor);
-			else Reflect.deleteProperty(globalThis, 'addEventListener');
-			if (removeDescriptor) Object.defineProperty(globalThis, 'removeEventListener', removeDescriptor);
-			else Reflect.deleteProperty(globalThis, 'removeEventListener');
+			restoreAddEventListener();
+			restoreRemoveEventListener();
 		},
 	};
 }

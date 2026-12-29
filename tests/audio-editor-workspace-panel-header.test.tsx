@@ -13,6 +13,7 @@ import {
 	focusWorkspacePanelMenuButton,
 } from '../src/common/editor/ui/workspace/workspace-panel-focus.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const WORKSPACE_ROOT = new URL('../src/common/editor/ui/workspace/', import.meta.url);
 // The header is a .jsx module, so its props arrive untyped; the tests mount it
@@ -53,7 +54,7 @@ async function mountHeader(props: Record<string, unknown>, direction: 'ltr' | 'r
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	// .jsx modules compile to the classic runtime under node, so React must be global.
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	// The design system's stylesheet is scoped to the editor root, so the menu
@@ -90,8 +91,7 @@ async function mountHeader(props: Record<string, unknown>, direction: 'ltr' | 'r
 		async unmount() {
 			await act(async () => root.unmount());
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		},
 	};

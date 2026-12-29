@@ -5,6 +5,7 @@ import test, { type TestContext } from 'node:test';
 import { openFramescaperBrowserNativeImageV1 as open } from '../src/common/editor/timeline-image-browser-native-port.ts';
 import { ordinaryFramescaperImage } from './helpers/framescaper-ordinary-animation-fixture.ts';
 import { createPngFixture } from './helpers/png-fixture.mjs';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function bitmapFallback(context: TestContext) {
 	const properties = ['ImageDecoder', 'createImageBitmap'] as const;
@@ -15,8 +16,7 @@ function bitmapFallback(context: TestContext) {
 		value: async () => { opened += 1; return { width: 16, height: 16, close() {} }; } });
 	context.after(() => {
 		for (const [name, descriptor] of saved) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	});
 	return () => opened;

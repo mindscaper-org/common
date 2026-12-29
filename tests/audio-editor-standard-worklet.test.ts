@@ -26,6 +26,7 @@ import {
 } from '../src/common/editor/selection-effects.js';
 import { MockAudioBuffer, MockAudioContext, MockNode } from './helpers/mock-audio-context.js';
 import { MockAudioWorkletNode, MockOfflineAudioContext, createRackProject, incomingConnections } from './helpers/audio-editor-runtime-harness.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Message = Readonly<Record<string, unknown>>;
 class ProcessorHost {
@@ -47,8 +48,7 @@ function installGlobal(name: string, value: unknown): () => void {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	return () => {
-		if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-		else Reflect.deleteProperty(globalThis, name);
+		restoreTestProperty(globalThis, name, descriptor);
 	};
 }
 

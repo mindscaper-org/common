@@ -7,13 +7,14 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { AccessibleSelectionToolbar } from '../src/common/editor/ui/toolbar/AudioEditorTransportControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const state of ['empty', 'blocked', 'active'] as const) test(`Selection toolbar ${state} range admits only operable time edits`, async () => {
 	const dom = installReactTestDom();
 	window.getComputedStyle = () => ({ display: 'block', visibility: 'visible' }) as CSSStyleDeclaration;
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT, priorReact = globals.React;
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	globals.IS_REACT_ACT_ENVIRONMENT = true; globals.React = React;
 	const root = createRoot(dom.container as unknown as Element);
@@ -52,8 +53,7 @@ for (const state of ['empty', 'blocked', 'active'] as const) test(`Selection too
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; globals.React = priorReact;
-		if (priorObserver) Object.defineProperty(globalThis, 'MutationObserver', priorObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

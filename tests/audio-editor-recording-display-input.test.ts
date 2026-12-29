@@ -7,14 +7,12 @@ import {
 	requestDisplayInput,
 	supportsDisplayAudioCapture,
 } from '../src/common/editor/recording-display-input.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function installCaptureController(context: TestContext, value: unknown): void {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'CaptureController');
+	const restoreCaptureController = captureTestProperty(globalThis, 'CaptureController');
 	Object.defineProperty(globalThis, 'CaptureController', { configurable: true, value });
-	context.after(() => {
-		if (previous) Object.defineProperty(globalThis, 'CaptureController', previous);
-		else Reflect.deleteProperty(globalThis, 'CaptureController');
-	});
+	context.after(restoreCaptureController);
 }
 
 test('display audio requires the display capture API', () => {

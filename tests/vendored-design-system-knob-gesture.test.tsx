@@ -12,6 +12,7 @@ import {
 	reactProps,
 	type ReactTestElement,
 } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('asymmetric bipolar knobs center the neutral value and sweep both sides in their original units', () => {
 	for (const [min, max, neutralValue, values] of [
@@ -244,6 +245,5 @@ function restoreGlobalProperty(
 	name: 'addEventListener' | 'removeEventListener',
 	descriptor: PropertyDescriptor | undefined,
 ): void {
-	if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-	else Reflect.deleteProperty(globalThis, name);
+	restoreTestProperty(globalThis, name, descriptor);
 }

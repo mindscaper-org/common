@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import EffectPicker from '../src/common/editor/ui/inspector/EffectPicker.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('the shipped flyout keeps an unavailable rack effect visible but cannot choose it', async () => {
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
@@ -26,6 +27,6 @@ test('the shipped flyout keeps an unavailable rack effect visible but cannot cho
 		assert.deepEqual(calls, []);
 	} finally {
 		await act(async () => { root.unmount(); }); environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React'); dom.restore();
+		restoreTestProperty(globalThis, 'React', previousReact); dom.restore();
 	}
 });

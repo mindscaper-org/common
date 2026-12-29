@@ -6,13 +6,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Flyout } from '../vendor/audacity-design-system/components/src/Flyout/Flyout.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('flyout content resizes defer bounds updates outside observer delivery and cancel on close', async context => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.assign(window, { innerWidth: 1280, innerHeight: 900 });
 	let notify = (): void => undefined;
@@ -64,8 +65,7 @@ test('flyout content resizes defer bounds updates outside observer delivery and 
 	} finally {
 		await act(async () => { root.unmount(); });
 		context.mock.restoreAll();
-		if (priorObserver) Object.defineProperty(globalThis, 'ResizeObserver', priorObserver);
-		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+		restoreResizeObserver();
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}

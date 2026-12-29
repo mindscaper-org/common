@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { AudacityLabelMarker } from '../src/common/editor/ui/timeline/LabelTrackRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('timeline label title retains native text context actions without selecting the label', async () => {
 	const dom = installReactTestDom();
@@ -40,8 +41,7 @@ void test('timeline label title retains native text context actions without sele
 	} finally {
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of descriptors) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 		if (oldSelect) Object.defineProperty(ReactTestElement.prototype, 'select', oldSelect);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'select');

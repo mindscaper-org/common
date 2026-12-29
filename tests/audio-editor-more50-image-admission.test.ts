@@ -8,6 +8,7 @@ import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { decodeFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-native-decode-v1.ts';
 import { openFramescaperBrowserNativeImageV1 } from '../src/common/editor/timeline-image-browser-native-port.ts';
 import { createPngFixture } from './helpers/png-fixture.mjs';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 function pngChunk(type: string, body: Uint8Array): Uint8Array {
 	const bytes = new Uint8Array(body.length + 12);
@@ -48,8 +49,8 @@ test('ICC and non-sRGB color metadata cannot claim the verified plain sRGB route
 });
 
 test('native decoder cancellation closes and rejects pending readiness promptly', async (context) => {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
-	context.after(() => { if (prior) Object.defineProperty(globalThis, 'ImageDecoder', prior); else Reflect.deleteProperty(globalThis, 'ImageDecoder'); });
+	const restoreImageDecoder = captureTestProperty(globalThis, 'ImageDecoder');
+	context.after(restoreImageDecoder);
 	let closed = 0;
 	class Decoder {
 		static async isTypeSupported() { return true; }
@@ -68,8 +69,8 @@ test('native decoder cancellation closes and rejects pending readiness promptly'
 });
 
 test('cancelling a pending frame closes the probe, decoder and any late decoded frame', async (context) => {
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'ImageDecoder');
-	context.after(() => { if (prior) Object.defineProperty(globalThis, 'ImageDecoder', prior); else Reflect.deleteProperty(globalThis, 'ImageDecoder'); });
+	const restorePrior = captureTestProperty(globalThis, 'ImageDecoder');
+	context.after(restorePrior);
 	let probeClosed = 0, decoderClosed = 0, lateClosed = 0;
 	type Result = { complete: boolean; image: { displayWidth: number; displayHeight: number; close(): void } };
 	let finish: ((value: Result) => void) | null = null;

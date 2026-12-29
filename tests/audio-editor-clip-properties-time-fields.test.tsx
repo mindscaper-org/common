@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import { clipPropertiesTimeFields } from '../src/common/editor/ui/inspector/ClipPropertiesTimeFields.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('native property time fields preserve exact project samples and the separate source clock', async () => {
 	const f = await fixture();
@@ -55,7 +56,7 @@ test('disabled native property fields retain values and disable every editing in
 
 async function fixture(disabled = false, musical = false) {
 	const dom = installReactTestDom();
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
@@ -114,8 +115,7 @@ async function fixture(disabled = false, musical = false) {
 		async cleanup() {
 			await act(async () => root.unmount());
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
-			if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-			else Reflect.deleteProperty(globalThis, 'MutationObserver');
+			restoreMutationObserver();
 			dom.restore();
 		},
 	};

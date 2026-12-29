@@ -12,6 +12,7 @@ import { sourceFrameTimeCodeClock } from '../src/common/editor/ui/source-frame-t
 import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from '../src/common/editor/video-timing-asset.ts';
 import { registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the mounted motion range reads native source frames at the source rate', async () => {
 	const dom = installReactTestDom();
@@ -19,7 +20,7 @@ test('the mounted motion range reads native source frames at the source rate', a
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
 	} });
@@ -46,8 +47,7 @@ test('the mounted motion range reads native source frames at the source rate', a
 	} finally {
 		await act(async () => { root.unmount(); });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
-		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 		dom.restore();
 	}
 });
@@ -113,7 +113,7 @@ test('the source-in field observes timing index retirement and registration for 
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const observer = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
 	} });
@@ -135,8 +135,7 @@ test('the source-in field observes timing index retirement and registration for 
 		unregisterVideoTimingIndex(source);
 		await act(() => root.unmount());
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
-		if (observer) Object.defineProperty(globalThis, 'MutationObserver', observer);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreObserver();
 		dom.restore();
 	}
 });

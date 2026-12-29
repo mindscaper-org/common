@@ -9,6 +9,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import EditorMusicalTimeCodeProvider from '../src/common/editor/ui/EditorMusicalTimeCodeProvider.tsx';
 import { AccessibleSelectionToolbar } from '../src/common/editor/ui/toolbar/AudioEditorTransportControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the actual Selection duration measures a local musical interval while endpoints remain absolute', async () => {
 	const dom = installReactTestDom();
@@ -16,7 +17,7 @@ test('the actual Selection duration measures a local musical interval while endp
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	const priorReact = globals.React;
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	globals.React = React;
@@ -79,8 +80,7 @@ test('the actual Selection duration measures a local musical interval while endp
 		await act(async () => { root.unmount(); });
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		globals.React = priorReact;
-		if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver);
-		else Reflect.deleteProperty(globalThis, 'MutationObserver');
+		restoreMutationObserver();
 		dom.restore();
 	}
 });

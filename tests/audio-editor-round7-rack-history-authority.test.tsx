@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ParameterNumber from '../src/common/editor/ui/inspector/EffectParameterNumber.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface KnobProps {
 	onPointerDown(event: Readonly<Record<string, unknown>>): void;
@@ -16,8 +17,8 @@ interface KnobProps {
 for (const changed of [true, false]) test(`a held rack knob ${changed ? 'retires changed authored value' : 'retains unchanged authored value'}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const previousAct = Object.getOwnPropertyDescriptor(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+	const restoreReact = captureTestProperty(globalThis, 'React');
+	const restoreIS_REACT_ACT_ENVIRONMENT = captureTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { configurable: true, value: true });
 	const calls: string[] = [];
@@ -66,10 +67,8 @@ for (const changed of [true, false]) test(`a held rack knob ${changed ? 'retires
 		}
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
-		if (previousAct) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
-		else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+		restoreReact();
+		restoreIS_REACT_ACT_ENVIRONMENT();
 		dom.restore();
 	}
 });

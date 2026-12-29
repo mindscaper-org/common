@@ -11,6 +11,7 @@ import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace
 import { findMenuItem } from './helpers/application-menu-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface FixtureMenuItem {
 	readonly id?: string;
@@ -34,7 +35,7 @@ async function loadSoundscaperWorkspaceMenus() {
 for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as const) {
 	test(`MP36: a linked ${kind} file picker cannot import into a replacement ${sameId ? 'same-ID' : 'different-ID'} project`, async () => {
 		const dom = installReactTestDom();
-		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -95,7 +96,7 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 			assert.deepEqual(released, [{ locatorId: 'chosen-locator', locatorRevision: 'chosen-revision' }]);
 		} finally {
 			await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+			restoreReact();
 			dom.restore();
 		}
 	});
@@ -103,7 +104,7 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 
 for (const sameId of [false, true]) test(`MP36: a replacement picker cannot target a ${sameId ? 'same-ID' : 'different-ID'} new project`, async () => {
 	const dom = installReactTestDom();
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restorePriorReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
@@ -146,7 +147,7 @@ for (const sameId of [false, true]) test(`MP36: a replacement picker cannot targ
 		assert.deepEqual(prepared, []);
 	} finally {
 		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restorePriorReact();
 		dom.restore();
 	}
 });

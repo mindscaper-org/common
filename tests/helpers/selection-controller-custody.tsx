@@ -15,6 +15,7 @@ import { reactProps } from './react-test-dom.ts';
 import { assertAudioProjectArchivePcm } from './audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './assert-pcm-samples.ts';
 import type { TimelineAudioBuffer, TimelineClipVisualData } from '../../src/common/editor/ui/timeline/waveform-view-model.ts';
+import { captureTestProperty } from './test-property-override.ts';
 
 /** Exact browser RIFF16 source tuples, including its omitted-frequency silent recordings. */
 export function selectionWav(
@@ -71,7 +72,7 @@ export async function selectionControllerCustody(context: TestContext, input: Re
 		tracks: [createAudioTrack({ id: 'empty', name: 'Track 1' })] }));
 	await controller.actions.project.importFiles([input.file]);
 	const fixture = mountControllerDataDom(), keys = new Set<EventListenerOrEventListenerObject>();
-	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver');
+	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && listener) keys.add(listener); };
 	document.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && listener) keys.delete(listener); };
@@ -94,7 +95,7 @@ export async function selectionControllerCustody(context: TestContext, input: Re
 		},
 		async dispose() {
 			try { await fixture.dispose(); } finally {
-				if (previousObserver) Object.defineProperty(globalThis, 'MutationObserver', previousObserver); else Reflect.deleteProperty(globalThis, 'MutationObserver');
+				restoreMutationObserver();
 			}
 		},
 	};

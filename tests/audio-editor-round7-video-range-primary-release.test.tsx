@@ -9,13 +9,14 @@ import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) => Promise<void>,
 	change: (value: number) => Promise<void>, up: () => Promise<void>, calls: number[]) => Promise<void>): Promise<void> {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
@@ -52,8 +53,7 @@ async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) 
 		await check(move, change, up, calls);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact);
-		else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		dom.restore();
 	}

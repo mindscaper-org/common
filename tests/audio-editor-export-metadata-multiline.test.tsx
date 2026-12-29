@@ -8,6 +8,7 @@ import { createExportDialogInitialSettings } from '../src/common/editor/ui/expor
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metadata keeps the native editor for ${JSON.stringify(original)}`,async()=>{
 	const project=createSoundscaperProject({id:'export-title',metadata:{title:original}});
@@ -16,7 +17,7 @@ for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metad
 	const dom=installReactTestDom(),root=createRoot(dom.container as unknown as HTMLElement);
 	const globals=globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean};
 	const previousAct=globals.IS_REACT_ACT_ENVIRONMENT;
-	const previousReact=Object.getOwnPropertyDescriptor(globalThis,'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	globals.IS_REACT_ACT_ENVIRONMENT=true;
 	Object.defineProperty(globalThis,'React',{configurable:true,value:React});
 	const changed:unknown[]=[];
@@ -45,7 +46,7 @@ for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metad
 		}
 	}finally{
 		await act(async()=>{root.unmount();});
-		if(previousReact)Object.defineProperty(globalThis,'React',previousReact);else Reflect.deleteProperty(globalThis,'React');
+		restoreReact();
 		globals.IS_REACT_ACT_ENVIRONMENT=previousAct;dom.restore();
 	}
 });

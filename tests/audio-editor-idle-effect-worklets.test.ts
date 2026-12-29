@@ -8,11 +8,12 @@ import { DelayProcessor } from '../src/common/editor/delay-worklet.js';
 import { idleEffectHoldFrames } from '../src/common/editor/idle-effect-policy.ts';
 import { withIdleParallelEffect } from '../src/common/editor/engine/idle-parallel-effect.ts';
 import { ParametricEqWorkletProcessor } from '../src/common/editor/parametric-eq/worklet.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a silent standard worklet skips DSP and resumes on the first input block', (t) => {
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'sampleRate');
+	const restoreSampleRate = captureTestProperty(globalThis, 'sampleRate');
 	Object.defineProperty(globalThis, 'sampleRate', { value: 48000, configurable: true });
-	t.after(() => { if (previous) Object.defineProperty(globalThis, 'sampleRate', previous); else Reflect.deleteProperty(globalThis, 'sampleRate'); });
+	t.after(restoreSampleRate);
 	const node = new StandardEffectProcessor({ processorOptions: { type: 'lowpass-filter', channelCount: 1, params: { frequency: 1000 } } });
 	const reference = new StandardEffectProcessor({ processorOptions: { type: 'lowpass-filter', channelCount: 1, params: { frequency: 1000 } } });
 	const original = node.processor.processBlock.bind(node.processor);

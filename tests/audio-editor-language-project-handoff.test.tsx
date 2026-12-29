@@ -9,6 +9,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { consumeLocaleProjectHandoff, rememberLocaleProjectHandoff, LOCALE_PROJECT_HANDOFF_SETTING }
 	from '../src/common/editor/controller/document/locale-project-handoff.ts';
 import { resolveStartupProjectId } from '../src/common/editor/startup-preferences.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('language navigation flushes and hands off the current project without changing startup preferences', async () => {
 	const dom = installReactTestDom();
@@ -54,8 +55,7 @@ test('language navigation flushes and hands off the current project without chan
 		dom.restore();
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		for (const [name, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(globalThis, name, descriptor);
-			else Reflect.deleteProperty(globalThis, name);
+			restoreTestProperty(globalThis, name, descriptor);
 		}
 	}
 });

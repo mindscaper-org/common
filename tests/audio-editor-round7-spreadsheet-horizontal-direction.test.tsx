@@ -10,6 +10,7 @@ import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { installResponsivenessTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTestDom>, history: string[]) => Promise<void>, direction: string = 'ltr') {
 	const dom = installResponsivenessTestDom();
@@ -18,9 +19,9 @@ async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTes
 	const inputPrototype = Object.getPrototypeOf(dom.container) as object;
 	const priorSelect = Object.getOwnPropertyDescriptor(inputPrototype, 'select');
 	Object.defineProperty(inputPrototype, 'select', { configurable: true, value: () => undefined });
-	const priorInput = Object.getOwnPropertyDescriptor(globalThis, 'HTMLInputElement');
+	const restoreHTMLInputElement = captureTestProperty(globalThis, 'HTMLInputElement');
 	Object.defineProperty(globalThis, 'HTMLInputElement', { configurable: true, value: class {} });
-	const prior = Object.getOwnPropertyDescriptor(globalThis, 'HTMLButtonElement');
+	const restoreHTMLButtonElement = captureTestProperty(globalThis, 'HTMLButtonElement');
 	Object.defineProperty(globalThis, 'HTMLButtonElement', { configurable: true, value: class {} });
 	const project = applyEditorCommand(createCurrentAudioEditorProject({ id: 'grid', sampleRate: 48_000 }), {
 		type: 'batch', commands: [
@@ -39,8 +40,8 @@ async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTes
 	} finally {
 		await act(async () => { root.unmount(); });
 		if (priorSelect) Object.defineProperty(inputPrototype, 'select', priorSelect); else Reflect.deleteProperty(inputPrototype, 'select');
-		if (priorInput) Object.defineProperty(globalThis, 'HTMLInputElement', priorInput); else Reflect.deleteProperty(globalThis, 'HTMLInputElement');
-		if (prior) Object.defineProperty(globalThis, 'HTMLButtonElement', prior); else Reflect.deleteProperty(globalThis, 'HTMLButtonElement');
+		restoreHTMLInputElement();
+		restoreHTMLButtonElement();
 		dom.restore();
 	}
 }

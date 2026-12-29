@@ -19,12 +19,13 @@ import { clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { installLegacyAudioTestWorker } from './helpers/legacy-audio-test-worker.ts';
 import { nativeMpegLayerOneFixture } from './helpers/native-mpeg-layer-one-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const PADDING_BYTES = 32 * 1024 ** 2;
 
 async function installStorage(context: TestContext, available: boolean) {
 	const path = await mkdtemp(join(tmpdir(), 'soundscaper-import-'));
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	let outputPath: string | null = null;
 	const removal = deferred<void>();
 	const directory = {
@@ -53,8 +54,7 @@ async function installStorage(context: TestContext, available: boolean) {
 		storage: { getDirectory: () => ({ getDirectoryHandle: () => directory }) },
 	} : {} });
 	context.after(async () => {
-		if (previous) Object.defineProperty(globalThis, 'navigator', previous);
-		else Reflect.deleteProperty(globalThis, 'navigator');
+		restoreNavigator();
 		await rm(path, { recursive: true, force: true });
 	});
 	return { outputPath: () => outputPath, removed: removal.promise };

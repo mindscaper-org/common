@@ -7,6 +7,7 @@ import test from 'node:test';
 import { PcmRepository, RequiredWavPackEncodingError } from '../src/common/editor/storage/pcm-repository.ts';
 import { WavPackCodecClient } from '../src/common/editor/wavpack/client.js';
 import { crc32, decodePcmWithWavPack, encodePcmAdaptively, loadWavPackWasm, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/index.js';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 /** These fixtures exercise real worker checksums; encode/decode are outside their admitted route. */
 class ChecksumOnlyCodec extends WavPackCodecClient {
@@ -84,10 +85,10 @@ test('an unrelated real encode verification failure still opens the circuit when
 
 test('exact opaque cancellation after an actual checksum reply does not disable later worker checksums', { timeout: 15_000 }, async t => {
 	let receive!: (event: { data: unknown }) => void, reply!: (event: { data: unknown }) => void;
-	const previous = Object.getOwnPropertyDescriptor(globalThis, 'self');
+	const restoreSelf = captureTestProperty(globalThis, 'self');
 	Reflect.set(globalThis, 'self', { addEventListener(_type: string, listener: typeof receive) { receive = listener; },
 		postMessage(value: unknown, transfer: ArrayBuffer[]) { reply({ data: structuredClone(value, { transfer }) }); } });
-	t.after(() => { if (previous) Object.defineProperty(globalThis, 'self', previous); else Reflect.deleteProperty(globalThis, 'self'); });
+	t.after(restoreSelf);
 	await import('../src/common/editor/wavpack/worker.js');
 	const client = new ChecksumOnlyCodec({ workerFactory: () => ({
 		addEventListener(type: string, listener: typeof reply) { if (type === 'message') reply = listener; },

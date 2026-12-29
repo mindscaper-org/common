@@ -6,6 +6,7 @@ import React, { act, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('a mounted moving dialog clamps against the body geometry that actually settled', async () => {
 	const fixture = await mount();
@@ -76,7 +77,7 @@ async function mount() {
 			return { x: left, y: top, left, right: left + width, top, bottom: top + 28, width, height: 28 };
 		} });
 	const callbacks: ResizeObserverCallback[] = [];
-	const priorObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	class GeometryObserver {
 		constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
 		observe() {} unobserve() {} disconnect() {}
@@ -115,7 +116,7 @@ async function mount() {
 			if (closed) return; closed = true;
 			await act(async () => { root.unmount(); });
 			Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', priorBox);
-			if (priorObserver) Object.defineProperty(globalThis, 'ResizeObserver', priorObserver); else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+			restoreResizeObserver();
 			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		},
 	};

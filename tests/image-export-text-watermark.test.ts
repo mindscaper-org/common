@@ -12,6 +12,7 @@ import { imageExportGraphicPlacement } from '../src/common/editor/image-export-g
 import { withGraphicWatermarkPixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-graphic-watermark-v1.ts';
 import { imagingChunkGroups } from '../scripts/lib/build-chunk-imaging.mjs';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const FONT = new Uint8Array(await readFile(new URL('../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2', import.meta.url)));
 const TEXT = { schemaVersion: 1, text: 'Grüße © 2026', font: 'inter-600-latin', color: '#ffffff',
@@ -216,7 +217,7 @@ function range(start: number, end: number) { return Array.from({ length: end - s
 function globals(t: TestContext, values: Readonly<Record<string, unknown>>) {
 	const prior = Object.keys(values).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { configurable: true, value });
-	t.after(() => { for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); } });
+	t.after(() => { for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); } });
 }
 function glyph(woff: Buffer, code: number): number {
 	let cmap: Buffer | undefined;

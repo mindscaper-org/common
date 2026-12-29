@@ -7,11 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { SpectralBrushOverlay } from '../src/common/editor/ui/timeline/SpectralBrushOverlay.jsx';
 import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/SpectralSelectionOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureTestProperty } from './helpers/test-property-override.ts';
 
 for (const button of [0, 1, 2]) test(`spectral brush pointer start owns only a primary button: ${button}`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
@@ -37,7 +38,7 @@ for (const button of [0, 1, 2]) test(`spectral brush pointer start owns only a p
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreReact();
 		dom.restore();
 	}
 });
@@ -45,7 +46,7 @@ for (const button of [0, 1, 2]) test(`spectral brush pointer start owns only a p
 for (const button of [0, 1, 2]) test(`spectral band pointer start owns only a primary button: ${button}`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
+	const restorePriorReact = captureTestProperty(globalThis, 'React');
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
@@ -72,7 +73,7 @@ for (const button of [0, 1, 2]) test(`spectral band pointer start owns only a pr
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
-		if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
+		restorePriorReact();
 		dom.restore();
 	}
 });
