@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../foundation/number-clamp.ts';
+
 type NativeCanvas = HTMLCanvasElement | OffscreenCanvas;
 type NativeContext = (CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) & {
 	getContextAttributes?: () => CanvasRenderingContext2DSettings;
@@ -69,7 +71,7 @@ function paintProbe(context: NativeContext, batch: boolean): void {
 	const samples = Float32Array.from({ length: 130 }, (_, index) => Math.sin(index) * 0.8);
 	const positions = Array.from(samples, (sample, index) => {
 		const x = -0.375 + index * 4.05;
-		return { x, y: 50 - sample * (0.2 + Math.max(0, Math.min(1, x / WIDTH)) * 0.8) * 40,
+		return { x, y: 50 - sample * (0.2 + clamp(x / WIDTH, 0, 1) * 0.8) * 40,
 			color: x < WIDTH / 2 ? 'rgba(30,60,90,0.4)' : 'rgba(60,90,120,0.6)' };
 	});
 	context.lineWidth = 1; context.lineCap = 'round'; context.lineJoin = 'round';

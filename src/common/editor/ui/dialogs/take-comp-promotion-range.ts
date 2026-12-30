@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { TakeCompDialogGroupModel } from '../take-comp-dialog-model.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface TakePromotionRange {
 	readonly startSample: number;
@@ -23,7 +24,7 @@ export function reconcileTakePromotionRange(
 	endSample: number,
 ): TakePromotionRange {
 	if (!bounds) return { startSample: 0, endSample: 1 };
-	const start = Math.max(bounds.startSample, Math.min(bounds.endSample, startSample));
-	const end = Math.max(bounds.startSample, Math.min(bounds.endSample, endSample));
+	const start = clamp(startSample, bounds.startSample, bounds.endSample);
+	const end = clamp(endSample, bounds.startSample, bounds.endSample);
 	return end > start ? { startSample: start, endSample: end } : bounds;
 }

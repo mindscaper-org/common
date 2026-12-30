@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../foundation/number-clamp.ts';
+
 /**
  * Deterministic Beat This v1.1.0 preprocessing.
  *
@@ -251,7 +253,7 @@ function slaneyMelFilterBank(): Float32Array {
 			const down = (hz - lower) / (center - lower);
 			const up = (upper - hz) / (upper - center);
 			result[frequency * ASSISTANCE_BEAT_THIS_MEL_BINS + mel] = Math.fround(
-				Math.max(0, Math.min(down, up)),
+				clamp(up, 0, down),
 			);
 		}
 	}

@@ -15,6 +15,7 @@ import {
 	type VideoRetimeProgramOrdinalBridge,
 } from './video-retime-program-ordinal-bridge.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /**
  * The source monitor: one video source addressed on its own frame grid.
@@ -72,7 +73,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 export function clampSourceFrame(frame: number, sourceFrameCount: number): number {
 	const bound = positiveSafeInteger(sourceFrameCount, 'sourceFrameCount');
 	if (!Number.isFinite(frame)) throw new RangeError('A source position must be a finite number.');
-	return Math.max(0, Math.min(bound - 1, Math.trunc(frame)));
+	return clamp(Math.trunc(frame), 0, bound - 1);
 }
 
 /** Step the playhead by whole frames, stopping at the ends of the media. */

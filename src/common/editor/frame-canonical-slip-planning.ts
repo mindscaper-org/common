@@ -29,6 +29,7 @@ import {
 	frameCanonicalPreview,
 	type FrameCanonicalTrimParticipant,
 } from './frame-canonical-trim-planning.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 const MAXIMUM_LEGALITY_JUMPS = 64;
 const ZERO_TIME: ExactSourceTime = Object.freeze({ numerator: 0n, denominator: 1n });
@@ -260,7 +261,7 @@ function clampAuthorityTarget(
 	maximumTau: ExactSourceTime,
 ): number {
 	const frameCount = view.kind === 'cfr' ? view.frameCount : view.index.frameCount;
-	let bounded = Math.max(0, Math.min(frameCount, requested));
+	let bounded = clamp(requested, 0, frameCount);
 	if (bounded > origin) {
 		bounded = greatestBoundary(view, origin, origin, bounded, (tau) => compareSourceTimes(tau, maximumTau) <= 0);
 	} else if (bounded < origin) {

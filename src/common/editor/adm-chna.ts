@@ -10,7 +10,7 @@ import {
 	type AdmBedLayout,
 } from './adm-bed-layout.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 export const CHNA_ENTRY_BYTES = 40;
 export const CHNA_HEADER_BYTES = 4;
@@ -244,6 +244,6 @@ function readTrackRef(input: Uint8Array, offset: number): string {
 function byteView(input: Uint8Array | ArrayBuffer | ArrayBufferView, field: string): Uint8Array {
 	if (input instanceof Uint8Array) return input;
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	throw new TypeError(`${field} must be bytes.`);
 }

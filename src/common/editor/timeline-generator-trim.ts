@@ -3,6 +3,7 @@
 import { normalizeVideoGeneratorClipV1, normalizeVideoStillClipV1, type VideoGeneratorClipV1, type VideoStillClipV1 } from './video-visual-model-v24.ts';
 import { generatorSourceWindowSequenceFrames } from './timeline-generator-source-window.ts';
 import { sampleFrameToVideoFrame, videoFrameToSampleFrame, type RationalRate } from './timeline-time.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export interface TimelineGeneratorTrimClock {
 	readonly sampleRate: number;
@@ -44,7 +45,7 @@ export function prepareTimelineGeneratorTrim(clock: TimelineGeneratorTrimClock, 
 	// The existing placement already owns these frames. Rounding the new
 	// source start must not move its far edge during a left trim.
 	const maximumCount = Math.max(end - start, generatorSourceWindowSequenceFrames(source.frameCount - sourceInFrame, original));
-	const sequenceFrameCount = Math.max(1, Math.min(maximumCount, requestedEnd - start));
+	const sequenceFrameCount = clamp(requestedEnd - start, 1, maximumCount);
 	const sourceFrameCount = Math.max(1, Math.min(source.frameCount - sourceInFrame, Math.round(sequenceFrameCount * ratio)));
 	return normalizeVideoGeneratorClipV1({ ...original, sequenceStartFrame: start,
 		sequenceFrameCount, sourceInFrame, sourceFrameCount });

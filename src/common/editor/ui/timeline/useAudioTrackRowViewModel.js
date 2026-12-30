@@ -34,13 +34,7 @@ function waveformPrefetchPixelWidth(pixelWidth) {
 	const renderedWidth = Math.max(MINIMUM_VISIBLE_CLIP_PIXELS, pixelWidth);
 	return Math.min(
 		MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS,
-		Math.max(
-			renderedWidth,
-			Math.min(
-				renderedWidth / WAVEFORM_PCM_PREFETCH_BUCKET_PIXELS,
-				MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS / 2,
-			),
-		),
+		clampNumber(MAXIMUM_WAVEFORM_PEAK_WINDOW_BUCKETS / 2, renderedWidth, renderedWidth / WAVEFORM_PCM_PREFETCH_BUCKET_PIXELS),
 	);
 }
 

@@ -16,6 +16,7 @@ import {
 	type AssistanceTransNetV2BoundariesV1,
 } from './transnetv2-postprocess-v1.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 export const ASSISTANCE_TRANSNET_V2_SOURCE = Object.freeze({
 	url: 'https://github.com/soCzech/TransNetV2/blob/85cef72af9a916bdfd7cc94a670c9cdfbf12d1ed/inference/transnetv2.py',
@@ -314,7 +315,7 @@ function createBatch(
 	const sourceFrameStart = batchIndex * ASSISTANCE_TRANSNET_V2_WINDOW_STEP_FRAMES;
 	for (let tensorFrame = 0; tensorFrame < ASSISTANCE_TRANSNET_V2_WINDOW_FRAMES; tensorFrame += 1) {
 		const unclamped = sourceFrameStart + tensorFrame - ASSISTANCE_TRANSNET_V2_CONTEXT_FRAMES;
-		const sourceFrame = Math.max(0, Math.min(frames.presentationTicks.length - 1, unclamped));
+		const sourceFrame = clamp(unclamped, 0, frames.presentationTicks.length - 1);
 		const sourceOffset = sourceFrame * ASSISTANCE_TRANSNET_V2_FRAME_BYTES;
 		data.set(frames.data.subarray(sourceOffset, sourceOffset + ASSISTANCE_TRANSNET_V2_FRAME_BYTES),
 			tensorFrame * ASSISTANCE_TRANSNET_V2_FRAME_BYTES);
@@ -342,7 +343,7 @@ async function createFrameSourceBatch(
 	for (let tensorFrame = 0; tensorFrame < ASSISTANCE_TRANSNET_V2_WINDOW_FRAMES; tensorFrame += 1) {
 		signal?.throwIfAborted();
 		const unclamped = sourceFrameStart + tensorFrame - ASSISTANCE_TRANSNET_V2_CONTEXT_FRAMES;
-		const sourceFrame = Math.max(0, Math.min(frames.frameCount - 1, unclamped));
+		const sourceFrame = clamp(unclamped, 0, frames.frameCount - 1);
 		const value = await frames.readFrame(sourceFrame);
 		if (!(value instanceof Uint8Array) || !(value.buffer instanceof ArrayBuffer)
 			|| value.byteLength !== ASSISTANCE_TRANSNET_V2_FRAME_BYTES) {

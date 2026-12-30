@@ -1,7 +1,7 @@
 import { readClipLoop } from '../../audio-clip-loop.ts';
 import { projectBinLoopRanges } from './project-bin-loop-ranges.ts';
 import { projectBinWarpRanges } from './project-bin-warp-ranges.ts';
-import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 type ProjectBinCopy = Record<string, string | undefined>;
@@ -222,11 +222,8 @@ export function projectBinPeakRanges(
 	if (start < peakLength && peakChannels.every((channel) => (
 		channel.minimums?.length === peakLength && channel.maximums?.length === peakLength
 	))) {
-		const end = Math.min(
-			peakLength,
-			Math.max(start + 1, Math.ceil((sourceStartFrame + sourceDurationFrames) / blockSize)),
-		);
-		const columns = Math.max(1, Math.min(maximumColumns, end - start));
+		const end = clampUpperFirst(Math.ceil((sourceStartFrame + sourceDurationFrames) / blockSize), start + 1, peakLength);
+		const columns = clampNumber(end - start, 1, maximumColumns);
 		const ranges: ProjectBinRange[] = [];
 		for (let column = 0; column < columns; column += 1) {
 			const rangeStart = Math.floor(start + column * (end - start) / columns);
@@ -251,7 +248,7 @@ export function projectBinPeakRanges(
 	const end = Math.min(buffer.length, sourceStartFrame + sourceDurationFrames);
 	if (end <= sourceStartFrame) return [];
 	const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel: number) => buffer.getChannelData(channel));
-	const columns = Math.max(1, Math.min(maximumColumns, end - sourceStartFrame));
+	const columns = clampNumber(end - sourceStartFrame, 1, maximumColumns);
 	const ranges: ProjectBinRange[] = [];
 	for (let column = 0; column < columns; column += 1) {
 		const startFrame = Math.floor(sourceStartFrame + column * (end - sourceStartFrame) / columns);
@@ -278,7 +275,7 @@ export function aggregateProjectBinRanges(
 	end: number,
 	maximumColumns: number,
 ): ProjectBinRange[] {
-	const columns = Math.max(1, Math.min(maximumColumns, end - start));
+	const columns = clampNumber(end - start, 1, maximumColumns);
 	const ranges: ProjectBinRange[] = [];
 	for (let column = 0; column < columns; column += 1) {
 		const rangeStart = Math.floor(start + column * (end - start) / columns);

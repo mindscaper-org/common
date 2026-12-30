@@ -22,6 +22,7 @@ import { clipSourceTrim } from './clip-source-view.ts';
 import { useClipSourceMarkerDeletion } from './useClipSourceMarkerDeletion.ts';
 import type { TimelineAudioBuffer } from '../timeline/waveform-view-model.ts';
 import type { ClipSourceController, ClipSourceProject, SourceSelection } from './clip-source-editor-types.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface Props {
 	readonly controller: ClipSourceController;
@@ -76,7 +77,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 	const frameAt = (clientX: number, clamp = true) => {
 		const rect = waveRef.current?.getBoundingClientRect();
 		const frame = Math.round(startFrame + (clientX - (rect?.left ?? 0)) / Math.max(1, rect?.width ?? width) * (endFrame - startFrame));
-		return clamp ? Math.max(0, Math.min(range.totalFrames, frame)) : frame;
+		return clamp ? clampNumber(frame, 0, range.totalFrames) : frame;
 	};
 	const applySelection = (requested: SourceSelection | null) => {
 		const normalized = clipSourceSelection(project, clip, source, requested);
@@ -299,7 +300,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 						if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); moveMarker(index + 1, markerPlan.displayFrames[index + 1]! + (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? Math.round(project.sampleRate / 10) : 1)); }
 					}} />)}
 				{markerFeedback && <div className="audio-editor-source-stretch-feedback" role="status" aria-live="polite"
-					style={{ left: Math.max(0, Math.min(width - 240, pixel(markerFeedback.displayFrame) - 120)) }}>
+					style={{ left: clampNumber(pixel(markerFeedback.displayFrame) - 120, 0, width - 240) }}>
 					<span data-source-speed="before"><small>{copy.clipSourceSpeedBefore}</small>{formatSourceStretchSpeed(markerFeedback.beforeSpeed)}</span>
 					<span data-source-speed="after"><small>{copy.clipSourceSpeedAfter}</small>{formatSourceStretchSpeed(markerFeedback.afterSpeed)}</span>
 				</div>}

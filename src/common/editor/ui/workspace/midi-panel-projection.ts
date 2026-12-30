@@ -10,6 +10,7 @@ import { readClipLoop } from '../../audio-clip-loop.ts';
 import { createAudioWarpRuntimeEvaluator } from '../../audio-warp-runtime.ts';
 import type { HoldTempoMap } from '../../timeline-time.ts';
 import { clipSourceDisplayRange, clipSourceFrameToDisplay } from '../../clip-source-timing.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Selection reads persisted clips; editing consumes only the selected clip's resolved coordinates. */
 type MidiPanelAudioClip = EditorAudioClip | (AudioClipLeaf & Readonly<Record<string, unknown>>);
@@ -128,7 +129,7 @@ export function midiPanelClipResize(project: MidiPanelProject, clip: EditorAudio
 		const timingProject = { sampleRate: project.sampleRate, tempoMap: project.tempoMap as unknown as HoldTempoMap };
 		const range = clipSourceDisplayRange(clip, source, project.sampleRate);
 		const sourceEnd = Math.min(source.frameCount, sourceStartFrame + sourceDurationFrames);
-		sourceStartFrame = Math.max(clip.sourceStartFrame, Math.min(sourceStartFrame, sourceEnd - 1));
+		sourceStartFrame = clamp(sourceEnd - 1, clip.sourceStartFrame, sourceStartFrame);
 		sourceDurationFrames = sourceEnd - sourceStartFrame;
 		timelineStartFrame = clip.timelineStartFrame + Math.round(clipSourceFrameToDisplay(timingProject, clip, source, sourceStartFrame) - range.startFrame);
 		durationFrames = Math.max(1, Math.round(clipSourceFrameToDisplay(timingProject, clip, source, sourceEnd) - range.startFrame) + clip.timelineStartFrame - timelineStartFrame);

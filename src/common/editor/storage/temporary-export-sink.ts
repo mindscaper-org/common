@@ -3,6 +3,7 @@
 import { createLocalizedError } from '../../i18n/presentation-message.ts';
 import type { TemporaryDownloadFileSink, TemporaryExportCopy } from '../controller/export/temporary-export.ts';
 import { startTemporaryExportRecovery, TEMPORARY_DOWNLOAD_EXPORT_PREFIX } from './temporary-export-recovery.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 const EXPORT_DIRECTORY_NAME = 'audio-editor-exports';
 const EXPORT_FILE_LOCK_PREFIX = 'audio-editor-export-file:';
@@ -150,7 +151,7 @@ export async function createTemporaryFileSink(
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	return new Uint8Array(input);
 }
 

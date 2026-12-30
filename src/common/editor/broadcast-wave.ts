@@ -6,7 +6,7 @@ import { normalizeVersion, normalizeFixedText, normalizeDate, normalizeTime, val
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 export const BEXT_FIXED_BODY_BYTES = 602;
 export const BEXT_MAX_PAYLOAD_BYTES = 64 * 1024;
@@ -448,7 +448,7 @@ function positiveInteger(value: number, field: string): number {
 function bytesOf(value: ByteInput): Uint8Array {
 	if (value instanceof Uint8Array) return value;
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
-	if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	if (ArrayBuffer.isView(value)) return byteViewOf(value);
 	throw new TypeError('BEXT bytes must be a Uint8Array, ArrayBuffer, or buffer view.');
 }
 

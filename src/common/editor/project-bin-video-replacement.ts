@@ -5,6 +5,7 @@ import { registeredVideoTimingIndex, videoSourceCoordinateRate } from './video-s
 import { videoFrameToSampleFrame } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 type Source = Readonly<Record<string, unknown>>;
 
@@ -36,7 +37,7 @@ export function projectBinVideoReplacementRange(
 	if (oldStart >= newEnd) return null;
 	const sourceInFrame = nearestBoundary(newSource, oldStart);
 	if (sourceInFrame >= count) return null;
-	const sourceEnd = Math.min(count, Math.max(sourceInFrame + 1, nearestBoundary(newSource, Math.min(oldEnd, newEnd))));
+	const sourceEnd = clampUpperFirst(nearestBoundary(newSource, Math.min(oldEnd, newEnd)), sourceInFrame + 1, count);
 	const shortens = oldEnd > newEnd + Number.EPSILON * Math.max(1, oldEnd, newEnd) * 8;
 	const originalSequenceCount = positiveInteger(clip.sequenceFrameCount, 'clip sequence frame count');
 	const sequenceFrameCount = shortens
@@ -62,7 +63,7 @@ function timeAt(value: Source, ordinal: number): number {
 function nearestBoundary(value: Source, seconds: number): number {
 	const count = positiveInteger(value.sourceFrameCount, 'replacement video frame count');
 	const index = registeredVideoTimingIndex(value);
-	if (!index) return Math.min(count, Math.max(0, Math.round(seconds * videoSourceCoordinateRate({ sourceInFrame: 0 }, value))));
+	if (!index) return clampUpperFirst(Math.round(seconds * videoSourceCoordinateRate({ sourceInFrame: 0 }, value)), 0, count);
 	let low = 0;
 	let high = count;
 	while (low < high) {

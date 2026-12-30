@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 export const TRANSIENT_ANALYSIS_ALGORITHM = Object.freeze({
 	id: 'soundscaper.pcm-transient-energy-flux',
 	revision: 1,
@@ -401,7 +402,7 @@ function result(
 }
 
 function quantizedStrength(value: number): number {
-	const quantized = Math.round(Math.max(0, Math.min(1, value)) * 1_000_000) / 1_000_000;
+	const quantized = Math.round(clamp(value, 0, 1) * 1_000_000) / 1_000_000;
 	return Math.max(0.000001, quantized);
 }
 

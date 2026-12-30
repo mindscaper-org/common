@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../../foundation/number-clamp.ts';
+
 export const AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO = 0.5;
 export const AUDIO_EDITOR_MINIMUM_STEREO_CHANNEL_HEIGHT = 20;
 
@@ -78,7 +80,7 @@ export function audioEditorStereoChannelHeightRatioAtPointer(
 	const minimumRatio = minimumHeight / height;
 	const maximumRatio = 1 - minimumRatio;
 	const position = finiteNumber(pointerY, 0) - finiteNumber(bodyTop, 0);
-	return Math.max(minimumRatio, Math.min(maximumRatio, position / height));
+	return clamp(position / height, minimumRatio, maximumRatio);
 }
 
 function normalizedRatio(value: unknown): number {

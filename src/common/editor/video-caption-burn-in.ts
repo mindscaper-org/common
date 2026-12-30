@@ -21,6 +21,7 @@
 import { resolveVideoBurnInFontChoice } from './video-burn-in-font-subsets.ts';
 import { fitBurnInTexts, type VideoBurnInTextLayout } from './video-caption-line-wrap.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /**
  * The bottom band captions stay out of, as a fraction of canvas height.
@@ -161,10 +162,7 @@ export function resolveVideoBurnInStage(
 	const widthFontSize = Math.floor(
 		safeWidth / (VIDEO_BURN_IN_REFERENCE_LINE_CHARACTERS * VIDEO_BURN_IN_CHARACTER_ADVANCE_RATIO),
 	);
-	const preferredFontSize = Math.max(
-		VIDEO_BURN_IN_MINIMUM_FONT_SIZE,
-		Math.min(Math.round(height * VIDEO_BURN_IN_FONT_HEIGHT_FRACTION), widthFontSize),
-	);
+	const preferredFontSize = clamp(widthFontSize, VIDEO_BURN_IN_MINIMUM_FONT_SIZE, Math.round(height * VIDEO_BURN_IN_FONT_HEIGHT_FRACTION));
 
 	const bottomMarginPx = Math.round(height * VIDEO_BURN_IN_TITLE_SAFE_FRACTION);
 	const fitsStack = options.stackOverlappingCues === true

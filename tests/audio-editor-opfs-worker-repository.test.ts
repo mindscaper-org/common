@@ -22,6 +22,7 @@ import type {
 } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 
 import { exactBuffer, MemorySyncWorker, workerOnlyRoot } from './helpers/memory-opfs-sync-worker.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 test('a canonical positional read view acquires size once and still reads fresh CRC-checked bytes', async () => {
 	const worker = new MemorySyncWorker();
@@ -499,7 +500,7 @@ function unavailableSyncWorker(): OpfsSyncStoragePort {
 function binaryBuffer(value: unknown): ArrayBuffer {
 	if (value instanceof ArrayBuffer) return value;
 	if (ArrayBuffer.isView(value)) {
-		return exactBuffer(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+		return exactBuffer(byteViewOf(value));
 	}
 	throw new TypeError('binary payload required');
 }

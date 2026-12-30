@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { byteViewOf } from '../foundation/data-view.ts';
+
 // The narrow SQLite surface every AUP4 database operation goes through: the
 // adapter that adjusts for whichever driver shape the caller supplied, bound
 // statement execution and row reads, and the explicit transaction the writes
@@ -73,7 +75,7 @@ export function unixSeconds(value = Date.now()) {
 
 export function toBytes(value) {
 	if (value instanceof Uint8Array) return value;
-	if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	if (ArrayBuffer.isView(value)) return byteViewOf(value);
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	throw new TypeError('A binary SQLite value is required.');
 }

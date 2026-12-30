@@ -16,6 +16,7 @@ import {
 	readTimelineScrollScale,
 	timelineDomScrollForElement,
 } from './timeline-scroll-space.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function useTimelineNavigation({
 	controller,
@@ -147,7 +148,7 @@ export function useTimelineNavigation({
 
 	const handleTimelineScroll = useCallback((event) => {
 		const maximumScroll = Math.max(0, timelineWidth - viewportWidth);
-		const nextScrollX = Math.max(0, Math.min(maximumScroll, event.currentTarget.scrollLeft));
+		const nextScrollX = clamp(event.currentTarget.scrollLeft, 0, maximumScroll);
 		if (event.currentTarget.scrollLeft !== nextScrollX) event.currentTarget.scrollLeft = nextScrollX;
 		// Scrolled content is drawn at its content coordinate plus this origin,
 		// which stays zero until the surface is capped at deep zoom.

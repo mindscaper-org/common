@@ -69,6 +69,7 @@ import {
 	readSnap,
 	readSpectrogram,
 } from './aup4-conversion-settings.js';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 const DEFAULT_MAX_DECODED_BYTES = 512 * 1024 * 1024;
 
@@ -480,7 +481,7 @@ async function decodeClipSequence(clipNode, state) {
 			throw conversionError(`Audacity sample block ${blockId} does not match its declared length.`, 'CORRUPT_SEQUENCE');
 		}
 		const usableLength = declaredLength > 0 ? Math.min(samples.length, declaredLength) : samples.length;
-		output.set(samples.subarray(0, Math.min(usableLength, Math.max(0, output.length - start))), Math.min(start, output.length));
+		output.set(samples.subarray(0, clampUpperFirst(output.length - start, 0, usableLength)), Math.min(start, output.length));
 		expectedStart = start + (declaredLength > 0 ? declaredLength : samples.length);
 		completeDecodedBlock(state, blockId);
 	}

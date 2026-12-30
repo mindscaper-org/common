@@ -4,6 +4,7 @@ import type { VideoCaptionTrackV1 } from './video-caption-track-v27.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { byteViewOf } from '../foundation/data-view.ts';
 
 export const VIDEO_CAPTION_INTERCHANGE_FORMATS_V1 = Object.freeze([
 	'srt', 'webvtt', 'imsc1.1',
@@ -242,7 +243,7 @@ function byteView(input: unknown): Uint8Array {
 	if (input instanceof Uint8Array) return input;
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
 	if (ArrayBuffer.isView(input)) {
-		return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+		return byteViewOf(input);
 	}
 	throw new TypeError('Caption interchange input must be text or bytes.');
 }

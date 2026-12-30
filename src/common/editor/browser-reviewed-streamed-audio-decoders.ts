@@ -6,7 +6,7 @@ import opus from './opus/source-manifest.json';
 import vorbis from './vorbis/source-manifest.json';
 import mpg123 from './mpg123/source-manifest.json';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 type ReviewedCodec = 'flac' | 'opus' | 'vorbis' | 'mp3';
 interface Payload {
@@ -188,7 +188,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 function descriptionBytes(value: AllowSharedBufferSource | undefined, codec: AudioCodec): Uint8Array<ArrayBuffer> {
 	if (!value) return new Uint8Array();
 	const bytes = ArrayBuffer.isView(value)
-		? new Uint8Array(value.buffer, value.byteOffset, value.byteLength) : new Uint8Array(value);
+		? byteViewOf(value) : new Uint8Array(value);
 	if (bytes.byteLength > 262_144) {
 		if (codec === 'vorbis') return compactVorbisDescription(bytes);
 		throw new Error('The audio decoder configuration exceeds its bound.');

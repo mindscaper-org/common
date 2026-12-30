@@ -7,7 +7,7 @@ import {
 	reviewAssistanceVisualFramePack,
 	type ReviewedAssistanceVisualFramePack,
 } from './visual-frame-pack-v2.ts';
-import { dataViewOf } from '../../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_VISUAL_FRAME_PACK_SET_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_FRAME_PACK_SET_MAXIMUM_PACKS = 64;
@@ -186,7 +186,7 @@ function validateReviewedPacks(
 function binary(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (!ArrayBuffer.isView(value)) throw new TypeError('A binary visual frame-pack set is required.');
-	return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	return byteViewOf(value);
 }
 
 function startsWith(bytes: Uint8Array, prefix: Uint8Array): boolean {

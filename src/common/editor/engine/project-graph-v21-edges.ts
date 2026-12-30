@@ -12,6 +12,7 @@ import { addNode, connect, setParam, type AudioNodeArray } from './audio-node-ut
 import { clamp, DEFAULT_SAMPLE_RATE, positiveInteger } from './buffer-math.ts';
 import { NATIVE_EFFECT_LATENCY_MAX_SECONDS } from './native-effect-latency-v21.ts';
 import type { EngineTrack } from './types.ts';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 const MAXIMUM_COMPENSATION_SECONDS = 60;
 /**
@@ -121,7 +122,7 @@ export function applyEdgeCompensation(
 		throw new RangeError('V21 per-path delay compensation exceeds the runtime limit.');
 	}
 	const maximumSeconds = register
-		? Math.min(MAXIMUM_COMPENSATION_SECONDS, Math.max(1, seconds + RETUNABLE_COMPENSATION_HEADROOM_SECONDS))
+		? clampUpperFirst(seconds + RETUNABLE_COMPENSATION_HEADROOM_SECONDS, 1, MAXIMUM_COMPENSATION_SECONDS)
 		: Math.max(1, seconds);
 	const delay = addNode(nodes, context.createDelay(maximumSeconds));
 	setParam(delay.delayTime, seconds, context.currentTime);

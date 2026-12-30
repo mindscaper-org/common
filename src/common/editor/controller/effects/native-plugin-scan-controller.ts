@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../../foundation/number-clamp.ts';
+
 /** One background folder batch, independent of any preferences dialog. */
 export interface NativePluginScanAvailability {
 	readonly enabled: boolean;
@@ -98,7 +100,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 					const folder = folders.find((entry) => entry.rootId === rootId);
 					if (rootId !== currentRootId || !folder || active?.format !== folder.format
 						|| active.progress === null || !Number.isFinite(active.progress)) return;
-					publish({ progress: (snapshot.completed + Math.max(0, Math.min(0.99, active.progress))) / folders.length });
+					publish({ progress: (snapshot.completed + clamp(active.progress, 0, 0.99)) / folders.length });
 				} catch {
 					// The scan's own result reports failures; a transient progress read does not end it.
 				} finally { polling = false; }

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { SaxesParser, type SaxesTagNS } from 'saxes';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 /**
  * Reading an ADM AXML document, and saying no to the ones that lie.
@@ -366,7 +366,7 @@ function decodeAxml(input: string | Uint8Array | ArrayBuffer | ArrayBufferView):
 export function byteView(input: Uint8Array | ArrayBuffer | ArrayBufferView, field: string): Uint8Array {
 	if (input instanceof Uint8Array) return input;
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	throw new TypeError(`${field} must be bytes.`);
 }
 

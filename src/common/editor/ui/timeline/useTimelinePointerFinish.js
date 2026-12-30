@@ -27,6 +27,7 @@ import { timelineSelectionDragTrackIds } from './track-selection-scope.ts';
 import { previewTimelineSelectionBoundaryEdit } from './selection-pointer-edit.ts';
 import { setTimelineSelectionPointerCursor } from './selection-pointer-target.ts';
 import { timelineSelectionDragRange } from './selection-drag-preview.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function useTimelinePointerFinish({
 	controller,
@@ -323,10 +324,7 @@ export function useTimelinePointerFinish({
 				: dragPreview?.timelineStartFrame ?? Math.max(0, session.original.timelineStartFrame + deltaFrames);
 			completeMove(() => controller.actions.clip.move(clip.id, trackId, timelineStartFrame, moveOptions));
 		} else if (session.kind === 'stretch-left') {
-			const change = Math.max(
-				-session.original.timelineStartFrame,
-				Math.min(session.original.durationFrames - 1, deltaFrames),
-			);
+			const change = clamp(deltaFrames, -session.original.timelineStartFrame, session.original.durationFrames - 1);
 			run(() => controller.actions.clip.stretch(clip.id, {
 				timelineStartFrame: session.original.timelineStartFrame + change,
 				durationFrames: session.original.durationFrames - change,

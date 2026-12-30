@@ -11,6 +11,7 @@ import { createMultibandCompressorProcessor, applyMultibandCompressor } from '..
 import { applyStandardEffect, createStandardEffectProcessor, type StandardEffectProcessor } from '../../src/common/editor/first-party-effects/standard/dsp.ts';
 import { paintSpectrogram, pffftSpectrogramBandEnergies, preparePffftSpectrogram } from '../../src/common/editor/pffft-spectrogram.js';
 import { createFixtureArray, createFixtureSamples } from './generated-fixture-arrays.ts';
+import { byteViewOf } from '../../src/common/foundation/data-view.ts';
 
 export function round4Audio(frames: number, channel = 0): Float32Array {
 	return createFixtureSamples(frames, (frame) => frame % 43 === 0 ? -0
@@ -23,7 +24,7 @@ export function round4Digest(value: unknown): string {
 	function visit(item: unknown): void {
 		if (ArrayBuffer.isView(item)) {
 			hash.update(item.constructor.name);
-			hash.update(new Uint8Array(item.buffer, item.byteOffset, item.byteLength));
+			hash.update(byteViewOf(item));
 		} else if (Array.isArray(item)) {
 			hash.update('['); for (const entry of item) visit(entry); hash.update(']');
 		} else if (item !== null && typeof item === 'object') {

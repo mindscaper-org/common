@@ -2,6 +2,7 @@
 
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 export interface PixelSizeV1 { readonly width: number; readonly height: number }
 const MAXIMUM_SIDE = 65_536;
@@ -22,7 +23,7 @@ export function fitPixelSizeV1(sourceWidth: number, sourceHeight: number, maximu
 export function resizeRgba8NearestV1(pixels: Uint8Array | Uint8ClampedArray, sourceWidth: number, sourceHeight: number,
 	targetWidth: number, targetHeight: number, signal?: AbortSignal): Uint8Array<ArrayBuffer> {
 	admit(pixels, sourceWidth, sourceHeight, targetWidth, targetHeight, signal);
-	if (sourceWidth === targetWidth && sourceHeight === targetHeight) return new Uint8Array(new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength));
+	if (sourceWidth === targetWidth && sourceHeight === targetHeight) return new Uint8Array(byteViewOf(pixels));
 	const output = new Uint8Array(targetWidth * targetHeight * 4);
 	for (let y = 0; y < targetHeight; y += 1) {
 		cancelled(signal); copyRows(pixels, output, sourceWidth, sourceHeight, targetWidth, targetHeight, y, y + 1);

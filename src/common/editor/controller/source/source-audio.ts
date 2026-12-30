@@ -8,6 +8,7 @@ import { scaleSampleFrame } from '../../timeline-time.ts';
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
 
 import { SOURCE_CHUNK_FRAMES } from '../../source-pcm-contract.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 export { SOURCE_CHUNK_FRAMES, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES } from '../../source-pcm-contract.ts';
 
 export interface AudioBufferLike {
@@ -507,7 +508,7 @@ export function scaleClipEnvelope(clip: ClipEnvelope, durationFrames: number): C
 	const ratio = durationFrames / Math.max(1, clip.durationFrames);
 	const scaled = new Map<number, ClipEnvelopePoint>();
 	for (const point of clip.envelope || []) {
-		const frame = Math.max(0, Math.min(durationFrames, Math.round(point.frame * ratio)));
+		const frame = clamp(Math.round(point.frame * ratio), 0, durationFrames);
 		// A collapsed span carries its final authored gain into the next span.
 		scaled.set(frame, { ...point, frame });
 	}

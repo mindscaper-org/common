@@ -3,6 +3,7 @@
 import type {
 	UnifiedExactRenderRgbaFrameV13,
 } from './unified-exact-render-finishing-consumers-v13.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /** Filter in premultiplied RGBA, returning straight RGB to the motion frame owner. */
 export function sampleUnifiedExactRgbaChannelV13(
@@ -11,8 +12,8 @@ export function sampleUnifiedExactRgbaChannelV13(
 	yValue: number,
 	channel: number,
 ): number {
-	const x = Math.max(0, Math.min(frame.width - 1, xValue));
-	const y = Math.max(0, Math.min(frame.height - 1, yValue));
+	const x = clamp(xValue, 0, frame.width - 1);
+	const y = clamp(yValue, 0, frame.height - 1);
 	const x0 = Math.floor(x);
 	const y0 = Math.floor(y);
 	const x1 = Math.min(frame.width - 1, x0 + 1);

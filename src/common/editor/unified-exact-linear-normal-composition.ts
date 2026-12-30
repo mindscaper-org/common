@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+
 /** Mutate equal-sized native working planes after their owning compositor's admission. */
 export function compositeNormalLinearPixels(target: Float64Array, source: Float64Array): void {
 	for (let offset = 0; offset < target.length; offset += 4) {
@@ -41,4 +43,4 @@ export function encodeNormalLinearPixelsOverBackground(
 	}
 }
 
-function clamp(value: number): number { return Math.max(0, Math.min(1, value)); }
+function clamp(value: number): number { return clampNumber(value, 0, 1); }

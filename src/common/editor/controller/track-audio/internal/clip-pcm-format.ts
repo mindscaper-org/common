@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../../../../foundation/number-clamp.ts';
+
 export type ClipPcmFormat = 'int16' | 'int24' | 'float32';
 export type StoredPcmFormat = ClipPcmFormat | 'int32' | 'float64';
 
@@ -55,7 +57,7 @@ export function reinterpretPcmChannels(channels: Float32Array[], inputFormat: st
 
 function integerSample(value: number, scale: number): number {
 	if (!Number.isFinite(value)) throw new RangeError('PCM conversion requires finite samples.');
-	return Math.min(scale - 1, Math.max(-scale, Math.round(value * scale)));
+	return clampUpperFirst(Math.round(value * scale), -scale, scale - 1);
 }
 
 function write(data: DataView, offset: number, sample: number, format: StoredPcmFormat): void {

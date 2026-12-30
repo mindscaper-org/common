@@ -5,6 +5,7 @@ import { PcmStorageCorruptionError, pcmRawByteLength } from '../wavpack/pcm.js';
 import { copyUint8ArrayToArrayBuffer } from './binary-copy.ts';
 import { trustedMediaContentSha256 } from './media-content-provenance.ts';
 import { cloneStorageValue as cloneValue } from './storage-clone.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 export interface StorageRecord {
 	readonly id?: string;
@@ -235,7 +236,7 @@ export function sourceChunkFromLegacyRecord(record: Record<string, unknown>): Re
 		let bytes: Uint8Array;
 		try {
 			if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
-			else if (ArrayBuffer.isView(input)) bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+			else if (ArrayBuffer.isView(input)) bytes = byteViewOf(input);
 			else throw new TypeError('An ArrayBuffer or typed-array view is required.');
 		} catch (error) {
 			throw new PcmStorageCorruptionError(

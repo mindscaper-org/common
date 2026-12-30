@@ -6,6 +6,7 @@ import { applyStandardEffect } from '../src/common/editor/first-party-effects/st
 import { createNoiseGateProcessor } from '../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { ComplementaryCrossover } from '../src/common/editor/first-party-effects/dynamics/core.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function signal(length: number, channel = 0): Float32Array {
 	return createFixtureSamples(length, (frame) => channel
@@ -15,7 +16,7 @@ function signal(length: number, channel = 0): Float32Array {
 
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

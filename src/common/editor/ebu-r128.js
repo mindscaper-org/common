@@ -1,4 +1,5 @@
 import { createEbuWeighting, EBU_WEIGHTING_BLOCK_FRAMES } from './ebu-r128/k-weighting.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export const EBU_R128_FLOOR_DB = -120;
 export const EBU_R128_MAXIMUM_CHANNELS = 8;
@@ -333,9 +334,9 @@ function createLoudnessHistogram() {
 		const loudness = ebuEnergyToLufs(energy);
 		if (!Number.isFinite(loudness) || loudness <= ABSOLUTE_GATE_LUFS) return;
 		integratedCache = rangeCache = undefined;
-		const index = Math.min(binCount - 1, Math.max(0, Math.floor(
+		const index = clampUpperFirst(Math.floor(
 			(loudness - ABSOLUTE_GATE_LUFS) / LOUDNESS_HISTOGRAM_RESOLUTION_LU,
-		)));
+		), 0, binCount - 1);
 		counts[index] += 1;
 		energySums[index] += energy;
 		totalCount += 1;

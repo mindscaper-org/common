@@ -9,6 +9,7 @@ import WaveformDisplayPreferencesPanel from './WaveformDisplayPreferencesPanel.t
 import WaveformPreferencesPage from './WaveformPreferencesPage.tsx';
 import PreferenceNumberInput from './PreferenceNumberInput.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export default function TrackDisplayPreferencesPage({ controller, snapshot, copy, run }) {
 	const { copy: componentCopy } = useComponentCopy();
@@ -73,7 +74,7 @@ export default function TrackDisplayPreferencesPage({ controller, snapshot, copy
 							<option value="bark">{componentCopy.bark}</option><option value="erb">{componentCopy.erb}</option><option value="period">{componentCopy.period}</option>
 						</select>
 					</label>
-					<label><EditorControlLabel>{copy.minimumFrequency}</EditorControlLabel><PreferenceNumberInput label={copy.minimumFrequency} disabled={spectrogramSettingsDisabled} minimum={0} maximum={Math.max(0, Math.min(spectrogramNyquist, spectrogram.maximumFrequency - 1))} value={spectrogram.minimumFrequency} onCommit={(value) => updateSpectrogramFrequency('minimumFrequency', value)} /></label>
+					<label><EditorControlLabel>{copy.minimumFrequency}</EditorControlLabel><PreferenceNumberInput label={copy.minimumFrequency} disabled={spectrogramSettingsDisabled} minimum={0} maximum={clamp(spectrogram.maximumFrequency - 1, 0, spectrogramNyquist)} value={spectrogram.minimumFrequency} onCommit={(value) => updateSpectrogramFrequency('minimumFrequency', value)} /></label>
 					<label><EditorControlLabel>{copy.maximumFrequency}</EditorControlLabel><PreferenceNumberInput label={copy.maximumFrequency} disabled={spectrogramSettingsDisabled} minimum={spectrogram.minimumFrequency + 1} maximum={spectrogramNyquist} value={spectrogram.maximumFrequency} onCommit={(value) => updateSpectrogramFrequency('maximumFrequency', value)} /></label>
 					<label><EditorControlLabel>{copy.spectrogramRange}</EditorControlLabel><PreferenceNumberInput label={copy.spectrogramRange} disabled={spectrogramSettingsDisabled} minimum={1} maximum={240} value={spectrogram.range} onCommit={(range) => updateSpectrogram({ range })} /></label>
 					<label><EditorControlLabel>{copy.spectrogramWindow}</EditorControlLabel>

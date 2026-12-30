@@ -4,7 +4,7 @@
  */
 
 import { getSpectrogramColor } from '../../../vendor/audacity-design-system/components/src/utils/roseus-colormap.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 const listeners = new Set();
 const analysisWindows = new Map();
@@ -69,7 +69,7 @@ export function pffftSpectrogramBandEnergies(waveformData, width, options = {}) 
 		if (sampleIndex >= waveformData.length) break;
 		imaginary.fill(0);
 		const sourceStart = sampleIndex - halfWindow;
-		const start = hasSampleAccessor ? 0 : Math.min(fftWindowSize, Math.max(0, -sourceStart));
+		const start = hasSampleAccessor ? 0 : clampUpperFirst(-sourceStart, 0, fftWindowSize);
 		const end = hasSampleAccessor ? fftWindowSize : Math.max(start, Math.min(fftWindowSize, Math.ceil(waveformData.length - sourceStart)));
 		real.fill(0, 0, start);
 		for (let index = start; index < end; index += 1) {

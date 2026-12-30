@@ -17,6 +17,7 @@
 
 import type { NativeQueueRecordV1 } from './native-queue-record.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export const NATIVE_QUEUE_MINIMUM_CONCURRENCY = 1;
 export const NATIVE_QUEUE_MAXIMUM_CONCURRENCY = 4;
@@ -245,7 +246,7 @@ function clampConcurrency(value: number | undefined): number {
 	if (!Number.isSafeInteger(value)) {
 		throw new NativeQueueAdmissionError('Native queue concurrency must be a safe integer.');
 	}
-	return Math.min(NATIVE_QUEUE_MAXIMUM_CONCURRENCY, Math.max(NATIVE_QUEUE_MINIMUM_CONCURRENCY, value));
+	return clampUpperFirst(value, NATIVE_QUEUE_MINIMUM_CONCURRENCY, NATIVE_QUEUE_MAXIMUM_CONCURRENCY);
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {

@@ -36,6 +36,7 @@ import {
 	type AssistanceVisualCropV1,
 } from './assistance-onnx-visual-tensors.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { clamp } from '../src/common/foundation/number-clamp.ts';
 
 const MODEL_ROLES = Object.freeze([
 	'text_detection', 'text_recognition', 'text_orientation', 'character_dictionary',
@@ -226,8 +227,7 @@ async function recognizeText(
 		throw new RangeError('PP-OCR orientation probabilities are invalid.');
 	}
 	const aspect = box.width * width / (box.height * height);
-	const contentWidth = Math.max(1, Math.min(RECOGNITION_WIDTH,
-		Math.ceil(RECOGNITION_HEIGHT * aspect)));
+	const contentWidth = clamp(Math.ceil(RECOGNITION_HEIGHT * aspect), 1, RECOGNITION_WIDTH);
 	const content = resizeAssistanceRgbaToChwFloatV1(rgba, width, height,
 		contentWidth, RECOGNITION_HEIGHT, TEXT_NORMALIZATION, crop);
 	const input = paddedRecognitionTensor(content, contentWidth,

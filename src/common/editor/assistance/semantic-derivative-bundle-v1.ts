@@ -16,7 +16,7 @@ import {
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { dataViewOf } from '../../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION = 1 as const;
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE =
@@ -241,7 +241,7 @@ function reviewRows(value: unknown, label: string): readonly AssistanceSemanticD
 function binaryBytes(value: unknown): Uint8Array {
 	if (value instanceof ArrayBuffer) return Uint8Array.from(new Uint8Array(value));
 	if (ArrayBuffer.isView(value)) {
-		return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+		return Uint8Array.from(byteViewOf(value));
 	}
 	throw new TypeError('A semantic derivative requires one binary embedding matrix.');
 }

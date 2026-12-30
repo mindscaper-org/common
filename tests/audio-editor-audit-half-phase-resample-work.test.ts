@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function convert(input: readonly Float32Array[], inputRate: number, outputRate: number, chunk: number) {
 	const converter = createStreamingWindowedSincResampler(inputRate, outputRate, input.length);
@@ -20,7 +21,7 @@ function convert(input: readonly Float32Array[], inputRate: number, outputRate: 
 }
 function digest(channels: readonly Float32Array[]) {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

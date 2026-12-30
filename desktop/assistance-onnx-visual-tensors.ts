@@ -62,7 +62,7 @@ function bilinearAxis(sourceLength: number, targetLength: number, start: number,
 	const extent = end - start;
 	for (let index = 0; index < targetLength; index++) {
 		const coordinate = (start + (index + 0.5) / targetLength * extent) * sourceLength - 0.5;
-		const clamped = Math.max(0, Math.min(sourceLength - 1, coordinate));
+		const clamped = clampNumber(coordinate, 0, sourceLength - 1);
 		const before = Math.floor(clamped);
 		first[index] = before * stride;
 		second[index] = Math.min(sourceLength - 1, before + 1) * stride;

@@ -7,6 +7,7 @@ import {
 } from './opfs-pcm-writer-lifecycle.ts';
 import type { OpfsSyncWriter } from './opfs-sync-worker-client.ts';
 import { MAXIMUM_OPFS_SYNC_CHUNK_BYTES } from './opfs-sync-worker-protocol.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 export function syncBinaryWriter(
 	path: string,
@@ -77,7 +78,7 @@ export function syncPcmWriter(
 function binaryBytes(value: unknown): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (ArrayBuffer.isView(value)) {
-		return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+		return byteViewOf(value);
 	}
 	throw new TypeError('A binary OPFS container write is required.');
 }

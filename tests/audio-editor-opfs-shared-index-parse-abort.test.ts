@@ -14,6 +14,7 @@ import type {
 } from '../src/common/editor/storage/opfs-sync-worker-client.ts';
 import type { OpfsSyncOperationId } from '../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 interface ReadCall {
 	readonly path: string;
@@ -214,7 +215,7 @@ function exactBuffer(bytes: Uint8Array): ArrayBuffer {
 function binaryBuffer(value: unknown): ArrayBuffer {
 	if (value instanceof ArrayBuffer) return value;
 	if (ArrayBuffer.isView(value)) {
-		return exactBuffer(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+		return exactBuffer(byteViewOf(value));
 	}
 	throw new TypeError('binary payload required');
 }

@@ -8,6 +8,7 @@ import type {
 	TimelineProjectIndex,
 } from '../../design-system-adapters/types.ts';
 import { createClipTrimPreview } from './interaction-helpers.js';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface CrossfadeRollClip {
 	readonly id: string;
@@ -140,10 +141,7 @@ export function planCrossfadeRoll({
 		}
 	}
 	if (geometryMinimum > geometryMaximum) return null;
-	const geometryDelta = Math.max(
-		geometryMinimum,
-		Math.min(geometryMaximum, requestedDeltaFrames),
-	);
+	const geometryDelta = clamp(requestedDeltaFrames, geometryMinimum, geometryMaximum);
 	if (geometryDelta === 0) return null;
 
 	const outgoingSession = trimSession(outgoing);

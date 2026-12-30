@@ -11,6 +11,7 @@ import { SourceReadRepository } from '../src/common/editor/storage/source-read-r
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { crc32, parsePcmContainerIndex, PCM_ENCODING_RAW_F32LE, PcmContainerWriter, readPcmContainerPayload } from '../src/common/editor/wavpack/index.js';
 import { deferredSignal as deferred } from './helpers/async-test-control.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 async function outcome(promise: Promise<unknown>) {
 	return promise.then(value => ({ rejected: false as const, value }), (error: unknown) => ({ rejected: true as const, error }));
@@ -97,7 +98,7 @@ async function container(): Promise<ContainerFile> {
 	const payload = Float32Array.of(0.25, -0.5, 0.75, -0.125).buffer;
 	const writer = new PcmContainerWriter({ async write(input) {
 		const bytes = input instanceof ArrayBuffer ? new Uint8Array(input)
-			: new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+			: byteViewOf(input);
 		parts.push(bytes.slice().buffer);
 	}, async close() {} }, { channelCount: 1, sampleRate: 48_000, chunkFrames: 4 });
 	await writer.write({ frames: 4, encoding: PCM_ENCODING_RAW_F32LE, payload, pcmCrc32: crc32(payload) });

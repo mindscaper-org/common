@@ -6,6 +6,7 @@ import {
 } from '../../audio-warp-runtime.ts';
 import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projection.ts';
 import { framesToSeconds } from '../../design-system-adapters.js';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export const MINIMUM_VISIBLE_CLIP_PIXELS = 48;
 const EMPTY_DESIGN_SYSTEM_WAVEFORM = Object.freeze([]);
@@ -118,14 +119,8 @@ export function recordingPreviewWaveformWindow(
 ): number[] {
 	if (!channel?.length || !clip.durationFrames) return [];
 	const pairCount = Math.max(1, Math.floor(channel.length / 2));
-	const startPair = Math.max(
-		0,
-		Math.min(pairCount - 1, Math.floor(clip.waveformStartFrame / clip.durationFrames * pairCount)),
-	);
-	const endPair = Math.max(
-		startPair + 1,
-		Math.min(pairCount, Math.ceil(clip.waveformEndFrame / clip.durationFrames * pairCount)),
-	);
+	const startPair = clamp(Math.floor(clip.waveformStartFrame / clip.durationFrames * pairCount), 0, pairCount - 1);
+	const endPair = clamp(Math.ceil(clip.waveformEndFrame / clip.durationFrames * pairCount), startPair + 1, pairCount);
 	// Native recording snapshots need only the detached boxed output. The view
 	// dies with this call; custom slicing/species retain their original behavior.
 	const window = ArrayBuffer.isView(channel) && channel instanceof Float32Array && Object.getPrototypeOf(channel) === Float32Array.prototype

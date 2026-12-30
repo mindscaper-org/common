@@ -45,6 +45,7 @@ import {
 	createAup4ExportSourceNormalizer,
 	uniqueVariantId,
 } from './aup4-export-variants.js';
+import { clamp, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export { normalizeAup4ExportSource } from './aup4-export-variants.js';
 
@@ -263,14 +264,8 @@ export function createAup4ExportPlan(project, { editableFades = false, renderCli
 			const rawRelativeSourceEnd = clip.reversed
 				? scaledSliceEnd - scaledSourceStart
 				: scaledSourceEnd - scaledSliceStart;
-			const relativeSourceStart = Math.max(
-				0,
-				Math.min(variant.source.frameCount - 1, rawRelativeSourceStart),
-			);
-			const relativeSourceEnd = Math.min(
-				variant.source.frameCount,
-				Math.max(relativeSourceStart + 1, rawRelativeSourceEnd),
-			);
+			const relativeSourceStart = clamp(rawRelativeSourceStart, 0, variant.source.frameCount - 1);
+			const relativeSourceEnd = clampUpperFirst(rawRelativeSourceEnd, relativeSourceStart + 1, variant.source.frameCount);
 			normalizedClip.sourceId = variant.source.id;
 			normalizedClip.sourceStartFrame = relativeSourceStart;
 			normalizedClip.sourceDurationFrames = Math.max(1, relativeSourceEnd - relativeSourceStart);

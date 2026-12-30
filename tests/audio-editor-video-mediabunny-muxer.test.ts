@@ -9,6 +9,7 @@ import {
 	type VideoMediabunnyMuxRequest,
 } from '../src/common/editor/video-mediabunny-muxer.ts';
 import { createMonoCameraFixture } from './browser/fixtures/mono-camera-media.js';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 test('a half-millisecond WebM clock retains Opus pre-skip and fits long cluster timestamps and cues', async () => {
 	const camera = createMonoCameraFixture('Camera.webm');
@@ -22,7 +23,7 @@ test('a half-millisecond WebM clock retains Opus pre-skip and fits long cluster 
 		assert.ok(audioConfig?.description && videoConfig && audioPacket && videoPacket);
 		const description = audioConfig.description;
 		const head = Buffer.from(ArrayBuffer.isView(description)
-			? new Uint8Array(description.buffer, description.byteOffset, description.byteLength) : new Uint8Array(description));
+			? byteViewOf(description) : new Uint8Array(description));
 		assert.equal(head.toString('ascii', 0, 8), 'OpusHead');
 		head.writeUInt16LE(312, 10);
 		const timestamps = [0, 16.383, 16.384, 33.2];

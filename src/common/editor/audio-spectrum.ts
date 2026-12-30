@@ -3,6 +3,7 @@
 import { fftRadixTwoFloat64V1 } from './assistance/internal/radix-two-fft-v1.ts';
 import { finishAnalysisSteps } from './analysis-processing-steps.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export const ANALYSIS_FLOOR_DB = -120;
 
@@ -66,13 +67,13 @@ export function* audioSpectrumSteps(
 		throw new RangeError('Spectrum size must be a power of two from 32 through 65536.');
 	}
 	const frameCount = channels[0]?.length ?? 0;
-	const offset = Math.max(0, Math.min(frameCount, Number(options.offsetFrame) || 0));
+	const offset = clamp(Number(options.offsetFrame) || 0, 0, frameCount);
 	const workspace = acquireWorkspace(requestedSize);
 	const { real, imaginary, powers } = workspace;
 	try {
 	// Pad the FFT after tapering the observed audio. A full-sized taper would
 	// sample only its quiet leading edge when the selection is much shorter.
-	const observedFrames = Math.max(0, Math.min(requestedSize, Math.floor(frameCount - offset)));
+	const observedFrames = clamp(Math.floor(frameCount - offset), 0, requestedSize);
 	const window = observedFrames === requestedSize ? hannWindow(requestedSize) : null;
 	const windowSum = window?.sum ?? (observedFrames < 3 ? Math.max(1, observedFrames) : (observedFrames - 1) / 2);
 	const hop = requestedSize / 2;

@@ -7,6 +7,7 @@ import { clipSourceClockOrigin, createClipSourceRulerTicks } from './clip-source
 import type { SourceSelection } from './clip-source-editor-types.ts';
 import type { HoldTempoMap } from '../../timeline-time.ts';
 import type { SignatureMap } from '../../musical-grid.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface SourceRulerOptions {
 	readonly global: boolean;
@@ -75,7 +76,7 @@ export default function ClipSourceRuler(props: Props) {
 				if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
 					event.preventDefault(); event.stopPropagation();
 					const frame = event.key === 'Home' ? startFrame : event.key === 'End' ? endFrame : props.positionFrame + (event.key === 'ArrowLeft' ? -1 : 1) * Math.round(props.sampleRate * (event.shiftKey ? 1 : 0.1));
-					if (!props.disabled) props.onSeekFrame(Math.max(startFrame, Math.min(endFrame, frame)));
+					if (!props.disabled) props.onSeekFrame(clamp(frame, startFrame, endFrame));
 				}
 				if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
 				event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); setMenu({ x: rect.left, y: rect.bottom });

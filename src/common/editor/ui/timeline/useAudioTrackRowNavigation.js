@@ -7,6 +7,7 @@ import { useTrackRowFocusNavigation } from './useTrackRowFocusNavigation.js';
 import { extendTrackRowSelection } from './track-row-selection-extension.ts';
 import { keyboardClipMoveFrame } from '../../keyboard-clip-move.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function useAudioTrackRowNavigation({
 	controller,
@@ -121,10 +122,7 @@ export function useAudioTrackRowNavigation({
 				? source.frameCount - clip.sourceStartFrame - sourceDurationFrames
 				: clip.sourceStartFrame;
 			const timelineExtension = Math.floor(sourceExtension / sourceFramesPerTimelineFrame);
-			const change = Math.max(
-				-Math.min(clip.timelineStartFrame, timelineExtension),
-				Math.min(clip.durationFrames - 1, deltaFrames),
-			);
+			const change = clamp(deltaFrames, -Math.min(clip.timelineStartFrame, timelineExtension), clip.durationFrames - 1);
 			if (!change) return;
 			run(() => controller.actions.clip.trim(clip.id, {
 				timelineStartFrame: clip.timelineStartFrame + change,
@@ -149,7 +147,7 @@ export function useAudioTrackRowNavigation({
 		const deltaFrames = secondsDeltaToFrames(deltaSeconds, sampleRate);
 		if (!clip || !deltaFrames) return;
 		if (edge === 'left') {
-			const change = Math.max(-clip.timelineStartFrame, Math.min(clip.durationFrames - 1, deltaFrames));
+			const change = clamp(deltaFrames, -clip.timelineStartFrame, clip.durationFrames - 1);
 			if (!change) return;
 			run(() => controller.actions.clip.stretch(clip.id, {
 				timelineStartFrame: clip.timelineStartFrame + change,

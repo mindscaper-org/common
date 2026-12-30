@@ -7,6 +7,7 @@ import { noiseReductionNormalization } from '../src/common/editor/audacity-effec
 import { createNoiseReductionGainEnvelope } from '../src/common/editor/audacity-effects/noise-reduction-gain-envelope.ts';
 import { initializePffft } from '../src/common/editor/pffft.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 await initializePffft();
 
@@ -18,7 +19,7 @@ function signal(length: number, channel = 0): Float32Array {
 
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

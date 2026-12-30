@@ -2,6 +2,7 @@
 import { createWindowedSincChannelSampler } from './windowed-sinc-kernel.ts';
 import { reverseFloat32 } from './clip-time-pitch-cache-values.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export const CLIP_TIME_PITCH_RESAMPLER_REVISION = 'windowed-sinc-radius24-v1';
 export const CLIP_TIME_PITCH_RESAMPLER_SCRATCH_BYTES = 48 * Float64Array.BYTES_PER_ELEMENT;
@@ -12,7 +13,7 @@ export function describeClipTimePitchWorkingClock(sourceRate: number, projectRat
 	if (projectRate !== undefined && (!isSafeIntegerInRange(projectRate, 8000, 768_000))) {
 		throw new RangeError('The clip pitch programme rate must be between 8000 and 768000 Hz.');
 	}
-	const sampleRate = pitchCents > 0 ? Math.max(sourceRate, Math.min(projectRate ?? sourceRate, 192_000)) : sourceRate;
+	const sampleRate = pitchCents > 0 ? clamp(projectRate ?? sourceRate, sourceRate, 192_000) : sourceRate;
 	if (sampleRate === sourceRate) return Object.freeze({ sampleRate });
 	const resampledInputFrames = Math.max(1, Math.round(frameCount * sampleRate / sourceRate));
 	if (!Number.isSafeInteger(resampledInputFrames)) throw new RangeError('The clip pitch working input is too large.');

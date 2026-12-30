@@ -41,6 +41,7 @@ import type { SndfilePcmImport } from './sndfile-pcm-input.ts';
 import type { StreamedAudioImportSession } from './browser-streamed-audio-import.ts';
 import type { EmbeddedExportChapter } from './export-embedded-chapters.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { byteViewOf } from '../foundation/data-view.ts';
 export interface DesktopAudioCodecRendererBridge {
 	capabilities(query: DesktopAudioCodecCapabilityQuery): unknown | Promise<unknown>;
 	execute(request: DesktopAudioCodecRequest): unknown | Promise<unknown>;
@@ -423,7 +424,7 @@ function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView): Blob {
 function ownedBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array<ArrayBuffer> {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
 	if (ArrayBuffer.isView(value)) {
-		return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+		return Uint8Array.from(byteViewOf(value));
 	}
 	throw new TypeError('Expected a Blob, ArrayBuffer, or typed-array payload.');
 }

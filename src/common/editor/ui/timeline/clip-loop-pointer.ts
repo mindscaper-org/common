@@ -2,6 +2,7 @@
 import { clipCanLoop, clipHasLoopRepeats, clipLoopTransformFields, clipLoopUpdateFields, normalizeInactiveClipLoop, readClipLoop, trimClipLoopPeriod, type LoopAudioClip } from '../../audio-clip-loop.ts';
 import { isAudioMediaKind } from '../../audio-media-kind.ts';
 import { secondsToFrames } from '../../design-system-adapters/control-values.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 interface Session {
 	readonly kind: string;
@@ -47,7 +48,7 @@ export function clipStretchPointerPreview(session: Session, clientX: number, pix
 	trackIdForClip: (clipId: string) => string | undefined = () => session.trackId) {
 	const deltaFrames = secondsToFrames(Math.abs(clientX - session.startX) / pixelsPerSecond, { sampleRate }) * Math.sign(clientX - session.startX);
 	const startFrame = session.original.timelineStartFrame ?? 0;
-	const change = session.kind === 'stretch-left' ? Math.max(-startFrame, Math.min(session.original.durationFrames - 1, deltaFrames)) : 0;
+	const change = session.kind === 'stretch-left' ? clamp(deltaFrames, -startFrame, session.original.durationFrames - 1) : 0;
 	const durationFrames = session.kind === 'stretch-left' ? session.original.durationFrames - change : Math.max(1, session.original.durationFrames + deltaFrames);
 	const originals = (session.clipIds ?? [session.clipId]).flatMap(clipId => {
 		const clip = clipId === session.clipId ? session.original : session.originals?.[clipId];

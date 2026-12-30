@@ -56,7 +56,7 @@ export function appendActivityReading(trail, reading, capacity, reductionFloor =
 	next.push({
 		inputDb: peakToDecibels(reading.inputPeak),
 		outputDb: peakToDecibels(reading.outputPeak),
-		reductionDb: Math.max(reductionFloor, Math.min(0, Number(reading.reductionDb) || 0)),
+		reductionDb: clampNumber(Number(reading.reductionDb) || 0, reductionFloor, 0),
 	});
 	return next;
 }

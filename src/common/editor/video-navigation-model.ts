@@ -13,6 +13,7 @@ import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 /** The professional J/K/L rate ladder, ordered from reverse to forward. */
 export const VIDEO_SHUTTLE_RATES = Object.freeze([
@@ -147,7 +148,7 @@ export function resolveVideoShuttlePosition(
 		: anchor.anchorSequenceFrame;
 	const quotient = elapsed * Math.abs(anchor.rate) * anchor.sequenceRate.num
 		/ (1_000 * anchor.sequenceRate.den);
-	const elapsedFrames = Math.min(available, Math.max(0, Math.floor(quotient)));
+	const elapsedFrames = clampUpperFirst(Math.floor(quotient), 0, available);
 	const sequenceFrame = anchor.anchorSequenceFrame + Math.sign(anchor.rate) * elapsedFrames;
 	const ended = anchor.rate > 0
 		? sequenceFrame >= anchor.programEndSequenceFrame

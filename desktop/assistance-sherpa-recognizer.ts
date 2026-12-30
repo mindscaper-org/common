@@ -32,6 +32,7 @@ import {
 	callSherpaNativeV1, createSherpaNativeExecutorV1, disposeSherpaNativeV1,
 	type SherpaAccelerationOptions, type SherpaExecutionProvider,
 } from './assistance-sherpa-acceleration.ts';
+import { clamp } from '../src/common/foundation/number-clamp.ts';
 
 const SPEECH_SAMPLE_RATE = 16_000;
 const PCM_BLOCK_SAMPLES = ASSISTANCE_WAVE_MAXIMUM_FILE_READ_BYTES / Float32Array.BYTES_PER_ELEMENT;
@@ -82,7 +83,7 @@ export function assembleWordsFromTokens(
 			words.push(Object.freeze({
 				text: trimmed,
 				startSeconds,
-				endSeconds: Math.max(startSeconds, Math.min(endSeconds, nextWordStart)),
+				endSeconds: clamp(nextWordStart, startSeconds, endSeconds),
 				confidence: null,
 			}));
 		}

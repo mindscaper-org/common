@@ -39,6 +39,7 @@ import {
 	sampleFrameToSeconds as framesToSeconds,
 	secondsToSampleFrame as secondsToFrames,
 } from './timeline-time.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export {
 	AUP4_APPLICATION_ID,
@@ -145,7 +146,7 @@ export function effectiveAup4SaveLimit(options = {}) {
 	const available = Math.max(0, quota - usage);
 	const workingBytes = Number(options.workingBytes);
 	const reservedHeadroom = Math.max(16 * 1024 * 1024, Number.isFinite(workingBytes) && workingBytes > 0 ? workingBytes : 0);
-	return Math.max(0, Math.min(deviceLimit, available - reservedHeadroom));
+	return clamp(available - reservedHeadroom, 0, deviceLimit);
 }
 
 export function validateAup4SchemaObjects(objects, options = {}) {

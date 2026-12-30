@@ -127,7 +127,7 @@ export function crossfadeDepthShapesAtPointer(input: CrossfadePointerPosition): 
 	const outBase = Math.cos(position * Math.PI / 2), inBase = Math.sin(position * Math.PI / 2);
 	const minimumGain = Math.max(0.05, outBase ** 6, inBase ** 6);
 	const maximumGain = Math.min(0.95, outBase ** 0.15, inBase ** 0.15);
-	const gain = Math.max(minimumGain, Math.min(maximumGain, input.initialGain - (input.clientY - input.startY) / Math.max(1, input.height)));
+	const gain = clampNumber(input.initialGain - (input.clientY - input.startY) / Math.max(1, input.height), minimumGain, maximumGain);
 	return { outShape: Math.log(gain) / Math.log(outBase), inShape: Math.log(gain) / Math.log(inBase) };
 }
 

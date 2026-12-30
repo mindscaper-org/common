@@ -27,6 +27,7 @@ import {
 	sourceWindowCoversProjectedClip,
 } from './preview.ts';
 import { frequencyWaveformPaletteColor, type FrequencyWaveformTheme } from './frequency-waveform-palette.ts';
+import { clamp, clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 type FrequencyBandName = 'low' | 'mid' | 'high';
 
@@ -400,8 +401,8 @@ function aggregateWindowCentroid(
 type BucketBounds = Readonly<{ start: number; end: number }>;
 
 function bucketRange(length: number, blockSize: number, startFrame: number, endFrame: number): BucketBounds {
-	const start = Math.max(0, Math.min(length - 1, Math.floor(startFrame / blockSize)));
-	const end = Math.min(length, Math.max(start + 1, Math.ceil(endFrame / blockSize)));
+	const start = clamp(Math.floor(startFrame / blockSize), 0, length - 1);
+	const end = clampUpperFirst(Math.ceil(endFrame / blockSize), start + 1, length);
 	if (!length || end <= start) throw new RangeError('Frequency analysis does not cover the requested source range.');
 	return { start, end };
 }

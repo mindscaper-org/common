@@ -3,6 +3,7 @@
 import { iirReleaseBoundFrames, type NormalizedIirCoefficients } from './first-party-effects/standard/filters-coefficients.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 interface NativeFilterEffect {
 	readonly id: string;
@@ -18,8 +19,8 @@ export function nativeFilterTailFrames(effect: NativeFilterEffect, sampleRate: n
 	if (effect.type !== 'lowpass' && effect.type !== 'highpass') return null;
 	const frequencies = parameterBounds(effect, 'frequency', automationLanes);
 	const qualities = parameterBounds(effect, 'q', automationLanes);
-	const minimumFrequency = Math.min(sampleRate / 2, Math.max(10, frequencies[0]));
-	const maximumFrequency = Math.min(sampleRate / 2, Math.max(10, frequencies[1]));
+	const minimumFrequency = clampUpperFirst(frequencies[0], 10, sampleRate / 2);
+	const maximumFrequency = clampUpperFirst(frequencies[1], 10, sampleRate / 2);
 	if (minimumFrequency >= sampleRate / 2) return 0;
 	// A curve approaching the native Nyquist endpoint can have arbitrarily
 	// slow poles, even though the exact endpoint is an identity/zero filter.

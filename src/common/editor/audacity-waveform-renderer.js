@@ -13,6 +13,7 @@
 import { scaleWaveformAmplitude } from './waveform-amplitude-scale.ts';
 import { canBatchRoundCapStems } from './waveform-stem-batch-capability.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 const CONNECTING_DOTS_THRESHOLD = 0.5;
 
@@ -124,10 +125,7 @@ function drawSummaryColumns(context, channel, options) {
 				sourceColumnCount - 1,
 				Math.floor(x * sourceColumnCount / options.width),
 			);
-			const sourceEnd = Math.min(
-				sourceColumnCount,
-				Math.max(sourceStart + 1, Math.ceil((x + 1) * sourceColumnCount / options.width)),
-			);
+			const sourceEnd = clampUpperFirst(Math.ceil((x + 1) * sourceColumnCount / options.width), sourceStart + 1, sourceColumnCount);
 			let minimum = Number.POSITIVE_INFINITY;
 			let maximum = Number.NEGATIVE_INFINITY;
 			let rmsSquareSum = 0;

@@ -3,6 +3,7 @@
 import { createMacroCommandStep } from './macro-command-steps.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export const AUDACITY_41_SELECT_HANDLER = 'trackedit/select';
 
@@ -32,7 +33,7 @@ function relativeRange(start: unknown, end: unknown, relativeTo: unknown) {
 
 function trackRange(first: unknown, count: unknown, mode: unknown, projectTrackCount: number) {
 	const start = positiveTrackNumber(first ?? 1);
-	return { track: Math.min(start - 1, Math.max(0, projectTrackCount - 1)), trackCount: positiveTrackNumber(count ?? 1), mode };
+	return { track: clampUpperFirst(projectTrackCount - 1, 0, start - 1), trackCount: positiveTrackNumber(count ?? 1), mode };
 }
 
 function positiveTrackNumber(value: unknown): number {

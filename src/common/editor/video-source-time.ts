@@ -309,7 +309,7 @@ export function selectVideoThumbnailTimestamps(
 	if (!candidates.length) candidates.push(sourceStart);
 	const seen = new Set<number>();
 	return Object.freeze(candidates.flatMap((candidate) => {
-		const sourceFrame = Math.max(sourceStart, Math.min(sourceEnd, candidate));
+		const sourceFrame = clampNumber(candidate, sourceStart, sourceEnd);
 		const cacheFrame = Math.round(sourceFrame);
 		if (seen.has(cacheFrame)) return [];
 		seen.add(cacheFrame);

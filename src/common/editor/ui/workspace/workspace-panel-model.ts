@@ -1,6 +1,7 @@
 import { historyOperationLabel } from './history-operation-label.ts';
 import { METER_PANEL_MIN_WIDTH, isMeterWorkspacePanel } from '../../workspace-layout-defaults.ts';
 import { resolveMidiCopy } from '../../../i18n/editor-midi-copy.ts';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 const DEFERRED_WEB_VCR_PANEL_ID = 'web-vcr';
 
@@ -84,11 +85,11 @@ export function clampFloatingPanelGeometry(
 	if (!workspaceWidth || !workspaceHeight) return raw;
 	const minimumWidth = Math.min(panelMinimumWidth, workspaceWidth);
 	const minimumHeight = Math.min(FLOATING_PANEL_MIN_HEIGHT, workspaceHeight);
-	const width = Math.min(workspaceWidth, Math.max(minimumWidth, raw.width));
-	const height = Math.min(workspaceHeight, Math.max(minimumHeight, raw.height));
+	const width = clampUpperFirst(raw.width, minimumWidth, workspaceWidth);
+	const height = clampUpperFirst(raw.height, minimumHeight, workspaceHeight);
 	return {
-		x: Math.min(Math.max(0, raw.x), workspaceWidth - width),
-		y: Math.min(Math.max(0, raw.y), workspaceHeight - height),
+		x: clampUpperFirst(raw.x, 0, workspaceWidth - width),
+		y: clampUpperFirst(raw.y, 0, workspaceHeight - height),
 		width,
 		height,
 	};

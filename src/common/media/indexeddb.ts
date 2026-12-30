@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { byteViewOf } from '../foundation/data-view.ts';
+
 const DEFAULT_INDEXEDDB_CURSOR_PAGE_SIZE = 8;
 
 export const MAX_INDEXEDDB_CURSOR_PAGE_SIZE = 64;
@@ -179,7 +181,7 @@ function sortableKey(value: IDBValidKey): { rank: number; value: number | string
 	if (typeof value === 'string') return { rank: 2, value };
 	if (Array.isArray(value)) return { rank: 4, value };
 	const bytes = ArrayBuffer.isView(value)
-		? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+		? byteViewOf(value)
 		: new Uint8Array(value);
 	return { rank: 3, value: bytes };
 }

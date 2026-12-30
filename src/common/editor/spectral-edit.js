@@ -5,6 +5,7 @@
 
 import { fft } from './pffft.js';
 import { spectralBinInterval } from './spectral-bin-interval.ts';
+import { clamp, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 const DEFAULT_WINDOW_SIZE = 2048;
 const DEFAULT_HOP_DIVISOR = 4;
@@ -53,8 +54,8 @@ export function applySpectralGain(channels, options = {}) {
 		const source = input[channelIndex];
 		accumulation.fill(0);
 		for (let windowStart = firstWindow; windowStart <= lastWindow; windowStart += hopSize) {
-			const firstInput = Math.min(windowSize, Math.max(0, -windowStart));
-			const endInput = Math.max(firstInput, Math.min(windowSize, frameCount - windowStart));
+			const firstInput = clampUpperFirst(-windowStart, 0, windowSize);
+			const endInput = clamp(frameCount - windowStart, firstInput, windowSize);
 			real.fill(0, 0, firstInput);
 			real.fill(0, endInput);
 			imaginary.fill(0);
@@ -137,8 +138,8 @@ export function applySpectralReplacement(channels, replacementChannels, options 
 		const processed = replacement[channelIndex];
 		accumulation.fill(0);
 		for (let windowStart = firstWindow; windowStart <= lastWindow; windowStart += hopSize) {
-			const firstInput = Math.min(windowSize, Math.max(0, -windowStart));
-			const endInput = Math.max(firstInput, Math.min(windowSize, frameCount - windowStart));
+			const firstInput = clampUpperFirst(-windowStart, 0, windowSize);
+			const endInput = clamp(frameCount - windowStart, firstInput, windowSize);
 			real.fill(0, 0, firstInput);
 			real.fill(0, endInput);
 			imaginary.fill(0);
@@ -216,7 +217,7 @@ function normalizeChannels(channels) {
 }
 
 function finiteSample(value) {
-	return Number.isFinite(value) ? Math.max(-MAX_FLOAT32, Math.min(MAX_FLOAT32, value)) : 0;
+	return Number.isFinite(value) ? clamp(value, -MAX_FLOAT32, MAX_FLOAT32) : 0;
 }
 
 function powerOfTwo(value, minimum, maximum, name) {

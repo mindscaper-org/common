@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../foundation/number-clamp.ts';
+
 const EXPORT_DIRECTORY_NAME = 'audio-editor-exports';
 const EXPORT_FILE_LOCK_PREFIX = 'audio-editor-export-file:';
 export const TEMPORARY_DOWNLOAD_EXPORT_PREFIX = 'download-';
@@ -39,7 +41,7 @@ export function createTemporaryExportRecoveryLoop(
 	};
 	const arm = (at: number): void => {
 		scheduled = true;
-		const delay = Math.max(1, Math.min(MAX_TIMER_DELAY_MS, Math.ceil(at - now())));
+		const delay = clamp(Math.ceil(at - now()), 1, MAX_TIMER_DELAY_MS);
 		schedule(() => {
 			scheduled = false;
 			void start();

@@ -8,7 +8,7 @@ import {
 	SOUND_VISUALIZER_SPECTRUM_SIZE,
 	soundVisualizerSpectrumWindowStarts,
 } from './sound-visualizer-spectrum-windows.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export type SoundVisualizerMode = 'waveform' | 'spectrum';
@@ -117,7 +117,7 @@ function summaryExtrema(rendering: WaveformRendering, x: number, width: number) 
 function interpolatedExtrema(channels: readonly Float32Array[], x: number, width: number) {
 	const sampleCount = channels[0]!.length;
 	const position = (x + 0.5) * sampleCount / width - 0.5;
-	const first = Math.max(0, Math.min(sampleCount - 1, Math.floor(position)));
+	const first = clampNumber(Math.floor(position), 0, sampleCount - 1);
 	const second = Math.min(sampleCount - 1, first + 1);
 	const fraction = clampNumber(position - first, 0, 1);
 	let minimum = Number.POSITIVE_INFINITY;
@@ -151,7 +151,7 @@ function drawSpectrum(
 	let previousY = height - 1;
 	for (let x = 0; x < width; x += 1) {
 		const normalizedX = x / Math.max(1, width - 1);
-		const binIndex = Math.max(1, Math.min(lastBin, Math.round(lastBin ** normalizedX)));
+		const binIndex = clampNumber(Math.round(lastBin ** normalizedX), 1, lastBin);
 		// A logarithmic pixel can cover several high-frequency bins. Keep its
 		// strongest bin instead of losing peaks between the rounded centers.
 		const firstBin = width === 1 ? 1 : Math.max(1,
@@ -190,8 +190,8 @@ function paintVertical(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	x: number, y0: number, y1: number, rgba: Rgba, blends: PixelBlends,
 ): void {
-	const first = Math.max(0, Math.min(y0, y1));
-	const last = Math.min(height - 1, Math.max(y0, y1));
+	const first = clampNumber(y1, 0, y0);
+	const last = clampUpperFirst(y1, y0, height - 1);
 	for (let y = first; y <= last; y += 1) paintPixel(pixels, width, x, y, rgba, blends);
 }
 

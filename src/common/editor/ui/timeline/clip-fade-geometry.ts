@@ -73,7 +73,7 @@ export function fadeShapeAtKey(key: string, shift: boolean, current: number): nu
 		: key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 0;
 	if (!direction) return null;
 	const step = shift ? 0.01 : 0.1;
-	return Math.max(MINIMUM_FADE_SHAPE, Math.min(MAXIMUM_FADE_SHAPE, Math.round((current + direction * step) * 100) / 100));
+	return clampNumber(Math.round((current + direction * step) * 100) / 100, MINIMUM_FADE_SHAPE, MAXIMUM_FADE_SHAPE);
 }
 
 export function fadeDurationAtPointer(
@@ -81,7 +81,7 @@ export function fadeDurationAtPointer(
 	pixelsPerSecond: number, sampleRate: number, duration: number,
 ): number {
 	const delta = Math.round((clientX - startX) / pixelsPerSecond * sampleRate);
-	return Math.max(0, Math.min(duration, initial + (edge === 'in' ? delta : -delta)));
+	return clampNumber(initial + (edge === 'in' ? delta : -delta), 0, duration);
 }
 
 export function fadeDurationAtKey(
@@ -92,7 +92,7 @@ export function fadeDurationAtKey(
 	const direction = key === 'ArrowRight' || key === 'ArrowUp' ? 1
 		: key === 'ArrowLeft' || key === 'ArrowDown' ? -1 : 0;
 	if (!direction) return null;
-	return Math.max(0, Math.min(duration, current + direction * Math.max(1, Math.round(sampleRate * (shift ? 0.1 : 0.01)))));
+	return clampNumber(current + direction * Math.max(1, Math.round(sampleRate * (shift ? 0.1 : 0.01))), 0, duration);
 }
 
 export function fadeOverlayGeometry(
@@ -158,8 +158,7 @@ export function placeFadeShapeHandles(
 	const incoming = lefts.get('in');
 	const outgoing = lefts.get('out');
 	if (incoming !== undefined && outgoing !== undefined && outgoing - incoming < 16) {
-		const left = Math.max(0, Math.min(displayWidth - 32,
-			Math.round((incoming + outgoing - 16) / 2)));
+		const left = clampNumber(Math.round((incoming + outgoing - 16) / 2), 0, displayWidth - 32);
 		lefts.set('in', left);
 		lefts.set('out', left + 16);
 	}

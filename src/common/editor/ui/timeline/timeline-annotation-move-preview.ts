@@ -5,6 +5,7 @@ import type { RuntimeTimelineAnnotationProjection } from '../../runtime-timeline
 import { sampleFrameToBeat } from '../../timeline-tempo-inverse.ts';
 import { addRationals, beatToSampleFrame, compareRationals, subtractRationals,
 	type HoldTempoMap, type Rational } from '../../timeline-time.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Match native move-many: sample anchors share samples; musical anchors share the primary beat delta. */
 export function planTimelineAnnotationMove(
@@ -27,7 +28,7 @@ export function planTimelineAnnotationMove(
 			if (minimumBeat === null || compareRationals(start, minimumBeat) < 0) minimumBeat = start;
 		}
 	}
-	let deltaFrames = Math.max(-minimumSample, Math.min(Number.MAX_SAFE_INTEGER - maximumEnd, requestedDelta));
+	let deltaFrames = clamp(requestedDelta, -minimumSample, Number.MAX_SAFE_INTEGER - maximumEnd);
 	let beatDelta: Rational | null = null;
 	let projectBeat: ((beat: Rational) => number) | null = null;
 	if (minimumBeat !== null) {

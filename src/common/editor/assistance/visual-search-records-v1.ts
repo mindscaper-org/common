@@ -11,6 +11,7 @@ import {
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_VISUAL_SEARCH_RECORDS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION = 1 as const;
@@ -340,5 +341,5 @@ function enumValue<const Value extends readonly string[]>(
 function byteView(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (!ArrayBuffer.isView(value)) throw new TypeError('Visual search derivative bytes are invalid.');
-	return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	return byteViewOf(value);
 }

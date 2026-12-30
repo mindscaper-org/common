@@ -16,10 +16,11 @@ import { createStandardFilterProcessor } from '../src/common/editor/first-party-
 import { createVocoderProcessor } from '../src/common/editor/first-party-effects/standard/vocoder-dsp.ts';
 import { BandCompressor } from '../src/common/editor/first-party-effects/dynamics/core.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function digest(channels: readonly (Float32Array | Float64Array)[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 function audio(frames: number, channel = 0): Float32Array {

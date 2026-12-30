@@ -8,6 +8,7 @@ import { projectUnwarpedClipSourceRange } from '../../audio-clip-source-projecti
 import { abortError, throwIfAborted } from '../shared/app-helpers.ts';
 import { requireWaveformPcmChunk, requireWaveformPcmGeometry } from './internal/waveform-pcm-chunk.ts';
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
 const MAXIMUM_LOCAL_WAVEFORM_SAMPLES = 16_384;
@@ -327,7 +328,7 @@ async function analyzeChannelsLocally(channels: Float32Array[], options: Readonl
 	const analyzer = options.samplePeakOnly
 		? (await import('../../sample-peak-analysis.ts')).createStreamingSamplePeakAnalyzer(options)
 		: (await import('../../analysis.js')).createStreamingAudioAnalyzer(options);
-	const localFrames = Math.min(packetFrames, Math.max(1, Math.floor(65_536 / channels.length)));
+	const localFrames = clampUpperFirst(Math.floor(65_536 / channels.length), 1, packetFrames);
 	for (let offset = 0; offset < frameCount; offset += localFrames) {
 		if (offset > 0) await new Promise<void>(resolve => { globalThis.setTimeout(resolve, 0); });
 		signal?.throwIfAborted();

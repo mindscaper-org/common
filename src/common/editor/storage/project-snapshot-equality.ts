@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { byteViewOf } from '../../foundation/data-view.ts';
+
 export function sameProjectSnapshot(left: unknown, right: unknown): boolean {
 	return sameSnapshotValue(left, right, new WeakMap<object, WeakSet<object>>());
 }
@@ -18,8 +20,8 @@ function sameSnapshotValue(left: unknown, right: unknown, seen: WeakMap<object, 
 		return ArrayBuffer.isView(left) && ArrayBuffer.isView(right)
 			&& left.constructor === right.constructor
 			&& sameBytes(
-				new Uint8Array(left.buffer, left.byteOffset, left.byteLength),
-				new Uint8Array(right.buffer, right.byteOffset, right.byteLength),
+				byteViewOf(left),
+				byteViewOf(right),
 			);
 	}
 	if (Array.isArray(left) !== Array.isArray(right)) return false;

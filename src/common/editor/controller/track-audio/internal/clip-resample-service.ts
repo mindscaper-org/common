@@ -32,6 +32,7 @@ import {
 	type DerivedSourceRecord,
 } from '../track-domain-types.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../../../../foundation/number-clamp.ts';
 
 const CLIP_RESAMPLE_TASK = 'clip-resample';
 
@@ -110,7 +111,7 @@ export function resampledClipCommands(
 	);
 	const requestedDuration = Math.max(1, Math.round((clip.sourceDurationFrames || clip.durationFrames) * ratio));
 	const sourceDurationFrames = Math.min(requestedDuration, replacement.frameCount - sourceStartFrame);
-	const trimStartFrames = Math.min(sourceStartFrame, Math.max(0, Math.round((clip.trimStartFrames || 0) * ratio)));
+	const trimStartFrames = clampUpperFirst(Math.round((clip.trimStartFrames || 0) * ratio), 0, sourceStartFrame);
 	const trimEndFrames = Math.min(
 		replacement.frameCount - sourceStartFrame - sourceDurationFrames,
 		Math.max(0, Math.round((clip.trimEndFrames || 0) * ratio)),

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
+
 export function audacityPitchParts(value: number): Readonly<{ semitones: number; cents: number }> {
 	const rounded = Math.round(value * 100) / 100;
 	const semitones = Math.floor(rounded);
@@ -49,7 +51,7 @@ export function audacityPitchPercentGesture(gesture: NumericGesture): NumericGes
  * gain and a cut at one quarter. The editable output remains within +/-30dB. */
 export function audacityLinkedToneGain(previous: number, next: number, output: number): number {
 	const weighted = (value: number): number => value > 0 ? value / 2 : value / 4;
-	return Math.min(30, Math.max(-30, output - (weighted(next) - weighted(previous))));
+	return clampUpperFirst(output - (weighted(next) - weighted(previous)), -30, 30);
 }
 
 type NumericCommit = (value: number, automation: Readonly<{ controlValue: number }>) => unknown;

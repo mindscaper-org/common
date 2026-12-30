@@ -29,6 +29,7 @@ import {
 	waveformCompatibilityFromSummary,
 	withWaveformRendering,
 } from './waveform-internals.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -180,7 +181,7 @@ export function prepareBoundedWaveformWindow(
 		}, rendering);
 	}
 
-	const bucketCount = Math.max(1, Math.min(frameCount, Math.floor(maximumSamples / 2)));
+	const bucketCount = clamp(Math.floor(maximumSamples / 2), 1, frameCount);
 	const sampleCount = bucketCount * 2;
 	const channels = sourceChannels.map((_, channel) => {
 		const output = new Float32Array(sampleCount);

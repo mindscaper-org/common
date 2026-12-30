@@ -8,7 +8,7 @@ export const LINEAR_BINOMIAL7_V1 = Object.freeze([1, 6, 15, 20, 15, 6, 1]);
 export function linearSpatialLumaV1(red: number, green: number, blue: number): number { return (54 * red + 183 * green + 19 * blue) / 256; }
 export function linearSpatialUnitV1(value: number): number { return clampNumber(value, 0, 1); }
 export function linearSpatialOffsetV1(width: number, height: number, x: number, y: number): number {
-	return 4 * (Math.max(0, Math.min(height - 1, y)) * width + Math.max(0, Math.min(width - 1, x)));
+	return 4 * (clampNumber(y, 0, height - 1) * width + clampNumber(x, 0, width - 1));
 }
 
 /** Direct immutable neighborhood sampling has fixed scalar scratch, no

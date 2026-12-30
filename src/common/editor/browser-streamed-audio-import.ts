@@ -9,7 +9,7 @@ import { isWmaImportCandidate } from './streamed-audio-import-file.ts';
 import { ChainedOpusAudioError } from './chained-opus-audio-error.ts';
 import type { BuiltInAudioImportFormat } from './legacy-audio/legacy-audio-import-admission.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 const MAXIMUM_CHANNELS = 32;
 const MAXIMUM_SAMPLE_FRAMES = 65_536;
@@ -389,7 +389,7 @@ async function openBrowserAudioImportSession(file: Blob, signal?: AbortSignal, r
 		} else if (codec === 'opus' && await input.getFormat() === OGG) {
 			const config = await track.getDecoderConfig(), description = config?.description;
 			if (description) {
-				const bytes = ArrayBuffer.isView(description) ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength) : new Uint8Array(description);
+				const bytes = ArrayBuffer.isView(description) ? byteViewOf(description) : new Uint8Array(description);
 				if (bytes.length >= 19) origin = Math.max(0, timelineOrigin + dataViewOf(bytes).getUint16(10, true) / 48_000);
 			}
 		}

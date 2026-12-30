@@ -13,7 +13,7 @@ import {
 	type WebVcrResolution,
 	type WebVcrTargetSummary,
 } from './web-vcr-domain.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface WebVcrViewportProfile {
@@ -439,11 +439,11 @@ function aspectRatio(aspect: Exclude<WebVcrAspect, 'free'>): number {
 }
 
 function clampEvenStart(value: number, maximum: number): number {
-	return Math.min(maximum - 2, Math.max(0, Math.floor((value + 1e-9) / 2) * 2));
+	return clampUpperFirst(Math.floor((value + 1e-9) / 2) * 2, 0, maximum - 2);
 }
 
 function clampEvenEnd(value: number, maximum: number): number {
-	return Math.min(maximum, Math.max(2, Math.ceil((value - 1e-9) / 2) * 2));
+	return clampUpperFirst(Math.ceil((value - 1e-9) / 2) * 2, 2, maximum);
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {

@@ -7,6 +7,7 @@ import type { EngineProject } from '../../../engine/types.ts';
 import type { RenderedAudio } from '../../../rendered-audio-channels.ts';
 import { zeroCrossingRenderProject } from './zero-crossing-render-project.ts';
 import type { SelectionViewProject, SelectionViewServiceRuntime } from './selection-view-service-types.d.ts';
+import { clamp } from '../../../../foundation/number-clamp.ts';
 
 interface Range { readonly startFrame: number; readonly endFrame: number }
 
@@ -21,7 +22,7 @@ export async function renderZeroCrossingEdges<Project extends SelectionViewProje
 	let windows: Range[] = [range];
 	if (captures.every(capture => dryCapture(capture.project, capture.trackId))) {
 		windows = edges.map(frame => {
-			const target = Math.max(range.startFrame, Math.min(range.endFrame - 1, frame));
+			const target = clamp(frame, range.startFrame, range.endFrame - 1);
 			return { startFrame: Math.max(range.startFrame, target - radius - 1), endFrame: Math.min(range.endFrame, target + radius + 1) };
 		});
 		if (windows[0]!.endFrame >= windows[1]!.startFrame) windows = [range];

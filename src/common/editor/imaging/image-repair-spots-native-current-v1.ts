@@ -15,6 +15,7 @@ import { withRepairSpotsVisualizePixelFrameV1 } from './pixel-frame-repair-visua
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 const WORKING_BYTES = 768 * 1024 * 1024;
 // The full Original canvas can remain visible during Apply's serial demand.
@@ -101,7 +102,7 @@ export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknow
 	if (!prepared.visualize) return withLinearPixelFrameDisplayV1({ frame, signal }, consume, 'full');
 	const source = frame.pixels, isWord = source instanceof Uint16Array;
 	return withRepairPixelFrameLifetimeV1(async owner => {
-		const snapshot = owner.copy(new Uint8Array(source.buffer, source.byteOffset, source.byteLength), prepared.plan.byteLength);
+		const snapshot = owner.copy(byteViewOf(source), prepared.plan.byteLength);
 		const samples = isWord ? new Uint16Array(snapshot.buffer) : new Float32Array(snapshot.buffer), scale = isWord ? 1 / 65535 : 1;
 		const pixels = owner.bytes(byteLength), budget = new RepairTaskBudgetV1(check);
 		const luma = (offset: number) => (.2126 * samples[offset]! + .7152 * samples[offset + 1]! + .0722 * samples[offset + 2]!) * scale;

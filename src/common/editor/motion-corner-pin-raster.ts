@@ -48,5 +48,5 @@ function sample(source: MotionSurface, output: MotionSurface, index: number, x: 
 		red += source.pixels[at]! * weight; green += source.pixels[at + 1]! * weight; blue += source.pixels[at + 2]! * weight; alpha += source.pixels[at + 3]! * weight;
 	}
 	alpha = clampNumber(alpha, 0, 1); output.pixels[index * 4 + 3] = alpha;
-	output.pixels[index * 4] = Math.max(0, Math.min(alpha, red)); output.pixels[index * 4 + 1] = Math.max(0, Math.min(alpha, green)); output.pixels[index * 4 + 2] = Math.max(0, Math.min(alpha, blue));
+	output.pixels[index * 4] = clampNumber(red, 0, alpha); output.pixels[index * 4 + 1] = clampNumber(green, 0, alpha); output.pixels[index * 4 + 2] = clampNumber(blue, 0, alpha);
 }

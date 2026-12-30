@@ -23,6 +23,7 @@ import {
 	type WebVcrPointerInput,
 	type WebVcrUiSnapshot,
 } from '../web-vcr-ui-model.ts';
+import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface WebVcrPreviewProps {
 	readonly copy: Readonly<Record<string, string | undefined>>;
@@ -275,7 +276,7 @@ function inputModifiers(value: Readonly<{
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, Number.isFinite(value) ? value : 0));
+	return clampNumber(Number.isFinite(value) ? value : 0, minimum, maximum);
 }
 
 export function assignWebVcrPreviewStream(

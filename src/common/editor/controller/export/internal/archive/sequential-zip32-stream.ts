@@ -2,6 +2,7 @@
 
 import { abortError, throwIfAborted } from '../../../shared/app-helpers.ts';
 import { EMPTY_ZIP32_LAYOUT, extendZip32Layout, type Zip32Layout } from './zip32.ts';
+import { byteViewOf } from '../../../../../foundation/data-view.ts';
 
 export type Zip32StreamInput = Blob | Uint8Array | ArrayBuffer | ArrayBufferView;
 
@@ -260,7 +261,7 @@ export async function createSequentialZip32Archive<Output>(
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	return new Uint8Array(input);
 }
 

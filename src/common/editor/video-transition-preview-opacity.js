@@ -5,6 +5,7 @@ import {
 	evaluateInterpolationCurveAtExactPosition,
 } from './interpolation-curve.ts';
 import { multiplyDivideRationals } from './timeline-time.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 const PREVIEW_CURVES = new WeakMap();
 
@@ -21,7 +22,7 @@ export function resolveVideoTransitionPreviewOpacity(options, transition, clip, 
 		}
 	}
 	const overlapFrames = transition.endFrame - transition.startFrame;
-	const localFrame = Math.max(0, Math.min(overlapFrames, frame - transition.startFrame));
+	const localFrame = clampNumber(frame - transition.startFrame, 0, overlapFrames);
 	const curve = transition.curve == null ? null : previewCurve(transition.curve);
 	const progress = curve == null
 		? localFrame / overlapFrames

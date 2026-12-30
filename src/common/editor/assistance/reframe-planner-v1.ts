@@ -4,6 +4,7 @@
 
 import type { VideoClipCompositionCrop } from '../video-clip-composition.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 export const ASSISTANCE_REFRAME_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_REFRAME_SAMPLES_PER_SECOND = 2 as const;
@@ -361,7 +362,7 @@ function canonicalUnit(value: number): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.min(maximum, Math.max(minimum, value));
+	return clampUpperFirst(value, minimum, maximum);
 }
 
 function mix(left: number, right: number, weight: number): number {

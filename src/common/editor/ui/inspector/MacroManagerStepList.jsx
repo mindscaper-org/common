@@ -10,6 +10,7 @@ import { audacity41StepForCommand, isMacroCommandStep, macroCommandStepLabel } f
 import { safeEffectLabel } from './effect-helpers.ts';
 import { useMacroStepRemovalFocus } from './useMacroStepRemovalFocus.ts';
 import './macro-step-grid.css';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 const COLUMN_COUNT = 3;
 
@@ -60,7 +61,7 @@ export default function MacroManagerStepList({
 		}
 		event.preventDefault(); event.stopPropagation();
 		nextRow = Math.max(0, Math.min(effects.length - 1, nextRow));
-		nextCol = Math.max(0, Math.min(COLUMN_COUNT - 1, nextCol));
+		nextCol = clamp(nextCol, 0, COLUMN_COUNT - 1);
 		event.currentTarget.querySelector(`[data-macro-step-row="${nextRow}"][data-macro-step-cell="${nextCol}"]`)?.focus();
 	};
 	const menuStep = menu && effects.find(effect => effect.id === menu.id);

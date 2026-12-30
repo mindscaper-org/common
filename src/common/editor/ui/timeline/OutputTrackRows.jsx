@@ -34,6 +34,7 @@ import { focusFirst, focusPanelControl } from './timeline-navigation.js';
 import { TimelineGridLines } from './TimelineGridLines.jsx';
 import { OutputTelemetryMeters } from './TrackTelemetryMeters.tsx';
 import { usePlaybackMeterVisibility } from '../usePlaybackMeterVisibility.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function OutputTrackDock({
 	controller,
@@ -173,17 +174,8 @@ export function OutputTrackRow({
 	onOpenEffects,
 }) {
 	const canonicalDurationFrames = Math.max(1, durationFrames);
-	const envelopeStartFrame = Math.max(0, Math.min(
-		canonicalDurationFrames - 1,
-		Math.floor(scrollX / pixelsPerSecond * sampleRate),
-	));
-	const envelopeEndFrame = Math.max(
-		envelopeStartFrame + 1,
-		Math.min(
-			canonicalDurationFrames,
-			Math.ceil((scrollX + viewportWidth) / pixelsPerSecond * sampleRate),
-		),
-	);
+	const envelopeStartFrame = clamp(Math.floor(scrollX / pixelsPerSecond * sampleRate), 0, canonicalDurationFrames - 1);
+	const envelopeEndFrame = clamp(Math.ceil((scrollX + viewportWidth) / pixelsPerSecond * sampleRate), envelopeStartFrame + 1, canonicalDurationFrames);
 	const envelopeDurationFrames = envelopeEndFrame - envelopeStartFrame;
 	const envelopeDurationSeconds = framesToSeconds(envelopeDurationFrames, { sampleRate });
 	const envelopeLeft = CLIP_CONTENT_OFFSET

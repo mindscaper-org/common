@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+
 export interface ImageDefringeKernelParamsV1 {
 	readonly purpleAmount: number; readonly greenAmount: number; readonly threshold: number;
 }
@@ -8,7 +10,7 @@ export interface ImageDefringeKernelPixelV1 {
 	redChanged: boolean; greenChanged: boolean; blueChanged: boolean;
 }
 type Samples = Uint8Array<ArrayBuffer> | Float32Array<ArrayBuffer>;
-const clamp = (value: number) => Math.max(0, Math.min(1, value));
+const clamp = (value: number) => clampNumber(value, 0, 1);
 const purple = (r: number, g: number, b: number) => Math.max(0, Math.min(r, b) - g);
 const green = (r: number, g: number, b: number) => Math.max(0, g - Math.max(r, b));
 const luma = (r: number, g: number, b: number) => (54 * r + 183 * g + 19 * b) / 256;
@@ -36,7 +38,7 @@ export function writeImageDefringeKernelPixelV1(params: ImageDefringeKernelParam
 	let minimum = centerY, maximum = centerY, alphaSum = 0, purpleDifference = 0, greenDifference = 0;
 	for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
 		if (dx === 0 && dy === 0) continue;
-		const sx = Math.max(0, Math.min(width - 1, x + dx)), sy = Math.max(0, Math.min(height - 1, y + dy));
+		const sx = clampNumber(x + dx, 0, width - 1), sy = clampNumber(y + dy, 0, height - 1);
 		const from = (sy * width + sx) * 4, alpha = source[from + 3]!;
 		if (alpha <= 0) continue;
 		const nr = encode(source[from]!, from), ng = encode(source[from + 1]!, from + 1), nb = encode(source[from + 2]!, from + 2), neighborY = luma(nr, ng, nb);

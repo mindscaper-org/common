@@ -3,6 +3,7 @@ import { addRationals, beatToSampleFrame } from '../../timeline-time.ts';
 import { isMusicalAudioWarpClip } from '../../audio-warp-runtime-authority.ts';
 import { normalizeAudioWarpMap } from '../../audio-warp-domain.ts';
 import { clipSourceDisplayRange, type ClipSourceTimingProject, type ClipSourceTimingClip, type ClipSourceTimingSource } from '../../clip-source-timing.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Normalize marker authority once, then read stored outer coordinates directly. */
 export function createClipSourceStretchPlan(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, source: ClipSourceTimingSource) {
@@ -20,7 +21,7 @@ export function createClipSourceStretchPlan(project: ClipSourceTimingProject, cl
 		const firstFrame = Math.floor(beforeFrame) + 1, lastFrame = Math.ceil(afterFrame) - 1;
 		const canMove = firstFrame <= lastFrame && (requestedFrame === undefined || Number.isFinite(requestedFrame));
 		const displayFrame = requestedFrame !== undefined && canMove
-			? Math.max(firstFrame, Math.min(lastFrame, Math.round(requestedFrame))) : displayFrames[pointIndex]!;
+			? clamp(Math.round(requestedFrame), firstFrame, lastFrame) : displayFrames[pointIndex]!;
 		return { sourceFrame, displayFrame, canMove,
 			beforeSpeed: (sourceFrame - beforeSample) / source.sampleRate * project.sampleRate / (displayFrame - beforeFrame),
 			afterSpeed: (afterSample - sourceFrame) / source.sampleRate * project.sampleRate / (afterFrame - displayFrame),

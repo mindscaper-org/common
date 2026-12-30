@@ -12,6 +12,7 @@ import { createVocoderProcessor } from '../../src/common/editor/first-party-effe
 import { createNoiseGateProcessor } from '../../src/common/editor/first-party-effects/standard/noise-gate-dsp.ts';
 import { createBitcrusherProcessor } from '../../src/common/editor/first-party-effects/bitcrusher/dsp.js';
 import { createFixtureSamples } from './generated-fixture-arrays.ts';
+import { byteViewOf } from '../../src/common/foundation/data-view.ts';
 
 export function round3Audio(frames: number, channel = 0): Float32Array {
 	return createFixtureSamples(frames, (frame) => frame % 31 === 0 ? -0
@@ -20,7 +21,7 @@ export function round3Audio(frames: number, channel = 0): Float32Array {
 
 export function round3Digest(channels: readonly (Float32Array | Float64Array)[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

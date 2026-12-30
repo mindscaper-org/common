@@ -376,7 +376,7 @@ function MixerSendKnob({ label, value, disabled, onChange, onGestureStart, onGes
 export function linearMixerGainToDb(gain, floor = -60) {
 	const value = Number(gain);
 	if (!(value > 0)) return floor;
-	const decibels = Math.max(floor, Math.min(12, 20 * Math.log10(value)));
+	const decibels = clampNumber(20 * Math.log10(value), floor, 12);
 	const wholeDecibels = Math.round(decibels);
 	return Math.abs(decibels - wholeDecibels) < 1e-9 ? wholeDecibels : decibels;
 }

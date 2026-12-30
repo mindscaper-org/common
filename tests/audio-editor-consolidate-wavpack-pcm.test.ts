@@ -13,6 +13,7 @@ import { createProjectStore } from '../src/common/editor/storage.js';
 import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { crc32, decodePcmWithWavPack, encodePcmAdaptively, loadWavPackWasm, maximumWavPackPayloadBytes, parsePcmContainerIndex, PCM_ENCODING_RAW_F32LE, PCM_ENCODING_WAVPACK_F32_V1, PcmContainerWriter, readPcmContainerPayload, WavPackCodecClient } from '../src/common/editor/wavpack/index.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 async function codec() {
 	const runtime = await loadWavPackWasm(await readFile(new URL('../src/common/editor/wavpack/wavpack.wasm', import.meta.url)));
@@ -85,7 +86,7 @@ test('expanded WavPack packets roundtrip through the unchanged version-one conta
 	const parts: ArrayBuffer[] = [];
 	const writer = new PcmContainerWriter({
 		async write(input: ArrayBuffer | ArrayBufferView<ArrayBuffer>) {
-			const bytes = input instanceof ArrayBuffer ? new Uint8Array(input) : new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+			const bytes = input instanceof ArrayBuffer ? new Uint8Array(input) : byteViewOf(input);
 			parts.push(bytes.slice().buffer);
 		}, async close() {},
 	}, { channelCount: 1, sampleRate: 48_000, chunkFrames: 1 });

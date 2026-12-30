@@ -16,6 +16,7 @@ import type {
 	ControllerProject,
 	ControllerTrack,
 } from '../controller/track-audio/track-domain-types.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 export type AudacityItemNavigationAction =
 	| 'track-view-item-move-left'
@@ -204,10 +205,7 @@ function resizeClip(
 			? sourceFrameCount - clip.sourceStartFrame - sourceDurationFrames
 			: clip.sourceStartFrame;
 		const timelineExtension = Math.floor(sourceExtension / sourceFramesPerTimelineFrame);
-		const delta = Math.max(
-			-Math.min(clip.timelineStartFrame, timelineExtension),
-			Math.min(Math.max(0, clip.durationFrames - minimumDurationFrames), -requestedDelta),
-		);
+		const delta = clamp(-requestedDelta, -Math.min(clip.timelineStartFrame, timelineExtension), Math.max(0, clip.durationFrames - minimumDurationFrames));
 		if (delta === 0) return null;
 		return controller.actions.clip.trim(clip.id, {
 			timelineStartFrame: clip.timelineStartFrame + delta,
@@ -218,10 +216,7 @@ function resizeClip(
 		? clip.sourceStartFrame
 		: sourceFrameCount - clip.sourceStartFrame - sourceDurationFrames;
 	const maximumGrowth = Math.max(0, Math.floor(sourceExtension / sourceFramesPerTimelineFrame));
-	const delta = Math.max(
-		-Math.max(0, clip.durationFrames - minimumDurationFrames),
-		Math.min(maximumGrowth, requestedDelta),
-	);
+	const delta = clamp(requestedDelta, -Math.max(0, clip.durationFrames - minimumDurationFrames), maximumGrowth);
 	if (delta === 0) return null;
 	return controller.actions.clip.trim(
 		clip.id,

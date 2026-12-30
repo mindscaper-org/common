@@ -8,6 +8,7 @@
 
 import { acquireSoundscaperNativeAudioCapture, soundscaperNativeAudioCaptureChannelCount } from './soundscaper-native-audio-capture.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 export { requestDisplayInput } from './recording-display-input.ts';
 
 const DISPLAY_REPLACEMENT_SUFFIX = ':replacement';
@@ -75,13 +76,13 @@ export function normalizeRecordingInputGain(value) {
 	if (!isFiniteNumber(value)) {
 		throw new TypeError('Recording input gain must be a finite number.');
 	}
-	return Math.max(RECORDING_INPUT_GAIN_MINIMUM, Math.min(RECORDING_INPUT_GAIN_MAXIMUM, value));
+	return clamp(value, RECORDING_INPUT_GAIN_MINIMUM, RECORDING_INPUT_GAIN_MAXIMUM);
 }
 
 /** Normalize capture channels to Soundscaper's planar PCM limit. */
 export function normalizeRecordingChannelCount(value) {
 	if (!Number.isFinite(value)) return 1;
-	return Math.max(1, Math.min(RECORDING_CHANNEL_COUNT_MAXIMUM, Math.floor(value)));
+	return clamp(Math.floor(value), 1, RECORDING_CHANNEL_COUNT_MAXIMUM);
 }
 
 export function exposedAudioChannelCount(stream) {

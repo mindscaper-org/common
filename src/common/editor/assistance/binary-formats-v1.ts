@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
-import { dataViewOf } from '../../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../../foundation/data-view.ts';
 /** Deterministic binary custody formats for assistance tensors and sampled frames. */
 
 export const ASSISTANCE_EMBEDDING_MATRIX_SCHEMA_VERSION = 1;
@@ -472,7 +472,7 @@ function assertNormalized(row: Float32Array, rowIndex: number): void {
 function binary(value: ArrayBuffer | ArrayBufferView, label: string): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (ArrayBuffer.isView(value)) {
-		return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+		return byteViewOf(value);
 	}
 	throw new TypeError(`The ${label} must be exact binary bytes.`);
 }

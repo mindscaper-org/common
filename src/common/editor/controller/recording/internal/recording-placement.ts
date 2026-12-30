@@ -2,6 +2,7 @@
 
 import { roundRational, scaleSampleFrame } from '../../../timeline-time.ts';
 import type { RecordingSelection } from '../recording-transaction-types.ts';
+import { clampUpperFirst } from '../../../../foundation/number-clamp.ts';
 
 interface RecordingPlacement {
 	readonly startFrame: number;
@@ -59,10 +60,10 @@ export function recordingSegmentPlacement(
 	const sourceStartFrame = visibleStart - segment.frameStart;
 	const availableFrames = sourceEnd - visibleStart;
 	const sourceDurationFrames = selection && (transportRate === 1 || endFrame < capturedEndFrame)
-		? Math.min(availableFrames, Math.max(1, transportRate === 1
+		? clampUpperFirst(transportRate === 1
 			? scale(endFrame - startFrame, projectRate, sampleRate)
 			: projectDurationToCaptureFrames(endFrame - placement.startFrame, projectRate, sampleRate, transportRate)
-				+ sourceOffsetFrames - visibleStart))
+				+ sourceOffsetFrames - visibleStart, 1, availableFrames)
 		: availableFrames;
 	return { startFrame, endFrame, sourceStartFrame, sourceDurationFrames,
 		...(transportRate !== 1 && { tapeSpeedRatio: 1 / transportRate }) };

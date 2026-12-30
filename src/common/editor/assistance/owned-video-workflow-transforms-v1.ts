@@ -40,6 +40,8 @@ import {
 	type AssistanceVisualSearchSampleAuthorityV1,
 } from './visual-search-records-v1.ts';
 import type { AssistanceWorkflowSettingsV1 } from './workflow-settings-v1.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 type Settings<Id extends AssistanceWorkflowSettingsV1['workflowId']> =
 	Extract<AssistanceWorkflowSettingsV1, { readonly workflowId: Id }>;
@@ -238,7 +240,7 @@ function firstFrameAtOrAfter(
 	target: bigint,
 ) {
 	const found = frames.firstAtOrAfterPresentationTick(target.toString());
-	return frames.row(Math.max(start, Math.min(end - 1, found)));
+	return frames.row(clamp(found, start, end - 1));
 }
 
 function sampleAuthority(framePack: AssistanceOwnedFramePackPlanV1):
@@ -276,5 +278,5 @@ function boundedOcrSearchText(value: string, index: number): string {
 
 function binaryBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
-	return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	return byteViewOf(value);
 }

@@ -9,6 +9,7 @@ import { audioEditorClipBodyGeometry, normalizeSpectrogramScale } from './geomet
 import { planSpectralBrushGesture } from './spectral-brush-model.ts';
 import { useSpectralBrushCancellation } from './useSpectralBrushCancellation.ts';
 import { spectralChannelAtY, spectralChannelBands } from './spectral-channel-geometry.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function SpectralBrushOverlay({
 	track,
@@ -63,7 +64,7 @@ export function SpectralBrushOverlay({
 		const bounds = event.currentTarget.getBoundingClientRect();
 		return {
 			x: Math.max(0, Math.min(windowWidth, event.clientX - bounds.left)),
-			y: Math.max(0, Math.min(laneHeight, event.clientY - bounds.top)),
+			y: clamp(event.clientY - bounds.top, 0, laneHeight),
 		};
 	};
 	const begin = (event) => {

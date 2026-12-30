@@ -20,6 +20,7 @@ import { manifestMenuItem } from './TimelineOverlayComponents.jsx';
 import { moveMediaTrackBlock } from './timeline-navigation.js';
 import { removeTimelineFolderWithFocus } from './track-folder-removal-focus.ts';
 import { createFolderEditMenu } from '../folder-edit-menu.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 const trackVisualizationIcon = (name) => createElement('span', {
 	className: 'musescore-icon',
@@ -111,8 +112,8 @@ export function createTimelineMenuModel({
 		const maximum = Math.min(nyquist, Number(track.spectrogram?.maximumFrequency) || nyquist);
 		const center = (minimum + maximum) / 2;
 		const requestedSpan = (maximum - minimum) * (direction === 'in' ? 0.5 : 2);
-		const span = Math.max(10, Math.min(nyquist, requestedSpan));
-		const nextMinimum = Math.max(0, Math.min(nyquist - span, center - span / 2));
+		const span = clamp(requestedSpan, 10, nyquist);
+		const nextMinimum = clamp(center - span / 2, 0, nyquist - span);
 		updateTrackSpectrogram(track, {
 			minimumFrequency: Math.round(nextMinimum),
 			maximumFrequency: Math.round(nextMinimum + span),

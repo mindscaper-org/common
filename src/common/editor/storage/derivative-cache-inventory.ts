@@ -6,6 +6,7 @@ import {
 	projectDerivativeCacheInventoryRecord,
 	type DerivativeCacheInventoryRecord,
 } from './derivative-cache-entry.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 export const DERIVATIVE_CACHE_INVENTORY_PAGE_SIZE = MAX_INDEXEDDB_CURSOR_PAGE_SIZE;
 
@@ -33,7 +34,7 @@ export async function* readDerivativeCacheInventoryPages(
 			return readCursorPage<DerivativeCacheInventoryRecord>(store, {
 				afterPrimaryKey,
 				maximumPrimaryKey: boundary.maximumPrimaryKey,
-				limit: Math.max(1, Math.min(DERIVATIVE_CACHE_INVENTORY_PAGE_SIZE, remainingRecords)),
+				limit: clamp(remainingRecords, 1, DERIVATIVE_CACHE_INVENTORY_PAGE_SIZE),
 				project: projectDerivativeCacheInventoryRecord,
 			});
 		});

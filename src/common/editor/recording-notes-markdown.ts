@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { formatRecordingNotesCode, recordingNotesCodeReader } from './recording-notes-code.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export type RecordingNotesFormat = 'bold' | 'italic' | 'heading' | 'bullets' | 'numbered-list' | 'code';
 
@@ -23,7 +24,7 @@ export type RecordingNotesBlock =
 		readonly items: readonly (readonly RecordingNotesInline[])[] };
 
 function selectionOffset(offset: number, length: number): number {
-	return Number.isFinite(offset) ? Math.max(0, Math.min(length, Math.trunc(offset))) : 0;
+	return Number.isFinite(offset) ? clamp(Math.trunc(offset), 0, length) : 0;
 }
 
 function replaceSelection(value: string, start: number, end: number, text: string,

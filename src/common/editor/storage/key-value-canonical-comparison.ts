@@ -2,6 +2,7 @@
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 const COMPARISON_UTF8 = new TextEncoder();
 type ComparisonDigest = ReturnType<typeof sha256.create>;
@@ -38,7 +39,7 @@ function hashComparisonValue(
 	if (object instanceof ArrayBuffer || ArrayBuffer.isView(object)) {
 		const bytes = object instanceof ArrayBuffer
 			? new Uint8Array(object)
-			: new Uint8Array(object.buffer, object.byteOffset, object.byteLength);
+			: byteViewOf(object);
 		writeComparisonText(digest, 'binary-type', object.constructor.name);
 		writeComparisonBytes(digest, bytes);
 		return;

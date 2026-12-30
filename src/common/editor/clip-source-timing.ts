@@ -3,6 +3,7 @@
 import { evaluateAudioWarpMap, evaluateAudioWarpMapAtSource, normalizeAudioWarpMap, type AudioWarpMap } from './audio-warp-domain.ts';
 import { audioWarpOuterAtTimelineFrame, isMusicalAudioWarpClip, type AudioWarpAuthorityRuntimeClip, type AudioWarpAuthorityRuntimeProject } from './audio-warp-runtime-authority.ts';
 import { addRationals, beatToSampleFrame, type RationalInput } from './timeline-time.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export type ClipSourceTimingClip = AudioWarpAuthorityRuntimeClip;
 export type ClipSourceTimingProject = AudioWarpAuthorityRuntimeProject;
@@ -30,7 +31,7 @@ export function clipSourceDisplayRange(clip: ClipSourceTimingClip, source: ClipS
 export function clipSourceFrameToDisplay(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, source: ClipSourceTimingSource, sourceFrame: RationalInput): number {
 	const range = clipSourceDisplayRange(clip, source, project.sampleRate);
 	const coordinate = typeof sourceFrame === 'number' ? sourceFrame : sourceFrame.num / sourceFrame.den;
-	const frame = Math.max(0, Math.min(source.frameCount, coordinate));
+	const frame = clamp(coordinate, 0, source.frameCount);
 	const end = clip.sourceStartFrame + clip.sourceDurationFrames;
 	if (frame < clip.sourceStartFrame) return frame * project.sampleRate / source.sampleRate;
 	if (frame > end) return range.endFrame + (frame - end) * project.sampleRate / source.sampleRate;
@@ -47,7 +48,7 @@ export function clipSourceFrameToDisplay(project: ClipSourceTimingProject, clip:
 
 export function clipDisplayFrameToSource(project: ClipSourceTimingProject, clip: ClipSourceTimingClip, source: ClipSourceTimingSource, displayFrame: number): number {
 	const range = clipSourceDisplayRange(clip, source, project.sampleRate);
-	const frame = Math.max(0, Math.min(range.totalFrames, displayFrame));
+	const frame = clamp(displayFrame, 0, range.totalFrames);
 	if (frame < range.startFrame) return frame * source.sampleRate / project.sampleRate;
 	if (frame > range.endFrame) return clip.sourceStartFrame + clip.sourceDurationFrames + (frame - range.endFrame) * source.sampleRate / project.sampleRate;
 	if (clip.warpMap != null) {

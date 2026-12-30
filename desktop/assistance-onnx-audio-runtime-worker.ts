@@ -44,6 +44,7 @@ import {
 	openAssistanceFloat32MonoWaveFileV1,
 	type AssistanceFloat32MonoWaveFileV1,
 } from './assistance-float32-mono-wave-file-reader.ts';
+import { clamp } from '../src/common/foundation/number-clamp.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 type WaveFileOpener = (
@@ -356,8 +357,7 @@ async function beatChunk(
 	const sourceStart = Math.max(start, 0);
 	const sourceEnd = Math.min(start + BEAT_CHUNK_FRAMES, frameCount);
 	const left = Math.max(0, -start);
-	const right = Math.max(0, Math.min(BEAT_BORDER_FRAMES,
-		start + BEAT_CHUNK_FRAMES - frameCount));
+	const right = clamp(start + BEAT_CHUNK_FRAMES - frameCount, 0, BEAT_BORDER_FRAMES);
 	const chunkFrames = left + sourceEnd - sourceStart + right;
 	if (chunkFrames <= 2 * BEAT_BORDER_FRAMES || chunkFrames > BEAT_CHUNK_FRAMES) {
 		throw new RangeError('Beat This produced invalid padded chunk geometry.');

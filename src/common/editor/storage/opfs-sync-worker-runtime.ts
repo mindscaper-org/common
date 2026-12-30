@@ -13,6 +13,7 @@ import {
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 export { MAXIMUM_OPFS_SYNC_CHUNK_BYTES } from './opfs-sync-worker-protocol.ts';
 
@@ -433,7 +434,7 @@ function requestId(value: unknown): string {
 function requestBytes(value: unknown): Uint8Array {
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	if (ArrayBuffer.isView(value)) {
-		return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+		return byteViewOf(value);
 	}
 	throw new TypeError('OPFS worker writes require binary bytes.');
 }

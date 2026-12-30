@@ -10,6 +10,7 @@ import { isMusepackHeader } from '../musepack/musepack-profile.ts';
 import { readAfterLeadingId3Tags, readId3TagLength } from './legacy-audio-id3-prefix.ts';
 import type { LegacyAudioImportFormat } from './legacy-audio-profile.ts';
 import { dataViewOf } from '../../foundation/data-view.ts';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 export type BuiltInAudioImportFormat = LegacyAudioImportFormat | 'musepack';
 
@@ -205,7 +206,7 @@ async function inspectWmaProfessional(file: Blob, signal?: AbortSignal): Promise
 }
 
 async function readHeader(file: Blob, offset: number, length: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
-	const count = Math.min(length, Math.max(0, file.size - offset));
+	const count = clampUpperFirst(file.size - offset, 0, length);
 	const bytes = await raceAbortableRead(() => file.slice(offset, offset + count).arrayBuffer(), signal);
 	if (bytes.byteLength !== count) throw new RangeError('The selected audio source returned an incomplete header.');
 	return new Uint8Array(bytes);

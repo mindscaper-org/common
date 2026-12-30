@@ -20,7 +20,7 @@ import {
 import { reviewAssistanceSourceTimeRowsV1,
 	type AssistanceSourceTimeRowsInventoryV1,
 	type ReviewedAssistanceSourceTimeRowsV1 } from '../../../../assistance/source-time-rows-v1.ts';
-import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../../../../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type HighlightSettings = Extract<AssistanceWorkflowSettingsV1,
@@ -141,8 +141,7 @@ function createWindows(
 	const available = Math.floor(totalFrames / minimumFrames);
 	if (available < 1) return Object.freeze([]);
 	const count = Math.min(MAXIMUM_WINDOWS, settings.resultCount * 4, available);
-	const targetDuration = Math.min(maximumFrames, Math.max(minimumFrames,
-		Math.floor(totalFrames / count)));
+	const targetDuration = clampUpperFirst(Math.floor(totalFrames / count), minimumFrames, maximumFrames);
 	const seen = new Set<string>();
 	const windows: LocalAssistanceGuidedHighlightWindowV1[] = [];
 	for (let index = 0; index < count; index += 1) {
@@ -180,7 +179,7 @@ function nearestAdmittedEndIndex(
 	last = Math.min(last, frames.rowCount - 1);
 	if (first > last) return null;
 	const nearest = nearestTimelineIndex(frames, target);
-	return Math.min(last, Math.max(first, nearest));
+	return clampUpperFirst(nearest, first, last);
 }
 
 function nearestTimelineIndex(frames: ReviewedAssistanceSourceTimeRowsV1, target: number): number {

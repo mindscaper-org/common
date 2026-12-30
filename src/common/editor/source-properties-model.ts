@@ -28,6 +28,7 @@ import {
 	type VideoRetimeProgramOrdinalBridge,
 } from './video-retime-program-ordinal-bridge.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 /**
  * Project-facing source properties: what a probe reported about a video source,
@@ -140,7 +141,7 @@ export function proportionalSourceFrame(
 		return base + (frame - sequenceStartFrame);
 	}
 	const offset = Math.floor((frame - sequenceStartFrame) * sourceFrameCount / sequenceFrameCount);
-	return base + Math.min(sourceFrameCount - 1, Math.max(0, offset));
+	return base + clampUpperFirst(offset, 0, sourceFrameCount - 1);
 }
 
 export function sourceFrameTimecodeLabel(

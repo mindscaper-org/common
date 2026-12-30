@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { FrequencyWaveformBandSplitter, generateFrequencyWaveformWindowWithFft } from '../src/common/editor/frequency-waveform-analysis.ts';
 import { fft, initializePffft } from '../src/common/editor/pffft.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 await initializePffft();
 
@@ -25,7 +26,7 @@ test('detailed frequency windows retain exact bands and centroids without a disc
 					crossovers: { lowMidHz: 220, midHighHz: 3_800 } }, fft);
 			const hash = createHash('sha256');
 			for (const band of ['low', 'mid', 'high'] as const) for (const samples of result.bands[band]) {
-				hash.update(new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength));
+				hash.update(byteViewOf(samples));
 			}
 			for (const samples of [result.centroid.numerators, result.centroid.weights]) hash.update(new Uint8Array(samples.buffer));
 			hashes.push(hash.digest('hex'));

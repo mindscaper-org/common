@@ -8,7 +8,7 @@ import type {
 	WebVcrNormalizedCrop,
 	WebVcrResolution,
 } from '../web-vcr-domain.ts';
-import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 export type {
 	WebVcrAspect,
@@ -195,10 +195,10 @@ function cropPixels(crop: WebVcrCrop, width: number, height: number) {
 	const right = clamp(finite(crop.x) + finite(crop.width), 0, 1) * width;
 	const bottom = clamp(finite(crop.y) + finite(crop.height), 0, 1) * height;
 	return {
-		left: Math.min(left, Math.max(0, right - 2)),
-		top: Math.min(top, Math.max(0, bottom - 2)),
-		right: Math.max(right, Math.min(width, left + 2)),
-		bottom: Math.max(bottom, Math.min(height, top + 2)),
+		left: clampUpperFirst(right - 2, 0, left),
+		top: clampUpperFirst(bottom - 2, 0, top),
+		right: clampNumber(left + 2, right, width),
+		bottom: clampNumber(top + 2, bottom, height),
 	};
 }
 
@@ -236,5 +236,5 @@ function finite(value: number): number {
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.min(clampNumber(minimum, value, maximum), Math.max(minimum, maximum));
+	return clampUpperFirst(maximum, minimum, clampNumber(minimum, value, maximum));
 }

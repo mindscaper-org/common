@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 interface AudacityTrackSelectionInput {
 	readonly trackIds: readonly string[];
 	readonly focusedTrackId: string | null;
@@ -24,7 +25,7 @@ export function advanceAudacityTrackSelection(
 	if (trackIds.length === 0) return null;
 	const direction = Math.sign(input.direction);
 	const currentIndex = Math.max(0, trackIds.indexOf(input.focusedTrackId || ''));
-	const nextIndex = Math.max(0, Math.min(trackIds.length - 1, currentIndex + direction));
+	const nextIndex = clamp(currentIndex + direction, 0, trackIds.length - 1);
 	const requestedAnchorIndex = trackIds.indexOf(input.selectedTrackIds[0] || '');
 	const anchorIndex = requestedAnchorIndex < 0 ? currentIndex : requestedAnchorIndex;
 

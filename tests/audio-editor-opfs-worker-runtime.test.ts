@@ -10,6 +10,7 @@ import {
 
 import { normalizeOpfsWorkerPath } from '../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 interface AccessCall {
 	readonly type: string;
@@ -30,14 +31,14 @@ class FakeSyncAccessHandle {
 	}
 
 	read(target: ArrayBufferView, options: { at: number }): number {
-		const output = new Uint8Array(target.buffer, target.byteOffset, target.byteLength);
+		const output = byteViewOf(target);
 		output.set(this.#bytes.subarray(options.at, options.at + output.byteLength));
 		this.calls.push({ type: 'read', at: options.at, length: output.byteLength });
 		return output.byteLength;
 	}
 
 	write(source: ArrayBufferView, options: { at: number }): number {
-		const input = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+		const input = byteViewOf(source);
 		const required = options.at + input.byteLength;
 		if (required > this.#bytes.byteLength) {
 			const expanded = new Uint8Array(required);

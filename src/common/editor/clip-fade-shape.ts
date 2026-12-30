@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../foundation/number-clamp.ts';
+
 export type ClipFadeShape = number | 'audacity-logarithmic' | 'audacity-exponential' | 'square-root';
 
 export function isClipFadeShape(value: unknown): value is ClipFadeShape {
@@ -28,5 +30,5 @@ export function clipFadeShapeGain(progress: number, shape: ClipFadeShape | undef
 /** Continuous curve handles edit the power of a sine, starting at today's midpoint gain. */
 export function editableClipFadeExponent(shape: ClipFadeShape | undefined): number {
 	if (typeof shape === 'number') return shape;
-	return Math.max(0.15, Math.min(6, Math.log(clipFadeShapeGain(0.5, shape)) / Math.log(Math.SQRT1_2)));
+	return clamp(Math.log(clipFadeShapeGain(0.5, shape)) / Math.log(Math.SQRT1_2), 0.15, 6);
 }

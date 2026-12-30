@@ -3,6 +3,7 @@
 // and exact upstream source paths are recorded in THIRD_PARTY_LICENSES.md.
 import { scaleWaveformAmplitude } from '../../../waveform-amplitude-scale.ts';
 import type { WaveformGpuGeometryOptions, WaveformGpuPlan } from './waveform-gpu-contract.ts';
+import { clamp, clampUpperFirst } from '../../../../foundation/number-clamp.ts';
 
 /** Seven instance attributes per column: x extent, peak extent, RMS extent and selection x. */
 export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: WaveformGpuGeometryOptions): Float32Array {
@@ -18,12 +19,12 @@ export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: Wavef
 	const span = (minimum: number, maximum: number) => {
 		const top = Math.round(options.centerY - maximum * options.maxAmplitude);
 		const bottom = Math.max(top + 1, Math.round(options.centerY - minimum * options.maxAmplitude));
-		return [Math.max(topLimit, Math.min(bottomLimit, top * options.pixelRatioY)),
-			Math.max(topLimit, Math.min(bottomLimit, bottom * options.pixelRatioY))];
+		return [clamp(top * options.pixelRatioY, topLimit, bottomLimit),
+			clamp(bottom * options.pixelRatioY, topLimit, bottomLimit)];
 	};
 	for (let x = 0; x < columns; x++) {
 		const first = Math.min(sourceCount - 1, Math.floor(x * sourceCount / options.width));
-		const last = Math.min(sourceCount, Math.max(first + 1, Math.ceil((x + 1) * sourceCount / options.width)));
+		const last = clampUpperFirst(Math.ceil((x + 1) * sourceCount / options.width), first + 1, sourceCount);
 		let minimum = Infinity; let maximum = -Infinity; let squareSum = 0;
 		for (let index = first; index < last; index++) {
 			minimum = Math.min(minimum, finiteSample(channel.minimum[index]));

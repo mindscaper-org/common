@@ -9,6 +9,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import { projectStripPanAvailable } from '../../../terminal-channel-widths.ts';
 import type { AutomationLaneV21 } from '../../../automation-lane-v21.ts';
+import { clamp } from '../../../../foundation/number-clamp.ts';
 
 type StripAddress = Extract<ParameterAddress, { readonly kind: 'strip' }>;
 type Runtime = Pick<EditorActionRuntime, 'getProject' | 'copy' | 'captureProjectGeneration' | 'assertProjectGeneration'> & Readonly<{
@@ -83,7 +84,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 		normalize: (target, value: number) => {
 			if (!Number.isFinite(value)) throw new TypeError('Mixer parameter must be finite.');
 			const parameter = addresses.get(target.identity)?.parameterId;
-			const normalized = Math.max(parameter === 'pan' ? -1 : 0, Math.min(parameter === 'gain' ? 4 : 1, value));
+			const normalized = clamp(value, parameter === 'pan' ? -1 : 0, parameter === 'gain' ? 4 : 1);
 			return normalized === 0 ? 0 : normalized;
 		},
 		valuesEqual: (left: number, right: number) => left === right,

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { Rational } from './timeline-time.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 /**
  * Constants and unit conversions the DAWproject reader and writer share.
@@ -161,7 +162,7 @@ export function entryBaseName(path: string): string {
 }
 
 export function clamp(value: number, minimum: number, maximum: number): number {
-	return Math.min(maximum, Math.max(minimum, value));
+	return clampUpperFirst(value, minimum, maximum);
 }
 
 export function isHexColor(value: unknown): value is string {

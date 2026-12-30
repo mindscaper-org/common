@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+
 interface Offset { readonly x: number; readonly y: number }
 interface HeaderBounds {
 	readonly left: number;
@@ -15,9 +17,7 @@ export function constrainDialogDragOffset(
 	header: HeaderBounds,
 	viewport: Readonly<{ width: number; height: number }>,
 ): Offset {
-	const clamp = (value: number, minimum: number, maximum: number) => (
-		Math.max(minimum, Math.min(maximum, value))
-	);
+	const clamp = (value: number, minimum: number, maximum: number) => clampNumber(value, minimum, maximum);
 	return {
 		x: clamp(offset.x, startOffset.x + 8 - header.left,
 			startOffset.x + viewport.width - 8 - header.right),

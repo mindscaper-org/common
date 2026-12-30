@@ -8,6 +8,7 @@ import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function score(count: number, anchor: boolean): string {
 	return `#track 0 Tempo preparation\n${(anchor ? 'T0 -beatr:0\n' : '')}`
@@ -30,7 +31,7 @@ test('an identity origin anchor preserves FileImport authoring and PCM without q
 		assert.equal(data.interchange?.tempos.length, count);
 		const hash = createHash('sha256').update(JSON.stringify(data)).digest('hex');
 		const samples = createHash('sha256');
-		for (const chunk of fixture.pcm.get(clip.sourceId) ?? []) samples.update(new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength));
+		for (const chunk of fixture.pcm.get(clip.sourceId) ?? []) samples.update(byteViewOf(chunk));
 		const pcm = samples.digest('hex');
 		if (control) { assert.equal(hash, control); assert.equal(pcm, controlPcm); }
 		else { control = hash; controlPcm = pcm; }

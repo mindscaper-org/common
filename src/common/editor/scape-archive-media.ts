@@ -14,7 +14,7 @@ import {
 	validatePcmGeometry,
 	WAVPACK_PCM_MAXIMUM_RAW_BYTES,
 } from './wavpack/pcm.js';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 export const SCAPE_PCM_AUDIO_ENCODING = 'audio-f32le-chunks-v1';
 export const SCAPE_MAXIMUM_PENDING_AUDIO_BYTES = 4 + WAVPACK_PCM_MAXIMUM_RAW_BYTES;
@@ -297,7 +297,7 @@ function assertScapeEntryEmissionComplete(entry: ScapeArchiveEntry, emittedBytes
 
 function float32LittleEndianBytes(channel: Float32Array): Uint8Array {
 	if (!(channel instanceof Float32Array)) throw new TypeError('PCM chunks must contain Float32Array channels.');
-	if (littleEndianPlatform()) return new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength).slice();
+	if (littleEndianPlatform()) return byteViewOf(channel).slice();
 	const bytes = new Uint8Array(channel.byteLength);
 	const view = new DataView(bytes.buffer);
 	for (let index = 0; index < channel.length; index += 1) view.setFloat32(index * 4, channel[index] ?? 0, true);

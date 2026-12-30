@@ -11,6 +11,7 @@ import {
 	type ReverbParams,
 } from '../src/common/editor/audacity-effects/reverb-parameters.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 const SAMPLE_RATE = 8_000;
 const PRESETS: readonly Partial<ReverbParams>[] = [
@@ -257,7 +258,7 @@ function signal(length = 6_144): Float32Array[] {
 }
 
 function hashAudio(channel: Float32Array): string {
-	return createHash('sha256').update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength)).digest('hex');
+	return createHash('sha256').update(byteViewOf(channel)).digest('hex');
 }
 
 function processBlocks(processor: ReverbLiveProcessor, input: Float32Array[], sizes: readonly number[]): Float32Array[] {

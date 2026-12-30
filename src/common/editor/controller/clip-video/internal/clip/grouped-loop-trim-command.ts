@@ -7,7 +7,7 @@ import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { clipTrimSourceFrameCount } from '../../clip-trim-source-frame-count.ts';
 import type { ClipTransformClip, ClipTransformProject } from './clip-domain-types.ts';
 import { trimCommand } from './clip-transform-command-adapter.ts';
-import { clamp as clampNumber } from '../../../../../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../../../../../foundation/number-clamp.ts';
 
 /** Looped members trim their period; ordinary members trim their own edge by the shared delta. */
 export function prepareGroupedLoopTrimCommand(
@@ -36,7 +36,7 @@ export function prepareGroupedLoopTrimCommand(
 		const trimsSourceStart = (edge === 'left') !== Boolean(clip.reversed);
 		const extension = trimsSourceStart ? clip.sourceStartFrame : sourceCount(clip) - clip.sourceStartFrame - clip.sourceDurationFrames;
 		const extensionFrames = Math.floor(extension / ratio);
-		const removableFrames = period - Math.min(period, Math.max(1, minimumDurationFrames));
+		const removableFrames = period - clampUpperFirst(minimumDurationFrames, 1, period);
 		lowerBound = Math.max(lowerBound, edge === 'left' ? -Math.min(extensionFrames, loop ? Infinity : clip.timelineStartFrame) : -removableFrames);
 		upperBound = Math.min(upperBound, edge === 'left' ? removableFrames : extensionFrames);
 	}

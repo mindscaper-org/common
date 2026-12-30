@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../../foundation/number-clamp.ts';
+
 /**
  * Browsers cap how wide a laid-out box may be, so the timeline cannot make its
  * scroll surface as wide as the project at Audacity-depth zoom: one minute at
@@ -40,7 +42,7 @@ export function createTimelineScrollSpace({
 	const content = positiveFinite(contentWidth, 'contentWidth');
 	const viewport = positiveFinite(viewportWidth, 'viewportWidth');
 	const maximum = positiveFinite(maximumScrollWidth, 'maximumScrollWidth');
-	const scrollWidth = Math.max(viewport, Math.min(content, maximum));
+	const scrollWidth = clamp(maximum, viewport, content);
 	const domTravel = scrollWidth - viewport;
 	const contentTravel = Math.max(0, content - viewport);
 	return Object.freeze({
@@ -96,7 +98,7 @@ export function timelineDomScrollForElement(
 	const maximum = Math.max(0, (Number(element?.scrollWidth) || 0) - (Number(element?.clientWidth) || 0));
 	const requested = Number(contentScrollX);
 	const dom = (Number.isFinite(requested) ? requested : 0) / readTimelineScrollScale(element);
-	return Math.max(0, Math.min(maximum, dom));
+	return clamp(dom, 0, maximum);
 }
 
 /**
@@ -112,7 +114,7 @@ export function timelineContentLeft(contentX: number): string {
 function clampScroll(value: number, maximum: number): number {
 	const numeric = Number(value);
 	if (!Number.isFinite(numeric)) return 0;
-	return Math.max(0, Math.min(Math.max(0, maximum), numeric));
+	return clamp(numeric, 0, Math.max(0, maximum));
 }
 
 function positiveFinite(value: number, name: string): number {

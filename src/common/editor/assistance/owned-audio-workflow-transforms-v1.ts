@@ -51,6 +51,7 @@ import {
 import { transcriptToLabelDrafts, type AssistanceTranscript } from './transcript.ts';
 import { voiceActivitySilenceProposals } from './vad-silence.ts';
 import type { AssistanceWorkflowSettingsV1 } from './workflow-settings-v1.ts';
+import { byteViewOf } from '../../foundation/data-view.ts';
 
 type Settings<Id extends AssistanceWorkflowSettingsV1['workflowId']> =
 	Extract<AssistanceWorkflowSettingsV1, { readonly workflowId: Id }>;
@@ -460,7 +461,7 @@ function chunkLabel(transcript: AssistanceTranscript, start: number, end: number
 function binaryBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 	return value instanceof ArrayBuffer
 		? new Uint8Array(value)
-		: new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+		: byteViewOf(value);
 }
 
 function compareProposals(left: DisfluencyProposal, right: DisfluencyProposal): number {

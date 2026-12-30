@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
+
 export interface ProjectBinRetimeMedia {
 	currentTime: number;
 	readonly seeking: boolean;
@@ -45,7 +47,7 @@ export function createProjectBinRetimePlayback(dependencies: ProjectBinRetimePla
 		throw new RangeError('Retimed bin playback requires a positive sample clock and duration.');
 	}
 	const initialPosition = dependencies.initialPositionFrames ?? 0;
-	let elapsedFrames = Number.isFinite(initialPosition) ? Math.min(durationFrames, Math.max(0, initialPosition)) : 0;
+	let elapsedFrames = Number.isFinite(initialPosition) ? clampUpperFirst(initialPosition, 0, durationFrames) : 0;
 	let playing = false;
 	let startedAt = 0;
 	let frameId: number | null = null;

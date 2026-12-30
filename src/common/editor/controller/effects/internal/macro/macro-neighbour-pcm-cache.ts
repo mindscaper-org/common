@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../../../../../foundation/number-clamp.ts';
+
 /** Extra retained PCM is charged to the macro's existing admission headroom. */
 export const MACRO_NEIGHBOUR_PCM_CACHE_LIMIT_BYTES = 4 * 1024 ** 2;
 
 /** One run owns this bounded cache. Entries never leave it without an owned copy. */
 export function createMacroNeighbourPcmCache(requestedBytes: number) {
 	const limit = Number.isFinite(requestedBytes)
-		? Math.min(MACRO_NEIGHBOUR_PCM_CACHE_LIMIT_BYTES, Math.max(0, Math.floor(requestedBytes))) : 0;
+		? clampUpperFirst(Math.floor(requestedBytes), 0, MACRO_NEIGHBOUR_PCM_CACHE_LIMIT_BYTES) : 0;
 	const entries = new Map<string, readonly Float32Array[]>();
 	let retainedBytes = 0;
 	return {

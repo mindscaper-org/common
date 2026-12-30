@@ -6,10 +6,11 @@ import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { multiplyChannel } from '../src/common/editor/audacity-effects/basic-channel-math.js';
 import { applyLinkedDynamics } from '../src/common/editor/audacity-effects/basic-dynamics.js';
 import { applyAudacityInvert } from '../src/common/editor/audacity-effects/basic.js';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

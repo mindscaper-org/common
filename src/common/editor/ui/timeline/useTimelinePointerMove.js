@@ -22,6 +22,7 @@ import { resolveTimelineTrimPointerPreview } from './trim-pointer-routing.ts';
 import { previewTimelineSelectionDrag } from './selection-drag-preview.ts';
 import { previewTimelineSelectionBoundaryEdit } from './selection-pointer-edit.ts';
 import { useTimelineSelectionBoundaryCursor } from './useTimelineSelectionBoundaryCursor.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 const NOOP = () => undefined;
 
@@ -412,10 +413,7 @@ export function useTimelinePointerMove({
 			const maximumTrackDelta = mediaTracks.length - 1 - Math.max(...sourceTrackIndices);
 			const trackDelta = createsTrack
 				? mediaTracks.length - Math.min(...sourceTrackIndices)
-				: Math.max(
-					minimumTrackDelta,
-					Math.min(maximumTrackDelta, requestedTrackIndex - activeTrackIndex),
-				);
+				: clamp(requestedTrackIndex - activeTrackIndex, minimumTrackDelta, maximumTrackDelta);
 			const selection = project.selection;
 			const movesSelection = selection?.endFrame > selection?.startFrame
 				&& selection.clipIds?.includes(session.clipId);

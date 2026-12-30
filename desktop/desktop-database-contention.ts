@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../src/common/foundation/number-clamp.ts';
+
 interface DesktopDatabaseContentionOptions {
 	readonly waitMs: number;
 	readonly pollIntervalMs?: number;
@@ -12,9 +14,7 @@ export async function retryDesktopDatabaseContention<Result>(
 	options: DesktopDatabaseContentionOptions,
 ): Promise<Result> {
 	const waitMs = boundedMilliseconds(options.waitMs, 'database wait');
-	const pollIntervalMs = Math.max(10, Math.min(
-		boundedMilliseconds(options.pollIntervalMs ?? 100, 'database poll interval'), 1_000,
-	));
+	const pollIntervalMs = clamp(boundedMilliseconds(options.pollIntervalMs ?? 100, 'database poll interval'), 10, 1_000);
 	const deadline = Date.now() + waitMs;
 	let leaseBusyError: Error | null = null;
 	for (;;) {

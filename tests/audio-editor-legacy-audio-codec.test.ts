@@ -8,6 +8,7 @@ import { openLegacyAudioDecoder, openLegacyAudioEncoder } from '../src/common/ed
 import { validateLegacyAudioExportProfile, type LegacyAudioExportFormat } from '../src/common/editor/legacy-audio/legacy-audio-profile.ts';
 import { nativeMpegLayerOneFixture } from './helpers/native-mpeg-layer-one-fixture.ts';
 import { nativeApeFixture } from './helpers/native-ape-fixture.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 const payload = readFile(new URL('../src/common/editor/legacy-audio/legacy-audio.wasm', import.meta.url));
 const load = () => payload;
@@ -117,7 +118,7 @@ test('one complete MPEG Layer II access unit can be opened as a standalone file'
 
 async function encodeFixture(format: LegacyAudioExportFormat, sampleRate: number, bitrateKbps: number, pcm: Float32Array) {
 	const encoder = await openLegacyAudioEncoder({ format, sampleRate, channelCount: 1, bitrateKbps, frameCount: pcm.length }, load);
-	try { return Buffer.concat([encoder.write(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), pcm.length), encoder.finish()]); }
+	try { return Buffer.concat([encoder.write(byteViewOf(pcm), pcm.length), encoder.finish()]); }
 	finally { encoder.close(); }
 }
 

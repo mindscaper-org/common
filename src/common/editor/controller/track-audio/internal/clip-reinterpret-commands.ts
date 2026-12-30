@@ -6,6 +6,7 @@ import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import { roundRational } from '../../../timeline-time.ts';
 import { removeMidiClipData } from '../../../midi-model.ts';
 import type { ControllerClip, ControllerSource } from '../track-domain-types.ts';
+import { clampUpperFirst } from '../../../../foundation/number-clamp.ts';
 
 /** Reinterpret changes the sound's clock; composite clocks must be rendered first. */
 export function assertClipCanReinterpret(clip: ControllerClip): void {
@@ -29,8 +30,7 @@ export function reinterpretedClipCommands(trackId: string, clip: ControllerClip,
 	const durationFrames = Math.max(1, roundRational(BigInt(clip.durationFrames) * replacementFrames * BigInt(original.sampleRate),
 		originalFrames * BigInt(replacement.sampleRate), 'point'));
 	if (!Number.isSafeInteger(durationFrames + clip.timelineStartFrame)) throw new RangeError('Reinterpreted clip duration exceeds the safe frame range.');
-	const timelineFrame = (frame: number): number => Math.min(durationFrames, Math.max(0,
-		roundRational(BigInt(frame) * BigInt(durationFrames), BigInt(clip.durationFrames), 'point')));
+	const timelineFrame = (frame: number): number => clampUpperFirst(roundRational(BigInt(frame) * BigInt(durationFrames), BigInt(clip.durationFrames), 'point'), 0, durationFrames);
 	const envelope = Array.isArray(clip.envelope) ? clip.envelope as readonly Readonly<{ frame: number; value: number }>[] : undefined;
 	const scaledEnvelope = envelope ? [...new Map(envelope.map(point => {
 		const frame = timelineFrame(point.frame); return [frame, { ...point, frame }] as const;

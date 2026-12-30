@@ -37,7 +37,7 @@ export function nonNegativeInteger(value: unknown, fallback: number): number {
 }
 
 export function clampFrame(value: unknown, minimum: number, maximum: number): number {
-	return Math.max(minimum, Math.min(maximum, nonNegativeInteger(value, minimum)));
+	return clamp(nonNegativeInteger(value, minimum), minimum, maximum);
 }
 
 export function clipStart(clip: EngineClip | null | undefined): number {
@@ -237,7 +237,7 @@ export function sliceAudioBuffer(
 	startFrame: number,
 	frameCount: number,
 ): AudioBuffer {
-	const length = Math.max(1, Math.min(frameCount, input.length - startFrame));
+	const length = clamp(input.length - startFrame, 1, frameCount);
 	const output = context.createBuffer(input.numberOfChannels, length, input.sampleRate);
 	for (let channel = 0; channel < input.numberOfChannels; channel += 1) {
 		const values = input.getChannelData(channel).subarray(startFrame, startFrame + length);

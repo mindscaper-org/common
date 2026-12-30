@@ -6,6 +6,7 @@ import { setImmediate } from 'node:timers/promises';
 import { runGcRegressionInChild } from './helpers/exposed-gc-regression.ts';
 import { createStreamingWindowedSincResampler } from '../src/common/editor/resample.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 function source(channels = 8, frames = 4096): Float32Array[] {
 	return Array.from({ length: channels }, (_, channel) => createFixtureSamples(frames, (frame) =>
@@ -28,7 +29,7 @@ function render(input: readonly Float32Array[], rate: number, plan: readonly num
 }
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

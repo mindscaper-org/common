@@ -31,6 +31,7 @@ import {
 	nativeChildFileIdentityFromStat,
 	type CanonicalNativeChildFileIdentity,
 } from './native-child-file-identity.ts';
+import { clampUpperFirst } from '../src/common/foundation/number-clamp.ts';
 
 export interface AssistanceRuntimeFamilyInputCapture {
 	readonly claim: AssistanceStagedInputClaim;
@@ -216,7 +217,7 @@ export async function inspectFile(
 		}
 		const hash = createHash('sha256');
 		const byteLength = Number(opened.size);
-		const buffer = Buffer.allocUnsafe(Math.min(1024 * 1024, Math.max(1, byteLength)));
+		const buffer = Buffer.allocUnsafe(clampUpperFirst(byteLength, 1, 1024 * 1024));
 		let position = 0;
 		while (position < byteLength) {
 			options.signal?.throwIfAborted();

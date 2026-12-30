@@ -24,6 +24,7 @@ import { bindSoundscaperPersistentDeliverySave } from './soundscaper-persistent-
 import { createDesktopExternalMediaFiles } from './desktop-external-media-files.ts';
 import { registerDesktopOriginalFile, withDesktopOriginalReadCleanup } from './desktop-original-file-port.ts';
 import { sanitizeSuggestedFileName as sanitizeSuggestedName } from './portable-save-file-name.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 const DEFAULT_WRITE_CHUNK_BYTES = 1024 * 1024;
 const NEVER_ABORTED_READ_SIGNAL = new AbortController().signal;
 const FRAMESCAPER_DESKTOP_BRIDGE_ENABLED = typeof __SCAPE_PRODUCT__ === 'undefined'
@@ -344,7 +345,7 @@ export function createAudioEditorFileService(options = {}) {
 		}
 		const session = await saveBridge.beginWrite({ targetId: saveTarget.id, size: blob.size });
 		if (!session?.writeId) throw new Error('The desktop save session could not be started.');
-		const chunkSize = Math.max(1, Math.min(DEFAULT_WRITE_CHUNK_BYTES, Number(session.chunkSize) || DEFAULT_WRITE_CHUNK_BYTES));
+		const chunkSize = clamp(Number(session.chunkSize) || DEFAULT_WRITE_CHUNK_BYTES, 1, DEFAULT_WRITE_CHUNK_BYTES);
 		let offset = 0;
 		try {
 			onProgress?.(0);

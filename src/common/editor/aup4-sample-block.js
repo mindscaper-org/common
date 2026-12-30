@@ -9,7 +9,7 @@ import {
 	AUP4_SAMPLE_FORMAT_FLOAT32,
 	Aup4Error,
 } from './aup4-profile-values.js';
-import { dataViewOf } from '../foundation/data-view.ts';
+import { dataViewOf, byteViewOf } from '../foundation/data-view.ts';
 
 const FLOAT32_MAX = 3.4028234663852886e38;
 
@@ -129,7 +129,7 @@ function normalizeSamples(input) {
 
 function toBytes(value) {
 	if (value instanceof Uint8Array) return value;
-	if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+	if (ArrayBuffer.isView(value)) return byteViewOf(value);
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	throw new TypeError('Binary sample data is required.');
 }

@@ -4,6 +4,7 @@ import { setParam } from './audio-node-utils.ts';
 import { ENGINE_ASSERT_ACTIVE } from './runtime-symbols.ts';
 import type { EnginePlaybackFrequencyRange } from './public-api.ts';
 import type { EngineRuntimeHost, EngineRuntimeMethodMap } from './runtime-types.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 interface ListeningOutput {
 	readonly context: BaseAudioContext;
@@ -37,8 +38,8 @@ function normalizeRange(range: EnginePlaybackFrequencyRange | null, sampleRate: 
 	if (!Number.isFinite(range.minimumFrequency) || !Number.isFinite(range.maximumFrequency)) {
 		throw new RangeError('Playback frequencies must be finite.');
 	}
-	const minimumFrequency = Math.max(0, Math.min(sampleRate / 2, range.minimumFrequency));
-	const maximumFrequency = Math.max(0, Math.min(sampleRate / 2, range.maximumFrequency));
+	const minimumFrequency = clamp(range.minimumFrequency, 0, sampleRate / 2);
+	const maximumFrequency = clamp(range.maximumFrequency, 0, sampleRate / 2);
 	if (maximumFrequency <= minimumFrequency) throw new RangeError('Frequency audition requires a non-empty frequency range.');
 	return Object.freeze({ minimumFrequency, maximumFrequency });
 }

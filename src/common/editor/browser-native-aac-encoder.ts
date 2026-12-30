@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { EncodedPacket } from 'mediabunny';
 import { browserWebCodecsAudioConfiguration, type BrowserWebCodecsAudioGeometry } from './browser-webcodecs-audio-profile.ts';
+import { byteViewOf } from '../foundation/data-view.ts';
 
 export const NATIVE_AAC_ACCESS_UNIT_FRAMES = 1_024;
 export const NATIVE_AAC_MAXIMUM_QUEUE_DEPTH = 4;
@@ -177,7 +178,7 @@ function validateNativeAacMetadata(metadata: EncodedAudioChunkMetadata | undefin
 	if (config?.codec !== 'mp4a.40.2' || config.sampleRate !== request.sampleRate || config.numberOfChannels !== request.channelCount
 		|| !description || description.byteLength < 2 || description.byteLength > 64) invalid();
 	if (!description) return invalid();
-	const bytes = ArrayBuffer.isView(description) ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength) : new Uint8Array(description);
+	const bytes = ArrayBuffer.isView(description) ? byteViewOf(description) : new Uint8Array(description);
 	let position = 0;
 	const read = (count: number): number => {
 		if (position + count > bytes.byteLength * 8) invalid();

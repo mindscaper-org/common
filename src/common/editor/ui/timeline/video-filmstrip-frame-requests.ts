@@ -2,6 +2,7 @@
 
 import type { ProductVideoTimelineFilmstripFrameRequest } from '../workspace/product-video-visual-preview-runtime.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** A source-frame grid can map between samples; exact rendering owns integer timeline samples. */
 export function createVideoFilmstripFrameRequests(
@@ -29,7 +30,7 @@ export function createVideoFilmstripFrameRequests(
 			clipId: clip.id,
 			sourceId: clip.sourceId,
 			...(sourceAuthority === 'product-generated' ? { sourceAuthority } : { sourceUrl: model.sourceUrl! }),
-			timelineSample: Math.max(first, Math.min(last, Math.round(model.point.timelineFrame))),
+			timelineSample: clamp(Math.round(model.point.timelineFrame), first, last),
 		}];
 	});
 }

@@ -15,6 +15,7 @@ import {
 } from './temporary-export.ts';
 import { inspectZip32Layout, type Zip32Layout } from './internal/archive/zip32.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { byteViewOf } from '../../../foundation/data-view.ts';
 
 const MEMORY_ARCHIVE_LIMIT = 96 * 1024 ** 2;
 
@@ -325,7 +326,7 @@ function inputByteLength(input: Blob | Uint8Array | ArrayBuffer | ArrayBufferVie
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	return new Uint8Array(input);
 }
 

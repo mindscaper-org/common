@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { decodeVideoChannel, encodeVideoChannel } from './video-color-transfer.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /** The actual bytes produced by a compositor, before opaque video encoding. */
 export interface VideoRgbaOutput {
@@ -69,4 +70,4 @@ export function videoRgbaI420Pixels(rgba: Uint8Array, width: number, height: num
 			: encodeVideoChannel(decodeVideoChannel(rgba[at + c]! / 255, contract.encoding) * alpha, 'rec709');
 	}, target);
 }
-function code(value: number, minimum: number, maximum: number): number { return Math.max(minimum, Math.min(maximum, Math.round(value))); }
+function code(value: number, minimum: number, maximum: number): number { return clamp(Math.round(value), minimum, maximum); }

@@ -13,6 +13,7 @@ import { AAC_RATES, exactHeAacAudioSpecificConfig, heAacAudioSpecificConfig } fr
 import { readIsoAudioPresentationEnd } from '../src/common/editor/iso-audio-presentation-edit.ts';
 import { createIsoBoxReader, type IsoBox } from '../src/common/editor/iso-box-reader.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 type Geometry = Readonly<{ sampleRate: number; channelCount: number }>;
 type DecodePlan = Geometry & Readonly<{
@@ -47,7 +48,7 @@ export async function writeFdkAdts(inputBytes: Uint8Array, adtsPath: string, max
 		const data = config.description;
 		if (!data) return null;
 		const description = ArrayBuffer.isView(data)
-			? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
+			? byteViewOf(data) : new Uint8Array(data);
 		if (exactHeAacAudioSpecificConfig(description, sampleRate, channelCount)) {
 			declaredRatio = 2;
 		} else {

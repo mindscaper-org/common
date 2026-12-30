@@ -16,6 +16,7 @@ import type {
 	FrequencyWaveformRuntimeSource,
 	RequiredFrequencyWaveformSource,
 } from './frequency-waveform-source-service.ts';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -332,10 +333,7 @@ export function frequencyWaveformWindowPaddingFrames(
 	const settlingFrames = pole > 0 && pole < 1
 		? Math.ceil(Math.log(CROSSOVER_SETTLING_RESIDUAL) / Math.log(pole))
 		: 0;
-	return Math.min(MAXIMUM_FREQUENCY_WAVEFORM_PADDING_FRAMES, Math.max(
-		FREQUENCY_WAVEFORM_FFT_SIZE / 2 + FREQUENCY_WAVEFORM_HOP_SIZE - 1,
-		settlingFrames,
-	));
+	return clampUpperFirst(settlingFrames, FREQUENCY_WAVEFORM_FFT_SIZE / 2 + FREQUENCY_WAVEFORM_HOP_SIZE - 1, MAXIMUM_FREQUENCY_WAVEFORM_PADDING_FRAMES);
 }
 
 function requestRange(

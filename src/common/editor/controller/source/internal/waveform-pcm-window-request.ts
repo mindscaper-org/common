@@ -80,5 +80,5 @@ export function waveformPcmWindowForVisibleRange<Window extends WaveformPcmWindo
 function boundedFrame(value: unknown, fallback: number, durationFrames: number): number {
 	const numeric = value === undefined ? fallback : Number(value);
 	const frame = Number.isFinite(numeric) ? Math.round(numeric) : fallback;
-	return Math.max(0, Math.min(durationFrames, frame));
+	return clampNumber(frame, 0, durationFrames);
 }

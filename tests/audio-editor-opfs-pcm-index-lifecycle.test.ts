@@ -13,6 +13,7 @@ import { crc32 } from '../src/common/editor/wavpack/pcm.js';
 import { deferred, settle } from './helpers/async-test-control.ts';
 import { MemorySyncWorker, workerOnlyRoot } from './helpers/memory-opfs-sync-worker.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 const operation = 'canonical-pcm-chunk-read';
 const samples = Float32Array.of(0.25, -0.5);
@@ -322,7 +323,7 @@ function container(chunkCount = 1, pcm = samples, sampleRate = 48_000) {
 	const chunkFrames = pcm.length;
 	const geometry = { storage: 'opfs-pcm-v1', channelCount: 1, sampleRate, chunkFrames, chunkCount, frameCount: chunkCount * chunkFrames };
 	const header = createPcmContainerHeader({ ...geometry, flags: 0 });
-	const body = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+	const body = byteViewOf(pcm);
 	const pcmCrc32 = crc32(body);
 	const index = createPcmContainerIndex(createFixtureArray(chunkCount, (at) => ({
 		offset: header.byteLength + at * body.byteLength, length: body.byteLength, frames: chunkFrames, codec: PCM_CONTAINER_CODEC_RAW, pcmCrc32,

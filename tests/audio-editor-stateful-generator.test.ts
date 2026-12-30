@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import { createAudioEditorSignalRenderer, generateAudioEditorSignal } from '../src/common/editor/generators.js';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 const cases = [
 	['silence', { sampleRate: 8_000, durationSeconds: 0.513, channelCount: 3 }],
@@ -17,7 +18,7 @@ const cases = [
 
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 

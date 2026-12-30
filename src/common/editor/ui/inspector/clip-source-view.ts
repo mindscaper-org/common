@@ -36,7 +36,7 @@ export function clipSourceSegments<T extends Clip>(clip: T, source: Source, samp
 /** Source handles never author the clip's project placement. */
 export function clipSourceTrim(clip: Clip, source: Source, _sampleRate: number, edge: 'start' | 'end', sourceFrame: number, project?: ClipSourceTimingProject) {
 	const oldEnd = clip.sourceStartFrame + clip.sourceDurationFrames;
-	const start = edge === 'start' ? Math.max(0, Math.min(oldEnd - 1, Math.round(sourceFrame))) : clip.sourceStartFrame;
+	const start = edge === 'start' ? clampNumber(Math.round(sourceFrame), 0, oldEnd - 1) : clip.sourceStartFrame;
 	const end = edge === 'end' ? Math.max(start + 1, Math.min(source.frameCount, Math.round(sourceFrame))) : oldEnd;
 	const sourceDurationFrames = end - start;
 	const extent = readClipLoop(clip)?.periodFrames ?? clip.durationFrames;

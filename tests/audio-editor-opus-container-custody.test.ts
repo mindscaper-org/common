@@ -10,6 +10,7 @@ import { gappedOpusMp4Fixture } from './helpers/gapped-opus-mp4-fixture.ts';
 import { nativeOpusMp4Fixture } from './helpers/native-opus-mp4-fixture.ts';
 import { createReviewedAudioCodecRuntime, useLocalAudioCodecPayloads } from './helpers/reviewed-audio-codec-runtime.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 for (const kind of ['origin', 'ordinary', 'subpacket'] as const) test(`real Opus MP4 ${kind} retains independent programme PCM through import and Scape`, async context => {
 	useLocalAudioCodecPayloads(context);
@@ -30,7 +31,7 @@ for (const kind of ['origin', 'ordinary', 'subpacket'] as const) test(`real Opus
 		assert.equal(config.codec, 'opus'); assert.equal(config.sampleRate, 48_000); assert.equal(config.numberOfChannels, 1);
 		const description = config.description; assert.ok(description);
 		const header = ArrayBuffer.isView(description)
-			? new Uint8Array(description.buffer, description.byteOffset, description.byteLength) : new Uint8Array(description);
+			? byteViewOf(description) : new Uint8Array(description);
 		assert.deepEqual([...header], [79, 112, 117, 115, 72, 101, 97, 100, 1, 1, 56, 1, 128, 187, 0, 0, 0, 0, 0]);
 		assert.equal(hasReviewedContainerOpusPreSkip(config), true, 'all three real files select the same positive-preSkip mapping-family0 path');
 		assert.equal((await AdvertisedNativeDecoder.isConfigSupported(config)).supported, true);

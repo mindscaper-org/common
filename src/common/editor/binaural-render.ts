@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
+
 /**
  * Rendering a positioned programme to two channels for headphones.
  *
@@ -146,7 +148,7 @@ function earAngleRadians(azimuthDegrees: number, elevationDegrees: number, ear: 
 	const azimuth = (azimuthDegrees * Math.PI) / 180;
 	const elevation = (elevationDegrees * Math.PI) / 180;
 	const projection = Math.cos(elevation) * Math.sin(azimuth) * ear;
-	return Math.acos(Math.min(1, Math.max(-1, projection)));
+	return Math.acos(clampUpperFirst(projection, -1, 1));
 }
 
 /**

@@ -8,6 +8,7 @@ import {
 	centeredPeriodicHannStftChannelV1,
 } from './internal/centered-periodic-hann-stft-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 /** Owned deterministic signal geometry for the pinned TIGER-DnR reference. */
 
@@ -99,8 +100,7 @@ export function createTigerDnrChunkPlanV1(value: unknown): TigerDnrChunkPlanV1 {
 		return Object.freeze({
 			chunkIndex,
 			paddedStartFrame,
-			availableFrameCount: Math.min(ASSISTANCE_TIGER_DNR_CHUNK_FRAMES,
-				Math.max(0, paddedFrameCount - paddedStartFrame)),
+			availableFrameCount: clampUpperFirst(paddedFrameCount - paddedStartFrame, 0, ASSISTANCE_TIGER_DNR_CHUNK_FRAMES),
 		});
 	});
 	return Object.freeze({

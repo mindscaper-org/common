@@ -19,6 +19,7 @@ import { isContextMenuKey } from './context-menu-keyboard.ts';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import { selectTrackFromHeader } from './track-header-selection.ts';
 import { useTimelineLabelFontRevision } from './useTimelineLabelFontRevision.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function LabelTrackRow(props) {
 	return <LabelTrackRowSession key={editorProjectEditSessionKey(props.controller, props.controller.getSnapshot().project?.id)} {...props} />;
@@ -299,8 +300,7 @@ export function AudacityLabelMarker({
 				const left = mode === 'shared-left';
 				const adjacent = left ? layout?.leftNeighbor : layout?.rightNeighbor;
 				if (!adjacent) return;
-				const boundary = Math.max(left ? adjacent.startFrame : baseline.startFrame,
-					Math.min(left ? baseline.endFrame : adjacent.endFrame, frame));
+				const boundary = clamp(frame, left ? adjacent.startFrame : baseline.startFrame, left ? baseline.endFrame : adjacent.endFrame);
 				changes = left ? { startFrame: boundary, endFrame: baseline.endFrame }
 					: { startFrame: baseline.startFrame, endFrame: boundary };
 				const neighborChanges = left ? { startFrame: adjacent.startFrame, endFrame: boundary }

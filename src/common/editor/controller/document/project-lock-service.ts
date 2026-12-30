@@ -9,6 +9,7 @@ import type { ScapeReplaceWriteAuthority } from '../../scape-import-transaction.
 import { publishProjectReadOnlyStatus } from './project-read-only-status.ts';
 import { PROJECT_BIN_LINKED_VIDEO_RELINK_TASK } from '../import/project-bin-linked-video-relink-service.ts';
 import { TAKE_CYCLE_RECORDING_TASK } from '../recording/take-cycle-recording-service.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface ProjectLockState {
 	disposed: boolean;
@@ -181,7 +182,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		}
 		const now = currentTimeMs();
 		const retryAt = Number.isFinite(lock.retryAt) ? Number(lock.retryAt) : now + 1_000;
-		const delay = Math.max(100, Math.min(retryMaximumMs, retryAt - now + 25));
+		const delay = clamp(retryAt - now + 25, 100, retryMaximumMs);
 		runtime.state.projectLockRetryTimer = scheduleTimer(() => {
 			runtime.state.projectLockRetryTimer = 0;
 			void recoverProjectLock(projectId, lock)

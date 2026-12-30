@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Browsing moves the viewport/focus only; the existing buttons own selection. */
 export default function SkinCarousel({ current, copy, children }: {
@@ -45,7 +46,7 @@ export default function SkinCarousel({ current, copy, children }: {
 			: event.key === forward ? index + 1 : event.key === backward ? index - 1 : null;
 		if (target === null) return;
 		event.preventDefault();
-		buttons[Math.max(0, Math.min(buttons.length - 1, target))]?.focus();
+		buttons[clamp(target, 0, buttons.length - 1)]?.focus();
 	};
 	return <div className="editor-skin-carousel" role="group" aria-label={copy.skin} aria-roledescription={copy.skinCarousel}>
 		<button type="button" className="editor-skin-carousel__step" aria-label={copy.skinPrevious} aria-controls={id}

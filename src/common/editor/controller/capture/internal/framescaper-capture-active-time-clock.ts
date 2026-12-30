@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../../../../foundation/number-clamp.ts';
+
 export interface CapturePauseSpan {
 	readonly startedAtMs: number;
 	readonly endedAtMs: number;
@@ -78,7 +80,7 @@ export function createFramescaperCaptureActiveTimeClock(
 
 	function activeTimeUsAt(receivedAtMs: number): number {
 		const received = finiteNonNegativeTime(receivedAtMs, 'Capture receipt time');
-		const at = Math.max(normalizedStart, Math.min(received, stoppedAtMs ?? received));
+		const at = clamp(stoppedAtMs ?? received, normalizedStart, received);
 		const completedMs = at >= (pauseSpans.at(-1)?.endedAtMs ?? normalizedStart)
 			? completedPausedTimeMs
 			: pauseSpans.reduce((total, span) => total + Math.max(0, Math.min(at, span.endedAtMs) - span.startedAtMs), 0);

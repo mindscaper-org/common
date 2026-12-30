@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
+
 export type WmvExportFormat = 'wmv7' | 'wmv8';
 
 export const WMV_MIME_TYPE = 'video/x-ms-wmv';
@@ -42,5 +44,5 @@ export function assertWmvAudioGeometry({ sampleRate, channelCount }: WmvAudioGeo
 export function wmvVideoBitrate(geometry: WmvGeometry, quality: 'draft' | 'balanced' | 'high'): number {
 	const { width, height, frameRate } = geometry;
 	const tier = { draft: 0.08, balanced: 0.14, high: 0.22 }[quality];
-	return Math.min(8_000_000, Math.max(64_000, Math.round(width * height * frameRate.num / frameRate.den * tier)));
+	return clampUpperFirst(Math.round(width * height * frameRate.num / frameRate.den * tier), 64_000, 8_000_000);
 }

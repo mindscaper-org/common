@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../foundation/number-clamp.ts';
+
 type NoiseColor = 'white' | 'pink' | 'brown';
 
 function xorshift(state: number): number {
@@ -67,7 +69,7 @@ export function createNoiseBlockRenderer(frameCount: number, channelCount: numbe
 			for (let frame = 0; frame < frames; frame++) {
 				random = xorshift(random);
 				const white = random / 0x8000_0000 - 1;
-				brown = Math.max(-1, Math.min(1, brown * brownRetention + white * brownStep));
+				brown = clamp(brown * brownRetention + white * brownStep, -1, 1);
 				output[frame] = brown * amplitude;
 			}
 		} else {

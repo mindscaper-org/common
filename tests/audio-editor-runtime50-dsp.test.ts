@@ -8,6 +8,7 @@ import { createAudacityLiveProcessor } from '../src/common/editor/audacity-effec
 import { captureAudacityNoiseProfile } from '../src/common/editor/audacity-effects/spectral.js';
 import { initializePffft } from '../src/common/editor/pffft.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
 await initializePffft();
 interface LiveProcessor {
@@ -24,7 +25,7 @@ function signal(frames: number, channels: number): Float32Array[] {
 // optimization, including their pending latency, random streams and FIR state.
 function digest(channels: readonly Float32Array[]): string {
 	const hash = createHash('sha256');
-	for (const channel of channels) hash.update(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength));
+	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
 }
 function render(processor: LiveProcessor, input: readonly Float32Array[], block: number): Float32Array[] {

@@ -16,6 +16,7 @@ import {
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
 import type { ResolvedVideoTimingProbe } from './video-timing-probe.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /**
  * What re-reading an already-imported video source changes, and what that costs
@@ -162,8 +163,8 @@ export function conformVideoSourceRange(
 	const scaledOut = scale(inFrame + count);
 	// A clip keeps at least one frame of media: an upgrade corrects what a clip
 	// shows, it never deletes the clip.
-	const boundedIn = Math.max(0, Math.min(scaledIn, bound - 1));
-	const boundedOut = Math.max(boundedIn + 1, Math.min(scaledOut, bound));
+	const boundedIn = clamp(bound - 1, 0, scaledIn);
+	const boundedOut = clamp(bound, boundedIn + 1, scaledOut);
 	return Object.freeze({
 		sourceInFrame: boundedIn,
 		sourceFrameCount: boundedOut - boundedIn,

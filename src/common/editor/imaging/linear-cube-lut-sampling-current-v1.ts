@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+
 export interface LinearCubeLutSamplingTableCurrentV1 {
 	readonly size: number;
 	readonly domainMin: readonly [number, number, number];
@@ -9,7 +11,7 @@ export interface LinearCubeLutSamplingTableCurrentV1 {
 /** Conservative parser/transient reserve, not an exact JavaScript heap bound. */
 export const LINEAR_LUT_TRANSIENT_RESERVE_BYTES_V1 = 128 * 1024 * 1024;
 
-function axis(value: number, minimum: number, maximum: number, size: number): number { return Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum))) * (size - 1); }
+function axis(value: number, minimum: number, maximum: number, size: number): number { return clampNumber((value - minimum) / (maximum - minimum), 0, 1) * (size - 1); }
 function mix(a: number, b: number, amount: number): number { return a + (b - a) * amount; }
 
 /** Admitted native numbers only; this scalar grants no resource authority.

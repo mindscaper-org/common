@@ -3,6 +3,7 @@
 import { audacityWaveformChannelGeometry } from '../../audacity-waveform-renderer.js';
 import { unscaleWaveformAmplitude } from '../../waveform-amplitude-scale.ts';
 import { MAXIMUM_WAVEFORM_VERTICAL_ZOOM } from './geometry.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Convert a channel's pointer height through its chosen scale and magnification. */
 export function samplePointerAmplitude(
@@ -16,6 +17,6 @@ export function samplePointerAmplitude(
 	if (format !== 'logarithmic-db' && !halfWave) return (1 - 2 * channelY / height) / 2 ** zoom;
 	const { centerY, maxAmplitude } = audacityWaveformChannelGeometry(0, height, halfWave);
 	const scaled = maxAmplitude > 0 ? (centerY - channelY) / (maxAmplitude * 2 ** zoom) : 0;
-	const value = Math.max(halfWave ? 0 : -1, Math.min(1, scaled));
+	const value = clamp(scaled, halfWave ? 0 : -1, 1);
 	return format === 'logarithmic-db' ? unscaleWaveformAmplitude(value, 'db') : value;
 }

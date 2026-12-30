@@ -8,6 +8,7 @@ import { normalizeAutoTuneParams, type AutoTuneParams } from './definition.ts';
 import { autoTunePeakBytes } from './contract.ts';
 import { createAutoTunePitchDetector, nearestAutoTuneNote } from './pitch.ts';
 import { autoTuneCorrection, createAutoTuneControlLookup, type AutoTuneControlNote } from './control-notes.ts';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 interface Context {
 	readonly controlNotes?: readonly AutoTuneControlNote[];
@@ -47,7 +48,7 @@ export async function applyAutoTune(input: readonly Float32Array[], sampleRate: 
 	// partner channel. Keep channels authored entirely silent exactly silent.
 	const audible = channels.map(channel => channel.some(sample => sample !== 0));
 	const ratioAt = (frame: number) => {
-		const position = Math.min(contour.length - 1, Math.max(0, frame / hop));
+		const position = clampUpperFirst(frame / hop, 0, contour.length - 1);
 		const left = Math.floor(position), right = Math.min(contour.length - 1, left + 1);
 		return 2 ** ((contour[left] + (contour[right] - contour[left]) * (position - left)) / 12);
 	};

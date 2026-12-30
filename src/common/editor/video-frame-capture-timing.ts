@@ -3,6 +3,7 @@
 import { demuxVideoTiming } from './video-timing-demux.ts';
 import { browserVideoFrameSeekSeconds } from './video-drawable-interval.ts';
 import type { VideoTimingProbeResult } from './video-timing-probe.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 type CaptureTiming = Pick<VideoTimingProbeResult, 'timescale' | 'presentationTicks' | 'finalFrameDurationTicks'>;
 type FrameMatcher = (timestamp: number, mediaTime: number) => boolean;
@@ -84,7 +85,7 @@ export function linuxWebKitCompositorOffset(compositionShiftSeconds: number): nu
 }
 
 function clampUnindexedTime(timestamp: number, duration: number): number {
-	return Math.min(timestamp, Math.max(0, duration - 0.001));
+	return clampUpperFirst(duration - 0.001, 0, timestamp);
 }
 
 function exactTimestamp(timestamp: number, mediaTime: number): boolean {

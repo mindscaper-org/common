@@ -28,6 +28,7 @@ import type { BrowserAudioCodecRuntimeSettings } from './browser-audio-codec-run
 import { embedBrowserAudioChapters } from './browser-audio-embedded-chapters.ts';
 
 import type { SndfilePcmImport } from './sndfile-pcm-input.ts';
+import { byteViewOf } from '../foundation/data-view.ts';
 
 export type { BrowserAudioCodecRuntimeSettings } from './browser-audio-codec-runtime-settings.ts';
 
@@ -398,7 +399,7 @@ async function compressedInput(value: Blob | ArrayBuffer | ArrayBufferView): Pro
 	}
 	if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
 	if (ArrayBuffer.isView(value)) {
-		return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+		return Uint8Array.from(byteViewOf(value));
 	}
 	throw new TypeError('Expected a compressed-audio Blob, ArrayBuffer, or typed array.');
 }
@@ -478,7 +479,7 @@ function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView): Blob {
 	if (value instanceof Blob) return value;
 	if (value instanceof ArrayBuffer) return new Blob([value.slice(0)], { type: 'audio/wav' });
 	if (ArrayBuffer.isView(value)) {
-		return new Blob([Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))], {
+		return new Blob([Uint8Array.from(byteViewOf(value))], {
 			type: 'audio/wav',
 		});
 	}

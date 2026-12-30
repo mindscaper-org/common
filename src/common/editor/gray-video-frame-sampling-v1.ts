@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clamp } from '../foundation/number-clamp.ts';
+
 interface GrayVideoFrameSamplesV1 {
 	readonly width: number;
 	readonly height: number;
@@ -16,8 +18,8 @@ export function sampleGrayVideoFrameBilinearV1(
 	const y0 = Math.max(0, Math.min(frame.height - 1, Math.floor(y)));
 	const x1 = Math.min(frame.width - 1, x0 + 1);
 	const y1 = Math.min(frame.height - 1, y0 + 1);
-	const mixX = Math.max(0, Math.min(1, x - x0));
-	const mixY = Math.max(0, Math.min(1, y - y0));
+	const mixX = clamp(x - x0, 0, 1);
+	const mixY = clamp(y - y0, 0, 1);
 	const topLeft = frame.samples[y0 * frame.width + x0]!;
 	const topRight = frame.samples[y0 * frame.width + x1]!;
 	const bottomLeft = frame.samples[y1 * frame.width + x0]!;

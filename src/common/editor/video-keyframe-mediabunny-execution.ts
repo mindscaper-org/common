@@ -26,6 +26,7 @@ import {
 	type VideoWebCodecsChunkProduceRequest,
 } from './video-webcodecs-producer.ts';
 import { wipeVideoWebCodecsOwnedFrame } from './video-webcodecs-i420-frame.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 const PCM_SAMPLE_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const WAV_HEADER_BYTES = 12;
@@ -289,7 +290,7 @@ async function writeAudio(
 	while (frameOffset < targetFrames) {
 		assertReady(request);
 		const frameCount = Math.min(codecFrames, targetFrames - frameOffset);
-		const sourceFrames = Math.min(frameCount, Math.max(0, source.frameCount - frameOffset));
+		const sourceFrames = clampUpperFirst(source.frameCount - frameOffset, 0, frameCount);
 		const bytes = new Uint8Array(frameCount * frameBytes);
 		if (sourceFrames > 0) {
 			bytes.set(await read(frameOffset, sourceFrames));

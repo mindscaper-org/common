@@ -32,7 +32,7 @@ export function sampleLinearOutputV1(source: Float32Array<ArrayBuffer> | Uint8Ar
 	const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
 	let alpha = 0, red = 0, green = 0, blue = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-		const sx = Math.max(0, Math.min(width - 1, ix + dx)), sy = Math.max(0, Math.min(height - 1, iy + dy));
+		const sx = clampNumber(ix + dx, 0, width - 1), sy = clampNumber(iy + dy, 0, height - 1);
 		const index = (sy * width + sx) * 4, weight = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
 		const weightedAlpha = source[index + 3]! * (encodedGraphic ? 1 / 255 : 1) * weight;
 		alpha += weightedAlpha;

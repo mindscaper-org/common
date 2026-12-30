@@ -387,7 +387,7 @@ export function timelineAnnotationRegionWidth(
 		throw new RangeError('Annotation pixels per second must be positive.');
 	}
 	const scaled = duration / sampleRate * pixelsPerSecond;
-	return Math.max(16, Math.min(Number.MAX_SAFE_INTEGER, scaled));
+	return clampNumber(scaled, 16, Number.MAX_SAFE_INTEGER);
 }
 
 export function timelineAnnotationIsVisible(

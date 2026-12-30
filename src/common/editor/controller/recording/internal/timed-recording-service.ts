@@ -5,6 +5,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 	RecordingStartOptions,
 } from './recording-session-service.ts';
 import { isRecordingCaptureAbort } from './recording-start-ownership.ts';
+import { clamp } from '../../../../foundation/number-clamp.ts';
 
 type MaybePromise<T> = T | PromiseLike<T>;
 const FRAME_STOP_GRACE_MS = 150;
@@ -181,10 +182,7 @@ export function createTimedRecordingService<TimerHandle>(
 	function armTimedRecordingTimer(scheduled: TimedRecordingDescriptor): void {
 		if (state.timedRecording !== scheduled) return;
 		if (state.timedRecordingTimer !== null) runtime.clearTimer(state.timedRecordingTimer);
-		const delay = Math.max(0, Math.min(
-			maximumTimerDelayMs,
-			scheduled.startTimeMs - runtime.currentTimeMs(),
-		));
+		const delay = clamp(scheduled.startTimeMs - runtime.currentTimeMs(), 0, maximumTimerDelayMs);
 		state.timedRecordingTimer = runtime.scheduleTimer(() => {
 			state.timedRecordingTimer = null;
 			if (state.timedRecording !== scheduled) return null;
@@ -212,7 +210,7 @@ export function createTimedRecordingService<TimerHandle>(
 		clearActiveDeadline = clear;
 		state.recordingCleanup = () => { clear(); previousCleanup?.(); };
 		const arm = () => {
-			const delay = Math.max(0, Math.min(maximumTimerDelayMs, deadline - runtime.currentTimeMs()));
+			const delay = clamp(deadline - runtime.currentTimeMs(), 0, maximumTimerDelayMs);
 			timer = runtime.scheduleTimer(() => {
 				timer = null;
 				if (clearActiveDeadline !== clear || state.activeTimedRecording !== scheduled

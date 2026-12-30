@@ -48,6 +48,7 @@ import { interpolateAudioLsar } from './spectral-repair-interpolation.js';
 import { createAudacityClickRemovalWorkspace, removeAudacityClicksFromWindowInPlace } from './audacity-click-removal-kernel.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { clamp, clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 const CLICK_WINDOW_SIZE = 8_192;
 const CLICK_HOP_SIZE = CLICK_WINDOW_SIZE / 2;
@@ -299,8 +300,8 @@ function paulstretchChannel(input, stretchFactor, inputBufferSize, outputFrames,
 		const outputCenter = outputStart + inputBufferSize;
 		const inputCenter = outputCenter / stretchFactor;
 		const inputStart = Math.round(inputCenter - inputBufferSize);
-		const firstInput = Math.min(fftSize, Math.max(0, -inputStart));
-		const endInput = Math.max(firstInput, Math.min(fftSize, input.length - inputStart));
+		const firstInput = clampUpperFirst(-inputStart, 0, fftSize);
+		const endInput = clamp(input.length - inputStart, firstInput, fftSize);
 		real.fill(0, 0, firstInput);
 		real.fill(0, endInput);
 		imaginary.fill(0);

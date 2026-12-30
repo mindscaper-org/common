@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { restoreOwnedAvcConfiguration } from './video-avc-native-configuration.ts';
 import type { VideoWebCodecsEncodedChunk } from './video-webcodecs-producer.ts';
+import { byteViewOf } from '../foundation/data-view.ts';
 
 const MAX_DESCRIPTION = 65_536;
 const MAX_NAL = 4_096;
@@ -129,7 +130,7 @@ function completeSps(nal: Uint8Array, geometry?: Readonly<{ width: number; heigh
 
 function descriptionBytes(description: AllowSharedBufferSource): Uint8Array {
 	return ArrayBuffer.isView(description)
-		? new Uint8Array(description.buffer, description.byteOffset, description.byteLength)
+		? byteViewOf(description)
 		: new Uint8Array(description);
 }
 

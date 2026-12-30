@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 type ReviewCrop = Readonly<{ left: number; top: number; right: number; bottom: number }>;
 
@@ -48,7 +49,7 @@ export default function DraggableCropOverlay({ crop, label, onCrop }: Readonly<{
 }
 
 function boundedPosition(value: number, extent: number): number {
-	return unit(Math.min(1 - extent, Math.max(0, value)));
+	return unit(clampUpperFirst(value, 0, 1 - extent));
 }
 
 function unit(value: number): number {

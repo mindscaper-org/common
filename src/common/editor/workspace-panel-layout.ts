@@ -2,6 +2,7 @@
 
 import { insertWorkspacePanelColumn, resizedWorkspacePanelColumnWidths, withWorkspacePanelColumn, workspacePanelColumn } from './workspace-panel-columns.ts';
 import { METER_PANEL_MIN_WIDTH, isMeterWorkspacePanel } from './workspace-layout-defaults.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 export const WORKSPACE_PANEL_DOCKS = Object.freeze([
 	'left',
@@ -371,7 +372,7 @@ export function placeWorkspacePanel<Panel extends WorkspacePanelPreference>(
 		const destinationGroups = groups.filter((group) => group.dock === placement.dock);
 		const visibleGroups = destinationGroups.filter((group) => group.memberIds.some((id) => canonical[id]?.visible));
 		const requestedIndex = Math.round(Number(placement.groupIndex) || 0);
-		const index = Math.max(0, Math.min(visibleGroups.length, requestedIndex));
+		const index = clamp(requestedIndex, 0, visibleGroups.length);
 		const nextVisible = visibleGroups[index];
 		const previousVisible = visibleGroups[index - 1];
 		const relativeIndex = nextVisible

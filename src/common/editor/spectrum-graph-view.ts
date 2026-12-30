@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createSpectrumPlotProjector, SPECTRUM_PLOT_COLUMN_WIDTH, SPECTRUM_PLOT_HEIGHT, SPECTRUM_PLOT_WIDTH } from './spectrum-plot-geometry.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 type Axis = 'frequency' | 'level';
 type Range = readonly [number, number];
@@ -77,7 +77,7 @@ export function spectrumViewColumns(count: number, readDb: ReadSpectrumDb, view:
 	return Array.from({ length: lastColumn + 1 }, (_, column) => {
 		const center = frequency[0] + column * step;
 		const start = Math.max(0, Math.round(maxBin ** (center - step / 2)));
-		const end = Math.min(count, Math.max(start + 1, Math.round(maxBin ** (center + step / 2))));
+		const end = clampUpperFirst(Math.round(maxBin ** (center + step / 2)), start + 1, count);
 		let peak = -120;
 		for (let index = start; index < end; index++) {
 			const db = readDb(index);

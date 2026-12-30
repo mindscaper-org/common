@@ -54,6 +54,7 @@ import {
 	type RoutingLayoutNode,
 } from './soundscaper-routing-graph-layout.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface SoundscaperRoutingGraphCommit {
 	readonly kind: RoutingCommitKind;
@@ -530,7 +531,7 @@ function edgeAriaLabel(copy: SoundscaperRoutingGraphCopy, edge: MixerEdgeV21, la
 }
 
 function clampZoom(value: number): number {
-	return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(value.toFixed(2))));
+	return clamp(Number(value.toFixed(2)), MIN_ZOOM, MAX_ZOOM);
 }
 
 function statusKeyForCommit(kind: RoutingCommitKind): string {

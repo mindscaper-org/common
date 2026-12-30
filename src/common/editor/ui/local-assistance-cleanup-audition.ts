@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { dataViewOf } from '../../foundation/data-view.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 /** Builds an ephemeral exact WAV audition with checked cleanup ranges omitted. */
 
@@ -71,10 +72,8 @@ function frameRanges(
 			|| value.startSeconds < 0 || value.endSeconds <= value.startSeconds) {
 			throw new RangeError('A cleanup audition range is invalid.');
 		}
-		return { startFrame: Math.max(0, Math.min(frameCount,
-			Math.floor(value.startSeconds * sampleRate))),
-		endFrame: Math.max(0, Math.min(frameCount,
-			Math.ceil(value.endSeconds * sampleRate))) };
+		return { startFrame: clamp(Math.floor(value.startSeconds * sampleRate), 0, frameCount),
+		endFrame: clamp(Math.ceil(value.endSeconds * sampleRate), 0, frameCount) };
 	}).filter(({ startFrame, endFrame }) => endFrame > startFrame)
 		.sort((left, right) => left.startFrame - right.startFrame || left.endFrame - right.endFrame);
 	const merged: { startFrame: number; endFrame: number }[] = [];

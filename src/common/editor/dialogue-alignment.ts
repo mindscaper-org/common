@@ -2,6 +2,7 @@
 
 import { dialogueFeatures, dialogueFeatureDistance } from './dialogue-alignment-features.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export const DIALOGUE_MAXIMUM_SECONDS = 30;
 export interface DialogueAlignmentRequest {
@@ -84,7 +85,7 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 		const delta = point.outputFrame - previous.outputFrame, remaining = outputFrames - point.outputFrame;
 		const minimum = Math.max(previous.sourceFrame + .5 * delta, inputFrames - 2 * remaining);
 		const maximum = Math.min(previous.sourceFrame + 2 * delta, inputFrames - .5 * remaining);
-		points[index] = { outputFrame: point.outputFrame, sourceFrame: Math.min(maximum, Math.max(minimum, point.sourceFrame)) };
+		points[index] = { outputFrame: point.outputFrame, sourceFrame: clampUpperFirst(point.sourceFrame, minimum, maximum) };
 	}
 	return { points, outputFrames, inputFrames, mismatch };
 }

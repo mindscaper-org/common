@@ -4,6 +4,7 @@ import {
 	GAUSSIAN_BLUR_RENDER_SCALE,
 	finiteNumber,
 } from './video-preview-effects.js';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 function containViewport(sourceWidth, sourceHeight, outerX, outerY, outerWidth, outerHeight, viewport) {
 	const scale = Math.min(outerWidth / sourceWidth, outerHeight / sourceHeight);
@@ -79,8 +80,8 @@ export function videoPreviewBlurViewport(
 		/ GAUSSIAN_BLUR_RENDER_SCALE;
 	const scaleX = safeTargetWidth / Math.max(1, panelWidth) * targetScale;
 	const scaleY = safeTargetHeight / Math.max(1, panelHeight) * targetScale;
-	output.x = Math.min(safeTargetWidth - 1, Math.max(0, Math.round(contentViewport.x * scaleX)));
-	output.y = Math.min(safeTargetHeight - 1, Math.max(0, Math.round(contentViewport.y * scaleY)));
+	output.x = clampUpperFirst(Math.round(contentViewport.x * scaleX), 0, safeTargetWidth - 1);
+	output.y = clampUpperFirst(Math.round(contentViewport.y * scaleY), 0, safeTargetHeight - 1);
 	output.width = Math.min(
 		safeTargetWidth - output.x,
 		Math.max(1, Math.round(contentViewport.width * scaleX)),

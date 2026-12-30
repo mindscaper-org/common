@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { abortError, throwIfAborted } from '../../../shared/app-helpers.ts';
+import { byteViewOf } from '../../../../../foundation/data-view.ts';
 
 export const SEVEN_ZIP_COPY_PREFIX_BYTE_LENGTH = 32;
 
@@ -488,7 +489,7 @@ function inputByteLength(input: SevenZipCopyInput): number {
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+	if (ArrayBuffer.isView(input)) return byteViewOf(input);
 	return new Uint8Array(input);
 }
 

@@ -6,6 +6,7 @@ import type { MidiClipData, MidiInstrument } from '../midi-model.ts';
 import type { MidiNativeInstrument } from '../midi-native-instrument.ts';
 import { openMidiPortRenderers, splitMidiInstrumentPorts } from './midi-instrument-ports.ts';
 import type { MidiAudioRenderer } from './midi-demand-source.ts';
+import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 
 export interface MidiBlockEvent { readonly frame: number; readonly data: readonly number[] }
 export interface MidiInstrumentSession {
@@ -68,7 +69,7 @@ export async function openMidiAudioRenderer(data: MidiClipData, instrument: Midi
 			if (planes.length !== session.channelCount || planes.some(plane => plane.length !== count || plane.some(value => !Number.isFinite(value)))) {
 				throw new Error('Native instrument returned invalid PCM.');
 			}
-			const skip = Math.min(count, Math.max(0, session.latencyFrames - position));
+			const skip = clampUpperFirst(session.latencyFrames - position, 0, count);
 			for (let channel = 0; channel < planes.length; channel++) output[channel]!.set(planes[channel]!.subarray(skip), written);
 			written += count - skip; position += count; remaining -= count;
 		}

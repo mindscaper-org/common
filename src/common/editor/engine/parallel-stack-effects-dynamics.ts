@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { LimiterLookaheadPeakWindow } from '../limiter-lookahead-peak-window.ts';
 import type { ParallelStackEffectProcessor } from './parallel-stack-effects.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 /** Exact dynamics-worklet.js recurrence, with rings reserved before processing. */
 export function createParallelDynamics(type: string, params: Readonly<Record<string, unknown>>,
@@ -36,7 +37,7 @@ export function createParallelDynamics(type: string, params: Readonly<Record<str
 				const target = heldPeak > ceiling && heldPeak > 0 ? ceiling / heldPeak : 1;
 				envelope = Math.min(target, 1 + release * (envelope - 1));
 				const read = (cursor + 1) % length;
-				for (let c = 0; c < channels; c++) output[c]![frame] = Math.max(-ceiling, Math.min(ceiling, rings[c]![read]! * envelope));
+				for (let c = 0; c < channels; c++) output[c]![frame] = clamp(rings[c]![read]! * envelope, -ceiling, ceiling);
 				cursor = read;
 			} else {
 				if (peak >= threshold) held = hold;

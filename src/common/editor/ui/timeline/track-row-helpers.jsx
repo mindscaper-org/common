@@ -16,10 +16,10 @@ export function samplePointAtPointer(event, lane, clip, source, frameAtClientX, 
 	const channelCount = clampNumber(Number(source.channelCount) || 1, 1, 2);
 	const requestedBodyTop = Number(lane.dataset?.channelBodyTop);
 	const bodyTop = Number.isFinite(requestedBodyTop)
-		? Math.max(0, Math.min(rect.height, requestedBodyTop))
+		? clampNumber(requestedBodyTop, 0, rect.height)
 		: 0;
 	const laneHeight = Math.max(1, rect.height - bodyTop);
-	const localY = Math.max(0, Math.min(laneHeight, event.clientY - rect.top - bodyTop));
+	const localY = clampNumber(event.clientY - rect.top - bodyTop, 0, laneHeight);
 	const channelGeometry = channelCount === 2
 		? audioEditorStereoChannelGeometry(laneHeight, lane.dataset?.channelHeightRatio)
 		: Array.from({ length: channelCount }, (_, channel) => ({

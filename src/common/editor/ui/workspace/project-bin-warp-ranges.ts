@@ -4,6 +4,7 @@ import { createAudioWarpRuntimeEvaluator, type AudioWarpRuntimeClip, type AudioW
 import { projectForRuntimeConsumers } from '../../project-current-runtime.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from '../../runtime-clip-projection.ts';
 import type { ProjectBinRange } from './project-bin-model.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 /** Sample each painted interval through the same source authority as playback. */
 export function projectBinWarpRanges(
@@ -16,7 +17,7 @@ export function projectBinWarpRanges(
 	const project = projectForRuntimeConsumers(projectValue as RuntimeClipProject);
 	const clip = resolveRuntimeClipProjection(project, clipValue as RuntimePersistedClip);
 	const evaluator = createAudioWarpRuntimeEvaluator(project as AudioWarpRuntimeProject, clip as AudioWarpRuntimeClip);
-	const columns = Math.max(1, Math.min(maximumColumns, clip.durationFrames));
+	const columns = clamp(clip.durationFrames, 1, maximumColumns);
 	const result: ProjectBinRange[] = [];
 	for (let column = 0; column < columns; column += 1) {
 		const from = evaluator.sourceAtTimelineFrame(clip.timelineStartFrame + Math.floor(column * clip.durationFrames / columns));

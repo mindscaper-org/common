@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Straight UNORM8 sRGB, Rec.709 integer luma, saturation then adaptive vibrance; each substep rounds/clamps. */
 export const CHROMA_DEVELOP_PROCESS_V1 = 'srgb-chroma-q16-v1';
@@ -49,7 +50,7 @@ export function prepareChromaDevelopEffectV1(value: unknown): Readonly<PreparedC
 		params1: Object.freeze([0,0,0,0] as const) });
 }
 function luma(r: number,g: number,b: number): number { return Math.floor((54*r+183*g+19*b+128)/256); }
-function channel(byte: number,y: number,factor: number): number { return Math.floor(Math.max(0,Math.min(255*Q,y*Q+(byte-y)*factor+Q/2))/Q); }
+function channel(byte: number,y: number,factor: number): number { return Math.floor(clampNumber(y*Q+(byte-y)*factor+Q/2, 0, 255*Q)/Q); }
 
 /** Owning admitted pixel loop: no tuple or frame allocation per pixel; hidden RGB and alpha remain independent. */
 export function applyChromaDevelopPixelV1(prepared: PreparedChromaDevelopEffectV1, pixels: Uint8Array, offset: number): void {

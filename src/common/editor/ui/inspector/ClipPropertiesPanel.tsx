@@ -31,6 +31,7 @@ import { clipLinkedPitchSpeed } from './clip-properties-linked-pitch.ts';
 import { clipPitchInUnit, clipPitchUnitToCents } from './inspector-helpers.ts';
 import { ClipPitchUnitToggle, clipAudioPropertyControls, type ClipMediaActions } from './ClipAudioPropertyControls.tsx';
 import { useSourceMonitorPresentation } from '../workspace/source-monitor-presentation.tsx';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 export type { ClipPropertiesFocusRequest } from '../../controller/composition/clip-properties-panel-opening.ts';
 interface Props {
@@ -128,7 +129,7 @@ export default function ClipPropertiesPanel({ controller, snapshot, copy, focusR
 		return editor.actions.clipSourcePreview ? editor.actions.clipSourcePreview.trim(clip.id, changes) : editor.actions.clip.trim(clip.id, changes);
 	});
 	const setStart = (frames: number) => !moveBlocked && run(() => clip && editor.actions.clip.move(clip.id, presentation.tracks[0]!.id, frames, { exactFrame: true }));
-	const setFade = (side: 'in' | 'out', frames: number) => update(clip => ({ [side === 'in' ? 'fadeInFrames' : 'fadeOutFrames']: Math.min(clip.durationFrames, Math.max(0, frames)) }));
+	const setFade = (side: 'in' | 'out', frames: number) => update(clip => ({ [side === 'in' ? 'fadeInFrames' : 'fadeOutFrames']: clampUpperFirst(frames, 0, clip.durationFrames) }));
 	const reportFailure = (cause: unknown) => { runCommand(() => { throw cause; }); };
 	const enabled = !blocked;
 	const capabilities = snapshot.capabilities as { readonly audioEffects?: boolean } | undefined;

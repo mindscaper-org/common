@@ -23,6 +23,7 @@ import {
 	isMusicalAudioWarpClip,
 	normalizeAudioWarpRuntimeInputs,
 } from './audio-warp-runtime-authority.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export interface AudioWarpRuntimeProject {
 	readonly sampleRate: number;
@@ -174,7 +175,7 @@ export function audioWarpMinimumSourceSpanPerColumn(
 		const columnEnd = timelineStartFrame + frameCount * (column + 1) / columnCount;
 		const sourceStart = interpolatedAudioWarpSourceFrame(evaluator, columnStart);
 		const sourceEnd = interpolatedAudioWarpSourceFrame(evaluator, columnEnd);
-		minimum = Math.min(minimum, Math.max(0, sourceEnd - sourceStart));
+		minimum = clampUpperFirst(sourceEnd - sourceStart, 0, minimum);
 	}
 	return minimum;
 }

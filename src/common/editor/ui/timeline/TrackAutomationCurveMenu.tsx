@@ -11,6 +11,7 @@ import {
 	trackAutomationSegmentKinds,
 	type TrackAutomationSegmentKind,
 } from './track-automation-overlay-bezier.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export interface TrackAutomationCurveMenuState {
 	readonly x: number;
@@ -142,8 +143,8 @@ export function TrackAutomationCurveMenu({
 		className="audio-editor-track-automation-menu"
 		data-track-automation-interactive
 		style={{ position: 'fixed', zIndex: 'var(--flyout-z)', width: 152,
-			left: Math.max(2, Math.min(viewportWidth - 154, (bounds?.left ?? 0) + menu.x)),
-			top: Math.max(2, Math.min(viewportHeight - 154, (bounds?.top ?? bodyTop) + menu.y)) }}
+			left: clamp((bounds?.left ?? 0) + menu.x, 2, viewportWidth - 154),
+			top: clamp((bounds?.top ?? bodyTop) + menu.y, 2, viewportHeight - 154) }}
 		onClick={(event) => event.stopPropagation()}
 		onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); }}
 	>

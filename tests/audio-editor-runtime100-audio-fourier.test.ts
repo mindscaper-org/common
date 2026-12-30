@@ -5,9 +5,10 @@ import test from 'node:test';
 import { centeredPeriodicHannStftChannelV1, centeredPeriodicHannIstftChannelsV1 } from '../src/common/editor/assistance/internal/centered-periodic-hann-stft-v1.ts';
 import { fftRadixTwoFloat64V1 } from '../src/common/editor/assistance/internal/radix-two-fft-v1.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { byteViewOf } from '../src/common/foundation/data-view.ts';
 function digest(planes: readonly (Float32Array | Float64Array)[]): string {
 	const hash = createHash('sha256');
-	for (const plane of planes) hash.update(new Uint8Array(plane.buffer, plane.byteOffset, plane.byteLength));
+	for (const plane of planes) hash.update(byteViewOf(plane));
 	return hash.digest('hex');
 }
 function countScratch(operation: () => void): number {

@@ -13,6 +13,7 @@ import { Knob } from '@soundscaper/design-system/Knob';
 import { LabeledRadio } from '@soundscaper/design-system/LabeledRadio';
 import { NumberStepper } from '@soundscaper/design-system/NumberStepper';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export function GeneratorNumberField({ name, label, ariaLabel = label, value, min, max, step, disabled = false, onChange }) {
 	const inputRef = useRef(null);
@@ -26,7 +27,7 @@ export function GeneratorNumberField({ name, label, ariaLabel = label, value, mi
 		const handleBlur = () => {
 			const number = input.value.trim() ? Number(input.value) : Number.NaN;
 			setDraft(String(Number.isFinite(number)
-				? Math.max(min ?? -Infinity, Math.min(max ?? Infinity, number)) : valueRef.current));
+				? clamp(number, min ?? -Infinity, max ?? Infinity) : valueRef.current));
 		};
 		input.addEventListener('blur', handleBlur);
 		return () => input.removeEventListener('blur', handleBlur);

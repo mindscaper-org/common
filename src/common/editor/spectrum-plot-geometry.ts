@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
+
 const COLUMN_COUNT = 128;
 export const SPECTRUM_PLOT_COLUMN_WIDTH = 5;
 export const SPECTRUM_PLOT_WIDTH = (COLUMN_COUNT - 1) * SPECTRUM_PLOT_COLUMN_WIDTH;
@@ -11,7 +13,7 @@ export function createSpectrumPlotProjector(binCount: number): (readDb: (bin: nu
 	const ranges = Array.from({ length: COLUMN_COUNT }, (_, column) => {
 		const start = column === 0 ? 0 : Math.round(last ** ((column - .5) / (COLUMN_COUNT - 1)));
 		const end = column === COLUMN_COUNT - 1 ? binCount : Math.round(last ** ((column + .5) / (COLUMN_COUNT - 1)));
-		return { start, end: Math.min(binCount, Math.max(start + 1, end)) };
+		return { start, end: clampUpperFirst(end, start + 1, binCount) };
 	});
 	return readDb => ranges.map(({ start, end }) => {
 		let peakDb = -120;
