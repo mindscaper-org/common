@@ -5,7 +5,6 @@ import { VIDEO_MASK_MATTE_LIMITS_V1, type VideoMaskMatteGraphV1, type VideoMaskM
 import type { VideoMaskMatteRgbaInputV13 } from './video-mask-matte-rgba-v13.ts';
 import type { BrushMaskResourceV1 } from './imaging/brush-mask-resource-v1.ts';
 import { rasterizeCubicMaskPathsWork } from '../imaging/mask-path-raster.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Owning wrappers admit graph/body/frame authority and own every allocation.
  * Range sampling is separate from the unchanged byte coverage graph arithmetic. */
@@ -105,7 +104,7 @@ function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: '
 		const yProjection = ((y + 0.5) / height - start.y) * ny;
 		for (let x = 0; x < width; x++) {
 			const projection = (((x + 0.5) / width - start.x) * nx + yProjection) / normalization;
-			output[y * width + x] = Math.round(clampNumber(projection, 0, 1) * 255);
+			output[y * width + x] = Math.round(Math.max(0, Math.min(1, projection)) * 255);
 		}
 		if ((y + 1) % rowsPerChunk === 0 && y + 1 < height) yield;
 	}
@@ -114,7 +113,7 @@ function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: '
 
 function radialGradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'radial-gradient' }>, x: number, y: number): number {
 	const rho = Math.hypot((x - node.center.x) / node.radius.x, (y - node.center.y) / node.radius.y);
-	return Math.round(255 * clampNumber((1 - rho) / (1 - node.innerFraction), 0, 1));
+	return Math.round(255 * Math.max(0, Math.min(1, (1 - rho) / (1 - node.innerFraction))));
 }
 
 function* feather(source: Plane, width: number, height: number, radiusValue: number, allocate: (length: number) => Plane): Work {

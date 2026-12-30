@@ -47,6 +47,7 @@ const SOURCE_MODULES = new Map([
 	['common/editor/controller/clip-video/video-preview-frame-identity.ts', '../../src/common/editor/controller/clip-video/video-preview-frame-identity.ts'],
 	['common/editor/controller/clip-video/video-preview-target-pool.ts', '../../src/common/editor/controller/clip-video/video-preview-target-pool.ts'],
 	['common/foundation/closed-domain-value.ts', '../../src/common/foundation/closed-domain-value.ts'],
+	['common/foundation/number-clamp.ts', '../../src/common/foundation/number-clamp.ts'],
 	['common/editor/native-external-display.ts', '../../src/common/editor/native-external-display.ts'],
 	['common/editor/native-validation.ts', '../../src/common/editor/native-validation.ts'],
 	['common/editor/video-chroma-key.ts', '../../src/common/editor/video-chroma-key.ts'],
