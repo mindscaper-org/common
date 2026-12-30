@@ -43,6 +43,7 @@ import { standardEffectStateBytes } from '../first-party-effects/standard/select
 import { effectMessageHandler } from './effect-message-dispatch.ts';
 import { canRetainAdditionalAudacityState, isAdditionalContinuousAudacityEffect } from '../audacity-effects/live-update-geometry.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Rack effects whose processors accept a live parameter frame over their port. */
 const CONFIGURABLE_RACK_EFFECT_TYPES = new Set(['auto-tune', 'delay', 'bitcrusher', 'deesser', 'multiband-compressor']);
@@ -156,7 +157,7 @@ configureParametricEq(scope, targetId, effectId, params, options = {}) {
 	},
 
 auditionParametricEq(scope, targetId, effectId, bandId = null) {
-		if (bandId !== null && (typeof bandId !== 'string' || !bandId)) {
+		if (bandId !== null && (!isNonEmptyString(bandId))) {
 			throw new TypeError('A parametric EQ audition band ID must be a non-empty string or null.');
 		}
 		return postEffectMessage(this.graph, scope, targetId, effectId, {

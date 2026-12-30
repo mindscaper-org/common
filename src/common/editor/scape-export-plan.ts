@@ -34,6 +34,7 @@ import {
 } from './video-timing-asset.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 const AUDIO_ENCODING = 'audio-f32le-chunks-v1';
 const PLACEHOLDER_SHA256 = '0'.repeat(64);
@@ -501,7 +502,7 @@ function snapshotScapeExportRecord(value: Record<string, unknown>, label: string
 }
 
 function nonEmptyString(value: unknown, field: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${field} is required.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${field} is required.`);
 	return value;
 }
 

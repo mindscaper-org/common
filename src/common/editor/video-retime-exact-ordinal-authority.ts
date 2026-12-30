@@ -9,6 +9,7 @@ import {
 import type { BoundVideoSourceTimingView } from './video-source-timing-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Opaque capability shared by every candidate preview, export, and Retimer consumer. */
 export interface VideoRetimeExactOrdinalAuthority {
@@ -104,8 +105,8 @@ function pictureRequest(value: unknown): VideoRetimeExactPictureRequest {
 	if (!isSafeIntegerInRange(outputOrdinal, 0)) {
 		throw new RangeError('An exact picture outputOrdinal must be a non-negative safe integer.');
 	}
-	if (typeof clipId !== 'string' || clipId.length < 1 || clipId.length > 4_096
-		|| typeof sourceId !== 'string' || sourceId.length < 1 || sourceId.length > 4_096) {
+	if (!isNonEmptyString(clipId) || clipId.length > 4_096
+		|| !isNonEmptyString(sourceId) || sourceId.length > 4_096) {
 		throw new TypeError('An exact picture request requires bounded clip and source identities.');
 	}
 	return Object.freeze({ outputOrdinal: Number(outputOrdinal), clipId, sourceId });

@@ -23,6 +23,7 @@ import { MAXIMUM_VAMP_LABELS } from '../../vamp-analysis-labels.ts';
 import { vampMidiOutputKind } from '../../vamp-analysis-midi.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export interface VampAnalyzerDialogCopy {
 	readonly title: string;
@@ -181,7 +182,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 				program,
 				parameters: selectedAnalyzer.parameters.filter(({ id }) => program === null || Object.hasOwn(parameters, id)).map(({ id, name }) => {
 					const value = parameters[id];
-					if (typeof value !== 'string' || !value.trim()) throw new TypeError(`Enter a value for ${name}.`);
+					if (!isNonBlankString(value)) throw new TypeError(`Enter a value for ${name}.`);
 					return { id, value: Number(value) };
 				}),
 				scope: selectedScope,

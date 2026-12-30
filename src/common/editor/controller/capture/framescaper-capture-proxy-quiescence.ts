@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
+
 /**
  * The two captured-video proxy ports the editor composes synchronously.
  *
@@ -59,7 +61,7 @@ export function createFramescaperCaptureProxySaveQuiescence(
 		throw new TypeError('Captured proxy save quiescence requires the exact editor save ports.');
 	}
 	return async (projectId, signal) => {
-		if (typeof projectId !== 'string' || !projectId) {
+		if (!isNonEmptyString(projectId)) {
 			throw new TypeError('Captured proxy save quiescence requires a project ID.');
 		}
 		options.saves.suspendProject(projectId);

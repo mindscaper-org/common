@@ -20,6 +20,7 @@ import {
 } from './track-folder-ui-model.ts';
 import { VideoTrackRow } from './VideoTrackRow.jsx';
 import { resolveTrackAutomationCopy } from '../soundscaper-workflow-product-runtime.tsx';
+import { trimmedStringOr } from '../../../foundation/scalar-admission.ts';
 
 /**
  * The timeline's track rows, extracted verbatim from the workspace view so the
@@ -133,7 +134,7 @@ function TrackListViewSession({
 		&& run(() => trackFolderActions.moveNode(sequenceId, nodeId, parentFolderId, index));
 	const renameFolder = (folderId, name) => {
 		setEditingFolderId(null);
-		const trimmed = typeof name === 'string' ? name.trim() : '';
+		const trimmed = trimmedStringOr(name, '');
 		const current = plan.folderRows.find((candidate) => candidate.id === folderId);
 		if (!trimmed || trimmed === current?.name || mutationsBlocked) return;
 		run(() => trackFolderActions.rename(folderId, trimmed));

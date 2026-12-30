@@ -2,6 +2,7 @@
 
 import { type DeliveryReport } from './delivery-report.ts';
 import { portableFileStem } from './portable-file-stem.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /**
  * The saved form of a delivery report.
@@ -111,5 +112,5 @@ function sortedRecord(value: Readonly<Record<string, unknown>>): Record<string, 
 }
 
 function nonEmptyStringOrNull(value: unknown): string | null {
-	return typeof value === 'string' && value.trim() ? value.trim() : null;
+	return isNonBlankString(value) ? value.trim() : null;
 }

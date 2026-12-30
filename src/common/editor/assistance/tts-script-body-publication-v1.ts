@@ -12,7 +12,7 @@ import {
 	createAssistanceAssetReferenceV1,
 	type AssistanceTtsScriptAssetReferenceV1,
 } from './assistance-asset-reference-v1.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_TTS_SCRIPT_SCHEMA_VERSION_V1 = 1;
 export const ASSISTANCE_TTS_SCRIPT_MAXIMUM_TEXT_BYTES_V1 = 1_048_576;
@@ -125,7 +125,7 @@ export function createAssistanceTtsScriptBodyV1(value: unknown): Readonly<Assist
 		throw new RangeError('A TTS script body schema version is unsupported.');
 	}
 	const textValue = field(row, 'text', 'TTS script body');
-	if (typeof textValue !== 'string' || !textValue.trim()
+	if (!isNonBlankString(textValue)
 		|| UTF8.encode(textValue).byteLength > ASSISTANCE_TTS_SCRIPT_MAXIMUM_TEXT_BYTES_V1
 		|| /[\p{Cc}\p{Cf}]/u.test(textValue.replace(/\r\n|\n/gu, ''))) {
 		throw new TypeError('A TTS script must contain bounded plain text.');

@@ -6,6 +6,7 @@ import { multiplyDivideRationals, sampleFrameToVideoFrame } from '../timeline-ti
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Record<PropertyKey, unknown>;
 
@@ -443,7 +444,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		return descriptor.value;
 	}
 	function nonEmptyString(value: unknown, name: string): string {
-		if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+		if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 		return value;
 	}
 	function safeAdd(left: number, right: number, name: string): number {

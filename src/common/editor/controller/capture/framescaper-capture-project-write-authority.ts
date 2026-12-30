@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
+
 type MaybePromise<Value> = PromiseLike<Value> | Value;
 
 export interface FramescaperCaptureProjectLock {
@@ -151,7 +153,7 @@ function requireWriteFence(lock: FramescaperCaptureProjectLock, projectId: strin
 }
 
 function stableId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim() || value.length > 256
+	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError('Framescaper capture project ID is invalid.');
 	}

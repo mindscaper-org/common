@@ -12,7 +12,7 @@ import {
 	markOpfsOpenReleased,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
-import { isFiniteNumber, stringOr } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, stringOr, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
@@ -331,7 +331,7 @@ export class OpfsSyncWorkerRuntime {
 			this.#throwIfCancelled(requestIdValue);
 			const exact = request.exact === true;
 			const generation = request.generation;
-			if (generation !== undefined && (typeof generation !== 'string' || !generation)) {
+			if (generation !== undefined && (!isNonEmptyString(generation))) {
 				throw new TypeError('An OPFS write receipt is required for writer rollback.');
 			}
 			const removed = await removeOpfsFile(this.#directory!, path, {
@@ -428,7 +428,7 @@ function requestRecord(value: unknown): WorkerRequest {
 }
 
 function requestId(value: unknown): string {
-	if (typeof value !== 'string' || !value) throw new TypeError('An OPFS worker request id is required.');
+	if (!isNonEmptyString(value)) throw new TypeError('An OPFS worker request id is required.');
 	return value;
 }
 
@@ -450,7 +450,7 @@ function readMutationScope(value: unknown): readonly string[] | null {
 	if (!Array.isArray(value)) return null;
 	const scope: string[] = [];
 	for (const segment of value) {
-		if (typeof segment !== 'string' || !segment || segment === '.' || segment === '..'
+		if (!isNonEmptyString(segment) || segment === '.' || segment === '..'
 			|| segment.includes('/') || segment.includes('\\')) return null;
 		scope.push(segment);
 	}

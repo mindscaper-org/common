@@ -2,6 +2,7 @@
 
 import { snapshotInertJsonValue } from './inert-json-snapshot.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export const AUDACITY_41_NATIVE_STEP = 'Audacity41Step';
 
@@ -15,7 +16,7 @@ export function readAudacity41NativeStep(value: unknown): Audacity41NativeStep {
 	const names = ['command', 'macro', 'custom'].filter(key => Object.hasOwn(input, key));
 	const key = names[0];
 	const id = key === undefined ? undefined : input[key];
-	if (names.length !== 1 || typeof id !== 'string' || !id.trim() || id.length > 1_024 || /[\p{Cc}]/u.test(id)) {
+	if (names.length !== 1 || !isNonBlankString(id) || id.length > 1_024 || /[\p{Cc}]/u.test(id)) {
 		throw new TypeError('An Audacity macro step must have one command, macro reference, or custom identifier.');
 	}
 	if (key === 'macro') return Object.freeze({ macro: id });

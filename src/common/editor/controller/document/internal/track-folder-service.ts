@@ -9,6 +9,7 @@ import {
 import type { AudioEditorCommand, CommandObject } from '../../../commands/protocol.ts';
 import { createTrackNodeSpanResolverV12, resolveTrackNodeSpanV12, trackNodeLaneGroupsV12 } from '../../../track-hierarchy-mutation-v12.ts';
 import type { EditorControllerLifetime } from '../../shared/lifecycle.ts';
+import { isNonBlankString } from '../../../../foundation/scalar-admission.ts';
 
 type RuntimeValue = string | number | boolean | null | undefined;
 
@@ -81,7 +82,7 @@ export function createTrackFolderService(
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 	};
 	const folderName = (name: RuntimeValue): string => {
-		if (typeof name === 'string' && name.trim()) return name;
+		if (isNonBlankString(name)) return name;
 		const count = project().trackFolders?.length ?? 0;
 		return dependencies.defaultFolderName?.(count + 1) ?? `Folder ${count + 1}`;
 	};

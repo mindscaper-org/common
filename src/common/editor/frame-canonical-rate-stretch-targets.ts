@@ -15,6 +15,7 @@ import {
 } from './frame-canonical-trim-planning.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface FrameCanonicalRateStretchTargets {
 	readonly participants: readonly FrameCanonicalTrimParticipant[];
@@ -133,5 +134,5 @@ function assertLinkedPresentation(
 }
 
 function relationId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

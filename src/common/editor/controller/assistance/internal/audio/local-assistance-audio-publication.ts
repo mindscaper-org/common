@@ -31,6 +31,7 @@ import {
 } from './local-assistance-audio-result-custody.ts';
 import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type DeriveSourceProvenance = typeof import('../../../../source-provenance-derivation.ts')['deriveSourceProvenance'];
 
@@ -439,7 +440,7 @@ function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelect
 }
 
 function uniqueId(value: unknown, occupied: Set<string>): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256 || occupied.has(value)) {
+	if (!isNonEmptyString(value) || value.length > 256 || occupied.has(value)) {
 		throw new RangeError('Assistance audio publication received a colliding stable ID.');
 	}
 	occupied.add(value);

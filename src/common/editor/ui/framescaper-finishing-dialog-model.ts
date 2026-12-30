@@ -248,7 +248,7 @@ function indexed(
 	const result = new Map<string, Record<string, unknown>>();
 	for (const value of values) {
 		const id = value[entry.identity];
-		if (typeof id !== 'string' || !id) throw new TypeError(`${entry.field}.${entry.identity} is required.`);
+		if (!isNonEmptyString(id)) throw new TypeError(`${entry.field}.${entry.identity} is required.`);
 		if (result.has(id)) throw new RangeError(`${entry.field} identity ${id} is duplicated.`);
 		result.set(id, value);
 	}

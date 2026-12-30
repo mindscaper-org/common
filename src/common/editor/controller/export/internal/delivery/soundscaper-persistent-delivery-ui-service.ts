@@ -20,6 +20,7 @@ import {
 } from '../../../../soundscaper-persistent-delivery-plan-v1.ts';
 import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export type SoundscaperPersistentDeliveryVisibleState =
 	| 'queued' | 'running' | 'waiting-for-project' | 'needs-authorization'
@@ -471,7 +472,7 @@ function definedValue(value: unknown, label: string): unknown {
 }
 
 function text(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value || new TextEncoder().encode(value).byteLength > 1_024) {
+	if (!isNonEmptyString(value) || new TextEncoder().encode(value).byteLength > 1_024) {
 		throw new TypeError(`The persistent delivery ${label} is invalid.`);
 	}
 	return value;

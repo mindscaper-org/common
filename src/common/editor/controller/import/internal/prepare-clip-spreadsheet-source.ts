@@ -6,6 +6,7 @@ import { createProjectImportService } from './project-import-service.ts';
 import type { ProjectImportRuntime } from './project-import-runtime.ts';
 import { resolveMediaImportVideoRoute } from './media-import-video-route.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../../../../foundation/scalar-admission.ts';
 
 export interface ClipSpreadsheetSourcePreparationOptions {
 	readonly signal: AbortSignal;
@@ -71,7 +72,7 @@ function flattenCommands(command: AudioEditorCommand): Exclude<AudioEditorComman
 
 function preparedSource(source: CommandObject): ClipSpreadsheetInsertSource {
 	const { id, name, sampleRate, frameCount, channelCount, kind } = source;
-	if (typeof id !== 'string' || !id.trim() || typeof name !== 'string' || !name.trim()
+	if (!isNonBlankString(id) || !isNonBlankString(name)
 		|| !positiveInteger(sampleRate) || !positiveInteger(frameCount) || !positiveInteger(channelCount)
 		|| (kind !== undefined && kind !== 'audio')) {
 		throw new RangeError('Audio source preparation requires exactly one valid audio source.');

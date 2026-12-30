@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createRecoveringOnlineFetch, readOnlineMutationAcknowledgment } from '../../online-request-recovery.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export type FreesoundPublishLicense = 'cc0' | 'cc-by' | 'cc-by-nc';
 export type FreesoundOAuthPlatform = 'web' | 'desktop';
@@ -457,7 +458,7 @@ function requiredText(value: unknown, label: string, maximum: number): string {
 }
 
 function assertBoundedText(value: unknown, label: string, maximum: number): asserts value is string {
-	if (typeof value !== 'string' || !value.trim() || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`A valid ${label} is required.`);
 	}
 }

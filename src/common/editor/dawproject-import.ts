@@ -16,6 +16,7 @@ import {
 	type XmlElement,
 } from './dawproject-xml.ts';
 import { normalizeEntryPath, type DawprojectMetadataIssue } from './dawproject-format.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /**
  * The reading half of DAWproject, part one: `project.xml` and `metadata.xml`
@@ -121,7 +122,7 @@ function parseDawprojectDocumentInput(projectXml: string, metadataXml?: string |
 	options: Readonly<{ maximumBytes?: number; onMetadataIssue?: (issue: DawprojectMetadataIssue) => void }> = {}): DawprojectDocument {
 	const limits = { ...DAWPROJECT_XML_LIMITS, maximumBytes: options.maximumBytes ?? DAWPROJECT_XML_LIMITS.maximumBytes };
 	const root = parseXmlDocument(projectXml, limits);
-	if (typeof metadataXml !== 'string' || !metadataXml.trim()) return parseDawprojectProjectElement(root);
+	if (!isNonBlankString(metadataXml)) return parseDawprojectProjectElement(root);
 	const metadata = parseXmlDocumentResult(metadataXml, limits, { preserveTextWhitespace: true });
 	if (metadata.error) {
 		if (!options.onMetadataIssue) throw metadata.error;

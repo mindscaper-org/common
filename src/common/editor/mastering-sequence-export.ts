@@ -11,6 +11,7 @@ import { masteringSequenceRegionViews } from './mastering-sequence-regions.ts';
 import type { MasteringSequenceV23 } from './mastering-sequence.ts';
 import type { RuntimeTimelineAnnotationProject } from './runtime-timeline-annotation-projection.ts';
 import type { RiffMarkerInput } from './riff-markers.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * Resolving a mastering sequence into the parts an export plan is built from.
@@ -58,7 +59,7 @@ export function resolveMasteringSequenceExport(
 ): MasteringSequenceExportDelivery | null {
 	const requestedId = request.masteringSequenceId;
 	if (requestedId == null) return null;
-	if (typeof requestedId !== 'string' || requestedId === '') {
+	if (!isNonEmptyString(requestedId)) {
 		throw new TypeError('A mastering sequence delivery requires the sequence id.');
 	}
 	if (request.mode !== 'mix') {

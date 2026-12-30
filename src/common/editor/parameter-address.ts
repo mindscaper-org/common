@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type StripRef =
 	| Readonly<{ kind: 'track'; id: string }>
@@ -174,7 +175,7 @@ function closed(value: UnknownRecord, allowed: readonly string[], name: string):
 function stableId(value: unknown, name: string): string {
 	// Existing project schemas admit every non-empty JavaScript string as an ID.
 	// Parameter addressing must not introduce a narrower compatibility boundary.
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError(`A stable ${name} ID is required.`);
 	}
 	return value;

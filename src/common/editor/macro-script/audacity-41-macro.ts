@@ -16,7 +16,7 @@ import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
 import { createStableId } from '../project.js';
 import { createAudacityMacroPresetStep, formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Scalar = string | number | boolean;
@@ -114,7 +114,7 @@ export function parseAudacity41Macro(text: string, options: { idFactory?: (prefi
 	});
 	const effects = drafts.map((draft, index) => {
 		const id = options.idFactory?.('effect', index) ?? String(createStableId('effect'));
-		if (typeof id !== 'string' || !id || id.length > 1024) throw new RangeError('Every macro step needs a bounded stable string ID.');
+		if (!isNonEmptyString(id) || id.length > 1024) throw new RangeError('Every macro step needs a bounded stable string ID.');
 		return isMacroCommandStep(draft) ? createMacroCommandStep(draft.command, { ...draft, id }) : normalizeEffectMacroStep({ ...draft, id });
 	});
 	if (new Set(effects.map(step => step.id)).size !== effects.length) throw new RangeError('The macro has duplicate step IDs.');
@@ -199,7 +199,7 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function macroName(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim() || value.length > MAX_NAME || /[\p{Cc}]/u.test(value)) {
+	if (!isNonBlankString(value) || value.length > MAX_NAME || /[\p{Cc}]/u.test(value)) {
 		throw new TypeError('An Audacity macro must have a valid name.');
 	}
 	return value.trim();

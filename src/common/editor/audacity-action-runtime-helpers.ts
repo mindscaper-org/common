@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { stepAudioEditorSnappedFrame } from './snap-grid.js';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const AUDACITY_SHORT_SEEK_SECONDS = 1;
 const AUDACITY_LONG_SEEK_SECONDS = 15;
@@ -120,7 +121,7 @@ export function createAudacityDeferredProjectActions(controller: DeferredProject
 		if (disposed) return null;
 		try {
 			const id = controller.getSnapshot().project?.id;
-			if (typeof id !== 'string' || !id) return null;
+			if (!isNonEmptyString(id)) return null;
 			if (!controller.captureProjectGeneration) return { id, generation: null };
 			const token = controller.captureProjectGeneration();
 			if (!token || typeof token !== 'object' || !('projectId' in token) || token.projectId !== id

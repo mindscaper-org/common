@@ -4,6 +4,7 @@ import { MUSESCORE_ICON_CODES } from './audacity-iconcodes.js';
 import { isCustomToolbarButtonImage } from './custom-toolbar-button-image.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export interface CustomToolbarButton {
 	readonly id: string;
@@ -51,7 +52,7 @@ function buttonString(button: object, field: keyof CustomToolbarButton, path: st
 		throw new TypeError(`${path}.${field} must be an enumerable data property.`);
 	}
 	const value: unknown = descriptor.value;
-	if (typeof value !== 'string' || !value.trim()) {
+	if (!isNonBlankString(value)) {
 		throw new TypeError(`${path}.${field} must be a non-empty string.`);
 	}
 	return value.trim();

@@ -24,6 +24,7 @@ import {
 	resolvePlatformDeliveryAvailability,
 	resolvePlatformDeliveryPlanOptions,
 } from '../platform-delivery-presets.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /**
  * Translation between the export dialog's flat string settings and the typed
@@ -182,7 +183,7 @@ export function statedVideoQuality(
 	settings: Readonly<Record<string, unknown>> | undefined,
 ): string | null {
 	const quality = settings?.videoQuality;
-	if (typeof quality !== 'string' || !quality || quality === VIDEO_QUALITY_DEFAULT) return null;
+	if (!isNonEmptyString(quality) || quality === VIDEO_QUALITY_DEFAULT) return null;
 	return quality;
 }
 
@@ -276,7 +277,7 @@ export function statedVideoCaptions(
 	burnInOnly = false,
 ): Readonly<Record<string, unknown>> | null {
 	const trackId = settings?.captionTrackId;
-	if (typeof trackId !== 'string' || !trackId) return null;
+	if (!isNonEmptyString(trackId)) return null;
 	if (burnInOnly) return Object.freeze({ trackId, mux: false, sidecar: null, burnIn: true });
 	const delivery = String(settings?.captionDelivery ?? 'mux');
 	const mux = delivery === 'mux' || delivery.startsWith('mux+');
@@ -299,7 +300,7 @@ export function statedVideoAudioLayout(
 	settings: Readonly<Record<string, unknown>> | undefined,
 ): string | null {
 	const layout = settings?.videoAudioLayout;
-	if (typeof layout !== 'string' || !layout || layout === AUDIO_LAYOUT_DEFAULT) return null;
+	if (!isNonEmptyString(layout) || layout === AUDIO_LAYOUT_DEFAULT) return null;
 	return layout;
 }
 
@@ -334,7 +335,7 @@ export function statedVideoCanvas(
 		stated.size = Object.freeze({ width, height });
 	}
 	// A target can begin at cover; choosing contain must then state the change.
-	if (typeof fit === 'string' && fit && (fit !== CANVAS_FIT_DEFAULT
+	if (isNonEmptyString(fit) && (fit !== CANVAS_FIT_DEFAULT
 		|| (targetCanvas?.fit && targetCanvas.fit !== fit))) stated.fit = fit;
 	// Typed names resolve to their broadcast rates; an imported preset retains
 	// its exact value until the operator edits this field.
@@ -343,7 +344,7 @@ export function statedVideoCanvas(
 		&& settings?.canvasFrameRate === videoDeliveryFrameRateLabel(importedRate)
 		? importedRate : resolveVideoDeliveryFrameRate(settings?.canvasFrameRate);
 	if (statedRate !== null) stated.frameRate = statedRate;
-	if (typeof backgroundColor === 'string' && backgroundColor) stated.backgroundColor = backgroundColor;
+	if (isNonEmptyString(backgroundColor)) stated.backgroundColor = backgroundColor;
 	for (const [key, dialogKey] of Object.entries(VIDEO_CANVAS_LIMIT_KEYS)) {
 		const value = settings?.[dialogKey];
 		if (value != null && value !== '') stated[key] = value;
@@ -407,7 +408,7 @@ export function dialogFormatFromPreset(preset: DeliveryPreset): string {
  */
 function impliedBitRateMode(settings: Readonly<Record<string, unknown>> | undefined): string {
 	const mode = settings?.bitRateMode;
-	if (typeof mode === 'string' && mode) return mode;
+	if (isNonEmptyString(mode)) return mode;
 	return settings?.bitRate == null ? 'preset' : 'constant';
 }
 

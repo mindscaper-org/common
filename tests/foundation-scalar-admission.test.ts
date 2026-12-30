@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { finiteNumberOr, isFiniteNumber, isNonEmptyString, stringOr } from '../src/common/foundation/scalar-admission.ts';
+import {
+	booleanOr, finiteNumberOr, isFiniteNumber, isNonBlankString, isNonEmptyString, stringOr, trimmedStringOr,
+} from '../src/common/foundation/scalar-admission.ts';
 
 test('finite number admission preserves signed zero and avoids coercion', () => {
 	const numbers = [-0, 0, Number.MIN_VALUE, -Number.MAX_VALUE];
@@ -55,4 +57,30 @@ test('string fallbacks retain empty and untrimmed text', () => {
 	for (const value of [undefined, 1, [], { toString() { throw new Error('coercion'); } }]) {
 		assert.equal(stringOr(value, null), null);
 	}
+});
+
+
+test('Boolean fallbacks preserve explicit false and only accept Boolean primitives', () => {
+	const fallback = Object.freeze({ reason: 'invalid' });
+	assert.equal(booleanOr(false, fallback), false);
+	assert.equal(booleanOr(true, fallback), true);
+	for (const value of [0, 'true', [], undefined, null, Object(false)]) {
+		assert.equal(booleanOr(value, fallback), fallback);
+	}
+});
+
+test('trimmed fallbacks preserve blank strings and never coerce other values', () => {
+	const withSideEffects = { toString() { throw new Error('Value must be checked without coercion.'); } };
+	assert.equal(trimmedStringOr(' \u00a0text\t ', null), 'text');
+	assert.equal(trimmedStringOr('\n \t', 'fallback'), '');
+	assert.equal(trimmedStringOr(withSideEffects, null), null);
+});
+
+test('nonblank admission accepts text with surrounding whitespace and rejects whitespace alone', () => {
+	const inputs = ['', '\u00a0\t', ' word ', '\u0000', undefined, null, ['word'], Object('word')];
+	assert.deepEqual(inputs.filter(isNonBlankString), [' word ', '\u0000']);
+	const whitespace = '\u00a0';
+	assert.ok(isNonEmptyString(whitespace));
+	if (isNonBlankString(whitespace)) assert.fail('Whitespace alone is blank.');
+	assert.equal(whitespace.length, 1);
 });

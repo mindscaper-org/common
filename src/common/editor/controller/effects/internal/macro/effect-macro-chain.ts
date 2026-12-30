@@ -22,6 +22,7 @@ import { independentTrackEffectParams } from '../independent-track-effect-params
 import { composeMacroSpectralResult, macroStepUsesSpectralSelection, type MacroSpectralSelection } from './macro-spectral-context.ts';
 import { macroRackHistoryFrames, prependMacroRackHistory } from './macro-rack-history.ts';
 import { isRecordValue as isRecord } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 const selectionEffectDefinitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as
 	Readonly<Record<string, SelectionEffectDefinition | undefined>>;
@@ -219,7 +220,7 @@ export function createEffectMacroChainRunner<Buffer = MacroRenderBuffer>(runtime
 		const controlWidths = new Map<string, number>();
 		const sourceBuffers = new Map([[sourceId, buffer]]);
 		const controlIds = new Set(steps.filter(step => step.type === 'audacity-auto-duck')
-			.map(step => step.context?.controlTrackId).filter((id): id is string => typeof id === 'string' && Boolean(id)));
+			.map(step => step.context?.controlTrackId).filter((id): id is string => isNonEmptyString(id)));
 		for (const controlTrackId of controlIds) {
 			const controlTarget = { ...target, startFrame: target.startFrame - historyFrames, endFrame: target.startFrame + frames };
 			const control = runtime.renderControlTrackRange

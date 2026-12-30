@@ -5,6 +5,7 @@ import { inspectAiffBlobPcm, createAiffBlobPcmChunkReader } from './aiff-pcm-chu
 import { inspectWavBlobPcm } from './wav-import.js';
 import { createWavBlobPcmChunkReader, type WavBlobPcmSource } from './wav-pcm-chunk-reader.ts';
 import { ascii, readBlobBytes } from './wav-import-io.ts';
+import { trimmedStringOr } from '../foundation/scalar-admission.ts';
 
 const CHUNK_FRAMES = 4096;
 
@@ -28,7 +29,7 @@ interface LegacyAliasReadOptions {
 }
 
 export function readLegacyAliasRange(name: unknown, start: unknown, length: unknown, channel: unknown): AliasRange {
-	const filename = typeof name === 'string' ? name.trim() : '';
+	const filename = trimmedStringOr(name, '');
 	const startFrame = aliasInteger(start);
 	const frameCount = aliasInteger(length);
 	const channelIndex = aliasInteger(channel);

@@ -25,6 +25,7 @@ import {
 import type { AssistanceSelectionFence } from '../../../assistance/proposal-session.ts';
 import type { VideoExportOriginalStore } from '../../export/video-export-original-loader.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export type LocalAssistanceSelectedVideoStore = VideoExportOriginalStore;
 
@@ -81,7 +82,7 @@ function videoPreparation(dependencies: LocalAssistanceSelectedPreparationDepend
 }
 
 function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string | null): string | null {
-	if (typeof selectedId !== 'string' || selectedId.length < 1 || !isNonArrayObject(projectValue)) return selectedId;
+	if (!isNonEmptyString(selectedId) || !isNonArrayObject(projectValue)) return selectedId;
 	const clipsValue = (projectValue as Readonly<Record<string, unknown>>).clips;
 	if (!Array.isArray(clipsValue)) return selectedId;
 	const clips = clipsValue.filter((candidate): candidate is Readonly<Record<string, unknown>> => (
@@ -90,7 +91,7 @@ function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string |
 	const selected = clips.filter(({ id }) => id === selectedId);
 	if (selected.length !== 1 || selected[0]!.kind !== 'video') return selectedId;
 	const linkId = selected[0]!.avLinkId;
-	if (typeof linkId !== 'string' || linkId.length < 1) return selectedId;
+	if (!isNonEmptyString(linkId)) return selectedId;
 	const linked = clips.filter(({ kind, avLinkId }) => kind === 'audio' && avLinkId === linkId);
 	return linked.length === 1 && typeof linked[0]!.id === 'string' ? linked[0]!.id : selectedId;
 }

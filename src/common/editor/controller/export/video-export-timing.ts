@@ -17,6 +17,7 @@ import type { VideoTimingAssetReference } from '../../video-timing-asset.ts';
 import { createVideoExportTimingMap } from '../../video-export-timing-map.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type ProjectLookup = (project: unknown, id: string) => unknown;
@@ -167,7 +168,7 @@ function selectVisibleVideoSources(
 		const track = record(trackValue, 'video export track');
 		if (!visibleVideoTrack(track) || !Array.isArray(track.clipIds)) continue;
 		for (const clipId of track.clipIds) {
-			if (typeof clipId !== 'string' || !clipId || (contributingClipIds && !contributingClipIds.has(clipId))) continue;
+			if (!isNonEmptyString(clipId) || (contributingClipIds && !contributingClipIds.has(clipId))) continue;
 			const clipValue = dependencies.findClip(project, clipId);
 			if (!clipValue || typeof clipValue !== 'object') continue;
 			const clip = record(clipValue, 'video export clip');
@@ -243,7 +244,7 @@ function stringValue(value: unknown): string | undefined {
 }
 
 function stringId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
 	}
 	return value;

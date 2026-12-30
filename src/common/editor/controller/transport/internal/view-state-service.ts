@@ -6,6 +6,7 @@ import { takeCompContentRange } from '../../../take-comp-content-range.ts';
 import { AUDIO_EDITOR_MIN_PIXELS_PER_SECOND } from '../../../timeline-zoom-limits.ts';
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts'; import type { ControllerTransportMeters, ControllerTransportState } from '../transport-state.ts';
 import { clamp } from '../../../../foundation/number-clamp.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export interface ViewStateTrack {
 	readonly id: string;
@@ -87,7 +88,7 @@ export function createViewStateService<Project extends ViewStateProject = ViewSt
 	}
 
 	function updateTransportState(value: unknown) {
-		const nextTransportState = typeof value === 'string' && value ? value : 'stopped';
+		const nextTransportState = isNonEmptyString(value) ? value : 'stopped';
 		// The finite backing timeline can finish while microphone capture continues.
 		if (state.recorder && !['recording', 'paused-recording'].includes(nextTransportState)) return;
 		const previousTransportState = state.transportState;

@@ -25,7 +25,7 @@ import type {
 	PreparedAudioWarpPlayback,
 } from './runtime-types.ts';
 import type { EngineProject } from './types.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, booleanOr } from '../../foundation/scalar-admission.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
@@ -459,7 +459,7 @@ function nullableNumberOption(value: unknown): number | null | undefined {
 }
 
 function booleanOption(value: unknown): boolean | undefined {
-	return typeof value === 'boolean' ? value : undefined;
+	return booleanOr(value, undefined);
 }
 
 function boundedChunkFrames(value: unknown): number {

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
+import { isNonEmptyArray } from '../../foundation/array-admission.ts';
 
 /**
  * The checkbox matrix behind Audacity's custom channel mapping.
@@ -123,7 +124,7 @@ export function serializeExportChannelMatrix(
 function readOutputChannels(value: unknown): readonly unknown[] | null {
 	const parsed = typeof value === 'string' ? parseJson(value) : value;
 	const channels = Array.isArray(parsed) ? parsed : (parsed as DataRecord | null)?.channels;
-	return Array.isArray(channels) && channels.length > 0 ? channels : null;
+	return isNonEmptyArray(channels) ? channels : null;
 }
 
 function parseJson(text: string): unknown {

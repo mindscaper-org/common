@@ -18,6 +18,7 @@ import type {
 } from '../../../source/playback-project-service.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type AudioRenderedFallbackDeliveryService = Pick<PlaybackProjectService, 'projectForAudioRenderedFallbackDelivery'>;
 
@@ -166,7 +167,7 @@ export function assertAudioRenderedFallbackProjection(
 		// render reads that source out of the delivered project like any other. Only a
 		// root the delivered project cannot supply is evidence of a lost projection.
 		for (const sourceId of requiredSourceIds as readonly unknown[]) {
-			if (typeof sourceId !== 'string' || !sourceId) {
+			if (!isNonEmptyString(sourceId)) {
 				throw new TypeError('Inactive audio rendered-fallback delivery retained an invalid source root.');
 			}
 			audioSourceDescriptor(project, sourceId);

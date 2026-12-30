@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 /** Retryable ownership for native Guided jobs whose custody has not acknowledged release. */
 
 export interface LocalAssistanceGuidedCustodyReleaseTracker {
@@ -54,7 +56,7 @@ export function createLocalAssistanceGuidedCustodyReleaseTracker(
 }
 
 function identifier(value: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError('Guided custody release requires one bounded job ID.');
 	}
 	return value;

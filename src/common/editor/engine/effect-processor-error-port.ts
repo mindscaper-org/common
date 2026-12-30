@@ -10,6 +10,7 @@
 // than replacing it.
 
 import type { UnknownRecord } from './types.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface EffectProcessorErrorMessages {
 	/** Reported when the processor named no failure of its own. */
@@ -47,7 +48,7 @@ export function effectProcessorErrorContext(
 	return {
 		scope,
 		targetId: scope === 'master' || target.targetId == null ? null : String(target.targetId),
-		effectId: typeof effectId === 'string' && effectId ? effectId : null,
+		effectId: isNonEmptyString(effectId) ? effectId : null,
 		...messages,
 	};
 }

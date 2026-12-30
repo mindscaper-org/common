@@ -5,6 +5,7 @@ import { decodeLabelInputText } from '../label-input-text.ts';
 import { raceAbortableRead } from '../../foundation/abort-race.ts';
 import { decodeCaptionXmlFile } from './caption-xml-file-text.ts';
 import { withFramescaperSidecarFile, type FramescaperSidecarFileReader } from './framescaper-sidecar-file.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export interface FramescaperCaptionFileService extends FramescaperSidecarFileReader {
 	readonly isDesktop?: boolean;
@@ -120,7 +121,7 @@ export async function saveFramescaperCaptionSidecarFile(input: Readonly<{
 
 function fileBodyName(value: Blob): string {
 	const name = (value as Blob & Readonly<{ name?: unknown }>).name;
-	if (typeof name !== 'string' || !name.trim()) {
+	if (!isNonBlankString(name)) {
 		throw new TypeError('The caption sidecar file name is unavailable.');
 	}
 	return name.trim();

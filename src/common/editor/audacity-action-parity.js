@@ -31,6 +31,7 @@ import {
 	audioEditorPrimaryShortcut,
 } from './audacity-shortcut-bindings.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const AUDACITY_ACTION_SOURCE = deepFreeze({
 	version: '4.0.0',
@@ -89,7 +90,7 @@ export function evaluateAudacityEnableWhen(enableWhen, context = {}) {
 }
 
 function evaluateResolvedPredicate(enableWhen, resolvedContext, readPredicates = resolvePredicates) {
-	if (typeof enableWhen !== 'string' || !enableWhen) throw new TypeError('An Audacity enableWhen predicate is required.');
+	if (!isNonEmptyString(enableWhen)) throw new TypeError('An Audacity enableWhen predicate is required.');
 	const override = resolvedContext?.predicates?.[enableWhen];
 	if (typeof override === 'boolean') return override;
 	const predicates = readPredicates(resolvedContext);
@@ -349,7 +350,7 @@ function decorateMenuItem(item, options) {
 }
 
 function matchAudacityAction(id) {
-	if (typeof id !== 'string' || !id) return null;
+	if (!isNonEmptyString(id)) return null;
 	const resolvedId = resolveAudacityActionId(id);
 	const exact = Object.hasOwn(AUDACITY_ACTION_MANIFEST, resolvedId) ? AUDACITY_ACTION_MANIFEST[resolvedId] : undefined;
 	if (exact) return { definition: exact, dynamic: exact.id.includes('%1'), template: true, valid: true, parameters: [] };

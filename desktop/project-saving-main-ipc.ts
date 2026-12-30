@@ -4,6 +4,7 @@ import type { ProjectFileAssociations } from './project-file-associations.ts';
 import type { ExactOriginalFileIdentity } from './original-file-identity.ts';
 import type { ResolvedScapeFile } from './scape-file-references.ts';
 import type { TemporaryProjectStorage } from './temporary-project-storage.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 interface ScapeReads {
 	resolve(id: string, owner: object): Promise<{ path: string; identity: ExactOriginalFileIdentity } | null>;
@@ -68,7 +69,7 @@ export function registerProjectSavingIpc(d: Options): void {
 	});
 }
 function text(value: unknown, maximum: number): string {
-	if (typeof value !== 'string' || !value || value.length > maximum || value.includes('\0')) throw new TypeError('Invalid project saving request');
+	if (!isNonEmptyString(value) || value.length > maximum || value.includes('\0')) throw new TypeError('Invalid project saving request');
 	return value;
 }
 function opaque(value: unknown, length: number): string {

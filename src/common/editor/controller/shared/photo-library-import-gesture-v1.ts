@@ -5,6 +5,7 @@ import type { PhotoLibraryImportSettingsV1 } from '../../photo-library-import-se
 import type { PhotoLibraryImportItemV1 } from '../../photo-library-session-port-v1.ts';
 import type { PhotoLibraryDevelopPresetReadV1 } from '../../photo-library-develop-presets-port-v1.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 const METADATA_FIELDS = ['title', 'caption', 'creator', 'copyright', 'location'] as const;
 
@@ -51,7 +52,7 @@ export function createPhotoLibraryImportCollectorV1(sourceNames: readonly string
 			throw new TypeError('Import receipt does not match its selected source.');
 		}
 		const status = field(source, 'status', 'Import receipt'), photoId = field(source, 'photoId', 'Import receipt');
-		if ((status !== 'imported' && status !== 'failed') || (status === 'imported' ? typeof photoId !== 'string' || photoId.length === 0 || photoId.length > 128 : photoId !== null)) {
+		if ((status !== 'imported' && status !== 'failed') || (status === 'imported' ? !isNonEmptyString(photoId) || photoId.length > 128 : photoId !== null)) {
 			throw new TypeError('Import receipt has an invalid publication identity.');
 		}
 		const reusedOriginal = field(source, 'reusedOriginal', 'Import receipt'), hasMetadataNotices = field(source, 'hasMetadataNotices', 'Import receipt');

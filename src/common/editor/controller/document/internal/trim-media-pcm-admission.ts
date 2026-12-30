@@ -6,6 +6,7 @@ import { SOURCE_CHUNK_FRAMES } from '../../../source-pcm-contract.ts';
 import { collectTrackPlaylistSourceIds } from '../../../track-playlist-media.ts';
 import type { TrimMediaSourcePlan } from '../../../trim-media-plan.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyArray } from '../../../../foundation/array-admission.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -71,7 +72,7 @@ function hasAudioProcessing(project: Data): boolean {
 }
 
 function hasEntries(value: unknown): boolean {
-	return Array.isArray(value) && value.length > 0;
+	return isNonEmptyArray(value);
 }
 
 function ordinaryFileProvenance(value: unknown): boolean {

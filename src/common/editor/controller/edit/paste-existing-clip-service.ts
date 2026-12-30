@@ -28,6 +28,7 @@ import { loadSourceProvenanceDerivation } from '../../source-provenance-derivati
 import { createPasteProjectLookup, type PasteProjectLookup } from './internal/paste-project-lookup.ts';
 import { createPasteNativeSourceSampler } from './internal/paste-native-source-sampler.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type RenderReplaceCommand = Extract<AudioEditorCommand, { readonly type: 'clip/render-replace-many' }>;
 type LiftDeleteCommand = Extract<AudioEditorCommand, { readonly type: 'range/lift-delete' }>;
@@ -535,6 +536,6 @@ function safeFrame(value: unknown, name: string): number {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }

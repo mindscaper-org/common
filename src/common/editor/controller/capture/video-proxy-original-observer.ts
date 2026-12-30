@@ -36,6 +36,7 @@ import {
 	rememberLinkedVideoOriginalGeneration,
 } from '../clip-video/linked-video-original-generation.ts';
 import { createAbortError } from '../../../foundation/abort-error.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -199,7 +200,7 @@ function assertRequestedIdentity(
 }
 
 function nonEmpty(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError(`A video proxy original ${name} is required.`);
 	}
 	return value;

@@ -8,6 +8,7 @@ import {
 import { canonicalStripRefKey, normalizeStripRef } from '../parameter-address.ts';
 import type { StripRef } from '../parameter-address.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface StripChannelMeterSnapshot {
 	readonly label: string;
@@ -246,7 +247,7 @@ function boundedInteger(value: unknown, name: string, minimum: number, maximum: 
 }
 
 function stableLabel(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 32 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 32 || value.trim() !== value) {
 		throw new RangeError(`${name} must contain 1 through 32 canonical characters.`);
 	}
 	return value;

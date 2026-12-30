@@ -8,6 +8,7 @@ import {
 } from './runtime.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const REVIEWED_EFFECT_WORKER_REQUEST = 'reviewed-effect-process/v1' as const;
 export const REVIEWED_EFFECT_WORKER_PREPARE = 'reviewed-effect-prepare/v1' as const;
@@ -139,7 +140,7 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): 
 }
 
 function boundedRequestId(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 160 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 160 || value.trim() !== value) {
 		throw reviewedEffectError('WORKER_PROTOCOL', 'A bounded reviewed effect worker request id is required.');
 	}
 	return value;

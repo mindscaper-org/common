@@ -7,6 +7,7 @@ import { snapshotCanonicalRgba8V1 } from './pixel-frame-canonical-rgba8-v1.ts';
 import type { FramescaperBrowserNativeImageDecodeSessionV1, OpenFramescaperBrowserNativeImageV1 } from '../timeline-image-native-decode-v1.ts';
 import type { StaticImageSourceAdmissionV1 } from './static-image-source-admission-v1.ts';
 import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Product photo admission wraps the existing shared native decoder, without owning a raster implementation. */
 export function createStaticImageNativePortV1(admission: StaticImageSourceAdmissionV1, orientation: number,
@@ -32,7 +33,7 @@ export function createStaticImageNativePortV1(admission: StaticImageSourceAdmiss
 			if (field('topology') !== 'single' || field('frameCount') !== 1) throw new RangeError('A photo requires exactly one static frame.');
 			if (field('width') !== width || field('height') !== height) throw new RangeError('Oriented photo dimensions disagree with its source header.');
 			const runtimeVersion = field('runtimeVersion');
-			if (typeof runtimeVersion !== 'string' || runtimeVersion.length < 1 || runtimeVersion.length > 128) throw new TypeError('Photo decoder requires a bounded runtime version.');
+			if (!isNonEmptyString(runtimeVersion) || runtimeVersion.length > 128) throw new TypeError('Photo decoder requires a bounded runtime version.');
 			return Object.freeze({ metadata: Object.freeze({ width, height, frameCount: 1, topology: 'single' as const, runtimeVersion }),
 				async decodeFrame(frameIndex: number, frameSignal?: AbortSignal) {
 					if (closed) throw new Error('Photo decoder session is closed.');

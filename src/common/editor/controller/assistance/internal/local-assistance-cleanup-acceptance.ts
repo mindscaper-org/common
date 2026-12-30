@@ -36,7 +36,7 @@ import {
 	normalizeLocalAssistanceAudioAcceptanceAuthority,
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
-import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString, isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
@@ -374,7 +374,7 @@ function normalizeOptions(value: unknown): DisfluencyOptions {
 		throw new RangeError('Transcript cleanup filler lexicon is out of range.');
 	}
 	const fillerLexicon = fillerLexiconValue.map((candidate) => {
-		if (typeof candidate !== 'string' || candidate.trim() === ''
+		if (!isNonBlankString(candidate)
 			|| candidate.length > MAXIMUM_FILLER_WORD_LENGTH) {
 			throw new TypeError('Transcript cleanup filler words must be bounded text.');
 		}
@@ -505,7 +505,7 @@ function positiveInteger(value: unknown, label: string): number {
 }
 
 function stableId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.trim() !== value) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

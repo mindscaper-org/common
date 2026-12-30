@@ -3,6 +3,7 @@
 import { readClosedDomainRecord, readClosedDomainField as field, readClosedDomainArray } from '../../../foundation/closed-domain-value.ts';
 import type { PhotoLibraryRestoreReceiptV1, PhotoLibraryRestoreRuntimeV1, LoadPhotoLibraryRestoreRuntimeV1 } from '../../photo-library-restore-port-v1.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface PhotoLibraryRestoreRequestV1 {
 	readonly blob: Blob;
@@ -121,7 +122,7 @@ export function readPhotoLibraryRestoreReceiptV1(value: unknown): Readonly<Photo
 	const get = (key: string) => field(input, key, label);
 	const catalogId = get('catalogId'), catalogName = get('catalogName');
 	if (typeof catalogId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(catalogId)
-		|| typeof catalogName !== 'string' || catalogName.length < 1 || catalogName.length > 256) throw new TypeError('Catalog restore receipt text exceeds its scalar bound.');
+		|| !isNonEmptyString(catalogName) || catalogName.length > 256) throw new TypeError('Catalog restore receipt text exceeds its scalar bound.');
 	const count = (key: string, maximum = Number.MAX_SAFE_INTEGER): number => {
 		const value = get(key);
 		if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0) || value < 0 || value > maximum) throw new TypeError('Catalog restore receipt requires canonical bounded integers.');

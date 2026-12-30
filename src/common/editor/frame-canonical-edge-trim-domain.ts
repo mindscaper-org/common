@@ -3,6 +3,7 @@
 import type { RationalRate } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type FrameCanonicalTrimEdge = 'left' | 'right';
 export type FrameCanonicalTrackLockPredicate = (trackId: string) => boolean;
@@ -147,7 +148,7 @@ export function sameFrameTrimRate(left: RationalRate, right: RationalRate): bool
 }
 
 export function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

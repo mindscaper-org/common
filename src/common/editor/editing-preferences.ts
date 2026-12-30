@@ -7,6 +7,7 @@
 
 import { AUDIO_EDITOR_MINUTES_PRESET_PIXELS_PER_SECOND } from './timeline-zoom-limits.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export const AUDIO_EDITOR_RIPPLE_MODES = Object.freeze([
 	'off',
@@ -158,7 +159,7 @@ function workspaceIdentities(value: unknown): string[] {
 		throw new TypeError('editing.asymmetricStereoHeightWorkspaces must be an array.');
 	}
 	const workspaces = value.map((workspace, index) => {
-		if (typeof workspace !== 'string' || !workspace.trim()) {
+		if (!isNonBlankString(workspace)) {
 			throw new TypeError(`editing.asymmetricStereoHeightWorkspaces[${index}] must be a non-empty string.`);
 		}
 		return workspace;

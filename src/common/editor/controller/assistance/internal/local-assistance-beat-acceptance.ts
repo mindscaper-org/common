@@ -33,6 +33,7 @@ import {
 } from './local-assistance-audio-acceptance-authority.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const TRACK_EXTENSION_KEY = 'org.soundscaper.assistance-beats-v1';
 const TEMPO_PROPOSAL_ID = 'beat-grid:tempo-map';
@@ -363,7 +364,7 @@ function normalizeDecision(
 		throw new RangeError('The selected beat subset is out of range.');
 	}
 	const ids = value.map((candidate) => {
-		if (typeof candidate !== 'string' || candidate.length < 1 || candidate.length > 256) {
+		if (!isNonEmptyString(candidate) || candidate.length > 256) {
 			throw new TypeError('A selected beat proposal id is invalid.');
 		}
 		return candidate;

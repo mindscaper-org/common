@@ -3,6 +3,7 @@
 import { effectLatencyFrames } from './effect-rack.ts';
 import { activeRackEffects } from './project-effects.ts';
 import type { EngineEffect, EngineProject, EngineTrack } from './types.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface ClipEffectLatency {
 	readonly latencyFrames: number;
@@ -72,5 +73,5 @@ export function compileClipEffectLatencyPlan(project: EngineProject, sampleRate:
 
 function detector(effect: EngineEffect): string | null {
 	const id = effect.type === 'audacity-auto-duck' && effect.enabled !== false && effect.bypassed !== true ? effect.context?.controlTrackId : null;
-	return typeof id === 'string' && id ? id : null;
+	return isNonEmptyString(id) ? id : null;
 }

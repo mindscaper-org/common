@@ -9,6 +9,7 @@ import {
 } from './chunk-stream.js';
 import { createStreamingWindowedSincResampler } from './resample.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const RESAMPLE_INPUT_FEED_FRAMES = 4_096;
 
@@ -448,7 +449,7 @@ function normalizeDescriptor(value) {
 }
 
 function normalizeStreamId(value) {
-	if (typeof value !== 'string' || !value) throw createChunkStreamError('INVALID_STREAM_ID', 'streamId must be a non-empty string.');
+	if (!isNonEmptyString(value)) throw createChunkStreamError('INVALID_STREAM_ID', 'streamId must be a non-empty string.');
 	return value;
 }
 

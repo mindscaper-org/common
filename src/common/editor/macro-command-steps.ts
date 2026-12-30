@@ -24,6 +24,7 @@ import {
 import { stableNumberString } from './audacity-command-parameters.js';
 import { createStableId } from './project.js';
 import { AUDACITY_41_NATIVE_STEP, audacity41NativeStepName, readAudacity41NativeStep, type Audacity41NativeStep } from './audacity-41-macro-step.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface MacroCommandStep extends Readonly<Record<string, unknown>> {
 	readonly kind: 'command';
@@ -66,7 +67,7 @@ export function createMacroCommandStep(
 	const profile = macroCommandStepProfile(command);
 	if (!profile) throw new RangeError(`Unsupported macro command: ${String(command)}.`);
 	const id = (options.id as string | undefined) || createStableId('step');
-	if (typeof id !== 'string' || !id || id.length > 1_024) {
+	if (!isNonEmptyString(id) || id.length > 1_024) {
 		throw new TypeError('Every macro step needs a bounded stable string ID.');
 	}
 	if (options.context !== undefined) {

@@ -33,6 +33,7 @@ import type {
 } from '../../assistance/local-assistance-preparation.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 const SOURCE_ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 const MEDIA_TYPE = /^[a-z\d][a-z\d!#$&^_.+-]{0,126}\/[a-z\d][a-z\d!#$&^_.+-]{0,126}$/u;
@@ -174,7 +175,7 @@ export function id(value: unknown): string {
 }
 
 export function text(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > maximum || value.trim() !== value) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

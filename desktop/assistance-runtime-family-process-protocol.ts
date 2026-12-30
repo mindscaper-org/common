@@ -319,7 +319,7 @@ function absolutePath(value: unknown, label: string): string {
 }
 
 function relativePath(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || Buffer.byteLength(value) > 240
+	if (!isNonEmptyString(value) || Buffer.byteLength(value) > 240
 		|| value.startsWith('/') || value.includes('\\')
 		|| value.split('/').some((part) => part === '' || part === '.' || part === '..')) {
 		throw new TypeError('A runtime-family descriptor relative path is invalid.');
@@ -328,7 +328,7 @@ function relativePath(value: unknown): string {
 }
 
 function boundedText(value: unknown, maximumBytes: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || Buffer.byteLength(value) > maximumBytes
+	if (!isNonEmptyString(value) || Buffer.byteLength(value) > maximumBytes
 		|| /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`The ${label} is not bounded text.`);
 	}

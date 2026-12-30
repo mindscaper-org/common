@@ -15,6 +15,7 @@ import type {
 } from '../../video-source-timing-view.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface ProductVideoExportPlan extends Readonly<Record<string, unknown>> {
 	readonly version: number;
@@ -249,7 +250,7 @@ export function captureProductVideoExportActiveSourceIds(
 			throw new TypeError('Product video export plan activeSourceIds must be a dense data array.');
 		}
 		const value = entry.value;
-		if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+		if (!isNonEmptyString(value) || value.length > 256) {
 			throw new TypeError(`Product video export plan activeSourceIds[${index}] must be a bounded ID.`);
 		}
 		if (seen.has(value)) throw new RangeError(`Duplicate product video export active source ID ${value}.`);
@@ -275,7 +276,7 @@ function captureSourceIdArray(value: unknown, name: string): readonly string[] {
 			throw new TypeError(`Product video export ${name} must be a dense data array.`);
 		}
 		const sourceId = descriptor.value;
-		if (typeof sourceId !== 'string' || sourceId.length < 1 || sourceId.length > 256) {
+		if (!isNonEmptyString(sourceId) || sourceId.length > 256) {
 			throw new TypeError(`Product video export ${name}[${index}] must be a bounded ID.`);
 		}
 		if (seen.has(sourceId)) {

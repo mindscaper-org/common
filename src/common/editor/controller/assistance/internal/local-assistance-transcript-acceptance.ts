@@ -38,6 +38,7 @@ import type { OwnedMediaAssetPublication } from '../../../storage/media-asset-wr
 import { publishTranscriptBody, type TranscriptBodyStore } from '../../../assistance/transcript-body-storage.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const RECIPE_ID = 'speech-transcript';
 const RECIPE_VERSION = 1;
@@ -390,14 +391,14 @@ function array(value: unknown, minimum: number, maximum: number, label: string):
 }
 
 function stableId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.trim() !== value) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > maximum || value.trim() !== value) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

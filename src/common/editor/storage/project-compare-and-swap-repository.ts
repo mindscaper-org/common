@@ -26,6 +26,7 @@ import { cloneStorageValue as clone } from './storage-clone.ts';
 import { captureProjectMediaResourceAuditV1, assertProjectMediaResourceAuditBackendV1, projectMediaResourceAuditKeysV1,
 	assertProjectMediaResourceAuditRowV1, type ProjectMediaResourceAuditV1 } from './project-media-resource-audit-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Add exact-current publication to a project repository without widening its ordinary save path. */
 export class ProjectCompareAndSwapRepository implements ProjectRepositoryPort {
@@ -93,7 +94,7 @@ export class ProjectCompareAndSwapRepository implements ProjectRepositoryPort {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
 	}>, writeFence: string): Promise<boolean> {
-		if (typeof writeFence !== 'string' || !writeFence) throw new TypeError('A project write fence token is required.');
+		if (!isNonEmptyString(writeFence)) throw new TypeError('A project write fence token is required.');
 		return restoreProjectSnapshotIfCurrent(this.#port, projectId, expected, snapshot, writeFence);
 	}
 
@@ -111,7 +112,7 @@ export class ProjectCompareAndSwapRepository implements ProjectRepositoryPort {
 		writeFence: string,
 		postCommit?: ProjectPostCommitMaintenance,
 	): Promise<ProjectDocument | null> {
-		if (typeof writeFence !== 'string' || !writeFence) {
+		if (!isNonEmptyString(writeFence)) {
 			throw new TypeError('A project write fence token is required.');
 		}
 		return this.#saveIfCurrent(expectedValue, projectValue, postCommit, writeFence);

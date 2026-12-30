@@ -10,7 +10,7 @@ import {
 } from './visual-indexing-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
 
 export const ASSISTANCE_VISUAL_SEARCH_RECORDS_SCHEMA_VERSION = 1 as const;
@@ -302,7 +302,7 @@ function stableId(value: unknown, label: string): string {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum
+	if (!isNonBlankString(value) || value.length > maximum
 		|| CONTROL.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }

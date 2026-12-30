@@ -13,6 +13,7 @@ import {
 } from './freesound-import-download.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const MAXIMUM_JSON_BYTES = 2 * 1024 * 1024;
 const FREESOUND_SOUND_ID_PATTERN = /^[1-9][0-9]{0,15}$/u;
@@ -265,7 +266,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 			const record = dataRecord(value);
 			const error = dataRecord(dataValue(record, 'error'));
 			const upstreamMessage = dataValue(error, 'message');
-			if (typeof upstreamMessage === 'string' && upstreamMessage) message = upstreamMessage;
+			if (isNonEmptyString(upstreamMessage)) message = upstreamMessage;
 		} catch {
 			// The status remains authoritative when an error body is absent or malformed.
 		}

@@ -29,7 +29,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
 import type { LocalAssistanceRangeLabelAuthority } from './local-assistance-range-label-acceptance.ts';
-import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
@@ -332,7 +332,7 @@ function normalizeDecision(
 		throw new RangeError('The selected reaction subset is out of range.');
 	}
 	const ids = value.map((candidate) => {
-		if (typeof candidate !== 'string' || candidate.length < 1 || candidate.length > 256) {
+		if (!isNonEmptyString(candidate) || candidate.length > 256) {
 			throw new TypeError('A selected reaction proposal id is invalid.');
 		}
 		return candidate;

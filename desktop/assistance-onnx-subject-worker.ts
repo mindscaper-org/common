@@ -36,6 +36,7 @@ import {
 	resizeAssistanceRgbaToChwFloatV1,
 } from './assistance-onnx-visual-tensors.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const YUNET_ROLES = Object.freeze(['face_detection_yunet_2026may'] as const);
 const DFINE_ROLES = Object.freeze(['model', 'config', 'preprocessor_config'] as const);
@@ -232,7 +233,7 @@ async function readDfineConfiguration(configPath: string, preprocessorPath: stri
 	}
 	const rawLabels = record(config.id2label, 'D-FINE class map');
 	const labels = Array.from({ length: CLASSES }, (_, index) => rawLabels[String(index)]);
-	if (labels.some((label) => typeof label !== 'string' || label.length < 1 || label.length > 80)
+	if (labels.some((label) => !isNonEmptyString(label) || label.length > 80)
 		|| labels[0] !== 'person') {
 		throw new TypeError('The D-FINE class map is invalid.');
 	}

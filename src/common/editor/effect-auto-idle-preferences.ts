@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export interface EffectAutoIdleOverride {
 	readonly key: string;
@@ -32,8 +33,8 @@ export function normalizeEffectAutoIdleOverrides(value: unknown): readonly Effec
 			return descriptor.value;
 		};
 		const key = field('key'), name = field('name'), enabled = field('enabled');
-		if (typeof key !== 'string' || !key.trim() || key.length > 2048 || key.includes('\0') || keys.has(key)
-			|| typeof name !== 'string' || !name.trim() || name.length > 1024 || typeof enabled !== 'boolean') {
+		if (!isNonBlankString(key) || key.length > 2048 || key.includes('\0') || keys.has(key)
+			|| !isNonBlankString(name) || name.length > 1024 || typeof enabled !== 'boolean') {
 			throw new TypeError('Invalid auto-idle override value.');
 		}
 		keys.add(key);

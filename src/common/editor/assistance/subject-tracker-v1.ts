@@ -7,7 +7,7 @@ import type {
 	AssistanceReframeSubjectV1,
 } from './reframe-planner-v1.ts';
 import { ASSISTANCE_VISUAL_MAXIMUM_SOURCE_DIMENSION } from './visual-frame-pack-v2.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 import { compareCodeUnits as compareText } from '../code-unit-order.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
@@ -428,7 +428,7 @@ function canonicalTick(value: unknown, label: string): string {
 }
 
 function text(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum
+	if (!isNonBlankString(value) || value.length > maximum
 		|| CONTROL.test(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

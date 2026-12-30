@@ -20,6 +20,7 @@ import {
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const MAXIMUM_SOURCE_COUNT = 4_096;
 const MAXIMUM_CLIP_REFERENCES = 100_000;
@@ -359,7 +360,7 @@ function snapshotOptions(value: FramescaperNativeImageSequenceSourceResolverOpti
 		clipReferences += clipIds.size;
 		if (!Array.isArray(asset.clipIds) || clipIds.size !== asset.clipIds.length || clipIds.size < 1
 			|| clipReferences > MAXIMUM_CLIP_REFERENCES
-			|| [...clipIds].some((id) => typeof id !== 'string' || id.length < 1 || id.length > 256)) {
+			|| [...clipIds].some((id) => !isNonEmptyString(id) || id.length > 256)) {
 			throw new RangeError('Native image-sequence clip authority is invalid.');
 		}
 		for (const dimension of [asset.decodedWidth, asset.decodedHeight, asset.displayWidth, asset.displayHeight]) {

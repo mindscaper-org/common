@@ -17,6 +17,7 @@ import {
 	startDeliveryJob,
 } from './delivery-queue.ts';
 import { type NativeQueueRecoveryClass, type NativeQueueTaskKind } from './native-queue-record.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * Drives the in-session delivery queue.
@@ -174,6 +175,6 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 
 function failureCode(error: unknown): string {
 	const name = (error as { name?: unknown } | null)?.name;
-	if (typeof name === 'string' && name) return name;
+	if (isNonEmptyString(name)) return name;
 	return 'delivery-job-failed';
 }

@@ -19,6 +19,7 @@ import type { AssistanceStagingRegistry } from './assistance-staging-registry.ts
 import type { AssistanceService } from './assistance-service.ts';
 import { assertCorridorKeyModelArtifactsV1, assertCorridorKeyModelBindingV1,
 	CORRIDORKEY_MODEL_ID_V1 } from './assistance-corridorkey-model.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type AssistanceRuntimeFamilyModelService = Pick<
 	AssistanceService,
@@ -449,7 +450,7 @@ async function resolveModelCaptures(
 			: artifact.fileName === 'model.onnx' ? 'network'
 				: artifact.fileName === 'tokenizer.json' ? 'vocabulary' : `voice-${kokoroVoice}`;
 		const path = paths[pathRole];
-		if (typeof path !== 'string' || path === '') {
+		if (!isNonEmptyString(path)) {
 			throw new Error(`The runtime-family model artifact role ${artifactRole} has no authenticated path.`);
 		}
 		return Object.freeze({

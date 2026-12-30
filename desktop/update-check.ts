@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { compareVersions, isPreviewVersion, parseReleaseVersion, versionFromReleaseTag } from '../src/common/release/release-version.ts';
+import { arrayOrEmpty } from '../src/common/foundation/array-admission.ts';
 
 const RELEASES_API = 'https://api.github.com/repos/LeoWattenberg/Soundscaper/releases?per_page=20';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -70,7 +71,7 @@ export class ReleaseChecker {
 export function selectUpdate(releases: unknown, currentVersion: string, tagPrefix = 'v', supportsRelease?: SupportsRelease): GitHubRelease | null {
 	const current = parseReleaseVersion(currentVersion);
 	if (!current) return null;
-	return (Array.isArray(releases) ? releases as unknown[] : [])
+	return ((arrayOrEmpty(releases) as unknown[]))
 		.filter((value): value is GitHubRelease => !!value && typeof value === 'object'
 			&& 'tag_name' in value && typeof value.tag_name === 'string' && !('draft' in value && value.draft))
 		.map(release => ({ release, version: versionFromReleaseTag(release.tag_name, tagPrefix) }))

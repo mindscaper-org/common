@@ -4,6 +4,7 @@ import { planVideoPreviewCapture } from './video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoKeyframeOfflineDrawableSource {
 	readonly drawable: TexImageSource;
@@ -430,7 +431,7 @@ function data(value: Readonly<Record<string, unknown>>, key: string, name: strin
 }
 
 function boundedId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded nonempty string.`);
 	}
 	return value;

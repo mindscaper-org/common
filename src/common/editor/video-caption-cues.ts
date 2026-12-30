@@ -10,6 +10,7 @@ import {
 } from './track-folder-media-runtime.ts';
 import { requireNonNegativeSafeInteger as frame } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * The cues a video delivery carries, taken from a label track.
@@ -95,7 +96,7 @@ function ensureRuntimeProject(project: unknown): object {
 
 /** The label track a delivery names, refusing anything that is not one. */
 export function captionTrack(project: unknown, trackId: unknown): Readonly<Record<string, unknown>> {
-	if (typeof trackId !== 'string' || !trackId) {
+	if (!isNonEmptyString(trackId)) {
 		throw new TypeError('captions.trackId must name a label track.');
 	}
 	const tracks = isRecord(project) && Array.isArray(project.tracks) ? project.tracks : [];

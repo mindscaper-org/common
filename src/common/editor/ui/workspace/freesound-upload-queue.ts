@@ -16,6 +16,7 @@ import {
 } from '../../freesound-upload-metadata.ts';
 import { sanitizeSuggestedFileName } from '../../portable-save-file-name.ts';
 import { raceAbortablePromise } from '../../../foundation/abort-race.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export type { FreesoundDescribeUploadRequest } from './freesound-auth-upload-client.ts';
 
@@ -448,7 +449,7 @@ function normalizedTitle(value: string, fileName: string): string {
 }
 
 function boundedRequiredText(value: unknown, label: string, maximum: number): string {
-	if (typeof value !== 'string' || !value.trim()) throw failure(new TypeError(`Set a ${label}.`), 'fieldRequired', { field: label });
+	if (!isNonBlankString(value)) throw failure(new TypeError(`Set a ${label}.`), 'fieldRequired', { field: label });
 	if (value.length > maximum) throw failure(new RangeError(`The ${label} is too long.`), 'fieldTooLong', { field: label, maximum });
 	return value.trim();
 }

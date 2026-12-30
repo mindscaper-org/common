@@ -8,6 +8,7 @@ import type { AssistanceBeatThisPcmSourceV1 } from
 	'../src/common/editor/assistance/beat-this-log-mel-v1.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const RIFF_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -35,7 +36,7 @@ export async function openAssistanceFloat32MonoWaveFileV1(
 	expectedByteLength: number,
 	options?: Readonly<{ validateSamples: true; signal?: AbortSignal }>,
 ): Promise<AssistanceFloat32MonoWaveFileV1> {
-	if (typeof path !== 'string' || path.length < 1 || path.length > 4_096) {
+	if (!isNonEmptyString(path) || path.length > 4_096) {
 		throw new TypeError('Assistance WAV file reading requires a bounded path.');
 	}
 	if (!isSafeIntegerInRange(expectedSampleRate, 8_000, 192_000) || !isSafeIntegerInRange(expectedByteLength, 44) || expectedByteLength > 0xffff_ffff + 8) {

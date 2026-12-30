@@ -3,6 +3,7 @@
 import type { FramescaperSelectedFreezeCaptureRequest } from '../../../../framescaper/editor-selected-finishing-visual-authoring-commands.ts';
 import { captureVideoPreviewProgramFreezeFrame, type VideoPreviewFreezeCompositor } from './video-preview-freeze-program.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 interface EvaluatedFrame {
 	readonly projectId: string;
@@ -58,7 +59,7 @@ function assertCurrent(
 		.map(value => record(value, 'freeze preview clip')).find(candidate => candidate.id === request.clipId) : undefined;
 	const sequenceId = clip?.sequenceId;
 	if (project.id !== request.projectId || project.revision !== request.projectRevision
-		|| typeof sequenceId !== 'string' || !sequenceId
+		|| !isNonEmptyString(sequenceId)
 		|| project.primarySequenceId !== sequenceId || evaluated?.sequenceId !== sequenceId
 		|| evaluated.projectId !== request.projectId
 		|| evaluated.projectRevision !== request.projectRevision

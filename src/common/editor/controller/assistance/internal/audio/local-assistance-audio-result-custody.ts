@@ -12,6 +12,7 @@ import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { localAssistanceCanonicalWaveByteLength } from
 	'./local-assistance-audio-geometry.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export type LocalAssistanceAudioOperation =
 	'speech-enhancement' | 'dereverberation' | 'source-separation';
@@ -313,7 +314,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 }
 
 function stableText(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

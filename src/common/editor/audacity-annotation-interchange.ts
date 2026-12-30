@@ -13,6 +13,7 @@ import { createLabelTrack } from './project-media-factory.ts';
 import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 const xmlChildren = audacityXmlChildren as (node: unknown, name?: string | null) => unknown[];
@@ -253,7 +254,7 @@ function cloneOpaque(value: unknown): unknown {
 }
 
 function canonicalId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()) throw new TypeError(`${name} must be a canonical ID.`);
+	if (!isNonEmptyString(value) || value !== value.trim()) throw new TypeError(`${name} must be a canonical ID.`);
 	return value;
 }
 

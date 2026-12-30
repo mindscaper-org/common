@@ -38,6 +38,7 @@ import {
 } from '../src/framescaper/editor-project-retime-runtime.ts';
 import { createFramescaperProjectRetime } from '../src/framescaper/editor-project-retime.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { arrayOrEmpty } from '../src/common/foundation/array-admission.ts';
 
 const PROFILE = FRAMESCAPER_RETIME_PROJECT_MODEL_PROFILE;
 const SAMPLE_RATE = 48_000;
@@ -383,7 +384,7 @@ function videoSource(projectValue: unknown): Record<string, unknown> {
 }
 
 function records(value: unknown): readonly Record<string, unknown>[] {
-	return Array.isArray(value) ? value as readonly Record<string, unknown>[] : [];
+	return (arrayOrEmpty(value) as readonly Record<string, unknown>[]);
 }
 
 function rational(num: number, den = 1): Readonly<{ readonly num: number; readonly den: number }> {

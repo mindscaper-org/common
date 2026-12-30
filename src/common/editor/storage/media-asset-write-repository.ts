@@ -51,7 +51,7 @@ import {
 	normalizeVideoProxyClaimStagingInput,
 	type VideoProxyClaimStagingInput,
 } from './video-proxy-claim-staging-record.ts';
-import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isNonEmptyString, trimmedStringOr } from '../../foundation/scalar-admission.ts';
 export type {
 	MediaAssetWriter,
 	MediaAssetWriteOptions,
@@ -493,7 +493,7 @@ function nonNegativeSafeInteger(value: unknown, message: string): number {
 }
 
 function nonEmptyString(value: unknown, message: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }

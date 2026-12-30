@@ -22,6 +22,7 @@ import {
 } from '../../project-schema-identity.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 export type LocalAssistanceSelectedVideoSourceTimeFrameV1 = AssistanceSourceTimeRowV1;
 
 export interface LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
@@ -325,7 +326,7 @@ function integer(value: unknown, minimum: number, label: string): number {
 }
 
 function identifier(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The selected-video ${label} is invalid.`);
 	}
 	return value;

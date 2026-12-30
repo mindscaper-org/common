@@ -4,6 +4,7 @@ import { readClosedDomainArray, readClosedDomainField, readClosedDomainRecord } 
 import { EDITOR_MEDIA_STORE_NAMES, hasEditorMediaStoreInventory, matchesEditorMediaStoreLayout } from './editor-media-storage-profile.ts';
 import { transact } from '../../media/indexeddb.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface MediaAssetNonBinaryDatabaseProfile {
 	readonly version: number;
@@ -92,7 +93,7 @@ async function readInventory(enumerate: () => Promise<IDBDatabaseInfo[]>): Promi
 			const record = readClosedDomainRecord(value, 'native database identity', ['name', 'version']);
 			const name = readClosedDomainField(record, 'name', 'native database identity');
 			const version = readClosedDomainField(record, 'version', 'native database identity');
-			if (typeof name !== 'string' || !name || names.has(name) || typeof version !== 'number'
+			if (!isNonEmptyString(name) || names.has(name) || typeof version !== 'number'
 				|| !isSafeIntegerInRange(version, 1)) throw new TypeError('A complete native database identity is required.');
 			names.add(name); return Object.freeze({ name, version });
 		});
@@ -161,7 +162,7 @@ function captureProfiles(value: readonly MediaAssetNonBinaryDatabaseProfile[]): 
 		const snapshot: Record<string, string> = {};
 		for (const key of keys) {
 			const keyPath = readClosedDomainField(table, key, 'known nonbinary stores');
-			if (typeof keyPath !== 'string' || !keyPath) throw new TypeError('Known nonbinary key path required.');
+			if (!isNonEmptyString(keyPath)) throw new TypeError('Known nonbinary key path required.');
 			snapshot[key] = keyPath;
 		}
 		return Object.freeze({ version, stores: Object.freeze(snapshot) });

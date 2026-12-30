@@ -24,6 +24,7 @@ import {
 	type AssistanceTempoProposalV1,
 } from './m7-semantic-results.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 const MAXIMUM_TEMPO_EVENTS = 4_096;
 const MAXIMUM_BPM_DENOMINATOR = 1_000_000;
@@ -227,7 +228,7 @@ function record(value: unknown, label: string): DataRecord {
 }
 
 function stableId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > 256) {
+	if (!isNonBlankString(value) || value.length > 256) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

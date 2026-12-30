@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { trimmedStringOr } from '../foundation/scalar-admission.ts';
+
 type ErrorLike = Readonly<{
 	readonly message?: unknown;
 	readonly cause?: unknown;
@@ -29,7 +31,7 @@ function collect(
 	seen.add(value);
 	const ownMessage = dataProperty(value, 'message');
 	const messageValue = ownMessage === undefined ? domExceptionMessage(value) : ownMessage;
-	const message = typeof messageValue === 'string' ? messageValue.trim() : '';
+	const message = trimmedStringOr(messageValue, '');
 	if (message) messages.push(message);
 	const errors = dataProperty(value, 'errors');
 	if (isArray(errors)) {

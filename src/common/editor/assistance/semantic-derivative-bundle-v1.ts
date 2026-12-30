@@ -17,6 +17,7 @@ import {
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { dataViewOf, byteViewOf } from '../../foundation/data-view.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_BUNDLE_VERSION = 1 as const;
 export const ASSISTANCE_SEMANTIC_DERIVATIVE_MEDIA_TYPE =
@@ -272,7 +273,7 @@ function integer(value: unknown, label: string): number {
 	return Number(value);
 }
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || CONTROL.test(value)) {
+	if (!isNonEmptyString(value) || value.length > maximum || CONTROL.test(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

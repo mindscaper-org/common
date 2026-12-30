@@ -21,6 +21,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const VIDEO_MIME = /^video\/[a-z0-9][a-z0-9.+-]{0,126}$/u;
@@ -76,7 +77,7 @@ export function id(value: unknown, name: string): string {
 }
 
 export function boundedString(value: unknown, name: string, maximum = 1_024): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
 	}
 	return value;

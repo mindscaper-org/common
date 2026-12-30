@@ -28,6 +28,7 @@ import { expandAudacityMacroReferences } from './audacity-macro-references.ts';
 import type { MacroValue } from '../../../../macro-script/protocol.ts';
 import { admitMacroAudioInput, macroAudioInputKey, type MacroAudioInput, type MacroAudioInputResolver } from '../../../../macro-audio-input.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { arrayOrEmpty } from '../../../../../foundation/array-admission.ts';
 
 export interface MacroScriptTrack extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -419,7 +420,7 @@ function trackIdsOf(options: Readonly<Record<string, unknown>>): readonly string
 }
 
 function asArray(value: unknown): Record<string, unknown>[] {
-	return Array.isArray(value) ? value as Record<string, unknown>[] : [];
+	return (arrayOrEmpty(value) as Record<string, unknown>[]);
 }
 
 function numberOf(value: unknown): number {

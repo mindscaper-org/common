@@ -32,6 +32,7 @@ import {
 	nonNegativeFrame,
 } from './inspector-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 /**
  * The title a rename should commit, or null when the field was left alone.
@@ -45,7 +46,7 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
 export function clipRenameTitle(rawValue, displayedName, sourceName = '') {
 	const draft = String(rawValue);
 	if (draft === displayedName) return null;
-	const title = draft.trim() || (typeof sourceName === 'string' && sourceName.trim() ? sourceName : displayedName);
+	const title = draft.trim() || (isNonBlankString(sourceName) ? sourceName : displayedName);
 	return title === displayedName ? null : title;
 }
 

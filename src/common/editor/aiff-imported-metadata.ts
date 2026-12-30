@@ -5,6 +5,7 @@ import { readImportedMetadataTags } from './imported-metadata-reader.ts';
 import { nonArrayRecordOrNull as dataRecord } from '../foundation/non-array-object.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
 const MAXIMUM_AIFF_CHUNKS = 4_096;
@@ -205,5 +206,5 @@ function ownDataValue(record: Record<string, unknown> | null, key: string): unkn
 }
 
 function stringValue(value: unknown): string | undefined {
-	return typeof value === 'string' && value ? value : undefined;
+	return isNonEmptyString(value) ? value : undefined;
 }

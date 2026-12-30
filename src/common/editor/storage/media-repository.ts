@@ -55,6 +55,7 @@ import {
 	type VideoDerivativeInput,
 	type VideoDerivativeSelector,
 } from './video-derivative-repository.ts';
+import { trimmedStringOr } from '../../foundation/scalar-admission.ts';
 
 const PENDING_SOURCE_RETENTION_MS = 24 * 60 * 60 * 1000;
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
@@ -504,7 +505,7 @@ function nonNegativeInteger(value: unknown, fallback: number): number {
 }
 
 function nonEmptyString(value: unknown, message: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }

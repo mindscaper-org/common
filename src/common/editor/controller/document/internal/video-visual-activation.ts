@@ -11,6 +11,7 @@ import { createVideoPreviewOriginalReader } from './video-preview-original-reade
 import { loadStoredVideoVisualDerivatives } from './video-visual-derivative-load.ts';
 import { requireVisualBlob } from './video-visual-derivatives.ts';
 import { readVideoVisualResource } from './video-visual-resource-read.ts';
+import { isNonBlankString } from '../../../../foundation/scalar-admission.ts';
 
 interface PreparedVideoVisual {
 	readonly visual: Readonly<VideoVisual>;
@@ -80,7 +81,7 @@ export async function prepareVideoVisual(input: Readonly<{
 	}
 	const mediaUrl = lease?.mediaUrl ?? (mediaBlob ? url.createObjectURL(requireVisualBlob(mediaBlob)) : null);
 	if (mediaBlob && mediaUrl) ownedUrls.push(mediaUrl);
-	if (typeof mediaUrl !== 'string' || !mediaUrl.trim()) throw new TypeError('Video playback requires a media URL.');
+	if (!isNonBlankString(mediaUrl)) throw new TypeError('Video playback requires a media URL.');
 	const derivatives = retainDerivatives ? { posterUrl: null, thumbnails: [] }
 		: await loadStoredVideoVisualDerivatives({
 			store, url, source, projectId, linkedBinding: original?.linkedBinding ?? null, ownedUrls, isCurrent,

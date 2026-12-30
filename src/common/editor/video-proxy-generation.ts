@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+
 /**
  * The commands that write a video proxy, and the recipe that names them.
  *
@@ -120,7 +122,7 @@ export function buildVideoProxyGenerationArgs(
 }
 
 function nonEmpty(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError(`A video proxy generation ${name} path is required.`);
 	}
 	return value;

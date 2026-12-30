@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+
 export interface DesktopOriginalFile {
 	readonly id: string;
 	readonly name: string;
@@ -16,7 +18,7 @@ export function registerDesktopOriginalFile(
 	if (!value || typeof value !== 'object') return;
 	const { id, name } = value as Partial<DesktopOriginalFile>;
 	if (typeof id !== 'string' || !/^[a-f0-9]{48}$/u.test(id)
-		|| typeof name !== 'string' || !name || name.length > 255
+		|| !isNonEmptyString(name) || name.length > 255
 		|| name === '.' || name === '..' || name.includes('/') || name.includes('\\')
 		|| [...name].some((character) => character.charCodeAt(0) < 32)) return;
 	originalFiles.set(media, Object.freeze({ id, name }));

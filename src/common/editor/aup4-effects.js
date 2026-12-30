@@ -30,6 +30,7 @@ import {
 	parseNativeEffectId,
 	readBrowserEffect,
 } from './aup4-browser-effect-payload.js';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export {
 	AUP4_REALTIME_EFFECT_PROFILES,
@@ -109,7 +110,7 @@ function decodeRealtimeEffectNode(effectNode, idFactory) {
 	try {
 		const params = decodeAudacityRealtimeEffectParameters(type, nativeParams);
 		const id = idFactory('effect');
-		if (typeof id !== 'string' || !id) return null;
+		if (!isNonEmptyString(id)) return null;
 		const normalized = createEffect(type, {
 			id,
 			enabled: booleanAttribute(effectNode, 'active', true),

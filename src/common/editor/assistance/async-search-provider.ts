@@ -8,6 +8,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_SEMANTIC_SEARCH_SESSION_VERSION = 1 as const;
 export const ASSISTANCE_ASYNC_SEARCH_RESULT_LIMIT = 50;
@@ -233,7 +234,7 @@ function stableId(value: unknown, label: string): string {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum
+	if (!isNonBlankString(value) || value.length > maximum
 		|| CONTROL.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }

@@ -29,6 +29,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from '../local-assistance-audio-acceptance-authority.ts';
 import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -143,7 +144,7 @@ function validateDependencies(value: LocalAssistanceGuidedCleanupAcceptanceDepen
 }
 
 function stableId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

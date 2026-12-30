@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { StorageRecord } from './media-records.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_DERIVATIVE_STORE_NAME = 'videoDerivatives';
 export const DERIVATIVE_CACHE_ENTRY_STORE_NAME = 'videoDerivativeCacheEntries';
@@ -19,7 +20,7 @@ export function projectDerivativeCacheInventoryRecord(
 	value: unknown,
 	primaryKey: IDBValidKey,
 ): DerivativeCacheInventoryRecord {
-	if (typeof primaryKey !== 'string' || primaryKey.length === 0) {
+	if (!isNonEmptyString(primaryKey)) {
 		throw new TypeError('A derivative cache cursor primary key is required.');
 	}
 	if (!value || typeof value !== 'object') {

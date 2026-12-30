@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 export type TimedRecordingEndMode = 'duration' | 'end';
 
@@ -154,7 +154,7 @@ function enteredDateTimeAfter(value: string, boundary: number): number {
 function dateTimeMs(value: unknown, retainedTimeMs?: unknown): number {
 	if (typeof value === 'number') return Number.isFinite(value) ? value : Number.NaN;
 	if (value instanceof Date) return value.getTime();
-	if (typeof value !== 'string' || value === '') return Number.NaN;
+	if (!isNonEmptyString(value)) return Number.NaN;
 	const date = new Date(value);
 	const parts = LOCAL_DATE_TIME.exec(value);
 	if (parts) {

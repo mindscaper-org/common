@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { stringOr } from '../foundation/scalar-admission.ts';
+import { stringOr, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * Structured-clone-safe failure transport shared by the request/response worker
@@ -50,7 +50,7 @@ export function deserializeWorkerError(
 	if (typeof source?.stack === 'string' && source.stack) error.stack = source.stack;
 	for (const field of extraFields) {
 		const carried = source?.[field];
-		if (typeof carried === 'string' && carried) (error as unknown as Record<string, unknown>)[field] = carried;
+		if (isNonEmptyString(carried)) (error as unknown as Record<string, unknown>)[field] = carried;
 	}
 	return error;
 }

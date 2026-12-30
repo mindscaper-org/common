@@ -12,6 +12,7 @@ import {
 	type RuntimeTimelineAnnotationProjection,
 } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -182,6 +183,6 @@ function stringArray(value: unknown): string[] {
 }
 
 function canonicalId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()) throw new TypeError(`${name} must be a canonical ID.`);
+	if (!isNonEmptyString(value) || value !== value.trim()) throw new TypeError(`${name} must be a canonical ID.`);
 	return value;
 }

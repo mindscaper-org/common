@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export interface MonoConversionConfirmationRequest {
 	readonly title: string;
@@ -132,7 +133,7 @@ function confirmationDecision(value: unknown): Readonly<MonoConversionConfirmati
 }
 
 function boundedText(value: unknown, field: string): string {
-	if (typeof value !== 'string' || !value.trim() || value.length > 4_096) {
+	if (!isNonBlankString(value) || value.length > 4_096) {
 		throw new TypeError(`Mono conversion confirmation ${field} must be bounded text.`);
 	}
 	return value;

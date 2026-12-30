@@ -11,6 +11,7 @@ import { isVideoRetimeCurveProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
@@ -354,12 +355,12 @@ function stringArray(value: unknown): string[] {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
 function optionalId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 
 function entryKey(store: ClipStore, id: string): string {

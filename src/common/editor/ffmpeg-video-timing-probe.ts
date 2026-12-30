@@ -7,6 +7,7 @@ import {
 } from './video-timing-asset.ts';
 import { normalizeRational, type RationalRate } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface FfmpegVideoTimingProbeResult extends VideoTimingAssetInput {
 	readonly nominalRate: RationalRate;
@@ -26,7 +27,7 @@ const DURATION = /\bduration:\s*(-?\d+)/iu;
  * display matrix is relative to.
  */
 export function buildFfmpegVideoTimingProbeArgs(input: string): readonly string[] {
-	if (typeof input !== 'string' || !input) throw new TypeError('An FFmpeg timing-probe input path is required.');
+	if (!isNonEmptyString(input)) throw new TypeError('An FFmpeg timing-probe input path is required.');
 	return Object.freeze([
 		'-hide_banner', '-nostdin', '-noautorotate', '-i', input,
 		'-map', '0:v:0', '-an', '-sn', '-dn',

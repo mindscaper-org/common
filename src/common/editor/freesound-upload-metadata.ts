@@ -7,7 +7,7 @@ import {
 	type SourceMetadataValue,
 	type SourceProvenanceV1,
 } from './source-provenance.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type FreesoundUploadLicense = 'cc0' | 'cc-by' | 'cc-by-nc';
@@ -411,7 +411,7 @@ function closedMetadataRecord(value: FreesoundUploadMetadataInput): Readonly<Rec
 }
 
 function requiredString(value: unknown, name: string, maximum: number): string {
-	if (typeof value !== 'string' || !value.trim()) throw failure(new TypeError(`Freesound ${name} is required.`), 'fieldRequired', fieldParameters(name));
+	if (!isNonBlankString(value)) throw failure(new TypeError(`Freesound ${name} is required.`), 'fieldRequired', fieldParameters(name));
 	if (value.length > maximum) throw failure(new RangeError(`Freesound ${name} exceeds ${maximum} characters.`), 'fieldTooLong', { ...fieldParameters(name), maximum });
 	return value;
 }

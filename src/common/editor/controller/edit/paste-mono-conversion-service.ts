@@ -26,6 +26,7 @@ import {
 } from './internal/paste-command-tree.ts';
 import { rollbackDerivedSourcesAfterFailure } from './internal/paste-derived-source-failure.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type PasteMonoProject = Pick<ControllerProject, 'id' | 'sources' | 'tracks' | 'clips'>;
 
@@ -369,6 +370,6 @@ function rewriteCommandTree(
 }
 
 function nonEmptyId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${label} ID must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${label} ID must be a non-empty string.`);
 	return value;
 }

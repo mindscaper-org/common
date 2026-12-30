@@ -4,6 +4,7 @@ import type {
 	FramescaperCaptureDurablePort,
 	FramescaperCaptureDurableSession,
 } from '../framescaper-capture-session-types.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const MAXIMUM_RECOVERY_PROJECTS = 4_096;
 
@@ -41,7 +42,7 @@ export async function findFramescaperCaptureRecovery(
 }
 
 function projectId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim() || value.length > 256
+	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError('Framescaper capture recovery project ID is invalid.');
 	}

@@ -10,6 +10,7 @@ import { admitAudioImportChannelCount } from '../audio-import-channel-admission.
 import { maintainedAiffMimeType } from '../aiff-file-identity.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../../../foundation/safe-integer-range.ts';
 import { arrayOrEmpty } from '../../../../../foundation/array-admission.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type LegacyPort = (...args: any[]) => any;
 
@@ -288,7 +289,7 @@ function pcmMetadataDescriptorMarkers(value: unknown): readonly unknown[] {
 }
 
 function requiredIdentity(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()) {
+	if (!isNonEmptyString(value) || value !== value.trim()) {
 		throw new TypeError(`${label} must be a non-empty canonical string.`);
 	}
 	return value;

@@ -2,6 +2,7 @@
 
 import { arrayOrEmpty } from '../../foundation/array-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export class NativePluginOfflineFreezeRequiredError extends Error {
 	readonly code = 'NATIVE_PLUGIN_OFFLINE_FREEZE_REQUIRED'
@@ -66,7 +67,7 @@ function collect(value: unknown, instances: string[]): void {
 		const effect = record(effectValue)
 		if (effect.type !== 'native-plugin' || effect.enabled === false || effect.bypassed === true) continue
 		const instanceId = record(effect.params).instanceId
-		if (typeof instanceId !== 'string' || !instanceId) {
+		if (!isNonEmptyString(instanceId)) {
 			throw new TypeError('An active native plug-in effect has no instance identity.')
 		}
 		instances.push(instanceId)

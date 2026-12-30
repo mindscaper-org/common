@@ -15,7 +15,7 @@ import {
 } from '../transient-analysis.ts';
 import type { DerivativeCacheRecord } from './derivative-cache-policy.ts';
 import { isMediaContentSha256 } from './media-content-provenance.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, trimmedStringOr } from '../../foundation/scalar-admission.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
@@ -450,7 +450,7 @@ function finiteStrength(value: unknown, index: number): number {
 }
 
 function nonEmptyString(value: unknown, message: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }

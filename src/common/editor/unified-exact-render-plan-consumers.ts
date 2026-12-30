@@ -34,6 +34,7 @@ import {
 	resolveVideoTransitionV1,
 	type ResolvedVideoTransitionV1,
 } from './video-transition-resolution.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface UnifiedExactRenderTransitionResolver {
 	readonly transitionId: string;
@@ -147,7 +148,7 @@ function createUnifiedExactRenderTransitionResolver(
 ): UnifiedExactRenderTransitionResolver {
 	if (timingBySourceId === undefined) assertUnifiedExactRenderPlan(plan);
 	else assertUnifiedExactRenderPlanWithTimingSidecars(plan, timingBySourceId);
-	if (typeof transitionId !== 'string' || transitionId.length < 1 || transitionId.length > 4_096) {
+	if (!isNonEmptyString(transitionId) || transitionId.length > 4_096) {
 		throw new TypeError('A bounded unified exact transition identity is required.');
 	}
 	const node = plan.nodes.find((candidate): candidate is UnifiedExactRenderTransitionNode => (

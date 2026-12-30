@@ -46,6 +46,7 @@ import {
 	normalizeParametricEqEffectParams,
 } from './first-party-effects/parametric-eq/definition.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const MISSING_EFFECT_TYPE = 'missing';
 
@@ -273,7 +274,7 @@ export function createEffect(type, options = {}) {
  */
 export function createMissingEffect(options = {}) {
 	const id = options.id || createStableId('effect');
-	if (typeof id !== 'string' || !id) throw new TypeError('Every effect needs a stable ID.');
+	if (!isNonEmptyString(id)) throw new TypeError('Every effect needs a stable ID.');
 	const metadata = options.missing;
 	if (!isNonArrayObject(metadata)) {
 		throw new TypeError('A missing effect needs compatibility metadata.');
@@ -459,7 +460,7 @@ function cloneEffectMetadata(value, name) {
 }
 
 function boundedNonEmptyString(value, name, maximumCodeUnits = 1_024) {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	if (value.length > maximumCodeUnits) throw new RangeError(`${name} exceeds its size limit.`);
 	return value;
 }

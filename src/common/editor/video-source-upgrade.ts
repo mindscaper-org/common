@@ -18,6 +18,7 @@ import type { ResolvedVideoTimingProbe } from './video-timing-probe.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { clamp } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * What re-reading an already-imported video source changes, and what that costs
@@ -363,7 +364,7 @@ function isRecord(value: unknown): value is DataRecord {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

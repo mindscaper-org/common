@@ -10,6 +10,7 @@ import type { BlobLike, StorageRecord } from './media-records.ts';
 import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
+import { trimmedStringOr } from '../../foundation/scalar-admission.ts';
 
 const MISSING_MEDIA_MESSAGE = 'The requested local media asset is missing.';
 const throwIfAborted = createAbortGuard('Media storage was cancelled.');
@@ -143,7 +144,7 @@ function storageRecord(value: unknown): StorageRecord | null {
 }
 
 function nonEmptyString(value: unknown): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError('A media source id is required.');
 	return text;
 }

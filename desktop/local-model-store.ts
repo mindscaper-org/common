@@ -31,6 +31,7 @@ import {
 	syncLocalModelPath,
 } from './local-model-file-io.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { isNonBlankString } from '../src/common/foundation/scalar-admission.ts';
 
 export { isLocalModelDirectorySyncErrorBenign } from './local-model-file-io.ts';
 
@@ -84,7 +85,7 @@ function assertModelId(value: unknown): string {
 }
 
 function assertVersion(value: unknown): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > 64) {
+	if (!isNonBlankString(value) || value.length > 64) {
 		throw new TypeError('A local model version must be a short non-empty string.');
 	}
 	return value;

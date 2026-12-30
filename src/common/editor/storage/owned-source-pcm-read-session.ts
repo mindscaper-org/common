@@ -29,6 +29,7 @@ import type { SampleBlockSourceReader } from './sample-block-source-reader.ts';
 import { isGeneratedMidiSource } from './midi-source.ts';
 import { MidiSourceRuntime, type MidiPcmReadView } from './midi-source-runtime.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT = 4_094;
 
@@ -249,19 +250,19 @@ function maximumDependencyCount(value: unknown): number {
 }
 
 function nonEmptySourceId(value: unknown): string {
-	if (typeof value !== 'string' || !value) throw new TypeError('A source id is required.');
+	if (!isNonEmptyString(value)) throw new TypeError('A source id is required.');
 	return value;
 }
 
 function nonEmptyBaseSourceId(value: unknown): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new Error('A copy-on-write source has no immutable base source.');
 	}
 	return value;
 }
 
 function nonEmptySourceToken(value: unknown): string {
-	if (typeof value !== 'string' || !value) throw new Error('Owned source metadata has no storage token.');
+	if (!isNonEmptyString(value)) throw new Error('Owned source metadata has no storage token.');
 	return value;
 }
 

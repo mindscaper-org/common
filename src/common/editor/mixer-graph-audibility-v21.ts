@@ -8,6 +8,7 @@ import {
 	mixerSignalEndpointKeyV21,
 	type MixerSignalEndpointV21,
 } from './mixer-signal-topology-v21.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -110,5 +111,5 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 }
 
 function records(value: unknown): readonly DataRecord[] {
-	return Array.isArray(value) ? value as readonly DataRecord[] : [];
+	return (arrayOrEmpty(value) as readonly DataRecord[]);
 }

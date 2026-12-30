@@ -9,6 +9,7 @@ import {
 	type MutableTrackNodeV12,
 } from '../track-hierarchy-mutation-v12.ts';
 import { FOLDER_AWARE_TRACK_STRUCTURE_EDIT } from './command-projection-transients.ts';
+import { isNonEmptyArray } from '../../foundation/array-admission.ts';
 
 /**
  * Adapts the legacy flat-index track commands onto the folder hierarchy.
@@ -34,7 +35,7 @@ export interface ExplicitTrackPlacement {
 
 export function hasNonemptyFolderHierarchy(project: object): boolean {
 	const folders = (project as FolderedTrackProject).trackFolders;
-	return Array.isArray(folders) && folders.length > 0;
+	return isNonEmptyArray(folders);
 }
 
 /** Register a hierarchy node for a track the flat handler just appended. */

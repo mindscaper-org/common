@@ -12,6 +12,7 @@ import {
 	type MacroScriptRecord,
 } from '../../macro-script-library.ts';
 import { createCoalescingSettingPersistence } from './internal/coalescing-setting-persistence.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export type { MacroScriptLibraryState, MacroScriptRecord };
 
@@ -79,7 +80,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 			name: envelope.name,
 			source: envelope.source,
 			trust: 'imported-untrusted',
-			origin: typeof origin === 'string' && origin ? origin : null,
+			origin: isNonEmptyString(origin) ? origin : null,
 		});
 	}
 

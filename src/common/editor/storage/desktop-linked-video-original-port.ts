@@ -281,7 +281,7 @@ function playbackLease(
 	let releasePromise: Promise<void> | null = null;
 	const release = (): Promise<void> => {
 		releasePromise ??= Promise.resolve().then(() => releaseRead(descriptor.id)).then((result) => {
-			if (result !== true && result !== false) {
+			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-video playback release returned an invalid result.');
 			}
 		});
@@ -312,7 +312,7 @@ async function cleanupPlaybackAdmission(
 		if (lease) await lease.release();
 		else if (readId) {
 			const result = await releaseRead(readId);
-			if (result !== true && result !== false) {
+			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-video playback cleanup returned an invalid result.');
 			}
 		}

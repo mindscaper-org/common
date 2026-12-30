@@ -4,6 +4,7 @@ import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/clo
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
 import { exactRecordIdIndex } from './exact-record-id-index.ts';
 import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
+import { isNonBlankString, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type Data = Record<string, unknown>;
 export const TRACK_PLAYLIST_LIMIT = 64;
@@ -26,7 +27,7 @@ export interface TrackPlaylists {
 }
 
 export function trackPlaylistName(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim() || value.trim().length > TRACK_PLAYLIST_NAME_LIMIT) {
+	if (!isNonBlankString(value) || value.trim().length > TRACK_PLAYLIST_NAME_LIMIT) {
 		throw new TypeError('A playlist name of 1–160 characters is required.');
 	}
 	return value.trim();
@@ -43,7 +44,7 @@ export function readTrackPlaylists(projectValue: unknown): readonly TrackPlaylis
 	return collections.map(value => {
 		const collection = readClosedDomainRecord(value, 'track playlists', ['trackId', 'activeId', 'playlists'], ['trackId', 'activeId', 'playlists']);
 		const trackId = collection.trackId, activeId = stableId(collection.activeId);
-		if (typeof trackId !== 'string' || !trackId) throw new TypeError('A playlist track ID is required.');
+		if (!isNonEmptyString(trackId)) throw new TypeError('A playlist track ID is required.');
 		if (trackIds.has(trackId)) throw new RangeError('Duplicate track playlist collection.');
 		trackIds.add(trackId);
 		const track = tracks.get(trackId);
@@ -81,7 +82,7 @@ export function collectTrackPlaylistSourceIds(project: unknown, target = new Set
 }
 
 function stableId(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim() || value.length > 160 || value !== value.trim()
+	if (!isNonBlankString(value) || value.length > 160 || value !== value.trim()
 		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 		throw new TypeError('A canonical playlist ID is required.');
 	}

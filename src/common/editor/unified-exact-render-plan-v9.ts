@@ -37,6 +37,7 @@ import {
 	type VideoTransitionV1,
 } from './video-transition-v1.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type UnifiedExactRenderSourceTiming = Readonly<
 	| { readonly kind: 'cfr'; readonly frameCount: number; readonly rate: RationalRate }
@@ -354,7 +355,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function text(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096 || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`${name} must be bounded nonempty text.`);
 	}
 	return value;

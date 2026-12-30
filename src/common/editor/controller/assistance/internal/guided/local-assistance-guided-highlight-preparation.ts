@@ -33,6 +33,7 @@ import {
 } from
 	'../../local-assistance-selected-video-source-time.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 const VIDEO_SIGNALS_MEDIA_TYPE =
 	'application/vnd.soundscaper.highlight-video-signals+json';
@@ -351,7 +352,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 }
 
 function identifier(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The highlight ${label} ID is invalid.`);
 	}
 	return value;

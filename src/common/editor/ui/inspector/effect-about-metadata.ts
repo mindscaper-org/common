@@ -12,6 +12,7 @@ import { REVIEWED_UTILITY_GAIN_SELECTION_EFFECT_TYPE } from '../../reviewed-effe
 import { UTILITY_GAIN_MANIFEST } from '../../reviewed-effects/utility-gain-package.ts';
 import { EFFECT_MENU_GROUPS } from '../application-menu-model.js';
 import { safeEffectLabel } from './effect-helpers.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export type EffectAboutFieldKey =
 	| 'format' | 'author' | 'version' | 'license' | 'installPath' | 'category'
@@ -75,7 +76,7 @@ export function effectAboutMetadata(
 	const type = effect.type ?? '';
 	const fields: { key: EffectAboutFieldKey; value: string }[] = [];
 	const add = (key: EffectAboutFieldKey, value: unknown) => {
-		if (typeof value === 'string' && value.trim()) fields.push({ key, value: value.trim() });
+		if (isNonBlankString(value)) fields.push({ key, value: value.trim() });
 	};
 	let title = safeEffectLabel(effect, copyOrLocale) || type;
 

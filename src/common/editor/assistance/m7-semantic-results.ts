@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 /** Strict, renderer-independent semantic formats for Milestone-7 model output. */
 
@@ -364,7 +364,7 @@ function inertText(value: unknown, maximum: number, label: string): string {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`The ${label} is not bounded non-empty text.`);
 	}
 	return value;

@@ -20,6 +20,7 @@ import type {
 } from './external-ffmpeg-audio-operation-runner.ts';
 import type { ExternalFfmpegRuntimeAdmission } from './external-ffmpeg-preference-service.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const FILE_FIELDS = Object.freeze(['inputPath', 'outputPath', 'maximumOutputBytes'] as const);
 const MAXIMUM_PATH_LENGTH = 4_096;
@@ -107,7 +108,7 @@ function assertOperationFiles(
 }
 
 function validAbsolutePath(value: unknown): value is string {
-	return typeof value === 'string' && value.length >= 1 && value.length <= MAXIMUM_PATH_LENGTH
+	return isNonEmptyString(value) && value.length <= MAXIMUM_PATH_LENGTH
 		&& isAbsolute(value) && !CONTROL_CHARACTER.test(value);
 }
 

@@ -20,6 +20,7 @@ import type {
 } from '../../../freesound-upload-metadata.ts';
 import { requirePositiveSafeInteger as positiveInteger } from '../../../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const MAXIMUM_UPLOAD_BYTES = 100_000_000;
 
@@ -297,7 +298,7 @@ function locateClip(
 	project: FreesoundClipMaterializerProject,
 	value: string,
 ): Readonly<{ clip: RenderableMaterializerClip; store: 'timeline' | 'project-bin' }> {
-	if (typeof value !== 'string' || !value) throw new TypeError('A clip ID is required.');
+	if (!isNonEmptyString(value)) throw new TypeError('A clip ID is required.');
 	const timelineClip = project.clips.find(({ id }) => id === value);
 	const candidate = timelineClip ?? project.projectBin?.clips?.find(({ id }) => id === value);
 	if (!candidate) throw new ReferenceError(`Unknown audio clip: ${value}.`);

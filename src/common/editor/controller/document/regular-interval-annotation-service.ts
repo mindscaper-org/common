@@ -21,6 +21,7 @@ import {
 } from '../../timeline-time.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 interface RegularIntervalProject {
 	readonly schemaVersion: number;
@@ -257,7 +258,7 @@ function nextUniqueId(
 	name: string,
 ): string {
 	const id = createId(prefix);
-	if (typeof id !== 'string' || !id || id.trim() !== id || used.has(id)) {
+	if (!isNonEmptyString(id) || id.trim() !== id || used.has(id)) {
 		throw new RangeError(`The regular interval ${name} ID is invalid or duplicate.`);
 	}
 	return id;

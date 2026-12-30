@@ -3,6 +3,7 @@
 import { desktopCodecMessage, type DesktopCodecCopy } from './desktop-codec-presentation.ts';
 import { videoExportPlanFormat } from './video-export-request-format.ts';
 import { isRecordValue as isRecord } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type DesktopVideoExportFormat = 'mp4' | 'webm' | 'mov' | 'cineform';
 export type DesktopVideoExportProvider = 'bundled' | 'operating-system' | 'external-ffmpeg' | 'webcodecs';
@@ -70,7 +71,7 @@ export function desktopVideoExportCapabilityNotice(
 }
 
 function boundedReason(value: unknown): value is string {
-	return typeof value === 'string' && value.length >= 1 && value.length <= 512
+	return isNonEmptyString(value) && value.length <= 512
 		&& value.trim() === value && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 

@@ -31,7 +31,7 @@ import {
 	MAX_TRANSCRIPT_WORDS_PER_SEGMENT,
 	type AssistanceTranscript,
 } from './transcript.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 import { requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
 
 const REQUEST_FIELDS = Object.freeze([
@@ -343,7 +343,7 @@ function seconds(value: unknown, name: string): number {
 }
 
 function boundedText(value: unknown, maximum: number, name: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`${name} must be bounded non-empty text.`);
 	}
 	return value;

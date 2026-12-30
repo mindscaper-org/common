@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { expectedRuntimeArchiveFileNames } from './model-delivery-evidence.js';
 import { isNonArrayObject } from '../../../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../src/common/foundation/scalar-admission.ts';
 
 const MAXIMUM_RECORD_BYTES = 32_768;
 const MAXIMUM_RECORDS = 512;
@@ -106,7 +107,7 @@ function reviewRecord(value: unknown): ModelGpuEvidence {
 			`GPU execution evidence ${field} is missing.`);
 	}
 	assert.ok(Array.isArray(value.modelIds) && value.modelIds.length > 0 && value.modelIds.length <= 32
-		&& value.modelIds.every((id: unknown) => typeof id === 'string' && id.length > 0)
+		&& value.modelIds.every((id: unknown) => isNonEmptyString(id))
 		&& new Set(value.modelIds).size === value.modelIds.length,
 	'GPU execution evidence model identities are invalid.');
 	assert.ok(value.proof === 'onnx-profile' || value.proof === 'ggml-compute',

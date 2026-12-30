@@ -7,6 +7,7 @@ import { VIDEO_EXPORT_FORMATS } from './video-export.js';
 import { captureImageExportTextV1 } from './image-export-text-v1.ts';
 import { readClosedDomainField } from '../foundation/closed-domain-value.ts';
 import { isRecordValue as isRecord } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * Delivery presets: validated data that resolves to export-plan options.
@@ -242,7 +243,7 @@ function knownFormat(kind: DeliveryPresetKind, format: string): boolean {
 }
 
 function requireNonEmptyString(value: unknown, field: string): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new DeliveryPresetError(`Delivery preset ${field} must be a non-empty string.`);
 	}
 	return value;

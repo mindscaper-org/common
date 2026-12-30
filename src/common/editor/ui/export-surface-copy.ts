@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 /**
  * What the delivery surface is called in the running product.
  *
@@ -19,7 +21,7 @@
 const FRAMESCAPER = 'framescaper';
 
 function text(value: unknown): string {
-	return typeof value === 'string' && value ? value : '';
+	return isNonEmptyString(value) ? value : '';
 }
 
 /** The File menu entry that opens the delivery surface. */

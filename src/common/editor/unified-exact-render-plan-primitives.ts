@@ -6,6 +6,7 @@ import {
 	type ClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const RATE_FIELDS = Object.freeze(['num', 'den']);
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,4095}$/u;
@@ -41,7 +42,7 @@ export function exactRenderNullableText(value: unknown, name: string): string | 
 }
 
 export function exactRenderText(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096 || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`${name} must be bounded nonempty text.`);
 	}
 	return value;

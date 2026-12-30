@@ -121,7 +121,7 @@ export function createProjectSessionService<
 		storedRecentProjectIds ||= [];
 		dependencies.setRecentProjectIds(Array.isArray(storedRecentProjectIds)
 			? [...new Set(storedRecentProjectIds.filter((projectId): projectId is string => (
-				typeof projectId === 'string' && Boolean(projectId)
+				isNonEmptyString(projectId)
 			)))]
 			: []);
 		let lastProjectId = admittedProjectId(await guard(dependencies.loadSetting(dependencies.lastProjectSettingKey, null)));

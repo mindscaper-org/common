@@ -2,7 +2,7 @@
 
 import { reviewedEffectError } from './errors.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const REVIEWED_EFFECT_MANIFEST_SCHEMA = 'soundscaper-reviewed-effect/v1' as const;
@@ -241,7 +241,7 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): 
 }
 
 function boundedIdentifier(value: unknown, name: string, maximumLength: number): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximumLength
+	if (!isNonEmptyString(value) || value.length > maximumLength
 		|| !IDENTIFIER_PATTERN.test(value)) {
 		throw new RangeError(`Reviewed effect ${name} is invalid.`);
 	}
@@ -256,7 +256,7 @@ function boundedVersion(value: unknown): string {
 }
 
 function boundedText(value: unknown, name: string, maximumLength: number): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximumLength || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > maximumLength || value.trim() !== value) {
 		throw new RangeError(`Reviewed effect ${name} is invalid.`);
 	}
 	return value;

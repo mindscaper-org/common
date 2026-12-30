@@ -16,6 +16,7 @@ import {
 	smoothImmutablePcmRange,
 } from './pcm-chunks.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /** @typedef {import('./sample-edit-types.ts').CreatePencilSampleEditsRequest} CreatePencilSampleEditsRequest */
 /** @typedef {import('./sample-edit-types.ts').CreateSmoothSampleRangeRequest} CreateSmoothSampleRangeRequest */
@@ -475,6 +476,6 @@ function boundedInteger(value, minimum, maximum, name) {
 }
 
 function nonEmptyString(value, name) {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }

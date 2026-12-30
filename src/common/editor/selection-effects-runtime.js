@@ -27,6 +27,7 @@ import { applySelectionEffectSpectralContext } from './selection-effect-spectral
 import { applyAutoTune } from './first-party-effects/auto-tune/selection.ts';
 import { applyPhaseCorrection } from './first-party-effects/phase-correction/selection.ts';
 import { applyMatchEq } from './first-party-effects/match-eq/selection.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export async function applyAudioSelectionEffectAsync(type, channels, sampleRate, params = {}, context = {}) {
 	if (!AUDIO_SELECTION_EFFECT_DEFINITIONS[type]) {
@@ -82,7 +83,7 @@ export async function applyAudioSelectionEffectAsync(type, channels, sampleRate,
 
 /** An isolated listening render, with no authored parameter or spectral write. */
 export function auditionSelectionParametricEq(channels, sampleRate, params, auditionBandId, { wasmModule, beforeChannels }) {
-	if (typeof auditionBandId !== 'string' || !auditionBandId) {
+	if (!isNonEmptyString(auditionBandId)) {
 		throw new TypeError('A parametric EQ audition band ID must be a non-empty string or null.');
 	}
 	return renderParametricEq(channels, sampleRate, params, { wasmModule, beforeChannels }, auditionBandId);

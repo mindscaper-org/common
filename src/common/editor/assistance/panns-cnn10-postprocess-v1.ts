@@ -12,6 +12,7 @@ import {
 	type AssistanceExcitementScoresV1,
 } from './m7-semantic-results.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_PANNS_CNN10_POSTPROCESS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_PANNS_CNN10_AUDIOSET_CLASS_COUNT = 527 as const;
@@ -233,7 +234,7 @@ function canonicalProbability(value: number): number {
 }
 
 function boundedLabel(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 160
+	if (!isNonEmptyString(value) || value.length > 160
 		|| value.trim() !== value || CONTROL.test(value)) {
 		throw new TypeError(`The ${label} is invalid bounded text.`);
 	}

@@ -5,6 +5,7 @@ import { linkedPcmMimeTypeForName } from '../src/common/editor/linked-pcm-file-i
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type LinkedOriginalMediaKind = 'audio' | 'video';
 
@@ -69,7 +70,7 @@ export function absoluteLinkedOriginalPath(value: unknown): string {
 }
 
 export function linkedOriginalDisplayName(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| value.length > 255 || value === '.' || value === '..'
 		|| value.includes('/') || value.includes('\\') || /[\u0000-\u001f]/u.test(value)) {
 		throw new TypeError('A linked-video locator display name is invalid.');

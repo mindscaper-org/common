@@ -14,6 +14,7 @@ import { VIDEO_EFFECT_TYPES } from './video-effects.js';
 import { isMaintainedProjectFeatureSchema } from './project-schema-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS = Object.freeze({
 	maximumAffectedObjects: 4_096,
@@ -247,7 +248,7 @@ function collectAudioEffectObjects(project: RecordValue, collect: Collect): void
 			if (dataProperty(value, 'enabled') === false) return;
 			if (dataProperty(value, 'bypassed') === true) return;
 			const effectType = dataProperty(value, 'type');
-			if (typeof effectType !== 'string' || !effectType) return;
+			if (!isNonEmptyString(effectType)) return;
 			if (AUDIO_EFFECT_TYPE_SET.has(effectType)) return;
 			const objectId = stableId(dataProperty(value, 'id'));
 			const objectType = boundedType(effectType);
@@ -279,7 +280,7 @@ function collectVideoEffectObjects(project: RecordValue, collect: Collect): void
 				if (!isRecord(value)) return;
 				if (dataProperty(value, 'enabled') === false) return;
 				const effectType = dataProperty(value, 'type');
-				if (typeof effectType !== 'string' || !effectType) return;
+				if (!isNonEmptyString(effectType)) return;
 				if (VIDEO_EFFECT_TYPE_SET.has(effectType)) return;
 				const objectId = stableId(dataProperty(value, 'id'));
 				const objectType = boundedType(effectType);
@@ -419,7 +420,7 @@ function stableId(value: unknown): string | null {
 
 /** Returns null rather than throwing: this pass runs on the snapshot path. */
 function boundedString(value: unknown, maximumLength: number): string | null {
-	if (typeof value !== 'string' || !value || value.length > maximumLength) return null;
+	if (!isNonEmptyString(value) || value.length > maximumLength) return null;
 	return value;
 }
 

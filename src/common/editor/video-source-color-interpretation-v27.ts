@@ -5,6 +5,7 @@ import {
 	type VideoSourceColorInterpretationV1,
 } from './video-color-management-v27.ts';
 import { isNonArrayObject, nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type UnreportedProvenanceV1 =
 	| 'default-source-assumption'
@@ -121,6 +122,6 @@ function record(value: unknown): Readonly<Record<string, unknown>> {
 }
 
 function stringValue(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be non-empty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be non-empty.`);
 	return value;
 }

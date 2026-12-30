@@ -23,6 +23,7 @@ import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './cont
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_BYTES = 512 * 1024 * 1024;
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES = 8;
@@ -412,7 +413,7 @@ function boundedIdentifier(value: unknown, name: string): string {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

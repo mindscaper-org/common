@@ -4,6 +4,7 @@
 import type { AssistanceOperationRequest, AssistanceOperationProgress } from './assistance-operation-contract.ts';
 import type { AssistanceOperationServiceOptions, AssistanceOperationUnavailableReason } from './assistance-operation-service.ts';
 import type { SpeechModelPaths } from './assistance-speech-runtime.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 const REQUIRED_SPEECH_MODEL_ROLES = Object.freeze(['encoder', 'decoder', 'joiner', 'tokens'] as const);
 const ERES2NET_MODEL_ROLE = '3dspeaker_speech_eres2net_sv_en_voxceleb_16k';
 
@@ -55,7 +56,7 @@ export function inputPathForRole(
 		throw new TypeError(`The assistance operation omitted its ${role} input path.`);
 	}
 	const path = inputPaths[index];
-	if (typeof path !== 'string' || path === '') {
+	if (!isNonEmptyString(path)) {
 		throw new TypeError(`The assistance operation has an invalid ${role} input path.`);
 	}
 	return path;
@@ -72,7 +73,7 @@ export async function executeVoiceActivity(
 	if (!runtime) return 'adapter-unavailable';
 	const resolved = await resolveInstalledModels(request, options.models, ['voice-activity-detection']);
 	const modelPath = resolved?.[0]?.paths.silero_vad;
-	if (typeof modelPath !== 'string' || modelPath === '') {
+	if (!isNonEmptyString(modelPath)) {
 		return 'model-unavailable';
 	}
 	const runtimeStatus = await runtime.status();
@@ -100,8 +101,8 @@ export async function executeSpeakerDiarization(
 	const embedding = resolved?.[1];
 	const segmentationPath = segmentation?.paths.model;
 	const embeddingPath = embedding?.paths[ERES2NET_MODEL_ROLE];
-	if (!segmentation || !embedding || typeof segmentationPath !== 'string' || segmentationPath === ''
-		|| typeof embeddingPath !== 'string' || embeddingPath === '') return 'model-unavailable';
+	if (!segmentation || !embedding || !isNonEmptyString(segmentationPath)
+		|| !isNonEmptyString(embeddingPath)) return 'model-unavailable';
 	const runtimeStatus = await runtime.status();
 	if (!runtimeStatus.available) return 'runtime-unavailable';
 	emit('running');

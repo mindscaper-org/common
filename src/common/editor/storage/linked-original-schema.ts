@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { projectString } from '../project-validation-primitives.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 /** Legacy physical names are retained so existing durable databases need no migration. */
 export const LINKED_ORIGINAL_STORE_NAME = 'linkedVideoOriginalBindings';
 export const LINKED_ORIGINAL_PROJECT_INDEX_NAME = 'projectId';
@@ -15,7 +16,7 @@ export function linkedOriginalBindingKey(projectId: unknown, sourceId: unknown):
 }
 
 export function linkedOriginalCanonicalIdentity(value: unknown, field: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()) {
+	if (!isNonEmptyString(value) || value !== value.trim()) {
 		throw new TypeError(`${field} must be a non-empty canonical string.`);
 	}
 	if (value.length > MAXIMUM_ID_CHARACTERS) {

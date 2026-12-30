@@ -2,7 +2,7 @@
 
 import { nativeEffectId } from './aup4-effect-profiles.js';
 import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../foundation/scalar-admission.ts';
 
 type Generator = 'tone' | 'chirp' | 'noise' | 'silence' | 'dtmf';
 type Options = Readonly<Record<string, unknown>>;
@@ -54,7 +54,7 @@ function enumSetting(value: unknown, values: Readonly<Record<string, string>>): 
 
 function numberSetting(params: Options, key: string, fallback: number, minimum: number, maximum: number): number {
 	const value = params[key] ?? fallback;
-	const number = typeof value === 'string' && value.trim() ? Number(value) : value;
+	const number = isNonBlankString(value) ? Number(value) : value;
 	if (!isFiniteNumber(number) || number < minimum || number > maximum) {
 		throw new RangeError(`Audacity generator has an invalid ${key} setting.`);
 	}

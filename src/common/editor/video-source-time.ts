@@ -5,6 +5,7 @@ import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePers
 import { isVideoTimingIndexVerifiedForReference } from './video-timing-asset.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_THUMBNAIL_BASE_INTERVAL_SECONDS = 5;
 export const VIDEO_THUMBNAIL_MINIMUM_SPACING_PIXELS = 80;
@@ -93,7 +94,7 @@ export function acquireVideoTimingIndex(
 
 export function unregisterVideoTimingIndex(sourceValue: unknown): void {
 	let changed = false;
-	if (typeof sourceValue === 'string' && sourceValue) {
+	if (isNonEmptyString(sourceValue)) {
 		const sourcePrefix = `${JSON.stringify(sourceValue)}:`;
 		for (const key of VIDEO_TIMING_INDEXES.keys()) if (key.startsWith(sourcePrefix)) {
 			changed = true;

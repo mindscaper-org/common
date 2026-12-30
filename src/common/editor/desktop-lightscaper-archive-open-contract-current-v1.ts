@@ -4,6 +4,7 @@ import { readClosedDomainField, readClosedDomainRecord } from '../foundation/clo
 import { isProjectFileName } from '../project-file-extensions.ts';
 import { DESKTOP_READ_PROFILE_SCAPE_RANGE, DESKTOP_SCAPE_MIME_TYPE, DESKTOP_SCAPE_READ_HARD_LIMIT_BYTES } from './desktop-read-profile.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface DesktopLightscaperArchiveOpenDescriptorCurrentV1 {
 	readonly id: string;
@@ -32,7 +33,7 @@ export function readDesktopLightscaperArchiveOpenDescriptorCurrentV1(value: unkn
 	const input = readClosedDomainRecord(value, 'Lightscaper archive descriptor', DESCRIPTOR_FIELDS);
 	const field = (key: string): unknown => readClosedDomainField(input, key, 'Lightscaper archive descriptor');
 	const id = archiveId(field('id')), name = field('name');
-	if (typeof name !== 'string' || !name || name.length > 255 || name.includes('/') || name.includes('\\')
+	if (!isNonEmptyString(name) || name.length > 255 || name.includes('/') || name.includes('\\')
 		|| [...name].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
 		|| !isProjectFileName(name)) throw new TypeError('Lightscaper archive requires a safe terminal Scape name.');
 	if (field('readProfile') !== DESKTOP_READ_PROFILE_SCAPE_RANGE || field('mimeType') !== DESKTOP_SCAPE_MIME_TYPE) {

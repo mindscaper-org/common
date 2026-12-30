@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const OPFS_SYNC_OPERATION_IDS = Object.freeze([
 	'canonical-pcm-chunk-read',
@@ -26,8 +27,7 @@ export function assertOpfsSyncOperationId(value: unknown): asserts value is Opfs
 
 export function normalizeOpfsWorkerPath(value: unknown): string {
 	// UTF-8 needs at most three bytes per UTF-16 code unit.
-	if (typeof value !== 'string'
-		|| !value
+	if (!isNonEmptyString(value)
 		|| value.length > MAXIMUM_OPFS_PATH_BYTES
 		|| value === '.'
 		|| value === '..'

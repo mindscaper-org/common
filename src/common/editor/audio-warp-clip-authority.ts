@@ -18,6 +18,7 @@ import {
 	normalizeAudioWarpCoordinate,
 } from './audio-groove-template.ts';
 import type { HoldTempoMap, Rational } from './timeline-time.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -184,7 +185,7 @@ function positiveRational(value: unknown, name: string): Rational {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

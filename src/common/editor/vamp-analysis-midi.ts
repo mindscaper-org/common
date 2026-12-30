@@ -4,6 +4,7 @@ import { normalizeVampAnalysisResult, vampFeatureFrameRange,
 	type VampAnalysisResult, type VampOutputDescriptor } from './vamp-analysis.ts';
 import type { MidiFileDocument } from './midi-file-types.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /** Interpret only explicit note outputs; a pitch contour or chromagram is not a note sequence. */
 export function vampMidiOutputKind(output: Readonly<VampOutputDescriptor>): 'frequency' | 'midi' | null {
@@ -20,7 +21,7 @@ export function midiDocumentFromVampNotes(
 	const result = normalizeVampAnalysisResult(value);
 	const kind = vampMidiOutputKind(output);
 	if (kind === null || output.id !== result.request.outputId) throw new TypeError('Select a supported note output for MIDI conversion.');
-	if (typeof name !== 'string' || !name.trim() || name.length > 4_096) throw new TypeError('A MIDI track name is required.');
+	if (!isNonBlankString(name) || name.length > 4_096) throw new TypeError('A MIDI track name is required.');
 	if (!result.features.length) throw new RangeError('This result contains no notes.');
 	const notes = result.features.map((feature, index) => {
 		if (feature.values.length !== 1 || feature.duration === null) throw new TypeError('Each Vamp note requires one pitch and a duration.');

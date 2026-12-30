@@ -2,6 +2,7 @@
 
 import type { FramescaperCaptureSessionManifestRepository } from
 	'./framescaper-capture-session-manifest-repository.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** The two inventory reads the presence check needs from the manifest repository. */
 export type FramescaperCaptureRecoveryPresencePort = Pick<
@@ -35,7 +36,7 @@ export async function framescaperCaptureRecoveryPresent(
 	if ((await manifests.listCreations()).length > 0) return true;
 	const projectIds = new Set<string>();
 	for (const candidate of currentProjectId === null ? projectInventory : [currentProjectId, ...projectInventory]) {
-		if (typeof candidate !== 'string' || !candidate) {
+		if (!isNonEmptyString(candidate)) {
 			throw new TypeError('Framescaper capture recovery presence project ID is invalid.');
 		}
 		projectIds.add(candidate);

@@ -47,6 +47,7 @@ import {
 	type ProjectRevisionRecord,
 } from './project-repository-support.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export type { ProjectDocument } from './project-document-types.ts';
 
@@ -221,7 +222,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 	}
 
 	async maintainCurrentProject(projectId: string, maintenance: ProjectPostCommitMaintenance): Promise<void> {
-		if (typeof projectId !== 'string' || !projectId) throw new TypeError('A project ID is required for maintenance.');
+		if (!isNonEmptyString(projectId)) throw new TypeError('A project ID is required for maintenance.');
 		if (typeof maintenance !== 'function') throw new TypeError('Project maintenance must be a function.');
 		await maintenance();
 	}

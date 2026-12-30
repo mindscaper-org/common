@@ -41,6 +41,7 @@ import {
 } from './unified-exact-render-plan.ts';
 import type { ExactConsumerPlanCore, ExactConsumerClipCore } from './unified-exact-render-consumer-plan-core.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface UnifiedExactRenderRgbaFrameV13 {
 	readonly width: number;
@@ -441,7 +442,7 @@ function identityTransform(): VideoSimilarityTransformV1 {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
+	if (!isNonEmptyString(value) || value.length > 4_096) {
 		throw new TypeError(`${name} must be bounded text.`);
 	}
 	return value;

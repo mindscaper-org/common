@@ -6,6 +6,7 @@ import type { LocalModelCatalog, LocalModelCatalogEntry } from './local-model-ca
 import { localModelEvidenceSha256 } from './local-model-catalog-integrity.ts';
 import type { InstalledLocalModel } from './local-model-store.ts';
 import { isRecordValue as plainRecord } from '../src/common/foundation/non-array-object.ts';
+import { isNonBlankString } from '../src/common/foundation/scalar-admission.ts';
 
 export const LOCAL_MODEL_NOTICE_SCHEMA_VERSION = 1;
 export const LOCAL_MODEL_NOTICE_DOCUMENT = 'THIRD_PARTY_LICENSES.md#mirrored-assistance-models';
@@ -31,7 +32,7 @@ export interface InstalledLocalModelNoticeOptions {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`Installed local-model ${label} is invalid.`);
 	}
 	return value;

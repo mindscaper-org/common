@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Renderer-owned, pathless projection of the optional desktop model manager. */
 
@@ -264,7 +265,7 @@ function bytes(value: unknown, label: string): number {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum) {
+	if (!isNonEmptyString(value) || value.length > maximum) {
 		throw new TypeError(`The local-model ${label} is invalid.`);
 	}
 	return value;

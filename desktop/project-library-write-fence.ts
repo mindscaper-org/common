@@ -2,6 +2,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export class DesktopProjectWriteFenceConflict extends Error {
 	constructor() { super('Desktop project write fence or expected document changed'); }
@@ -12,7 +13,7 @@ export class DesktopProjectWriteFences {
 	readonly #tokens = new Map<string, string>();
 
 	claim(projectId: string): string {
-		if (typeof projectId !== 'string' || !projectId || projectId.length > 512) {
+		if (!isNonEmptyString(projectId) || projectId.length > 512) {
 			throw new TypeError('A desktop project write fence requires a project id');
 		}
 		const token = randomBytes(24).toString('hex');

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { EngineClip, EngineTrack } from './engine/types.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Retain external detector/MIDI inputs when a render narrows the programme. */
 export function clipEffectControlTrackIds(project: Readonly<{
@@ -22,7 +23,7 @@ export function clipEffectControlTrackIds(project: Readonly<{
 				if (effect.enabled === false || effect.bypassed === true) continue;
 				const id = effect.type === 'auto-tune' ? effect.params?.controlTrackId
 					: effect.type === 'audacity-auto-duck' ? effect.context?.controlTrackId : null;
-				if (typeof id === 'string' && id && !controls.has(id)) {
+				if (isNonEmptyString(id) && !controls.has(id)) {
 					controls.add(id);
 					pending.push(id);
 				}

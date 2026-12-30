@@ -3,6 +3,7 @@
 import { readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { compareNumbersAscending } from '../foundation/number-order.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type Data = Record<string, unknown>;
 export const SESSION_SNAPSHOT_LIMIT = 64;
@@ -19,7 +20,7 @@ export interface SessionSnapshot {
 }
 
 export function sessionSnapshotName(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim() || value.trim().length > SESSION_SNAPSHOT_NAME_LIMIT) {
+	if (!isNonBlankString(value) || value.trim().length > SESSION_SNAPSHOT_NAME_LIMIT) {
 		throw new TypeError('A snapshot name of 1–160 characters is required.');
 	}
 	return value.trim();
@@ -46,7 +47,7 @@ export function readSessionSnapshots(project: unknown): readonly SessionSnapshot
 			throw new TypeError('A snapshot creation timestamp is required.');
 		}
 		if (!Array.isArray(snapshot.sourceIds) || snapshot.sourceIds.length > 4094
-			|| snapshot.sourceIds.some((id: unknown) => typeof id !== 'string' || !id)) {
+			|| snapshot.sourceIds.some((id: unknown) => !isNonEmptyString(id))) {
 			throw new TypeError('Snapshot source IDs must be a bounded unique list.');
 		}
 		const sourceIds = new Set(snapshot.sourceIds);
@@ -54,7 +55,7 @@ export function readSessionSnapshots(project: unknown): readonly SessionSnapshot
 		if (snapshot.sourceBindings !== undefined) {
 			const bindings = record(snapshot.sourceBindings);
 			if (!bindings || Object.entries(bindings).some(([id, logicalId]) => !sourceIds.has(id)
-				|| typeof logicalId !== 'string' || !logicalId)) throw new TypeError('Snapshot source bindings are invalid.');
+				|| !isNonEmptyString(logicalId))) throw new TypeError('Snapshot source bindings are invalid.');
 		}
 		const state = record(snapshot.state);
 		if (!state || !record(state.metadata) || IDENTITY_FIELDS.some(field => Object.hasOwn(state, field))) {

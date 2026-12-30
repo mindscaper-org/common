@@ -4,6 +4,7 @@ import {
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION, readProjectSchemaIdentity,
 } from '../../../project-schema-identity.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export interface FramescaperCaptureAppProject extends Record<string, unknown> {
 	readonly id: string;
@@ -54,7 +55,7 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 function stableId(value: unknown, name: string): void {
-	if (typeof value !== 'string' || !value || value !== value.trim() || value.length > 256
+	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 		throw new TypeError(`Framescaper capture ${name} is invalid.`);
 	}

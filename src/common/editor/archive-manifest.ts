@@ -4,6 +4,7 @@ import { createDigest as createScapeDigest, digestBytes as digestScapeBytes, hex
 import { portableFileStem } from './portable-file-stem.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /**
  * Checksum manifests for project archives.
@@ -372,7 +373,7 @@ function nonEmpty(value: unknown, label: string): string {
 }
 
 function nonEmptyOrNull(value: unknown): string | null {
-	return typeof value === 'string' && value.trim() ? value.trim() : null;
+	return isNonBlankString(value) ? value.trim() : null;
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {

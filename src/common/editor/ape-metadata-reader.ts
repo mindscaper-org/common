@@ -3,6 +3,7 @@
 import { metadataBlobBytes } from './audio-metadata-values.ts';
 import { apeFooter, apeTagEnd, leadingApeTagEnd } from './ape-tag-location.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Keep APEv2 trailers outside the reviewed WavPack audio-block decoder. */
 export async function wavPackAudioBlob(file: Blob, signal?: AbortSignal): Promise<Blob> {
@@ -83,7 +84,7 @@ export async function readApeMetadataTags(file: Blob, signal?: AbortSignal): Pro
 	const names: Readonly<Record<string, string>> = { TITLE: 'title', ARTIST: 'artist', ALBUM: 'album', ALBUMARTIST: 'albumArtist', GENRE: 'genre',
 		TRACK: 'trackNumber', DISC: 'discNumber', YEAR: 'date', TOTALTRACKS: 'tracksTotal', TOTALDISCS: 'discsTotal',
 		COMMENT: 'comment', DATE: 'date', LYRICS: 'lyrics', TRACKNUMBER: 'trackNumber', TRACKTOTAL: 'tracksTotal', DISCNUMBER: 'discNumber', DISCTOTAL: 'discsTotal' };
-	const explicitDate = entries.some(([key, value]) => !externalKeys.has(key) && key.toUpperCase().replace(/[ _-]/gu, '') === 'DATE' && typeof value === 'string' && value !== '');
+	const explicitDate = entries.some(([key, value]) => !externalKeys.has(key) && key.toUpperCase().replace(/[ _-]/gu, '') === 'DATE' && isNonEmptyString(value));
 	for (const [key, encoded] of entries) {
 		if (externalKeys.has(key)) continue;
 		const normalizedKey = key.toUpperCase().replace(/[ _-]/gu, '');

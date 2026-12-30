@@ -5,6 +5,7 @@ import { ScapeExpandedByteBudget } from './expanded-byte-budget.ts';
 import { SCAPE_ARCHIVE_LIMITS, type ScapeArchiveLimits } from './archive-limits.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const SCAPE_FORMAT = 'scape-project';
 export const SCAPE_FORMAT_VERSION = 1;
@@ -416,8 +417,7 @@ function requiredFileEntry(
 
 function validateScapeEntryName(value: unknown): asserts value is string {
 	if (
-		typeof value !== 'string'
-		|| !value
+		!isNonEmptyString(value)
 		|| value.startsWith('/')
 		|| value.includes('\\')
 		|| value.includes('\0')

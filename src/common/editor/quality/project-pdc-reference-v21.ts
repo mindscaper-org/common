@@ -401,7 +401,7 @@ function safeAdd(left: number, right: number, name: string): number {
 }
 
 function identifier(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`${name} requires a bounded non-empty ID.`);
 	}
 	return value;

@@ -4,6 +4,7 @@ import { sameBextMetadata } from './adm-riff-passthrough.ts';
 import type { DeliveryDisposition, DeliverySeverity } from './delivery-report.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 /**
  * Reopening a delivered master and checking it against the plan that made it.
@@ -220,7 +221,7 @@ function markerFinding(
 	planned: readonly Readonly<{ sampleOffset: number }>[],
 	actual: unknown,
 ): DeliveryConformanceFinding {
-	const markers = Array.isArray(actual) ? actual as readonly Readonly<{ sampleOffset?: unknown }>[] : [];
+	const markers = (arrayOrEmpty(actual) as readonly Readonly<{ sampleOffset?: unknown }>[]);
 	const conformed = markers.length === planned.length
 		&& planned.every((marker, index) => markers[index]?.sampleOffset === marker.sampleOffset);
 	return Object.freeze({

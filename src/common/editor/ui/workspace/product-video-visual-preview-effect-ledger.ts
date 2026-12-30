@@ -3,6 +3,7 @@
 import { compareCodeUnits } from '../../code-unit-order.ts';
 import type { ProductVideoVisualPreviewFrame } from './product-video-visual-preview-runtime.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -44,7 +45,7 @@ function record(value: unknown, name: string): Data {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 160) {
+	if (!isNonEmptyString(value) || value.length > 160) {
 		throw new TypeError(`${name} must be bounded text.`);
 	}
 	return value;

@@ -20,6 +20,7 @@ import {
 	type FrameCanonicalTrimParticipant,
 } from './frame-canonical-trim-planning.ts';
 import { roundRational, videoFrameToSampleFrame } from './timeline-time.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface FrameCanonicalSlideCandidate {
 	readonly transforms: readonly FrameCanonicalEdgeTrimTransform[];
@@ -330,5 +331,5 @@ function omitUnchanged(
 }
 
 function relationId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

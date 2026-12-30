@@ -2,6 +2,7 @@
 
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Exact data admission shared only by offline video export and its source planner. */
 export function offlineVideoExportRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
@@ -32,6 +33,6 @@ export function offlineVideoExportDenseArray(value: unknown, name: string, maxim
 }
 
 export function offlineVideoExportBoundedId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) throw new TypeError(`${name} must be a bounded ID.`);
+	if (!isNonEmptyString(value) || value.length > 256) throw new TypeError(`${name} must be a bounded ID.`);
 	return value;
 }

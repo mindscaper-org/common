@@ -21,6 +21,7 @@ import type {
 	EditorTaskScope,
 } from '../shared/lifecycle.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface TransientAnalysisControllerClip {
 	readonly id: string;
@@ -316,7 +317,7 @@ function outcome(
 }
 
 function requiredId(value: unknown, message: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.trim() !== value) throw new TypeError(message);
+	if (!isNonEmptyString(value) || value.trim() !== value) throw new TypeError(message);
 	return value;
 }
 

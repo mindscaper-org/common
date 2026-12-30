@@ -49,6 +49,7 @@ import {
 	type VideoDerivativeRecipe,
 	type VerifiedVideoDerivativeOriginal,
 } from './video-derivative-relationship.ts';
+import { trimmedStringOr } from '../../foundation/scalar-admission.ts';
 
 export interface VideoDerivativeInput {
 	readonly timestamp?: number;
@@ -477,7 +478,7 @@ function nonNegativeFiniteNumber(value: unknown, message: string): number {
 }
 
 function nonEmptyString(value: unknown, message: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }

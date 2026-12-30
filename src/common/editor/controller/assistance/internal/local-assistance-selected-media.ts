@@ -27,7 +27,7 @@ import { releaseLocalAssistancePreparedAudioWave } from '../local-assistance-aud
 import { localAssistanceAudioWaveGeometry } from './audio/local-assistance-audio-geometry.ts';
 import { localAssistanceAudioEffectTargets } from './audio/local-assistance-audio-effect-targets.ts';
 import { hasAssistanceIdentityTiming, projectAssistanceSourceRange } from '../../../assistance/selected-media-identity-timing.ts';
-import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024;
@@ -244,7 +244,7 @@ export function resolveLocalAssistanceSelectedMediaAuthority(
 	const project = selectedProject(dependencies.getProject());
 	const focusedId = dependencies.getSelectedClipId();
 	const clipId = project.clips.some(clip => clip.id === focusedId) ? focusedId : selectedRangeClipId(project);
-	if (typeof clipId !== 'string' || clipId === '') {
+	if (!isNonEmptyString(clipId)) {
 		throw new Error('Local assistance requires one selected audio occurrence.');
 	}
 	const clip = project.clips.find((candidate) => candidate.id === clipId);
@@ -428,7 +428,7 @@ function canonicalJson(value: unknown): string {
 }
 
 function text(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
 	return value;

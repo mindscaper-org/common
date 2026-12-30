@@ -6,6 +6,7 @@ import { AudiocomApiError } from './audiocom-api-client.ts';
 import type { NativeCloudPart } from './audiocom-native-project-download.ts';
 import { createAudiocomProjectArchiveTransport } from './audiocom-project-archive-client.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonBlankString, isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 interface CloudProjectOpenPorts {
 	readonly apiOrigin: string;
@@ -89,7 +90,7 @@ export async function openAudiocomCloudProject(
 function projectPlan(value: unknown, selected: string | null): CloudProjectPlan {
 	const result = record(value);
 	const { name, snapshotId } = result;
-	if (typeof name !== 'string' || !name.trim() || name.length > 256
+	if (!isNonBlankString(name) || name.length > 256
 		|| typeof snapshotId !== 'string' || !AUDIOCOM_SNAPSHOT_ID.test(snapshotId)
 		|| selected && snapshotId.toLowerCase() !== selected.toLowerCase()) throw invalidPlan();
 	if (result.archiveUrl !== undefined) {
@@ -110,7 +111,7 @@ function projectPlan(value: unknown, selected: string | null): CloudProjectPlan 
 }
 
 function downloadUrl(value: unknown): string {
-	if (typeof value !== 'string' || !value || value.length > 8192) throw invalidPlan();
+	if (!isNonEmptyString(value) || value.length > 8192) throw invalidPlan();
 	return value;
 }
 

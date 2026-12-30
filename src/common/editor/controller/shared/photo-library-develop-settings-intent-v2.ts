@@ -4,6 +4,7 @@ import { readClosedDomainRecord as record, readClosedDomainField as field, readC
 import type { PhotoLibraryDevelopSettingsV2 } from '../../photo-library-develop-port-v2.ts';
 import { detachPhotoLibraryDevelopSettingsV2 } from './photo-library-develop-command-v2.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 export interface PhotoDevelopSettingsSourceV2 {
 	readonly schemaVersion: 2;
@@ -36,5 +37,5 @@ export function developSettingsRevision(value: unknown): number {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) throw new RangeError('Develop settings require a canonical revision.'); return value;
 }
 export function developSettingsName(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim() || value.length > 256) throw new TypeError('Develop settings require a name.'); return value.trim();
+	if (!isNonBlankString(value) || value.length > 256) throw new TypeError('Develop settings require a name.'); return value.trim();
 }

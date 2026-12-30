@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isAbsolute, normalize } from 'node:path';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const SMOKE_MODE_ARGUMENT = '--soundscaper-smoke';
 const SMOKE_APP_DATA_PREFIX = '--soundscaper-smoke-app-data=';
@@ -134,7 +135,7 @@ function preferredExitCode(current: number | null, requested: number): number {
 }
 
 function absolutePath(value: string | undefined, label: string): string {
-	if (typeof value !== 'string' || !value || value.includes('\0') || !isAbsolute(value)) {
+	if (!isNonEmptyString(value) || value.includes('\0') || !isAbsolute(value)) {
 		throw new TypeError(`Desktop ${label} must be an absolute path without NUL bytes`);
 	}
 	return normalize(value);

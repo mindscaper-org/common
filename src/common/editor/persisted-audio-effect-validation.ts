@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 /** The persisted fields admitted without loading an executable effect registry. */
 export interface PersistedAudioEffect extends Readonly<Record<string, unknown>> {
@@ -175,7 +175,7 @@ function objectValue(value: unknown, name: string): Readonly<Record<string, unkn
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) {
+	if (!isNonBlankString(value)) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}
 	return value;

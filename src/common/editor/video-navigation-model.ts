@@ -12,7 +12,7 @@ import {
 import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, trimmedStringOr } from '../foundation/scalar-admission.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
@@ -306,7 +306,7 @@ function isRecord(value: unknown): value is DataRecord {
 }
 
 function nonEmptyId(value: unknown, name: string): string {
-	const result = typeof value === 'string' ? value.trim() : '';
+	const result = trimmedStringOr(value, '');
 	if (!result) throw new TypeError(`${name} must be a non-empty string.`);
 	return result;
 }

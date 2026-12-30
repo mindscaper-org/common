@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readCursorPage, readKeyCursorPage, request, transact } from '../../media/indexeddb.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const CHUNK_SWEEP_PAGE_SIZE = 8;
 
@@ -47,7 +48,7 @@ export async function deleteStaleIndexedChunks(database: IDBDatabase, options: S
 				limit: CHUNK_SWEEP_PAGE_SIZE,
 			});
 			for (const { key: token, primaryKey } of page) {
-				if (typeof token === 'string' && token && retainedTokens.has(token)) continue;
+				if (isNonEmptyString(token) && retainedTokens.has(token)) continue;
 				if (await referenced(token)) continue;
 				if (stale(await request(store.get(primaryKey)))) await request(store.delete(primaryKey));
 			}

@@ -13,6 +13,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoKeyframeExportInventoryRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -319,7 +320,7 @@ function optionalData(value: object, key: string, fallback: unknown, name: strin
 }
 
 function id(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
 	}
 	return value;

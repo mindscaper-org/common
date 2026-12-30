@@ -8,6 +8,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const TRANSIENT_ANALYSIS_WORKER_REQUEST = 'transient-analysis/v1' as const;
 
@@ -91,7 +92,7 @@ function closedRecord(
 }
 
 function boundedId(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 160 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 160 || value.trim() !== value) {
 		throw new TypeError('A bounded transient analysis worker request id is required.');
 	}
 	return value;

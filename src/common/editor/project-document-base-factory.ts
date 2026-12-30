@@ -18,6 +18,7 @@ import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from './project-schema-ve
 import { recordingNotesValue } from './recording-notes.ts';
 import { createStableId } from './stable-id.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -192,7 +193,7 @@ function uniqueStrings(value: unknown, name: string): string[] {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

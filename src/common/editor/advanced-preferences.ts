@@ -3,6 +3,7 @@
 import { normalizeEffectMemoryLimitGiB } from './effect-memory-budget.ts';
 import { normalizeEffectAutoIdleOverrides, type EffectAutoIdleOverride } from './effect-auto-idle-preferences.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export const AUDIO_COM_DEFAULT_SERVER_URL = 'https://api.audio.com';
 
@@ -24,7 +25,7 @@ export function selectedAudioComServerUrl(preferences: unknown): string | undefi
 
 /** Store an API origin, without allowing credentials or endpoint overrides. */
 export function normalizeAudioComServerUrl(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError('audio.com server URL must be a URL.');
+	if (!isNonBlankString(value)) throw new TypeError('audio.com server URL must be a URL.');
 	let url: URL;
 	try { url = new URL(value.trim()); }
 	catch { throw new TypeError('audio.com server URL must be a URL.'); }

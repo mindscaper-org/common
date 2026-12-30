@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export const LOCALE_PROJECT_HANDOFF_SETTING = 'locale-navigation-project';
 const HANDOFF_LIFETIME_MS = 5 * 60 * 1_000;
@@ -19,7 +20,7 @@ export interface LocaleProjectHandoffResources {
 
 /** Carry the current document across an interface-language reload in this tab. */
 export function rememberLocaleProjectHandoff(resources: LocaleProjectHandoffResources, productId: string, projectId: unknown, destination: string): void {
-	if (typeof projectId !== 'string' || !projectId) return;
+	if (!isNonEmptyString(projectId)) return;
 	const storage = tabStorage(resources);
 	const href = resources.location()?.href;
 	if (!storage || !href) return;

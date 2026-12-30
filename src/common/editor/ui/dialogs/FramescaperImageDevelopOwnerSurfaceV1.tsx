@@ -14,6 +14,7 @@ import { photoDevelopBrushMaskCopy } from '../../../i18n/lightscaper-develop-bru
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import FramescaperImageDevelopSurfaceV1 from './FramescaperImageDevelopSurfaceV1.tsx';
 import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface FramescaperImageDevelopOwnerSurfacePropsV1 {
 	readonly controller: object;
@@ -159,7 +160,7 @@ function captureSession(value: Session): NativeSession {
 	if (brush?.value !== undefined) {
 		const input = readClosedDomainRecord(brush.value, 'Frame brush owner', ['schemaVersion', 'source', 'install', 'projectId']);
 		const projectId = readClosedDomainField(input, 'projectId', 'Frame brush owner');
-		if (typeof projectId !== 'string' || !projectId) throw new TypeError('Frame brush owner requires its actual project identity.');
+		if (!isNonEmptyString(projectId)) throw new TypeError('Frame brush owner requires its actual project identity.');
 		const install = readClosedDomainField(input, 'install', 'Frame brush owner');
 		if (typeof install !== 'function') throw new TypeError('Frame brush installation requires its native data method.');
 		const child = captureImageBrushMaskResourcePortV1<Awaited<ReturnType<NonNullable<Session['brushMasks']>['install']>>>({

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export type FramescaperCaptureAdminOperationKind = 'close' | 'delete' | 'handoff' | 'clear';
 export type FramescaperCaptureInterlockedOperation = FramescaperCaptureAdminOperationKind | 'capture';
@@ -140,7 +141,7 @@ function conflicts(adminProjectId: string | null, captureProjectId: string): boo
 }
 
 function stableId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim() || value.length > 256
+	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError('Framescaper capture interlock project ID is invalid.');
 	}

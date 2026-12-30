@@ -8,6 +8,7 @@ import {
 import { snapshotInertEditorCommand } from '../../../commands/editor-command-snapshot.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyArray } from '../../../../foundation/array-admission.ts';
 
 export interface EditorCommandCapabilities {
 	readonly audioEffects: boolean;
@@ -376,7 +377,7 @@ function hasOwn(value: CommandObject, key: string): boolean {
 
 function hasItems(value: CommandObject, key: string): boolean {
 	const candidate = value[key];
-	return Array.isArray(candidate) && candidate.length > 0;
+	return isNonEmptyArray(candidate);
 }
 
 function unsupported(productName: string, capability: keyof EditorCommandCapabilities): never {

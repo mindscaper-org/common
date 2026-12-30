@@ -15,7 +15,7 @@ import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isFiniteNumber, finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, finiteNumberOr, isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -358,7 +358,7 @@ function own(value: DataRecord | null, key: string): unknown {
 }
 
 function text(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 
 function positiveInteger(value: unknown, fallback: number): number {

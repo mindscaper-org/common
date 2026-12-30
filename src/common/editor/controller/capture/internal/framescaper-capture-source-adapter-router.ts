@@ -9,6 +9,7 @@ import type {
 	FramescaperCaptureRecorder,
 	FramescaperCaptureRecorderRequest,
 } from '../framescaper-capture-session-types.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export type FramescaperCaptureSourceAdapterId = 'devices' | 'web-vcr';
 
@@ -96,7 +97,7 @@ export function createFramescaperCaptureSourceAdapterRouter<Stream = unknown, Tr
 }
 
 export function webVcrRecoveryOwnerId(value: string): string {
-	if (typeof value !== 'string' || !value || value.length > 240
+	if (!isNonEmptyString(value) || value.length > 240
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError('Web VCR recovery owner identity is invalid.');
 	}

@@ -9,7 +9,7 @@ import {
 	normalizeVideoColorGradeV1,
 	type VideoColorGradeV1,
 } from './video-color-management-v27.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoVisualPresentationOwnerV1 {
 	readonly kind: 'source' | 'clip' | 'adjustment-layer' | 'generator' | 'mask-matte';
@@ -184,7 +184,7 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 }
 
 function safeName(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 512
+	if (!isNonEmptyString(value) || value.length > 512
 		|| value.normalize('NFC') !== value || UNSAFE_TEXT.test(value) || /[\r\n]/u.test(value)) {
 		throw new TypeError('A video finishing preset name must be canonical safe text.');
 	}

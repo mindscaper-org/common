@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { normalizeVideoCubeLutReferenceV1, type VideoCubeLutReferenceV1 } from '../imaging/cube-lut-reference-contract.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const CUBE_LUT_PROFILE_EFFECT_TYPE_V1 = 'cube-lut-profile-v1';
 /** The existing V27 table samples AFTER an identity linear Rec709 grade;
@@ -55,7 +56,7 @@ export function normalizeCubeLutProfileEffectV1(value: unknown): Readonly<CubeLu
 	const id = field(input, 'id', 'cube LUT profile effect');
 	const type = field(input, 'type', 'cube LUT profile effect');
 	const enabled = field(input, 'enabled', 'cube LUT profile effect');
-	if (typeof id !== 'string' || id.length < 1 || id.length > 128) throw new TypeError('Cube LUT profile requires a bounded effect ID.');
+	if (!isNonEmptyString(id) || id.length > 128) throw new TypeError('Cube LUT profile requires a bounded effect ID.');
 	if (type !== CUBE_LUT_PROFILE_EFFECT_TYPE_V1) throw new RangeError('Unsupported cube LUT profile process.');
 	if (typeof enabled !== 'boolean') throw new TypeError('Cube LUT profile enabled must be boolean.');
 	const rawParams = field(input, 'params', 'cube LUT profile effect');

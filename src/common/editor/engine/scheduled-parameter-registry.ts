@@ -10,7 +10,7 @@ import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter
 import { writeScheduledAudioParamEvents } from './scheduled-parameter-audio-param-writer.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 export { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 
 export const STALE_SCHEDULED_PARAMETER_TARGET_CODE = 'STALE_SCHEDULED_PARAMETER_TARGET' as const;
@@ -477,7 +477,7 @@ function positiveFiniteNumber(value: unknown, name: string): number {
 }
 
 function boundedString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value.length > 4_096) {
+	if (!isNonEmptyString(value) || value.length > 4_096) {
 		throw new TypeError(`${name} must be a non-empty bounded string.`);
 	}
 	return value;

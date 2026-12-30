@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isAbsolute, join } from 'node:path';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface DesktopStoragePathOptions {
 	readonly platform: NodeJS.Platform;
@@ -32,7 +33,7 @@ export function resolveDesktopStoragePaths(
 			throw new TypeError(`Desktop storage ${label} must be an absolute path without NUL bytes.`);
 		}
 	}
-	if (typeof appName !== 'string' || !appName || appName === '.' || appName === '..'
+	if (!isNonEmptyString(appName) || appName === '.' || appName === '..'
 		|| /[/\\\0]/u.test(appName)) {
 		throw new TypeError('Desktop storage appName must be a single path component without NUL bytes.');
 	}

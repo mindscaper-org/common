@@ -25,6 +25,7 @@ import type {
 	AddRackEffectRequest,
 	MaterializeRackEffectOptions,
 } from './rack-effect-service-types.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export type * from './rack-effect-service-types.ts';
 
@@ -520,7 +521,7 @@ function rackScopeValue(value: unknown): RackEffectScope {
 }
 
 function stableGestureId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value.length > 1_024) {
+	if (!isNonEmptyString(value) || value.length > 1_024) {
 		throw new TypeError(`A stable ${name} ID is required.`);
 	}
 	return value;

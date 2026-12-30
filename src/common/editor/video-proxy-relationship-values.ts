@@ -2,6 +2,7 @@
 
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /** Descriptor-safe value helpers owned by the dormant proxy relationship seam. */
 export function closedDataRecord(
@@ -75,7 +76,7 @@ export function dataArrayProperty(
 }
 
 export function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) {
+	if (!isNonBlankString(value)) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}
 	return value;

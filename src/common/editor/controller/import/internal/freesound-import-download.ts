@@ -4,6 +4,7 @@ import { createRecoveringOnlineFetch, onlineReadResponseError, recoverOnlineRead
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from '../../shared/file-size-warning.ts';
 import { sanitizeSuggestedFileName } from '../../../portable-save-file-name.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export const DEFAULT_MAXIMUM_FREESOUND_IMPORT_BYTES = 128 * 1024 * 1024;
 
@@ -221,7 +222,7 @@ async function responseError(response: Response, fallback: string): Promise<Erro
 			const error = (value as Readonly<Record<string, unknown>>).error;
 			if (isNonArrayObject(error)) {
 				const upstream = (error as Readonly<Record<string, unknown>>).message;
-				if (typeof upstream === 'string' && upstream) message = upstream;
+				if (isNonEmptyString(upstream)) message = upstream;
 			}
 		}
 	} catch {

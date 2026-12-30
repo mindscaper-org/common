@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 export const CATALOG_ORIGINAL_ROOT_STORE_NAME = 'catalogOriginalRoots';
 export const CATALOG_ORIGINAL_ASSET_INDEX_NAME = 'assetId';
 export const CATALOG_ORIGINAL_SCOPE_INDEX_NAME = 'scope';
@@ -29,7 +31,7 @@ export interface CatalogOriginalRootV1 extends CatalogOriginalReferenceV1 {
 }
 
 export function catalogOriginalId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value.length > 256 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.trim() !== value) {
 		throw new TypeError('A catalog original identity requires 1 to 256 non-padding characters.');
 	}
 	return value;

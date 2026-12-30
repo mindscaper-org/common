@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 export interface ActiveMediaAssetIdentity {
 	readonly mediaChunkToken?: string;
 	readonly path?: string;
@@ -107,7 +109,7 @@ function identityValues(
 	const values = new Set<string>();
 	for (const { identity } of active) {
 		const value = identity[field];
-		if (typeof value === 'string' && value) values.add(value);
+		if (isNonEmptyString(value)) values.add(value);
 	}
 	return values;
 }

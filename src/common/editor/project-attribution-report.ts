@@ -16,6 +16,7 @@ import {
 } from './source-provenance.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export {
 	exportProjectAttributionCsv,
@@ -437,12 +438,12 @@ function dataRecord(value: unknown, name: string): DataRecord {
 }
 
 function requiredString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(name + ' must be a non-empty string.');
+	if (!isNonEmptyString(value)) throw new TypeError(name + ' must be a non-empty string.');
 	return value;
 }
 
 function optionalString(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

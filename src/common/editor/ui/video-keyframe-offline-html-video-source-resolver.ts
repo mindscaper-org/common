@@ -20,6 +20,7 @@ import { abortError, waitForCurrentFrameData } from './video-keyframe-offline-ht
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export type { VideoKeyframeOfflineHtmlVideoSourceAsset } from './video-keyframe-offline-html-video-source-admission.ts';
 
@@ -204,7 +205,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		video.playsInline = true;
 		video.autoplay = false;
 		const objectUrl = options.url.createObjectURL(decoderSource);
-		if (typeof objectUrl !== 'string' || objectUrl.length < 1) {
+		if (!isNonEmptyString(objectUrl)) {
 			throw new Error('The browser did not create an offline video object URL.');
 		}
 		const cleanup = mediaCleanup(video, objectUrl);

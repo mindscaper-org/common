@@ -22,6 +22,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyArray } from '../../foundation/array-admission.ts';
 
 const SHA256 = /^[a-f\d]{64}$/u;
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
@@ -227,7 +228,7 @@ function reviewCustody(
 function hasRows(index: unknown, provider: 'transcript' | 'visual' | 'ocr'): boolean {
 	if (!index || typeof index !== 'object') return false;
 	const value = (index as Readonly<Record<string, unknown>>)[provider];
-	if (provider === 'ocr') return Array.isArray(value) && value.length > 0;
+	if (provider === 'ocr') return isNonEmptyArray(value);
 	return Boolean(value && typeof value === 'object'
 		&& Array.isArray((value as Readonly<Record<string, unknown>>).rows)
 		&& ((value as Readonly<Record<string, unknown>>).rows as readonly unknown[]).length > 0);

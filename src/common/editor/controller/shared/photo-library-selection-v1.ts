@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../../../foundation/closed-domain-value.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface PhotoLibrarySelectionSnapshotV1 {
 	readonly photoIds: readonly string[];
@@ -136,7 +137,7 @@ export function readPhotoLibrarySelectionIdsV1(value: unknown): readonly string[
 	return Object.freeze(ids);
 }
 export function readPhotoLibrarySelectionIdV1(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 256 || [...value].some(character => character.charCodeAt(0) < 32)) {
+	if (!isNonEmptyString(value) || value.length > 256 || [...value].some(character => character.charCodeAt(0) < 32)) {
 		throw new TypeError('Selection IDs require bounded inert strings.');
 	}
 	return value;

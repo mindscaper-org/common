@@ -5,6 +5,7 @@ import { correctImportedRiffMetadata } from './riff-imported-metadata.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const MAXIMUM_METADATA_STRING_LENGTH = 65_536;
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
@@ -325,7 +326,7 @@ function defineRecordValue(
 }
 
 function stringValue(value: unknown): string | undefined {
-	return typeof value === 'string' && value ? value : undefined;
+	return isNonEmptyString(value) ? value : undefined;
 }
 
 function validMetadataKey(key: string, path: string, context: CanonicalizationContext): boolean {

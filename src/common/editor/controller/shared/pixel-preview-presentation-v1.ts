@@ -5,6 +5,7 @@ import type { PhotoLibraryPreviewOutcomeV1, PhotoLibraryPreviewTierV1 } from '..
 import { withPixelFrameBodyV1 } from '../../imaging/pixel-frame-body-v1.ts';
 import { clearPixelFrameCanvasV1, paintPixelFrameCanvasV1 } from '../../imaging/pixel-frame-canvas-presenter-v1.ts';
 import { readPixelFrameV1, type PixelFrameLimitsV1, type PixelFrameV1 } from '../../imaging/pixel-frame-contract-v1.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export type PixelPreviewPresentationReaderV1 = (photoId: string, tier: PhotoLibraryPreviewTierV1,
 	options: Readonly<{ signal: AbortSignal }>) => Promise<PhotoLibraryPreviewOutcomeV1>;
@@ -399,7 +400,7 @@ function cleanCancellation(error: unknown, signal: AbortSignal): boolean {
 }
 
 function photoId(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 256
+	if (!isNonEmptyString(value) || value.length > 256
 		|| [...value].some(character => character.charCodeAt(0) < 32)) throw new TypeError('Preview IDs require bounded inert strings.');
 	return value;
 }

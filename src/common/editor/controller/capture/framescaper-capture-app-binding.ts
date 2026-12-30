@@ -37,6 +37,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export type { FramescaperCaptureAppProject } from './internal/framescaper-capture-project-admission.ts';
 
@@ -222,7 +223,7 @@ export function createFramescaperCaptureAppProjectRepository(
 			if (expected.id !== project.id) {
 				throw new Error('Framescaper capture CAS cannot change project identity.');
 			}
-			if (typeof writeFence !== 'string' || !writeFence) {
+			if (!isNonEmptyString(writeFence)) {
 				throw new Error('Framescaper capture has no project write fence.');
 			}
 			const saved = await store.saveProjectIfCurrentWithWriteFence!(expected, project, writeFence);
@@ -462,7 +463,7 @@ function sameProject(left: unknown, right: unknown): boolean {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim() || value.length > 256
+	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| /[\u0000-\u001f\u007f]/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }

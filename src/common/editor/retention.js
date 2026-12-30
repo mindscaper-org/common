@@ -19,6 +19,7 @@ import { sessionSnapshotProjects } from './session-snapshots.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const MAXIMUM_FRAMESCAPER_PROJECT_ASSET_ROOTS = 16_384;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -79,7 +80,7 @@ function collectFeatureFallbackSourceIds(project, target) {
 	if (!Array.isArray(requirements)) return;
 	for (const requirement of requirements) {
 		const sourceId = requirement?.fallback?.sourceId;
-		if (typeof sourceId === 'string' && sourceId) target.add(sourceId);
+		if (isNonEmptyString(sourceId)) target.add(sourceId);
 	}
 }
 
@@ -99,7 +100,7 @@ function collectAudioTrackFreezeSourceIds(project, target) {
 	const tracks = Array.isArray(project?.tracks) ? project.tracks : [];
 	for (const track of tracks) {
 		const sourceId = track?.audioFreeze?.derivedSourceId;
-		if (typeof sourceId === 'string' && sourceId) target.add(sourceId);
+		if (isNonEmptyString(sourceId)) target.add(sourceId);
 	}
 }
 
@@ -108,7 +109,7 @@ function collectVideoFreezeFallbackSourceIds(project, target) {
 	const freezes = Array.isArray(project?.videoFreezeFallbacks) ? project.videoFreezeFallbacks : [];
 	for (const freeze of freezes) {
 		const sourceId = freeze?.renderedSourceId;
-		if (typeof sourceId === 'string' && sourceId) target.add(sourceId);
+		if (isNonEmptyString(sourceId)) target.add(sourceId);
 	}
 }
 
@@ -149,7 +150,7 @@ function collectOpenFxFrozenFallbackSourceIds(project, target) {
 	const effects = Array.isArray(project?.ofxEffects) ? project.ofxEffects : [];
 	for (const effect of effects) {
 		const sourceId = effect?.frozenFallback?.externalMediaSourceId;
-		if (typeof sourceId === 'string' && sourceId) target.add(sourceId);
+		if (isNonEmptyString(sourceId)) target.add(sourceId);
 	}
 }
 
@@ -234,24 +235,24 @@ export function collectProjectStorageKeys(
 	const sourceById = new Map(sources.map((source) => [source?.id, source]));
 	const sourceIds = collectProjectSourceIds(project);
 	if (includeUnplacedSources) {
-		for (const id of sourceById.keys()) if (typeof id === 'string' && id) sourceIds.add(id);
+		for (const id of sourceById.keys()) if (isNonEmptyString(id)) sourceIds.add(id);
 	}
 	for (const sourceId of sourceIds) {
 		if (excludedSourceIds?.has(sourceId)) continue;
 		const source = sourceById.get(sourceId);
 		const storageKey = source?.storageKey;
-		target.add(typeof storageKey === 'string' && storageKey ? storageKey : sourceId);
+		target.add(isNonEmptyString(storageKey) ? storageKey : sourceId);
 		const timingStorageKey = source?.timingAsset?.storageKey;
-		if (typeof timingStorageKey === 'string' && timingStorageKey) target.add(timingStorageKey);
+		if (isNonEmptyString(timingStorageKey)) target.add(timingStorageKey);
 		const proxyStorageKey = source?.proxyAttachment?.storageKey;
-		if (typeof proxyStorageKey === 'string' && proxyStorageKey) target.add(proxyStorageKey);
+		if (isNonEmptyString(proxyStorageKey)) target.add(proxyStorageKey);
 		const proxyTimingStorageKey = source?.proxyAttachment?.timingAsset?.storageKey;
-		if (typeof proxyTimingStorageKey === 'string' && proxyTimingStorageKey) target.add(proxyTimingStorageKey);
+		if (isNonEmptyString(proxyTimingStorageKey)) target.add(proxyTimingStorageKey);
 	}
 	if (includeFramescaperAssets) collectFramescaperProjectAssetStorageKeys(project, target);
 	for (const asset of Array.isArray(project?.assistanceAssets) ? project.assistanceAssets : []) {
 		const storageKey = asset?.body?.storageKey;
-		if (typeof storageKey === 'string' && storageKey) target.add(storageKey);
+		if (isNonEmptyString(storageKey)) target.add(storageKey);
 	}
 	for (const snapshot of sessionSnapshotProjects(project)) collectProjectStorageKeys(snapshot, target);
 	return target;
@@ -300,7 +301,7 @@ function collectFramescaperImageSequenceAssetIdentities(project, add) {
 		const sourceId = framescaperAssetDataProperty(source, 'id', index);
 		const storageKey = framescaperAssetDataProperty(source, 'storageKey', index);
 		const contentSha256 = framescaperAssetDataProperty(source, 'contentSha256', index);
-		if (sourceKind !== 'video' || typeof sourceId !== 'string' || !sourceId
+		if (sourceKind !== 'video' || !isNonEmptyString(sourceId)
 			|| sequence.id !== sourceId || sourcePack.storageKey !== storageKey
 			|| sourcePack.sha256 !== contentSha256
 			|| inventory.frameCount !== sequence.frameCount

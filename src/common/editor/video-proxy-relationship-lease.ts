@@ -5,6 +5,7 @@ import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -133,7 +134,7 @@ function closedRecord(value: unknown, allowed: readonly string[], name: string):
 }
 
 function string(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

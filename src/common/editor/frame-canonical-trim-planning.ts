@@ -21,6 +21,7 @@ import {
 } from './timeline-time.ts';
 import { validateVideoTrackComposition as validateLegacyVideoTrackComposition } from './video-timeline.js';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface FrameCanonicalTrackSpan {
 	readonly clipId: string;
@@ -471,5 +472,5 @@ function planAudioParticipant(
 }
 
 function relationId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

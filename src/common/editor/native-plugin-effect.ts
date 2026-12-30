@@ -2,6 +2,7 @@
 
 import { createStableId } from './stable-id.js'
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export interface NativePluginRackEffect {
 	readonly id: string
@@ -76,7 +77,7 @@ function identifier(value: unknown, label: string): string {
 	return value
 }
 function text(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value.trim() || value.length > 1_024) {
+	if (!isNonBlankString(value) || value.length > 1_024) {
 		throw new TypeError(`The native ${label} is invalid.`)
 	}
 	return value

@@ -17,6 +17,7 @@ import { videoTimelineDurationFrames } from './video-timeline.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveInteger } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoRetimeWebCorePreviewRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -150,7 +151,7 @@ function data(value: object, key: string, name: string): unknown {
 }
 
 function identifier(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
+	if (!isNonEmptyString(value) || value.length > 4_096) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
 	}
 	return value;

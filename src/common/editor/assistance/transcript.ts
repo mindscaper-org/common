@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 /**
  * The transcript an on-device speech model produces, expressed in the
  * project's canonical coordinate.
@@ -76,7 +76,7 @@ function assertFrame(value: unknown, label: string): number {
 }
 
 function assertNonEmptyString(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '') {
+	if (!isNonBlankString(value)) {
 		throw new TypeError(`${label} must be a non-empty string.`);
 	}
 	return value;

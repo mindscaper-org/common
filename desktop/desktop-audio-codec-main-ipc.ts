@@ -14,6 +14,7 @@ import {
 } from './desktop-audio-codec-operation-contract.ts';
 import { DesktopAudioCodecIpcQueue } from './desktop-audio-codec-ipc-queue.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface DesktopAudioCodecMainIpcChannels {
 	readonly desktopAudioCodecExecute: string;
@@ -129,7 +130,7 @@ function validateOptions<Owner extends object>(options: DesktopAudioCodecMainIpc
 		throw new TypeError('Desktop audio codec IPC ports are invalid.');
 	}
 	const channels = CHANNEL_FIELDS.map((field) => options.channels[field]);
-	if (channels.some((channel) => typeof channel !== 'string' || channel.length < 1
+	if (channels.some((channel) => !isNonEmptyString(channel)
 		|| channel.length > 128 || !/^[a-z0-9:-]+$/u.test(channel))) {
 		throw new TypeError('Desktop audio codec IPC channels are invalid.');
 	}

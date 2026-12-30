@@ -9,6 +9,7 @@ import {
 } from './effects.js';
 import { createStableId } from './project.js';
 import { isZeroMacroNoiseReductionStep } from './effect-macro-readiness.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type EffectParams = Readonly<Record<string, unknown>>;
 // The effect registry is untyped JavaScript whose optional effect-ID argument
@@ -91,7 +92,7 @@ export function createEffectMacroStep(
 	if (isRealtimeEffectMacroStepType(type)) return createEffect(type, options) as EffectMacroStep;
 	if (!isEffectMacroStepType(type)) throw new RangeError(`Unsupported macro effect: ${String(type)}.`);
 	const id = (options.id as string | undefined) || createStableId('effect');
-	if (typeof id !== 'string' || !id) throw new TypeError('Every effect needs a stable ID.');
+	if (!isNonEmptyString(id)) throw new TypeError('Every effect needs a stable ID.');
 	if (options.context !== undefined) {
 		throw new RangeError(`A ${type} macro step carries no rack context.`);
 	}

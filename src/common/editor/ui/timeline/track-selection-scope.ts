@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readTimelineLaneGeometry } from './timeline-lane-geometry.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 interface TrackSelectionScopeSelection {
 	readonly trackIds?: unknown;
@@ -22,10 +23,10 @@ export function timelineSelectedTrackIds(
 ): ReadonlySet<string> {
 	const trackIds = selection?.trackIds;
 	const selected = Array.isArray(trackIds)
-		? trackIds.filter((trackId): trackId is string => typeof trackId === 'string' && trackId !== '')
+		? trackIds.filter((trackId): trackId is string => isNonEmptyString(trackId))
 		: [];
 	if (selected.length) return new Set(selected);
-	return new Set(typeof focusedTrackId === 'string' && focusedTrackId ? [focusedTrackId] : []);
+	return new Set(isNonEmptyString(focusedTrackId) ? [focusedTrackId] : []);
 }
 
 interface SelectionDragLane {

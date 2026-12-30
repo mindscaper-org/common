@@ -10,6 +10,7 @@ import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
 	type WorkspacePanelPlacement,
 } from '../../../workspace-panel-layout.ts';
 import { isObjectValue } from '../../../../foundation/object-value.ts';
+import { isNonBlankString } from '../../../../foundation/scalar-admission.ts';
 
 export interface ToolbarPreference extends Record<string, unknown> {
 	readonly visible: boolean;
@@ -216,7 +217,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 	}
 
 	function setToolbarButton(buttonId: string, visible: boolean): Promise<Preferences> {
-		if (typeof buttonId !== 'string' || !buttonId.trim()) throw new TypeError('Toolbar button ID is required.');
+		if (!isNonBlankString(buttonId)) throw new TypeError('Toolbar button ID is required.');
 		if (typeof visible !== 'boolean') throw new TypeError('Toolbar button visibility must be boolean.');
 		return update({ workspace: { toolbarButtons: { [buttonId]: visible } } });
 	}
@@ -281,7 +282,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 	}
 
 	function setShortcut(actionId: string, bindings: string | string[]): Promise<Preferences> {
-		if (typeof actionId !== 'string' || !actionId.trim()) {
+		if (!isNonBlankString(actionId)) {
 			throw createLocalizedError(TypeError, { shortcutActionRequired: dependencies.shortcutActionRequired || undefined }, 'shortcutActionRequired', undefined, { fallback: 'A shortcut action is required.' });
 		}
 		const shortcuts = { ...dependencies.getPreferences().shortcuts };

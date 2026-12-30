@@ -7,6 +7,7 @@ import {
 	type DeliveryBatchTarget,
 } from './delivery-batch.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface SoundscaperPersistentDeliveryBatchAuthorityV1 {
 	readonly batchId: string;
@@ -157,7 +158,7 @@ function closedRecord<const Field extends string>(
 }
 
 function boundedText(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)
+	if (!isNonEmptyString(value) || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)
 		|| new TextEncoder().encode(value).byteLength > 1_024) {
 		throw new TypeError(`The persistent delivery ${label} is invalid.`);
 	}

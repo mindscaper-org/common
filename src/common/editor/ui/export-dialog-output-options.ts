@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { stringOr } from '../../foundation/scalar-admission.ts';
+import { stringOr, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /**
  * What the export dialog delivers, asked once.
@@ -55,7 +55,7 @@ const MARKER_CHAPTERS = 'marker-chapters';
 /** The option the dialog's current settings are already on. */
 export function exportDialogOutputValue(settings: DataRecord | ExportDialogOutputSettings): string {
 	const sequenceId = settings.masteringSequenceId;
-	if (typeof sequenceId === 'string' && sequenceId !== '') return `${MASTERING_SEQUENCE_PREFIX}${sequenceId}`;
+	if (isNonEmptyString(sequenceId)) return `${MASTERING_SEQUENCE_PREFIX}${sequenceId}`;
 	if (settings.mode === 'stems') return 'stems';
 	if (settings.mode === 'clips') return 'clips';
 	if (settings.mode === 'chapters') return settings.chapterSource === 'markers' ? MARKER_CHAPTERS : LABEL_CHAPTERS;

@@ -5,6 +5,7 @@ import { planVideoPreviewCapture } from '../video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface VideoKeyframeOfflineHtmlVideoSourceAsset {
 	readonly sourceId: string;
@@ -181,7 +182,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 }
 
 function boundedId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > ID_MAXIMUM_LENGTH) {
+	if (!isNonEmptyString(value) || value.length > ID_MAXIMUM_LENGTH) {
 		throw new TypeError(`${name} must be a bounded nonempty string.`);
 	}
 	return value;

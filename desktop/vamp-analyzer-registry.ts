@@ -9,6 +9,7 @@ import {
 } from './vamp-analyzer-contract.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export const VAMP_ANALYZER_COMPATIBILITY = Object.freeze([
 	'compatible', 'incompatible-platform', 'incompatible-architecture',
@@ -357,7 +358,7 @@ function descriptorClaim(observation: Readonly<VampAnalyzerLibraryObservation>):
 }
 
 function exactPath(value: unknown, platform: 'darwin' | 'linux' | 'win32'): string {
-	if (typeof value !== 'string' || value.length < 1
+	if (!isNonEmptyString(value)
 		|| UTF8_ENCODER.encode(value).byteLength > VAMP_ANALYZER_REGISTRY_LIMITS.maximumPathBytes
 		|| value.includes('\0')) {
 		throw new TypeError('Invalid Vamp analyzer library path.');

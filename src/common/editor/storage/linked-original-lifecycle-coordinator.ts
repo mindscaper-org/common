@@ -278,7 +278,7 @@ export class LinkedOriginalLifecycleCoordinator {
 					return false;
 				}
 				const released = admission.value;
-				if (released === true || released === false) {
+				if (typeof released === 'boolean') {
 					const key = locatorReferenceKey(referenceToRelease);
 					const pending = this.#pending.get(key);
 					if (pending?.locatorRevision === referenceToRelease.locatorRevision) {

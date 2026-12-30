@@ -2,6 +2,7 @@
 
 import type { EffectRackOptions } from './effect-rack.ts';
 import type { EngineEffect } from './types.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /**
  * Where a built effect node is filed, and whether the platform can build one.
@@ -31,7 +32,7 @@ export function effectGraphKey(scope: unknown, targetId: unknown, effectId: unkn
 	if (!['clip', 'track', 'master', 'group', 'send'].includes(normalizedScope)) {
 		throw new RangeError(`Unsupported effect scope: ${normalizedScope || '(empty)'}.`);
 	}
-	if (typeof effectId !== 'string' || !effectId) throw new TypeError('A stable effect ID is required.');
+	if (!isNonEmptyString(effectId)) throw new TypeError('A stable effect ID is required.');
 	let normalizedTargetId = 'master';
 	if (normalizedScope !== 'master') {
 		if (targetId == null || String(targetId) === '') {

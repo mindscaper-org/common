@@ -37,6 +37,7 @@ import {
 import { isTrackLockProjectSchema } from './project-schema-version.ts';
 import { isRuntimeProjectProjection } from './runtime-clip-projection.ts';
 import { sampleFrameToVideoFrame, videoFrameToSampleFrame } from './timeline-time.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type {
 	FrameCanonicalSlideDiagnostics,
@@ -292,5 +293,5 @@ function saturatedSafeDifference(left: number, right: number): number {
 }
 
 function relationId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

@@ -2,6 +2,7 @@
 
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -105,7 +106,7 @@ function blob(value: unknown, name: string): Blob {
 }
 
 function boundedId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
+	if (!isNonEmptyString(value) || value.length > 4_096) {
 		throw new TypeError(`${name} must be a bounded string.`);
 	}
 	return value;

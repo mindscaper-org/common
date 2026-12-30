@@ -30,6 +30,7 @@
 
 import { deliverLaunchedFiles, type LaunchedFilesHandler } from './file-handler-launch.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** The cache the worker stashes a pending share in. */
 export const SHARED_FILES_CACHE_NAME = 'soundscaper-shared-files-v1';
@@ -385,7 +386,7 @@ function sharedFilesManifest(value: unknown): readonly SharedFileEntry[] | null 
 }
 
 function sharedFilesAddress(href: string | null | undefined): URL | null {
-	if (typeof href !== 'string' || href === '') return null;
+	if (!isNonEmptyString(href)) return null;
 	try {
 		return new URL(href, 'http://localhost/');
 	} catch {

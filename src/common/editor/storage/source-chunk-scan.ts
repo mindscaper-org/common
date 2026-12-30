@@ -9,6 +9,7 @@ import { checkSourceOverridePosition } from './source-overlay-inventory.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import type { SourceChunkRecord } from './source-record-repository.ts';
 import { selectStorageRecords } from './storage-record-projection.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const PAGE_SIZE = 8;
 const OWNER_PAGE_SIZE = 64;
@@ -143,7 +144,7 @@ export async function findFirstSourceChunk(
 	detachChunk: DetachSourceChunk, overlays?: readonly StorageRecord[],
 ): Promise<LocatedSourceChunk | null> {
 	if (tokens.length > 4_094 || !Number.isSafeInteger(index) || index < 0
-		|| tokens.some((token) => typeof token !== 'string' || !token)) {
+		|| tokens.some((token) => !isNonEmptyString(token))) {
 		throw new RangeError('COW owner lookup requires bounded source generations and a valid chunk index.');
 	}
 	throwIfAborted(signal);

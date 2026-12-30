@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonBlankString } from '../../../../../foundation/scalar-admission.ts';
+
 interface TakeCycleExistingGroup {
 	readonly id?: unknown;
 	readonly sequenceId?: unknown;
@@ -43,6 +45,6 @@ export function resolveTakeCycleGroupId(
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} is invalid.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }

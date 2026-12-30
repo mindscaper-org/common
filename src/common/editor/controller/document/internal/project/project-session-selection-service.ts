@@ -3,6 +3,7 @@
 import { isActiveAudioEditorProjectSchema } from '../../../../project-schema-version.ts';
 import { selectedLabelsForProject, type SelectedLabelRef, type SelectedLabelState } from '../../../../label-clipboard-selection.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export interface ProjectSessionSelectionState extends SelectedLabelState {
 	selectedTrackId: string | null;
@@ -95,7 +96,7 @@ export function createProjectSessionSelectionService<
 		const clipIds = (selection as Readonly<{ clipIds?: unknown }>).clipIds;
 		if (!Array.isArray(clipIds)) return null;
 		for (const clipId of clipIds) {
-			if (typeof clipId !== 'string' || !clipId) continue;
+			if (!isNonEmptyString(clipId)) continue;
 			const clip = dependencies.findClip(project, clipId);
 			if (clip) return clip.id;
 		}
@@ -114,8 +115,7 @@ function existingActiveAnnotationId(
 	requestedAnnotationId: unknown,
 ): string | null {
 	if (!isActiveAudioEditorProjectSchema(project)
-		|| typeof requestedAnnotationId !== 'string'
-		|| !requestedAnnotationId) return null;
+		|| !isNonEmptyString(requestedAnnotationId)) return null;
 	try {
 		const annotations = project.timelineAnnotations;
 		if (!Array.isArray(annotations)) return null;

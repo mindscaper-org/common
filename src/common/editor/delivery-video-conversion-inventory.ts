@@ -11,6 +11,7 @@ import { VIDEO_EXPORT_FORMATS } from './video-export.js';
 import { videoPictureCaptionStage } from './video-picture-caption-stage.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
 /**
  * What a video delivery plan does to the material.
@@ -275,7 +276,7 @@ function burnedCuesOverlap(value: unknown): boolean {
 
 /** Characters no staged font subset could draw, deduplicated across the cues. */
 function burnedUndrawableCharacters(value: unknown): readonly string[] {
-	const cues = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+	const cues = (arrayOrEmpty(value) as Record<string, unknown>[]);
 	const characters: string[] = [];
 	for (const cue of cues) {
 		if (!Array.isArray(cue.undrawable)) continue;

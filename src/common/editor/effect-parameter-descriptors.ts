@@ -28,6 +28,7 @@ import { standardEffectParamRange } from './first-party-effects/standard/paramet
 import { noiseGateLatencyFrames } from './first-party-effects/standard/noise-gate-definition.ts';
 import { standardDelayLatencyFrames } from './first-party-effects/standard/delay-definition.ts';
 import { autoTuneRealtimeGeometry } from './first-party-effects/auto-tune/realtime-contract.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const DEFAULT_SAMPLE_RATE = 48_000;
 const WORKLET_PARAMETER_AUTOMATION_BLOCK_REASON =
@@ -354,7 +355,7 @@ function toleranceOf(definition: NumericMetadata, minimum: number, maximum: numb
 }
 
 function stableElementId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} needs a stable ID.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} needs a stable ID.`);
 	return value;
 }
 

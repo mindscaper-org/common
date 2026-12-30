@@ -28,13 +28,14 @@ import { recordingSegmentPlacement } from './recording-placement.ts';
 import { finishRecordingSegments } from './recording-finalization-segments.ts';
 import { recordingPunchesWithTransitions } from './recording-punch-transitions.ts';
 import { createSoundActivationTimestampCommands, type RecordingActivationTimestamp } from './sound-activation/sound-activation-timestamp-labels.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
 	return Boolean(value) && typeof value === 'object';
 }
 
 function requireString(value: unknown, field: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`Recording entry ${field} is invalid.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`Recording entry ${field} is invalid.`);
 	return value;
 }
 

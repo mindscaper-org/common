@@ -12,6 +12,7 @@ import {
 	boundVideoSourceTimingViewInfo,
 	type BoundVideoSourceTimingView,
 } from './video-source-timing-view.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoRetimeWebCoreOrdinalAuthorityRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -172,7 +173,7 @@ function rate(value: unknown, name: string): RationalRate {
 }
 
 function identifier(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
+	if (!isNonEmptyString(value) || value.length > 4_096) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
 	}
 	return value;

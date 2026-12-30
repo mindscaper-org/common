@@ -14,6 +14,7 @@ import type { EnginePublicApi } from '../engine/public-api.ts'
 import { scheduleNativePluginRuntimeLatency } from '../native-plugin-realtime-node.js'
 import type { SoundscaperNativeProjectOperation } from './soundscaper-native-renderer-project-operation.ts'
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 interface NativePluginController {
 	readonly project?: unknown
@@ -74,7 +75,7 @@ export function createSoundscaperNativePluginProjectBinding(
 			operation: SoundscaperNativeProjectOperation,
 		): void {
 			const { selectedTrackId: trackId } = operation
-			if (typeof trackId !== 'string' || !trackId) {
+			if (!isNonEmptyString(trackId)) {
 				throw new Error('Select an audio track before instantiating a native plug-in.')
 			}
 			assertProject()

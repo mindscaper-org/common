@@ -9,6 +9,7 @@ import {
 	type AssistanceWordAlignmentV1,
 } from './m7-semantic-results.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_CTC_ALIGNMENT_SCHEMA_VERSION = 1 as const;
 
@@ -323,7 +324,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || CONTROL.test(value)) {
+	if (!isNonEmptyString(value) || value.length > maximum || CONTROL.test(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;

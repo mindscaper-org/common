@@ -6,7 +6,7 @@ import type {
 import type { VideoProxyAttachmentV18 } from '../../video-proxy-attachment-v18.ts';
 import { isNonArrayObject, isRecordValue as isRecord } from '../../../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, trimmedStringOr } from '../../../foundation/scalar-admission.ts';
 
 export const FRAMESCAPER_CAPTURE_MAXIMUM_FILMSTRIP_THUMBNAILS = 2_000;
 
@@ -460,7 +460,7 @@ function assertOptions(options: FramescaperCaptureDerivativeSchedulerOptions): v
 }
 
 function nonEmptyText(value: unknown, name: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(`${name} is required.`);
 	return text;
 }

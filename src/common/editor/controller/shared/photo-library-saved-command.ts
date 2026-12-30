@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { PHOTO_LIBRARY_SAVED_COLLECTION_LIMITS_V1 as LIMITS,
 	type PhotoLibrarySavedCollectionCommandV1, type PhotoLibrarySavedCollectionContextV1 } from '../../photo-library-saved-collection-port-v1.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 /** Detach scalar authoring intent before borrowed acquisition; the product owns full query semantics. */
 export function detachPhotoLibrarySavedCommandV1(value: unknown): PhotoLibrarySavedCollectionCommandV1 {
@@ -17,7 +18,7 @@ export function detachPhotoLibrarySavedCommandV1(value: unknown): PhotoLibrarySa
 	if (type === 'delete') return Object.freeze({ type, context, collectionId: id(read(input, 'collectionId')),
 		expectedDefinitionRevision: revision(read(input, 'expectedDefinitionRevision')) });
 	const name = read(input, 'name'), queryJson = read(input, 'queryJson');
-	if (typeof name !== 'string' || !name.trim() || name.length > 256 || /[\p{Cc}\p{Cf}]/u.test(name)) {
+	if (!isNonBlankString(name) || name.length > 256 || /[\p{Cc}\p{Cf}]/u.test(name)) {
 		throw new TypeError('Saved filter name requires bounded safe text.');
 	}
 	if (typeof queryJson !== 'string' || new TextEncoder().encode(queryJson).byteLength > LIMITS.maximumQueryJsonBytes) {

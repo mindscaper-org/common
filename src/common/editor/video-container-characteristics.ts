@@ -22,6 +22,7 @@ import {
 	type VideoSourceCharacteristics,
 } from './video-source-characteristics.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { booleanOr } from '../foundation/scalar-admission.ts';
 
 const TAG = /^[A-Za-z0-9][A-Za-z0-9 ._+/()-]*$/u;
 const LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/u;
@@ -84,7 +85,7 @@ export async function readContainerVideoSourceCharacteristics(
 			rotationDegrees: rotation === 90 || rotation === 180 || rotation === 270 ? rotation : null,
 			pixelAspectRatio: boundedAspect(declaredAspect ?? aspect),
 			fieldOrder: null,
-			hasAlpha: typeof hasAlpha === 'boolean' ? hasAlpha : null,
+			hasAlpha: booleanOr(hasAlpha, null),
 			videoCodec: codecName(codec),
 			colour: {
 				primaries: tag(colour.primaries),

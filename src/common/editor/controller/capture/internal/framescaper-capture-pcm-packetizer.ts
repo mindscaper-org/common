@@ -4,6 +4,7 @@ import type {
 	CapturePcmAudioPacket,
 } from '../../../framescaper-capture-domain.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const MAXIMUM_CAPTURE_AUDIO_CHANNELS = 32;
 const MAXIMUM_CAPTURE_AUDIO_CHUNK_FRAMES = 16_384;
@@ -136,7 +137,7 @@ export function createFramescaperCapturePcmPacketizer(
 }
 
 function canonicalId(value: string, name: string): string {
-	if (typeof value !== 'string' || !value || value.length > 256 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.trim() !== value) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;

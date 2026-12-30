@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+
 /** Idle unloading for the lazy Milestone 7 runtime families, so nothing holds memory it is not using. */
 
 export const ASSISTANCE_RUNTIME_FAMILY_IDLE_UNLOAD_MS = 120_000;
@@ -43,7 +45,7 @@ export function createAssistanceIdleUnloadScheduler(
 
 	return Object.freeze({
 		schedule(key: string, unload: () => void): void {
-			if (typeof key !== 'string' || key === '' || typeof unload !== 'function') {
+			if (!isNonEmptyString(key) || typeof unload !== 'function') {
 				throw new TypeError('The assistance idle-unload request is invalid.');
 			}
 			cancel(key);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { mouseShortcutKey } from './mouse-shortcut.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 type ShortcutMap = Readonly<Record<string, readonly string[]>>;
 
@@ -26,7 +27,7 @@ const MODIFIER_ORDER = Object.freeze(['Ctrl', 'Meta', 'Alt', 'Shift']);
 const MODIFIERS: ReadonlySet<string> = new Set(MODIFIER_ORDER);
 
 export function normalizeAudioEditorShortcut(binding: string): string {
-	if (typeof binding !== 'string' || !binding.trim()) {
+	if (!isNonBlankString(binding)) {
 		throw new TypeError('shortcut binding must be a non-empty string.');
 	}
 	const value = binding.trim();

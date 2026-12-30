@@ -25,6 +25,7 @@ import {
 	importBaselineScapeProject as importScapeProject,
 } from './helpers/baseline-scape-runtime.ts';
 import { createMemoryProjectStore as memoryStore } from './helpers/memory-project-store.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 interface ScapeImportResult {
 	readonly project: AudioEditorProjectCurrent;
@@ -111,6 +112,6 @@ function collisionSource(source: CycleProducedAudioSource): CycleProducedAudioSo
 
 function dataString(value: Readonly<Record<string, unknown>>, key: string): string {
 	const candidate = value[key];
-	if (typeof candidate !== 'string' || !candidate) throw new TypeError(`Expected ${key}.`);
+	if (!isNonEmptyString(candidate)) throw new TypeError(`Expected ${key}.`);
 	return candidate;
 }

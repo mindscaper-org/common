@@ -2,6 +2,7 @@
 
 import { PROJECT_FEATURE_CAPABILITY_IDS } from './project-feature-capabilities.ts';
 import type { ProjectFeatureRequirementsReport } from './project-feature-requirement-types.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type ProjectFeatureEffectBypassCapabilityId =
 	| typeof PROJECT_FEATURE_CAPABILITY_IDS.audioEffects
@@ -29,7 +30,7 @@ export function qualifyingProjectFeatureEffectBypassRequirementIds(
 }
 
 function boundedRequirementId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value.length > MAXIMUM_REQUIREMENT_ID_LENGTH) {
+	if (!isNonEmptyString(value) || value.length > MAXIMUM_REQUIREMENT_ID_LENGTH) {
 		throw new TypeError('feature requirement ID must be a non-empty bounded string.');
 	}
 	return value;

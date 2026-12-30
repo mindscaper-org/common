@@ -25,6 +25,7 @@ import {
 } from './assistance-kokoro-g2p-gpu-validation.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 type SpawnPort = (
 	executable: string,
@@ -429,7 +430,7 @@ function reviewResponse(bytes: Uint8Array): readonly string[] {
 	const root = record(value, ['schemaVersion', 'chunks'], 'response');
 	if (root.schemaVersion !== 1 || !Array.isArray(root.chunks)
 		|| root.chunks.length < 1 || root.chunks.length > MAXIMUM_CHUNKS
-		|| root.chunks.some((chunk) => typeof chunk !== 'string' || !chunk
+		|| root.chunks.some((chunk) => !isNonEmptyString(chunk)
 			|| [...chunk].length > MAXIMUM_PHONEMES)) {
 		throw new TypeError('Offline Kokoro G2P returned an invalid protocol response.');
 	}

@@ -2,6 +2,7 @@
 import type { VideoKeyframeOfflineSourceResolver } from './video-keyframe-offline-rgba-source.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Injected product authority; these capabilities never enter persisted project intent. */
 export interface VideoExportGeneratedSources {
@@ -18,7 +19,7 @@ export function snapshotVideoExportGeneratedSources(value: unknown): VideoExport
 	const sourceIds: string[] = [];
 	for (let index = 0; index < ids.length; index++) {
 		const id = data(ids, String(index));
-		if (typeof id !== 'string' || id.length < 1 || id.length > 256) throw new TypeError('Generated video source ID is invalid.');
+		if (!isNonEmptyString(id) || id.length > 256) throw new TypeError('Generated video source ID is invalid.');
 		if (sourceIds.includes(id)) throw new RangeError('Duplicate generated video source ID.');
 		sourceIds.push(id);
 	}

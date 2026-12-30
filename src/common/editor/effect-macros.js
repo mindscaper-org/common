@@ -26,7 +26,7 @@ import {
 } from './macro-command-steps.ts';
 import { createStableId } from './project.js';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
-import { finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { finiteNumberOr, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const MAX_MACRO_CODE_UNITS = 1024 * 1024;
 const MAX_MACRO_LINES = 4_096;
@@ -519,7 +519,7 @@ function nonEmptyBoundedString(value, name, maximum) {
 }
 
 function assertStableId(value, name) {
-	if (typeof value !== 'string' || !value || value.length > 1_024) {
+	if (!isNonEmptyString(value) || value.length > 1_024) {
 		throw new TypeError(`The ${name} needs a bounded stable string ID.`);
 	}
 }

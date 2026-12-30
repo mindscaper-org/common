@@ -3,6 +3,7 @@
 import { NYQUIST_ERROR_FIELDS, nyquistTransferableBuffers } from './protocol.js';
 import { evaluateNyquist, loadNyquistWasm } from './runtime.js';
 import { createWorkerAbortError, serializeWorkerError } from '../worker-error-transport.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const jobs = new Map();
 const runtimePromises = new Map();
@@ -64,7 +65,7 @@ function getRuntime(wasmUrl) {
 }
 
 function runtimeKey(wasmUrl) {
-	return typeof wasmUrl === 'string' && wasmUrl ? wasmUrl : 'default';
+	return isNonEmptyString(wasmUrl) ? wasmUrl : 'default';
 }
 
 function isFatalRuntimeError(error) {

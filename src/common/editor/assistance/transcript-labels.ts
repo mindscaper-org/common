@@ -15,6 +15,7 @@ import { createAddLabelCommand, createAddLabelTrackCommand } from '../commands/f
 import type { AudioEditorCommand } from '../commands/protocol.ts';
 import type { AssistanceTranscript } from './transcript.ts';
 import { transcriptToLabelDrafts, type TranscriptLabelOptions } from './transcript.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 /** A transcript may not author more labels than this in one batch. */
 export const MAX_TRANSCRIPT_LABEL_COMMANDS = 10_000;
@@ -62,7 +63,7 @@ export function planTranscriptLabelCommands(
 			throw new TypeError('Creating a label track needs an id factory.');
 		}
 		const created = createTrackId();
-		if (typeof created !== 'string' || created.trim() === '') {
+		if (!isNonBlankString(created)) {
 			throw new TypeError('A label track id must be a non-empty string.');
 		}
 		targetTrackId = created;

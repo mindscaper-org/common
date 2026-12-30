@@ -21,7 +21,7 @@ import { projectHasSubprojectLinks } from './subprojects.ts';
 import { projectHasScapeLiteralKeys, SCAPE_LITERAL_KEYS_REQUIREMENT_ID } from './scape-literal-json-keys.ts';
 import { MIDI_COMPACT_SCORE_FEATURE_ID, MIDI_COMPACT_SCORE_KEY } from './midi-compact-score.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
-import { arrayOrEmpty } from '../foundation/array-admission.ts';
+import { arrayOrEmpty, isNonEmptyArray } from '../foundation/array-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const PROJECT_OWNED_FEATURE_REQUIREMENT_IDS = Object.freeze({
@@ -357,7 +357,7 @@ function projectHasNonDefaultSequenceTiming(project: Readonly<Record<string, unk
  */
 function projectHoldsMasteringSequence(project: Readonly<Record<string, unknown>>): boolean {
 	const sequences = dataProperty(project, 'masteringSequences');
-	return Array.isArray(sequences) && sequences.length > 0;
+	return isNonEmptyArray(sequences);
 }
 
 /**

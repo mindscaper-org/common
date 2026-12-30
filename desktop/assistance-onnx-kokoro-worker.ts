@@ -29,6 +29,7 @@ import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -224,7 +225,7 @@ function reviewPhonemeChunks(
 	vocabulary: ReadonlyMap<string, number>,
 ): readonly string[] {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_CHUNKS
-		|| value.some((chunk) => typeof chunk !== 'string' || chunk.length < 1
+		|| value.some((chunk) => !isNonEmptyString(chunk)
 			|| [...chunk].length > MAXIMUM_TOKENS
 			|| [...chunk].some((symbol) => !vocabulary.has(symbol)))) {
 		throw new TypeError('The offline Kokoro phonemizer returned invalid vocabulary chunks.');

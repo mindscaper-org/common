@@ -11,6 +11,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type LinkedOriginalKind = 'audio' | 'video';
 
@@ -427,7 +428,7 @@ async function cleanupRead(
 ): Promise<never> {
 	try {
 		const released = await bridge?.releaseRead?.(id);
-		if (released !== true && released !== false) {
+		if (typeof released !== 'boolean') {
 			throw new TypeError('Linked-audio read cleanup returned an invalid result.');
 		}
 	} catch (cleanupError) {
@@ -479,7 +480,7 @@ function locatorToken(value: unknown, label: string): string {
 }
 
 function audioName(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| value.length > 255 || value === '.' || value === '..'
 		|| value.includes('/') || value.includes('\\') || /[\u0000-\u001f]/u.test(value)
 		|| !linkedPcmMimeTypeForName(value)) {
@@ -508,7 +509,7 @@ function nonnegativeSafeInteger(value: unknown, label: string): number {
 }
 
 function requiredString(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${label} is invalid.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${label} is invalid.`);
 	return value;
 }
 

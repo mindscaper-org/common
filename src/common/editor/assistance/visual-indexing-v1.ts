@@ -4,6 +4,7 @@
 
 import { compareCodeUnits } from '../code-unit-order.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_SEARCH_RRF_K = 60;
 
@@ -186,7 +187,7 @@ function stableId(value: unknown, label: string): string {
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
 	return value;

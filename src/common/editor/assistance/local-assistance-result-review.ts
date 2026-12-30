@@ -40,7 +40,7 @@ import {
 	type AssistanceSubjectResultV1,
 	type AssistanceVisualFrameAuthorityV1,
 } from './visual-semantic-results-v1.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonBlankString } from '../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_REVIEW_BYTES = 8 * 1024 * 1024;
@@ -480,7 +480,7 @@ function nullableText(value: unknown, maximum: number, label: string): string | 
 }
 
 function boundedText(value: unknown, maximum: number, label: string): string {
-	if (typeof value !== 'string' || value.trim() === '' || value.length > maximum) {
+	if (!isNonBlankString(value) || value.length > maximum) {
 		throw new TypeError(`The local-assistance ${label} is invalid.`);
 	}
 	return value;

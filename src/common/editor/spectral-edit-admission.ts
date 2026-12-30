@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
+
 const MIB = 1024 * 1024;
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const FLOAT64_BYTES = Float64Array.BYTES_PER_ELEMENT;
@@ -374,7 +376,7 @@ function normalizeTarget(value: unknown, targetIndex: number): Readonly<Spectral
 
 function inspectionLabel(value: unknown): string {
 	if (value === undefined) return 'Spectral edit channels';
-	if (typeof value !== 'string' || !value.trim()) {
+	if (!isNonBlankString(value)) {
 		throw new TypeError('Spectral edit channel inspection label must be a non-empty string.');
 	}
 	return value;

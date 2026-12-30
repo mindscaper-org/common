@@ -20,7 +20,7 @@ import {
 } from './linked-original-locator-validation.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export const LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION = 2;
@@ -353,7 +353,7 @@ function absolutePath(value: unknown): string {
 }
 
 function displayName(value: unknown): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| value.length > 255 || value === '.' || value === '..'
 		|| value.includes('/') || value.includes('\\') || /[\u0000-\u001f]/u.test(value)) {
 		throw new TypeError('Persisted linked-video display name is invalid.');

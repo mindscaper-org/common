@@ -8,6 +8,7 @@ import { syncDirectory } from './desktop-directory-durability.ts';
 import { clearDesktopStorageCopyStage, isDesktopStorageLinkUnavailable } from './desktop-storage-copy-stage.ts';
 import { migrateDesktopStorageEntries } from './desktop-storage-migration.ts';
 import { openProjectLibraryDirectoryLock, projectLibraryLocationDirectory } from './project-library-directory-lock.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const LEGACY_COPY_RECORD = 'legacy-upgrade-v1';
 const LEGACY_COPY_RECORD_BODY = /^([a-f0-9]{32}) ([a-f0-9]{64})\n$/u;
@@ -29,7 +30,7 @@ export async function migrateDesktopProjectLibraries(
 			throw new TypeError(`Desktop project-library ${label} must be an absolute path without NUL bytes.`);
 		}
 	}
-	if (typeof appName !== 'string' || !appName || appName === '.' || appName === '..'
+	if (!isNonEmptyString(appName) || appName === '.' || appName === '..'
 		|| /[/\\\0]/u.test(appName)) {
 		throw new TypeError('Desktop project-library appName must be a single path component without NUL bytes.');
 	}

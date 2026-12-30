@@ -15,7 +15,7 @@ import {
 	type ProductionStripMeterWorkerRequest,
 } from './production-strip-meter-worker-runtime.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type WorkerEvent = Readonly<{ data?: unknown; error?: unknown; message?: string }>;
 type WorkerListener = (event: WorkerEvent) => void;
@@ -104,7 +104,7 @@ export function createProductionStripMeterWorkerClient(
 					'meter worker error', ['name', 'message'],
 				);
 				const message = readClosedDomainField(errorValue, 'message', 'meter worker error');
-				if (typeof message !== 'string' || !message || message.length > 1_024) {
+				if (!isNonEmptyString(message) || message.length > 1_024) {
 					throw new TypeError('The meter worker returned an invalid error.');
 				}
 				fail(new Error(message));
@@ -195,7 +195,7 @@ function prepareSamples(value: unknown): Readonly<{
 		const labels = readClosedDomainArray(readClosedDomainField(sample, 'channelLabels', name),
 			`${name}.channelLabels`, channels.length, channels.length);
 		const channelLabels = labels.map((label) => {
-			if (typeof label !== 'string' || label.length < 1 || label.length > 32 || label.trim() !== label) {
+			if (!isNonEmptyString(label) || label.length > 32 || label.trim() !== label) {
 				throw new TypeError('Production strip meter channel labels must contain 1 through 32 canonical characters.');
 			}
 			return label;
@@ -251,7 +251,7 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 			const label = readClosedDomainField(channel, 'label', channelName);
 			const peak = readClosedDomainField(channel, 'peak', channelName);
 			const rms = readClosedDomainField(channel, 'rms', channelName);
-			if (typeof label !== 'string' || !label || label.length > 32 || label.trim() !== label
+			if (!isNonEmptyString(label) || label.length > 32 || label.trim() !== label
 				|| !finiteNonnegative(peak) || !finiteNonnegative(rms)) {
 				throw new TypeError('The meter worker returned invalid channel measurements.');
 			}

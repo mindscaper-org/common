@@ -7,6 +7,7 @@ import {
 	type NativeQueueTaskKind,
 } from './native-queue-record.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /**
  * The bounded in-session delivery queue.
@@ -152,7 +153,7 @@ export function failDeliveryJob(
 	if (entry.state !== 'running') {
 		throw new DeliveryQueueError(`Delivery job ${jobId} is ${entry.state} and cannot fail.`);
 	}
-	if (typeof failureCode !== 'string' || !failureCode) {
+	if (!isNonEmptyString(failureCode)) {
 		throw new DeliveryQueueError('A failed delivery job requires a failure code.');
 	}
 	return replaceEntry(queue, jobId, (current) => ({

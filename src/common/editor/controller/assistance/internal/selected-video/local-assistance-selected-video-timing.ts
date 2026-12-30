@@ -24,6 +24,7 @@ import { exactVideoMidpointSeconds } from '../../../../video-exact-time-midpoint
 import { fitReframeSampleFrames } from '../../../../assistance/reframe-publication-capacity.ts';
 import { compareNumbersAscending } from '../../../../../foundation/number-order.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -502,7 +503,7 @@ function integer(value: unknown, minimum: number, label: string): number {
 }
 
 function identifier(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The selected ${label} is invalid.`);
 	}
 	return value;

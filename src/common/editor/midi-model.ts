@@ -5,6 +5,7 @@ import { normalizeMidiNativeInstrument, type MidiNativeInstrument } from './midi
 import { MIDI_COMPACT_SCORE_KEY, packMidiScore, unpackMidiScore } from './midi-compact-score.ts';
 import { isNonArrayObject, nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const MIDI_EXTENSION_KEY = 'soundscaper.midi';
 export const MIDI_INSTRUMENTS = ['sine', 'triangle', 'square', 'sawtooth', 'libadlmidi', 'fluidsynth'] as const;
@@ -164,7 +165,7 @@ function normalizeOnsetStop(value: unknown, frame: number, channel: number): Mid
 }
 
 function midiReleaseId(value: unknown): string {
-	if (typeof value !== 'string' || !value || value.length > 2048) throw new RangeError('Invalid MIDI onset-stop release ID.');
+	if (!isNonEmptyString(value) || value.length > 2048) throw new RangeError('Invalid MIDI onset-stop release ID.');
 	return value;
 }
 function editedMidiNote(previous: MidiNote, changes: Partial<MidiNote>): MidiNote {

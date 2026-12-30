@@ -11,6 +11,7 @@ import {
 } from '../../timeline-annotation.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 export {
 	consumeTimelineAnnotationRenameKey,
 	type TimelineAnnotationRenameKeyInput,
@@ -472,7 +473,7 @@ export function resolveTimelineAnnotationFrameBlur(
 		throw new RangeError('Canonical annotation frame must belong to the editor bounds.');
 	}
 	const restoredDraft = String(canonical);
-	if (typeof draft !== 'string' || !draft.trim()) return Object.freeze({ frame: null, restoredDraft });
+	if (!isNonBlankString(draft)) return Object.freeze({ frame: null, restoredDraft });
 	const requested = Number(draft);
 	if (!Number.isSafeInteger(requested) || requested < minimum || requested > maximum || requested === canonical) {
 		return Object.freeze({ frame: null, restoredDraft });

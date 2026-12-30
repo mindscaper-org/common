@@ -12,7 +12,7 @@ import {
 import { createNativeValidators } from './native-validation.ts';
 import { assertAuthenticatedOfxRetimerSourceTimeV1 } from './native-ofx-retimer-source-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const OFX_HOST_ACTIONS_V1 = Object.freeze([
 	'load', 'unload', 'describe', 'describe-in-context',
@@ -68,7 +68,7 @@ export function parseOfxRetryableNativeGpuErrorV1(stderr: string): OfxRetryableG
 		|| Object.keys(value).length !== 2 || !Object.hasOwn(value, 'error')
 		|| !Object.hasOwn(value, 'message')) return null;
 	const { error, message } = value as Record<string, unknown>;
-	if (typeof message !== 'string' || message.length < 1 || message.length > 4_096) return null;
+	if (!isNonEmptyString(message) || message.length > 4_096) return null;
 	const code = error === 'unsupported-backend' ? 'OFX_UNSUPPORTED_BACKEND'
 		: error === 'gpu-execution-failed' ? 'OFX_GPU_EXECUTION_FAILED' : null;
 	if (code === null || stderr !== `${JSON.stringify({ error, message })}\n`) return null;

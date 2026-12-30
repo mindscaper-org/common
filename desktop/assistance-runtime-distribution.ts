@@ -7,6 +7,7 @@ import { posix } from 'node:path';
 import { ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS } from './assistance-runtime-family-manifest.ts';
 import type { AssistanceRuntimeArchiveFile } from './assistance-runtime-archive.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export const ASSISTANCE_RUNTIME_DISTRIBUTION_FAMILIES = Object.freeze([
 	'sherpa-onnx-node', 'onnxruntime-node', 'whisper-cpp', 'llama-cpp', 'kokoro-g2p',
@@ -51,7 +52,7 @@ function record(value: unknown, keys: readonly string[], label: string): Record<
 }
 
 function relativePath(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 512
+	if (!isNonEmptyString(value) || value.length > 512
 		|| value.includes('\\') || value.includes('\0') || value.startsWith('/')
 		|| posix.normalize(value) !== value || value.split('/').some((part) =>
 			part === '.' || part === '..' || part === '' || part.endsWith('.') || part.endsWith(' ')

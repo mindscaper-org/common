@@ -8,7 +8,7 @@ import type {
 import { audiocomProvider, DEFAULT_AUDIOCOM_PROVIDER, selectedAudiocomApiOrigin, type AudiocomProvider } from './audiocom-provider.ts';
 import { sanitizeSuggestedFileName } from '../../../portable-save-file-name.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
-import { stringOr } from '../../../../foundation/scalar-admission.ts';
+import { stringOr, isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 const PREFIX = '/api/audiocom/';
 const DESKTOP_PREFIX = 'soundscaper-app://bundle/_desktop/audiocom';
@@ -174,7 +174,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 function text(value: unknown): string { return stringOr(value, ''); }
 function requiredString(value: unknown): string {
-	if (typeof value !== 'string' || !value || value.length > 8_192) throw new Error('Invalid audio.com response text.');
+	if (!isNonEmptyString(value) || value.length > 8_192) throw new Error('Invalid audio.com response text.');
 	return value;
 }
 function json(value: unknown, signal?: AbortSignal): RequestInit {

@@ -10,6 +10,7 @@ import type { LinearColorChannelsV1 } from './pixel-frame-linear-chroma-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface PreparedPixelFrameWebGl2LutCurrentV1 {
 	readonly id: string;
@@ -51,7 +52,7 @@ const PREPARED = new WeakMap<object, Readonly<PreparedPixelFrameWebGl2LutCurrent
 
 export function preparePixelFrameWebGl2LutCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2LutCurrentV1> {
 	const input = record(value, 'native GPU LUT pass', ['id', 'reference']), id = field(input, 'id', 'native GPU LUT pass');
-	if (typeof id !== 'string' || id.length < 1 || id.length > 128) throw new TypeError('Native GPU LUT requires a bounded effect ID.');
+	if (!isNonEmptyString(id) || id.length > 128) throw new TypeError('Native GPU LUT requires a bounded effect ID.');
 	const pass = Object.freeze({ id, type: 'cube-lut-profile-v1' as const, kind: 8 as const,
 		reference: normalizeVideoCubeLutReferenceV1(field(input, 'reference', 'native GPU LUT pass')) });
 	PREPARED.set(pass, pass); return pass;

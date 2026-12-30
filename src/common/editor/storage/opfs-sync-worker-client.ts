@@ -12,6 +12,7 @@ import {
 	normalizeOpfsWorkerPath,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const DEFAULT_OPFS_WORKER_NAME = 'soundscaper-opfs-storage';
 
@@ -521,7 +522,7 @@ function writerReclamationFailure(reason: unknown, failure: unknown): AggregateE
 
 function openedWriterId(value: unknown): string | null {
 	const id = (value as WorkerOpenResult | null)?.writerId;
-	return typeof id === 'string' && id ? id : null;
+	return isNonEmptyString(id) ? id : null;
 }
 
 function postBestEffort(worker: OpfsWorkerLike, message: Record<string, unknown>): void {

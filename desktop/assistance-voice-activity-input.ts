@@ -10,6 +10,7 @@ import {
 } from './assistance-vad-runtime.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const MAXIMUM_VOICE_ACTIVITY_BYTES = 16 * 1024 * 1024;
 const CANONICAL_WAVE_HEADER_BYTES = 44;
@@ -27,7 +28,7 @@ export async function readAssistanceVoiceActivityInputV1(
 	signal?: AbortSignal,
 ): Promise<VoiceActivityResult> {
 	signal?.throwIfAborted();
-	if (typeof path !== 'string' || path === '') {
+	if (!isNonEmptyString(path)) {
 		throw new TypeError('Speech recognition needs an authenticated voice-activity path.');
 	}
 	if (!isSafeIntegerInRange(maximumSampleCount, 1)) {
@@ -61,7 +62,7 @@ export async function inspectAssistanceSpeechWaveV1(
 	signal?: AbortSignal,
 ): Promise<AssistanceSpeechWaveGeometryV1> {
 	signal?.throwIfAborted();
-	if (typeof path !== 'string' || path === '') {
+	if (!isNonEmptyString(path)) {
 		throw new TypeError('Speech recognition needs an authenticated audio path.');
 	}
 	const handle = await open(path, 'r');

@@ -7,6 +7,7 @@ import {
 } from '../../foundation/closed-domain-value.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1 =
 	'application/vnd.soundscaper.assistance-transcript+json' as const;
@@ -360,7 +361,7 @@ function optionalDigest(value: unknown, name: string): string | null {
 }
 
 function boundedText(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)
 		|| new TextEncoder().encode(value).byteLength
 			> ASSISTANCE_ASSET_REFERENCE_LIMITS_V1.maximumIdentifierBytes) {

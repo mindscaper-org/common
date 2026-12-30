@@ -11,7 +11,7 @@ import {
 } from '../../../../video-export-plan-version.ts';
 import { isRecordValue as isRecord } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export interface VideoFormatDescriptor {
@@ -75,7 +75,7 @@ export function captureDirectVideoContract(
 				|| !canonicalVideoInputs(plan, descriptor)) return null;
 		}
 		const fingerprint = JSON.stringify(plan);
-		if (typeof fingerprint !== 'string' || !fingerprint) return null;
+		if (!isNonEmptyString(fingerprint)) return null;
 		return Object.freeze({ descriptor, fileName, fingerprint });
 	} catch {
 		return null;

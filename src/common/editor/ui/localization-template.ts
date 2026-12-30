@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 export type LocalizedTemplateValue = string | number;
 
 export interface AccessibleTemplateCopy {
@@ -16,7 +18,7 @@ export function formatLocalizedTemplate(
 	template: string,
 	values: Readonly<Record<string, LocalizedTemplateValue>>,
 ): string {
-	if (typeof template !== 'string' || !template) throw new TypeError('A localized template is required.');
+	if (!isNonEmptyString(template)) throw new TypeError('A localized template is required.');
 	return template.replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/gu, (_placeholder, name: string) => {
 		if (!Object.hasOwn(values, name)) throw new ReferenceError(`Missing localized template value: ${name}.`);
 		return String(values[name]);

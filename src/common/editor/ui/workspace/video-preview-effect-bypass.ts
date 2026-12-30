@@ -3,6 +3,7 @@
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../../project-feature-capabilities.ts';
 import type { ProjectFeatureVideoEffectBypassMetadata } from '../../project-feature-video-effect-bypass.ts';
 import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 interface PreviewVideoEffect extends Readonly<Record<string, unknown>> {
 	readonly id?: unknown;
@@ -91,7 +92,7 @@ function timelineAffectedEffects(
 
 function dataString(value: PreviewVideoEffect, key: string): string | null {
 	const candidate = dataValue(value, key);
-	return typeof candidate === 'string' && candidate ? candidate : null;
+	return isNonEmptyString(candidate) ? candidate : null;
 }
 
 function dataValue(value: PreviewVideoEffect, key: string): unknown {

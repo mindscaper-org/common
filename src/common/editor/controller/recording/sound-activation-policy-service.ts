@@ -17,6 +17,7 @@ import type {
 	SoundActivationSettings,
 } from './sound-activated-recording-gate.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonBlankString } from '../../../foundation/scalar-admission.ts';
 
 type MaybePromise<T> = T | PromiseLike<T>;
 
@@ -340,7 +341,7 @@ function closedSourceRecord(
 }
 
 function normalizeSourceKey(value: unknown): string {
-	if (typeof value !== 'string' || !value.trim()) {
+	if (!isNonBlankString(value)) {
 		throw new TypeError('The sound activation source key is invalid.');
 	}
 	return value;

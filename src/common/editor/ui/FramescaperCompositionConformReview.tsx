@@ -5,11 +5,12 @@ import type { FramescaperCompositionConformWindow } from '../../../framescaper/e
 import type { framescaperSuccessorCopy } from '../../i18n/framescaper-successor-copy.ts';
 import type { FramescaperSuccessorProject } from '../../../framescaper/editor-project-successor.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 type Copy = ReturnType<typeof framescaperSuccessorCopy>;
 function record(value: unknown): Readonly<Record<string, unknown>> { return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {}; }
 function names(value: unknown, key: 'title' | 'name'): ReadonlyMap<string, string> {
 	const result = new Map<string, string>();
-	if (Array.isArray(value)) for (const entry of value as readonly unknown[]) { const item = record(entry), label = item[key]; if (typeof item.id === 'string' && typeof label === 'string' && label) result.set(item.id, label); }
+	if (Array.isArray(value)) for (const entry of value as readonly unknown[]) { const item = record(entry), label = item[key]; if (typeof item.id === 'string' && isNonEmptyString(label)) result.set(item.id, label); }
 	return result;
 }
 function rational(value: Readonly<{ num: number; den: number }>): string { return value.den === 1 ? String(value.num) : `${value.num}/${value.den}`; }

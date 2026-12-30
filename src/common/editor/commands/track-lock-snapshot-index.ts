@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 export interface TrackLockSnapshotIndex {
@@ -14,7 +15,7 @@ function record(value: unknown): value is DataRecord {
 	return isNonArrayObject(value);
 }
 function optionalId(value: unknown): string | null {
-	return typeof value === 'string' && value ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 function append<K, V>(map: Map<K, V[]>, key: K, value: V): void {
 	const values = map.get(key);

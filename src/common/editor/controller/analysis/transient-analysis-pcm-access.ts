@@ -14,6 +14,7 @@ import type {
 	SourcePcmReadSession,
 } from '../../storage/source-read-repository.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export const TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES = 256 * 1024 * 1024;
 
@@ -352,7 +353,7 @@ function maximumPcmBytes(value: unknown): number {
 }
 
 function stableId(value: unknown, message: string): string {
-	if (typeof value !== 'string' || !value || value.trim() !== value) throw new TypeError(message);
+	if (!isNonEmptyString(value) || value.trim() !== value) throw new TypeError(message);
 	return value;
 }
 

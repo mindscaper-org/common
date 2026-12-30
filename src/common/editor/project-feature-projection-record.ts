@@ -3,6 +3,7 @@
 import { requirePositiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Shared inert-record operations for project-feature playback projections. */
 export type RecordValue = Readonly<Record<string, unknown>>;
@@ -12,7 +13,7 @@ export function positiveSafeInteger(value: unknown, name: string): number {
 }
 
 export function canonicalString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value || value !== value.trim()) {
+	if (!isNonEmptyString(value) || value !== value.trim()) {
 		throw new TypeError(`${name} must be a non-empty canonical string.`);
 	}
 	return value;

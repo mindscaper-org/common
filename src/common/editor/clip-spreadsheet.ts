@@ -9,6 +9,7 @@ import { scaleSampleFrame } from './timeline-time.ts';
 import { clipHasLoopRepeats, readClipLoop } from './audio-clip-loop.ts';
 import { mapVideoTimelineFrameToSource } from './video-source-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export const CLIP_SPREADSHEET_COLUMNS = [
 	{ id: 'name', copyKey: 'name', editable: true },
@@ -298,7 +299,7 @@ function planClip(project: SpreadsheetProject, clip: SpreadsheetClip, source: Sp
 	for (const [column, raw] of fields) {
 		if (column === 'name') {
 			const sourceName = source.name;
-			const title = raw.trim() || (typeof sourceName === 'string' && sourceName.trim() ? sourceName : clip.title);
+			const title = raw.trim() || (isNonBlankString(sourceName) ? sourceName : clip.title);
 			set(update, 'title', title);
 		} else if (column === 'position') set(transform, 'timelineStartFrame', frames(raw, project.sampleRate, false));
 		else if (column === 'offset') sourceStartFrame = frames(raw, sourceRate, false);

@@ -5,6 +5,7 @@ import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue } from './storage-clone.ts';
 import { nonArrayRecordOrNull as record } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export interface ProjectRecoverySummary {
 	readonly id: string;
@@ -39,20 +40,20 @@ export class ProjectRecoveryRepository {
 		for (const [index, row] of snapshot.projects.entries()) {
 			const value = record(row);
 			const id = snapshot.keys[index];
-			if (typeof id !== 'string' || !id.trim()) continue;
+			if (!isNonBlankString(id)) continue;
 			summaries.set(id, { id, title: title(value?.title), revision: revision(value?.revision) });
 		}
 		for (const row of snapshot.revisions) {
 			const value = record(row);
 			const id = value?.projectId;
-			if (typeof id !== 'string' || !id.trim() || summaries.has(id)) continue;
+			if (!isNonBlankString(id) || summaries.has(id)) continue;
 			summaries.set(id, { id, title: title(record(value?.project)?.title), revision: revision(value?.revision) });
 		}
 		return [...summaries.values()];
 	}
 
 	async read(projectId: string): Promise<readonly ProjectRecoveryCandidate[]> {
-		if (typeof projectId !== 'string' || !projectId.trim()) throw new TypeError('A recovery project ID is required.');
+		if (!isNonBlankString(projectId)) throw new TypeError('A recovery project ID is required.');
 		const database = await this.#port.database();
 		const snapshot = database
 			? await transact(database, ['projects', 'revisions'], 'readonly', async ({ projects, revisions }) => ({
@@ -76,5 +77,5 @@ export class ProjectRecoveryRepository {
 	}
 }
 
-function title(value: unknown): string { return typeof value === 'string' && value.trim() ? value : 'Damaged project'; }
+function title(value: unknown): string { return isNonBlankString(value) ? value : 'Damaged project'; }
 function revision(value: unknown): number | null { return isSafeIntegerInRange(value, 0) ? Number(value) : null; }

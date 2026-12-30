@@ -6,6 +6,7 @@ import { spreadsheetBoolean, spreadsheetDurationFrames, spreadsheetFrames, sprea
 import { createAudioClip, createAudioTrack } from './project-media-factory.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export type ClipSpreadsheetNewRow = Readonly<Partial<Record<ClipSpreadsheetColumnId, string>>>;
 export interface ClipSpreadsheetInsertSource extends Readonly<Record<string, unknown>> {
@@ -112,7 +113,7 @@ export function planClipSpreadsheetInsert(projectValue: unknown, rows: readonly 
 
 	function freshId(prefix: string): string {
 		const id = options.createId(prefix);
-		if (typeof id !== 'string' || !id.trim() || reserved.has(id)) throw new RangeError('Spreadsheet insertion requires fresh stable IDs.');
+		if (!isNonBlankString(id) || reserved.has(id)) throw new RangeError('Spreadsheet insertion requires fresh stable IDs.');
 		reserved.add(id);
 		return id;
 	}

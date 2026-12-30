@@ -6,6 +6,7 @@ import {
 } from '../foundation/closed-domain-value.ts';
 import { fingerprintNativeMediaPlan } from './native-media-plan-canonical-form.ts';
 import { isRecordValue as isRecord } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoVisualPresetV1 {
 	readonly schemaVersion: 1;
@@ -68,7 +69,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function safeName(value: unknown): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 512
+	if (!isNonEmptyString(value) || value.length > 512
 		|| value.normalize('NFC') !== value || UNSAFE_TEXT.test(value) || /[\r\n]/u.test(value)) {
 		throw new TypeError('A video visual preset name must be canonical safe text.');
 	}

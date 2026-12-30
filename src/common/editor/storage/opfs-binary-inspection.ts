@@ -3,6 +3,7 @@
 import { createAbortGuard } from '../../foundation/abort-error.ts';
 import { blobWithMimeType, normalizeBlob, type BlobLike, type StorageRecord } from './media-records.ts';
 import { awaitOpfsRead, opfsInspectionUnavailable, readExistingOpfsEntry, readExistingOpfsFile } from './opfs-existing-entry.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export type OpfsBinaryInspection = Readonly<
 	{ status: 'present'; body: BlobLike }
@@ -37,7 +38,7 @@ export async function inspectOpfsBinaryRecord(
 		return present(normalizeBlob(body), mimeType, signal);
 	}
 	const path = record.path;
-	if (typeof path !== 'string' || !path || path.length > 512) {
+	if (!isNonEmptyString(path) || path.length > 512) {
 		throw new TypeError('Binary inspection requires a bounded existing OPFS path.');
 	}
 	if (!backend.preferOpfs) throw opfsInspectionUnavailable();

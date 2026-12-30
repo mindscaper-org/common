@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+
 const DECODABLE_LAYER_OWNER = Symbol('decodableVideoPreviewLayerOwner');
 const OWNED_LEDGER_STATES = new WeakMap();
 
@@ -200,7 +202,7 @@ function completeCompositionLedger(states) {
 }
 
 function boundedEffectId(value) {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 160) {
+	if (!isNonEmptyString(value) || value.length > 160) {
 		throw new TypeError('Video preview effect instances require bounded stable IDs.');
 	}
 	return value;

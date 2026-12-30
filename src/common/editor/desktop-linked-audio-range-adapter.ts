@@ -96,7 +96,7 @@ function audioRangeLease(
 	let releasePromise: Promise<void> | null = null;
 	const release = (): Promise<void> => {
 		releasePromise ??= Promise.resolve().then(() => releaseRead(descriptor.id)).then((result) => {
-			if (result !== true && result !== false) {
+			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-audio range release returned an invalid result.');
 			}
 		});
@@ -127,7 +127,7 @@ async function cleanupAdmission(
 		if (lease) await lease.release();
 		else if (readId) {
 			const result = await releaseRead(readId);
-			if (result !== true && result !== false) {
+			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-audio range cleanup returned an invalid result.');
 			}
 		}

@@ -2,6 +2,7 @@
 
 import { createHash } from 'node:crypto';
 import { compareCodeUnits } from '../src/common/editor/code-unit-order.js';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const MAXIMUM_BUNDLE_DESCRIPTORS = 256;
 const MAXIMUM_STABLE_ID_LENGTH = 256;
@@ -9,7 +10,7 @@ const MAXIMUM_STABLE_ID_LENGTH = 256;
 /** Normalize the complete format-native descriptor set reported for one body. */
 export function admitPluginBundleStableIds(value: unknown, member: string): readonly string[] {
 	if (!Array.isArray(value) || value.length < 1 || value.length > MAXIMUM_BUNDLE_DESCRIPTORS
-		|| value.some((entry) => typeof entry !== 'string' || entry.length < 1
+		|| value.some((entry) => !isNonEmptyString(entry)
 			|| entry.length > MAXIMUM_STABLE_ID_LENGTH || entry.includes('\0'))) {
 		throw new TypeError('A plug-in bundle must carry its bounded format-native descriptor IDs.');
 	}

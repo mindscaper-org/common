@@ -3,6 +3,7 @@
 import { createStableId } from './stable-id.js';
 import { normalizeVideoEffects } from './video-effects.js';
 import { normalizeVideoEffectsV2 } from './video-effects-v2.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /** Fixed owners retain legacy fixture admission and opt current Frame in
  * separately; callers cannot supply a normalizer or resource profile. */
@@ -54,7 +55,7 @@ function optionalId(value: unknown, name: string): string | null {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonBlankString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

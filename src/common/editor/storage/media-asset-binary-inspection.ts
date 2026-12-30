@@ -10,6 +10,7 @@ import type { OpfsBinaryInspection } from './opfs-binary-inspection.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { StorageRecord } from './media-records.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type MissingMediaChunk = Readonly<{ status: 'missing'; reason: 'chunk' }>;
 
@@ -105,8 +106,8 @@ async function inspectChunks(
 	signal?: AbortSignal,
 ): Promise<MissingMediaChunk | null> {
 	const { sourceId, mediaChunkToken: token, size: expectedBytes, mediaChunkCount: expectedChunks } = record;
-	if (typeof sourceId !== 'string' || !sourceId
-		|| typeof token !== 'string' || !token
+	if (!isNonEmptyString(sourceId)
+		|| !isNonEmptyString(token)
 		|| typeof expectedBytes !== 'number' || !isSafeIntegerInRange(expectedBytes, 0)
 		|| typeof expectedChunks !== 'number' || !isSafeIntegerInRange(expectedChunks, 0)
 		|| record.mediaChunkBytes !== MEDIA_ASSET_STREAM_CHUNK_BYTES

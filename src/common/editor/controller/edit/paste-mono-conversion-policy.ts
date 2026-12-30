@@ -4,6 +4,7 @@ import type { AudioEditorClipboardTrack } from '../../commands/protocol.ts';
 import type { CurrentAudioEditorClipboardDescriptor as AudioEditorClipboard } from '../../commands/clipboard-command-v2.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -161,7 +162,7 @@ function array(value: unknown, label: string): readonly unknown[] {
 }
 
 function stringArray(value: unknown, label: string): readonly string[] {
-	if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string' || !entry)) {
+	if (!Array.isArray(value) || value.some((entry) => !isNonEmptyString(entry))) {
 		throw new TypeError(`${label} must contain IDs.`);
 	}
 	return value;
@@ -175,6 +176,6 @@ function record(value: unknown, label: string): DataRecord {
 }
 
 function nonEmptyString(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${label} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${label} must be a non-empty string.`);
 	return value;
 }

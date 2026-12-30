@@ -7,6 +7,7 @@ import {
 	createAssistanceTranscript,
 	type AssistanceTranscript,
 } from './transcript.ts';
+import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_TRANSCRIPT_INDEX_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_TRANSCRIPT_INDEX_TOKEN_LIMIT = 256 as const;
@@ -110,7 +111,7 @@ export function createAssistanceNomicQueryV1(
 	queryValue: string,
 	tokenizerValue: AssistanceTokenizerV1,
 ): AssistanceTranscriptIndexQueryV1 {
-	if (typeof queryValue !== 'string' || queryValue.trim() === ''
+	if (!isNonBlankString(queryValue)
 		|| queryValue.length > MAXIMUM_QUERY_CHARACTERS) {
 		throw new TypeError('An assistance semantic-search query must be bounded and non-empty.');
 	}

@@ -18,7 +18,7 @@ import type { LocalAssistanceGuidedPreparationUnavailableReason } from
 import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
 import { isTimelineProjectSchemaFamily, readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
-import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f\d]{64}$/u;
@@ -226,7 +226,7 @@ function digest(value: unknown): string {
 	return value;
 }
 function identifier(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`The aggregate ${label} is invalid.`);
 	}
 	return value;

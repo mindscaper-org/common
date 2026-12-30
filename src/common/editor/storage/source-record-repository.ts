@@ -19,6 +19,7 @@ import {
 	findMemoryDependentSourceId,
 	findStoredDependentSourceId,
 } from './source-dependency-query.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const throwIfAborted = createAbortGuard('Audio source loading was cancelled.');
 
@@ -96,8 +97,8 @@ export class SourceRecordRepository {
 		for (const source of this.#port.memory.sources.values()) {
 			if (!source || typeof source !== 'object') continue;
 			const { sourceToken, path } = source as StorageRecord;
-			if (typeof sourceToken === 'string' && sourceToken) tokens.add(sourceToken);
-			if (typeof path === 'string' && path) paths.add(path);
+			if (isNonEmptyString(sourceToken)) tokens.add(sourceToken);
+			if (isNonEmptyString(path)) paths.add(path);
 		}
 		return { tokens, paths };
 	}

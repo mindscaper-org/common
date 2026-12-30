@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+
 /** Exact bounded text admission shared by project-feature playback projections. */
 export function projectFeatureBoundedString(
 	value: unknown,
 	name: string,
 	maximumLength: number,
 ): string {
-	if (typeof value !== 'string' || !value || value.length > maximumLength) {
+	if (!isNonEmptyString(value) || value.length > maximumLength) {
 		throw new TypeError(`${name} must be a non-empty bounded string.`);
 	}
 	return value;

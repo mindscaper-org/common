@@ -41,6 +41,7 @@ import {
 import { captureSherpaEnhancementGrant, type SherpaEnhancementRequest } from './assistance-sherpa-enhancement-capture.ts';
 import { validateSherpaEnhancementResult, type SherpaEnhancementResult } from './assistance-sherpa-enhancement-contract.ts';
 import { nativeChildFileIdentityFromStat } from './native-child-file-identity.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface AssistanceSpeechHostPort {
 	start(
@@ -228,7 +229,7 @@ async function fileGrant(
 	signal: AbortSignal | undefined,
 	openFileReadStream: (path: string) => AssistanceFileReadStream,
 ): Promise<AssistanceSpeechFileGrant> {
-	if (typeof path !== 'string' || path === '') throw new TypeError(`Recognition needs the ${role} path.`);
+	if (!isNonEmptyString(path)) throw new TypeError(`Recognition needs the ${role} path.`);
 	signal?.throwIfAborted();
 	const before = await lstat(path, { bigint: true });
 	signal?.throwIfAborted();

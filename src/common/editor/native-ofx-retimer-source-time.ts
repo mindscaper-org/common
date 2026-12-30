@@ -8,6 +8,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface OfxRetimerSourceTimeV1 {
 	readonly parameter: 'SourceTime';
@@ -85,7 +86,7 @@ function closedRequest(value: unknown): Readonly<{
 	if (!isSafeIntegerInRange(outputOrdinal, 0)) {
 		throw new RangeError('OFX Retimer SourceTime outputOrdinal must be a non-negative safe integer.');
 	}
-	if (typeof clipId !== 'string' || clipId.length < 1 || typeof sourceId !== 'string' || sourceId.length < 1) {
+	if (!isNonEmptyString(clipId) || !isNonEmptyString(sourceId)) {
 		throw new TypeError('OFX Retimer SourceTime requires clip and source identities.');
 	}
 	return Object.freeze({ outputOrdinal: Number(outputOrdinal), clipId, sourceId });

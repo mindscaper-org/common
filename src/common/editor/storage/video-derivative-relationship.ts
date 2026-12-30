@@ -13,7 +13,7 @@ import {
 	type LinkedVideoOriginalBinding,
 } from './linked-video-original-binding.ts';
 import type { StorageRecord } from './media-records.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, trimmedStringOr } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_DERIVATIVE_BINDING_VERSION = 1;
 
@@ -218,7 +218,7 @@ function nonNegativeFiniteNumber(value: unknown): number {
 }
 
 function nonEmptyString(value: unknown, message: string): string {
-	const text = typeof value === 'string' ? value.trim() : '';
+	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }

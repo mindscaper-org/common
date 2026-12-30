@@ -4,7 +4,7 @@ import type { DeliveryReport } from '../../../../delivery-report.ts';
 import type {
 	SoundscaperDeliveryCurrentAuthorityV1,
 } from '../../../../soundscaper-delivery-contract-v1.ts';
-import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const CONNECT_TYPE = 'soundscaper-persistent-delivery-worker-connect-v1';
@@ -354,7 +354,7 @@ function fraction(value: unknown): number {
 }
 
 function leaf(value: unknown): string {
-	if (typeof value !== 'string' || !value || value === '.' || value === '..'
+	if (!isNonEmptyString(value) || value === '.' || value === '..'
 		|| /[\0-\x1f/\\]/u.test(value) || new TextEncoder().encode(value).byteLength > 220) {
 		throw new TypeError('Persistent delivery file name is invalid.');
 	}

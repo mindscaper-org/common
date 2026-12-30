@@ -6,6 +6,7 @@ import { MEDIA_ASSET_STAGING_STORE_NAME, MEDIA_ASSET_STAGING_TOKEN_INDEX_NAME } 
 import { hasEncodedCaptureTokenReference, memoryEncodedCaptureValues } from './encoded-capture-retention-references.ts';
 import { deleteStaleIndexedChunks } from './stale-chunk-query.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Reclaim old fallback chunks only after reading their current owners. */
 export async function cleanupStaleMediaChunks(
@@ -38,7 +39,7 @@ export async function cleanupStaleMediaChunks(
 function isStale(value: unknown, retainedTokens: ReadonlySet<string>, cutoff: number): boolean {
 	if (!value || typeof value !== 'object') return true;
 	const { mediaChunkToken, createdAt } = value as { mediaChunkToken?: unknown; createdAt?: unknown };
-	if (typeof mediaChunkToken !== 'string' || !mediaChunkToken) return true;
+	if (!isNonEmptyString(mediaChunkToken)) return true;
 	if (retainedTokens.has(mediaChunkToken)) return false;
 	const timestamp = Number(createdAt);
 	return !Number.isFinite(timestamp) || timestamp < cutoff;

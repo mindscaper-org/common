@@ -4,6 +4,7 @@ import { isFlatStemFileName } from './direct-stem-file-name.ts';
 import { sevenZipCopyArchiveByteLength } from '../archive/sequential-seven-zip-copy.ts';
 import { inspectZip32Layout, type Zip32Layout } from '../archive/zip32.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export type DirectNativeStemFormat = 'wav' | 'bwf' | 'aiff';
 export type DirectNativeStemArchiveFormat = 'zip' | '7z';
@@ -107,8 +108,7 @@ export function captureDirectNativeStemArchiveContract(
 			if (!output || !entry
 				|| typeof fileName !== 'string'
 				|| !isFlatStemFileName(fileName, formatDetails.extension)
-				|| typeof trackId !== 'string'
-				|| !trackId
+				|| !isNonEmptyString(trackId)
 				|| ownValue(entry, 'fileName') !== fileName
 				|| ownValue(entry, 'expectedByteLength') !== entryByteLength
 				|| names.has(fileName)

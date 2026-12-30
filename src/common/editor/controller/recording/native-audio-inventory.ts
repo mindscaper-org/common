@@ -18,6 +18,7 @@ import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../platform/bounded-transfer.t
 import type { AudioDeviceKind } from '../../platform/audio-device-port.ts';
 import { isNonArrayObject, nonArrayRecordOrNull } from '../../../foundation/non-array-object.ts';
 import { compareCodeUnits } from '../../code-unit-order.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export const NATIVE_AUDIO_DEVICE_ID_PREFIX = 'native';
 export const NATIVE_AUDIO_MAXIMUM_DEVICES = 128;
@@ -96,7 +97,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 			&& labelValue.length <= NATIVE_AUDIO_MAXIMUM_LABEL_LENGTH;
 		const handle = device?.handle;
 		const direction = device?.direction;
-		if (!device || !validLabel || typeof handle !== 'string' || !handle) {
+		if (!device || !validLabel || !isNonEmptyString(handle)) {
 			rejected.push(Object.freeze({ label, reason: 'malformed' as const }));
 		}
 		else if (direction !== 'input' && direction !== 'output' && direction !== 'duplex') {

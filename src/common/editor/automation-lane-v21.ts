@@ -26,7 +26,7 @@ import {
 	type Rational,
 } from './timeline-time.ts';
 import { requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_POINTS_V21 = 4_096;
 export const AUTOMATION_LANE_MAXIMUM_LANES_V21 = 4_096;
@@ -376,7 +376,7 @@ function normalizeTimebase(value: unknown, name: string): AutomationLaneTimebase
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	if (value.length > 256 || /[\p{Cc}\p{Cf}]/u.test(value)) {
 		throw new RangeError(`${name} must contain at most 256 code units and no control or formatting characters.`);
 	}

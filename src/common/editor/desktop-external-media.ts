@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** File references are document metadata; decoded PCM and previews remain local caches. */
 export const EXTERNAL_MEDIA_EXTENSION = 'desktopExternalMedia';
@@ -28,7 +29,7 @@ export interface ExternalMedia extends ExternalMediaReference {
 const fileReferences = new WeakMap<object, string>();
 
 export function registerExternalMediaFile(file: object, reference: string): void {
-	if (typeof reference !== 'string' || !reference || reference.length > 32_768) {
+	if (!isNonEmptyString(reference) || reference.length > 32_768) {
 		throw new TypeError('The native external-file reference is invalid.');
 	}
 	fileReferences.set(file, reference);

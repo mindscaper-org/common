@@ -5,6 +5,7 @@ import {
 import { ProjectCommittedMaintenanceError } from '../../storage/project-committed-maintenance-error.ts';
 import { sameProjectSnapshot } from '../../storage/project-snapshot-equality.ts';
 import type { FileSizeWarningConfirmation, FileSizeWarningOptions } from '../shared/file-size-warning.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface ProjectSaveSnapshot {
 	readonly id: string;
@@ -258,7 +259,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	}
 
 	function suspendProject(projectId: string): void {
-		if (typeof projectId !== 'string' || !projectId) {
+		if (!isNonEmptyString(projectId)) {
 			throw new TypeError('A project save suspension requires a project ID.');
 		}
 		const current = suspendedProjects.get(projectId);
@@ -284,7 +285,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 
 	/** Retire captured snapshots while the caller holds project-scoped save suspension. */
 	function retireProjectSaves(projectId: string): void {
-		if (typeof projectId !== 'string' || !projectId) {
+		if (!isNonEmptyString(projectId)) {
 			throw new TypeError('Retiring project saves requires a project ID.');
 		}
 		if (!suspendedProjects.has(projectId)) {

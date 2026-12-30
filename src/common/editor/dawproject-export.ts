@@ -46,7 +46,7 @@ import type { HoldTempoMap } from './timeline-time.ts';
 import { projectAudioMetadata } from './id3-descriptive-fields.ts';
 import { dawprojectExportColor } from './dawproject-colors.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { finiteNumberOr, isNonBlankString } from '../foundation/scalar-admission.ts';
 
 /**
  * DAWproject export.
@@ -466,7 +466,7 @@ function buildMetadata(project: DataRecord, title: string): XmlElement {
 		['Comment', metadata.comments],
 	];
 	return xmlElement('MetaData', {}, entries
-		.filter(([, value]) => typeof value === 'string' && value.trim() !== '')
+		.filter(([, value]) => isNonBlankString(value))
 		.map(([name, value]) => xmlElement(name, {}, [], String(value))));
 }
 

@@ -22,7 +22,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
 
 type Data = Readonly<Record<string, unknown>>;
@@ -240,7 +240,7 @@ function existingClipPresentation(project: Data, clipId: string): VideoVisualPre
 }
 
 function selectedId(value: unknown, project: Data): string | null {
-	if (typeof value === 'string' && value) return value;
+	if (isNonEmptyString(value)) return value;
 	const selection = data(project.selection, 'project selection');
 	return Array.isArray(selection.clipIds) && selection.clipIds.length === 1
 		&& typeof selection.clipIds[0] === 'string' ? selection.clipIds[0] : null;

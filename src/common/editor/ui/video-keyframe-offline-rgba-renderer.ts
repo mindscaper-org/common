@@ -21,6 +21,7 @@ import {
 } from '../video-keyframe-offline-rgba-source.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export type {
 	VideoKeyframeOfflineRgbaCompositor,
@@ -270,7 +271,7 @@ function snapshotDrawableLayers(layersValue: readonly unknown[]): readonly Offli
 
 function boundedEntryId(entry: Readonly<Record<string, unknown>>, key: string): string {
 	const value = data(entry, key, 'offline video layer entry');
-	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`offline video layer entry.${key} must be a bounded nonempty string.`);
 	}
 	return value;

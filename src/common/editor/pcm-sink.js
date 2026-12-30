@@ -12,6 +12,7 @@ import {
 	normalizePcmSinkMaximumPendingChunks,
 	normalizePcmSinkMaximumPendingFrames,
 } from './pcm-sink-admission.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export {
 	AUDIO_EDITOR_PCM_SINK_HARD_MAX_PENDING_CHUNKS,
@@ -168,5 +169,5 @@ function normalizeSink(sink) {
 
 function normalizeError(reason, fallbackMessage) {
 	if (reason instanceof Error) return reason;
-	return new Error(typeof reason === 'string' && reason ? reason : fallbackMessage);
+	return new Error(isNonEmptyString(reason) ? reason : fallbackMessage);
 }

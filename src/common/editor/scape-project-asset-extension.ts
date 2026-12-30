@@ -10,6 +10,7 @@ import type { PlannedScapeExportAsset } from './scape-export-plan.ts';
 import type { ScapeImportStore, ScapeImportTransaction } from './scape-import-transaction.ts';
 import { SourceAlreadyExistsError } from './storage/source-write-repository.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -168,6 +169,6 @@ function extensionSourceRole(
 }
 
 function stableId(value: unknown, label: string): string {
-	if (typeof value !== 'string' || !value) throw new TypeError(`The ${label} is invalid.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }

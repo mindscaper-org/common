@@ -318,7 +318,7 @@ export class LinkedVideoOriginalResolver {
 		const reference = locatorReference(referenceValue);
 		if (typeof this.#port.release !== 'function') return false;
 		const released = await this.#port.release(reference);
-		if (released !== true && released !== false) {
+		if (typeof released !== 'boolean') {
 			throw new TypeError('Linked video locator release returned an invalid result.');
 		}
 		return released;

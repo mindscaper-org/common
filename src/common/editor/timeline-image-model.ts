@@ -9,6 +9,7 @@ import type { Rational } from './timeline-time.ts';
 import { timelineImageSourceTickAtFrame, normalizeTimelineImageSourceFraction,
 	type TimelineImageSourceFraction } from './timeline-image-phase.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const FRAMESCAPER_IMAGE_ASSET_MAGIC = 'FSCIAB01' as const;
 export const FRAMESCAPER_IMAGE_ASSET_MIME_TYPE = 'application/vnd.framescaper.image-asset' as const;
@@ -352,7 +353,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function safeText(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length < 1 || value.length > 512
+	if (!isNonEmptyString(value) || value.length > 512
 		|| value.normalize('NFC') !== value || UNSAFE_TEXT.test(value) || /[\r\n]/u.test(value)) {
 		throw new TypeError(`${name} must be canonical safe text.`);
 	}

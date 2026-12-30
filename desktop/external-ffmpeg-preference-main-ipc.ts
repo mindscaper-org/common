@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+
 /** Narrow renderer bridge for main-owned external FFmpeg preferences. */
 
 export interface ExternalFfmpegPreferenceIpcChannels {
@@ -83,7 +85,7 @@ function validateOptions(options: ExternalFfmpegPreferenceMainIpcOptions): void 
 		throw new TypeError('External FFmpeg preference IPC channels are invalid.');
 	}
 	const values = CHANNEL_FIELDS.map((field) => options.channels[field]);
-	if (values.some((channel) => typeof channel !== 'string' || channel.length < 1
+	if (values.some((channel) => !isNonEmptyString(channel)
 		|| channel.length > 128 || !/^[a-z0-9:-]+$/u.test(channel))) {
 		throw new TypeError('External FFmpeg preference IPC channels are invalid.');
 	}

@@ -10,6 +10,7 @@ import {
 import { nonArrayRecordOrNull } from '../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonEmptyArray } from '../../foundation/array-admission.ts';
 
 export type SoundscaperFreezeStatus = 'none' | 'fresh' | 'stale' | 'verifying' | 'unknown';
 
@@ -138,7 +139,7 @@ function freezeMenu(input: Readonly<{
 		disabled: input.trackId === null || !input.exactProject,
 		items: Object.freeze([
 			operation('soundscaper-freeze-track', input.copy.freezeTrack, 'freeze',
-				!frozen && Array.isArray(clipIds) && clipIds.length > 0
+				!frozen && isNonEmptyArray(clipIds)
 				&& hasFreezableRealtimeEffects(input.selectedAudioTrack)),
 			operation('soundscaper-refresh-freeze', input.copy.refreshFrozenTrack, 'refresh', frozen),
 			operation('soundscaper-unfreeze-track', input.copy.unfreezeTrack, 'unfreeze', frozen),

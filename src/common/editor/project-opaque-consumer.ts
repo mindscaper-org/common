@@ -6,6 +6,7 @@ import type { ProjectDocumentBody } from './project-document-body-types.ts';
 import type { TakeCompDocumentGroup } from './take-comp-document-v17.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export type OpaqueProjectConsumer = ProjectDocumentBody & Readonly<{
 	sources: readonly never[];
@@ -43,7 +44,7 @@ function envelopeValue(value: unknown, field: string): unknown {
 
 function envelopeString(value: unknown, field: string, fallback: string): string {
 	const candidate = envelopeValue(value, field);
-	return typeof candidate === 'string' && candidate.trim() ? candidate : fallback;
+	return isNonBlankString(candidate) ? candidate : fallback;
 }
 
 function envelopeSampleRate(value: unknown): number {

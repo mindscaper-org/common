@@ -2,6 +2,7 @@
 
 import type { EditorProjectToken } from '../../shared/lifecycle.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export const PARAMETER_GESTURE_PREVIEW_SUPERSEDED_CODE = 'PARAMETER_GESTURE_PREVIEW_SUPERSEDED' as const;
 export const PARAMETER_GESTURE_AUTHORITY_CHANGED_CODE = 'PARAMETER_GESTURE_AUTHORITY_CHANGED' as const;
@@ -298,14 +299,14 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 }
 
 function stableIdentity(value: unknown): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError('A stable parameter gesture target identity is required.');
 	}
 	return value;
 }
 
 function stableRevision(value: unknown): string {
-	if (typeof value !== 'string' || !value) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError('A stable parameter gesture target revision is required.');
 	}
 	return value;
