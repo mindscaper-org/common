@@ -6,6 +6,7 @@ import {
 	type SequenceRationalRate,
 	type SequenceTimecode,
 } from './sequence-timecode.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../foundation/safe-integer-range.ts';
 
 /**
  * The wire contract for what an ingest probe reports about a video source.
@@ -309,9 +310,4 @@ function boundedInteger(value: unknown, name: string, maximum: number, minimum =
 	const result = Number(value);
 	if (result < minimum || result > maximum) throw new RangeError(`${name} is out of range.`);
 	return result;
-}
-
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }

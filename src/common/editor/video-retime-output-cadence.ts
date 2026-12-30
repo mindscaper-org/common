@@ -4,6 +4,7 @@ import { requireSequencePictureCadence, type SequencePictureCadence, type Sequen
 import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_OUTPUT_FRAMES = 2_000_000;
 
@@ -218,11 +219,6 @@ function positiveSafeInteger(value: unknown, name: string): number {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function greatestCommonDivisor(left: bigint, right: bigint): bigint {

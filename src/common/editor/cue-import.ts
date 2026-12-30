@@ -4,7 +4,7 @@ import { annotateFormatFileFailure } from './format-file-parser-failure.ts';
 
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import { AUDIO_EDITOR_LABEL_MAX_INPUT_CHARS } from './label-input-limits.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const CUE_CD_FRAMES_PER_SECOND = 75;
 const DEFAULT_MAX_CUES = 4_096;
@@ -289,11 +289,6 @@ function parseCdFrame(value: string, line: number): number {
 	const frames = (Number(match[1]) * 60 + Number(match[2])) * CUE_CD_FRAMES_PER_SECOND + Number(match[3]);
 	if (!Number.isSafeInteger(frames)) throw cueError('A CUE timestamp is too large.', 'INVALID_TIMESTAMP', { line, value });
 	return frames;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function cueError(

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { compareNumbersAscending } from '../foundation/number-order.ts';
+
 export interface AudacityEnvelopePoint {
 	readonly frame: number;
 	readonly value: number;
@@ -16,7 +18,7 @@ export function convertAudacityEnvelopeInterpolation(
 ): AudacityEnvelopePoint[] {
 	if (!points.length) return [];
 	const frames = [...new Set([startFrame, ...points.map(({ frame }) => frame)
-		.filter((frame) => frame > startFrame && frame < endFrame), endFrame])].sort((a, b) => a - b);
+		.filter((frame) => frame > startFrame && frame < endFrame), endFrame])].sort(compareNumbersAscending);
 	const values = new Map<number, number>();
 	const nativeInput = direction === 'from-native';
 	for (let index = 1; index < frames.length; index += 1) {

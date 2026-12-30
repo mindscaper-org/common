@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { request, transact } from '../../media/indexeddb.ts';
-import { createAbortGuard } from '../../foundation/abort-error.ts';
+import { createAbortGuard, createAbortError } from '../../foundation/abort-error.ts';
 import { hasMalformedMediaContentProvenance } from './media-content-provenance.ts';
 import { matchesOwnedMediaAssetPublication } from './media-asset-owned-publication.ts';
 import type { MediaAssetLifecycleCoordinator } from './media-asset-lifecycle-coordinator.ts';
@@ -67,7 +67,7 @@ export class MediaAssetLoadRepository {
 			registration.release();
 		});
 		registration.attachAbort(() => {
-			cancellation.abort(mediaMaintenanceAbortReason());
+			cancellation.abort(createAbortError('Media storage maintenance cancelled the retained-media read.'));
 			return settled.then(
 				() => undefined,
 				() => undefined,
@@ -172,13 +172,4 @@ function linkedAbortController(external?: AbortSignal): LinkedAbortController {
 			external?.removeEventListener('abort', abortFromExternal);
 		},
 	};
-}
-
-function mediaMaintenanceAbortReason(): Error {
-	if (typeof DOMException === 'function') {
-		return new DOMException('Media storage maintenance cancelled the retained-media read.', 'AbortError');
-	}
-	const error = new Error('Media storage maintenance cancelled the retained-media read.');
-	error.name = 'AbortError';
-	return error;
 }

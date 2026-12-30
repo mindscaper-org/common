@@ -9,6 +9,7 @@ import { buildProjectGraph } from '../src/common/editor/engine/project-graph.ts'
 import {
 	createCurrentAudioEditorProject,
 } from '../src/common/editor/project-current.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const NOW = '2026-07-28T12:34:56.000Z';
 
@@ -187,7 +188,7 @@ test('project graph routes terminal tracks, groups, and sends after latency comp
 	assert.deepEqual(merger.incoming.map(({ input }) => input).sort(), [0, 1, 2]);
 	const splitters = context.created.filter((node) => node.kind === 'channel-splitter');
 	assert.equal(splitters.length, 3);
-	assert.deepEqual(splitters.map(({ channelCount }) => channelCount).sort((left, right) => left - right), [2, 2, 6]);
+	assert.deepEqual(splitters.map(({ channelCount }) => channelCount).sort(compareNumbersAscending), [2, 2, 6]);
 	assert.ok(
 		splitters.some((splitter) => splitter.incoming[0]?.source.kind === 'delay'),
 		'the direct track reaches its ADM splitter after bus-latency compensation',

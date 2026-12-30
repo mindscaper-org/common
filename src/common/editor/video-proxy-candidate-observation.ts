@@ -20,6 +20,7 @@ import {
 } from './video-timing-probe.ts';
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_BYTES = 512 * 1024 * 1024;
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES = 8;
@@ -411,13 +412,6 @@ function boundedIdentifier(value: unknown, name: string): string {
 function nonEmptyString(value: unknown, name: string): string {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function throwIfAborted(signal?: AbortSignal): void {

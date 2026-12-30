@@ -24,6 +24,7 @@ import type {
 	VideoKeyframeFfmpegInputStream,
 	VideoKeyframeRgbaFrameProducer,
 } from './video-keyframe-encoder-stream.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export { VideoKeyframeEncoderExitError } from './video-keyframe-execution-engine.ts';
 
@@ -122,8 +123,8 @@ function assertEncodingReady(
 	operationSignal: AbortSignal,
 	assertCurrent: (() => void) | undefined,
 ): void {
-	if (operationSignal.aborted) throw operationSignal.reason ?? abortError();
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (operationSignal.aborted) throw operationSignal.reason ?? createAbortError('The operation was aborted.');
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }
 
@@ -131,10 +132,4 @@ function signalOptions(
 	signal: AbortSignal | undefined,
 ): Readonly<{ signal?: AbortSignal }> | undefined {
 	return signal ? { signal } : undefined;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

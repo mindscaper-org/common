@@ -39,6 +39,7 @@ import type { MediaAssetLoadOptions } from '../../storage/media-asset-load-repos
 import type { OwnedMediaAssetPublication } from '../../storage/media-asset-write-contract.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 import { arrayOrEmpty } from '../../../foundation/array-admission.ts';
+import { createAbortError } from '../../../foundation/abort-error.ts';
 
 /** The narrow slice of the project store this needs, named rather than assumed. */
 export interface ConsolidateMediaStore extends ConsolidateAudioCacheStore, ConsolidateManagedAudioStore {
@@ -324,7 +325,7 @@ async function* blobChunks(
 		const reader = blob.stream().getReader();
 		try {
 			while (true) {
-				if (signal?.aborted) throw signal.reason ?? abortError();
+				if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 				const { done, value } = await reader.read();
 				if (done) break;
 				if (value) yield value;
@@ -335,7 +336,7 @@ async function* blobChunks(
 		return;
 	}
 	for (let offset = 0; offset < blob.size; offset += chunkBytes) {
-		if (signal?.aborted) throw signal.reason ?? abortError();
+		if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 		const end = Math.min(blob.size, offset + chunkBytes);
 		yield new Uint8Array(await blob.slice(offset, end).arrayBuffer());
 	}
@@ -350,14 +351,8 @@ function projectSources(
 	);
 }
 
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
-}
-
 function throwIfAborted(signal: AbortSignal | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }
 
 export type { ConsolidatePlan, ConsolidateRunResult, ConsolidateSourcePlan };

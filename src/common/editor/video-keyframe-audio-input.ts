@@ -3,6 +3,8 @@
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import type { VideoKeyframeFfmpegInputStream } from './video-keyframe-encoder-stream.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export const VIDEO_KEYFRAME_AUDIO_MAXIMUM_BYTES = 2 * 1024 * 1024 * 1024;
 export const VIDEO_KEYFRAME_DESKTOP_MAXIMUM_FILE_BYTES = Number.MAX_SAFE_INTEGER;
@@ -321,24 +323,11 @@ function assertWriteReady(
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

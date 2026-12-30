@@ -7,6 +7,7 @@ import type {
 } from './browser-dedicated-audio-codec.ts';
 import { createNumericWorkerRequestBrokerBoundary } from './numeric-worker-request-broker-boundary.ts';
 import { WorkerRequestBroker } from './worker-request-broker.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 type WorkerRequest = Readonly<{
 	readonly id: number; readonly operation: 'encode'; readonly request: DedicatedAudioEncodeRequest;
@@ -121,7 +122,7 @@ export function createBrowserDedicatedAudioCodecClient(
 			context: item,
 			signal,
 			armOnRequest: false,
-			abortError: () => signal?.reason instanceof Error ? signal.reason : abortError(),
+			abortError: () => signal?.reason instanceof Error ? signal.reason : createAbortError('The dedicated browser audio operation was aborted.'),
 			onAbort: () => cancel(item),
 			onTimeout: () => cancel(item),
 		});
@@ -268,12 +269,6 @@ function workerError(response: Extract<WorkerResponse, { readonly status: 'error
 	error.name = response.name;
 	if (response.code !== undefined) Object.defineProperty(error, 'code', { value: response.code, enumerable: true });
 	return error;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The dedicated browser audio operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The dedicated browser audio operation was aborted.'), { name: 'AbortError' });
 }
 
 function disposedError(): Error {

@@ -19,6 +19,7 @@ import type {
 	FreesoundUploadSourceMetadata,
 } from '../../../freesound-upload-metadata.ts';
 import { isObjectValue } from '../../../../foundation/object-value.ts';
+import { requirePositiveSafeInteger as positiveInteger } from '../../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_UPLOAD_BYTES = 100_000_000;
 
@@ -346,11 +347,6 @@ function boundedChannelCount(value: unknown): number {
 	const channels = positiveInteger(value, 'rendered channel count');
 	if (channels > 64) throw new RangeError('The isolated clip render has too many channels.');
 	return channels;
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function cleanTitle(value: unknown): string {

@@ -4,7 +4,7 @@ import { sequenceFrameAtSample, sequenceFrameBoundarySample } from '../../sequen
 import { formatSequenceTimecode, sequenceTimecodeFromFrameCount } from '../../sequence-timecode.ts';
 import type { SequenceTimingView } from '../../sequence-timing-model.ts';
 import { roundRational } from '../../timeline-time.ts';
-import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_TICKS = 4_096;
 const MINIMUM_LABEL_PIXELS = 76;
@@ -103,16 +103,6 @@ function minorStepFrames(labelStep: number, pixelsPerFrame: number): number {
 		if (step * pixelsPerFrame >= MINIMUM_MINOR_TICK_PIXELS) return step;
 	}
 	return labelStep;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function positiveFinite(value: unknown, name: string): number {

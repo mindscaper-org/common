@@ -7,7 +7,7 @@ import {
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface ScapeVideoProxyArchiveReference {
 	readonly storageKey: string;
@@ -240,11 +240,4 @@ function videoMimeType(value: unknown): string {
 		throw new TypeError('The video proxy archive MIME type is invalid.');
 	}
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

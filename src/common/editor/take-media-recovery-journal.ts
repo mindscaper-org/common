@@ -10,7 +10,7 @@ import {
 	type TakeLaneId,
 } from './take-comp-domain.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const TAKE_MEDIA_RECOVERY_MAXIMUM_JOURNALS = 64;
 
@@ -360,13 +360,6 @@ function sha256(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a canonical lowercase SHA-256 digest.`);
 	}
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function closedRecord(value: unknown, name: string, requiredKeys: readonly string[]): DataRecord {

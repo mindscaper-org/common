@@ -21,6 +21,7 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const CANONICAL_SOURCE_ID = 'canonical-audio';
 const FALLBACK_SOURCE_ID = 'fallback-audio';
@@ -240,5 +241,5 @@ function assertProjectedFallback(project: AudioEditorProjectCurrent): void {
 function assertOrder(events: readonly string[], expected: readonly string[]): void {
 	const positions = expected.map((event) => events.indexOf(event));
 	assert.equal(positions.every((position) => position >= 0), true, `missing event: ${String(events)}`);
-	assert.deepEqual([...positions].sort((left, right) => left - right), positions, `workflow order: ${String(events)}`);
+	assert.deepEqual([...positions].sort(compareNumbersAscending), positions, `workflow order: ${String(events)}`);
 }

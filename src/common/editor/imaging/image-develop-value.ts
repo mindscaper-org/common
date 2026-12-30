@@ -16,7 +16,7 @@ export function number(value: unknown, minimum: number, maximum: number, label: 
 	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${label} must be between ${minimum} and ${maximum}.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 export function boolean(value: unknown, label: string): boolean {
 	if (typeof value !== 'boolean') throw new TypeError(`${label} requires a boolean.`);

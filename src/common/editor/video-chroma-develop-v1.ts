@@ -22,7 +22,7 @@ export function normalizeChromaDevelopParamsV1(value: unknown): Readonly<{ satur
 	const read = (key: 'saturation' | 'vibrance') => {
 		const value = Object.hasOwn(input,key) ? field(input,key,'chroma parameters') : 0;
 		if (!isFiniteNumber(value) || value < -100 || value > 100) throw new RangeError(`Chroma ${key} requires -100 through 100.`);
-		return Object.is(value,-0) ? 0 : value;
+		return value === 0 ? 0 : value;
 	};
 	return Object.freeze({ saturation: read('saturation'), vibrance: read('vibrance') });
 }

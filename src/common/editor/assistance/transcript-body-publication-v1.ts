@@ -14,9 +14,8 @@ import {
 } from './assistance-asset-reference-v1.ts';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../../foundation/closed-domain-value.ts';
 import {
 	validateAssistanceSelectionFence,
@@ -33,6 +32,7 @@ import {
 	type AssistanceTranscript,
 } from './transcript.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
 
 const REQUEST_FIELDS = Object.freeze([
 	'assetId', 'review', 'selectedMedia', 'model', 'recipe',
@@ -335,15 +335,11 @@ function offsetTranscript(transcript: AssistanceTranscript, offset: number): Ass
 	});
 }
 
-function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
-	return readClosedDomainField(record, name, owner);
-}
-
 function seconds(value: unknown, name: string): number {
 	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${name} must be finite non-negative seconds.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function boundedText(value: unknown, maximum: number, name: string): string {
@@ -362,13 +358,6 @@ function digest(value: unknown, name: string): string {
 
 function optionalDigest(value: unknown, name: string): string | null {
 	return value === null ? null : digest(value, name);
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function addFrame(frame: number, offset: number): number {

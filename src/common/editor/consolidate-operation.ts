@@ -31,6 +31,7 @@ import {
 import type { ConsolidatePlan, ConsolidateSourcePlan } from './consolidate-plan.ts';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../media/bytes.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export type ConsolidateOutcome =
 	| 'copied'
@@ -309,12 +310,6 @@ function frozen(
 }
 
 function assertReady(options: ConsolidateOperationOptions): void {
-	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

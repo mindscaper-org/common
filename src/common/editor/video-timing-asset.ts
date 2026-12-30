@@ -11,7 +11,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_TIMESCALE,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
 
 export {
@@ -363,11 +363,6 @@ function positiveInt64(value: unknown, name: string): bigint {
 	const result = int64(value, name);
 	if (result === 0n) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function equalBytes(left: Uint8Array, right: Uint8Array): boolean {

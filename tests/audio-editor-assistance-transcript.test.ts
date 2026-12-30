@@ -15,6 +15,7 @@ import {
 	acceptedProposalRanges,
 	findDisfluencyProposals,
 } from '../src/common/editor/assistance/disfluency.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const EN_FILLERS = ['um', 'uh', 'like'];
 
@@ -262,7 +263,7 @@ test('proposals are ordered and identified stably', () => {
 	assert.deepEqual(first, second, 'detection is deterministic');
 	assert.deepEqual(
 		first.map(({ startFrame }) => startFrame),
-		[...first.map(({ startFrame }) => startFrame)].sort((left, right) => left - right),
+		[...first.map(({ startFrame }) => startFrame)].sort(compareNumbersAscending),
 	);
 	assert.equal(new Set(first.map(({ id }) => id)).size, first.length, 'ids are unique');
 });

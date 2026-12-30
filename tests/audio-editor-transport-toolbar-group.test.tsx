@@ -16,6 +16,7 @@ import { AccessibleTimeCode, PlaySpeedFlyout, TelemetryTimeCode } from '../src/c
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences.js';
 import { ThemeProvider } from '../vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
 (globalThis as { React: unknown }).React = React;
@@ -83,7 +84,7 @@ test('Framescaper frame steps use transport buttons between the project endpoint
 	const labels = [ENGLISH_COPY.jumpStart, ENGLISH_COPY.previousFrame, ENGLISH_COPY.nextFrame, ENGLISH_COPY.jumpEnd];
 	const offsets = labels.map((label) => markup.indexOf(`aria-label="${label}"`));
 	assert.ok(offsets.every((offset) => offset >= 0));
-	assert.deepEqual(offsets, [...offsets].sort((left, right) => left - right));
+	assert.deepEqual(offsets, [...offsets].sort(compareNumbersAscending));
 	for (const label of labels) assert.match(markup, new RegExp(`<button[^>]*class="transport-button[^>]*aria-label="${label}"`, 'u'));
 	assert.doesNotMatch(render(COMPACT_BAR_TRANSPORT_BUTTONS, false, {}, false, true), /data-sequence-step/u);
 });

@@ -20,6 +20,7 @@ import type {
 	EditorProjectToken,
 	EditorTaskScope,
 } from '../shared/lifecycle.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 export interface TransientAnalysisControllerClip {
 	readonly id: string;
@@ -317,13 +318,6 @@ function outcome(
 function requiredId(value: unknown, message: string): string {
 	if (typeof value !== 'string' || value.length < 1 || value.trim() !== value) throw new TypeError(message);
 	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, field: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${field} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, field: string): number {

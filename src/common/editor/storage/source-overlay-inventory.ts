@@ -2,11 +2,12 @@
 
 import type { StorageRecord } from './media-records.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 const MAX_INLINE_OVERRIDE_INDICES = 4_096;
 
 export function sourceOverrideIndices(indices: ReadonlySet<number>): readonly number[] | undefined {
-	if (indices.size <= MAX_INLINE_OVERRIDE_INDICES) return [...indices].sort((left, right) => left - right);
+	if (indices.size <= MAX_INLINE_OVERRIDE_INDICES) return [...indices].sort(compareNumbersAscending);
 }
 
 /** A legacy miss needs the indexed row count because its metadata has no position inventory. */

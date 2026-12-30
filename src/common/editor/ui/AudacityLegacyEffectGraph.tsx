@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { canonicalCopyValue } from '../../i18n/canonical-extras.js';
 import { useClassicFilterPlot, useDuckEnvelope, useLegacyCompressorCurve } from './useLegacyEffectGraphPresentation.ts';
 import './AudacityLegacyEffectGraph.css';
+import { compareNumbersDescending } from '../../foundation/number-order.ts';
 
 interface GraphProps {
 	readonly effectType: string;
@@ -75,7 +76,7 @@ function ClassicFilterGraph({ parameters, sampleRate, copy }: Pick<GraphProps, '
 	const { response, frequencies } = useClassicFilterPlot(parameters, sampleRate, minimumDb, maximumDb);
 	const dbValues = new Set([minimumDb, maximumDb]);
 	for (let db = Math.ceil(minimumDb / 10) * 10; db <= maximumDb; db += 10) dbValues.add(db);
-	const dbTicks = [...dbValues].sort((left, right) => right - left).map(value => ({ position: (maximumDb - value) / (maximumDb - minimumDb) * 100, label: `${value} dB` }));
+	const dbTicks = [...dbValues].sort(compareNumbersDescending).map(value => ({ position: (maximumDb - value) / (maximumDb - minimumDb) * 100, label: `${value} dB` }));
 	return <div data-audacity-effect-graph="audacity-classic-filters" className="audio-editor-audacity-wx-graph audio-editor-audacity-wx-graph--filter">
 		<Plot line={response.line} label={String(canonicalCopyValue('effectCurveResponse', copy))} xTicks={frequencies} yTicks={dbTicks} grid />
 		<div className="audio-editor-audacity-wx-graph__ranges">

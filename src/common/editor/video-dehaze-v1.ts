@@ -22,7 +22,7 @@ export function normalizeDehazeParamsV1(value: unknown): Readonly<{ amount: numb
 	const input = record(value === undefined ? {} : value,'dehaze parameters',['amount'],[]);
 	const amount = Object.hasOwn(input,'amount') ? field(input,'amount','dehaze parameters') : 0;
 	if (!isFiniteNumber(amount) || amount < -100 || amount > 100) throw new RangeError('Dehaze amount requires -100 through 100.');
-	return Object.freeze({ amount: Object.is(amount,-0) ? 0 : amount });
+	return Object.freeze({ amount: amount === 0 ? 0 : amount });
 }
 
 export function normalizeDehazeEffectV1(value: unknown) {
@@ -40,7 +40,7 @@ export interface PreparedDehazeEffectV1 { readonly type: typeof DEHAZE_EFFECT_TY
 const PREPARED = new WeakSet<object>();
 export function prepareDehazeEffectV1(value: unknown): Readonly<PreparedDehazeEffectV1> {
 	const { type,enabled,params } = normalizeDehazeEffectV1(value),gain = Math.round(params.amount * 256 / 100);
-	const gainQ8 = Object.is(gain,-0) ? 0 : gain,fogQ8 = gainQ8 < 0 ? Math.floor((-gainQ8 * 128 + 128) / 256) : 0;
+	const gainQ8 = gain === 0 ? 0 : gain,fogQ8 = gainQ8 < 0 ? Math.floor((-gainQ8 * 128 + 128) / 256) : 0;
 	const prepared = Object.freeze({ type,enabled,neutral: gainQ8 === 0,gainQ8,fogQ8 }); PREPARED.add(prepared); return prepared;
 }
 

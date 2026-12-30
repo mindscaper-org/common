@@ -179,6 +179,7 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'src/common/foundation/json-representation.js',
 	'src/common/foundation/non-array-object.js',
 	'src/common/foundation/number-clamp.js',
+	'src/common/foundation/number-order.js',
 	'src/common/foundation/object-value.js',
 	'src/common/foundation/safe-integer-range.js',
 	'src/common/foundation/scalar-admission.js',

@@ -81,13 +81,13 @@ export function assertNearly(actual: number, expected: number, name: string): vo
 
 export function numberToken(value: number): string {
 	if (!Number.isFinite(value)) throw new RangeError('An FFmpeg render scalar must be finite.');
-	return String(Object.is(value, -0) ? 0 : value);
+	return String(value === 0 ? 0 : value);
 }
 
 export function planNumber(value: unknown, version: number): unknown {
 	if (version >= 6) return value;
 	const number = Number(value);
-	return Object.is(number, -0) ? 0 : number;
+	return number === 0 ? 0 : number;
 }
 
 export function nonEmptyString(value: unknown, name: string): string {

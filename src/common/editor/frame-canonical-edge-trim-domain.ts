@@ -2,6 +2,7 @@
 
 import type { RationalRate } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { requireSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export type FrameCanonicalTrimEdge = 'left' | 'right';
 export type FrameCanonicalTrackLockPredicate = (trackId: string) => boolean;
@@ -151,8 +152,7 @@ export function nonEmptyString(value: unknown, name: string): string {
 }
 
 export function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
+	return requireSafeInteger(value, name);
 }
 
 export function nonNegativeSafeInteger(value: unknown, name: string): number {

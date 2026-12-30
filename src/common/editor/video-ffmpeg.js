@@ -16,7 +16,7 @@ import {
 	mappedValue,
 	nonEmptyString,
 } from './video-ffmpeg-values.js';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveEvenSafe, requireNonNegativeSafeInteger as nonNegativeSafe } from '../foundation/safe-integer-range.ts';
 
 /**
  * Build a deterministic FFmpeg command for a video export plan. Input paths
@@ -410,16 +410,6 @@ function burnInFilterChain(burnIn, inputLabel) {
 		].join('');
 	});
 	return `[${inputLabel}]${steps.join(',')}[video_out]`;
-}
-
-function positiveEvenSafe(value, name) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return value;
-}
-
-function nonNegativeSafe(value, name) {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return value;
 }
 
 function createVideoInputBranchAllocator(plan, filters, inputIndexes) {

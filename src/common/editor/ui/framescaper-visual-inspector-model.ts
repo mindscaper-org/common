@@ -297,7 +297,7 @@ function finite(value: unknown, minimum: number, maximum: number, name: string):
 	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite range.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function stableId(value: unknown, name: string): string {

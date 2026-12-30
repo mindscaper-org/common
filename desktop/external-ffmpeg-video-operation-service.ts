@@ -42,6 +42,7 @@ import {
 	type ExternalFfmpegVideoSpawn,
 } from './external-ffmpeg-video-process.js';
 import { cleanupExternalFfmpegVideoSessionFiles } from './external-ffmpeg-video-session-cleanup.js';
+import { createAbortError } from '../src/common/foundation/abort-error.ts';
 
 export type {
 	ExternalFfmpegVideoChildProcess,
@@ -326,7 +327,7 @@ export function createExternalFfmpegVideoOperationService<Owner extends object =
 		async cancel(ownerValue: Owner, idValue: string) {
 			const session = optionalOwnedSession(sessions, ownerValue, idValue);
 			if (!session) return false;
-			const reason = abortError('The desktop video operation was cancelled.');
+			const reason = createAbortError('The desktop video operation was cancelled.');
 			session.controller.abort(reason); session.started.reject(reason);
 			if (session.execution) await session.execution.catch(() => undefined);
 			await cleanup(session);
@@ -349,7 +350,7 @@ export function createExternalFfmpegVideoOperationService<Owner extends object =
 			disposed = true;
 			const active = [...sessions.values()];
 			for (const session of active) {
-				const reason = abortError('The desktop video service stopped.');
+				const reason = createAbortError('The desktop video service stopped.');
 				session.controller.abort(reason); session.started.reject(reason);
 			}
 			disposal = (async () => {
@@ -562,13 +563,7 @@ function deferred<Value>(): Deferred<Value> {
 }
 
 function throwIfAborted(signal: AbortSignal): void {
-	if (signal.aborted) throw signal.reason ?? abortError('The desktop video operation was cancelled.');
-}
-
-function abortError(message: string): Error {
-	return typeof DOMException === 'function'
-		? new DOMException(message, 'AbortError')
-		: Object.assign(new Error(message), { name: 'AbortError' });
+	if (signal.aborted) throw signal.reason ?? createAbortError('The desktop video operation was cancelled.');
 }
 
 function operationError(reason: string, message: string): DesktopExternalFfmpegVideoOperationError {

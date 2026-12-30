@@ -11,6 +11,7 @@ import {
 } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const PAYLOADS: Readonly<Record<BrowserDedicatedAudioFormat, URL>> = Object.freeze({
 	flac: new URL('../src/common/editor/flac/flac.wasm', import.meta.url),
@@ -247,7 +248,7 @@ function frameBitrates(bytes: Uint8Array): readonly number[] {
 		rates.add(kbps);
 		offset += Math.floor(144 * kbps * 1_000 / 48_000) + (bytes[offset + 2]! >>> 1 & 1);
 	}
-	return [...rates].sort((left, right) => left - right);
+	return [...rates].sort(compareNumbersAscending);
 }
 
 /** The distinct Ogg page payload sizes in a stream, past its two header pages. */

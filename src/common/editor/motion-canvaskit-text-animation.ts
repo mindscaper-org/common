@@ -4,6 +4,7 @@ import type { MotionTextDocument } from './motion-composition.ts';
 import type { EvaluatedMotionState } from './motion-property-evaluation.ts';
 import { motionTextSelectorWeight, type MotionEvaluatedTextAnimator } from './motion-text-animation.ts';
 import type { MotionColor } from './motion-property.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 interface Group { readonly run: GlyphRun; readonly first: number; readonly last: number; readonly offset: number; readonly line: number; readonly x: number; readonly y: number }
 interface Unit { readonly index: number; readonly count: number; readonly x: number; readonly y: number; readonly tracking: number }
@@ -19,7 +20,7 @@ export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, line
 			groups.push({ run, first, last, offset: run.offsets[first]!, line, x: run.positions[first * 2]!, y: run.positions[first * 2 + 1]! }); first = last;
 		}
 	}
-	const offsets = [...new Set(groups.map((group) => group.offset))].sort((a, b) => a - b);
+	const offsets = [...new Set(groups.map((group) => group.offset))].sort(compareNumbersAscending);
 	const clusters = new Map(offsets.map((offset, index) => [offset, index]));
 	const text = document.runs.map((run) => run.text).join('');
 	const byteOffsets = utf8Offsets(text);

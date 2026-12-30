@@ -12,6 +12,7 @@ import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.
 import { COPY, createAudioEditorController } from './helpers/audio-editor-controller-harness.js';
 import { createSoundscaperEphemeralProjectStore } from '../src/soundscaper/editor-project-store.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 test('MP07: opening a project restores its durable active track and annotation selection', () => {
 	const project = createSoundscaperProject({ id: 'project',
@@ -121,7 +122,7 @@ test('Split for a context clip uses the cursor and its group while Edit Split us
 		.map(item => {
 			assert.ok(typeof item.timelineStartFrame === 'number');
 			return item.timelineStartFrame;
-		}).sort((left, right) => left - right);
+		}).sort(compareNumbersAscending);
 
 	controller.actions.edit.split('target');
 	assert.deepEqual(starts('target'), [0, 4_800]);

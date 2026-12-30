@@ -4,7 +4,7 @@ import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePers
 import { registeredVideoTimingIndex, videoSourceCoordinateRate } from './video-source-time.ts';
 import { videoFrameToSampleFrame } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../foundation/safe-integer-range.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 type Source = Readonly<Record<string, unknown>>;
@@ -88,9 +88,4 @@ function positiveInteger(value: unknown, name: string): number {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return value;
 }

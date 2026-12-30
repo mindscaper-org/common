@@ -5,6 +5,7 @@ import { MAXIMUM_VIDEO_KEYFRAME_ANCHORS } from '../video-keyframe-curves.ts';
 import type { Rational } from '../timeline-time.ts';
 import type { AssistanceReframePathKeyframeV1 } from './visual-semantic-results-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 export interface ReframePublicationCrop { readonly position: Rational; readonly crop: AssistanceReframePathKeyframeV1['crop'] }
@@ -38,7 +39,7 @@ export function fitReframeSampleFrames(frames: readonly number[], anchors: reado
 	const candidates = frames.filter(frame => !mandatory.has(frame));
 	const remaining = maximum - mandatory.size;
 	for (let ordinal = 0; ordinal < remaining; ordinal += 1) mandatory.add(candidates[Math.floor((ordinal + 0.5) * candidates.length / remaining)]!);
-	return Object.freeze([...mandatory].sort((left, right) => left - right));
+	return Object.freeze([...mandatory].sort(compareNumbersAscending));
 }
 
 /** Constant spans have exactly the same evaluated crop without their redundant interior keys. */

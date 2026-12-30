@@ -31,7 +31,7 @@ export function normalizeHslMixerParamsV1(value:unknown):Readonly<Record<Key,num
 	for(const key of KEYS){
 		const value=Object.hasOwn(input,key)?field(input,key,'HSL parameters'):0,limit=key.endsWith('Hue')?180:100;
 		if(!isFiniteNumber(value)||value < -limit||value > limit)throw new RangeError(`HSL ${key} requires -${limit} through ${limit}.`);
-		output[key]=Object.is(value,-0)?0:value;
+		output[key]=value === 0 ? 0 : value;
 	}
 	return Object.freeze(output);
 }

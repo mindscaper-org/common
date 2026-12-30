@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+
 const MIB = 1024 * 1024;
 const RGBA_BYTES_PER_PIXEL = 4;
 const MAXIMUM_SAFE_BYTES = BigInt(Number.MAX_SAFE_INTEGER);
@@ -287,20 +289,6 @@ function normalizeEncodedMaximum(value: number | undefined): number {
 		);
 	}
 	return normalized;
-}
-
-function positiveSafeInteger(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
-		throw new RangeError(`${field} must be a positive safe integer.`);
-	}
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-		throw new RangeError(`${field} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function safeByteNumber(value: bigint, field: string): number {

@@ -9,7 +9,7 @@ import {
 } from '../project-media-factory.ts';
 import { resolveTerminalChannelWidths } from '../terminal-channel-widths.ts';
 import type { EngineProject } from './types.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 
 type DataObject = Readonly<object>;
 
@@ -70,11 +70,4 @@ export function createAudioPreviewProject(
 			masterChannels,
 		),
 	};
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

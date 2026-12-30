@@ -6,6 +6,7 @@ import {
 	type AssistanceBeatGridV1,
 	type AssistanceBeatPointV1,
 } from './m7-semantic-results.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 /** Geometry used by the pinned Beat This v1.1.0 checkpoints. */
 export const ASSISTANCE_BEAT_THIS_FRAMES_PER_SECOND = 50;
@@ -164,7 +165,7 @@ function constantTempo(points: readonly AssistanceBeatPointV1[]) {
 		if (interval > 0) intervals.push(interval);
 	}
 	if (intervals.length === 0) return null;
-	intervals.sort((left, right) => left - right);
+	intervals.sort(compareNumbersAscending);
 	const middle = Math.floor(intervals.length / 2);
 	const median = intervals.length % 2 === 1
 		? intervals[middle]!

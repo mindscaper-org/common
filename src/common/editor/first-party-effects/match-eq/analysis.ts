@@ -5,6 +5,7 @@ import { fft, initializePffft } from '../../pffft.js';
 import { MATCH_EQ_FREQUENCIES, normalizeMatchEqProfile, type MatchEqProfile } from './definition.ts';
 import { matchEqError } from './errors.ts';
 import { ownsSelectionWorkerPcm } from '../../selection-effect-pcm-ownership.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 export interface MatchEqAnalysisContext {
 	readonly isCancelled?: () => boolean;
@@ -77,7 +78,7 @@ export async function learnMatchEqProfile(channels: unknown, sampleRate: number,
 	const bands = new Array<number>(MATCH_EQ_FREQUENCIES.length).fill(-120);
 	let maximum = bandsToMeasure.length < bands.length ? -120 : -Infinity;
 	for (const [index, { values }] of bandsToMeasure.entries()) {
-		values.sort((left, right) => left - right);
+		values.sort(compareNumbersAscending);
 		const trim = Math.floor(values.length * .1);
 		const end = values.length - trim;
 		let sum = 0;

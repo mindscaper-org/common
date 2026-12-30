@@ -17,6 +17,7 @@ import type {
 	EngineGainOwner,
 	EngineProject,
 } from './types.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 export interface ScheduleProjectGainsOptions {
 	readonly context: BaseAudioContext;
@@ -147,7 +148,7 @@ function fadeCurve(clip: EngineClip, duration: number, direction: 'in' | 'out', 
 	const points = incoming ? [0, fadeFrames, ...owned.flat()]
 		: [duration - fadeFrames, duration, ...owned.flatMap(([start, end]) => [start, end, end + 1])];
 	const curve = { duration, fadeFrames, shape, ranges: owned,
-		boundaries: [...new Set(points.filter(Number.isFinite))].sort((left, right) => left - right),
+		boundaries: [...new Set(points.filter(Number.isFinite))].sort(compareNumbersAscending),
 		evaluate: (frame: number) => evaluateClipEdgeGainAt(frame, duration, fadeFrames, owned, direction, shape) };
 	if (points.length <= MAXIMUM_CACHED_FADE_RAMPS) entry[direction] = curve;
 	else delete entry[direction];

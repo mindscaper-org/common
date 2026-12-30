@@ -33,6 +33,7 @@ import {
 	type TimelineAnnotationConversionRequest,
 } from './timeline-annotation-conversion.ts';
 import { isObjectValue } from '../../../../../foundation/object-value.ts';
+import { requireSafeInteger as signedTimelineFrame } from '../../../../../foundation/safe-integer-range.ts';
 
 export type { TimelineAnnotationConversionRequest } from './timeline-annotation-conversion.ts';
 
@@ -543,11 +544,6 @@ function temporalContext(project: TimelineAnnotationControllerProject) {
 
 function beatAtFrame(project: TimelineAnnotationControllerProject, frame: number) {
 	return sampleFrameToBeat(frame, project.tempoMap, project.sampleRate);
-}
-
-function signedTimelineFrame(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function safeTimelineAdd(value: number, delta: number, name: string): number {

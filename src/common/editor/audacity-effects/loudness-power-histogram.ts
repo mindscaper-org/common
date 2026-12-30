@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
+
 /*
  * The logarithmic histogram spacing and gates of the Audacity loudness
  * adaptation in basic-loudness.js. Powers above the original array's upper
@@ -37,7 +39,7 @@ export function createLoudnessPowerHistogram(): LoudnessPowerHistogram {
 			return 1;
 		},
 		meanPower() {
-			const highIndices = [...high.keys()].sort((first, second) => first - second);
+			const highIndices = [...high.keys()].sort(compareNumbersAscending);
 			const absolute = sums(0, highIndices);
 			if (absolute.count === 0 || absolute.power === 0) return 0;
 			const relativeIndex = powerIndex(absolute.power / absolute.count / 10);

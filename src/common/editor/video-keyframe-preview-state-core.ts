@@ -11,7 +11,7 @@ import type {
 	VideoRenderDisplaySize,
 } from './video-render-description.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframePreviewStateRequest {
 	readonly clip: unknown;
@@ -139,13 +139,6 @@ function dataProperty(value: object, key: string, name: string): unknown {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

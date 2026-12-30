@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requireStableCommandId } from './shared-runtime.js';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 type ClipGeometry = Readonly<{ timelineStartFrame: number; durationFrames: number }>;
 type Range = Readonly<{ startFrame: number; endFrame: number }>;
@@ -18,7 +19,7 @@ export function effectReplacementBoundaries(
 		if (timelineStartFrame > range.startFrame && timelineStartFrame < last) boundaries.add(timelineStartFrame - range.startFrame);
 		if (end > range.startFrame && end < last) boundaries.add(end - range.startFrame);
 	}
-	return [...boundaries].sort((first, second) => first - second);
+	return [...boundaries].sort(compareNumbersAscending);
 }
 
 /** Split the rendered source into adjacent, nonduplicating views of its PCM. */

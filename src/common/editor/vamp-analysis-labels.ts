@@ -76,7 +76,7 @@ function featureTitle(
 	const authored = label.trim();
 	if (authored) return authored;
 	if (values.length === 0) return outputName;
-	const rendered = values.map((value) => String(Object.is(value, -0) ? 0 : value)).join(', ');
+	const rendered = values.map((value) => String(value === 0 ? 0 : value)).join(', ');
 	const title = `${outputName}: ${rendered}${outputUnit ? ` ${outputUnit}` : ''}`;
 	return boundedText(title, `Vamp feature ${index} title`, false, 16_384);
 }

@@ -12,6 +12,7 @@ import type {
 } from './ffmpeg-output-stream.ts';
 import type { VideoExportFormatId } from './video-export-formats.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 const MAXIMUM_ELEMENTS = 65_536;
 const MAXIMUM_READ_BYTES = 1024 * 1024;
@@ -397,7 +398,7 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 }
 
 function assertReady(options: Readonly<{ signal?: AbortSignal; assertCurrent?: () => void }>): void {
-	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }
 
@@ -409,10 +410,4 @@ function invalid(format: VideoExportFormatId): never {
 	throw new TypeError(
 		`Video keyframe export is not a finite ${format === 'mp4' ? 'MP4' : 'WebM'} container with media structure.`,
 	);
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

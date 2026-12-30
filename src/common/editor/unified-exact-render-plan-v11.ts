@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import {
 	normalizeNativeMediaImageSequenceSourceV25,
@@ -107,8 +106,4 @@ function sameRate(
 function stableId(value: unknown, name: string): string {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }

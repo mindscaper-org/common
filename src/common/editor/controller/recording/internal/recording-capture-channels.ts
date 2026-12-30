@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { RecordingRoute } from '../recording-transaction-types.ts';
+import { compareNumbersAscending } from '../../../../foundation/number-order.ts';
 
 export function recordingCapturePeak(channels: readonly Float32Array[]): number {
 	let peak = 0;
@@ -40,7 +41,7 @@ export function routedRecordingDetectorChannels(routes: readonly RecordingRoute[
 			else if (route.kind === 'display' && availableChannels > 0) channels.add(0);
 		}
 	}
-	return Object.freeze([...channels].sort((left, right) => left - right));
+	return Object.freeze([...channels].sort(compareNumbersAscending));
 }
 
 export function selectRoutedRecordingChannels(

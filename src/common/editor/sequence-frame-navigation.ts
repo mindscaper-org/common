@@ -5,6 +5,7 @@ import {
 	videoFrameToSampleFrame,
 	type RationalRate,
 } from './timeline-time.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 /**
  * Sample↔sequence-frame navigation for video-rated surfaces.
@@ -96,11 +97,6 @@ function safeSum(left: number, right: number): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('A sequence frame position exceeds the safe integer range.');
 	return result;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {

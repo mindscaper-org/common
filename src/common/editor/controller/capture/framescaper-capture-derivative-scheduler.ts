@@ -5,7 +5,7 @@ import type {
 } from './internal/framescaper-capture-canonical-publication.ts';
 import type { VideoProxyAttachmentV18 } from '../../video-proxy-attachment-v18.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export const FRAMESCAPER_CAPTURE_MAXIMUM_FILMSTRIP_THUMBNAILS = 2_000;
@@ -473,21 +473,7 @@ function nonNegativeFinite(value: unknown, name: string): number {
 	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${name} must be a non-negative finite number.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
+	return value === 0 ? 0 : value;
 }
 
 function sha256(value: unknown, name: string): string {

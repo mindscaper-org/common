@@ -530,7 +530,7 @@ function unit(value: unknown, name: string): number {
 	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be between zero and one.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function clamp(value: number): number { return clampNumber(value, 0, 1); }

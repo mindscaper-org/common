@@ -9,6 +9,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { pruneProjectRevisions } from '../src/common/editor/storage/project-revision-pruning.ts';
 import { revisionKey } from '../src/common/editor/storage/project-repository-support.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 test('revision pruning reads scalar keys instead of deserializing retained project bodies', async () => {
 	const indexedDB = createInstrumentedIndexedDB();
@@ -30,7 +31,7 @@ test('revision pruning reads scalar keys instead of deserializing retained proje
 	assert.equal(indexedDB.stats.getRequests.filter((entry: { store: string }) => entry.store === 'revisions').length, 0);
 	const keys = await transact(database, 'revisions', 'readonly', ({ revisions }) => request(revisions.getAll()));
 	assert.deepEqual((keys as { revision: number; projectId: string }[]).filter((row) => row.projectId === projectId)
-		.map((row) => row.revision).sort((left, right) => left - right), [1, 1_000_000_000_000]);
+		.map((row) => row.revision).sort(compareNumbersAscending), [1, 1_000_000_000_000]);
 	assert.equal((keys as { projectId: string }[]).some((row) => row.projectId === 'other-project'), true);
 	database.close();
 });

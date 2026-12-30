@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../../foundation/safe-integer-range.ts';
+
 export type VideoKeyframeUiDataRecord = Readonly<Record<string, unknown>>;
 
 /** Descriptor-safe projections used by the selected V20 inspector boundary. */
@@ -64,15 +66,9 @@ export function canonicalVideoKeyframeUiString(value: unknown, name: string): st
 }
 
 export function positiveVideoKeyframeUiInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
+	return requirePositiveSafeInteger(value, name);
 }
 
 export function nonNegativeVideoKeyframeUiInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
+	return requireNonNegativeSafeInteger(value, name);
 }

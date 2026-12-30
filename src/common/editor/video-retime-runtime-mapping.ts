@@ -10,6 +10,7 @@ import {
 	type VideoRetimeInverseOccurrence,
 } from './video-retime-curve.ts';
 import { compileVideoRetimeCurveV16 } from './video-retime-v16.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export type VideoRetimeRuntimeQuery =
 	| number
@@ -139,20 +140,6 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 		throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 	}
 	return descriptor.value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string): number {

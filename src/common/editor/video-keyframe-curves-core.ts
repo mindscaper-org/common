@@ -449,7 +449,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		return owners.definition(type);
 	}
 
-	function canonicalEvaluatedValue(value: number): number { return Object.is(value, -0) ? 0 : value; }
+	function canonicalEvaluatedValue(value: number): number { return value === 0 ? 0 : value; }
 	function field(record: ClosedDomainRecord, key: string, name: string): unknown { return readClosedDomainField(record, key, name); }
 	function nonEmptyString(value: unknown, name: string): string {
 		if (typeof value !== 'string' || !value.length) throw new TypeError(`${name} must be a non-empty string.`);

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createSplitToolIndexBudget, SPLIT_TOOL_INDEX_ENTRY_LIMIT } from './split-tool-cache-budget.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 interface Clip { readonly id: unknown; readonly timelineStartFrame: number; readonly durationFrames: number; }
 interface Label { readonly startFrame: number; readonly endFrame: number; }
@@ -40,7 +41,7 @@ export function splitToolItemBoundaries(clips: readonly Clip[], tracks: readonly
 		&& clips.every(Object.isFrozen) && annotations.every(Object.isFrozen)
 		&& tracks.every(track => Object.isFrozen(track) && (!track.clipIds || Object.isFrozen(track.clipIds))
 			&& (!track.labels || (Object.isFrozen(track.labels) && track.labels.every(Object.isFrozen))))) {
-		boundaries.sort((left, right) => left - right);
+		boundaries.sort(compareNumbersAscending);
 		sortedBoundaries.add(boundaries);
 		edgeIndexes.set(clips, { tracks: new WeakRef(tracks), annotations: new WeakRef(annotations), boundaries }, boundaries.length);
 	}

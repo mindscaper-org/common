@@ -12,7 +12,7 @@ import {
 import { automationSampleFrames } from './automation-sample-frames.ts';
 import { automationFrameIndex } from './automation-frame-index.ts';
 import { CLIP_HEADER_HEIGHT } from './geometry.ts';
-import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as frame, requirePositiveSafeInteger as positiveInteger } from '../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const CLIP_CONTENT_OFFSET = 12;
@@ -161,23 +161,9 @@ function canonical(value: number): number {
 	return Number.parseFloat(value.toPrecision(12));
 }
 
-function frame(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
 function positive(value: unknown, name: string): number {
 	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive.`);
 	}
 	return value;
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

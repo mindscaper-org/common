@@ -22,7 +22,7 @@ export function normalizeClarityParamsV1(value: unknown): Readonly<{ amount: num
 	const input = record(value === undefined ? {} : value, 'clarity parameters', ['amount'], []);
 	const amount = Object.hasOwn(input, 'amount') ? field(input, 'amount', 'clarity parameters') : 0;
 	if (!isFiniteNumber(amount) || amount < -100 || amount > 100) throw new RangeError('Clarity amount requires -100 through 100.');
-	return Object.freeze({ amount: Object.is(amount, -0) ? 0 : amount });
+	return Object.freeze({ amount: amount === 0 ? 0 : amount });
 }
 
 export function normalizeClarityEffectV1(value: unknown) {
@@ -40,7 +40,7 @@ export interface PreparedClarityEffectV1 { readonly type: typeof CLARITY_EFFECT_
 const PREPARED = new WeakSet<object>();
 export function prepareClarityEffectV1(value: unknown): Readonly<PreparedClarityEffectV1> {
 	const { type, enabled, params } = normalizeClarityEffectV1(value), gain = Math.round(params.amount * 256 / 100);
-	const gainQ8 = Object.is(gain, -0) ? 0 : gain;
+	const gainQ8 = gain === 0 ? 0 : gain;
 	const prepared = Object.freeze({ type, enabled, neutral: gainQ8 === 0, gainQ8 }); PREPARED.add(prepared); return prepared;
 }
 

@@ -12,6 +12,7 @@ import {
 } from './geometry.ts';
 import type { TimelineClipVisualController, TimelineWaveformClip } from './waveform-view-model.ts';
 import { clamp as clampNumber, clampUpperFirst } from '../../../foundation/number-clamp.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 interface FrequencyBand {
 	readonly minimumFrequency: number;
@@ -171,5 +172,5 @@ export function selectedTrackSpectralPeaks(
 			: nativeRate * 2 ** ((clip.pitchCents || 0) / 1_200);
 		for (const selected of selectedChannels) peaks.push(...spectralSelectionPeaks(selected, effectiveRate, size));
 	}
-	return [...new Set(peaks)].sort((left, right) => left - right);
+	return [...new Set(peaks)].sort(compareNumbersAscending);
 }

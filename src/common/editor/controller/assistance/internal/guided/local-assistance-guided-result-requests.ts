@@ -53,7 +53,7 @@ export function createGuidedTranscriptAcceptanceRequest(
 			throw new RangeError('A caption exceeds the exact aggregate source range.');
 		}
 		const value = (frame - fence.sourceStartFrame) / captions.sampleRate;
-		return Object.is(value, -0) ? 0 : value;
+		return value === 0 ? 0 : value;
 	};
 	const semantic = Object.freeze({
 		kind: 'transcript' as const,
@@ -96,7 +96,7 @@ export function createGuidedAttributedTranscriptAcceptanceRequest(
 			throw new RangeError('An attributed transcript segment exceeds its aggregate source range.');
 		}
 		const result = (frame - fence.sourceStartFrame) / transcript.sampleRate;
-		return Object.is(result, -0) ? 0 : result;
+		return result === 0 ? 0 : result;
 	};
 	const semantic = Object.freeze({ kind: 'transcript' as const, language: transcript.language,
 		segments: Object.freeze(transcript.segments.map((segment) => Object.freeze({

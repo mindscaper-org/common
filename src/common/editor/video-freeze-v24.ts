@@ -3,9 +3,9 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import {
-	readClosedDomainField,
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 
 export interface VideoFreezeFreshnessInputV1 {
@@ -181,8 +181,4 @@ function digest(value: unknown, name: string): string {
 
 function hashCanonical(value: readonly string[]): string {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(JSON.stringify(value))));
-}
-
-function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
-	return readClosedDomainField(record, name, owner);
 }

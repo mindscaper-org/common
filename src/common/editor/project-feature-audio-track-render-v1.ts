@@ -16,6 +16,7 @@ import {
 	replaceDataProperties,
 	type RecordValue,
 } from './project-feature-projection-record.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const PROJECT_FEATURE_AUDIO_TRACK_RENDER_IDS = Object.freeze({
 	clip: 'soundscaper:rendered-audio-fallback:track-clip',
@@ -361,13 +362,6 @@ function exactRecordById(
 		throw new ReferenceError(`An audio track rendered fallback requires exactly one ${label} ${id}.`);
 	}
 	return Object.freeze({ ...matches[0]!, name: `${label} ${id}` });
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function removeDataProperties(value: RecordValue, fields: readonly string[]): RecordValue {

@@ -29,7 +29,7 @@ export function normalizeBlackWhiteMixParamsV1(value:unknown):Readonly<Record<Ke
 	const read=(key:Key)=>{
 		const value=Object.hasOwn(input,key)?field(input,key,'black-and-white parameters'):0;
 		if(!isFiniteNumber(value)||value<-100||value>100)throw new RangeError(`Black-and-white ${key} requires -100 through 100.`);
-		return Object.is(value,-0)?0:value;
+		return value === 0 ? 0 : value;
 	};
 	return Object.freeze({red:read('red'),orange:read('orange'),yellow:read('yellow'),green:read('green'),
 		aqua:read('aqua'),blue:read('blue'),purple:read('purple'),magenta:read('magenta')});

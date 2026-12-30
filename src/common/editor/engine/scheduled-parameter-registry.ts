@@ -9,7 +9,7 @@ import {
 import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 import { writeScheduledAudioParamEvents } from './scheduled-parameter-audio-param-writer.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 
@@ -512,20 +512,6 @@ function closedRecord(
 	const allowedSet = new Set(allowed);
 	const unknown = Object.keys(value).find((key) => !allowedSet.has(key));
 	if (unknown) throw new TypeError(`${name} has an unknown member: ${unknown}.`);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return value;
 }
 
 function identity(value: number): number {

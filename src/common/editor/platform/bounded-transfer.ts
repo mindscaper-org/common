@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../foundation/safe-integer-range.ts';
 
 const BOUNDED_BYTE_CHUNK = Symbol('bounded-byte-chunk');
 const BOUNDED_AUDIO_CHUNK = Symbol('bounded-audio-chunk');
@@ -174,13 +175,6 @@ function transferLimit(value: number, hardLimit: number, name: string): number {
 	if (limit === 0) throw new RangeError(`${name} must be greater than zero.`);
 	if (limit > hardLimit) throw new RangeError(`${name} exceeds the platform transfer hard limit.`);
 	return limit;
-}
-
-function nonNegativeSafeInteger(value: number, name: string): number {
-	if (!Number.isSafeInteger(value) || value < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function assertJsonCompatible(value: unknown, ancestors = new Set<object>()): asserts value is JsonValue {

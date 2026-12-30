@@ -9,6 +9,7 @@ import {
 	type TakeId,
 	type TakeLaneId,
 } from './take-comp-domain.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS = TAKE_COMP_MAXIMUM_ENTITIES;
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES = TAKE_COMP_MAXIMUM_ENTITIES;
@@ -219,13 +220,6 @@ function exactPassBoundary(
 ): number {
 	const boundary = BigInt(loopStartSample) + BigInt(loopSampleCount) * BigInt(passIndex);
 	return boundary > BigInt(captureEndSample) ? captureEndSample : Number(boundary);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function closedRecord(value: unknown, name: string, requiredKeys: readonly string[]): DataRecord {

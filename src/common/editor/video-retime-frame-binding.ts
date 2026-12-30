@@ -18,6 +18,7 @@ import {
 	type ExactSourceTime,
 } from './video-source-timing-view.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface VideoRetimeFrameClipSnapshot {
 	readonly id: string;
@@ -471,11 +472,6 @@ function assertDrawableOuterCell(value: unknown, outerFrameCount: number): asser
 function nonEmptyString(value: unknown, name: string): string {
 	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {

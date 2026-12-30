@@ -7,6 +7,7 @@ import {
 	type DirectCompressedFormat,
 	type DirectCompressedPlan,
 } from './direct-compressed-plan.ts';
+import { createAbortError } from '../../../../../foundation/abort-error.ts';
 
 export type { DirectCompressedFormat, DirectCompressedPlan } from './direct-compressed-plan.ts';
 
@@ -376,7 +377,7 @@ function assertSamePlan(contract: DirectCompressedContract, plan: DirectCompress
 }
 
 function assertActive(options: Pick<DirectCompressedEncodeOptions, 'destination' | 'plan' | 'signal' | 'assertCurrent'>): DirectCompressedContract {
-	if (options.signal.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal.aborted) throw options.signal.reason ?? createAbortError('The compressed-audio export was aborted.');
 	options.assertCurrent();
 	return assertPreparedPlan(options.destination, options.plan);
 }
@@ -444,12 +445,6 @@ function combineErrors(primary: unknown, cleanup: unknown, message: string): Agg
 
 function normalizeError(error: unknown): Error {
 	return error instanceof Error ? error : new Error(String(error));
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The compressed-audio export was aborted.', 'AbortError')
-		: Object.assign(new Error('The compressed-audio export was aborted.'), { name: 'AbortError' });
 }
 
 function emptyPreparation(): DirectCompressedPreparation {

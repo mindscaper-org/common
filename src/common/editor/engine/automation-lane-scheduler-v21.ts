@@ -14,7 +14,7 @@ import type {
 	ScheduledParameterRegistry,
 	ScheduledParameterScheduleOptions,
 } from './scheduled-parameter-registry.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21 = 16_384;
 export const MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21 = 1_048_576;
@@ -269,22 +269,8 @@ function boundedMaximumEvents(value: unknown): number {
 	return Number(maximum);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
 function canonicalValue(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function numberOrder(left: number, right: number): number {

@@ -5,9 +5,8 @@
 import type { UnifiedExactRenderFormat } from './unified-exact-render-plan-format.ts';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import {
 	nativeMediaV14EncodeDispatch,
@@ -248,10 +247,6 @@ function assertMuxContainer(
 	if ((codec === 'mov_text' && (container === 'mov' || container === 'mp4'))
 		|| (codec === 'webvtt' && container === 'webm')) return;
 	throw new RangeError(`Caption codec ${codec} cannot be muxed into ${container}.`);
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function stableId(value: unknown, name: string): string {

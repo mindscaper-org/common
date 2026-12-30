@@ -21,7 +21,7 @@ import {
 	videoProxyCleanupTombstoneKey,
 } from './video-proxy-cleanup-tombstone.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const CLAIM_LEASE_MS = 24 * 60 * 60 * 1000;
@@ -304,11 +304,6 @@ function identifier(value: unknown, label: string): string {
 function string(value: unknown, label: string): string {
 	if (!isNonEmptyString(value)) throw new TypeError(`A ${label} is required.`);
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, label: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function invalid<Result>(message: string): Result {

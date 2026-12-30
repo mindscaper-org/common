@@ -24,6 +24,7 @@ import {
 	type ExactSourcePosition,
 	type ExactSourceTime,
 } from './video-source-timing-view.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_EXACT_INPUT_BITS = 4_096;
 const MAXIMUM_EXACT_INPUT_DECIMAL_DIGITS = 1_234;
@@ -571,6 +572,5 @@ function id(value: unknown, name: string): string {
 }
 function nonNegativeInteger(value: unknown, name: string): number { const result = safeInteger(value, name); if (result < 0) throw new RangeError(`${name} must be non-negative.`); return result; }
 function positiveInteger(value: unknown, name: string): number { const result = safeInteger(value, name); if (result <= 0) throw new RangeError(`${name} must be positive.`); return result; }
-function safeInteger(value: unknown, name: string): number { if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`); return Number(value); }
 function outputIndex(value: unknown, count: number): number { const index = nonNegativeInteger(value, 'output ordinal'); if (index >= count) throw new RangeError('Output ordinal is outside its range.'); return index; }
 function required<Value>(value: Value | null | undefined): Value { if (value == null) throw new RangeError('Expected exact retime state.'); return value; }

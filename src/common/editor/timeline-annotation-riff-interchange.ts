@@ -22,6 +22,7 @@ import {
 	type TimelineAnnotationInterchangeReport,
 } from './timeline-annotation-interchange-report.ts';
 import { scaleSampleFrame, type HoldTempoMap } from './timeline-time.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 const UINT32_MAX = 0xffff_ffff;
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
@@ -549,16 +550,6 @@ function uint32(value: unknown, name: string): number {
 	if (!Number.isInteger(value) || Number(value) < 0 || Number(value) > UINT32_MAX) {
 		throw new RangeError(`${name} must be an unsigned 32-bit integer.`);
 	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 

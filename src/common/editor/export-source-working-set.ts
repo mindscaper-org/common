@@ -8,7 +8,7 @@ import { defaultWindowedSincRadius } from './resample.js';
 import { STAFFPAD_CLIP_TIME_PITCH_WASM_BYTES, STAFFPAD_CLIP_TIME_PITCH_MAXIMUM_BLOCK_FRAMES } from './clip-time-pitch-render-admission.ts';
 import { SOURCE_CHUNK_FRAMES, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES } from './source-pcm-contract.ts';
 import { scaleSampleFrame } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeInteger } from '../foundation/safe-integer-range.ts';
 
 interface ExportSourceGeometry {
 	readonly id: unknown;
@@ -154,11 +154,6 @@ function addBytes(left: number, right: number): number {
 	const bytes = left + right;
 	if (!Number.isSafeInteger(bytes)) throw new RangeError('Export source working set exceeds the safe integer range.');
 	return bytes;
-}
-
-function nonNegativeInteger(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError(`${field} must be a non-negative safe integer.`);
-	return value;
 }
 
 function positiveInteger(value: unknown, field: string): number {

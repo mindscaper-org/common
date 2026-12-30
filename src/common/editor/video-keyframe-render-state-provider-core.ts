@@ -4,6 +4,7 @@ import {
 	readClosedDomainField,
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR } from './timeline-coordinate-limits.ts';
 import {
@@ -20,7 +21,7 @@ import {
 } from './video-render-description.ts';
 import { isVideoCanvasFit, type VideoCanvasFit } from './video-canvas-fit.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface VideoKeyframeRenderStateRequest {
@@ -258,21 +259,10 @@ function clipDataProperty(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
-}
-
 function optionalField(record: ClosedDomainRecord, key: string): unknown {
 	return Object.hasOwn(record, key)
 		? readClosedDomainField(record, key, 'video keyframe render-state request')
 		: undefined;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return value;
 }
 
 function numberValue(value: unknown, name: string): number {

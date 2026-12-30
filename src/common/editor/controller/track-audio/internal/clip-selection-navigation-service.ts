@@ -10,7 +10,7 @@ import { resolveEditingSelectionAuthority } from '../../../commands/editing-sele
 import { clipContentRange } from '../../../clip-content-range.ts';
 import { visibleNavigationTracks } from '../../../audacity-visible-navigation-tracks.ts';
 import { createDocumentTrackFolderSnapshot } from '../../document/document-track-folder-snapshot.ts';
-import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as selectionFrame } from '../../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export interface ClipSelectionNavigationFrequencyRange {
@@ -400,13 +400,6 @@ function frequencyRange(
 		throw new RangeError('selection.frequencyRange must be an ordered non-negative range.');
 	}
 	return Object.freeze({ minimumFrequency, maximumFrequency });
-}
-
-function selectionFrame(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function finiteNumber(value: unknown, name: string): number {

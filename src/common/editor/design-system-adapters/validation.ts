@@ -3,7 +3,7 @@ import { AUDIO_EDITOR_SAMPLE_RATE } from '../project.js';
 import { evaluateClipFadeAt } from '../audio-clip-transition-gain.ts';
 import type { FrameConversionOptions, NumericChannel } from './types.ts';
 import { clamp } from '../../foundation/number-clamp.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 
 export const MAXIMUM_FRAME = Number.MAX_SAFE_INTEGER;
 
@@ -64,17 +64,11 @@ export function addFrames(startFrame: number, durationFrames: number, name: stri
 }
 
 export function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || (value as number) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value as number;
+	return requireNonNegativeSafeInteger(value, name);
 }
 
 export function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || (value as number) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return value as number;
+	return requirePositiveSafeInteger(value, name);
 }
 
 export function positiveFiniteNumber(value: unknown, name: string): number {

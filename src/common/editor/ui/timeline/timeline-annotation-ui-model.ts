@@ -10,6 +10,7 @@ import {
 	type TimelineAnnotationV11,
 } from '../../timeline-annotation.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
 export {
 	consumeTimelineAnnotationRenameKey,
 	type TimelineAnnotationRenameKeyInput,
@@ -530,16 +531,6 @@ function stableId(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number): number {

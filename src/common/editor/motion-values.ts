@@ -14,7 +14,7 @@ export function motionNumber(value: unknown, name: string, minimum = -1e12, maxi
 	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite range.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 export function motionInteger(value: unknown, name: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
 	const number = motionNumber(value, name, minimum, maximum);

@@ -8,9 +8,9 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
@@ -274,10 +274,6 @@ function processorBase<const Kind extends VideoProcessorV1['kind']>(
 
 function motionProvider(value: unknown): VideoMotionProviderV1 {
 	return exact(value, 'pyramidal-lucas-kanade', 'video motion provider');
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {

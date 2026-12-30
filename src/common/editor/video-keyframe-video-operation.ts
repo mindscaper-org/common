@@ -11,6 +11,7 @@ import {
 } from './video-keyframe-encoder-stream.ts';
 import type { VideoKeyframeEncoderOperationLease } from './video-keyframe-ffmpeg-operation.ts';
 import type { VideoKeyframeWebCodecsEncode } from './video-keyframe-webcodecs-execution.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export interface VideoKeyframeDeliveredOutput<Output> {
 	readonly output: Output;
@@ -109,12 +110,6 @@ export async function runVideoKeyframeVideoOperation<Output>(
 }
 
 function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

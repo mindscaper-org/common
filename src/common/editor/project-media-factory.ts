@@ -44,6 +44,7 @@ import {
 } from './timeline-time.ts';
 import { createFoundationVideoClip, createFoundationVideoClipV2 } from './project-video-clip-factory-core.ts';
 import { normalizeVideoTimingAssetReference } from './video-timing-asset-reference.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export {
 	AUDIO_EDITOR_DISPLAY_MODES,
@@ -536,20 +537,6 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
 	}
 	return number;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveFinite(value: unknown, name: string): number {

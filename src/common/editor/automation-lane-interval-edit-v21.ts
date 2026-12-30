@@ -26,7 +26,7 @@ import {
 import type { InterpolationShape } from './interpolation-curve.ts';
 import { sampleFrameToBeat } from './timeline-tempo-inverse.ts';
 import type { Rational } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface AutomationLaneTimelineReplacementV21 {
 	readonly startFrame: number;
@@ -118,7 +118,7 @@ export function splitAutomationLaneAtFrameV21(
 	options: AutomationLaneFrameOptionsV21,
 ): AutomationLaneV21 {
 	const lane = normalizeAutomationLaneV21(laneValue);
-	const frame = nonNegativeSafeInteger(frameValue, 'automation split frame');
+	const frame = requireNonNegativeSafeInteger(frameValue, 'automation split frame', true);
 	const sampleRate = positiveSafeInteger(options.sampleRate, 'sampleRate');
 	const position = positionAtFrame(lane, frame, sampleRate, options);
 	const curve = editableCurve(lane);
@@ -513,27 +513,13 @@ function publicPoint(point: EditablePoint, timebase: AutomationLaneV21['timebase
 }
 
 function normalizedEdit(value: AutomationLaneTimelineReplacementV21): AutomationLaneTimelineReplacementV21 {
-	const startFrame = nonNegativeSafeInteger(value.startFrame, 'automation edit.startFrame');
-	const endFrame = nonNegativeSafeInteger(value.endFrame, 'automation edit.endFrame');
-	const insertedDurationFrames = nonNegativeSafeInteger(
-		value.insertedDurationFrames, 'automation edit.insertedDurationFrames',
+	const startFrame = requireNonNegativeSafeInteger(value.startFrame, 'automation edit.startFrame', true);
+	const endFrame = requireNonNegativeSafeInteger(value.endFrame, 'automation edit.endFrame', true);
+	const insertedDurationFrames = requireNonNegativeSafeInteger(
+		value.insertedDurationFrames, 'automation edit.insertedDurationFrames', true,
 	);
 	if (endFrame < startFrame) throw new RangeError('An automation edit range must be ordered.');
 	return { startFrame, endFrame, insertedDurationFrames };
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string): number {

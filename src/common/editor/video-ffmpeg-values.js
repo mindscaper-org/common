@@ -34,7 +34,7 @@ export function ffmpegColor(value) {
 export function ffmpegNumber(value, name) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
-	return String(Object.is(number, -0) ? 0 : number);
+	return String(number === 0 ? 0 : number);
 }
 
 export function nonEmptyString(value, name) {

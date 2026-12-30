@@ -36,6 +36,7 @@ import {
 	type VideoRetimeCurveRational,
 } from './video-retime-curve.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface LegacyEnvelopePoint {
 	readonly frame: number;
@@ -444,11 +445,6 @@ function positiveSafeInteger(value: unknown, name: string): number {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function gcd(left: bigint, right: bigint): bigint {

@@ -3,6 +3,7 @@
 import { evaluateClipTransitionGainAt } from './audio-clip-transition-gain.ts';
 import { envelopeValueAtFrame } from './automation.js';
 import type { DawprojectAudioEvent } from './dawproject-import-timeline.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export interface DawprojectFadeLayer {
 	readonly startFrame: number;
@@ -46,10 +47,10 @@ function importedClipFades(event: FadeEvent, startFrame: number, durationFrames:
 		const frame = boundary - startFrame;
 		if (frame > 0 && frame < durationFrames) frames.add(frame);
 	}
-	const boundaries = [...frames].sort((left, right) => left - right);
+	const boundaries = [...frames].sort(compareNumbersAscending);
 	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1]!, boundaries[index]!);
 	return { fadeInFrames: 0, fadeOutFrames: 0,
-		envelope: [...frames].sort((left, right) => left - right).map((frame) => ({ frame, value: valueAt(frame) })) };
+		envelope: [...frames].sort(compareNumbersAscending).map((frame) => ({ frame, value: valueAt(frame) })) };
 
 	function subdivide(left: number, right: number): void {
 		const middle = Math.floor((left + right) / 2);

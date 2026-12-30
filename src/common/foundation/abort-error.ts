@@ -2,6 +2,14 @@
 
 export type AbortGuard = (signal?: AbortSignal | null) => void;
 
+/** Construct the platform cancellation error, with a fallback for non-DOM runtimes. */
+export function createAbortError(message: string): Error {
+	if (typeof DOMException === 'function') return new DOMException(message, 'AbortError');
+	const error = new Error(message);
+	error.name = 'AbortError';
+	return error;
+}
+
 /** Throw an owner's cancellation error while preserving any signal-supplied reason. */
 export function throwIfAborted(
 	signal: AbortSignal | null | undefined,
@@ -9,10 +17,7 @@ export function throwIfAborted(
 ): void {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
-	if (typeof DOMException === 'function') throw new DOMException(message, 'AbortError');
-	const error = new Error(message);
-	error.name = 'AbortError';
-	throw error;
+	throw createAbortError(message);
 }
 
 /** Bind one owner's exact cancellation message without duplicating abort semantics. */

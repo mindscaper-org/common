@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+
 export const WEB_VCR_RESOLUTIONS = Object.freeze(['720p', '1080p', '4k'] as const);
 export const WEB_VCR_ASPECTS = Object.freeze(['free', '16:9', '9:16', '1:1'] as const);
 export const WEB_VCR_LIFECYCLE_PHASES = Object.freeze([
@@ -581,20 +583,6 @@ function nullableFiniteNumber(value: unknown, name: string): number | null {
 	return canonicalNumber(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
 function canonicalNumber(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

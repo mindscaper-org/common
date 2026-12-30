@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../foundation/object-value.ts';
+import { requireNonNegativeSafeInteger as safeNonNegativeInteger } from '../foundation/safe-integer-range.ts';
 
 const DEFAULT_WRITE_CHUNK_BYTES = 1024 * 1024;
 const MAXIMUM_WRITE_CHUNK_BYTES = 4 * 1024 * 1024;
@@ -427,13 +428,6 @@ function toBytes(value: unknown): Uint8Array {
 	if (value instanceof Uint8Array) return value;
 	if (value instanceof ArrayBuffer) return new Uint8Array(value);
 	throw new TypeError('Direct-save chunks must be binary data.');
-}
-
-function safeNonNegativeInteger(value: unknown, field: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${field} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function normalizeSizeMode(value: unknown): DirectSaveSizeMode {

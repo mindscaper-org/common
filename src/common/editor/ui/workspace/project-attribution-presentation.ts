@@ -19,6 +19,7 @@ import type {
 	SourceMetadataValue,
 } from '../../source-provenance.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { compareCodeUnits } from '../../code-unit-order.ts';
 
 export function presentProjectAttributionReport(
 	report: ProjectAttributionReport,
@@ -195,5 +196,5 @@ function safeFileSegment(value: unknown): string {
 }
 
 function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
+	return compareCodeUnits(left, right);
 }

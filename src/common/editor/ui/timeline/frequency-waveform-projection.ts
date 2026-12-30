@@ -29,6 +29,7 @@ import {
 import { frequencyWaveformPaletteColor, type FrequencyWaveformTheme } from './frequency-waveform-palette.ts';
 import { clamp, clampUpperFirst } from '../../../foundation/number-clamp.ts';
 import { finiteNumberOr } from '../../../foundation/scalar-admission.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 type FrequencyBandName = 'low' | 'mid' | 'high';
 
@@ -417,16 +418,6 @@ function localFrame(value: unknown, durationFrames: number, name: string): numbe
 	const frame = nonNegativeSafeInteger(value, name);
 	if (frame > durationFrames) throw new RangeError(`${name} must remain within the clip duration.`);
 	return frame;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function positiveFinite(value: unknown, name: string): number {

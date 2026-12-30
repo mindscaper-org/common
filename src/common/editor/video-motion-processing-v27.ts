@@ -533,5 +533,5 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 		|| value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

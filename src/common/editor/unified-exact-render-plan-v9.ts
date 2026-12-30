@@ -3,9 +3,8 @@
 import type { SequencePictureCadenceVersion } from './sequence-picture-cadence.ts';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import type { RationalRate } from './timeline-time.ts';
 import { projectString } from './project-validation-primitives.ts';
@@ -340,10 +339,6 @@ function rate(value: unknown, name: string): RationalRate {
 
 function sameRate(left: RationalRate, right: RationalRate): boolean {
 	return left.num === right.num && left.den === right.den;
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function integer(value: unknown, name: string, minimum: number): number {

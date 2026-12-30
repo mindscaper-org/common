@@ -28,7 +28,7 @@ export interface VideoEffectGraphContext {
 function numberToken(value: unknown, name: string): string {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
-	return String(Object.is(number, -0) ? 0 : number);
+	return String(number === 0 ? 0 : number);
 }
 
 function colorToken(value: unknown): string {

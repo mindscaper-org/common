@@ -26,7 +26,7 @@ export function normalizeNoiseReductionParamsV1(value: unknown): Readonly<NoiseR
 	return Object.freeze(Object.fromEntries(KEYS.map(key => {
 		const scalar = Object.hasOwn(input, key) ? field(input, key, 'noise reduction parameters') : DEFAULTS[key];
 		if (typeof scalar !== 'number' || !Number.isFinite(scalar) || scalar < 0 || scalar > 100) throw new RangeError(`Noise reduction ${key} requires 0 through 100.`);
-		return [key, Object.is(scalar, -0) ? 0 : scalar];
+		return [key, scalar === 0 ? 0 : scalar];
 	})) as NoiseReductionParamsV1);
 }
 

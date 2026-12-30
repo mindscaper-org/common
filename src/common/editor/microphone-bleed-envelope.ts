@@ -2,6 +2,7 @@
 
 import { createEnvelopeValueEvaluator } from './automation.js';
 import { MICROPHONE_BLEED_MAXIMUM_POINTS, type MicrophoneBleedPoint } from './microphone-bleed.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 /** Multiply only the selected interval, retaining original points and the curve outside it. */
 export function composeMicrophoneBleedEnvelope(existing: readonly MicrophoneBleedPoint[], durationFrames: number,
@@ -19,7 +20,7 @@ export function composeMicrophoneBleedEnvelope(existing: readonly MicrophoneBlee
 	const knots = new Set([0, durationFrames, start, end, ...existing.map(point => point.frame),
 		...inside.map(point => point.frame + offsetFrames)]);
 	const evaluate = (frame: number): number => original(frame) * (frame >= start && frame <= end ? reduction(frame - offsetFrames) : 1);
-	const frames = [...knots].sort((a, b) => a - b), points: MicrophoneBleedPoint[] = [];
+	const frames = [...knots].sort(compareNumbersAscending), points: MicrophoneBleedPoint[] = [];
 	const push = (frame: number, value: number): void => {
 		if (points.length >= MICROPHONE_BLEED_MAXIMUM_POINTS) throw new RangeError('Too many envelope points. Select a shorter range.');
 		points.push({ frame, value });

@@ -2,6 +2,7 @@ import { releaseDownloadObjectUrl } from '../../object-url-revoke.ts';
 import { AUDIO_EDITOR_SAMPLE_RATE } from '../../project.js';
 import { isAudioEditorProjectSampleRate } from '../../project-sample-rate.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { createAbortError } from '../../../foundation/abort-error.ts';
 
 interface NamedFile {
 	readonly name?: unknown;
@@ -243,9 +244,7 @@ export async function saveLabelExport(
 }
 
 export function abortError(): DOMException | Error {
-	return typeof DOMException === 'function'
-		? new DOMException('Aborted', 'AbortError')
-		: Object.assign(new Error('Aborted'), { name: 'AbortError' });
+	return createAbortError('Aborted');
 }
 
 export function throwIfAborted(signal: AbortSignal | null | undefined): void {

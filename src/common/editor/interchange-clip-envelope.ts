@@ -5,6 +5,7 @@ import { AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from './project-validatio
 import { createEnvelopeValueEvaluator } from './automation.js';
 import { evaluateClipFadeAt } from './audio-clip-transition-gain.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 // Every persisted point costs a record and two numbers in the project traversal budget.
 const MAXIMUM_ENVELOPE_POINTS = Math.floor((AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS.maximumTraversalNodes - 1) / 3);
@@ -71,7 +72,7 @@ function projectGainEnvelope(envelope: ClipEnvelope, start: number, duration: nu
 	for (const frame of [...envelope.map(point => point.frame), fadeIn, authoredDuration - fadeOut]) {
 		if (start < frame && frame < start + duration) anchors.add(frame - start);
 	}
-	const boundaries = [...anchors].sort((a, b) => a - b);
+	const boundaries = [...anchors].sort(compareNumbersAscending);
 	const curves = boundaries.slice(1).map((right, index) => {
 		const left = boundaries[index]!;
 		return { left, right, nonlinear: factors.filter(factor => factor(left) !== factor(right)).length > 1 };

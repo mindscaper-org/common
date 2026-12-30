@@ -225,5 +225,5 @@ function isPhase(value: unknown): value is AutomationWritePhaseV21 {
 
 function finite(value: unknown, name: string): number {
 	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

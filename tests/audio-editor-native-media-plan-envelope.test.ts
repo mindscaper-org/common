@@ -28,12 +28,13 @@ import {
 	createVideoKeyframeExportPlanV7,
 } from '../src/common/editor/video-keyframe-export-plan-v7.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 test('the accepted plan union is exactly the legacy plans and unified exact V9-V12 plans', () => {
 	assert.deepEqual(
-		[...NATIVE_MEDIA_PLAN_ACCEPTED_VERSIONS].sort((left, right) => left - right),
+		[...NATIVE_MEDIA_PLAN_ACCEPTED_VERSIONS].sort(compareNumbersAscending),
 		[VIDEO_KEYFRAME_EXPORT_PLAN_VERSION, CANONICAL_VIDEO_EXPORT_PLAN_VERSION, 9, 10, 11, 12]
-			.sort((left, right) => left - right),
+			.sort(compareNumbersAscending),
 		'the native tier admits what the product builds, not the versions it once built',
 	);
 	assert.equal(NATIVE_MEDIA_PLAN_ENVELOPE_VERSION, 1);

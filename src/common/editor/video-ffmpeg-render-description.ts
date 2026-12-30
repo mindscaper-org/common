@@ -534,7 +534,7 @@ function normalizeRadians(value: number): number {
 	let result = value;
 	while (result >= Math.PI) result -= Math.PI * 2;
 	while (result < -Math.PI) result += Math.PI * 2;
-	return Object.is(result, -0) ? 0 : result;
+	return result === 0 ? 0 : result;
 }
 
 function trusted(description: VideoRenderDescription): RenderInternals {

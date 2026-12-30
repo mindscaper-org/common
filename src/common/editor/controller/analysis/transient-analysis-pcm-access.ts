@@ -13,6 +13,7 @@ import type {
 	SourcePcmChunk,
 	SourcePcmReadSession,
 } from '../../storage/source-read-repository.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 export const TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES = 256 * 1024 * 1024;
 
@@ -353,13 +354,6 @@ function maximumPcmBytes(value: unknown): number {
 function stableId(value: unknown, message: string): string {
 	if (typeof value !== 'string' || !value || value.trim() !== value) throw new TypeError(message);
 	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

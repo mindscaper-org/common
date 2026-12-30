@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+
 export interface VideoRetimeCurveRational {
 	readonly num: number;
 	readonly den: number;
@@ -551,11 +553,6 @@ function gcd(left: bigint, right: bigint): bigint {
 }
 
 function absoluteBigInt(value: bigint): bigint { return value < 0n ? -value : value; }
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
-}
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {
 	const result = safeInteger(value, name);

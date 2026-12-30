@@ -26,7 +26,7 @@ import type {
 	WaveformRendering,
 } from '../../design-system-adapters/types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
-import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber, finiteNumberOr } from '../../../foundation/scalar-admission.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
@@ -305,20 +305,6 @@ function localFrame(value: unknown, duration: number, name: string): number {
 	const frame = nonNegativeSafeInteger(value, name);
 	if (frame > duration) throw new RangeError(`${name} must remain within the clip duration.`);
 	return frame;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveFinite(value: unknown, name: string): number {

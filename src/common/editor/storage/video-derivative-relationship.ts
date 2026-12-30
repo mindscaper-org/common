@@ -214,7 +214,7 @@ function nonNegativeFiniteNumber(value: unknown): number {
 	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError('A non-negative derivative timestamp is required.');
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function nonEmptyString(value: unknown, message: string): string {

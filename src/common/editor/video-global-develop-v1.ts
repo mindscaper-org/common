@@ -122,7 +122,7 @@ export function copyGlobalDevelopPreviewLookupV1(value: unknown): Uint8Array<Arr
 export function serializeGlobalDevelopEffectToFfmpegV1(value: unknown): Readonly<{ expression: string; preserveAlpha: true }> | null {
 	const prepared = prepareGlobalDevelopEffectV1(value);
 	if (!prepared.enabled || prepared.neutral) return null;
-	const token = (value: number) => String(Object.is(value, -0) ? 0 : value), p = prepared.params0, q = prepared.params1;
+	const token = (value: number) => String(value === 0 ? 0 : value), p = prepared.params0, q = prepared.params1;
 	const smoothExpression = (low: number, high: number) => {
 		const t = `clip((ld(1)-${token(low)})/${token(high - low)},0,1)`; return `(${t})*(${t})*(3-2*(${t}))`;
 	};

@@ -10,6 +10,7 @@ import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.t
 import { RawPcmSpoolRepository } from '../src/common/editor/storage/raw-pcm-spool-repository.ts';
 import { SourceRecordRepository } from '../src/common/editor/storage/source-record-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const CHUNK_A = Float32Array.of(0, 0.25, 0.5, 0.75);
 const CHUNK_B = Float32Array.of(1, 0.75, 0.5, 0.25);
@@ -20,7 +21,7 @@ test('concurrent generation allocations have one gap-free per-project order', as
 		{ length: 16 },
 		() => storage.rawPcmSpools.allocateGeneration('project-cycle'),
 	));
-	assert.deepEqual([...generations].sort((left, right) => left - right),
+	assert.deepEqual([...generations].sort(compareNumbersAscending),
 		Array.from({ length: 16 }, (_, index) => index + 1));
 });
 

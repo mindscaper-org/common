@@ -24,6 +24,8 @@ import {
 	normalizeAudioWarpRuntimeInputs,
 } from './audio-warp-runtime-authority.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger, requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface AudioWarpRuntimeProject {
 	readonly sampleRate: number;
@@ -218,7 +220,7 @@ export function buildAudioWarpRuntimeSegments(
 			}
 		}
 	}
-	const ordered = [...boundaries].sort((left, right) => left - right);
+	const ordered = [...boundaries].sort(compareNumbersAscending);
 	const segments: AudioWarpRuntimeSegment[] = [];
 	for (let index = 0; index < ordered.length - 1; index += 1) {
 		const timelineStartFrame = ordered[index]!;
@@ -401,25 +403,6 @@ function interpolatedAudioWarpSourceFrame(
 	if (lowerFrame === timelineFrame) return lowerSource;
 	const upperSource = rationalNumber(evaluator.sourceAtTimelineFrame(Math.ceil(timelineFrame)));
 	return lowerSource + (upperSource - lowerSource) * (timelineFrame - lowerFrame);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string): number {

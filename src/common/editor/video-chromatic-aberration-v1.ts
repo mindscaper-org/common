@@ -16,7 +16,7 @@ export function normalizeChromaticAberrationParamsV1(value: unknown): Readonly<{
 	const take = (name: 'red' | 'blue') => {
 		const candidate = Object.hasOwn(input, name) ? field(input, name, 'chromatic aberration parameters') : 0;
 		if (typeof candidate !== 'number' || !Number.isFinite(candidate) || candidate < -100 || candidate > 100) throw new RangeError('Chromatic aberration controls require -100 through 100.');
-		return Object.is(candidate, -0) ? 0 : candidate;
+		return candidate === 0 ? 0 : candidate;
 	};
 	return Object.freeze({ red: take('red'), blue: take('blue') });
 }

@@ -15,6 +15,7 @@ import {
 	normalizeVideoDeliveryQuality,
 	type VideoDeliveryQuality,
 } from './video-delivery-quality.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 const RGBA_BYTES_PER_PIXEL = 4;
 const DEFAULT_RING_CAPACITY_BYTES = 1024 * 1024;
@@ -431,13 +432,6 @@ function requireFunction(value: object, key: string, name: string): void {
 	if (typeof dataProperty(value, key, name) !== 'function') {
 		throw new TypeError(`${name}.${key} must be a function.`);
 	}
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

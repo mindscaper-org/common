@@ -9,7 +9,7 @@ export function reverseFloat32(input: Float32Array): Float32Array {
 }
 
 export function stableSerialize(value: unknown): string {
-	if (!isObjectValue(value)) return JSON.stringify(Object.is(value, -0) ? 0 : value);
+	if (!isObjectValue(value)) return JSON.stringify(value === 0 ? 0 : value);
 	if (Array.isArray(value)) return `[${value.map(stableSerialize).join(',')}]`;
 	const record = value as Record<string, unknown>;
 	return `{${Object.keys(record).sort()

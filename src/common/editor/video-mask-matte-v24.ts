@@ -2,9 +2,8 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
@@ -505,8 +504,4 @@ function boundedFinite(value: unknown, minimum: number, maximum: number, name: s
 function oneOf<const Values extends readonly string[]>(value: unknown, values: Values, name: string): Values[number] {
 	if (typeof value !== 'string' || !values.includes(value)) throw new RangeError(`${name} is unsupported.`);
 	return value;
-}
-
-function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
-	return readClosedDomainField(record, name, owner);
 }

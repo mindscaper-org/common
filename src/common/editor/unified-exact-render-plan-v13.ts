@@ -10,9 +10,8 @@ import {
 } from './automation-lane-v21.ts';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import {
 	normalizeMixerGraphV21,
@@ -307,10 +306,6 @@ function sortedIds(value: unknown, name: string): string[] {
 		.map((item) => stableId(item, name)).sort(compareCodeUnits);
 	if (new Set(result).size !== result.length) throw new RangeError(`${name} must be unique.`);
 	return result;
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function exact<const Value extends string>(value: unknown, expected: Value, name: string): Value {

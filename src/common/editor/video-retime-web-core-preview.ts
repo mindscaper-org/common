@@ -15,7 +15,7 @@ import {
 import type { VideoTimingAssetReference, VideoTimingIndex } from './video-timing-asset.ts';
 import { videoTimelineDurationFrames } from './video-timeline.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveInteger } from '../foundation/safe-integer-range.ts';
 
 export interface VideoRetimeWebCorePreviewRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -151,13 +151,6 @@ function data(value: object, key: string, name: string): unknown {
 function identifier(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
-	}
-	return value;
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;
 }

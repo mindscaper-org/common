@@ -36,6 +36,7 @@ import {
 	UTILITY_GAIN_PACKAGE_SHA256,
 } from '../src/common/editor/reviewed-effects/utility-gain-package.ts';
 import { compileReviewedEffectWasm } from '../src/common/editor/reviewed-effects/wasm-abi.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const utilityGainReference = Object.freeze({
 	id: 'org.soundscaper.utility-gain',
@@ -233,7 +234,7 @@ test('selection integration splits long input across terminating dedicated worke
 	// Without a per-block report the apply looked frozen for its whole duration.
 	assert.equal(progress.length, ports.length);
 	assert.equal(progress.at(-1), 1);
-	assert.deepEqual(progress, [...progress].sort((left, right) => left - right));
+	assert.deepEqual(progress, [...progress].sort(compareNumbersAscending));
 });
 
 test('offline client rejects oversized worker output and terminates the port', async () => {

@@ -22,6 +22,7 @@ import {
 } from './video-keyframe-encoder-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_EXTENSIONS: readonly string[] = Object.freeze([
 	'png', 'tif', 'tiff', 'exr',
@@ -127,10 +128,10 @@ export function resolveNativeMediaImageSequence(
 		throw new NativeMediaImageSequenceError(
 			'duplicate-frame-numbers',
 			'An image sequence must not name the same frame number twice.',
-			bounded([...new Set(duplicates)].sort((left, right) => left - right)),
+			bounded([...new Set(duplicates)].sort(compareNumbersAscending)),
 		);
 	}
-	const frameNumbers = [...byNumber.keys()].sort((left, right) => left - right);
+	const frameNumbers = [...byNumber.keys()].sort(compareNumbersAscending);
 	const firstFrameNumber = frameNumbers[0]!;
 	const lastFrameNumber = frameNumbers.at(-1)!;
 	const missing: number[] = [];
@@ -257,7 +258,7 @@ function resolveFrameNumberWidth(parsed: readonly ParsedName[]): number {
 		throw new NativeMediaImageSequenceError(
 			'inconsistent-frame-number-width',
 			'A zero-padded image sequence must use one minimum padding width.',
-			bounded([...new Set(parsed.map((entry) => entry.digits.length))].sort((left, right) => left - right)),
+			bounded([...new Set(parsed.map((entry) => entry.digits.length))].sort(compareNumbersAscending)),
 		);
 	}
 	return width;

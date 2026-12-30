@@ -27,6 +27,7 @@ import {
 } from './video-webcodecs-producer.ts';
 import { wipeVideoWebCodecsOwnedFrame } from './video-webcodecs-i420-frame.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 const PCM_SAMPLE_BYTES = Float32Array.BYTES_PER_ELEMENT;
 const WAV_HEADER_BYTES = 12;
@@ -386,16 +387,10 @@ function invalidWav(): never {
 function assertReady(
 	request: Pick<VideoKeyframeMediabunnyExecutionRequest, 'signal' | 'assertCurrent'>,
 ): void {
-	if (request.signal?.aborted) throw request.signal.reason ?? abortError();
+	if (request.signal?.aborted) throw request.signal.reason ?? createAbortError('The operation was aborted.');
 	request.assertCurrent?.();
 }
 
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
-}
-
 function abortReason(signal: AbortSignal): unknown {
-	return signal.reason ?? abortError();
+	return signal.reason ?? createAbortError('The operation was aborted.');
 }

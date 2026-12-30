@@ -5,6 +5,7 @@ import { decodeAudacitySampleBlock } from './audacity-sample-block.js';
 import { AUP4_IMPORT_CHUNK_FRAMES, type Aup4ImportBlock } from './aup4-import-plan.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 interface DatabaseAdapter { rows(sql: string, bind?: number[]): unknown[][] }
 export interface RecoveredAudacityBlock {
@@ -68,7 +69,7 @@ export function readRecoveredAudacitySamples(
 
 /** Count only the requested partial prefixes, scanning each readable range once. */
 export function countAudacityNonFinitePrefixes(lengths: readonly number[], ranges: Iterable<Readonly<{ start: number; bytes: Uint8Array }>>): ReadonlyMap<number, number> {
-	const requests = [...new Set(lengths)].sort((a, b) => a - b);
+	const requests = [...new Set(lengths)].sort(compareNumbersAscending);
 	const result = new Map<number, number>();
 	const maximum = requests.at(-1) ?? 0;
 	let index = 0, count = 0;

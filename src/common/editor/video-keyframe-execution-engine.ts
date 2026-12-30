@@ -30,6 +30,7 @@ import type {
 	VideoKeyframeEncoderFfmpegPort,
 	VideoKeyframeFfmpegInputStream,
 } from './video-keyframe-encoder-stream.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export interface VideoKeyframeExecutionIncompleteMessages {
 	/** Raised when FFmpeg finished before the video input was complete. */
@@ -125,7 +126,7 @@ export async function runVideoKeyframeExecution(
 			}
 		}
 	};
-	const onAbort = (): void => fail(signal?.reason ?? abortError());
+	const onAbort = (): void => fail(signal?.reason ?? createAbortError('The operation was aborted.'));
 	signal?.addEventListener('abort', onAbort, { once: true });
 	if (signal?.aborted) onAbort();
 	if (hasFailure) {
@@ -284,7 +285,7 @@ function exactExitCode(value: unknown): number {
 }
 
 function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }
 
@@ -292,10 +293,4 @@ function signalOptions(
 	signal: AbortSignal | undefined,
 ): Readonly<{ signal?: AbortSignal }> | undefined {
 	return signal ? { signal } : undefined;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

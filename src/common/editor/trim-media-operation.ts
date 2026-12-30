@@ -41,6 +41,7 @@ import {
 	type TrimMediaSourcePlan,
 } from './trim-media-plan.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export type TrimMediaOutcome =
 	| 'trimmed'
@@ -360,12 +361,6 @@ function result(
 }
 
 function assertReady(options: TrimMediaOperationOptions): void {
-	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

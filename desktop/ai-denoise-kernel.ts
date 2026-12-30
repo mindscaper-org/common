@@ -4,6 +4,7 @@ import { AI_DENOISE_HOP, aiDenoiseBlock, aiDenoiseGeometry, type AiDenoiseBlock 
 	'../src/common/editor/first-party-effects/ai-denoise/contract.ts';
 import { callSherpaNativeV1, createSherpaNativeExecutorV1, disposeSherpaNativeV1,
 	type SherpaAccelerationOptions, type SherpaExecutionProvider } from './assistance-sherpa-acceleration.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 interface Denoiser {
 	readonly sampleRate: number;
@@ -70,7 +71,7 @@ export function createAiDenoiseKernelForProvider(runtimeValue: unknown, modelPat
 			const elapsed = now() - start;
 			if (hop >= 16) timings.push(elapsed);
 		}
-		timings.sort((a, b) => a - b);
+		timings.sort(compareNumbersAscending);
 		const metrics: AiDenoiseMetrics = { provider, meanMs: timings.reduce((a, b) => a + b, 0) / timings.length,
 			p95Ms: timings[Math.ceil(timings.length * .95) - 1]!, p99Ms: timings[Math.ceil(timings.length * .99) - 1]! };
 		// Try another authenticated provider if this one cannot sustain 10 ms hops.

@@ -11,6 +11,7 @@ import type {
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 const SELECTABLE_SOURCE_ROLES = Object.freeze([
 	'camera', 'microphone', 'display',
@@ -284,7 +285,7 @@ function numericOptions(capability: unknown, candidates: readonly number[], curr
 		}
 	}
 	if (isFiniteNumber(current) && !values.includes(current)) values.push(current);
-	return [...new Set(values)].sort((left, right) => left - right);
+	return [...new Set(values)].sort(compareNumbersAscending);
 }
 
 function sourceRoleLabel(

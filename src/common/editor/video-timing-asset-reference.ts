@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+
 export const VIDEO_TIMING_ASSET_ENCODING = 'soundscaper-video-timing-v1';
 export const VIDEO_TIMING_ASSET_MIME_TYPE = 'application/vnd.soundscaper.video-timing';
 export const VIDEO_TIMING_ASSET_HEADER_BYTES = 32;
@@ -90,11 +92,4 @@ function positiveDecimalInt64(value: unknown, name: string): string {
 		throw new RangeError(`${name} must be a positive signed 64-bit integer.`);
 	}
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }

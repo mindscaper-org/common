@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { TrackCrossfadeVisual } from '../vendor/audacity-design-system/components/src/Track/TrackCrossfadeVisual.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const keyboardAdjustment = () => undefined;
 
@@ -32,7 +33,7 @@ test('the design-system crossfade visual paints both veils before both gain curv
 		markup.indexOf('data-fade-curve="in"'),
 	];
 	assert.ok(order.every(index => index > 0));
-	assert.deepEqual(order, [...order].sort((left, right) => left - right));
+	assert.deepEqual(order, [...order].sort(compareNumbersAscending));
 	assert.match(markup, /rgba\(255, 255, 255, 0\.38\)/u);
 	assert.match(markup, /rgba\(255, 255, 255, 0\.2\)/u);
 	assert.equal((markup.match(/viewBox="0 0 100 100"/gu) || []).length, 2);

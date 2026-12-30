@@ -2,7 +2,7 @@
 
 /** Exact scalar custody identity shared by retained media and managed color.
  * Body parsing, hashing and pixel sampling stay with their render owner. */
-import { readClosedDomainArray, readClosedDomainField, readClosedDomainRecord, type ClosedDomainRecord } from '../foundation/closed-domain-value.ts';
+import { readClosedDomainArray, readClosedDomainRecord, readClosedDomainField as field } from '../foundation/closed-domain-value.ts';
 
 type RgbTripletV1 = readonly [number, number, number];
 
@@ -49,10 +49,6 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	return Object.freeze(array.map((item, index) => bounded(
 		item, minimum, maximum, `${name}[${index}]`,
 	)) as [number, number, number]);
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function sha(value: unknown, name: string): string {

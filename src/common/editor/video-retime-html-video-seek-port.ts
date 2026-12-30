@@ -9,6 +9,7 @@ import type {
 	VideoRetimeFrameDescriptor,
 } from './video-retime-frame-dispatch.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export type {
 	VideoRetimePreviewMediaPort,
@@ -485,11 +486,6 @@ function boundedTimeout(value: unknown): number {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0 || Number(value) > MAXIMUM_TIMEOUT_MS) {
 		throw new RangeError(`Retime preview timeoutMs must be a positive safe integer no greater than ${MAXIMUM_TIMEOUT_MS}.`);
 	}
-	return Number(value);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 

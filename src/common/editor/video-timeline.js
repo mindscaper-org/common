@@ -33,6 +33,7 @@ import {
 import { createExactVideoPresentationMapping } from './video-exact-presentation.ts';
 import { resolveVideoSourceDisplaySize } from './video-source-presentation.ts';
 import { resolveVideoTransitionPreviewOpacity } from './video-transition-preview-opacity.js';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 export {
 	mapVideoSourceFrameToTimeline,
 	mapVideoTimelineFrameToSource,
@@ -271,7 +272,7 @@ function resolvePreparedCompositionIntervals(project, options, prepared) {
 		}
 	}
 
-	const sortedBoundaries = [...boundaries].sort((left, right) => left - right);
+	const sortedBoundaries = [...boundaries].sort(compareNumbersAscending);
 	const blackColor = normalizeBlackColor(options.blackColor);
 	const intervals = [];
 	for (let index = 0; index < sortedBoundaries.length - 1; index += 1) {
@@ -424,7 +425,7 @@ export function resolveVideoTimelineSegments(project, options = {}) {
 		}
 	}
 
-	const sortedBoundaries = [...boundaries].sort((left, right) => left - right);
+	const sortedBoundaries = [...boundaries].sort(compareNumbersAscending);
 	const segments = [];
 	for (let index = 0; index < sortedBoundaries.length - 1; index += 1) {
 		const segmentStart = sortedBoundaries[index];

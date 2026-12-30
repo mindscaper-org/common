@@ -2,9 +2,8 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { normalizeAutomationLaneV21 } from './automation-lane-v21.ts';
 import { normalizeMixerGraphV21 } from './mixer-graph-v21.ts';
@@ -527,10 +526,6 @@ function uniqueIds(value: unknown, name: string, minimum: number): readonly stri
 		output.push(id);
 	}
 	return Object.freeze(output);
-}
-
-function field(record: ClosedDomainRecord, name: string, label: string): unknown {
-	return readClosedDomainField(record, name, label);
 }
 
 

@@ -510,5 +510,5 @@ function safeAdd(left: number, right: number, name: string): number {
 }
 
 function canonicalZero(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

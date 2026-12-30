@@ -8,7 +8,7 @@ import { resolveSequenceTimingView, type SequenceTimingView } from '../../sequen
 import type { HoldTempoMap } from '../../timeline-time.ts';
 import { createMusicalRulerTicks, usesMusicalMapRuler } from './musical-ruler-model.ts';
 import { createSequenceRulerTicks, usesSequenceTimecodeDisplay } from './sequence-ruler-model.ts';
-import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 /**
  * Which ruler the timeline shows, resolved once so the ruler canvas and the
@@ -219,9 +219,4 @@ function nonNegativeFinite(value: unknown, name: string): number {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0) throw new RangeError(`${name} must not be negative.`);
 	return number;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

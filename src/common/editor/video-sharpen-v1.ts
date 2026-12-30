@@ -26,7 +26,7 @@ export function normalizeDetailSharpenParamsV1(value: unknown): Readonly<{ amoun
 	const threshold = Object.hasOwn(input, 'threshold') ? field(input, 'threshold', 'detail sharpening parameters') : 0;
 	if (!isFiniteNumber(amount) || amount < 0 || amount > 200) throw new RangeError('Detail sharpening amount requires0 through200.');
 	if (typeof threshold !== 'number' || !isSafeIntegerInRange(threshold, 0, 255)) throw new RangeError('Detail sharpening threshold requires0 through255 integers.');
-	return Object.freeze({ amount: Object.is(amount, -0) ? 0 : amount, threshold: Object.is(threshold, -0) ? 0 : threshold });
+	return Object.freeze({ amount: amount === 0 ? 0 : amount, threshold: threshold === 0 ? 0 : threshold });
 }
 
 export function normalizeDetailSharpenEffectV1(value: unknown) {

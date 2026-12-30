@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireSafeInteger } from '../foundation/safe-integer-range.ts';
+
 export interface Rational { readonly num: number; readonly den: number }
 export type RationalInput = Rational | number;
 
@@ -175,8 +177,7 @@ export function finiteNumber(value: number, name: string): number {
 }
 
 export function safeInteger(value: number, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return value;
+	return requireSafeInteger(value, name);
 }
 
 export function positiveSafeInteger(value: number, name: string): number {

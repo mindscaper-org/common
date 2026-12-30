@@ -23,6 +23,7 @@ import {
 	type VideoKeyframeWebCodecsEncode,
 } from './video-keyframe-webcodecs-execution.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export { VideoKeyframeEncoderExitError } from './video-keyframe-encoder-execution.ts';
 
@@ -375,7 +376,7 @@ function validateInputStream(
 }
 
 function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }
 
@@ -466,10 +467,4 @@ function requireFunction(value: object, key: string, name: string): void {
 	if (typeof dataProperty(value, key, name) !== 'function') {
 		throw new TypeError(`${name}.${key} must be a function.`);
 	}
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

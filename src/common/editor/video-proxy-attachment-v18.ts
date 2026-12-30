@@ -5,7 +5,7 @@ import {
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_PROXY_MAXIMUM_BODY_BYTES = 512 * 1024 * 1024;
 
@@ -210,13 +210,6 @@ function boundedIdentifier(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a printable pathless identifier of at most 128 characters.`);
 	}
 	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function assertBoundaryCount(frameCount: number, boundaryCount: number): void {

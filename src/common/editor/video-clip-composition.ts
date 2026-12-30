@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
@@ -193,10 +192,6 @@ function normalizeTransform(value: unknown, name: string): VideoClipCompositionT
 			field(transform, 'flipVertical', name), `${name}.flipVertical`,
 		),
 	});
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function boundedNumber(value: unknown, name: string, minimum: number, maximum: number): number {

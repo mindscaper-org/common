@@ -3,6 +3,7 @@
 import { confirmFileSizeWarning, FileSizeWarningRequiredError, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export const BROWSER_EXPORT_BLOB_MAXIMUM_BYTES = 512 * 1024 * 1024;
 
@@ -177,7 +178,7 @@ function validatePath(path: string): void {
 }
 
 function assertReady(options: BoundedFfmpegOutputOptions): void {
-	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }
 
@@ -185,10 +186,4 @@ function signalOptions(
 	signal: AbortSignal | null | undefined,
 ): Readonly<{ signal?: AbortSignal }> | undefined {
 	return signal ? { signal } : undefined;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

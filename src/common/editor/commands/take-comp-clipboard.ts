@@ -12,6 +12,9 @@ import {
 import type { AudioEditorClipboard, CommandObject } from './protocol.ts';
 import { takeGroupsAfterInsert, type TakeGraphInsertion } from './take-graph-range-edit.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../../foundation/safe-integer-range.ts';
+import { compareCodeUnits } from '../code-unit-order.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -436,7 +439,7 @@ function scaledTakeBoundaries(
 		group.startOffsetFrame, group.endOffsetFrame,
 		...group.takes.flatMap(({ startOffsetFrame, endOffsetFrame }) => [startOffsetFrame, endOffsetFrame]),
 		...group.compRegions.flatMap(({ startOffsetFrame, endOffsetFrame }) => [startOffsetFrame, endOffsetFrame]),
-	])].sort((left, right) => left - right);
+	])].sort(compareNumbersAscending);
 	const scaled = new Map<number, number>();
 	let previous = -1;
 	for (const offset of offsets) {
@@ -502,15 +505,10 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || (value as number) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return value as number;
-}
-
 function nullRecord(): Record<string, string> {
 	return Object.create(null) as Record<string, string>;
 }
 
 function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
+	return compareCodeUnits(left, right);
 }

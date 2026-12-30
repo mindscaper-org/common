@@ -183,7 +183,7 @@ export function quantizeAutomationValueV21(
 		+ Math.round((clamped - descriptor.minimum) / descriptor.step) * descriptor.step;
 	const bounded = Math.max(descriptor.minimum, Math.min(descriptor.maximum, stepped));
 	const canonical = Number.parseFloat(bounded.toPrecision(15));
-	return Object.is(canonical, -0) ? 0 : canonical;
+	return canonical === 0 ? 0 : canonical;
 }
 
 /** Map a native parameter value to bottom=0/top=1 display coordinates. */

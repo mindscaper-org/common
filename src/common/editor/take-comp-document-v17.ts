@@ -11,6 +11,7 @@ import {
 	type TakeId,
 	type TakeLaneId,
 } from './take-comp-domain.ts';
+import { compareCodeUnits as compareText } from './code-unit-order.ts';
 
 export interface TakeCompDocumentTake extends TakeCompTake {
 	readonly sourceId: string;
@@ -299,8 +300,4 @@ function equivalentData(left: unknown, right: unknown): boolean {
 	const leftKeys = Object.keys(left);
 	return leftKeys.length === Object.keys(right).length
 		&& leftKeys.every((key) => Object.hasOwn(right, key) && equalOwnValue(key));
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }

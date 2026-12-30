@@ -157,5 +157,5 @@ function finite(value: unknown): number {
 	if (!isFiniteNumber(value)) {
 		throw new RangeError('A parameter automation control value must be finite.');
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

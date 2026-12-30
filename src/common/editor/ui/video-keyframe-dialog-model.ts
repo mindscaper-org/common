@@ -2,9 +2,8 @@
 
 import { createSetVideoKeyframesCommand } from '../commands/factories.ts';
 import {
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../../foundation/closed-domain-value.ts';
 import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from '../edit-blocking.ts';
 import type { InterpolationShape } from '../interpolation-curve.ts';
@@ -569,8 +568,4 @@ function requiredNumber(value: unknown, name: string): number {
 		throw new TypeError(`${name} must be a finite number without negative zero.`);
 	}
 	return value;
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }

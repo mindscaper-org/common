@@ -2,7 +2,7 @@
 import { projectString } from '../project-validation-primitives.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeIntegerField } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const LINKED_ORIGINAL_BINDING_SCHEMA_VERSION = 2 as const;
@@ -421,13 +421,6 @@ function mediaMimeType(value: unknown, kind: LinkedOriginalKind): string {
 		throw new TypeError(`mimeType must be a canonical ${kind} media type without parameters.`);
 	}
 	return value;
-}
-
-function positiveSafeIntegerField(value: unknown, field: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${field} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function positiveFinite(value: unknown, field: string): number {

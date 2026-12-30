@@ -21,7 +21,7 @@ import {
 	subtractRationals,
 	type Rational,
 } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 // A whole-source-sample boundary recurs at the period of the local map rate, so
 // a candidate further out than this is never the frame the editor asked for.
@@ -184,9 +184,4 @@ function wholeSourceFrame(context: AudioWarpEditContext, value: Rational, timeli
 		throw new RangeError('Audio warp source boundary must be a non-negative safe integer.');
 	}
 	return frame;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }

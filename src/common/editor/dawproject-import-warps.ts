@@ -3,6 +3,7 @@
 import { MAXIMUM_AUDIO_WARP_POINTS, normalizeAudioWarpMap, type AudioWarpMap } from './audio-warp-domain.ts';
 import { rationalFromDouble } from './dawproject-format.ts';
 import type { DawprojectAudioLoop, DawprojectLoopWindow } from './dawproject-import-loops.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export interface Warp {
 	readonly time: number;
@@ -116,7 +117,7 @@ export function collectDawprojectWarpAnchors(warps: readonly Warp[], start: numb
 		for (const content of clocks.contentBreaks) if (from < content && content < to) anchors.add(warpValue(inverse, content));
 	}
 	if (anchors.size > MAXIMUM_AUDIO_WARP_POINTS) return undefined;
-	const mapped = [...anchors].sort((a, b) => a - b).map(time => ({ time: clocks.frameAt(time),
+	const mapped = [...anchors].sort(compareNumbersAscending).map(time => ({ time: clocks.frameAt(time),
 		contentTime: clocks.contentSeconds(warpValue(warps, time)) }));
 	if (mapped.some((point, index) => {
 		const previous = mapped[index - 1];

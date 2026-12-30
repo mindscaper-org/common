@@ -6,6 +6,8 @@ import {
 	type SourceProvenanceExtensionsV1,
 } from './source-provenance-extensions.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { compareCodeUnits } from './code-unit-order.ts';
 
 export {
 	SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
@@ -389,7 +391,7 @@ function metadataValue(
 	}
 	if (typeof value === 'number') {
 		if (!Number.isFinite(value)) throw new TypeError(`${name} must contain only finite numbers.`);
-		return Object.is(value, -0) ? 0 : value;
+		return value === 0 ? 0 : value;
 	}
 	if (value instanceof Date) return canonicalTimestamp(value.toISOString(), name);
 	if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
@@ -516,13 +518,6 @@ function httpsUrl(value: unknown, name: string): string {
 	return parsed.href;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
 function positiveSafeInteger(value: unknown, name: string): number {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
@@ -541,5 +536,5 @@ function enumeration<Value extends string>(
 }
 
 function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
+	return compareCodeUnits(left, right);
 }

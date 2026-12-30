@@ -20,6 +20,7 @@ import {
 } from './external-ffmpeg-video-process.js';
 import { shouldDetachProcessTree } from './process-tree-termination.js';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 export interface ExternalFfmpegVideoCanaryInspectionRequest {
 	readonly format: DesktopVideoCodecFormat;
@@ -247,7 +248,7 @@ function assertExactCodecTuple(
 	const pixelFormat = format === 'cineform' ? 'yuv422p10le' : 'yuv420p';
 	const video = streams.filter((stream) => stream.codecType === 'video');
 	const audio = streams.filter((stream) => stream.codecType === 'audio');
-	const indices = streams.map((stream) => stream.index).sort((left, right) => left - right);
+	const indices = streams.map((stream) => stream.index).sort(compareNumbersAscending);
 	if (indices[0] !== 0 || (!pictureOnly && indices[1] !== 1)
 		|| video.length !== 1 || audio.length !== (pictureOnly ? 0 : 1)
 		|| video[0]?.codecName !== expected.video

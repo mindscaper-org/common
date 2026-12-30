@@ -2,6 +2,7 @@
 
 import { readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 type Data = Record<string, unknown>;
 export const SESSION_SNAPSHOT_LIMIT = 64;
@@ -142,7 +143,7 @@ function* snapshotProjectStates(projectValue: unknown): Generator<SnapshotProjec
 		positions.set(id, positions.has(id) ? -1 : position);
 	}
 	for (const snapshot of snapshots) {
-		const ordered = snapshot.sourceIds.map(id => positions.get(id) ?? -1).sort((a, b) => a - b);
+		const ordered = snapshot.sourceIds.map(id => positions.get(id) ?? -1).sort(compareNumbersAscending);
 		if (ordered[0] === -1) throw new ReferenceError('A snapshot references missing or ambiguous source media.');
 		yield makeSnapshotProjectState(project, snapshot, ordered.map(position => project.sources[position]!));
 	}

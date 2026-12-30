@@ -20,7 +20,7 @@ export const TEXTURE_VIDEO_EFFECT_DEFINITION_V1=Object.freeze({type:TEXTURE_EFFE
 export function normalizeTextureParamsV1(value:unknown):Readonly<{amount:number}>{
 	const input=record(value===undefined?{}:value,'texture parameters',['amount'],[]),amount=Object.hasOwn(input,'amount')?field(input,'amount','texture parameters'):0;
 	if(!isFiniteNumber(amount)||amount<-100||amount>100)throw new RangeError('Texture amount requires -100 through 100.');
-	return Object.freeze({amount:Object.is(amount,-0)?0:amount});
+	return Object.freeze({amount:amount === 0 ? 0 : amount});
 }
 export function normalizeTextureEffectV1(value:unknown){
 	const input=record(value,'texture effect',['id','type','enabled','params']),id=field(input,'id','texture effect'),type=field(input,'type','texture effect'),enabled=field(input,'enabled','texture effect');
@@ -46,7 +46,7 @@ export function createTextureEffectV1(value:unknown,createId:()=>string){
 export interface PreparedTextureEffectV1{readonly type:typeof TEXTURE_EFFECT_TYPE_V1;readonly enabled:boolean;readonly neutral:boolean;readonly gainQ8:number}
 const PREPARED=new WeakSet<object>();
 export function prepareTextureEffectV1(value:unknown):Readonly<PreparedTextureEffectV1>{
-	const {type,enabled,params}=normalizeTextureEffectV1(value),gain=Math.round(params.amount*256/100),gainQ8=Object.is(gain,-0)?0:gain;
+	const {type,enabled,params}=normalizeTextureEffectV1(value),gain=Math.round(params.amount*256/100),gainQ8=gain === 0 ? 0 : gain;
 	const prepared=Object.freeze({type,enabled,neutral:gainQ8===0,gainQ8});PREPARED.add(prepared);return prepared;
 }
 export function textureLumaByteV1(red:number,green:number,blue:number):number{return Math.floor((54*red+183*green+19*blue+128)/256);}

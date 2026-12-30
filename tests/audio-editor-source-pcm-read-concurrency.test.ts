@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createSourcePcmReadSession, SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME } from '../src/common/editor/storage/source-pcm-read-session.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 function fixture(maximumConcurrentReads = 2) {
 	const pending = new Map<number, Readonly<{ resolve(): void; reject(error: unknown): void }>>();
@@ -81,7 +82,7 @@ test('one concurrent packet cancellation leaves its peer and later requests usab
 	await cancelled;
 	const third = f.session.chunk(2);
 	await turn();
-	assert.deepEqual([...f.started].sort((left, right) => left - right), [0, 1, 2]);
+	assert.deepEqual([...f.started].sort(compareNumbersAscending), [0, 1, 2]);
 	f.finish(1);
 	f.finish(2);
 	assert.deepEqual((await Promise.all([second, third])).map(chunk => chunk.index), [1, 2]);

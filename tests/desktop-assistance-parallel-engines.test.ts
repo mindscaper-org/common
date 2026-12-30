@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { readCommonWorkflow } from './helpers/workflow-jobs.js';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 interface Step { id?: string; name?: string; uses?: string; run?: string; if?: string; with?: Record<string, unknown>; env?: Record<string, string> }
 interface Job { uses?: string; needs?: string | string[]; if?: string; 'runs-on'?: string; steps?: Step[];
@@ -61,7 +62,7 @@ test('Windows ARM engine cache restores exact recipe inputs and saves only fresh
 	const save = steps.find(step => step.uses?.startsWith('actions/cache/save@'));
 	assert.ok(key && restore && build && upload && save);
 	const indices = [key, restore, build, upload, save].map(step => steps.indexOf(step));
-	assert.deepEqual(indices, [...indices].sort((left, right) => left - right));
+	assert.deepEqual(indices, [...indices].sort(compareNumbersAscending));
 	assert.match(key.env?.ENGINE_BUILD_INPUTS ?? '', /hashFiles\(.*desktop-assistance-vulkan-sources\.json.*desktop-assistance-(?:llama|whisper)-\*/su);
 	assert.doesNotMatch(key.env?.ENGINE_BUILD_INPUTS ?? '', /github\.sha/u);
 	assert.equal(build.env?.SOUNDSCAPER_ASSISTANCE_ENGINE_BUILD_KEY, '${{ steps.engine-cache-key.outputs.key }}');

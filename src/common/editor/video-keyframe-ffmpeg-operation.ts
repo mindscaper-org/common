@@ -6,6 +6,7 @@ import type {
 	VideoKeyframeFfmpegInputStream,
 } from './video-keyframe-encoder-stream.ts';
 import type { DesktopVideoCodecOperationPlan } from '../../../desktop/desktop-video-codec-operation-contract.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -369,12 +370,6 @@ function inheritedDataFunction(value: unknown, key: string, name: string): (...a
 }
 
 function assertReady(options: VideoKeyframeEncoderOperationOptions): void {
-	if (options.signal?.aborted) throw options.signal.reason ?? abortError();
+	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

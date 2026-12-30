@@ -2,6 +2,7 @@
 
 import { evaluateClipTransitionGainAt } from './audio-clip-transition-gain.ts';
 import type { SesxClip } from './sesx-import.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export interface SesxImportedClip extends Record<string, unknown> {
 	readonly id: string;
@@ -112,9 +113,9 @@ function fragmentEnvelope(clip: SesxImportedClip, offset: number, duration: numb
 		const frame = boundary - offset;
 		if (frame > 0 && frame < duration) frames.add(frame);
 	}
-	const boundaries = [...frames].sort((left, right) => left - right);
+	const boundaries = [...frames].sort(compareNumbersAscending);
 	for (let index = 1; index < boundaries.length; index += 1) subdivide(boundaries[index - 1]!, boundaries[index]!);
-	return [...frames].sort((left, right) => left - right).map((frame) => ({ frame, value: valueAt(frame) }));
+	return [...frames].sort(compareNumbersAscending).map((frame) => ({ frame, value: valueAt(frame) }));
 	function subdivide(left: number, right: number): void {
 		const middle = Math.floor((left + right) / 2);
 		if (middle <= left || middle >= right || frames.size >= 4096) return;

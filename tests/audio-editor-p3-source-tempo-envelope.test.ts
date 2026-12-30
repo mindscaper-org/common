@@ -9,6 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const factor of [.5, 2, 1]) for (const reversed of [false, true]) {
@@ -80,7 +81,7 @@ for (const reversed of [false, true]) for (const trimmed of [false, true]) {
 			startFrame: 20, endFrame: 60 });
 		const after: unknown = controller.project; assert.ok(validateSoundscaperProject(after));
 		const oldBoundaries = [20, 60].map(frame => reversed
-			? (sourceStartFrame + sourceDurationFrames - frame) * 2 : (frame - sourceStartFrame) * 2).sort((a, b) => a - b);
+			? (sourceStartFrame + sourceDurationFrames - frame) * 2 : (frame - sourceStartFrame) * 2).sort(compareNumbersAscending);
 		const first = oldBoundaries[0]!, second = oldBoundaries[1]!;
 		assert.deepEqual(after.clips[0]!.envelope, [
 			{ frame: 0, value: 0 }, { frame: first, value: first / durationFrames },

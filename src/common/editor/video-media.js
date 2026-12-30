@@ -7,6 +7,7 @@ import { mountVideoFrameCaptureElement, releaseVideoFrameCaptureElement } from '
 import { seekVideoFrameForCapture } from './video-frame-capture-seek.ts';
 import { createVideoThumbnailKeyframeSelector } from './video-thumbnail-keyframes.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export const AUDIO_EDITOR_VIDEO_FILE_ACCEPT = 'video/mp4,video/webm,video/matroska,video/x-matroska,.mp4,.m4v,.mkv,.mov,.webm';
 export const AUDIO_EDITOR_VIDEO_THUMBNAIL_INTERVAL_SECONDS = 5;
@@ -257,7 +258,7 @@ function createCaptureAbortScope(signals) {
 
 function waitForCaptureTurn(predecessor, signal) {
 	if (!signal) return predecessor;
-	if (signal.aborted) return Promise.reject(abortError());
+	if (signal.aborted) return Promise.reject(createAbortError('The operation was aborted.'));
 	return new Promise((resolve, reject) => {
 		let settled = false;
 		const finish = (complete) => {
@@ -266,7 +267,7 @@ function waitForCaptureTurn(predecessor, signal) {
 			signal.removeEventListener?.('abort', onAbort);
 			complete();
 		};
-		const onAbort = () => finish(() => reject(abortError()));
+		const onAbort = () => finish(() => reject(createAbortError('The operation was aborted.')));
 		signal.addEventListener?.('abort', onAbort, { once: true });
 		if (signal.aborted) {
 			onAbort();
@@ -280,12 +281,12 @@ function waitForCaptureTurn(predecessor, signal) {
 }
 
 function throwIfCaptureAborted(signal) {
-	if (signal?.aborted) throw abortError();
+	if (signal?.aborted) throw createAbortError('The operation was aborted.');
 }
 
 function waitForMediaEvent(media, successEvent, options = {}) {
 	const signal = options.signal;
-	if (signal?.aborted) return Promise.reject(abortError());
+	if (signal?.aborted) return Promise.reject(createAbortError('The operation was aborted.'));
 	return new Promise((resolve, reject) => {
 		let timeout = 0;
 		const cleanup = () => {
@@ -304,7 +305,7 @@ function waitForMediaEvent(media, successEvent, options = {}) {
 		};
 		const onAbort = () => {
 			cleanup();
-			reject(abortError());
+			reject(createAbortError('The operation was aborted.'));
 		};
 		media.addEventListener?.(successEvent, onSuccess, { once: true });
 		media.addEventListener?.('error', onError, { once: true });
@@ -350,10 +351,4 @@ function positiveInteger(value, name) {
 	const number = Math.round(Number(value));
 	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive integer.`);
 	return number;
-}
-
-function abortError() {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

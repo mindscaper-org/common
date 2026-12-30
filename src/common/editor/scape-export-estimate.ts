@@ -3,6 +3,7 @@
 import { SCAPE_ARCHIVE_LIMITS } from '../scape/archive-limits.ts';
 import { maximumScapeStoreCentralDirectoryBytes } from '../scape/archive-zip-profile.ts';
 import { SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES } from './scape-blob-budget.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export { SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES } from './scape-blob-budget.ts';
 
@@ -55,13 +56,6 @@ export function resolveScapeBlobMaximumBytes(value: unknown): number {
 		? SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES
 		: positiveSafeInteger(value, 'Scape final Blob maximum bytes');
 	return maximum;
-}
-
-function positiveSafeInteger(value: unknown, field: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${field} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, field: string): number {

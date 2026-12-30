@@ -5,6 +5,7 @@
 import type { AssistanceSelectionFence } from '../../../../assistance/proposal-session.ts';
 import { sequenceFrameBoundarySample } from '../../../../sequence-frame-navigation.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { compareNumbersAscending } from '../../../../../foundation/number-order.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -88,7 +89,7 @@ export function readLocalAssistanceSelectedVideoShotAnchorFrames(
 		}
 		frames.push(sourceFrame);
 	}
-	frames.sort((left, right) => left - right);
+	frames.sort(compareNumbersAscending);
 	if (new Set(frames).size !== frames.length) {
 		throw new RangeError('Accepted assistance shot anchors must remain unique.');
 	}

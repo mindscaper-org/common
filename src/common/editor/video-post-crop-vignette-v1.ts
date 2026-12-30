@@ -30,7 +30,7 @@ export function normalizePostCropVignetteParamsV1(value: unknown): PostCropVigne
 	for (const key of keys as (keyof typeof DEFAULTS)[]) {
 		const next = Object.hasOwn(input,key) ? field(input,key,'post-crop vignette parameters') : DEFAULTS[key];
 		if (!isFiniteNumber(next) || next < (signed(key) ? -100 : 0) || next > 100) throw new RangeError('Post-crop vignette parameters exceed their finite bounds.');
-		result[key] = Object.is(next,-0) ? 0 : next;
+		result[key] = next === 0 ? 0 : next;
 	}
 	return Object.freeze(result);
 }

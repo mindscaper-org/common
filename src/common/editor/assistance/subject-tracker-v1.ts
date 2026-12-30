@@ -8,6 +8,7 @@ import type {
 } from './reframe-planner-v1.ts';
 import { ASSISTANCE_VISUAL_MAXIMUM_SOURCE_DIMENSION } from './visual-frame-pack-v2.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { compareCodeUnits as compareText } from '../code-unit-order.ts';
 
 export const ASSISTANCE_SUBJECT_TRACKING_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_SUBJECT_TRACKING_SAMPLES_PER_SECOND = 2 as const;
@@ -402,10 +403,6 @@ function compareDetection(left: NormalizedDetection, right: NormalizedDetection)
 
 function compareTrack(left: ActiveTrack, right: ActiveTrack): number {
 	return left.ordinal - right.ordinal;
-}
-
-function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function normalizedBox(value: unknown, label: string): AssistanceReframeNormalizedBoxV1 {

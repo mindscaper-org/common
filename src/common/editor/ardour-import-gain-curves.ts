@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { InterchangeAutomationPoint } from './interchange-automation.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export interface ArdourGainFactor { readonly gain: number; readonly points: readonly InterchangeAutomationPoint[] }
 
@@ -20,7 +21,7 @@ export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): r
 	}
 	if (!positions.size) return null;
 	const valueAt = (frame: number) => curves.reduce((gain, curve) => gain * evaluate(curve, frame), 1);
-	const sorted = [...positions].sort((a, b) => a - b), output: InterchangeAutomationPoint[] = [];
+	const sorted = [...positions].sort(compareNumbersAscending), output: InterchangeAutomationPoint[] = [];
 	const append = (frame: number) => {
 		const value = valueAt(frame);
 		if (!Number.isFinite(value)) throw new RangeError('Ardour composed gain must be finite.');

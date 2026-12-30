@@ -35,6 +35,7 @@ import {
 	linkedVideoOriginalGenerationToken,
 	rememberLinkedVideoOriginalGeneration,
 } from '../clip-video/linked-video-original-generation.ts';
+import { createAbortError } from '../../../foundation/abort-error.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -138,18 +139,18 @@ export function createVideoProxyOriginalObserver(
 			blob,
 			fingerprint,
 			assertCurrent() {
-				if (released) throw abortError('The original video lease was released.');
+				if (released) throw createAbortError('The original video lease was released.');
 				// Re-read rather than re-check what was captured: the point is to
 				// notice that the project moved, not to agree with itself.
 				const current = requireVideoSource(getProject(), projectId, sourceId);
 				const key = String(current.storageKey ?? current.id);
 				if (key !== fingerprint.storageKey || String(current.contentSha256) !== fingerprint.sha256) {
-					throw abortError(`The original video for source ${sourceId} changed.`);
+					throw createAbortError(`The original video for source ${sourceId} changed.`);
 				}
 				if (fingerprint.authority === 'linked'
 					&& currentLinkedVideoOriginalGeneration(store, projectId, sourceId)
 						!== fingerprint.generationToken) {
-					throw abortError(`The original video for source ${sourceId} changed.`);
+					throw createAbortError(`The original video for source ${sourceId} changed.`);
 				}
 			},
 			release() {
@@ -172,10 +173,10 @@ function requireVideoSource(
 		| Readonly<{ id?: unknown; sources?: readonly VideoProxyOriginalSource[] }>
 		| null;
 	if (!record || String(record.id) !== projectId) {
-		throw abortError(`Project ${projectId} is no longer open.`);
+		throw createAbortError(`Project ${projectId} is no longer open.`);
 	}
 	const source = (record.sources ?? []).find((candidate) => candidate?.id === sourceId);
-	if (!source) throw abortError(`Source ${sourceId} is no longer in project ${projectId}.`);
+	if (!source) throw createAbortError(`Source ${sourceId} is no longer in project ${projectId}.`);
 	if (source.kind !== 'video') {
 		throw new TypeError(`Source ${sourceId} is not a video source.`);
 	}
@@ -190,10 +191,10 @@ function assertRequestedIdentity(
 	// already moved, the observation is stale before it starts.
 	const storageKey = String(source.storageKey ?? source.id);
 	if (request.storageKey && request.storageKey !== storageKey) {
-		throw abortError(`Source ${source.id} no longer stores its media at ${request.storageKey}.`);
+		throw createAbortError(`Source ${source.id} no longer stores its media at ${request.storageKey}.`);
 	}
 	if (request.contentSha256 && request.contentSha256 !== String(source.contentSha256)) {
-		throw abortError(`Source ${source.id} no longer has content ${request.contentSha256}.`);
+		throw createAbortError(`Source ${source.id} no longer has content ${request.contentSha256}.`);
 	}
 }
 
@@ -209,11 +210,5 @@ function signalOptions(signal: AbortSignal | undefined) {
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError('The operation was aborted.');
-}
-
-function abortError(message: string): Error {
-	return typeof DOMException === 'function'
-		? new DOMException(message, 'AbortError')
-		: Object.assign(new Error(message), { name: 'AbortError' });
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }

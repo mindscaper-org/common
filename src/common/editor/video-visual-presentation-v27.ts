@@ -2,9 +2,8 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import {
 	normalizeVideoColorGradeV1,
@@ -153,10 +152,6 @@ function assertUnique(values: readonly string[], name: string): void {
 	}
 }
 
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
-}
-
 function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
@@ -185,7 +180,7 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function safeName(value: unknown): string {

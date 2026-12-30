@@ -8,7 +8,7 @@ import { publishedCopyFor } from '../../../shared/presentation-localization.ts';
 import { scaleSampleFrame } from '../../../../timeline-time.ts';
 import { admitAudioImportChannelCount } from '../audio-import-channel-admission.ts';
 import { maintainedAiffMimeType } from '../aiff-file-identity.ts';
-import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../../../foundation/safe-integer-range.ts';
 import { arrayOrEmpty } from '../../../../../foundation/array-admission.ts';
 
 type LegacyPort = (...args: any[]) => any;
@@ -285,13 +285,6 @@ function pcmMetadataDescriptorMarkers(value: unknown): readonly unknown[] {
 	if (!value || typeof value !== 'object') return [];
 	const markers = (value as LinkedPcmDescriptor).markers;
 	return arrayOrEmpty(markers);
-}
-
-function positiveSafeInteger(value: unknown, label: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${label} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function requiredIdentity(value: unknown, label: string): string {

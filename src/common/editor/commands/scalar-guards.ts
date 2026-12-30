@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../../foundation/safe-integer-range.ts';
+
 /**
  * The safe-integer guards the timeline command modules validate their
  * deserialized payloads through.
@@ -23,15 +25,9 @@ export function safeInteger(value: unknown, name: string): number {
 }
 
 export function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
+	return requireNonNegativeSafeInteger(value, name, true);
 }
 
 export function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
+	return requirePositiveSafeInteger(value, name);
 }

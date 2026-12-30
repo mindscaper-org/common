@@ -6,7 +6,7 @@ import {
 } from './project-validation-budget.ts';
 import { normalizeVideoKeyframeCurves } from './video-keyframe-curves.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export class VideoKeyframeExportUnavailableError extends Error {
@@ -83,12 +83,5 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 
 function nonEmptyString(value: unknown, name: string): string {
 	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
-	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
 	return value;
 }

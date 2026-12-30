@@ -12,6 +12,7 @@ import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../../../i18n/editor-soundscaper
 import { resolveEditorCopyScope } from '../../../i18n/editor-copy-scope.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type RoutingLayoutNodeKind = 'track' | MixerNodeKindV21 | 'master' | 'output' | 'vca';
@@ -254,7 +255,7 @@ function controlPath(source: RoutingLayoutNode, destination: RoutingLayoutNode):
 function predecessorMedian(predecessors: readonly string[] | undefined, order: ReadonlyMap<string, number>): number {
 	if (!predecessors?.length) return Number.MAX_SAFE_INTEGER;
 	if (predecessors.length === 1) return order.get(predecessors[0]!) ?? 0;
-	const values = predecessors.map(key => order.get(key) ?? 0).sort((left, right) => left - right);
+	const values = predecessors.map(key => order.get(key) ?? 0).sort(compareNumbersAscending);
 	const middle = Math.floor(values.length / 2);
 	return values.length % 2 === 0 ? (values[middle - 1]! + values[middle]!) / 2 : values[middle]!;
 }

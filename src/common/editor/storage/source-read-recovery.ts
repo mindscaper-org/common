@@ -2,7 +2,7 @@
 
 import { PcmStorageCorruptionError } from '../wavpack/pcm.js';
 import { opfsNativeExceptionName } from './opfs-sync-worker-protocol.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
 
 /** A transport failure, distinct from a changed identity or invalid media bytes. */
 export class SourceReadConnectionError extends Error {
@@ -131,11 +131,6 @@ function wait(milliseconds: number, signal?: AbortSignal): Promise<void> {
 		const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, milliseconds);
 		signal?.addEventListener('abort', abort, { once: true });
 	});
-}
-
-function positiveInteger(value: number, label: string): number {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} must be a positive safe integer.`);
-	return value;
 }
 
 function defaultLog(message: string): void { globalThis.console?.info(message); }

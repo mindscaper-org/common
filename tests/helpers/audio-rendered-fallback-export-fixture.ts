@@ -22,6 +22,7 @@ import {
 	createAudioTrack,
 } from '../../src/common/editor/project-media-factory.ts';
 import { inspectWavLayout } from '../../src/common/editor/wav.js';
+import { compareNumbersAscending } from '../../src/common/foundation/number-order.ts';
 
 const CANONICAL_SOURCE_ID = 'canonical-audio';
 const FALLBACK_SOURCE_ID = 'fallback-audio';
@@ -488,5 +489,5 @@ export function assertGlobalCachesUnchanged(fixture: ReturnType<typeof createFix
 export function assertOrder(events: readonly string[], expected: readonly string[]): void {
 	const positions = expected.map((event) => events.indexOf(event));
 	assert.equal(positions.every((position) => position >= 0), true, `missing workflow event: ${String(events)}`);
-	assert.deepEqual([...positions].sort((left, right) => left - right), positions, `workflow order: ${String(events)}`);
+	assert.deepEqual([...positions].sort(compareNumbersAscending), positions, `workflow order: ${String(events)}`);
 }

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { compareNumbersAscending } from '../foundation/number-order.ts';
+
 export interface MaskCoordinate { readonly x: number; readonly y: number }
 export interface CubicMaskPoint {
 	readonly position: MaskCoordinate;
@@ -107,5 +109,5 @@ function monotoneCuts(a: number, b: number, c: number, d: number): readonly numb
 			if (q !== 0) roots.push(q / quadratic, constant / q);
 		}
 	}
-	return [0, ...new Set(roots.filter(value => value > 0 && value < 1).sort((left, right) => left - right)), 1];
+	return [0, ...new Set(roots.filter(value => value > 0 && value < 1).sort(compareNumbersAscending)), 1];
 }

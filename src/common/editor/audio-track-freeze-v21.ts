@@ -4,9 +4,8 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { normalizeAutomationLaneV21, type AutomationLaneV21 } from './automation-lane-v21.ts';
 import { canonicalParameterAddressKey } from './parameter-address.ts';
@@ -433,10 +432,6 @@ function canonicalJson(value: unknown): string {
 
 function hashCanonical(value: unknown): string {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(canonicalJson(value))));
-}
-
-function field(record: ClosedDomainRecord, name: string, label: string): unknown {
-	return readClosedDomainField(record, name, label);
 }
 
 function digest(value: unknown, name: string): string {

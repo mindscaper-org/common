@@ -49,7 +49,7 @@ export function normalizeColorWheelsParamsV1(value: unknown): ColorWheelsParamsV
 		if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 			throw new RangeError(`Color wheel ${key} is outside its numeric bound.`);
 		}
-		output[key] = Object.is(value, -0) ? 0 : value;
+		output[key] = value === 0 ? 0 : value;
 	}
 	return Object.freeze(output);
 }

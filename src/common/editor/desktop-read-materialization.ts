@@ -3,6 +3,7 @@
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
 import { readSourceWithRecovery, SourceReadConnectionError } from './storage/source-read-recovery.ts';
 import { formatFileFailure, withFormatFileFailure } from './format-file-failure.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 /** Compatibility name for the default threshold; main-approved reads supply their exact larger bound. */
 export const DESKTOP_READ_HARD_LIMIT_BYTES = 512 * 1024 * 1024;
@@ -152,13 +153,6 @@ function assertOptions(
 		|| typeof signal.removeEventListener !== 'function') {
 		throw new TypeError('Desktop read materialization requires an AbortSignal.');
 	}
-}
-
-function nonNegativeSafeInteger(value: number, label: string): number {
-	if (!Number.isSafeInteger(value) || value < 0) {
-		throw new RangeError(`${label} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function parseContentLength(headers: Pick<Headers, 'get'>): number {

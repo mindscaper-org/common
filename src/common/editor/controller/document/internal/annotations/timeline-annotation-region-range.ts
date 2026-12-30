@@ -2,7 +2,7 @@
 
 import { resolveSelectionRange } from '../../../../selection-range.ts';
 import type { RuntimeClipProject } from '../../../../runtime-clip-projection.ts';
-import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger } from '../../../../../foundation/safe-integer-range.ts';
 
 interface RegionRange { readonly startFrame: number; readonly endFrame: number }
 interface RegionProject extends RuntimeClipProject { readonly selection: RegionRange }
@@ -18,8 +18,5 @@ export function resolveTimelineAnnotationRegionRange(project: RegionProject, req
 }
 
 export function timelineFrame(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
+	return requireNonNegativeSafeInteger(value, name);
 }

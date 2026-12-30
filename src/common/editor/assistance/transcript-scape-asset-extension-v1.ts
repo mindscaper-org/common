@@ -33,6 +33,7 @@ import {
 	type AssistanceTranscript,
 	type TranscriptDraft,
 } from './transcript.ts';
+import { requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
 
 export const ASSISTANCE_TRANSCRIPT_SCAPE_KIND_V1 = 'assistance-transcript';
 export const ASSISTANCE_TRANSCRIPT_SCAPE_ENCODING_V1 = 'canonical-json-v1';
@@ -566,9 +567,4 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }

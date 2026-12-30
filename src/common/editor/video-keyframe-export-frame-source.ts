@@ -34,7 +34,7 @@ import {
 	isRuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 
 interface ExportProject extends Readonly<Record<string, unknown>> {
@@ -443,13 +443,6 @@ function optionalFunction(
 	const candidate = dataProperty(value, key, name);
 	if (typeof candidate !== 'function') throw new TypeError(`${name}.${key} must be a function.`);
 	return candidate as (...args: unknown[]) => unknown;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

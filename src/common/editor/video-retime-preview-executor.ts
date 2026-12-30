@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { VideoRetimeFrameDescriptor } from './video-retime-frame-dispatch.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 const MAXIMUM_EXACT_BITS = 4_096;
 const MODES = new Set([
@@ -547,11 +548,6 @@ function presentFunction(value: unknown): VideoRetimePreviewMediaPort['present']
 function presentedFunction(value: unknown): (descriptor: VideoRetimeFrameDescriptor) => void {
 	if (typeof value !== 'function') throw new TypeError('Video retime preview onPresented must be a function.');
 	return value as (descriptor: VideoRetimeFrameDescriptor) => void;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
 }
 
 function greatestCommonDivisor(left: bigint, right: bigint): bigint {

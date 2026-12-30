@@ -5,6 +5,7 @@ import {
 	MediaAssetLifecycleCoordinator,
 	type MediaAssetLifecycleRegistration,
 } from './media-asset-lifecycle-coordinator.ts';
+import { createAbortError } from '../../foundation/abort-error.ts';
 
 type MediaAssetWriteSettlement =
 	| Readonly<{ ok: true }>
@@ -36,7 +37,7 @@ export class MediaAssetWriteAdmission {
 		this.#settled = new Promise<MediaAssetWriteSettlement>((resolve) => { settle = resolve; });
 		this.#settle = settle;
 		this.#registration.attachAbort(async () => {
-			this.#maintenanceReason ??= maintenanceAbortReason();
+			this.#maintenanceReason ??= createAbortError('Media storage maintenance cancelled writer admission.');
 			this.#controller.abort(this.#maintenanceReason);
 			const settlement = await this.#settled;
 			if (!settlement.ok) throw settlement.error;
@@ -58,7 +59,7 @@ export class MediaAssetWriteAdmission {
 	throwIfCancelled(): void {
 		if (!this.signal.aborted) return;
 		if (this.signal.reason !== undefined) throw this.signal.reason;
-		throw this.#maintenanceReason ?? maintenanceAbortReason();
+		throw this.#maintenanceReason ?? createAbortError('Media storage maintenance cancelled writer admission.');
 	}
 
 	complete(): void { this.#finish({ ok: true }); }
@@ -76,13 +77,4 @@ export class MediaAssetWriteAdmission {
 	}
 
 	release(): void { this.#registration.release(); }
-}
-
-function maintenanceAbortReason(): Error {
-	if (typeof DOMException === 'function') {
-		return new DOMException('Media storage maintenance cancelled writer admission.', 'AbortError');
-	}
-	const error = new Error('Media storage maintenance cancelled writer admission.');
-	error.name = 'AbortError';
-	return error;
 }

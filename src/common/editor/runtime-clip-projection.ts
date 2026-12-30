@@ -16,6 +16,7 @@ import {
 	type RuntimeTimelineAnnotationProject,
 	type RuntimeTimelineAnnotationProjection,
 } from './runtime-timeline-annotation-projection.ts';
+import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 
 export const RUNTIME_CLIP_PROJECTION_VERSION = 2;
 
@@ -474,11 +475,6 @@ function safeAdd(left: number, right: number, name: string): number {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer domain.`);
 	return result;
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return value as number;
 }
 
 function nonNegativeSafeInteger(value: unknown, name: string): number {

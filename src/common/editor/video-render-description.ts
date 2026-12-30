@@ -11,7 +11,7 @@ import {
 	type VideoClipComposition,
 } from './video-clip-composition.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger as positiveInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Positive, integer dimensions after source rotation and pixel-aspect reconciliation. */
@@ -186,13 +186,6 @@ function requestRecord(value: VideoRenderDescriptionRequest): VideoRenderDescrip
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
 function unitInterval(value: unknown, name: string): number {
 	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be a finite number from 0 through 1.`);
@@ -202,7 +195,7 @@ function unitInterval(value: unknown, name: string): number {
 
 /** Collapse negative zero, which has no stable JSON representation. */
 function canonicalCoefficient(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function rotationComponents(degrees: number): Readonly<{ cosine: number; sine: number }> {

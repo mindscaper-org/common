@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { createAbortError } from '../foundation/abort-error.ts';
+
 /**
  * A leased FFmpeg runtime that works on files and reports what it logged.
  *
@@ -74,10 +76,10 @@ export function runFfmpegMediaFileOperation<Output>(
 		throw new TypeError('An FFmpeg media file operation requires a callback.');
 	}
 	const signal = options.signal;
-	if (signal?.aborted) return Promise.reject(signal.reason ?? abortError());
+	if (signal?.aborted) return Promise.reject(signal.reason ?? createAbortError('The operation was aborted.'));
 	const prefix = String(options.prefix || 'editor-media');
 	return host.run(async (instance) => {
-		if (signal?.aborted) throw signal.reason ?? abortError();
+		if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 		const logs: string[] = [];
 		const handleLog = ({ message = '' }: { message?: string }) => {
 			if (typeof message === 'string') logs.push(message);
@@ -125,16 +127,10 @@ export function runFfmpegMediaFileOperation<Output>(
 			try { instance.off('log', handleLog); } catch { /* the runtime may be gone */ }
 		}
 	}, () => {
-		if (signal?.aborted) throw signal.reason ?? abortError();
+		if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	});
 }
 
 function signalOptions(signal: AbortSignal | undefined) {
 	return signal ? { signal } : undefined;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

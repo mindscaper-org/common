@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { requirePositiveSafeInteger } from '../foundation/safe-integer-range.ts';
+
 /** Shared inert-record operations for project-feature playback projections. */
 export type RecordValue = Readonly<Record<string, unknown>>;
 
 export function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
+	return requirePositiveSafeInteger(value, name);
 }
 
 export function canonicalString(value: unknown, name: string): string {

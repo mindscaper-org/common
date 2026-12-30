@@ -16,6 +16,7 @@ import {
 import type { DerivativeCacheRecord } from './derivative-cache-policy.ts';
 import { isMediaContentSha256 } from './media-content-provenance.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 
 export const TRANSIENT_ANALYSIS_DERIVATIVE_BINDING_VERSION = 1;
 export const TRANSIENT_ANALYSIS_CACHE_RECORD_VERSION = 1;
@@ -443,20 +444,13 @@ function finiteStrength(value: unknown, index: number): number {
 	if (Math.round(value * 1_000_000) / 1_000_000 !== value) {
 		throw new RangeError(`Transient analysis point ${index} strength is not canonically quantized.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function nonEmptyString(value: unknown, message: string): string {
 	const text = typeof value === 'string' ? value.trim() : '';
 	if (!text) throw new TypeError(message);
 	return text;
-}
-
-function positiveSafeInteger(value: unknown, field: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 1) {
-		throw new RangeError(`${field} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function nonNegativeSafeInteger(value: unknown, field: string): number {

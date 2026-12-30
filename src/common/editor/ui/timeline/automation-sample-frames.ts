@@ -2,6 +2,7 @@
 
 import type { AutomationLaneV21 } from '../../automation-lane-v21.ts';
 import type { ParameterDescriptor } from '../../parameter-address.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 /** Straight curves need anchors only; musical curves keep authoritative dense sampling. */
 export function automationSampleFrames(options: Readonly<{
@@ -14,14 +15,14 @@ export function automationSampleFrames(options: Readonly<{
 	pixelsPerFrame: number;
 	yAtFrame: (frame: number) => number;
 }>): number[] {
-	const boundaries = [...new Set([options.start, ...options.authoredFrames, options.end])].sort((a, b) => a - b);
+	const boundaries = [...new Set([options.start, ...options.authoredFrames, options.end])].sort(compareNumbersAscending);
 	const lane = options.lane;
 	if (!lane || lane.points.length < 2 || lane.segments.every(segment => segment.kind === 'hold'
 		|| (segment.kind === 'linear' && lane.timebase === 'absolute-samples' && options.descriptor.taper === 'linear'))) return boundaries;
 	if (lane.timebase !== 'absolute-samples') {
 		const frames = [...boundaries];
 		for (let value = options.start + options.step; value < options.end; value += options.step) frames.push(value);
-		return [...new Set(frames)].sort((a, b) => a - b);
+		return [...new Set(frames)].sort(compareNumbersAscending);
 	}
 	const result = new Set(boundaries);
 	const ys = new Map<number, number>();
@@ -46,5 +47,5 @@ export function automationSampleFrames(options: Readonly<{
 		visit(start, middle, depth + 1); visit(middle, end, depth + 1);
 	};
 	for (let index = 1; index < boundaries.length; index += 1) visit(boundaries[index - 1]!, boundaries[index]!, 0);
-	return [...result].sort((a, b) => a - b);
+	return [...result].sort(compareNumbersAscending);
 }

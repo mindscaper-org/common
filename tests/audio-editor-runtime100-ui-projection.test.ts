@@ -8,6 +8,7 @@ import { createTimelineAnnotationViewportIndex } from '../src/common/editor/ui/t
 import { automationSampleFrames } from '../src/common/editor/ui/timeline/automation-sample-frames.ts';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 function takeProject() {
 	const tracks = createFixtureArray(40, (i) => ({ id: `t${i}`, type: 'audio', name: `Track ${i}` }));
@@ -55,5 +56,5 @@ void test('U29 adaptive automation sampling avoids a mapped probe array per subd
 	try { result = automationSampleFrames({ lane: { id: 'l', address: { kind: 'master', parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'a', position: 0, value: 0 }, { id: 'b', position: 4096, value: 1 }], segments: [{ kind: 'bezier', control1: { x: 0.2, y: 0.1 }, control2: { x: 0.8, y: 0.9 } }] } as never, descriptor: { taper: 'linear' } as never, start: 0, end: 4096, step: 4, authoredFrames: [], pixelsPerFrame: 1, yAtFrame: frame => Math.sin(frame / 300) * 100 }); } finally { Array.prototype.map = original; }
 	assert.equal(result[0], 0); assert.equal(result.at(-1), 4096); assert.ok(result.length > 64); t.diagnostic(`probe arrays ${arrays}; frame digest ${createHash('sha256').update(JSON.stringify(result)).digest('hex')}`); assert.equal(arrays, 0);
 	assert.equal(createHash('sha256').update(JSON.stringify(result)).digest('hex'), 'f953160e3d98bf51b657dcfe1fb4d183006e04a7899d2826a903792e33bec56c');
-	assert.deepEqual(result, Array.from(new Set(result)).sort((a, b) => a - b));
+	assert.deepEqual(result, Array.from(new Set(result)).sort(compareNumbersAscending));
 });

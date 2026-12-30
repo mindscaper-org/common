@@ -30,7 +30,7 @@ export function normalizeGrainParamsV1(value:unknown):GrainParamsV1 {
 		const next=Object.hasOwn(input,key)?field(input,key,'grain parameters'):DEFAULTS[key];
 		if(!isFiniteNumber(next)||next<minimum(key)||next>maximum(key)||(key==='seed'&&!Number.isSafeInteger(next)))
 			throw new RangeError('Grain parameters exceed their closed finite bounds.');
-		result[key]=Object.is(next,-0)?0:next;
+		result[key]=next === 0 ? 0 : next;
 	}
 	return Object.freeze(result);
 }

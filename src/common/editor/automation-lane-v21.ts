@@ -2,9 +2,8 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import {
@@ -26,7 +25,7 @@ import {
 	type HoldTempoMap,
 	type Rational,
 } from './timeline-time.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const AUTOMATION_LANE_MAXIMUM_POINTS_V21 = 4_096;
@@ -147,7 +146,7 @@ export function evaluateAutomationLaneAtFrameV21(
 	options: AutomationLaneFrameOptionsV21,
 ): number {
 	const lane = normalizedLane(value);
-	const frame = nonNegativeSafeInteger(frameValue, 'frame');
+	const frame = requireNonNegativeSafeInteger(frameValue, 'frame', true);
 	const sampleRate = positiveSafeInteger(options.sampleRate, 'sampleRate');
 	const curve = NORMALIZED_CURVES.get(lane);
 	if (!curve) return lane.points[0]!.value;
@@ -168,7 +167,7 @@ export function createAutomationLaneFrameEvaluatorV21(
 	const project = curve && lane.timebase === 'musical-beats'
 		? createSampleFrameBeatProjector(requiredTempoMap(options.tempoMap), sampleRate) : null;
 	return (frameValue): number => {
-		const frame = nonNegativeSafeInteger(frameValue, 'frame');
+		const frame = requireNonNegativeSafeInteger(frameValue, 'frame', true);
 		if (!curve) return lane.points[0]!.value;
 		const position = project ? project(frame) : { num: frame, den: 1 };
 		return canonicalValue(evaluateInterpolationCurveAtExactPosition(curve, position));
@@ -231,7 +230,7 @@ function normalizePoint(
 	const point = readClosedDomainRecord(value, name, ['id', 'position', 'value']);
 	const positionValue = field(point, 'position', name);
 	const position = timebase === 'absolute-samples'
-		? nonNegativeSafeInteger(positionValue, `${name}.position`)
+		? requireNonNegativeSafeInteger(positionValue, `${name}.position`, true)
 		: persistedRational(positionValue, `${name}.position`);
 	return Object.freeze({
 		id: stableId(field(point, 'id', name), `${name}.id`),
@@ -395,24 +394,6 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
-}
-
 function canonicalValue(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
+	return value === 0 ? 0 : value;
 }

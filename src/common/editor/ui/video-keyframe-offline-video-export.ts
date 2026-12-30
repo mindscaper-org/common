@@ -60,7 +60,7 @@ import {
 } from './video-keyframe-offline-video-export-encoder.ts';
 import { runVideoKeyframeOfflineVideoResources } from './video-keyframe-offline-video-export-runner.ts';
 import { createOfflinePicturePlayback } from './video-keyframe-offline-picture-playback.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 interface OfflineCanvas extends HTMLCanvasElement {
@@ -522,13 +522,6 @@ function closedRecord(value: unknown, name: string, allowed: readonly string[]):
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) result[String(key)] = data(source, String(key), name);
 	return Object.freeze(result);
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return value;
 }
 
 function positiveSafeInteger(value: unknown, name: string): number {

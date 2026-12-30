@@ -9,6 +9,7 @@ import { validateSampleLockedTempoBeatAuthority, validateTempoInverseRationalClo
 import { beatToSampleFrame, divideRationals, normalizeRational, secondsToSampleFrame, type HoldTempoEvent, type HoldTempoMap, type SampleFrame } from './timeline-time.ts';
 import { AUDIO_EDITOR_FOUNDATION_MAXIMUM_EVENTS } from './project-foundation-validation.ts';
 import type { DawprojectDocument } from './dawproject-import.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 type Draft = ReturnType<typeof createDeliveryReport>;
 type DataRecord = Record<string, unknown>;
@@ -72,7 +73,7 @@ export function buildDawprojectTempo(document: DawprojectDocument, draft: Draft,
 	const held = !ramps && !secondsChanges && grid.full;
 	const indexedForward = held ? createIndexedBeatFrameProjector(map, sampleRate) : undefined;
 	const indexedInverse = held ? createIndexedTempoClock(map, sampleRate) : undefined;
-	const tempoChangeBeats = [...new Set([...clock.anchors.slice(1).map(anchor => anchor.beat), ...grid.beats.slice(1)])].sort((a, b) => a - b);
+	const tempoChangeBeats = [...new Set([...clock.anchors.slice(1).map(anchor => anchor.beat), ...grid.beats.slice(1)])].sort(compareNumbersAscending);
 	const resolver = Object.freeze({ sampleRate, tempoChangeBeats: Object.freeze(tempoChangeBeats), tempoVaries: clock.tempoVaries,
 		frameAtBeat: (beat: number) => indexedForward && beat >= 0 ? indexedForward(rationalFromDouble(beat)) : frameAt(beat),
 		beatAtFrame: (frame: number) => {

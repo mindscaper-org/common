@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { TranscriptEditingWord } from '../../transcript-editing.ts';
+import { compareNumbersAscending } from '../../../foundation/number-order.ts';
 
 const WORD_SELECTOR = '[data-transcript-word]';
 
@@ -43,7 +44,7 @@ export function selectedTranscriptWords(root: HTMLElement, words: readonly Trans
 			const index = positions.get(id);
 			if (index !== undefined) indices.push(index);
 		}
-		indices.sort((left, right) => left - right);
+		indices.sort(compareNumbersAscending);
 		return indices.map(index => words[index]!);
 	}
 	return words.filter(word => ids.has(word.id));

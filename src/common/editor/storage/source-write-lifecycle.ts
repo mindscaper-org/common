@@ -3,6 +3,7 @@
 import type {
 	OwnedAudioSourceWriter,
 } from './source-write-repository.ts';
+import { createAbortError } from '../../foundation/abort-error.ts';
 
 export interface SourceWriteMaintenance {
 	abortActive(): Promise<void>;
@@ -56,7 +57,7 @@ export class SourceWriteLifecycleCoordinator {
 			});
 		};
 		const abortForMaintenance = async (): Promise<void> => {
-			maintenanceReason ??= sourceMaintenanceReason();
+			maintenanceReason ??= createAbortError('PCM source storage maintenance cancelled the writer.');
 			writer ??= await beginSettled;
 			await abortWriter();
 		};
@@ -152,13 +153,4 @@ async function settleSourceOperations(active: readonly ActiveSourceOperation[]):
 		.map(({ reason }) => reason);
 	if (errors.length === 1) throw errors[0];
 	if (errors.length > 1) throw new AggregateError(errors, 'One or more active PCM source operations could not be settled.');
-}
-
-function sourceMaintenanceReason(): Error {
-	if (typeof DOMException === 'function') {
-		return new DOMException('PCM source storage maintenance cancelled the writer.', 'AbortError');
-	}
-	const error = new Error('PCM source storage maintenance cancelled the writer.');
-	error.name = 'AbortError';
-	return error;
 }

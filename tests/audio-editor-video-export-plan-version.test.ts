@@ -11,6 +11,7 @@ import {
 	SUPPORTED_VIDEO_EXPORT_PLAN_VERSIONS,
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from '../src/common/editor/video-export-plan-version.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const budgetsUrl = new URL('../config/quality-budgets.json', import.meta.url);
 const narrativeUrl = new URL('../docs/development/quality-diagnostics.md', import.meta.url);
@@ -86,7 +87,7 @@ test('the graph runner accepts the canonical version and its history, never the 
 		'the keyframe plan is a different shape and must not enter the graph runner',
 	);
 	assert.deepEqual(
-		[...SUPPORTED_VIDEO_EXPORT_PLAN_VERSIONS].sort((a, b) => a - b),
+		[...SUPPORTED_VIDEO_EXPORT_PLAN_VERSIONS].sort(compareNumbersAscending),
 		[...SUPPORTED_VIDEO_EXPORT_PLAN_VERSIONS],
 		'supported versions are recorded in ascending order',
 	);

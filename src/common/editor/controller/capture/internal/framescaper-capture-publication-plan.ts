@@ -6,6 +6,7 @@ import type { CaptureDestination, CaptureSourceRole } from '../../../framescaper
 import { sampleFrameToVideoFrame, videoFrameRangeToSampleRange, type RationalRate } from '../../../timeline-time.ts';
 import { normalizeFramescaperCaptureExactPresentationRange, type FramescaperCaptureExactPresentationRange } from './framescaper-capture-exact-presentation-range.ts';
 import { alignExactCaptureAvPairs } from './framescaper-capture-publication-links.ts';
+import { requireSafeInteger as safeInteger } from '../../../../foundation/safe-integer-range.ts';
 
 const ROLE_ORDER = Object.freeze([
 	'camera', 'microphone', 'display', 'system-audio',
@@ -565,11 +566,6 @@ function stableText(value: unknown, name: string, maximumLength: number): string
 
 function nullableStableText(value: unknown, name: string, maximumLength: number): string | null {
 	return value === null ? null : stableText(value, name, maximumLength);
-}
-
-function safeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
-	return Number(value);
 }
 
 function nonNegativeInteger(value: unknown, name: string): number {

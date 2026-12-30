@@ -14,6 +14,7 @@ import {
 	type SourceMetadataValue,
 	type SourceProvenanceClassification,
 } from './source-provenance.ts';
+import { compareCodeUnits } from './code-unit-order.ts';
 
 export {
 	exportProjectAttributionCsv,
@@ -473,5 +474,5 @@ function compareMutableSources(
 }
 
 function compareText(left: string, right: string): number {
-	return left < right ? -1 : left > right ? 1 : 0;
+	return compareCodeUnits(left, right);
 }

@@ -16,6 +16,7 @@ import {
 	resolveAudioEditorProjectValidationLimits,
 } from './project-validation-budget.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS = Object.freeze([
 	'auto',
@@ -186,7 +187,7 @@ function createAnnotation(
 	};
 	let result: TimelineAnnotationV11;
 	if (kind === 'marker' && anchor === 'sample') {
-		result = { ...common, kind, anchor, positionFrame: nonNegativeSafeInteger(candidate.positionFrame, `${name}.positionFrame`) };
+		result = { ...common, kind, anchor, positionFrame: requireNonNegativeSafeInteger(candidate.positionFrame, `${name}.positionFrame`, true) };
 	} else if (kind === 'marker') {
 		result = {
 			...common,
@@ -199,8 +200,8 @@ function createAnnotation(
 			...common,
 			kind,
 			anchor,
-			startFrame: nonNegativeSafeInteger(candidate.startFrame, `${name}.startFrame`),
-			endFrame: nonNegativeSafeInteger(candidate.endFrame, `${name}.endFrame`),
+			startFrame: requireNonNegativeSafeInteger(candidate.startFrame, `${name}.startFrame`, true),
+			endFrame: requireNonNegativeSafeInteger(candidate.endFrame, `${name}.endFrame`, true),
 		};
 	} else {
 		result = {
@@ -233,7 +234,7 @@ function validateAnnotation(
 	extensionRecord(candidate.opaqueExtensions, `${name}.opaqueExtensions`);
 	const sampleRate = positiveSafeInteger(context?.sampleRate, 'annotation context sampleRate');
 	if (kind === 'marker' && anchor === 'sample') {
-		nonNegativeSafeInteger(candidate.positionFrame, `${name}.positionFrame`);
+		requireNonNegativeSafeInteger(candidate.positionFrame, `${name}.positionFrame`, true);
 		return;
 	}
 	if (kind === 'marker') {
@@ -242,8 +243,8 @@ function validateAnnotation(
 		return;
 	}
 	if (anchor === 'sample') {
-		const start = nonNegativeSafeInteger(candidate.startFrame, `${name}.startFrame`);
-		const end = nonNegativeSafeInteger(candidate.endFrame, `${name}.endFrame`);
+		const start = requireNonNegativeSafeInteger(candidate.startFrame, `${name}.startFrame`, true);
+		const end = requireNonNegativeSafeInteger(candidate.endFrame, `${name}.endFrame`, true);
 		if (end <= start) throw new RangeError(`${name} must have a positive sample region.`);
 		return;
 	}
@@ -383,7 +384,7 @@ function normalizeCoordinate(value: unknown, name: string): Rational {
 function canonicalCoordinate(value: unknown, name: string): Rational {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a canonical rational wire object.`);
 	assertClosedRational(value, name);
-	const num = nonNegativeSafeInteger(value.num, `${name}.num`);
+	const num = requireNonNegativeSafeInteger(value.num, `${name}.num`, true);
 	const den = positiveSafeInteger(value.den, `${name}.den`);
 	if (den > AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR) {
 		throw new RangeError(`${name}.den exceeds its denominator bound.`);
@@ -442,20 +443,6 @@ function sequenceIdSet(value: Iterable<string> | undefined): ReadonlySet<string>
 	const result = new Set<string>();
 	for (const sequenceId of value) result.add(annotationId(sequenceId, 'annotation context sequence ID'));
 	return result;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function isPlainRecord(value: unknown): value is DataRecord {

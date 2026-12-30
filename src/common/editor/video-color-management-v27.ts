@@ -9,9 +9,8 @@
 import { normalizeVideoCubeLutReferenceV1, type VideoCubeLutReferenceV1 } from '../imaging/cube-lut-reference-contract.ts';
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import { applyLinearColorGradeChannels } from '../imaging/linear-color-grade.ts';
 import { requireCubeLutBody, sampleCubeLut, type ParsedCubeLutV1 } from '../imaging/cube-lut-v1.ts';
@@ -487,10 +486,6 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	return Object.freeze(array.map((item, index) => bounded(
 		item, minimum, maximum, `${name}[${index}]`,
 	)) as [number, number, number]);
-}
-
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
 }
 
 function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {

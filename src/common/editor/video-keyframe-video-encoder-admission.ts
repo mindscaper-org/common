@@ -39,6 +39,7 @@ import type {
 } from './video-keyframe-video-encoder.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -328,7 +329,7 @@ function boundedMaximum(value: unknown, hardMaximum: number, name: string): numb
 }
 
 export function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }
 
@@ -398,10 +399,4 @@ function requiredOwnDataFunction(
 		throw new TypeError(`${name}.${key} must be an own data property function.`);
 	}
 	return descriptor.value as (...arguments_: never[]) => unknown;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

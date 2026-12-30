@@ -22,6 +22,7 @@ import { createAudioEditorSessionClipboard } from '../../../session-clipboard-co
 import { createAudioEditorSessionClipboardV2 } from '../../../session-clipboard-codec-v2.ts';
 import type { RuntimeClipProject } from '../../../runtime-clip-projection.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
+import { compareNumbersDescending } from '../../../../foundation/number-order.ts';
 export interface ClipboardEditClip extends Readonly<Record<string, unknown>> {
 	readonly id: string;
 	readonly sourceId: string;
@@ -232,7 +233,7 @@ export function createClipboardEditService(
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		const targetClipIds = clipIds ?? collectSplitTargetClipIds(project, trackIds);
-		const frames = [...new Set(requestedFrames.map((frame) => dependencies.normalizeFrame(frame)))].sort((left, right) => right - left);
+		const frames = [...new Set(requestedFrames.map((frame) => dependencies.normalizeFrame(frame)))].sort(compareNumbersDescending);
 		const commands: AudioEditorCommand[] = [];
 		const handledLinks = new Set<string>();
 		for (const clipId of targetClipIds) {

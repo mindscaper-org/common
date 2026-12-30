@@ -20,7 +20,7 @@ test('Texture has exact closed authored parameters, JavaScript Q8 preparation an
 	assert.equal(value.params.amount,37.125);assert.ok(Object.isFrozen(value));assert.ok(Object.isFrozen(value.params));
 	for(const amount of [-100,-50,-0.1953125,0,0.1953125,37.125,Math.PI,100]){
 		const prepared=prepareTextureEffectV1(effect(amount)),expected=Math.round(amount*256/100);
-		assert.equal(prepared.gainQ8,Object.is(expected,-0)?0:expected);
+		assert.equal(prepared.gainQ8,expected === 0 ? 0 : expected);
 	}
 	for(const bad of [null,[],{extra:1},{amount:undefined},{amount:NaN},{amount:Infinity},{amount:100.01},{amount:-100.01},{amount:'1'}])
 		assert.throws(()=>normalizeTextureParamsV1(bad));

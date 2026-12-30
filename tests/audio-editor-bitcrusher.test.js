@@ -15,6 +15,7 @@ import {
 } from '../src/common/editor/effects.js';
 import { EFFECT_MENU_GROUPS } from '../src/common/editor/ui/application-menu-model.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -37,7 +38,7 @@ function crush(channels, params) {
 test('bit depth resolves the signal onto exactly two-to-the-N symmetric levels', () => {
 	for (const bitDepth of [1, 2, 3, 4, 6, 8]) {
 		const output = crush([ramp(4_096)], { bitDepth })[0];
-		const levels = [...new Set(output)].sort((first, second) => first - second);
+		const levels = [...new Set(output)].sort(compareNumbersAscending);
 		assert.equal(levels.length, 2 ** bitDepth, `bit depth ${bitDepth}`);
 		// Mid-rise: no level sits on zero, and the grid mirrors about it.
 		for (const level of levels) assert.ok(levels.some((other) => Math.abs(other + level) < 1e-9));
@@ -48,7 +49,7 @@ test('bit depth resolves the signal onto exactly two-to-the-N symmetric levels',
 test('one bit degrades to a clean half-scale square rather than collapsing', () => {
 	const input = ramp(512);
 	const output = crush([input], { bitDepth: 1 })[0];
-	assert.deepEqual([...new Set(output)].sort((first, second) => first - second), [-0.5, 0.5]);
+	assert.deepEqual([...new Set(output)].sort(compareNumbersAscending), [-0.5, 0.5]);
 	for (let frame = 0; frame < input.length; frame += 1) {
 		assert.equal(output[frame], input[frame] < 0 ? -0.5 : 0.5);
 	}

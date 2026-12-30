@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { roundRational } from '../timeline-time.ts';
-import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 /** Standalone original conversion, extracted without a counted performance change. */
@@ -61,14 +61,6 @@ function canonicalPositiveNumberRatio(value: number): Readonly<{
 	return { numerator, denominator };
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return value;
-}
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
-	return value;
-}
 function positiveFiniteNumber(value: unknown, name: string): number {
 	if (!isFiniteNumber(value)) throw new TypeError(`${name} must be a finite number.`);
 	if (!(value > 0)) throw new RangeError(`${name} must be positive.`);

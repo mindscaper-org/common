@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	readClosedDomainField,
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import type { Rational } from './timeline-time.ts';
 import { timelineImageSourceTickAtFrame, normalizeTimelineImageSourceFraction,
@@ -344,10 +344,6 @@ function exact(
 	if (field(record, 'schemaVersion', name) !== 1) throw new RangeError(`${name}.schemaVersion must be 1.`);
 	if (field(record, 'kind', name) !== kind) throw new RangeError(`${name}.kind must be image.`);
 	return record;
-}
-
-function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
-	return readClosedDomainField(record, name, owner);
 }
 
 function stableId(value: unknown, name: string): string {

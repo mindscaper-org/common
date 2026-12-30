@@ -278,7 +278,7 @@ function numberText(value: string, name: string): number {
 function displayNumber(value: number): string {
 	if (!Number.isFinite(value)) return String(value);
 	const rounded = Number(value.toPrecision(12));
-	return String(Object.is(rounded, -0) ? 0 : rounded);
+	return String(rounded === 0 ? 0 : rounded);
 }
 
 function dataRecord(value: unknown): DataRecord | null {

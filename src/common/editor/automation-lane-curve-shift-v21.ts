@@ -3,6 +3,7 @@ import { AUTOMATION_LANE_MAXIMUM_POINTS_V21, type AutomationLaneFrameOptionsV21,
 import { createIndexedBeatFrameProjector } from './indexed-tempo-projector.ts';
 import { addFractions, compareFractions, divideFractions, exactFraction, integerFraction, multiplyFractions, publicFraction, subtractFractions, type ExactInterpolationFraction } from './interpolation-curve-math.ts';
 import type { InterpolationShape } from './interpolation-curve.ts';
+import { compareNumbersAscending } from '../foundation/number-order.ts';
 
 export interface EditableAutomationPointV21 {
 	readonly id: string;
@@ -43,7 +44,7 @@ export function shiftAutomationLaneCurveV21(curve: EditableAutomationCurveV21, t
 	};
 	const first = toFrame(curve.points[0]!.position), last = toFrame(curve.points.at(-1)!.position);
 	const boundaries = new Set(facts.slice(1).flatMap(event => [Number(event.frame.numerator), Number(event.frame.numerator) - deltaFrames]));
-	for (const frame of [...boundaries].sort((left, right) => left - right)) {
+	for (const frame of [...boundaries].sort(compareNumbersAscending)) {
 		const position = integerFraction(frame);
 		if (compareFractions(position, first) <= 0 || compareFractions(position, last) >= 0) continue;
 		const beat = toBeat(position);

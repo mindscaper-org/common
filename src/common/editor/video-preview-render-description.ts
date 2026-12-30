@@ -10,7 +10,7 @@ import {
 	type VideoClipCompositionBlendMode,
 } from './video-clip-composition.ts';
 import type { VideoRenderDescription } from './video-render-description.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const DESCRIPTION_FIELDS = Object.freeze([
@@ -181,13 +181,6 @@ export function videoPreviewBlendExpression(mode: string): string {
 		case 'exclusion': return 'backdrop + source - 2.0 * backdrop * source';
 		default: throw new RangeError(`Unsupported video preview blend mode: ${mode}.`);
 	}
-}
-
-function positiveInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 1)) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
-	}
-	return Number(value);
 }
 
 function finiteNumber(value: unknown, name: string): number {

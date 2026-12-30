@@ -14,6 +14,7 @@ import { readBoundedFfmpegOutputFile } from './browser-export-output.ts';
 import { getVideoExportFormat } from './video-export.js';
 import { buildVideoFfmpegArgs } from './video-ffmpeg.js';
 import { videoBurnInFontSubsetIds, type VideoBurnInStage } from './video-caption-burn-in.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -263,7 +264,7 @@ export async function encodeFfmpegVideoToSink<Output>(
 		return result;
 	} catch (error) {
 		if (streamOwnsFailure) throw error;
-		const primary = signal?.aborted ? signal.reason ?? abortError() : error;
+		const primary = signal?.aborted ? signal.reason ?? createAbortError('The operation was aborted') : error;
 		throw await abortFfmpegOutputSink(options.sink, primary);
 	}
 }
@@ -416,13 +417,7 @@ function signalOptions(
 	return signal ? { signal } : undefined;
 }
 
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted', 'AbortError')
-		: Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
-}
-
 function throwIfAborted(signal: AbortSignal | null | undefined): void {
 	if (!signal?.aborted) return;
-	throw signal.reason ?? abortError();
+	throw signal.reason ?? createAbortError('The operation was aborted');
 }

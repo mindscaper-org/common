@@ -11,6 +11,7 @@ import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { aup4GroupId } from './aup4-group-id.ts';
 import { createLabelTrack } from './project-media-factory.ts';
 import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 const xmlChildren = audacityXmlChildren as (node: unknown, name?: string | null) => unknown[];
@@ -259,11 +260,6 @@ function finiteNumber(value: unknown, name: string): number {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
 	return number;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(value: number, increment: number, name: string): number {

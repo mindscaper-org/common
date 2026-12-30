@@ -29,7 +29,7 @@ export function normalizeVideoColorWheelValueV1(value: unknown): Readonly<VideoC
 		if (!isFiniteNumber(number) || number < MINIMUM[name] || number > MAXIMUM[name]) {
 			throw new RangeError('Color wheel control values are outside their finite bounds.');
 		}
-		output[name] = Object.is(number, -0) ? 0 : number;
+		output[name] = number === 0 ? 0 : number;
 	}
 	return Object.freeze(output);
 }

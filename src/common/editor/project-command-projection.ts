@@ -22,6 +22,7 @@ import {
 	FOUNDATION_EDIT_OPERATION,
 	LEGACY_TRACK_STRUCTURE_EDIT,
 } from './commands/command-projection-transients.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 
 type EditOperation = object;
 type DataRecord = Record<string, unknown> & {
@@ -500,16 +501,6 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	const num = positiveSafeInteger(candidate.num, `${name}.num`);
 	const den = positiveSafeInteger(candidate.den, `${name}.den`);
 	return { num, den };
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
-	return Number(value);
 }
 
 function safeAdd(left: number, right: number, name: string): number {

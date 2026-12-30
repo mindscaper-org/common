@@ -15,7 +15,7 @@ export function normalizeLensDistortionParamsV1(value: unknown): Readonly<{ amou
 	const input = record(value === undefined ? {} : value, 'lens distortion parameters', ['amount'], []);
 	const amount = Object.hasOwn(input, 'amount') ? field(input, 'amount', 'lens distortion parameters') : 0;
 	if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < -100 || amount > 100) throw new RangeError('Lens distortion amount requires -100 through 100.');
-	return Object.freeze({ amount: Object.is(amount, -0) ? 0 : amount });
+	return Object.freeze({ amount: amount === 0 ? 0 : amount });
 }
 
 export function normalizeLensDistortionEffectV1(value: unknown) {

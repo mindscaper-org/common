@@ -458,5 +458,5 @@ function checkedAdd(left: number, right: number): number {
 }
 
 function canonicalZero(value: number): number {
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }

@@ -2,7 +2,7 @@
 
 import { AUDIO_EDITOR_HISTORY_LIMIT } from './history.js';
 import { editorHistoryProjects } from './retention.js';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requirePositiveSafeInteger, requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 /** @template Value @param {Value} value @returns {Value} */
 export function clone(value) {
@@ -33,12 +33,12 @@ export function nonEmptyString(value, name) {
 }
 
 export function positiveInteger(value, name) {
-	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
+	requirePositiveSafeInteger(value, name);
 	return value;
 }
 
 export function nonNegativeInteger(value, name) {
-	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
+	requireNonNegativeSafeInteger(value, name);
 	return value;
 }
 

@@ -42,6 +42,7 @@ import type { StreamedAudioImportSession } from './browser-streamed-audio-import
 import type { EmbeddedExportChapter } from './export-embedded-chapters.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { byteViewOf } from '../foundation/data-view.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 export interface DesktopAudioCodecRendererBridge {
 	capabilities(query: DesktopAudioCodecCapabilityQuery): unknown | Promise<unknown>;
 	execute(request: DesktopAudioCodecRequest): unknown | Promise<unknown>;
@@ -352,7 +353,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 				rejectCancellation(reason);
 			},
 		});
-		const onAbort = (): void => { state.cancel(signal ? abortReason(signal) : abortError()); };
+		const onAbort = (): void => { state.cancel(signal ? abortReason(signal) : createAbortError('The desktop audio operation was aborted.')); };
 		active.set(requestId, state);
 		signal?.addEventListener('abort', onAbort, { once: true });
 		if (signal?.aborted === true) onAbort();
@@ -529,11 +530,5 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 function abortReason(signal: AbortSignal): unknown {
-	return signal.reason ?? abortError();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The desktop audio operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The desktop audio operation was aborted.'), { name: 'AbortError' });
+	return signal.reason ?? createAbortError('The desktop audio operation was aborted.');
 }

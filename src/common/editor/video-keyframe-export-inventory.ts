@@ -11,7 +11,7 @@ import {
 	projectTrackFolderMediaStateV12,
 } from './track-folder-media-runtime.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export interface VideoKeyframeExportInventoryRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -320,13 +320,6 @@ function optionalData(value: object, key: string, fallback: unknown, name: strin
 function id(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
-	}
-	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }

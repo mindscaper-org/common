@@ -3,6 +3,7 @@
 import { invalidRex, isRexFrameCountAdmitted, type RexGeometry } from './rex-container.ts';
 
 import type { RexLoopMetadata } from './rex-loop-metadata.ts';
+import { compareNumbersAscending } from '../../foundation/number-order.ts';
 
 const PPQ_PER_QUARTER_NOTE = 15_360;
 
@@ -39,7 +40,7 @@ export function planRexLoop(
 	if (!isRexFrameCountAdmitted(frameCount, geometry.channelCount)) throw invalidRex('exceeds the decoded loop size limit');
 	const selected = slices.filter(slice => !slice.synthetic && slice.sourceStart >= start && slice.sourceStart < end);
 	const sliceFrames = [...new Set(selected.map(slice => packed ? Math.round(slice.ppq * framesPerTick) : slice.sourceStart - start))]
-		.filter(frame => frame >= 0 && frame < frameCount).sort((a, b) => a - b);
+		.filter(frame => frame >= 0 && frame < frameCount).sort(compareNumbersAscending);
 	const quarterNotes = ppqLength / PPQ_PER_QUARTER_NOTE * 4 / (geometry.beatDenominator ?? 4);
 	const tempoBpm = geometry.format === 'rex2'
 		? Math.round(quarterNotes * 60_000 * geometry.sampleRate / frameCount) / 1_000 : previewTempoBpm;

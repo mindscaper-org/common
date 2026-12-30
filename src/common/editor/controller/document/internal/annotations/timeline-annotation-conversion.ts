@@ -7,7 +7,7 @@ import type {
 } from '../../../../runtime-timeline-annotation-projection.ts';
 import type { TimelineAnnotationV11 } from '../../../../timeline-annotation.ts';
 import { sampleFrameToBeat } from '../../../../timeline-tempo-inverse.ts';
-import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as timelineFrame } from '../../../../../foundation/safe-integer-range.ts';
 
 export interface TimelineAnnotationConversionRequest {
 	readonly kind: TimelineAnnotationV11['kind'];
@@ -80,11 +80,4 @@ function authoritativeStartBeat(annotation: TimelineAnnotationV11) {
 
 function missingRegionEndFrame(): never {
 	throw new TypeError('regionEndFrame is required when converting a marker to a region.');
-}
-
-function timelineFrame(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }

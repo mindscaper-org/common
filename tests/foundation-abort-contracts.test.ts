@@ -2,13 +2,24 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { throwIfAborted } from '../src/common/foundation/abort-error.ts';
+import { createAbortError, throwIfAborted } from '../src/common/foundation/abort-error.ts';
 import { raceAbortablePromise, raceAbortableRead } from '../src/common/foundation/abort-race.ts';
+
+test('a cancellation factory preserves the platform error class and supplied message', () => {
+	const error = createAbortError('Cancelled render');
+	assert.ok(error instanceof DOMException);
+	assert.equal(error.name, 'AbortError');
+	assert.equal(error.message, 'Cancelled render');
+});
 
 test('cancellation without a platform DOMException retains the AbortError contract', () => {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'DOMException')!;
 	try {
 		Object.defineProperty(globalThis, 'DOMException', { configurable: true, value: undefined });
+		const error = createAbortError('Cancelled read');
+		assert.ok(error instanceof Error);
+		assert.equal(error.name, 'AbortError');
+		assert.equal(error.message, 'Cancelled read');
 		assert.throws(() => throwIfAborted({ aborted: true, reason: undefined } as AbortSignal, 'Cancelled read'),
 			{ name: 'AbortError', message: 'Cancelled read' });
 	} finally { Object.defineProperty(globalThis, 'DOMException', descriptor); }

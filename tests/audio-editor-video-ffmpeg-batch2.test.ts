@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { buildVideoFfmpegArgs } from '../src/common/editor/video-ffmpeg.js';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
+import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
 
 function plan(version = 4) {
 	const videoEffects: Array<Record<string, unknown>> = [];
@@ -48,7 +49,7 @@ test('render-plan V4 expands the second batch in stack order before padding', ()
 		graph.indexOf('overlay=x=8:y=8'),
 	];
 	assert.ok(positions.every((position) => position >= 0));
-	assert.deepEqual([...positions].sort((left, right) => left - right), positions);
+	assert.deepEqual([...positions].sort(compareNumbersAscending), positions);
 	assert.ok(graph.indexOf('pad=w=320:h=180') > (positions.at(-1) ?? -1));
 	assert.doesNotMatch(graph, /movie=|sendcmd=|zmq=/u);
 });

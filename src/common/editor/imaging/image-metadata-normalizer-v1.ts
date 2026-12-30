@@ -124,7 +124,7 @@ function nullableNumber(value: unknown, minimum: number, maximum: number, intege
 	if (!isFiniteNumber(value) || value < minimum || value > maximum || integer && !Number.isSafeInteger(value)) {
 		throw new RangeError('Metadata numeric value exceeds its bounds.');
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function checkedCapture<T>(read: () => T): T {

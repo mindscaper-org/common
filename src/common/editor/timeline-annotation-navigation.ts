@@ -4,7 +4,7 @@ import {
 	compareRuntimeTimelineAnnotations,
 	type RuntimeTimelineAnnotationProjection,
 } from './runtime-timeline-annotation-projection.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export type TimelineAnnotationNavigationDirection = 'previous' | 'next';
 
@@ -70,11 +70,4 @@ function stableId(value: unknown, name: string): string {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
-}
-
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!isSafeIntegerInRange(value, 0)) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }

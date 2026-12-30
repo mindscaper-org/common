@@ -15,6 +15,7 @@ import {
 } from '../../video-source-timing-view.ts';
 import type { VideoTimingAssetReference } from '../../video-timing-asset.ts';
 import { createVideoExportTimingMap } from '../../video-export-timing-map.ts';
+import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type ProjectLookup = (project: unknown, id: string) => unknown;
@@ -243,13 +244,6 @@ function stringValue(value: unknown): string | undefined {
 function stringId(value: unknown, name: string): string {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded non-empty string.`);
-	}
-	return value;
-}
-
-function positiveSafeInteger(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
-		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return value;
 }

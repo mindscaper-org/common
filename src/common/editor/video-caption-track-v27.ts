@@ -4,9 +4,8 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
-	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import {
 	exportCaptionInterchangeV1,
@@ -20,6 +19,7 @@ import type {
 	VideoCaptionImportResultV1,
 } from './video-caption-interchange-contract-v27.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { requireNonNegativeSafeInteger as frame } from '../foundation/safe-integer-range.ts';
 
 export {
 	VIDEO_CAPTION_INTERCHANGE_FORMATS_V1,
@@ -318,10 +318,6 @@ function collection<Item extends Readonly<object>>(
 	});
 }
 
-function field(record: ClosedDomainRecord, key: string, name: string): unknown {
-	return readClosedDomainField(record, key, name);
-}
-
 function exact<const Value extends string | number>(value: unknown, expected: Value, name: string): Value {
 	if (value !== expected) throw new RangeError(`${name} is unsupported.`);
 	return expected;
@@ -353,16 +349,11 @@ function color(value: unknown, name: string): string {
 	return value;
 }
 
-function frame(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return Number(value);
-}
-
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
 	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
-	return Object.is(value, -0) ? 0 : value;
+	return value === 0 ? 0 : value;
 }
 
 function safeText(value: unknown, name: string, maximum: number, empty: boolean): string {

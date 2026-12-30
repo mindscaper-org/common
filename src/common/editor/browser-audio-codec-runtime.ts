@@ -29,6 +29,7 @@ import { embedBrowserAudioChapters } from './browser-audio-embedded-chapters.ts'
 
 import type { SndfilePcmImport } from './sndfile-pcm-input.ts';
 import { byteViewOf } from '../foundation/data-view.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 export type { BrowserAudioCodecRuntimeSettings } from './browser-audio-codec-runtime-settings.ts';
 
@@ -506,15 +507,9 @@ function requiredPositiveInteger(value: unknown, label: string): number {
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The browser codec operation was aborted.');
 }
 
 function operationSignal(signal: AbortSignal | undefined, lifetime: AbortSignal): AbortSignal {
 	return signal ? AbortSignal.any([signal, lifetime]) : lifetime;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The browser codec operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The browser codec operation was aborted.'), { name: 'AbortError' });
 }

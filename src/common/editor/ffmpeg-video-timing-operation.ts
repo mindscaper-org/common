@@ -20,6 +20,7 @@ import {
 	parseFfmpegVideoTimingLogs,
 } from './ffmpeg-video-timing-probe.ts';
 import type { VideoTimingProbeResult } from './video-timing-probe.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -36,7 +37,7 @@ export async function probeFfmpegVideoTiming(
 ): Promise<VideoTimingProbeResult> {
 	if (!(options.file instanceof Blob)) throw new TypeError('Expected a video Blob for timing probe.');
 	const signal = options.signal;
-	if (signal?.aborted) throw signal.reason ?? abortError();
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	const file = options.file;
 	const run = options.run as (
 		operation: (instance: RawInstance) => Promise<VideoTimingProbeResult>,
@@ -44,7 +45,7 @@ export async function probeFfmpegVideoTiming(
 	) => Promise<VideoTimingProbeResult>;
 	const terminateRuntime = options.terminateRuntime;
 	return run(async (instance) => {
-		if (signal?.aborted) throw signal.reason ?? abortError();
+		if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 		const stamp = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 		const mountPoint = `/editor-probe-${stamp}`;
 		let input = `editor-probe-${stamp}`;
@@ -88,7 +89,7 @@ export async function probeFfmpegVideoTiming(
 			} else await instance.deleteFile(input).catch(() => undefined);
 		}
 	}, () => {
-		if (signal?.aborted) throw signal.reason ?? abortError();
+		if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	});
 }
 
@@ -108,10 +109,4 @@ interface RawInstance {
 function safeFfmpegFileName(value: string, fallback: string): string {
 	const normalized = String(value || '').replaceAll('\0', '-').replace(/[\\/]/gu, '-');
 	return normalized || fallback;
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
 }

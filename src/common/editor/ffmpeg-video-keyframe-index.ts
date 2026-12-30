@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { compareNumbersAscending } from '../foundation/number-order.ts';
+
 /**
  * Which frames of a video can be decoded without the ones before them.
  *
@@ -46,7 +48,7 @@ export function parseFfmpegVideoKeyframeLogs(lines: readonly string[]): readonly
 	// says otherwise cannot be cut losslessly anywhere, and pretending frame 0
 	// were one would produce exactly the unwatchable output this exists to avoid.
 	if (!keyframes.has(0)) throw new Error('FFmpeg reported no keyframe at the start of the stream.');
-	return Object.freeze([...keyframes].sort((left, right) => left - right));
+	return Object.freeze([...keyframes].sort(compareNumbersAscending));
 }
 
 export function ffmpegVideoHasBPictures(lines: readonly string[]): boolean {

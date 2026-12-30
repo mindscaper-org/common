@@ -2,14 +2,15 @@
 
 import {
 	readClosedDomainArray,
-	readClosedDomainField,
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
+	readClosedDomainField as field,
 } from '../foundation/closed-domain-value.ts';
 import type { Rational } from './timeline-time.ts';
 import { readCanonicalSafeVisualText as safeText } from './safe-visual-text.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 
 export const VIDEO_VISUAL_MODEL_LIMITS_V1 = Object.freeze({
 	maximumDimension: 65_536,
@@ -440,11 +441,6 @@ function dimension(value: unknown, name: string): number {
 	return boundedPositiveInteger(value, VIDEO_VISUAL_MODEL_LIMITS_V1.maximumDimension, name);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || (value as number) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
-	return value as number;
-}
-
 function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) throw new RangeError(`${name} must be an integer from 1 through ${maximum}.`);
 	return value as number;
@@ -465,8 +461,4 @@ function greatestCommonDivisor(left: number, right: number): number {
 	let b = right;
 	while (b !== 0) [a, b] = [b, a % b];
 	return a;
-}
-
-function field(record: ClosedDomainRecord, name: string, owner: string): unknown {
-	return readClosedDomainField(record, name, owner);
 }

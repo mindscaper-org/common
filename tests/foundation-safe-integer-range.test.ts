@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isSafeIntegerInRange, requireNonNegativeSafeInteger, requirePositiveSafeInteger, requireSafeInteger } from '../src/common/foundation/safe-integer-range.ts';
 
 test('safe integer bounds are inclusive and retain signed zero', () => {
 	assert.equal(isSafeIntegerInRange(-1, 0), false);
@@ -28,4 +28,14 @@ test('safe integer bounds reject unsafe, fractional, and coercible values', () =
 		assert.equal(isSafeIntegerInRange(value, undefined, MAX_SAFE_INTEGER), false);
 		assert.equal(isSafeIntegerInRange(value, MIN_SAFE_INTEGER, MAX_SAFE_INTEGER), false);
 	}
+});
+
+test('required safe integers preserve their bounds, messages and signed-zero rules', () => {
+	assert.equal(requireSafeInteger(Number.MIN_SAFE_INTEGER, 'Frame'), Number.MIN_SAFE_INTEGER);
+	assert.throws(() => requireSafeInteger('4', 'Frame'), { name: 'RangeError', message: 'Frame must be a safe integer.' });
+	assert.equal(requirePositiveSafeInteger(1, 'Length'), 1);
+	assert.throws(() => requirePositiveSafeInteger(0, 'Length'), { name: 'RangeError', message: 'Length must be a positive safe integer.' });
+	assert.equal(requireNonNegativeSafeInteger(-0, 'Offset'), -0);
+	assert.equal(requireNonNegativeSafeInteger(0, 'Offset', true), 0);
+	assert.throws(() => requireNonNegativeSafeInteger(-0, 'Offset', true), { name: 'RangeError', message: 'Offset must be a non-negative safe integer.' });
 });

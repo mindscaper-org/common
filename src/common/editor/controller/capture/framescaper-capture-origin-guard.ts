@@ -5,6 +5,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
+import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../../../foundation/safe-integer-range.ts';
 
 export const FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED_CODE =
 	'FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED' as const;
@@ -233,11 +234,4 @@ function stableId(value: unknown, name: string): string {
 		throw new TypeError(`${name} is invalid.`);
 	}
 	return value;
-}
-
-function nonNegativeInteger(value: unknown, name: string): number {
-	if (!Number.isSafeInteger(value) || Number(value) < 0) {
-		throw new RangeError(`${name} must be a non-negative safe integer.`);
-	}
-	return Number(value);
 }

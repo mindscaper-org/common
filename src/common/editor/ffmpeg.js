@@ -40,6 +40,7 @@ import {
 } from '../offline/ffmpeg-runtime-public-policy.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000;
 
@@ -370,7 +371,7 @@ export function createEditorFfmpeg(options = {}) {
 			return result;
 		} catch (error) {
 			if (streamOwnsFailure) throw error;
-			const primary = signal?.aborted ? signal.reason ?? abortError() : error;
+			const primary = signal?.aborted ? signal.reason ?? createAbortError('The operation was aborted') : error;
 			throw await abortFfmpegOutputSink(sink, primary);
 		}
 	}
@@ -418,7 +419,7 @@ export function createEditorFfmpeg(options = {}) {
 				if (!(raw instanceof Uint8Array)) throw new Error('FFmpeg returned invalid PCM data');
 				return decodeFloatWave(raw, signal);
 			} catch (error) {
-				if (signal?.aborted) throw signal.reason ?? abortError();
+				if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted');
 				throw error;
 			} finally {
 				signal?.removeEventListener('abort', onAbort);
@@ -531,13 +532,7 @@ export function encoderArgs(input, output, format, settings = {}) {
 	return buildMediaFfmpegEncoderArgs(input, output, format, settings);
 }
 
-function abortError() {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted', 'AbortError')
-		: Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
-}
-
 function throwIfAborted(signal) {
 	if (!signal?.aborted) return;
-	throw signal.reason ?? abortError();
+	throw signal.reason ?? createAbortError('The operation was aborted');
 }

@@ -35,6 +35,7 @@ import {
 	VIDEO_PROXY_GENERATION_RECIPE,
 } from './video-proxy-generation.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
+import { createAbortError } from '../foundation/abort-error.ts';
 
 const GENERATOR_ID = 'framescaper-video-proxy-ffmpeg-v1';
 const GENERATOR_VERSION = 1;
@@ -151,11 +152,5 @@ function signalOptions(signal: AbortSignal | undefined) {
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
-	if (signal?.aborted) throw signal.reason ?? abortError();
-}
-
-function abortError(): Error {
-	return typeof DOMException === 'function'
-		? new DOMException('The operation was aborted.', 'AbortError')
-		: Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
+	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }
