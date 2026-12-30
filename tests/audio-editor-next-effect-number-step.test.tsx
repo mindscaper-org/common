@@ -36,9 +36,9 @@ test('effect numeric fields carry the same descriptor bounds and steps as their 
 		assert.equal(Reflect.get(number, 'min') as unknown, '-30');
 		assert.equal(Reflect.get(number, 'max') as unknown, '30');
 		await render(null, undefined, 1.2);
-		assert.equal(Reflect.get(number, 'step') as unknown, '');
-		assert.equal(Reflect.get(number, 'min') as unknown, '');
-		assert.equal(Reflect.get(number, 'max') as unknown, '');
+		for (const input of ['step', 'min', 'max'] as const) {
+			assert.equal(Reflect.get(number, input) as unknown, '');
+		}
 	} finally {
 		await act(async () => root.unmount());
 		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;

@@ -247,9 +247,9 @@ test('explicit desktop profiles and non-Linux platforms retain their storage lay
 	for (const [platform, isolated] of [['linux', true], ['darwin', false], ['win32', false]] as const) {
 		const f = await fixture(t, platform, isolated);
 		f.storage.prepareBeforeReady();
-		assert.equal(f.storage.dataRoot, f.userData);
-		assert.equal(f.storage.cacheRoot, f.userData);
-		assert.equal(f.storage.stateRoot, f.userData);
+		for (const property of ['dataRoot', 'cacheRoot', 'stateRoot'] as const) {
+			assert.equal(f.storage[property], f.userData);
+		}
 		assert.equal(f.paths.has('sessionData'), false);
 		assert.equal(f.switches.size, 0);
 		f.storage.prepareBeforeReady();

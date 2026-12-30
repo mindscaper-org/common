@@ -36,14 +36,22 @@ function project(sequence: Record<string, unknown> = {}): Record<string, unknown
 }
 
 test('a sample resolves to the frame whose resolved boundary contains it', () => {
-	assert.equal(sequenceFrameBoundarySample(0, FILM, 44_100), 0);
-	assert.equal(sequenceFrameBoundarySample(1, FILM, 44_100), 1_838);
-	assert.equal(sequenceFrameBoundarySample(2, FILM, 44_100), 3_675);
-	assert.equal(sequenceFrameAtSample(0, FILM, 44_100), 0);
-	assert.equal(sequenceFrameAtSample(1_837, FILM, 44_100), 0);
-	assert.equal(sequenceFrameAtSample(1_838, FILM, 44_100), 1);
-	assert.equal(sequenceFrameAtSample(3_674, FILM, 44_100), 1);
-	assert.equal(sequenceFrameAtSample(3_675, FILM, 44_100), 2);
+	for (const [input, expected] of [
+		[0, 0],
+		[1, 1_838],
+		[2, 3_675],
+	] as const) {
+		assert.equal(sequenceFrameBoundarySample(input, FILM, 44_100), expected);
+	}
+	for (const [input, expected] of [
+		[0, 0],
+		[1_837, 0],
+		[1_838, 1],
+		[3_674, 1],
+		[3_675, 2],
+	] as const) {
+		assert.equal(sequenceFrameAtSample(input, FILM, 44_100), expected);
+	}
 });
 
 test('containment holds at every boundary of a fractional rate', () => {
@@ -59,22 +67,30 @@ test('containment holds at every boundary of a fractional rate', () => {
 });
 
 test('snapping honours explicit direction and leaves boundaries untouched', () => {
-	assert.equal(snapSampleToSequenceFrame(1_838, FILM, 44_100, 'previous'), 1_838);
-	assert.equal(snapSampleToSequenceFrame(1_838, FILM, 44_100, 'next'), 1_838);
-	assert.equal(snapSampleToSequenceFrame(1_838, FILM, 44_100, 'nearest'), 1_838);
-	assert.equal(snapSampleToSequenceFrame(2_000, FILM, 44_100, 'previous'), 1_838);
-	assert.equal(snapSampleToSequenceFrame(2_000, FILM, 44_100, 'next'), 3_675);
-	assert.equal(snapSampleToSequenceFrame(2_000, FILM, 44_100, 'nearest'), 1_838);
-	assert.equal(snapSampleToSequenceFrame(3_000, FILM, 44_100, 'nearest'), 3_675);
+	for (const [input, input2, expected] of [
+		[1_838, 'previous', 1_838],
+		[1_838, 'next', 1_838],
+		[1_838, 'nearest', 1_838],
+		[2_000, 'previous', 1_838],
+		[2_000, 'next', 3_675],
+		[2_000, 'nearest', 1_838],
+		[3_000, 'nearest', 3_675],
+	] as const) {
+		assert.equal(snapSampleToSequenceFrame(input, FILM, 44_100, input2), expected);
+	}
 
 });
 
 test('stepping resolves onto the boundary it moves toward', () => {
-	assert.equal(stepSampleBySequenceFrames(0, 1, FILM, 44_100), 1_838);
-	assert.equal(stepSampleBySequenceFrames(1_838, -1, FILM, 44_100), 0);
-	assert.equal(stepSampleBySequenceFrames(2_000, 1, FILM, 44_100), 3_675);
-	assert.equal(stepSampleBySequenceFrames(2_000, -1, FILM, 44_100), 1_838);
-	assert.equal(stepSampleBySequenceFrames(0, -1, FILM, 44_100), 0);
+	for (const [input, input2, expected] of [
+		[0, 1, 1_838],
+		[1_838, -1, 0],
+		[2_000, 1, 3_675],
+		[2_000, -1, 1_838],
+		[0, -1, 0],
+	] as const) {
+		assert.equal(stepSampleBySequenceFrames(input, input2, FILM, 44_100), expected);
+	}
 	assert.equal(stepSampleBySequenceFrames(1_838, 10, FILM, 44_100), sequenceFrameBoundarySample(11, FILM, 44_100));
 });
 
@@ -102,9 +118,13 @@ test('a sequence view carries its label geometry and start offset', () => {
 
 test('sample positions and typed labels agree through the sequence view', () => {
 	const view = resolveSequenceTimingView(project({ rate: PAL }));
-	assert.equal(sequenceTimecodeLabelAtSample(view, 0, 48_000), '00:00:00:00');
-	assert.equal(sequenceTimecodeLabelAtSample(view, 1_919, 48_000), '00:00:00:00');
-	assert.equal(sequenceTimecodeLabelAtSample(view, 1_920, 48_000), '00:00:00:01');
+	for (const [input, expected] of [
+		[0, '00:00:00:00'],
+		[1_919, '00:00:00:00'],
+		[1_920, '00:00:00:01'],
+	] as const) {
+		assert.equal(sequenceTimecodeLabelAtSample(view, input, 48_000), expected);
+	}
 	assert.equal(sampleAtSequenceTimecodeLabel(view, '00:00:01:00', 48_000), 48_000);
 	assert.equal(sampleAtSequenceTimecodeLabel(view, '-00:00:01:00', 48_000), 0);
 });

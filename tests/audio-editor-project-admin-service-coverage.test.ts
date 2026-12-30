@@ -168,9 +168,9 @@ test('closing inactive tabs persists dirty history and prunes session-only sourc
 	), true);
 	assert.equal(fixture.calls.includes('marked:project-b'), true);
 	assert.equal(fixture.calls.includes('release'), false);
-	assert.equal(fixture.sourceBuffers.has('deleted'), false);
-	assert.equal(fixture.sourceChunkProviders.has('deleted'), false);
-	assert.equal(fixture.sourcePeaks.has('deleted'), false);
+	for (const property of ['sourceBuffers', 'sourceChunkProviders', 'sourcePeaks'] as const) {
+		assert.equal(fixture[property].has('deleted'), false);
+	}
 	assert.equal(fixture.state.missingSourceIds.has('deleted'), false);
 });
 
@@ -187,9 +187,9 @@ test('closing the active tab saves it and selects the next session project', asy
 	const result = await createProjectAdminService(fixture.runtime).closeProjectTab();
 
 	assert.equal(result.closed, true);
-	assert.equal(fixture.calls.includes('save'), true);
-	assert.equal(fixture.calls.includes('cancel-save'), true);
-	assert.equal(fixture.calls.includes('switch:project-b'), true);
+	for (const input of ['save', 'cancel-save', 'switch:project-b'] as const) {
+		assert.equal(fixture.calls.includes(input), true);
+	}
 	assert.equal(fixture.project()?.id, next.id);
 	assert.equal(fixture.state.selectedAnnotationId, null);
 });

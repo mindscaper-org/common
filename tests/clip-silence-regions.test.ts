@@ -38,9 +38,13 @@ test('bounds restrict the scan to the part of the clip a label covers', () => {
 });
 
 test('runs shorter than ten milliseconds and runs touching a clip edge are ignored', () => {
-	assert.deepEqual(findClipSilenceRegions(CLIP, buffer([[200, 205]])), []);
-	assert.deepEqual(findClipSilenceRegions(CLIP, buffer([[0, 100]])), []);
-	assert.deepEqual(findClipSilenceRegions(CLIP, buffer([[900, 1_000]])), []);
+	for (const [input, input2] of [
+		[200, 205],
+		[0, 100],
+		[900, 1_000],
+	] as const) {
+		assert.deepEqual(findClipSilenceRegions(CLIP, buffer([[input, input2]])), []);
+	}
 });
 
 test('a reversed clip reads its source backwards', () => {

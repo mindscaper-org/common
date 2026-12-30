@@ -44,9 +44,9 @@ test('speed preserves fractional repeats, native source bounds, phase and one-en
 	assert.deepEqual(clip.envelope.map((point: Readonly<{ frame: number }>) => point.frame), [0, 30_000, 60_000]);
 	assert.equal(history.undoStack.length, 1);
 	const restored = undoEditorCommand(history).present;
-	assert.deepEqual(restored.clips, project.clips);
-	assert.deepEqual(restored.sources, project.sources);
-	assert.deepEqual(restored.tracks, project.tracks);
+	for (const property of ['clips', 'sources', 'tracks'] as const) {
+		assert.deepEqual(restored[property], project[property]);
+	}
 });
 
 test('an explicit pasted duration and speed preserve a loop’s source span', () => {

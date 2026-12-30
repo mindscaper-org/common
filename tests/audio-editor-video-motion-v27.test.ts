@@ -37,9 +37,13 @@ function translatedDot(dx: number, dy: number): ReturnType<typeof createGrayVide
 
 test('gray-frame bilinear sampling clamps coordinates and interpolates edges', () => {
 	const frame = createGrayVideoFrameV1({ width: 2, height: 2, samples: [0, 0.25, 0.75, 1] });
-	assert.equal(sampleGrayVideoFrameBilinearV1(frame, 0.5, 0.5), 0.5);
-	assert.equal(sampleGrayVideoFrameBilinearV1(frame, -2, 0.5), 0.375);
-	assert.equal(sampleGrayVideoFrameBilinearV1(frame, 3, 0.5), 0.625);
+	for (const [input, expected] of [
+		[0.5, 0.5],
+		[-2, 0.375],
+		[3, 0.625],
+	] as const) {
+		assert.equal(sampleGrayVideoFrameBilinearV1(frame, input, 0.5), expected);
+	}
 });
 
 test('processor stacks are closed, bounded, and keep optical flow out of retime', () => {

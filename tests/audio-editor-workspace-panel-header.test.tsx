@@ -101,10 +101,14 @@ test('the panel header carries a labelled overflow menu button instead of a dock
 	const mounted = await mountHeader({ currentDock: 'right', onDock() {}, onClose() {} });
 	try {
 		const { dom, menuButton } = mounted;
-		assert.equal(menuButton.getAttribute('aria-label'), 'Panel menu: History');
-		assert.equal(menuButton.getAttribute('aria-haspopup'), 'menu');
-		assert.equal(menuButton.getAttribute('aria-expanded'), 'false');
-		assert.equal(menuButton.getAttribute('type'), 'button');
+		for (const [input, expected] of [
+			['aria-label', 'Panel menu: History'],
+			['aria-haspopup', 'menu'],
+			['aria-expanded', 'false'],
+			['type', 'button'],
+		] as const) {
+			assert.equal(menuButton.getAttribute(input), expected);
+		}
 		assert.ok(menuButton.querySelector('.icon'), 'the button shows the design-system menu glyph');
 		assert.ok(!dom.find('select'), 'no dock <select> remains');
 		assert.ok(!dom.find('.kw-audio-editor__workspace-panel-close'), 'no × button remains');
@@ -318,9 +322,9 @@ test('meter position menus retain panel commands without rendering a heading row
 		onClose() {},
 	});
 	try {
-		assert.equal(mounted.dom.find('header'), null);
-		assert.equal(mounted.dom.find('h2'), null);
-		assert.equal(mounted.dom.find('[data-workspace-panel-drag-handle]'), null);
+		for (const input of ['header', 'h2', '[data-workspace-panel-drag-handle]'] as const) {
+			assert.equal(mounted.dom.find(input), null);
+		}
 		await mounted.openMenu();
 		assert.deepEqual(mounted.menuItemLabels(), ['Left', 'Right', 'Top', 'Bottom', 'Floating', 'Close']);
 		await act(async () => reactProps(mounted.menuItems()[2]).onClick({}));

@@ -163,10 +163,10 @@ test('controller disposal joins every Scape inspection generation through gated 
 		assert.deepEqual(teardownWithBothReadersGated, [], 'teardown must not overtake reader cleanup');
 		assert.equal(settledWithOneReaderGated, false, 'disposal must await the remaining reader generation');
 		assert.deepEqual(teardownWithOneReaderGated, [], 'teardown must remain behind the final reader close');
-		assert.ok(events.indexOf('reader-0-close-end') < events.indexOf('engine-dispose'));
-		assert.ok(events.indexOf('reader-1-close-end') < events.indexOf('engine-dispose'));
-		assert.ok(events.indexOf('reader-0-close-end') < events.indexOf('store-close'));
-		assert.ok(events.indexOf('reader-1-close-end') < events.indexOf('store-close'));
+		for (const input of ['engine-dispose', 'store-close'] as const) {
+			assert.ok(events.indexOf('reader-0-close-end') < events.indexOf(input));
+			assert.ok(events.indexOf('reader-1-close-end') < events.indexOf(input));
+		}
 	} finally {
 		for (const gate of closeGates) gate.resolve();
 		await Promise.allSettled(inspections);

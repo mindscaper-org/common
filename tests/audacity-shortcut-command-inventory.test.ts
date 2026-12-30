@@ -61,9 +61,9 @@ test('the values of a dropdown are not offered as commands of their own', () => 
 
 test('commands that only report on the application are not offered a shortcut', () => {
 	const ids = new Set(collectAudacityShortcutCommands(MENUS).map(({ id }) => id));
-	assert.equal(ids.has('about-audacity'), false);
-	assert.equal(ids.has('desktop-view-source'), false);
-	assert.equal(ids.has('tutorials'), false);
+	for (const input of ['about-audacity', 'desktop-view-source', 'tutorials'] as const) {
+		assert.equal(ids.has(input), false);
+	}
 	assert.equal(ids.has('local://support'), false);
 	// The manual is one of those outward links: nothing upstream binds a key to
 	// it, so it is refused a row like the rest of them.

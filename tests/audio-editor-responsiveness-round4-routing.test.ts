@@ -30,12 +30,16 @@ test('routing indexes preserve port ordering and all incoming/outgoing counts', 
 });
 test('spatial navigation retains stable ties, reading order endpoints and missing-key behavior without sorting', () => {
 	const nodes = [node('current', 100, 100), node('left', 0, 100), node('left-tie', 0, 100), node('right', 200, 100), node('above', 100, 0), node('below', 100, 200)];
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'left')?.id, 'left');
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'right')?.id, 'right');
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'up')?.id, 'above');
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'down')?.id, 'below');
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'home')?.id, 'above');
-	assert.equal(routingNavigationTarget(nodes, 'track:current', 'end')?.id, 'below');
+	for (const [input, expected] of [
+		['left', 'left'],
+		['right', 'right'],
+		['up', 'above'],
+		['down', 'below'],
+		['home', 'above'],
+		['end', 'below'],
+	] as const) {
+		assert.equal(routingNavigationTarget(nodes, 'track:current', input)?.id, expected);
+	}
 	assert.equal(routingNavigationTarget(nodes, 'missing', 'home'), undefined);
 	assert.equal(routingNavigationTarget([node('a', 0, 0), node('b', 0, 0)], 'track:a', 'end')?.id, 'b');
 });

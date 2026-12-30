@@ -56,8 +56,12 @@ test('status help reads live slider values and restores surface instructions awa
 });
 
 test('transport cues show playback state and speed once, and recording takes precedence', () => {
-	assert.equal(statusHelpTransportCue('stopped', 1, false, ENGLISH_COPY, 'en'), 'Stopped');
-	assert.equal(statusHelpTransportCue('playing', 1.1, false, ENGLISH_COPY, 'en'), 'Playing · 110%');
-	assert.equal(statusHelpTransportCue('paused', 0.75, false, ENGLISH_COPY, 'en'), 'Paused · 75%');
-	assert.equal(statusHelpTransportCue('playing', 1.8, true, ENGLISH_COPY, 'en'), 'Recording');
+	for (const [input, input2, input3, expected] of [
+		['stopped', 1, false, 'Stopped'],
+		['playing', 1.1, false, 'Playing · 110%'],
+		['paused', 0.75, false, 'Paused · 75%'],
+		['playing', 1.8, true, 'Recording'],
+	] as const) {
+		assert.equal(statusHelpTransportCue(input, input2, input3, ENGLISH_COPY, 'en'), expected);
+	}
 });

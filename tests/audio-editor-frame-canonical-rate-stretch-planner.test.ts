@@ -396,10 +396,9 @@ function assertFrozen(plan: Readonly<{
 	durationScale: object;
 }>) {
 	assert.ok(Object.isFrozen(plan));
-	assert.ok(Object.isFrozen(plan.participantClipIds));
-	assert.ok(Object.isFrozen(plan.durationScale));
-	assert.ok(Object.isFrozen(plan.transforms));
-	assert.ok(Object.isFrozen(plan.previews));
+	for (const property of ['participantClipIds', 'durationScale', 'transforms', 'previews'] as const) {
+		assert.ok(Object.isFrozen(plan[property]));
+	}
 	assert.ok(plan.transforms.every((transform) => Object.isFrozen(transform)
 		&& Object.isFrozen(transform.changes)
 		&& (transform.sequencePlacement == null || Object.isFrozen(transform.sequencePlacement))));

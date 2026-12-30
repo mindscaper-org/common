@@ -211,10 +211,14 @@ test('direct WAV resamples before a selection-only channel expansion', async () 
 test('direct WAV pending PCM capacity is byte-bounded across render channel counts', () => {
 	assert.equal(DIRECT_PCM_RENDER_CHUNK_FRAMES, 16_384);
 	assert.equal(DIRECT_PCM_MAXIMUM_PENDING_BYTES, 32 * 1024 ** 2);
-	assert.equal(directPcmMaximumPendingChunks(1), 512);
-	assert.equal(directPcmMaximumPendingChunks(2), 256);
-	assert.equal(directPcmMaximumPendingChunks(16), 32);
-	assert.equal(directPcmMaximumPendingChunks(32), 16);
+	for (const [input, expected] of [
+		[1, 512],
+		[2, 256],
+		[16, 32],
+		[32, 16],
+	] as const) {
+		assert.equal(directPcmMaximumPendingChunks(input), expected);
+	}
 	for (let channels = 1; channels <= 32; channels += 1) {
 		const retainedBytes = directPcmMaximumPendingChunks(channels)
 			* DIRECT_PCM_RENDER_CHUNK_FRAMES * channels * Float32Array.BYTES_PER_ELEMENT;

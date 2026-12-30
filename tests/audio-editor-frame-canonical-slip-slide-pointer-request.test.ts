@@ -59,15 +59,15 @@ test('CFR slip pointer requests map absolute P0/P against one immutable source s
 	assert.ok(Object.isFrozen(authority));
 	const authorityBefore = JSON.stringify(authority);
 
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 54_000), {
-		mode: 'slip', activeClipId: 'center-video', requestedSourceInFrame: 112,
-	});
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 42_000), {
-		mode: 'slip', activeClipId: 'center-video', requestedSourceInFrame: 106,
-	});
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 6_000), {
-		mode: 'slip', activeClipId: 'center-video', requestedSourceInFrame: 88,
-	});
+	for (const [input, expected] of [
+		[54_000, 112],
+		[42_000, 106],
+		[6_000, 88],
+	] as const) {
+		assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, input), {
+			mode: 'slip', activeClipId: 'center-video', requestedSourceInFrame: expected,
+		});
+	}
 	assert.equal(JSON.stringify(authority), authorityBefore);
 	assert.equal((authority as { readonly timingView: unknown }).timingView, fixture.view);
 	assert.equal(JSON.stringify(fixture.project), before);
@@ -108,15 +108,15 @@ test('slide requests always add the current absolute pointer displacement to the
 		mode: 'slide', activeClipId: 'center-video', pointerDownSample: 23_000,
 		programStartSample: boundary(10),
 	});
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 27_000), {
-		mode: 'slide', activeClipId: 'center-video', requestedStartSample: 24_000,
-	});
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 25_000), {
-		mode: 'slide', activeClipId: 'center-video', requestedStartSample: 22_000,
-	});
-	assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, 21_000), {
-		mode: 'slide', activeClipId: 'center-video', requestedStartSample: 18_000,
-	});
+	for (const [input, expected] of [
+		[27_000, 24_000],
+		[25_000, 22_000],
+		[21_000, 18_000],
+	] as const) {
+		assert.deepEqual(buildFrameCanonicalSlipSlidePointerRequest(authority, input), {
+			mode: 'slide', activeClipId: 'center-video', requestedStartSample: expected,
+		});
+	}
 });
 
 

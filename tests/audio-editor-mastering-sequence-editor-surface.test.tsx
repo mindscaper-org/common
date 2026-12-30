@@ -140,9 +140,9 @@ test('an entry form refreshes when the document updates the same entry id', asyn
 });
 
 test('blank or invalid mastering timing is refused instead of becoming zero frames', async () => {
-	assert.equal(parseMasteringSequenceEntryFrames(''), null);
-	assert.equal(parseMasteringSequenceEntryFrames('1.5'), null);
-	assert.equal(parseMasteringSequenceEntryFrames('-1'), null);
+	for (const input of ['', '1.5', '-1'] as const) {
+		assert.equal(parseMasteringSequenceEntryFrames(input), null);
+	}
 	assert.equal(parseMasteringSequenceEntryFrames('0'), 0);
 	assert.equal(parseMasteringSequenceEntryFrames('42'), 42);
 

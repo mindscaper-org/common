@@ -98,9 +98,13 @@ test('watch rules default to link and reconcile non-recursively after two stable
 		importRecorded: ({ contentSha256 }) => { recorded.push(contentSha256); },
 	});
 
-	assert.equal((await reconciler.reconcile(0)).imports, 0);
-	assert.equal((await reconciler.reconcile(1_999)).imports, 0);
-	assert.equal((await reconciler.reconcile(2_000)).imports, 1);
+	for (const [input, expected] of [
+		[0, 0],
+		[1_999, 0],
+		[2_000, 1],
+	] as const) {
+		assert.equal((await reconciler.reconcile(input)).imports, expected);
+	}
 	assert.deepEqual(imported, [{ name: 'camera.mov', mode: 'link' }]);
 	assert.deepEqual(recorded, [SHA_A]);
 	assert.equal(rules.hasImported(rule.ruleId, 'file-1', SHA_A), true);
@@ -140,9 +144,13 @@ test('watch reconciliation isolates an entry-local import failure and continues 
 		},
 		onEntryError: (error) => { errors.push(error); },
 	});
-	assert.equal((await reconciler.reconcile(0)).imports, 0);
-	assert.equal((await reconciler.reconcile(1_999)).imports, 0);
-	assert.equal((await reconciler.reconcile(2_000)).imports, 1);
+	for (const [input, expected] of [
+		[0, 0],
+		[1_999, 0],
+		[2_000, 1],
+	] as const) {
+		assert.equal((await reconciler.reconcile(input)).imports, expected);
+	}
 	assert.deepEqual(imported, ['good.mov']);
 	assert.equal(errors.length, 1);
 	assert.match(String(errors[0]), /entry-local locator refusal/u);
@@ -389,8 +397,9 @@ test('publication verifies a temporary sibling and recognizes the same completed
 		plan, currentPlanFingerprint: SHA_A, finalized: true,
 		declaredByteLength: 5, declaredSha256: SHA_B,
 	};
-	assert.equal((await publishVerifiedNativeMediaOutput(request, port)).outcome, 'published');
-	assert.equal((await publishVerifiedNativeMediaOutput(request, port)).outcome, 'already-published');
+	for (const expected of ['published', 'already-published'] as const) {
+		assert.equal((await publishVerifiedNativeMediaOutput(request, port)).outcome, expected);
+	}
 	assert.equal(renames, 1);
 
 	files.set(plan.relativeDestination, { byteLength: 6, sha256: SHA_B, symbolicLink: false });

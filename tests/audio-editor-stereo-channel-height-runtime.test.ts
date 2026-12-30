@@ -16,14 +16,15 @@ test('asymmetric stereo heights follow the Audacity preference and active worksp
 		asymmetricStereoHeights: 'always',
 		asymmetricStereoHeightWorkspaces: [],
 	}, 'classic'), true);
-	assert.equal(audioEditorAsymmetricStereoHeightsAvailable({
-		asymmetricStereoHeights: 'workspace-dependent',
-		asymmetricStereoHeightWorkspaces: ['modern', 'studio'],
-	}, 'modern'), true);
-	assert.equal(audioEditorAsymmetricStereoHeightsAvailable({
-		asymmetricStereoHeights: 'workspace-dependent',
-		asymmetricStereoHeightWorkspaces: ['modern', 'studio'],
-	}, 'classic'), false);
+	for (const [input, expected] of [
+		['modern', true],
+		['classic', false],
+	] as const) {
+		assert.equal(audioEditorAsymmetricStereoHeightsAvailable({
+			asymmetricStereoHeights: 'workspace-dependent',
+			asymmetricStereoHeightWorkspaces: ['modern', 'studio'],
+		}, input), expected);
+	}
 	assert.equal(audioEditorAsymmetricStereoHeightsAvailable({
 		asymmetricStereoHeights: 'never',
 		asymmetricStereoHeightWorkspaces: ['modern'],
@@ -60,9 +61,13 @@ test('stereo channel geometry uses one normalized ratio for both channels', () =
 });
 
 test('divider pointer geometry keeps at least twenty pixels in each channel', () => {
-	assert.equal(audioEditorStereoChannelHeightRatioAtPointer(70, 20, 100), 0.5);
-	assert.equal(audioEditorStereoChannelHeightRatioAtPointer(-100, 20, 100), 0.2);
-	assert.equal(audioEditorStereoChannelHeightRatioAtPointer(1_000, 20, 100), 0.8);
-	assert.equal(audioEditorStereoChannelHeightRatioAtPointer(24, 20, 30), 0.5);
-	assert.equal(audioEditorStereoChannelHeightRatioAtPointer(30, 20, 0), 0.5);
+	for (const [input, input2, expected] of [
+		[70, 100, 0.5],
+		[-100, 100, 0.2],
+		[1_000, 100, 0.8],
+		[24, 30, 0.5],
+		[30, 0, 0.5],
+	] as const) {
+		assert.equal(audioEditorStereoChannelHeightRatioAtPointer(input, 20, input2), expected);
+	}
 });

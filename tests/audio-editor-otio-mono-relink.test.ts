@@ -104,9 +104,9 @@ for (const width of [1, 3, 6, 32]) test(`Relink recovers an undeclared ${width}-
 		assertPlanes(pcm.channels, planes);
 	} finally { await archive.close(); }
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.project?.clips, before.clips);
-	assert.deepEqual(controller.project?.sources, before.sources);
-	assert.deepEqual(controller.project?.mixer, before.mixer);
+	for (const property of ['clips', 'sources', 'mixer'] as const) {
+		assert.deepEqual(controller.project?.[property], before[property]);
+	}
 	await controller.actions.project.openInterchange(otio(), { mediaFiles: [original] });
 	const direct = projectOf(controller);
 	const [controlClip] = direct.clips;
@@ -188,9 +188,9 @@ for (const width of [1, 6]) test(`OTIO ${width}-plane Relink preserves another t
 	assert.deepEqual(rebound.clips.find(clip => clip.id === room.id), room);
 	assert.deepEqual(rebound.sources.find(source => source.id === room.sourceId), before.sources.find(source => source.id === room.sourceId));
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.project?.mixer, before.mixer);
-	assert.deepEqual(controller.project?.clips, before.clips);
-	assert.deepEqual(controller.project?.sources, before.sources);
+	for (const property of ['mixer', 'clips', 'sources'] as const) {
+		assert.deepEqual(controller.project?.[property], before[property]);
+	}
 });
 
 test('OTIO Relink retains the existing audio import width limit', async context => {

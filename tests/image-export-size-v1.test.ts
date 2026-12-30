@@ -37,10 +37,14 @@ test('megapixels are a conservative maximum even for extreme aspect ratios and s
 });
 
 test('percentage is an explicit resize ratio, with rounded dimensions and a one-pixel minimum', () => {
-	assert.deepEqual(size(7, 3, { kind: 'percentage', percentage: 50 }), descriptor(4, 2));
-	assert.deepEqual(size(7, 3, { kind: 'percentage', percentage: 200 }), descriptor(14, 6));
-	assert.deepEqual(size(2, 3, { kind: 'percentage', percentage: 0.001 }), descriptor(1, 1));
-	assert.deepEqual(size(2, 3, { kind: 'percentage', percentage: 100 }), descriptor(2, 3));
+	for (const [input, input2, expected, expected2] of [
+		[7, 50, 4, 2],
+		[7, 200, 14, 6],
+		[2, 0.001, 1, 1],
+		[2, 100, 2, 3],
+	] as const) {
+		assert.deepEqual(size(input, 3, { kind: 'percentage', percentage: input2 }), descriptor(expected, expected2));
+	}
 });
 
 test('the size planner preserves declared depth and color and applies byte limits to both sides', () => {
@@ -48,8 +52,12 @@ test('the size planner preserves declared depth and color and applies byte limit
 	const plan = planImageExportSizeV1(input, { kind: 'percentage', percentage: 200 });
 	assert.deepEqual(plan.target, { ...input, width: 4, height: 4 });
 	assert.equal(plan.byteLength, 256);
-	assert.throws(() => planImageExportSizeV1(input, { kind: 'percentage', percentage: 200 }, { maximumBytes: 255 }), /byte length/u);
-	assert.throws(() => planImageExportSizeV1(input, { kind: 'percentage', percentage: 50 }, { maximumBytes: 63 }), /byte length/u);
+	for (const [input2, input3] of [
+		[200, 255],
+		[50, 63],
+	] as const) {
+		assert.throws(() => planImageExportSizeV1(input, { kind: 'percentage', percentage: input2 }, { maximumBytes: input3 }), /byte length/u);
+	}
 });
 
 test('a reflected sizing record cannot widen the captured target capacity', () => {

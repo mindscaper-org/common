@@ -26,9 +26,9 @@ test('revision pruning reads scalar keys instead of deserializing retained proje
 			project: { id: 'other-project', revision: 0 } });
 	});
 	await pruneProjectRevisions({ database: async () => database, memory: getMemoryDatabase(name) }, projectId, 2);
-	assert.equal(indexedDB.stats.getAllRequests.filter((entry: { store: string }) => entry.store === 'revisions').length, 0);
-	assert.equal(indexedDB.stats.cursorRequests.filter((entry: { store: string }) => entry.store === 'revisions').length, 0);
-	assert.equal(indexedDB.stats.getRequests.filter((entry: { store: string }) => entry.store === 'revisions').length, 0);
+	for (const property of ['getAllRequests', 'cursorRequests', 'getRequests'] as const) {
+		assert.equal(indexedDB.stats[property].filter((entry: { store: string }) => entry.store === 'revisions').length, 0);
+	}
 	const keys = await transact(database, 'revisions', 'readonly', ({ revisions }) => request(revisions.getAll()));
 	assert.deepEqual((keys as { revision: number; projectId: string }[]).filter((row) => row.projectId === projectId)
 		.map((row) => row.revision).sort(compareNumbersAscending), [1, 1_000_000_000_000]);

@@ -20,13 +20,17 @@ import {
 } from '../src/common/editor/ui/timeline/geometry.ts';
 
 test('clip body geometry follows the design-system truncated-header threshold', () => {
-	assert.deepEqual(audioEditorClipBodyGeometry(40), { top: 0, height: 40 });
-	assert.deepEqual(audioEditorClipBodyGeometry(44), { top: 0, height: 44 });
-	assert.deepEqual(audioEditorClipBodyGeometry(45), { top: 0, height: 45 });
-	assert.deepEqual(audioEditorClipBodyGeometry(60), { top: 0, height: 60 });
-	assert.deepEqual(audioEditorClipBodyGeometry(71), { top: 0, height: 71 });
-	assert.deepEqual(audioEditorClipBodyGeometry(72), { top: 20, height: 52 });
-	assert.deepEqual(audioEditorClipBodyGeometry(114), { top: 20, height: 94 });
+	for (const [input, expected, expected2] of [
+		[40, 0, 40],
+		[44, 0, 44],
+		[45, 0, 45],
+		[60, 0, 60],
+		[71, 0, 71],
+		[72, 20, 52],
+		[114, 20, 94],
+	] as const) {
+		assert.deepEqual(audioEditorClipBodyGeometry(input), { top: expected, height: expected2 });
+	}
 });
 
 test('timeline frequency geometry round-trips every supported ruler scale', () => {

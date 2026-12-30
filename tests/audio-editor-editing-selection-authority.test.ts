@@ -177,10 +177,14 @@ test('Audacity gates and the Split toolbar consume the same selection authority'
 	};
 	const facts = resolveAudacityActionSelectionFacts(snapshot);
 	assert.deepEqual(facts.selectedClipIds, ['group-audio', 'group-video', 'linked-audio']);
-	assert.equal(evaluateAudacityActionEnablement('split', { snapshot }), true);
-	assert.equal(evaluateAudacityActionEnablement('group-clips', { snapshot }), true);
-	assert.equal(evaluateAudacityActionEnablement('ungroup-clips', { snapshot }), true);
-	assert.equal(evaluateAudacityActionEnablement('join', { snapshot }), false);
+	for (const [input, expected] of [
+		['split', true],
+		['group-clips', true],
+		['ungroup-clips', true],
+		['join', false],
+	] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, { snapshot }), expected);
+	}
 
 	const availability = resolveEditingActionAvailability({
 		project: value,

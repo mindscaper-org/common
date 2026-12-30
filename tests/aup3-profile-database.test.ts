@@ -287,9 +287,9 @@ test('portable AUP3 validation includes nested cut-line sequences and their audi
 		writeAup3Document(database, encodeAudacityBinaryXml(created.document), { autosave: false });
 
 		const validation = prepareAup3PortableExport(database);
-		assert.equal(validation.references?.sequenceCount, 2);
-		assert.equal(validation.references?.blockReferenceCount, 2);
-		assert.equal(validation.references?.distinctSampleBlockCount, 2);
+		for (const property of ['sequenceCount', 'blockReferenceCount', 'distinctSampleBlockCount'] as const) {
+			assert.equal(validation.references?.[property], 2);
+		}
 
 		database.run('DELETE FROM sampleblocks WHERE blockid = ?', [cutLineBlockId]);
 		assert.throws(

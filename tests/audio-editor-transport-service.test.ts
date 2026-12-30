@@ -178,18 +178,23 @@ test('transport dispatch coordinates preview, playback, seeking, stop, loop, and
 	assert.equal(hydration.signal.aborted, true);
 	assert.equal(fixture.state.playbackCacheAbort, null);
 
-	assert.equal(await fixture.service.handleTransport('jump-start'), 0);
-	assert.equal(await fixture.service.handleTransport('jump-end'), 1_000);
-	assert.equal(await fixture.service.handleTransport('rewind'), -239_960);
-	assert.equal(await fixture.service.handleTransport('forward'), 240_040);
+	for (const [input, expected] of [
+		['jump-start', 0],
+		['jump-end', 1_000],
+		['rewind', -239_960],
+		['forward', 240_040],
+	] as const) {
+		assert.equal(await fixture.service.handleTransport(input), expected);
+	}
 	assert.deepEqual(fixture.calls.seeks, [0, 1_000, -239_960, 240_040]);
 
 	fixture.state.timedRecording = true;
 	assert.equal(await fixture.service.handleTransport('stop'), 'timed-cancelled');
 	fixture.state.timedRecording = false;
 	fixture.state.recorder = {};
-	assert.equal(await fixture.service.handleTransport('stop'), 'recording-stopped');
-	assert.equal(await fixture.service.handleTransport('record'), 'recording-stopped');
+	for (const input of ['stop', 'record'] as const) {
+		assert.equal(await fixture.service.handleTransport(input), 'recording-stopped');
+	}
 	fixture.state.recorder = null;
 	assert.equal(await fixture.service.handleTransport('stop'), 'stopped');
 	fixture.state.recordingStarting = true;

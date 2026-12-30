@@ -23,12 +23,16 @@ import {
 } from '../src/common/editor/timeline-time.ts';
 
 test('named rounding policies define ties, negatives, enclosing ranges, and direction', () => {
-	assert.equal(roundRational(3, 2, 'point'), 2);
-	assert.equal(roundRational(-3, 2, 'point'), -2);
-	assert.equal(roundRational(1, 2, 'point'), 1);
-	assert.equal(roundRational(-1, 2, 'point'), -1);
-	assert.equal(roundRational(-3, 2, 'enclosingStart'), -2);
-	assert.equal(roundRational(-3, 2, 'enclosingEnd'), -1);
+	for (const [input, input2, expected] of [
+		[3, 'point', 2],
+		[-3, 'point', -2],
+		[1, 'point', 1],
+		[-1, 'point', -1],
+		[-3, 'enclosingStart', -2],
+		[-3, 'enclosingEnd', -1],
+	] as const) {
+		assert.equal(roundRational(input, 2, input2), expected);
+	}
 	assert.equal(roundRational(3, 2, 'directional', 'previous'), 1);
 	assert.equal(roundRational(3, 2, 'directional', 'next'), 2);
 	assert.throws(() => roundRational(1, 2, 'directional'), /direction/iu);

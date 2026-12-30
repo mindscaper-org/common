@@ -56,27 +56,29 @@ test('timeline playback frame loop owns one cancellable request chain', () => {
 
 test('interactive playhead position is exact when settled and bounded to four updates per second in motion', () => {
 	const sampleRate = 48_000;
-	assert.equal(lowRateTimelinePositionFrame({ positionFrame: 12_345, transportState: 'stopped' }, sampleRate), 12_345);
-	assert.equal(lowRateTimelinePositionFrame({ positionFrame: 12_345, transportState: 'paused' }, sampleRate), 12_345);
-	assert.equal(lowRateTimelinePositionFrame({ positionFrame: 12_345, transportState: 'playing' }, sampleRate), 12_000);
-	assert.equal(lowRateTimelinePositionFrame({ positionFrame: 23_999, transportState: 'playing' }, sampleRate), 12_000);
-	assert.equal(lowRateTimelinePositionFrame({ positionFrame: 24_000, transportState: 'recording' }, sampleRate), 24_000);
+	for (const [input, input2, expected] of [
+		[12_345, 'stopped', 12_345],
+		[12_345, 'paused', 12_345],
+		[12_345, 'playing', 12_000],
+		[23_999, 'playing', 12_000],
+		[24_000, 'recording', 24_000],
+	] as const) {
+		assert.equal(lowRateTimelinePositionFrame({ positionFrame: input, transportState: input2 }, sampleRate), expected);
+	}
 });
 
 test('live playhead follows written frames during compacted recording and the engine otherwise', () => {
 	const enginePosition = () => 48_000;
-	assert.equal(liveTimelinePositionFrame({
-		positionFrame: 100, transportState: 'recording', compactedRecording: true,
-	}, enginePosition), 100);
-	assert.equal(liveTimelinePositionFrame({
-		positionFrame: 125, transportState: 'recording', compactedRecording: true,
-	}, enginePosition), 125);
-	assert.equal(liveTimelinePositionFrame({
-		positionFrame: 100, transportState: 'recording', compactedRecording: false,
-	}, enginePosition), 48_000);
-	assert.equal(liveTimelinePositionFrame({
-		positionFrame: 100, transportState: 'playing', compactedRecording: false,
-	}, enginePosition), 48_000);
+	for (const [input, input2, input3, expected] of [
+		[100, 'recording', true, 100],
+		[125, 'recording', true, 125],
+		[100, 'recording', false, 48_000],
+		[100, 'playing', false, 48_000],
+	] as const) {
+		assert.equal(liveTimelinePositionFrame({
+			positionFrame: input, transportState: input2, compactedRecording: input3,
+		}, enginePosition), expected);
+	}
 });
 
 test('continuous recording advances past the finite backing engine without losing smooth playback position', () => {

@@ -48,23 +48,28 @@ test('the real process runner supports Node coverage propagation without mutatin
 });
 
 test('the external FFmpeg target matrix has five rows and keeps mac x64 retired', () => {
-	assert.equal(resolveExternalFfmpegTarget('win32', 'x64'), 'win-x64');
-	assert.equal(resolveExternalFfmpegTarget('win32', 'arm64'), 'win-arm64');
-	assert.equal(resolveExternalFfmpegTarget('darwin', 'arm64'), 'mac-arm64');
-	assert.equal(resolveExternalFfmpegTarget('linux', 'x64'), 'linux-x64');
-	assert.equal(resolveExternalFfmpegTarget('linux', 'arm64'), 'linux-arm64');
+	for (const [input, input2, expected] of [
+		['win32', 'x64', 'win-x64'],
+		['win32', 'arm64', 'win-arm64'],
+		['darwin', 'arm64', 'mac-arm64'],
+		['linux', 'x64', 'linux-x64'],
+		['linux', 'arm64', 'linux-arm64'],
+	] as const) {
+		assert.equal(resolveExternalFfmpegTarget(input, input2), expected);
+	}
 	assert.throws(() => resolveExternalFfmpegTarget('darwin', 'x64'), /unsupported.*darwin-x64/iu);
 });
 
 test('manual selection derives only a sibling ffprobe executable', () => {
-	assert.deepEqual(externalFfmpegPairFromSelection('/opt/homebrew/bin/ffmpeg', 'darwin'), {
-		ffmpegPath: '/opt/homebrew/bin/ffmpeg',
-		ffprobePath: '/opt/homebrew/bin/ffprobe',
-	});
-	assert.deepEqual(externalFfmpegPairFromSelection('C:\\Tools\\ffmpeg.exe', 'win32'), {
-		ffmpegPath: 'C:\\Tools\\ffmpeg.exe',
-		ffprobePath: 'C:\\Tools\\ffprobe.exe',
-	});
+	for (const [input, input2, expected] of [
+		['/opt/homebrew/bin/ffmpeg', 'darwin', '/opt/homebrew/bin/ffprobe'],
+		['C:\\Tools\\ffmpeg.exe', 'win32', 'C:\\Tools\\ffprobe.exe'],
+	] as const) {
+		assert.deepEqual(externalFfmpegPairFromSelection(input, input2), {
+			ffmpegPath: input,
+			ffprobePath: expected,
+		});
+	}
 	for (const path of ['/tools/ffprobe', '/tools/ffmpeg.sh']) {
 		assert.throws(() => externalFfmpegPairFromSelection(path, 'linux'), /FFmpeg selection/iu);
 	}

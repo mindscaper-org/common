@@ -69,9 +69,13 @@ test('maximized and fullscreen state project an accessible restore control', () 
 });
 
 test('application-menu access keys are limited to Windows and Linux desktop chrome', () => {
-	assert.equal(desktopChromeSupportsMenuAccessKeys('win32'), true);
-	assert.equal(desktopChromeSupportsMenuAccessKeys('linux'), true);
-	assert.equal(desktopChromeSupportsMenuAccessKeys('darwin'), false);
+	for (const [input, expected] of [
+		['win32', true],
+		['linux', true],
+		['darwin', false],
+	] as const) {
+		assert.equal(desktopChromeSupportsMenuAccessKeys(input), expected);
+	}
 	assert.equal(desktopChromeSupportsMenuAccessKeys(undefined), false);
 });
 

@@ -29,9 +29,13 @@ test('publication generations increase atomically and persist across IndexedDB r
 	const indexedDB = createInstrumentedIndexedDB();
 	const databaseName = uniqueName('cycle-capture-generation');
 	const first = storageFixture('indexeddb', indexedDB, databaseName);
-	assert.equal(await first.rawPcmSpools.allocateGeneration('project-cycle'), 1);
-	assert.equal(await first.rawPcmSpools.allocateGeneration('project-cycle'), 2);
-	assert.equal(await first.rawPcmSpools.allocateGeneration('other-project'), 1);
+	for (const [input, expected] of [
+		['project-cycle', 1],
+		['project-cycle', 2],
+		['other-project', 1],
+	] as const) {
+		assert.equal(await first.rawPcmSpools.allocateGeneration(input), expected);
+	}
 	await first.close();
 	const reopened = storageFixture('indexeddb', indexedDB, databaseName);
 	assert.equal(await reopened.rawPcmSpools.allocateGeneration('project-cycle'), 3);

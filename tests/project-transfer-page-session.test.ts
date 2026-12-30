@@ -404,10 +404,14 @@ test('an unreadable selected file does not discard the next project in the manua
 
 test('the page bound mirrors the protocol bound, and titles come off file names', () => {
 	assert.equal(TRANSFER_MAX_ARCHIVE_BYTES, PROJECT_TRANSFER_MAX_ENTRY_BYTES);
-	assert.equal(transferArchiveTitle('Field recording.scape'), 'Field recording');
-	assert.equal(transferArchiveTitle('Field recording.SCAPE'), 'Field recording');
-	assert.equal(transferArchiveTitle('no-extension'), 'no-extension');
-	assert.equal(transferArchiveTitle('  '), 'Untitled project');
+	for (const [input, expected] of [
+		['Field recording.scape', 'Field recording'],
+		['Field recording.SCAPE', 'Field recording'],
+		['no-extension', 'no-extension'],
+		['  ', 'Untitled project'],
+	] as const) {
+		assert.equal(transferArchiveTitle(input), expected);
+	}
 	assert.equal(transferArchiveTitle(undefined), 'Untitled project');
 	assert.equal(formatTransferBytes(512), '512 B');
 	assert.equal(formatTransferBytes(1536), '1.5 KiB');

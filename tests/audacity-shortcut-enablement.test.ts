@@ -28,8 +28,9 @@ const editableClipContext = {
 };
 
 test('contextual selection contractions are enabled for an editable selected clip', () => {
-	assert.equal(evaluateAudacityActionEnablement('sel-cntr-left', editableClipContext), true);
-	assert.equal(evaluateAudacityActionEnablement('sel-cntr-right', editableClipContext), true);
+	for (const input of ['sel-cntr-left', 'sel-cntr-right'] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, editableClipContext), true);
+	}
 
 	const readOnlyContext = {
 		snapshot: {
@@ -37,8 +38,9 @@ test('contextual selection contractions are enabled for an editable selected cli
 			readOnly: true,
 		},
 	};
-	assert.equal(evaluateAudacityActionEnablement('sel-cntr-left', readOnlyContext), false);
-	assert.equal(evaluateAudacityActionEnablement('sel-cntr-right', readOnlyContext), false);
+	for (const input of ['sel-cntr-left', 'sel-cntr-right'] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, readOnlyContext), false);
+	}
 });
 
 test('selection extension shortcuts edit ranges during stopped and running playback on editable projects', () => {
@@ -94,8 +96,9 @@ test('selection, draw, and pitch tools expose the state they can actually operat
 	assert.equal(evaluateAudacityActionEnablement('draw-tool', {
 		snapshot: { ...editableClipContext.snapshot, sampleEdit: { available: true, mode: null } },
 	}), true);
-	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', editableClipContext), true);
-	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-down', editableClipContext), true);
+	for (const input of ['realtime-effect-move-up', 'realtime-effect-move-down'] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, editableClipContext), true);
+	}
 
 	const readOnly = {
 		snapshot: {
@@ -104,9 +107,13 @@ test('selection, draw, and pitch tools expose the state they can actually operat
 			sampleEdit: { available: true, mode: null },
 		},
 	};
-	assert.equal(evaluateAudacityActionEnablement('select-tool', readOnly), true);
-	assert.equal(evaluateAudacityActionEnablement('draw-tool', readOnly), false);
-	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', readOnly), false);
+	for (const [input, expected] of [
+		['select-tool', true],
+		['draw-tool', false],
+		['realtime-effect-move-up', false],
+	] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, readOnly), expected);
+	}
 	const videoClip = structuredClone(editableClipContext);
 	videoClip.snapshot.project.clips[0].kind = 'video';
 	videoClip.snapshot.sampleEdit = { available: true, mode: null };
@@ -148,16 +155,19 @@ test('legacy track mixer shortcuts distinguish selected media from the focused t
 	const context = structuredClone(editableClipContext);
 	context.snapshot.project.tracks.push({ id: 'video', type: 'video', clipIds: [], effects: [] });
 	context.snapshot.project.selection.trackIds = ['video'];
-	assert.equal(evaluateAudacityActionEnablement('mute-tracks', context), true);
-	assert.equal(evaluateAudacityActionEnablement('unmute-tracks', context), true);
-	assert.equal(evaluateAudacityActionEnablement('track-pan-left', context), true);
-	assert.equal(evaluateAudacityActionEnablement('track-gain-inc', context), true);
+	for (const input of ['mute-tracks', 'unmute-tracks', 'track-pan-left', 'track-gain-inc'] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, context), true);
+	}
 
 	context.snapshot.selectedTrackId = 'video';
-	assert.equal(evaluateAudacityActionEnablement('track-pan-left', context), false);
-	assert.equal(evaluateAudacityActionEnablement('track-gain-inc', context), false);
-	assert.equal(evaluateAudacityActionEnablement('track-mute', context), true);
-	assert.equal(evaluateAudacityActionEnablement('track-solo', context), true);
+	for (const [input, expected] of [
+		['track-pan-left', false],
+		['track-gain-inc', false],
+		['track-mute', true],
+		['track-solo', true],
+	] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, context), expected);
+	}
 	context.snapshot.project.selection.trackIds = [];
 	assert.equal(evaluateAudacityActionEnablement('mute-tracks', context), true, 'focused video is the empty-selection fallback');
 	context.snapshot.selectedTrackId = 'missing';

@@ -34,10 +34,9 @@ for (const objects of [false, true]) test(`ordinary track deletion retires its A
 	assert.deepEqual(validateAdmAuthoredRouting(after.metadata.adm, after as unknown as RoutingProject), []);
 	assert.equal(history.undoStack.length, undoCount + 1);
 	history = undoSoundscaperProjectCommand(history);
-	assert.deepEqual(history.present.metadata, before.metadata);
-	assert.deepEqual(history.present.tracks, before.tracks);
-	assert.deepEqual(history.present.clips, before.clips);
-	assert.deepEqual(history.present.mixer, before.mixer);
+	for (const property of ['metadata', 'tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(history.present[property], before[property]);
+	}
 	assert.equal(history.present.masterChannels, before.masterChannels);
 	history = redoSoundscaperProjectCommand(history);
 	assert.deepEqual(history.present.metadata, after.metadata);

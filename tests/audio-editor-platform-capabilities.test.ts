@@ -94,10 +94,9 @@ test('platform capabilities rely on runtime evidence and never a user-agent clai
 		audioWorklet: false,
 		outputDeviceSelection: false,
 	});
-	assert.equal(snapshot.tiers.webCore, 'unavailable');
-	assert.equal(snapshot.tiers.webEnhanced, 'unavailable');
-	assert.equal(snapshot.tiers.electronEnhanced, 'unavailable');
-	assert.equal(snapshot.tiers.electronOnly, 'unavailable');
+	for (const property of ['webCore', 'webEnhanced', 'electronEnhanced', 'electronOnly'] as const) {
+		assert.equal(snapshot.tiers[property], 'unavailable');
+	}
 });
 
 test('platform capabilities distinguish browser APIs from proven initialized adapters', () => {

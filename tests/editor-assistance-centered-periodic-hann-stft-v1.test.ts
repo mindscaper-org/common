@@ -32,10 +32,14 @@ test('centered assistance STFT owns the exact 2048/512 periodic-Hann geometry', 
 
 test('centered assistance STFT uses PyTorch-compatible reflection without repeating an edge', () => {
 	const channel = Float32Array.of(10, 20, 30, 40);
-	assert.equal(reflectedFloat32SampleV1(channel, -1), 20);
-	assert.equal(reflectedFloat32SampleV1(channel, -4), 30);
-	assert.equal(reflectedFloat32SampleV1(channel, 4), 30);
-	assert.equal(reflectedFloat32SampleV1(channel, 7), 20);
+	for (const [input, expected] of [
+		[-1, 20],
+		[-4, 30],
+		[4, 30],
+		[7, 20],
+	] as const) {
+		assert.equal(reflectedFloat32SampleV1(channel, input), expected);
+	}
 });
 
 test('centered assistance STFT/ISTFT retains the pinned spectrum and overlap-add output', () => {
@@ -43,12 +47,14 @@ test('centered assistance STFT/ISTFT retains the pinned spectrum and overlap-add
 	const spectrum = centeredPeriodicHannStftChannelV1(source);
 	assert.equal(spectrum.timeFrameCount, 5);
 	assert.equal(spectrum.frequencyBinCount, 1_025);
-	assert.equal(spectrum.real[17], -40.37555694580078);
-	assert.equal(spectrum.imaginary[17], -1.4051260155412137e-14);
-	assert.equal(spectrum.real[1_042], 8.889944076538086);
-	assert.equal(spectrum.imaginary[1_042], -12.366141319274902);
-	assert.equal(spectrum.real[3_187], 0.29054126143455505);
-	assert.equal(spectrum.imaginary[3_187], 0.11272712796926498);
+	for (const [input, expected, expected2] of [
+		[17, -40.37555694580078, -1.4051260155412137e-14],
+		[1_042, 8.889944076538086, -12.366141319274902],
+		[3_187, 0.29054126143455505, 0.11272712796926498],
+	] as const) {
+		assert.equal(spectrum.real[input], expected);
+		assert.equal(spectrum.imaginary[input], expected2);
+	}
 
 	const [restored] = centeredPeriodicHannIstftChannelsV1(
 		[spectrum], spectrum.timeFrameCount, source.length,

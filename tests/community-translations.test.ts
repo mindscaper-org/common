@@ -30,11 +30,12 @@ test('community snapshots capture immutable catalog and bundled baselines', () =
 	assert.equal(snapshot.entries.save?.baselineText, published.save);
 	assert.ok(Object.isFrozen(snapshot.entries.open?.baselineEntry));
 	assert.ok(Object.isFrozen(snapshot.entries));
-	assert.throws(() => createContributionSnapshot('en', english, published, null));
-	assert.throws(() => createContributionSnapshot('xx', english, published, null));
-	assert.throws(() => createContributionSnapshot('af', english, published, null));
-	assert.equal(createContributionSnapshot('de', english, english).locale, 'de');
-	assert.equal(createContributionSnapshot('en-GB', english, english).locale, 'en-GB');
+	for (const input of ['en', 'xx', 'af'] as const) {
+		assert.throws(() => createContributionSnapshot(input, english, published, null));
+	}
+	for (const input of ['de', 'en-GB'] as const) {
+		assert.equal(createContributionSnapshot(input, english, english).locale, input);
+	}
 });
 
 test('sparse contributions export only changed text and round trip notes', () => {

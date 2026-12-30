@@ -78,11 +78,9 @@ test('active audio fallback realtime mix routes the private provider into the re
 		'projection', 'verify', 'admission-current', 'provider', 'plan', 'picker', 'destination-open',
 		'create-engine', 'load-project', 'render-realtime', 'destination-close', 'destination-commit',
 	]);
-	assert.equal(fixture.events.includes('render-offline'), false);
-	assert.equal(fixture.events.includes('prepare-caches'), false);
-	assert.equal(fixture.events.includes('preflight'), false);
-	assert.equal(fixture.events.includes('temporary-sink'), false);
-	assert.equal(fixture.events.includes('download'), false);
+	for (const input of ['render-offline', 'prepare-caches', 'preflight', 'temporary-sink', 'download'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 	assertGlobalCachesUnchanged(fixture);
 });
 
@@ -98,9 +96,9 @@ test('active audio fallback offline mix opens and streams only after private-pro
 		'projection', 'verify', 'admission-current', 'provider', 'plan', 'picker', 'destination-open',
 		'render-offline', 'destination-close', 'destination-commit',
 	]);
-	assert.equal(fixture.events.includes('preflight'), false);
-	assert.equal(fixture.events.includes('temporary-sink'), false);
-	assert.equal(fixture.events.includes('download'), false);
+	for (const input of ['preflight', 'temporary-sink', 'download'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 	assert.deepEqual(fixture.canonical, before);
 	assertGlobalCachesUnchanged(fixture);
 });
@@ -153,9 +151,13 @@ test('audio fallback integrity errors do not retry offline rendering in realtime
 		undefined,
 	);
 	assert.strictEqual(fixture.errors[0], integrityFailure);
-	assert.equal(fixture.events.includes('render-offline'), true);
-	assert.equal(fixture.events.includes('prepare-caches'), false);
-	assert.equal(fixture.events.includes('create-engine'), false);
-	assert.equal(fixture.events.includes('render-realtime'), false);
-	assert.equal(fixture.events.includes('status:Realtime fallback'), false);
+	for (const [input, expected] of [
+		['render-offline', true],
+		['prepare-caches', false],
+		['create-engine', false],
+		['render-realtime', false],
+		['status:Realtime fallback', false],
+	] as const) {
+		assert.equal(fixture.events.includes(input), expected);
+	}
 });

@@ -50,9 +50,9 @@ test('preparation owns searchable arrays while ordinary mutable entries remain l
 	const entry = { key: 'entry', label: 'Original', aliases: ['old alias'], terms: ['old term'], sourceOrder: 0 };
 	const owned = prepareAudioEditorSearchEntries([entry]);
 	entry.label = 'Changed'; entry.aliases[0] = 'new alias'; entry.terms[0] = 'new term';
-	assert.equal(searchAudioEditorEntries(owned, 'original')[0]?.key, 'entry');
-	assert.equal(searchAudioEditorEntries(owned, 'old alias')[0]?.key, 'entry');
-	assert.equal(searchAudioEditorEntries(owned, 'old term')[0]?.key, 'entry');
+	for (const input of ['original', 'old alias', 'old term'] as const) {
+		assert.equal(searchAudioEditorEntries(owned, input)[0]?.key, 'entry');
+	}
 	assert.equal(searchAudioEditorEntries(owned, 'changed').length, 0);
 	assert.equal(searchAudioEditorEntries([entry], 'changed')[0]?.key, 'entry');
 	assert.equal(searchAudioEditorEntries([entry], 'new alias')[0]?.key, 'entry');

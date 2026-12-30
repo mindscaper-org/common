@@ -37,10 +37,13 @@ chmod +x node_modules/electron/dist/electron
 			cwd: directory, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`,
 				ELECTRON_RETRY_FIXTURE: directory, ELECTRON_RETRY_SUCCESS: String(success) },
 		});
-		assert.equal(invoke(3).status, 0, 'the third installation can recover a transient failure');
-		assert.equal(await readFile(join(directory, 'attempts'), 'utf8'), '3\n');
-		assert.equal(invoke(99).status, 0, 'an existing executable bypasses installation');
-		assert.equal(await readFile(join(directory, 'attempts'), 'utf8'), '3\n');
+		for (const [input, message] of [
+			[3, 'the third installation can recover a transient failure'],
+			[99, 'an existing executable bypasses installation'],
+		] as const) {
+			assert.equal(invoke(input).status, 0, message);
+			assert.equal(await readFile(join(directory, 'attempts'), 'utf8'), '3\n');
+		}
 		await chmod(join(directory, 'node_modules/electron/dist/electron'), 0o644);
 		await rm(join(directory, 'attempts'));
 		assert.notEqual(invoke(99).status, 0, 'exhausted retries must fail the job');

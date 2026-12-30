@@ -431,14 +431,18 @@ test('portable reference-scale gate: an exact 8 GiB sparse desktop Scape fully i
 	);
 	assert.equal(mediaWriter.commitCalls, 1);
 	assert.equal(mediaWriter.abortCalls, 1);
-	assert.equal(importStore.retainedMediaPayloadBytes, 0);
-	assert.equal(importStore.loadProjectCalls, 3);
-	assert.equal(importStore.listProjectRevisionsCalls, 1);
-	assert.equal(importStore.estimateStorageCalls, 1);
-	assert.equal(importStore.beginMediaAssetWriteCalls, 1);
-	assert.equal(importStore.saveProjectCalls, 1);
-	assert.equal(importStore.deleteProjectCalls, 0);
-	assert.equal(importStore.discardSourceCalls, 0);
+	for (const [property, expected] of [
+		['retainedMediaPayloadBytes', 0],
+		['loadProjectCalls', 3],
+		['listProjectRevisionsCalls', 1],
+		['estimateStorageCalls', 1],
+		['beginMediaAssetWriteCalls', 1],
+		['saveProjectCalls', 1],
+		['deleteProjectCalls', 0],
+		['discardSourceCalls', 0],
+	] as const) {
+		assert.equal(importStore[property], expected);
+	}
 	assert.equal(importCalls, 1);
 	assert.equal(decisionCalls, 0);
 	assert.equal(materializedOpenCalls, 0);

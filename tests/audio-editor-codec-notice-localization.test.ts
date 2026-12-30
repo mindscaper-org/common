@@ -14,9 +14,13 @@ test('actual failed desktop codec capability data retains semantic reasons and l
 	const query = createDesktopExportCodecQuery({ sampleRate: 48_000, channelMapping: 'stereo' }, 2);
 	const capabilities = desktopExportCodecCapabilities(null, query);
 	assert.equal(capabilities.formats.opus?.reasonCode, 'configure-external-ffmpeg');
-	assert.equal(desktopExportFormatReason('opus', capabilities, false, copy), 'FFmpeg unter Bearbeiten > Einstellungen > Allgemein einrichten.');
-	assert.equal(desktopExportFormatReason('opus', capabilities, true, copy), 'Rate oder Kanäle ändern; Einstellungen öffnen.');
-	assert.equal(desktopExportFormatReason('custom-ffmpeg', capabilities, false, copy), 'Eigene FFmpeg-Argumente sind hier nicht verfügbar.');
+	for (const [input, input2, expected] of [
+		['opus', false, 'FFmpeg unter Bearbeiten > Einstellungen > Allgemein einrichten.'],
+		['opus', true, 'Rate oder Kanäle ändern; Einstellungen öffnen.'],
+		['custom-ffmpeg', false, 'Eigene FFmpeg-Argumente sind hier nicht verfügbar.'],
+	] as const) {
+		assert.equal(desktopExportFormatReason(input, capabilities, input2, copy), expected);
+	}
 });
 test('real missing desktop video capabilities display translated guidance rather than the stored diagnostic', () => {
 	const capabilities = desktopVideoExportCapabilities(null);

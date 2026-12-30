@@ -87,10 +87,14 @@ test('the global runtime applies all seven current annotation commands without l
 		kind: 'region', anchor: 'musical', startBeat: { num: 2, den: 1 }, endBeat: { num: 3, den: 1 },
 	});
 	for (const value of project.timelineAnnotations) {
-		assert.equal(Object.hasOwn(value, 'timelineStartFrame'), false);
-		assert.equal(Object.hasOwn(value, 'timelineEndFrame'), false);
-		assert.equal(Object.hasOwn(value, 'durationFrames'), false);
-		assert.equal(Object.hasOwn(value, 'coordinateDomain'), false);
+		for (const input of [
+			'timelineStartFrame',
+			'timelineEndFrame',
+			'durationFrames',
+			'coordinateDomain',
+		] as const) {
+			assert.equal(Object.hasOwn(value, input), false);
+		}
 	}
 });
 

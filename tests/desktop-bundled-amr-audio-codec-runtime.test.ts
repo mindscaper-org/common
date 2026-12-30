@@ -53,10 +53,13 @@ for (const [format, sampleRate, bitrates] of [
 });
 
 test('AMR storage distinguishes no-data, speech-lost and reserved frame types', () => {
-	assert.equal(readAmrStorageFrame(Uint8Array.of(0x7c), 0, 'amr-nb'), 1);
-	assert.equal(readAmrStorageFrame(Uint8Array.of(0x74), 0, 'amr-nb'), null);
-	assert.equal(readAmrStorageFrame(Uint8Array.of(0x74), 0, 'amr-wb'), 1);
-	assert.equal(readAmrStorageFrame(Uint8Array.of(0x7d), 0, 'amr-wb'), null);
+	for (const [input, input2, input3] of [
+		[0x7c, 'amr-nb', 0x74],
+		[0x74, 'amr-wb', 0x7d],
+	] as const) {
+		assert.equal(readAmrStorageFrame(Uint8Array.of(input), 0, input2), 1);
+		assert.equal(readAmrStorageFrame(Uint8Array.of(input3), 0, input2), null);
+	}
 });
 
 test('desktop WAV staging exports fractional bitrate and reimports the wideband file by its header', async () => {

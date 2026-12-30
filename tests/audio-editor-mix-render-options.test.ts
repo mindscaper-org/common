@@ -116,9 +116,9 @@ test('Mix and Render resolves only selectable explicit output layouts', () => {
 	production.schemaFamily = 'soundscaper';
 	production.masterChannels = 6;
 	assert.equal(resolveMixRenderOutputChannelCount(production, [target], true, null), 6);
-	assert.equal(resolveMixRenderOutputChannelCount(production, [target], true, 1), 1);
-	assert.equal(resolveMixRenderOutputChannelCount(production, [target], true, 2), 2);
-	assert.equal(resolveMixRenderOutputChannelCount(production, [target], true, 6), 6);
+	for (const input of [1, 2, 6] as const) {
+		assert.equal(resolveMixRenderOutputChannelCount(production, [target], true, input), input);
+	}
 });
 
 test('combined and individual snapshots differ at downstream routing and can omit effects', () => {

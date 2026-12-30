@@ -82,15 +82,13 @@ for (const [offset, short] of [[-10, false], [-5, false], [0, false], [5, false]
 		}
 		assert.equal(controller.getSnapshot().history.undoEntries.length, historyCount + 1);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.project?.clips, before.clips);
-		assert.deepEqual(controller.project?.tracks, before.tracks);
-		assert.deepEqual(controller.project?.videoVisualPresentations, before.videoVisualPresentations);
-		assert.deepEqual(controller.project?.sources, before.sources);
+		for (const property of ['clips', 'tracks', 'videoVisualPresentations', 'sources'] as const) {
+			assert.deepEqual(controller.project?.[property], before[property]);
+		}
 		controller.actions.edit.redo();
-		assert.deepEqual(controller.project?.clips, after.clips);
-		assert.deepEqual(controller.project?.tracks, after.tracks);
-		assert.deepEqual(controller.project?.videoVisualPresentations, after.videoVisualPresentations);
-		assert.deepEqual(controller.project?.sources, after.sources);
+		for (const property of ['clips', 'tracks', 'videoVisualPresentations', 'sources'] as const) {
+			assert.deepEqual(controller.project?.[property], after[property]);
+		}
 	});
 }
 

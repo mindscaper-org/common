@@ -380,21 +380,17 @@ test('capture admission rejects channel drift, non-finite PCM, and non-contiguou
 	}
 	// Rejected gaps do not consume hold time. Only the two following
 	// contiguous quiet frames remain admitted.
-	assert.equal(session.process({
-		frameStart: 101,
-		frames: 1,
-		channels: [Float32Array.of(0), Float32Array.of(0)],
-	}).length, 1);
-	assert.equal(session.process({
-		frameStart: 102,
-		frames: 1,
-		channels: [Float32Array.of(0), Float32Array.of(0)],
-	}).length, 1);
-	assert.equal(session.process({
-		frameStart: 103,
-		frames: 1,
-		channels: [Float32Array.of(0), Float32Array.of(0)],
-	}).length, 0);
+	for (const [input, expected] of [
+		[101, 1],
+		[102, 1],
+		[103, 0],
+	] as const) {
+		assert.equal(session.process({
+			frameStart: input,
+			frames: 1,
+			channels: [Float32Array.of(0), Float32Array.of(0)],
+		}).length, expected);
+	}
 	assert.equal(session.state, 'armed');
 });
 
@@ -411,16 +407,16 @@ test('a late first worklet chunk establishes the contiguous sound-activation epo
 	const controller = session.wrapController(createStatefulCaptureController().controller);
 	controller.start({ startFrame: 100 });
 
-	assert.doesNotThrow(() => session.process({
-		frameStart: 104,
-		frames: 1,
-		channels: [Float32Array.of(0.5)],
-	}));
-	assert.doesNotThrow(() => session.process({
-		frameStart: 105,
-		frames: 1,
-		channels: [Float32Array.of(0)],
-	}));
+	for (const [input, input2] of [
+		[104, 0.5],
+		[105, 0],
+	] as const) {
+		assert.doesNotThrow(() => session.process({
+			frameStart: input,
+			frames: 1,
+			channels: [Float32Array.of(input2)],
+		}));
+	}
 	assert.throws(() => session.process({
 		frameStart: 107,
 		frames: 1,

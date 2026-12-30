@@ -48,14 +48,18 @@ test('drop-frame labels skip minute starts except every tenth minute', () => {
 		NTSC,
 		true,
 	);
-	assert.equal(label(0), '00:00:00;00');
-	assert.equal(label(1_799), '00:00:59;29');
-	assert.equal(label(1_800), '00:01:00;02');
-	assert.equal(label(17_981), '00:09:59;29');
-	assert.equal(label(17_982), '00:10:00;00');
-	assert.equal(label(107_892), '01:00:00;00');
-	assert.equal(label(2_589_407), '23:59:59;29');
-	assert.equal(label(2_589_408), '24:00:00;00');
+	for (const [input, expected] of [
+		[0, '00:00:00;00'],
+		[1_799, '00:00:59;29'],
+		[1_800, '00:01:00;02'],
+		[17_981, '00:09:59;29'],
+		[17_982, '00:10:00;00'],
+		[107_892, '01:00:00;00'],
+		[2_589_407, '23:59:59;29'],
+		[2_589_408, '24:00:00;00'],
+	] as const) {
+		assert.equal(label(input), expected);
+	}
 });
 
 test('the doubled drop-frame rate skips four labels per minute', () => {
@@ -139,12 +143,11 @@ test('labels a rate cannot produce are rejected rather than repaired', () => {
 });
 
 test('parsing accepts either separator and an explicit sign', () => {
-	assert.deepEqual(parseSequenceTimecode('01:00:00;00', NTSC, true), {
-		negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0,
-	});
-	assert.deepEqual(parseSequenceTimecode('01:00:00:00', NTSC, true), {
-		negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0,
-	});
+	for (const input of ['01:00:00;00', '01:00:00:00'] as const) {
+		assert.deepEqual(parseSequenceTimecode(input, NTSC, true), {
+			negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0,
+		});
+	}
 	assert.deepEqual(parseSequenceTimecode('-0:0:1:2', PAL, false), {
 		negative: true, hours: 0, minutes: 0, seconds: 1, frames: 2,
 	});
@@ -155,14 +158,15 @@ test('conforming moves an illegal label onto the nearest label the rate produces
 		conformSequenceTimecode({ negative: false, hours: 1, minutes: 0, seconds: 0, frames: 29 }, PAL, false),
 		{ negative: false, hours: 1, minutes: 0, seconds: 0, frames: 24 },
 	);
-	assert.deepEqual(
-		conformSequenceTimecode({ negative: false, hours: 0, minutes: 1, seconds: 0, frames: 0 }, NTSC, true),
-		{ negative: false, hours: 0, minutes: 1, seconds: 0, frames: 2 },
-	);
-	assert.deepEqual(
-		conformSequenceTimecode({ negative: false, hours: 0, minutes: 10, seconds: 0, frames: 0 }, NTSC, true),
-		{ negative: false, hours: 0, minutes: 10, seconds: 0, frames: 0 },
-	);
+	for (const [input, expected] of [
+		[1, 2],
+		[10, 0],
+	] as const) {
+		assert.deepEqual(
+			conformSequenceTimecode({ negative: false, hours: 0, minutes: input, seconds: 0, frames: 0 }, NTSC, true),
+			{ negative: false, hours: 0, minutes: input, seconds: 0, frames: expected },
+		);
+	}
 	const legal = { negative: true, hours: 1, minutes: 2, seconds: 3, frames: 4 };
 	assert.deepEqual(conformSequenceTimecode(legal, PAL, false), legal);
 });

@@ -146,10 +146,14 @@ test('version three preferences transfer untouched project-boundary chords from 
 	delete saved.shortcuts['sel-start'];
 	delete saved.shortcuts['sel-end'];
 	const loaded = loadAudioEditorPreferencesV1({ ...saved, shortcutDefaultsVersion: 3 }).preferences;
-	assert.deepEqual(loaded.shortcuts['select-track-start-to-cursor'], ['Shift+J']);
-	assert.deepEqual(loaded.shortcuts['select-cursor-to-track-end'], ['Shift+K']);
-	assert.deepEqual(loaded.shortcuts['sel-start'], ['Shift+Home']);
-	assert.deepEqual(loaded.shortcuts['sel-end'], ['Shift+End']);
+	for (const [property, expected] of [
+		['select-track-start-to-cursor', 'Shift+J'],
+		['select-cursor-to-track-end', 'Shift+K'],
+		['sel-start', 'Shift+Home'],
+		['sel-end', 'Shift+End'],
+	] as const) {
+		assert.deepEqual(loaded.shortcuts[property], [expected]);
+	}
 	assert.deepEqual(loadAudioEditorPreferencesV1(loaded).preferences, loaded);
 });
 

@@ -76,9 +76,9 @@ test('the main-owned runtime composes one fenced database and truthful controlle
 	assert.equal(runtime.controller.snapshot().nativeMediaEnabled, false);
 	mediaEnabled = true;
 	assert.equal(runtime.controller.snapshot().nativeMediaEnabled, true);
-	assert.deepEqual(runtime.controller.snapshot().queue, []);
-	assert.deepEqual(runtime.controller.snapshot().roots, []);
-	assert.deepEqual(runtime.controller.snapshot().watchRules, []);
+	for (const property of ['queue', 'roots', 'watchRules'] as const) {
+		assert.deepEqual(runtime.controller.snapshot()[property], []);
+	}
 	assert.ok(runtime.queue);
 	assert.ok(runtime.roots);
 	assert.ok(runtime.watch);
@@ -248,12 +248,11 @@ test('enabling Native Media wakes qualified recovered work once per preference t
 		assert.equal(second.queue.read(later.jobId)?.state, 'queued');
 		assert.deepEqual(executed, [recovered.jobId]);
 
-		assert.equal(await second.controller.setPreference({
-			preference: 'native-media', enabled: false,
-		}), false);
-		assert.equal(await second.controller.setPreference({
-			preference: 'native-media', enabled: true,
-		}), true);
+		for (const input of [false, true] as const) {
+			assert.equal(await second.controller.setPreference({
+				preference: 'native-media', enabled: input,
+			}), input);
+		}
 		await waitForQueueState(second, later.jobId, 'completed');
 		assert.deepEqual(executed, [recovered.jobId, later.jobId]);
 

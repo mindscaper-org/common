@@ -97,14 +97,12 @@ test('WavPack re-queries exact levels so unsupported bundled settings can fall t
 			});
 		},
 	};
-	await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
-		format: 'wavpack', sampleRate: 48_000, channelCount: 2,
-		encoding: { compressionLevel: 1 },
-	}));
-	await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
-		format: 'wavpack', sampleRate: 48_000, channelCount: 2,
-		encoding: { compressionLevel: 2 },
-	}));
+	for (const input of [1, 2] as const) {
+		await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
+			format: 'wavpack', sampleRate: 48_000, channelCount: 2,
+			encoding: { compressionLevel: input },
+		}));
+	}
 	assert.deepEqual(settings, [{ compressionLevel: 1 }, { compressionLevel: 2 }]);
 });
 
@@ -126,18 +124,16 @@ test('FLAC re-queries exact bit depth and level so bundled misses can fall throu
 			});
 		},
 	};
-	await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
-		format: 'flac', sampleRate: 48_000, channelCount: 2,
-		encoding: { compressionLevel: 5, bitDepth: 16, sampleFormat: 'int16' },
-	}));
-	await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
-		format: 'flac', sampleRate: 48_000, channelCount: 2,
-		encoding: { compressionLevel: 9, bitDepth: 24, sampleFormat: 'int24' },
-	}));
-	await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
-		format: 'flac', sampleRate: 48_000, channelCount: 2,
-		encoding: { compressionLevel: 8, bitDepth: 24, sampleFormat: 'int24' },
-	}));
+	for (const [input, input2, input3] of [
+		[5, 16, 'int16'],
+		[9, 24, 'int24'],
+		[8, 24, 'int24'],
+	] as const) {
+		await assert.doesNotReject(assertDesktopAudioExportCapability(runtime, {
+			format: 'flac', sampleRate: 48_000, channelCount: 2,
+			encoding: { compressionLevel: input, bitDepth: input2, sampleFormat: input3 },
+		}));
+	}
 	assert.deepEqual(settings, [
 		{ compressionLevel: 5, bitDepth: 16 },
 		{ compressionLevel: 9, bitDepth: 24 },

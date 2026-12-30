@@ -172,10 +172,14 @@ function metrics(record: Record<string, unknown> = measurement()) {
 test('the eleven metrics are recomputed from the delivery reports the run filed', () => {
 	const computed = metrics();
 	assert.deepEqual(Object.keys(computed).sort(), [...M6_REFERENCE_MASTER_METRIC_IDS].sort());
-	assert.equal(computed['delivery.audioDurationErrorSamples'], 0);
-	assert.equal(computed['delivery.channelMapErrors'], 0);
-	assert.equal(computed['delivery.unreportedConversions'], 0);
-	assert.equal(computed['delivery.partialPublishedOutputBytes'], 0);
+	for (const property of [
+		'delivery.audioDurationErrorSamples',
+		'delivery.channelMapErrors',
+		'delivery.unreportedConversions',
+		'delivery.partialPublishedOutputBytes',
+	] as const) {
+		assert.equal(computed[property], 0);
+	}
 	// Nearest-rank p95 of five samples is the fifth: 1840s of render for one hour
 	// of audio. The video row reads the slowest canvas, not the pool, because the
 	// vertical companion exists to be covered rather than averaged away.

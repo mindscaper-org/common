@@ -100,10 +100,13 @@ test('late waveform PCM completion is discarded after a project switch', async (
 
 test('short source buffers are cached and oversized buffers evict stale entries', () => {
 	const fixture = createSourceLifecycleFixture();
-	assert.equal(fixture.service.cacheSourceBuffer('source', { byteLength: 128 }), true);
-	assert.equal(fixture.cachedBuffers.has('source'), true);
-	assert.equal(fixture.service.cacheSourceBuffer('source', { byteLength: 2_048 }), false);
-	assert.equal(fixture.cachedBuffers.has('source'), false);
+	for (const [input, expected] of [
+		[128, true],
+		[2_048, false],
+	] as const) {
+		assert.equal(fixture.service.cacheSourceBuffer('source', { byteLength: input }), expected);
+		assert.equal(fixture.cachedBuffers.has('source'), expected);
+	}
 });
 
 test('clearing waveform windows also forgets in-flight ownership', () => {
@@ -140,10 +143,14 @@ test('source runtime invalidation clears only that source and suppresses its lat
 
 	await fixture.service.invalidateSourceRuntime('source');
 
-	assert.deepEqual([...fixture.cachedBuffers.keys()], ['other']);
-	assert.deepEqual([...fixture.sourcePeaks.keys()], ['other']);
-	assert.deepEqual([...fixture.clipWaveformPcmWindows.keys()], ['other']);
-	assert.deepEqual([...fixture.clipWaveformPcmRequests.keys()], ['other']);
+	for (const property of [
+		'cachedBuffers',
+		'sourcePeaks',
+		'clipWaveformPcmWindows',
+		'clipWaveformPcmRequests',
+	] as const) {
+		assert.deepEqual([...fixture[property].keys()], ['other']);
+	}
 	assert.deepEqual(fixture.deletedAnalyses, ['peak:source']);
 	assert.equal(fixture.sourceChunkProviders.has('source'), true);
 	fixture.resolveRead([new Float32Array(20)]);

@@ -58,9 +58,9 @@ test('keyed strategy plans before exact timing and excludes off-range timing med
 		'product-plan', 'active-timing-load', 'prepare', 'active-video-load',
 		'render-audio', 'product-encode', 'download',
 	]);
-	assert.equal(fixture.events.includes('off-range-timing-load'), false);
-	assert.equal(fixture.events.includes('legacy-plan'), false);
-	assert.equal(fixture.events.includes('legacy-encode'), false);
+	for (const input of ['off-range-timing-load', 'legacy-plan', 'legacy-encode'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 	assert.equal(registeredVideoTimingIndex(fixture.activeSource), undefined);
 	assert.deepEqual(fixture.errors, []);
 });

@@ -30,9 +30,13 @@ test('frequency panning and zooming keep ordered bounds within Nyquist', () => {
 });
 
 test('waveform wheel zoom follows menu levels and clamps at supported limits', () => {
-	assert.equal(verticalRulerWheelZoom(0, -120), 1);
-	assert.equal(verticalRulerWheelZoom(2, 120), 1);
-	assert.equal(verticalRulerWheelZoom(0, 120), 0);
-	assert.equal(verticalRulerWheelZoom(8, -120), 8);
-	assert.equal(verticalRulerWheelZoom(2, 0), 2);
+	for (const [input, input2, expected] of [
+		[0, -120, 1],
+		[2, 120, 1],
+		[0, 120, 0],
+		[8, -120, 8],
+		[2, 0, 2],
+	] as const) {
+		assert.equal(verticalRulerWheelZoom(input, input2), expected);
+	}
 });

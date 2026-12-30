@@ -108,10 +108,9 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 	);
 	assert.deepEqual(snapshot.automationLanes, []);
 	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
-	assert.deepEqual(snapshot.mixer.groups, []);
-	assert.deepEqual(snapshot.mixer.sends, []);
-	assert.deepEqual(snapshot.mixer.cues, []);
-	assert.deepEqual(snapshot.mixer.vcas, []);
+	for (const property of ['groups', 'sends', 'cues', 'vcas'] as const) {
+		assert.deepEqual(snapshot.mixer[property], []);
+	}
 });
 
 test('macro completion from a switched project cannot persist or publish success', async () => {

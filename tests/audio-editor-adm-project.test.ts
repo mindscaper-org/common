@@ -126,10 +126,14 @@ test('authored ADM routing reports missing, non-terminal, and out-of-range assig
 		project.metadata.adm,
 		project,
 	);
-	assert.ok(issues.some((issue) => issue.code === 'non-terminal-strip' && issue.stripId === 'dialogue'));
-	assert.ok(issues.some((issue) => issue.code === 'missing-terminal-strip' && issue.stripId === 'dry'));
-	assert.ok(issues.some((issue) => issue.code === 'missing-terminal-strip' && issue.stripId === 'reverb'));
-	assert.ok(issues.some((issue) => issue.code === 'missing-bed-channel' && issue.bedChannel === 'R'));
+	for (const [input, property, input2] of [
+		['non-terminal-strip', 'stripId', 'dialogue'],
+		['missing-terminal-strip', 'stripId', 'dry'],
+		['missing-terminal-strip', 'stripId', 'reverb'],
+		['missing-bed-channel', 'bedChannel', 'R'],
+	] as const) {
+		assert.ok(issues.some((issue) => issue.code === input && issue[property] === input2));
+	}
 
 	const outOfRange = normalizeAdmProjectMetadata({
 		...authoredAdm(),

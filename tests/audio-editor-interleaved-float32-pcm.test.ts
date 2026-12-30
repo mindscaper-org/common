@@ -15,10 +15,14 @@ test('mapped WAV PCM writes frame-major little-endian bytes at an exact destinat
 		Float32Array.of(1, -1),
 	], { destinationFrameOffset: 1, nonFinite: 'zero' });
 	const view = new DataView(backing.buffer);
-	assert.equal(view.getFloat32(12, true), 0.25);
-	assert.equal(view.getFloat32(16, true), 1);
-	assert.equal(view.getFloat32(20, true), -0.5);
-	assert.equal(view.getFloat32(24, true), -1);
+	for (const [input, expected] of [
+		[12, 0.25],
+		[16, 1],
+		[20, -0.5],
+		[24, -1],
+	] as const) {
+		assert.equal(view.getFloat32(input, true), expected);
+	}
 	assert.deepEqual([...backing.subarray(0, 12)], new Array(12).fill(0x7f));
 	assert.deepEqual([...backing.subarray(28)], new Array(16).fill(0x7f));
 });

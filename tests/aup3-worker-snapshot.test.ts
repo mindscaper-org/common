@@ -104,21 +104,17 @@ test('worker snapshot staging writes the selected AUP3 profile and reports strip
 
 		assert.equal(result.compatibilityReport.format, 'audacity-project');
 		assert.equal(result.compatibilityReport.targetGeneration, 'aup3');
-		assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
-			item.code === 'AUP3_PROFILE_ATTRIBUTES_CONVERTED' && item.disposition === 'converted'
-		)));
-		assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
-			item.code === 'AUP3_PROFILE_ATTRIBUTES_OMITTED' && item.disposition === 'omitted'
-		)));
-		assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
-			item.code === 'AUP3_UNSUPPORTED_BINARY_FIELDS_OMITTED' && item.disposition === 'omitted'
-		)));
-		assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
-			item.code === 'AUP3_TEMPO_FOLLOW_MODE_OMITTED' && item.disposition === 'omitted'
-		)));
-		assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
-			item.code === 'AUP3_CUT_LINE_AUDIO_OMITTED' && item.disposition === 'omitted'
-		)));
+		for (const [input, input2] of [
+			['AUP3_PROFILE_ATTRIBUTES_CONVERTED', 'converted'],
+			['AUP3_PROFILE_ATTRIBUTES_OMITTED', 'omitted'],
+			['AUP3_UNSUPPORTED_BINARY_FIELDS_OMITTED', 'omitted'],
+			['AUP3_TEMPO_FOLLOW_MODE_OMITTED', 'omitted'],
+			['AUP3_CUT_LINE_AUDIO_OMITTED', 'omitted'],
+		] as const) {
+			assert.ok(result.compatibilityReport.items.some((item: { code: string; disposition: string }) => (
+				item.code === input && item.disposition === input2
+			)));
+		}
 		const realtimeOmission = result.compatibilityReport.items.find((item: { code: string }) => (
 			item.code === 'AUP3_REALTIME_EFFECTS_OMITTED'
 		));

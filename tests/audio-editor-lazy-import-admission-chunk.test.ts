@@ -11,9 +11,13 @@ test('foreground import admission stays in a focused lazy owner independent of c
 	assert.ok(group);
 	assert.ok(group.test instanceof RegExp);
 	assert.equal(group.includeDependenciesRecursively, false);
-	assert.equal(group.test.test('/workspace/src/common/editor/controller/import/internal/project-import-service.ts'), false);
-	assert.equal(group.test.test('/workspace/src/common/editor/controller/import/internal/project-import-options.ts'), false);
-	assert.equal(group.test.test('/workspace/src/common/editor/browser-reviewed-streamed-audio-decoders.ts'), false);
+	for (const input of [
+		'/workspace/src/common/editor/controller/import/internal/project-import-service.ts',
+		'/workspace/src/common/editor/controller/import/internal/project-import-options.ts',
+		'/workspace/src/common/editor/browser-reviewed-streamed-audio-decoders.ts',
+	] as const) {
+		assert.equal(group.test.test(input), false);
+	}
 });
 
 test('worker and utility codec sessions share the optional validation parser owner', () => {

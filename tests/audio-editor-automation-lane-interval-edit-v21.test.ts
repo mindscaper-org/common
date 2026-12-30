@@ -33,12 +33,16 @@ test('insert splits a linear sample lane exactly and holds across the opened int
 
 	assert.deepEqual(edited.points.map(({ position }) => position), [0, 50, 70, 120]);
 	assert.deepEqual(edited.segments.map(({ kind }) => kind), ['linear', 'hold', 'linear']);
-	assert.equal(valueAt(edited, 25), valueAt(lane, 25));
-	assert.equal(valueAt(edited, 50), valueAt(lane, 50));
-	assert.equal(valueAt(edited, 60), valueAt(lane, 50));
-	assert.equal(valueAt(edited, 70), valueAt(lane, 50));
-	assert.equal(valueAt(edited, 95), valueAt(lane, 75));
-	assert.equal(valueAt(edited, 120), valueAt(lane, 100));
+	for (const [input, expected] of [
+		[25, 25],
+		[50, 50],
+		[60, 50],
+		[70, 50],
+		[95, 75],
+		[120, 100],
+	] as const) {
+		assert.equal(valueAt(edited, input), valueAt(lane, expected));
+	}
 });
 
 test('ripple delete evaluates both boundaries and preserves an exactly representable hold splice', () => {
@@ -53,10 +57,14 @@ test('ripple delete evaluates both boundaries and preserves an exactly represent
 
 	assert.deepEqual(edited.points.map(({ position }) => position), [0, 20, 60]);
 	assert.deepEqual(edited.segments.map(({ kind }) => kind), ['hold', 'linear']);
-	assert.equal(valueAt(edited, 19), valueAt(lane, 19));
-	assert.equal(valueAt(edited, 20), valueAt(lane, 60));
-	assert.equal(valueAt(edited, 40), valueAt(lane, 80));
-	assert.equal(valueAt(edited, 60), valueAt(lane, 100));
+	for (const [input, expected] of [
+		[19, 19],
+		[20, 60],
+		[40, 80],
+		[60, 100],
+	] as const) {
+		assert.equal(valueAt(edited, input), valueAt(lane, expected));
+	}
 });
 
 test('a discontinuous delete holds the sample before the splice instead of refusing', () => {

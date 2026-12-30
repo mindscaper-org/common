@@ -34,10 +34,14 @@ test('unreported professional characteristics report nothing at all', () => {
 });
 
 test('an unrecognized transfer stays unreported rather than falling back to SDR', () => {
-	assert.equal(claim({ colourTransfer: 'bt709' }).transfer, 'sdr');
-	assert.equal(claim({ colourTransfer: 'smpte2084' }).transfer, 'pq');
-	assert.equal(claim({ colourTransfer: 'arib-std-b67' }).transfer, 'hlg');
-	assert.equal(claim({ colourTransfer: 'some-future-tag' }).transfer, 'unreported');
+	for (const [input, expected] of [
+		['bt709', 'sdr'],
+		['smpte2084', 'pq'],
+		['arib-std-b67', 'hlg'],
+		['some-future-tag', 'unreported'],
+	] as const) {
+		assert.equal(claim({ colourTransfer: input }).transfer, expected);
+	}
 	assert.equal(claim({}).transfer, 'unreported');
 });
 

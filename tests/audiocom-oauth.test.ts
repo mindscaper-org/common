@@ -40,9 +40,9 @@ async function connected(desktop = false): Promise<{ repository: MemoryAudiocomO
 	const poll = await handleAudiocomOAuthPollRequest(context(post('oauth/poll', { attemptId: attempt.attemptId, handoffToken: attempt.handoffToken }, desktop)), { repository, now: () => NOW });
 	assert.equal(poll.status, 200);
 	const body = await poll.text();
-	assert.equal(body.includes('secret-access'), false);
-	assert.equal(body.includes('secret-refresh'), false);
-	assert.equal(body.includes('user'), false);
+	for (const input of ['secret-access', 'secret-refresh', 'user'] as const) {
+		assert.equal(body.includes(input), false);
+	}
 	const data = JSON.parse(body) as { data: { sessionToken?: string } };
 	const token = desktop ? data.data.sessionToken ?? '' : /^__Host-audiocom_session=([^;]+)/u.exec(poll.headers.get('set-cookie') ?? '')?.[1] ?? '';
 	assert.ok(token);

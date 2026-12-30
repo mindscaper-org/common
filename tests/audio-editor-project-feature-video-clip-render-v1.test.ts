@@ -124,9 +124,9 @@ test('a clip-local video-effects render replaces only its target in a transient 
 
 	assert.notStrictEqual(projected, project);
 	assert.deepEqual(project, before, 'the canonical project must remain unchanged');
-	assert.strictEqual(projected.sources, project.sources);
-	assert.strictEqual(projected.tracks, project.tracks);
-	assert.strictEqual(projected.projectBin, project.projectBin);
+	for (const property of ['sources', 'tracks', 'projectBin'] as const) {
+		assert.strictEqual(projected[property], project[property]);
+	}
 	assert.strictEqual(projected.clips[0], project.clips[0]);
 	assert.strictEqual(projected.clips[1], project.clips[1]);
 	assert.notStrictEqual(projected.clips[2], project.clips[2]);

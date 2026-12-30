@@ -16,9 +16,9 @@ import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-
 
 test('browser codec composition uses dedicated codecs without a browser FFmpeg runtime', () => {
 	const runtime = createBrowserRuntime({ idleTimeoutMs: false });
-	assert.equal(typeof runtime.load, 'function');
-	assert.equal(typeof runtime.decode, 'function');
-	assert.equal(typeof runtime.encodeFileToSink, 'function');
+	for (const property of ['load', 'decode', 'encodeFileToSink'] as const) {
+		assert.equal(typeof runtime[property], 'function');
+	}
 	assert.equal(runtime.capabilities().profileId, 'browser-dedicated-codecs-v1');
 	assert.equal(runtime.capabilities().ffmpegAvailable, false);
 	assert.equal(runtime.capabilities().formats.mp3.available, true);

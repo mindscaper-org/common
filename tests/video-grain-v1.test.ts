@@ -53,9 +53,13 @@ test('uint center/hash products and signed interpolation/midtone additions have 
 
 test('size, roughness and seed stay active without clock or cached preview tables',()=>{
 	const values=(params:unknown)=>{const p=prepareGrainEffectV1(effect(params));return createFixtureArray(24, (x)=>grainNoiseV1(p,x,5));};
-	assert.notDeepEqual(values({amount:100,size:1,roughness:0}),values({amount:100,size:8,roughness:0}));
-	assert.notDeepEqual(values({amount:100,size:1,roughness:100}),values({amount:100,size:8,roughness:100}));
-	assert.notDeepEqual(values({amount:100,size:4,roughness:0}),values({amount:100,size:4,roughness:100}));
+	for (const [input, input2, expected, expected2] of [
+		[1, 0, 8, 0],
+		[1, 100, 8, 100],
+		[4, 0, 4, 100],
+	] as const) {
+		assert.notDeepEqual(values({amount:100,size:input,roughness:input2}),values({amount:100,size:expected,roughness:expected2}));
+	}
 	assert.notDeepEqual(values({amount:100,seed:0}),values({amount:100,seed:1}));assert.deepEqual(values({amount:100,seed:7}),values({amount:100,seed:7}));
 	assert.equal(grainPreviewPassV1(effect()),null);assert.equal(grainPreviewPassV1(effect({amount:100},false)),null);
 	assert.throws(()=>grainPreviewPassV1(effect({seed:65521},false)));

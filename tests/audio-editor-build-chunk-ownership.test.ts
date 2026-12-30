@@ -322,22 +322,17 @@ test('the shell, controller, and storage groups keep the flat modules they name'
 	);
 	assert.equal(chunkGroupForModulePath('src/common/editor/index.js'), 'editor-controller-core');
 	assert.equal(chunkGroupForModulePath('src/common/editor/facade.ts'), 'editor-controller-core');
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/browser-webcodecs-aac.ts'),
-		'editor-optional-execution',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/browser-dedicated-audio-worker-client.ts'),
-		'editor-optional-execution',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/video-mediabunny-muxer.ts'),
-		'editor-optional-execution',
-	);
-	assert.equal(
-		chunkGroupForModulePath('node_modules/mediabunny/dist/index.js'),
-		'vendor-mediabunny',
-	);
+	for (const [input, expected] of [
+		['src/common/editor/browser-webcodecs-aac.ts', 'editor-optional-execution'],
+		['src/common/editor/browser-dedicated-audio-worker-client.ts', 'editor-optional-execution'],
+		['src/common/editor/video-mediabunny-muxer.ts', 'editor-optional-execution'],
+		['node_modules/mediabunny/dist/index.js', 'vendor-mediabunny'],
+	] as const) {
+		assert.equal(
+			chunkGroupForModulePath(input),
+			expected,
+		);
+	}
 	assert.equal(chunkGroupForModulePath('src/common/editor/history.js'), 'editor-storage-model');
 	assert.equal(chunkGroupForModulePath('src/common/editor/video-timeline.js'), 'editor-domain');
 	// A dialog stays outside every path-matched group, so it can be split off and
@@ -355,22 +350,17 @@ test('the shell, controller, and storage groups keep the flat modules they name'
 		assert.equal(chunkGroupForModulePath(path), 'editor-copy', path);
 	}
 	assert.equal(chunkGroupForModulePath('src/common/i18n/site-copy.js'), null);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/ui/local-assistance-semantic-search-source.ts'),
-		'editor-assistance-semantic-search-runtime',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/assistance/local-assistance-semantic-search-bridge.ts'),
-		'editor-assistance-semantic-search-runtime',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/ui/local-assistance-lazy-semantic-search-source.ts'),
-		'editor-shell',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/framescaper/editor-soundscaper-workflow-product-runtime.tsx'),
-		'editor-shell',
-	);
+	for (const [input, expected] of [
+		['src/common/editor/ui/local-assistance-semantic-search-source.ts', 'editor-assistance-semantic-search-runtime'],
+		['src/common/editor/assistance/local-assistance-semantic-search-bridge.ts', 'editor-assistance-semantic-search-runtime'],
+		['src/common/editor/ui/local-assistance-lazy-semantic-search-source.ts', 'editor-shell'],
+		['src/framescaper/editor-soundscaper-workflow-product-runtime.tsx', 'editor-shell'],
+	] as const) {
+		assert.equal(
+			chunkGroupForModulePath(input),
+			expected,
+		);
+	}
 });
 
 test('production meter session helpers have a shared non-recursive owner', () => {
@@ -472,22 +462,17 @@ test('editor UI imports exact internal design-system modules', () => {
 });
 
 test('design-system foundations stay vendor-owned while components follow eager or lazy consumers', () => {
-	assert.equal(
-		chunkGroupForModulePath('vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx'),
-		'vendor-design-system',
-	);
-	assert.equal(
-		chunkGroupForModulePath('vendor/audacity-design-system/components/src/hooks/useTabOrder.ts'),
-		'vendor-design-system',
-	);
-	assert.equal(
-		chunkGroupForModulePath('vendor/audacity-design-system/components/src/Button/Button.tsx'),
-		'editor-shell-design-components',
-	);
-	assert.equal(
-		chunkGroupForModulePath('vendor/audacity-design-system/components/src/TrackMeter/TrackMeter.tsx'),
-		'editor-shell-design-components',
-	);
+	for (const [input, expected] of [
+		['vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx', 'vendor-design-system'],
+		['vendor/audacity-design-system/components/src/hooks/useTabOrder.ts', 'vendor-design-system'],
+		['vendor/audacity-design-system/components/src/Button/Button.tsx', 'editor-shell-design-components'],
+		['vendor/audacity-design-system/components/src/TrackMeter/TrackMeter.tsx', 'editor-shell-design-components'],
+	] as const) {
+		assert.equal(
+			chunkGroupForModulePath(input),
+			expected,
+		);
+	}
 	// The shared dialog footer was dialog-only until every confirm row started
 	// going through it, including the effect preset bar and the effect picker,
 	// which the shell loads eagerly. Its bytes are in the startup path either
@@ -518,22 +503,17 @@ test('an extracted live-capability helper is owned with the contracts that use i
 		chunkGroupForModulePath('src/common/editor/audacity-effects/live-capability-policy.js'),
 		chunkGroupForModulePath('src/common/editor/audacity-effects/live-capabilities.js'),
 	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/audacity-effects/live-capability-policy.js'),
-		'editor-effect-contracts',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/audacity-effects/audacity-dynamics-lookahead.ts'),
-		'editor-effect-contracts',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/parametric-eq/authorities.js'),
-		'editor-codec-foundations',
-	);
-	assert.equal(
-		chunkGroupForModulePath('src/common/editor/assistance/internal/radix-two-fft-v1.ts'),
-		'editor-domain',
-	);
+	for (const [input, expected] of [
+		['src/common/editor/audacity-effects/live-capability-policy.js', 'editor-effect-contracts'],
+		['src/common/editor/audacity-effects/audacity-dynamics-lookahead.ts', 'editor-effect-contracts'],
+		['src/common/editor/parametric-eq/authorities.js', 'editor-codec-foundations'],
+		['src/common/editor/assistance/internal/radix-two-fft-v1.ts', 'editor-domain'],
+	] as const) {
+		assert.equal(
+			chunkGroupForModulePath(input),
+			expected,
+		);
+	}
 });
 
 test('Reverb and Noise Reduction geometry share the eager effect contract owner', () => {

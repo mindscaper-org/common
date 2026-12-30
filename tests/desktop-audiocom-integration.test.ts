@@ -56,10 +56,14 @@ test('desktop audio.com proxy restricts routes and uploads and drops renderer-co
 		sessionStore: { get: () => null, set: async () => {}, clear: async () => {} },
 		fetchImpl: async (_url, init) => { calls.push(new Headers(init?.headers)); return new Response(null, { status: 204 }); },
 	});
-	assert.equal((await proxy(request('/unknown'))).status, 404);
-	assert.equal((await proxy(request('/search?q=birds&page=1&evil=x'))).status, 400);
-	assert.equal((await proxy(request('/search?q=birds&q=music'))).status, 400);
-	assert.equal((await proxy(request('/oauth/session?injected=1'))).status, 400);
+	for (const [input, expected] of [
+		['/unknown', 404],
+		['/search?q=birds&page=1&evil=x', 400],
+		['/search?q=birds&q=music', 400],
+		['/oauth/session?injected=1', 400],
+	] as const) {
+		assert.equal((await proxy(request(input))).status, expected);
+	}
 	assert.equal((await proxy(request('/uploads', { method: 'GET' }))).status, 405);
 	assert.equal((await proxy(new Request(`https://evil.example/_desktop/audiocom/api/audiocom/usage`))).status, 404);
 	const headers = { 'Content-Type': 'audio/wav', 'X-Audiocom-Content-Length': '4', 'X-Audiocom-Filename': 'clip.wav', Cookie: 'renderer', 'X-Forwarded-For': 'renderer' };

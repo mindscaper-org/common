@@ -28,24 +28,18 @@ test('normalizes integer rates and snapshots the default cadence on the global s
 	assert.deepEqual(cadence.sequenceRate, { num: 24, den: 1 });
 	assert.deepEqual(cadence.outputRate, { num: 24, den: 1 });
 	assert.equal(cadence.outputFrameCount, 3);
-	assert.deepEqual(cadence.frameAt(0), {
-		outputFrame: 0,
-		relativePts: { numerator: 0n, denominator: 1n },
-		absoluteSample: 96_001,
-		sequenceFrame: sequenceFrameAtSample(96_001, { num: 24, den: 1 }, 48_000),
-	});
-	assert.deepEqual(cadence.frameAt(1), {
-		outputFrame: 1,
-		relativePts: { numerator: 1n, denominator: 24n },
-		absoluteSample: 98_001,
-		sequenceFrame: sequenceFrameAtSample(98_001, { num: 24, den: 1 }, 48_000),
-	});
-	assert.deepEqual(cadence.frameAt(2), {
-		outputFrame: 2,
-		relativePts: { numerator: 1n, denominator: 12n },
-		absoluteSample: 100_001,
-		sequenceFrame: sequenceFrameAtSample(100_001, { num: 24, den: 1 }, 48_000),
-	});
+	for (const [input, expected, expected2, expected3] of [
+		[0, 0n, 1n, 96_001],
+		[1, 1n, 24n, 98_001],
+		[2, 1n, 12n, 100_001],
+	] as const) {
+		assert.deepEqual(cadence.frameAt(input), {
+			outputFrame: input,
+			relativePts: { numerator: expected, denominator: expected2 },
+			absoluteSample: expected3,
+			sequenceFrame: sequenceFrameAtSample(expected3, { num: 24, den: 1 }, 48_000),
+		});
+	}
 
 	assert.ok(Object.isFrozen(cadence));
 	assert.ok(Object.isFrozen(cadence.sequenceRate));

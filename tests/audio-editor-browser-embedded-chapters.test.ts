@@ -34,10 +34,9 @@ test('the actual streamed MP3 encoder embeds chapters after validating its gaple
 	});
 	const bytes = Buffer.from(await result.blob.arrayBuffer());
 	assert.equal(bytes.subarray(0, 3).toString(), 'ID3');
-	assert.ok(bytes.includes(Buffer.from('CHAP')));
-	assert.ok(bytes.includes(Buffer.from('Opening chapter')));
-	assert.ok(bytes.includes(Buffer.from('TCON')));
-	assert.ok(bytes.includes(Buffer.from('Ambient')));
+	for (const input of ['CHAP', 'Opening chapter', 'TCON', 'Ambient'] as const) {
+		assert.ok(bytes.includes(Buffer.from(input)));
+	}
 	assert.equal(bytes.indexOf(Buffer.from('ID3'), 3), -1);
 	assert.equal(isFileBackedAudioExport(result.blob), true);
 	const downloadUrl = URL.createObjectURL(result.blob);

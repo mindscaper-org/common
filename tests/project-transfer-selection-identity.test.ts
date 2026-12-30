@@ -57,9 +57,13 @@ test('every unidentified row gets an identity of its own', async () => {
 	assert.equal(keys.filter((key) => key === '').length, 0, 'an empty key is a shared key');
 	assert.deepEqual(listing.map((offer) => offer.storeProjectId), [null, null, 'video-1']);
 	// Ticking one unidentified row selects that row and nothing else.
-	assert.deepEqual(chosenFrom(listing, [keys[0]]), ['Nameless one']);
-	assert.deepEqual(chosenFrom(listing, [keys[1]]), ['Nameless two']);
-	assert.deepEqual(chosenFrom(listing, [keys[2]]), ['Interview cut']);
+	for (const [input, expected] of [
+		[0, 'Nameless one'],
+		[1, 'Nameless two'],
+		[2, 'Interview cut'],
+	] as const) {
+		assert.deepEqual(chosenFrom(listing, [keys[input]]), [expected]);
+	}
 });
 
 test('a generated key never collides with a real project id', async () => {

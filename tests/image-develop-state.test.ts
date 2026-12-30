@@ -16,9 +16,13 @@ test('The shared Develop owner preserves the existing photo process-1 bytes, def
 	assert.equal(JSON.stringify(normalizeImageDevelopStateV1(value)), expected);
 	assert.equal(JSON.stringify(normalizePhotoDevelopV1(value)), expected);
 	assert.deepEqual(defaultImageDevelopStateV1(), defaultPhotoDevelopV1());
-	assert.equal(IMAGE_DEVELOP_LIMITS_V1.maximumEffects, LIGHTSCAPER_CATALOG_LIMITS.maximumEffects);
-	assert.equal(IMAGE_DEVELOP_LIMITS_V1.maximumMasks, LIGHTSCAPER_CATALOG_LIMITS.maximumMasks);
-	assert.equal(IMAGE_DEVELOP_LIMITS_V1.maximumBytes, LIGHTSCAPER_CATALOG_LIMITS.maximumDocumentBytes);
+	for (const [property, expected] of [
+		['maximumEffects', 'maximumEffects'],
+		['maximumMasks', 'maximumMasks'],
+		['maximumBytes', 'maximumDocumentBytes'],
+	] as const) {
+		assert.equal(IMAGE_DEVELOP_LIMITS_V1[property], LIGHTSCAPER_CATALOG_LIMITS[expected]);
+	}
 });
 
 test('Shared state stays detached and refuses accessors, future processes and dangling masks', () => {

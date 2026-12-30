@@ -15,23 +15,31 @@ const bounds = Object.freeze({
 
 test('side dock targets split vertically into before, tab, and after thirds', () => {
 	for (const dock of ['left', 'right'] as const) {
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 90 }, bounds), 'before');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 190 }, bounds), 'before');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 190.01 }, bounds), 'tab');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 290 }, bounds), 'tab');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 290.01 }, bounds), 'after');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: 390 }, bounds), 'after');
+		for (const [input, expected] of [
+			[90, 'before'],
+			[190, 'before'],
+			[190.01, 'tab'],
+			[290, 'tab'],
+			[290.01, 'after'],
+			[390, 'after'],
+		] as const) {
+			assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 100, y: input }, bounds), expected);
+		}
 	}
 });
 
 test('top and bottom dock targets split horizontally into before, tab, and after thirds', () => {
 	for (const dock of ['top', 'bottom']) {
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 40, y: 120 }, bounds), 'before');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 140, y: 120 }, bounds), 'before');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 140.01, y: 120 }, bounds), 'tab');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 240, y: 120 }, bounds), 'tab');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 240.01, y: 120 }, bounds), 'after');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 340, y: 120 }, bounds), 'after');
+		for (const [input, expected] of [
+			[40, 'before'],
+			[140, 'before'],
+			[140.01, 'tab'],
+			[240, 'tab'],
+			[240.01, 'after'],
+			[340, 'after'],
+		] as const) {
+			assert.equal(resolveWorkspacePanelDropIntent(dock, { x: input, y: 120 }, bounds), expected);
+		}
 	}
 });
 
@@ -81,9 +89,13 @@ test('top and bottom previews use the corresponding half or the complete target'
 
 test('side dock edges place panels in adjacent columns while the center keeps vertical splitting', () => {
 	for (const dock of ['left', 'right']) {
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 44, y: 240 }, bounds), 'left');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 336, y: 240 }, bounds), 'right');
-		assert.equal(resolveWorkspacePanelDropIntent(dock, { x: 190, y: 240 }, bounds), 'tab');
+		for (const [input, expected] of [
+			[44, 'left'],
+			[336, 'right'],
+			[190, 'tab'],
+		] as const) {
+			assert.equal(resolveWorkspacePanelDropIntent(dock, { x: input, y: 240 }, bounds), expected);
+		}
 		assert.deepEqual(resolveWorkspacePanelDropPreview(dock, 'left', bounds), { ...bounds, width: 150 });
 		assert.deepEqual(resolveWorkspacePanelDropPreview(dock, 'right', bounds), { ...bounds, left: 190, width: 150 });
 	}

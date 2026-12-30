@@ -180,10 +180,14 @@ test('a waveform PCM read validates the provider and frame range before asking f
 });
 
 test('controller file helpers preserve formats, summaries, and compatibility counts', () => {
-	assert.equal(normalizeProjectSampleRate(96_000), 96_000);
-	assert.equal(normalizeProjectSampleRate(768_000), 768_000);
-	assert.equal(normalizeProjectSampleRate(768_001), 48_000);
-	assert.equal(normalizeProjectSampleRate(1), 48_000);
+	for (const [input, expected] of [
+		[96_000, 96_000],
+		[768_000, 768_000],
+		[768_001, 48_000],
+		[1, 48_000],
+	] as const) {
+		assert.equal(normalizeProjectSampleRate(input), expected);
+	}
 	assert.deepEqual(historyEntrySummary({ command: { type: 'batch', commands: [{ type: 'split' }, { type: 'move' }] } }), {
 		type: 'batch', commandCount: 2, commands: ['split', 'move'],
 	});

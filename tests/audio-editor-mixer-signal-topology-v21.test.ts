@@ -41,20 +41,24 @@ test('signal topology excludes disabled, sidechain, and all-silent edges and ter
 		],
 	};
 	const topology = createMixerSignalTopologyV21(graph, { includeOutputs: false });
-	assert.equal(topology.reaches('track:a', 'mixer-node:a'), true);
-	assert.equal(topology.reaches('mixer-node:a', 'track:a'), false);
-	assert.equal(topology.reaches('track:silent', 'mixer-node:solo'), false);
-	assert.equal(topology.reaches('track:disabled', 'mixer-node:solo'), false);
-	assert.equal(topology.reaches('track:control', 'mixer-node:solo'), false);
-	assert.equal(topology.reaches('track:missing', 'mixer-node:solo'), false);
+	for (const [input, input2, expected] of [
+		['track:a', 'mixer-node:a', true],
+		['mixer-node:a', 'track:a', false],
+		['track:silent', 'mixer-node:solo', false],
+		['track:disabled', 'mixer-node:solo', false],
+		['track:control', 'mixer-node:solo', false],
+		['track:missing', 'mixer-node:solo', false],
+	] as const) {
+		assert.equal(topology.reaches(input, input2), expected);
+	}
 });
 
 test('output edges exist only in programme topology and never in solo topology', () => {
 	const graph = {
 		edges: [edge('master-main', { kind: 'master' }, { kind: 'output', id: 'main' })],
 	};
-	assert.equal(createMixerSignalTopologyV21(graph, { includeOutputs: true })
-		.reaches('master', 'output:main'), true);
-	assert.equal(createMixerSignalTopologyV21(graph, { includeOutputs: false })
-		.reaches('master', 'output:main'), false);
+	for (const input of [true, false] as const) {
+		assert.equal(createMixerSignalTopologyV21(graph, { includeOutputs: input })
+			.reaches('master', 'output:main'), input);
+	}
 });

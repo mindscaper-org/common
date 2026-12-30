@@ -9,12 +9,16 @@ test('new enabled installations admit standard folders only for activated platfo
 		pickDirectory: () => Promise.resolve(null), platform: 'linux', homeDirectory: '/home/editor',
 	}, { enabled: true, isFormatActivated: (format) => ['vst3', 'vst2', 'au'].includes(format) });
 	const view = consent.describe();
-	assert.equal(view.formats.find((format) => format.format === 'vst3')?.granted, true);
-	assert.deepEqual(consent.scanTargets('vst3').map((root) => root.path), ['/usr/lib/vst3', '/usr/local/lib/vst3', '/home/editor/.vst3']);
-	assert.equal(view.formats.find((format) => format.format === 'vst2')?.granted, true);
-	assert.deepEqual(consent.scanTargets('vst2').map((root) => root.path), ['/usr/lib/vst', '/usr/local/lib/vst', '/home/editor/.vst']);
-	assert.equal(view.formats.find((format) => format.format === 'clap')?.granted, false);
-	assert.equal(view.formats.find((format) => format.format === 'au')?.granted, false);
+	for (const [input, expected, expected2, expected3] of [
+		['vst3', '/usr/lib/vst3', '/usr/local/lib/vst3', '/home/editor/.vst3'],
+		['vst2', '/usr/lib/vst', '/usr/local/lib/vst', '/home/editor/.vst'],
+	] as const) {
+		assert.equal(view.formats.find((format) => format.format === input)?.granted, true);
+		assert.deepEqual(consent.scanTargets(input).map((root) => root.path), [expected, expected2, expected3]);
+	}
+	for (const input of ['clap', 'au'] as const) {
+		assert.equal(view.formats.find((format) => format.format === input)?.granted, false);
+	}
 	assert.equal(view.formats.some((format) => format.roots.some((root) => root.origin === 'custom')), false);
 });
 

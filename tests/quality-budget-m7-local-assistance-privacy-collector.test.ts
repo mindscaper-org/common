@@ -208,11 +208,15 @@ test('zero-tolerance ledgers include warm-up failures while timing excludes warm
 	measurement.warmupRuns[0].acceptedOutputs[0].observedSha256 = 'd'.repeat(64);
 	measurement.warmupRuns[0].canonicalChecks[0].observedSha256 = 'e'.repeat(64);
 	const computed = computeM7AssistancePrivacyMetrics(measurement, expectation());
-	assert.equal(computed.metrics['assistance.networkRequestsAfterInstall'], 1);
-	assert.equal(computed.metrics['assistance.unselectedMediaBytesRead'], 17);
-	assert.equal(computed.metrics['assistance.acceptedDigestMismatches'], 1);
-	assert.equal(computed.metrics['assistance.canonicalStateLosses'], 1);
-	assert.equal(computed.metrics['assistance.cancellationP95Ms'], 1_900);
+	for (const [property, expected] of [
+		['assistance.networkRequestsAfterInstall', 1],
+		['assistance.unselectedMediaBytesRead', 17],
+		['assistance.acceptedDigestMismatches', 1],
+		['assistance.canonicalStateLosses', 1],
+		['assistance.cancellationP95Ms', 1_900],
+	] as const) {
+		assert.equal(computed.metrics[property], expected);
+	}
 
 	const result = createM7AssistancePrivacyResult(measurement, config);
 	assert.equal(result.status, 'failed');

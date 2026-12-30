@@ -62,10 +62,9 @@ test('a synchronous cleanup failure cannot skip later cleanup or channel finaliz
 	const f = fixture(), failure = new Error('listener removal failed');
 	const dispose = createControllerDisposal({ ...f.dependencies, removeDeviceChangeListener() { throw failure; } });
 	await assert.rejects(dispose(), (error: unknown) => error === failure);
-	assert.ok(f.calls.includes('flush'));
-	assert.ok(f.calls.includes('store'));
-	assert.ok(f.calls.includes('document-channel'));
-	assert.ok(f.calls.includes('telemetry-channel'));
+	for (const input of ['flush', 'store', 'document-channel', 'telemetry-channel'] as const) {
+		assert.ok(f.calls.includes(input));
+	}
 	assert.equal(f.lifetime.phase, 'disposed');
 });
 
@@ -75,9 +74,9 @@ test('failed source readers retain source resources and storage even when they t
 	let rejected = false;
 	await dispose().catch((error: unknown) => { rejected = true; assert.equal(error, null); });
 	assert.ok(rejected);
-	assert.ok(!f.calls.includes('buffers'));
-	assert.ok(!f.calls.includes('providers'));
-	assert.ok(!f.calls.includes('store'));
+	for (const input of ['buffers', 'providers', 'store'] as const) {
+		assert.ok(!f.calls.includes(input));
+	}
 	assert.equal(dispose.canCloseStore(), false);
 	assert.ok(f.calls.includes('waveforms'));
 	assert.equal(f.lifetime.phase, 'disposed');

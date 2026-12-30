@@ -95,9 +95,9 @@ test('synchronous merge and retry preserve unrelated destination data', (context
 	assert.equal(readFileSync(join(source, 'identical'), 'utf8'), 'identical');
 	migrateDesktopStorageEntriesSync([{ source, destination }]);
 	migrateDesktopStorageEntriesSync([{ source, destination }]);
-	assert.equal(readFileSync(join(destination, 'identical'), 'utf8'), 'identical');
-	assert.equal(readFileSync(join(destination, 'new'), 'utf8'), 'new');
-	assert.equal(readFileSync(join(destination, 'keep'), 'utf8'), 'keep');
+	for (const input of ['identical', 'new', 'keep'] as const) {
+		assert.equal(readFileSync(join(destination, input), 'utf8'), input);
+	}
 	assert.throws(() => lstatSync(source), /ENOENT/u);
 });
 

@@ -277,10 +277,14 @@ test('a short bounded window uses the preceding FFT center for rainbow color', (
 });
 
 test('rainbow colors use a balanced log-frequency palette and neutral silence', () => {
-	assert.equal(frequencyWaveformColor(100, 1, 48_000), 'rgb(99, 80, 155)');
-	assert.equal(frequencyWaveformColor(22_050, 1, 48_000), 'rgb(176, 76, 69)');
-	assert.equal(frequencyWaveformColor(1_000, 0, 48_000), 'rgb(107, 114, 128)');
-	assert.equal(frequencyWaveformColor(1_000, 1, 48_000), 'rgb(37, 124, 128)');
+	for (const [input, input2, expected] of [
+		[100, 1, 'rgb(99, 80, 155)'],
+		[22_050, 1, 'rgb(176, 76, 69)'],
+		[1_000, 0, 'rgb(107, 114, 128)'],
+		[1_000, 1, 'rgb(37, 124, 128)'],
+	] as const) {
+		assert.equal(frequencyWaveformColor(input, input2, 48_000), expected);
+	}
 	assert.equal(frequencyWaveformColor(1_000, 1, 48_000, 'dark'), 'rgb(101, 185, 183)');
 });
 

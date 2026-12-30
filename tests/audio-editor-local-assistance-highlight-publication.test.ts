@@ -273,10 +273,9 @@ test('one atomic F31 batch creates an editable linked A/V secondary sequence and
 		'highlight sequences retain source custody instead of generating media');
 
 	session.history = undoFramescaperProjectCommandAssistance(PROFILE, session.history, { now: NOW });
-	assert.deepEqual(session.history.present.sequences, initial.sequences);
-	assert.deepEqual(session.history.present.tracks, initial.tracks);
-	assert.deepEqual(session.history.present.clips, initial.clips);
-	assert.deepEqual(session.history.present.sources, initial.sources);
+	for (const property of ['sequences', 'tracks', 'clips', 'sources'] as const) {
+		assert.deepEqual(session.history.present[property], initial[property]);
+	}
 });
 
 test('video-only speechless acceptance creates an editable secondary sequence without audio', async () => {

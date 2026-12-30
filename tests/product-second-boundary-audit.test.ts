@@ -80,9 +80,13 @@ test('freeze scalar validators enforce stable IDs and canonical safe integers', 
 
 test('freeze safe addition validates each operand before accepting its sum', () => {
 	assert.equal(safeAdd(4, 5, 'range'), 9);
-	assert.throws(() => safeAdd(0.5, 0.5, 'range'), /operands/u);
-	assert.throws(() => safeAdd(-1, 2, 'range'), /operands/u);
-	assert.throws(() => safeAdd(-0, 1, 'range'), /operands/u);
+	for (const [input, input2] of [
+		[0.5, 0.5],
+		[-1, 2],
+		[-0, 1],
+	] as const) {
+		assert.throws(() => safeAdd(input, input2, 'range'), /operands/u);
+	}
 	assert.throws(() => safeAdd(Number.MAX_SAFE_INTEGER, 1, 'range'), /safe frame range/u);
 });
 

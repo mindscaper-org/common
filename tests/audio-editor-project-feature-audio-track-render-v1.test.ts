@@ -108,10 +108,9 @@ test('a track-local audio render replaces only its target lane in a transient pr
 
 	assert.notStrictEqual(projected, project);
 	assert.deepEqual(project, before, 'the canonical project must remain unchanged');
-	assert.strictEqual(projected.sources, project.sources);
-	assert.strictEqual(projected.mixer, project.mixer);
-	assert.strictEqual(projected.master, project.master);
-	assert.strictEqual(projected.projectBin, project.projectBin);
+	for (const property of ['sources', 'mixer', 'master', 'projectBin'] as const) {
+		assert.strictEqual(projected[property], project[property]);
+	}
 	assert.strictEqual(projected.tracks[1], project.tracks[1], 'the dry lane must stay canonical');
 	assert.deepEqual(result.metadata, {
 		schemaVersion: 1,

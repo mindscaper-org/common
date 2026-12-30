@@ -267,15 +267,15 @@ function assertFoundationSemantics(project: AudioEditorProjectCurrent): void {
 		sourceFrameCount: videoClip.sourceFrameCount,
 	});
 	assert.ok(retimeCurve);
-	assert.deepEqual(evaluateVideoRetimeCurve(retimeCurve, { num: 1, den: 1 }), {
-		numerator: 3n, denominator: 1n,
-	});
-	assert.deepEqual(evaluateVideoRetimeCurve(retimeCurve, { num: 5, den: 2 }), {
-		numerator: 2n, denominator: 1n,
-	});
-	assert.deepEqual(evaluateVideoRetimeCurve(retimeCurve, { num: 4, den: 1 }), {
-		numerator: 3n, denominator: 1n,
-	});
+	for (const [input, input2, expected] of [
+		[1, 1, 3n],
+		[5, 2, 2n],
+		[4, 1, 3n],
+	] as const) {
+		assert.deepEqual(evaluateVideoRetimeCurve(retimeCurve, { num: input, den: input2 }), {
+			numerator: expected, denominator: 1n,
+		});
+	}
 
 	const runtimeProject = resolveRuntimeProjectProjection(project);
 	const labelTrack = byId(runtimeProject.tracks, 'label-track');

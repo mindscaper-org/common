@@ -93,9 +93,9 @@ test('linked WAV import unlinks and releases its exact locator when activation f
 			kind: 'audio', locatorId: LOCATOR_ID, locatorRevision: LOCATOR_REVISION,
 		}],
 	]);
-	assert.equal(fixture.sourceBuffers.has('source-1'), false);
-	assert.equal(fixture.sourceChunkProviders.has('source-1'), false);
-	assert.equal(fixture.sourcePeaks.has('source-1'), false);
+	for (const property of ['sourceBuffers', 'sourceChunkProviders', 'sourcePeaks'] as const) {
+		assert.equal(fixture[property].has('source-1'), false);
+	}
 });
 
 for (const activationHonorsSignal of [true, false]) {
@@ -145,9 +145,9 @@ test('linked WAV rollback retains its binding and locator when provider cleanup 
 		},
 	);
 	assert.equal(fixture.sourceChunkProviders.has('source-1'), false);
-	assert.equal(fixture.calls.some(([name]) => name === 'unlink-audio'), false);
-	assert.equal(fixture.calls.some(([name]) => name === 'delete-analysis'), false);
-	assert.equal(fixture.calls.some(([name]) => name === 'release-locator'), false);
+	for (const input of ['unlink-audio', 'delete-analysis', 'release-locator'] as const) {
+		assert.equal(fixture.calls.some(([name]) => name === input), false);
+	}
 });
 
 for (const interruption of ['cancel metadata', 'switch during metadata', 'switch during binding'] as const) {

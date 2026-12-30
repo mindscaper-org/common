@@ -18,15 +18,23 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 test('timecode input converts seconds, samples, and frames through their owning rates', () => {
-	assert.equal(timeCodeSecondsFromEditorValue(1.25, 'seconds', 48_000), 1.25);
-	assert.equal(timeCodeSecondsFromEditorValue(1_250, 'milliseconds', 48_000), 1.25);
-	assert.equal(timeCodeSecondsFromEditorValue(60_000, 'samples', 48_000), 1.25);
-	assert.equal(timeCodeSecondsFromEditorValue(30, 'frames', 24), 1.25);
+	for (const [input, input2, input3] of [
+		[1.25, 'seconds', 48_000],
+		[1_250, 'milliseconds', 48_000],
+		[60_000, 'samples', 48_000],
+		[30, 'frames', 24],
+	] as const) {
+		assert.equal(timeCodeSecondsFromEditorValue(input, input2, input3), 1.25);
+	}
 
-	assert.equal(timeCodeSecondsToEditorValue(1.25, 'seconds', 48_000), 1.25);
-	assert.equal(timeCodeSecondsToEditorValue(1.25, 'milliseconds', 48_000), 1_250);
-	assert.equal(timeCodeSecondsToEditorValue(1.25, 'samples', 48_000), 60_000);
-	assert.equal(timeCodeSecondsToEditorValue(1.25, 'frames', 24), 30);
+	for (const [input, input2, expected] of [
+		['seconds', 48_000, 1.25],
+		['milliseconds', 48_000, 1_250],
+		['samples', 48_000, 60_000],
+		['frames', 24, 30],
+	] as const) {
+		assert.equal(timeCodeSecondsToEditorValue(1.25, input, input2), expected);
+	}
 });
 
 test('timecode input rounds discrete units and clamps edits in the caller unit', () => {

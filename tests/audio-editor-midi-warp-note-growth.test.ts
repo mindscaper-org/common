@@ -24,9 +24,13 @@ test('lengthening a note beyond a warped MIDI clip retains a valid playable map'
 	assert.equal(readMidiClip(f.project().clips[0])?.notes[0]?.durationFrames, 24_000);
 	assert.equal(f.project().clips[0]?.sourceDurationFrames, 24_000);
 	assert.equal(f.project().clips[0]?.durationFrames, 32_000);
-	assert.deepEqual(evaluateAudioWarpMap(f.project().clips[0]?.warpMap, 8_000), { num: 12_000, den: 1 });
-	assert.deepEqual(evaluateAudioWarpMap(f.project().clips[0]?.warpMap, 16_000), { num: 16_000, den: 1 });
-	assert.deepEqual(evaluateAudioWarpMap(f.project().clips[0]?.warpMap, 32_000), { num: 24_000, den: 1 });
+	for (const [input, expected] of [
+		[8_000, 12_000],
+		[16_000, 16_000],
+		[32_000, 24_000],
+	] as const) {
+		assert.deepEqual(evaluateAudioWarpMap(f.project().clips[0]?.warpMap, input), { num: expected, den: 1 });
+	}
 });
 
 test('warped beat-anchored MIDI note growth preserves earlier beat anchors and exposes the new tail', async () => {

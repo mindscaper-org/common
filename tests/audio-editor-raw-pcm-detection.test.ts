@@ -94,10 +94,10 @@ test('invalid offsets never read and cancellation fences pending reads', async (
 	for (const offsetBytes of [-1, 0.5, NaN, pcm.size + 1]) {
 		assert.equal(await detectRawPcmFormat(file, { offsetBytes }), null);
 	}
-	assert.equal(reads, 0);
-	await assert.rejects(detectRawPcmFormat(file, { signal: abort.signal }), { name: 'AbortError' });
-	assert.equal(reads, 1);
-	await assert.rejects(detectRawPcmFormat(file, { signal: abort.signal }), { name: 'AbortError' });
+	for (const expected of [0, 1] as const) {
+		assert.equal(reads, expected);
+		await assert.rejects(detectRawPcmFormat(file, { signal: abort.signal }), { name: 'AbortError' });
+	}
 	assert.equal(reads, 1);
 });
 

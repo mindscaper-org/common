@@ -42,9 +42,9 @@ test('empty-project BW64 import attaches JSON-safe pristine ADM provenance atomi
 
 	assert.equal(result.destination, 'timeline');
 	assert.equal(adm.mode, 'passthrough');
-	assert.deepEqual(adm.payload, descriptor.adm.payload);
-	assert.deepEqual(adm.riffChunkSequence, descriptor.adm.riffChunkSequence);
-	assert.deepEqual(adm.opaqueRiffChunks, descriptor.adm.opaqueRiffChunks);
+	for (const property of ['payload', 'riffChunkSequence', 'opaqueRiffChunks'] as const) {
+		assert.deepEqual(adm[property], descriptor.adm[property]);
+	}
 	assert.equal(adm.source.id, source.id);
 	assert.equal(adm.source.storageKey, source.storageKey);
 	assert.deepEqual(adm.geometry, {

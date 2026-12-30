@@ -114,9 +114,13 @@ test('only watched, visible extensions are candidates', () => {
 
 	assert.equal(watchRuleAdmitsEntry(shallow, file('a.mp4')), true);
 	assert.equal(watchRuleAdmitsEntry(shallow, file('a.MOV')), true);
-	assert.equal(watchRuleEntryRefusal(shallow, file('a.txt')), 'extension-not-watched');
-	assert.equal(watchRuleEntryRefusal(shallow, file('noextension')), 'extension-not-watched');
-	assert.equal(watchRuleEntryRefusal(shallow, file('.hidden.mp4')), 'hidden-entry');
+	for (const [input, expected] of [
+		['a.txt', 'extension-not-watched'],
+		['noextension', 'extension-not-watched'],
+		['.hidden.mp4', 'hidden-entry'],
+	] as const) {
+		assert.equal(watchRuleEntryRefusal(shallow, file(input)), expected);
+	}
 	assert.equal(watchRuleEntryRefusal(rule({ enabled: false }), file('a.mp4')), 'rule-disabled');
 });
 

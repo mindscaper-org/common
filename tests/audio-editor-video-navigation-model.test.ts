@@ -145,37 +145,40 @@ test('shuttle positions clamp and report both program ends', () => {
 test('edit navigation follows explicit and inherited video lanes exactly', () => {
 	const document = project();
 	const atTen = sequenceFrameBoundarySample(10, PAL, 48_000);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets('video-a', true), 'previous'),
-		sequenceFrameBoundarySample(0, PAL, 48_000),
-	);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets('video-a', true), 'next'),
-		sequenceFrameBoundarySample(20, PAL, 48_000),
-	);
+	for (const [input, expected] of [
+		['previous', 0],
+		['next', 20],
+	] as const) {
+		assert.equal(
+			resolveAdjacentVideoEditPoint(document, atTen, targets('video-a', true), input),
+			sequenceFrameBoundarySample(expected, PAL, 48_000),
+		);
+	}
 	// A video lane inherited from either a selected video track or its paired
 	// audio lane is still one exact lane, not an invitation to scan all tracks.
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets('video-b', false), 'previous'),
-		sequenceFrameBoundarySample(5, PAL, 48_000),
-	);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets('video-b', false), 'next'),
-		sequenceFrameBoundarySample(15, PAL, 48_000),
-	);
+	for (const [input, expected] of [
+		['previous', 5],
+		['next', 15],
+	] as const) {
+		assert.equal(
+			resolveAdjacentVideoEditPoint(document, atTen, targets('video-b', false), input),
+			sequenceFrameBoundarySample(expected, PAL, 48_000),
+		);
+	}
 });
 
 test('untargeted navigation scans visible lanes, deduplicates ties, and stays strict', () => {
 	const document = project();
 	const atTen = sequenceFrameBoundarySample(10, PAL, 48_000);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), 'previous'),
-		sequenceFrameBoundarySample(5, PAL, 48_000),
-	);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), 'next'),
-		sequenceFrameBoundarySample(15, PAL, 48_000),
-	);
+	for (const [input, expected] of [
+		['previous', 5],
+		['next', 15],
+	] as const) {
+		assert.equal(
+			resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), input),
+			sequenceFrameBoundarySample(expected, PAL, 48_000),
+		);
+	}
 	assert.equal(
 		resolveAdjacentVideoEditPoint(document, sequenceFrameBoundarySample(4, PAL, 48_000), targets(null, false), 'previous'),
 		sequenceFrameBoundarySample(0, PAL, 48_000),
@@ -212,14 +215,15 @@ test('edit navigation skips locked lanes without removing them from program geom
 		resolveAdjacentVideoEditPoint(document, atTen, targets('video-a', false), 'previous'),
 		null,
 	);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), 'previous'),
-		sequenceFrameBoundarySample(5, PAL, 48_000),
-	);
-	assert.equal(
-		resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), 'next'),
-		sequenceFrameBoundarySample(15, PAL, 48_000),
-	);
+	for (const [input, expected] of [
+		['previous', 5],
+		['next', 15],
+	] as const) {
+		assert.equal(
+			resolveAdjacentVideoEditPoint(document, atTen, targets(null, false), input),
+			sequenceFrameBoundarySample(expected, PAL, 48_000),
+		);
+	}
 });
 
 test('edit points are converted once through the sequence rational rate', () => {
@@ -233,8 +237,12 @@ test('edit points are converted once through the sequence rational rate', () => 
 test('edit navigation skips every boundary that rounds onto the pivot sample', () => {
 	const document = project({ num: 96_000, den: 1 });
 	// Frame 5 rounds from sample 2.5 to 3, and frame 15 from 7.5 to 8.
-	assert.equal(resolveAdjacentVideoEditPoint(document, 3, targets(null, false), 'previous'), 0);
-	assert.equal(resolveAdjacentVideoEditPoint(document, 3, targets(null, false), 'next'), 5);
-	assert.equal(resolveAdjacentVideoEditPoint(document, 8, targets(null, false), 'previous'), 5);
-	assert.equal(resolveAdjacentVideoEditPoint(document, 8, targets(null, false), 'next'), 10);
+	for (const [input, input2, expected] of [
+		[3, 'previous', 0],
+		[3, 'next', 5],
+		[8, 'previous', 5],
+		[8, 'next', 10],
+	] as const) {
+		assert.equal(resolveAdjacentVideoEditPoint(document, input, targets(null, false), input2), expected);
+	}
 });

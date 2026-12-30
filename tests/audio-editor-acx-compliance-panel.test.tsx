@@ -46,9 +46,9 @@ test('ACX panel checks on request, exports its measurement and clears results af
 	await act(async () => { request.resolve(measurement); await request.promise; });
 	assert.ok(dom.container.textContent.includes(ACX_COMPLIANCE_COPY.passSummary));
 	await act(async () => render(1, false, 'de'));
-	assert.ok(dom.container.textContent.includes('44.100 Hz'));
-	assert.ok(dom.container.textContent.includes('-4,00 dBFS'));
-	assert.ok(dom.container.textContent.includes('1,00 s'));
+	for (const input of ['44.100 Hz', '-4,00 dBFS', '1,00 s'] as const) {
+		assert.ok(dom.container.textContent.includes(input));
+	}
 	assert.equal(calls, 1, 'changing display locale retains the completed measurement');
 	await click(ENGLISH_COPY.export);
 	assert.equal(saved.length, 1);

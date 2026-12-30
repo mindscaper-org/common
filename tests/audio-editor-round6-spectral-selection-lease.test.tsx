@@ -45,10 +45,14 @@ test('spectral actions follow a live lease while cancellation and editable recov
 		await render(false);
 		assert.equal(action(ENGLISH_COPY.spectralAmplify).hasAttribute('disabled'), false);
 		await render(true);
-		assert.equal(action(ENGLISH_COPY.spectralAmplify).hasAttribute('disabled'), true);
-		assert.equal(action(ENGLISH_COPY.spectralDelete).hasAttribute('disabled'), true);
-		assert.equal(action(ENGLISH_COPY.selectFrequencyRange).hasAttribute('disabled'), true);
-		assert.equal(action(ENGLISH_COPY.cancel).hasAttribute('disabled'), false);
+		for (const [property, expected] of [
+			['spectralAmplify', true],
+			['spectralDelete', true],
+			['selectFrequencyRange', true],
+			['cancel', false],
+		] as const) {
+			assert.equal(action(ENGLISH_COPY[property]).hasAttribute('disabled'), expected);
+		}
 		await click(ENGLISH_COPY.spectralAmplify);
 		await click(ENGLISH_COPY.spectralDelete);
 		assert.equal(mutations, 0, 'stale button events cannot publish after a lease change');

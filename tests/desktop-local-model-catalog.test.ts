@@ -147,18 +147,16 @@ test('availability reflects the machine, including for an installed model', () =
 	})]), binding()).entries;
 
 	assert.ok(pinned);
-	assert.equal(
-		describeModelAvailability(pinned, { platform: 'linux-x64', totalMemoryBytes: 16 * GIB, installedModelIds: [] }),
-		'installable',
-	);
-	assert.equal(
-		describeModelAvailability(pinned, { platform: 'win32-arm64', totalMemoryBytes: 16 * GIB, installedModelIds: [] }),
-		'unsupported-platform',
-	);
-	assert.equal(
-		describeModelAvailability(pinned, { platform: 'linux-x64', totalMemoryBytes: 4 * GIB, installedModelIds: [] }),
-		'insufficient-memory',
-	);
+	for (const [input, input2, expected] of [
+		['linux-x64', 16, 'installable'],
+		['win32-arm64', 16, 'unsupported-platform'],
+		['linux-x64', 4, 'insufficient-memory'],
+	] as const) {
+		assert.equal(
+			describeModelAvailability(pinned, { platform: input, totalMemoryBytes: input2 * GIB, installedModelIds: [] }),
+			expected,
+		);
+	}
 	assert.equal(
 		describeModelAvailability(pinned, {
 			platform: 'win32-arm64',

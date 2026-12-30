@@ -66,12 +66,16 @@ test('documents receive the wildcard isolation headers and route rules join as C
 		const home = await fetch(`${baseURL}/en/`);
 		assert.equal(home.status, 200);
 		assert.equal(await home.text(), '<h1>en</h1>');
-		assert.equal(home.headers.get('content-type'), 'text/html; charset=utf-8');
-		assert.equal(home.headers.get('cross-origin-opener-policy'), 'same-origin');
-		assert.equal(home.headers.get('cross-origin-embedder-policy'), 'credentialless');
-		assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
-		assert.equal(home.headers.get('permissions-policy'), 'microphone=(self)');
-		assert.equal(home.headers.get('link'), '<a.js>; rel=preload, <b.js>; rel=preload');
+		for (const [input, expected] of [
+			['content-type', 'text/html; charset=utf-8'],
+			['cross-origin-opener-policy', 'same-origin'],
+			['cross-origin-embedder-policy', 'credentialless'],
+			['x-content-type-options', 'nosniff'],
+			['permissions-policy', 'microphone=(self)'],
+			['link', '<a.js>; rel=preload, <b.js>; rel=preload'],
+		] as const) {
+			assert.equal(home.headers.get(input), expected);
+		}
 
 		const sender = await fetch(`${baseURL}/transfer/send/`);
 		assert.equal(sender.status, 200);

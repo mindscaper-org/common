@@ -38,9 +38,13 @@ test('help can be hovered across its gap and is dismissed once the pointer leave
 test('the help pointer corridor works above, below, and across a viewport-clamped explanation', () => {
 	const trigger = { left: 100, right: 124, top: 100, bottom: 124 };
 	const below = { left: 80, right: 380, top: 132, bottom: 200 };
-	assert.equal(withinHelpTooltipPointerPath({ clientX: 130, clientY: 114 }, trigger, below), true);
-	assert.equal(withinHelpTooltipPointerPath({ clientX: 370, clientY: 160 }, trigger, below), true);
-	assert.equal(withinHelpTooltipPointerPath({ clientX: 370, clientY: 105 }, trigger, below), false);
+	for (const [input, input2, expected] of [
+		[130, 114, true],
+		[370, 160, true],
+		[370, 105, false],
+	] as const) {
+		assert.equal(withinHelpTooltipPointerPath({ clientX: input, clientY: input2 }, trigger, below), expected);
+	}
 	assert.equal(withinHelpTooltipPointerPath({ clientX: 130, clientY: 114 }, trigger,
 		{ left: 80, right: 380, top: 24, bottom: 92 }), true);
 	assert.equal(withinHelpTooltipPointerPath({ clientX: 20, clientY: 128 }, trigger,

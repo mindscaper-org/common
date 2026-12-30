@@ -96,9 +96,13 @@ test('project deletion fences mutation, save, and activation admission before dr
 		'the origin writer lease must protect the destructive storage operation');
 	assert.equal(fixture.reservationActive(), false);
 	assert.equal(fixture.saveSuspended(), false);
-	assert.ok(fixture.calls.indexOf('release-history:project-a') < fixture.calls.indexOf('close:project-a'));
-	assert.ok(fixture.calls.indexOf('close:project-a') < fixture.calls.indexOf('new-project'));
-	assert.ok(fixture.calls.indexOf('new-project') < fixture.calls.indexOf('competing-after-close'));
+	for (const [input, input2] of [
+		['release-history:project-a', 'close:project-a'],
+		['close:project-a', 'new-project'],
+		['new-project', 'competing-after-close'],
+	] as const) {
+		assert.ok(fixture.calls.indexOf(input) < fixture.calls.indexOf(input2));
+	}
 	assert.equal(fixture.runtime.projectSaveService.scheduleAutosave(), true);
 });
 
@@ -187,10 +191,14 @@ test('project deletion failures still retire the torn-down session without a zom
 			() => createProjectAdminService(fixture.runtime).deleteProject(),
 			(error: unknown) => error === failure,
 		);
-		assert.equal(fixture.calls.includes('close:project-a'), true);
-		assert.equal(fixture.calls.includes('new-project'), true);
-		assert.equal(fixture.calls.includes('list'), true);
-		assert.equal(fixture.calls.includes('persist:routing:project-a:null'), false);
+		for (const [input, expected] of [
+			['close:project-a', true],
+			['new-project', true],
+			['list', true],
+			['persist:routing:project-a:null', false],
+		] as const) {
+			assert.equal(fixture.calls.includes(input), expected);
+		}
 		assert.equal(fixture.reservationActive(), false);
 		assert.equal(fixture.saveSuspended(), false);
 		assert.equal(fixture.project(), null);
@@ -230,9 +238,9 @@ test('project deletion aggregates the original failure with every finalization f
 			&& error.errors[1] === nextProjectFailure
 			&& error.errors[2] === listFailure,
 	);
-	assert.equal(fixture.calls.includes('close:project-a'), true);
-	assert.equal(fixture.calls.includes('new-project'), true);
-	assert.equal(fixture.calls.includes('list'), true);
+	for (const input of ['close:project-a', 'new-project', 'list'] as const) {
+		assert.equal(fixture.calls.includes(input), true);
+	}
 	assert.equal(fixture.project(), null);
 });
 
@@ -277,10 +285,14 @@ test('project deletion and local reset fence and drain providers before storage 
 
 		await started.promise;
 		const storageCall = operation === 'delete' ? 'delete:project-a' : 'clear-store';
-		assert.ok(fixture.calls.indexOf('stop-engine') < fixture.calls.indexOf('clear-providers'));
-		assert.ok(fixture.calls.indexOf('stop-bin-preview') < fixture.calls.indexOf('clear-providers'));
-		assert.ok(fixture.calls.indexOf('dispose-render-engines') < fixture.calls.indexOf('clear-providers'));
-		assert.ok(fixture.calls.indexOf('clear-providers') < fixture.calls.indexOf('drain-providers:start'));
+		for (const [input, input2] of [
+			['stop-engine', 'clear-providers'],
+			['stop-bin-preview', 'clear-providers'],
+			['dispose-render-engines', 'clear-providers'],
+			['clear-providers', 'drain-providers:start'],
+		] as const) {
+			assert.ok(fixture.calls.indexOf(input) < fixture.calls.indexOf(input2));
+		}
 		assert.equal(providers.size, 0);
 		assert.equal(fixture.calls.includes(storageCall), false);
 

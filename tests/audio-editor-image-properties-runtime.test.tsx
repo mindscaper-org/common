@@ -34,9 +34,13 @@ test('image Properties consumes the selected product projection and commits only
 		const input = duration.querySelector('input');
 		const wrapper = duration.querySelector('[data-timecode-input]');
 		assert.ok(input && wrapper);
-		assert.equal(dom.container.querySelector('[data-clip-properties-drawer="fading"]'), null);
-		assert.equal(dom.container.querySelector('[data-clip-field="gain"]'), null);
-		assert.equal(dom.container.querySelector('[data-clip-field="sourceInFrame"]'), null);
+		for (const input of [
+			'[data-clip-properties-drawer="fading"]',
+			'[data-clip-field="gain"]',
+			'[data-clip-field="sourceInFrame"]',
+		] as const) {
+			assert.equal(dom.container.querySelector(input), null);
+		}
 		await act(async () => { reactProps(input).onChange({ currentTarget: { valueAsNumber: 20 } }); });
 		await act(async () => { reactProps(wrapper).onBlur({ currentTarget: wrapper, relatedTarget: null }); });
 		assert.deepEqual(history.present.clips.find(item => item.id === clip.id), { ...clip, sequenceFrameCount: 20 });

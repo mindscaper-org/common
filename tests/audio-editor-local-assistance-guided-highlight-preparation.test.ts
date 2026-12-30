@@ -137,10 +137,9 @@ test('guided highlight preparation admits video-only speechless source authority
 		},
 	});
 	assert.ok(result);
-	assert.equal(result.audio, null);
-	assert.equal(result.audioWave, null);
-	assert.equal(result.transcript, null);
-	assert.equal(result.embeddings, null);
+	for (const property of ['audio', 'audioWave', 'transcript', 'embeddings'] as const) {
+		assert.equal(result[property], null);
+	}
 	assert.equal(result.reviewVideo.mediaType, 'video/mp4');
 	assert.deepEqual(result.reviewVideo.fence, videoOnlyFence);
 	assert.deepEqual(result.video.fence, videoOnlyFence);

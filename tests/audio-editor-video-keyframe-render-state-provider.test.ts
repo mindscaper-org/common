@@ -161,9 +161,13 @@ test('trimmed and stretched views map exact local positions without rewriting au
 	});
 	const provider = createVideoKeyframeRenderStateProvider();
 
-	assert.equal(provider.resolve(request(clipValue, rational(0))).composition.opacity, 0.25);
-	assert.equal(provider.resolve(request(clipValue, rational(6))).composition.opacity, 0.5);
-	assert.equal(provider.resolve(request(clipValue, rational(12))).composition.opacity, 0.75);
+	for (const [input, expected] of [
+		[0, 0.25],
+		[6, 0.5],
+		[12, 0.75],
+	] as const) {
+		assert.equal(provider.resolve(request(clipValue, rational(input))).composition.opacity, expected);
+	}
 });
 
 test('the snapshot authority compiles lazily once and retains only its current resolved frame', () => {

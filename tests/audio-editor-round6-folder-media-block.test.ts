@@ -33,9 +33,9 @@ for (const nested of [false, true]) for (const selection of [
 		['wrapped', nested ? 'parent' : null], ['video', 'wrapped'], ['audio', 'wrapped'],
 		['music', null],
 	]);
-	assert.deepEqual(after.sources, before.sources);
-	assert.deepEqual(after.clips, before.clips);
-	assert.deepEqual(after.tracks, before.tracks);
+	for (const property of ['sources', 'clips', 'tracks'] as const) {
+		assert.deepEqual(after[property], before[property]);
+	}
 	history = undoSoundscaperProjectCommand(history, { now: NOW });
 	assert.deepEqual(history.present, { ...before, revision: history.present.revision });
 	history = redoSoundscaperProjectCommand(history, { now: NOW });

@@ -28,10 +28,15 @@ for (const locale of ['fr-FR', 'pl-PL', 'de-DE', 'en-US']) {
 	test(`storage quantities retain the ${locale} workspace's number format`, () => {
 		const model = createStorageCapacityViewModel(storage, locale);
 		const formatter = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-		assert.ok(model.summary.includes(`${formatter.format(7.5)} GB`), model.summary);
-		assert.ok(model.capacity.includes(`${formatter.format(2.5)} GB`), model.capacity);
-		assert.ok(model.capacity.includes(`${formatter.format(10)} GB`), model.capacity);
-		assert.ok(model.preflight.includes(`${formatter.format(1.5)} MB`), model.preflight);
-		assert.ok(model.preflight.includes(`${formatter.format(1.65)} MB`), model.preflight);
+		for (const [property, input] of [
+			['summary', 7.5],
+			['capacity', 2.5],
+			['capacity', 10],
+		] as const) {
+			assert.ok(model[property].includes(`${formatter.format(input)} GB`), model[property]);
+		}
+		for (const input of [1.5, 1.65] as const) {
+			assert.ok(model.preflight.includes(`${formatter.format(input)} MB`), model.preflight);
+		}
 	});
 }

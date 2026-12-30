@@ -12,9 +12,9 @@ test('live master visuals are absent without a lease and bounded when enabled', 
 	const ordinary = fakeAnalyser(Float32Array.of(0.5, -0.5));
 	const disabled = readMasterMeter(ordinary);
 	assert.equal(disabled.peak, 0.5);
-	assert.equal(Object.hasOwn(disabled, 'spectrumDb'), false);
-	assert.equal(Object.hasOwn(disabled, 'stereoScope'), false);
-	assert.equal(Object.hasOwn(disabled, 'stereoCorrelation'), false);
+	for (const input of ['spectrumDb', 'stereoScope', 'stereoCorrelation'] as const) {
+		assert.equal(Object.hasOwn(disabled, input), false);
+	}
 
 	const frequencies = new Float32Array(2_048).fill(-120);
 	frequencies[5] = -6;

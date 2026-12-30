@@ -47,9 +47,9 @@ test('TwoLAME emits strict MPEG-1 Layer II CBR with explicit whole-frame padding
 		assert.equal(stream.format, 'mp2');
 		assert.equal(stream.layer, 2);
 		assert.equal(stream.mpegVersion, 1);
-		assert.equal(stream.sampleRate, fixture.sampleRate);
-		assert.equal(stream.channelCount, fixture.channelCount);
-		assert.equal(stream.bitrateKbps, fixture.bitrateKbps);
+		for (const property of ['sampleRate', 'channelCount', 'bitrateKbps'] as const) {
+			assert.equal(stream[property], fixture[property]);
+		}
 		assert.equal(stream.frameCount, Math.ceil(fixture.frameCount / 1_152) * 1_152);
 		assert.equal(stream.mpegFrameCount, Math.ceil(fixture.frameCount / 1_152));
 		assert.equal(stream.gapless, 'none');

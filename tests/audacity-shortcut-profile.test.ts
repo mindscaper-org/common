@@ -55,74 +55,96 @@ test('the lean runtime bindings exactly project the reviewed compatibility profi
 });
 
 test('Audacity defaults replace the former approximations and preserve alternate sequences', () => {
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['project-import'], ['Ctrl+Shift+I']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION.split, ['Ctrl+I']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['split-tool'], ['S']);
+	for (const [property, expected] of [
+		['project-import', 'Ctrl+Shift+I'],
+		['split', 'Ctrl+I'],
+		['split-tool', 'S'],
+	] as const) {
+		assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[property], [expected]);
+	}
 	assert.equal(profile.get('split-tool')?.behavior, 'tap-hold');
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION.insert, ['Shift+V']);
 	assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'action://trackedit/paste-insert'), false);
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['delete-per-track-ripple'], ['Shift+Del', 'Shift+Backspace']);
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['delete-all-tracks-ripple'], ['Ctrl+Del', 'Ctrl+Backspace']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['zoom-in'], ['Ctrl+=']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['zoom-out'], ['Ctrl+-']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['zoom-to-fit-project'], ['Ctrl+F']);
+	for (const [property, expected] of [
+		['zoom-in', 'Ctrl+='],
+		['zoom-out', 'Ctrl+-'],
+		['zoom-to-fit-project', 'Ctrl+F'],
+	] as const) {
+		assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[property], [expected]);
+	}
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['action://playback/play'], ['P']);
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['action://playback/toggle-play-stop'], ['Space']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['cursor-short-jump-left'], [',']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['cursor-long-jump-left'], ['Shift+,']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['play-position-decrease'], ['Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['mute-tracks'], ['Ctrl+Alt+U']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['unmute-tracks'], ['Ctrl+Alt+Shift+U']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-pan-left'], ['Alt+Shift+Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-pan-right'], ['Alt+Shift+Right']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-gain-inc'], ['Alt+Shift+Up']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-gain-dec'], ['Alt+Shift+Down']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-mute'], ['Shift+U']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-solo'], ['Shift+S']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-move-left'], ['Ctrl+Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-move-right'], ['Ctrl+Right']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-extend-left'], ['Shift+Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-extend-right'], ['Shift+Right']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-reduce-left'], ['Ctrl+Shift+Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-reduce-right'], ['Ctrl+Shift+Right']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-move-up'], ['Ctrl+Up']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-move-down'], ['Ctrl+Down']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['select-tool'], ['F1']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['draw-tool'], ['F3']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['realtime-effect-move-up'], ['Alt+Up']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['realtime-effect-move-down'], ['Alt+Down']);
-	assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'pitch-up'), false);
-	assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'pitch-down'), false);
+	for (const [property, expected] of [
+		['cursor-short-jump-left', ','],
+		['cursor-long-jump-left', 'Shift+,'],
+		['play-position-decrease', 'Left'],
+		['mute-tracks', 'Ctrl+Alt+U'],
+		['unmute-tracks', 'Ctrl+Alt+Shift+U'],
+		['track-pan-left', 'Alt+Shift+Left'],
+		['track-pan-right', 'Alt+Shift+Right'],
+		['track-gain-inc', 'Alt+Shift+Up'],
+		['track-gain-dec', 'Alt+Shift+Down'],
+		['track-mute', 'Shift+U'],
+		['track-solo', 'Shift+S'],
+		['track-view-item-move-left', 'Ctrl+Left'],
+		['track-view-item-move-right', 'Ctrl+Right'],
+		['track-view-item-extend-left', 'Shift+Left'],
+		['track-view-item-extend-right', 'Shift+Right'],
+		['track-view-item-reduce-left', 'Ctrl+Shift+Left'],
+		['track-view-item-reduce-right', 'Ctrl+Shift+Right'],
+		['track-view-item-move-up', 'Ctrl+Up'],
+		['track-view-item-move-down', 'Ctrl+Down'],
+		['select-tool', 'F1'],
+		['draw-tool', 'F3'],
+		['realtime-effect-move-up', 'Alt+Up'],
+		['realtime-effect-move-down', 'Alt+Down'],
+	] as const) {
+		assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[property], [expected]);
+	}
+	for (const input of ['pitch-up', 'pitch-down'] as const) {
+		assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, input), false);
+	}
 });
 
 test('renamed, contextual, native, and retired records keep explicit dispositions', () => {
 	assert.equal(resolveAudacityActionId('action://trackedit/paste-insert'), 'insert');
 	assert.equal(audacityActionDefinition('action://trackedit/paste-insert'), AUDACITY_ACTION_MANIFEST.insert);
 	assert.equal(profile.get('action://trackedit/paste-insert')?.actionId, 'insert');
-	assert.equal(profile.get('timer-record')?.actionId, 'set-up-timed-recording');
-	assert.equal(profile.get('contrast-analyser')?.actionId, 'contrast-analyzer');
-	assert.equal(profile.get('track-view-item-extend-left')?.actionId, 'track-view-item-extend-left');
-	assert.equal(profile.get('sel-ext-left')?.actionId, 'track-view-item-extend-left');
-	assert.equal(profile.get('sel-ext-right')?.actionId, 'track-view-item-extend-right');
-	assert.equal(profile.get('sel-cntr-right')?.actionId, 'track-view-item-reduce-left');
-	assert.equal(profile.get('sel-cntr-left')?.actionId, 'track-view-item-reduce-right');
-	assert.equal(profile.get('seek-left-long')?.disposition, 'unavailable');
-	assert.equal(profile.get('seek-left-short')?.actionId, 'play-position-decrease');
-	assert.equal(profile.get('cursor-short-jump-left')?.actionId, 'cursor-short-jump-left');
-	assert.equal(profile.get('cursor-long-jump-left')?.actionId, 'cursor-long-jump-left');
+	for (const [input, property, expected] of [
+		['timer-record', 'actionId', 'set-up-timed-recording'],
+		['contrast-analyser', 'actionId', 'contrast-analyzer'],
+		['track-view-item-extend-left', 'actionId', 'track-view-item-extend-left'],
+		['sel-ext-left', 'actionId', 'track-view-item-extend-left'],
+		['sel-ext-right', 'actionId', 'track-view-item-extend-right'],
+		['sel-cntr-right', 'actionId', 'track-view-item-reduce-left'],
+		['sel-cntr-left', 'actionId', 'track-view-item-reduce-right'],
+		['seek-left-long', 'disposition', 'unavailable'],
+		['seek-left-short', 'actionId', 'play-position-decrease'],
+		['cursor-short-jump-left', 'actionId', 'cursor-short-jump-left'],
+		['cursor-long-jump-left', 'actionId', 'cursor-long-jump-left'],
+	] as const) {
+		assert.equal(profile.get(input)?.[property], expected);
+	}
 	assert.equal(profile.get('action://record/stop')?.actionId, 'action://playback/toggle-play-stop');
 	assert.equal(profile.get('nav-right')?.disposition, AUDACITY_SHORTCUT_DISPOSITION.NATIVE);
-	assert.equal(profile.get('select-tool')?.actionId, 'select-tool');
-	assert.equal(profile.get('draw-tool')?.actionId, 'draw-tool');
-	assert.equal(profile.get('pitch-up')?.actionId, 'realtime-effect-move-up');
-	assert.equal(profile.get('realtime-effect-move-up')?.actionId, 'realtime-effect-move-up');
+	for (const [input, expected] of [
+		['select-tool', 'select-tool'],
+		['draw-tool', 'draw-tool'],
+		['pitch-up', 'realtime-effect-move-up'],
+		['realtime-effect-move-up', 'realtime-effect-move-up'],
+	] as const) {
+		assert.equal(profile.get(input)?.actionId, expected);
+	}
 	for (const id of [
 		'mute-tracks', 'unmute-tracks', 'track-pan-left', 'track-pan-right',
 		'track-gain-inc', 'track-gain-dec', 'track-mute', 'track-solo',
 	]) {
 		assert.equal(profile.get(id)?.actionId, id);
-		assert.equal(productProfile('soundscaper').shortcuts.disabledCommandIds.includes(id), false);
-		assert.equal(productProfile('framescaper').shortcuts.disabledCommandIds.includes(id), false);
+		for (const input of ['soundscaper', 'framescaper'] as const) {
+			assert.equal(productProfile(input).shortcuts.disabledCommandIds.includes(id), false);
+		}
 	}
 	assert.equal(profile.get('multi-tool')?.reason, 'unsupported');
 });

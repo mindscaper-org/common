@@ -23,7 +23,11 @@ function xingFrame(crcProtected: boolean, shiftForCrc: boolean) {
 
 test('MP3 gapless geometry reads Xing after CRC-protected side information', async () => {
 	const expected = { sampleRate: 44_100, encodedFrames: 115_200, sourceFrames: 114_048, leadingFrames: 1_105 };
-	assert.deepEqual(await inspectMp3GaplessGeometry(xingFrame(false, false)), expected);
-	assert.deepEqual(await inspectMp3GaplessGeometry(xingFrame(true, false)), expected);
-	assert.deepEqual(await inspectMp3GaplessGeometry(xingFrame(true, true)), expected);
+	for (const [input, input2] of [
+		[false, false],
+		[true, false],
+		[true, true],
+	] as const) {
+		assert.deepEqual(await inspectMp3GaplessGeometry(xingFrame(input, input2)), expected);
+	}
 });

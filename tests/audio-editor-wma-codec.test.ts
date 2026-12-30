@@ -23,9 +23,13 @@ test('WMA export only admits the shared Standard CBR settings', () => {
 			}
 		}
 	}
-	assert.throws(() => validateWmaExportProfile(96_000, 2, 128), RangeError);
-	assert.throws(() => validateWmaExportProfile(48_000, 6, 128), RangeError);
-	assert.throws(() => validateWmaExportProfile(48_000, 2, 320), RangeError);
+	for (const [input, input2, input3] of [
+		[96_000, 2, 128],
+		[48_000, 6, 128],
+		[48_000, 2, 320],
+	] as const) {
+		assert.throws(() => validateWmaExportProfile(input, input2, input3), RangeError);
+	}
 });
 
 test('WMA session writes a seekable ASF file with a final header and decodes finite stereo PCM', async () => {

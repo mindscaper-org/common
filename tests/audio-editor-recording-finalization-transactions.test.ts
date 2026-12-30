@@ -453,9 +453,9 @@ test('routed finalization rolls every committed source back after project replac
 		(error: unknown) => (error as DOMException).name === 'AbortError',
 	);
 	assert.deepEqual(fixture.commits, []);
-	assert.deepEqual(fixture.deactivated, ['source-1']);
-	assert.deepEqual(fixture.analysisDeleted, ['source-1']);
-	assert.deepEqual(fixture.deleted, ['source-1']);
+	for (const property of ['deactivated', 'analysisDeleted', 'deleted'] as const) {
+		assert.deepEqual(fixture[property], ['source-1']);
+	}
 	assert.equal(writer.aborts(), 1);
 });
 

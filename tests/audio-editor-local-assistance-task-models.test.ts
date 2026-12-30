@@ -17,10 +17,13 @@ test('enhancement preflight uses exact catalog identities without installed arti
 	const settings = defaultAssistanceWorkflowSettingsV1('enhance-dialogue');
 	const filter = assistanceTaskAvailableModelFilter(settings);
 	assert.equal(assistanceTaskRequiresModels(settings), true);
-	assert.equal(filter({ modelId: 'deepfilternet3', version: '3.0.0', task: 'speech-enhancement' }), true);
-	assert.equal(filter({ modelId: 'deepfilternet3', version: '3.0.1', task: 'speech-enhancement' }), false);
-	assert.equal(filter({ modelId: 'deepfilternet3', version: '3.0.0', task: 'dereverberation' }), false);
-	assert.equal(filter({ modelId: 'dereverb-room', version: '1.0.0', task: 'dereverberation' }), false);
+	for (const [input, expected, input2, input3] of [
+		['speech-enhancement', true, 'deepfilternet3', '3.0.1'],
+		['dereverberation', false, 'dereverb-room', '1.0.0'],
+	] as const) {
+		assert.equal(filter({ modelId: 'deepfilternet3', version: '3.0.0', task: input }), expected);
+		assert.equal(filter({ modelId: input2, version: input3, task: input }), false);
+	}
 });
 
 test('speaker identification preflight offers every required graph model', () => {

@@ -272,26 +272,18 @@ test('main validates model ids even though the preload already did', async () =>
 	const { handlers, builtCount } = harness({ install: async () => ({}), remove: async () => 0 });
 
 	for (const value of ['../escape', 'Model-A', '', 42, null, 'a'.repeat(70)]) {
-		await assert.rejects(
-			Promise.resolve().then(() => handlers.get(CHANNELS.installAssistanceModel)?.(null, value)),
-			/Unsupported assistance model id/u,
-			String(value),
-		);
-		await assert.rejects(
-			Promise.resolve().then(() => handlers.get(CHANNELS.removeAssistanceModel)?.(null, value)),
-			/Unsupported assistance model id/u,
-			String(value),
-		);
-		await assert.rejects(
-			Promise.resolve().then(() => handlers.get(CHANNELS.cancelAssistanceModelInstall)?.(null, value)),
-			/Unsupported assistance model id/u,
-			String(value),
-		);
-		await assert.rejects(
-			Promise.resolve().then(() => handlers.get(CHANNELS.installPreseededAssistanceModel)?.(null, value)),
-			/Unsupported assistance model id/u,
-			String(value),
-		);
+		for (const property of [
+			'installAssistanceModel',
+			'removeAssistanceModel',
+			'cancelAssistanceModelInstall',
+			'installPreseededAssistanceModel',
+		] as const) {
+			await assert.rejects(
+				Promise.resolve().then(() => handlers.get(CHANNELS[property])?.(null, value)),
+				/Unsupported assistance model id/u,
+				String(value),
+			);
+		}
 	}
 	assert.equal(builtCount(), 0, 'a refused id never reaches the service');
 });

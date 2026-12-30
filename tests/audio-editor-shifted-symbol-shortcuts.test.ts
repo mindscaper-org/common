@@ -14,8 +14,12 @@ test('shortcut matching retains the typed shifted symbol and the supported base-
 
 test('literal punctuation matching keeps modifier checks and ordinary named keys', () => {
 	const event = { key: '?', code: 'Slash', ctrlKey: false, shiftKey: true, metaKey: false, altKey: false };
-	assert.equal(matchesAudioEditorShortcutBinding(event, 'Shift+?'), true);
-	assert.equal(matchesAudioEditorShortcutBinding(event, 'Shift+/'), true);
-	assert.equal(matchesAudioEditorShortcutBinding(event, '?'), false);
+	for (const [input, expected] of [
+		['Shift+?', true],
+		['Shift+/', true],
+		['?', false],
+	] as const) {
+		assert.equal(matchesAudioEditorShortcutBinding(event, input), expected);
+	}
 	assert.equal(matchesAudioEditorShortcutBinding({ ...event, key: 'ArrowRight', code: 'ArrowRight', shiftKey: false }, 'Right'), true);
 });

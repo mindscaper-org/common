@@ -36,9 +36,13 @@ test('native Wayland reports unavailable instead of approximating placement', ()
 });
 
 test('HDR is claimed only when the display is both capable and colour managed', () => {
-	assert.equal(resolveExternalDisplayColorMode(secondary('d', { hdrCapable: true, colorManaged: true })), 'hdr');
-	assert.equal(resolveExternalDisplayColorMode(secondary('d', { hdrCapable: true, colorManaged: false })), 'sdr');
-	assert.equal(resolveExternalDisplayColorMode(secondary('d', { hdrCapable: false, colorManaged: true })), 'sdr');
+	for (const [input, input2, expected] of [
+		[true, true, 'hdr'],
+		[true, false, 'sdr'],
+		[false, true, 'sdr'],
+	] as const) {
+		assert.equal(resolveExternalDisplayColorMode(secondary('d', { hdrCapable: input, colorManaged: input2 })), expected);
+	}
 	assert.equal(resolveExternalDisplayColorMode(secondary('d')), 'sdr');
 });
 

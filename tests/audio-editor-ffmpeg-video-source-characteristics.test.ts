@@ -136,9 +136,9 @@ test('logs without any recognised statement report nothing but the backend', () 
 		'  configuration: --enable-gpl',
 	], { rate: PAL });
 	assert.equal(characteristics.backend, 'ffmpeg');
-	assert.equal(characteristics.videoCodec, null);
-	assert.equal(characteristics.codedWidth, null);
-	assert.equal(characteristics.startTimecode, null);
+	for (const property of ['videoCodec', 'codedWidth', 'startTimecode'] as const) {
+		assert.equal(characteristics[property], null);
+	}
 });
 
 test('a container timecode the source rate cannot produce stays unreported', () => {
@@ -156,10 +156,14 @@ test('a container timecode the source rate cannot produce stays unreported', () 
 });
 
 test('the log filter keeps exactly the lines the parser reads', () => {
-	assert.equal(isFfmpegSourceCharacteristicsLog('  Stream #0:1(eng): Audio: aac (LC), 48000 Hz, stereo'), true);
-	assert.equal(isFfmpegSourceCharacteristicsLog('      displaymatrix: rotation of -90.00 degrees'), true);
-	assert.equal(isFfmpegSourceCharacteristicsLog('      timecode        : 01:00:00:00'), true);
-	assert.equal(isFfmpegSourceCharacteristicsLog('Output #0, null, to \'pipe:\':'), true);
-	assert.equal(isFfmpegSourceCharacteristicsLog('  configuration: --enable-gpl'), false);
+	for (const [input, expected] of [
+		['  Stream #0:1(eng): Audio: aac (LC), 48000 Hz, stereo', true],
+		['      displaymatrix: rotation of -90.00 degrees', true],
+		['      timecode        : 01:00:00:00', true],
+		['Output #0, null, to \'pipe:\':', true],
+		['  configuration: --enable-gpl', false],
+	] as const) {
+		assert.equal(isFfmpegSourceCharacteristicsLog(input), expected);
+	}
 	assert.equal(isFfmpegSourceCharacteristicsLog(null), false);
 });

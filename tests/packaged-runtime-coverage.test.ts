@@ -126,13 +126,17 @@ test('packaged coverage records renderer, preload, and a final worker delta bank
 		targetTypes: ['worker'],
 	});
 	assert.deepEqual(await readdir(directory), [basename(profilePath)]);
-	assert.ok(page.calls.includes('Profiler.stopPreciseCoverage'));
-	assert.ok(page.calls.includes('Profiler.disable'));
-	assert.ok(page.calls.includes('Debugger.disable'));
-	assert.ok(page.calls.includes('Target.setAutoAttach'));
-	assert.ok(page.calls.includes('Page.addScriptToEvaluateOnNewDocument'));
-	assert.ok(page.calls.includes('child:Profiler.startPreciseCoverage'));
-	assert.ok(page.calls.includes('child:Runtime.runIfWaitingForDebugger'));
+	for (const input of [
+		'Profiler.stopPreciseCoverage',
+		'Profiler.disable',
+		'Debugger.disable',
+		'Target.setAutoAttach',
+		'Page.addScriptToEvaluateOnNewDocument',
+		'child:Profiler.startPreciseCoverage',
+		'child:Runtime.runIfWaitingForDebugger',
+	] as const) {
+		assert.ok(page.calls.includes(input));
+	}
 	assert.equal(page.calls.includes('child:Profiler.takePreciseCoverage'), false,
 		'the detached worker survives only through its triggered delta');
 	assert.ok(page.calls.includes('CDP.detach'));

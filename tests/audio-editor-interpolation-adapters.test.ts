@@ -36,9 +36,9 @@ test('legacy envelope interpolation is a linear vocabulary subset with unity end
 		assert.equal(evaluateInterpolationCurve(curve, frame), expected(frame), `frame ${frame}`);
 	}
 	const unity = compileEnvelopeInterpolationCurve([], 20);
-	assert.equal(evaluateInterpolationCurve(unity, 0), 1);
-	assert.equal(evaluateInterpolationCurve(unity, 10), 1);
-	assert.equal(evaluateInterpolationCurve(unity, 20), 1);
+	for (const input of [0, 10, 20] as const) {
+		assert.equal(evaluateInterpolationCurve(unity, input), 1);
+	}
 });
 
 test('legacy envelope adapter preserves 4096 interior points plus its two implicit endpoints', () => {

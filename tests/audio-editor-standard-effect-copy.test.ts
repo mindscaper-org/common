@@ -39,11 +39,15 @@ test('localized control labels prefer a regional translation, then their languag
 		de: GERMAN_COPY.effectParamHighpassFilterFrequency,
 		'de-CH': 'Grenzfrequenz (Schweiz)',
 	};
-	assert.equal(localizedValue(label, 'de_CH'), 'Grenzfrequenz (Schweiz)');
-	assert.equal(localizedValue(label, 'de-AT'), 'Grenzfrequenz');
-	assert.equal(localizedValue(label, 'en-GB'), 'Cutoff frequency');
-	assert.equal(localizedValue(label, 'fr-CA'), 'Cutoff frequency');
-	assert.equal(localizedValue(label, 'invalid_locale_tag'), 'Cutoff frequency');
+	for (const [input, expected] of [
+		['de_CH', 'Grenzfrequenz (Schweiz)'],
+		['de-AT', 'Grenzfrequenz'],
+		['en-GB', 'Cutoff frequency'],
+		['fr-CA', 'Cutoff frequency'],
+		['invalid_locale_tag', 'Cutoff frequency'],
+	] as const) {
+		assert.equal(localizedValue(label, input), expected);
+	}
 });
 
 test('locale-independent parameter labels and numeric phase values remain readable', () => {

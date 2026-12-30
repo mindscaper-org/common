@@ -26,10 +26,13 @@ test('standard cutoff descriptors and their editors agree on the sample rate dep
 				[cutoff.minimum, cutoff.maximum]);
 		}
 	}
-	assert.equal(descriptor('shelf-filter', 'frequency', 8000).maximum, 3999);
-	assert.equal(descriptor('shelf-filter', 'frequency', 48000).maximum, 10000);
-	assert.equal(descriptor('noise-gate', 'gateFrequency', 8000).maximum, 3999);
-	assert.equal(descriptor('noise-gate', 'gateFrequency', 48000).maximum, 10000);
+	for (const [input, input2] of [
+		['shelf-filter', 'frequency'],
+		['noise-gate', 'gateFrequency'],
+	] as const) {
+		assert.equal(descriptor(input, input2, 8000).maximum, 3999);
+		assert.equal(descriptor(input, input2, 48000).maximum, 10000);
+	}
 	assert.equal(descriptor('tremolo', 'frequency', 8000).maximum, 1000);
 });
 
@@ -39,10 +42,10 @@ test('noise gate descriptors expose lookahead latency and require a graph rebuil
 		assert.equal(lookahead.latencyFrames, Math.ceil(sampleRate * .0123));
 		assert.equal(lookahead.automatable, false);
 		assert.match(lookahead.automationBlockReason ?? '', /latency.*graph rebuild/);
-		assert.equal(descriptor('noise-gate', 'threshold', sampleRate, { lookahead: .0123 }).latencyFrames,
-			lookahead.latencyFrames);
-		assert.equal(descriptor('noise-gate', 'attack', sampleRate, { lookahead: .0123 }).latencyFrames,
-			lookahead.latencyFrames);
+		for (const input of ['threshold', 'attack'] as const) {
+			assert.equal(descriptor('noise-gate', input, sampleRate, { lookahead: .0123 }).latencyFrames,
+				lookahead.latencyFrames);
+		}
 		assert.equal(descriptor('noise-gate', 'lookahead', sampleRate, { lookahead: 0 }).latencyFrames, 0);
 	}
 });

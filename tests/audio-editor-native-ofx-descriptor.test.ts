@@ -50,10 +50,14 @@ test('a plug-in that asks for a suite this host does not implement is refused', 
 		})),
 		/does not implement/u,
 	);
-	assert.equal(OFX_HOST_SUITES.includes('OfxDrawSuite'), true);
-	assert.equal(OFX_HOST_SUITES.includes('OfxParametricParameterSuite'), true);
-	assert.equal(OFX_HOST_SUITES.includes('OfxImageEffectOpenGLRenderSuite'), true);
-	assert.equal(OFX_HOST_SUITES.includes('OfxOpenCLProgramSuite'), true);
+	for (const input of [
+		'OfxDrawSuite',
+		'OfxParametricParameterSuite',
+		'OfxImageEffectOpenGLRenderSuite',
+		'OfxOpenCLProgramSuite',
+	] as const) {
+		assert.equal(OFX_HOST_SUITES.includes(input), true);
+	}
 });
 
 test('a descriptor missing a mandatory suite is refused', () => {

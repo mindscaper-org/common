@@ -492,14 +492,15 @@ test('rendered fallbacks require a canonical digest and a matching project sourc
 
 test('feature requirement collection and strings enforce published non-raiseable bounds', () => {
 	const limits = PROJECT_FEATURE_REQUIREMENTS_LIMITS;
-	assert.ok(Number.isSafeInteger(limits.maximumRequirements));
-	assert.ok(limits.maximumRequirements > 0 && limits.maximumRequirements <= 4_096);
-	assert.ok(Number.isSafeInteger(limits.maximumRequirementIdLength));
-	assert.ok(limits.maximumRequirementIdLength > 0 && limits.maximumRequirementIdLength <= 256);
-	assert.ok(Number.isSafeInteger(limits.maximumFeatureIdLength));
-	assert.ok(limits.maximumFeatureIdLength > 0 && limits.maximumFeatureIdLength <= 512);
-	assert.ok(Number.isSafeInteger(limits.maximumDisplayNameLength));
-	assert.ok(limits.maximumDisplayNameLength > 0 && limits.maximumDisplayNameLength <= 1_024);
+	for (const [property, input] of [
+		['maximumRequirements', 4_096],
+		['maximumRequirementIdLength', 256],
+		['maximumFeatureIdLength', 512],
+		['maximumDisplayNameLength', 1_024],
+	] as const) {
+		assert.ok(Number.isSafeInteger(limits[property]));
+		assert.ok(limits[property] > 0 && limits[property] <= input);
+	}
 
 	const tooMany = createFixtureArray(limits.maximumRequirements + 1, (index) => requirement({
 		id: `requirement-${index}`,

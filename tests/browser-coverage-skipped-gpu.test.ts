@@ -103,10 +103,14 @@ async function fixture(context: TestContext, workerFailure?: Error) {
 		assertDrained() {
 			assert.equal(pageSession.detached, true);
 			for (const session of [pageSession, workerSession]) {
-				assert.ok(session.sent.includes('Profiler.takePreciseCoverage'));
-				assert.ok(session.sent.includes('Profiler.stopPreciseCoverage'));
-				assert.ok(session.sent.includes('Profiler.disable'));
-				assert.ok(session.sent.includes('Debugger.disable'));
+				for (const input of [
+					'Profiler.takePreciseCoverage',
+					'Profiler.stopPreciseCoverage',
+					'Profiler.disable',
+					'Debugger.disable',
+				] as const) {
+					assert.ok(session.sent.includes(input));
+				}
 			}
 			assertReleased();
 		} };

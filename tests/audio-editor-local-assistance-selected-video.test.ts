@@ -405,18 +405,16 @@ test('selected-media router exposes one inventory and routes model-free video wi
 	assert.deepEqual((await router.listSelectedMedia()).sources.map(({ sourceId }) => sourceId), [
 		'audio-source', 'video-source',
 	]);
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'video-source', operation: 'shot-detection',
-	}), { owner: 'video' });
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'video-source', operation: 'subject-detection',
-	}), { owner: 'video' });
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'video-source', operation: 'saliency-detection',
-	}), { owner: 'video' });
-	assert.deepEqual(await router.prepareSelectedMedia({
-		sourceId: 'audio-source', operation: 'speech-recognition',
-	}), { owner: 'audio' });
+	for (const [input, input2, expected] of [
+		['video-source', 'shot-detection', 'video'],
+		['video-source', 'subject-detection', 'video'],
+		['video-source', 'saliency-detection', 'video'],
+		['audio-source', 'speech-recognition', 'audio'],
+	] as const) {
+		assert.deepEqual(await router.prepareSelectedMedia({
+			sourceId: input, operation: input2,
+		}), { owner: expected });
+	}
 	assert.deepEqual(await router.describeSelectedVideoSourceTime(), {
 		descriptor: { kind: 'authority' }, selectionFence: { sourceId: 'video-source' },
 	});

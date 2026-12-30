@@ -47,10 +47,14 @@ test('track display modes share one canonical contract and special waveforms kee
 	assert.equal(isFrequencyWaveformDisplayMode('waveform-three-band'), true);
 	assert.equal(isFrequencyWaveformDisplayMode('waveform-rainbow'), true);
 	assert.equal(isFrequencyWaveformDisplayMode('waveform'), false);
-	assert.equal(timelineViewForTrackDisplayMode('spectrogram'), 'spectrogram');
-	assert.equal(timelineViewForTrackDisplayMode('multiview'), 'multiview');
-	assert.equal(timelineViewForTrackDisplayMode('waveform-three-band'), 'waveform');
-	assert.equal(timelineViewForTrackDisplayMode('waveform-rainbow'), 'waveform');
+	for (const [input, expected] of [
+		['spectrogram', 'spectrogram'],
+		['multiview', 'multiview'],
+		['waveform-three-band', 'waveform'],
+		['waveform-rainbow', 'waveform'],
+	] as const) {
+		assert.equal(timelineViewForTrackDisplayMode(input), expected);
+	}
 	assert.throws(
 		() => createAudioTrack({ id: 'unsupported', displayMode: 'frequency-bars' }),
 		/track\.displayMode has an unsupported value/u,

@@ -74,11 +74,15 @@ test('search sends the token only to a fixed Freesound endpoint and returns owne
 	const upstreamUrl = new URL(upstreamRequest.url);
 	assert.equal(upstreamUrl.origin, 'https://freesound.org');
 	assert.equal(upstreamUrl.pathname, '/apiv2/search/');
-	assert.equal(upstreamUrl.searchParams.get('query'), 'rain');
-	assert.equal(upstreamUrl.searchParams.get('page'), '2');
-	assert.equal(upstreamUrl.searchParams.get('page_size'), '20');
-	assert.equal(upstreamUrl.searchParams.get('sort'), 'created_desc');
-	assert.equal(upstreamUrl.searchParams.get('filter'), 'license:("Creative Commons 0" OR Attribution)');
+	for (const [input, expected] of [
+		['query', 'rain'],
+		['page', '2'],
+		['page_size', '20'],
+		['sort', 'created_desc'],
+		['filter', 'license:("Creative Commons 0" OR Attribution)'],
+	] as const) {
+		assert.equal(upstreamUrl.searchParams.get(input), expected);
+	}
 	assert.equal(upstreamUrl.searchParams.has('token'), false);
 	assert.equal(upstreamRequest.redirect, 'manual');
 	assert.equal(upstreamRequest.headers.get('authorization'), `Token ${API_KEY}`);

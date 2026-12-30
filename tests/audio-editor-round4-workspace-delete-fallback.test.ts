@@ -16,9 +16,9 @@ for (const [productId, defaultWorkspace] of [['soundscaper', 'modern'], ['frames
 		await fixture.preferences.actions.deleteWorkspacePreference('review');
 		const restored = fixture.state.preferences.workspace;
 		assert.equal(restored.activeId, defaultWorkspace);
-		assert.deepEqual(restored.panels, originalLayout.panels);
-		assert.deepEqual(restored.toolbars, originalLayout.toolbars);
-		assert.deepEqual(restored.toolbarButtons, originalLayout.toolbarButtons);
+		for (const property of ['panels', 'toolbars', 'toolbarButtons'] as const) {
+			assert.deepEqual(restored[property], originalLayout[property]);
+		}
 		assert.deepEqual(restored.custom, []);
 		assert.deepEqual(fixture.saved.at(-1), fixture.state.preferences);
 	});

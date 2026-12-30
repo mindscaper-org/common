@@ -18,17 +18,20 @@ function digits(value: number, format: TimeCodeFormat, frameRate = 24) {
 
 test('time displays offer CDDA timecode and total frames independently of snap', () => {
 	const options = timeCodeFormatOptionsForDomain('time');
-	assert.ok(options.some(({ format, label }) => format === 'hh:mm:ss+cdda-frames' && label.includes('75 fps')));
-	assert.ok(options.some(({ format, label }) => format === 'cdda-frames' && label.includes('75 fps')));
+	for (const input of ['hh:mm:ss+cdda-frames', 'cdda-frames'] as const) {
+		assert.ok(options.some(({ format, label }) => format === input && label.includes('75 fps')));
+	}
 });
 
 test('CDDA displays preserve exact frame boundaries and roll over at 75 frames', () => {
-	assert.equal(digits(1 / 75, 'hh:mm:ss+cdda-frames'), '00000001');
-	assert.equal(digits(74 / 75, 'hh:mm:ss+cdda-frames'), '00000074');
-	assert.equal(digits(75 / 75, 'hh:mm:ss+cdda-frames'), '00000100');
-	assert.equal(digits(76 / 75, 'hh:mm:ss+cdda-frames'), '00000101');
-	assert.equal(digits(4_501 / 75, 'hh:mm:ss+cdda-frames'), '00010001');
-	assert.equal(digits(270_001 / 75, 'hh:mm:ss+cdda-frames'), '01000001');
+	for (const [input, expected, input2, expected2] of [
+		[1, '00000001', 74, '00000074'],
+		[75, '00000100', 76, '00000101'],
+		[4_501, '00010001', 270_001, '01000001'],
+	] as const) {
+		assert.equal(digits(input / 75, 'hh:mm:ss+cdda-frames'), expected);
+		assert.equal(digits(input2 / 75, 'hh:mm:ss+cdda-frames'), expected2);
+	}
 	assert.equal(digits(76 / 75, 'cdda-frames'), '000000000076');
 	assert.equal(digits(76 / 75 - 1 / 44_100, 'cdda-frames'), '000000000075');
 });
@@ -49,19 +52,24 @@ test('frame choices are grouped into Video frames and CD frames submenus', () =>
 		'hh:mm:ss+ntsc-drop-frames', 'ntsc-frames', 'hh:mm:ss+pal-frames', 'pal-frames']) {
 		assert.equal(options.find((option) => option.format === format)?.group, 'Video frames');
 	}
-	assert.equal(options.find(({ format }) => format === 'cdda-frames')?.group, 'CD frames');
-	assert.equal(options.find(({ format }) => format === 'hh:mm:ss+cdda-frames')?.group, 'CD frames');
+	for (const input of ['cdda-frames', 'hh:mm:ss+cdda-frames'] as const) {
+		assert.equal(options.find(({ format }) => format === input)?.group, 'CD frames');
+	}
 });
 
 test('PAL, NTSC and NTSC drop-frame clocks count their own frames', () => {
 	assert.equal(digits(26 / 25, 'hh:mm:ss+pal-frames'), '00000101');
 	assert.equal(digits(26 / 25, 'pal-frames'), '000000000026');
-	assert.equal(digits(1_800 * 1_001 / 30_000, 'ntsc-frames'), '000000001800');
-	assert.equal(digits(1_800 * 1_001 / 30_000, 'hh:mm:ss+ntsc-frames'), '00010000');
-	assert.equal(digits(1_799 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '00005929');
-	assert.equal(digits(1_800 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '00010002');
-	assert.equal(digits(17_982 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '00100000');
-	assert.equal(digits(107_892 * 1_001 / 30_000, 'hh:mm:ss+ntsc-drop-frames'), '01000000');
+	for (const [input, input2, expected] of [
+		[1_800, 'ntsc-frames', '000000001800'],
+		[1_800, 'hh:mm:ss+ntsc-frames', '00010000'],
+		[1_799, 'hh:mm:ss+ntsc-drop-frames', '00005929'],
+		[1_800, 'hh:mm:ss+ntsc-drop-frames', '00010002'],
+		[17_982, 'hh:mm:ss+ntsc-drop-frames', '00100000'],
+		[107_892, 'hh:mm:ss+ntsc-drop-frames', '01000000'],
+	] as const) {
+		assert.equal(digits(input * 1_001 / 30_000, input2), expected);
+	}
 });
 
 test('120 fps timecode exposes the hundreds digit throughout each second', () => {
@@ -93,7 +101,11 @@ test('frame edits round-trip at minute, ten-minute and hour boundaries', () => {
 	}
 	const drop = timeCodeFrameFormat('hh:mm:ss+ntsc-drop-frames', 24);
 	assert.ok(drop);
-	assert.equal(timeCodeFrameSeconds([0, 1, 0, 0], drop), 1_800 / drop.rate);
-	assert.equal(timeCodeFrameSeconds([0, 1, 0, 1], drop), 1_800 / drop.rate);
-	assert.equal(timeCodeFrameSeconds([0, 10, 0, 0], drop), 17_982 / drop.rate);
+	for (const [input, input2, expected] of [
+		[1, 0, 1_800],
+		[1, 1, 1_800],
+		[10, 0, 17_982],
+	] as const) {
+		assert.equal(timeCodeFrameSeconds([0, input, 0, input2], drop), expected / drop.rate);
+	}
 });

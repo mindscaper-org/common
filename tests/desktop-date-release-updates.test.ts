@@ -32,10 +32,14 @@ test('date-based RC updates order days and the release command letter sequence',
 });
 
 test('date-based RC ordering preserves stable and ordinary semantic release precedence', () => {
-	assert.equal(compareVersions('1.0.0', '1.0.0-rc.Dec.31.z'), 1);
-	assert.equal(compareVersions('1.0.1-rc.Jan.1.a', '1.0.0-rc.Dec.31.z'), 1);
-	assert.equal(compareVersions('1.0.0-rc.10', '1.0.0-rc.2'), 1);
-	assert.equal(compareVersions('1.0.0-rc.Nov.9.a', '1.0.0-beta.99'), 1);
+	for (const [input, input2] of [
+		['1.0.0', '1.0.0-rc.Dec.31.z'],
+		['1.0.1-rc.Jan.1.a', '1.0.0-rc.Dec.31.z'],
+		['1.0.0-rc.10', '1.0.0-rc.2'],
+		['1.0.0-rc.Nov.9.a', '1.0.0-beta.99'],
+	] as const) {
+		assert.equal(compareVersions(input, input2), 1);
+	}
 });
 
 test('update selection chooses the latest calendar RC within each product tag namespace', () => {

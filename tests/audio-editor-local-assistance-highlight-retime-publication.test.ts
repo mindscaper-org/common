@@ -89,9 +89,9 @@ test('highlight publication slices a monotonic forward retime into one undoable 
 		]);
 
 		session.history = undoFramescaperProjectCommandAssistance(PROFILE, session.history, { now: NOW });
-		assert.deepEqual(session.history.present.sequences, initial.sequences);
-		assert.deepEqual(session.history.present.tracks, initial.tracks);
-		assert.deepEqual(session.history.present.clips, initial.clips);
+		for (const property of ['sequences', 'tracks', 'clips'] as const) {
+			assert.deepEqual(session.history.present[property], initial[property]);
+		}
 	});
 
 test('highlight publication rejects a changed forward-retime authority before committing', async () => {

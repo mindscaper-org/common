@@ -45,9 +45,9 @@ for (const [name, channelMap, centered, enabled] of [
 		assert.equal(completed.history.undoEntries.length, recovery.history.undoEntries.length + 1);
 		assert.equal(completed.project!.clips.length, 2);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.getSnapshot().project!.tracks, recovery.project!.tracks);
-		assert.deepEqual(controller.getSnapshot().project!.clips, recovery.project!.clips);
-		assert.deepEqual(controller.getSnapshot().project!.mixer, recovery.project!.mixer);
+		for (const property of ['tracks', 'clips', 'mixer'] as const) {
+			assert.deepEqual(controller.getSnapshot().project![property], recovery.project![property]);
+		}
 		controller.actions.edit.redo();
 		assert.deepEqual(controller.getSnapshot().project!.tracks, completed.project!.tracks);
 		assert.deepEqual(controller.getSnapshot().project!.mixer, completed.project!.mixer);

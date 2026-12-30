@@ -131,9 +131,9 @@ test('Split for a context clip uses the cursor and its group while Edit Split us
 	controller.actions.edit.undo();
 	assert.equal(controller.project!.clips.length, 3);
 	controller.actions.edit.split();
-	assert.deepEqual(starts('target'), [0, 2_000, 8_000]);
-	assert.deepEqual(starts('companion'), [0, 2_000, 8_000]);
-	assert.deepEqual(starts('unrelated'), [0, 2_000, 8_000]);
+	for (const input of ['target', 'companion', 'unrelated'] as const) {
+		assert.deepEqual(starts(input), [0, 2_000, 8_000]);
+	}
 });
 
 test('whole-track spectral displays follow the active tab and its undo history', async context => {

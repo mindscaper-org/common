@@ -106,9 +106,13 @@ test('locked Apply is disabled without losing Preview, presets, Cancel or a late
 		await render();
 		const staleApply = reactProps(button(ENGLISH_COPY.applyAudacityEffect)).onClick;
 		f.set(['a']); await render();
-		assert.equal(button(ENGLISH_COPY.applyAudacityEffect).hasAttribute('disabled'), true);
-		assert.equal(button(ENGLISH_COPY.previewEffect).hasAttribute('disabled'), false);
-		assert.equal(button(ENGLISH_COPY.cancel).hasAttribute('disabled'), false);
+		for (const [property, expected] of [
+			['applyAudacityEffect', true],
+			['previewEffect', false],
+			['cancel', false],
+		] as const) {
+			assert.equal(button(ENGLISH_COPY[property]).hasAttribute('disabled'), expected);
+		}
 		assert.ok(dom.one('[data-effect-presets]').querySelectorAll('button').some(node => !node.hasAttribute('disabled')), 'nonmutating preset controls remain available');
 		await act(async () => { await staleApply({}); });
 		await click(ENGLISH_COPY.applyAudacityEffect);

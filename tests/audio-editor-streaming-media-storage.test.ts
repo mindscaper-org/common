@@ -81,10 +81,9 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 		assert.equal(metadata.sha256, digest(bytes));
 		assert.equal(metadata.size, bytes.byteLength);
 		assert.equal(metadata.mimeType, 'video/mp4');
-		assert.equal('mediaChunkToken' in metadata, false);
-		assert.equal('sourceToken' in metadata, false);
-		assert.equal('mediaChunkBytes' in metadata, false);
-		assert.equal('mediaChunkCount' in metadata, false);
+		for (const input of ['mediaChunkToken', 'sourceToken', 'mediaChunkBytes', 'mediaChunkCount'] as const) {
+			assert.equal(input in metadata, false);
+		}
 		const loaded = await store.loadMediaAsset('streamed-video');
 		assert.ok(loaded);
 		assert.deepEqual(

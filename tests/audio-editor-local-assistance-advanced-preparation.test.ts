@@ -42,9 +42,9 @@ test('Advanced enhancement becomes one strict aggregate workflow and never enter
 		version: '1.0.0', artifactSha256s: ['1'.padStart(64, '0')] }]);
 	assert.deepEqual(result.workflow.inputs.map(({ slotId }) => slotId), ['audio']);
 	assert.deepEqual(result.workflow.outputs.map(({ slotId }) => slotId), ['enhanced-audio']);
-	assert.equal(result.workflow.fence.settingsSha256.length, 64);
-	assert.equal(result.workflow.fence.recipeSha256.length, 64);
-	assert.equal(result.workflow.fence.modelBindingsSha256.length, 64);
+	for (const property of ['settingsSha256', 'recipeSha256', 'modelBindingsSha256'] as const) {
+		assert.equal(result.workflow.fence[property].length, 64);
+	}
 	assert.deepEqual(fixture.preflights, [68]);
 	assert.deepEqual(fixture.events, ['input:audio', 'output:enhanced-audio']);
 });

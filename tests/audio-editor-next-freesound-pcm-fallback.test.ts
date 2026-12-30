@@ -26,9 +26,9 @@ for (const kind of ['wave', 'aifc'] as const) {
 		assert.equal(output.type, 'audio/wav');
 		assert.equal(output.lastModified, 42);
 		const descriptor = await inspectWavBlobPcm(output);
-		assert.equal(descriptor.sampleRate, expected.sampleRate);
-		assert.equal(descriptor.channelCount, expected.channelCount);
-		assert.equal(descriptor.frameCount, expected.frameCount);
+		for (const property of ['sampleRate', 'channelCount', 'frameCount'] as const) {
+			assert.equal(descriptor[property], expected[property]);
+		}
 		assert.equal(descriptor.bitDepth, 24);
 		let frames = 0;
 		await streamWavBlobPcm(output, { descriptor, onChunk: (packet: readonly Float32Array[]) => {

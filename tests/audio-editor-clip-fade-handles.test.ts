@@ -4,10 +4,13 @@ import { test } from 'node:test';
 import { fadeDurationAtPointer, fadeShapeAtPointer, fadeShapeAtKey, clipFadeGain, fadeOverlayGeometry, placeFadeShapeHandles } from '../src/common/editor/ui/timeline/clip-fade-geometry.ts';
 
 test('fade drags use timeline frames, preserve the grab offset, and clamp independently', () => {
-	assert.equal(fadeDurationAtPointer('in', 2400, 100, 130, 100, 48000, 48000), 16800);
-	assert.equal(fadeDurationAtPointer('out', 2400, 100, 70, 100, 48000, 48000), 16800);
-	assert.equal(fadeDurationAtPointer('in', 2400, 100, -100, 100, 48000, 48000), 0);
-	assert.equal(fadeDurationAtPointer('out', 2400, 100, -1000, 100, 48000, 48000), 48000);
+	for (const [input, expected, input2, expected2] of [
+		[130, 16800, 70, 16800],
+		[-100, 0, -1000, 48000],
+	] as const) {
+		assert.equal(fadeDurationAtPointer('in', 2400, 100, input, 100, 48000, 48000), expected);
+		assert.equal(fadeDurationAtPointer('out', 2400, 100, input2, 100, 48000, 48000), expected2);
+	}
 	assert.equal(fadeDurationAtPointer('in', 0, 0, 1, 7, 44100, 44100), 6300);
 });
 

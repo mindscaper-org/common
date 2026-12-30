@@ -303,15 +303,19 @@ test('descriptor inventory exactly covers every rack scalar owned by built-in an
 	assert.match(blockReason(reverb, 'decay'), /graph/iu);
 	assert.match(blockReason(graphic, 'filterLength'), /latency/iu);
 	assert.match(blockReason(phaser, 'stages'), /topology/iu);
-	assert.match(blockReason(classic, 'order'), /topology/iu);
-	assert.match(blockReason(classic, 'family'), /topology/iu);
-	assert.match(blockReason(classic, 'direction'), /topology/iu);
+	for (const input of ['order', 'family', 'direction'] as const) {
+		assert.match(blockReason(classic, input), /topology/iu);
+	}
 	assert.match(blockReason(distortion, 'dcBlock'), /(topology|tail)/iu);
 	assert.match(blockReason(distortion, 'mode'), /topology/iu);
-	assert.equal(AUDACITY_EFFECT_DEFINITIONS['audacity-phaser'].params.stages.automatable, false);
-	assert.equal(AUDACITY_EFFECT_DEFINITIONS['audacity-classic-filters'].params.order.automatable, false);
-	assert.equal(AUDACITY_EFFECT_DEFINITIONS['audacity-distortion'].params.dcBlock.automatable, false);
-	assert.equal(AUDACITY_EFFECT_DEFINITIONS['audacity-distortion'].params.mode.automatable, false);
+	for (const [property, property2] of [
+		['audacity-phaser', 'stages'],
+		['audacity-classic-filters', 'order'],
+		['audacity-distortion', 'dcBlock'],
+		['audacity-distortion', 'mode'],
+	] as const) {
+		assert.equal(AUDACITY_EFFECT_DEFINITIONS[property].params[property2].automatable, false);
+	}
 
 	for (const type of Object.keys(AUDIO_EFFECT_DEFINITIONS)) {
 		const inventory = effectParameterInventory(TRACK, createEffect(type, { id: `${type}-taper` }));

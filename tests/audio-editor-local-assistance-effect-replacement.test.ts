@@ -49,9 +49,13 @@ test('separation replaces the selection with Dialogue and aligned audible Music 
 	assert.doesNotThrow(() => assertEditorCommandCapabilities(
 		batch, PRODUCT_PROFILES.soundscaper.capabilities, 'Soundscaper',
 	));
-	assert.equal(batch.commands.filter(({ type }) => type === 'source/add').length, 3);
-	assert.equal(batch.commands.filter(({ type }) => type === 'range/lift-delete').length, 1);
-	assert.equal(batch.commands.filter(({ type }) => type === 'project-bin/add').length, 0);
+	for (const [input, expected] of [
+		['source/add', 3],
+		['range/lift-delete', 1],
+		['project-bin/add', 0],
+	] as const) {
+		assert.equal(batch.commands.filter(({ type }) => type === input).length, expected);
+	}
 	const clips = batch.commands.filter(({ type }) => type === 'clip/add');
 	assert.equal(clips.length, 3);
 	assert.equal(clips[0].trackId, 'dialogue-track');
@@ -124,9 +128,9 @@ test('selection replacement preserves surrounding audio and picture, and one und
 		]);
 		assert.equal(history.present.tracks.length, operation === 'source-separation' ? 4 : 2);
 		history = undoEditorCommand(history) as History;
-		assert.deepEqual(history.present.clips, original.clips);
-		assert.deepEqual(history.present.tracks, original.tracks);
-		assert.deepEqual(history.present.sources, original.sources);
+		for (const property of ['clips', 'tracks', 'sources'] as const) {
+			assert.deepEqual(history.present[property], original[property]);
+		}
 		const restored = resolveLocalAssistanceSelectedMediaAuthority(selection);
 		assert.equal(restored.clip.id, 'dialogue-clip', 'undo recovers the restored selection despite stale focus');
 		assert.equal(restored.source.contentSha256, SOURCE_SHA256);

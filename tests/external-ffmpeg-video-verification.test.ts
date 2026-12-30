@@ -104,9 +104,9 @@ test('verification executes exact shell-free A/V plans and cleans private output
 		assert.equal(launches.length, 2);
 		for (const launch of launches) {
 			assert.equal(launch.options.shell, false);
-			assert.ok(launch.arguments_.includes('pipe:3'));
-			assert.ok(launch.arguments_.includes('pipe:4'));
-			assert.ok(launch.arguments_.includes('-fs'));
+			for (const input of ['pipe:3', 'pipe:4', '-fs'] as const) {
+				assert.ok(launch.arguments_.includes(input));
+			}
 			assert.equal(Buffer.concat(launch.video).byteLength, 16 * 16 * 4);
 			assert.equal(Buffer.concat(launch.audio).byteLength, 52);
 		}

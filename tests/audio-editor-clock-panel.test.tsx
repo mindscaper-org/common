@@ -26,9 +26,13 @@ function controllerAt(positionFrame: number) {
 }
 
 test('the clock fills the available panel while retaining digit proportions', () => {
-	assert.equal(clockPanelDisplayScale({ width: 640, height: 200 }, { width: 200, height: 28 }), 3.08);
-	assert.equal(clockPanelDisplayScale({ width: 1_000, height: 80 }, { width: 200, height: 28 }), 2);
-	assert.equal(clockPanelDisplayScale({ width: 120, height: 160 }, { width: 200, height: 28 }), 0.48);
+	for (const [input, input2, expected] of [
+		[640, 200, 3.08],
+		[1_000, 80, 2],
+		[120, 160, 0.48],
+	] as const) {
+		assert.equal(clockPanelDisplayScale({ width: input, height: input2 }, { width: 200, height: 28 }), expected);
+	}
 });
 
 test('closing the clock returns focus to the toolbar timecode', () => {

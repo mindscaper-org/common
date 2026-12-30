@@ -19,15 +19,15 @@ import {
 const CLEARED = NATIVE_MEDIA_PROFILE_POLICY_ROW_IDS;
 
 test('the proxy fits the ceiling while preserving aspect ratio and never upscaling', () => {
-	assert.deepEqual(resolveNativeMediaProxyGeometry(3_840, 2_160), {
-		width: 1_280, height: 720, scaled: true,
-	});
-	assert.deepEqual(resolveNativeMediaProxyGeometry(4_096, 2_160), {
-		width: 1_280, height: 674, scaled: true,
-	});
-	assert.deepEqual(resolveNativeMediaProxyGeometry(1_080, 1_920), {
-		width: 404, height: 720, scaled: true,
-	});
+	for (const [input, input2, expected, expected2] of [
+		[3_840, 2_160, 1_280, 720],
+		[4_096, 2_160, 1_280, 674],
+		[1_080, 1_920, 404, 720],
+	] as const) {
+		assert.deepEqual(resolveNativeMediaProxyGeometry(input, input2), {
+			width: expected, height: expected2, scaled: true,
+		});
+	}
 	// Already inside the ceiling: left exactly alone rather than resampled.
 	assert.deepEqual(resolveNativeMediaProxyGeometry(640, 480), {
 		width: 640, height: 480, scaled: false,

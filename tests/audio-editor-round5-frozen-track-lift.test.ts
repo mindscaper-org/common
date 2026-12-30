@@ -58,12 +58,11 @@ for (const extent of ['complete', 'partial'] as const) test(`${extent} frozen ra
 	if (extent === 'partial') assert.deepEqual(original.audioFreeze, old.audioFreeze);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, historyCount + 1);
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.project!.tracks, before.tracks);
-	assert.deepEqual(controller.project!.clips, before.clips);
-	assert.deepEqual(controller.project!.sources, before.sources);
-	assert.deepEqual(controller.project!.mixer, before.mixer);
+	for (const property of ['tracks', 'clips', 'sources', 'mixer'] as const) {
+		assert.deepEqual(controller.project![property], before[property]);
+	}
 	controller.actions.edit.redo();
-	assert.deepEqual(controller.project!.tracks, after.tracks);
-	assert.deepEqual(controller.project!.clips, after.clips);
-	assert.deepEqual(controller.project!.mixer, after.mixer);
+	for (const property of ['tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(controller.project![property], after[property]);
+	}
 });

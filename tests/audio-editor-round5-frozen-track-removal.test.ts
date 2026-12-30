@@ -35,9 +35,9 @@ for (const kind of ['headers', 'range'] as const) test(`ordinary ${kind} removal
 	assert.equal(edited.present.featureRequirements.requirements.some(requirement =>
 		requirement.featureId === PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze), false);
 	const undone = undoSoundscaperProjectCommand(edited);
-	assert.deepEqual(undone.present.clips, before.clips);
-	assert.deepEqual(undone.present.tracks, before.tracks);
-	assert.deepEqual(undone.present.sources, before.sources);
+	for (const property of ['clips', 'tracks', 'sources'] as const) {
+		assert.deepEqual(undone.present[property], before[property]);
+	}
 	assert.deepEqual(redoSoundscaperProjectCommand(undone).present.clips, edited.present.clips);
 });
 

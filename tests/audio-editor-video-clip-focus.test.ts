@@ -24,9 +24,13 @@ test('picture clip traversal visits neighbors in both directions and leaves trac
 			assert.equal(focusAdjacentVideoClip(root, id, direction), true);
 			assert.equal(dom.container.ownerDocument.activeElement, expected);
 		}
-		assert.equal(focusAdjacentVideoClip(root, 'first', -1), false);
-		assert.equal(focusAdjacentVideoClip(root, 'last', 1), false);
-		assert.equal(focusAdjacentVideoClip(root, 'removed', 1), false);
+		for (const [input, input2] of [
+			['first', -1],
+			['last', 1],
+			['removed', 1],
+		] as const) {
+			assert.equal(focusAdjacentVideoClip(root, input, input2), false);
+		}
 		assert.equal(focusAdjacentVideoClip(null, 'first', 1), false);
 	} finally { dom.restore(); }
 });

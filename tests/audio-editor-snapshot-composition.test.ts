@@ -43,10 +43,9 @@ test('unrelated publications reuse effect catalogs and presets while presentatio
 	const first = f.channels.document.get();
 	f.channels.document.publish();
 	const second = f.channels.document.get();
-	assert.equal(second.effects.rackTypes, first.effects.rackTypes);
-	assert.equal(second.effects.videoTypes, first.effects.videoTypes);
-	assert.equal(second.effects.selectionTypes, first.effects.selectionTypes);
-	assert.equal(second.effects.presets, first.effects.presets);
+	for (const property of ['rackTypes', 'videoTypes', 'selectionTypes', 'presets'] as const) {
+		assert.equal(second.effects[property], first.effects[property]);
+	}
 	f.copy.amplifyEffect = 'Translated amplify';
 	f.updatePresentation();
 	f.channels.document.publish();

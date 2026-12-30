@@ -118,9 +118,9 @@ test('multiple selected audio intersections publish once and undo together after
 	await batch.dispose();
 	assert.equal(fixture.store.sources.size, 3, 'committed source custody survives disposal');
 	fixture.undo();
-	assert.deepEqual(fixture.project().clips, original.clips);
-	assert.deepEqual(fixture.project().sources, original.sources);
-	assert.deepEqual(fixture.project().tracks, original.tracks);
+	for (const property of ['clips', 'sources', 'tracks'] as const) {
+		assert.deepEqual(fixture.project()[property], original[property]);
+	}
 });
 
 test('cancelled or incomplete batches discard staged audio and leave original media untouched', async () => {

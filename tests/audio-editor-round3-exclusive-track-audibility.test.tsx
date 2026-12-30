@@ -63,7 +63,7 @@ test('exclusive track audibility clears peers even when its target is already en
 		type: 'batch', commands: [{ type: 'track/update', trackId: 'peer', changes: { solo: false } }],
 	});
 	assert.equal(exclusiveTrackAudibilityCommand({ tracks: project.tracks.filter(track => track.id !== 'peer') }, 'target', 'solo'), null);
-	assert.equal(exclusiveTrackAudibilityCommand(project, 'missing', 'solo'), null);
-	assert.equal(exclusiveTrackAudibilityCommand(project, 'labels', 'solo'), null);
-	assert.equal(exclusiveTrackAudibilityCommand(project, 'picture', 'solo'), null);
+	for (const input of ['missing', 'labels', 'picture'] as const) {
+		assert.equal(exclusiveTrackAudibilityCommand(project, input, 'solo'), null);
+	}
 });

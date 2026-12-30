@@ -43,12 +43,16 @@ test('Automatic pitch correction supports selection and rack effects with valida
 });
 
 test('musical snapping follows chromatic, major and natural minor scales across octaves', () => {
-	assert.equal(nearestAutoTuneNote(69.35, 'c', 'chromatic'), 69);
-	assert.equal(nearestAutoTuneNote(61.3, 'c', 'major'), 62);
-	assert.equal(nearestAutoTuneNote(63.2, 'c', 'minor'), 63);
-	assert.equal(nearestAutoTuneNote(61.2, 'a', 'minor'), 62);
-	assert.equal(nearestAutoTuneNote(71.8, 'b', 'major'), 71);
-	assert.equal(nearestAutoTuneNote(59.8, 'c-sharp', 'major'), 60);
+	for (const [input, input2, input3, expected] of [
+		[69.35, 'c', 'chromatic', 69],
+		[61.3, 'c', 'major', 62],
+		[63.2, 'c', 'minor', 63],
+		[61.2, 'a', 'minor', 62],
+		[71.8, 'b', 'major', 71],
+		[59.8, 'c-sharp', 'major', 60],
+	] as const) {
+		assert.equal(nearestAutoTuneNote(input, input2, input3), expected);
+	}
 });
 
 test('pitch detection handles vocal ranges, harmonics, DC and opposite-phase stereo', () => {

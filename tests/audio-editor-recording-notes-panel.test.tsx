@@ -58,10 +58,14 @@ test('notes preview renders supported Markdown and keeps HTML and link payloads 
 		assert.equal(editor.hasAttribute('hidden'), true);
 		const preview = fixture.dom.one('[data-recording-notes-preview]');
 		assert.equal(preview.getAttribute('aria-label'), 'Recording notes preview');
-		assert.equal(preview.querySelector('h1')?.textContent, 'Session');
-		assert.equal(preview.querySelector('strong')?.textContent, 'bold');
-		assert.equal(preview.querySelector('em')?.textContent, 'soft');
-		assert.equal(preview.querySelector('code')?.textContent, 'code');
+		for (const [input, expected] of [
+			['h1', 'Session'],
+			['strong', 'bold'],
+			['em', 'soft'],
+			['code', 'code'],
+		] as const) {
+			assert.equal(preview.querySelector(input)?.textContent, expected);
+		}
 		assert.equal(preview.querySelectorAll('li').length, 2);
 		assert.equal(preview.querySelector('img'), null);
 		assert.equal(preview.querySelector('a'), null);

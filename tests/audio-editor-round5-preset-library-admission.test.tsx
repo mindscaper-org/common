@@ -29,9 +29,9 @@ for (const kind of ['visual', 'finishing'] as const) for (const selected of [fal
 			await act(async () => { reactProps(removal).onClick(); });
 			assert.equal(fixture.commits(), 1);
 			assert.deepEqual(fixture.project()[kind === 'visual' ? 'videoVisualPresets' : 'videoFinishingPresets'], []);
-			assert.deepEqual(fixture.project().clips, before.clips);
-			assert.deepEqual(fixture.project().sources, before.sources);
-			assert.deepEqual(fixture.project().selection, before.selection);
+			for (const property of ['clips', 'sources', 'selection'] as const) {
+				assert.deepEqual(fixture.project()[property], before[property]);
+			}
 			assert.equal(picker.value, '');
 			assert.equal(effectivelyDisabled(removal), true);
 			assert.equal(picker.ownerDocument.activeElement === picker, true, 'removal keeps keyboard library access');
@@ -55,10 +55,14 @@ for (const gate of ['readOnly', 'editingBlocked'] as const) {
 test('production finishing Apply refuses an audio target while retaining library removal', async () => {
 	const fixture = await mountPresets({ kind: 'finishing', selected: true, clipKind: 'audio' });
 	try {
-		assert.equal(effectivelyDisabled(fixture.dom.one('[data-framescaper-authoring-apply-finishing]')), true);
-		assert.equal(effectivelyDisabled(fixture.dom.one('[data-framescaper-authoring-remove-finishing]')), false);
-		assert.equal(effectivelyDisabled(fixture.dom.one('[data-framescaper-authoring-finishing-preset]')), false);
-		assert.equal(effectivelyDisabled(fixture.dom.one('[data-framescaper-authoring-save-visual]')), true);
+		for (const [input, expected] of [
+			['[data-framescaper-authoring-apply-finishing]', true],
+			['[data-framescaper-authoring-remove-finishing]', false],
+			['[data-framescaper-authoring-finishing-preset]', false],
+			['[data-framescaper-authoring-save-visual]', true],
+		] as const) {
+			assert.equal(effectivelyDisabled(fixture.dom.one(input)), expected);
+		}
 		assert.equal(fixture.commits(), 0);
 	} finally { await fixture.cleanup(); }
 });

@@ -27,8 +27,12 @@ test('WAV import promotion retains standard recorder iXML sync-point type, sampl
 		{ type: 'ABSOLUTE', sampleCount: '4294967419', function: 'SLATE_GENERIC' },
 	]);
 	const generated = new TextDecoder().decode(encodeIxmlPayload({ ...promoted.projectIxml, rawXml: '' }));
-	assert.ok(generated.includes('<SYNC_POINT_TYPE>ABSOLUTE</SYNC_POINT_TYPE>'));
-	assert.ok(generated.includes('<SYNC_POINT_LOW>123</SYNC_POINT_LOW><SYNC_POINT_HIGH>1</SYNC_POINT_HIGH>'));
-	assert.ok(generated.includes('<SYNC_POINT_FUNCTION>SLATE_GENERIC</SYNC_POINT_FUNCTION>'));
-	assert.ok(generated.includes('<SYNC_POINT_COUNT>2</SYNC_POINT_COUNT>'));
+	for (const input of [
+		'<SYNC_POINT_TYPE>ABSOLUTE</SYNC_POINT_TYPE>',
+		'<SYNC_POINT_LOW>123</SYNC_POINT_LOW><SYNC_POINT_HIGH>1</SYNC_POINT_HIGH>',
+		'<SYNC_POINT_FUNCTION>SLATE_GENERIC</SYNC_POINT_FUNCTION>',
+		'<SYNC_POINT_COUNT>2</SYNC_POINT_COUNT>',
+	] as const) {
+		assert.ok(generated.includes(input));
+	}
 });

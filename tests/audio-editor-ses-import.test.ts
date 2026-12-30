@@ -52,9 +52,9 @@ test('legacy SES reports unknown chunks and unsupported mix features', () => {
 		{ id: 'loop', body: Uint8Array.of(10, 0, 0, 0) },
 		{ id: '????', body: Uint8Array.of(1) },
 	] }));
-	assert.ok(warnings.some(warning => warning.code === 'ses.effects-omitted'));
-	assert.ok(warnings.some(warning => warning.code === 'ses.loops-omitted'));
-	assert.ok(warnings.some(warning => warning.code === 'ses.unknown-chunks'));
+	for (const input of ['ses.effects-omitted', 'ses.loops-omitted', 'ses.unknown-chunks'] as const) {
+		assert.ok(warnings.some(warning => warning.code === input));
+	}
 });
 
 test('legacy SES rejects non-session, truncated, oversized and inconsistent inputs', () => {

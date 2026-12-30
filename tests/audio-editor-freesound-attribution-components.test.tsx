@@ -111,10 +111,9 @@ test('Freesound drag payloads contain only their version and sound id', () => {
 	const encoded = createFreesoundResultDragPayload(42);
 	assert.equal(encoded, '42');
 	assert.equal(parseFreesoundResultDragPayload(encoded), 42);
-	assert.equal(parseFreesoundResultDragPayload('042'), null);
-	assert.equal(parseFreesoundResultDragPayload('42e0'), null);
-	assert.equal(parseFreesoundResultDragPayload('0'), null);
-	assert.equal(parseFreesoundResultDragPayload('not a sound ID'), null);
+	for (const input of ['042', '42e0', '0', 'not a sound ID'] as const) {
+		assert.equal(parseFreesoundResultDragPayload(input), null);
+	}
 });
 
 test('Freesound search results expose filters, one active preview and keyboard actions', () => {

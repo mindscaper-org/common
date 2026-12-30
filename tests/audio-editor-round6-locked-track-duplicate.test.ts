@@ -49,11 +49,11 @@ for (const entry of ['track', 'selection'] as const) for (const locked of [false
 	assert.deepEqual(copiedProject.tracks.find(track => track.id === trackId), project.tracks.find(track => track.id === trackId));
 	assert.equal(after.history.undoEntries.length, before.history.undoEntries.length + 1);
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.getSnapshot().project!.tracks, project.tracks);
-	assert.deepEqual(controller.getSnapshot().project!.clips, project.clips);
-	assert.deepEqual(controller.getSnapshot().project!.mixer, project.mixer);
+	for (const property of ['tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(controller.getSnapshot().project![property], project[property]);
+	}
 	controller.actions.edit.redo();
-	assert.deepEqual(controller.getSnapshot().project!.tracks, after.project!.tracks);
-	assert.deepEqual(controller.getSnapshot().project!.clips, after.project!.clips);
-	assert.deepEqual(controller.getSnapshot().project!.mixer, after.project!.mixer);
+	for (const property of ['tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(controller.getSnapshot().project![property], after.project![property]);
+	}
 });

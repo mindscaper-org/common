@@ -205,9 +205,13 @@ test('discrete parameter capture retains canonical held segments', () => {
 	], { descriptor });
 	assert.ok(result.capture);
 	assert.deepEqual(result.capture.segments, createFixtureArray(4, () => ({ kind: 'hold' })));
-	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 9, { sampleRate: 48_000 }), 0);
-	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 10, { sampleRate: 48_000 }), 1);
-	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 21, { sampleRate: 48_000 }), 0);
+	for (const [input, expected] of [
+		[9, 0],
+		[10, 1],
+		[21, 0],
+	] as const) {
+		assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, input, { sampleRate: 48_000 }), expected);
+	}
 });
 
 function assertDeepFrozen(value: unknown, seen = new Set<object>()) {

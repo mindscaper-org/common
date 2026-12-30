@@ -29,9 +29,13 @@ const inventory = () => buildModuleTestSuites({ policy, snapshot, nodeTests, bro
 
 test('module suites follow test helpers and stop at the production module boundary', () => {
 	const suites = inventory();
-	assert.deepEqual(suites.find(suite => suite.id === 'unit/foundation')?.files, ['tests/abort.test.ts']);
-	assert.deepEqual(suites.find(suite => suite.id === 'unit/media')?.files, ['tests/media.test.ts']);
-	assert.deepEqual(suites.find(suite => suite.id === 'unit/tooling')?.files, ['tests/stage.test.ts']);
+	for (const [input, expected] of [
+		['unit/foundation', 'tests/abort.test.ts'],
+		['unit/media', 'tests/media.test.ts'],
+		['unit/tooling', 'tests/stage.test.ts'],
+	] as const) {
+		assert.deepEqual(suites.find(suite => suite.id === input)?.files, [expected]);
+	}
 	assert.deepEqual(suites.find(suite => suite.id === 'unit/foundation')?.fixtures, ['tests/helpers/cycle.ts', 'tests/helpers/other.ts']);
 });
 

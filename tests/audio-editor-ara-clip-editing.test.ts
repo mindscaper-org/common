@@ -36,9 +36,9 @@ for (const productId of ['soundscaper', 'framescaper'] as const) {
 		const project = projectForCommandConsumers(host.project());
 		assert.equal(host.commits.length, 1);
 		assert.equal(host.commits[0]?.type, 'batch');
-		assert.deepEqual(host.project().clips[0], original.clips[0]);
-		assert.deepEqual(host.project().sources[0], original.sources[0]);
-		assert.deepEqual(host.project().tracks[0], original.tracks[0]);
+		for (const property of ['clips', 'sources', 'tracks'] as const) {
+			assert.deepEqual(host.project()[property][0], original[property][0]);
+		}
 		assert.equal(project.tracks.find(({ id }) => id === published.trackId)?.mute, true);
 		const clip = project.clips.find(({ id }) => id === published.clipId);
 		assert.equal(clip?.timelineStartFrame, 100);

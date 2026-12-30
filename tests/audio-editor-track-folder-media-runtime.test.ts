@@ -142,10 +142,14 @@ test('empty and video-only folder solos never synthesize an audio solo', () => {
 		includeVideoOnlyTrack: true,
 	});
 	const projected = projectTrackFolderMediaStateV12(project);
-	assert.equal(track(projected, 'selected').solo, false);
-	assert.equal(track(projected, 'nested-muted').solo, false);
-	assert.equal(track(projected, 'outside').solo, false);
-	assert.equal(track(projected, 'video-only-track').hidden, false);
+	for (const [input, property] of [
+		['selected', 'solo'],
+		['nested-muted', 'solo'],
+		['outside', 'solo'],
+		['video-only-track', 'hidden'],
+	] as const) {
+		assert.equal(track(projected, input)[property], false);
+	}
 });
 
 test('playback service projects exact V12 folder state before other transient playback features', () => {

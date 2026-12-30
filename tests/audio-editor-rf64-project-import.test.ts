@@ -112,11 +112,15 @@ test('RF64 project imports always use the incremental native reader', async () =
 		signedFile('compact.rf64', 'RF64'),
 	);
 	assert.equal(result.destination, 'timeline');
-	assert.equal(fixture.calls.includes('inspect-wav'), true);
-	assert.equal(fixture.calls.includes('stream-wav'), true);
-	assert.equal(fixture.calls.includes('writer-commit'), true);
-	assert.equal(fixture.calls.includes('native-decode'), false);
-	assert.equal(fixture.calls.includes('ffmpeg-decode'), false);
+	for (const [input, expected] of [
+		['inspect-wav', true],
+		['stream-wav', true],
+		['writer-commit', true],
+		['native-decode', false],
+		['ffmpeg-decode', false],
+	] as const) {
+		assert.equal(fixture.calls.includes(input), expected);
+	}
 });
 
 test('malformed RF64 and BW64 stop before browser or FFmpeg decoding', async () => {

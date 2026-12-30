@@ -25,15 +25,19 @@ test('capture matches frame PTS and interior times across variable source interv
 	const retry = seekTime(.13, 'retry');
 	assert.ok(retry !== null && retry > .067 && retry < .08525);
 	assert.equal(seekTime(.18, 'retry'), null);
-	assert.equal(matches(.0335, 0), true);
-	assert.equal(matches(.0335, .0335), true);
-	assert.equal(matches(.0335, .067), false);
-	assert.equal(matches(.1005, 0), false);
-	assert.equal(matches(.1005, .067), true);
-	assert.equal(matches(.1005, .140), false);
-	assert.equal(matches(.160, .140), true);
-	assert.equal(matches(.160, .180), false);
-	assert.equal(matches(.067, .066999999), true);
+	for (const [input, input2, expected] of [
+		[.0335, 0, true],
+		[.0335, .0335, true],
+		[.0335, .067, false],
+		[.1005, 0, false],
+		[.1005, .067, true],
+		[.1005, .140, false],
+		[.160, .140, true],
+		[.160, .180, false],
+		[.067, .066999999, true],
+	] as const) {
+		assert.equal(matches(input, input2), expected);
+	}
 	assert.equal(matches(NaN, 0), false);
 	assert.equal(matches(.0335, NaN), false);
 });

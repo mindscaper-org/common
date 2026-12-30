@@ -28,10 +28,14 @@ test('concurrency defaults to two and clamps into one through four', () => {
 	assert.equal(NATIVE_QUEUE_MAXIMUM_CONCURRENCY, 4);
 	assert.equal(NATIVE_QUEUE_DEFAULT_CONCURRENCY, 2);
 	assert.equal(clampNativeQueueConcurrency(undefined), 2);
-	assert.equal(clampNativeQueueConcurrency(0), 1);
-	assert.equal(clampNativeQueueConcurrency(-5), 1);
-	assert.equal(clampNativeQueueConcurrency(9), 4);
-	assert.equal(clampNativeQueueConcurrency(3), 3);
+	for (const [input, expected] of [
+		[0, 1],
+		[-5, 1],
+		[9, 4],
+		[3, 3],
+	] as const) {
+		assert.equal(clampNativeQueueConcurrency(input), expected);
+	}
 	assert.throws(() => clampNativeQueueConcurrency(1.5), NativeQueueAdmissionError);
 });
 

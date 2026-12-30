@@ -52,23 +52,16 @@ FILE demo.bin BINARY
 });
 
 test('CUE import rejects malformed, missing, and multi-file AUDIO indexes', () => {
-	assert.throws(
-		() => parseAudioEditorCueSheet('TRACK 01 AUDIO\n INDEX 01 00:60:00', { sampleRate: 48_000 }),
-		(error: unknown) => error instanceof AudioEditorCueImportError && error.code === 'INVALID_TIMESTAMP',
-	);
-	assert.throws(
-		() => parseAudioEditorCueSheet('TRACK 01 AUDIO\n TITLE "No index"', { sampleRate: 48_000 }),
-		(error: unknown) => error instanceof AudioEditorCueImportError && error.code === 'MISSING_INDEX',
-	);
-	assert.throws(
-		() => parseAudioEditorCueSheet(`FILE "a.wav" WAVE
-TRACK 01 AUDIO
- INDEX 01 00:00:00
-FILE "b.wav" WAVE
-TRACK 02 AUDIO
- INDEX 01 00:00:00`, { sampleRate: 48_000 }),
-		(error: unknown) => error instanceof AudioEditorCueImportError && error.code === 'MULTI_FILE_UNSUPPORTED',
-	);
+	for (const [input, expected] of [
+		['TRACK 01 AUDIO\n INDEX 01 00:60:00', 'INVALID_TIMESTAMP'],
+		['TRACK 01 AUDIO\n TITLE "No index"', 'MISSING_INDEX'],
+		['FILE "a.wav" WAVE\nTRACK 01 AUDIO\n INDEX 01 00:00:00\nFILE "b.wav" WAVE\nTRACK 02 AUDIO\n INDEX 01 00:00:00', 'MULTI_FILE_UNSUPPORTED'],
+	] as const) {
+		assert.throws(
+			() => parseAudioEditorCueSheet(input, { sampleRate: 48_000 }),
+			(error: unknown) => error instanceof AudioEditorCueImportError && error.code === expected,
+		);
+	}
 });
 
 test('CUE import decodes UTF-8 bytes and enforces its admitted cue limit', () => {
@@ -112,16 +105,16 @@ test('CUE import rejects undecodable UTF-8 and embedded NUL input', () => {
 });
 
 test('CUE import rejects duplicate track numbers and repeated INDEX 01 directives', () => {
-	assert.throws(
-		() => parseAudioEditorCueSheet('TRACK 01 AUDIO\n INDEX 01 00:00:00\nTRACK 01 AUDIO\n INDEX 01 00:01:00', { sampleRate: 48_000 }),
-		(error: unknown) => error instanceof AudioEditorCueImportError && error.code === 'INVALID_TRACK'
-			&& error.details.line === 3,
-	);
-	assert.throws(
-		() => parseAudioEditorCueSheet('TRACK 01 AUDIO\n INDEX 01 00:00:00\n INDEX 01 00:01:00', { sampleRate: 48_000 }),
-		(error: unknown) => error instanceof AudioEditorCueImportError && error.code === 'DUPLICATE_INDEX'
-			&& error.details.line === 3,
-	);
+	for (const [input, expected] of [
+		['TRACK 01 AUDIO\n INDEX 01 00:00:00\nTRACK 01 AUDIO\n INDEX 01 00:01:00', 'INVALID_TRACK'],
+		['TRACK 01 AUDIO\n INDEX 01 00:00:00\n INDEX 01 00:01:00', 'DUPLICATE_INDEX'],
+	] as const) {
+		assert.throws(
+			() => parseAudioEditorCueSheet(input, { sampleRate: 48_000 }),
+			(error: unknown) => error instanceof AudioEditorCueImportError && error.code === expected
+				&& error.details.line === 3,
+		);
+	}
 });
 
 test('CUE import coalesces repeated INDEX 01 directives with the same timestamp', () => {

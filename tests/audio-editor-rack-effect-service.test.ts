@@ -485,12 +485,10 @@ test('copying one rack effect inserts an independent configured clone after its 
 	assert.notEqual(command.effect?.id, source.id);
 	assert.equal(copiedId, command.effect?.id);
 	assert.equal(command.effect?.type, source.type);
-	assert.deepEqual(command.effect?.params, source.params);
-	assert.notEqual(command.effect?.params, source.params);
-	assert.deepEqual(command.effect?.context, source.context);
-	assert.notEqual(command.effect?.context, source.context);
-	assert.deepEqual(command.effect?.state, source.state);
-	assert.notEqual(command.effect?.state, source.state);
+	for (const property of ['params', 'context', 'state'] as const) {
+		assert.deepEqual(command.effect?.[property], source[property]);
+		assert.notEqual(command.effect?.[property], source[property]);
+	}
 
 	harness.setBlocked(true);
 	assert.equal(harness.service.copyRackEffect('track', 'track-1', source.id), null);

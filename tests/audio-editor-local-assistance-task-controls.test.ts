@@ -13,9 +13,13 @@ test('fixed audio effects have no controls after their destination becomes impli
 	for (const id of ['enhance-dialogue', 'reduce-reverb', 'separate-dialogue-music-effects'] as const) {
 		assert.equal(assistanceTaskHasControls(defaultAssistanceWorkflowSettingsV1(id), []), false);
 	}
-	assert.equal(assistanceTaskHasControls(defaultAssistanceWorkflowSettingsV1('clean-filler-silence'), []), true);
-	assert.equal(assistanceTaskHasControls(defaultAssistanceWorkflowSettingsV1('mark-reactions'), []), true);
-	assert.equal(assistanceTaskHasControls(defaultAssistanceWorkflowSettingsV1('advanced:speech-enhancement'), []), false);
+	for (const [input, expected] of [
+		['clean-filler-silence', true],
+		['mark-reactions', true],
+		['advanced:speech-enhancement', false],
+	] as const) {
+		assert.equal(assistanceTaskHasControls(defaultAssistanceWorkflowSettingsV1(input), []), expected);
+	}
 });
 
 test('a sole installed recognizer becomes the hidden default while multiple choices retain the user choice', () => {

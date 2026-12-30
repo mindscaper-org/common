@@ -154,13 +154,16 @@ test('take names interpolate literally and drafts survive unrelated snapshot reb
 });
 
 test('integer field entries hold transient text instead of committing an unentered zero', () => {
-	assert.deepEqual(readTakeCompNumberEntry(''), { draft: '', value: null });
-	assert.deepEqual(readTakeCompNumberEntry('  '), { draft: '  ', value: null });
-	assert.deepEqual(readTakeCompNumberEntry('-'), { draft: '-', value: null });
-	assert.deepEqual(readTakeCompNumberEntry('1.5'), { draft: '1.5', value: null });
-	assert.deepEqual(readTakeCompNumberEntry('0'), { draft: null, value: 0 });
-	assert.deepEqual(readTakeCompNumberEntry(' 420 '), { draft: null, value: 420 });
-	assert.deepEqual(readTakeCompNumberEntry('-12'), { draft: null, value: -12 });
+	for (const input of ['', '  ', '-', '1.5'] as const) {
+		assert.deepEqual(readTakeCompNumberEntry(input), { draft: input, value: null });
+	}
+	for (const [input, expected] of [
+		['0', 0],
+		[' 420 ', 420],
+		['-12', -12],
+	] as const) {
+		assert.deepEqual(readTakeCompNumberEntry(input), { draft: null, value: expected });
+	}
 });
 
 test('take comp copy is complete and localized in English and German', () => {

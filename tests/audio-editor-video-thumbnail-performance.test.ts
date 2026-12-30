@@ -13,11 +13,15 @@ void test('I-frame filmstrips choose the nearest available source timestamp inst
 		{ sourceTimeSeconds: 8, url: 'later duplicate' },
 	];
 	const lookup = createVideoThumbnailTimestampLookup(candidates, { nearest: true })!;
-	assert.equal(lookup(5)?.url, 'eight');
-	assert.equal(lookup(10)?.url, 'eight');
-	assert.equal(lookup(12)?.url, 'eight');
-	assert.equal(lookup(15)?.url, 'sixteen');
-	assert.equal(lookup(99)?.url, 'sixteen');
+	for (const [input, expected] of [
+		[5, 'eight'],
+		[10, 'eight'],
+		[12, 'eight'],
+		[15, 'sixteen'],
+		[99, 'sixteen'],
+	] as const) {
+		assert.equal(lookup(input)?.url, expected);
+	}
 	assert.equal(lookup(NaN), undefined);
 });
 

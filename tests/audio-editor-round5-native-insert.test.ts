@@ -102,13 +102,13 @@ for (const mode of ['insert', 'overwrite'] as const) for (const point of [0, 15]
 		}
 		assert.equal(controller.getSnapshot().history.undoEntries.length, historyCount + 1);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.project?.clips, before.clips);
-		assert.deepEqual(controller.project?.tracks, before.tracks);
-		assert.deepEqual(controller.project?.videoVisualPresentations, before.videoVisualPresentations);
+		for (const property of ['clips', 'tracks', 'videoVisualPresentations'] as const) {
+			assert.deepEqual(controller.project?.[property], before[property]);
+		}
 		controller.actions.edit.redo();
-		assert.deepEqual(controller.project?.clips, after.clips);
-		assert.deepEqual(controller.project?.tracks, after.tracks);
-		assert.deepEqual(controller.project?.videoVisualPresentations, after.videoVisualPresentations);
+		for (const property of ['clips', 'tracks', 'videoVisualPresentations'] as const) {
+			assert.deepEqual(controller.project?.[property], after[property]);
+		}
 	});
 }
 

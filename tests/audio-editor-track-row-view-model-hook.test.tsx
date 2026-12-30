@@ -71,10 +71,9 @@ test('audio row keeps canvas projection inputs stable across exact-scroll rerend
 
 	assert.equal(renderToString(<Harness />), '<span>1</span>');
 	assert.equal(observed.length, 2);
-	assert.equal(observed[0]?.projection, observed[1]?.projection);
-	assert.equal(observed[0]?.projectedClips, observed[1]?.projectedClips);
-	assert.equal(observed[0]?.projectedSelection, observed[1]?.projectedSelection);
-	assert.equal(observed[0]?.crossfadeOverlays, observed[1]?.crossfadeOverlays);
+	for (const property of ['projection', 'projectedClips', 'projectedSelection', 'crossfadeOverlays'] as const) {
+		assert.equal(observed[0]?.[property], observed[1]?.[property]);
+	}
 });
 
 test('audio rows prefetch a window fine enough for the next fourfold zoom step', () => {
@@ -97,24 +96,24 @@ test('audio rows prefetch a window fine enough for the next fourfold zoom step',
 	};
 	const visual = { available: true, buffer: null, pcmWindow: null, peaks };
 	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({ visual, clip, project: null, pixelWidth: 2 }), 192);
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 4,
-	}), 192);
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 20,
-	}), 192);
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 20_000,
-	}), 32_768);
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 20, displayMode: 'spectrogram',
-	}), undefined, 'spectrogram requests PCM even at summary zoom');
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 100, displayMode: 'spectrogram',
-	}), undefined, 'spectrogram requests PCM without triggering a peak scan');
-	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
-		visual, clip, project: null, pixelWidth: 20, displayMode: 'multiview',
-	}), undefined, 'multi-view also needs PCM for its spectrogram');
+	for (const [input, expected] of [
+		[4, 192],
+		[20, 192],
+		[20_000, 32_768],
+	] as const) {
+		assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
+			visual, clip, project: null, pixelWidth: input,
+		}), expected);
+	}
+	for (const [input, input2, message] of [
+		[20, 'spectrogram', 'spectrogram requests PCM even at summary zoom'],
+		[100, 'spectrogram', 'spectrogram requests PCM without triggering a peak scan'],
+		[20, 'multiview', 'multi-view also needs PCM for its spectrogram'],
+	] as const) {
+		assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
+			visual, clip, project: null, pixelWidth: input, displayMode: input2,
+		}), undefined, message);
+	}
 	assert.equal(timelineWaveformPcmWindowRequestPixelWidth({
 		visual,
 		clip: { ...clip, durationFrames: 300_000, sourceDurationFrames: 300_000,

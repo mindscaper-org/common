@@ -200,18 +200,22 @@ test('the Playwright plan names the staged esbuild binary for the browser specs 
 });
 
 test('Playwright exit mapping and result envelopes distinguish failures from infrastructure errors', () => {
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: 0, signal: null }), { status: 'passed', exitCode: 0 });
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: 1, signal: null }), { status: 'failed', exitCode: 1 });
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: 2, signal: null }), { status: 'error', exitCode: 2 });
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: null, signal: 'SIGINT' }), {
-		status: 'interrupted', exitCode: 130,
-	});
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: null, signal: 'SIGTERM' }), {
-		status: 'interrupted', exitCode: 143,
-	});
-	assert.deepEqual(mapDesktopNightlyTestsExit({ code: null, signal: 'SIGKILL' }), {
-		status: 'error', exitCode: 2,
-	});
+	for (const [input, expected] of [
+		[0, 'passed'],
+		[1, 'failed'],
+		[2, 'error'],
+	] as const) {
+		assert.deepEqual(mapDesktopNightlyTestsExit({ code: input, signal: null }), { status: expected, exitCode: input });
+	}
+	for (const [input, expected, expected2] of [
+		['SIGINT', 'interrupted', 130],
+		['SIGTERM', 'interrupted', 143],
+		['SIGKILL', 'error', 2],
+	] as const) {
+		assert.deepEqual(mapDesktopNightlyTestsExit({ code: null, signal: input }), {
+			status: expected, exitCode: expected2,
+		});
+	}
 
 	const envelope = createDesktopNightlyTestsResultEnvelope({
 		product: PRODUCT,

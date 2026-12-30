@@ -52,9 +52,13 @@ test('Shift point selection uses the left cursor before the point and the right 
 		pixelsPerSecond: 1_000, sampleRate: 1_000,
 		trackId: 'track-a', selectedTrackIds: new Set(['track-a']), shiftKey: true,
 	};
-	assert.equal(resolveTimelineSelectionBoundaryEdge({ ...input, frame: 100 }), 'start');
-	assert.equal(resolveTimelineSelectionBoundaryEdge({ ...input, frame: 200 }), 'end');
-	assert.equal(resolveTimelineSelectionBoundaryEdge({ ...input, frame: 300 }), 'end');
+	for (const [input2, expected] of [
+		[100, 'start'],
+		[200, 'end'],
+		[300, 'end'],
+	] as const) {
+		assert.equal(resolveTimelineSelectionBoundaryEdge({ ...input, frame: input2 }), expected);
+	}
 });
 
 test('selection boundary hit testing scales with zoom', () => {

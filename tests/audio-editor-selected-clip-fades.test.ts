@@ -84,9 +84,9 @@ test('native batch commits the selected fade once and Undo restores every track'
 	assert.equal(history.undoStack.length, 1);
 	assert.deepEqual(history.present.clips.map(clip => [clip.fadeInFrames, clip.fadeOutFrames]), [[60_000, 36_000], [48_000, 0]]);
 	history = undoSoundscaperProjectCommand(history);
-	assert.deepEqual(history.present.clips, initial.clips);
-	assert.deepEqual(history.present.tracks, initial.tracks);
-	assert.deepEqual(history.present.selection, initial.selection);
+	for (const property of ['clips', 'tracks', 'selection'] as const) {
+		assert.deepEqual(history.present[property], initial[property]);
+	}
 	assert.equal(history.undoStack.length, 0);
 });
 

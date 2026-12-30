@@ -98,9 +98,9 @@ for (const destination of ['markers', 'labels'] as const) test(`selected CUE WAV
 		assert.deepEqual(project.timelineAnnotations, []);
 	}
 	controller.actions.edit.undo();
-	assert.equal(controller.project?.clips.length, 0);
-	assert.equal(controller.project?.sources.length, 0);
-	assert.equal(controller.project?.timelineAnnotations.length, 0);
+	for (const property of ['clips', 'sources', 'timelineAnnotations'] as const) {
+		assert.equal(controller.project?.[property].length, 0);
+	}
 	assert.ok(!controller.project?.tracks.some(track => track.type === 'label'));
 });
 

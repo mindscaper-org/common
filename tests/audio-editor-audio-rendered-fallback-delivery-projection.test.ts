@@ -44,9 +44,13 @@ test('audio delivery applies only the maintained whole-mix fallback and preserve
 		PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.clip,
 		'canonical-video-clip',
 	]);
-	assert.strictEqual(delivery.project.tracks[1], canonical.tracks[1]);
-	assert.strictEqual(delivery.project.tracks[2], canonical.tracks[2]);
-	assert.strictEqual(delivery.project.clips[1], canonical.clips[1]);
+	for (const [property, input] of [
+		['tracks', 1],
+		['tracks', 2],
+		['clips', 1],
+	] as const) {
+		assert.strictEqual(delivery.project[property][input], canonical[property][input]);
+	}
 	const deliveredVideoClip = delivery.project.clips[1] as Readonly<{
 		sourceId: string;
 		videoEffects: readonly Readonly<{ enabled: boolean }>[];

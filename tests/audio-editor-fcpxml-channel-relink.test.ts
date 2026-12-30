@@ -70,9 +70,9 @@ for (const [selector, expected] of [['1', [left]], ['2', [right]], ['2,1', [righ
 		};
 		await assertSelectedPlanes(newSource);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.project?.clips, offline.clips);
-		assert.deepEqual(controller.project?.sources, offline.sources);
-		assert.deepEqual(controller.project?.mixer, offline.mixer);
+		for (const property of ['clips', 'sources', 'mixer'] as const) {
+			assert.deepEqual(controller.project?.[property], offline[property]);
+		}
 		await controller.actions.project.openInterchange(file, { mediaFiles: [original] });
 		const [direct] = projectOf(controller).sources;
 		assert.ok(direct?.kind === 'audio');

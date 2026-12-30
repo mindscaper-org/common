@@ -41,10 +41,14 @@ test('packaged coverage plan instruments only the dedicated correctness workload
 		plan.env.ESBUILD_BINARY_PATH,
 		'/opt/Soundscaper Tests/resources/nightly-tests/node_modules/@esbuild/linux-x64/bin/esbuild',
 	);
-	assert.equal(plan.env.SOUNDSCAPER_M3_LONGFORM_BENCHMARK, undefined);
-	assert.equal(plan.env.SOUNDSCAPER_VIDEO_PREVIEW_BENCHMARK, undefined);
-	assert.equal(plan.env.SOUNDSCAPER_M4_PRODUCTION_PARITY, undefined);
-	assert.equal(plan.env.SOUNDSCAPER_M4B2_KEYFRAME_PARITY, undefined);
+	for (const property of [
+		'SOUNDSCAPER_M3_LONGFORM_BENCHMARK',
+		'SOUNDSCAPER_VIDEO_PREVIEW_BENCHMARK',
+		'SOUNDSCAPER_M4_PRODUCTION_PARITY',
+		'SOUNDSCAPER_M4B2_KEYFRAME_PARITY',
+	] as const) {
+		assert.equal(plan.env[property], undefined);
+	}
 	assert.equal(plan.env.SOUNDSCAPER_SOAK_CAPTURE_PACKAGED_COVERAGE, '1');
 	assert.equal(
 		plan.env.SOUNDSCAPER_SOAK_PACKAGED_EXECUTABLE,
@@ -95,22 +99,17 @@ test('coverage evidence preservation makes browser and Electron builds portable'
 
 	const evidenceRoot = await preserveDesktopNightlyTestsCoverageEvidence({ payloadRoot, runRoot });
 	assert.equal(evidenceRoot, join(runRoot, 'coverage/build-evidence'));
-	assert.equal(
-		await readFile(join(evidenceRoot, 'browser/soundscaper/site/assets/app.js'), 'utf8'),
-		'soundscaper browser\n',
-	);
-	assert.equal(
-		await readFile(join(evidenceRoot, 'browser/framescaper/source-maps/assets/app.js.map'), 'utf8'),
-		'{"sources":[]}\n',
-	);
-	assert.equal(
-		await readFile(join(evidenceRoot, 'electron/soundscaper/manifest.json'), 'utf8'),
-		'{"productId":"soundscaper"}\n',
-	);
-	assert.equal(
-		await readFile(join(evidenceRoot, 'electron/framescaper/manifest.json'), 'utf8'),
-		'{"productId":"framescaper"}\n',
-	);
+	for (const [input, expected] of [
+		['browser/soundscaper/site/assets/app.js', 'soundscaper browser\n'],
+		['browser/framescaper/source-maps/assets/app.js.map', '{"sources":[]}\n'],
+		['electron/soundscaper/manifest.json', '{"productId":"soundscaper"}\n'],
+		['electron/framescaper/manifest.json', '{"productId":"framescaper"}\n'],
+	] as const) {
+		assert.equal(
+			await readFile(join(evidenceRoot, input), 'utf8'),
+			expected,
+		);
+	}
 });
 
 test('packaged coverage phase preserves evidence before running Playwright', async (context) => {

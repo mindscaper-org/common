@@ -22,9 +22,9 @@ test('desktop small WAV and maintained AIFF PCM imports stay on bounded first-pa
 		const result = await fixture.service.importFile(input);
 
 		assert.equal(result.destination, 'timeline', input.name);
-		assert.equal(fixture.brokerCalls, 0, input.name);
-		assert.equal(fixture.contextCalls, 0, input.name);
-		assert.equal(fixture.webAudioDecodeCalls, 0, input.name);
+		for (const property of ['brokerCalls', 'contextCalls', 'webAudioDecodeCalls'] as const) {
+			assert.equal(fixture[property], 0, input.name);
+		}
 		assert.equal(input.wholeBodyReads, 0, input.name);
 		assert.deepEqual(fixture.writtenFrameCounts, [2, 2, 1], input.name);
 		assert.deepEqual(fixture.activationOptions, [{ requireChunkStream: true }], input.name);

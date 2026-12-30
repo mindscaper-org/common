@@ -224,10 +224,10 @@ test('published documents and preferences cannot mutate history or controller st
 	assert.notStrictEqual(first.project, history.present);
 	assert.strictEqual(first.project, second.project);
 	assert.strictEqual(first.videoPreviewProject, first.project);
-	assert.notStrictEqual(first.preferences, state.preferences);
-	assert.strictEqual(first.preferences, second.preferences);
-	assert.notStrictEqual(first.projects, state.projects);
-	assert.strictEqual(first.projects, second.projects);
+	for (const property of ['preferences', 'projects'] as const) {
+		assert.notStrictEqual(first[property], state[property]);
+		assert.strictEqual(first[property], second[property]);
+	}
 	assert.strictEqual(first.recentProjects[0], first.projects[0]);
 	assert.throws(() => { (first.project as unknown as { title: string }).title = 'Bypassed history'; }, TypeError);
 	assert.throws(() => { (first.project?.selection?.trackIds as string[]).push('new-track'); }, TypeError);
@@ -279,11 +279,15 @@ test('document snapshots hide collapsed selections and prepared recorders', () =
 		getEffectPresets: () => [],
 	});
 
-	assert.equal(snapshot.selection, null);
-	assert.equal(snapshot.audioRenderedFallback, null);
-	assert.equal(snapshot.videoRenderedFallback, null);
-	assert.equal(snapshot.videoNavigation, null);
-	assert.equal(snapshot.capture, null);
+	for (const property of [
+		'selection',
+		'audioRenderedFallback',
+		'videoRenderedFallback',
+		'videoNavigation',
+		'capture',
+	] as const) {
+		assert.equal(snapshot[property], null);
+	}
 	assert.strictEqual(snapshot.videoPreviewProject, snapshot.project);
 	assert.equal(snapshot.recording, false);
 	assert.equal(snapshot.locale, 'de');

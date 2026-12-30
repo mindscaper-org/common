@@ -49,9 +49,9 @@ for (const mode of ['keep-spacing', 'contract-gaps'] as const) {
 		assert.equal(readClipLoop(later), null);
 		assert.equal(history.undoStack.length, 1);
 		const restored = undoEditorCommand(history).present;
-		assert.deepEqual(restored.clips, project.clips);
-		assert.deepEqual(restored.projectBin, project.projectBin);
-		assert.deepEqual(restored.sources, project.sources);
+		for (const property of ['clips', 'projectBin', 'sources'] as const) {
+			assert.deepEqual(restored[property], project[property]);
+		}
 	});
 }
 

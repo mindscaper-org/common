@@ -31,9 +31,13 @@ test('a clip starting between project beats owns an exact local bar origin', () 
 
 test('local signature changes retain their real sample instant after a partial first bar', () => {
 	const ticks = createClipSourceRulerTicks({ ...options, projectStartFrame: 4500, signatureMap: { events: [{ bar: 0, numerator: 4, denominator: 4 }, { bar: 3, numerator: 3, denominator: 4 }] } });
-	assert.equal(ticks.find((tick) => tick.label === '1')?.frame, 1000);
-	assert.equal(ticks.find((tick) => tick.label === '2')?.frame, 4500);
-	assert.equal(ticks.find((tick) => tick.label === '3')?.frame, 6000);
+	for (const [input, expected] of [
+		['1', 1000],
+		['2', 4500],
+		['3', 6000],
+	] as const) {
+		assert.equal(ticks.find((tick) => tick.label === input)?.frame, expected);
+	}
 });
 
 test('source material before project zero remains visible in the global musical ruler', () => {

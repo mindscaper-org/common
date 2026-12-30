@@ -116,9 +116,9 @@ for (const generation of ['aup3', 'aup4'] as const) for (const clipGain of [1, .
 		&& 'code' in item && typeof item.code === 'string' && 'disposition' in item && typeof item.disposition === 'string')));
 	assert.ok(!items.some(item => item.code === 'AUTOMATION_LANES_OMITTED'));
 	assert.ok(items.some(item => item.code === 'TRACK_FADER_GAIN_CONVERTED' && item.disposition === 'converted'));
-	assert.deepEqual(projectOf(controller).tracks, original.tracks);
-	assert.deepEqual(projectOf(controller).clips, original.clips);
-	assert.deepEqual(projectOf(controller).automationLanes, original.automationLanes);
+	for (const property of ['tracks', 'clips', 'automationLanes'] as const) {
+		assert.deepEqual(projectOf(controller)[property], original[property]);
+	}
 	const projected = await render(reopened.project);
 	for (const [channel, plane] of projected.entries()) {
 		assert.equal(plane.findIndex((value, frame) => !Object.is(value, exact[channel]?.[frame])), -1);

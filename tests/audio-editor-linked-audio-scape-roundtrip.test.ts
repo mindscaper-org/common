@@ -192,9 +192,13 @@ for (const container of LINKED_PCM_CONTAINERS) test(
 	assert.equal(await recipient.getLinkedOriginalBinding(imported.project.id, importedSource.id), null);
 	assert.equal((await recipient.getSourceMetadata(importedSource.storageKey))?.storage, 'indexeddb-chunks');
 	assert.deepEqual(await readMonoSamples(recipient, importedSource.storageKey), SAMPLES);
-	assert.equal(indexedDB.recordCount(recipientDatabaseName, 'sources'), 1);
-	assert.equal(indexedDB.recordCount(recipientDatabaseName, 'sourceChunks'), 1);
-	assert.equal(indexedDB.recordCount(recipientDatabaseName, 'linkedVideoOriginalBindings'), 0);
+	for (const [input, expected] of [
+		['sources', 1],
+		['sourceChunks', 1],
+		['linkedVideoOriginalBindings', 0],
+	] as const) {
+		assert.equal(indexedDB.recordCount(recipientDatabaseName, input), expected);
+	}
 	await recipient.close();
 
 	const reopened = trackStore(stores, createProjectStore({

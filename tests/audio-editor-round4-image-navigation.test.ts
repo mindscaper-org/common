@@ -40,9 +40,13 @@ test('an image-only programme has its exact sequence tail and shuttle movement',
 test('picture edit navigation includes both exact image boundaries and adjacent camera edits', () => {
 	const project = programme();
 	const target = { sequenceId: 'main', videoTrackId: 'pictures', explicit: true };
-	assert.equal(resolveAdjacentVideoEditPoint(project, 0, target, 'next'), 240_240);
-	assert.equal(resolveAdjacentVideoEditPoint(project, 240_240, target, 'previous'), 0);
-	assert.equal(resolveAdjacentVideoEditPoint(project, 240_240, target, 'next'), 288_288);
+	for (const [input, input2, expected] of [
+		[0, 'next', 240_240],
+		[240_240, 'previous', 0],
+		[240_240, 'next', 288_288],
+	] as const) {
+		assert.equal(resolveAdjacentVideoEditPoint(project, input, target, input2), expected);
+	}
 	assert.equal(resolveAdjacentVideoEditPoint(project, 0, { ...target, videoTrackId: 'hidden' }, 'next'), null);
 	assert.equal(resolveAdjacentVideoEditPoint(project, 0, { ...target, videoTrackId: null }, 'next'), null);
 	const before = structuredClone(project);

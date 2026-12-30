@@ -169,9 +169,9 @@ test('legacy AUP and AUP4 imports author exact current documents with empty edit
 		now: NOW,
 	});
 	assert.equal(legacy.project.schemaVersion, 17);
-	assert.deepEqual(legacy.project.timelineAnnotations, []);
-	assert.deepEqual(legacy.project.trackFolders, []);
-	assert.deepEqual(legacy.project.takeGroups, []);
+	for (const property of ['timelineAnnotations', 'trackFolders', 'takeGroups'] as const) {
+		assert.deepEqual(legacy.project[property], []);
+	}
 	assert.equal(validateCurrentAudioEditorProject(legacy.project), true);
 
 	const root = createAudacityXmlNode('project', [

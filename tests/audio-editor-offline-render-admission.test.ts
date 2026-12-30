@@ -50,9 +50,9 @@ test('offline render admission reports exact immutable no-crop output PCM', () =
 		garbageCollectionHeadroomBytes: null,
 	});
 	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.contextOutput), true);
-	assert.equal(Object.isFrozen(plan.cropOutput), true);
-	assert.equal(Object.isFrozen(plan.peakUsefulBinaryWorkingSet), true);
+	for (const property of ['contextOutput', 'cropOutput', 'peakUsefulBinaryWorkingSet'] as const) {
+		assert.equal(Object.isFrozen(plan[property]), true);
+	}
 });
 
 test('offline render admission charges the crop while the context output remains live', () => {

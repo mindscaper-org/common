@@ -112,13 +112,17 @@ test('a folder-free project plans plain track rows with no tree', () => {
 test('tree keys walk visible rows, expand, collapse, and exit to the parent', () => {
 	const rows = plan();
 	// band is collapsed, so drums is invisible: Down from band goes to voices.
-	assert.deepEqual(resolveTrackFolderTreeKey('ArrowDown', 'band', rows), { kind: 'focus', folderId: 'voices' });
-	assert.deepEqual(resolveTrackFolderTreeKey('ArrowUp', 'voices', rows), { kind: 'focus', folderId: 'band' });
-	assert.deepEqual(resolveTrackFolderTreeKey('ArrowRight', 'band', rows), { kind: 'expand', folderId: 'band' });
-	assert.deepEqual(resolveTrackFolderTreeKey('ArrowLeft', 'voices', rows), { kind: 'collapse', folderId: 'voices' });
-	assert.deepEqual(resolveTrackFolderTreeKey('Home', 'voices', rows), { kind: 'focus', folderId: 'band' });
-	assert.deepEqual(resolveTrackFolderTreeKey('End', 'band', rows), { kind: 'focus', folderId: 'voices' });
-	assert.deepEqual(resolveTrackFolderTreeKey('Enter', 'band', rows), { kind: 'activate', folderId: 'band' });
+	for (const [input, input2, expected, expected2] of [
+		['ArrowDown', 'band', 'focus', 'voices'],
+		['ArrowUp', 'voices', 'focus', 'band'],
+		['ArrowRight', 'band', 'expand', 'band'],
+		['ArrowLeft', 'voices', 'collapse', 'voices'],
+		['Home', 'voices', 'focus', 'band'],
+		['End', 'band', 'focus', 'voices'],
+		['Enter', 'band', 'activate', 'band'],
+	] as const) {
+		assert.deepEqual(resolveTrackFolderTreeKey(input, input2, rows), { kind: expected, folderId: expected2 });
+	}
 	assert.equal(resolveTrackFolderTreeKey('ArrowDown', 'ghost', rows), null);
 	assert.equal(resolveTrackFolderTreeKey('x', 'band', rows), null);
 

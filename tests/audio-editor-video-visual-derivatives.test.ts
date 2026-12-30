@@ -53,9 +53,9 @@ test('publishing a live thumbnail searches the existing filmstrip by timestamp',
 		get timestampSeconds() { timestampReads++; return frame.timestampSeconds; },
 	})));
 	records.set(source.id, { ...record, visual: { ...record.visual, thumbnails: previous } });
-	assert.equal(publish(source, { type: 'thumbnail', timestamp: 0, blob }), true);
-	assert.equal(publish(source, { type: 'thumbnail', timestamp: 100.5, blob }), true);
-	assert.equal(publish(source, { type: 'thumbnail', timestamp: 100, blob }), true);
+	for (const input of [0, 100.5, 100] as const) {
+		assert.equal(publish(source, { type: 'thumbnail', timestamp: input, blob }), true);
+	}
 	const { thumbnails } = records.get(source.id)!.visual;
 	assert.ok(timestampReads <= 30, `Read ${timestampReads} timestamps across three updates.`);
 	assert.equal(previous.length, 200);

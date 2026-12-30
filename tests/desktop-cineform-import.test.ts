@@ -15,12 +15,16 @@ test('CineForm import admits the actual selected video and maps optional first a
 	const probe = { streams: [sourceVideo, { codec_name: 'pcm_s24le', codec_type: 'audio' }] };
 	assert.deepEqual(admitCineFormImportProbe(JSON.stringify(probe)), { width: 1920, height: 1080, hasAudio: true });
 	const args = cineFormImportArguments('/private/input.mov', '/private/output.mp4');
-	assert.equal(args[args.indexOf('-protocol_whitelist') + 1], 'file');
-	assert.equal(args[args.indexOf('-enable_drefs') + 1], '0');
-	assert.equal(args[args.indexOf('-i') + 1], '/private/input.mov');
-	assert.equal(args[args.indexOf('-fps_mode') + 1], 'passthrough');
-	assert.equal(args[args.indexOf('-c:v') + 1], 'libx264');
-	assert.equal(args[args.indexOf('-c:a') + 1], 'aac');
+	for (const [input, expected] of [
+		['-protocol_whitelist', 'file'],
+		['-enable_drefs', '0'],
+		['-i', '/private/input.mov'],
+		['-fps_mode', 'passthrough'],
+		['-c:v', 'libx264'],
+		['-c:a', 'aac'],
+	] as const) {
+		assert.equal(args[args.indexOf(input) + 1], expected);
+	}
 	assert.ok(args.includes('0:a:0?'));
 	assert.equal(args.at(-1), '/private/output.mp4');
 });

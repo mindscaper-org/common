@@ -41,15 +41,13 @@ test('an ordinary split retains the ADM reference whose original track identity 
 	assert.equal(after.clips.length, 2);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, undoCount + 1);
 	controller.actions.edit.undo();
-	assert.deepEqual(controller.getSnapshot().project!.metadata, before.metadata);
-	assert.deepEqual(controller.getSnapshot().project!.tracks, before.tracks);
-	assert.deepEqual(controller.getSnapshot().project!.clips, before.clips);
-	assert.deepEqual(controller.getSnapshot().project!.mixer, before.mixer);
+	for (const property of ['metadata', 'tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(controller.getSnapshot().project![property], before[property]);
+	}
 	controller.actions.edit.redo();
-	assert.deepEqual(controller.getSnapshot().project!.metadata, after.metadata);
-	assert.deepEqual(controller.getSnapshot().project!.tracks, after.tracks);
-	assert.deepEqual(controller.getSnapshot().project!.clips, after.clips);
-	assert.deepEqual(controller.getSnapshot().project!.mixer, after.mixer);
+	for (const property of ['metadata', 'tracks', 'clips', 'mixer'] as const) {
+		assert.deepEqual(controller.getSnapshot().project![property], after[property]);
+	}
 	controller.actions.metadata.update({ adm: setAdmEditorAssignment(authored, {
 		stripKind: 'track', stripId: split.rightTrackId, sourceChannel: 0, bedChannel: 'M', gain: 1,
 	}) });

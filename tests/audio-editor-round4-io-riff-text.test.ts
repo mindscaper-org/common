@@ -40,9 +40,13 @@ test('declared encodings win over detection and keep the original byte window', 
 	assert.equal(decodeRiffMetadataText(Uint8Array.of(0xc3, 0xa9), 28591), 'Ã©');
 	assert.equal(decodeRiffMetadataText(Uint8Array.of(0xe9)), 'é');
 	assert.equal(decodeRiffMetadataText(new TextEncoder().encode('東京\0ignored')), '東京');
-	assert.equal(decodeRiffMetadataText(Uint8Array.of(0x82, 0xe1), 437), 'éß');
-	assert.equal(decodeRiffMetadataText(Uint8Array.of(0x82, 0xd5), 850), 'éı');
-	assert.equal(decodeRiffMetadataText(Uint8Array.of(0x82, 0xd5), 858), 'é€');
+	for (const [input, input2, expected] of [
+		[0xe1, 437, 'éß'],
+		[0xd5, 850, 'éı'],
+		[0xd5, 858, 'é€'],
+	] as const) {
+		assert.equal(decodeRiffMetadataText(Uint8Array.of(0x82, input), input2), expected);
+	}
 	assert.equal(decodeRiffMetadataText(Uint8Array.of(0xa1), 28592), 'Ą');
 	assert.equal(riffMetadataCodePage(Uint8Array.of(0xe4, 4, 0, 0, 0, 0, 0, 0)), 1252);
 	assert.equal(riffMetadataCodePage(Uint8Array.of(4, 0xe4, 0, 0, 0, 0, 0, 0), false), 1252);

@@ -28,10 +28,14 @@ test('desktop export choices stay inside the closed operation contract', () => {
 	assert.equal(desktopExportBitRates('aac-m4a', 48_000, 1).includes(320), false);
 	assert.equal(desktopExportBitRates('aac-m4a', 48_000, 2).includes(320), true);
 	assert.deepEqual(desktopExportVorbisQualities(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-	assert.equal(desktopExportMaximumSampleRate('opus'), 48_000);
-	assert.equal(desktopExportMaximumSampleRate('mp3'), 48_000);
-	assert.equal(desktopExportMaximumSampleRate('aac-m4a'), 96_000);
-	assert.equal(desktopExportMaximumSampleRate('he-aac-m4a'), 48_000);
+	for (const [input, expected] of [
+		['opus', 48_000],
+		['mp3', 48_000],
+		['aac-m4a', 96_000],
+		['he-aac-m4a', 48_000],
+	] as const) {
+		assert.equal(desktopExportMaximumSampleRate(input), expected);
+	}
 	assert.deepEqual(desktopExportBitRates('he-aac-m4a', 44_100, 1), [32, 48, 64]);
 	assert.deepEqual(desktopExportBitRates('he-aac-m4a', 48_000, 6), []);
 	assert.equal(desktopExportMaximumSampleRate('flac'), 192_000);
@@ -69,9 +73,13 @@ test('desktop format choices stay fail-closed while native formats remain availa
 		sampleRate: '48000', channelMapping: 'stereo', binaural: false,
 	}, 2);
 	const unavailable = desktopExportCodecCapabilities(null, query);
-	assert.equal(desktopExportFormatAvailable('wav', unavailable), true);
-	assert.equal(desktopExportFormatAvailable('opus', unavailable), false);
-	assert.equal(desktopExportFormatAvailable('custom-ffmpeg', unavailable), false);
+	for (const [input, expected] of [
+		['wav', true],
+		['opus', false],
+		['custom-ffmpeg', false],
+	] as const) {
+		assert.equal(desktopExportFormatAvailable(input, unavailable), expected);
+	}
 	assert.match(desktopExportFormatReason('opus', unavailable) ?? '', /Preferences > General/iu);
 	const result = {
 		schemaVersion: 2 as const,

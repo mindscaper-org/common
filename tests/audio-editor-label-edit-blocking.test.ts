@@ -27,9 +27,13 @@ test('label add and contextual F2 permit capture metadata while audio and blank-
 		},
 		telemetry: { recording: true }, focusedLabel: { trackId: 'labels', labelId: 'cue' },
 	};
-	assert.equal(evaluateAudacityActionEnablement('label-add', context), true);
-	assert.equal(evaluateAudacityActionEnablement('rename-item', context), true);
-	assert.equal(evaluateAudacityActionEnablement('split-labels', context), false);
+	for (const [input, expected] of [
+		['label-add', true],
+		['rename-item', true],
+		['split-labels', false],
+	] as const) {
+		assert.equal(evaluateAudacityActionEnablement(input, context), expected);
+	}
 	assert.equal(evaluateAudacityActionEnablement('rename-item', { ...context, focusedLabel: null }), false);
 	context.snapshot.recordingStarting = true;
 	assert.equal(evaluateAudacityActionEnablement('label-add', context), false);

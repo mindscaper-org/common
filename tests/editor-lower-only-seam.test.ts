@@ -30,9 +30,9 @@ function seam(overrides: Partial<Parameters<typeof admitLowerOnly>[1]> = {}) {
 }
 
 test('a lower-only seam admits its floor, its ceiling and everything between', () => {
-	assert.equal(admitLowerOnly(1, seam()), 1);
-	assert.equal(admitLowerOnly(7, seam()), 7);
-	assert.equal(admitLowerOnly(10, seam()), 10);
+	for (const input of [1, 7, 10] as const) {
+		assert.equal(admitLowerOnly(input, seam()), input);
+	}
 	assert.equal(admitLowerOnly(0, seam({ floor: 0 })), 0);
 });
 

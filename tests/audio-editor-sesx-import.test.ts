@@ -134,9 +134,13 @@ test('source overrun, looping and offline clips are reported without invalid pro
 	assert.deepEqual(clips.slice(1).map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames]),
 		[[48_000, 12_000, 24_000, 24_000]]);
 	assert.notEqual(clips[0]?.sourceId, clips[1]?.sourceId);
-	assert.ok(plan.report.items.some((item) => item.code === 'sesx.clip-extent-converted'));
-	assert.ok(plan.report.items.some((item) => item.code === 'sesx.loops-omitted'));
-	assert.ok(plan.report.items.some((item) => item.code === 'sesx.offline-clip-retained'));
+	for (const input of [
+		'sesx.clip-extent-converted',
+		'sesx.loops-omitted',
+		'sesx.offline-clip-retained',
+	] as const) {
+		assert.ok(plan.report.items.some((item) => item.code === input));
+	}
 	createCurrentAudioEditorProject(plan.project);
 });
 

@@ -68,10 +68,14 @@ for (const selectedLocked of [false, true]) test(`spectral mutation admission fo
 		await render(false);
 		assert.equal(action(ENGLISH_COPY.spectralAmplify).hasAttribute('disabled'), false);
 		await render(true);
-		assert.equal(action(ENGLISH_COPY.spectralAmplify).hasAttribute('disabled'), true);
-		assert.equal(action(ENGLISH_COPY.spectralDelete).hasAttribute('disabled'), true);
-		assert.equal(action(ENGLISH_COPY.selectFrequencyRange).hasAttribute('disabled'), false);
-		assert.equal(action(ENGLISH_COPY.cancel).hasAttribute('disabled'), false);
+		for (const [property, expected] of [
+			['spectralAmplify', true],
+			['spectralDelete', true],
+			['selectFrequencyRange', false],
+			['cancel', false],
+		] as const) {
+			assert.equal(action(ENGLISH_COPY[property]).hasAttribute('disabled'), expected);
+		}
 		await click(ENGLISH_COPY.spectralAmplify);
 		await click(ENGLISH_COPY.spectralDelete);
 		assert.equal(mutations, 0, 'stale destructive button events cannot publish to a locked target');

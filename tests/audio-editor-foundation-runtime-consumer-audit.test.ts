@@ -169,10 +169,14 @@ test('unregistered raw-project timing readers fail unless they have one exact pe
 });
 
 test('member projection discovery distinguishes registered delegation from passive text or unrelated receivers', () => {
-	assert.equal(importsRuntimeProjection('delegation.ts', 'function apply(project) { this.loadProject(project); }'), true);
-	assert.equal(importsRuntimeProjection('passive.ts', 'const text = "this.loadProject(project)";'), false);
-	assert.equal(importsRuntimeProjection('other.ts', 'function apply(project) { other.loadProject(project); }'), false);
-	assert.equal(importsRuntimeProjection('unregistered.ts', 'function apply(project) { this.unregistered(project); }'), false);
+	for (const [input, input2, expected] of [
+		['delegation.ts', 'function apply(project) { this.loadProject(project); }', true],
+		['passive.ts', 'const text = "this.loadProject(project)";', false],
+		['other.ts', 'function apply(project) { other.loadProject(project); }', false],
+		['unregistered.ts', 'function apply(project) { this.unregistered(project); }', false],
+	] as const) {
+		assert.equal(importsRuntimeProjection(input, input2), expected);
+	}
 });
 
 test('every projection importer or member delegate is an owned boundary or one exact non-consumer adapter', async () => {
@@ -224,10 +228,14 @@ test('registered projection boundaries terminate at the owned clip and project r
 			continue;
 		}
 		if (boundary.root && boundary.boundary === 'resolveRuntimeTimelineExtent') {
-			assert.equal(findCalls(implementation, 'isRuntimeProjectProjection').length, 1);
-			assert.equal(findCalls(implementation, 'resolveRuntimeTimelineClips').length, 1);
-			assert.equal(findCalls(implementation, 'resolveRuntimeTrackProjection').length, 1);
-			assert.equal(findCalls(implementation, 'resolveRuntimeProjectProjection').length, 0);
+			for (const [input, expected] of [
+				['isRuntimeProjectProjection', 1],
+				['resolveRuntimeTimelineClips', 1],
+				['resolveRuntimeTrackProjection', 1],
+				['resolveRuntimeProjectProjection', 0],
+			] as const) {
+				assert.equal(findCalls(implementation, input).length, expected);
+			}
 			continue;
 		}
 		if (boundary.root) {

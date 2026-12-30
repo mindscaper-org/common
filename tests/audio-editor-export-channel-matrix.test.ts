@@ -73,11 +73,15 @@ test('retyping the output count never forgets the columns a shorter count exclud
 });
 
 test('the output count is held inside the delivered bounds', () => {
-	assert.equal(boundedExportChannelCount('8', 2), 8);
-	assert.equal(boundedExportChannelCount('64', 2), 32);
-	assert.equal(boundedExportChannelCount('', 5), 5);
-	assert.equal(boundedExportChannelCount('0', 5), 5);
-	assert.equal(boundedExportChannelCount('two', 5), 5);
+	for (const [input, input2, expected] of [
+		['8', 2, 8],
+		['64', 2, 32],
+		['', 5, 5],
+		['0', 5, 5],
+		['two', 5, 5],
+	] as const) {
+		assert.equal(boundedExportChannelCount(input, input2), expected);
+	}
 });
 
 test('a serialized grid is a mapping the export request already accepts', () => {

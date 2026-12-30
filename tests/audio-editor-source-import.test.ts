@@ -81,9 +81,13 @@ test('video import extracts linked audio and creates a new timeline lane pair', 
 	]);
 	assert.equal(fixture.sourceBuffers.size, 1);
 	assert.equal(fixture.sourcePeaks.size, 1);
-	assert.ok(fixture.calls.indexOf('writer-commit') < fixture.calls.indexOf('commit'));
-	assert.ok(fixture.calls.indexOf('commit') < fixture.calls.indexOf('capture:0:poster'));
-	assert.ok(fixture.calls.indexOf('commit') < fixture.calls.indexOf('save-analysis'));
+	for (const [input, input2] of [
+		['writer-commit', 'commit'],
+		['commit', 'capture:0:poster'],
+		['commit', 'save-analysis'],
+	] as const) {
+		assert.ok(fixture.calls.indexOf(input) < fixture.calls.indexOf(input2));
+	}
 	assert.equal(fixture.calls.at(-1), 'dispose');
 });
 
@@ -268,10 +272,9 @@ test('linked video import retains its binding when background activation fails',
 	});
 	await fixture.finishDerivatives();
 
-	assert.deepEqual(fixture.unlinkedBindings, []);
-	assert.deepEqual(fixture.releasedLocators, []);
-	assert.deepEqual(fixture.deletedSources, []);
-	assert.deepEqual(fixture.deletedMedia, []);
+	for (const property of ['unlinkedBindings', 'releasedLocators', 'deletedSources', 'deletedMedia'] as const) {
+		assert.deepEqual(fixture[property], []);
+	}
 	assert.equal(fixture.commits.length, 1);
 });
 
@@ -424,8 +427,7 @@ test('a post-mutation commit failure retains resources for the landed canonical 
 		/post-commit publication failed/u,
 	);
 	assert.equal(fixture.getProject().sources.some(({ id }) => id === 'video-source-1'), true);
-	assert.deepEqual(fixture.unlinkedBindings, []);
-	assert.deepEqual(fixture.releasedLocators, []);
-	assert.deepEqual(fixture.deletedSources, []);
-	assert.deepEqual(fixture.deletedMedia, []);
+	for (const property of ['unlinkedBindings', 'releasedLocators', 'deletedSources', 'deletedMedia'] as const) {
+		assert.deepEqual(fixture[property], []);
+	}
 });

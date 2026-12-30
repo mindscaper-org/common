@@ -78,10 +78,14 @@ function assertHierarchyValid(sequences: readonly MutableHierarchySequenceV12[],
 
 test('a folder span covers its whole subtree and a plain track covers only itself', () => {
 	const sequence = nestedSequence();
-	assert.deepEqual(resolveTrackNodeSpanV12(sequence.trackNodes, 'music'), { start: 0, end: 5 });
-	assert.deepEqual(resolveTrackNodeSpanV12(sequence.trackNodes, 'drums'), { start: 1, end: 4 });
-	assert.deepEqual(resolveTrackNodeSpanV12(sequence.trackNodes, 'bass'), { start: 4, end: 5 });
-	assert.deepEqual(resolveTrackNodeSpanV12(sequence.trackNodes, 'vocals'), { start: 5, end: 6 });
+	for (const [input, expected, expected2] of [
+		['music', 0, 5],
+		['drums', 1, 4],
+		['bass', 4, 5],
+		['vocals', 5, 6],
+	] as const) {
+		assert.deepEqual(resolveTrackNodeSpanV12(sequence.trackNodes, input), { start: expected, end: expected2 });
+	}
 
 	assert.deepEqual(resolveTrackNodeAncestorsV12(sequence.trackNodes, 'kick'), ['music', 'drums']);
 	assert.deepEqual(resolveTrackNodeAncestorsV12(sequence.trackNodes, 'vocals'), []);
@@ -132,36 +136,28 @@ test('a move under its own subtree, across a sequence, or onto a track rejects b
 	const sequences = threeSequences();
 	const before = JSON.stringify(sequences);
 
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: 'music', parentFolderId: 'drums', index: 0 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.cyclicParent,
-	);
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: 'bass', parentFolderId: 'fx', index: 0 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.crossSequence,
-	);
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: 'bass', parentFolderId: 'vocals', index: 0 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.parentNotFolder,
-	);
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: 'bass', parentFolderId: 'ghost', index: 0 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.unknownParent,
-	);
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'ghost', nodeId: 'bass', parentFolderId: null, index: 0 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.unknownSequence,
-	);
-	assert.throws(
-		() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: 'bass', parentFolderId: null, index: -1 }),
-		(error: unknown) => error instanceof TrackFolderEditError
-			&& error.code === TRACK_FOLDER_EDIT_CODES.invalidIndex,
-	);
+	for (const [input, input2, expected] of [
+		['music', 'drums', 'cyclicParent'],
+		['bass', 'fx', 'crossSequence'],
+		['bass', 'vocals', 'parentNotFolder'],
+		['bass', 'ghost', 'unknownParent'],
+	] as const) {
+		assert.throws(
+			() => moveTrackNodeV12(sequences, { sequenceId: 'main', nodeId: input, parentFolderId: input2, index: 0 }),
+			(error: unknown) => error instanceof TrackFolderEditError
+				&& error.code === TRACK_FOLDER_EDIT_CODES[expected],
+		);
+	}
+	for (const [input, input2, expected] of [
+		['ghost', 0, 'unknownSequence'],
+		['main', -1, 'invalidIndex'],
+	] as const) {
+		assert.throws(
+			() => moveTrackNodeV12(sequences, { sequenceId: input, nodeId: 'bass', parentFolderId: null, index: input2 }),
+			(error: unknown) => error instanceof TrackFolderEditError
+				&& error.code === TRACK_FOLDER_EDIT_CODES[expected],
+		);
+	}
 
 	assert.equal(JSON.stringify(sequences), before);
 });

@@ -23,10 +23,9 @@ const context = Object.freeze({
 test('creates one explicit assignment per audio track and one main output path', () => {
 	const graph = createDefaultMixerGraphV21(context.audioTracks);
 	assert.equal(graph.schemaVersion, 1);
-	assert.deepEqual(graph.groups, []);
-	assert.deepEqual(graph.sends, []);
-	assert.deepEqual(graph.cues, []);
-	assert.deepEqual(graph.vcas, []);
+	for (const property of ['groups', 'sends', 'cues', 'vcas'] as const) {
+		assert.deepEqual(graph[property], []);
+	}
 	assert.deepEqual(graph.outputs, [{ id: 'main', name: 'Main output', role: 'main', channelCount: 2 }]);
 	assert.deepEqual(graph.edges.map(({ id, source, destination, kind }) => ({ id, source, destination, kind })), [
 		{ id: 'assignment:track:voice:master', source: { kind: 'track', id: 'voice' }, destination: { kind: 'master' }, kind: 'assignment' },
@@ -324,14 +323,12 @@ test('channel maps are bounded by the destination width and the source width', (
 	// an authoring surface refuses it; the stored-document path keeps them openable.
 	assert.equal(validateMixerGraphV21(withMap('stem-master', [0, 1, 0, 1]), context), true);
 	const authoring = { ...context, strictChannelMapLength: true };
-	assert.throws(
-		() => validateMixerGraphV21(withMap('stem-master', [0, 1, 0, 1]), authoring),
-		/destination width/iu,
-	);
-	assert.throws(
-		() => validateMixerGraphV21(withMap('dialogue-stem', [0, 1, 0, 1]), authoring),
-		/destination width/iu,
-	);
+	for (const input of ['stem-master', 'dialogue-stem'] as const) {
+		assert.throws(
+			() => validateMixerGraphV21(withMap(input, [0, 1, 0, 1]), authoring),
+			/destination width/iu,
+		);
+	}
 	// A disabled edge is never mapped by the runtime, so neither rule may reject it.
 	const disabled = {
 		...base,

@@ -38,10 +38,14 @@ test('a failed trace releases its debugger and listeners and can be retried', as
 	const value = fixture();
 	await assert.rejects(value.capture(), /Trace refused/);
 	assert.equal(value.debug.isAttached(), false);
-	assert.equal(value.debug.listenerCount('message'), 0);
-	assert.equal(value.debug.listenerCount('detach'), 0);
-	assert.equal(value.contents.listenerCount('destroyed'), 0);
-	assert.equal(value.contents.listenerCount('did-start-navigation'), 0);
+	for (const [property, input] of [
+		['debug', 'message'],
+		['debug', 'detach'],
+		['contents', 'destroyed'],
+		['contents', 'did-start-navigation'],
+	] as const) {
+		assert.equal(value[property].listenerCount(input), 0);
+	}
 	await value.cancel();
 	await assert.rejects(value.capture(), /Trace refused/);
 	assert.equal(value.debug.detached, 2);

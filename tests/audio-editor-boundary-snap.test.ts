@@ -23,12 +23,14 @@ function project(clips: ReadonlyArray<{ id: string; trackId: string; start: numb
 
 test('boundary snapping is within four rounded pixels and includes both clip edges', () => {
 	const content = project([{ id: 'a', trackId: 'upper', start: 100, duration: 200 }]);
-	assert.deepEqual(resolveBoundarySnap({ project: content, frame: 103, currentTrackId: 'lower',
-		pixelsPerSecond, sampleRate }), { frame: 100, snapped: true });
-	assert.deepEqual(resolveBoundarySnap({ project: content, frame: 297, currentTrackId: 'lower',
-		pixelsPerSecond, sampleRate }), { frame: 300, snapped: true });
-	assert.deepEqual(resolveBoundarySnap({ project: content, frame: 104, currentTrackId: 'lower',
-		pixelsPerSecond, sampleRate }), { frame: 104, snapped: false });
+	for (const [input, expected, expected2] of [
+		[103, 100, true],
+		[297, 300, true],
+		[104, 104, false],
+	] as const) {
+		assert.deepEqual(resolveBoundarySnap({ project: content, frame: input, currentTrackId: 'lower',
+			pixelsPerSecond, sampleRate }), { frame: expected, snapped: expected2 });
+	}
 });
 
 test('a sole same-track candidate wins; ambiguous other-track boundaries do not snap', () => {
@@ -36,10 +38,13 @@ test('a sole same-track candidate wins; ambiguous other-track boundaries do not 
 		{ id: 'a', trackId: 'upper', start: 100, duration: 100 },
 		{ id: 'b', trackId: 'lower', start: 102, duration: 100 },
 	]);
-	assert.deepEqual(resolveBoundarySnap({ project: content, frame: 101, currentTrackId: 'lower',
-		pixelsPerSecond, sampleRate }), { frame: 102, snapped: true });
-	assert.deepEqual(resolveBoundarySnap({ project: content, frame: 101, currentTrackId: 'third',
-		pixelsPerSecond, sampleRate }), { frame: 101, snapped: false });
+	for (const [input, expected, expected2] of [
+		['lower', 102, true],
+		['third', 101, false],
+	] as const) {
+		assert.deepEqual(resolveBoundarySnap({ project: content, frame: 101, currentTrackId: input,
+			pixelsPerSecond, sampleRate }), { frame: expected, snapped: expected2 });
+	}
 });
 
 test('touching clips on the edited track contribute one shared snap location', () => {
@@ -104,10 +109,13 @@ test('a cached snap index refreshes when the project snapshot changes', () => {
 	const original = project([{ id: 'a', trackId: 'upper', start: 100, duration: 100 }]);
 	const index = createBoundarySnapIndex(original);
 	const updated = project([{ id: 'a', trackId: 'upper', start: 300, duration: 100 }]);
-	assert.deepEqual(resolveBoundarySnap({ project: updated, index, frame: 101,
-		currentTrackId: 'upper', pixelsPerSecond, sampleRate }), { frame: 101, snapped: false });
-	assert.deepEqual(resolveBoundarySnap({ project: updated, index, frame: 301,
-		currentTrackId: 'upper', pixelsPerSecond, sampleRate }), { frame: 300, snapped: true });
+	for (const [input, expected, expected2] of [
+		[101, 101, false],
+		[301, 300, true],
+	] as const) {
+		assert.deepEqual(resolveBoundarySnap({ project: updated, index, frame: input,
+			currentTrackId: 'upper', pixelsPerSecond, sampleRate }), { frame: expected, snapped: expected2 });
+	}
 });
 
 test('cached boundary lookup preserves multiple nearby candidates and selected-edge tie breaking', () => {
@@ -194,12 +202,14 @@ test('an audio clip snaps into a two millisecond overlap at either same-track ed
 	const input = { project: content, clipId: 'moving', movingClipIds: ['moving'],
 		currentTrackId: 'audio', destinationTrackId: 'audio', pixelsPerSecond,
 		sampleRate, microfadeNewClips: true };
-	assert.deepEqual(resolveClipMoveBoundarySnap({ ...input, rawStartFrame: 101,
-		preferRightEdge: true }), { startFrame: 102, guideFrame: 200 });
-	assert.deepEqual(resolveClipMoveBoundarySnap({ ...input, rawStartFrame: 301,
-		preferRightEdge: false }), { startFrame: 298, guideFrame: 300 });
-	assert.deepEqual(resolveClipMoveBoundarySnap({ ...input, rawStartFrame: 100,
-		preferRightEdge: true }), { startFrame: 102, guideFrame: 200 });
+	for (const [input2, input3, expected, expected2] of [
+		[101, true, 102, 200],
+		[301, false, 298, 300],
+		[100, true, 102, 200],
+	] as const) {
+		assert.deepEqual(resolveClipMoveBoundarySnap({ ...input, rawStartFrame: input2,
+			preferRightEdge: input3 }), { startFrame: expected, guideFrame: expected2 });
+	}
 	assert.deepEqual(resolveClipMoveBoundarySnap({ ...input, rawStartFrame: 101,
 		preferRightEdge: true, microfadeNewClips: false }), { startFrame: 100, guideFrame: 200 });
 });

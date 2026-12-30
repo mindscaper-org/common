@@ -144,9 +144,13 @@ test('CineForm delivery binds a CFHD 10-bit 4:2:2 MOV with PCM and private pipes
 	const { workload, ffmpegArguments } = createDesktopExternalFfmpegVideoWorkload(plan, { outputPath: '/private/output.mov' });
 	assert.equal(workload.mimeType, 'video/quicktime');
 	assert.equal(workload.extension, '.mov');
-	assert.equal(ffmpegArguments[ffmpegArguments.indexOf('-c:v') + 1], 'cfhd');
-	assert.equal(ffmpegArguments[ffmpegArguments.indexOf('-pix_fmt') + 1], 'yuv422p10le');
-	assert.equal(ffmpegArguments[ffmpegArguments.indexOf('-c:a') + 1], 'pcm_s24le');
+	for (const [input, expected] of [
+		['-c:v', 'cfhd'],
+		['-pix_fmt', 'yuv422p10le'],
+		['-c:a', 'pcm_s24le'],
+	] as const) {
+		assert.equal(ffmpegArguments[ffmpegArguments.indexOf(input) + 1], expected);
+	}
 	assert.equal(ffmpegArguments[ffmpegArguments.lastIndexOf('-f') + 1], 'mov');
 	assert.ok(ffmpegArguments.includes('pipe:3'));
 	assert.ok(ffmpegArguments.includes('pipe:4'));

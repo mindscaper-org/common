@@ -89,9 +89,9 @@ test('the catalog binds every platform target to one explicit web or V15 native 
 	const executions = Object.fromEntries(PLATFORM_DELIVERY_PRESETS.map((preset) => [
 		preset.id, preset.execution,
 	]));
-	assert.equal(executions['web-1080p']?.kind, 'web-video-plan');
-	assert.equal(executions['web-vertical-1080']?.kind, 'web-video-plan');
-	assert.equal(executions['web-vp9-1080p']?.kind, 'web-video-plan');
+	for (const property of ['web-1080p', 'web-vertical-1080', 'web-vp9-1080p'] as const) {
+		assert.equal(executions[property]?.kind, 'web-video-plan');
+	}
 	assert.deepEqual(
 		Object.fromEntries(Object.entries(executions)
 			.filter((entry): entry is [string, PlatformNativeMediaV15Execution] => (

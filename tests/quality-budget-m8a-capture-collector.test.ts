@@ -212,11 +212,15 @@ test('every registered threshold is derived from raw failure evidence', () => {
 	assert.equal(result.metrics['capture.sourceCombinationsCompleted'], 5);
 	assert.ok(result.metrics['capture.avDriftMaximumMs'] > 20);
 	assert.ok(result.metrics['capture.droppedFrameRatio'] > 0.001);
-	assert.equal(result.metrics['capture.unreportedDroppedFrames'], 1);
-	assert.equal(result.metrics['capture.audioDropoutFrames'], 1);
-	assert.equal(result.metrics['capture.deviceTeardownP95Ms'], 1_001);
-	assert.equal(result.metrics['capture.unrecoverableDurableFragments'], 1);
-	assert.equal(result.metrics['capture.unauthorizedDeviceOpens'], 1);
+	for (const [property, expected] of [
+		['capture.unreportedDroppedFrames', 1],
+		['capture.audioDropoutFrames', 1],
+		['capture.deviceTeardownP95Ms', 1_001],
+		['capture.unrecoverableDurableFragments', 1],
+		['capture.unauthorizedDeviceOpens', 1],
+	] as const) {
+		assert.equal(result.metrics[property], expected);
+	}
 	assert.equal(result.evaluation.verdicts.filter(({ passed }: { passed: boolean }) => !passed).length, 8);
 });
 

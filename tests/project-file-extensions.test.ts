@@ -117,23 +117,27 @@ test('a disguised or partial suffix is not a project file', () => {
 });
 
 test('extension parsing stays private and the retired compatibility aliases are absent', () => {
-	assert.equal('projectFileExtensionOf' in projectFileExtensions, false);
-	assert.equal('isLegacyProjectFileName' in projectFileExtensions, false);
-	assert.equal('SCAPE_FILE_EXTENSION' in projectFileExtensions, false);
+	for (const input of ['projectFileExtensionOf', 'isLegacyProjectFileName', 'SCAPE_FILE_EXTENSION'] as const) {
+		assert.equal(input in projectFileExtensions, false);
+	}
 });
 
 test('saving replaces a recognized suffix and otherwise appends the active one', () => {
-	assert.equal(withProjectFileExtension('Mix.sscape', '.fscape'), 'Mix.fscape');
-	assert.equal(withProjectFileExtension('Mix.scape', '.sscape'), 'Mix.sscape');
-	assert.equal(withProjectFileExtension('Mix.LISCAPE', '.sscape'), 'Mix.sscape');
-	assert.equal(withProjectFileExtension('Motion.MSCAPE', '.fscape'), 'Motion.fscape');
-	assert.equal(withProjectFileExtension('Motion.fscape', '.mscape'), 'Motion.mscape');
-	assert.equal(withProjectFileExtension('Mix', '.fscape'), 'Mix.fscape');
-	assert.equal(withProjectFileExtension('Mix.sscape', '.sscape'), 'Mix.sscape');
-	assert.equal(withProjectFileExtension('Mix.SSCAPE', '.sscape'), 'Mix.sscape');
-	assert.equal(withProjectFileExtension('Mix v2.1', '.sscape'), 'Mix v2.1.sscape');
-	assert.equal(withProjectFileExtension('  Mix  ', '.sscape'), 'Mix.sscape');
-	assert.equal(withProjectFileExtension('', '.sscape'), 'project.sscape');
+	for (const [input, input2, expected] of [
+		['Mix.sscape', '.fscape', 'Mix.fscape'],
+		['Mix.scape', '.sscape', 'Mix.sscape'],
+		['Mix.LISCAPE', '.sscape', 'Mix.sscape'],
+		['Motion.MSCAPE', '.fscape', 'Motion.fscape'],
+		['Motion.fscape', '.mscape', 'Motion.mscape'],
+		['Mix', '.fscape', 'Mix.fscape'],
+		['Mix.sscape', '.sscape', 'Mix.sscape'],
+		['Mix.SSCAPE', '.sscape', 'Mix.sscape'],
+		['Mix v2.1', '.sscape', 'Mix v2.1.sscape'],
+		['  Mix  ', '.sscape', 'Mix.sscape'],
+		['', '.sscape', 'project.sscape'],
+	] as const) {
+		assert.equal(withProjectFileExtension(input, input2), expected);
+	}
 	assert.equal(withProjectFileExtension(null, '.fscape'), 'project.fscape');
 	assert.equal(withProjectFileExtension('Mix.sscape.zip', '.fscape'), 'Mix.sscape.zip.fscape');
 });

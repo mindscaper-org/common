@@ -199,13 +199,13 @@ test('image-sequence admission snapshots and freezes every nested contract value
 	const input = structuredClone(ADMISSION);
 	const normalized = normalizeFramescaperNativeImageSequenceAdmission(input);
 	assert.deepEqual(normalized, ADMISSION);
-	assert.notEqual(normalized.frameRate, input.frameRate);
-	assert.notEqual(normalized.inventory, input.inventory);
-	assert.notEqual(normalized.sourcePack, input.sourcePack);
+	for (const property of ['frameRate', 'inventory', 'sourcePack'] as const) {
+		assert.notEqual(normalized[property], input[property]);
+	}
 	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.frameRate), true);
-	assert.equal(Object.isFrozen(normalized.inventory), true);
-	assert.equal(Object.isFrozen(normalized.sourcePack), true);
+	for (const property of ['frameRate', 'inventory', 'sourcePack'] as const) {
+		assert.equal(Object.isFrozen(normalized[property]), true);
+	}
 });
 
 test('image-sequence admission accepts every supported decode profile', () => {

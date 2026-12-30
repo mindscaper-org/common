@@ -82,12 +82,16 @@ test('100-frame windows replicate edges and expose only each central 50-frame au
 	assert.deepEqual(first.dims, [1, 100, 27, 48, 3]);
 	assert.ok(first.data instanceof Uint8Array);
 	assert.equal(first.data.length, 100 * ASSISTANCE_TRANSNET_V2_FRAME_BYTES);
-	assert.equal(firstByte(first, 0), 0);
-	assert.equal(firstByte(first, 24), 0);
-	assert.equal(firstByte(first, 25), 0);
-	assert.equal(firstByte(first, 26), 1);
-	assert.equal(firstByte(first, 75), 50);
-	assert.equal(firstByte(first, 99), 50);
+	for (const [input, expected] of [
+		[0, 0],
+		[24, 0],
+		[25, 0],
+		[26, 1],
+		[75, 50],
+		[99, 50],
+	] as const) {
+		assert.equal(firstByte(first, input), expected);
+	}
 
 	const second = createAssistanceTransNetV2CpuInputBatchV1(decoded, 1, 'float32');
 	assert.equal(second.sourceFrameStart, 50);

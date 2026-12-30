@@ -24,9 +24,9 @@ test('built-in workspace preset exports remain frozen and complete', () => {
 
 	for (const preset of Object.values(AUDIO_EDITOR_WORKSPACE_PRESETS)) {
 		assert.equal(Object.isFrozen(preset), true);
-		assert.equal(Object.isFrozen(preset.toolbars), true);
-		assert.equal(Object.isFrozen(preset.toolbarButtons), true);
-		assert.equal(Object.isFrozen(preset.panels), true);
+		for (const property of ['toolbars', 'toolbarButtons', 'panels'] as const) {
+			assert.equal(Object.isFrozen(preset[property]), true);
+		}
 	}
 });
 
@@ -78,9 +78,9 @@ test('workspace presets retain their product-specific layout defaults', () => {
 		assert.equal(applied.workspace.panels.effects.dock, 'left', id);
 	}
 
-	assert.notEqual(modern.workspace.toolbars, AUDIO_EDITOR_WORKSPACE_PRESETS.modern.toolbars);
-	assert.notEqual(modern.workspace.toolbarButtons, AUDIO_EDITOR_WORKSPACE_PRESETS.modern.toolbarButtons);
-	assert.notEqual(modern.workspace.panels, AUDIO_EDITOR_WORKSPACE_PRESETS.modern.panels);
+	for (const property of ['toolbars', 'toolbarButtons', 'panels'] as const) {
+		assert.notEqual(modern.workspace[property], AUDIO_EDITOR_WORKSPACE_PRESETS.modern[property]);
+	}
 });
 
 test('switching to Classic hides Clock and meter panels opened in another workspace', () => {
@@ -125,9 +125,9 @@ test('the Audacity preset mirrors the 4.0.0 Modern layout while the others keep 
 		snap: true,
 		'workspace-switcher': true,
 	});
-	assert.equal(audacity.toolbarButtons['zoom-in'], true);
-	assert.equal(audacity.toolbarButtons['zoom-out'], true);
-	assert.equal(audacity.toolbarButtons['time-display'], true);
+	for (const property of ['zoom-in', 'zoom-out', 'time-display'] as const) {
+		assert.equal(audacity.toolbarButtons[property], true);
+	}
 	assert.deepEqual(audacity.panels, {
 		...modern.panels,
 		'project-bin': { visible: false, dock: 'left', order: 0, size: 380 },
@@ -135,10 +135,14 @@ test('the Audacity preset mirrors the 4.0.0 Modern layout while the others keep 
 
 	const applied = applyAudioEditorWorkspace(createAudioEditorPreferencesV1(), 'audacity');
 	assert.equal(applied.workspace.activeId, 'audacity');
-	assert.equal(applied.workspace.toolbarButtons.snap, true);
-	assert.equal(applied.workspace.toolbarButtons['workspace-switcher'], true);
-	assert.equal(applied.workspace.toolbarButtons['zoom-fit'], false);
-	assert.equal(applied.workspace.toolbarButtons['play-at-speed'], false);
+	for (const [property, expected] of [
+		['snap', true],
+		['workspace-switcher', true],
+		['zoom-fit', false],
+		['play-at-speed', false],
+	] as const) {
+		assert.equal(applied.workspace.toolbarButtons[property], expected);
+	}
 	assert.equal(applied.workspace.panels['project-bin'].visible, false);
 });
 
@@ -153,11 +157,9 @@ test('workspace view defaults describe the meter and ruler state of a preset wit
 		playbackMeterPosition: 'panel',
 		recordingMeterPosition: 'panel',
 	});
-	assert.equal(workspaceViewDefaults('classic'), null);
-	assert.equal(workspaceViewDefaults('music'), null);
-	assert.equal(workspaceViewDefaults('video-editor'), null);
-	assert.equal(workspaceViewDefaults('custom-workspace'), null);
-	assert.equal(workspaceViewDefaults(''), null);
+	for (const input of ['classic', 'music', 'video-editor', 'custom-workspace', ''] as const) {
+		assert.equal(workspaceViewDefaults(input), null);
+	}
 	assert.equal(Object.isFrozen(workspaceViewDefaults('audacity')), true);
 
 	// First boot needs no application: the Soundscaper preset matches the scalar defaults.

@@ -30,9 +30,13 @@ test('the professional addon inventory statuses pass desktop admission', async (
 	}).completion);
 
 	assert.deepEqual(await inventory('wasapi'), { backend: 'wasapi', status: 'available', detail: '', devices: [speakers] });
-	assert.deepEqual(await inventory('asio'), { backend: 'asio', status: 'backend-absent', detail: 'backend-unavailable', devices: [] });
-	assert.deepEqual(await inventory('pipewire'), { backend: 'pipewire', status: 'server-absent', detail: 'server-unavailable', devices: [] });
-	assert.deepEqual(await inventory('jack'), { backend: 'jack', status: 'unsupported-platform', detail: 'unsupported', devices: [] });
+	for (const [input, expected, expected2] of [
+		['asio', 'backend-absent', 'backend-unavailable'],
+		['pipewire', 'server-absent', 'server-unavailable'],
+		['jack', 'unsupported-platform', 'unsupported'],
+	] as const) {
+		assert.deepEqual(await inventory(input), { backend: input, status: expected, detail: expected2, devices: [] });
+	}
 });
 
 test('a WASAPI input and output can share the endpoint name used to open them', () => {

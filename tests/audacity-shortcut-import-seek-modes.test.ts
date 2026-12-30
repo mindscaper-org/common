@@ -41,9 +41,13 @@ test('the native long-seek profile is truthful without removing ordinary editor 
 		assert.equal(entry.disposition, 'unavailable');
 		assert.equal(entry.reason, 'unsupported');
 	}
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-extend-left'], ['Shift+Left']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['track-view-item-extend-right'], ['Shift+Right']);
-	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['cursor-long-jump-left'], ['Shift+,']);
+	for (const [property, expected] of [
+		['track-view-item-extend-left', 'Shift+Left'],
+		['track-view-item-extend-right', 'Shift+Right'],
+		['cursor-long-jump-left', 'Shift+,'],
+	] as const) {
+		assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[property], [expected]);
+	}
 });
 
 for (const legacy of [false, true]) for (const command of legacy ? ['SeekLeftLong', 'SeekRightLong'] : ['seek-left-long', 'seek-right-long']) {

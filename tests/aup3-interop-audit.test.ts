@@ -27,13 +27,17 @@ test('AUP3 audit reproduces and reopens the pinned Audacity 3 export profile', a
 	assert.deepEqual(first.profile.tableNames, ['autosave', 'project', 'sampleblocks', 'sqlite_sequence']);
 	assert.match(first.profile.databaseSha256, /^[0-9a-f]{64}$/u);
 	assert.ok(first.profile.databaseByteLength > 0);
-	assert.equal(first.project.audioTrackCount, 1);
-	assert.equal(first.project.clipCount, 1);
-	assert.equal(first.project.distinctSampleBlockCount, 1);
-	assert.equal(first.project.blobOmissionCount, 1);
-	assert.match(first.project.summary256Sha256, /^[0-9a-f]{64}$/u);
-	assert.match(first.project.summary64kSha256, /^[0-9a-f]{64}$/u);
-	assert.match(first.project.samplesSha256, /^[0-9a-f]{64}$/u);
+	for (const property of [
+		'audioTrackCount',
+		'clipCount',
+		'distinctSampleBlockCount',
+		'blobOmissionCount',
+	] as const) {
+		assert.equal(first.project[property], 1);
+	}
+	for (const property of ['summary256Sha256', 'summary64kSha256', 'samplesSha256'] as const) {
+		assert.match(first.project[property], /^[0-9a-f]{64}$/u);
+	}
 });
 
 test('AUP3 provenance names the exact upstream sources and maintained audit', async () => {

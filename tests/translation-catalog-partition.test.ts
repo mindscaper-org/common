@@ -91,9 +91,13 @@ test('shared English and per-locale text pools retain separate bounded lazy chun
 		assert.equal(translationCatalogTextPoolChunkName(id), name);
 		assert.equal(chunkGroupForModulePath(id), name);
 	}
-	assert.equal(translationCatalogTextPoolChunkName('scape:translation-source-text.mjs'), null);
-	assert.equal(translationCatalogTextPoolChunkName('\0scape:translation-locale-text:fr.json:invalid.mjs'), null);
-	assert.equal(translationCatalogTextPoolChunkName('\0scape:translation-locale-text:fr.json:0.mjs'), null);
+	for (const input of [
+		'scape:translation-source-text.mjs',
+		'\u0000scape:translation-locale-text:fr.json:invalid.mjs',
+		'\u0000scape:translation-locale-text:fr.json:0.mjs',
+	] as const) {
+		assert.equal(translationCatalogTextPoolChunkName(input), null);
+	}
 	assert.equal(translationCatalogTextPoolChunkName(translationCatalogPartId('/catalog/fr.json', 0)), null);
 });
 

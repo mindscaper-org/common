@@ -224,9 +224,13 @@ test('compiled state owns the exact visible-view mapping for every renderer cons
 		videoEffects: [],
 	});
 
-	assert.equal(evaluateVideoKeyframedClipState(compiled, rational(0)).composition.opacity, 0.2);
-	assert.equal(evaluateVideoKeyframedClipState(compiled, rational(4)).composition.opacity, 0.4);
-	assert.equal(evaluateVideoKeyframedClipState(compiled, rational(8)).composition.opacity, 0.6);
+	for (const [input, expected] of [
+		[0, 0.2],
+		[4, 0.4],
+		[8, 0.6],
+	] as const) {
+		assert.equal(evaluateVideoKeyframedClipState(compiled, rational(input)).composition.opacity, expected);
+	}
 });
 
 test('the evaluator rejects uncompiled state, out-of-domain queries, and contradictory derived patches', () => {

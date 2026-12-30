@@ -149,13 +149,17 @@ test('channels carry volume, normalized pan, mute, solo, routing and sends', () 
 test('a clip is placed in seconds with its source offset, fades and embedded audio', () => {
 	const { document, media } = exported();
 	const clip = named(document, 'Clip', 'Verse');
-	assert.equal(clip.attributes.time, '1');
-	assert.equal(clip.attributes.duration, '1');
-	assert.equal(clip.attributes.playStart, '0.5');
-	assert.equal(clip.attributes.contentTimeUnit, 'seconds');
-	assert.equal(clip.attributes.fadeTimeUnit, 'seconds');
-	assert.equal(clip.attributes.fadeInTime, '0.01');
-	assert.equal(clip.attributes.fadeOutTime, '0.02');
+	for (const [property, expected] of [
+		['time', '1'],
+		['duration', '1'],
+		['playStart', '0.5'],
+		['contentTimeUnit', 'seconds'],
+		['fadeTimeUnit', 'seconds'],
+		['fadeInTime', '0.01'],
+		['fadeOutTime', '0.02'],
+	] as const) {
+		assert.equal(clip.attributes[property], expected);
+	}
 	const audio = child(clip, 'Audio');
 	assert.equal(audio.attributes.channels, '2');
 	assert.equal(audio.attributes.sampleRate, '48000');

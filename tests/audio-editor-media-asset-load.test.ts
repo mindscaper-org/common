@@ -50,9 +50,9 @@ test('markerless media rows load intact and never gain digest provenance', async
 	assert.ok(loaded);
 	assert.equal(new TextDecoder().decode(await loaded.arrayBuffer()), 'legacy-video');
 	assert.equal(store.memory.mediaAssets.get(sourceId), legacyRecord);
-	assert.equal(Object.hasOwn(legacyRecord, 'mediaContentToken'), false);
-	assert.equal(Object.hasOwn(legacyRecord, 'mediaContentDigestVersion'), false);
-	assert.equal(Object.hasOwn(legacyRecord, 'sha256'), false);
+	for (const input of ['mediaContentToken', 'mediaContentDigestVersion', 'sha256'] as const) {
+		assert.equal(Object.hasOwn(legacyRecord, input), false);
+	}
 });
 
 test('asset verification snapshots check the owned OPFS file size without loading payloads or fallback chunks', async () => {

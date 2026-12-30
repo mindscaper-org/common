@@ -100,10 +100,14 @@ test('BW64 encodes 20-bit precision MSB-aligned in 24-bit sample containers', ()
 	const dataOffset = findChunk(encoded, 'data');
 	const view = dataView(encoded);
 
-	assert.equal(view.getUint16(formatOffset + 8, true), 0xfffe);
-	assert.equal(view.getUint16(formatOffset + 20, true), 3);
-	assert.equal(view.getUint16(formatOffset + 22, true), 24);
-	assert.equal(view.getUint16(formatOffset + 26, true), 20);
+	for (const [input, expected] of [
+		[8, 0xfffe],
+		[20, 3],
+		[22, 24],
+		[26, 20],
+	] as const) {
+		assert.equal(view.getUint16(formatOffset + input, true), expected);
+	}
 	assert.equal(view.getUint32(formatOffset + 16, true), 48_000 * 3);
 	assert.deepEqual([...encoded.subarray(dataOffset + 8, dataOffset + 17)], [
 		0x00, 0x00, 0x80,
@@ -123,8 +127,9 @@ test('BW64 encoding constraints do not alter automatic RIFF and RF64 selection',
 	}).container, 'rf64');
 	assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, float: true }), /BW64.*integer PCM/i);
 	assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, bitDepth: 32 }), /BW64.*16-bit, 20-bit, or 24-bit/i);
-	assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, channelCount: 0 }), /BW64.*1 through 32/i);
-	assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, channelCount: 1.5 }), /BW64.*1 through 32/i);
+	for (const input of [0, 1.5] as const) {
+		assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, channelCount: input }), /BW64.*1 through 32/i);
+	}
 	assert.throws(() => createWavHeader({ container: 'bw64', totalFrames: 1, channelCount: 33 }), /BW64.*32 channels/i);
 	assert.throws(() => createWavHeader({ container: 'wave64', totalFrames: 1 }), /container/i);
 });

@@ -17,18 +17,26 @@ import {
 } from '../src/common/editor/frequency-waveform-resolution.ts';
 
 test('WORKERFS names cannot resolve to a parent or current directory', () => {
-	assert.equal(safeFfmpegWorkerFsName('.', 'input.wav'), 'input.wav');
-	assert.equal(safeFfmpegWorkerFsName('..', 'input.wav'), 'input.wav');
-	assert.equal(safeFfmpegWorkerFsName('../take\\one.wav', 'input.wav'), '..-take-one.wav');
+	for (const [input, expected] of [
+		['.', 'input.wav'],
+		['..', 'input.wav'],
+		['../take\\one.wav', '..-take-one.wav'],
+	] as const) {
+		assert.equal(safeFfmpegWorkerFsName(input, 'input.wav'), expected);
+	}
 });
 
 test('frequency resolution uses the default until analysis supplies the finest block size', () => {
 	assert.equal(frequencyWaveformFinestBlockSize(undefined), DEFAULT_FREQUENCY_WAVEFORM_FINEST_BLOCK_SIZE);
 	assert.equal(frequencyWaveformFinestBlockSize(null), DEFAULT_FREQUENCY_WAVEFORM_FINEST_BLOCK_SIZE);
 	assert.equal(frequencyWaveformFinestBlockSize({ levels: [{ blockSize: 512 }] }), 512);
-	assert.equal(frequencyWaveformNeedsWindow(511.5, { levels: [{ blockSize: 512 }] }), true);
-	assert.equal(frequencyWaveformNeedsWindow(512, { levels: [{ blockSize: 512 }] }), false);
-	assert.equal(frequencyWaveformNeedsWindow(1_024, { levels: [{ blockSize: 512 }] }), false);
+	for (const [input, expected] of [
+		[511.5, true],
+		[512, false],
+		[1_024, false],
+	] as const) {
+		assert.equal(frequencyWaveformNeedsWindow(input, { levels: [{ blockSize: 512 }] }), expected);
+	}
 });
 
 test('reset clears crossover history at the latest configured frequency', () => {

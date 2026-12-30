@@ -16,8 +16,12 @@ test('waveform palette is immutable across backing-store writes and includes fre
 	const style = snapshotWaveformCanvasStyle(source, 'orange');
 	writesStarted = true;
 	assert.equal(style.colorScheme, 'dark');
-	assert.equal(style.getPropertyValue('--frequency-low'), 'blue');
-	assert.equal(style.getPropertyValue('--clip-orange-waveform'), '--clip-orange-waveform-resolved');
-	assert.equal(style.getPropertyValue('--frequency-rms-overlay'), '--frequency-rms-overlay-resolved');
-	assert.equal(style.getPropertyValue('--absent'), '');
+	for (const [input, expected] of [
+		['--frequency-low', 'blue'],
+		['--clip-orange-waveform', '--clip-orange-waveform-resolved'],
+		['--frequency-rms-overlay', '--frequency-rms-overlay-resolved'],
+		['--absent', ''],
+	] as const) {
+		assert.equal(style.getPropertyValue(input), expected);
+	}
 });

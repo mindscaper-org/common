@@ -39,9 +39,9 @@ for (const kind of ['generator', 'still', 'image'] as const) {
 	test(`same sequence rate leaves ${kind} placement unchanged`, () => {
 		const before = authored(kind);
 		const updated = runtime.executeCommand(before, { type: 'sequence/update', sequenceId: 'main-sequence', changes: { rate: rate30 } });
-		assert.deepEqual(updated.present.clips, before.present.clips);
-		assert.deepEqual(updated.present.sources, before.present.sources);
-		assert.deepEqual(updated.present.projectBin, before.present.projectBin);
+		for (const property of ['clips', 'sources', 'projectBin'] as const) {
+			assert.deepEqual(updated.present[property], before.present[property]);
+		}
 	});
 }
 

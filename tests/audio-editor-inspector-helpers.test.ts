@@ -73,17 +73,21 @@ test('effect helpers keep labels, presets, and conditional controls deterministi
 });
 
 test('Audacity ports use the controls in their original effect views', () => {
-	assert.equal(audacityParameterPresentation('audacity-change-pitch', 'semitones'), 'number');
-	assert.equal(audacityParameterPresentation('audacity-sliding-stretch', 'startPitchSemitones'), 'number');
-	assert.equal(audacityParameterPresentation('audacity-sliding-stretch', 'startTempoPercent'), 'slider');
-	assert.equal(audacityParameterPresentation('audacity-normalize', 'peakDb'), 'number');
-	assert.equal(audacityParameterPresentation('audacity-auto-duck', 'outerFadeDown'), 'number');
-	assert.equal(audacityParameterPresentation('audacity-echo', 'decay'), 'number');
-	assert.equal(audacityParameterPresentation('audacity-phaser', 'frequency'), 'slider');
-	assert.equal(audacityParameterPresentation('audacity-wahwah', 'resonance'), 'slider');
-	assert.equal(audacityParameterPresentation('audacity-legacy-compressor', 'attackSeconds'), 'slider');
-	assert.equal(audacityParameterPresentation('audacity-reverb', 'preDelay'), 'knob');
-	assert.equal(audacityParameterPresentation('audacity-bass-treble', 'volumeDb'), 'knob');
+	for (const [input, input2, expected] of [
+		['audacity-change-pitch', 'semitones', 'number'],
+		['audacity-sliding-stretch', 'startPitchSemitones', 'number'],
+		['audacity-sliding-stretch', 'startTempoPercent', 'slider'],
+		['audacity-normalize', 'peakDb', 'number'],
+		['audacity-auto-duck', 'outerFadeDown', 'number'],
+		['audacity-echo', 'decay', 'number'],
+		['audacity-phaser', 'frequency', 'slider'],
+		['audacity-wahwah', 'resonance', 'slider'],
+		['audacity-legacy-compressor', 'attackSeconds', 'slider'],
+		['audacity-reverb', 'preDelay', 'knob'],
+		['audacity-bass-treble', 'volumeDb', 'knob'],
+	] as const) {
+		assert.equal(audacityParameterPresentation(input, input2), expected);
+	}
 });
 
 test('preset choices name the presets Audacity ships from the catalog', () => {
@@ -133,8 +137,9 @@ const pitchCopy = {
 test('an emptied pitch field is refused rather than read as no shift at all', () => {
 	// Number('') is zero, so without an empty guard blanking the field committed
 	// a perfectly valid nought cents and wiped the shift the clip carried.
-	assert.throws(() => clipPitchUnitToCents('', 'semitones', pitchCopy), RangeError);
-	assert.throws(() => clipPitchUnitToCents('   ', 'semitones', pitchCopy), RangeError);
+	for (const input of ['', '   '] as const) {
+		assert.throws(() => clipPitchUnitToCents(input, 'semitones', pitchCopy), RangeError);
+	}
 	assert.throws(() => clipPitchUnitToCents(null, 'semitones', pitchCopy), RangeError);
 	assert.throws(() => clipPitchUnitToCents('', 'percent', pitchCopy), RangeError);
 	// A nought the reader typed on purpose is still a shift of none.

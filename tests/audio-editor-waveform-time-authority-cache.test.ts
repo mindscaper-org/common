@@ -85,9 +85,9 @@ test('sample-rate edits refresh retained plans even when the minimum clip width 
 	});
 	assert.equal(changed.waveformError, undefined);
 	assert.equal(changed.duration, initial.duration);
-	assert.notEqual(changed.waveformIdentity, initial.waveformIdentity);
-	assert.notEqual(changed.audacityWaveform, initial.audacityWaveform);
-	assert.notEqual(changed.spectrogramWaveform, initial.spectrogramWaveform);
+	for (const property of ['waveformIdentity', 'audacityWaveform', 'spectrogramWaveform'] as const) {
+		assert.notEqual(changed[property], initial[property]);
+	}
 	assert.equal((changed.audacityWaveform as { waveformIdentity: string }).waveformIdentity,
 		changed.waveformIdentity);
 	assert.deepEqual(spectralSamples(changed), spectralSamples(initial));
@@ -102,8 +102,8 @@ test('tempo-only edits retain ordinary PCM plans and their draw identity', () =>
 		...base, clip, cache,
 		project: { sampleRate: 4, tempoMap: tempoMap([[0, 240], [2, 80]]) },
 	});
-	assert.equal(changed.audacityWaveform, initial.audacityWaveform);
-	assert.equal(changed.spectrogramWaveform, initial.spectrogramWaveform);
-	assert.equal(changed.waveformIdentity, initial.waveformIdentity);
+	for (const property of ['audacityWaveform', 'spectrogramWaveform', 'waveformIdentity'] as const) {
+		assert.equal(changed[property], initial[property]);
+	}
 	assert.deepEqual(spectralSamples(changed), spectralSamples(initial));
 });

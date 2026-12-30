@@ -64,9 +64,13 @@ test('offline compressed staging preserves input PCM and exact format dither own
 			plan.encoding.sampleFormat !== 'float32' && plan.ditherMode !== 'none' && entry.format !== 'flac',
 			entry.format,
 		);
-		assert.ok(evidence.events.indexOf('stage') < evidence.events.indexOf('encoding'), entry.format);
-		assert.ok(evidence.events.indexOf('encoding') < evidence.events.indexOf('ffmpeg:stat'), entry.format);
-		assert.ok(evidence.events.indexOf('ffmpeg:stat') < evidence.events.indexOf('target:open'), entry.format);
+		for (const [input, input2] of [
+			['stage', 'encoding'],
+			['encoding', 'ffmpeg:stat'],
+			['ffmpeg:stat', 'target:open'],
+		] as const) {
+			assert.ok(evidence.events.indexOf(input) < evidence.events.indexOf(input2), entry.format);
+		}
 	}
 });
 

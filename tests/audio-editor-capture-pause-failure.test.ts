@@ -11,9 +11,9 @@ test('capture Resume storage failure stops every stream and retains recoverable 
 	await assert.rejects(f.service.actions.resume(), error => error === failure);
 	await f.service.settled();
 	assert.equal(f.service.snapshot.phase, 'recovery');
-	assert.ok(f.events.includes('stop:camera'));
-	assert.ok(f.events.includes('stop:microphone'));
-	assert.ok(f.events.includes('lease:dispose'));
+	for (const input of ['stop:camera', 'stop:microphone', 'lease:dispose'] as const) {
+		assert.ok(f.events.includes(input));
+	}
 	assert.equal(f.origin.snapshot('capture-project').editBlocked, true);
 	await f.service.actions.discard();
 });

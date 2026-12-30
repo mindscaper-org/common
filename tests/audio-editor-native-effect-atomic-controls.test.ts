@@ -88,9 +88,13 @@ test('native cutoff controls respect both descriptor limits and project Nyquist 
 
 test('modulation rates, legacy effects, and non-frequency native controls keep their descriptor ranges', () => {
 	const range = [.001, 1_000];
-	assert.equal(nativeEffectParamRange('tremolo', 'frequency', range, 8_000, .001), range);
-	assert.equal(nativeEffectParamRange('highpass', 'frequency', range, 8_000, 1), range);
-	assert.equal(nativeEffectParamRange('notch-filter', 'q', range, 8_000, .1), range);
-	assert.equal(nativeEffectParamRange('noise-gate', 'threshold', range, 8_000, .1), range);
+	for (const [input, input2, input3] of [
+		['tremolo', 'frequency', .001],
+		['highpass', 'frequency', 1],
+		['notch-filter', 'q', .1],
+		['noise-gate', 'threshold', .1],
+	] as const) {
+		assert.equal(nativeEffectParamRange(input, input2, range, 8_000, input3), range);
+	}
 	assert.equal(nativeEffectParamRange('notch-filter', 'frequency', null, 8_000, .1), null);
 });

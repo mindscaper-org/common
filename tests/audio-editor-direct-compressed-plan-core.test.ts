@@ -39,10 +39,9 @@ test('actual realtime compressed ZIP stem plans satisfy only the shared canonica
 		const core = captureCanonicalCompressedPlanCore(plan);
 		assert.ok(core, entry.format);
 		assert.equal(core.id, entry.format);
-		assert.equal(core.sampleRate, plan.sampleRate);
-		assert.equal(core.channelCount, plan.channelCount);
-		assert.equal(core.outputFrames, plan.outputFrames);
-		assert.equal(core.outputBytesPerRender, plan.outputBytesPerRender);
+		for (const property of ['sampleRate', 'channelCount', 'outputFrames', 'outputBytesPerRender'] as const) {
+			assert.equal(core[property], plan[property]);
+		}
 		assert.equal(plan.render.strategy, 'realtime-stream', entry.format);
 		assert.equal(plan.archive.format, 'zip', entry.format);
 		assert.equal(captureDirectCompressedContract(plan), null, entry.format);

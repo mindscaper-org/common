@@ -208,15 +208,15 @@ test('default delete preference resolves to the exact Audacity edit route', () =
 	assert.deepEqual(resolveAudioEditorDefaultDelete({ ...editing, deleteBehavior: 'leave-gap' }), {
 		rippleMode: 'none', allTracks: false,
 	});
-	assert.deepEqual(resolveAudioEditorDefaultDelete({ ...editing, deleteBehavior: 'close-gap', closeGapBehavior: 'clip' }), {
-		rippleMode: 'clip', allTracks: false,
-	});
-	assert.deepEqual(resolveAudioEditorDefaultDelete({ ...editing, deleteBehavior: 'close-gap', closeGapBehavior: 'track' }), {
-		rippleMode: 'track', allTracks: false,
-	});
-	assert.deepEqual(resolveAudioEditorDefaultDelete({ ...editing, deleteBehavior: 'close-gap', closeGapBehavior: 'all-tracks' }), {
-		rippleMode: 'track', allTracks: true,
-	});
+	for (const [input, expected, expected2] of [
+		['clip', 'clip', false],
+		['track', 'track', false],
+		['all-tracks', 'track', true],
+	] as const) {
+		assert.deepEqual(resolveAudioEditorDefaultDelete({ ...editing, deleteBehavior: 'close-gap', closeGapBehavior: input }), {
+			rippleMode: expected, allTracks: expected2,
+		});
+	}
 });
 
 test('default paste preference resolves to overlap, track insert, or all-track insert', () => {

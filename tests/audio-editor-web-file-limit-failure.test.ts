@@ -25,9 +25,13 @@ test('web file-limit failures include quota, bounded imports, and nested OPFS wr
 	assert.equal(isWebFileLimitFailure({ code: 'PROJECT_TOO_LARGE' }), true);
 	assert.equal(isWebFileLimitFailure({ code: 'QUOTA_EXCEEDED' }), true);
 	assert.equal(isWebFileLimitFailure(new DOMException('Disk full', 'QuotaExceededError')), true);
-	assert.equal(isWebFileLimitFailure(new RangeError('Raw PCM input exceeds the size limit.')), true);
-	assert.equal(isWebFileLimitFailure(new RangeError('The compressed audio original exceeds the 1 GB import limit.')), true);
-	assert.equal(isWebFileLimitFailure(new RangeError('DAWproject media sample.wav exceeds the import working memory budget.')), true);
+	for (const input of [
+		'Raw PCM input exceeds the size limit.',
+		'The compressed audio original exceeds the 1 GB import limit.',
+		'DAWproject media sample.wav exceeds the import working memory budget.',
+	] as const) {
+		assert.equal(isWebFileLimitFailure(new RangeError(input)), true);
+	}
 	assert.equal(isWebFileLimitFailure(createLocalizedError(Error,
 		{ insufficientStorage: 'Not enough storage for {operation}' },
 		'insufficientStorage', { operation: 'import' })), true);
@@ -38,9 +42,13 @@ test('web file-limit failures include quota, bounded imports, and nested OPFS wr
 
 test('invalid files and cancelled operations do not suggest desktop', () => {
 	assert.equal(isWebFileLimitFailure(new Error('Invalid AUP4 database')), false);
-	assert.equal(isWebFileLimitFailure(new RangeError('Invalid channel count')), false);
-	assert.equal(isWebFileLimitFailure(new RangeError('A Scape metadata record exceeds the portable byte limit.')), false);
-	assert.equal(isWebFileLimitFailure(new RangeError('The Scape archive exceeds the declared expansion limit.')), false);
+	for (const input of [
+		'Invalid channel count',
+		'A Scape metadata record exceeds the portable byte limit.',
+		'The Scape archive exceeds the declared expansion limit.',
+	] as const) {
+		assert.equal(isWebFileLimitFailure(new RangeError(input)), false);
+	}
 	assert.equal(isWebFileLimitFailure({ code: 'ABORTED' }), false);
 	assert.equal(isWebFileLimitFailure(new DOMException('Cancelled', 'AbortError')), false);
 	const cancelled = new DOMException('Cancelled', 'AbortError');

@@ -224,9 +224,13 @@ test('actual Editing controls reveal dependent choices and durably restore them 
 	for (const [key, value] of Object.entries(expected)) assert.equal(Reflect.get(current, key), value, key);
 	const reopened = await openPreferences(dom);
 	await dom.click(dom.byText('[role="tab"]', /Editing$/u, reopened));
-	assert.equal(labeledInput(dom, 'All clips on all tracks move back to fill the gap', reopened).checked, true);
-	assert.equal(labeledInput(dom, 'Pasting audio pushes all clips on all tracks', reopened).checked, true);
-	assert.equal(labeledInput(dom, 'Depending on workspace', reopened).checked, true);
+	for (const input of [
+		'All clips on all tracks move back to fill the gap',
+		'Pasting audio pushes all clips on all tracks',
+		'Depending on workspace',
+	] as const) {
+		assert.equal(labeledInput(dom, input, reopened).checked, true);
+	}
 	assert.equal(dom.element('[role="checkbox"][aria-label="Always convert to mono without prompt"]', reopened)
 		.getAttribute('aria-checked'), 'true');
 	assert.match(dom.element('[role="group"][aria-label="Zoom state 1:"]', reopened).textContent ?? '', /Seconds/u);

@@ -64,13 +64,13 @@ for (const operation of ['split', 'merge'] as const) for (const objects of [fals
 		assert.equal(changed.masterChannels, original.masterChannels);
 		assert.equal(after.history.undoEntries.length, before.history.undoEntries.length + 1);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.getSnapshot().project!.metadata, original.metadata);
-		assert.deepEqual(controller.getSnapshot().project!.clips, original.clips);
-		assert.deepEqual(controller.getSnapshot().project!.tracks, original.tracks);
+		for (const property of ['metadata', 'clips', 'tracks'] as const) {
+			assert.deepEqual(controller.getSnapshot().project![property], original[property]);
+		}
 		controller.actions.edit.redo();
-		assert.deepEqual(controller.getSnapshot().project!.metadata, changed.metadata);
-		assert.deepEqual(controller.getSnapshot().project!.clips, changed.clips);
-		assert.deepEqual(controller.getSnapshot().project!.tracks, changed.tracks);
+		for (const property of ['metadata', 'clips', 'tracks'] as const) {
+			assert.deepEqual(controller.getSnapshot().project![property], changed[property]);
+		}
 	});
 }
 

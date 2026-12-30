@@ -14,11 +14,15 @@ test('native frame capture loads and mounts a noninteractive decoder before assi
 		assert.equal(fixture.video.isConnected, true);
 		assert.equal(fixture.video.getAttribute('aria-hidden'), 'true');
 		assert.equal(fixture.video.tabIndex, -1);
-		assert.equal(fixture.video.style.position, 'fixed');
-		assert.equal(fixture.video.style.width, '1px');
-		assert.equal(fixture.video.style.height, '1px');
-		assert.equal(fixture.video.style.opacity, '0');
-		assert.equal(fixture.video.style.pointerEvents, 'none');
+		for (const [property, expected] of [
+			['position', 'fixed'],
+			['width', '1px'],
+			['height', '1px'],
+			['opacity', '0'],
+			['pointerEvents', 'none'],
+		] as const) {
+			assert.equal(fixture.video.style[property], expected);
+		}
 		assert.equal(extractor.metadata.durationSeconds, 1.25);
 	} finally { extractor.dispose(); }
 	assertReleased(fixture);

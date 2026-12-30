@@ -63,9 +63,13 @@ test('annotation projection resolves timing, freezes transients, sorts exactly, 
 		],
 	);
 	assert.equal(projected[3].coordinateDomain, 'resolved-samples');
-	assert.equal(Object.hasOwn(projected[3], 'resolvedStartFrame'), false);
-	assert.equal(Object.hasOwn(projected[3], 'resolvedEndFrame'), false);
-	assert.equal(Object.hasOwn(projected[4], 'positionFrame'), false);
+	for (const [input, input2] of [
+		[3, 'resolvedStartFrame'],
+		[3, 'resolvedEndFrame'],
+		[4, 'positionFrame'],
+	] as const) {
+		assert.equal(Object.hasOwn(projected[input], input2), false);
+	}
 
 	const single = resolveRuntimeTimelineAnnotationProjection(project, annotations[0]);
 	assert.deepEqual(single, projected.find(({ id }) => id === 'z-region'));

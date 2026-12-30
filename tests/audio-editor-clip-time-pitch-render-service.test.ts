@@ -94,10 +94,9 @@ test('publication preflight rejects before permanent channel snapshots or output
 		/preflight failed/u,
 	);
 	assert.deepEqual(harness.preflights, [{ bytes: 104, purpose: 'effect' }]);
-	assert.deepEqual(harness.writerEvents, []);
-	assert.deepEqual(harness.savedAnalysis, []);
-	assert.deepEqual(harness.deletedSources, []);
-	assert.deepEqual(harness.commits, []);
+	for (const property of ['writerEvents', 'savedAnalysis', 'deletedSources', 'commits'] as const) {
+		assert.deepEqual(harness[property], []);
+	}
 });
 
 test('failed writes abort and remove every partially published cache and storage record', async () => {

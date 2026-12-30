@@ -43,9 +43,9 @@ test('selects ordered active media after one exact folder and timing projection'
 		'visible-source',
 	]);
 	assert.equal(Object.isFrozen(inventory), true);
-	assert.equal(Object.isFrozen(inventory.activeClipIds), true);
-	assert.equal(Object.isFrozen(inventory.activeSourceIds), true);
-	assert.equal(Object.isFrozen(inventory.project), true);
+	for (const property of ['activeClipIds', 'activeSourceIds', 'project'] as const) {
+		assert.equal(Object.isFrozen(inventory[property]), true);
+	}
 	assert.equal(Object.isFrozen(inventory.project.clips), true);
 	assert.equal(Object.isFrozen((inventory.project.clips as readonly object[])[0]), true);
 	assert.notStrictEqual((inventory.project.clips as readonly object[])[0], project.clips[0]);

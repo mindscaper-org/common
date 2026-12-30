@@ -218,11 +218,15 @@ test('terminal disposal during store readiness prevents later resource acquisiti
 	ready.resolve();
 
 	await assert.rejects(() => bootstrap, { code: 'DISPOSED' });
-	assert.equal(fixture.events.includes('cleanup-assets'), false);
-	assert.equal(fixture.events.includes('reconcile-linked-originals'), false);
-	assert.equal(fixture.events.includes('listen-devices'), false);
-	assert.equal(fixture.events.includes('new-project'), false);
-	assert.equal(fixture.events.includes('publish'), false);
+	for (const input of [
+		'cleanup-assets',
+		'reconcile-linked-originals',
+		'listen-devices',
+		'new-project',
+		'publish',
+	] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 });
 
 test('bootstrap opens the saved project and defers maintenance after locator reconciliation fails', async () => {
@@ -233,11 +237,15 @@ test('bootstrap opens the saved project and defers maintenance after locator rec
 	fixture.setReconciliation(async () => { throw new Error('linked-video binding inventory is unavailable'); });
 
 	await fixture.service.bootstrap(fixture.lifetime.capture());
-	assert.equal(fixture.events.includes('reconcile-linked-originals'), true);
-	assert.equal(fixture.events.includes('cleanup-assets'), false);
-	assert.equal(fixture.events.includes('save-now'), false);
-	assert.equal(fixture.events.includes('opened:saved-project'), true);
-	assert.equal(fixture.events.includes('new-project'), false);
+	for (const [input, expected] of [
+		['reconcile-linked-originals', true],
+		['cleanup-assets', false],
+		['save-now', false],
+		['opened:saved-project', true],
+		['new-project', false],
+	] as const) {
+		assert.equal(fixture.events.includes(input), expected);
+	}
 	assert.deepEqual(fixture.statuses, [['Ready', 'success']]);
 });
 
@@ -279,10 +287,9 @@ test('terminal disposal aborts the saved-project load before project activation'
 	await assert.rejects(() => bootstrap, { code: 'DISPOSED' });
 	assert.equal(loadSignal, fixture.lifetime.signal);
 	assert.equal(loadSignal?.aborted, true);
-	assert.equal(fixture.events.includes('open-project:saved-project'), false);
-	assert.equal(fixture.events.includes('new-project'), false);
-	assert.equal(fixture.events.includes('publish'), false);
-	assert.equal(fixture.events.includes('save-now'), false);
+	for (const input of ['open-project:saved-project', 'new-project', 'publish', 'save-now'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 });
 
 test('a late project-open completion cannot publish bootstrap readiness', async () => {
@@ -303,9 +310,9 @@ test('a late project-open completion cannot publish bootstrap readiness', async 
 	openGate.resolve();
 
 	await assert.rejects(() => bootstrap, { code: 'DISPOSED' });
-	assert.equal(fixture.events.includes('publish'), false);
-	assert.equal(fixture.events.includes('save-now'), false);
-	assert.equal(fixture.events.includes('storage-usage'), false);
+	for (const input of ['publish', 'save-now', 'storage-usage'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 });
 
 test('missing source state remains a visible bootstrap error', async () => {

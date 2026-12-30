@@ -66,10 +66,14 @@ test('MOV uses an actual QuickTime muxer with the selected quality and optional 
 	assert.equal(result.workload.extension, '.mov');
 	assert.equal(result.workload.mimeType, 'video/quicktime');
 	assert.equal(args[args.lastIndexOf('-f') + 1], 'mov');
-	assert.equal(args[args.indexOf('-c:v') + 1], 'libx264');
-	assert.equal(args[args.indexOf('-crf') + 1], '18');
-	assert.equal(args[args.indexOf('-c:a') + 1], 'aac');
-	assert.equal(args[args.indexOf('-b:a') + 1], '256k');
+	for (const [input, expected] of [
+		['-c:v', 'libx264'],
+		['-crf', '18'],
+		['-c:a', 'aac'],
+		['-b:a', '256k'],
+	] as const) {
+		assert.equal(args[args.indexOf(input) + 1], expected);
+	}
 	assert.equal(args.at(-1), '/private/output.mov');
 	assert.ok(args.includes('pipe:3'));
 	assert.ok(args.includes('pipe:4'));
@@ -97,8 +101,9 @@ test('MOV requires the MOV muxer and compatible FFmpeg codecs, independently of 
 	assert.equal((await resolvePlatformVideoDeliveryEncoder({
 		isDesktop: true, getDesktopVideoExportCapabilities: () => available,
 	}, request)).tier, 'ffmpeg');
-	await assert.rejects(resolvePlatformVideoDeliveryEncoder({ isDesktop: true }, request), /FFmpeg/u);
-	await assert.rejects(resolvePlatformVideoDeliveryEncoder({ isDesktop: false }, request), /FFmpeg/u);
+	for (const input of [true, false] as const) {
+		await assert.rejects(resolvePlatformVideoDeliveryEncoder({ isDesktop: input }, request), /FFmpeg/u);
+	}
 });
 
 test('MOV accepts finite QuickTime structure in buffered and streamed output and rejects truncation', async () => {

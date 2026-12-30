@@ -256,9 +256,13 @@ test('one creation shortcut picks its kind from the time selection and leaves M 
 	assert.equal(timelineAnnotationCreateKind({ key: 'm', shiftKey: true }, spanning), 'region');
 	// Bare M stays available for track mute and R for recording, and modified
 	// Shift+M chords belong to the host rather than to annotations.
-	assert.equal(timelineAnnotationCreateKind({ key: 'm', shiftKey: false }, spanning), null);
-	assert.equal(timelineAnnotationCreateKind({ key: 'r', shiftKey: false }, spanning), null);
-	assert.equal(timelineAnnotationCreateKind({ key: 'r', shiftKey: true }, spanning), null);
+	for (const [input, input2] of [
+		['m', false],
+		['r', false],
+		['r', true],
+	] as const) {
+		assert.equal(timelineAnnotationCreateKind({ key: input, shiftKey: input2 }, spanning), null);
+	}
 	for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
 		assert.equal(timelineAnnotationCreateKind({ ...shiftM, [modifier]: true }, spanning), null, modifier);
 	}

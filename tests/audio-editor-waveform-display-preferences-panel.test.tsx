@@ -23,11 +23,15 @@ test('waveform display preferences show saved values and respect preference writ
 			run={(operation) => operation()}
 			disabled
 		/>);
-		assert.ok(markup.includes(copy.preferencesWaveform));
-		assert.ok(markup.includes(copy.waveformShowRms));
-		assert.ok(markup.includes(copy.waveformRulerFormat));
-		assert.ok(markup.includes(copy.waveformLogarithmicDb));
-		assert.ok(markup.includes(copy.halfWave));
+		for (const property of [
+			'preferencesWaveform',
+			'waveformShowRms',
+			'waveformRulerFormat',
+			'waveformLogarithmicDb',
+			'halfWave',
+		] as const) {
+			assert.ok(markup.includes(copy[property]));
+		}
 		assert.equal([...markup.matchAll(/aria-checked="true"/gu)].length, 2);
 		assert.equal([...markup.matchAll(/aria-disabled="true"/gu)].length, 2);
 		assert.match(markup, /dropdown__trigger[^>]*disabled/u);

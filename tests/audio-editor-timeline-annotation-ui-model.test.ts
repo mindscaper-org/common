@@ -89,12 +89,14 @@ test('annotation keyboard intents keep move, resize, rename, remove, and list na
 	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowLeft', ctrlKey: true }, 48_000), {
 		type: 'move', deltaFrames: -100,
 	});
-	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowRight', shiftKey: true }, 48_000), {
-		type: 'resize', edge: 'end', frame: 201,
-	});
-	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowLeft', shiftKey: true }, 48_000), {
-		type: 'resize', edge: 'end', frame: 199,
-	});
+	for (const [input, expected] of [
+		['ArrowRight', 201],
+		['ArrowLeft', 199],
+	] as const) {
+		assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: input, shiftKey: true }, 48_000), {
+			type: 'resize', edge: 'end', frame: expected,
+		});
+	}
 	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowRight', shiftKey: true, altKey: true }, 48_000), {
 		type: 'resize', edge: 'start', frame: 101,
 	});
@@ -103,9 +105,13 @@ test('annotation keyboard intents keep move, resize, rename, remove, and list na
 	}, 48_000), {
 		type: 'resize', edge: 'start', frame: 199,
 	});
-	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'Enter' }, 48_000), { type: 'rename' });
-	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'Delete' }, 48_000), { type: 'remove' });
-	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: ' ' }, 48_000), { type: 'toggle' });
+	for (const [input, expected] of [
+		['Enter', 'rename'],
+		['Delete', 'remove'],
+		[' ', 'toggle'],
+	] as const) {
+		assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: input }, 48_000), { type: expected });
+	}
 	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowDown' }, 48_000), { type: 'focus', offset: 1 });
 	assert.equal(resolveTimelineAnnotationKeyboardIntent(marker('marker', 1), { key: 'ArrowRight', shiftKey: true }, 48_000), null);
 	assert.deepEqual(resolveTimelineAnnotationKeyboardIntent(item, { key: 'ArrowLeft' }, 48_000, {

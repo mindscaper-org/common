@@ -119,9 +119,9 @@ test('direct output caps reject the stat before container ranges or destination 
 		format: 'mp4',
 		maximumOutputBytes: MP4.byteLength - 1,
 	}, sink.value, { createJobToken: () => TOKEN }), /size warning threshold/u);
-	assert.equal(events.includes('read-output'), false);
-	assert.equal(events.includes('open-sink'), false);
-	assert.equal(events.includes('write-sink'), false);
+	for (const input of ['read-output', 'open-sink', 'write-sink'] as const) {
+		assert.equal(events.includes(input), false);
+	}
 	assert.equal(sink.abortCalls(), 1);
 });
 

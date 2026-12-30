@@ -513,11 +513,15 @@ function assertFrozenPlan(plan: Readonly<{
 	previews: readonly object[];
 }>) {
 	assert.ok(Object.isFrozen(plan));
-	assert.ok(Object.isFrozen(plan.edgeClipIds));
-	assert.ok(Object.isFrozen(plan.neighborClipIds));
-	assert.ok(Object.isFrozen(plan.shiftedClipIds));
-	assert.ok(Object.isFrozen(plan.transforms));
-	assert.ok(Object.isFrozen(plan.previews));
+	for (const property of [
+		'edgeClipIds',
+		'neighborClipIds',
+		'shiftedClipIds',
+		'transforms',
+		'previews',
+	] as const) {
+		assert.ok(Object.isFrozen(plan[property]));
+	}
 	assert.ok(plan.transforms.every(Object.isFrozen));
 	assert.ok(plan.previews.every(Object.isFrozen));
 }

@@ -22,13 +22,17 @@ function badgeValues(markup: string) {
 test('the pitch badge writes semitones the way Audacity does', () => {
 	// GetPitchShiftText formats two decimals and then removes the trailing
 	// zeros, so a whole semitone reads as a bare figure.
-	assert.equal(clipPitchShiftLabel(100), '+1');
-	assert.equal(clipPitchShiftLabel(-100), '-1');
-	assert.equal(clipPitchShiftLabel(250), '+2.5');
-	assert.equal(clipPitchShiftLabel(-250), '-2.5');
-	assert.equal(clipPitchShiftLabel(404), '+4.04');
-	assert.equal(clipPitchShiftLabel(1_200), '+12');
-	assert.equal(clipPitchShiftLabel(-1_200), '-12');
+	for (const [input, expected] of [
+		[100, '+1'],
+		[-100, '-1'],
+		[250, '+2.5'],
+		[-250, '-2.5'],
+		[404, '+4.04'],
+		[1_200, '+12'],
+		[-1_200, '-12'],
+	] as const) {
+		assert.equal(clipPitchShiftLabel(input), expected);
+	}
 	// A shift finer than a cent is not one a clip can store, and rounding it
 	// away must never leave a badge reading a bare sign.
 	assert.equal(clipPitchShiftLabel(0), '');

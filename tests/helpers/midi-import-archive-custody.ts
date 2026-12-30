@@ -54,10 +54,9 @@ export async function midiImportArchiveCustody(context: TestContext, options: Cu
 		const restored = recipient.controller.project;
 		assert.ok(validateSoundscaperProject(restored));
 		assert.equal(restored.sources.length, project.sources.length);
-		assert.deepEqual(restored.sources, project.sources);
-		assert.deepEqual(restored.clips, project.clips);
-		assert.deepEqual(restored.tracks, project.tracks);
-		assert.deepEqual(restored.tempo, project.tempo);
+		for (const property of ['sources', 'clips', 'tracks', 'tempo'] as const) {
+			assert.deepEqual(restored[property], project[property]);
+		}
 		for (const source of restored.sources) {
 			assert.ok(source.kind === 'audio');
 			const expected = originalPcm.get(source.id); assert.ok(expected);

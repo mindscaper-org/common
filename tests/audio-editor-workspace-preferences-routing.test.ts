@@ -9,10 +9,9 @@ import {
 
 test('Preferences opens on General the way Audacity does', () => {
 	assert.equal(workspacePreferencesPage(undefined), 'general');
-	assert.equal(workspacePreferencesPage('general'), 'general');
-	assert.equal(workspacePreferencesPage('nonsense'), 'general');
-	assert.equal(workspacePreferencesPage('sound-activation'), 'general');
-	assert.equal(workspacePreferencesPage('media'), 'general');
+	for (const input of ['general', 'nonsense', 'sound-activation', 'media'] as const) {
+		assert.equal(workspacePreferencesPage(input), 'general');
+	}
 });
 
 test('every preference page is reachable on both hosts', () => {
@@ -25,8 +24,12 @@ test('every preference page is reachable on both hosts', () => {
 });
 
 test('preference aliases remain stable', () => {
-	assert.equal(workspacePreferencesPage('snap'), 'editing');
-	assert.equal(workspacePreferencesPage('waveform'), 'track-display');
-	assert.equal(workspacePreferencesPage('spectrogram'), 'track-display');
-	assert.equal(workspacePreferencesPage('panels'), 'workspace');
+	for (const [input, expected] of [
+		['snap', 'editing'],
+		['waveform', 'track-display'],
+		['spectrogram', 'track-display'],
+		['panels', 'workspace'],
+	] as const) {
+		assert.equal(workspacePreferencesPage(input), expected);
+	}
 });

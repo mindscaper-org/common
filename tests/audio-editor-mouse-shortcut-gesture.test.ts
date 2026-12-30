@@ -46,10 +46,10 @@ test('simultaneous extra buttons finish independently', () => {
 	const gesture = createMouseShortcutGesture();
 	gesture.claim(3);
 	gesture.claim(4);
-	assert.equal(gesture.release(releaseEvent(3)), true);
-	assert.equal(gesture.auxiliaryClick(releaseEvent(3)), true);
-	assert.equal(gesture.release(releaseEvent(4)), true);
-	assert.equal(gesture.auxiliaryClick(releaseEvent(4)), true);
+	for (const input of [3, 4] as const) {
+		assert.equal(gesture.release(releaseEvent(input)), true);
+		assert.equal(gesture.auxiliaryClick(releaseEvent(input)), true);
+	}
 	assert.equal(gesture.release(releaseEvent(3)), false);
 	assert.equal(gesture.release(releaseEvent(4)), false);
 });

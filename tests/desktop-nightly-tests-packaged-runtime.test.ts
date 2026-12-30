@@ -75,16 +75,20 @@ test('packaged-runtime metrics run through the bundled Playwright driver', () =>
 		plan.env.SOUNDSCAPER_PACKAGED_PRODUCT_ROOT,
 		'/opt/Soundscaper Tests/resources/nightly-tests/products',
 	);
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_PLATFORM, 'linux');
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_ARCH, 'x64');
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DRIVER_VERSION, '555.42.02');
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID, '10de:2204');
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_POWER_MODE, 'maximum-performance-ac');
-	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_DISPLAY_MODE, '1920x1080@60Hz-100pct');
-	assert.equal(plan.env.GITHUB_ACTIONS, 'false');
-	assert.equal(plan.env.SOUNDSCAPER_M3_LONGFORM_BENCHMARK, '1');
-	assert.equal(plan.env.SOUNDSCAPER_M3_OBSERVED_ENVIRONMENT_ID, 'packaged-runtime-linux-x64');
-	assert.equal(plan.env.SOUNDSCAPER_M1_OBSERVED_ENVIRONMENT_ID, 'packaged-runtime-linux-x64');
+	for (const [property, expected] of [
+		['SOUNDSCAPER_PACKAGED_RUNTIME_PLATFORM', 'linux'],
+		['SOUNDSCAPER_PACKAGED_RUNTIME_ARCH', 'x64'],
+		['SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DRIVER_VERSION', '555.42.02'],
+		['SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID', '10de:2204'],
+		['SOUNDSCAPER_PACKAGED_RUNTIME_POWER_MODE', 'maximum-performance-ac'],
+		['SOUNDSCAPER_PACKAGED_RUNTIME_DISPLAY_MODE', '1920x1080@60Hz-100pct'],
+		['GITHUB_ACTIONS', 'false'],
+		['SOUNDSCAPER_M3_LONGFORM_BENCHMARK', '1'],
+		['SOUNDSCAPER_M3_OBSERVED_ENVIRONMENT_ID', 'packaged-runtime-linux-x64'],
+		['SOUNDSCAPER_M1_OBSERVED_ENVIRONMENT_ID', 'packaged-runtime-linux-x64'],
+	] as const) {
+		assert.equal(plan.env[property], expected);
+	}
 });
 
 test('packaged-runtime diagnostics do not invent host metadata when none is supplied', () => {
@@ -98,10 +102,14 @@ test('packaged-runtime diagnostics do not invent host metadata when none is supp
 		environment: { PATH: '/usr/bin' },
 	});
 
-	assert.equal('SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DRIVER_VERSION' in plan.env, false);
-	assert.equal('SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID' in plan.env, false);
-	assert.equal('SOUNDSCAPER_PACKAGED_RUNTIME_POWER_MODE' in plan.env, false);
-	assert.equal('SOUNDSCAPER_PACKAGED_RUNTIME_DISPLAY_MODE' in plan.env, false);
+	for (const input of [
+		'SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DRIVER_VERSION',
+		'SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID',
+		'SOUNDSCAPER_PACKAGED_RUNTIME_POWER_MODE',
+		'SOUNDSCAPER_PACKAGED_RUNTIME_DISPLAY_MODE',
+	] as const) {
+		assert.equal(input in plan.env, false);
+	}
 });
 
 test('packaged-runtime diagnostics allow partial best-effort host metadata', () => {

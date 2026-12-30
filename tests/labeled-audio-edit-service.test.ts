@@ -93,10 +93,14 @@ function deleteCommand(committed: unknown) {
 }
 
 test('the labelled action names are recognised and nothing else is', () => {
-	assert.equal(isLabeledAudioEditAction('labeled-cut'), true);
-	assert.equal(isLabeledAudioEditAction('labeled-disjoin'), true);
-	assert.equal(isLabeledAudioEditAction('cut'), false);
-	assert.equal(isLabeledAudioEditAction('labeled'), false);
+	for (const [input, expected] of [
+		['labeled-cut', true],
+		['labeled-disjoin', true],
+		['cut', false],
+		['labeled', false],
+	] as const) {
+		assert.equal(isLabeledAudioEditAction(input), expected);
+	}
 });
 
 test('cut copies the labelled regions and then closes the gap they leave', () => {

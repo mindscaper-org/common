@@ -6,12 +6,16 @@ import { authoredClipPropertyInput } from './browser/helpers/authored-clip-prope
 const clock = { upstreamNumber: true, projectSampleRate: 48_000, sourceSampleRate: 44_100 };
 
 test('authored source trims retain their own clock beside project duration and fades', () => {
-	assert.equal(authoredClipPropertyInput('sourceInFrame', 4_410, clock), 0.1);
-	assert.equal(authoredClipPropertyInput('sourceStartFrame', 4_410, clock), 0.1);
-	assert.equal(authoredClipPropertyInput('startFrame', 4_410, clock), 0.091875);
-	assert.equal(authoredClipPropertyInput('durationFrame', 43_201, clock), 0.9000208333333334);
-	assert.equal(authoredClipPropertyInput('fadeInFrame', 600, clock), 0.0125);
-	assert.equal(authoredClipPropertyInput('fadeOutFrames', 1_800, clock), 0.0375);
+	for (const [input, input2, expected] of [
+		['sourceInFrame', 4_410, 0.1],
+		['sourceStartFrame', 4_410, 0.1],
+		['startFrame', 4_410, 0.091875],
+		['durationFrame', 43_201, 0.9000208333333334],
+		['fadeInFrame', 600, 0.0125],
+		['fadeOutFrames', 1_800, 0.0375],
+	] as const) {
+		assert.equal(authoredClipPropertyInput(input, input2, clock), expected);
+	}
 });
 test('cents and speed ratio retain independent literal display meanings', () => {
 	assert.equal(authoredClipPropertyInput('pitchCents', 300, clock), 3);

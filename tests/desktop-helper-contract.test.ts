@@ -133,10 +133,14 @@ test('helper contract v1 negotiates closed job families and kind-correlated main
 	assert.equal(hello.type, 'hello');
 	assert.deepEqual(hello.type === 'hello' ? hello.kinds : null, ['audio-device', 'plugin-host']);
 	assert.equal(helperJobGrantInputBytes('probe-video-source', VALID_JOB.grant), 1_024);
-	assert.equal(helperJobGrantInputBytes('audio-device', VALID_FUTURE_JOBS[0].grant), 0);
-	assert.equal(helperJobGrantInputBytes('plugin-scan', VALID_FUTURE_JOBS[1].grant), 0);
-	assert.equal(helperJobGrantInputBytes('plugin-host', VALID_FUTURE_JOBS[2].grant), 4_096);
-	assert.equal(helperJobGrantInputBytes('plugin-analyze', VALID_FUTURE_JOBS[3].grant), 8_192);
+	for (const [input, input2, expected] of [
+		['audio-device', 0, 0],
+		['plugin-scan', 1, 0],
+		['plugin-host', 2, 4_096],
+		['plugin-analyze', 3, 8_192],
+	] as const) {
+		assert.equal(helperJobGrantInputBytes(input, VALID_FUTURE_JOBS[input2].grant), expected);
+	}
 	assert.throws(() => validateHelperHostMessage({ ...VALID_JOB, jobContractVersion: 2 }),
 		(error: unknown) => error instanceof HelperContractViolationError && error.code === 'unsupported-version');
 	const withoutSubcontract = { ...VALID_JOB } as Record<string, unknown>;
@@ -366,9 +370,9 @@ test('helper resource policy is lower-only against the hard limits', () => {
 		HELPER_JOB_DURATION_HARD_LIMITS['plugin-scan'],
 	);
 	assert.ok(HELPER_JOB_DURATION_HARD_LIMITS['plugin-scan'] >= 30 * 60_000);
-	assert.equal(HELPER_JOB_DURATION_HARD_LIMITS['audio-device'], 24 * 60 * 60_000);
-	assert.equal(HELPER_JOB_DURATION_HARD_LIMITS['plugin-host'], 24 * 60 * 60_000);
-	assert.equal(HELPER_JOB_DURATION_HARD_LIMITS['plugin-analyze'], 24 * 60 * 60_000);
+	for (const property of ['audio-device', 'plugin-host', 'plugin-analyze'] as const) {
+		assert.equal(HELPER_JOB_DURATION_HARD_LIMITS[property], 24 * 60 * 60_000);
+	}
 	assert.throws(() => normalizeHelperResourcePolicy({
 		maximumJobDurationMs: HELPER_JOB_DURATION_HARD_LIMITS['probe-video-source'] + 1,
 	}, 'probe-video-source'), RangeError);

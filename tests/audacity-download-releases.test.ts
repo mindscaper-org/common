@@ -75,9 +75,9 @@ test('independent release lookups keep committed fallbacks when Soundscaper is e
 		if (String(url).includes('raw.githubusercontent.com')) return Promise.reject('upstream unavailable');
 		return Response.json([]);
 	});
-	assert.ok(releases.soundscaper.assets.length > 0);
-	assert.ok(releases.audacity4.assets.length > 0);
-	assert.ok(releases.audacity3.assets.length > 0);
+	for (const property of ['soundscaper', 'audacity4', 'audacity3'] as const) {
+		assert.ok(releases[property].assets.length > 0);
+	}
 	assert.deepEqual(warnings.map(message => JSON.parse(message) as unknown), [
 		{ event: 'audacity_download_fallback', product: 'soundscaper', reason: 'No Soundscaper release candidate.' },
 		{ event: 'audacity_download_fallback', product: 'audacity4', reason: 'upstream unavailable' },

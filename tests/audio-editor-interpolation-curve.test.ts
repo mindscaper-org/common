@@ -63,9 +63,13 @@ test('fixed smoothstep eased evaluation is continuous and uses exact rational an
 		segments: [{ kind: 'eased' }, { kind: 'linear' }],
 	});
 
-	assert.equal(evaluateInterpolationCurve(curve, rational(3, 2)), -2);
-	assert.equal(evaluateInterpolationCurve(curve, rational(5, 2)), 2);
-	assert.equal(evaluateInterpolationCurve(curve, rational(7, 2)), 6);
+	for (const [input, expected] of [
+		[3, -2],
+		[5, 2],
+		[7, 6],
+	] as const) {
+		assert.equal(evaluateInterpolationCurve(curve, rational(input, 2)), expected);
+	}
 	assert.ok(Math.abs(evaluateInterpolationCurve(curve, rational(3_500_001, 1_000_000)) - 6.000002) < 1e-12);
 });
 

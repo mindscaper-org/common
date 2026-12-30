@@ -191,9 +191,9 @@ test('pending recovery inspects before open mutations and resumes them in author
 
 	const inspection = fixture.events.indexOf('inspect-recovery:pending-project');
 	assert.ok(inspection < fixture.events.indexOf('load-routing:pending-project'));
-	assert.equal(fixture.events.includes('record-opened:pending-project'), false);
-	assert.equal(fixture.events.includes('save-project:pending-project'), false);
-	assert.equal(fixture.events.includes('gc'), false);
+	for (const input of ['record-opened:pending-project', 'save-project:pending-project', 'gc'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 	assert.deepEqual(fixture.events.filter((event) => event.startsWith('defer:')), [
 		'defer:record', 'defer:save', 'defer:gc',
 	]);

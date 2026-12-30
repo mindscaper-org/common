@@ -149,9 +149,13 @@ test('zoom fitting, viewport changes, and auto-fit state stay within project bou
 	assert.equal(fixture.service.updateZoom('in', undefined, 0.5), 2_000);
 	assert.equal(fixture.service.updateZoom('out', undefined, Number.NaN), 1_000);
 
-	assert.equal(fixture.service.setTimelineViewportWidth(800), 800);
-	assert.equal(fixture.service.setTimelineViewportWidth(800), 800);
-	assert.equal(fixture.service.setTimelineViewportWidth(-1), 0);
+	for (const [input, expected] of [
+		[800, 800],
+		[800, 800],
+		[-1, 0],
+	] as const) {
+		assert.equal(fixture.service.setTimelineViewportWidth(input), expected);
+	}
 	assert.equal(fixture.service.setAutoFitTrackHeight(1), true);
 	assert.equal(fixture.service.setAutoFitTrackHeight(0), false);
 	assert.ok(fixture.projectPublishes() >= 7);

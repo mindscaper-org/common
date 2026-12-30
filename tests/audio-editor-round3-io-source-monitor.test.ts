@@ -63,13 +63,21 @@ test('stepping a VFR source never renders a neighboring source ordinal', () => {
 test('a paused media clock reads back through actual VFR boundaries', () => {
 	const { service, cleanup } = monitor();
 	try {
-		assert.equal(service.seekMediaTime(0.029).positionFrame, 0);
-		assert.equal(service.seekMediaTime(0.03).positionFrame, 1);
-		assert.equal(service.seekMediaTime(0.2225).positionFrame, 2);
+		for (const [input, expected] of [
+			[0.029, 0],
+			[0.03, 1],
+			[0.2225, 2],
+		] as const) {
+			assert.equal(service.seekMediaTime(input).positionFrame, expected);
+		}
 		assert.equal(service.markIn().markIn, 2);
-		assert.equal(service.seekMediaTime(0.245).positionFrame, 3);
-		assert.equal(service.seekMediaTime(0.88).positionFrame, 7);
-		assert.equal(service.seekMediaTime(1).positionFrame, 7);
-		assert.equal(service.seekMediaTime(-1).positionFrame, 0);
+		for (const [input, expected] of [
+			[0.245, 3],
+			[0.88, 7],
+			[1, 7],
+			[-1, 0],
+		] as const) {
+			assert.equal(service.seekMediaTime(input).positionFrame, expected);
+		}
 	} finally { cleanup(); }
 });

@@ -138,9 +138,9 @@ test('cut preview prepares the selected gap without editing the document or its 
 	assert.deepEqual(previews, [{ startFrame: 10, endFrame: 30, trackIds: ['track'] }]);
 	assert.equal(fixture.calls.begins.length, 1);
 	assert.deepEqual(fixture.project(), before);
-	assert.deepEqual(fixture.calls.commits, []);
-	assert.deepEqual(fixture.calls.selections, []);
-	assert.deepEqual(fixture.calls.loops, []);
+	for (const property of ['commits', 'selections', 'loops'] as const) {
+		assert.deepEqual(fixture.calls[property], []);
+	}
 });
 
 test('cut preview requires a nonempty time selection and refuses recording', async () => {

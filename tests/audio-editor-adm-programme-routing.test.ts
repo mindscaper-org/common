@@ -329,9 +329,13 @@ test('ordinary projects retain the direct master mix path', () => {
 		},
 		{ metering: false },
 	);
-	assert.equal(context.created.some((node) => node.kind === 'channel-merger'), false);
-	assert.equal(context.created.some((node) => node.kind === 'channel-splitter'), false);
-	assert.equal(context.created.some((node) => node.kind === 'stereo-panner'), true);
+	for (const [input, expected] of [
+		['channel-merger', false],
+		['channel-splitter', false],
+		['stereo-panner', true],
+	] as const) {
+		assert.equal(context.created.some((node) => node.kind === input), expected);
+	}
 	assert.ok(context.destination.incoming.length > 0);
 });
 

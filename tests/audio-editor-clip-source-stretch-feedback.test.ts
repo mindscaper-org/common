@@ -25,9 +25,13 @@ test('drag feedback reports the speed of both neighboring source segments at the
 });
 
 test('marker feedback clamps a drag between its adjacent markers without changing its sample', () => {
-	assert.equal(clipSourceStretchFeedback(project, clip, source, 1, 0)?.displayFrame, 48_001);
-	assert.equal(clipSourceStretchFeedback(project, clip, source, 1, 200_000)?.displayFrame, 143_999);
-	assert.equal(clipSourceStretchFeedback(project, clip, source, 1, 200_000)?.sourceFrame, 48_000);
+	for (const [input, property, expected] of [
+		[0, 'displayFrame', 48_001],
+		[200_000, 'displayFrame', 143_999],
+		[200_000, 'sourceFrame', 48_000],
+	] as const) {
+		assert.equal(clipSourceStretchFeedback(project, clip, source, 1, input)?.[property], expected);
+	}
 });
 
 test('musical markers measure each neighboring speed through its actual project tempo', () => {

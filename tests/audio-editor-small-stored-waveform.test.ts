@@ -34,12 +34,16 @@ test('tiny stored sources retain exact stereo peaks without starting a worker pe
 	assert.equal(peaks.channelCount, 2);
 	assert.ok(peaks.levels.length > 0);
 	for (const level of peaks.levels) {
-		assert.deepEqual([...level.channels[0].minimums], [-.5]);
-		assert.deepEqual([...level.channels[0].maximums], [.5]);
-		assert.deepEqual([...level.channels[0].rms], [.5]);
-		assert.deepEqual([...level.channels[1].minimums], [-1]);
-		assert.deepEqual([...level.channels[1].maximums], [1]);
-		assert.deepEqual([...level.channels[1].rms], [1]);
+		for (const [input, property, expected] of [
+			[0, 'minimums', -.5],
+			[0, 'maximums', .5],
+			[0, 'rms', .5],
+			[1, 'minimums', -1],
+			[1, 'maximums', 1],
+			[1, 'rms', 1],
+		] as const) {
+			assert.deepEqual([...level.channels[input][property]], [expected]);
+		}
 	}
 	assert.deepEqual(channels.map(channel => [...channel]), [[-.5, .5], [1, -1]]);
 	assert.equal(starts(), 0);

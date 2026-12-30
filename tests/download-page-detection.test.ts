@@ -62,9 +62,9 @@ for (const [name, headers, visible] of cases) {
 test('download pages request architecture hints and vary on the browser information used', async () => {
 	const response = await page();
 	for (const name of ['Sec-CH-UA-Arch', 'Sec-CH-UA-Bitness']) {
-		assert.ok(response.headers.get('accept-ch')?.includes(name));
-		assert.ok(response.headers.get('critical-ch')?.includes(name));
-		assert.ok(response.headers.get('vary')?.includes(name));
+		for (const input of ['accept-ch', 'critical-ch', 'vary'] as const) {
+			assert.ok(response.headers.get(input)?.includes(name));
+		}
 	}
 	assert.ok(response.headers.get('vary')?.includes('User-Agent'));
 });

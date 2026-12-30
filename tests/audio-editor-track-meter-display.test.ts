@@ -20,10 +20,14 @@ void test('track meters compare displayed levels and clipping while ignoring oth
 });
 
 void test('display comparison retains independent production channel levels and full-scale clipping', () => {
-	assert.equal(sameTrackMeterDisplay(stripMeter([0.8, 0]), stripMeter([0.8, 0.1])), false);
-	assert.equal(sameTrackMeterDisplay(stripMeter([0.8, 0.1]), stripMeter([0.8, 0])), false);
-	assert.equal(sameTrackMeterDisplay(stripMeter([0.99, 0]), stripMeter([1, 0])), false);
-	assert.equal(sameTrackMeterDisplay(stripMeter([0, 0.99]), stripMeter([0, 1])), false);
+	for (const [input, input2, input3, input4] of [
+		[0.8, 0, 0.8, 0.1],
+		[0.8, 0.1, 0.8, 0],
+		[0.99, 0, 1, 0],
+		[0, 0.99, 0, 1],
+	] as const) {
+		assert.equal(sameTrackMeterDisplay(stripMeter([input, input2]), stripMeter([input3, input4])), false);
+	}
 	const left = stripMeter([0.8, 0.2]);
 	const right = { ...left, sequence: 2, correlation: 0.5,
 		channels: left.channels.map(channel => ({ ...channel, rms: 0.001 })) };

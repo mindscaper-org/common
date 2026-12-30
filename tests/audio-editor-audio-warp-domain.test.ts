@@ -33,10 +33,13 @@ test('normalizes and evaluates the existing audio warp breakpoint wire', () => {
 	assert.deepEqual(map.points[0], {
 		outer: { num: 0, den: 1 }, source: { num: 100, den: 1 }, mode: 'forward',
 	});
-	assert.deepEqual(evaluateAudioWarpMap(map, 3), { num: 140, den: 1 });
-	assert.deepEqual(evaluateAudioWarpMapAtSource(map, 140), { num: 3, den: 1 });
-	assert.deepEqual(evaluateAudioWarpMap(map, -1), { num: 100, den: 1 });
-	assert.deepEqual(evaluateAudioWarpMapAtSource(map, 999), { num: 5, den: 1 });
+	for (const [input, expected, input2, expected2] of [
+		[3, 140, 140, 3],
+		[-1, 100, 999, 5],
+	] as const) {
+		assert.deepEqual(evaluateAudioWarpMap(map, input), { num: expected, den: 1 });
+		assert.deepEqual(evaluateAudioWarpMapAtSource(map, input2), { num: expected2, den: 1 });
+	}
 });
 
 test('strict normalization rejects wrong features, open records, invalid modes, and inversions', () => {

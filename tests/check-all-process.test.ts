@@ -14,11 +14,15 @@ const root = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 
 test('check-all caps the whole scope at 8 GiB, disables swap and preserves literal arguments', () => {
 	const args = limitedProcessArguments(root, 'example.scope', ['-e', 'console.log("$HOME")']);
-	assert.ok(args.includes('--property=MemoryMax=8589934592'));
-	assert.ok(args.includes('--property=MemorySwapMax=0'));
-	assert.ok(args.includes('--scope'));
-	assert.ok(args.includes('--user'));
-	assert.ok(args.includes('--expand-environment=no'));
+	for (const input of [
+		'--property=MemoryMax=8589934592',
+		'--property=MemorySwapMax=0',
+		'--scope',
+		'--user',
+		'--expand-environment=no',
+	] as const) {
+		assert.ok(args.includes(input));
+	}
 	assert.equal(args.at(-1), 'console.log("$HOME")');
 });
 

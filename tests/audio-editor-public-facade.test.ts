@@ -33,10 +33,14 @@ test('public editor facade exposes intentional controller, model, protocol, and 
 	]) {
 		assert.equal(typeof editor[name as keyof typeof editor] !== 'undefined', true, name);
 	}
-	assert.equal('createAiffStreamEncoder' in editor, false);
-	assert.equal('applyAudacityEffectAsync' in editor, false);
-	assert.equal('createAudioEditorProjectV5' in editor, false);
-	assert.equal('createAudioEditorProjectV12' in editor, false);
+	for (const input of [
+		'createAiffStreamEncoder',
+		'applyAudacityEffectAsync',
+		'createAudioEditorProjectV5',
+		'createAudioEditorProjectV12',
+	] as const) {
+		assert.equal(input in editor, false);
+	}
 });
 
 test('public project validation accepts only the exact current shared schema', () => {

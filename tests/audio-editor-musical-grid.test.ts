@@ -17,12 +17,16 @@ const SIGNATURE_MAP = {
 };
 
 test('bar coordinates stay exact across bar-anchored signature changes', () => {
-	assert.deepEqual(barStartBeat(-1, SIGNATURE_MAP), { num: -4, den: 1 });
-	assert.deepEqual(barStartBeat(0, SIGNATURE_MAP), { num: 0, den: 1 });
-	assert.deepEqual(barStartBeat(1, SIGNATURE_MAP), { num: 4, den: 1 });
-	assert.deepEqual(barStartBeat(2, SIGNATURE_MAP), { num: 8, den: 1 });
-	assert.deepEqual(barStartBeat(3, SIGNATURE_MAP), { num: 23, den: 2 });
-	assert.deepEqual(barStartBeat(4, SIGNATURE_MAP), { num: 15, den: 1 });
+	for (const [input, expected, expected2] of [
+		[-1, -4, 1],
+		[0, 0, 1],
+		[1, 4, 1],
+		[2, 8, 1],
+		[3, 23, 2],
+		[4, 15, 1],
+	] as const) {
+		assert.deepEqual(barStartBeat(input, SIGNATURE_MAP), { num: expected, den: expected2 });
+	}
 });
 
 test('bar lookup encloses exact beats on either side of a signature event', () => {

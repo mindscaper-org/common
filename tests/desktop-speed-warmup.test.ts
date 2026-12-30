@@ -65,11 +65,15 @@ test('desktop speed selects ordinary dynamic features and keeps AI entry modules
 		'assets/mediabunny-hash.js',
 	]);
 	assert.deepEqual(plan.stylesheets, ['assets/ExportDialog-hash.css']);
-	assert.ok(plan.excludedAi.includes('src/common/editor/ui/dialogs/LocalAssistanceDialogSurface.tsx'));
-	assert.ok(plan.excludedAi.includes('src/common/editor/ui/dialogs/LocalModelManagerDialog.tsx'));
-	assert.ok(plan.excludedAi.includes('src/common/editor/ui/dialogs/TextToSpeechDialogSurface.tsx'));
-	assert.ok(plan.excludedAi.includes('src/common/editor/ui/dialogs/DesktopMcpDialog.tsx'));
-	assert.ok(plan.excludedAi.includes('src/common/editor/controller/assistance/internal/local-assistance-runtime.ts'));
+	for (const input of [
+		'src/common/editor/ui/dialogs/LocalAssistanceDialogSurface.tsx',
+		'src/common/editor/ui/dialogs/LocalModelManagerDialog.tsx',
+		'src/common/editor/ui/dialogs/TextToSpeechDialogSurface.tsx',
+		'src/common/editor/ui/dialogs/DesktopMcpDialog.tsx',
+		'src/common/editor/controller/assistance/internal/local-assistance-runtime.ts',
+	] as const) {
+		assert.ok(plan.excludedAi.includes(input));
+	}
 	assert.deepEqual(plan.excludedWorkers, ['src/common/editor/native-device-io-worklet.js?worker&url']);
 	assert.deepEqual(plan.excludedTranslations, ['src/common/i18n/translations/fr.json']);
 });

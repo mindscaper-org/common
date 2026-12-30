@@ -219,9 +219,9 @@ test('the bundle plugin only substitutes lazy imports from the generated catalog
 	const plugin = createTranslationCatalogBundlePlugin();
 	const importer = fileURLToPath(new URL('../src/common/i18n/translations/index.js', import.meta.url));
 	assert.equal(plugin.resolveId('./hi.json', '/workspace/another/index.js'), null);
-	assert.equal(plugin.resolveId('../hi.json', importer), null);
-	assert.equal(plugin.resolveId('./hi.json?raw', importer), null);
-	assert.equal(plugin.resolveId('scape:translation-locale-text:unregistered', importer), null);
+	for (const input of ['../hi.json', './hi.json?raw', 'scape:translation-locale-text:unregistered'] as const) {
+		assert.equal(plugin.resolveId(input, importer), null);
+	}
 	assert.equal(await plugin.load.call({ addWatchFile() {} }, '\0unrelated'), null);
 	const id = plugin.resolveId('./hi.json', importer);
 	assert.equal(typeof id, 'string');

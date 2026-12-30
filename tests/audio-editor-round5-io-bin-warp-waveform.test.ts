@@ -22,9 +22,13 @@ test('bin warp columns retain musical tempo authority and unavailable media draw
 	const samples = createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5);
 	const visual = { buffer: { length: 16, numberOfChannels: 1, getChannelData: () => samples } };
 	const ranges = projectBinPeakRanges(visual, owned, 16, project);
-	assert.deepEqual(ranges[3], { minimum: 0, maximum: 0 });
-	assert.deepEqual(ranges[4], { minimum: 0, maximum: 0 });
-	assert.deepEqual(ranges[8], { minimum: 0.5, maximum: 0.5 });
+	for (const [input, expected] of [
+		[3, 0],
+		[4, 0],
+		[8, 0.5],
+	] as const) {
+		assert.deepEqual(ranges[input], { minimum: expected, maximum: expected });
+	}
 	assert.deepEqual(projectBinPeakRanges({}, owned, 16, project), []);
 });
 
@@ -47,10 +51,14 @@ for (const cached of [false, true]) {
 			channels: [{ minimums: samples, maximums: samples }] }] } }
 			: { buffer: { length: samples.length, numberOfChannels: 1, getChannelData: () => samples } };
 		const ranges = projectBinPeakRanges(visual, { ...clip, binItemId: clip.binItemId ?? undefined }, 16, project);
-		assert.deepEqual(ranges[3], { minimum: 0, maximum: 0 });
-		assert.deepEqual(ranges[4], { minimum: 0, maximum: 0 });
-		assert.deepEqual(ranges[0], { minimum: 0.5, maximum: 0.5 });
-		assert.deepEqual(ranges[8], { minimum: 0.5, maximum: 0.5 });
+		for (const [input, expected] of [
+			[3, 0],
+			[4, 0],
+			[0, 0.5],
+			[8, 0.5],
+		] as const) {
+			assert.deepEqual(ranges[input], { minimum: expected, maximum: expected });
+		}
 		assert.deepEqual(projectBinPeakRanges(visual, { ...clip, binItemId: clip.binItemId ?? undefined }, 1, project),
 			[{ minimum: 0, maximum: 0.5 }]);
 		assert.deepEqual(project, original);

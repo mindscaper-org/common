@@ -32,15 +32,19 @@ test('the packaged metrics plan is Chromium-only, single-worker, and no-retry', 
 		'/opt/Soundscaper Tests/resources/nightly-tests/config/playwright/playwright.nightly-metrics.config.mjs',
 	]);
 	assert.equal(plan.logFile, '/tmp/Soundscaper-playwright-run/metrics/console.log');
-	assert.equal(plan.env.GITHUB_ACTIONS, 'false');
-	assert.equal(plan.env.SOUNDSCAPER_M4_PRODUCTION_PARITY, '1');
-	assert.equal(plan.env.SOUNDSCAPER_M4B2_KEYFRAME_PARITY, '1');
-	assert.equal(plan.env.SOUNDSCAPER_M3_LONGFORM_BENCHMARK, '1');
-	assert.equal(plan.env.SOUNDSCAPER_M3_OBSERVED_ENVIRONMENT_ID, 'local-runtime-diagnostics');
-	assert.equal(plan.env.SOUNDSCAPER_M1_OBSERVED_ENVIRONMENT_ID, 'local-runtime-diagnostics');
-	assert.equal(plan.env.SOUNDSCAPER_VIDEO_PREVIEW_BENCHMARK, '1');
-	assert.equal(plan.env.AUDIO_EDITOR_FFMPEG_BROWSER, '1');
-	assert.equal(plan.env.SOUNDSCAPER_M4_OBSERVED_ENVIRONMENT_ID, 'local-runtime-diagnostics');
+	for (const [property, expected] of [
+		['GITHUB_ACTIONS', 'false'],
+		['SOUNDSCAPER_M4_PRODUCTION_PARITY', '1'],
+		['SOUNDSCAPER_M4B2_KEYFRAME_PARITY', '1'],
+		['SOUNDSCAPER_M3_LONGFORM_BENCHMARK', '1'],
+		['SOUNDSCAPER_M3_OBSERVED_ENVIRONMENT_ID', 'local-runtime-diagnostics'],
+		['SOUNDSCAPER_M1_OBSERVED_ENVIRONMENT_ID', 'local-runtime-diagnostics'],
+		['SOUNDSCAPER_VIDEO_PREVIEW_BENCHMARK', '1'],
+		['AUDIO_EDITOR_FFMPEG_BROWSER', '1'],
+		['SOUNDSCAPER_M4_OBSERVED_ENVIRONMENT_ID', 'local-runtime-diagnostics'],
+	] as const) {
+		assert.equal(plan.env[property], expected);
+	}
 	assert.deepEqual(environment, { PATH: '/usr/bin', GITHUB_ACTIONS: 'true' });
 });
 

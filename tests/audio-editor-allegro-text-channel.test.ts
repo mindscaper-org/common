@@ -56,9 +56,13 @@ test('ordinary raw MIDI channel prefixes remain retained through file import and
 
 test('native SysEx, sequencer-specific and key-signature conversion keeps its existing channel policy', () => {
 	const parsed = parseAllegroFile(`T0 -tempor:120\nT0 V2 -sysexs:"f07d01f7"\nT0 V2 -sqspecifics:"01ab"\nT0 -keysigi:1 -modea:'major'\n${note}`);
-	assert.ok(parsed.tracks[0]?.events?.some(event => event.status === 240));
-	assert.ok(parsed.tracks[0]?.events?.some(event => event.metaType === 127));
-	assert.ok(parsed.tracks[0]?.events?.some(event => event.metaType === 89));
+	for (const [property, input] of [
+		['status', 240],
+		['metaType', 127],
+		['metaType', 89],
+	] as const) {
+		assert.ok(parsed.tracks[0]?.events?.some(event => event[property] === input));
+	}
 });
 
 async function imported(fixture: ReturnType<typeof midiServiceFixture>, file: File) {

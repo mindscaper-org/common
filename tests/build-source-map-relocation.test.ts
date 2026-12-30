@@ -22,9 +22,13 @@ after(() => {
 });
 
 test('only a build that was asked for maps emits them', () => {
-	assert.equal(buildSourceMapsRequested({ SCAPE_BUILD_SOURCE_MAPS: '1' }), true);
-	assert.equal(buildSourceMapsRequested({ SCAPE_BUILD_SOURCE_MAPS: '0' }), false);
-	assert.equal(buildSourceMapsRequested({ SCAPE_BUILD_SOURCE_MAPS: '' }), false);
+	for (const [input, expected] of [
+		['1', true],
+		['0', false],
+		['', false],
+	] as const) {
+		assert.equal(buildSourceMapsRequested({ SCAPE_BUILD_SOURCE_MAPS: input }), expected);
+	}
 	assert.equal(buildSourceMapsRequested({}), false);
 });
 

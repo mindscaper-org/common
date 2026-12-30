@@ -11,11 +11,15 @@ test('safe integer bounds are inclusive and retain signed zero', () => {
 	assert.equal(isSafeIntegerInRange(1, 1), true);
 	assert.equal(isSafeIntegerInRange(-0, undefined, 0), true);
 	assert.equal(isSafeIntegerInRange(1, undefined, 0), false);
-	assert.equal(isSafeIntegerInRange(-3, -3, 5), true);
-	assert.equal(isSafeIntegerInRange(5, -3, 5), true);
-	assert.equal(isSafeIntegerInRange(-4, -3, 5), false);
-	assert.equal(isSafeIntegerInRange(6, -3, 5), false);
-	assert.equal(isSafeIntegerInRange(0, 1, -1), false);
+	for (const [input, input2, input3, expected] of [
+		[-3, -3, 5, true],
+		[5, -3, 5, true],
+		[-4, -3, 5, false],
+		[6, -3, 5, false],
+		[0, 1, -1, false],
+	] as const) {
+		assert.equal(isSafeIntegerInRange(input, input2, input3), expected);
+	}
 });
 
 test('safe integer bounds reject unsafe, fractional, and coercible values', () => {

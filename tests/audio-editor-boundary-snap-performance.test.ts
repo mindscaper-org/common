@@ -29,9 +29,13 @@ void test('loop snapping keeps offset, internal-only boundaries, exclusions and 
 	const project = { clips: [clip], tracks: [{ id: 'track', clipIds: [clip.id] }] };
 	const index = createBoundarySnapIndex(project);
 	const input = { project, index, currentTrackId: 'track', pixelsPerSecond: 1_000, sampleRate: 1_000 };
-	assert.deepEqual(resolveBoundarySnap({ ...input, frame: 182 }), { frame: 180, snapped: true });
-	assert.deepEqual(resolveBoundarySnap({ ...input, frame: 82 }), { frame: 82, snapped: false });
-	assert.deepEqual(resolveBoundarySnap({ ...input, frame: 482 }), { frame: 482, snapped: false });
+	for (const [input2, expected, expected2] of [
+		[182, 180, true],
+		[82, 82, false],
+		[482, 482, false],
+	] as const) {
+		assert.deepEqual(resolveBoundarySnap({ ...input, frame: input2 }), { frame: expected, snapped: expected2 });
+	}
 	assert.deepEqual(resolveBoundarySnap({ ...input, frame: 182, excludedClipIds: ['loop'] }), { frame: 182, snapped: false });
 	const updated = { ...project, clips: [{ ...clip, timelineStartFrame: 200 }] };
 	assert.deepEqual(resolveBoundarySnap({ ...input, project: updated, frame: 282 }), { frame: 280, snapped: true });

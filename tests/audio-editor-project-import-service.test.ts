@@ -280,9 +280,9 @@ test('already-normalized default placement remains implicit when routed to video
 		new File([], 'movie.mp4', { type: 'video/mp4' }),
 		options,
 	);
-	assert.equal(routed.destination, options.destination);
-	assert.equal(routed.trackId, options.trackId);
-	assert.equal(routed.timelineStartFrame, options.timelineStartFrame);
+	for (const property of ['destination', 'trackId', 'timelineStartFrame'] as const) {
+		assert.equal(routed[property], options[property]);
+	}
 	assert.equal(routed.sourceProvenance.classification, 'imported');
 	assert.equal(routed.timelineStartExplicit, false);
 	assert.equal(Object.keys(routed).includes('timelineStartExplicit'), false);

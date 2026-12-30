@@ -15,9 +15,13 @@ test('imported automation clips a crossing ramp at origin and preserves last dup
 	const lane = interchangeAutomationLane([{ frame: -100, value: 0, interpolation: 'linear' }, { frame: 100, value: .5, interpolation: 'hold' },
 		{ frame: 100, value: 1, interpolation: 'hold' }, { frame: 200, value: 0, interpolation: 'linear' }],
 		{ kind: 'strip', strip: { kind: 'master' }, parameterId: 'gain' }, () => `id-${++ordinal}`)!;
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 0, { sampleRate: 48000 }), .5);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 150, { sampleRate: 48000 }), 1);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 200, { sampleRate: 48000 }), 0);
+	for (const [input, expected] of [
+		[0, .5],
+		[150, 1],
+		[200, 0],
+	] as const) {
+		assert.equal(evaluateAutomationLaneAtFrameV21(lane, input, { sampleRate: 48000 }), expected);
+	}
 });
 
 test('shortened interchange clips retain their interpolated envelope boundary', () => {

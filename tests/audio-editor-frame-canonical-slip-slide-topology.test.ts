@@ -39,15 +39,15 @@ test('a linked center gives unlinked audio neighbors one exact NTSC phase', () =
 	assert.deepEqual(plan.centerClipIds, ['center-video', 'center-audio']);
 	assert.deepEqual(plan.rightClipIds, ['right-video', 'right-audio']);
 	const previews = new Map(plan.previews.map((preview) => [preview.clipId, preview]));
-	assert.deepEqual(programRange(previews.get('center-audio')!), [
-		boundary(2, NTSC), boundary(3, NTSC),
-	]);
-	assert.deepEqual(programRange(previews.get('left-audio')!), [
-		boundary(0, NTSC), boundary(2, NTSC),
-	]);
-	assert.deepEqual(programRange(previews.get('right-audio')!), [
-		boundary(3, NTSC), boundary(4, NTSC),
-	]);
+	for (const [input, expected, expected2] of [
+		['center-audio', 2, 3],
+		['left-audio', 0, 2],
+		['right-audio', 3, 4],
+	] as const) {
+		assert.deepEqual(programRange(previews.get(input)!), [
+			boundary(expected, NTSC), boundary(expected2, NTSC),
+		]);
+	}
 	assert.equal(
 		end(previews.get('left-audio')!),
 		previews.get('center-audio')?.timelineStartFrame,

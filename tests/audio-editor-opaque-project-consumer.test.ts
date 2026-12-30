@@ -18,10 +18,9 @@ test('opaque consumers retain envelope identity without reading the domain or in
 	assert.equal(shell.schemaVersion, 999);
 	assert.equal(shell.schemaFamily, 'framescaper');
 	assert.equal(shell.sampleRate, 96_000);
-	assert.deepEqual(shell.sources, []);
-	assert.deepEqual(shell.tracks, []);
-	assert.deepEqual(shell.clips, []);
-	assert.deepEqual(shell.takeGroups, []);
+	for (const property of ['sources', 'tracks', 'clips', 'takeGroups'] as const) {
+		assert.deepEqual(shell[property], []);
+	}
 	assert.ok(Object.isFrozen(shell));
 	assert.ok(Object.isFrozen(shell.tracks));
 });

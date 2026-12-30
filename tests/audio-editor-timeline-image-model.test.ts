@@ -70,15 +70,15 @@ test('the shared mapper samples exact microsecond timing and holds the final fra
 		Object.freeze({ presentationTicks: 0n, durationTicks: 33_334n }),
 		Object.freeze({ presentationTicks: 33_334n, durationTicks: 16_666n }),
 	]);
-	assert.deepEqual(mapFramescaperImageTimelineFrameV1({
-		clip, sequenceFrame: 10, sequenceRate: { num: 30, den: 1 }, timings,
-	}), { sourceTicks: 1n, frameIndex: 0 });
-	assert.deepEqual(mapFramescaperImageTimelineFrameV1({
-		clip, sequenceFrame: 11, sequenceRate: { num: 30, den: 1 }, timings,
-	}), { sourceTicks: 33_334n, frameIndex: 1 });
-	assert.deepEqual(mapFramescaperImageTimelineFrameV1({
-		clip, sequenceFrame: 39, sequenceRate: { num: 30, den: 1 }, timings,
-	}), { sourceTicks: 966_667n, frameIndex: 1 });
+	for (const [input, expected, expected2] of [
+		[10, 1n, 0],
+		[11, 33_334n, 1],
+		[39, 966_667n, 1],
+	] as const) {
+		assert.deepEqual(mapFramescaperImageTimelineFrameV1({
+			clip, sequenceFrame: input, sequenceRate: { num: 30, den: 1 }, timings,
+		}), { sourceTicks: expected, frameIndex: expected2 });
+	}
 	assert.throws(() => mapFramescaperImageTimelineFrameV1({
 		clip, sequenceFrame: 9, sequenceRate: { num: 30, den: 1 }, timings,
 	}), /outside.*clip/iu);

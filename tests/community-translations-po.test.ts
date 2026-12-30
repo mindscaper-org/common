@@ -30,8 +30,9 @@ test('PO importer rejects modified language, source, duplicate IDs and plurals',
 	assert.throws(() => importTranslationPo(output.replace('Language: fr', 'Language: de'), manifest));
 	assert.throws(() => importTranslationPo(output.replace('msgid "Save"', 'msgid "Save audio"'), manifest));
 	assert.throws(() => importTranslationPo(`${output}\nmsgctxt "save"\nmsgid "Save"\nmsgstr "Foo"\n`, manifest));
-	assert.throws(() => importTranslationPo(output.replace('msgstr "Sauver"', 'msgid_plural "Saves"\nmsgstr[0] "Sauver"'), manifest));
-	assert.throws(() => importTranslationPo(output.replace('msgstr "Sauver"', 'msgstr "Enregistrer'), manifest));
+	for (const input of ['msgid_plural "Saves"\nmsgstr[0] "Sauver"', 'msgstr "Enregistrer'] as const) {
+		assert.throws(() => importTranslationPo(output.replace('msgstr "Sauver"', input), manifest));
+	}
 });
 
 test('fuzzy and obsolete PO entries do not become contributions', () => {
@@ -46,8 +47,12 @@ test('PO draft download preserves seeded baseline and exports draft wording and 
 	const output = emitTranslationPo(snapshot, false, draft.entries.map(entry => ({ ...entry, contributor: 'Jane "A"\nTranslator' })));
 	const contribution = importTranslationPo(output, createTranslationPoManifest(snapshot));
 	assert.equal(snapshot.entries.save?.baselineText, 'Sauver');
-	assert.equal(contribution.entries[0]?.baselineText, 'Sauver');
-	assert.equal(contribution.entries[0]?.translation, 'Enregistrer');
-	assert.equal(contribution.entries[0]?.note, 'Verb\nButton label');
-	assert.equal(contribution.entries[0]?.contributor, 'Jane "A"\nTranslator');
+	for (const [property, expected] of [
+		['baselineText', 'Sauver'],
+		['translation', 'Enregistrer'],
+		['note', 'Verb\nButton label'],
+		['contributor', 'Jane "A"\nTranslator'],
+	] as const) {
+		assert.equal(contribution.entries[0]?.[property], expected);
+	}
 });

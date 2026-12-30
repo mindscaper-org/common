@@ -316,9 +316,9 @@ test('renderSnapshot supports both injected and owned render engines', async () 
 	fixture.renderOptions.renderSnapshot = undefined;
 	const rendered = await service.renderSnapshot(defaultProject(), { startFrame: 0, endFrame: 1 });
 	assert.equal(rendered.sampleRate, 48_000);
-	assert.equal(fixture.calls.includes('prepare-caches'), true);
-	assert.equal(fixture.calls.includes('load-project'), true);
-	assert.equal(fixture.calls.includes('dispose-renderer'), true);
+	for (const input of ['prepare-caches', 'load-project', 'dispose-renderer'] as const) {
+		assert.equal(fixture.calls.includes(input), true);
+	}
 });
 
 test('video export loads media, mixes audio, sanitizes names, and publishes output', async () => {

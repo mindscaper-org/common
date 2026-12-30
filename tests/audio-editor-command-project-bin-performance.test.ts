@@ -29,9 +29,13 @@ test('command projection visits each Project Bin clip once and retains indexed m
 	assert.equal(clipReads, 1_000);
 	assert.equal(isRuntimeProjectProjection(projected), true);
 	assert.equal(projected.projectBin.name, 'Preserved bin metadata');
-	assert.equal(projected.projectBin.clips[0].timelineStartFrame, 0);
-	assert.equal(projected.projectBin.clips[500].timelineStartFrame, 12_000_000);
-	assert.equal(projected.projectBin.clips[999].timelineStartFrame, 35_952_000);
+	for (const [input, expected] of [
+		[0, 0],
+		[500, 12_000_000],
+		[999, 35_952_000],
+	] as const) {
+		assert.equal(projected.projectBin.clips[input].timelineStartFrame, expected);
+	}
 	assert.equal(Object.hasOwn(clips[0], 'timelineStartFrame'), false);
 });
 

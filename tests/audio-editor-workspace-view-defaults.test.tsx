@@ -23,8 +23,9 @@ const ROOT = new URL('../', import.meta.url);
 test('workspace view transitions only carry a preset view block across a real switch', () => {
 	assert.deepEqual(resolveWorkspaceViewTransition(null, 'audacity'), {});
 	assert.deepEqual(resolveWorkspaceViewTransition(null, 'modern'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('audacity', 'audacity'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('modern', 'modern'), {});
+	for (const input of ['audacity', 'modern'] as const) {
+		assert.deepEqual(resolveWorkspaceViewTransition(input, input), {});
+	}
 	assert.deepEqual(resolveWorkspaceViewTransition('modern', 'audacity'), {
 		verticalRulers: false,
 		playbackMeterPosition: 'panel',
@@ -32,11 +33,15 @@ test('workspace view transitions only carry a preset view block across a real sw
 	});
 	assert.deepEqual(resolveWorkspaceViewTransition('modern', 'audacity'), workspaceViewDefaults('audacity'));
 	assert.deepEqual(resolveWorkspaceViewTransition('audacity', 'modern'), workspaceViewDefaults('modern'));
-	assert.deepEqual(resolveWorkspaceViewTransition('audacity', 'classic'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('classic', 'music'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('modern', 'video-editor'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('modern', 'custom-1'), {});
-	assert.deepEqual(resolveWorkspaceViewTransition('audacity', ''), {});
+	for (const [input, input2] of [
+		['audacity', 'classic'],
+		['classic', 'music'],
+		['modern', 'video-editor'],
+		['modern', 'custom-1'],
+		['audacity', ''],
+	] as const) {
+		assert.deepEqual(resolveWorkspaceViewTransition(input, input2), {});
+	}
 });
 
 test('switching from Soundscaper to Audacity hides the rulers once and moves only the recording meter', async () => {

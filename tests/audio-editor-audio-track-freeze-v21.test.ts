@@ -252,15 +252,15 @@ test('commit requires fresh verified state and performs only the freeze-boundary
 	assert.deepEqual(after.effects, []);
 	assert.equal(after.effectsActive, true);
 	assert.equal(Object.hasOwn(after, 'audioFreeze'), false);
-	assert.deepEqual((committed.clips as readonly Record<string, unknown>[]).map(({ id }) => id), [
-		'clip-other', 'clip-derived',
-	]);
-	assert.deepEqual((committed.sources as readonly Record<string, unknown>[]).map(({ id }) => id), [
-		'source-b', 'derived-a',
-	]);
-	assert.deepEqual((committed.automationLanes as readonly Record<string, unknown>[]).map(({ id }) => id), [
-		'lane-strip', 'lane-other-track',
-	]);
+	for (const [property, expected, expected2] of [
+		['clips', 'clip-other', 'clip-derived'],
+		['sources', 'source-b', 'derived-a'],
+		['automationLanes', 'lane-strip', 'lane-other-track'],
+	] as const) {
+		assert.deepEqual((committed[property] as readonly Record<string, unknown>[]).map(({ id }) => id), [
+			expected, expected2,
+		]);
+	}
 	assert.equal(committed.mixer, installed.mixer, 'downstream routing remains live and exact');
 	assert.deepEqual(trackById(installed, 'track-a').clipIds, ['clip-a', 'clip-b']);
 	assert.equal((installed.clips as readonly unknown[]).length, 3);

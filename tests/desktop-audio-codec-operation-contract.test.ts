@@ -142,15 +142,15 @@ test('format-specific settings and encode constraints are exact', () => {
 	assert.throws(() => assertDesktopAudioCodecRequest({
 		...encodeRequest('flac'), settings: { compressionLevel: 5, bitDepth: 20 },
 	}), /bit depth/u);
-	assert.throws(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('opus'), sampleRate: 44_100,
-	}), /sample rate/u);
-	assert.throws(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('mp2'), sampleRate: 96_000,
-	}), /sample rate/u);
-	assert.throws(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('aac-m4a'), sampleRate: 192_000,
-	}), /sample rate/u);
+	for (const [input, input2] of [
+		['opus', 44_100],
+		['mp2', 96_000],
+		['aac-m4a', 192_000],
+	] as const) {
+		assert.throws(() => assertDesktopAudioCodecRequest({
+			...encodeRequest(input), sampleRate: input2,
+		}), /sample rate/u);
+	}
 	assert.doesNotThrow(() => assertDesktopAudioCodecRequest({
 		...encodeRequest('aac-m4a'), sampleRate: 64_000,
 	}));
@@ -170,18 +170,17 @@ test('format-specific settings and encode constraints are exact', () => {
 		...encodeRequest('aac-m4a'), sampleRate: 48_000, channelCount: 2,
 		settings: { bitrateKbps: 320 },
 	}));
-	assert.throws(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('mp3'), sampleRate: 8_000, settings: { bitrateKbps: 80 },
-	}), /bitrate.*sample rate/u);
-	assert.doesNotThrow(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('mp3'), sampleRate: 8_000, settings: { bitrateKbps: 64 },
-	}));
-	assert.throws(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('mp3'), sampleRate: 24_000, settings: { bitrateKbps: 192 },
-	}), /bitrate.*sample rate/u);
-	assert.doesNotThrow(() => assertDesktopAudioCodecRequest({
-		...encodeRequest('mp3'), sampleRate: 24_000, settings: { bitrateKbps: 160 },
-	}));
+	for (const [input, input2, input3] of [
+		[8_000, 80, 64],
+		[24_000, 192, 160],
+	] as const) {
+		assert.throws(() => assertDesktopAudioCodecRequest({
+			...encodeRequest('mp3'), sampleRate: input, settings: { bitrateKbps: input2 },
+		}), /bitrate.*sample rate/u);
+		assert.doesNotThrow(() => assertDesktopAudioCodecRequest({
+			...encodeRequest('mp3'), sampleRate: input, settings: { bitrateKbps: input3 },
+		}));
+	}
 	assert.doesNotThrow(() => assertDesktopAudioCodecRequest({
 		...encodeRequest('mp3'), sampleRate: 48_000, settings: { bitrateKbps: 320 },
 	}));
@@ -251,14 +250,15 @@ test('capability tuples cover the exact demux, decode, encode, mux and conversio
 		direction: 'decode', demuxerAnyOf: ['flac'], decoderAnyOf: ['flac'],
 		encoderAnyOf: ['pcm_f32le'], muxerAnyOf: ['wav'], filterAllOf: [],
 	});
-	assert.deepEqual(deriveDesktopAudioFfmpegCapabilityTuple(encodeRequest('mp3')), {
-		direction: 'encode', demuxerAnyOf: ['f32le'], decoderAnyOf: ['pcm_f32le'],
-		encoderAnyOf: ['libmp3lame'], muxerAnyOf: ['mp3'], filterAllOf: ['aresample'],
-	});
-	assert.deepEqual(deriveDesktopAudioFfmpegCapabilityTuple(encodeRequest('aac-m4a')), {
-		direction: 'encode', demuxerAnyOf: ['f32le'], decoderAnyOf: ['pcm_f32le'],
-		encoderAnyOf: ['aac'], muxerAnyOf: ['ipod'], filterAllOf: ['aresample'],
-	});
+	for (const [input, expected, expected2] of [
+		['mp3', 'libmp3lame', 'mp3'],
+		['aac-m4a', 'aac', 'ipod'],
+	] as const) {
+		assert.deepEqual(deriveDesktopAudioFfmpegCapabilityTuple(encodeRequest(input)), {
+			direction: 'encode', demuxerAnyOf: ['f32le'], decoderAnyOf: ['pcm_f32le'],
+			encoderAnyOf: [expected], muxerAnyOf: [expected2], filterAllOf: ['aresample'],
+		});
+	}
 });
 
 test('capability evaluation uses any-of alternatives and requires every chain category', () => {
@@ -289,11 +289,15 @@ test('decode plans use only fixed relative names and closed FFmpeg 4.4-9 argumen
 	const inputIndex = plan.arguments.indexOf('-i');
 	assert.deepEqual(plan.arguments.slice(inputIndex - 2, inputIndex), ['-c:a', 'flac']);
 	assert.equal(plan.arguments.lastIndexOf('-c:a') > inputIndex, true);
-	assert.equal(plan.arguments.includes('-af'), false);
-	assert.equal(plan.arguments.includes('-ar'), false);
-	assert.equal(plan.arguments.includes('-ac'), false);
-	assert.equal(plan.arguments.includes('wav'), true);
-	assert.equal(plan.arguments.includes('/tmp'), false);
+	for (const [input, expected] of [
+		['-af', false],
+		['-ar', false],
+		['-ac', false],
+		['wav', true],
+		['/tmp', false],
+	] as const) {
+		assert.equal(plan.arguments.includes(input), expected);
+	}
 	assert.equal(plan.arguments.some((argument) => argument.includes('://')), false);
 	assert.deepEqual(argumentValue(plan.arguments, '-fs'), '8192');
 });
@@ -403,10 +407,14 @@ test('the external FFmpeg tier spells every MP3 strategy the way LAME means it',
 	assert.deepEqual(rateArguments({ bitrateKbps: 256 }).slice(0, 2), ['-b:a', '256k']);
 	assert.deepEqual(rateArguments({ averageBitrateKbps: 224 }), ['-b:a', '224k', '-abr']);
 	assert.deepEqual(rateArguments({ vbrQuality: 6 }).slice(0, 2), ['-q:a', '6']);
-	assert.deepEqual(rateArguments({ preset: 0 }).slice(0, 2), ['-b:a', '320k']);
-	assert.deepEqual(rateArguments({ preset: 1 }).slice(0, 2), ['-q:a', '0']);
-	assert.deepEqual(rateArguments({ preset: 2 }).slice(0, 2), ['-q:a', '2']);
-	assert.deepEqual(rateArguments({ preset: 3 }).slice(0, 2), ['-q:a', '4']);
+	for (const [input, expected, expected2] of [
+		[0, '-b:a', '320k'],
+		[1, '-q:a', '0'],
+		[2, '-q:a', '2'],
+		[3, '-q:a', '4'],
+	] as const) {
+		assert.deepEqual(rateArguments({ preset: input }).slice(0, 2), [expected, expected2]);
+	}
 });
 
 function encodeRequest(format: DesktopAudioCodecFormat): Record<string, unknown> {

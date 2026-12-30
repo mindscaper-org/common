@@ -28,9 +28,9 @@ test('owned media rollback preserves a concurrent chunk-backed replacement', asy
 	store.memory.mediaAssets.set('video-source', replacement);
 
 	assert.equal(publication.metadata.sha256, digest(bytes));
-	assert.equal('path' in publication.metadata, false);
-	assert.equal('mediaChunkToken' in publication.metadata, false);
-	assert.equal('mediaContentToken' in publication.metadata, false);
+	for (const input of ['path', 'mediaChunkToken', 'mediaContentToken'] as const) {
+		assert.equal(input in publication.metadata, false);
+	}
 	assert.equal(await publication.discardIfCurrent(), false);
 	assert.deepEqual(store.memory.mediaAssets.get('video-source'), replacement);
 

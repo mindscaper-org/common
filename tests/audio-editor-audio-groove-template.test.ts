@@ -17,11 +17,15 @@ test('normalizes a bounded reusable groove and applies its cycle exactly', () =>
 	});
 
 	const grid = { origin: 0, interval: 1 } as const;
-	assert.deepEqual(applyAudioGrooveTemplate(0, grid, groove), { num: 0, den: 1 });
-	assert.deepEqual(applyAudioGrooveTemplate(1, grid, groove), { num: 4, den: 3 });
-	assert.deepEqual(applyAudioGrooveTemplate(2, grid, groove), { num: 2, den: 1 });
-	assert.deepEqual(applyAudioGrooveTemplate(3, grid, groove), { num: 10, den: 3 });
-	assert.deepEqual(applyAudioGrooveTemplate(-1, grid, groove), { num: -2, den: 3 });
+	for (const [input, expected, expected2] of [
+		[0, 0, 1],
+		[1, 4, 3],
+		[2, 2, 1],
+		[3, 10, 3],
+		[-1, -2, 3],
+	] as const) {
+		assert.deepEqual(applyAudioGrooveTemplate(input, grid, groove), { num: expected, den: expected2 });
+	}
 });
 
 test('groove strength has exact zero, one, and monotonic intermediate semantics', () => {

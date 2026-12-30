@@ -151,8 +151,12 @@ test('native rounding retains the exact selected project endpoints for trimmed o
 		startFrame: 72_001, endFrame: 168_003, sourceStartFrame: 44_101, sourceEndFrame: 132_303,
 		fence: { ...authority.fence, sourceStartFrame: 44_101, sourceEndFrame: 132_303 },
 	}, 'Missing authority');
-	assert.equal(localAssistanceSourceFrameToTimelineFrame(44_101, normalized), 72_001);
-	assert.equal(localAssistanceSourceFrameToTimelineFrame(132_303, normalized), 168_003);
-	assert.equal(localAssistanceSourceFrameToTimelineFrame(88_201, normalized), 120_001);
+	for (const [input, expected] of [
+		[44_101, 72_001],
+		[132_303, 168_003],
+		[88_201, 120_001],
+	] as const) {
+		assert.equal(localAssistanceSourceFrameToTimelineFrame(input, normalized), expected);
+	}
 	assert.throws(() => localAssistanceSourceFrameToTimelineFrame(132_304, normalized), RangeError);
 });

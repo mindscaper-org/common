@@ -118,9 +118,9 @@ test('AUP3 and AUP4 exports are localized under File Export other and invoke the
 
 test('Audacity Open and export retain their blocking and product availability', () => {
 	const blocked = createApplicationMenus(menuInput({ blocked: true }));
-	assert.equal(findMenuItem(blocked, 'open-project')?.disabled, true);
-	assert.equal(findMenuItem(blocked, 'save-aup3')?.disabled, true);
-	assert.equal(findMenuItem(blocked, 'save-aup4')?.disabled, true);
+	for (const input of ['open-project', 'save-aup3', 'save-aup4'] as const) {
+		assert.equal(findMenuItem(blocked, input)?.disabled, true);
+	}
 	const framescaper = createApplicationMenus(menuInput({ productId: 'framescaper' }));
 	assert.ok(findMenuItem(framescaper, 'open-project'));
 	assert.equal(findMenuItem(framescaper, 'save-aup3'), undefined);

@@ -30,14 +30,15 @@ test('feeds an accepted native latency through send, group, sidechain and master
 	assert.equal(ledger.commitAtBlockBoundary(1_024).status, 'swapped');
 	const plan = ledger.authoritative.plan;
 	assert.equal(ledger.authoritative.pdcErrorSamples, 0);
-	assert.equal(plan.nodeOutputLatencyFrames.get('track:voice'), 480);
-	assert.equal(plan.nodeInputLatencyFrames.get('mixer-node:verb'), 480);
-	assert.equal(plan.nodeOutputLatencyFrames.get('mixer-node:verb'), 1_040);
-	assert.equal(plan.nodeInputLatencyFrames.get('mixer-node:bus'), 1_040);
-	assert.equal(plan.nodeOutputLatencyFrames.get('mixer-node:bus'), 1_136);
-	assert.equal(plan.nodeInputLatencyFrames.get('master'), 1_136);
-	assert.equal(plan.nodeOutputLatencyFrames.get('master'), 1_376);
-	assert.equal(plan.outputLatencyFrames.get('main'), 1_376);
+	for (const [input, expected, property, input2] of [
+		['track:voice', 480, 'nodeInputLatencyFrames', 'mixer-node:verb'],
+		['mixer-node:verb', 1_040, 'nodeInputLatencyFrames', 'mixer-node:bus'],
+		['mixer-node:bus', 1_136, 'nodeInputLatencyFrames', 'master'],
+		['master', 1_376, 'outputLatencyFrames', 'main'],
+	] as const) {
+		assert.equal(plan.nodeOutputLatencyFrames.get(input), expected);
+		assert.equal(plan[property].get(input2), expected);
+	}
 	assert.deepEqual([...plan.edgeCompensationFrames].sort(byKey), [
 		['bus-master', 0], ['master-main', 0], ['music-bus', 1_040], ['music-ducks-verb', 1_040],
 		['verb-bus', 0], ['voice-bus', 560], ['voice-verb', 0],
@@ -241,12 +242,11 @@ test('an unknown instance changes nothing at all', () => {
 });
 
 test('refuses instances that carry a path, collide, or name no effect', () => {
-	assert.throws(() => createLedger({
-		instances: [{ ...INSTANCE, instanceId: '/opt/vst3/Reverb.vst3' }],
-	}), /must not carry a path/u);
-	assert.throws(() => createLedger({
-		instances: [{ ...INSTANCE, instanceId: 'C:Reverb.vst3' }],
-	}), /must not carry a path/u);
+	for (const input of ['/opt/vst3/Reverb.vst3', 'C:Reverb.vst3'] as const) {
+		assert.throws(() => createLedger({
+			instances: [{ ...INSTANCE, instanceId: input }],
+		}), /must not carry a path/u);
+	}
 	assert.throws(() => createLedger({ instances: [{ ...INSTANCE, instanceId: '' }] }), /1 to 128 characters/u);
 	assert.throws(() => createLedger({
 		instances: [{ ...INSTANCE, effectId: 'e'.repeat(257) }],

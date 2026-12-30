@@ -61,14 +61,15 @@ for (const [name, keyName, options] of ownedKeys) test(`shared number stepper re
 test('shared number stepper retains plain and Shift edits and completed mode keys', async () => {
 	await withStepper(async (key, value, editing) => {
 		assert.equal(await key('ArrowUp', { shiftKey: true }), true);
-		assert.equal(value(), '1001');
-		assert.equal(await key('Escape'), true);
-		assert.equal(editing(), false);
-		assert.equal(await key('ArrowDown'), false);
-		assert.equal(value(), '1001');
-		assert.equal(await key('Enter'), true);
-		assert.equal(editing(), true);
-		assert.equal(await key('ArrowDown'), true);
+		for (const [input, expected] of [
+			['Escape', false],
+			['Enter', true],
+		] as const) {
+			assert.equal(value(), '1001');
+			assert.equal(await key(input), true);
+			assert.equal(editing(), expected);
+			assert.equal(await key('ArrowDown'), expected);
+		}
 		assert.equal(value(), '1000');
 	});
 });

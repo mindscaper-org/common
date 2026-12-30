@@ -27,10 +27,14 @@ test('the playhead leaves modified seek keys to existing contextual workspace co
 
 test('plain endpoints, single-sample arrows and Shift fine seeking retain the slider contract', () => {
 	const key = { key: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
-	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'Home' }, 4800, 48_000, 38_400), 0);
-	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'End' }, 4800, 48_000, 38_400), 38_400);
-	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'ArrowLeft' }, 4800, 48_000, 38_400), 4799);
-	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'ArrowRight' }, 4800, 48_000, 38_400), 4801);
+	for (const [input, expected] of [
+		['Home', 0],
+		['End', 38_400],
+		['ArrowLeft', 4799],
+		['ArrowRight', 4801],
+	] as const) {
+		assert.equal(playheadKeyboardSeekFrame({ ...key, key: input }, 4800, 48_000, 38_400), expected);
+	}
 	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'ArrowRight', shiftKey: true }, 4800, 48_000, 38_400), 9600);
 	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'Home', shiftKey: true }, 4800, 48_000, 38_400), 0);
 	assert.equal(playheadKeyboardSeekFrame({ ...key, key: 'Tab' }, 4800, 48_000, 38_400), null);

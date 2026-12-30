@@ -264,9 +264,9 @@ test('AUP4 keeps the visible source clock when the imported Bin cut returns on t
 	assert.deepEqual(clipNames(host), [early.name, hidden.name, live.name]);
 	assert.deepEqual(pcmByTitle.get(live.name), [Float32Array.from(live.samples)]);
 	const cut = audacityXmlChildren(host, 'waveclip').find(clip => audacityXmlAttribute(clip, 'name') === hidden.name)!;
-	assert.equal(audacityXmlAttribute(cut, 'offset'), hidden.offset);
-	assert.equal(audacityXmlAttribute(cut, 'trimLeft'), hidden.trimLeft);
-	assert.equal(audacityXmlAttribute(cut, 'trimRight'), hidden.trimRight);
+	for (const input of ['offset', 'trimLeft', 'trimRight'] as const) {
+		assert.equal(audacityXmlAttribute(cut, input), hidden[input]);
+	}
 	const hiddenEdit = binCut(importSoundscaperAudacityProject(reopened), hidden.name);
 	assert.equal(hiddenEdit.durationFrames, binCut(project, hidden.name).durationFrames);
 	assert.equal(omittedBinClips(report), undefined);

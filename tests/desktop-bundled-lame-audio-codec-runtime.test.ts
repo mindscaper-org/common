@@ -49,9 +49,9 @@ test('LAME emits bounded CBR MP3 with exact Xing/LAME gapless geometry', async (
 		const stream = parseBundledMpegAudioStream(encoded.output, 'mp3');
 		assert.equal(stream.format, 'mp3');
 		assert.equal(stream.layer, 3);
-		assert.equal(stream.sampleRate, fixture.sampleRate);
-		assert.equal(stream.channelCount, fixture.channelCount);
-		assert.equal(stream.frameCount, fixture.frameCount);
+		for (const property of ['sampleRate', 'channelCount', 'frameCount'] as const) {
+			assert.equal(stream[property], fixture[property]);
+		}
 		assert.equal(stream.gapless, 'lame');
 		assert.ok(stream.encoderDelay > 0);
 		assert.ok(stream.endPadding >= 0);

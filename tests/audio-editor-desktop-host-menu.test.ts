@@ -153,9 +153,9 @@ test('development menu shortcut labels follow the desktop platform', () => {
 		applyNativeTierControl: () => undefined, runWindowAction: () => undefined,
 		checkForUpdates: () => undefined, openExternal: () => undefined,
 	});
-	assert.deepEqual(menusForPlatform('darwin').view.map(({ shortcut }) => shortcut), ['F5', 'F12']);
-	assert.deepEqual(menusForPlatform('linux').view.map(({ shortcut }) => shortcut), ['F5', 'F12']);
-	assert.deepEqual(menusForPlatform('win32').view.map(({ shortcut }) => shortcut), ['F5', 'F12']);
+	for (const input of ['darwin', 'linux', 'win32'] as const) {
+		assert.deepEqual(menusForPlatform(input).view.map(({ shortcut }) => shortcut), ['F5', 'F12']);
+	}
 });
 
 test('desktop native-tier control stores preserve identity and reject stale replies', async () => {

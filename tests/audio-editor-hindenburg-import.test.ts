@@ -32,9 +32,13 @@ test('NHSX retains track order, exact stored clocks, source trims, levels and of
 	assert.equal(project.tracks[0].gain, 0.5);
 	assert.equal(project.tracks[0].pan, -0.5);
 	assert.equal(document.media[0].path, 'Podcast Files/voice.wav');
-	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.media-missing'));
-	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.pan-law-converted'));
-	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.fade-curve-converted'));
+	for (const input of [
+		'hindenburg.media-missing',
+		'hindenburg.pan-law-converted',
+		'hindenburg.fade-curve-converted',
+	] as const) {
+		assert.ok(plan.report.items.some(item => item.code === input));
+	}
 });
 
 test('omitted zero attributes, namespaced elements, long clocks and repeated sources are accepted', () => {

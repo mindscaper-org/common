@@ -109,9 +109,9 @@ test('Web VCR snapshot members are deeply frozen and exclude browser title or pr
 		failure: null,
 	});
 	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.capability), true);
-	assert.equal(Object.isFrozen(snapshot.navigation), true);
-	assert.equal(Object.isFrozen(snapshot.target), true);
+	for (const property of ['capability', 'navigation', 'target'] as const) {
+		assert.equal(Object.isFrozen(snapshot[property]), true);
+	}
 	assert.deepEqual(snapshot.captureSurface, { width: 1_920, height: 1_080 });
 	assert.equal('title' in snapshot, false);
 	assert.throws(

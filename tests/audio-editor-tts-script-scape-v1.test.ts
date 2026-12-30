@@ -145,11 +145,9 @@ test('Framescaper .scape collision rebinds TTS script body and source together',
 	assert.ok(stored);
 	const body = JSON.parse(await canonicalMediaContentBlob(stored).text());
 	assert.equal(body.sourceId, rebound.sourceId);
-	assert.equal(body.text, result.body.text);
-	assert.equal(body.voiceId, result.body.voiceId);
-	assert.equal(body.speed, result.body.speed);
-	assert.equal(body.modelId, result.body.modelId);
-	assert.equal(body.modelVersion, result.body.modelVersion);
+	for (const property of ['text', 'voiceId', 'speed', 'modelId', 'modelVersion'] as const) {
+		assert.equal(body[property], result.body[property]);
+	}
 	assert.deepEqual(body.artifactSha256s, result.body.artifactSha256s);
 	assert.deepEqual(body.recipe, result.body.recipe);
 });

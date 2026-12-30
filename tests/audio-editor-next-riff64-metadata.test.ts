@@ -30,10 +30,14 @@ for (const container of ['RF64', 'BW64'] as const) test(`File Open retains ${con
 		if (typeof source.id !== 'string') throw new TypeError('Expected the native imported source ID.');
 		assert.equal(await storedSample(store, source.id, 0), 0.25);
 		const provenance = normalizeSourceProvenance(source.provenance, 'imported source');
-		assert.equal(provenance.contributions[0]?.metadata.normalized.title, 'Field take');
-		assert.equal(provenance.contributions[0]?.metadata.normalized.artist, 'Ada');
-		assert.equal(provenance.contributions[0]?.metadata.normalized.lyrics, 'The complete words');
-		assert.equal(provenance.contributions[0]?.metadata.raw.TCOM, 'Composer');
+		for (const [property, property2, expected] of [
+			['normalized', 'title', 'Field take'],
+			['normalized', 'artist', 'Ada'],
+			['normalized', 'lyrics', 'The complete words'],
+			['raw', 'TCOM', 'Composer'],
+		] as const) {
+			assert.equal(provenance.contributions[0]?.metadata[property][property2], expected);
+		}
 		assert.deepEqual(provenance.contributions[0]?.warnings, []);
 	} finally { await controller.dispose(); }
 });

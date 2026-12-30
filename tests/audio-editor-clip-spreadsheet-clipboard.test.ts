@@ -31,9 +31,9 @@ test('TSV accepts spreadsheet row separators and preserves trailing empty fields
 	assert.deepEqual(parseSpreadsheetTsv('a\tb\rc\td\r'), [['a', 'b'], ['c', 'd']]);
 	assert.deepEqual(parseSpreadsheetTsv('a\t\n\t\n'), [['a', ''], ['', '']]);
 	assert.deepEqual(parseSpreadsheetTsv('a\n\n'), [['a'], ['']]);
-	assert.deepEqual(parseSpreadsheetTsv(''), [['']]);
-	assert.deepEqual(parseSpreadsheetTsv('\n'), [['']]);
-	assert.deepEqual(parseSpreadsheetTsv('""'), [['']]);
+	for (const input of ['', '\n', '""'] as const) {
+		assert.deepEqual(parseSpreadsheetTsv(input), [['']]);
+	}
 	assert.deepEqual(parseSpreadsheetTsv('"a"\t"b"'), [['a', 'b']]);
 });
 

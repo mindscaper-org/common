@@ -90,10 +90,9 @@ test('browser composed export fails closed before picker or encoder work', async
 	assert.equal(result, null);
 	assert.equal((fixture.errors[0] as { code?: unknown }).code, 'BROWSER_VIDEO_ENCODER_UNAVAILABLE');
 	assert.match((fixture.errors[0] as Error).message, /only a keyed frame delivery/iu);
-	assert.equal(fixture.events.includes('prepare'), false);
-	assert.equal(fixture.events.includes('encode-sink'), false);
-	assert.equal(fixture.events.includes('encode-bytes'), false);
-	assert.equal(fixture.events.includes('download'), false);
+	for (const input of ['prepare', 'encode-sink', 'encode-bytes', 'download'] as const) {
+		assert.equal(fixture.events.includes(input), false);
+	}
 	assert.equal(fixture.errors.length, 1);
 });
 

@@ -23,9 +23,9 @@ test('every non-English download route has a complete valid scoped catalog', asy
 	for (const locale of expected) {
 		const catalog = await readTranslationCatalog(locale, directory);
 		const assessment = assessTranslationCatalog(catalog, DOWNLOAD_ENGLISH_COPY);
-		assert.deepEqual(assessment.missing, [], locale);
-		assert.deepEqual(assessment.stale, [], locale);
-		assert.deepEqual(assessment.orphaned, [], locale);
+		for (const property of ['missing', 'stale', 'orphaned'] as const) {
+			assert.deepEqual(assessment[property], [], locale);
+		}
 		assert.equal(Object.keys(currentTranslations(catalog, DOWNLOAD_ENGLISH_COPY, { locale })).length, Object.keys(DOWNLOAD_ENGLISH_COPY).length, locale);
 	}
 });

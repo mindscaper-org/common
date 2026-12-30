@@ -6,17 +6,21 @@ import { compileProjectPathPdcPlanV21 } from '../src/common/editor/engine/projec
 
 test('aligns every nested assignment path at every merge and reports exact zero error', () => {
 	const plan = compileProjectPathPdcPlanV21(project(), { sampleRate: 48_000 });
-	assert.equal(plan.nodeOutputLatencyFrames.get('track:voice'), 480);
-	assert.equal(plan.nodeOutputLatencyFrames.get('track:music'), 0);
-	assert.equal(plan.nodeInputLatencyFrames.get('mixer-node:dialogue'), 480);
-	assert.equal(plan.nodeOutputLatencyFrames.get('mixer-node:dialogue'), 720);
-	assert.equal(plan.nodeInputLatencyFrames.get('mixer-node:stem'), 720);
-	assert.equal(plan.edgeCompensationFrames.get('music-stem'), 720);
-	assert.equal(plan.edgeCompensationFrames.get('dialogue-stem'), 0);
-	assert.equal(plan.nodeOutputLatencyFrames.get('mixer-node:stem'), 816);
-	assert.equal(plan.nodeInputLatencyFrames.get('master'), 816);
-	assert.equal(plan.nodeOutputLatencyFrames.get('master'), 864);
-	assert.equal(plan.outputLatencyFrames.get('main'), 864);
+	for (const [property, input, expected] of [
+		['nodeOutputLatencyFrames', 'track:voice', 480],
+		['nodeOutputLatencyFrames', 'track:music', 0],
+		['nodeInputLatencyFrames', 'mixer-node:dialogue', 480],
+		['nodeOutputLatencyFrames', 'mixer-node:dialogue', 720],
+		['nodeInputLatencyFrames', 'mixer-node:stem', 720],
+		['edgeCompensationFrames', 'music-stem', 720],
+		['edgeCompensationFrames', 'dialogue-stem', 0],
+		['nodeOutputLatencyFrames', 'mixer-node:stem', 816],
+		['nodeInputLatencyFrames', 'master', 816],
+		['nodeOutputLatencyFrames', 'master', 864],
+		['outputLatencyFrames', 'main', 864],
+	] as const) {
+		assert.equal(plan[property].get(input), expected);
+	}
 	assert.equal(plan.latencyFrames, 864);
 });
 

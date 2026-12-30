@@ -7,9 +7,13 @@ import type { EditorAudioClip } from '../src/common/editor/types.ts';
 
 test('piano roll measures compound and eighth-note bars in the MIDI tempo quarter-note basis', () => {
 	assert.equal(midiBeatsPerMeasure(), 4);
-	assert.equal(midiBeatsPerMeasure({ numerator: 6, denominator: 8 }), 3);
-	assert.equal(midiBeatsPerMeasure({ numerator: 3, denominator: 8 }), 1.5);
-	assert.equal(midiBeatsPerMeasure({ numerator: 3, denominator: 4 }), 3);
+	for (const [input, input2, expected] of [
+		[6, 8, 3],
+		[3, 8, 1.5],
+		[3, 4, 3],
+	] as const) {
+		assert.equal(midiBeatsPerMeasure({ numerator: input, denominator: input2 }), expected);
+	}
 });
 
 test('piano roll preserves sample timing, trim and transient selection when projecting to design-system seconds', () => {

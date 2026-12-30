@@ -63,8 +63,9 @@ test('legacy audio export options match the available bundled profiles on web an
 });
 
 test('desktop dialog audio choices stay inside the main-process contract', () => {
-	assert.equal(exportDialogBitRateOptions('opus', true).some(({ value }) => value === '320'), false);
-	assert.equal(exportDialogBitRateOptions('opus', false).some(({ value }) => value === '320'), false);
+	for (const input of [true, false] as const) {
+		assert.equal(exportDialogBitRateOptions('opus', input).some(({ value }) => value === '320'), false);
+	}
 	assert.equal(exportDialogBitRateOptions('mp3', true, 8_000).some(({ value }) => value === '80'), false);
 	assert.equal(exportDialogBitRateOptions('mp3', true, 8_000).some(({ value }) => value === '64'), true);
 	assert.equal(exportDialogBitRateOptions('aac-m4a', true, 8_000, 1).some(({ value }) => value === '64'), false);
@@ -72,17 +73,22 @@ test('desktop dialog audio choices stay inside the main-process contract', () =>
 	const lowRateAac = exportDialogBitRateOptions('aac-m4a', true, 8_000, 1);
 	assert.match(exportDialogBitRateSelectionReason('aac-m4a', 320, lowRateAac, true) ?? '', /would be changed/iu);
 	assert.equal(exportDialogBitRateSelectionReason('aac-m4a', 48, lowRateAac, true), null);
-	assert.equal(exportDialogVorbisQualityOptions(true).some(({ value }) => value === '-1'), false);
-	assert.equal(exportDialogVorbisQualityOptions(false).some(({ value }) => value === '-1'), false);
+	for (const input of [true, false] as const) {
+		assert.equal(exportDialogVorbisQualityOptions(input).some(({ value }) => value === '-1'), false);
+	}
 	assert.equal(exportDialogMaximumAudioSampleRate('opus', true), 48_000);
 	assert.equal(exportDialogMaximumAudioSampleRate('aac-m4a', true), 96_000);
 	assert.equal(exportDialogMaximumAudioSampleRate('opus', false), 48_000);
 	assert.deepEqual(exportDialogSampleFormats('flac', false), ['int24']);
 	assert.deepEqual(exportDialogSampleFormats('wavpack', false), ['float32']);
-	assert.equal(exportDialogDefaultSampleFormat('bwf', false, 'int16'), 'int24');
-	assert.equal(exportDialogDefaultSampleFormat('aif', false, 'int16'), 'int24');
-	assert.equal(exportDialogDefaultSampleFormat('wavpack', false, 'int24'), 'float32');
-	assert.equal(exportDialogDefaultSampleFormat('video-mp4', false, 'int24'), 'int24');
+	for (const [input, input2, expected] of [
+		['bwf', 'int16', 'int24'],
+		['aif', 'int16', 'int24'],
+		['wavpack', 'int24', 'float32'],
+		['video-mp4', 'int24', 'int24'],
+	] as const) {
+		assert.equal(exportDialogDefaultSampleFormat(input, false, input2), expected);
+	}
 	assert.deepEqual(exportDialogCompressionLevels('wavpack', false), [2]);
 });
 
@@ -134,9 +140,13 @@ test('fixed-channel legacy codecs preserve an admitted Preserve channels selecti
 test('native PCM headers constrain invalid and empty sample rates when editing ends', () => {
 	for (const format of ['wav', 'bwf', 'bw64', 'aiff']) {
 		for (const desktop of [false, true]) {
-			assert.equal(normalizeExportDialogAudioSettings({ format, sampleRate: '' }, desktop).sampleRate, '48000');
-			assert.equal(normalizeExportDialogAudioSettings({ format, sampleRate: '96000.2' }, desktop).sampleRate, '96000');
-			assert.equal(normalizeExportDialogAudioSettings({ format, sampleRate: '400000' }, desktop).sampleRate, '384000');
+			for (const [input, expected] of [
+				['', '48000'],
+				['96000.2', '96000'],
+				['400000', '384000'],
+			] as const) {
+				assert.equal(normalizeExportDialogAudioSettings({ format, sampleRate: input }, desktop).sampleRate, expected);
+			}
 		}
 	}
 });
@@ -167,13 +177,17 @@ test('desktop AC-3 offers its admitted channel layouts and maps unsupported defa
 });
 
 test('format changes and suggestions respect the selected surface bound', () => {
-	assert.equal(constrainExportDialogSampleRate('384000', 'flac', true), '192000');
-	assert.equal(constrainExportDialogSampleRate('44100', 'opus', true), '48000');
-	assert.equal(constrainExportDialogSampleRate('192000', 'aac-m4a', true), '96000');
-	assert.equal(constrainExportDialogSampleRate('384000', 'wav', true), '384000');
-	assert.equal(constrainExportDialogSampleRate('', 'opus', true), '48000');
-	assert.equal(constrainExportDialogSampleRate('44100', 'opus', false), '48000');
-	assert.equal(constrainExportDialogSampleRate('40000', 'mp3', false), '44100');
+	for (const [input, input2, input3, expected] of [
+		['384000', 'flac', true, '192000'],
+		['44100', 'opus', true, '48000'],
+		['192000', 'aac-m4a', true, '96000'],
+		['384000', 'wav', true, '384000'],
+		['', 'opus', true, '48000'],
+		['44100', 'opus', false, '48000'],
+		['40000', 'mp3', false, '44100'],
+	] as const) {
+		assert.equal(constrainExportDialogSampleRate(input, input2, input3), expected);
+	}
 	assert.equal(exportDialogSampleRateSuggestions(192_000, 384_000).includes(384_000), false);
 	assert.equal(exportDialogSampleRateSuggestions(384_000, 384_000).includes(384_000), true);
 	assert.equal(exportDialogSampleRateSuggestions(48_000, 44_100, 'opus', true).includes(44_100), false);
@@ -201,12 +215,14 @@ test('browser codec options and stale settings stay inside dedicated profiles', 
 		format: 'ogg-vorbis', sampleRate: '192000', quality: '0',
 		channelMapping: 'stereo', channelMatrix: JSON.stringify({ channels: [0, 1, 0] }),
 	});
-	assert.equal(normalizeExportDialogAudioSettings({
-		format: 'flac', sampleRate: '-1', compressionLevel: '99', channelMapping: 'preserve',
-	}, false, 6).compressionLevel, '8');
-	assert.equal(normalizeExportDialogAudioSettings({
-		format: 'wavpack', sampleRate: '48000.6', compressionLevel: '5', channelMapping: 'preserve',
-	}, false, 6).compressionLevel, '2');
+	for (const [input, input2, input3, expected] of [
+		['flac', '-1', '99', '8'],
+		['wavpack', '48000.6', '5', '2'],
+	] as const) {
+		assert.equal(normalizeExportDialogAudioSettings({
+			format: input, sampleRate: input2, compressionLevel: input3, channelMapping: 'preserve',
+		}, false, 6).compressionLevel, expected);
+	}
 	assert.deepEqual(normalizeExportDialogAudioSettings({
 		format: 'mp2', sampleRate: '48000', bitRate: '384', channelMapping: 'mono',
 	}, false, 6), {
@@ -264,9 +280,13 @@ test('WavPack dialog choices and legacy presets describe the float32 output on b
 });
 
 test('browser codec channel projection recognizes custom mappings without admitting surround', () => {
-	assert.equal(exportDialogOutputChannelCount({ channelMapping: 'preserve' }, 6), 6);
-	assert.equal(exportDialogOutputChannelCount({ channelMapping: 'mono' }, 6), 1);
-	assert.equal(exportDialogOutputChannelCount({ channelMapping: 'stereo' }, 6), 2);
+	for (const [input, expected] of [
+		['preserve', 6],
+		['mono', 1],
+		['stereo', 2],
+	] as const) {
+		assert.equal(exportDialogOutputChannelCount({ channelMapping: input }, 6), expected);
+	}
 	assert.equal(exportDialogOutputChannelCount({
 		channelMapping: 'custom', channelMatrix: JSON.stringify({ channels: [0, 1] }),
 	}, 6), 2);
@@ -351,10 +371,14 @@ test("the MP3 rows are Audacity's four modes and their own quality lists", () =>
 		exportDialogMp3QualityOptions('constant', MP3_COPY, false, 32_000, 1)[0]?.value, '40',
 	);
 
-	assert.equal(exportDialogMp3QualityKey('preset'), 'bitRatePreset');
-	assert.equal(exportDialogMp3QualityKey('variable'), 'vbrQuality');
-	assert.equal(exportDialogMp3QualityKey('average'), 'averageBitRate');
-	assert.equal(exportDialogMp3QualityKey('constant'), 'bitRate');
+	for (const [input, expected] of [
+		['preset', 'bitRatePreset'],
+		['variable', 'vbrQuality'],
+		['average', 'averageBitRate'],
+		['constant', 'bitRate'],
+	] as const) {
+		assert.equal(exportDialogMp3QualityKey(input), expected);
+	}
 });
 
 test('stale MP3 dialog settings are pulled back into their own rows', () => {

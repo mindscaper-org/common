@@ -347,9 +347,13 @@ test('video export verifies and uses only the rendered fallback while retaining 
 	assert.equal(fixture.plannedProjects.length, 1);
 	assert.equal(fixture.encodedPlans.length, 1);
 	assert.equal(fixture.downloads.length, 1);
-	assert.ok(fixture.events.indexOf('integrity-current') < fixture.events.indexOf('plan'));
-	assert.ok(fixture.events.indexOf('integrity-blob') < fixture.events.indexOf('plan'));
-	assert.ok(fixture.events.indexOf('render-audio') < fixture.events.indexOf('encode-video'));
+	for (const [input, input2] of [
+		['integrity-current', 'plan'],
+		['integrity-blob', 'plan'],
+		['render-audio', 'encode-video'],
+	] as const) {
+		assert.ok(fixture.events.indexOf(input) < fixture.events.indexOf(input2));
+	}
 });
 
 test('browser composed fallback delivery refuses instead of reviving FFmpeg', async () => {
@@ -372,10 +376,9 @@ test('video fallback integrity refusal happens before planning, body loading, en
 
 	assert.equal(result, null);
 	assert.match((fixture.errors[0] as Error).message, /digest mismatch/iu);
-	assert.deepEqual(fixture.loadedStorageKeys, []);
-	assert.deepEqual(fixture.plannedProjects, []);
-	assert.deepEqual(fixture.encodedPlans, []);
-	assert.deepEqual(fixture.downloads, []);
+	for (const property of ['loadedStorageKeys', 'plannedProjects', 'encodedPlans', 'downloads'] as const) {
+		assert.deepEqual(fixture[property], []);
+	}
 });
 
 test('video fallback verification cancellation cannot start late delivery work', async () => {
@@ -395,11 +398,15 @@ test('video fallback verification cancellation cannot start late delivery work',
 	await service.handleExportAction('cancel');
 	assert.equal(await pending, null);
 
-	assert.deepEqual(fixture.errors, []);
-	assert.deepEqual(fixture.loadedStorageKeys, []);
-	assert.deepEqual(fixture.plannedProjects, []);
-	assert.deepEqual(fixture.encodedPlans, []);
-	assert.deepEqual(fixture.downloads, []);
+	for (const property of [
+		'errors',
+		'loadedStorageKeys',
+		'plannedProjects',
+		'encodedPlans',
+		'downloads',
+	] as const) {
+		assert.deepEqual(fixture[property], []);
+	}
 });
 
 test('video fallback cancellation during prior-output retirement releases the prepared replacement', async () => {

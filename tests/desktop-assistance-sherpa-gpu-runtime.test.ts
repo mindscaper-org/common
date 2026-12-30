@@ -21,10 +21,14 @@ test('every maintained Sherpa target has a GPU-capable build with an independent
 		const plan = desktopSherpaGpuBuildPlan({ targetId, platform, architecture });
 		assert.deepEqual(plan.executionProviders, targetId === 'mac-arm64'
 			? ['coreml', 'webgpu', 'cpu'] : ['webgpu', 'cpu']);
-		assert.ok(plan.configureArgs.includes('-DFETCHCONTENT_FULLY_DISCONNECTED=ON'));
-		assert.ok(plan.configureArgs.includes('-DSHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION=ON'));
-		assert.ok(plan.configureArgs.includes('-DSHERPA_ONNX_ENABLE_TTS=OFF'));
-		assert.ok(plan.configureArgs.includes('-DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF'));
+		for (const input of [
+			'-DFETCHCONTENT_FULLY_DISCONNECTED=ON',
+			'-DSHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION=ON',
+			'-DSHERPA_ONNX_ENABLE_TTS=OFF',
+			'-DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF',
+		] as const) {
+			assert.ok(plan.configureArgs.includes(input));
+		}
 	}
 	assert.deepEqual(desktopSherpaGpuBuildPlan({ targetId: 'win-arm64', platform: 'win32', architecture: 'x64' }).generatorArgs, ['-A', 'ARM64']);
 });

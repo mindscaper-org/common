@@ -68,10 +68,14 @@ test('the native queue repository persists CRUD and dispatches only the default 
 	const paused = queue.control(jobId('2b'), { kind: 'pause' }, lease, 3);
 	assert.equal(paused.record.state, 'paused');
 	assert.equal(paused.discardedPartialOutput, true);
-	assert.equal(queue.control(jobId('2b'), { kind: 'resume' }, lease, 4).record.state, 'queued');
-	assert.equal(queue.control(jobId('2b'), { kind: 'cancel' }, lease, 5).record.state, 'cancelled');
-	assert.equal(queue.control(jobId('2b'), { kind: 'retry' }, lease, 6).record.state, 'queued');
-	assert.equal(queue.control(jobId('2b'), { kind: 'cancel' }, lease, 7).record.state, 'cancelled');
+	for (const [input, input2, expected] of [
+		['resume', 4, 'queued'],
+		['cancel', 5, 'cancelled'],
+		['retry', 6, 'queued'],
+		['cancel', 7, 'cancelled'],
+	] as const) {
+		assert.equal(queue.control(jobId('2b'), { kind: input }, lease, input2).record.state, expected);
+	}
 	assert.equal(queue.remove(jobId('2b'), lease, 8), true);
 	assert.equal(queue.read(jobId('2b')), null);
 	database.close();

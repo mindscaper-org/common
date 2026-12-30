@@ -66,9 +66,13 @@ test('track analysis clears bus solo so a soloed bus elsewhere cannot silence th
 	await f.render('track', { startFrame: 0, endFrame: 48000 });
 	const snapshot = f.calls[0]?.project;
 	assert.ok(snapshot, 'the analysis renderer must render a snapshot');
-	assert.deepEqual(snapshot.mixer.groups.map((strip) => [strip.id, strip.solo, strip.mute]), [['drum-bus', false, false]]);
-	assert.deepEqual(snapshot.mixer.sends.map((strip) => [strip.id, strip.solo, strip.mute]), [['reverb', false, false]]);
-	assert.deepEqual(snapshot.mixer.cues.map((strip) => [strip.id, strip.solo, strip.mute]), [['headphones', false, false]]);
+	for (const [property, expected] of [
+		['groups', 'drum-bus'],
+		['sends', 'reverb'],
+		['cues', 'headphones'],
+	] as const) {
+		assert.deepEqual(snapshot.mixer[property].map((strip) => [strip.id, strip.solo, strip.mute]), [[expected, false, false]]);
+	}
 	assert.deepEqual(snapshot.tracks, [
 		{ id: 'vox', type: 'audio', mute: false, solo: false },
 		{ id: 'drums', type: 'audio', mute: true, solo: false },

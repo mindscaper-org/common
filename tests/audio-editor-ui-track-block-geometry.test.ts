@@ -14,16 +14,24 @@ const tracks = [
 ];
 
 test('track-block bounds keep linked media lanes together', () => {
-	assert.deepEqual(mediaTrackBlockBounds(tracks, 'intro'), { start: 0, end: 0 });
-	assert.deepEqual(mediaTrackBlockBounds(tracks, 'video'), { start: 1, end: 2 });
-	assert.deepEqual(mediaTrackBlockBounds(tracks, 'audio'), { start: 1, end: 2 });
+	for (const [input, expected, expected2] of [
+		['intro', 0, 0],
+		['video', 1, 2],
+		['audio', 1, 2],
+	] as const) {
+		assert.deepEqual(mediaTrackBlockBounds(tracks, input), { start: expected, end: expected2 });
+	}
 	assert.deepEqual(mediaTrackBlockBounds(tracks, 'missing'), null);
 });
 
 test('track-block destinations preserve the existing top/up/down/bottom geometry', () => {
-	assert.equal(mediaTrackBlockDestination(tracks, 'video', 'top'), 0);
-	assert.equal(mediaTrackBlockDestination(tracks, 'video', 'up'), 0);
-	assert.equal(mediaTrackBlockDestination(tracks, 'video', 'down'), 3);
-	assert.equal(mediaTrackBlockDestination(tracks, 'video', 'bottom'), 3);
+	for (const [input, expected] of [
+		['top', 0],
+		['up', 0],
+		['down', 3],
+		['bottom', 3],
+	] as const) {
+		assert.equal(mediaTrackBlockDestination(tracks, 'video', input), expected);
+	}
 	assert.equal(mediaTrackBlockDestination(tracks, 'missing', 'top'), null);
 });

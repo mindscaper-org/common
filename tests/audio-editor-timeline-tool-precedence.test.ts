@@ -53,10 +53,14 @@ test('Split release targeting requires a clip beneath the current pointer', () =
 		{ id: 'labels', type: 'label', clipIds: ['clip-a'] },
 	];
 	const clips = [{ id: 'clip-a', timelineStartFrame: 100, durationFrames: 200 }];
-	assert.equal(splitToolTrackHasClipAt(tracks, clips, 'track-a', 250), true);
-	assert.equal(splitToolTrackHasClipAt(tracks, clips, 'track-a', 400), false);
-	assert.equal(splitToolTrackHasClipAt(tracks, clips, 'track-b', 250), false);
-	assert.equal(splitToolTrackHasClipAt(tracks, clips, 'labels', 250), false);
+	for (const [input, input2, expected] of [
+		['track-a', 250, true],
+		['track-a', 400, false],
+		['track-b', 250, false],
+		['labels', 250, false],
+	] as const) {
+		assert.equal(splitToolTrackHasClipAt(tracks, clips, input, input2), expected);
+	}
 });
 
 test('Split guideline follows enabled project grid snapping', () => {

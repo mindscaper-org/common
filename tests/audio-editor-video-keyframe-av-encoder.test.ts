@@ -183,11 +183,15 @@ test('integer PCM is rejected before lease acquisition and audio failure aborts 
 		ringCapacityBytes: 4_096,
 		audioRingCapacityBytes: 4_096,
 	}, { createJobToken: () => TOKEN }), (error: unknown) => flatten(error).includes(failure));
-	assert.equal(during.events().includes('abort-video'), true);
-	assert.equal(during.events().includes('abort-audio'), true);
-	assert.equal(during.events().includes('terminate-execution'), true);
-	assert.equal(during.events().includes('dispose-video'), true);
-	assert.equal(during.events().includes('dispose-audio'), true);
+	for (const input of [
+		'abort-video',
+		'abort-audio',
+		'terminate-execution',
+		'dispose-video',
+		'dispose-audio',
+	] as const) {
+		assert.equal(during.events().includes(input), true);
+	}
 });
 
 function source(

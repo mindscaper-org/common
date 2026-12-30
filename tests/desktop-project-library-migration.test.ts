@@ -60,9 +60,9 @@ test('legacy upgrade restarts an unfinished registered copy', legacyCopyTests, a
 	await writeFile(witness.staged, 'partial');
 	await migrateDesktopProjectLibraries(witness.options);
 	assert.equal(await readFile(witness.final, 'utf8'), witness.catalog);
-	await assert.rejects(lstat(witness.source), { code: 'ENOENT' });
-	await assert.rejects(lstat(witness.stage), { code: 'ENOENT' });
-	await assert.rejects(lstat(witness.record), { code: 'ENOENT' });
+	for (const property of ['source', 'stage', 'record'] as const) {
+		await assert.rejects(lstat(witness[property]), { code: 'ENOENT' });
+	}
 	assert.equal((await lstat(witness.final)).nlink, 1);
 });
 
@@ -91,9 +91,9 @@ for (const sourceRetired of [false, true]) {
 			assert.equal((await lstat(witness.final)).ino, witnessIdentity.ino);
 			assert.equal((await lstat(witness.final)).nlink, 1);
 			assert.equal(await readFile(witness.final, 'utf8'), witness.catalog);
-			await assert.rejects(lstat(witness.source), { code: 'ENOENT' });
-			await assert.rejects(lstat(witness.stage), { code: 'ENOENT' });
-			await assert.rejects(lstat(witness.record), { code: 'ENOENT' });
+			for (const property of ['source', 'stage', 'record'] as const) {
+				await assert.rejects(lstat(witness[property]), { code: 'ENOENT' });
+			}
 		});
 }
 

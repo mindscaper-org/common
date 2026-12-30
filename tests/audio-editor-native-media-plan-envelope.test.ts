@@ -56,11 +56,15 @@ test('a static graph plan seals into an envelope whose summary is its own semant
 	assert.equal(envelope.summary.includesAudio, false);
 	assert.equal(envelope.summary.audioCodec, null);
 	assert.equal(envelope.summary.projectSampleRate, null);
-	assert.equal(envelope.summary.startFrame, 0);
-	assert.equal(envelope.summary.durationFrames, 1_000);
-	assert.equal(envelope.summary.outputFrameCount, 30);
-	assert.equal(envelope.summary.compositionIntervalCount, 1);
-	assert.equal(envelope.summary.videoEffectCount, 0);
+	for (const [property, expected] of [
+		['startFrame', 0],
+		['durationFrames', 1_000],
+		['outputFrameCount', 30],
+		['compositionIntervalCount', 1],
+		['videoEffectCount', 0],
+	] as const) {
+		assert.equal(envelope.summary[property], expected);
+	}
 	assert.equal(envelope.summary.activeClipCount, null);
 	assert.deepEqual(envelope.summary.videoSourceInputs, [{
 		inputIndex: 0, sourceId: 'source-1', mimeType: 'video/mp4', contentSha256: null,

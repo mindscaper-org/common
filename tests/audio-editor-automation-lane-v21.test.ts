@@ -109,11 +109,15 @@ test('V21 lane normalization detaches, freezes, and evaluates the shared curve v
 	assertDeepFrozen(lane);
 	assert.deepEqual(normalizeAutomationLaneV21(lane, { descriptor: DESCRIPTOR }), lane);
 	assert.notStrictEqual(normalizeAutomationLaneV21(lane, { descriptor: DESCRIPTOR }), lane);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 50, { sampleRate: 48_000 }), 0);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 150, { sampleRate: 48_000 }), 1.5);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 250, { sampleRate: 48_000 }), 1);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 350, { sampleRate: 48_000 }), 0.5);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 350, { sampleRate: 48_000 }), 0.5);
+	for (const [input, expected] of [
+		[50, 0],
+		[150, 1.5],
+		[250, 1],
+		[350, 0.5],
+		[350, 0.5],
+	] as const) {
+		assert.equal(evaluateAutomationLaneAtFrameV21(lane, input, { sampleRate: 48_000 }), expected);
+	}
 
 	(input.points[0] as { value: number }).value = 2;
 	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 50, { sampleRate: 48_000 }), 0);
@@ -147,9 +151,9 @@ test('musical lanes resolve through the authoritative hold tempo map without nor
 		{ id: 'beat-4', frame: 200, value: 1 },
 		{ id: 'beat-5', frame: 300, value: 0 },
 	]);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 100, { sampleRate: 100, tempoMap }), 0.5);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 250, { sampleRate: 100, tempoMap }), 0.5);
-	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 250, { sampleRate: 100, tempoMap }), 0.5);
+	for (const input of [100, 250, 250] as const) {
+		assert.equal(evaluateAutomationLaneAtFrameV21(lane, input, { sampleRate: 100, tempoMap }), 0.5);
+	}
 	assert.throws(() => normalizeAutomationLaneV21({
 		...lane,
 		timebase: 'normalized',

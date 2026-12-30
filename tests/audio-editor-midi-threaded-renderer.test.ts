@@ -118,9 +118,13 @@ test('MIDI demand rendering replaces a failed worker and retries the same window
 			return worker;
 		}));
 	t.after(() => source.close());
-	assert.deepEqual((await source.chunk(0)).channels, [new Float32Array(4).fill(0.25)]);
-	assert.deepEqual((await source.chunk(1)).channels, [new Float32Array(4).fill(0.5)]);
-	assert.deepEqual((await source.chunk(0)).channels, [new Float32Array(4).fill(0.25)]);
+	for (const [input, expected] of [
+		[0, 0.25],
+		[1, 0.5],
+		[0, 0.25],
+	] as const) {
+		assert.deepEqual((await source.chunk(input)).channels, [new Float32Array(4).fill(expected)]);
+	}
 	assert.deepEqual(workers.map(worker => worker.requests.flatMap(request => request.start === undefined ? [] : [[request.start, request.frames]])),
 		[[[0, 4], [4, 4]], [[4, 4]]]);
 	assert.equal(workers[0].terminations, 1);

@@ -164,10 +164,9 @@ test('final failure', () => { expect(1).toBe(2); });\n`);
 	const report = JSON.parse(await readFile(join(root, 'results.json'), 'utf8')) as {
 		stats: { expected: number; skipped: number; unexpected: number; flaky: number };
 	};
-	assert.deepEqual(report.stats.expected, 1);
-	assert.deepEqual(report.stats.skipped, 1);
-	assert.deepEqual(report.stats.unexpected, 1);
-	assert.deepEqual(report.stats.flaky, 1);
+	for (const property of ['expected', 'skipped', 'unexpected', 'flaky'] as const) {
+		assert.deepEqual(report.stats[property], 1);
+	}
 	assert.match(await readFile(join(root, 'console.log'), 'utf8'), /1 failed/u);
 });
 

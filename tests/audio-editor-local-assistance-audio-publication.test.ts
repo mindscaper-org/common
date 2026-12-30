@@ -124,10 +124,9 @@ test('the single acceptance command applies and undoes without losing the origin
 	assert.ok(history.present.sources.some(({ id }) => id === originalSource.id));
 
 	history = undoEditorCommand(history, { now: '2026-08-26T12:02:00.000Z' }) as CurrentHistory;
-	assert.deepEqual(history.present.sources, original.sources);
-	assert.deepEqual(history.present.clips, original.clips);
-	assert.deepEqual(history.present.tracks, original.tracks);
-	assert.deepEqual(history.present.projectBin, original.projectBin);
+	for (const property of ['sources', 'clips', 'tracks', 'projectBin'] as const) {
+		assert.deepEqual(history.present[property], original[property]);
+	}
 	const replacementSelection = resolveLocalAssistanceSelectedMediaAuthority(selectedDependencies);
 	await acceptance.acceptValidatedResult(
 		await request('speech-enhancement', replacementSelection.fence),
@@ -138,9 +137,9 @@ test('the single acceptance command applies and undoes without losing the origin
 	assert.equal(history.present.clips.length, 3);
 	assert.ok(history.present.sources.some(({ id }) => id === originalSource.id));
 	history = undoEditorCommand(history, { now: '2026-08-26T12:02:30.000Z' }) as CurrentHistory;
-	assert.deepEqual(history.present.sources, original.sources);
-	assert.deepEqual(history.present.clips, original.clips);
-	assert.deepEqual(history.present.tracks, original.tracks);
+	for (const property of ['sources', 'clips', 'tracks'] as const) {
+		assert.deepEqual(history.present[property], original[property]);
+	}
 
 	const separationSelection = resolveLocalAssistanceSelectedMediaAuthority(selectedDependencies);
 	await acceptance.acceptValidatedResult(
@@ -153,10 +152,9 @@ test('the single acceptance command applies and undoes without losing the origin
 		{ name: 'Dialogue', mute: true }, { name: 'Music', mute: true }, { name: 'Effects', mute: true },
 	]);
 	history = undoEditorCommand(history, { now: '2026-08-26T12:03:00.000Z' }) as CurrentHistory;
-	assert.deepEqual(history.present.sources, original.sources);
-	assert.deepEqual(history.present.clips, original.clips);
-	assert.deepEqual(history.present.tracks, original.tracks);
-	assert.deepEqual(history.present.projectBin, original.projectBin);
+	for (const property of ['sources', 'clips', 'tracks', 'projectBin'] as const) {
+		assert.deepEqual(history.present[property], original[property]);
+	}
 });
 
 test('enhancement can replace only the exact unlinked selected range as one undoable batch', async () => {

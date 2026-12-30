@@ -24,16 +24,15 @@ const READING = Object.freeze({
 });
 
 test('only the dynamics effects that can describe themselves offer an activity panel', () => {
-	assert.equal(supportsDynamicsActivity('audacity-compressor'), true);
-	assert.equal(supportsDynamicsActivity('audacity-limiter'), true);
-	assert.equal(supportsDynamicsActivity('multiband-compressor'), true);
+	for (const input of ['audacity-compressor', 'audacity-limiter', 'multiband-compressor'] as const) {
+		assert.equal(supportsDynamicsActivity(input), true);
+	}
 	// The native rack dynamics are browser DynamicsCompressorNodes and the legacy
 	// compressor runs over a whole selection, so neither can report a reading;
 	// an activity panel that could never fill would read as a fault.
-	assert.equal(supportsDynamicsActivity('compressor'), false);
-	assert.equal(supportsDynamicsActivity('limiter'), false);
-	assert.equal(supportsDynamicsActivity('audacity-legacy-compressor'), false);
-	assert.equal(supportsDynamicsActivity('audacity-reverb'), false);
+	for (const input of ['compressor', 'limiter', 'audacity-legacy-compressor', 'audacity-reverb'] as const) {
+		assert.equal(supportsDynamicsActivity(input), false);
+	}
 	assert.equal(supportsDynamicsActivity(null), false);
 });
 

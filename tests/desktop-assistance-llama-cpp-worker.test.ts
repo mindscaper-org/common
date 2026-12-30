@@ -352,9 +352,9 @@ test('authenticated llama.cpp GPU capability enables automatic layer fitting and
 	}).completion;
 	assert.equal(seen.length, 2);
 	assert.equal(seen[0][seen[0].indexOf('--gpu-layers') + 1], 'auto');
-	assert.equal(seen[0].includes('--device'), false);
-	assert.equal(seen[0].includes('--no-kv-offload'), false);
-	assert.equal(seen[0].includes('--no-op-offload'), false);
+	for (const input of ['--device', '--no-kv-offload', '--no-op-offload'] as const) {
+		assert.equal(seen[0].includes(input), false);
+	}
 	assert.equal(seen[1][seen[1].indexOf('--gpu-layers') + 1], '0');
 	assert.equal(seen[1][seen[1].indexOf('--device') + 1], 'none');
 	assert.equal(seen[1].includes('--no-kv-offload'), true);

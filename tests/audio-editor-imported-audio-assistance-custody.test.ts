@@ -80,10 +80,14 @@ test('ordinary audio import reaches consent-ready aggregate assistance custody',
 	const staged = custody.staged.get('audio');
 	assert.ok(staged);
 	assert.equal(staged.byteLength, 60);
-	assert.equal(new TextDecoder().decode(staged.subarray(0, 4)), 'RIFF');
-	assert.equal(new TextDecoder().decode(staged.subarray(8, 12)), 'WAVE');
-	assert.equal(new TextDecoder().decode(staged.subarray(12, 16)), 'fmt ');
-	assert.equal(new TextDecoder().decode(staged.subarray(36, 40)), 'data');
+	for (const [input, input2, expected] of [
+		[0, 4, 'RIFF'],
+		[8, 12, 'WAVE'],
+		[12, 16, 'fmt '],
+		[36, 40, 'data'],
+	] as const) {
+		assert.equal(new TextDecoder().decode(staged.subarray(input, input2)), expected);
+	}
 	const wave = dataViewOf(staged);
 	assert.equal(wave.getUint32(4, true), 52);
 	assert.equal(wave.getUint16(20, true), 3);

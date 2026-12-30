@@ -60,8 +60,9 @@ for (const action of ['delete', 'ripple-delete', 'ripple-cut'] as const) test(`f
 	const before = currentProject(controller);
 	controller.actions.edit.execute(`folder-${action}`, { folderId: 'dialogue', propagateErrors: true });
 	const result = resolveRuntimeProjectProjection(currentProject(controller));
-	assert.equal(result.clips.find(clip => clip.id === 'voice-later')?.timelineStartFrame, action === 'delete' ? 144_000 : 120_000);
-	assert.equal(result.clips.find(clip => clip.id === 'ambience-later')?.timelineStartFrame, action === 'delete' ? 144_000 : 120_000);
+	for (const input of ['voice-later', 'ambience-later'] as const) {
+		assert.equal(result.clips.find(clip => clip.id === input)?.timelineStartFrame, action === 'delete' ? 144_000 : 120_000);
+	}
 	assert.deepEqual(result.clips.filter(clip => clip.id.startsWith('music')), resolveRuntimeProjectProjection(before).clips.filter(clip => clip.id.startsWith('music')));
 	if (action === 'ripple-cut') assert.equal(controller.getSnapshot().history.hasClipboard, true);
 	controller.actions.edit.undo();
@@ -89,9 +90,13 @@ test('one-track clipboard ripple insertion shifts every folder child including a
 	controller.actions.transport.seek(24_000);
 	await controller.actions.edit.execute('folder-ripple-insert', { folderId: 'dialogue', propagateErrors: true });
 	const result = resolveRuntimeProjectProjection(currentProject(controller));
-	assert.equal(result.clips.find(clip => clip.id === 'voice-later')?.timelineStartFrame, 156_000);
-	assert.equal(result.clips.find(clip => clip.id === 'ambience-later')?.timelineStartFrame, 156_000);
-	assert.equal(result.clips.find(clip => clip.id === 'music-later')?.timelineStartFrame, 144_000);
+	for (const [input, expected] of [
+		['voice-later', 156_000],
+		['ambience-later', 156_000],
+		['music-later', 144_000],
+	] as const) {
+		assert.equal(result.clips.find(clip => clip.id === input)?.timelineStartFrame, expected);
+	}
 	assert.equal(clipCount(controller, 'ambience'), 3);
 	controller.actions.edit.undo();
 	assert.equal(resolveRuntimeProjectProjection(currentProject(controller)).clips.length, 6);

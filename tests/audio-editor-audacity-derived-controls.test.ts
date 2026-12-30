@@ -90,9 +90,13 @@ test('a handled linked tone failure leaves output gain untouched', async () => {
 });
 
 test('linked tone gain compensates boosts and cuts by Audacitys original weighting and clamps output', () => {
-	assert.equal(audacityLinkedToneGain(0, 12, 0), -6);
-	assert.equal(audacityLinkedToneGain(0, -12, 0), 3);
-	assert.equal(audacityLinkedToneGain(12, -12, -6), 3);
-	assert.equal(audacityLinkedToneGain(0, 30, -30), -30);
-	assert.equal(audacityLinkedToneGain(0, -30, 30), 30);
+	for (const [input, input2, input3, expected] of [
+		[0, 12, 0, -6],
+		[0, -12, 0, 3],
+		[12, -12, -6, 3],
+		[0, 30, -30, -30],
+		[0, -30, 30, 30],
+	] as const) {
+		assert.equal(audacityLinkedToneGain(input, input2, input3), expected);
+	}
 });

@@ -72,10 +72,14 @@ test('numeric-only pre-baseline documents require re-import', () => {
 });
 
 test('known foreign and future identities are classified without domain traversal', () => {
-	assert.equal(isTimelineProjectSchemaFamily('lightscaper'), false);
-	assert.equal(isTimelineProjectSchemaFamily('soundscaper'), true);
-	assert.equal(isTimelineProjectSchemaFamily('framescaper'), true);
-	assert.equal(isTimelineProjectSchemaFamily('motionscaper'), false);
+	for (const [input, expected] of [
+		['lightscaper', false],
+		['soundscaper', true],
+		['framescaper', true],
+		['motionscaper', false],
+	] as const) {
+		assert.equal(isTimelineProjectSchemaFamily(input), expected);
+	}
 	for (const schemaFamily of ['framescaper', 'lightscaper', 'motionscaper']) {
 		const foreign = classifyProjectSchemaIdentity({
 			schemaFamily,

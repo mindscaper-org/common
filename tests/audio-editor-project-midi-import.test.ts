@@ -118,9 +118,9 @@ test('exceeding the editable MIDI event limit keeps later cuts offline and prese
 	const [online, offline, smaller] = prepared.document.tracks[0].clips;
 	assert.ok(online?.midi);
 	assert.ok(smaller?.midi);
-	assert.deepEqual(offline?.start, later.start);
-	assert.deepEqual(offline?.duration, later.duration);
-	assert.deepEqual(offline?.sourceStart, later.sourceStart);
+	for (const property of ['start', 'duration', 'sourceStart'] as const) {
+		assert.deepEqual(offline?.[property], later[property]);
+	}
 	assert.equal(offline?.midi, undefined);
 	assert.equal(offline?.mediaId, clip.mediaId);
 	assert.ok(prepared.document.media.some(source => source.id === clip.mediaId));

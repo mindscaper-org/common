@@ -131,9 +131,13 @@ test('export service directly publishes 7z with one-stem preflight and no Blob d
 	assert.deepEqual(fixture.preflightBytes, [fixture.plan.outputFileBytesPerRender]);
 	assert.equal(fixture.downloads.length, 0);
 	assert.equal(fixture.events.includes('legacy-archive'), false);
-	assert.ok(fixture.events.indexOf('append:zero-prefix') < fixture.events.indexOf('render:track-0'));
-	assert.ok(fixture.events.indexOf('close') < fixture.events.indexOf('patch'));
-	assert.ok(fixture.events.indexOf('patch') < fixture.events.indexOf('commit'));
+	for (const [input, input2] of [
+		['append:zero-prefix', 'render:track-0'],
+		['close', 'patch'],
+		['patch', 'commit'],
+	] as const) {
+		assert.ok(fixture.events.indexOf(input) < fixture.events.indexOf(input2));
+	}
 	// The byte-for-byte golden lives on the low-level test above, which owns the
 	// placeholder payload. This route delivers real WAV stems, because the export
 	// service conforms every stem by reading it back before it joins the archive.

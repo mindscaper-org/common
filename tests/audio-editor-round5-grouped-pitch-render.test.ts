@@ -101,9 +101,9 @@ for (const grouped of [false, true]) test(`camera audio replacement preserves it
 	const rendered = after.clips.find(clip => clip.id === audio.id);
 	assert.ok(rendered);
 	assert.equal(rendered.sourceId, replacement.sourceId);
-	assert.equal(rendered.avLinkId, audio.avLinkId);
-	assert.equal(rendered.groupId, audio.groupId);
-	assert.equal(rendered.durationFrames, audio.durationFrames);
+	for (const property of ['avLinkId', 'groupId', 'durationFrames'] as const) {
+		assert.equal(rendered[property], audio[property]);
+	}
 	assert.deepEqual(after.tracks, projection.tracks);
 	assert.equal(history.undoStack.length, 1);
 	history = undoEditorCommand(history);
